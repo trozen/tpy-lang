@@ -65,8 +65,8 @@ int32_t push_free(std::vector<int32_t>& xs) {
 //     # static method (a qualified call, not a receiver call)
 //     print("static_list", K.fill_static([1, 2]))  # tpyc: ok
 //     print("static_dict", K.fill_static_dict({"a": 1}))  # tpyc: ok
-//     # the const-slot siblings: an inferred-const and a declared-readonly slot
-//     # both keep the in-place brace
+//     # the read-only siblings: an undeclared slot hoists like the others, a
+//     # declared-readonly slot keeps the in-place brace
 //     print("const_slot", k.total([1, 2, 3]))  # tpyc: ok
 //     print("readonly_slot", k.ro([4, 5]))  # tpyc: ok
 void main() {
@@ -82,10 +82,10 @@ void main() {
     std::vector<int32_t>& got = k.pick(lit);
     got.push_back(5);
     std::cout << "lend_back_bound" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t>& kept = k.stash({6});
+    std::vector<int32_t>& kept = k.stash(::tpy::as_mut_lvalue(std::vector<int32_t>{6}));
     kept.push_back(7);
     std::cout << "lend_back_stash" << " " << ::tpy::ListPrinter(k.items) << "\n" << ::tpy::check_signals;
-    std::cout << "own_call_const_meth" << " " << k.total(::tpyapp::main::mk()) << "\n" << ::tpy::check_signals;
+    std::cout << "own_call_const_meth" << " " << k.total(::tpy::as_mut_lvalue(::tpyapp::main::mk())) << "\n" << ::tpy::check_signals;
     std::cout << "own_call_generic" << " " << ::tpyapp::main::push_gen<int32_t>(1, ::tpy::as_mut_lvalue(::tpyapp::main::mk())) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> src = {1, 2, 3};
     int32_t n = ::tpyapp::main::push_free(::tpy::as_mut_lvalue(std::vector<int32_t>(src)));
@@ -93,7 +93,7 @@ void main() {
     std::cout << "nested_arg" << " " << ::tpyapp::main::sink(k.fill(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))) << "\n" << ::tpy::check_signals;
     std::cout << "static_list" << " " << K::fill_static(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::cout << "static_dict" << " " << K::fill_static_dict(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 1}}))) << "\n" << ::tpy::check_signals;
-    std::cout << "const_slot" << " " << k.total({1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "const_slot" << " " << k.total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
     std::cout << "readonly_slot" << " " << k.ro({4, 5}) << "\n" << ::tpy::check_signals;
 }
 

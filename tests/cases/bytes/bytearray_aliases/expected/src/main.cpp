@@ -19,7 +19,7 @@ void main() {
     ::tpy::ByteArray& x = ba;
     ::tpy::bytearray_append(x, 99);
     std::cout << ::tpy::__len__(ba) << "\n" << ::tpy::check_signals;
-    Holder h = Holder(::tpy::ByteArray(::tpy::bytes_literal("xy", 2)));
+    Holder h = Holder(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("xy", 2))));
     ::tpy::ByteArray& y = h.data;
     ::tpy::bytearray_append(y, 7);
     std::cout << ::tpy::__len__(h.data) << "\n" << ::tpy::check_signals;

@@ -25,7 +25,7 @@ struct Box {
     Box() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -54,7 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
 //
 //     print("nested", inner())
 template<std::size_t N>
-inline void Box<N>::run() const {
+inline void Box<N>::run() {
     std::cout << "read" << " " << ::tpy::BigInt(static_cast<uint64_t>(N)) << "\n" << ::tpy::check_signals;
     std::cout << "ctor" << " " << std::string(::tpy::__str__(::tpy::BigInt(static_cast<uint64_t>(N)))) << "\n" << ::tpy::check_signals;
     std::cout << "fn" << " " << ::tpyapp::main::pick__int(::tpy::BigInt(static_cast<uint64_t>(N))) << "\n" << ::tpy::check_signals;

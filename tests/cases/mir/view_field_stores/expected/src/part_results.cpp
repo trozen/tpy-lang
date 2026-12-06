@@ -90,7 +90,7 @@ void own_result_seed(int32_t k, bool flag) {
 //     print("own_member_seed", o.inner.s)
 void own_member_seed(int32_t k, bool flag) {
     ::tpyapp::fixtures::Buf b = ::tpyapp::fixtures::Buf(::tpyapp::fixtures::mk(k));
-    ::tpyapp::fixtures::Outer o = ::tpyapp::part_results::maybe_outer(::tpyapp::fixtures::Outer(::tpyapp::fixtures::Tok(b.text, 1), 2), "lit", flag);
+    ::tpyapp::fixtures::Outer o = ::tpyapp::part_results::maybe_outer(::tpyapp::fixtures::Outer(::tpy::as_mut_lvalue(::tpyapp::fixtures::Tok(b.text, 1)), 2), "lit", flag);
     if (flag) {
         b.text = ::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1)));
     }

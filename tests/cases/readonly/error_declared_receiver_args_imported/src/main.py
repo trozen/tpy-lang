@@ -1,5 +1,5 @@
 # A readonly argument at an imported plain `*args` pack is refused, as in one
-# module: the callee's inferred const pack is not its declaration.
+# module: the callee's pack is mutable by declaration, whatever its body does.
 # Rule: docs/LANGUAGE_FEATURES.md "Const method auto-inference".
 from tpy import int32, readonly
 from provider import Cell, size

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def probe(x: "Fixed | None" = None, **kwargs: Unpack[Options]) -> int64:
 //     return -1 if x is None else x.off
-int64_t probe(std::optional<Fixed> x, const Options& kwargs) {
+int64_t probe(std::optional<Fixed> x, Options& kwargs) {
     return (((!x.has_value())) ? (-1) : ((*x).off));
 }
 
@@ -15,7 +15,7 @@ int64_t probe(std::optional<Fixed> x, const Options& kwargs) {
 //     for r in rest:
 //         total = total + r
 //     return total
-int64_t spread(int64_t a, int64_t b, ::tpy::varargs<const int64_t> rest, int64_t tag) {
+int64_t spread(int64_t a, int64_t b, ::tpy::varargs<int64_t> rest, int64_t tag) {
     int64_t total = (::tpy::add_check<int64_t>((::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(a, 1000)), (::tpy::mul_check<int64_t>(b, 100)))), tag));
     auto& __obj_0 = rest;
     auto __beg_0 = __obj_0.begin();
@@ -40,11 +40,11 @@ int64_t spread(int64_t a, int64_t b, ::tpy::varargs<const int64_t> rest, int64_t
 //     r = g3(5, k=4)  # tpyc: ok
 //     print("g3-gap", r)
 void main() {
-    std::cout << ::tpyapp::main::probe(Fixed(3), Options("a")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::probe(std::nullopt, Options("b")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::spread(1, 2, ::tpy::varargs<const int64_t>(), 9) << "\n" << ::tpy::check_signals;
-    std::array<const int64_t, 2> __tmp_1{5, 6};
-    std::cout << ::tpyapp::main::spread(1, 2, ::tpy::varargs<const int64_t>(__tmp_1), 9) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::probe(Fixed(3), ::tpy::as_mut_lvalue(Options("a"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::probe(std::nullopt, ::tpy::as_mut_lvalue(Options("b"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::spread(1, 2, ::tpy::varargs<int64_t>(), 9) << "\n" << ::tpy::check_signals;
+    std::array<int64_t, 2> __tmp_1{5, 6};
+    std::cout << ::tpyapp::main::spread(1, 2, ::tpy::varargs<int64_t>(__tmp_1), 9) << "\n" << ::tpy::check_signals;
     int32_t r = ::tpyapp::main::g3<int32_t>(5, nullptr, ::tpy::BigInt(4));
     std::cout << "g3-gap" << " " << r << "\n" << ::tpy::check_signals;
 }

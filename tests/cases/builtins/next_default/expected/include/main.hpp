@@ -22,7 +22,7 @@ __gen_counting counting();
 template <::tpystd::typing::Iterator<::tpy::BigInt> T_it>
 __gen_pairs<T_it> pairs(T_it&& it);
 // def first_or(xs: list[int], fallback: int) -> int:
-::tpy::BigInt first_or(const std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& fallback);
+::tpy::BigInt first_or(std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& fallback);
 // def main() -> None:
 void main();
 

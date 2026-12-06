@@ -22,7 +22,7 @@ namespace tpyapp::pb {
 
 // def use2(x: F) -> int:
 //     return x.v
-::tpy::BigInt use2(const ::tpyapp::pa::F& x) {
+::tpy::BigInt use2(::tpyapp::pa::F& x) {
     return x.v;
 }
 

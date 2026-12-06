@@ -27,7 +27,7 @@ struct Counter {
     int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -51,7 +51,7 @@ inline int32_t Counter::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Counter::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Counter::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

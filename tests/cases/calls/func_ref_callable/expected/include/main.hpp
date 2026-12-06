@@ -29,10 +29,10 @@ struct Handler {
 
     // def __init__(self, cb: Callable[[int32], None]) -> None:
     Handler() = default;
-    explicit Handler(std::function<void(int32_t)> cb);
+    explicit Handler(const std::function<void(int32_t)>& cb);
 
     // def run(self, x: int32) -> None:
-    void run(int32_t x) const;
+    void run(int32_t x);
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -47,11 +47,11 @@ inline std::ostream& operator<<(std::ostream& os, const Handler& obj) {
 
 // def __init__(self, cb: Callable[[int32], None]) -> None:
 //     self.callback = cb
-inline Handler::Handler(std::function<void(int32_t)> cb) : callback(cb) {}
+inline Handler::Handler(const std::function<void(int32_t)>& cb) : callback(cb) {}
 
 // def run(self, x: int32) -> None:
 //     self.callback(x)
-inline void Handler::run(int32_t x) const {
+inline void Handler::run(int32_t x) {
     (*this).callback(x);
 }
 

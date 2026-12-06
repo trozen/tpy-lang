@@ -35,13 +35,13 @@ struct Cell {
 
     // def __init__(self, value: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> value);
+    explicit Cell(::tpy::param_val_or_ref_t<T> value);
 
     // def pair(self) -> tuple[T, int32]:
     std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair();
 
     // def consume(self, p: tuple[T, int32]) -> int32:
-    int32_t consume(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& p) const;
+    int32_t consume(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -55,7 +55,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def pair(self) -> tuple[T, int32]:
 //     return (self.value, int32(1))
@@ -67,7 +67,7 @@ inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Cell<T>::pair() {
 // def consume(self, p: tuple[T, int32]) -> int32:
 //     return p[1]
 template<typename T>
-inline int32_t Cell<T>::consume(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& p) const {
+inline int32_t Cell<T>::consume(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) {
     return std::get<1>(p);
 }
 

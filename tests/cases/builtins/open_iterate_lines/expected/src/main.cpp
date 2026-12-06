@@ -354,7 +354,7 @@ void main() {
             for (;;) {
                 auto __r_4 = __itr_3.__next__();
                 if (!__r_4.has_value()) break;
-                const auto& __for_tup_0 = ::tpy::unwrap_ref(*__r_4);
+                auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_4);
                 int32_t i = std::get<0>(__for_tup_0);
                 std::string_view line = std::get<1>(__for_tup_0);
                 std::cout << "enumerate:" << " " << i << " " << std::string(::tpy::repr_of(line)) << "\n" << ::tpy::check_signals;
@@ -397,7 +397,7 @@ void main() {
                 auto __beg_5 = __obj_5.begin();
                 auto __end_5 = __obj_5.end();
                 for (; __beg_5 != __end_5; ++__beg_5) {
-                    const auto& __for_tup_1 = *__beg_5;
+                    auto&& __for_tup_1 = *__beg_5;
                     std::string a = std::get<0>(__for_tup_1);
                     std::string b = std::get<1>(__for_tup_1);
                     __result.push_back((a == b));
@@ -433,7 +433,7 @@ void main() {
             for (;;) {
                 auto __r_7 = __itr_6.__next__();
                 if (!__r_7.has_value()) break;
-                const auto& __for_tup_2 = ::tpy::unwrap_ref(*__r_7);
+                auto&& __for_tup_2 = ::tpy::unwrap_ref(*__r_7);
                 int32_t i = std::get<0>(__for_tup_2);
                 std::string_view line = std::get<1>(__for_tup_2);
                 if ((i == 0)) {
@@ -461,7 +461,7 @@ void main() {
             auto __beg_8 = __obj_8.begin();
             auto __end_8 = __obj_8.end();
             for (; __beg_8 != __end_8; ++__beg_8) {
-                const auto& __for_tup_3 = *__beg_8;
+                auto&& __for_tup_3 = *__beg_8;
                 std::string a = std::get<0>(__for_tup_3);
                 std::string b = std::get<1>(__for_tup_3);
                 __result.push_back((::tpy::str_concat(a, b)));

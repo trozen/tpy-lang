@@ -53,7 +53,7 @@ struct Source {
     explicit Source(int32_t limit);
 
     // def __aiter__(self) -> Own[AIter]:
-    AIter __aiter__() const;
+    AIter __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -134,7 +134,7 @@ inline Source::Source(int32_t limit) : limit(limit) {}
 
 // def __aiter__(self) -> Own[AIter]:
 //     return AIter(self.limit)
-inline AIter Source::__aiter__() const {
+inline AIter Source::__aiter__() {
     return AIter(this->limit);
 }
 void __tpy_init();

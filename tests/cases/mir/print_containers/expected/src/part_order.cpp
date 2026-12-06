@@ -47,7 +47,7 @@ void slice_receiver(::tpyapp::part_borrowed::Holder& h) {
 // def slice_literal(h: Holder) -> None:  # tpyc: mir(covered)
 //     sp: Span[readonly[int32]] = h.items[0:2]
 //     print("slice_literal:", sp)  # tpyc: ok
-void slice_literal(const ::tpyapp::part_borrowed::Holder& h) {
+void slice_literal(::tpyapp::part_borrowed::Holder& h) {
     std::span<const int32_t> sp = ::tpy::list_slice(h.items, ::tpy::BasicSlice{0, 2});
     std::cout << "slice_literal:" << " " << ::tpy::ListPrinter(sp) << "\n" << ::tpy::check_signals;
 }
@@ -136,7 +136,7 @@ void binop_order(std::vector<int32_t>& xs) {
 //     binop_order([1])
 //     print("order:", xs)
 void main() {
-    ::tpyapp::part_order::slice_literal(::tpyapp::part_borrowed::Holder());
+    ::tpyapp::part_order::slice_literal(::tpy::as_mut_lvalue(::tpyapp::part_borrowed::Holder()));
     ::tpyapp::part_order::name_receiver(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::part_order::local_str_receiver(::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
     std::vector<int32_t> xs = {1};

@@ -9,12 +9,12 @@ namespace tpyapp::main {
 //     if isinstance(x, str):
 //         return len(x)
 //     return x[0]  # tpyc: ok
-int32_t scalar_elem(::tpy::Union<const std::vector<int32_t>*, const std::string*> x) {
-    if (std::holds_alternative<const std::string*>(x)) {
-        auto& __x = *std::get<const std::string*>(x);
+int32_t scalar_elem(::tpy::Union<std::vector<int32_t>*, std::string*> x) {
+    if (std::holds_alternative<std::string*>(x)) {
+        auto& __x = *std::get<std::string*>(x);
         return ::tpy::__len__(__x);
     }
-    auto& __x = *std::get<const std::vector<int32_t>*>(x);
+    auto& __x = *std::get<std::vector<int32_t>*>(x);
     return ::tpy::__getitem__(__x, 0);
 }
 
@@ -23,12 +23,12 @@ int32_t scalar_elem(::tpy::Union<const std::vector<int32_t>*, const std::string*
 //     if isinstance(x, str):
 //         return len(x)
 //     return x["k"]  # tpyc: ok
-int32_t dict_elem(::tpy::Union<const ::tpy::ordered_map<std::string, int32_t>*, const std::string*> x) {
-    if (std::holds_alternative<const std::string*>(x)) {
-        auto& __x = *std::get<const std::string*>(x);
+int32_t dict_elem(::tpy::Union<::tpy::ordered_map<std::string, int32_t>*, std::string*> x) {
+    if (std::holds_alternative<std::string*>(x)) {
+        auto& __x = *std::get<std::string*>(x);
         return ::tpy::__len__(__x);
     }
-    auto& __x = *std::get<const ::tpy::ordered_map<std::string, int32_t>*>(x);
+    auto& __x = *std::get<::tpy::ordered_map<std::string, int32_t>*>(x);
     return ::tpy::__getitem__(__x, "k");
 }
 
@@ -38,12 +38,12 @@ int32_t dict_elem(::tpy::Union<const ::tpy::ordered_map<std::string, int32_t>*, 
 //         return "n"
 //     s = x[0]  # tpyc: ok
 //     return s
-std::string str_elem(::tpy::Union<const int32_t*, const std::vector<std::string>*> x) {
-    if (std::holds_alternative<const int32_t*>(x)) {
-        auto& __x = *std::get<const int32_t*>(x);
+std::string str_elem(::tpy::Union<int32_t*, std::vector<std::string>*> x) {
+    if (std::holds_alternative<int32_t*>(x)) {
+        auto& __x = *std::get<int32_t*>(x);
         return "n";
     }
-    auto& __x = *std::get<const std::vector<std::string>*>(x);
+    auto& __x = *std::get<std::vector<std::string>*>(x);
     std::string s = ::tpy::__getitem__(__x, 0);
     return s;
 }
@@ -85,12 +85,12 @@ void nested_elem(::tpy::Union<std::vector<std::vector<int32_t>>*, std::string*> 
 //     if isinstance(x, str):
 //         return 0
 //     return sum([x[i] * 2 for i in range(2)])  # tpyc: ok
-int32_t doubled(::tpy::Union<const std::vector<int32_t>*, const std::string*> x) {
-    if (std::holds_alternative<const std::string*>(x)) {
-        auto& __x = *std::get<const std::string*>(x);
+int32_t doubled(::tpy::Union<std::vector<int32_t>*, std::string*> x) {
+    if (std::holds_alternative<std::string*>(x)) {
+        auto& __x = *std::get<std::string*>(x);
         return 0;
     }
-    auto& __x = *std::get<const std::vector<int32_t>*>(x);
+    auto& __x = *std::get<std::vector<int32_t>*>(x);
     return ::tpy::builtin_sum<int32_t>(({
         std::vector<int32_t> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
@@ -111,21 +111,21 @@ int32_t doubled(::tpy::Union<const std::vector<int32_t>*, const std::string*> x)
 //     nested_elem(rows)
 //     print("nested", rows[0])
 //     print("comp", doubled(xs))
-void drive(const std::vector<int32_t>& xs, const std::vector<std::string>& ss, std::vector<Point>& pts, std::vector<std::vector<int32_t>>& rows, const ::tpy::ordered_map<std::string, int32_t>& d) {
-    std::cout << "scalar" << " " << ::tpyapp::main::scalar_elem(::tpy::Union<const std::vector<int32_t>*, const std::string*>{&(xs)}) << "\n" << ::tpy::check_signals;
-    std::cout << "dict" << " " << ::tpyapp::main::dict_elem(::tpy::Union<const ::tpy::ordered_map<std::string, int32_t>*, const std::string*>{&(d)}) << "\n" << ::tpy::check_signals;
-    std::cout << "str" << " " << ::tpyapp::main::str_elem(::tpy::Union<const int32_t*, const std::vector<std::string>*>{&(ss)}) << "\n" << ::tpy::check_signals;
+void drive(std::vector<int32_t>& xs, std::vector<std::string>& ss, std::vector<Point>& pts, std::vector<std::vector<int32_t>>& rows, ::tpy::ordered_map<std::string, int32_t>& d) {
+    std::cout << "scalar" << " " << ::tpyapp::main::scalar_elem(::tpy::Union<std::vector<int32_t>*, std::string*>{&(xs)}) << "\n" << ::tpy::check_signals;
+    std::cout << "dict" << " " << ::tpyapp::main::dict_elem(::tpy::Union<::tpy::ordered_map<std::string, int32_t>*, std::string*>{&(d)}) << "\n" << ::tpy::check_signals;
+    std::cout << "str" << " " << ::tpyapp::main::str_elem(::tpy::Union<int32_t*, std::vector<std::string>*>{&(ss)}) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::rec_elem(::tpy::Union<std::vector<Point>*, std::string*>{&(pts)});
     std::cout << "rec" << " " << ::tpy::__getitem__(pts, 0).n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::nested_elem(::tpy::Union<std::vector<std::vector<int32_t>>*, std::string*>{&(rows)});
     std::cout << "nested" << " " << ::tpy::ListPrinter(::tpy::__getitem__(rows, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << "comp" << " " << ::tpyapp::main::doubled(::tpy::Union<const std::vector<int32_t>*, const std::string*>{&(xs)}) << "\n" << ::tpy::check_signals;
+    std::cout << "comp" << " " << ::tpyapp::main::doubled(::tpy::Union<std::vector<int32_t>*, std::string*>{&(xs)}) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
 //     drive([7, 8], ["hi", "yo"], [Point(1), Point(2)], [[1, 2]], {"k": 3})
 void main() {
-    ::tpyapp::main::drive({7, 8}, {"hi", "yo"}, ::tpy::as_mut_lvalue(std::vector<Point>{Point(1), Point(2)}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), ::tpy::ordered_map<std::string, int32_t>({{"k", 3}}));
+    ::tpyapp::main::drive(::tpy::as_mut_lvalue(std::vector<int32_t>{7, 8}), ::tpy::as_mut_lvalue(std::vector<std::string>{"hi", "yo"}), ::tpy::as_mut_lvalue(std::vector<Point>{Point(1), Point(2)}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", 3}})));
 }
 
 // main()

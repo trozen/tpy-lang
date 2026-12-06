@@ -9,7 +9,7 @@ namespace tpyapp::main {
 // # empty list rather than an intact `val`.
 // def first_item(b: Box) -> int32:
 //     return b.items[0]
-int32_t first_item(const Box& b) {
+int32_t first_item(Box& b) {
     return ::tpy::__getitem__(b.items, 0);
 }
 

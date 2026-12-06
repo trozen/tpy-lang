@@ -29,10 +29,10 @@ void bump_all(std::vector<std::optional<Pic>>& patches) {
 //             print(tag, p.n)
 //         else:
 //             print(tag, "none")
-void show(std::string_view tag, const std::vector<std::optional<Pic>>& patches) {
+void show(std::string_view tag, std::vector<std::optional<Pic>>& patches) {
     int32_t __stop_0 = ::tpy::__len__(patches);
     for (int32_t i = 0; i < __stop_0; ++i) {
-        const Pic* p = ::tpy::optional_to_ptr(patches[static_cast<std::size_t>(i)]);
+        Pic* p = ::tpy::optional_to_ptr(patches[static_cast<std::size_t>(i)]);
         if ((p != nullptr)) {
             std::cout << tag << " " << p->n << "\n" << ::tpy::check_signals;
         } else {
@@ -69,7 +69,7 @@ int32_t take_opt_own(std::optional<Pic> p) {
 //         patches.append(patch)  # tpyc: ok
 //     bump_all(patches)
 //     show("append_try_reassigned", patches)
-void append_try_reassigned(const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d) {
+void append_try_reassigned(::tpy::ordered_map<::tpy::Bytes, int32_t>& d) {
     std::vector<std::optional<Pic>> patches = std::vector<std::optional<Pic>>{};
     std::optional<Pic> __slot_1;
     auto __obj_0 = {::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("b", 1)};
@@ -304,7 +304,7 @@ __coro_async_body async_body(bool c) {
 //     asyncio.run(async_body(True))
 //     asyncio.run(async_body(False))
 void main() {
-    ::tpyapp::main::append_try_reassigned(::tpy::ordered_map<::tpy::Bytes, int32_t>({{::tpy::bytes_literal_owned("a", 1), 1}}));
+    ::tpyapp::main::append_try_reassigned(::tpy::as_mut_lvalue(::tpy::ordered_map<::tpy::Bytes, int32_t>({{::tpy::bytes_literal_owned("a", 1), 1}})));
     ::tpyapp::main::append_branch_reassigned(true);
     ::tpyapp::main::append_branch_reassigned(false);
     ::tpyapp::main::append_none_declared();

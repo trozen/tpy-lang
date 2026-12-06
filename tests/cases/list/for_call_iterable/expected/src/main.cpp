@@ -24,7 +24,7 @@ std::vector<Cell>& get_cells(std::vector<Cell>& cells) {
 
 // def view(items: list[int32]) -> readonly[list[int32]]:
 //     return items
-const std::vector<int32_t>& view(const std::vector<int32_t>& items) {
+const std::vector<int32_t>& view(std::vector<int32_t>& items) {
     return items;
 }
 
@@ -72,7 +72,7 @@ void bump(std::vector<Cell>& cells) {
 //     for y in view(items):
 //         s += y
 //     return s
-int32_t readonly_sum(const std::vector<int32_t>& items) {
+int32_t readonly_sum(std::vector<int32_t>& items) {
     int32_t s = 0;
     auto& __obj_0 = ::tpyapp::main::view(items);
     auto __beg_0 = __obj_0.begin();
@@ -95,7 +95,7 @@ void main() {
     std::vector<Cell> cells = {Cell(1), Cell(2)};
     ::tpyapp::main::bump(cells);
     std::cout << ::tpy::__getitem__(cells, 0).v << " " << ::tpy::__getitem__(cells, 1).v << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::readonly_sum({7, 8}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::readonly_sum(::tpy::as_mut_lvalue(std::vector<int32_t>{7, 8})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

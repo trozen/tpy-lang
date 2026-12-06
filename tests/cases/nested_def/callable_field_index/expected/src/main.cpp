@@ -52,7 +52,7 @@ int32_t arg(std::vector<int32_t>& events) {
 
 
 // def generate(app: App) -> Iterator[int32]:
-__gen_generate generate(const App& app) {
+__gen_generate generate(App& app) {
     return __gen_generate(app);
 }
 
@@ -74,7 +74,7 @@ __gen_generate generate(const App& app) {
 
 
 // async def async_read(app: App) -> int32:
-__coro_async_read async_read(const App& app) {
+__coro_async_read async_read(App& app) {
     return __coro_async_read(app);
 }
 
@@ -97,7 +97,7 @@ __coro_async_read async_read(const App& app) {
 //         # Ordinary methods use the shared argument invalidation as well.
 //         print("method-after", values[i])  # tpyc: bounds_checked(values)
 //         break
-void mutate_then_read(const App& app, std::vector<int32_t>& values) {
+void mutate_then_read(App& app, std::vector<int32_t>& values) {
     int32_t __stop_0 = ::tpy::__len__(values);
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::cout << "bounds-before" << " " << values[static_cast<std::size_t>(i)] << "\n" << ::tpy::check_signals;
@@ -124,7 +124,7 @@ void mutate_then_read(const App& app, std::vector<int32_t>& values) {
 // @error_return(Failure)
 // def error_return_read(app: App) -> int32:
 //     return app.commands["inc"](10)  # tpyc: ok
-std::expected<int32_t, Failure> error_return_read(const App& app) {
+std::expected<int32_t, Failure> error_return_read(App& app) {
     return (::tpy::__getitem__(app.commands, "inc"))(10);
 }
 

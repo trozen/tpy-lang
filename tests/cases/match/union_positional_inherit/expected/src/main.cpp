@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             print(a + b + c)
 //         case Other(v):
 //             print(v)
-void describe(::tpy::Union<const Child*, const Other*> s) {
+void describe(::tpy::Union<Child*, Other*> s) {
     auto& __match_subject_1 = s;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -38,10 +38,10 @@ void describe(::tpy::Union<const Child*, const Other*> s) {
 void main() {
     ::tpy::Union<::tpyapp::main::Child, ::tpyapp::main::Other> __slot_1 = Child(1.0, 2.0, 3.0);
     ::tpy::Union<Child*, Other*> obj = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Child*, ::tpyapp::main::Other*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Child*, const ::tpyapp::main::Other*>, ::tpy::uc::pass_all>(obj));
+    ::tpyapp::main::describe(obj);
     ::tpy::Union<::tpyapp::main::Child, ::tpyapp::main::Other> __slot_2 = Other(9.0);
     ::tpy::Union<Child*, Other*> o = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Child*, ::tpyapp::main::Other*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Child*, const ::tpyapp::main::Other*>, ::tpy::uc::pass_all>(o));
+    ::tpyapp::main::describe(o);
 }
 
 // # positional patterns on inherited @dataclass (parent + own fields)

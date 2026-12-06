@@ -35,7 +35,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r = *__beg_0;
+        auto&& r = *__beg_0;
         std::cout << r.val << "\n" << ::tpy::check_signals;
     }
     ::tpy::ordered_map<std::string, Resource> d = ::tpy::dict_construct<std::string, Resource>(::tpy::builtin_map<::tpy::own_arg<std::tuple<std::string, Resource>>>(make_pair, vals));

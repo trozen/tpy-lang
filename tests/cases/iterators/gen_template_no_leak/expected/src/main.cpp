@@ -13,7 +13,7 @@ bool is_small(int32_t n) {
 
 
 // def tag(it: list[int32]) -> Iterator[int32]:
-__gen_tag tag(const std::vector<int32_t>& it) {
+__gen_tag tag(std::vector<int32_t>& it) {
     return __gen_tag(it);
 }
 
@@ -61,7 +61,7 @@ void main() {
     }
     std::cout << "--" << "\n" << ::tpy::check_signals;
     {
-        std::vector<int32_t> __tmp_2 = {4, 5};
+        std::vector<int32_t> __tmp_2 = std::vector<int32_t>{4, 5};
         auto __src_4 = ::tpyapp::main::tag(__tmp_2);
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {

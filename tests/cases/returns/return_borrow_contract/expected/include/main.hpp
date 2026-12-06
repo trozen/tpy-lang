@@ -48,7 +48,7 @@ struct Container {
     Container();
 
     // def add(self, p: Point) -> None:
-    void add(const Point& p);
+    void add(Point& p);
 
     // def first(self) -> Point:
     Point& first();
@@ -74,7 +74,7 @@ inline Container::Container() : _items(std::vector<Point>{}) {}
 
 // def add(self, p: Point) -> None:
 //     self._items.append(p)
-inline void Container::add(const Point& p) {
+inline void Container::add(Point& p) {
     Point __tmp_1 = p;
     this->_items.push_back(std::move(__tmp_1));
 }

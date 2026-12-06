@@ -41,7 +41,7 @@ struct WRef {
 
     // def __init__(self, target: Widget) -> None:
     WRef() = default;
-    explicit WRef(const ::x::Widget& target);
+    explicit WRef(::x::Widget& target);
 
     // @auto_readonly
     // def __deref__(self) -> Widget:
@@ -92,7 +92,7 @@ inline A::A(int32_t n) : n(n) {}
 
 // def __init__(self, target: Widget) -> None:
 //     self._target = copy(target)
-inline WRef::WRef(const ::x::Widget& target) : _target(target) {}
+inline WRef::WRef(::x::Widget& target) : _target(target) {}
 
 // @auto_readonly
 // def __deref__(self) -> Widget:

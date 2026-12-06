@@ -198,14 +198,14 @@ __coro_gather_helper gather_helper() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             if ((r.exception.has_value())) {
                 {
                     try {
                         (*r.exception).__deref__().__raise__();
                     } catch (const ::tpy::CancelledError&) {
                         std::cout << "entry: cancelled" << "\n" << ::tpy::check_signals;
-                    } catch (const ::tpy::BaseException& __exc_e) {
+                    } catch (::tpy::BaseException& __exc_e) {
                         std::cout << "entry: unexpected" << " " << __exc_e.message << "\n" << ::tpy::check_signals;
                     }
                 }

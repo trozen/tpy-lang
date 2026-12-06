@@ -48,7 +48,7 @@ struct NumberRange {
     explicit NumberRange(int32_t start, int32_t limit);
 
     // def __iter__(self) -> Own[RangeIter]:
-    RangeIter __iter__() const;
+    RangeIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.NumberRange";
 };
 
@@ -89,7 +89,7 @@ inline NumberRange::NumberRange(int32_t start, int32_t limit)
 
 // def __iter__(self) -> Own[RangeIter]:
 //     return RangeIter(self.start, self.limit)
-inline RangeIter NumberRange::__iter__() const {
+inline RangeIter NumberRange::__iter__() {
     return RangeIter(this->start, this->limit);
 }
 void __tpy_init();

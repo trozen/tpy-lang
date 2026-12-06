@@ -153,10 +153,10 @@ struct Ctx {
     Ctx();
 
     // def __enter__(self) -> Own[P]:
-    P __enter__() const;
+    P __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -177,7 +177,7 @@ struct LentCtx {
     P& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.LentCtx";
 };
 
@@ -198,7 +198,7 @@ struct RoCtx {
     const P& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb);
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.RoCtx";
 };
 
@@ -221,7 +221,7 @@ struct GCtx {
     ::tpy::val_or_ref_t<T> __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GCtx";
 };
 
@@ -244,7 +244,7 @@ struct Res {
     Res& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb);
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -288,7 +288,7 @@ struct ClCtx {
     Cl& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ClCtx";
 };
 
@@ -1496,13 +1496,13 @@ inline Ctx::Ctx() {
 
 // def __enter__(self) -> Own[P]:
 //     return P(1)
-inline P Ctx::__enter__() const {
+inline P Ctx::__enter__() {
     return P(1);
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -1517,7 +1517,7 @@ inline P& LentCtx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void LentCtx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void LentCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -1532,7 +1532,7 @@ inline const P& RoCtx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     self.p.n += 10
-inline void RoCtx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) {
+inline void RoCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     this->p.n = ::tpy::add_check<int32_t>(this->p.n, 10);
 }
 
@@ -1548,7 +1548,7 @@ inline Res& Res::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     self.n[0] = -self.n[0]
-inline void Res::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) {
+inline void Res::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     ::tpy::__setitem__(this->n, 0, ::tpy::neg_check<int32_t>(::tpy::__getitem__(this->n, 0)));
 }
 
@@ -1574,7 +1574,7 @@ inline Cl& ClCtx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void ClCtx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void ClCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, v: Own[T]) -> None:
@@ -1592,7 +1592,7 @@ inline ::tpy::val_or_ref_t<T> GCtx<T>::__enter__() {
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
 template<typename T>
-inline void GCtx<T>::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void GCtx<T>::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 void __tpy_init();

@@ -31,7 +31,7 @@ struct Box {
     Box() = default;
     explicit Box(const ::tpy::BigInt& a, const ::tpy::BigInt& b, const ::tpy::BigInt& c);
 
-    __gen_Box_vals vals() const;
+    __gen_Box_vals vals();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -43,7 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // def vals(self) -> Iterator[int]:
 struct __gen_Box_vals : public ::tpy::next_iter_mixin<__gen_Box_vals, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -53,7 +53,7 @@ struct __gen_Box_vals : public ::tpy::next_iter_mixin<__gen_Box_vals, ::tpy::Big
         S_DONE = 4,
     };
 
-    __gen_Box_vals(const Box& __self)
+    __gen_Box_vals(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -65,7 +65,7 @@ struct __gen_Box_vals : public ::tpy::next_iter_mixin<__gen_Box_vals, ::tpy::Big
     }
 };
 
-inline __gen_Box_vals Box::vals() const {
+inline __gen_Box_vals Box::vals() {
     return __gen_Box_vals(*this);
 }
 

@@ -48,28 +48,28 @@ struct __gen_Rows_walk_count;
 struct __gen_Rows_walk_plain;
 
 // def items(xs: list[int32]) -> Iterator[int32]:
-__gen_items items(const std::vector<int32_t>& xs);
+__gen_items items(std::vector<int32_t>& xs);
 // def mutating(xs: list[int32]) -> Iterator[int32]:
 __gen_mutating mutating(std::vector<int32_t>& xs);
 // def plain_items(xs: list[int32]) -> Iterator[int32]:
-__gen_plain_items plain_items(const std::vector<int32_t>& xs);
+__gen_plain_items plain_items(std::vector<int32_t>& xs);
 // def cells() -> Iterator[Cell]:
 __gen_cells cells();
 // def cell_gen(c: Cell) -> Iterator[int32]:
-__gen_cell_gen cell_gen(const Cell& c);
+__gen_cell_gen cell_gen(Cell& c);
 // def holding(xs: list[int32]) -> Iterator[int32]:
-__gen_holding holding(const std::vector<int32_t>& xs);
+__gen_holding holding(std::vector<int32_t>& xs);
 // def watched(xs: list[int32], done: list[int32]) -> Iterator[int32]:
-__gen_watched watched(const std::vector<int32_t>& xs, std::vector<int32_t>& done);
+__gen_watched watched(std::vector<int32_t>& xs, std::vector<int32_t>& done);
 // def first(g: Iterator[int32]) -> int32:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 int32_t first(T_g&& g);
 // def cell_items(xs: list[Cell], log: list[int32]) -> Iterator[int32]:
-__gen_cell_items cell_items(const std::vector<Cell>& xs, std::vector<int32_t>& log);
+__gen_cell_items cell_items(std::vector<Cell>& xs, std::vector<int32_t>& log);
 // def plain_branch(c: bool, xs: list[int32]) -> None:
-void plain_branch(bool c, const std::vector<int32_t>& xs);
+void plain_branch(bool c, std::vector<int32_t>& xs);
 // def plain_branch_param(c: bool, xs: list[int32]) -> None:
-void plain_branch_param(bool c, const std::vector<int32_t>& xs);
+void plain_branch_param(bool c, std::vector<int32_t>& xs);
 // def plain_with() -> None:
 void plain_with();
 // def plain_with_exit() -> None:
@@ -81,11 +81,11 @@ void plain_finally(std::vector<int32_t>& xs);
 // def plain_block_then_grow(k: bool, log: list[int32]) -> None:
 void plain_block_then_grow(bool k, std::vector<int32_t>& log);
 // def plain_refill(rows: list[list[int32]]) -> None:
-void plain_refill(const std::vector<std::vector<int32_t>>& rows);
+void plain_refill(std::vector<std::vector<int32_t>>& rows);
 // def plain_refill_del(rows: list[list[int32]]) -> None:
-void plain_refill_del(const std::vector<std::vector<int32_t>>& rows);
+void plain_refill_del(std::vector<std::vector<int32_t>>& rows);
 // def plain_param_after_loop(xs: list[int32]) -> None:
-void plain_param_after_loop(const std::vector<int32_t>& xs);
+void plain_param_after_loop(std::vector<int32_t>& xs);
 // def spans(xs: Span[readonly[int32]]) -> Iterator[int32]:
 __gen_spans spans(std::span<const int32_t> xs);
 // def gen_span_arg() -> Iterator[int32]:
@@ -93,37 +93,37 @@ __gen_gen_span_arg gen_span_arg();
 // def plain_loop_var() -> None:
 void plain_loop_var();
 // def plain_alias(xs: list[int32]) -> None:
-void plain_alias(const std::vector<int32_t>& xs);
+void plain_alias(std::vector<int32_t>& xs);
 // def plain_del(xs: list[int32]) -> None:
 void plain_del(std::vector<int32_t>& xs);
 // def plain_abandon(rows: list[list[int32]]) -> None:
-void plain_abandon(const std::vector<std::vector<int32_t>>& rows);
+void plain_abandon(std::vector<std::vector<int32_t>>& rows);
 // def plain_refill_holder(rows: list[list[int32]]) -> None:
-void plain_refill_holder(const std::vector<std::vector<int32_t>>& rows);
+void plain_refill_holder(std::vector<std::vector<int32_t>>& rows);
 // def gen_branch(c: bool, xs: list[int32]) -> Iterator[int32]:
-__gen_gen_branch gen_branch(bool c, const std::vector<int32_t>& xs);
+__gen_gen_branch gen_branch(bool c, std::vector<int32_t>& xs);
 // def gen_finally(xs: list[int32]) -> Iterator[int32]:
 __gen_gen_finally gen_finally(std::vector<int32_t>& xs);
 // def gen_rows(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_gen_rows gen_rows(const std::vector<std::vector<int32_t>>& rows);
+__gen_gen_rows gen_rows(std::vector<std::vector<int32_t>>& rows);
 // def gen_refill_del(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_gen_refill_del gen_refill_del(const std::vector<std::vector<int32_t>>& rows);
+__gen_gen_refill_del gen_refill_del(std::vector<std::vector<int32_t>>& rows);
 // def gen_loop_var_del() -> Iterator[int32]:
 __gen_gen_loop_var_del gen_loop_var_del();
 // def gen_rebuild(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_rebuild gen_rebuild(const std::vector<int32_t>& xs);
+__gen_gen_rebuild gen_rebuild(std::vector<int32_t>& xs);
 // def gen_with_scalar_exit() -> Iterator[int32]:
 __gen_gen_with_scalar_exit gen_with_scalar_exit();
 // def gen_user_read(xs: list[int32], t: Lookup) -> Iterator[int32]:
-__gen_gen_user_read gen_user_read(const std::vector<int32_t>& xs, const Lookup& t);
+__gen_gen_user_read gen_user_read(std::vector<int32_t>& xs, Lookup& t);
 // def gen_del(xs: list[int32]) -> Iterator[int32]:
 __gen_gen_del gen_del(std::vector<int32_t>& xs);
 // async def work(xs: list[int32]) -> int32:
-__coro_work work(const std::vector<int32_t>& xs);
+__coro_work work(std::vector<int32_t>& xs);
 // async def async_loop(rows: list[list[int32]]) -> None:
-__coro_async_loop async_loop(const std::vector<std::vector<int32_t>>& rows);
+__coro_async_loop async_loop(std::vector<std::vector<int32_t>>& rows);
 // async def async_gen_refill(rows: list[list[int32]]) -> None:
-__coro_async_gen_refill async_gen_refill(const std::vector<std::vector<int32_t>>& rows);
+__coro_async_gen_refill async_gen_refill(std::vector<std::vector<int32_t>>& rows);
 // def drive(tag: str, g: Iterator[int32]) -> None:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 void drive(std::string_view tag, T_g&& g);
@@ -139,13 +139,13 @@ void run_gen_finally();
 // def abandon_gen_finally() -> None:
 void abandon_gen_finally();
 // def run_gen_rows(rows: list[list[int32]]) -> None:
-void run_gen_rows(const std::vector<std::vector<int32_t>>& rows);
+void run_gen_rows(std::vector<std::vector<int32_t>>& rows);
 // def abandon_gen_rows(rows: list[list[int32]]) -> None:
-void abandon_gen_rows(const std::vector<std::vector<int32_t>>& rows);
+void abandon_gen_rows(std::vector<std::vector<int32_t>>& rows);
 // def run_gen_refill_del(rows: list[list[int32]]) -> None:
-void run_gen_refill_del(const std::vector<std::vector<int32_t>>& rows);
+void run_gen_refill_del(std::vector<std::vector<int32_t>>& rows);
 // def abandon_gen_refill_del(rows: list[list[int32]]) -> None:
-void abandon_gen_refill_del(const std::vector<std::vector<int32_t>>& rows);
+void abandon_gen_refill_del(std::vector<std::vector<int32_t>>& rows);
 // def run_gen_loop_var_del() -> None:
 void run_gen_loop_var_del();
 // def abandon_gen_loop_var_del() -> None:
@@ -169,7 +169,7 @@ void abandon_method(Rows& r);
 // def run_method_count(r: Rows) -> None:
 void run_method_count(Rows& r);
 // def run_method_plain(r: Rows) -> None:
-void run_method_plain(const Rows& r);
+void run_method_plain(Rows& r);
 // def main() -> None:
 void main();
 
@@ -198,7 +198,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -219,7 +219,7 @@ struct Refill {
     Refill& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Refill";
 };
 
@@ -242,7 +242,7 @@ struct Tally {
     Tally& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
@@ -310,11 +310,11 @@ struct Rows {
 
     __gen_Rows_walk walk();
 
-    __gen_Rows_first_row first_row() const;
+    __gen_Rows_first_row first_row();
 
     __gen_Rows_walk_count walk_count();
 
-    __gen_Rows_walk_plain walk_plain() const;
+    __gen_Rows_walk_plain walk_plain();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rows";
 };
 
@@ -327,7 +327,7 @@ inline std::ostream& operator<<(std::ostream& os, const Rows& obj) {
 struct __coro_work {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -337,7 +337,7 @@ struct __coro_work {
         S_DONE = 3,
     };
 
-    __coro_work(const std::vector<int32_t>& xs)
+    __coro_work(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -370,7 +370,7 @@ struct __coro_work {
 struct __coro_async_loop {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
     ::tpy::frame_slot<std::vector<int32_t>> xs;
@@ -386,7 +386,7 @@ struct __coro_async_loop {
         S_DONE = 3,
     };
 
-    __coro_async_loop(const std::vector<std::vector<int32_t>>& rows)
+    __coro_async_loop(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           __cancel_pending(false),
           rows(rows) {}
@@ -402,7 +402,7 @@ struct __coro_async_loop {
 // def items(xs: list[int32]) -> Iterator[int32]:
 struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -417,7 +417,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_items(const std::vector<int32_t>& xs)
+    __gen_items(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -449,7 +449,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 struct __coro_async_gen_refill {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
     ::tpy::frame_slot<std::vector<int32_t>> xs;
@@ -465,7 +465,7 @@ struct __coro_async_gen_refill {
         S_DONE = 3,
     };
 
-    __coro_async_gen_refill(const std::vector<std::vector<int32_t>>& rows)
+    __coro_async_gen_refill(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           __cancel_pending(false),
           rows(rows) {}
@@ -524,7 +524,7 @@ struct __gen_mutating : public ::tpy::next_iter_mixin<__gen_mutating, int32_t> {
 // def plain_items(xs: list[int32]) -> Iterator[int32]:
 struct __gen_plain_items : public ::tpy::next_iter_mixin<__gen_plain_items, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -537,7 +537,7 @@ struct __gen_plain_items : public ::tpy::next_iter_mixin<__gen_plain_items, int3
         S_DONE = 3,
     };
 
-    __gen_plain_items(const std::vector<int32_t>& xs)
+    __gen_plain_items(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -576,7 +576,7 @@ struct __gen_cells : public ::tpy::next_iter_mixin<__gen_cells, ::tpy::val_or_re
 // def cell_gen(c: Cell) -> Iterator[int32]:
 struct __gen_cell_gen : public ::tpy::next_iter_mixin<__gen_cell_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Cell& c;
+    Cell& c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -587,7 +587,7 @@ struct __gen_cell_gen : public ::tpy::next_iter_mixin<__gen_cell_gen, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_cell_gen(const Cell& c)
+    __gen_cell_gen(Cell& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -619,7 +619,7 @@ struct __gen_cell_gen : public ::tpy::next_iter_mixin<__gen_cell_gen, int32_t> {
 // def holding(xs: list[int32]) -> Iterator[int32]:
 struct __gen_holding : public ::tpy::next_iter_mixin<__gen_holding, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     ::tpy::frame_slot<Noisy> n;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -633,7 +633,7 @@ struct __gen_holding : public ::tpy::next_iter_mixin<__gen_holding, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_holding(const std::vector<int32_t>& xs)
+    __gen_holding(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -648,7 +648,7 @@ struct __gen_holding : public ::tpy::next_iter_mixin<__gen_holding, int32_t> {
 // def watched(xs: list[int32], done: list[int32]) -> Iterator[int32]:
 struct __gen_watched : public ::tpy::next_iter_mixin<__gen_watched, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::vector<int32_t>& done;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -664,7 +664,7 @@ struct __gen_watched : public ::tpy::next_iter_mixin<__gen_watched, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_watched(const std::vector<int32_t>& xs, std::vector<int32_t>& done)
+    __gen_watched(std::vector<int32_t>& xs, std::vector<int32_t>& done)
         : __state(S_INITIAL),
           xs(xs),
           done(done) {}
@@ -696,7 +696,7 @@ struct __gen_watched : public ::tpy::next_iter_mixin<__gen_watched, int32_t> {
 // def cell_items(xs: list[Cell], log: list[int32]) -> Iterator[int32]:
 struct __gen_cell_items : public ::tpy::next_iter_mixin<__gen_cell_items, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& xs;
+    std::vector<Cell>& xs;
     std::vector<int32_t>& log;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
@@ -712,7 +712,7 @@ struct __gen_cell_items : public ::tpy::next_iter_mixin<__gen_cell_items, int32_
         S_DONE = 5,
     };
 
-    __gen_cell_items(const std::vector<Cell>& xs, std::vector<int32_t>& log)
+    __gen_cell_items(std::vector<Cell>& xs, std::vector<int32_t>& log)
         : __state(S_INITIAL),
           xs(xs),
           log(log) {}
@@ -799,7 +799,7 @@ struct __gen_gen_span_arg : public ::tpy::next_iter_mixin<__gen_gen_span_arg, in
 struct __gen_gen_branch : public ::tpy::next_iter_mixin<__gen_gen_branch, int32_t> {
     ::tpy::frame_state __state;
     bool c;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     ::tpy::frame_slot<std::vector<int32_t>> ys;
     __gen_items* g = nullptr;
     std::optional<__gen_items> __ptr_slot_f0;
@@ -815,7 +815,7 @@ struct __gen_gen_branch : public ::tpy::next_iter_mixin<__gen_gen_branch, int32_
         S_DONE = 3,
     };
 
-    __gen_gen_branch(bool c_, const std::vector<int32_t>& xs)
+    __gen_gen_branch(bool c_, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           c(std::move(c_)),
           xs(xs) {}
@@ -857,7 +857,7 @@ struct __gen_gen_finally : public ::tpy::next_iter_mixin<__gen_gen_finally, int3
 // def gen_rows(rows: list[list[int32]]) -> Iterator[int32]:
 struct __gen_gen_rows : public ::tpy::next_iter_mixin<__gen_gen_rows, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -872,7 +872,7 @@ struct __gen_gen_rows : public ::tpy::next_iter_mixin<__gen_gen_rows, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen_rows(const std::vector<std::vector<int32_t>>& rows)
+    __gen_gen_rows(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -887,7 +887,7 @@ struct __gen_gen_rows : public ::tpy::next_iter_mixin<__gen_gen_rows, int32_t> {
 // def gen_refill_del(rows: list[list[int32]]) -> Iterator[int32]:
 struct __gen_gen_refill_del : public ::tpy::next_iter_mixin<__gen_gen_refill_del, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     int32_t v;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -906,7 +906,7 @@ struct __gen_gen_refill_del : public ::tpy::next_iter_mixin<__gen_gen_refill_del
         S_DONE = 4,
     };
 
-    __gen_gen_refill_del(const std::vector<std::vector<int32_t>>& rows)
+    __gen_gen_refill_del(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -947,7 +947,7 @@ struct __gen_gen_loop_var_del : public ::tpy::next_iter_mixin<__gen_gen_loop_var
 // def gen_rebuild(xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen_rebuild : public ::tpy::next_iter_mixin<__gen_gen_rebuild, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     ::tpy::frame_slot<std::vector<int32_t>> done;
     ::tpy::frame_slot<__gen_watched> g;
 
@@ -958,7 +958,7 @@ struct __gen_gen_rebuild : public ::tpy::next_iter_mixin<__gen_gen_rebuild, int3
         S_DONE = 3,
     };
 
-    __gen_gen_rebuild(const std::vector<int32_t>& xs)
+    __gen_gen_rebuild(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -1015,8 +1015,8 @@ struct __gen_gen_with_scalar_exit : public ::tpy::next_iter_mixin<__gen_gen_with
 // def gen_user_read(xs: list[int32], t: Lookup) -> Iterator[int32]:
 struct __gen_gen_user_read : public ::tpy::next_iter_mixin<__gen_gen_user_read, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
-    const Lookup& t;
+    std::vector<int32_t>& xs;
+    Lookup& t;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -1031,7 +1031,7 @@ struct __gen_gen_user_read : public ::tpy::next_iter_mixin<__gen_gen_user_read, 
         S_DONE = 5,
     };
 
-    __gen_gen_user_read(const std::vector<int32_t>& xs, const Lookup& t)
+    __gen_gen_user_read(std::vector<int32_t>& xs, Lookup& t)
         : __state(S_INITIAL),
           xs(xs),
           t(t) {}
@@ -1109,7 +1109,7 @@ inline __gen_Rows_walk Rows::walk() {
 // def first_row(self) -> Iterator[int32]:
 struct __gen_Rows_first_row : public ::tpy::next_iter_mixin<__gen_Rows_first_row, int32_t> {
     ::tpy::frame_state __state;
-    const Rows& __self;
+    Rows& __self;
     int32_t x;
     using __for_src_0_t = decltype((::tpy::__getitem__(__self.rows, 0)));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1122,7 +1122,7 @@ struct __gen_Rows_first_row : public ::tpy::next_iter_mixin<__gen_Rows_first_row
         S_DONE = 3,
     };
 
-    __gen_Rows_first_row(const Rows& __self)
+    __gen_Rows_first_row(Rows& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1134,7 +1134,7 @@ struct __gen_Rows_first_row : public ::tpy::next_iter_mixin<__gen_Rows_first_row
     }
 };
 
-inline __gen_Rows_first_row Rows::first_row() const {
+inline __gen_Rows_first_row Rows::first_row() {
     return __gen_Rows_first_row(*this);
 }
 
@@ -1177,7 +1177,7 @@ inline __gen_Rows_walk_count Rows::walk_count() {
 // def walk_plain(self) -> Iterator[int32]:
 struct __gen_Rows_walk_plain : public ::tpy::next_iter_mixin<__gen_Rows_walk_plain, int32_t> {
     ::tpy::frame_state __state;
-    const Rows& __self;
+    Rows& __self;
     int32_t v;
     using __for_src_0_t = decltype((__self.rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -1196,7 +1196,7 @@ struct __gen_Rows_walk_plain : public ::tpy::next_iter_mixin<__gen_Rows_walk_pla
         S_DONE = 4,
     };
 
-    __gen_Rows_walk_plain(const Rows& __self)
+    __gen_Rows_walk_plain(Rows& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1208,7 +1208,7 @@ struct __gen_Rows_walk_plain : public ::tpy::next_iter_mixin<__gen_Rows_walk_pla
     }
 };
 
-inline __gen_Rows_walk_plain Rows::walk_plain() const {
+inline __gen_Rows_walk_plain Rows::walk_plain() {
     return __gen_Rows_walk_plain(*this);
 }
 
@@ -1227,7 +1227,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("ctx exit")
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "ctx exit" << "\n" << ::tpy::check_signals;
 }
 
@@ -1243,7 +1243,7 @@ inline Refill& Refill::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.xs = [7, 8]
-inline void Refill::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Refill::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->xs = {7, 8};
 }
 
@@ -1263,7 +1263,7 @@ inline Tally& Tally::__enter__() {
 // def __exit__(self, et, ev, tb) -> None:
 //     self.n += 1
 //     print("tally exit", self.n)
-inline void Tally::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Tally::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->n = ::tpy::add_check<int32_t>(this->n, 1);
     std::cout << "tally exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }

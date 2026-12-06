@@ -13,7 +13,7 @@ struct Conn;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def connect(**kwargs: Unpack[Options]) -> None:
-void connect(const Options& kwargs);
+void connect(Options& kwargs);
 // def keep(o: Own[Options]) -> Own[Options]:
 Options keep(Options&& o);
 // def used_after_own() -> None:
@@ -44,7 +44,7 @@ struct Conn {
     Conn() = default;
 
     // def connect(self, **kwargs: Unpack[Options]) -> None:
-    void connect(const Options& kwargs) const;
+    void connect(Options& kwargs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Conn";
 };
 
@@ -56,7 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Conn& obj) {
 
 // def connect(self, **kwargs: Unpack[Options]) -> None:
 //     print("method", kwargs["host"], kwargs["port"])
-inline void Conn::connect(const Options& kwargs) const {
+inline void Conn::connect(Options& kwargs) {
     std::cout << "method" << " " << kwargs.host << " " << kwargs.port << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

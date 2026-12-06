@@ -469,7 +469,7 @@ void sec_readonly() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& s = ::tpy::unwrap_ref(*__r_1);
+            auto&& s = ::tpy::unwrap_ref(*__r_1);
             h.buf.push_back(7);
             std::cout << "readonly" << " " << ::tpy::__len__(s) << "\n" << ::tpy::check_signals;
         }

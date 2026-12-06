@@ -8,8 +8,8 @@ namespace tpyapp::main {
 //     print(Pick(A(3)).val)
 //     print(Pick(B(4)).val)
 void main() {
-    std::cout << Pick(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(3))))}).val << "\n" << ::tpy::check_signals;
-    std::cout << Pick(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(4))))}).val << "\n" << ::tpy::check_signals;
+    std::cout << Pick(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(3))))}).val << "\n" << ::tpy::check_signals;
+    std::cout << Pick(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(4))))}).val << "\n" << ::tpy::check_signals;
 }
 
 // main()

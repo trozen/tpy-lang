@@ -30,23 +30,23 @@ void try_body(bool flag);
 // def match_arm(k: int32, flag: bool) -> None:  # tpyc: mir(uncovered /unsupported statement/)
 void match_arm(int32_t k, bool flag);
 // def r_held(q: Tok, flag: bool) -> Own[Tok]:  # tpyc: mir(conflict /store_escape/)
-::tpyapp::fixtures::Tok r_held(const ::tpyapp::fixtures::Tok& q, bool flag);
+::tpyapp::fixtures::Tok r_held(::tpyapp::fixtures::Tok& q, bool flag);
 // def r_lit(flag: bool) -> Own[Tok]:  # tpyc: mir(conflict /store_escape/)
 ::tpyapp::fixtures::Tok r_lit(bool flag);
 // def s_held(t: Tok, q: Tok, flag: bool) -> None:  # tpyc: mir(conflict /store_escape/)
-void s_held(::tpyapp::fixtures::Tok& t, const ::tpyapp::fixtures::Tok& q, bool flag);
+void s_held(::tpyapp::fixtures::Tok& t, ::tpyapp::fixtures::Tok& q, bool flag);
 // def two_returns(flag: bool) -> Own[Tok]:  # tpyc: mir(conflict /store_escape/)
 ::tpyapp::fixtures::Tok two_returns(bool flag);
 // def returned_maybe(c: str, flag: bool, q: Tok) -> Own[Tok]:
-::tpyapp::fixtures::Tok returned_maybe(std::string_view c, bool flag, const ::tpyapp::fixtures::Tok& q);
+::tpyapp::fixtures::Tok returned_maybe(std::string_view c, bool flag, ::tpyapp::fixtures::Tok& q);
 // def returned(c: str) -> Own[Tok]:
 ::tpyapp::fixtures::Tok returned(std::string_view c);
 // def through_param(t: Tok, xs: list[str]) -> int32:  # tpyc: mir(conflict /replacement/)
-int32_t through_param(const ::tpyapp::fixtures::Tok& t, std::vector<std::string>& xs);
+int32_t through_param(::tpyapp::fixtures::Tok& t, std::vector<std::string>& xs);
 // def dict_insert(d: dict[int32, int32]) -> int32:  # tpyc: mir(covered)
 int32_t dict_insert(::tpy::ordered_map<int32_t, int32_t>& d);
 // def drop_and_read(xs: list[P], h: Hv) -> bool:  # tpyc: mir_summary(opaque /summary retention/)
-bool drop_and_read(std::vector<::tpyapp::fixtures::P>& xs, const Hv& h);
+bool drop_and_read(std::vector<::tpyapp::fixtures::P>& xs, Hv& h);
 // def drop_and_read_call() -> None:  # tpyc: mir(uncovered /known summary/)
 void drop_and_read_call();
 // def replace_and_read(r: Rb) -> bool:  # tpyc: mir_summary(opaque /summary retention/)
@@ -56,7 +56,7 @@ void replace_and_read_call();
 // def one_object(h: Box, flag: bool) -> int32:  # tpyc: mir_summary(known)
 int32_t one_object(Box& h, bool flag);
 // def grow_keep(xs: list[P], p: P) -> int32:  # tpyc: mir_summary(known) mir(conflict /alias_obligation/)
-int32_t grow_keep(std::vector<::tpyapp::fixtures::P>& xs, const ::tpyapp::fixtures::P& p);
+int32_t grow_keep(std::vector<::tpyapp::fixtures::P>& xs, ::tpyapp::fixtures::P& p);
 // def summary_inverse_call() -> None:
 void summary_inverse_call();
 // def main() -> None:

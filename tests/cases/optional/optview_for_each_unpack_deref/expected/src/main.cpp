@@ -17,7 +17,7 @@ int32_t sink(std::optional<std::string_view> v) {
 //             n += len(ctype)  # the narrowed element deref
 //         n += sink(ctype)
 //     return n
-int32_t use(const std::vector<std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>>>& rows) {
+int32_t use(std::vector<std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>>>& rows) {
     int32_t n = 0;
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();

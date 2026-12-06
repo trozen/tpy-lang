@@ -21,7 +21,7 @@ struct __gen_gen;
 struct __coro_coro;
 
 // def show(label: str, h: Holder) -> None:
-void show(std::string_view label, const Holder& h);
+void show(std::string_view label, Holder& h);
 // def free_position() -> None:
 void free_position();
 // def method_position() -> None:

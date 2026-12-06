@@ -13,19 +13,19 @@ void bump(A& x) {
 // # return: a param's Ptr field, a call result, an element
 // def ret_field(m: M) -> A:
 //     return m._a  # tpyc: ok
-A& ret_field(const M& m) {
+A& ret_field(M& m) {
     return ::tpy::deref_check(m._a);
 }
 
 // def ret_call(m: M) -> A:
 //     return m.ptr()  # tpyc: ok
-A& ret_call(const M& m) {
+A& ret_call(M& m) {
     return ::tpy::deref_check(m.ptr());
 }
 
 // def ret_elem(ps: list[Ptr[A]]) -> A:
 //     return ps[0]  # tpyc: ok
-A& ret_elem(const std::vector<A*>& ps) {
+A& ret_elem(std::vector<A*>& ps) {
     return ::tpy::deref_check(::tpy::__getitem__(ps, 0));
 }
 
@@ -34,7 +34,7 @@ A& ret_elem(const std::vector<A*>& ps) {
 //     bump(m._a)  # tpyc: ok
 //     bump(m.ptr())  # tpyc: ok
 //     bump(ps[0])  # tpyc: ok
-void arg_sources(const M& m, const std::vector<A*>& ps) {
+void arg_sources(M& m, std::vector<A*>& ps) {
     ::tpyapp::main::bump(::tpy::deref_check(m._a));
     ::tpyapp::main::bump(::tpy::deref_check(m.ptr()));
     ::tpyapp::main::bump(::tpy::deref_check(::tpy::__getitem__(ps, 0)));
@@ -60,7 +60,7 @@ void arg_temp(A& a) {
 // def decl_field(m: M) -> None:
 //     x: A = m._a  # tpyc: ok
 //     x.n += 1
-void decl_field(const M& m) {
+void decl_field(M& m) {
     A& x = ::tpy::deref_check(m._a);
     x.n = ::tpy::add_check<int32_t>(x.n, 1);
 }
@@ -71,7 +71,7 @@ void decl_field(const M& m) {
 //     if flag:
 //         x = m2._a  # tpyc: ok
 //     x.n += 1
-void reseat_field(const M& m, const M& m2, bool flag) {
+void reseat_field(M& m, M& m2, bool flag) {
     A* x = &(::tpy::deref_check(m._a));
     if (flag) {
         x = &(::tpy::deref_check(m2._a));

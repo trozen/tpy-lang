@@ -21,7 +21,7 @@ int32_t side(std::string_view tag) {
 //     for x in xs:
 //         n += x
 //     return n
-int32_t total(::tpy::varargs<const int32_t> xs) {
+int32_t total(::tpy::varargs<int32_t> xs) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -53,7 +53,7 @@ void ctor(int32_t k) {
 //     print("slice", len(xs), xs[0], xs[1])
 void slice_bound(int32_t k) {
     std::vector<int32_t> xs = {10, 20, 30};
-    ::tpy::list_set_slice(xs, ::tpy::BasicSlice{(::tpy::sub_check<int32_t>(::tpyapp::main::skip([&k]() -> int32_t { std::array<const int32_t, 2> __tmp_1{k, ::tpyapp::main::side("slice")}; return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1)); }), 9)), std::nullopt}, std::vector<int32_t>{99});
+    ::tpy::list_set_slice(xs, ::tpy::BasicSlice{(::tpy::sub_check<int32_t>(::tpyapp::main::skip([&k]() -> int32_t { std::array<int32_t, 2> __tmp_1{k, ::tpyapp::main::side("slice")}; return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)); }), 9)), std::nullopt}, std::vector<int32_t>{99});
     std::cout << "slice" << " " << ::tpy::__len__(xs) << " " << ::tpy::__getitem__(xs, 0) << " " << ::tpy::__getitem__(xs, 1) << "\n" << ::tpy::check_signals;
 }
 
@@ -62,7 +62,7 @@ void slice_bound(int32_t k) {
 //     for x in make_list(lambda: total(k, side("for"))):  # tpyc: ok
 //         print("for", x)
 void for_head(int32_t k) {
-    auto __obj_0 = ::tpyapp::main::make_list([&k]() -> int32_t { std::array<const int32_t, 2> __tmp_1{k, ::tpyapp::main::side("for")}; return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1)); });
+    auto __obj_0 = ::tpyapp::main::make_list([&k]() -> int32_t { std::array<int32_t, 2> __tmp_1{k, ::tpyapp::main::side("for")}; return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)); });
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
@@ -152,8 +152,8 @@ std::array<int32_t, 3> from_array(std::array<int32_t, 3>&& xs) {
 void array_source(int32_t k) {
     auto __obj_0 = ::tpyapp::main::from_array(::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_1) -> int32_t {
         int32_t i = int32_t(__i_1);
-        std::array<const int32_t, 2> __tmp_1{i, k};
-        return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1));
+        std::array<int32_t, 2> __tmp_1{i, k};
+        return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1));
     }));
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -239,7 +239,7 @@ __coro_tick tick() {
         (void)std::move(__r1).value();
         __sub_1.reset();
         xs.emplace(std::vector<int32_t>{1, 2, 3});
-        ::tpy::list_set_slice((*xs), ::tpy::BasicSlice{(::tpy::sub_check<int32_t>(::tpyapp::main::skip([&k = k]() -> int32_t { std::array<const int32_t, 2> __tmp_2{k, ::tpyapp::main::side("async slice")}; return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_2)); }), 13)), std::nullopt}, std::vector<int32_t>{9});
+        ::tpy::list_set_slice((*xs), ::tpy::BasicSlice{(::tpy::sub_check<int32_t>(::tpyapp::main::skip([&k = k]() -> int32_t { std::array<int32_t, 2> __tmp_2{k, ::tpyapp::main::side("async slice")}; return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_2)); }), 13)), std::nullopt}, std::vector<int32_t>{9});
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpy::__len__((*xs)), 10)), ::tpy::__getitem__((*xs), 1)));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));

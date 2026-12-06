@@ -1,5 +1,5 @@
-# `Holder.__rand__` never writes `self`, so Phase 2 infers it const; it
-# still writes its parameter.
+# `Holder.__rand__` never writes `self` (its write fact records the receiver
+# unwritten), but it writes its parameter.
 from tpy import int32
 
 

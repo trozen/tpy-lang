@@ -14,7 +14,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> first(::tpy::varargs<T> args);
 // def count_rest[T](*args: T) -> int:
 template<typename T>
-::tpy::BigInt count_rest(::tpy::varargs<const ::tpy::unowned_t<T>> args);
+::tpy::BigInt count_rest(::tpy::varargs<T> args);
 // def main() -> None:
 void main();
 
@@ -41,13 +41,13 @@ template<typename T>
 //         n += 1
 //     return n
 template<typename T>
-::tpy::BigInt count_rest(::tpy::varargs<const ::tpy::unowned_t<T>> args) {
+::tpy::BigInt count_rest(::tpy::varargs<T> args) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::list_slice(args, ::tpy::BasicSlice{1, std::nullopt});
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& _ = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> _ = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, 1);
     }
     return ::tpy::BigInt(n);

@@ -27,9 +27,9 @@ struct Wrap {
 
     // def __init__(self, items: T) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::param_val_or_cref_t<T> items);
+    explicit Wrap(::tpy::param_val_or_ref_t<T> items);
 
-    __coro_Wrap_total<T> total() const;
+    __coro_Wrap_total<T> total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
@@ -44,7 +44,7 @@ template <::tpy::NativeIterable<int32_t> T>
 struct __coro_Wrap_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Wrap<T>& __self;
+    Wrap<T>& __self;
     int32_t result;
     int32_t x;
 
@@ -53,7 +53,7 @@ struct __coro_Wrap_total {
         S_DONE = 1,
     };
 
-    __coro_Wrap_total(const Wrap<T>& __self)
+    __coro_Wrap_total(Wrap<T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -96,7 +96,7 @@ template <::tpy::NativeIterable<int32_t> T>
 
 
 template <::tpy::NativeIterable<int32_t> T>
-inline __coro_Wrap_total<T> Wrap<T>::total() const {
+inline __coro_Wrap_total<T> Wrap<T>::total() {
     return __coro_Wrap_total<T>(*this);
 }
 
@@ -104,7 +104,7 @@ inline __coro_Wrap_total<T> Wrap<T>::total() const {
 // def __init__(self, items: T) -> None:
 //     self.items = items
 template<::tpy::NativeIterable<int32_t> T>
-inline Wrap<T>::Wrap(::tpy::param_val_or_cref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
+inline Wrap<T>::Wrap(::tpy::param_val_or_ref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

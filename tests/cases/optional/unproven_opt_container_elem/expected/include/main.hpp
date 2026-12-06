@@ -27,7 +27,7 @@ struct __coro_async_main;
 // def make() -> Own[list[P]]:
 std::vector<P> make();
 // def free_fn(d: Optional[list[P]]) -> int32:
-int32_t free_fn(const std::vector<P>* d);
+int32_t free_fn(std::vector<P>* d);
 // def gen(d: Optional[list[P]]) -> Iterator[int32]:
 __gen_gen gen(std::vector<P>* d);
 // async def coro(d: Optional[list[P]]) -> int32:
@@ -35,17 +35,17 @@ __coro_coro coro(std::vector<P>* d);
 // async def async_main() -> None:
 __coro_async_main async_main();
 // def closure(d: Optional[list[P]]) -> int32:
-int32_t closure(const std::vector<P>* d);
+int32_t closure(std::vector<P>* d);
 // def comprehension(d: Optional[list[P]]) -> Own[list[int32]]:
-std::vector<int32_t> comprehension(const std::vector<P>* d);
+std::vector<int32_t> comprehension(std::vector<P>* d);
 // def try_finally(d: Optional[list[P]]) -> int32:
-int32_t try_finally(const std::vector<P>* d);
+int32_t try_finally(std::vector<P>* d);
 // def match_arm(d: Optional[list[P]], k: int32) -> int32:
-int32_t match_arm(const std::vector<P>* d, int32_t k);
+int32_t match_arm(std::vector<P>* d, int32_t k);
 // def pointer_local(flag: bool) -> int32:
 int32_t pointer_local(bool flag);
 // def field_recv(h: H) -> int32:
-int32_t field_recv(const H& h);
+int32_t field_recv(H& h);
 // def own_param(d: Own[list[P] | None]) -> int32:  # tpyc: warning(/param 'd' is never consumed/)
 int32_t own_param(std::optional<std::vector<P>>&& d);
 // def readonly_param(d: readonly[list[P]] | None) -> int32:
@@ -53,45 +53,45 @@ int32_t readonly_param(const std::vector<P>* d);
 // def decl_alias(xs: list[Rec | None] | None) -> None:
 void decl_alias(std::vector<std::optional<Rec>>* xs);
 // def is_none(xs: list[Rec | None] | None) -> bool:
-bool is_none(const std::vector<std::optional<Rec>>* xs);
+bool is_none(std::vector<std::optional<Rec>>* xs);
 // def truthy(xs: list[Rec | None] | None) -> int32:
-int32_t truthy(const std::vector<std::optional<Rec>>* xs);
+int32_t truthy(std::vector<std::optional<Rec>>* xs);
 // def str_elem(d: Optional[list[str]]) -> int32:
-int32_t str_elem(const std::vector<std::string>* d);
+int32_t str_elem(std::vector<std::string>* d);
 // def bytes_elem(d: Optional[list[bytes]]) -> int32:
-int32_t bytes_elem(const std::vector<::tpy::Bytes>* d);
+int32_t bytes_elem(std::vector<::tpy::Bytes>* d);
 // def owned_after_mutation(d: Optional[list[str]]) -> None:
 void owned_after_mutation(std::vector<std::string>* d);
 // def loop_var_elem(rows: list[Optional[list[str]]]) -> None:
 void loop_var_elem(std::vector<std::optional<std::vector<std::string>>>& rows);
 // def index_read(h: H) -> int32:
-int32_t index_read(const H& h);
+int32_t index_read(H& h);
 // def nested_field_elem(d: Optional[list[P]]) -> int32:
-int32_t nested_field_elem(const std::vector<P>* d);
+int32_t nested_field_elem(std::vector<P>* d);
 // def nested_elem(d: Optional[list[list[int32]]]) -> int32:
-int32_t nested_elem(const std::vector<std::vector<int32_t>>* d);
+int32_t nested_elem(std::vector<std::vector<int32_t>>* d);
 // def unpack_source(d: Optional[list[P]]) -> int32:
-int32_t unpack_source(const std::vector<P>* d);
+int32_t unpack_source(std::vector<P>* d);
 // def storage_loop_var(rows: list[list[int32] | None]) -> Own[list[int32]]:
-std::vector<int32_t> storage_loop_var(const std::vector<std::optional<std::vector<int32_t>>>& rows);
+std::vector<int32_t> storage_loop_var(std::vector<std::optional<std::vector<int32_t>>>& rows);
 // def record_getitem(b: Optional[Bag]) -> int32:
-int32_t record_getitem(const Bag* b);
+int32_t record_getitem(Bag* b);
 // def bytearray_read(b: Optional[bytearray]) -> int32:
-int32_t bytearray_read(const ::tpy::ByteArray* b);
+int32_t bytearray_read(::tpy::ByteArray* b);
 // @dispatch
 // def trial[T, U](f: Fn[[T], U], xs: list[T]) -> int32:
 template<typename T, typename U, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
-int32_t trial__Fn_T_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& xs);
+int32_t trial__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
 // @dispatch
 // def trial[T, U](f: Fn[[Optional[T]], U], xs: list[T]) -> int32:
 template<typename T, typename U, typename __F0>
   requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
-int32_t trial__Fn_T_None_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& xs);
+int32_t trial__Fn_T_None_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
 // def overload_trial() -> int32:
 int32_t overload_trial();
 // def global_slot() -> int32:
@@ -186,7 +186,7 @@ struct M {
     M();
 
     // def meth(self, d: Optional[list[P]]) -> int32:
-    int32_t meth(const std::vector<P>* d) const;
+    int32_t meth(std::vector<P>* d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -202,7 +202,7 @@ struct Ctor {
 
     // def __init__(self, d: Optional[list[P]]) -> None:
     Ctor() = default;
-    explicit Ctor(const std::vector<P>* d);
+    explicit Ctor(std::vector<P>* d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctor";
 };
 
@@ -339,14 +339,14 @@ inline M::M() : k(1) {}
 // def meth(self, d: Optional[list[P]]) -> int32:
 //     # method: the same read beside a self field
 //     return self.k + d[0].x  # tpyc: warning(/Potential None access/)
-inline int32_t M::meth(const std::vector<P>* d) const {
+inline int32_t M::meth(std::vector<P>* d) {
     return (::tpy::add_check<int32_t>(this->k, ::tpy::__getitem__(::tpy::none_item(d), 0).x));
 }
 
 // def __init__(self, d: Optional[list[P]]) -> None:
 //     # constructor: a field init from the read
 //     self.k = d[0].x  # tpyc: warning(/Potential None access/)
-inline Ctor::Ctor(const std::vector<P>* d) : k(::tpy::__getitem__(::tpy::none_item(d), 0).x) {}
+inline Ctor::Ctor(std::vector<P>* d) : k(::tpy::__getitem__(::tpy::none_item(d), 0).x) {}
 // @dispatch
 // def trial[T, U](f: Fn[[T], U], xs: list[T]) -> int32:
 //     return 2
@@ -354,7 +354,7 @@ template<typename T, typename U, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
-int32_t trial__Fn_T_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& xs) {
+int32_t trial__Fn_T_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
     return 2;
 }
 // @dispatch
@@ -364,7 +364,7 @@ template<typename T, typename U, typename __F0>
   requires requires(__F0& __fn, ::tpy::opt_val_or_ptr_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<U>;
   }
-int32_t trial__Fn_T_None_U__list_T(__F0&& f, const std::vector<::tpy::storage_t<T>>& xs) {
+int32_t trial__Fn_T_None_U__list_T(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
     return 1;
 }
 

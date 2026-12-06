@@ -8,7 +8,7 @@ namespace tpyapp::rxb {
 
 // def use(x: E) -> int:
 //     return 1
-::tpy::BigInt use(const ::tpyapp::rxc::E& x) {
+::tpy::BigInt use(::tpyapp::rxc::E& x) {
     return ::tpy::BigInt(1);
 }
 

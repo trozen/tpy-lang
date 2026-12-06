@@ -84,7 +84,7 @@ struct Sevens : std::vector<R> {
     explicit Sevens(std::vector<R> __base) : std::vector<R>(std::move(__base)) {}
     using tpy_iter_dunder = void;
 
-    __gen_Sevens___iter__ __iter__() const;
+    __gen_Sevens___iter__ __iter__();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<R>>(os, "Sevens", *this);
@@ -123,7 +123,7 @@ inline std::ostream& operator<<(std::ostream& os, const Only& obj) {
 // def __iter__(self) -> Iterator[R]:
 struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter__, ::tpy::val_or_ref<R>> {
     ::tpy::frame_state __state;
-    const Sevens& __self;
+    Sevens& __self;
     int32_t i;
     ::tpy::frame_slot<R> y;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -136,7 +136,7 @@ struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter
         S_DONE = 3,
     };
 
-    __gen_Sevens___iter__(const Sevens& __self)
+    __gen_Sevens___iter__(Sevens& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -148,7 +148,7 @@ struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter
     }
 };
 
-inline __gen_Sevens___iter__ Sevens::__iter__() const {
+inline __gen_Sevens___iter__ Sevens::__iter__() {
     return __gen_Sevens___iter__(*this);
 }
 

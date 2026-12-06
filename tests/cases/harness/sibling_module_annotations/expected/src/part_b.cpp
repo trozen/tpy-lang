@@ -10,7 +10,7 @@ std::string G;
 //     for x in xs:
 //         n += x
 //     return n
-int32_t total(const std::vector<int32_t>& xs) {
+int32_t total(std::vector<int32_t>& xs) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -60,7 +60,7 @@ int32_t joined(std::string_view a, std::string_view b) {
 //     print("part_b rec:", r.name)
 //     print("part_b summary:", global_view(), joined("ab", "cd"))
 void main() {
-    std::cout << "part_b:" << " " << ::tpyapp::part_b::make(7).v << " " << ::tpyapp::part_b::total({1, 2, 3}) << " " << ::tpyapp::part_b::width("abc") << "\n" << ::tpy::check_signals;
+    std::cout << "part_b:" << " " << ::tpyapp::part_b::make(7).v << " " << ::tpyapp::part_b::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::part_b::width("abc") << "\n" << ::tpy::check_signals;
     Rec r = Rec("old");
     r.rename("new");
     std::cout << "part_b rec:" << " " << r.name << "\n" << ::tpy::check_signals;

@@ -8,8 +8,8 @@ namespace tpyapp::main {
 //     print(Holder(A("rel")).label)
 //     print(Holder(B("smoke")).label)
 void main() {
-    std::cout << Holder(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A("rel")))}).label() << "\n" << ::tpy::check_signals;
-    std::cout << Holder(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B("smoke")))}).label() << "\n" << ::tpy::check_signals;
+    std::cout << Holder(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A("rel")))}).label() << "\n" << ::tpy::check_signals;
+    std::cout << Holder(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B("smoke")))}).label() << "\n" << ::tpy::check_signals;
 }
 
 // main()

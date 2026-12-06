@@ -11,7 +11,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def cross_protocol(items: Sequence[int32]) -> None:
 template<::tpystd::typing::Sequence<int32_t> T_items>
-void cross_protocol(const T_items& items);
+void cross_protocol(T_items&& items);
 // def main() -> None:
 void main();
 
@@ -22,7 +22,7 @@ void main();
 //     else:
 //         print("non-hashable sequence of", len(items))
 template<::tpystd::typing::Sequence<int32_t> T_items>
-void cross_protocol(const T_items& items) {
+void cross_protocol(T_items&& items) {
     if constexpr (::tpystd::tpy::Hashable<std::remove_cvref_t<T_items>>) {
         std::cout << "hashable sequence of" << " " << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
     } else {

@@ -9,14 +9,14 @@ namespace tpyapp::main {
 //         return "circle"
 //     assert isinstance(s, Rect)
 //     return "rect"
-std::string describe(::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*> s) {
-    if (std::holds_alternative<const ::tpyapp::shapes::Circle*>(s)) {
-        auto& __s = *std::get<const ::tpyapp::shapes::Circle*>(s);
+std::string describe(::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> s) {
+    if (std::holds_alternative<::tpyapp::shapes::Circle*>(s)) {
+        auto& __s = *std::get<::tpyapp::shapes::Circle*>(s);
         return "circle";
     }
-    auto& __s = *std::get<const ::tpyapp::shapes::Rect*>(s);
+    auto& __s = *std::get<::tpyapp::shapes::Rect*>(s);
     if (!(true)) ::tpy::raise_assertion_error();
-    auto& __s_2 = *std::get<const ::tpyapp::shapes::Rect*>(s);
+    auto& __s_2 = *std::get<::tpyapp::shapes::Rect*>(s);
     return "rect";
 }
 
@@ -41,10 +41,10 @@ void main() {
     ::tpyapp::shapes::Circle circle = ::tpyapp::shapes::Circle(10);
     ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> c{&(circle)};
     ::tpyapp::main::grow(c);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*>, ::tpy::uc::pass_all>(c)) << " " << circle.radius << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c) << " " << circle.radius << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::shapes::Circle, ::tpyapp::shapes::Rect> __slot_1 = ::tpyapp::shapes::Rect(3);
     ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*>, ::tpy::uc::ref_all>(__slot_1);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d) << "\n" << ::tpy::check_signals;
 }
 
 // # A cross-module plain-union alias renamed on import (`Shape as MyShape`)

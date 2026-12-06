@@ -163,7 +163,7 @@ __coro_maybe maybe(Holder& h, bool some) {
 
 
 // async def owned_copy(h: Holder) -> Own[Box]:
-__coro_owned_copy owned_copy(const Holder& h) {
+__coro_owned_copy owned_copy(Holder& h) {
     return __coro_owned_copy(h);
 }
 

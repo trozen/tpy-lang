@@ -139,7 +139,7 @@ void main() {
     {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_settles()));
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "settled: out of run" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }

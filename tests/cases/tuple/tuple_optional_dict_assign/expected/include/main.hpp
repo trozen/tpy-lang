@@ -12,7 +12,7 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(p: tuple[P | None, P | None]) -> None:
-void show(const std::tuple<const P*, const P*>& p);
+void show(const std::tuple<P*, P*>& p);
 // def main() -> None:
 void main();
 

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def sums(items: list[int32]) -> Iterator[int32]:
-__gen_sums sums(const std::vector<int32_t>& items) {
+__gen_sums sums(std::vector<int32_t>& items) {
     return __gen_sums(items);
 }
 
@@ -16,7 +16,7 @@ __gen_sums sums(const std::vector<int32_t>& items) {
 //         print(v)
 void main() {
     {
-        std::vector<int32_t> __tmp_1 = {3, 1, 4};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{3, 1, 4};
         auto __src_0 = ::tpyapp::main::sums(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

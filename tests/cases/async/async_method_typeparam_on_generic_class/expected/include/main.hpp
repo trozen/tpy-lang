@@ -27,10 +27,10 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     template <typename U>
-    __coro_Box_with_label<T, U> with_label(::tpy::param_val_or_ref_t<U> label) const;
+    __coro_Box_with_label<T, U> with_label(::tpy::param_val_or_ref_t<U> label);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -45,7 +45,7 @@ template <typename T, typename U>
 struct __coro_Box_with_label {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Box<T>& __self;
+    Box<T>& __self;
     ::tpy::val_or_ref_t<U> label;
 
     enum : int32_t {
@@ -53,7 +53,7 @@ struct __coro_Box_with_label {
         S_DONE = 1,
     };
 
-    __coro_Box_with_label(const Box<T>& __self, ::tpy::param_val_or_ref_t<U> label_)
+    __coro_Box_with_label(Box<T>& __self, ::tpy::param_val_or_ref_t<U> label_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -87,7 +87,7 @@ template <typename T, typename U>
 
 template <typename T>
 template <typename U>
-inline __coro_Box_with_label<T, U> Box<T>::with_label(::tpy::param_val_or_ref_t<U> label) const {
+inline __coro_Box_with_label<T, U> Box<T>::with_label(::tpy::param_val_or_ref_t<U> label) {
     return __coro_Box_with_label<T, U>(*this, ::tpy::param_pass_last<U>(label));
 }
 
@@ -95,7 +95,7 @@ inline __coro_Box_with_label<T, U> Box<T>::with_label(::tpy::param_val_or_ref_t<
 // def __init__(self, v: T) -> None:
 //     self.val = v
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

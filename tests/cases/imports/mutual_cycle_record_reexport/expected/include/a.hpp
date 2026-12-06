@@ -21,7 +21,7 @@ struct AType {
     AType() = default;
 
     // def make_b(self) -> Own[BType]:
-    ::tpyapp::b::BType make_b() const;
+    ::tpyapp::b::BType make_b();
     static constexpr std::string_view __tpy_class_name__ = "a.AType";
 };
 

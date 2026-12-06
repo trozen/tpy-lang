@@ -582,7 +582,7 @@ void int_float_conditions(int32_t a, double g, bool c) {
 //     if r if c else xs:  # tpyc: ok
 //         print("mixed_arms_record_list")
 //     print("mixed_arms_bool:", bool(xs if c else s))  # tpyc: ok
-void mixed_truth_arms(int32_t n, bool c, const C& r, const std::vector<int32_t>& xs, std::string_view s) {
+void mixed_truth_arms(int32_t n, bool c, C& r, std::vector<int32_t>& xs, std::string_view s) {
     if (((c) ? (static_cast<bool>(n)) : (::tpy::truthy(s)))) {
         std::cout << "mixed_arms_int_str" << "\n" << ::tpy::check_signals;
     }
@@ -700,8 +700,8 @@ void main() {
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
         bool c = *__beg_4;
-        ::tpyapp::main::mixed_truth_arms(0, c, C(1), std::vector<int32_t>{}, "");
-        ::tpyapp::main::mixed_truth_arms(2, c, C(1), {1}, "s");
+        ::tpyapp::main::mixed_truth_arms(0, c, ::tpy::as_mut_lvalue(C(1)), ::tpy::as_mut_lvalue(std::vector<int32_t>{}), "");
+        ::tpyapp::main::mixed_truth_arms(2, c, ::tpy::as_mut_lvalue(C(1)), ::tpy::as_mut_lvalue(std::vector<int32_t>{1}), "s");
     }
     ::tpyapp::main::not_or(::tpy::as_mut_lvalue(C(1)));
     auto __obj_5 = {true, false};

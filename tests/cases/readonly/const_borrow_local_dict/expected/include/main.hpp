@@ -42,11 +42,11 @@ struct Jar {
     // def add(self, name: str, v: int) -> None:
     void add(std::string_view name, const ::tpy::BigInt& v);
 
-    // def peek(self, name: str) -> int:       # inferred const receiver; subscript-on-field
-    ::tpy::BigInt peek(std::string_view name) const;
+    // def peek(self, name: str) -> int:       # reads only, receiver not const; subscript-on-field
+    ::tpy::BigInt peek(std::string_view name);
 
-    // def peek_get(self, name: str) -> int:   # inferred const receiver; `.get()` -> const Cookie*
-    ::tpy::BigInt peek_get(std::string_view name) const;
+    // def peek_get(self, name: str) -> int:   # reads only, receiver not const; `.get()` -> Cookie*
+    ::tpy::BigInt peek_get(std::string_view name);
 
     // def rename(self, name: str) -> None:    # inverse: mutates via the borrow-local -> non-const
     void rename(std::string_view name);
@@ -73,21 +73,21 @@ inline void Jar::add(std::string_view name, const ::tpy::BigInt& v) {
     ::tpy::__setitem__(this->store, name, Cookie(v));
 }
 
-// def peek(self, name: str) -> int:       # inferred const receiver; subscript-on-field
+// def peek(self, name: str) -> int:       # reads only, receiver not const; subscript-on-field
 //     c = self.store[name]
 //     return c.value
-inline ::tpy::BigInt Jar::peek(std::string_view name) const {
-    const Cookie& c = ::tpy::__getitem__(this->store, name);
+inline ::tpy::BigInt Jar::peek(std::string_view name) {
+    Cookie& c = ::tpy::__getitem__(this->store, name);
     return c.value;
 }
 
-// def peek_get(self, name: str) -> int:   # inferred const receiver; `.get()` -> const Cookie*
+// def peek_get(self, name: str) -> int:   # reads only, receiver not const; `.get()` -> Cookie*
 //     c = self.store.get(name)
 //     if c is not None:
 //         return c.value
 //     return -1
-inline ::tpy::BigInt Jar::peek_get(std::string_view name) const {
-    const Cookie* c = ::tpy::dict_get(this->store, name);
+inline ::tpy::BigInt Jar::peek_get(std::string_view name) {
+    Cookie* c = ::tpy::dict_get(this->store, name);
     if ((c != nullptr)) {
         return c->value;
     }

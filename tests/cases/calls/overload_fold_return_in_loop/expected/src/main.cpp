@@ -9,7 +9,7 @@ namespace tpyapp::main {
 // # the code reachable after that compound (the trailing return was dropped).
 // @overload
 // def in_loop(v: A, k: int) -> int: ...
-::tpy::BigInt in_loop__A__int(const A& v, const ::tpy::BigInt& k) {
+::tpy::BigInt in_loop__A__int(A& v, const ::tpy::BigInt& k) {
     while ((k > 0)) {
         if (true) {
             return ((v.x) + (k));
@@ -20,7 +20,7 @@ namespace tpyapp::main {
 
 // @overload
 // def in_loop(v: B, k: int) -> int: ...
-::tpy::BigInt in_loop__B__int(const B& v, const ::tpy::BigInt& k) {
+::tpy::BigInt in_loop__B__int(B& v, const ::tpy::BigInt& k) {
     while ((k > 0)) {
         if (false) {
         } else {
@@ -32,7 +32,7 @@ namespace tpyapp::main {
 
 // @overload
 // def in_branch(v: A, gate: bool) -> int: ...
-::tpy::BigInt in_branch__A__bool(const A& v, bool gate) {
+::tpy::BigInt in_branch__A__bool(A& v, bool gate) {
     if (gate) {
         if (true) {
             return v.x;
@@ -43,7 +43,7 @@ namespace tpyapp::main {
 
 // @overload
 // def in_branch(v: B, gate: bool) -> int: ...
-::tpy::BigInt in_branch__B__bool(const B& v, bool gate) {
+::tpy::BigInt in_branch__B__bool(B& v, bool gate) {
     if (gate) {
         if (false) {
         } else {
@@ -56,7 +56,7 @@ namespace tpyapp::main {
 // # toplevel: the inverse guard, a top-level fold still truncates.
 // @overload
 // def toplevel(v: A) -> int: ...
-::tpy::BigInt toplevel__A(const A& v) {
+::tpy::BigInt toplevel__A(A& v) {
     if (true) {
         return v.x;
     }
@@ -64,7 +64,7 @@ namespace tpyapp::main {
 
 // @overload
 // def toplevel(v: B) -> int: ...
-::tpy::BigInt toplevel__B(const B& v) {
+::tpy::BigInt toplevel__B(B& v) {
     if (false) {
     }
     return v.y;
@@ -173,7 +173,7 @@ void bump(A& a) {
 
 // @overload
 // def match_fold(v: B) -> int: ...
-::tpy::BigInt match_fold__B(const B& v) {
+::tpy::BigInt match_fold__B(B& v) {
     auto& __match_subject_1 = v;
     {
         auto& y = __match_subject_1.y;
@@ -230,7 +230,7 @@ void bump(A& a) {
 // # the match, mutated in place through a borrowing call.
 // @overload
 // def match_decl(v: A) -> int: ...
-::tpy::BigInt match_decl__A(const A& v) {
+::tpy::BigInt match_decl__A(A& v) {
     std::optional<A> __slot_1;
     A* r;
     ::tpy::BigInt x;
@@ -245,7 +245,7 @@ void bump(A& a) {
 
 // @overload
 // def match_decl(v: B) -> int: ...
-::tpy::BigInt match_decl__B(const B& v) {
+::tpy::BigInt match_decl__B(B& v) {
     std::optional<A> __slot_1;
     A* r;
     ::tpy::BigInt y;
@@ -352,23 +352,23 @@ void bump(A& a) {
 //     print("redecl:", redecl(3), redecl("a"))
 //     print("nested_def:", nested_def(3), nested_def("a"))
 void main() {
-    std::cout << ::tpyapp::main::in_loop__A__int(A(::tpy::BigInt(5)), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_loop__A__int(A(::tpy::BigInt(5)), ::tpy::BigInt(3)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_loop__B__int(B(::tpy::BigInt(7)), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_loop__B__int(B(::tpy::BigInt(7)), ::tpy::BigInt(2)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_branch__A__bool(A(::tpy::BigInt(9)), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_branch__A__bool(A(::tpy::BigInt(9)), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_branch__B__bool(B(::tpy::BigInt(4)), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::in_branch__B__bool(B(::tpy::BigInt(4)), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::toplevel__A(A(::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::toplevel__B(B(::tpy::BigInt(6))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_loop__A__int(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_loop__A__int(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))), ::tpy::BigInt(3)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_loop__B__int(::tpy::as_mut_lvalue(B(::tpy::BigInt(7))), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_loop__B__int(::tpy::as_mut_lvalue(B(::tpy::BigInt(7))), ::tpy::BigInt(2)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_branch__A__bool(::tpy::as_mut_lvalue(A(::tpy::BigInt(9))), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_branch__A__bool(::tpy::as_mut_lvalue(A(::tpy::BigInt(9))), true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_branch__B__bool(::tpy::as_mut_lvalue(B(::tpy::BigInt(4))), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::in_branch__B__bool(::tpy::as_mut_lvalue(B(::tpy::BigInt(4))), true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::toplevel__A(::tpy::as_mut_lvalue(A(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::toplevel__B(::tpy::as_mut_lvalue(B(::tpy::BigInt(6)))) << "\n" << ::tpy::check_signals;
     std::cout << "dyn_local:" << " " << ::tpyapp::main::dyn_local__int(::tpy::BigInt(3)) << " " << ::tpyapp::main::dyn_local__str("a") << "\n" << ::tpy::check_signals;
     std::cout << "both_arms:" << " " << ::tpyapp::main::both_arms__int(::tpy::BigInt(3)) << " " << ::tpyapp::main::both_arms__str("a") << "\n" << ::tpy::check_signals;
     A a = A(::tpy::BigInt(3));
-    std::cout << "match_fold:" << " " << ::tpyapp::main::match_fold__A(a) << " " << ::tpyapp::main::match_fold__B(B(::tpy::BigInt(2))) << " " << a.x << "\n" << ::tpy::check_signals;
+    std::cout << "match_fold:" << " " << ::tpyapp::main::match_fold__A(a) << " " << ::tpyapp::main::match_fold__B(::tpy::as_mut_lvalue(B(::tpy::BigInt(2)))) << " " << a.x << "\n" << ::tpy::check_signals;
     std::cout << "partly:" << " " << ::tpyapp::main::partly__int__int(::tpy::BigInt(1), ::tpy::BigInt(2)) << " " << ::tpyapp::main::partly__int__int(::tpy::BigInt(1), ::tpy::BigInt(0)) << " " << ::tpyapp::main::partly__str__int("a", ::tpy::BigInt(2)) << "\n" << ::tpy::check_signals;
     std::cout << "walrus_elif:" << " " << ::tpyapp::main::walrus_elif__int__int(::tpy::BigInt(1), ::tpy::BigInt(2)) << " " << ::tpyapp::main::walrus_elif__int__int(::tpy::BigInt(1), ::tpy::BigInt(1)) << " " << ::tpyapp::main::walrus_elif__str__int("a", ::tpy::BigInt(2)) << "\n" << ::tpy::check_signals;
-    std::cout << "match_decl:" << " " << ::tpyapp::main::match_decl__A(A(::tpy::BigInt(3))) << " " << ::tpyapp::main::match_decl__B(B(::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "match_decl:" << " " << ::tpyapp::main::match_decl__A(::tpy::as_mut_lvalue(A(::tpy::BigInt(3)))) << " " << ::tpyapp::main::match_decl__B(::tpy::as_mut_lvalue(B(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
     {
         try {
             ::tpyapp::main::raises__str("a");

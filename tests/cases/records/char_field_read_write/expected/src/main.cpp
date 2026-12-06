@@ -19,7 +19,7 @@ char swap(P& p, char z) {
 //     # A char field compared against a string literal.
 //     if p.c == "x":
 //         print(p.c)
-void show(const P& p) {
+void show(P& p) {
     if ((p.c == 'x')) {
         std::cout << p.c << "\n" << ::tpy::check_signals;
     }

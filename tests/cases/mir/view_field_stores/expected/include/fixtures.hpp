@@ -52,7 +52,7 @@ struct Outer {
 
     // def __init__(self, inner: Tok, tag: int32) -> None:  # tpyc: mir(covered)
     Outer() = default;
-    explicit Outer(const Tok& inner, int32_t tag);
+    explicit Outer(Tok& inner, int32_t tag);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Outer";
 };
 
@@ -157,7 +157,7 @@ inline void Tok::maybe(std::string_view s, bool f) {
 // def __init__(self, inner: Tok, tag: int32) -> None:  # tpyc: mir(covered)
 //     self.inner = copy(inner)
 //     self.tag = tag
-inline Outer::Outer(const Tok& inner, int32_t tag)
+inline Outer::Outer(Tok& inner, int32_t tag)
     : inner(inner),
       tag(tag) {}
 

@@ -85,15 +85,15 @@ __coro_bump_async bump_async(std::span<int32_t> s);
 // async def run_bump() -> int32:
 __coro_run_bump run_bump();
 // def ends(xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_ends ends(const std::vector<int32_t>& xs);
+__gen_ends ends(std::vector<int32_t>& xs);
 // def outer_for() -> Iterator[str]:
 __gen_outer_for outer_for();
 // def outer_span() -> Iterator[int32]:
 __gen_outer_span outer_span();
 // def outer_comp(src: list[int32]) -> Iterator[int32]:
-__gen_outer_comp outer_comp(const std::vector<int32_t>& src);
+__gen_outer_comp outer_comp(std::vector<int32_t>& src);
 // def outer_comp_method(src: list[int32]) -> Iterator[int32]:
-__gen_outer_comp_method outer_comp_method(const std::vector<int32_t>& src);
+__gen_outer_comp_method outer_comp_method(std::vector<int32_t>& src);
 // def outer_fstring(n: int32) -> Iterator[str]:
 __gen_outer_fstring outer_fstring(int32_t n);
 // async def outer_bind() -> str:
@@ -105,7 +105,7 @@ __gen_outer_loop_for outer_loop_for(int32_t n);
 // async def outer_loop_bind(n: int32) -> str:
 __coro_outer_loop_bind outer_loop_bind(int32_t n);
 // async def outer_async_recv(src: list[int32]) -> int32:
-__coro_outer_async_recv outer_async_recv(const std::vector<int32_t>& src);
+__coro_outer_async_recv outer_async_recv(std::vector<int32_t>& src);
 // async def outer_task_recv() -> int32:
 __coro_outer_task_recv outer_task_recv();
 // def main() -> None:
@@ -136,7 +136,7 @@ struct Scaler {
     Scaler() = default;
     explicit Scaler(int32_t factor);
 
-    __gen_Scaler_scale scale(std::span<int32_t> s) const;
+    __gen_Scaler_scale scale(std::span<int32_t> s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scaler";
 };
 
@@ -154,7 +154,7 @@ struct Tagger {
     Tagger() = default;
     explicit Tagger(std::string_view name);
 
-    __gen_Tagger_tag tag(std::string_view t) const;
+    __gen_Tagger_tag tag(std::string_view t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagger";
 };
 
@@ -172,7 +172,7 @@ struct Adder {
     Adder() = default;
     explicit Adder(int32_t step);
 
-    __coro_Adder_add add(std::span<int32_t> s) const;
+    __coro_Adder_add add(std::span<int32_t> s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Adder";
 };
 
@@ -190,7 +190,7 @@ struct Summer {
     Summer() = default;
     explicit Summer(int32_t base);
 
-    __gen_Summer_pair pair(const std::vector<int32_t>& xs) const;
+    __gen_Summer_pair pair(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -208,9 +208,9 @@ struct Outer {
     Outer() = default;
     explicit Outer(std::string_view prefix);
 
-    __gen_Outer_run run() const;
+    __gen_Outer_run run();
 
-    __gen_Outer_run_recv run_recv(const std::vector<int32_t>& xs) const;
+    __gen_Outer_run_recv run_recv(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -223,7 +223,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
 struct __coro_Adder_add {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Adder& __self;
+    Adder& __self;
     std::span<int32_t> s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -233,7 +233,7 @@ struct __coro_Adder_add {
         S_DONE = 2,
     };
 
-    __coro_Adder_add(const Adder& __self, std::span<int32_t> s_)
+    __coro_Adder_add(Adder& __self, std::span<int32_t> s_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -247,7 +247,7 @@ struct __coro_Adder_add {
     }
 };
 
-inline __coro_Adder_add Adder::add(std::span<int32_t> s) const {
+inline __coro_Adder_add Adder::add(std::span<int32_t> s) {
     return __coro_Adder_add(*this, s);
 }
 
@@ -671,7 +671,7 @@ struct __gen_view_lens : public ::tpy::next_iter_mixin<__gen_view_lens, int32_t>
 // def ends(xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_ends : public ::tpy::next_iter_mixin<__gen_ends, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -680,7 +680,7 @@ struct __gen_ends : public ::tpy::next_iter_mixin<__gen_ends, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_ends(const std::vector<int32_t>& xs)
+    __gen_ends(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -749,7 +749,7 @@ struct __gen_outer_span : public ::tpy::next_iter_mixin<__gen_outer_span, int32_
 // def outer_comp(src: list[int32]) -> Iterator[int32]:
 struct __gen_outer_comp : public ::tpy::next_iter_mixin<__gen_outer_comp, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& src;
+    std::vector<int32_t>& src;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::ends(std::declval<std::vector<int32_t>&>())))>;
     ::tpy::frame_slot<std::vector<int32_t>> __head_arg_0;
@@ -764,7 +764,7 @@ struct __gen_outer_comp : public ::tpy::next_iter_mixin<__gen_outer_comp, int32_
         S_DONE = 4,
     };
 
-    __gen_outer_comp(const std::vector<int32_t>& src)
+    __gen_outer_comp(std::vector<int32_t>& src)
         : __state(S_INITIAL),
           src(src) {}
 
@@ -842,7 +842,7 @@ struct __gen_outer_loop_for : public ::tpy::next_iter_mixin<__gen_outer_loop_for
 // def scale(self, s: Span[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Scaler_scale : public ::tpy::next_iter_mixin<__gen_Scaler_scale, int32_t> {
     ::tpy::frame_state __state;
-    const Scaler& __self;
+    Scaler& __self;
     std::span<int32_t> s;
 
     enum : int32_t {
@@ -852,7 +852,7 @@ struct __gen_Scaler_scale : public ::tpy::next_iter_mixin<__gen_Scaler_scale, in
         S_DONE = 3,
     };
 
-    __gen_Scaler_scale(const Scaler& __self, std::span<int32_t> s_)
+    __gen_Scaler_scale(Scaler& __self, std::span<int32_t> s_)
         : __state(S_INITIAL),
           __self(__self),
           s(std::move(s_)) {}
@@ -865,14 +865,14 @@ struct __gen_Scaler_scale : public ::tpy::next_iter_mixin<__gen_Scaler_scale, in
     }
 };
 
-inline __gen_Scaler_scale Scaler::scale(std::span<int32_t> s) const {
+inline __gen_Scaler_scale Scaler::scale(std::span<int32_t> s) {
     return __gen_Scaler_scale(*this, s);
 }
 
 // def tag(self, t: StrView) -> Iterator[str]:  # tpyc: ok
 struct __gen_Tagger_tag : public ::tpy::next_iter_mixin<__gen_Tagger_tag, std::string> {
     ::tpy::frame_state __state;
-    const Tagger& __self;
+    Tagger& __self;
     std::string_view t;
 
     enum : int32_t {
@@ -882,7 +882,7 @@ struct __gen_Tagger_tag : public ::tpy::next_iter_mixin<__gen_Tagger_tag, std::s
         S_DONE = 3,
     };
 
-    __gen_Tagger_tag(const Tagger& __self, std::string_view t_)
+    __gen_Tagger_tag(Tagger& __self, std::string_view t_)
         : __state(S_INITIAL),
           __self(__self),
           t(std::move(t_)) {}
@@ -895,15 +895,15 @@ struct __gen_Tagger_tag : public ::tpy::next_iter_mixin<__gen_Tagger_tag, std::s
     }
 };
 
-inline __gen_Tagger_tag Tagger::tag(std::string_view t) const {
+inline __gen_Tagger_tag Tagger::tag(std::string_view t) {
     return __gen_Tagger_tag(*this, t);
 }
 
 // def pair(self, xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Summer_pair : public ::tpy::next_iter_mixin<__gen_Summer_pair, int32_t> {
     ::tpy::frame_state __state;
-    const Summer& __self;
-    const std::vector<int32_t>& xs;
+    Summer& __self;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -912,7 +912,7 @@ struct __gen_Summer_pair : public ::tpy::next_iter_mixin<__gen_Summer_pair, int3
         S_DONE = 3,
     };
 
-    __gen_Summer_pair(const Summer& __self, const std::vector<int32_t>& xs)
+    __gen_Summer_pair(Summer& __self, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -925,7 +925,7 @@ struct __gen_Summer_pair : public ::tpy::next_iter_mixin<__gen_Summer_pair, int3
     }
 };
 
-inline __gen_Summer_pair Summer::pair(const std::vector<int32_t>& xs) const {
+inline __gen_Summer_pair Summer::pair(std::vector<int32_t>& xs) {
     return __gen_Summer_pair(*this, xs);
 }
 
@@ -933,7 +933,7 @@ inline __gen_Summer_pair Summer::pair(const std::vector<int32_t>& xs) const {
 struct __coro_outer_async_recv {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& src;
+    std::vector<int32_t>& src;
     int32_t n;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::declval<Summer&>().pair(src)))>;
@@ -951,7 +951,7 @@ struct __coro_outer_async_recv {
         S_DONE = 4,
     };
 
-    __coro_outer_async_recv(const std::vector<int32_t>& src)
+    __coro_outer_async_recv(std::vector<int32_t>& src)
         : __state(S_INITIAL),
           __cancel_pending(false),
           src(src) {}
@@ -967,7 +967,7 @@ struct __coro_outer_async_recv {
 // def outer_comp_method(src: list[int32]) -> Iterator[int32]:
 struct __gen_outer_comp_method : public ::tpy::next_iter_mixin<__gen_outer_comp_method, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& src;
+    std::vector<int32_t>& src;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::declval<Summer&>().pair(std::declval<std::vector<int32_t>&>())))>;
     ::tpy::frame_slot<Summer> __head_arg_0;
@@ -983,7 +983,7 @@ struct __gen_outer_comp_method : public ::tpy::next_iter_mixin<__gen_outer_comp_
         S_DONE = 4,
     };
 
-    __gen_outer_comp_method(const std::vector<int32_t>& src)
+    __gen_outer_comp_method(std::vector<int32_t>& src)
         : __state(S_INITIAL),
           src(src) {}
 
@@ -998,7 +998,7 @@ struct __gen_outer_comp_method : public ::tpy::next_iter_mixin<__gen_outer_comp_
 // def run(self) -> Iterator[str]:
 struct __gen_Outer_run : public ::tpy::next_iter_mixin<__gen_Outer_run, std::string> {
     ::tpy::frame_state __state;
-    const Outer& __self;
+    Outer& __self;
     std::string v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::head_tail(std::declval<std::string&>())))>;
     ::tpy::frame_slot<std::string> __head_arg_0;
@@ -1013,7 +1013,7 @@ struct __gen_Outer_run : public ::tpy::next_iter_mixin<__gen_Outer_run, std::str
         S_DONE = 4,
     };
 
-    __gen_Outer_run(const Outer& __self)
+    __gen_Outer_run(Outer& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1025,15 +1025,15 @@ struct __gen_Outer_run : public ::tpy::next_iter_mixin<__gen_Outer_run, std::str
     }
 };
 
-inline __gen_Outer_run Outer::run() const {
+inline __gen_Outer_run Outer::run() {
     return __gen_Outer_run(*this);
 }
 
 // def run_recv(self, xs: list[int32]) -> Iterator[int32]:
 struct __gen_Outer_run_recv : public ::tpy::next_iter_mixin<__gen_Outer_run_recv, int32_t> {
     ::tpy::frame_state __state;
-    const Outer& __self;
-    const std::vector<int32_t>& xs;
+    Outer& __self;
+    std::vector<int32_t>& xs;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::declval<Summer&>().pair(xs)))>;
     ::tpy::frame_slot<Summer> __head_arg_0;
@@ -1048,7 +1048,7 @@ struct __gen_Outer_run_recv : public ::tpy::next_iter_mixin<__gen_Outer_run_recv
         S_DONE = 4,
     };
 
-    __gen_Outer_run_recv(const Outer& __self, const std::vector<int32_t>& xs)
+    __gen_Outer_run_recv(Outer& __self, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -1061,7 +1061,7 @@ struct __gen_Outer_run_recv : public ::tpy::next_iter_mixin<__gen_Outer_run_recv
     }
 };
 
-inline __gen_Outer_run_recv Outer::run_recv(const std::vector<int32_t>& xs) const {
+inline __gen_Outer_run_recv Outer::run_recv(std::vector<int32_t>& xs) {
     return __gen_Outer_run_recv(*this, xs);
 }
 

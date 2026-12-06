@@ -136,14 +136,14 @@ void main() {
     {
         try {
             ::tpyapp::main::free_kw();
-        } catch (const KwErr& __exc_e) {
+        } catch (KwErr& __exc_e) {
             std::cout << "free" << " " << __exc_e.code << " " << __exc_e.tag << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             Holder(2).fail();
-        } catch (const KwErr& __exc_e_2) {
+        } catch (KwErr& __exc_e_2) {
             std::cout << "method" << " " << __exc_e_2.code << " " << __exc_e_2.tag << "\n" << ::tpy::check_signals;
         }
     }
@@ -159,42 +159,42 @@ void main() {
                     std::cout << "gen-yield" << " " << v << "\n" << ::tpy::check_signals;
                 }
             }
-        } catch (const KwErr& __exc_e_3) {
+        } catch (KwErr& __exc_e_3) {
             std::cout << "gen" << " " << __exc_e_3.code << " " << __exc_e_3.tag << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::dotted();
-        } catch (const Outer::Err& __exc_e_4) {
+        } catch (Outer::Err& __exc_e_4) {
             std::cout << "dotted" << " " << __exc_e_4.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::module_qualified();
-        } catch (const ::tpyapp::errs::ModErr& __exc_e_5) {
+        } catch (::tpyapp::errs::ModErr& __exc_e_5) {
             std::cout << "module" << " " << __exc_e_5.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::dotted_bare();
-        } catch (const Outer::Dflt& __exc_e_6) {
+        } catch (Outer::Dflt& __exc_e_6) {
             std::cout << "dotted-bare" << " " << __exc_e_6.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::module_type_args();
-        } catch (const ::tpyapp::errs::Carrier& __exc_e_7) {
+        } catch (::tpyapp::errs::Carrier& __exc_e_7) {
             std::cout << "module-targs" << " " << __exc_e_7.show() << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::generic_inferred();
-        } catch (const ::tpyapp::errs::Carrier& __exc_e_8) {
+        } catch (::tpyapp::errs::Carrier& __exc_e_8) {
             std::cout << "generic" << " " << __exc_e_8.show() << "\n" << ::tpy::check_signals;
         }
     }
@@ -217,7 +217,7 @@ void main() {
     {
         try {
             ::tpyapp::main::virtual_();
-        } catch (const ::tpy::FileNotFoundError& __exc_e_10) {
+        } catch (::tpy::FileNotFoundError& __exc_e_10) {
             std::cout << "virtual" << " " << __exc_e_10.error_number << "\n" << ::tpy::check_signals;
         }
     }

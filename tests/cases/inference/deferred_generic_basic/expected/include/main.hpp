@@ -32,7 +32,7 @@ struct Container {
     ::tpy::val_or_ref_t<T> get();
 
     // def get_count(self) -> int32:
-    int32_t get_count() const;
+    int32_t get_count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -67,7 +67,7 @@ inline ::tpy::val_or_ref_t<T> Container<T>::get() {
 // def get_count(self) -> int32:
 //     return self.count
 template<typename T>
-inline int32_t Container<T>::get_count() const {
+inline int32_t Container<T>::get_count() {
     return this->count;
 }
 

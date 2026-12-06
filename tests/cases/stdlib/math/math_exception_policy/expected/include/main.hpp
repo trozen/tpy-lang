@@ -87,7 +87,7 @@ struct Roots {
     Roots& operator=(Roots&&) = default;
 
     // def get(self) -> float:
-    double get() const;
+    double get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Roots";
 };
 
@@ -108,10 +108,10 @@ struct Unwind {
     Unwind& operator=(Unwind&&) = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Unwind";
 };
 
@@ -217,14 +217,14 @@ inline Roots::Roots(double x) : value(::tpy::stdlib::math::checked_sqrt(x)) {}
 // def get(self) -> float:
 //     # Method: checked scalar field read and scalar return.
 //     return math.sqrt(self.value)  # tpyc: ok
-inline double Roots::get() const {
+inline double Roots::get() {
     return ::tpy::stdlib::math::checked_sqrt(this->value);
 }
 
 // def __enter__(self) -> int:
 //     print("context manager: enter")
 //     return 0
-inline ::tpy::BigInt Unwind::__enter__() const {
+inline ::tpy::BigInt Unwind::__enter__() {
     std::cout << "context manager: enter" << "\n" << ::tpy::check_signals;
     return ::tpy::BigInt(0);
 }
@@ -234,10 +234,10 @@ inline ::tpy::BigInt Unwind::__enter__() const {
 //     assert isinstance(exc_val, ValueError)
 //     print("context manager: exit ValueError")
 //     return False
-inline bool Unwind::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Unwind::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if (!((exc_val != nullptr))) ::tpy::raise_assertion_error();
-    if (!(::tpy::isinstance_any_of<const ::tpy::ValueError>(exc_val))) ::tpy::raise_assertion_error();
-    const ::tpy::ValueError& __exc_val = *dynamic_cast<const ::tpy::ValueError*>(exc_val);
+    if (!(::tpy::isinstance_any_of<::tpy::ValueError>(exc_val))) ::tpy::raise_assertion_error();
+    ::tpy::ValueError& __exc_val = *dynamic_cast<::tpy::ValueError*>(exc_val);
     std::cout << "context manager: exit ValueError" << "\n" << ::tpy::check_signals;
     return false;
 }

@@ -22,13 +22,13 @@ struct __coro_via_mixed;
 struct __coro_main;
 
 // async def via_union(a: Dog | Cat) -> str:
-__coro_via_union via_union(::tpy::Union<const Cat*, const Dog*> a);
+__coro_via_union via_union(::tpy::Union<Cat*, Dog*> a);
 // async def via_optional(a: Dog | None) -> str:
 __coro_via_optional via_optional(Dog* a);
 // async def via_ref(a: Dog) -> str:
-__coro_via_ref via_ref(const Dog& a);
+__coro_via_ref via_ref(Dog& a);
 // async def via_mixed(tag: str, a: Dog | Cat) -> str:
-__coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<const Cat*, const Dog*> a);
+__coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<Cat*, Dog*> a);
 // async def main() -> None:
 __coro_main main();
 
@@ -68,7 +68,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 struct __coro_via_union {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -77,7 +77,7 @@ struct __coro_via_union {
         S_DONE = 2,
     };
 
-    __coro_via_union(::tpy::Union<const Cat*, const Dog*> a_)
+    __coro_via_union(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a_) {}
@@ -120,7 +120,7 @@ struct __coro_via_optional {
 struct __coro_via_ref {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Dog& a;
+    Dog& a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -129,7 +129,7 @@ struct __coro_via_ref {
         S_DONE = 2,
     };
 
-    __coro_via_ref(const Dog& a)
+    __coro_via_ref(Dog& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a) {}
@@ -147,7 +147,7 @@ struct __coro_via_mixed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     std::string tag;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -156,7 +156,7 @@ struct __coro_via_mixed {
         S_DONE = 2,
     };
 
-    __coro_via_mixed(std::string_view tag_, ::tpy::Union<const Cat*, const Dog*> a_)
+    __coro_via_mixed(std::string_view tag_, ::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           tag(std::string(tag_)),

@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def copy_alias(h: Holder, other: Holder) -> None:
-void copy_alias(Holder& h, const Holder& other);
+void copy_alias(Holder& h, Holder& other);
 // def main() -> None:
 void main();
 

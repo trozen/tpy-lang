@@ -26,7 +26,7 @@ struct Rect {
     explicit Rect(int32_t width, int32_t height);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
 
     // def scale(self, factor: int32) -> None:
     void scale(int32_t factor);
@@ -53,7 +53,7 @@ inline Rect::Rect(int32_t width, int32_t height)
 
 // def area(self) -> int32:
 //     return self.width * self.height
-inline int32_t Rect::area() const {
+inline int32_t Rect::area() {
     return (::tpy::mul_check<int32_t>(this->width, this->height));
 }
 

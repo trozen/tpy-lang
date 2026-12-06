@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     if i < 0 or i >= len(xs):
 //         raise IndexError("custom: index out of bounds")
 //     return xs[i]
-::tpy::BigInt at(const std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& i) {
+::tpy::BigInt at(std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& i) {
     if (((i < 0) || (i >= ::tpy::__len__(xs)))) {
         throw ::tpy::IndexError("custom: index out of bounds");
     }
@@ -24,11 +24,11 @@ namespace tpyapp::main {
 //     except IndexError as e:
 //         print("caught:", str(e))
 void main() {
-    std::cout << ::tpyapp::main::at({10, 20, 30}, ::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::at(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{10, 20, 30}), ::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
     {
         try {
-            std::cout << ::tpyapp::main::at({10, 20, 30}, ::tpy::BigInt(99)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::IndexError& __exc_e) {
+            std::cout << ::tpyapp::main::at(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{10, 20, 30}), ::tpy::BigInt(99)) << "\n" << ::tpy::check_signals;
+        } catch (::tpy::IndexError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

@@ -16,15 +16,15 @@ struct __gen_counts;
 struct __gen_counts_ordered;
 
 // def plain(c: Cat) -> str:
-std::string plain(const Cat& c);
+std::string plain(Cat& c);
 // def nonfinal(c: Cat) -> str:
-std::string nonfinal(const Cat& c);
+std::string nonfinal(Cat& c);
 // def opt_inner(o: Optional[Cat]) -> str:
-std::string opt_inner(const Cat* o);
+std::string opt_inner(Cat* o);
 // def counts(c: Cat) -> Iterator[int32]:
-__gen_counts counts(const Cat& c);
+__gen_counts counts(Cat& c);
 // def counts_ordered(c: Cat, k: bool) -> Iterator[int32]:
-__gen_counts_ordered counts_ordered(const Cat& c, bool k);
+__gen_counts_ordered counts_ordered(Cat& c, bool k);
 // def main() -> None:
 void main();
 
@@ -54,7 +54,7 @@ struct Shelter {
     explicit Shelter(Cat&& resident);
 
     // def status(self) -> str:
-    std::string status() const;
+    std::string status();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelter";
 };
 
@@ -66,7 +66,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shelter& obj) {
 // def counts(c: Cat) -> Iterator[int32]:
 struct __gen_counts : public ::tpy::next_iter_mixin<__gen_counts, int32_t> {
     ::tpy::frame_state __state;
-    const Cat& c;
+    Cat& c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -77,7 +77,7 @@ struct __gen_counts : public ::tpy::next_iter_mixin<__gen_counts, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_counts(const Cat& c)
+    __gen_counts(Cat& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -92,7 +92,7 @@ struct __gen_counts : public ::tpy::next_iter_mixin<__gen_counts, int32_t> {
 // def counts_ordered(c: Cat, k: bool) -> Iterator[int32]:
 struct __gen_counts_ordered : public ::tpy::next_iter_mixin<__gen_counts_ordered, int32_t> {
     ::tpy::frame_state __state;
-    const Cat& c;
+    Cat& c;
     bool k;
 
     enum : int32_t {
@@ -106,7 +106,7 @@ struct __gen_counts_ordered : public ::tpy::next_iter_mixin<__gen_counts_ordered
         S_DONE = 7,
     };
 
-    __gen_counts_ordered(const Cat& c, bool k_)
+    __gen_counts_ordered(Cat& c, bool k_)
         : __state(S_INITIAL),
           c(c),
           k(std::move(k_)) {}
@@ -134,7 +134,7 @@ inline Shelter::Shelter(Cat&& resident) : resident(std::move(resident)) {}
 //             return "in"
 //         case _:
 //             return "out"
-inline std::string Shelter::status() const {
+inline std::string Shelter::status() {
     auto& __match_subject_1 = this->resident;
     {
         return "in";

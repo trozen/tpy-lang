@@ -26,7 +26,7 @@ inline constexpr std::string_view __name__ = "tpy.channel";
 
 // def channel[T: Send](capacity: int32) -> tuple[Own[Sender[T]], Own[Receiver[T]]]:
 template<typename T>
-std::tuple<Sender<::tpy::class_arg_t<T>>, Receiver<::tpy::class_arg_t<T>>> channel(int32_t capacity);
+std::tuple<Sender<T>, Receiver<T>> channel(int32_t capacity);
 
 // class ChannelClosed(Exception):
 struct ChannelClosed : ::tpy::Exception {
@@ -109,13 +109,13 @@ inline std::ostream& operator<<(std::ostream& os, const _ChanState<T>& obj) {
 template<typename T>
 struct _Recv {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
     // _cancelled: bool
     bool _cancelled;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
     _Recv() = default;
-    explicit _Recv(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state);
+    explicit _Recv(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state);
     // non-copyable (@nocopy)
     _Recv(const _Recv&) = delete;
     _Recv& operator=(const _Recv&) = delete;
@@ -141,7 +141,7 @@ inline std::ostream& operator<<(std::ostream& os, const _Recv<T>& obj) {
 template<typename T>
 struct _Send {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
     // _cancelled: bool
     bool _cancelled;
     // _value: UninitStorage[T]
@@ -149,7 +149,7 @@ struct _Send {
     bool __tpy_owned_ = true;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]], value: Own[T]) -> None:
-    explicit _Send(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state, ::tpy::own_param_t<T> value);
+    explicit _Send(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state, ::tpy::own_param_t<T> value);
     // non-copyable (@nocopy)
     _Send(const _Send&) = delete;
     _Send& operator=(const _Send&) = delete;
@@ -178,11 +178,11 @@ inline std::ostream& operator<<(std::ostream& os, const _Send<T>& obj) {
 template<typename T>
 struct Sender {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
     bool __tpy_owned_ = true;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
-    explicit Sender(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state);
+    explicit Sender(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state);
     // non-copyable (@nocopy)
     Sender(const Sender&) = delete;
     Sender& operator=(const Sender&) = delete;
@@ -193,7 +193,7 @@ struct Sender {
     ~Sender();
 
     // def send(self, value: Own[T]) -> Own[_Send[T]]:
-    _Send<::tpy::class_arg_t<T>> send(::tpy::own_param_t<T> value);
+    _Send<T> send(::tpy::own_param_t<T> value);
 
     // def close(self) -> None:
     void close();
@@ -211,11 +211,11 @@ inline std::ostream& operator<<(std::ostream& os, const Sender<T>& obj) {
 template<typename T>
 struct Receiver {
     // _state: Rc[_ChanState[T]]
-    ::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>> _state;
+    ::tpystd::tplib::rc::Rc<_ChanState<T>> _state;
     bool __tpy_owned_ = true;
 
     // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
-    explicit Receiver(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state);
+    explicit Receiver(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state);
     // non-copyable (@nocopy)
     Receiver(const Receiver&) = delete;
     Receiver& operator=(const Receiver&) = delete;
@@ -226,7 +226,7 @@ struct Receiver {
     ~Receiver();
 
     // def recv(self) -> Own[_Recv[T]]:
-    _Recv<::tpy::class_arg_t<T>> recv();
+    _Recv<T> recv();
     static constexpr std::string_view __tpy_class_name__ = "tpy.channel.Receiver";
 };
 
@@ -378,7 +378,7 @@ inline void _ChanState<T>::_close() {
 //     self._state = state
 //     self._cancelled = False
 template<typename T>
-inline _Recv<T>::_Recv(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state)
+inline _Recv<T>::_Recv(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state)
     : _state(std::move(state)),
       _cancelled(false) {}
 
@@ -432,7 +432,7 @@ inline ::tpystd::tpy::Poll<T> _Recv<T>::__poll__(::tpystd::coro::Waker waker) {
 //     self._value = UninitStorage[T]()
 //     self._value.construct(value)
 template<typename T>
-inline _Send<T>::_Send(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state, ::tpy::own_param_t<T> value)
+inline _Send<T>::_Send(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state, ::tpy::own_param_t<T> value)
     : _state(std::move(state)),
       _cancelled(false),
       _value(::tpy::UninitStorage<::tpy::storage_t<T>>()) {
@@ -513,7 +513,7 @@ inline ::tpystd::tpy::Poll<std::monostate> _Send<T>::__poll__(::tpystd::coro::Wa
 // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
 //     self._state = state
 template<typename T>
-inline Sender<T>::Sender(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state) : _state(std::move(state)) {}
+inline Sender<T>::Sender(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state) : _state(std::move(state)) {}
 
 template<typename T>
 inline Sender<T>::Sender(Sender&& other) noexcept : _state(std::move(other._state)) {
@@ -543,8 +543,8 @@ inline Sender<T>::~Sender() {
 // def send(self, value: Own[T]) -> Own[_Send[T]]:
 //     return _Send[T](self._state.clone(), value)
 template<typename T>
-inline _Send<::tpy::class_arg_t<T>> Sender<T>::send(::tpy::own_param_t<T> value) {
-    return _Send<::tpy::class_arg_t<T>>(this->_state.clone(), std::move(value));
+inline _Send<T> Sender<T>::send(::tpy::own_param_t<T> value) {
+    return _Send<T>(this->_state.clone(), std::move(value));
 }
 
 // def close(self) -> None:
@@ -557,7 +557,7 @@ inline void Sender<T>::close() {
 // def __init__(self, state: Own[Rc[_ChanState[T]]]) -> None:
 //     self._state = state
 template<typename T>
-inline Receiver<T>::Receiver(::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>>&& state) : _state(std::move(state)) {}
+inline Receiver<T>::Receiver(::tpystd::tplib::rc::Rc<_ChanState<T>>&& state) : _state(std::move(state)) {}
 
 template<typename T>
 inline Receiver<T>::Receiver(Receiver&& other) noexcept : _state(std::move(other._state)) {
@@ -585,8 +585,8 @@ inline Receiver<T>::~Receiver() {
 // def recv(self) -> Own[_Recv[T]]:
 //     return _Recv[T](self._state.clone())
 template<typename T>
-inline _Recv<::tpy::class_arg_t<T>> Receiver<T>::recv() {
-    return _Recv<::tpy::class_arg_t<T>>(this->_state.clone());
+inline _Recv<T> Receiver<T>::recv() {
+    return _Recv<T>(this->_state.clone());
 }
 
 // def channel[T: Send](capacity: int32) -> tuple[Own[Sender[T]], Own[Receiver[T]]]:
@@ -596,13 +596,13 @@ inline _Recv<::tpy::class_arg_t<T>> Receiver<T>::recv() {
 //     state_for_sender = state.clone()
 //     return (Sender[T](state_for_sender), Receiver[T](state))
 template<typename T>
-std::tuple<Sender<::tpy::class_arg_t<T>>, Receiver<::tpy::class_arg_t<T>>> channel(int32_t capacity) {
+std::tuple<Sender<T>, Receiver<T>> channel(int32_t capacity) {
     if ((capacity < 1)) {
         throw ::tpy::ValueError("channel capacity must be >= 1");
     }
-    ::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>> state = Rc<_ChanState<::tpy::class_arg_t<T>>>::template new_<_ChanState<::tpy::class_arg_t<T>>>(_ChanState<::tpy::class_arg_t<T>>(static_cast<uint32_t>(capacity)));
-    ::tpystd::tplib::rc::Rc<_ChanState<::tpy::class_arg_t<T>>> state_for_sender = state.clone();
-    return std::tuple<Sender<::tpy::class_arg_t<T>>, Receiver<::tpy::class_arg_t<T>>>{Sender<::tpy::class_arg_t<T>>(std::move(state_for_sender)), Receiver<::tpy::class_arg_t<T>>(std::move(state))};
+    ::tpystd::tplib::rc::Rc<_ChanState<T>> state = Rc<_ChanState<T>>::template new_<_ChanState<T>>(_ChanState<T>(static_cast<uint32_t>(capacity)));
+    ::tpystd::tplib::rc::Rc<_ChanState<T>> state_for_sender = state.clone();
+    return std::tuple<Sender<T>, Receiver<T>>{Sender<T>(std::move(state_for_sender)), Receiver<T>(std::move(state))};
 }
 
 void __tpy_init();

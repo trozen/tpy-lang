@@ -36,7 +36,7 @@ struct __coro_co_alias_after_rebind;
 struct __gen_Walker_walk;
 
 // def ro_param(p: tuple[A, A]) -> Iterator[int32]:
-__gen_ro_param ro_param(std::tuple<const A*, const A*> p);
+__gen_ro_param ro_param(std::tuple<A*, A*> p);
 // def mut_param(p: tuple[A, A]) -> Iterator[int32]:
 __gen_mut_param mut_param(std::tuple<A*, A*> p);
 // async def co_param(p: tuple[A, A]) -> int32:
@@ -112,7 +112,7 @@ struct Walker {
     // def __init__(self) -> None:
     Walker();
 
-    __gen_Walker_walk walk(std::tuple<A*, A*> p) const;
+    __gen_Walker_walk walk(std::tuple<A*, A*> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -217,8 +217,8 @@ struct __coro_co_alias_after_rebind {
 // def ro_param(p: tuple[A, A]) -> Iterator[int32]:
 struct __gen_ro_param : public ::tpy::next_iter_mixin<__gen_ro_param, int32_t> {
     ::tpy::frame_state __state;
-    std::tuple<const A*, const A*> p;
-    const A* a = nullptr;
+    std::tuple<A*, A*> p;
+    A* a = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -227,7 +227,7 @@ struct __gen_ro_param : public ::tpy::next_iter_mixin<__gen_ro_param, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_ro_param(std::tuple<const A*, const A*> p_)
+    __gen_ro_param(std::tuple<A*, A*> p_)
         : __state(S_INITIAL),
           p(p_) {}
 
@@ -603,7 +603,7 @@ struct __gen_list_of_tuples_after_rebind : public ::tpy::next_iter_mixin<__gen_l
 // def walk(self, p: tuple[A, A]) -> Iterator[int32]:
 struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Walker& __self;
+    Walker& __self;
     std::tuple<A*, A*> p;
     A* a = nullptr;
 
@@ -614,7 +614,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
         S_DONE = 3,
     };
 
-    __gen_Walker_walk(const Walker& __self, std::tuple<A*, A*> p_)
+    __gen_Walker_walk(Walker& __self, std::tuple<A*, A*> p_)
         : __state(S_INITIAL),
           __self(__self),
           p(p_) {}
@@ -627,7 +627,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
     }
 };
 
-inline __gen_Walker_walk Walker::walk(std::tuple<A*, A*> p) const {
+inline __gen_Walker_walk Walker::walk(std::tuple<A*, A*> p) {
     return __gen_Walker_walk(*this, p);
 }
 

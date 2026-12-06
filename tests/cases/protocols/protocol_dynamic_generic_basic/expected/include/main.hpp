@@ -52,7 +52,7 @@ struct Box {
     explicit Box(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def set(self, val: int32) -> None:
     void set(int32_t val);
@@ -74,7 +74,7 @@ struct Ratio {
     explicit Ratio(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def set(self, val: int32) -> None:
     void set(int32_t val);
@@ -114,7 +114,7 @@ inline Box::Box(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t Box::get() const {
+inline int32_t Box::get() {
     return this->v;
 }
 
@@ -130,7 +130,7 @@ inline Ratio::Ratio(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t Ratio::get() const {
+inline int32_t Ratio::get() {
     return this->n;
 }
 

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def take(d: dict[str, int]) -> int:
 //     return len(d)
-::tpy::BigInt take(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
+::tpy::BigInt take(::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
     return ::tpy::BigInt(::tpy::__len__(d));
 }
 
@@ -28,7 +28,7 @@ void main() {
     Box b = Box();
     ::tpy::__setitem__(b.by_name, "x", ::tpy::BigInt(1));
     std::cout << ::tpy::__getitem__(b.by_name, "x") << " " << ::tpy::__len__(b.by_pair) << " " << ::tpy::__len__(::tpy::__getitem__(b.by_pair, "first")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::take(::tpy::ordered_map<std::string, ::tpy::BigInt>()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::BigInt>())) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, ::tpy::BigInt> fresh = ::tpyapp::main::make();
     ::tpy::__setitem__(fresh, "y", ::tpy::BigInt(2));
     std::cout << ::tpy::__getitem__(fresh, "y") << "\n" << ::tpy::check_signals;

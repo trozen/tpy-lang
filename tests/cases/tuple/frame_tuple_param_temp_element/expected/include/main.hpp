@@ -40,7 +40,7 @@ struct __gen_G_pair;
 // def pair(p: tuple[A, A]) -> Iterator[int]:
 __gen_pair pair(std::tuple<A*, A*> p);
 // def pairn(p: tuple[int, A]) -> Iterator[int]:
-__gen_pairn pairn(std::tuple<::tpy::BigInt, const A*> p);
+__gen_pairn pairn(std::tuple<::tpy::BigInt, A*> p);
 // def bump(p: tuple[A, int]) -> None:
 void bump(const std::tuple<A*, ::tpy::BigInt>& p);
 // def opt_pair(p: tuple[A | None, A]) -> Iterator[int]:
@@ -92,7 +92,7 @@ void loop_var_element();
 // async def abump(p: tuple[A, int]) -> None:
 __coro_abump abump(std::tuple<A*, ::tpy::BigInt> p);
 // def meth_callee(k: K, a: A) -> int:
-::tpy::BigInt meth_callee(const K& k, A& a);
+::tpy::BigInt meth_callee(K& k, A& a);
 // async def async_callee(a: A) -> int:
 __coro_async_callee async_callee(A& a);
 // def callee_kinds() -> None:
@@ -102,9 +102,9 @@ void generic_accessor();
 // def bump_ro(p: tuple[A, readonly[B]]) -> None:
 void bump_ro(const std::tuple<A*, const B*>& p);
 // def ro_outer(a: A, b: B) -> None:
-void ro_outer(A& a, const B& b);
+void ro_outer(A& a, B& b);
 // def ptr_elem(ps: list[Ptr[A]]) -> None:
-void ptr_elem(const std::vector<A*>& ps);
+void ptr_elem(std::vector<A*>& ps);
 // def peek[T](p: tuple[T, int]) -> int:
 template<typename T>
 ::tpy::BigInt peek(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>& p);
@@ -175,7 +175,7 @@ struct G {
 
     G() = default;
 
-    __gen_G_pair pair(std::tuple<A*, A*> p) const;
+    __gen_G_pair pair(std::tuple<A*, A*> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -205,7 +205,7 @@ struct E {
     E() = default;
 
     // def edge_method(self, a: A) -> int:
-    ::tpy::BigInt edge_method(A& a) const;
+    ::tpy::BigInt edge_method(A& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.E";
 };
 
@@ -220,7 +220,7 @@ struct K {
     K() = default;
 
     // def bump(self, p: tuple[A, int]) -> None:
-    void bump(const std::tuple<A*, ::tpy::BigInt>& p) const;
+    void bump(const std::tuple<A*, ::tpy::BigInt>& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -274,7 +274,7 @@ struct U {
     U() = default;
 
     // def bump(self, a: A, s: str) -> int:
-    ::tpy::BigInt bump(A& a, std::string_view s) const;
+    ::tpy::BigInt bump(A& a, std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.U";
 };
 
@@ -444,7 +444,7 @@ struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair, ::tpy::BigInt> {
 // def pairn(p: tuple[int, A]) -> Iterator[int]:
 struct __gen_pairn : public ::tpy::next_iter_mixin<__gen_pairn, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    std::tuple<::tpy::BigInt, const A*> p;
+    std::tuple<::tpy::BigInt, A*> p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -452,7 +452,7 @@ struct __gen_pairn : public ::tpy::next_iter_mixin<__gen_pairn, ::tpy::BigInt> {
         S_DONE = 2,
     };
 
-    __gen_pairn(std::tuple<::tpy::BigInt, const A*> p_)
+    __gen_pairn(std::tuple<::tpy::BigInt, A*> p_)
         : __state(S_INITIAL),
           p(p_) {}
 
@@ -593,7 +593,7 @@ struct __gen_owned_view_gen : public ::tpy::next_iter_mixin<__gen_owned_view_gen
 // def pair(self, p: tuple[A, A]) -> Iterator[int]:
 struct __gen_G_pair : public ::tpy::next_iter_mixin<__gen_G_pair, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const G& __self;
+    G& __self;
     std::tuple<A*, A*> p;
 
     enum : int32_t {
@@ -603,7 +603,7 @@ struct __gen_G_pair : public ::tpy::next_iter_mixin<__gen_G_pair, ::tpy::BigInt>
         S_DONE = 3,
     };
 
-    __gen_G_pair(const G& __self, std::tuple<A*, A*> p_)
+    __gen_G_pair(G& __self, std::tuple<A*, A*> p_)
         : __state(S_INITIAL),
           __self(__self),
           p(p_) {}
@@ -616,7 +616,7 @@ struct __gen_G_pair : public ::tpy::next_iter_mixin<__gen_G_pair, ::tpy::BigInt>
     }
 };
 
-inline __gen_G_pair G::pair(std::tuple<A*, A*> p) const {
+inline __gen_G_pair G::pair(std::tuple<A*, A*> p) {
     return __gen_G_pair(*this, p);
 }
 
@@ -655,14 +655,14 @@ inline H::H() {
 //     # method body
 //     bump((a, 2))  # tpyc: ok
 //     return a.v
-inline ::tpy::BigInt E::edge_method(A& a) const {
+inline ::tpy::BigInt E::edge_method(A& a) {
     ::tpyapp::main::bump(std::tuple<A*, ::tpy::BigInt>{&(a), ::tpy::BigInt(2)});
     return a.v;
 }
 
 // def bump(self, p: tuple[A, int]) -> None:
 //     p[0].v += p[1]
-inline void K::bump(const std::tuple<A*, ::tpy::BigInt>& p) const {
+inline void K::bump(const std::tuple<A*, ::tpy::BigInt>& p) {
     std::get<0>(p)->v = (std::get<0>(p)->v) + (std::get<1>(p));
 }
 
@@ -678,7 +678,7 @@ inline Named::Named(std::string_view name)
 //     x = fst((a, s))  # tpyc: ok
 //     x.v += 1
 //     return a.v
-inline ::tpy::BigInt U::bump(A& a, std::string_view s) const {
+inline ::tpy::BigInt U::bump(A& a, std::string_view s) {
     A& x = ::tpyapp::main::fst<A>(std::tuple<A*, std::string>{&(a), std::string(s)});
     x.v = (x.v) + (::tpy::BigInt(1));
     return a.v;

@@ -18,18 +18,18 @@ struct Pet;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(p: Pet | int32) -> str:
-std::string show(::tpy::Union<const Pet*, const int32_t*> p);
+std::string show(::tpy::Union<Pet*, int32_t*> p);
 // def shadow_isinstance(x: Pet | int32, xs: list[Pet | int32]) -> None:
-void shadow_isinstance(::tpy::Union<const Pet*, const int32_t*> x, const std::vector<::tpy::Union<Pet, int32_t>>& xs);
+void shadow_isinstance(::tpy::Union<Pet*, int32_t*> x, std::vector<::tpy::Union<Pet, int32_t>>& xs);
 // def shadow_call(p: Pet | int32, xs: list[Pet | int32]) -> None:
-void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<::tpy::Union<Pet, int32_t>>& xs);
+void shadow_call(::tpy::Union<Pet*, int32_t*> p, std::vector<::tpy::Union<Pet, int32_t>>& xs);
 // def show_tree(x: Show) -> int:
 template<Show T_x>
-::tpy::BigInt show_tree(const T_x& x);
+::tpy::BigInt show_tree(T_x&& x);
 // def tree_param(t: Tree) -> int:
-::tpy::BigInt tree_param(const Tree& t);
+::tpy::BigInt tree_param(Tree& t);
 // def tree_len(t: Tree) -> int:
-::tpy::BigInt tree_len(const Tree& t);
+::tpy::BigInt tree_len(Tree& t);
 // def tree_local() -> int:
 ::tpy::BigInt tree_local();
 // def main() -> None:
@@ -81,7 +81,7 @@ inline Pet::Pet(int32_t n) : n(n) {}
 // def show_tree(x: Show) -> int:
 //     return 1
 template<Show T_x>
-::tpy::BigInt show_tree(const T_x& x) {
+::tpy::BigInt show_tree(T_x&& x) {
     return ::tpy::BigInt(1);
 }
 

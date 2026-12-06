@@ -24,7 +24,7 @@ struct BType {
     BType();
 
     // def use_a(self, a: AType) -> int32:
-    int32_t use_a(const ::tpyapp::a::AType& a) const;
+    int32_t use_a(::tpyapp::a::AType& a);
     static constexpr std::string_view __tpy_class_name__ = "b.BType";
 };
 

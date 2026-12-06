@@ -14,19 +14,19 @@ namespace tpyapp::main {
 //             if d > result:
 //                 result = d
 //         return result + 1
-::tpy::BigInt depth(const Tree& t) {
+::tpy::BigInt depth(Tree& t) {
     if (std::holds_alternative<::tpy::BigInt>(t.value)) {
-        const auto& __t = std::get<::tpy::BigInt>(t.value);
+        auto& __t = std::get<::tpy::BigInt>(t.value);
         return ::tpy::BigInt(0);
     } else {
-        const auto& __t = std::get<std::vector<Tree>>(t.value);
+        auto& __t = std::get<std::vector<Tree>>(t.value);
         ::tpy::BigInt result = ::tpy::BigInt(0);
         auto& __src_0 = __t;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& child = ::tpy::unwrap_ref(*__r_1);
+            auto&& child = ::tpy::unwrap_ref(*__r_1);
             ::tpy::BigInt d = ::tpyapp::main::depth(child);
             if ((d > result)) {
                 result = d;
@@ -51,7 +51,7 @@ void main() {
     std::vector<Tree> nested = ::tpy::make_vector<::tpyapp::main::Tree>(::tpy::BigInt(1), std::move(inner));
     std::cout << ::tpyapp::main::depth(leaf) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::depth(branch) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::depth(Tree(std::move(nested))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::depth(::tpy::as_mut_lvalue(Tree(std::move(nested)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

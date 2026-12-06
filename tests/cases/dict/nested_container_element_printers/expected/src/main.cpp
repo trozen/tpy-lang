@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def show(a: dict[str, set[int32]], b: dict[str, dict[str, int32]]) -> None:
 //     print(a["s"])
 //     print(b["d"])
-void show(const ::tpy::ordered_map<std::string, ::tpy::ordered_set<int32_t>>& a, const ::tpy::ordered_map<std::string, ::tpy::ordered_map<std::string, int32_t>>& b) {
+void show(::tpy::ordered_map<std::string, ::tpy::ordered_set<int32_t>>& a, ::tpy::ordered_map<std::string, ::tpy::ordered_map<std::string, int32_t>>& b) {
     std::cout << ::tpy::SetPrinter(::tpy::__getitem__(a, "s")) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::DictPrinter(::tpy::__getitem__(b, "d")) << "\n" << ::tpy::check_signals;
 }
@@ -15,7 +15,7 @@ void show(const ::tpy::ordered_map<std::string, ::tpy::ordered_set<int32_t>>& a,
 // def main() -> None:
 //     show({"s": {1}}, {"d": {"k": 2}})
 void main() {
-    ::tpyapp::main::show(::tpy::ordered_map<std::string, ::tpy::ordered_set<int32_t>>({{"s", ::tpy::ordered_set<int32_t>({1})}}), ::tpy::ordered_map<std::string, ::tpy::ordered_map<std::string, int32_t>>({{"d", ::tpy::ordered_map<std::string, int32_t>({{"k", 2}})}}));
+    ::tpyapp::main::show(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::ordered_set<int32_t>>({{"s", ::tpy::ordered_set<int32_t>({1})}})), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::ordered_map<std::string, int32_t>>({{"d", ::tpy::ordered_map<std::string, int32_t>({{"k", 2}})}})));
 }
 
 // main()

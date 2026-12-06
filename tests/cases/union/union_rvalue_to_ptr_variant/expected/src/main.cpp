@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //         print(pet.name)
 //     elif isinstance(pet, Cat):
 //         print(pet.name)
-void greet(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+void greet(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         std::cout << __pet.name << "\n" << ::tpy::check_signals;
     } else {
         if (true) {
-            auto& __pet = *std::get<const Cat*>(pet);
+            auto& __pet = *std::get<Cat*>(pet);
             std::cout << __pet.name << "\n" << ::tpy::check_signals;
         }
     }
@@ -38,15 +38,15 @@ void greet(::tpy::Union<const Cat*, const Dog*> pet) {
 //     if isinstance(r2, Cat):
 //         print(r2.name)
 void main() {
-    ::tpyapp::main::greet(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
-    ::tpyapp::main::greet(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))});
-    Pen p = Pen(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))});
+    ::tpyapp::main::greet(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
+    ::tpyapp::main::greet(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))});
+    Pen p = Pen(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))});
     ::tpy::Union<Cat*, Dog*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Dog*>(r)) {
         auto& __r = *std::get<Dog*>(r);
         std::cout << __r.name << "\n" << ::tpy::check_signals;
     }
-    p.set_pet(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Mittens")))});
+    p.set_pet(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Mittens")))});
     ::tpy::Union<Cat*, Dog*> r2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Cat*>(r2)) {
         auto& __r2 = *std::get<Cat*>(r2);

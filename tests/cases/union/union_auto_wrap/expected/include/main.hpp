@@ -13,7 +13,7 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def process(v: A | B) -> None:
-void process(::tpy::Union<const A*, const B*> v);
+void process(::tpy::Union<A*, B*> v);
 // def main() -> None:
 void main();
 

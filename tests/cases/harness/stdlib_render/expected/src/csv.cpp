@@ -31,7 +31,7 @@ bool _needs_quoting(std::string_view field, std::string_view delimiter, std::str
 //         else:
 //             cells.append(field)
 //     return delimiter.join(cells) + lineterminator
-std::string _format_row(const std::vector<std::string>& row, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator) {
+std::string _format_row(std::vector<std::string>& row, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator) {
     std::vector<std::string> cells = std::vector<std::string>{};
     auto& __obj_0 = row;
     auto __beg_0 = __obj_0.begin();

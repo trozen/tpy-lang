@@ -86,7 +86,7 @@ A callable contract says nothing about mutation, so calls through callable
 values are treated as opaque, potentially-mutating callees: non-value param
 types spell MUTABLE in the C++ signature (`std::function<void(std::vector<
 int32_t>&)>`), args run the normal coercion pipeline, and reference args
-are conservatively marked mutated for const inference and borrow warnings.
+are conservatively marked mutated for the write facts and borrow warnings.
 The explicit non-mutating contract is `readonly[...]` inside the param list
 (`Callable[[readonly[list[int32]]], None]` keeps `const&` and exempts the
 call from the conservative marks). Signature compatibility is contravariant

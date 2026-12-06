@@ -116,7 +116,7 @@ struct StringIO {
     __gen_StringIO___iter__ __iter__();
 
     // def getvalue(self) -> str:
-    std::string getvalue() const;
+    std::string getvalue();
 
     // @readonly
     // def tell(self) -> int32:
@@ -155,7 +155,7 @@ struct StringIO {
     StringIO& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def _collapse(self) -> None:
     void _collapse();
@@ -206,7 +206,7 @@ struct BytesIO {
     __gen_BytesIO___iter__ __iter__();
 
     // def getvalue(self) -> bytes:
-    ::tpy::Bytes getvalue() const;
+    ::tpy::Bytes getvalue();
 
     // @readonly
     // def tell(self) -> int32:
@@ -245,7 +245,7 @@ struct BytesIO {
     BytesIO& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def _collapse(self) -> None:
     void _collapse();
@@ -340,7 +340,7 @@ struct FileIO {
     FileIO& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // @readonly
     // def _check_open(self) -> None:
@@ -418,7 +418,7 @@ struct BufferedReader {
     BufferedReader& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // @readonly
     // def _check_open(self) -> None:
@@ -485,7 +485,7 @@ struct BufferedWriter {
     BufferedWriter& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "io.BufferedWriter";
 };
 
@@ -667,7 +667,7 @@ inline std::vector<std::string> StringIO::readlines() {
 //     if len(self._chunks) == 1:
 //         return self._chunks[0]
 //     return "".join(self._chunks)
-inline std::string StringIO::getvalue() const {
+inline std::string StringIO::getvalue() {
     this->_check_open();
     if ((::tpy::__len__(this->_chunks) == 0)) {
         return "";
@@ -748,7 +748,7 @@ inline StringIO& StringIO::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void StringIO::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void StringIO::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 
@@ -827,7 +827,7 @@ inline std::vector<::tpy::Bytes> BytesIO::readlines() {
 //     if len(self._chunks) == 1:
 //         return self._chunks[0]
 //     return b"".join(self._chunks)
-inline ::tpy::Bytes BytesIO::getvalue() const {
+inline ::tpy::Bytes BytesIO::getvalue() {
     this->_check_open();
     if ((::tpy::__len__(this->_chunks) == 0)) {
         return ::tpy::Bytes{};
@@ -908,7 +908,7 @@ inline BytesIO& BytesIO::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void BytesIO::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void BytesIO::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 
@@ -1130,7 +1130,7 @@ inline FileIO& FileIO::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void FileIO::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void FileIO::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 
@@ -1241,7 +1241,7 @@ inline BufferedReader& BufferedReader::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void BufferedReader::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void BufferedReader::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 
@@ -1362,7 +1362,7 @@ inline BufferedWriter& BufferedWriter::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void BufferedWriter::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void BufferedWriter::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 void __tpy_init();

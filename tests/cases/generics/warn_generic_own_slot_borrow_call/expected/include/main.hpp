@@ -17,12 +17,12 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def collect_generic[T](h: GHolder[T], xs: list[T]) -> None:
 template<typename T>
-void collect_generic(GHolder<::tpy::class_arg_t<T>>& h, std::vector<::tpy::storage_t<T>>& xs);
+void collect_generic(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs);
 // def collect_twin(h: Twin, xs: list[Cell]) -> None:
 void collect_twin(Twin& h, std::vector<Cell>& xs);
 // def dup_return[T](h: GHolder[T]) -> Own[T]:
 template<typename T>
-::tpy::own_return_t<T> dup_return(GHolder<::tpy::class_arg_t<T>>& h);
+::tpy::own_return_t<T> dup_return(GHolder<T>& h);
 // def dup_return_twin(h: Twin) -> Own[Cell]:
 Cell dup_return_twin(Twin& h);
 // def sec_own_param() -> None:
@@ -104,7 +104,7 @@ struct GRelay {
     GRelay();
 
     // def take(self, h: GHolder[T]) -> None:
-    void take(GHolder<::tpy::class_arg_t<T>>& h);
+    void take(GHolder<T>& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GRelay";
 };
 
@@ -134,7 +134,7 @@ struct GBox {
 
     // @readonly
     // def dup(self) -> Own[GBox[T]]:
-    GBox<::tpy::class_arg_t<T>> dup() const;
+    GBox<T> dup() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox";
 };
 
@@ -179,7 +179,7 @@ inline GRelay<T>::GRelay() : kept(std::vector<::tpy::storage_t<T>>{}) {}
 // def take(self, h: GHolder[T]) -> None:
 //     self.kept.append(h.borrow())  # tpyc: warning(/copy T into owned storage/)
 template<typename T>
-inline void GRelay<T>::take(GHolder<::tpy::class_arg_t<T>>& h) {
+inline void GRelay<T>::take(GHolder<T>& h) {
     this->kept.push_back(auto(h.borrow()));
 }
 
@@ -215,15 +215,15 @@ inline ::tpy::val_or_cref_t<T> GBox<T>::get() const {
 // def dup(self) -> Own[GBox[T]]:
 //     return GBox(self.get())  # tpyc: warning(/may copy readonly\[T\] into owned storage/)
 template<typename T>
-inline GBox<::tpy::class_arg_t<T>> GBox<T>::dup() const {
-    return GBox<::tpy::class_arg_t<T>>(auto(this->get()));
+inline GBox<T> GBox<T>::dup() const {
+    return GBox<T>(auto(this->get()));
 }
 
 // # generic free function: the payload is still an open T at this slot.
 // def collect_generic[T](h: GHolder[T], xs: list[T]) -> None:
 //     xs.append(h.borrow())  # tpyc: warning(/copy T into owned storage/)
 template<typename T>
-void collect_generic(GHolder<::tpy::class_arg_t<T>>& h, std::vector<::tpy::storage_t<T>>& xs) {
+void collect_generic(GHolder<T>& h, std::vector<::tpy::storage_t<T>>& xs) {
     xs.push_back(auto(h.borrow()));
 }
 // # Own[T] return: the same borrow at the return slot, the other owning-slot
@@ -232,7 +232,7 @@ void collect_generic(GHolder<::tpy::class_arg_t<T>>& h, std::vector<::tpy::stora
 // def dup_return[T](h: GHolder[T]) -> Own[T]:
 //     return h.borrow()  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
-::tpy::own_return_t<T> dup_return(GHolder<::tpy::class_arg_t<T>>& h) {
+::tpy::own_return_t<T> dup_return(GHolder<T>& h) {
     return h.borrow();
 }
 

@@ -170,7 +170,7 @@ struct Helped {
     ~Helped();
 
     // def report(self) -> None:
-    void report() const;
+    void report();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Helped";
 };
 
@@ -489,10 +489,10 @@ struct Exiter {
     Exiter() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Exiter";
 };
 
@@ -791,7 +791,7 @@ inline Helped::~Helped() {
 
 // def report(self) -> None:
 //     print("del_helper: helper line")
-inline void Helped::report() const {
+inline void Helped::report() {
     std::cout << "del_helper: helper line" << "\n" << ::tpy::check_signals;
 }
 
@@ -1102,12 +1102,12 @@ inline Drainer::~Drainer() {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Exiter::__enter__() const {
+inline void Exiter::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("gen_with: exit, exceptional", exc_val is not None)
-inline void Exiter::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Exiter::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "gen_with: exit, exceptional" << " " << ::tpy::print_bool((exc_val != nullptr)) << "\n" << ::tpy::check_signals;
 }
 

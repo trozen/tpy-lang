@@ -23,7 +23,7 @@ inline constexpr std::string_view __name__ = "fixtures";
 struct __gen_steps;
 
 // def show(x: A | B) -> int32:
-int32_t show(::tpy::Union<const A*, const B*> x);
+int32_t show(::tpy::Union<A*, B*> x);
 // def bump(x: A | B) -> None:
 void bump(::tpy::Union<A*, B*> x);
 // def steps() -> Iterator[Own[A]]:
@@ -35,7 +35,7 @@ void take(std::string s);
 // def take_list(xs: Own[list[int32]]) -> Own[list[int32]]:
 std::vector<int32_t> take_list(std::vector<int32_t>&& xs);
 // def size(xs: list[int32]) -> int32:
-int32_t size(const std::vector<int32_t>& xs);
+int32_t size(std::vector<int32_t>& xs);
 
 // class A:
 struct A {
@@ -170,7 +170,7 @@ struct Ring {
     Ring();
 
     // def after(self, a: A) -> A | None:
-    A* after(const A& a);
+    A* after(A& a);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Ring";
 };
 
@@ -198,10 +198,10 @@ struct Ctx {
     Ctx();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Ctx";
 };
 
@@ -217,10 +217,10 @@ struct OwnCtx {
     OwnCtx();
 
     // def __enter__(self) -> Own[A]:
-    A __enter__() const;
+    A __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.OwnCtx";
 };
 
@@ -322,7 +322,7 @@ inline Ring::Ring()
 //             return self.items[i + 1]
 //         i += 1
 //     return None
-inline A* Ring::after(const A& a) {
+inline A* Ring::after(A& a) {
     int32_t i = 0;
     while ((i < (::tpy::sub_check<int32_t>(::tpy::__len__(this->items), 1)))) {
         if (::tpy::same_object(&(::tpy::__getitem__(this->items, i)), &(a))) {
@@ -340,13 +340,13 @@ inline Ctx::Ctx() {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 0;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -356,13 +356,13 @@ inline OwnCtx::OwnCtx() {
 
 // def __enter__(self) -> Own[A]:
 //     return A(1)
-inline A OwnCtx::__enter__() const {
+inline A OwnCtx::__enter__() {
     return A(1);
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void OwnCtx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void OwnCtx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::fixtures

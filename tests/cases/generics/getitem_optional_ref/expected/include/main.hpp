@@ -42,7 +42,7 @@ struct Box {
 
     // def __init__(self, v: Rec):
     Box() = default;
-    explicit Box(const Rec& v);
+    explicit Box(Rec& v);
 
     // def __getitem__(self, want: int32) -> Rec | None:
     Rec* __getitem__(int32_t want);
@@ -71,7 +71,7 @@ struct GenBox {
 
     // def __init__(self, k: K, v: V):
     GenBox() = default;
-    explicit GenBox(::tpy::param_val_or_cref_t<K> k, ::tpy::param_val_or_cref_t<V> v);
+    explicit GenBox(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v);
 
     // def __getitem__(self, want: int32) -> V | None:
     ::tpy::opt_val_or_ptr_t<V> __getitem__(int32_t want);
@@ -110,7 +110,7 @@ inline Rec::Rec(int32_t x) : x(x) {}
 
 // def __init__(self, v: Rec):
 //     self._v = v
-inline Box::Box(const Rec& v) : _v(v) {}
+inline Box::Box(Rec& v) : _v(v) {}
 
 // def __getitem__(self, want: int32) -> Rec | None:
 //     if want > 0:
@@ -146,7 +146,7 @@ inline Rec* Box::operator[](int32_t want) {
 //     self._k = k
 //     self._v = v
 template<typename K, typename V>
-inline GenBox<K, V>::GenBox(::tpy::param_val_or_cref_t<K> k, ::tpy::param_val_or_cref_t<V> v)
+inline GenBox<K, V>::GenBox(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> v)
     : _k(::tpy::param_consume<K>(k)),
       _v(::tpy::param_consume<V>(v)) {}
 

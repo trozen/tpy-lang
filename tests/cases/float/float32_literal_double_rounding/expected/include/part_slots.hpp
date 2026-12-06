@@ -33,7 +33,7 @@ struct C {
     C() = default;
 
     // def m(self, x: float32) -> float:
-    double m(float x) const;
+    double m(float x);
     static constexpr std::string_view __tpy_class_name__ = "part_slots.C";
 };
 
@@ -45,7 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 
 // def m(self, x: float32) -> float:
 //     return float(float32(x))
-inline double C::m(float x) const {
+inline double C::m(float x) {
     return static_cast<double>(x);
 }
 void __tpy_init();

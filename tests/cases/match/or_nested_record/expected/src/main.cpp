@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             return "four"
 //         case _:
 //             return "high"
-std::string classify(const P& p) {
+std::string classify(P& p) {
     auto& __match_subject_1 = p;
     if ((__match_subject_1.a == 1) || (__match_subject_1.a == 2) || (__match_subject_1.a == 3)) {
         return "low";
@@ -32,11 +32,11 @@ std::string classify(const P& p) {
 //     print(classify(P(4)))
 //     print(classify(P(9)))
 void main() {
-    std::cout << ::tpyapp::main::classify(P(::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(P(::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(P(::tpy::BigInt(3))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(P(::tpy::BigInt(4))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(P(::tpy::BigInt(9))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(P(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(P(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(P(::tpy::BigInt(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(P(::tpy::BigInt(4)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(P(::tpy::BigInt(9)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Parenthesized or-pattern groups on a single-record subject, where each

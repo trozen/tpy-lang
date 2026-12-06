@@ -21,7 +21,7 @@ struct Container {
     Container() = default;
 
     // def get_size_as_bigint(self) -> int:
-    ::tpy::BigInt get_size_as_bigint() const;
+    ::tpy::BigInt get_size_as_bigint();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -35,7 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T, N>& obj) {
 // def get_size_as_bigint(self) -> int:
 //     return N  # N coerces to BigInt
 template<typename T, std::size_t N>
-inline ::tpy::BigInt Container<T, N>::get_size_as_bigint() const {
+inline ::tpy::BigInt Container<T, N>::get_size_as_bigint() {
     return ::tpy::BigInt(static_cast<uint64_t>(N));
 }
 

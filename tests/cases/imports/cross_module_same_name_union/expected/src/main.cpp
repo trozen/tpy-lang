@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def uses_pkg_a(x: Foo) -> int32:
 //     return x.val
-int32_t uses_pkg_a(const ::tpyapp::pkg_a::Foo& x) {
+int32_t uses_pkg_a(::tpyapp::pkg_a::Foo& x) {
     return x.val;
 }
 
@@ -18,12 +18,12 @@ int32_t uses_pkg_a(const ::tpyapp::pkg_a::Foo& x) {
 //     if isinstance(u, Foo):
 //         return name_a(u)
 //     return "bar"
-std::string describe(::tpy::Union<const ::tpyapp::pkg_b::Bar*, const ::tpyapp::pkg_a::Foo*> u) {
-    if (std::holds_alternative<const ::tpyapp::pkg_a::Foo*>(u)) {
-        auto& __u = *std::get<const ::tpyapp::pkg_a::Foo*>(u);
+std::string describe(::tpy::Union<::tpyapp::pkg_b::Bar*, ::tpyapp::pkg_a::Foo*> u) {
+    if (std::holds_alternative<::tpyapp::pkg_a::Foo*>(u)) {
+        auto& __u = *std::get<::tpyapp::pkg_a::Foo*>(u);
         return ::tpyapp::pkg_a::name_of(__u);
     }
-    auto& __u = *std::get<const ::tpyapp::pkg_b::Bar*>(u);
+    auto& __u = *std::get<::tpyapp::pkg_b::Bar*>(u);
     return "bar";
 }
 
@@ -39,8 +39,8 @@ void main() {
     std::cout << ::tpyapp::main::uses_pkg_a(a) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::pkg_a::name_of(a) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::pkg_b::name_of_b() << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const ::tpyapp::pkg_b::Bar*, const ::tpyapp::pkg_a::Foo*>{&(a)}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const ::tpyapp::pkg_b::Bar*, const ::tpyapp::pkg_a::Foo*>{&(::tpy::as_mut_lvalue(::tpyapp::pkg_b::Bar(7)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<::tpyapp::pkg_b::Bar*, ::tpyapp::pkg_a::Foo*>{&(a)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<::tpyapp::pkg_b::Bar*, ::tpyapp::pkg_a::Foo*>{&(::tpy::as_mut_lvalue(::tpyapp::pkg_b::Bar(7)))}) << "\n" << ::tpy::check_signals;
 }
 
 // # Cross-module same-name identity end-to-end.

@@ -56,12 +56,12 @@ int32_t apply(const std::function<int32_t(int32_t)>& f) {
 //     if isinstance(u, Cell):
 //         return u.v
 //     return u
-int32_t peek(::tpy::Union<const Cell*, const int32_t*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t peek(::tpy::Union<Cell*, int32_t*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
@@ -70,40 +70,40 @@ int32_t peek(::tpy::Union<const Cell*, const int32_t*> u) {
 //     # body only reads, since a write through a capture is
 //     # BUGS.md#lambda-write-through-capture-build-error.
 //     return apply(lambda Cell: peek(xs[0]) + Cell)  # tpyc: warning(/copies the object/)
-int32_t lam(const std::vector<Item>& xs) {
-    return ::tpyapp::part_shadow::apply([xs](int32_t Cell) -> int32_t { return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell)); });
+int32_t lam(std::vector<Item>& xs) {
+    return ::tpyapp::part_shadow::apply([xs](int32_t Cell) mutable -> int32_t { return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::peek(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell)); });
 }
 
 // def show_int(u: Cell | int32) -> int32:
 //     if isinstance(u, Cell):
 //         return u.v
 //     return u
-int32_t show_int(::tpy::Union<const Cell*, const int32_t*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_int(::tpy::Union<Cell*, int32_t*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
 // def int_leaf(xs: list[Cell | int32], int32_t: int32) -> int32:
 //     # A param named like the C++ int32_t; the body spells no other type.
 //     return show_int(xs[0])
-int32_t int_leaf(const std::vector<Item>& xs, int32_t int32_t) {
-    return ::tpyapp::part_shadow::show_int(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0)));
+int32_t int_leaf(std::vector<Item>& xs, int32_t int32_t) {
+    return ::tpyapp::part_shadow::show_int(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0)));
 }
 
 // def show_item(u: Item) -> int32:
 //     if isinstance(u, Cell):
 //         return u.v
 //     return u
-int32_t show_item(::tpy::Union<const Cell*, const int32_t*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_item(::tpy::Union<Cell*, int32_t*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
@@ -113,40 +113,40 @@ int32_t show_item(::tpy::Union<const Cell*, const int32_t*> u) {
 //     # A borrowed parameter appended: the copy is CPython's aliasing lost.
 //     xs.append(u)  # tpyc: warning(/copies/)
 //     return show_item(xs[1]) + Item
-int32_t alias_param(std::vector<Item>& xs, ::tpy::Union<const Cell*, const int32_t*> u, int32_t Item) {
+int32_t alias_param(std::vector<Item>& xs, ::tpy::Union<Cell*, int32_t*> u, int32_t Item) {
     xs.push_back(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell, ::std::int32_t>, ::tpy::uc::deref_all>(u));
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_item(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1))), Item));
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_item(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1))), Item));
 }
 
 // def show_nested(u: Cell | list[Num]) -> int32:
 //     if isinstance(u, Cell):
 //         return u.v
 //     return len(u)
-int32_t show_nested(::tpy::Union<const Cell*, const std::vector<Num>*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_nested(::tpy::Union<Cell*, std::vector<Num>*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const std::vector<Num>*>(u);
+    auto& __u = *std::get<std::vector<Num>*>(u);
     return ::tpy::__len__(__u);
 }
 
 // def alias_member(ys: list[Cell | list[Num]], Num: int32) -> int32:
 //     return show_nested(ys[0]) + Num
-int32_t alias_member(const std::vector<::tpy::Union<Cell, std::vector<Num>>>& ys, int32_t Num) {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_nested(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::vector<::tpy::Union<double, ::std::int32_t>>*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))), Num));
+int32_t alias_member(std::vector<::tpy::Union<Cell, std::vector<Num>>>& ys, int32_t Num) {
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_nested(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::vector<::tpy::Union<double, ::std::int32_t>>*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))), Num));
 }
 
 // def show_tree(u: Cell | list[Tree]) -> int32:
 //     if isinstance(u, Cell):
 //         return u.v
 //     return len(u)
-int32_t show_tree(::tpy::Union<const Cell*, const std::vector<Tree>*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_tree(::tpy::Union<Cell*, std::vector<Tree>*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const std::vector<Tree>*>(u);
+    auto& __u = *std::get<std::vector<Tree>*>(u);
     return ::tpy::__len__(__u);
 }
 
@@ -154,12 +154,12 @@ int32_t show_tree(::tpy::Union<const Cell*, const std::vector<Tree>*> u) {
 //     if isinstance(u, Cell):
 //         return u.v
 //     return len(u)
-int32_t show_gtree(::tpy::Union<const Cell*, const std::vector<GTree<int32_t>>*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_gtree(::tpy::Union<Cell*, std::vector<GTree<int32_t>>*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const std::vector<GTree<int32_t>>*>(u);
+    auto& __u = *std::get<std::vector<GTree<int32_t>>*>(u);
     return ::tpy::__len__(__u);
 }
 
@@ -167,45 +167,45 @@ int32_t show_gtree(::tpy::Union<const Cell*, const std::vector<GTree<int32_t>>*>
 //     # A param named like a recursive alias: the target names its wrapper
 //     # struct qualified, plain and generic.
 //     return show_tree(xs[0]) + Tree
-int32_t rec_member(const std::vector<::tpy::Union<Cell, std::vector<Tree>>>& xs, int32_t Tree) {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_tree(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::vector<::tpyapp::part_shadow::Tree>*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Tree));
+int32_t rec_member(std::vector<::tpy::Union<Cell, std::vector<Tree>>>& xs, int32_t Tree) {
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_tree(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::vector<::tpyapp::part_shadow::Tree>*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Tree));
 }
 
 // def grec_member(xs: list[Cell | list[GTree[int32]]], GTree: int32) -> int32:
 //     return show_gtree(xs[0]) + GTree
-int32_t grec_member(const std::vector<::tpy::Union<Cell, std::vector<GTree<int32_t>>>>& xs, int32_t GTree) {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_gtree(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::vector<::tpyapp::part_shadow::GTree<::std::int32_t>>*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), GTree));
+int32_t grec_member(std::vector<::tpy::Union<Cell, std::vector<GTree<int32_t>>>>& xs, int32_t GTree) {
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_gtree(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::vector<::tpyapp::part_shadow::GTree<::std::int32_t>>*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), GTree));
 }
 
 // def show_new(u: new_ | int32) -> int32:
 //     if isinstance(u, new_):
 //         return u.v
 //     return u
-int32_t show_new(::tpy::Union<const int32_t*, const new_*> u) {
-    if (std::holds_alternative<const new_*>(u)) {
-        auto& __u = *std::get<const new_*>(u);
+int32_t show_new(::tpy::Union<int32_t*, new_*> u) {
+    if (std::holds_alternative<new_*>(u)) {
+        auto& __u = *std::get<new_*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
 // def renamed(xs: list[new_ | int32], new: int32) -> int32:
 //     return show_new(xs[0]) + new  # `new` spells `new_` in C++, the record's name
-int32_t renamed(const std::vector<::tpy::Union<int32_t, new_>>& xs, int32_t new_) {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_new(::tpy::union_convert<::tpy::Union<const ::std::int32_t*, const ::tpyapp::part_shadow::new_*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), new_));
+int32_t renamed(std::vector<::tpy::Union<int32_t, new_>>& xs, int32_t new_) {
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_new(::tpy::union_convert<::tpy::Union<::std::int32_t*, ::tpyapp::part_shadow::new_*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), new_));
 }
 
 // def show_list(u: Cell | list[int32]) -> int32:
 //     if isinstance(u, Cell):
 //         return u.v
 //     return len(u)
-int32_t show_list(::tpy::Union<const Cell*, const std::vector<int32_t>*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_list(::tpy::Union<Cell*, std::vector<int32_t>*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const std::vector<int32_t>*>(u);
+    auto& __u = *std::get<std::vector<int32_t>*>(u);
     return ::tpy::__len__(__u);
 }
 
@@ -213,9 +213,9 @@ int32_t show_list(::tpy::Union<const Cell*, const std::vector<int32_t>*> u) {
 //     if isinstance(u, Cell):
 //         return u.v
 //     return 0
-int32_t show_none(::tpy::Union<std::monostate, const Cell*, const new_*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t show_none(::tpy::Union<std::monostate, Cell*, new_*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return __u.v;
     }
     return 0;
@@ -253,7 +253,7 @@ void main() {
     std::cout << "shadow_nested" << " " << ::tpyapp::part_shadow::nested(xs) << "\n" << ::tpy::check_signals;
     std::cout << "shadow_lambda" << " " << ::tpyapp::part_shadow::lam(xs) << "\n" << ::tpy::check_signals;
     std::cout << "shadow_int" << " " << ::tpyapp::part_shadow::int_leaf(xs, 1) << "\n" << ::tpy::check_signals;
-    std::cout << "shadow_alias" << " " << ::tpyapp::part_shadow::alias_param(xs, ::tpy::Union<const Cell*, const int32_t*>{&(::tpy::as_mut_lvalue(Cell(4)))}, 2) << "\n" << ::tpy::check_signals;
+    std::cout << "shadow_alias" << " " << ::tpyapp::part_shadow::alias_param(xs, ::tpy::Union<Cell*, int32_t*>{&(::tpy::as_mut_lvalue(Cell(4)))}, 2) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<Cell, std::vector<Num>>> ys = {Cell(2)};
     std::cout << "shadow_alias_member" << " " << ::tpyapp::part_shadow::alias_member(ys, 3) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<Cell, std::vector<Tree>>> ts = {Cell(2)};

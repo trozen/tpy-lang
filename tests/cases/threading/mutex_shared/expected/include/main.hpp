@@ -42,7 +42,7 @@ struct Appender {
     Appender& operator=(Appender&&) = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Appender";
 };
 
@@ -67,7 +67,7 @@ inline Appender::Appender(::tpystd::tplib::arc::Arc<::tpystd::tpy::sync::Mutex<s
 //         with self.shared.get().lock() as g:
 //             g.append(self.id)
 //         i += 1
-inline void Appender::run() const {
+inline void Appender::run() {
     int32_t i = 0;
     while ((i < this->iters)) {
         auto __ctx_1 = this->shared.get().lock();

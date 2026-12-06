@@ -39,7 +39,7 @@ bool seen_str(std::string_view tag, std::string s) {
 // def seen_bag(tag: str, b: Bag) -> bool:
 //     print(tag, len(b.vals))
 //     return True
-bool seen_bag(std::string_view tag, const Bag& b) {
+bool seen_bag(std::string_view tag, Bag& b) {
     std::cout << tag << " " << ::tpy::__len__(b.vals) << "\n" << ::tpy::check_signals;
     return true;
 }
@@ -104,7 +104,7 @@ int32_t value_select(std::vector<int32_t>& xs) {
 //     # copy of a whole record defers the same way.
 //     b = Bag(xs)
 //     return (b.vals.pop() > 0) or seen_rec("record", b)  # tpyc: warning(/copies Bag into owned storage/)
-bool record_payload(const std::vector<int32_t>& xs) {
+bool record_payload(std::vector<int32_t>& xs) {
     Bag b = Bag(xs);
     std::optional<Bag> __tmp_1;
     return ((::tpy::pop_back(b.vals) > 0) || (__tmp_1.emplace(b), ::tpyapp::main::seen_rec("record", std::move((*__tmp_1)))));
@@ -126,7 +126,7 @@ bool own_str_name(std::vector<int32_t>& xs, std::string_view tail) {
 //     # whether it ran in the skipped branch.
 //     return flag or seen_bag("refparam", Bag([1, 2]))
 bool ref_param_rvalue(bool flag) {
-    return (flag || ::tpyapp::main::seen_bag("refparam", Bag({1, 2})));
+    return (flag || ::tpyapp::main::seen_bag("refparam", ::tpy::as_mut_lvalue(Bag(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})))));
 }
 
 // def left_operand(xs: list[int32]) -> bool:
@@ -177,7 +177,7 @@ void main() {
     std::cout << "chained" << " " << ::tpy::print_bool(e) << "\n" << ::tpy::check_signals;
     int32_t f = ::tpyapp::main::value_select(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 0}));
     std::cout << "valuesel" << " " << f << "\n" << ::tpy::check_signals;
-    bool g = ::tpyapp::main::record_payload({1, 2, 0});
+    bool g = ::tpyapp::main::record_payload(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 0}));
     std::cout << "record" << " " << ::tpy::print_bool(g) << "\n" << ::tpy::check_signals;
     bool h = ::tpyapp::main::own_str_name(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 0}), "kept");
     std::cout << "ownstr" << " " << ::tpy::print_bool(h) << "\n" << ::tpy::check_signals;

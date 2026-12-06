@@ -52,10 +52,10 @@ struct Quiet {
     Quiet() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a, b, c) -> bool:
-    bool __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    bool __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_scoping.Quiet";
 };
 
@@ -67,12 +67,12 @@ inline std::ostream& operator<<(std::ostream& os, const Quiet& obj) {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Quiet::__enter__() const {
+inline void Quiet::__enter__() {
 }
 
 // def __exit__(self, a, b, c) -> bool:
 //     return True
-inline bool Quiet::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline bool Quiet::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     return true;
 }
 void __tpy_init();

@@ -11,7 +11,7 @@ namespace tpyapp::part_shapes {
 //         n += len(s)
 //         print("sync str loop", s)
 //     return n
-int32_t str_lens(const std::vector<std::string>& ss) {
+int32_t str_lens(std::vector<std::string>& ss) {
     int32_t n = 0;
     {
         auto __src_0 = ::tpy::copy_iter(ss);
@@ -95,7 +95,7 @@ void main() {
     std::cout << "readonly" << " " << ::tpy::__getitem__(rc, 0).v << " " << ::tpy::__getitem__(cells, 0).v << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::fixtures::Cell> hc = ::tpyapp::part_shapes::h<::tpyapp::fixtures::Cell>(cells);
     ::tpy::__getitem__(hc, 0).v = 51;
-    std::cout << "generic" << " " << ::tpy::__getitem__(hc, 0).v << " " << ::tpy::__getitem__(cells, 0).v << " " << ::tpy::ListPrinter(::tpyapp::part_shapes::h<int32_t>({7, 8})) << "\n" << ::tpy::check_signals;
+    std::cout << "generic" << " " << ::tpy::__getitem__(hc, 0).v << " " << ::tpy::__getitem__(cells, 0).v << " " << ::tpy::ListPrinter(::tpyapp::part_shapes::h<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{7, 8}))) << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::fixtures::Cell> typed = ::tpy::construct<std::vector<::tpyapp::fixtures::Cell>>(::tpy::copy_iter(cells));
     ::tpy::__getitem__(typed, 0).v = 52;
     std::cout << "typed ctor" << " " << ::tpy::__getitem__(typed, 0).v << " " << ::tpy::__getitem__(cells, 0).v << "\n" << ::tpy::check_signals;

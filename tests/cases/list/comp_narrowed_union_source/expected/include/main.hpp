@@ -14,26 +14,26 @@ struct __genexpr_gen_4_frame;
 struct __genexpr_gen_5_frame;
 
 // def total(u: list[int32] | bytearray) -> int32:
-int32_t total(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u);
+int32_t total(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u);
 // def doubled(u: list[int32] | bytearray) -> Own[list[int32]]:
-std::vector<int32_t> doubled(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u);
+std::vector<int32_t> doubled(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u);
 // def scaled(u: list[int32] | bytearray, w: list[int32] | bytearray) -> int32:
-int32_t scaled(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u, ::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> w);
+int32_t scaled(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u, ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> w);
 // def ranged(w: list[int32] | bytearray) -> int32:
-int32_t ranged(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> w);
+int32_t ranged(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> w);
 // def gen(u: list[int32] | bytearray) -> Iterator[int32]:
-__gen_gen gen(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u);
+__gen_gen gen(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u);
 // def main() -> None:
 void main();
 // yield sum(x for x in u)  # tpyc: ok
-__genexpr_gen_4_frame __genexpr_gen_4(const std::vector<int32_t>& __src);
+__genexpr_gen_4_frame __genexpr_gen_4(std::vector<int32_t>& __src);
 // yield sum(x + 1 for x in u)
-__genexpr_gen_5_frame __genexpr_gen_5(const std::vector<int32_t>& __src);
+__genexpr_gen_5_frame __genexpr_gen_5(std::vector<int32_t>& __src);
 
 // def gen(u: list[int32] | bytearray) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u;
+    ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -43,7 +43,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u_)
+    __gen_gen(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u_)
         : __state(S_INITIAL),
           u(u_) {}
 
@@ -58,7 +58,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // yield sum(x for x in u)  # tpyc: ok
 struct __genexpr_gen_4_frame : public ::tpy::next_iter_mixin<__genexpr_gen_4_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -71,7 +71,7 @@ struct __genexpr_gen_4_frame : public ::tpy::next_iter_mixin<__genexpr_gen_4_fra
         S_DONE = 3,
     };
 
-    __genexpr_gen_4_frame(const std::vector<int32_t>& __src)
+    __genexpr_gen_4_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -86,7 +86,7 @@ struct __genexpr_gen_4_frame : public ::tpy::next_iter_mixin<__genexpr_gen_4_fra
 // yield sum(x + 1 for x in u)
 struct __genexpr_gen_5_frame : public ::tpy::next_iter_mixin<__genexpr_gen_5_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -99,7 +99,7 @@ struct __genexpr_gen_5_frame : public ::tpy::next_iter_mixin<__genexpr_gen_5_fra
         S_DONE = 3,
     };
 
-    __genexpr_gen_5_frame(const std::vector<int32_t>& __src)
+    __genexpr_gen_5_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 

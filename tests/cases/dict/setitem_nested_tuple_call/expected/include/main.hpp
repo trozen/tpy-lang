@@ -26,7 +26,7 @@ struct Src {
     explicit Src(int32_t base);
 
     // def pair(self) -> tuple[int32, tuple[int32, int32]]:
-    std::tuple<int32_t, std::tuple<int32_t, int32_t>> pair() const;
+    std::tuple<int32_t, std::tuple<int32_t, int32_t>> pair();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Src";
 };
 
@@ -42,7 +42,7 @@ inline Src::Src(int32_t base) : base(base) {}
 
 // def pair(self) -> tuple[int32, tuple[int32, int32]]:
 //     return (self.base, (self.base + 1, self.base + 2))
-inline std::tuple<int32_t, std::tuple<int32_t, int32_t>> Src::pair() const {
+inline std::tuple<int32_t, std::tuple<int32_t, int32_t>> Src::pair() {
     return std::tuple<int32_t, std::tuple<int32_t, int32_t>>{this->base, std::tuple<int32_t, int32_t>{(::tpy::add_check<int32_t>(this->base, 1)), (::tpy::add_check<int32_t>(this->base, 2))}};
 }
 void __tpy_init();

@@ -23,7 +23,7 @@ template<Animal T_x>
 std::string describe__Animal(T_x&& x);
 // @dispatch
 // def describe(x: Dog) -> str:  # tpyc: ok
-std::string describe__Dog(const Dog& x);
+std::string describe__Dog(Dog& x);
 // def main() -> None:
 void main();
 
@@ -34,7 +34,7 @@ struct Dog {
     Dog();
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -51,7 +51,7 @@ inline Dog::Dog() {
 
 // def name(self) -> str:
 //     return "Rex"
-inline std::string Dog::name() const {
+inline std::string Dog::name() {
     return "Rex";
 }
 // @dispatch

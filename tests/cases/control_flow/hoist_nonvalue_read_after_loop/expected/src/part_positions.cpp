@@ -375,7 +375,7 @@ void main() {
 //     print("method", p.n, saved.n)
 //     p = Flat(9)
 //     print("method", p.n, saved.n)
-void Holder::run() const {
+void Holder::run() {
     std::optional<::tpyapp::fixtures::Flat> __slot_1;
     std::optional<::tpyapp::fixtures::Flat> __slot_2;
     ::tpyapp::fixtures::Flat* p;

@@ -86,7 +86,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -187,7 +187,7 @@ inline Holder::Holder() : total(0) {
 //     for b in [Box(4), Box(5)]:  # tpyc: ok
 //         b.bump()
 //         print("method", b.n)
-inline void Holder::run() const {
+inline void Holder::run() {
     auto __obj_0 = std::array<Box, 2>{Box(4), Box(5)};
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

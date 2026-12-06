@@ -107,13 +107,13 @@ __coro_awaited awaited(bool v) {
 
 
 // async def async_select(a: A, v: bool) -> bool:
-__coro_async_select async_select(const A& a, bool v) {
+__coro_async_select async_select(A& a, bool v) {
     return __coro_async_select(a, v);
 }
 
 
 // def gen_select(a: A, n: int32) -> Iterator[bool]:
-__gen_gen_select gen_select(const A& a, int32_t n) {
+__gen_gen_select gen_select(A& a, int32_t n) {
     return __gen_gen_select(a, n);
 }
 
@@ -371,8 +371,8 @@ __coro_yes yes() {
         continue;
     }
     case S_JOIN_0: {
-        if ((__await_ternary_0 && std::holds_alternative<const Num*>(x))) {
-            auto& __x = *std::get<const Num*>(x);
+        if ((__await_ternary_0 && std::holds_alternative<Num*>(x))) {
+            auto& __x = *std::get<Num*>(x);
             __state = S_DONE;
             int32_t __tpy_async_ret = __x.n;
             return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -388,7 +388,7 @@ __coro_yes yes() {
 
 
 // async def narrowed(x: Num | A, flag: bool) -> int32:
-__coro_narrowed narrowed(::tpy::Union<const A*, const Num*> x, bool flag) {
+__coro_narrowed narrowed(::tpy::Union<A*, Num*> x, bool flag) {
     return __coro_narrowed(x, flag);
 }
 
@@ -419,7 +419,7 @@ void main() {
     Num __tmp_1 = Num(2);
     A __tmp_2 = A(true);
     Num __tmp_3 = Num(5);
-    std::cout << "async narrowed" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_async::narrowed(::tpy::Union<const A*, const Num*>{&(__tmp_1)}, true))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_async::narrowed(::tpy::Union<const A*, const Num*>{&(__tmp_2)}, true))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_async::narrowed(::tpy::Union<const A*, const Num*>{&(__tmp_3)}, false))) << "\n" << ::tpy::check_signals;
+    std::cout << "async narrowed" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_async::narrowed(::tpy::Union<A*, Num*>{&(__tmp_1)}, true))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_async::narrowed(::tpy::Union<A*, Num*>{&(__tmp_2)}, true))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_async::narrowed(::tpy::Union<A*, Num*>{&(__tmp_3)}, false))) << "\n" << ::tpy::check_signals;
 }
 
 // # A truth-tested and/or and an awaited leaf inside resumable bodies and a

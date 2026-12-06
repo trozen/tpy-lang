@@ -33,7 +33,7 @@ struct Beacon {
     Beacon& operator=(Beacon&&) = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Beacon";
 };
 
@@ -49,7 +49,7 @@ inline Beacon::Beacon(int32_t n) : n(n) {}
 
 // def run(self) -> None:
 //     pass
-inline void Beacon::run() const {
+inline void Beacon::run() {
 }
 void __tpy_init();
 } // namespace tpyapp::main

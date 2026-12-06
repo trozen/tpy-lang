@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def use_readable(r: Readable) -> int32:
 template<Readable T_r>
-int32_t use_readable(const T_r& r);
+int32_t use_readable(T_r&& r);
 
 // class GoodReader:
 struct GoodReader {
@@ -56,7 +56,7 @@ inline int32_t GoodReader::read() const {
 // def use_readable(r: Readable) -> int32:
 //     return r.read()
 template<Readable T_r>
-int32_t use_readable(const T_r& r) {
+int32_t use_readable(T_r&& r) {
     return r.read();
 }
 

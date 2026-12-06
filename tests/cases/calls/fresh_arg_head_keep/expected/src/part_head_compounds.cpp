@@ -247,7 +247,7 @@ void kinds(bool c) {
 //             pass
 //         print("compound rebuilt", t.t)
 void rebuilt() {
-    Copying __slot_1 = Copying({1, 2});
+    Copying __slot_1 = Copying(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     Copying* t = &__slot_1;
     std::optional<Copying> __with_root_0;
     for (int32_t i = 0; i < 3; ++i) {
@@ -281,7 +281,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_rebuilt::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        t = &*(__ptr_slot_f0 = Grow({1, 2}));
+        t = &*(__ptr_slot_f0 = Grow(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
         __state = S_JOIN_0;
@@ -360,7 +360,7 @@ __gen_gen_rebuilt gen_rebuilt() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        t = &*(__ptr_slot_f0 = Grow({1, 2}));
+        t = &*(__ptr_slot_f0 = Grow(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})));
         __for_i_0.emplace(int32_t(0));
         __for_stop_0.emplace(static_cast<int32_t>(3));
         __state = S_JOIN_0;

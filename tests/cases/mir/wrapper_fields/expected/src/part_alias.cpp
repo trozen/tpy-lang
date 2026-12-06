@@ -12,8 +12,8 @@ namespace tpyapp::part_alias {
 //     if o is not None:
 //         return o.x
 //     return 0
-int32_t alias(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, bool flag) {
-    const ::tpyapp::fixtures::P* o = ::tpy::optional_to_ptr(a.p);
+int32_t alias(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, bool flag) {
+    ::tpyapp::fixtures::P* o = ::tpy::optional_to_ptr(a.p);
     if (flag) {
         b.p = std::nullopt;
     }
@@ -38,8 +38,8 @@ int32_t alias_call(::tpyapp::fixtures::H& h) {
 //         r = o.x
 //     b.p = None
 //     return r
-int32_t alias_read_first(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
-    const ::tpyapp::fixtures::P* o = ::tpy::optional_to_ptr(a.p);
+int32_t alias_read_first(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+    ::tpyapp::fixtures::P* o = ::tpy::optional_to_ptr(a.p);
     int32_t r = 0;
     if ((o != nullptr)) {
         r = o->x;
@@ -55,8 +55,8 @@ int32_t alias_read_first(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& 
 //     if o is not None:
 //         return o.x
 //     return 0
-int32_t alias_other_field(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
-    const ::tpyapp::fixtures::P* o = ::tpy::optional_to_ptr(a.p);
+int32_t alias_other_field(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+    ::tpyapp::fixtures::P* o = ::tpy::optional_to_ptr(a.p);
     b.n = 1;
     if ((o != nullptr)) {
         return o->x;

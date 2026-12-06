@@ -236,7 +236,7 @@ __gen_g_cond g_cond(bool c, std::vector<int32_t>& other) {
 
 
 // def g_recv(c: bool, other: list[int32]) -> Iterator[int32]:
-__gen_g_recv g_recv(bool c, const std::vector<int32_t>& other) {
+__gen_g_recv g_recv(bool c, std::vector<int32_t>& other) {
     return __gen_g_recv(c, other);
 }
 
@@ -366,7 +366,7 @@ __gen_g_match g_match() {
 
 
 // def g_value(xs: list[int]) -> Iterator[int]:
-__gen_g_value g_value(const std::vector<::tpy::BigInt>& xs) {
+__gen_g_value g_value(std::vector<::tpy::BigInt>& xs) {
     return __gen_g_value(xs);
 }
 
@@ -396,7 +396,7 @@ void frames() {
     std::vector<int32_t> cond = std::move(__unpack_0_0);
     std::vector<int32_t> cond_off = std::move(__unpack_0_1);
     std::cout << "frames cond" << " " << ::tpy::ListPrinter(cond) << " " << ::tpy::ListPrinter(cond_off) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_5 = {9};
+    std::vector<int32_t> __tmp_5 = std::vector<int32_t>{9};
     auto __tmp_6 = ::tpyapp::part_heads::g_recv(true, __tmp_5);
     std::vector<int32_t> recv = ::tpyapp::part_heads::drain(__tmp_6);
     std::cout << "frames recv" << " " << ::tpy::ListPrinter(recv) << "\n" << ::tpy::check_signals;
@@ -416,7 +416,7 @@ void frames() {
     auto __tmp_11 = ::tpyapp::part_heads::g_match();
     std::vector<int32_t> matched = ::tpyapp::part_heads::drain(__tmp_11);
     std::cout << "frames match" << " " << ::tpy::ListPrinter(matched) << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::BigInt> __tmp_12 = {1, 2};
+    std::vector<::tpy::BigInt> __tmp_12 = std::vector<::tpy::BigInt>{1, 2};
     std::vector<::tpy::BigInt> value = ::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::part_heads::g_value(__tmp_12));
     std::cout << "frames value" << " " << ::tpy::ListPrinter(value) << "\n" << ::tpy::check_signals;
 }

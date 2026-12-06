@@ -13,7 +13,7 @@ struct IntContainer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_container(c: Container[int32]) -> None:
-void read_container(const Container<int32_t>& c);
+void read_container(Container<int32_t>& c);
 // def main() -> None:
 void main();
 
@@ -25,7 +25,7 @@ struct Container {
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -57,7 +57,7 @@ inline IntContainer::IntContainer(int32_t value) : Container<int32_t>(value) {}
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

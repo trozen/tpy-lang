@@ -14,7 +14,7 @@ struct Gamma;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def probe(v: Alpha | Beta | Gamma) -> int32:
-int32_t probe(::tpy::Union<const Alpha*, const Beta*, const Gamma*> v);
+int32_t probe(::tpy::Union<Alpha*, Beta*, Gamma*> v);
 // def main() -> None:
 void main();
 

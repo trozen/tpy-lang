@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def connect(**kwargs: Unpack[Options]) -> None:
 //     print(kwargs["host"])
 //     print(kwargs["port"])
-void connect(const Options& kwargs) {
+void connect(Options& kwargs) {
     std::cout << kwargs.host << "\n" << ::tpy::check_signals;
     std::cout << kwargs.port << "\n" << ::tpy::check_signals;
 }
@@ -15,7 +15,7 @@ void connect(const Options& kwargs) {
 // def wrapper(**kwargs: Unpack[Options]) -> None:
 //     print("forwarding...")
 //     connect(**kwargs)
-void wrapper(const Options& kwargs) {
+void wrapper(Options& kwargs) {
     std::cout << "forwarding..." << "\n" << ::tpy::check_signals;
     ::tpyapp::main::connect(kwargs);
 }
@@ -23,7 +23,7 @@ void wrapper(const Options& kwargs) {
 // def main() -> None:
 //     wrapper(host="example.com", port=int32(443))
 void main() {
-    ::tpyapp::main::wrapper(Options("example.com", 443));
+    ::tpyapp::main::wrapper(::tpy::as_mut_lvalue(Options("example.com", 443)));
 }
 
 // main()

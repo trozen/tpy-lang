@@ -12,11 +12,11 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def test_and_flag(v: int32 | Dog | None, flag: bool) -> str:
-std::string test_and_flag(::tpy::Union<std::monostate, const Dog*, const int32_t*> v, bool flag);
+std::string test_and_flag(::tpy::Union<std::monostate, Dog*, int32_t*> v, bool flag);
 // def test_and_isinstance(v: int32 | Dog | None) -> str:
-std::string test_and_isinstance(::tpy::Union<std::monostate, const Dog*, const int32_t*> v);
+std::string test_and_isinstance(::tpy::Union<std::monostate, Dog*, int32_t*> v);
 // def test_or(v: int32 | Dog | None, w: int32 | Dog | None) -> str:
-std::string test_or(::tpy::Union<std::monostate, const Dog*, const int32_t*> v, ::tpy::Union<std::monostate, const Dog*, const int32_t*> w);
+std::string test_or(::tpy::Union<std::monostate, Dog*, int32_t*> v, ::tpy::Union<std::monostate, Dog*, int32_t*> w);
 // def main() -> None:
 void main();
 

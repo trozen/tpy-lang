@@ -24,13 +24,13 @@ struct __coro_after_wait;
 
 // def marks[T: ReferenceType](xs: list[T], v: T) -> Iterator[bool]:
 template <typename T>
-__gen_marks<T> marks(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+__gen_marks<T> marks(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // async def after_wait[T: ReferenceType](a: T, b: T) -> bool:
 template <typename T>
 __coro_after_wait<T> after_wait(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
 // def matcher[T: ReferenceType](v: T, xs: list[T]) -> int32:
 template<::tpy::ReferenceType T>
-int32_t matcher(::tpy::param_val_or_ref_t<T> v, const std::vector<::tpy::storage_t<T>>& xs);
+int32_t matcher(::tpy::param_val_or_ref_t<T> v, std::vector<::tpy::storage_t<T>>& xs);
 // def guarded[T: ReferenceType](a: T, b: T) -> bool:
 template<::tpy::ReferenceType T>
 bool guarded(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
@@ -39,7 +39,7 @@ template<::tpy::ReferenceType T>
 std::string classify(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, int32_t k);
 // def count_same[T: ReferenceType](xs: list[T], v: T) -> int32:
 template<::tpy::ReferenceType T>
-int32_t count_same(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+int32_t count_same(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def main() -> None:
 void main();
 
@@ -90,7 +90,7 @@ inline std::ostream& operator<<(std::ostream& os, const Entry<V>& obj) {
 template<::tpy::ReferenceType V>
 struct Map {
     // entries: list[Entry[V]]
-    std::vector<Entry<::tpy::class_arg_t<V>>> entries;
+    std::vector<Entry<V>> entries;
 
     // def __init__(self) -> None:
     Map();
@@ -122,13 +122,13 @@ struct Slot {
 
     // def __init__(self, a: T, b: T) -> None:
     Slot() = default;
-    explicit Slot(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b);
+    explicit Slot(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
 
     // def fill(self, v: Own[T]) -> None:
     void fill(::tpy::own_param_t<T> v);
 
     // def holds(self, v: T) -> bool:
-    bool holds(::tpy::param_val_or_cref_t<T> v) const;
+    bool holds(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Slot";
 };
 
@@ -204,7 +204,7 @@ __coro_after_wait<T> after_wait(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val
 template <typename T>
 struct __gen_marks : public ::tpy::next_iter_mixin<__gen_marks<T>, bool> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<T>>& xs;
     ::tpy::val_or_ref_t<T> v;
     using __for_src_0_t = decltype((xs));
     ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
@@ -218,7 +218,7 @@ struct __gen_marks : public ::tpy::next_iter_mixin<__gen_marks<T>, bool> {
         S_DONE = 3,
     };
 
-    __gen_marks(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v_)
+    __gen_marks(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v_)
         : __state(S_INITIAL),
           xs(xs),
           v(::tpy::param_handoff<T>(v_)) {}
@@ -263,7 +263,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_marks<T>::__next__() {
 
 // def marks[T: ReferenceType](xs: list[T], v: T) -> Iterator[bool]:
 template <typename T>
-__gen_marks<T> marks(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+__gen_marks<T> marks(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     return __gen_marks<T>(xs, ::tpy::param_pass_last<T>(v));
 }
 
@@ -290,13 +290,13 @@ inline Entry<V>::Entry(std::string_view key, ::tpy::own_param_t<V> level)
 // def __init__(self) -> None:
 //     self.entries = []
 template<::tpy::ReferenceType V>
-inline Map<V>::Map() : entries(std::vector<Entry<::tpy::class_arg_t<V>>>{}) {}
+inline Map<V>::Map() : entries(std::vector<Entry<V>>{}) {}
 
 // def add(self, key: str, level: Own[V]) -> None:
 //     self.entries.append(Entry(key, level))
 template<::tpy::ReferenceType V>
 inline void Map<V>::add(std::string_view key, ::tpy::own_param_t<V> level) {
-    this->entries.push_back(Entry<::tpy::class_arg_t<V>>(key, std::move(level)));
+    this->entries.push_back(Entry<V>(key, std::move(level)));
 }
 
 // def find(self, key: str) -> V | None:
@@ -345,7 +345,7 @@ inline int32_t Map<V>::remove(::tpy::param_val_or_ref_t<V> v) {
 //     self.hit = a is b  # tpyc: ok
 //     self.item = None
 template<::tpy::ReferenceType T>
-inline Slot<T>::Slot(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b)
+inline Slot<T>::Slot(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b)
     : hit(::tpy::same_object_checked(&(a), &(b))),
       item(std::nullopt) {}
 
@@ -362,7 +362,7 @@ inline void Slot<T>::fill(::tpy::own_param_t<T> v) {
 //         return self.item is v  # tpyc: ok
 //     return False
 template<::tpy::ReferenceType T>
-inline bool Slot<T>::holds(::tpy::param_val_or_cref_t<T> v) const {
+inline bool Slot<T>::holds(::tpy::param_val_or_ref_t<T> v) {
     if ((this->item.has_value())) {
         return ::tpy::same_object_checked(::tpy::optional_to_ptr(this->item), &(v));
     }
@@ -379,7 +379,7 @@ inline bool Slot<T>::holds(::tpy::param_val_or_cref_t<T> v) const {
 //             n += 1
 //     return n
 template<::tpy::ReferenceType T>
-int32_t matcher(::tpy::param_val_or_ref_t<T> v, const std::vector<::tpy::storage_t<T>>& xs) {
+int32_t matcher(::tpy::param_val_or_ref_t<T> v, std::vector<::tpy::storage_t<T>>& xs) {
     auto hit = [&v, &xs](int32_t i) -> bool {
         return ::tpy::same_object_checked(&(::tpy::__getitem__(xs, i)), &(v));
     };
@@ -448,7 +448,7 @@ std::string classify(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T
 //             n += 1
 //     return n
 template<::tpy::ReferenceType T>
-int32_t count_same(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+int32_t count_same(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     std::vector<bool> flags = ({
         std::vector<bool> __result;
         auto& __obj_0 = xs;
@@ -456,7 +456,7 @@ int32_t count_same(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
             __result.push_back(::tpy::same_object_checked(&(x), &(v)));
         }
         std::move(__result);

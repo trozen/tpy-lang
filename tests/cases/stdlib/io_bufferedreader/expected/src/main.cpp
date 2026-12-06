@@ -210,7 +210,7 @@ void main() {
     {
         try {
             rneg.read(-2);
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "read -2" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -218,7 +218,7 @@ void main() {
     {
         try {
             rneg.read(-2);
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "closed -2" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }

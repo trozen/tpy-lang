@@ -109,42 +109,42 @@ struct __enum_Color {
     std::string label() const;
 
     // def other(self) -> Self:  # tpyc: ok
-    Color other() const;
+    Color other();
 
     // def chain(self) -> str:
-    std::string chain() const;
+    std::string chain();
 
     // def kind(self) -> str:
-    std::string kind() const;
+    std::string kind();
 
     // def repeat(self, n: int32 = 2, *, sep: str = "-") -> str:
-    std::string repeat(int32_t n = 2, std::string_view sep = "-") const;
+    std::string repeat(int32_t n = 2, std::string_view sep = "-");
 
     // def pair(self) -> tuple[str, int32]:
-    std::tuple<std::string, int32_t> pair() const;
+    std::tuple<std::string, int32_t> pair();
 
     // def scaled(self, k: int32, /) -> int32:
-    int32_t scaled(int32_t k) const;
+    int32_t scaled(int32_t k);
 
     // @property
     // def warm(self) -> bool:
     bool warm();
 
     // def lower_name(self) -> str:
-    std::string lower_name() const;
+    std::string lower_name();
 
     // @error_return(Bad)
     // def checked(self, k: int32) -> int32:
-    std::expected<int32_t, Bad> checked(int32_t k) const;
+    std::expected<int32_t, Bad> checked(int32_t k);
 
     // def shout(self) -> str:
-    std::string shout() const;
+    std::string shout();
 
     // def later(self) -> Callable[[], int32]:
-    std::function<int32_t()> later() const;
+    std::function<int32_t()> later();
 
     // def later_def(self) -> Callable[[], int32]:
-    std::function<int32_t()> later_def() const;
+    std::function<int32_t()> later_def();
 
     // @property
     // def fns(self) -> list[Callable[[], int32]]:
@@ -152,16 +152,16 @@ struct __enum_Color {
 
     // def tag[T](self, x: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> tag(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> tag(::tpy::param_val_or_ref_t<T> x);
 
     // def pass_on(self, ys: list[int32]) -> list[int32]:
-    std::vector<int32_t>& pass_on(std::vector<int32_t>& ys) const;
+    std::vector<int32_t>& pass_on(std::vector<int32_t>& ys);
 
     // def spread(self) -> int32:
-    int32_t spread() const;
+    int32_t spread();
 
     // def truthy(self) -> bool:
-    bool truthy() const;
+    bool truthy();
 
     // @classmethod
     // def parse(cls, s: str) -> Optional[Self]:
@@ -200,10 +200,10 @@ struct __enum_Level {
 
 
     // def bump(self) -> int32:
-    int32_t bump() const;
+    int32_t bump();
 
     // def truthy(self) -> bool:
-    bool truthy() const;
+    bool truthy();
 
     // @classmethod
     // def top(cls) -> Self:
@@ -232,7 +232,7 @@ struct Holder {
     explicit Holder(Color c);
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -247,10 +247,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -346,14 +346,14 @@ inline std::string __enum_Color::label() const {
 
 // def other(self) -> Self:  # tpyc: ok
 //     return Color.Blue if self == Color.Red else Color.Red
-inline Color __enum_Color::other() const {
+inline Color __enum_Color::other() {
     return (((self == Color::Red)) ? (Color::Blue) : (Color::Red));
 }
 
 // # instance method calling another through `self`, chained
 // def chain(self) -> str:
 //     return self.other().label()  # tpyc: ok
-inline std::string __enum_Color::chain() const {
+inline std::string __enum_Color::chain() {
     return __enum_Color{__enum_Color{self}.other()}.label();
 }
 
@@ -364,7 +364,7 @@ inline std::string __enum_Color::chain() const {
 //             return "warm"
 //         case Color.Blue:
 //             return "cold"
-inline std::string __enum_Color::kind() const {
+inline std::string __enum_Color::kind() {
     auto& __match_subject_1 = self;
     switch (__match_subject_1) {
     case Color::Red: {
@@ -385,7 +385,7 @@ inline std::string __enum_Color::kind() const {
 //             out += sep
 //         out += self.label()
 //     return out
-inline std::string __enum_Color::repeat(int32_t n, std::string_view sep) const {
+inline std::string __enum_Color::repeat(int32_t n, std::string_view sep) {
     std::string out = "";
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -399,13 +399,13 @@ inline std::string __enum_Color::repeat(int32_t n, std::string_view sep) const {
 
 // def pair(self) -> tuple[str, int32]:
 //     return (self.label(), self.value)
-inline std::tuple<std::string, int32_t> __enum_Color::pair() const {
+inline std::tuple<std::string, int32_t> __enum_Color::pair() {
     return std::tuple<std::string, int32_t>{__enum_Color{self}.label(), static_cast<int32_t>(self)};
 }
 
 // def scaled(self, k: int32, /) -> int32:
 //     return self.value * k
-inline int32_t __enum_Color::scaled(int32_t k) const {
+inline int32_t __enum_Color::scaled(int32_t k) {
     return (::tpy::mul_check<int32_t>(static_cast<int32_t>(self), k));
 }
 
@@ -420,7 +420,7 @@ inline bool __enum_Color::warm() {
 // # a str method straight off the intrinsic `.name` (the receiver gate)
 // def lower_name(self) -> str:
 //     return self.name.lower()  # tpyc: ok
-inline std::string __enum_Color::lower_name() const {
+inline std::string __enum_Color::lower_name() {
     return ::tpy::str_lower(::tpy::EnumUtil<Color>::name(self));
 }
 
@@ -430,7 +430,7 @@ inline std::string __enum_Color::lower_name() const {
 //     if k < 0:
 //         raise Bad()  # tpyc: ok
 //     return self.value + k
-inline std::expected<int32_t, Bad> __enum_Color::checked(int32_t k) const {
+inline std::expected<int32_t, Bad> __enum_Color::checked(int32_t k) {
     if ((k < 0)) {
         return ::tpy::make_unexpected(Bad{});
     }
@@ -443,7 +443,7 @@ inline std::expected<int32_t, Bad> __enum_Color::checked(int32_t k) const {
 //     def inner() -> str:
 //         return self.name.upper()  # tpyc: ok
 //     return inner()
-inline std::string __enum_Color::shout() const {
+inline std::string __enum_Color::shout() {
     auto inner = [self = self]() -> std::string {
         return ::tpy::str_upper(::tpy::EnumUtil<Color>::name(self));
     };
@@ -452,16 +452,16 @@ inline std::string __enum_Color::shout() const {
 
 // def later(self) -> Callable[[], int32]:
 //     return lambda: self.value  # tpyc: ok
-inline std::function<int32_t()> __enum_Color::later() const {
-    return [self = self]() -> int32_t { return static_cast<int32_t>(self); };
+inline std::function<int32_t()> __enum_Color::later() {
+    return [self = self]() mutable -> int32_t { return static_cast<int32_t>(self); };
 }
 
 // def later_def(self) -> Callable[[], int32]:
 //     def inner() -> int32:
 //         return self.value + 1  # tpyc: ok
 //     return inner
-inline std::function<int32_t()> __enum_Color::later_def() const {
-    auto inner = [self = self]() -> int32_t {
+inline std::function<int32_t()> __enum_Color::later_def() {
+    auto inner = [self = self]() mutable -> int32_t {
         return (::tpy::add_check<int32_t>(static_cast<int32_t>(self), 1));
     };
     return inner;
@@ -477,7 +477,7 @@ inline std::vector<std::function<int32_t()>>& __enum_Color::fns() {
 
 // def pass_on(self, ys: list[int32]) -> list[int32]:
 //     return self.tag(ys)  # tpyc: ok
-inline std::vector<int32_t>& __enum_Color::pass_on(std::vector<int32_t>& ys) const {
+inline std::vector<int32_t>& __enum_Color::pass_on(std::vector<int32_t>& ys) {
     return __enum_Color{self}.tag<std::vector<int32_t>>(ys);
 }
 
@@ -485,7 +485,7 @@ inline std::vector<int32_t>& __enum_Color::pass_on(std::vector<int32_t>& ys) con
 // def spread(self) -> int32:
 //     xs = [self.value + i for i in range(3)]  # tpyc: ok
 //     return xs[2]
-inline int32_t __enum_Color::spread() const {
+inline int32_t __enum_Color::spread() {
     std::array<int32_t, 3> xs = ::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_0) -> int32_t {
         int32_t i = int32_t(__i_0);
         return (::tpy::add_check<int32_t>(static_cast<int32_t>(self), i));
@@ -496,7 +496,7 @@ inline int32_t __enum_Color::spread() const {
 // # an Enum member with value 0 is truthy (only IntEnum reads the integer)
 // def truthy(self) -> bool:
 //     return True if self else False  # tpyc: ok
-inline bool __enum_Color::truthy() const {
+inline bool __enum_Color::truthy() {
     return (((static_cast<void>(self), true)) ? (true) : (false));
 }
 
@@ -555,14 +555,14 @@ inline Color __enum_Color::default_() {
 // # IntEnum: `self` takes part in integer arithmetic
 // def bump(self) -> int32:
 //     return self + 1  # tpyc: ok
-inline int32_t __enum_Level::bump() const {
+inline int32_t __enum_Level::bump() {
     return (::tpy::add_check<int32_t>(static_cast<int32_t>(self), 1));
 }
 
 // # IntEnum 0 is falsy
 // def truthy(self) -> bool:
 //     return True if self else False
-inline bool __enum_Level::truthy() const {
+inline bool __enum_Level::truthy() {
     return (((static_cast<int32_t>(self) != 0)) ? (true) : (false));
 }
 
@@ -606,25 +606,25 @@ inline Holder::Holder(Color c)
 // # static)
 // def describe(self) -> str:
 //     return self.c.label() + "/" + self.c.default().label() + "/" + self.tag  # tpyc: ok
-inline std::string Holder::describe() const {
+inline std::string Holder::describe() {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(__enum_Color{this->c}.label(), "/")), __enum_Color{__enum_Color{this->c}.default_()}.label())), "/")), this->tag));
 }
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // # generic method: called on `self`, a list passes through by reference
 // def tag[T](self, x: T) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> __enum_Color::tag(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> __enum_Color::tag(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 

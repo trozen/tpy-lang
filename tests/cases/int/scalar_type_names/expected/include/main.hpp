@@ -56,13 +56,13 @@ int32_t shadowed_unpack(const std::tuple<int32_t, int32_t>& p);
 // def shadowed_walrus(n: int32) -> int32:
 int32_t shadowed_walrus(int32_t n);
 // def shadowed_for(xs: list[int32]) -> int32:
-int32_t shadowed_for(const std::vector<int32_t>& xs);
+int32_t shadowed_for(std::vector<int32_t>& xs);
 // def shadowed_with() -> int32:
 int32_t shadowed_with();
 // def shadowed_nested() -> int32:
 int32_t shadowed_nested();
 // def shadowed_comp(xs: list[int32]) -> int32:
-int32_t shadowed_comp(const std::vector<int32_t>& xs);
+int32_t shadowed_comp(std::vector<int32_t>& xs);
 // def shadowed_except(n: int32) -> int32:
 int32_t shadowed_except(int32_t n);
 // def shadowed_lambda(n: int32) -> int32:
@@ -82,10 +82,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -124,13 +124,13 @@ struct __gen_bytes_of : public ::tpy::next_iter_mixin<__gen_bytes_of, uint8_t> {
 
 // def __enter__(self) -> int32:
 //     return 3
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 3;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 // # generic bound: the protocol names stay CapWords
 // def same[T: AnyFixedInt](v: T) -> T:

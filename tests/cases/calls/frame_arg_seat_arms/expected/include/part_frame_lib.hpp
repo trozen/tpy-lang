@@ -190,7 +190,7 @@ int32_t consume_rec(T_g&& g) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& r = ::tpy::unwrap_ref(*__r_1);
+        auto&& r = ::tpy::unwrap_ref(*__r_1);
         t = ::tpy::add_check<int32_t>(t, r.n);
     }
     return t;

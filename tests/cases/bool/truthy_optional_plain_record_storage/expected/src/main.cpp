@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     if h.node:  # tpyc: ok
 //         return 1
 //     return 0
-int32_t field_test(const Holder& h) {
+int32_t field_test(Holder& h) {
     if ((h.node.has_value())) {
         return 1;
     }
@@ -37,7 +37,7 @@ int32_t while_test(Holder& h) {
 //     if o.inner.node:  # tpyc: ok
 //         return 1
 //     return 0
-int32_t chain_test(const Outer& o) {
+int32_t chain_test(Outer& o) {
     if ((o.inner.node.has_value())) {
         return 1;
     }
@@ -49,8 +49,8 @@ int32_t chain_test(const Outer& o) {
 //     if xs[0]:  # tpyc: ok
 //         return 1
 //     return 0
-int32_t elem_test(const std::vector<std::optional<Node>>& xs) {
-    if (([](const std::optional<Node>& __truth_5) -> bool { return (__truth_5.has_value()); })(::tpy::__getitem__(xs, 0))) {
+int32_t elem_test(std::vector<std::optional<Node>>& xs) {
+    if (([](std::optional<Node>& __truth_5) -> bool { return (__truth_5.has_value()); })(::tpy::__getitem__(xs, 0))) {
         return 1;
     }
     return 0;
@@ -61,7 +61,7 @@ int32_t elem_test(const std::vector<std::optional<Node>>& xs) {
 //     if hs[0].opt:  # tpyc: ok
 //         return 1
 //     return 0
-int32_t subscript_recv_test(const std::vector<Scalar>& hs) {
+int32_t subscript_recv_test(std::vector<Scalar>& hs) {
     if (::tpy::truthy(::tpy::__getitem__(hs, 0).opt)) {
         return 1;
     }
@@ -78,11 +78,11 @@ int32_t subscript_recv_test(const std::vector<Scalar>& hs) {
 //           subscript_recv_test([Scalar(0)]), subscript_recv_test([Scalar(5)]))
 //     print("method", Reader(None).has(), Reader(Node(3)).has())
 void main() {
-    std::cout << "field" << " " << ::tpyapp::main::field_test(Holder(nullptr)) << " " << ::tpyapp::main::field_test(Holder(&::tpy::as_mut_lvalue(Node(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << "field" << " " << ::tpyapp::main::field_test(::tpy::as_mut_lvalue(Holder(nullptr))) << " " << ::tpyapp::main::field_test(::tpy::as_mut_lvalue(Holder(&::tpy::as_mut_lvalue(Node(3))))) << "\n" << ::tpy::check_signals;
     std::cout << "while" << " " << ::tpyapp::main::while_test(::tpy::as_mut_lvalue(Holder(nullptr))) << " " << ::tpyapp::main::while_test(::tpy::as_mut_lvalue(Holder(&::tpy::as_mut_lvalue(Node(3))))) << "\n" << ::tpy::check_signals;
-    std::cout << "chain" << " " << ::tpyapp::main::chain_test(Outer(Holder(nullptr))) << " " << ::tpyapp::main::chain_test(Outer(Holder(&::tpy::as_mut_lvalue(Node(3))))) << "\n" << ::tpy::check_signals;
-    std::cout << "elem" << " " << ::tpyapp::main::elem_test({std::nullopt}) << " " << ::tpyapp::main::elem_test({Node(3)}) << "\n" << ::tpy::check_signals;
-    std::cout << "subrecv" << " " << ::tpyapp::main::subscript_recv_test({Scalar(std::nullopt)}) << " " << ::tpyapp::main::subscript_recv_test({Scalar(0)}) << " " << ::tpyapp::main::subscript_recv_test({Scalar(5)}) << "\n" << ::tpy::check_signals;
+    std::cout << "chain" << " " << ::tpyapp::main::chain_test(::tpy::as_mut_lvalue(Outer(::tpy::as_mut_lvalue(Holder(nullptr))))) << " " << ::tpyapp::main::chain_test(::tpy::as_mut_lvalue(Outer(::tpy::as_mut_lvalue(Holder(&::tpy::as_mut_lvalue(Node(3))))))) << "\n" << ::tpy::check_signals;
+    std::cout << "elem" << " " << ::tpyapp::main::elem_test(::tpy::as_mut_lvalue(std::vector<std::optional<Node>>{std::nullopt})) << " " << ::tpyapp::main::elem_test(::tpy::as_mut_lvalue(std::vector<std::optional<Node>>{Node(3)})) << "\n" << ::tpy::check_signals;
+    std::cout << "subrecv" << " " << ::tpyapp::main::subscript_recv_test(::tpy::as_mut_lvalue(std::vector<Scalar>{Scalar(std::nullopt)})) << " " << ::tpyapp::main::subscript_recv_test(::tpy::as_mut_lvalue(std::vector<Scalar>{Scalar(0)})) << " " << ::tpyapp::main::subscript_recv_test(::tpy::as_mut_lvalue(std::vector<Scalar>{Scalar(5)})) << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << Reader(nullptr).has() << " " << Reader(&::tpy::as_mut_lvalue(Node(3))).has() << "\n" << ::tpy::check_signals;
 }
 

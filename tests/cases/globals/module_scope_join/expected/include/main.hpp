@@ -86,7 +86,7 @@ void loop_rebind_view_fn();
 // def loop_rebind_param(ps: str, pxs: list[str]) -> None:
 void loop_rebind_param(std::string_view __param_ps, std::vector<std::string>& pxs);
 // def loop_rebind_elem(exs: list[str], eys: list[str]) -> None:
-void loop_rebind_elem(const std::vector<std::string>& exs, std::vector<std::string>& eys);
+void loop_rebind_elem(std::vector<std::string>& exs, std::vector<std::string>& eys);
 // def loop_rebind_gen(gxs: list[str]) -> Iterator[str]:
 __gen_loop_rebind_gen loop_rebind_gen(std::vector<std::string>& gxs);
 // def loop_widen_after_fn() -> None:

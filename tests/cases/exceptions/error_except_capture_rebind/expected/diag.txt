@@ -1,0 +1,1 @@
+main.py:15: error: Cannot reassign exception variable 'e' of type 'E'; assign to a new local variable instead

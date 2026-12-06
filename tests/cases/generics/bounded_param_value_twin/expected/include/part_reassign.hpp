@@ -48,7 +48,7 @@ struct C {
     C();
 
     // def swap(self, x: T, y: T) -> T:
-    ::tpy::storage_t<T> swap(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_cref_t<T> y) const;
+    ::tpy::storage_t<T> swap(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y);
     static constexpr std::string_view __tpy_class_name__ = "part_reassign.C";
 };
 
@@ -66,7 +66,7 @@ struct Clr {
     Clr();
 
     // def clear(self, x: T | None) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_cptr_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> clear(::tpy::opt_val_or_ptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_reassign.Clr";
 };
 
@@ -147,7 +147,7 @@ inline C<T>::C() {
 //     x = y  # tpyc: ok
 //     return x
 template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> C<T>::swap(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_cref_t<T> y) const {
+inline ::tpy::storage_t<T> C<T>::swap(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
     ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
     x = ::tpy::param_consume<T>(y);
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
@@ -163,7 +163,7 @@ inline Clr<T>::Clr() {
 //     x = None  # tpyc: ok
 //     return x
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Clr<T>::clear(::tpy::opt_val_or_cptr_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> Clr<T>::clear(::tpy::opt_val_or_ptr_t<T> x) {
     x = std::nullopt;
     return x;
 }

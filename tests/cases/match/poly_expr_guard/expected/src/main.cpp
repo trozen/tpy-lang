@@ -14,23 +14,23 @@ namespace tpyapp::main {
 //             return "dog legs=" + str(d.legs)
 //         case _:
 //             return "?"
-std::string describe(const Owner& o) {
+std::string describe(Owner& o) {
     auto& __match_subject_1 = o.pet.get();
-    if (const Snake* __mpoly_0 = dynamic_cast<const Snake*>(&__match_subject_1)) {
-        const Snake& __case_0 = *__mpoly_0;
+    if (Snake* __mpoly_0 = dynamic_cast<Snake*>(&__match_subject_1)) {
+        Snake& __case_0 = *__mpoly_0;
         auto& s = __case_0;
         if ((s.legs == 0)) {
             return "legless snake";
         }
     }
-    if (const Dog* __mpoly_1 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_1 = *__mpoly_1;
+    if (Dog* __mpoly_1 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_1 = *__mpoly_1;
         if (__case_1.legs == 4) {
             return "quadruped dog";
         }
     }
-    if (const Dog* __mpoly_2 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_2 = *__mpoly_2;
+    if (Dog* __mpoly_2 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_2 = *__mpoly_2;
         auto& d = __case_2;
         return (::tpy::str_concat("dog legs=", std::string(::tpy::__str__(d.legs))));
     }
@@ -45,9 +45,9 @@ std::string describe(const Owner& o) {
 //     print(describe(Owner(Box(Dog(4)))))
 //     print(describe(Owner(Box(Dog(3)))))
 void main() {
-    std::cout << ::tpyapp::main::describe(Owner(::tpystd::tplib::box::Box<Snake>(Snake()))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Owner(::tpystd::tplib::box::Box<Dog>(Dog(::tpy::BigInt(4))))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Owner(::tpystd::tplib::box::Box<Dog>(Dog(::tpy::BigInt(3))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Owner(::tpystd::tplib::box::Box<Snake>(Snake())))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Owner(::tpystd::tplib::box::Box<Dog>(Dog(::tpy::BigInt(4)))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Owner(::tpystd::tplib::box::Box<Dog>(Dog(::tpy::BigInt(3)))))) << "\n" << ::tpy::check_signals;
 }
 
 // from tplib import Box

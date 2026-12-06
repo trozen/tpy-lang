@@ -70,7 +70,7 @@ struct C {
 
     // def __init__(self, cb: Callable[[], int32]) -> None:
     C() = default;
-    explicit C(std::function<int32_t()> cb);
+    explicit C(const std::function<int32_t()>& cb);
     static constexpr std::string_view __tpy_class_name__ = "part_inverse.C";
 };
 
@@ -164,7 +164,7 @@ struct __coro_amain {
 
 // def __init__(self, cb: Callable[[], int32]) -> None:
 //     self.cb = cb  # tpyc: ok
-inline C::C(std::function<int32_t()> cb) : cb(cb) {}
+inline C::C(const std::function<int32_t()>& cb) : cb(cb) {}
 // def total(xs: Iterable[Own[P]]) -> int32:
 //     # An owning element parameter owns each element, not the iterable.
 //     t = 0

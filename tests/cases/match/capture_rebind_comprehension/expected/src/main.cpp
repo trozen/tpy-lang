@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             squares = [p * p for p in range(3)]   # comprehension `p`: fresh scope
 //             return len(squares) + p.hp            # `p` still aliases a.pet (Pet)
 //     return -1
-::tpy::BigInt f(const Cat& a) {
+::tpy::BigInt f(Cat& a) {
     auto& __match_subject_1 = a;
     {
         auto& p = __match_subject_1.pet;
@@ -27,7 +27,7 @@ namespace tpyapp::main {
 // def main():
 //     print(f(Cat(Pet(5))))   # 3 + 5 = 8
 void main() {
-    std::cout << ::tpyapp::main::f(Cat(Pet(::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Cat(::tpy::as_mut_lvalue(Pet(::tpy::BigInt(5)))))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

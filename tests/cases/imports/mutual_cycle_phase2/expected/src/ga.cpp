@@ -10,7 +10,7 @@ namespace {
 // return sum(gb.size(r) for r in rows)
 struct __genexpr_total_1_frame : public ::tpy::next_iter_mixin<__genexpr_total_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& __src;
+    std::vector<std::vector<int32_t>>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -23,7 +23,7 @@ struct __genexpr_total_1_frame : public ::tpy::next_iter_mixin<__genexpr_total_1
         S_DONE = 3,
     };
 
-    __genexpr_total_1_frame(const std::vector<std::vector<int32_t>>& __src)
+    __genexpr_total_1_frame(std::vector<std::vector<int32_t>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -45,7 +45,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_total_1_frame::__next__()
 }
 
 // return sum(gb.size(r) for r in rows)
-__genexpr_total_1_frame __genexpr_total_1(const std::vector<std::vector<int32_t>>& __src) {
+__genexpr_total_1_frame __genexpr_total_1(std::vector<std::vector<int32_t>>& __src) {
     return __genexpr_total_1_frame(__src);
 }
 
@@ -53,7 +53,7 @@ __genexpr_total_1_frame __genexpr_total_1(const std::vector<std::vector<int32_t>
 
 // def total(rows: list[list[int32]]) -> int32:
 //     return sum(gb.size(r) for r in rows)
-int32_t total(const std::vector<std::vector<int32_t>>& rows) {
+int32_t total(std::vector<std::vector<int32_t>>& rows) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::ga::__genexpr_total_1(rows));
 }
 

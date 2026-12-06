@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     for n in nums:
 //         t += n
 //     return t
-::tpy::BigInt g(::tpy::varargs<const ::tpy::BigInt> nums) {
+::tpy::BigInt g(::tpy::varargs<::tpy::BigInt> nums) {
     ::tpy::BigInt t = ::tpy::BigInt(0);
     auto& __obj_0 = nums;
     auto __beg_0 = __obj_0.begin();
@@ -25,15 +25,15 @@ namespace tpyapp::main {
 
 // def f(*items: int) -> int:
 //     return g(*items[1:])
-::tpy::BigInt f(::tpy::varargs<const ::tpy::BigInt> items) {
-    return ::tpyapp::main::g(::tpy::varargs<const ::tpy::BigInt>(::tpy::list_slice(items, ::tpy::BasicSlice{1, std::nullopt})));
+::tpy::BigInt f(::tpy::varargs<::tpy::BigInt> items) {
+    return ::tpyapp::main::g(::tpy::varargs<::tpy::BigInt>(::tpy::list_slice(items, ::tpy::BasicSlice{1, std::nullopt})));
 }
 
 // def main() -> None:
 //     print(f(10, 1, 2, 3))
 void main() {
-    std::array<const ::tpy::BigInt, 4> __tmp_1{::tpy::BigInt(10), ::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)};
-    std::cout << ::tpyapp::main::f(::tpy::varargs<const ::tpy::BigInt>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::array<::tpy::BigInt, 4> __tmp_1{::tpy::BigInt(10), ::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)};
+    std::cout << ::tpyapp::main::f(::tpy::varargs<::tpy::BigInt>(__tmp_1)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

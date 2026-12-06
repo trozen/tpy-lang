@@ -18,21 +18,21 @@ struct BoolHolder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def opt_wrapper(w: Wrapper | None) -> str:
-std::string opt_wrapper(const Wrapper* w);
+std::string opt_wrapper(Wrapper* w);
 // def or_nested(x: Wrapper | Tag) -> str:
-std::string or_nested(::tpy::Union<const Tag*, const Wrapper*> x);
+std::string or_nested(::tpy::Union<Tag*, Wrapper*> x);
 // def deep3(x: Box[Box[Box[str]]] | Box[Box[Box[int32]]]) -> str:
-std::string deep3(::tpy::Union<const Box<Box<Box<int32_t>>>*, const Box<Box<Box<std::string>>>*> x);
+std::string deep3(::tpy::Union<Box<Box<Box<int32_t>>>*, Box<Box<Box<std::string>>>*> x);
 // def positional_nested(x: Box[str] | Box[int32]) -> str:
-std::string positional_nested(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x);
+std::string positional_nested(::tpy::Union<Box<int32_t>*, Box<std::string>*> x);
 // def nested_pos_extract(w: Wrapper) -> str:
-std::string nested_pos_extract(const Wrapper& w);
+std::string nested_pos_extract(Wrapper& w);
 // def guard_combo(w: Wrapper) -> str:
-std::string guard_combo(const Wrapper& w);
+std::string guard_combo(Wrapper& w);
 // def check_float(h: FloatHolder) -> str:
-std::string check_float(const FloatHolder& h);
+std::string check_float(FloatHolder& h);
 // def check_bool(h: BoolHolder) -> str:
-std::string check_bool(const BoolHolder& h);
+std::string check_bool(BoolHolder& h);
 // def main() -> None:
 void main();
 
@@ -91,7 +91,7 @@ struct Wrapper {
 
     // def __init__(self, pet: Cat | Dog) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::Union<const Cat*, const Dog*> pet);
+    explicit Wrapper(::tpy::Union<Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -189,7 +189,7 @@ inline std::string Dog::__repr__() const {
 
 // def __init__(self, pet: Cat | Dog) -> None:
 //     self.pet = pet
-inline Wrapper::Wrapper(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
+inline Wrapper::Wrapper(::tpy::Union<Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def __init__(self, label: str) -> None:
 //     self.label = label

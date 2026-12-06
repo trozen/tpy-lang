@@ -48,7 +48,7 @@ from ..parse.nodes import (
 )
 from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, cpp_string_literal_expr, cpp_bytes_literal_span, cpp_bytes_literal_owned, expand_cpp_template, enum_member_cpp, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
 from . import emit_prims
-from .param_const import decide_param_const, ParamConstDecision, signature_passings
+from .param_const import signature_passings
 from ..typesys import declared_param_consts
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
@@ -91,7 +91,8 @@ def default_emittable(defaults: list, i: int, n_params: int,
         (ptype, defaults[j] if j < len(defaults) else None)
         for j in range(n_params)]
     emits = func is None or emits_cpp_defaults(func)
-    return (default_emittable_at(slots, i, is_member, emits)
+    return (default_emittable_at(slots, i, is_member, emits,
+                                 initializes=func is None or func.is_initializer)
             if i < len(slots) else False)
 
 
@@ -125,7 +126,8 @@ def empty_variadic_default(func: 'TpyFunction | None', params: list,
     slots = [(t, _EMPTY_VARIADIC if variadic(j)
               else (defaults[j] if defaults and j < len(defaults) else None))
              for j, (_n, t) in enumerate(params)]
-    return default_emittable_at(slots, i, is_member, True)
+    return default_emittable_at(slots, i, is_member, True,
+                                initializes=func.is_initializer)
 
 
 def _const_ref(passing: ParamPassing) -> bool:
@@ -278,7 +280,10 @@ def default_to_cpp_from_analyzer(analyzer, expr: TpyExpr,
     """`default_to_cpp` keyed on the analyzer directly -- the slice of ctx
     it reads."""
     if isinstance(expr, TpyTypeParamConstruct):
-        return f"{expr.param_name}{{}}"
+        # Only a constructor declares one (`default_emittable_at`); the
+        # instantiation's parameter form decides: a mutable reference is
+        # lent the temporary, any other form takes it as it is.
+        return f"::tpy::param_pass<{expr.param_name}>({expr.param_name}{{}})"
     lit = literal_value_from_expr(expr)
     if lit is not None and lit.tag is LiteralTag.INT:
         # Route int-literal defaults (bare or unary-minus) through the shared
@@ -499,10 +504,8 @@ class FunctionGenerator:
 
     def gen_params(self, params: list[tuple[str, TpyType]],
                    func_type_params: list[str] | None = None,
-                   *, const_params: bool = False,
+                   *, param_consts: frozenset[int] = frozenset(),
                    reassigned_params: set[str] | None = None,
-                   mutated_params: frozenset[int] | None = None,
-                   addr_escapes_params: frozenset[int] = frozenset(),
                    defaults: list | None = None,
                    emit_defaults: bool = False,
                    class_type_params: set[str] | None = None,
@@ -515,16 +518,13 @@ class FunctionGenerator:
         deduction). Callers always pass std::move() at last use; non-last-use
         copies are inserted at the call site with a warning.
 
-        const_params: use to_cpp_const_param (const T& for generics). Needed
-        for constructors and const method overloads that must accept temporaries.
+        param_consts: the indices of the parameters the callee's stored
+        const verdict makes const (`param_consts`), rendered
+        `to_cpp_const_param`.
 
         reassigned_params: params that are reassigned in the function body.
         Types normally passed as const ref (BigInt, str) get a renamed C++
         param (__param_X) so the body can shadow it with a mutable local copy.
-
-        mutated_params: frozenset of param indices with confirmed mutations.
-        When provided, non-mutated params that are not reassigned get const T&
-        instead of T& (read-only binding). None = conservative (T& for all).
 
         defaults: list of TpyExpr | None aligned with params.
         emit_defaults: if True, append ' = <value>' for params with defaults.
@@ -551,24 +551,16 @@ class FunctionGenerator:
                     part += " = {}"
                 parts.append(part)
                 continue
+            mut_ref = False
             if (reassigned_params and pname in reassigned_params
                     and ptype.param_needs_copy_for_reassign()):
                 # Rename param so the body can declare a mutable local with the original name
                 part = ptype.to_cpp_param(f"__param_{cpp_pname}")
             else:
-                is_pvu = union_borrow_form(own) is not None
-                decision = decide_param_const(
-                    ptype,
-                    index=i,
-                    pname=pname,
-                    mutated_params=mutated_params,
-                    addr_escapes_params=addr_escapes_params,
-                    reassigned_params=reassigned_params,
-                    borrow_union=is_pvu,
-                    const_params=const_params,
-                )
-                part = self._emit_param_with_decision(
-                    decision, ptype, cpp_pname)
+                const = i in param_consts
+                part = self._emit_param(const, ptype, cpp_pname)
+                mut_ref = (not const
+                           and ptype.param_passing() is ParamPassing.MUT_REF)
             # Own[T] where T is a class-level type param: std::type_identity_t is
             # redundant (T is already bound, T&& is a plain rvalue ref, not forwarding).
             # Only function-level type params need the deduction guard.
@@ -581,7 +573,10 @@ class FunctionGenerator:
                 part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
             elif emit_defaults and empty_variadic_default(
                     func, params, defaults, i, member):
-                part += " = {}"
+                # A mutable reference takes no `{}`; the temporary lives to
+                # the end of the call's full expression, as an argument does.
+                part += (f" = ::tpy::as_mut_lvalue({own.to_cpp()}{{}})"
+                         if mut_ref else " = {}")
             parts.append(part)
         return ", ".join(parts)
 
@@ -616,8 +611,7 @@ class FunctionGenerator:
 
     def gen_params_with_protocols(self, params: list[tuple[str, TpyType]],
                                    func_type_params: list[str] | None = None,
-                                   *, const_params: bool = False,
-                                   mutated_params: frozenset[int] | None = None,
+                                   *, param_consts: frozenset[int] = frozenset(),
                                    defaults: list | None = None,
                                    emit_defaults: bool = False,
                                    func: TpyFunction,
@@ -629,10 +623,9 @@ class FunctionGenerator:
         concrete base class& reference params, each const as `passings`
         (`published_passings`) says.
         Nullable protocol params emit const T_paramname* (pointer repr).
-        const_params: emit to_cpp_const_param for non-protocol params.
-        mutated_params: frozenset of param indices with confirmed mutations (same
-        semantics as gen_params), for non-protocol params and a nullable
-        @dynamic one.
+        param_consts: the stored const verdict (as gen_params), for
+        non-protocol params and the nullable protocol ones, whose pointer
+        passing carries no const of its own.
 
         `func` is required: it names the `*args` pack, whose emitted const
         every declaration and the definition must agree on, and carries the
@@ -664,7 +657,8 @@ class FunctionGenerator:
                 is_own_protocol = isinstance(unwrapped, OwnType)
                 owning = owning_element_slot(unwrapped, self.ctx.analyzer.registry)
                 if info and info.has_none:
-                    part = f"const T_{pname}* {cpp_pname}"
+                    const_kw = "const " if i in param_consts else ""
+                    part = f"{const_kw}T_{pname}* {cpp_pname}"
                 elif (is_own_protocol or owning
                       or not _const_ref(passings[pname])):
                     # A deduced parameter the callee writes binds what its
@@ -685,11 +679,8 @@ class FunctionGenerator:
                     base_type = self.protocols.get_dynamic_base_name(resolved)
                     if isinstance(unwrapped, OptionalType):
                         # Its published passing is a pointer, which carries
-                        # no const: the declared and mutation verdicts
-                        # decide it here.
-                        is_const = (isinstance(ptype, ReadonlyType)
-                                    or (mutated_params is not None
-                                        and i not in mutated_params))
+                        # no const: the stored verdict decides it here.
+                        is_const = i in param_consts
                     else:
                         is_const = _const_ref(passings[pname])
                     const_kw = "const " if is_const else ""
@@ -701,17 +692,7 @@ class FunctionGenerator:
                     else:
                         part = f"{const_kw}{base_type}& {cpp_pname}"
                 else:
-                    own = unwrap_readonly(ptype)
-                    is_pvu = union_borrow_form(own) is not None
-                    decision = decide_param_const(
-                        ptype,
-                        index=i,
-                        pname=pname,
-                        mutated_params=mutated_params,
-                        borrow_union=is_pvu,
-                        const_params=const_params,
-                    )
-                    part = self._emit_param_with_decision(decision, ptype, cpp_pname)
+                    part = self._emit_param(i in param_consts, ptype, cpp_pname)
             if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
                 part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
             result.append(part)
@@ -736,9 +717,8 @@ class FunctionGenerator:
             "a resumable frame publishes its parameters before its signature", func.name)
         if lowered is None:
             types = tuple(t for _, t in func.params)
-            consts = declared_param_consts(
-                types, is_pure=func.is_pure,
-                is_readonly=func.emits_whole_const)
+            param_consts = self.param_consts(func)
+            consts = tuple(i in param_consts for i in range(len(types)))
             return dict(zip((n for n, _ in func.params), signature_passings(types, consts), strict=True))
         return {n: p.passing for (n, _), p in zip(func.params, lowered.params)}
 
@@ -760,30 +740,29 @@ class FunctionGenerator:
                                     const=const, cpp_error=cpp_error)
 
     @staticmethod
-    def _emit_param_with_decision(
-        decision: ParamConstDecision,
+    def _emit_param(
+        const: bool,
         ptype: 'TpyType',
         cpp_pname: str,
     ) -> str:
-        """Emit the C++ spelling of a param given its const decision.
+        """Emit the C++ spelling of a param given its const verdict.
 
         One spelling per verdict for every type: a pointer-variant union's
         const form is the const-pointee one, which `to_cpp_const_param`
         renders, so the family needs no branch of its own.
         """
-        if not decision.signature_const:
+        if not const:
             return ptype.to_cpp_param(cpp_pname)
         return ptype.to_cpp_const_param(cpp_pname)
 
     def _build_param_const_sets(
         self,
         params: list[tuple[str, 'TpyType']],
-        mutated_params: 'frozenset[int] | None',
+        param_consts: frozenset[int],
         reassigned_params: 'set[str] | None' = None,
-        use_const_params: bool = False,
-        addr_escapes_params: 'frozenset[int]' = frozenset(),
     ) -> tuple[set[str], set[str]]:
-        """Compute (const_ref_params, deep_const_borrow_params) in one pass.
+        """Compute (const_ref_params, deep_const_borrow_params) in one pass,
+        from the stored const verdict (`param_consts`).
 
         - const_ref_params: param names emitted as `const T&` in C++. Body
           codegen uses this to emit explicit `const T&` / `T&` for
@@ -794,26 +773,22 @@ class FunctionGenerator:
           const everywhere it surfaces (Optional `const T*`, tuple slots
           `const T*` / `const T&`). Read by body codegen for unpacked
           locals, alias propagation, and call-site lowering.
+
+        A parameter renamed for a reassignment (`gen_params`) is the body's
+        own mutable copy, never const.
         """
         const_ref: set[str] = set()
         deep: set[str] = set()
         for i, (pname, ptype) in enumerate(params):
+            if i not in param_consts:
+                continue
+            if (reassigned_params and pname in reassigned_params
+                    and ptype.param_needs_copy_for_reassign()):
+                continue
             inner = unwrap_readonly(unwrap_ref_type(ptype))
-            decision = decide_param_const(
-                ptype,
-                index=i,
-                pname=pname,
-                mutated_params=mutated_params,
-                addr_escapes_params=addr_escapes_params,
-                reassigned_params=reassigned_params,
-                borrow_union=union_borrow_form(inner) is not None,
-                const_params=use_const_params,
-            )
-            if decision.signature_const and (
-                    inner.is_ref_param() or union_borrow_form(inner) is not None):
+            if inner.is_ref_param() or union_borrow_form(inner) is not None:
                 const_ref.add(pname)
-            if decision.deep_borrow_const:
-                deep.add(pname)
+            deep.add(pname)
         return const_ref, deep
 
     def compute_body_const_sets(
@@ -821,26 +796,29 @@ class FunctionGenerator:
     ) -> tuple[set[str], set[str]]:
         """Compute (const_ref_params, deep_const_borrow_params) for a function
         or record method body."""
-        rp = self._get_reassigned_params(func)
-        if record_name is None:
-            mp = self._get_func_mutated_params(func)
-            ae = self._get_func_addr_escapes(func)
-            use_const_params = func.emits_const
-        else:
-            mp = self._get_method_mutated_params(func, record_name)
-            ae = self._get_method_addr_escapes(func, record_name)
-            # Inplace dunders take const params even though they mutate self;
-            # auto_readonly_params_resolved means the parser clone already
-            # marked params with ReadonlyType, so don't blanket-apply.
-            use_const_params = (func.emits_whole_const
-                                or func.name in CONST_PARAMS_METHODS)
         crp, dcbp = self._build_param_const_sets(
-            func.params, mp, rp, use_const_params, addr_escapes_params=ae)
+            func.params, self.param_consts(func, record_name),
+            self._get_reassigned_params(func))
         # `_build_param_const_sets` only looks at `func.params`; `self` isn't
         # in there, so the readonly-self add lives at the caller.
         if func.emits_const and record_name is not None:
             crp.add("self")
         return crp, dcbp
+
+    def param_consts(self, func: TpyFunction,
+                     record_name: str | None = None) -> frozenset[int]:
+        """The one const verdict of `func`'s parameters: the stored
+        `FunctionInfo.const_borrow_params` call sites read too, or, for a
+        declaration with no analyzed body, what the declaration states
+        (`declared_param_consts`)."""
+        fi = (self._func_body_info(func) if record_name is None
+              else self._method_body_info(func, record_name))
+        if fi is not None and fi.const_borrow_params is not None:
+            return fi.const_borrow_params
+        consts = declared_param_consts(
+            tuple(t for _, t in func.params), is_pure=func.is_pure,
+            is_readonly=func.declares_whole_readonly)
+        return frozenset(i for i, c in enumerate(consts) if c)
 
     def _get_reassigned_params(self, func: TpyFunction) -> set[str] | None:
         """Get the set of param names reassigned in the function body, or None."""
@@ -864,26 +842,6 @@ class FunctionGenerator:
         if method.is_stub:
             return None
         return body_method_info(self.ctx.analyzer.registry.get_record(record_name), method)
-
-    def _get_func_mutated_params(self, func: TpyFunction) -> frozenset[int] | None:
-        """Return finalized mutated_params for a free function, or None if unavailable."""
-        fi = self._func_body_info(func)
-        return fi.mutated_params if fi is not None else None
-
-    def _get_func_addr_escapes(self, func: TpyFunction) -> frozenset[int]:
-        """Return param indices whose address escapes via a mutable Ptr[T] field."""
-        fi = self._func_body_info(func)
-        return fi.addr_escapes_params if fi is not None else frozenset()
-
-    def _get_method_mutated_params(self, method: TpyFunction, record_name: str) -> frozenset[int] | None:
-        """Return finalized mutated_params for a record method, or None if unavailable."""
-        fi = self._method_body_info(method, record_name)
-        return fi.mutated_params if fi is not None else None
-
-    def _get_method_addr_escapes(self, method: TpyFunction, record_name: str) -> frozenset[int]:
-        """Return method param indices whose address escapes via a mutable Ptr[T] field."""
-        fi = self._method_body_info(method, record_name)
-        return fi.addr_escapes_params if fi is not None else frozenset()
 
     def _has_dynamic_protocol_params(self, params: list[tuple[str, TpyType]]) -> bool:
         """Check if any params are @dynamic protocol types (need Base& codegen)."""
@@ -938,8 +896,7 @@ class FunctionGenerator:
         has_dynamic = self._has_dynamic_protocol_params(func.params)
         is_generic = bool(func.type_params)
         rp = self._get_reassigned_params(func)
-        mp = self._get_func_mutated_params(func)
-        ae = self._get_func_addr_escapes(func)
+        pc = self.param_consts(func)
         has_proto_params = bool(proto_params)
         has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
 
@@ -953,26 +910,26 @@ class FunctionGenerator:
             ret_type = self._resolve_return_type(effective_ret, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                     mutated_params=mp,
+                                                     param_consts=pc,
                                                      defaults=dfl, emit_defaults=True,
                                                      func=func,
                                                      passings=self.published_passings(func))
                       if has_proto_params or has_dynamic
                       else self.gen_params(func.params, func.type_params, reassigned_params=rp,
-                                           mutated_params=mp, addr_escapes_params=ae,
+                                           param_consts=pc,
                                            defaults=dfl, emit_defaults=True, func=func))
             out.write(f"{ret_type} {name}({params});\n")
         else:
             ret_type = self._resolve_return_type(effective_ret, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params,
-                                                     mutated_params=mp,
+                                                     param_consts=pc,
                                                      defaults=dfl, emit_defaults=True,
                                                      func=func,
                                                      passings=self.published_passings(func))
                       if has_dynamic
                       else self.gen_params(func.params, func.type_params, reassigned_params=rp,
-                                           mutated_params=mp, addr_escapes_params=ae,
+                                           param_consts=pc,
                                            defaults=dfl, emit_defaults=True, func=func))
             out.write(f"{ret_type} {name}({params});\n")
 
@@ -1009,7 +966,7 @@ class FunctionGenerator:
         has_dynamic = self._has_dynamic_protocol_params(func.params)
         is_generic = bool(func.type_params)
         rp = self._get_reassigned_params(func)
-        mp = self._get_func_mutated_params(func)
+        pc = self.param_consts(func)
         has_proto_params = bool(proto_params)
         has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
 
@@ -1020,11 +977,11 @@ class FunctionGenerator:
                 out.write(self._gen_template_header_with_fn(func, proto_params))
                 ret_type = self._resolve_return_type(func.return_type)
                 params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                         mutated_params=mp, func=func,
+                                                         param_consts=pc, func=func,
                                                          passings=self.published_passings(func))
                           if has_proto_params or has_dynamic
                           else self.gen_params(func.params, func.type_params,
-                                               reassigned_params=rp, mutated_params=mp, func=func))
+                                               reassigned_params=rp, param_consts=pc, func=func))
                 out.write(f"{ret_type} {escape_cpp_name(func.name)}({params});\n")
             else:
                 self.gen_function_def(out, func)
@@ -1035,12 +992,12 @@ class FunctionGenerator:
             return False
         ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
                                               error_return=func.error_return)
-        params = (self.gen_params_with_protocols(func.params, mutated_params=mp,
+        params = (self.gen_params_with_protocols(func.params, param_consts=pc,
                                                  func=func,
                                                  passings=self.published_passings(func))
                   if has_dynamic
                   else self.gen_params(func.params, func.type_params,
-                                       reassigned_params=rp, mutated_params=mp, func=func))
+                                       reassigned_params=rp, param_consts=pc, func=func))
         out.write(f"{ret_type} {escape_cpp_name(func.name)}({params});\n")
         return True
 
@@ -1083,8 +1040,7 @@ class FunctionGenerator:
         has_dynamic = self._has_dynamic_protocol_params(func.params)
         is_generic = bool(func.type_params)
         rp = self._get_reassigned_params(func)
-        mp = self._get_func_mutated_params(func)
-        ae = self._get_func_addr_escapes(func)
+        pc = self.param_consts(func)
         has_proto_params = bool(proto_params)
         has_fn_params = any(is_fn_type(pt) for _, pt in func.params)
 
@@ -1097,23 +1053,23 @@ class FunctionGenerator:
             ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
                                                   error_return=func.error_return)
             params = (self.gen_params_with_protocols(func.params, func.type_params,
-                                                     mutated_params=mp, func=func,
+                                                     param_consts=pc, func=func,
                                                      passings=self.published_passings(func))
                       if has_proto_params or has_dynamic
                       else self.gen_params(func.params, func.type_params,
-                                           reassigned_params=rp, mutated_params=mp,
-                                           addr_escapes_params=ae, func=func))
+                                           reassigned_params=rp, param_consts=pc,
+                                           func=func))
             out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
         else:
             ret_type = self._resolve_return_type(func.return_type, const=func.emits_const,
                                                   error_return=func.error_return)
-            params = (self.gen_params_with_protocols(func.params, mutated_params=mp,
+            params = (self.gen_params_with_protocols(func.params, param_consts=pc,
                                                      func=func,
                                                      passings=self.published_passings(func))
                       if has_dynamic
                       else self.gen_params(func.params, func.type_params,
-                                           reassigned_params=rp, mutated_params=mp,
-                                           addr_escapes_params=ae, func=func))
+                                           reassigned_params=rp, param_consts=pc,
+                                           func=func))
             out.write(f"{ret_type} {escape_cpp_name(self.emitted_name(func))}({params}) {{\n")
 
         self.gen_body(out, func, return_cpp=ret_type)
@@ -1152,11 +1108,8 @@ class FunctionGenerator:
         declares its own params and forwards by name, so the rename never
         applies, and shims don't repeat C++ default arguments).
         """
-        use_const_params = (method.emits_whole_const
-                            or method.name in CONST_PARAMS_METHODS)
-        return self.gen_params(method.params, method.type_params, const_params=use_const_params,
-                               mutated_params=self._get_method_mutated_params(method, record_name),
-                               addr_escapes_params=self._get_method_addr_escapes(method, record_name),
+        return self.gen_params(method.params, method.type_params,
+                               param_consts=self.param_consts(method, record_name),
                                func=method)
 
     def method_variant_name(self, decl: TpyFunction,
@@ -1318,48 +1271,26 @@ class FunctionGenerator:
                               for tp in (method.type_params or [])
                               if tp in class_type_params and tp in method.type_param_bounds}
 
-        # Inplace dunders (__iadd__ etc.) mutate self but take const params.
-        # For auto_readonly_params_resolved, the params already carry ReadonlyType
-        # from the parser clone -- don't blanket-apply const.
-        use_const_params = ((const and not method.auto_readonly_params_resolved)
-                            or method.name in CONST_PARAMS_METHODS)
         # A forwarder's body never assigns its parameters.
         rp = self._get_reassigned_params(method) if forward_to is None else None
-        mp = self._get_method_mutated_params(method, record_name)
-        ae = self._get_method_addr_escapes(method, record_name)
+        pc = self.param_consts(method, record_name)
         # C++ rejects default arguments repeated on both the in-class declaration
         # and the out-of-line definition. Emit defaults only on the decl side.
         emit_defaults = not is_def_mode
         if use_protocol_params:
             if passings is None:
                 passings = self.published_passings(method)
-            if use_const_params:
-                params = self.gen_params_with_protocols(method.params, method.type_params,
-                                                        const_params=True,
-                                                        mutated_params=mp,
-                                                        defaults=dfl, emit_defaults=emit_defaults,
-                                                        func=method, passings=passings)
-            else:
-                params = self.gen_params_with_protocols(method.params, method.type_params,
-                                                        mutated_params=mp,
-                                                        defaults=dfl, emit_defaults=emit_defaults,
-                                                        func=method, passings=passings)
+            params = self.gen_params_with_protocols(method.params, method.type_params,
+                                                    param_consts=pc,
+                                                    defaults=dfl, emit_defaults=emit_defaults,
+                                                    func=method, passings=passings)
         else:
-            ctp = class_type_params or None
-            if use_const_params:
-                params = self.gen_params(method.params, method.type_params, const_params=True,
-                                         reassigned_params=rp,
-                                         mutated_params=mp,
-                                         addr_escapes_params=ae,
-                                         defaults=dfl, emit_defaults=emit_defaults,
-                                         class_type_params=ctp, func=method)
-            else:
-                params = self.gen_params(method.params, method.type_params,
-                                         reassigned_params=rp,
-                                         mutated_params=mp,
-                                         addr_escapes_params=ae,
-                                         defaults=dfl, emit_defaults=emit_defaults,
-                                         class_type_params=ctp, func=method)
+            params = self.gen_params(method.params, method.type_params,
+                                     reassigned_params=rp,
+                                     param_consts=pc,
+                                     defaults=dfl, emit_defaults=emit_defaults,
+                                     class_type_params=class_type_params or None,
+                                     func=method)
         const_suffix = " const" if const else ""
         ref_suffix = f" {ref.value}" if ref is not RefQualifier.NONE else ""
         override_suffix = " override" if override else ""

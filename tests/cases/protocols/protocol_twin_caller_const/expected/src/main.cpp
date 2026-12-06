@@ -10,25 +10,25 @@ namespace tpyapp::main {
 // # free: list / dict / set / bytearray / bytes twins only read -> const callers
 // def free_list(xs: list[int32]) -> int32:
 //     return total(xs)  # tpyc: ok
-int32_t free_list(const std::vector<int32_t>& xs) {
+int32_t free_list(std::vector<int32_t>& xs) {
     return ::tpyapp::main::total(xs);
 }
 
 // def free_dict(d: dict[int32, str]) -> int32:
 //     return total(d)
-int32_t free_dict(const ::tpy::ordered_map<int32_t, std::string>& d) {
+int32_t free_dict(::tpy::ordered_map<int32_t, std::string>& d) {
     return ::tpyapp::main::total(d);
 }
 
 // def free_set(s: set[int32]) -> int32:
 //     return total(s)
-int32_t free_set(const ::tpy::ordered_set<int32_t>& s) {
+int32_t free_set(::tpy::ordered_set<int32_t>& s) {
     return ::tpyapp::main::total(s);
 }
 
 // def free_bytes(b: bytearray) -> int32:
 //     return sum_u8(b)
-int32_t free_bytes(const ::tpy::ByteArray& b) {
+int32_t free_bytes(::tpy::ByteArray& b) {
     return ::tpyapp::main::sum_u8(b);
 }
 
@@ -48,21 +48,21 @@ int32_t free_immutable_bytes(::tpy::BytesView b) {
 // # a declared-@readonly member keeps the caller const
 // def k_calm(c: Calm) -> int32:
 //     return use(c)
-int32_t k_calm(const Calm& c) {
+int32_t k_calm(Calm& c) {
     return ::tpyapp::main::use(c);
 }
 
 // # Sized / Sequence are read-only protocols: the caller was const before too
 // def k_sized(xs: list[int32]) -> int32:
 //     return size_of(xs) + first(xs)
-int32_t k_sized(const std::vector<int32_t>& xs) {
+int32_t k_sized(std::vector<int32_t>& xs) {
     return (::tpy::add_check<int32_t>(::tpyapp::main::size_of(xs), ::tpyapp::main::first(xs)));
 }
 
 // # a generic user protocol whose member the twin only reads
 // def k_adder(a: IntAdder) -> int32:
 //     return apply_add(a)
-int32_t k_adder(const IntAdder& a) {
+int32_t k_adder(IntAdder& a) {
     return ::tpyapp::main::apply_add(a);
 }
 
@@ -71,13 +71,13 @@ int32_t k_adder(const IntAdder& a) {
 // # BUGS.md#protocol-param-local-alias-copies)
 // def k_alias_call(q: Quiet) -> int32:
 //     return alias_call(q)
-int32_t k_alias_call(const Quiet& q) {
+int32_t k_alias_call(Quiet& q) {
     return ::tpyapp::main::alias_call(q);
 }
 
 // def k_alias_iter(xs: list[int32]) -> int32:
 //     return alias_iter(xs) + alias_forward(xs)
-int32_t k_alias_iter(const std::vector<int32_t>& xs) {
+int32_t k_alias_iter(std::vector<int32_t>& xs) {
     return (::tpy::add_check<int32_t>(::tpyapp::main::alias_iter(xs), ::tpyapp::main::alias_forward(xs)));
 }
 
@@ -108,14 +108,14 @@ int32_t k_ping_loud(Loud& w) {
 
 // def k_ping_quiet(q: Quiet) -> int32:
 //     return ping(q, 2)
-int32_t k_ping_quiet(const Quiet& q) {
+int32_t k_ping_quiet(Quiet& q) {
     return ::tpyapp::main::ping(q, 2);
 }
 
 // # user protocol: a read-only member keeps the caller const
 // def k_quiet(q: Quiet) -> int32:
 //     return use(q)
-int32_t k_quiet(const Quiet& q) {
+int32_t k_quiet(Quiet& q) {
     return ::tpyapp::main::use(q);
 }
 
@@ -143,7 +143,7 @@ int32_t k_countdown(Countdown& c) {
 // # forwarding through a second protocol param
 // def k_forward(xs: list[int32]) -> int32:
 //     return forward(xs)
-int32_t k_forward(const std::vector<int32_t>& xs) {
+int32_t k_forward(std::vector<int32_t>& xs) {
     return ::tpyapp::main::forward(xs);
 }
 
@@ -166,13 +166,13 @@ void k_elems(std::vector<Loud>& ws) {
 // # async callee
 // def k_async(xs: list[int32]) -> int32:
 //     return asyncio.run(atotal(xs))
-int32_t k_async(const std::vector<int32_t>& xs) {
+int32_t k_async(std::vector<int32_t>& xs) {
     return ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::atotal(xs)));
 }
 
 
 // def g_caller(xs: list[int32]) -> Iterator[int32]:
-__gen_g_caller g_caller(const std::vector<int32_t>& xs) {
+__gen_g_caller g_caller(std::vector<int32_t>& xs) {
     return __gen_g_caller(xs);
 }
 
@@ -194,7 +194,7 @@ __gen_g_caller g_caller(const std::vector<int32_t>& xs) {
 
 
 // async def a_caller(xs: list[int32]) -> int32:
-__coro_a_caller a_caller(const std::vector<int32_t>& xs) {
+__coro_a_caller a_caller(std::vector<int32_t>& xs) {
     return __coro_a_caller(xs);
 }
 
@@ -204,7 +204,7 @@ __coro_a_caller a_caller(const std::vector<int32_t>& xs) {
 //     for v in gen_total(xs):
 //         t += v
 //     return t
-int32_t k_gen(const std::vector<int32_t>& xs) {
+int32_t k_gen(std::vector<int32_t>& xs) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpyapp::main::gen_total(xs);
@@ -223,7 +223,7 @@ int32_t k_gen(const std::vector<int32_t>& xs) {
 // def k_ctor(xs: list[int32]) -> int32:
 //     s = Summer(xs)
 //     return s.add(xs)
-int32_t k_ctor(const std::vector<int32_t>& xs) {
+int32_t k_ctor(std::vector<int32_t>& xs) {
     Summer s = Summer(xs);
     return s.add(xs);
 }
@@ -233,7 +233,7 @@ int32_t k_ctor(const std::vector<int32_t>& xs) {
 // def k_comp(xs: list[int32]) -> int32:
 //     ys = [total(xs) + i for i in range(2)]
 //     return ys[1]
-int32_t k_comp(const std::vector<int32_t>& xs) {
+int32_t k_comp(std::vector<int32_t>& xs) {
     std::array<int32_t, 2> ys = ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
         int32_t i = int32_t(__i_0);
         return (::tpy::add_check<int32_t>(::tpyapp::main::total(xs), i));
@@ -245,7 +245,7 @@ int32_t k_comp(const std::vector<int32_t>& xs) {
 //     def inner() -> int32:
 //         return total(xs)
 //     return inner()
-int32_t k_closure(const std::vector<int32_t>& xs) {
+int32_t k_closure(std::vector<int32_t>& xs) {
     auto inner = [&xs]() -> int32_t {
         return ::tpyapp::main::total(xs);
     };
@@ -296,22 +296,22 @@ int32_t k_closure(const std::vector<int32_t>& xs) {
 void main() {
     std::vector<int32_t> xs = {1, 2, 3};
     std::cout << "free_list" << " " << ::tpyapp::main::free_list(xs) << "\n" << ::tpy::check_signals;
-    std::cout << "free_dict" << " " << ::tpyapp::main::free_dict(::tpy::ordered_map<int32_t, std::string>({{1, "a"}, {2, "b"}})) << "\n" << ::tpy::check_signals;
-    std::cout << "free_set" << " " << ::tpyapp::main::free_set(::tpy::ordered_set<int32_t>({4, 5})) << "\n" << ::tpy::check_signals;
-    std::cout << "free_bytes" << " " << ::tpyapp::main::free_bytes(::tpy::ByteArray(::tpy::bytes_literal("\x01\x02", 2))) << "\n" << ::tpy::check_signals;
+    std::cout << "free_dict" << " " << ::tpyapp::main::free_dict(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, std::string>({{1, "a"}, {2, "b"}}))) << "\n" << ::tpy::check_signals;
+    std::cout << "free_set" << " " << ::tpyapp::main::free_set(::tpy::as_mut_lvalue(::tpy::ordered_set<int32_t>({4, 5}))) << "\n" << ::tpy::check_signals;
+    std::cout << "free_bytes" << " " << ::tpyapp::main::free_bytes(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("\x01\x02", 2)))) << "\n" << ::tpy::check_signals;
     std::cout << "free_str" << " " << ::tpyapp::main::free_str("abc") << "\n" << ::tpy::check_signals;
     std::cout << "free_immutable_bytes" << " " << ::tpyapp::main::free_immutable_bytes(::tpy::bytes_literal("\x03\x04", 2)) << "\n" << ::tpy::check_signals;
-    std::cout << "calm" << " " << ::tpyapp::main::k_calm(Calm()) << "\n" << ::tpy::check_signals;
+    std::cout << "calm" << " " << ::tpyapp::main::k_calm(::tpy::as_mut_lvalue(Calm())) << "\n" << ::tpy::check_signals;
     std::cout << "sized" << " " << ::tpyapp::main::k_sized(xs) << "\n" << ::tpy::check_signals;
-    std::cout << "adder" << " " << ::tpyapp::main::k_adder(IntAdder()) << "\n" << ::tpy::check_signals;
-    std::cout << "alias_call" << " " << ::tpyapp::main::k_alias_call(Quiet()) << "\n" << ::tpy::check_signals;
+    std::cout << "adder" << " " << ::tpyapp::main::k_adder(::tpy::as_mut_lvalue(IntAdder())) << "\n" << ::tpy::check_signals;
+    std::cout << "alias_call" << " " << ::tpyapp::main::k_alias_call(::tpy::as_mut_lvalue(Quiet())) << "\n" << ::tpy::check_signals;
     std::cout << "alias_iter" << " " << ::tpyapp::main::k_alias_iter(xs) << "\n" << ::tpy::check_signals;
     std::cout << "alias_reseat" << " " << ::tpyapp::main::k_alias_reseat(::tpy::as_mut_lvalue(Quiet())) << "\n" << ::tpy::check_signals;
     std::cout << "self_method" << " " << SelfFeeder().go() << "\n" << ::tpy::check_signals;
     std::cout << "rebound" << " " << ::tpyapp::main::k_rebound(::tpy::as_mut_lvalue(Quiet()), ::tpy::as_mut_lvalue(Quiet())) << "\n" << ::tpy::check_signals;
     Loud pw = Loud();
     std::cout << "ping_loud" << " " << ::tpyapp::main::k_ping_loud(pw) << " " << pw.n << "\n" << ::tpy::check_signals;
-    std::cout << "ping_quiet" << " " << ::tpyapp::main::k_ping_quiet(Quiet()) << "\n" << ::tpy::check_signals;
+    std::cout << "ping_quiet" << " " << ::tpyapp::main::k_ping_quiet(::tpy::as_mut_lvalue(Quiet())) << "\n" << ::tpy::check_signals;
     std::cout << "async" << " " << ::tpyapp::main::k_async(xs) << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpyapp::main::g_caller(xs);

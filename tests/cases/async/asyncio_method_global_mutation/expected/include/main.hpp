@@ -28,7 +28,7 @@ struct Worker {
 
     Worker() = default;
 
-    __coro_Worker_add add(int32_t n) const;
+    __coro_Worker_add add(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Worker";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Worker& obj) {
 struct __coro_Worker_add {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Worker& __self;
+    Worker& __self;
     int32_t n;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -51,7 +51,7 @@ struct __coro_Worker_add {
         S_DONE = 2,
     };
 
-    __coro_Worker_add(const Worker& __self, int32_t n_)
+    __coro_Worker_add(Worker& __self, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -65,7 +65,7 @@ struct __coro_Worker_add {
     }
 };
 
-inline __coro_Worker_add Worker::add(int32_t n) const {
+inline __coro_Worker_add Worker::add(int32_t n) {
     return __coro_Worker_add(*this, n);
 }
 

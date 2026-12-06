@@ -56,7 +56,7 @@ struct Box {
 
     // @readonly
     // def clone[T: Copyable](self) -> Own[Box[T]]:
-    Box<::tpy::class_arg_t<T>> clone() const
+    Box<T> clone() const
       requires ::tpy::Copyable<T>;
 
     // def take(self: Own[Self]) -> Own[T]:
@@ -69,46 +69,46 @@ struct Box {
     std::string __repr__() const;
 
     // def __eq__[T: Equatable](self, other: Box[T]) -> bool:
-    bool __eq__(const Box<::tpy::class_arg_t<T>>& other) const
+    bool __eq__(const Box<T>& other) const
       requires ::tpystd::tpy::Equatable<T>;
 
     // def __lt__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __lt__(const Box<::tpy::class_arg_t<T>>& other) const
+    bool __lt__(const Box<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __le__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __le__(const Box<::tpy::class_arg_t<T>>& other) const
+    bool __le__(const Box<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __gt__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __gt__(const Box<::tpy::class_arg_t<T>>& other) const
+    bool __gt__(const Box<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __ge__[T: Comparable](self, other: Box[T]) -> bool:
-    bool __ge__(const Box<::tpy::class_arg_t<T>>& other) const
+    bool __ge__(const Box<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __hash__[T: Hashable](self) -> uint64:
     uint64_t __hash__() const
       requires ::tpystd::tpy::Hashable<T>;
 
-    friend decltype(auto) operator==(const Box& lhs, const Box<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator==(const Box& lhs, const Box<T>& other) {
         return lhs.__eq__(other);
     }
 
-    friend decltype(auto) operator<(const Box& lhs, const Box<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<(const Box& lhs, const Box<T>& other) {
         return lhs.__lt__(other);
     }
 
-    friend decltype(auto) operator<=(const Box& lhs, const Box<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<=(const Box& lhs, const Box<T>& other) {
         return lhs.__le__(other);
     }
 
-    friend decltype(auto) operator>(const Box& lhs, const Box<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator>(const Box& lhs, const Box<T>& other) {
         return lhs.__gt__(other);
     }
 
-    friend decltype(auto) operator>=(const Box& lhs, const Box<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator>=(const Box& lhs, const Box<T>& other) {
         return lhs.__ge__(other);
     }
 
@@ -200,9 +200,9 @@ inline void Box<T>::set(::tpy::own_param_t<T> value) {
 //     # spelled rather than left implicit at the owning slot.
 //     return Box(copy(self.get()))
 template<typename T>
-inline Box<::tpy::class_arg_t<T>> Box<T>::clone() const
+inline Box<T> Box<T>::clone() const
   requires ::tpy::Copyable<T> {
-    return Box<::tpy::class_arg_t<T>>(::tpy::storage_t<T>(this->get()));
+    return Box<T>(::tpy::storage_t<T>(this->get()));
 }
 
 // def take(self: Own[Self]) -> Own[T]:
@@ -230,7 +230,7 @@ inline std::string Box<T>::__repr__() const {
 // def __eq__[T: Equatable](self, other: Box[T]) -> bool:
 //     return self.get() == other.get()
 template<typename T>
-inline bool Box<T>::__eq__(const Box<::tpy::class_arg_t<T>>& other) const
+inline bool Box<T>::__eq__(const Box<T>& other) const
   requires ::tpystd::tpy::Equatable<T> {
     return ::tpy::eq(this->get(), other.get());
 }
@@ -238,7 +238,7 @@ inline bool Box<T>::__eq__(const Box<::tpy::class_arg_t<T>>& other) const
 // def __lt__[T: Comparable](self, other: Box[T]) -> bool:
 //     return self.get() < other.get()
 template<typename T>
-inline bool Box<T>::__lt__(const Box<::tpy::class_arg_t<T>>& other) const
+inline bool Box<T>::__lt__(const Box<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (this->get() < other.get());
 }
@@ -246,7 +246,7 @@ inline bool Box<T>::__lt__(const Box<::tpy::class_arg_t<T>>& other) const
 // def __le__[T: Comparable](self, other: Box[T]) -> bool:
 //     return not other.get() < self.get()
 template<typename T>
-inline bool Box<T>::__le__(const Box<::tpy::class_arg_t<T>>& other) const
+inline bool Box<T>::__le__(const Box<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (!((other.get() < this->get())));
 }
@@ -254,7 +254,7 @@ inline bool Box<T>::__le__(const Box<::tpy::class_arg_t<T>>& other) const
 // def __gt__[T: Comparable](self, other: Box[T]) -> bool:
 //     return other.get() < self.get()
 template<typename T>
-inline bool Box<T>::__gt__(const Box<::tpy::class_arg_t<T>>& other) const
+inline bool Box<T>::__gt__(const Box<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (other.get() < this->get());
 }
@@ -262,7 +262,7 @@ inline bool Box<T>::__gt__(const Box<::tpy::class_arg_t<T>>& other) const
 // def __ge__[T: Comparable](self, other: Box[T]) -> bool:
 //     return not self.get() < other.get()
 template<typename T>
-inline bool Box<T>::__ge__(const Box<::tpy::class_arg_t<T>>& other) const
+inline bool Box<T>::__ge__(const Box<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (!((this->get() < other.get())));
 }

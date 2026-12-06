@@ -7,7 +7,7 @@ namespace tpyapp::part_handover {
 
 
 // def pairs(xs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
-__gen_pairs pairs(const std::vector<::tpyapp::fixtures::Cell>& xs) {
+__gen_pairs pairs(std::vector<::tpyapp::fixtures::Cell>& xs) {
     return __gen_pairs(xs);
 }
 

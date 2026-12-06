@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen_value_pairs;
 
 // def gen_value_pairs(items: list[int32]) -> Iterator[tuple[int32 | None, int32 | None]]:
-__gen_gen_value_pairs gen_value_pairs(const std::vector<int32_t>& items);
+__gen_gen_value_pairs gen_value_pairs(std::vector<int32_t>& items);
 // def main() -> None:
 void main();
 
 // def gen_value_pairs(items: list[int32]) -> Iterator[tuple[int32 | None, int32 | None]]:
 struct __gen_gen_value_pairs : public ::tpy::next_iter_mixin<__gen_gen_value_pairs, std::tuple<std::optional<int32_t>, std::optional<int32_t>>> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& items;
+    std::vector<int32_t>& items;
     int32_t it;
     using __for_src_0_t = decltype((items));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -32,7 +32,7 @@ struct __gen_gen_value_pairs : public ::tpy::next_iter_mixin<__gen_gen_value_pai
         S_DONE = 3,
     };
 
-    __gen_gen_value_pairs(const std::vector<int32_t>& items)
+    __gen_gen_value_pairs(std::vector<int32_t>& items)
         : __state(S_INITIAL),
           items(items) {}
 

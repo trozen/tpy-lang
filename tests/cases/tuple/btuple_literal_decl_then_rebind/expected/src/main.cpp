@@ -23,7 +23,7 @@ int32_t use(Holder& h, Box& b) {
 //     first = use(h, Box(3))
 //     print(first, h.pair[1].val)
 void main() {
-    Holder h = Holder(Box(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)));
     int32_t first = ::tpyapp::main::use(h, ::tpy::as_mut_lvalue(Box(3)));
     std::cout << first << " " << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;
 }

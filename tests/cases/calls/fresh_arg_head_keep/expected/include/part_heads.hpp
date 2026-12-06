@@ -36,7 +36,7 @@ std::vector<int32_t>& first(const std::tuple<Pin*, int32_t>& t);
 // def g_cond(c: bool, other: list[int32]) -> Iterator[int32]:
 __gen_g_cond g_cond(bool c, std::vector<int32_t>& other);
 // def g_recv(c: bool, other: list[int32]) -> Iterator[int32]:
-__gen_g_recv g_recv(bool c, const std::vector<int32_t>& other);
+__gen_g_recv g_recv(bool c, std::vector<int32_t>& other);
 // def p_tuple() -> Own[list[int32]]:
 std::vector<int32_t> p_tuple();
 // def g_tuple() -> Iterator[int32]:
@@ -48,7 +48,7 @@ __gen_g_with g_with();
 // def g_match() -> Iterator[int32]:
 __gen_g_match g_match();
 // def g_value(xs: list[int]) -> Iterator[int]:
-__gen_g_value g_value(const std::vector<::tpy::BigInt>& xs);
+__gen_g_value g_value(std::vector<::tpy::BigInt>& xs);
 // def frames() -> None:
 void frames();
 // def drain(it: Iterator[int32]) -> Own[list[int32]]:
@@ -97,10 +97,10 @@ struct Walk {
     Walk& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def n(self) -> int32:
-    int32_t n() const;
+    int32_t n();
     static constexpr std::string_view __tpy_class_name__ = "part_heads.Walk";
 };
 
@@ -141,7 +141,7 @@ struct Hold {
     Hold& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_heads.Hold";
 };
 
@@ -242,7 +242,7 @@ struct __gen_g_cond : public ::tpy::next_iter_mixin<__gen_g_cond, int32_t> {
 struct __gen_g_recv : public ::tpy::next_iter_mixin<__gen_g_recv, int32_t> {
     ::tpy::frame_state __state;
     bool c;
-    const std::vector<int32_t>& other;
+    std::vector<int32_t>& other;
     int32_t x;
     using __for_src_0_t = decltype((((c) ? (std::declval<Pin&>().items()) : (other))));
     ::tpy::frame_slot<Pin> __head_arg_0;
@@ -256,7 +256,7 @@ struct __gen_g_recv : public ::tpy::next_iter_mixin<__gen_g_recv, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_g_recv(bool c_, const std::vector<int32_t>& other)
+    __gen_g_recv(bool c_, std::vector<int32_t>& other)
         : __state(S_INITIAL),
           c(std::move(c_)),
           other(other) {}
@@ -394,7 +394,7 @@ struct __gen_g_match : public ::tpy::next_iter_mixin<__gen_g_match, int32_t> {
 // def g_value(xs: list[int]) -> Iterator[int]:
 struct __gen_g_value : public ::tpy::next_iter_mixin<__gen_g_value, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt y;
     ::tpy::frame_loop_slot<::tpy::BigInt> __for_i_0;
     ::tpy::frame_loop_slot<::tpy::BigInt> __for_stop_0;
@@ -406,7 +406,7 @@ struct __gen_g_value : public ::tpy::next_iter_mixin<__gen_g_value, ::tpy::BigIn
         S_DONE = 3,
     };
 
-    __gen_g_value(const std::vector<::tpy::BigInt>& xs)
+    __gen_g_value(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -471,12 +471,12 @@ inline Walk& Walk::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Walk::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Walk::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def n(self) -> int32:
 //     return len(self._p.xs)
-inline int32_t Walk::n() const {
+inline int32_t Walk::n() {
     return ::tpy::__len__(::tpy::none_attr(this->_p, "xs").xs);
 }
 
@@ -508,7 +508,7 @@ inline Hold& Hold::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("frames exit", self.p.xs[0])
-inline void Hold::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Hold::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "frames exit" << " " << ::tpy::__getitem__(::tpy::none_attr(this->p, "xs").xs, 0) << "\n" << ::tpy::check_signals;
 }
 // def drain(it: Iterator[int32]) -> Own[list[int32]]:

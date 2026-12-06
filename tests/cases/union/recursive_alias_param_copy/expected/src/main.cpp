@@ -24,7 +24,7 @@ void free_function() {
     ::tpyapp::fixtures::A c = ::tpyapp::fixtures::A(3);
     std::cout << "free copy" << " " << ::tpyapp::fixtures::bump(::tpy::as_mut_lvalue(::tpyapp::fixtures::Tree(::tpyapp::fixtures::A(c)))) << " " << c.n << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Tree t = std::vector<::tpyapp::fixtures::Tree>{1};
-    std::cout << "free value" << " " << ::tpyapp::fixtures::peek(5) << "\n" << ::tpy::check_signals;
+    std::cout << "free value" << " " << ::tpyapp::fixtures::peek(::tpy::as_mut_lvalue(::tpyapp::fixtures::Tree(5))) << "\n" << ::tpy::check_signals;
     std::cout << "free alias" << " " << ::tpyapp::fixtures::bump(t) << " " << ::tpyapp::fixtures::bump(t) << "\n" << ::tpy::check_signals;
 }
 

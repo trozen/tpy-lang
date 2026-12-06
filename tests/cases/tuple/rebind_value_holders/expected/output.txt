@@ -1,0 +1,5 @@
+tuple-loop 2 z
+tuple-loop-source 1 a
+union-loop 7
+union-loop 7
+union-loop-source 2 1

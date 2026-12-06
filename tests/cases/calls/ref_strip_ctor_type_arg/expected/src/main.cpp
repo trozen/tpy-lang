@@ -40,7 +40,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         std::cout << p << "\n" << ::tpy::check_signals;
     }
     ::tpy::ordered_map<std::string, Point> d = ::tpy::dict_construct<std::string, Point>(::tpy::builtin_map<std::tuple<std::string, ::tpy::val_or_ref<Point>>>(to_pair, pts));

@@ -69,7 +69,7 @@ void fn_member_loop(P& p);
 // def fn_member_loop_narrowed(o: P | None) -> None:
 void fn_member_loop_narrowed(P* o);
 // def inv_ptr_member_loop(h: HP) -> None:
-void inv_ptr_member_loop(const HP& h);
+void inv_ptr_member_loop(HP& h);
 // def fn_comprehension(p: P) -> int32:
 int32_t fn_comprehension(P& p);
 // def fn_walrus(p: P) -> None:
@@ -118,25 +118,25 @@ void ext(K& k);
 // def fn_iter_warn(k: K) -> None:
 void fn_iter_warn(K& k);
 // def inv_fresh_getter(s: G) -> int32:
-int32_t inv_fresh_getter(const G& s);
+int32_t inv_fresh_getter(G& s);
 // def inv_ptr_member(h: H) -> None:
-void inv_ptr_member(const H& h);
+void inv_ptr_member(H& h);
 // def inv_ptr_narrowed(h: H | None) -> None:
-void inv_ptr_narrowed(const H* h);
+void inv_ptr_narrowed(H* h);
 // def inv_ptr_union(h: H | Q) -> None:
-void inv_ptr_union(::tpy::Union<const H*, const Q*> h);
+void inv_ptr_union(::tpy::Union<H*, Q*> h);
 // def ro_alias(p: Outer) -> readonly[Cell]:
-const Cell& ro_alias(const Outer& p);
+const Cell& ro_alias(Outer& p);
 // def ro_loop(p: Outer) -> readonly[Cell]:
-const Cell& ro_loop(const Outer& p);
+const Cell& ro_loop(Outer& p);
 // def ro_two_line(p: Outer) -> readonly[Cell]:
-const Cell& ro_two_line(const Outer& p);
+const Cell& ro_two_line(Outer& p);
 // def via_ptr(h: HP) -> readonly[Cell]:
-const Cell& via_ptr(const HP& h);
+const Cell& via_ptr(HP& h);
 // def ro_warnings(p: P) -> None:
 void ro_warnings(P& p);
 // def fn_readonly_method(p: P, c: Cell) -> None:
-void fn_readonly_method(const P& p, Cell& c);
+void fn_readonly_method(P& p, Cell& c);
 // def fn_gen_method(p: P) -> int32:
 int32_t fn_gen_method(P& p);
 // def consume(g: Iterator[int32]) -> int32:
@@ -145,13 +145,13 @@ int32_t consume(T_g&& g);
 // def fn_gen_handed(p: P) -> int32:
 int32_t fn_gen_handed(P& p);
 // def inv_ptr_getter(h: H) -> None:
-void inv_ptr_getter(const H& h);
+void inv_ptr_getter(H& h);
 // def inv_read_only(p: P) -> int32:
-int32_t inv_read_only(const P& p);
+int32_t inv_read_only(P& p);
 // def inv_rebound(p1: P, p2: P) -> int32:
-int32_t inv_rebound(const P& p1, const P& p2);
+int32_t inv_rebound(P& p1, P& p2);
 // def inv_rebound_getter(s: G) -> int32:
-int32_t inv_rebound_getter(const G& s);
+int32_t inv_rebound_getter(G& s);
 // def main() -> None:
 void main();
 
@@ -168,7 +168,7 @@ struct Cell {
     void inc();
 
     // def ro(self) -> int32:
-    int32_t ro() const;
+    int32_t ro();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -186,7 +186,7 @@ struct Mid {
     Mid();
 
     // def pick(self, c: Cell) -> Cell:
-    Cell& pick(Cell& c) const;
+    Cell& pick(Cell& c);
 
     __gen_Mid_ticks ticks();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mid";
@@ -242,7 +242,7 @@ struct P {
     void self_narrowed();
 
     // def self_index_ro(self) -> int32:
-    int32_t self_index_ro() const;
+    int32_t self_index_ro();
 
     // def self_index_mut(self) -> None:
     void self_index_mut();
@@ -293,7 +293,7 @@ struct G {
     G();
 
     // def view_above(self) -> None:
-    void view_above() const;
+    void view_above();
 
     // @property
     // def c(self) -> Cell:
@@ -312,7 +312,7 @@ struct G {
     std::span<int32_t> view() const;
 
     // def view_below(self) -> None:
-    void view_below() const;
+    void view_below();
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -335,7 +335,7 @@ struct H {
     Cell* pp() const;
 
     // def self_ptr(self) -> None:
-    void self_ptr() const;
+    void self_ptr();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -449,7 +449,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -562,7 +562,7 @@ inline void Cell::inc() {
 
 // def ro(self) -> int32:
 //     return self.n
-inline int32_t Cell::ro() const {
+inline int32_t Cell::ro() {
     return this->n;
 }
 
@@ -573,7 +573,7 @@ inline Mid::Mid() : cell(Cell(1)) {}
 // # readonly (inferred: it writes nothing of `self`), lending `c`.
 // def pick(self, c: Cell) -> Cell:
 //     return c
-inline Cell& Mid::pick(Cell& c) const {
+inline Cell& Mid::pick(Cell& c) {
     return c;
 }
 
@@ -633,8 +633,8 @@ inline void P::self_narrowed() {
 // def self_index_ro(self) -> int32:
 //     xs = self.cells
 //     return xs[0].ro()  # the subject: `self_index_ro` stays const
-inline int32_t P::self_index_ro() const {
-    const std::vector<Cell>& xs = this->cells;
+inline int32_t P::self_index_ro() {
+    std::vector<Cell>& xs = this->cells;
     return ::tpy::__getitem__(xs, 0).ro();
 }
 
@@ -669,7 +669,7 @@ inline G::G() : cell(Cell(1)) {}
 // def view_above(self) -> None:
 //     q = self.view
 //     q[0] += 1  # the subject: const, like `view_below`
-inline void G::view_above() const {
+inline void G::view_above() {
     std::span<int32_t> q = this->view();
     ::tpy::__setitem__(q, 0, ::tpy::add_check<int32_t>(::tpy::__getitem__(q, 0), 1));
 }
@@ -706,7 +706,7 @@ inline std::span<int32_t> G::view() const {
 // def view_below(self) -> None:
 //     q = self.view
 //     q[0] += 1  # the subject: const, like `view_above`
-inline void G::view_below() const {
+inline void G::view_below() {
     std::span<int32_t> q = this->view();
     ::tpy::__setitem__(q, 0, ::tpy::add_check<int32_t>(::tpy::__getitem__(q, 0), 1));
 }
@@ -726,7 +726,7 @@ inline Cell* H::pp() const {
 // def self_ptr(self) -> None:
 //     q = self.p
 //     q.n += 1  # the subject: `self_ptr` stays const
-inline void H::self_ptr() const {
+inline void H::self_ptr() {
     Cell* q = this->p;
     ::tpy::none_attr(q, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr(q, "n").n, 1);
 }
@@ -797,7 +797,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

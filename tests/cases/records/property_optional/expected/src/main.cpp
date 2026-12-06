@@ -22,7 +22,7 @@ namespace tpyapp::main {
 //     # getter")
 //     if h.num is not None:  # tpyc: ok
 //         print("truthy:", label, "is-not-none")
-void truthy(const Holder& h, std::string_view label) {
+void truthy(Holder& h, std::string_view label) {
     if (::tpy::truthy(h.num())) {
         std::cout << "truthy:" << " " << label << " " << "if" << "\n" << ::tpy::check_signals;
     }
@@ -54,9 +54,9 @@ void truthy(const Holder& h, std::string_view label) {
 //     w.node = None
 //     print(w.node is None)
 void main() {
-    ::tpyapp::main::truthy(Holder(3), "three");
-    ::tpyapp::main::truthy(Holder(0), "zero");
-    ::tpyapp::main::truthy(Holder(std::nullopt), "none");
+    ::tpyapp::main::truthy(::tpy::as_mut_lvalue(Holder(3)), "three");
+    ::tpyapp::main::truthy(::tpy::as_mut_lvalue(Holder(0)), "zero");
+    ::tpyapp::main::truthy(::tpy::as_mut_lvalue(Holder(std::nullopt)), "none");
     Wrapper w = Wrapper();
     std::cout << ::tpy::print_bool((!w.node().has_value())) << "\n" << ::tpy::check_signals;
     w.set_node(Node(42));

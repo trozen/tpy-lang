@@ -26,7 +26,7 @@ std::tuple<Tree<int32_t>, int32_t> own_escape() {
 //             return len(b)
 //         case _:
 //             return 1
-int32_t count(const Tree<int32_t>& t) {
+int32_t count(Tree<int32_t>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {

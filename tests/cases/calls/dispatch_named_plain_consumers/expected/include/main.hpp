@@ -121,7 +121,7 @@ struct Sq {
     explicit Sq(int32_t side);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
 
     // @dispatch
     // def scale(self, k: int32) -> None:
@@ -151,17 +151,17 @@ struct Adder {
 
     // @dispatch
     // def __call__(self, x: int32) -> int32:
-    int32_t __call____int32(int32_t x) const;
-    int32_t __call__(int32_t x) const;
+    int32_t __call____int32(int32_t x);
+    int32_t __call__(int32_t x);
 
     // @dispatch
     // def __call__(self, x: str) -> int32:
-    int32_t __call____str(std::string_view x) const;
-    int32_t __call__(std::string_view x) const;
+    int32_t __call____str(std::string_view x);
+    int32_t __call__(std::string_view x);
 
-    int32_t operator()(int32_t x) const;
+    int32_t operator()(int32_t x);
 
-    int32_t operator()(std::string_view x) const;
+    int32_t operator()(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Adder";
 };
 
@@ -258,7 +258,7 @@ inline Sq::Sq(int32_t side) : side(side) {}
 
 // def area(self) -> int32:
 //     return self.side * self.side
-inline int32_t Sq::area() const {
+inline int32_t Sq::area() {
     return (::tpy::mul_check<int32_t>(this->side, this->side));
 }
 
@@ -291,30 +291,30 @@ inline Adder::Adder(int32_t base) : base(base) {}
 // @dispatch
 // def __call__(self, x: int32) -> int32:
 //     return self.base + x
-inline int32_t Adder::__call____int32(int32_t x) const {
+inline int32_t Adder::__call____int32(int32_t x) {
     return (::tpy::add_check<int32_t>(this->base, x));
 }
 
-inline int32_t Adder::__call__(int32_t x) const {
+inline int32_t Adder::__call__(int32_t x) {
     return this->__call____int32(x);
 }
 
 // @dispatch
 // def __call__(self, x: str) -> int32:
 //     return self.base + len(x)
-inline int32_t Adder::__call____str(std::string_view x) const {
+inline int32_t Adder::__call____str(std::string_view x) {
     return (::tpy::add_check<int32_t>(this->base, ::tpy::__len__(x)));
 }
 
-inline int32_t Adder::__call__(std::string_view x) const {
+inline int32_t Adder::__call__(std::string_view x) {
     return this->__call____str(x);
 }
 
-inline int32_t Adder::operator()(int32_t x) const {
+inline int32_t Adder::operator()(int32_t x) {
     return __call__(x);
 }
 
-inline int32_t Adder::operator()(std::string_view x) const {
+inline int32_t Adder::operator()(std::string_view x) {
     return __call__(x);
 }
 // def feed[S: Sink](s: S) -> int32:

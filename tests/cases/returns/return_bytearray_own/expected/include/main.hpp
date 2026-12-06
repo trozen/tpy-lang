@@ -26,7 +26,7 @@ struct Canvas {
     explicit Canvas(uint8_t fill);
 
     // def draw(self, n: int32) -> Own[bytearray]:
-    ::tpy::ByteArray draw(int32_t n) const;
+    ::tpy::ByteArray draw(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Canvas";
 };
 
@@ -45,7 +45,7 @@ inline Canvas::Canvas(uint8_t fill) : fill(fill) {}
 //     out = bytearray(n)
 //     out[1] = self.fill
 //     return out  # tpyc: ok
-inline ::tpy::ByteArray Canvas::draw(int32_t n) const {
+inline ::tpy::ByteArray Canvas::draw(int32_t n) {
     ::tpy::ByteArray out = ::tpy::bytearray_from_size(n);
     ::tpy::bytearray_setitem(out, 1, this->fill);
     return out;

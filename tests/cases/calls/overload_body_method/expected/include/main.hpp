@@ -25,13 +25,13 @@ struct Animal {
 
     // @dispatch
     // def greet(self, x: int) -> str:  # tpyc: ok
-    std::string greet__int(const ::tpy::BigInt& x) const;
-    std::string greet(const ::tpy::BigInt& x) const;
+    std::string greet__int(const ::tpy::BigInt& x);
+    std::string greet(const ::tpy::BigInt& x);
 
     // @dispatch
     // def greet(self, x: str) -> str:  # tpyc: ok
-    std::string greet__str(std::string_view x) const;
-    std::string greet(std::string_view x) const;
+    std::string greet__str(std::string_view x);
+    std::string greet(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -48,22 +48,22 @@ inline Animal::Animal(std::string_view name) : name(name) {}
 // @dispatch
 // def greet(self, x: int) -> str:  # tpyc: ok
 //     return self.name + " got " + str(x) + " treats"
-inline std::string Animal::greet__int(const ::tpy::BigInt& x) const {
+inline std::string Animal::greet__int(const ::tpy::BigInt& x) {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(this->name, " got ")), std::string(::tpy::__str__(x)))), " treats"));
 }
 
-inline std::string Animal::greet(const ::tpy::BigInt& x) const {
+inline std::string Animal::greet(const ::tpy::BigInt& x) {
     return this->greet__int(x);
 }
 
 // @dispatch
 // def greet(self, x: str) -> str:  # tpyc: ok
 //     return self.name + " heard '" + x + "'"
-inline std::string Animal::greet__str(std::string_view x) const {
+inline std::string Animal::greet__str(std::string_view x) {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(this->name, " heard '")), x)), "'"));
 }
 
-inline std::string Animal::greet(std::string_view x) const {
+inline std::string Animal::greet(std::string_view x) {
     return this->greet__str(x);
 }
 void __tpy_init();

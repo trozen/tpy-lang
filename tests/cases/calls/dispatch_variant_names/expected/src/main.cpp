@@ -22,7 +22,7 @@ std::string pick__lit_a_b__v1(std::string_view m) {
 // @dispatch
 // def pick(m: Literal["r", "rb"], d: Dog) -> str:
 //     return "mode " + m + " " + d.nm
-std::string pick__lit_r__rb(std::string_view m, const Dog& d) {
+std::string pick__lit_r__rb(std::string_view m, Dog& d) {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("mode ", m)), " ")), d.nm));
 }
 
@@ -70,27 +70,27 @@ void mixed_section() {
 // @dispatch
 // def describe(x: Dog) -> str:
 //     return "dog " + x.nm
-std::string describe__Dog__v0(const Dog& x) {
+std::string describe__Dog__v0(Dog& x) {
     return (::tpy::str_concat("dog ", x.nm));
 }
 
 // @dispatch
 // def describe(x: Cat) -> str:
 //     return "cat " + x.nm
-std::string describe__Cat(const Cat& x) {
+std::string describe__Cat(Cat& x) {
     return (::tpy::str_concat("cat ", x.nm));
 }
 
 // def describe__Dog(x: Dog) -> str:
 //     return "user " + x.nm
-std::string describe__Dog(const Dog& x) {
+std::string describe__Dog(Dog& x) {
     return (::tpy::str_concat("user ", x.nm));
 }
 
 // @dispatch
 // def tag(x: Dog) -> str:
 //     return "tag " + x.nm
-std::string tag__Dog__v0(const Dog& x) {
+std::string tag__Dog__v0(Dog& x) {
     return (::tpy::str_concat("tag ", x.nm));
 }
 
@@ -112,7 +112,7 @@ std::string tag__int(const ::tpy::BigInt& x) {
 void name_clash_section() {
     Dog d = Dog("Rex");
     std::cout << "clash:" << " " << ::tpyapp::main::describe__Dog__v0(d) << "\n" << ::tpy::check_signals;
-    std::cout << "clash:" << " " << ::tpyapp::main::describe__Cat(Cat("Tom")) << "\n" << ::tpy::check_signals;
+    std::cout << "clash:" << " " << ::tpyapp::main::describe__Cat(::tpy::as_mut_lvalue(Cat("Tom"))) << "\n" << ::tpy::check_signals;
     std::cout << "clash:" << " " << ::tpyapp::main::describe__Dog(d) << "\n" << ::tpy::check_signals;
     d.nm = "Max";
     std::cout << "clash:" << " " << ::tpyapp::main::describe__Dog__v0(d) << " " << ::tpyapp::main::describe__Dog(d) << "\n" << ::tpy::check_signals;
@@ -180,7 +180,7 @@ std::string kind__int__v0(const ::tpy::BigInt& x) {
 
 // @overload
 // def kind(x: Dog) -> str: ...
-std::string kind__Dog(const Dog& x) {
+std::string kind__Dog(Dog& x) {
     if (false) {
     }
     return (::tpy::str_concat("dog ", x.nm));
@@ -257,7 +257,7 @@ void head_section() {
 
 // def peek(s: Shelf) -> int:
 //     return s.first().w
-::tpy::BigInt peek(const Shelf& s) {
+::tpy::BigInt peek(Shelf& s) {
     return s.first().w;
 }
 

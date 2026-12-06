@@ -77,7 +77,7 @@ struct Runner {
     Runner();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -171,7 +171,7 @@ inline Runner::Runner() {
 //     current = Cell(2)  # tpyc: ok
 //     saved[0].value = 9
 //     print("method", saved[0].value, current.value, self.result)
-inline void Runner::run() const {
+inline void Runner::run() {
     Cell __slot_1 = Cell(1);
     Cell* current = &__slot_1;
     auto saved = std::tuple<Cell*>(current);

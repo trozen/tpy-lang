@@ -61,7 +61,7 @@ struct Named {
     explicit Named(std::string_view name);
 
     // def nv(self) -> StrView:
-    std::string_view nv() const;
+    std::string_view nv();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Named";
 };
 
@@ -79,7 +79,7 @@ struct Holder {
     Holder();
 
     // def reseat(self) -> None:
-    void reseat() const;
+    void reseat();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -118,7 +118,7 @@ inline Named::Named(std::string_view name) : name(name) {}
 
 // def nv(self) -> StrView:
 //     return self.name
-inline std::string_view Named::nv() const {
+inline std::string_view Named::nv() {
     return this->name;
 }
 
@@ -132,7 +132,7 @@ inline Holder::Holder() : n(::tpy::BigInt(0)) {}
 //     a, b = t  # tpyc: ok
 //     t = mk(2)
 //     print("method", a, b, t[1])
-inline void Holder::reseat() const {
+inline void Holder::reseat() {
     std::tuple<std::string, ::tpy::BigInt> t = ::tpyapp::main::mk(::tpy::BigInt(1));
     std::string a = std::get<0>(t);
     ::tpy::BigInt b = std::get<1>(t);

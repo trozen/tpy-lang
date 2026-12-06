@@ -11,10 +11,10 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def ranked[T](pairs: list[tuple[T, int32]]) -> Own[list[tuple[T, int32]]]:
 template<typename T>
-std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs);
+std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs);
 // def by_name[T](pairs: list[tuple[T, str]]) -> Own[list[tuple[T, str]]]:
 template<typename T>
-std::vector<std::tuple<::tpy::storage_t<T>, std::string>> by_name(const std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs);
+std::vector<std::tuple<::tpy::storage_t<T>, std::string>> by_name(std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs);
 // def smaller[T](a: tuple[T, int32], b: tuple[T, int32]) -> Own[tuple[T, int32]]:
 template<typename T>
 std::tuple<::tpy::storage_t<T>, int32_t> smaller(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& a, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& b);
@@ -30,7 +30,7 @@ void main();
 // def ranked[T](pairs: list[tuple[T, int32]]) -> Own[list[tuple[T, int32]]]:
 //     return sorted(pairs, key=lambda p: -p[1])
 template<typename T>
-std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs) {
+std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& pairs) {
     return ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<T>, int32_t>>>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& p) -> int32_t { return ::tpy::neg_check<int32_t>(std::get<1>(p)); });
 }
 // def by_name[T](pairs: list[tuple[T, str]]) -> Own[list[tuple[T, str]]]:
@@ -38,7 +38,7 @@ std::vector<std::tuple<::tpy::storage_t<T>, int32_t>> ranked(const std::vector<s
 //     # collapse to its Comparable bound.
 //     return sorted(pairs, key=lambda p: p[1])
 template<typename T>
-std::vector<std::tuple<::tpy::storage_t<T>, std::string>> by_name(const std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs) {
+std::vector<std::tuple<::tpy::storage_t<T>, std::string>> by_name(std::vector<std::tuple<::tpy::storage_t<T>, std::string>>& pairs) {
     return ::tpy::builtin_sorted_key<::tpy::storage_t<std::tuple<::tpy::storage_t<T>, std::string>>>(pairs, [](const std::tuple<::tpy::val_or_ptr_t<T>, std::string>& p) -> std::string { return std::get<1>(p); });
 }
 // # the owned return copies the winning tuple's T element, a class T that

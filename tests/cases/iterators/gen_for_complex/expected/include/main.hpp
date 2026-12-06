@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_doubled;
 
 // def doubled(items: list[int32]) -> Iterator[int32]:
-__gen_doubled doubled(const std::vector<int32_t>& items);
+__gen_doubled doubled(std::vector<int32_t>& items);
 // def main():
 void main();
 
 // def doubled(items: list[int32]) -> Iterator[int32]:
 struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& items;
+    std::vector<int32_t>& items;
     int32_t x;
     using __for_src_0_t = decltype((items));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -33,7 +33,7 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_doubled(const std::vector<int32_t>& items)
+    __gen_doubled(std::vector<int32_t>& items)
         : __state(S_INITIAL),
           items(items) {}
 

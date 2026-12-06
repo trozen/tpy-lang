@@ -12,14 +12,14 @@ namespace tpyapp::main {
 //             return "rect -> " + str(s.area())
 //         case _:
 //             return "?"
-std::string classify(const Shape& s) {
+std::string classify(Shape& s) {
     auto& __match_subject_1 = s;
-    if (const Square* __mpoly_0 = ::tpy::dyn_adapter_cast<Shape, Square>(&__match_subject_1)) {
-        const Square& __case_0 = *__mpoly_0;
+    if (Square* __mpoly_0 = ::tpy::dyn_adapter_cast<Shape, Square>(&__match_subject_1)) {
+        Square& __case_0 = *__mpoly_0;
         auto& k = __case_0.side;
         return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("square ", std::string(::tpy::__str__(k)))), " -> ")), std::string(::tpy::__str__(__case_0.area()))));
-    } else if (const Rect* __mpoly_1 = ::tpy::dyn_adapter_cast<Shape, Rect>(&__match_subject_1)) {
-        const Rect& __case_1 = *__mpoly_1;
+    } else if (Rect* __mpoly_1 = ::tpy::dyn_adapter_cast<Shape, Rect>(&__match_subject_1)) {
+        Rect& __case_1 = *__mpoly_1;
         return (::tpy::str_concat("rect -> ", std::string(::tpy::__str__(__case_1.area()))));
     } else {
         return "?";
@@ -31,8 +31,8 @@ std::string classify(const Shape& s) {
 //     print(classify(Square(3)))
 //     print(classify(Rect(2, 5)))
 void main() {
-    std::cout << ::tpyapp::main::classify(::tpy::Adapter<Shape, Square>{Square(::tpy::BigInt(3))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::Adapter<Shape, Rect>{Rect(::tpy::BigInt(2), ::tpy::BigInt(5))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(::tpy::Adapter<Shape, Square>{Square(::tpy::BigInt(3))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(::tpy::Adapter<Shape, Rect>{Rect(::tpy::BigInt(2), ::tpy::BigInt(5))})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -8,7 +8,7 @@ namespace tpyapp::part_positions {
 // def comp(d: dict[str, int32]) -> Own[list[int32]]:  # tpyc: mir(covered)
 //     xs = [d.get("k", 0) for i in range(2)]  # subject: comprehension
 //     return xs
-std::vector<int32_t> comp(const ::tpy::ordered_map<std::string, int32_t>& d) {
+std::vector<int32_t> comp(::tpy::ordered_map<std::string, int32_t>& d) {
     std::vector<int32_t> xs = ({
         std::vector<int32_t> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
@@ -22,7 +22,7 @@ std::vector<int32_t> comp(const ::tpy::ordered_map<std::string, int32_t>& d) {
 
 
 // def gen(d: dict[int32, float32]) -> Iterator[float32]:  # tpyc: mir(covered)
-__gen_gen gen(const ::tpy::ordered_map<int32_t, float>& d) {
+__gen_gen gen(::tpy::ordered_map<int32_t, float>& d) {
     return __gen_gen(d);
 }
 
@@ -32,7 +32,7 @@ __gen_gen gen(const ::tpy::ordered_map<int32_t, float>& d) {
 //     print("positions:", h.n, h.f, comp(d), [v for v in gen({})])
 void main() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"k", 3}});
-    Holder h = Holder(d, ::tpy::ordered_map<int32_t, float>());
+    Holder h = Holder(d, ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, float>()));
     std::cout << "positions:" << " " << h.n << " " << ::tpy::print_float(static_cast<double>(h.f)) << " " << ::tpy::ListPrinter(::tpyapp::part_positions::comp(d)) << " " << ::tpy::ListPrinter(({
         std::vector<float> __result;
         {

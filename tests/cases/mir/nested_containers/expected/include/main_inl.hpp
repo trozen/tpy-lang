@@ -20,7 +20,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_total::__next__() 
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             n = ::tpy::add_check<int32_t>(n, ::tpy::__len__(row));
         }
         __state = S_RESUME_0;

@@ -12,7 +12,7 @@ Container make() {
 
 // def show(c: "Container") -> None:
 //     print(c.value)
-void show(const Container& c) {
+void show(Container& c) {
     std::cout << c.value << "\n" << ::tpy::check_signals;
 }
 

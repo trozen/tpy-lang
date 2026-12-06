@@ -17,7 +17,7 @@ void bump(Cat& c);
 // def bump_guarded(c: Cat, flag: bool) -> None:
 void bump_guarded(Cat& c, bool flag);
 // def irrefutable_group(c: Cat) -> int32:
-int32_t irrefutable_group(const Cat& c);
+int32_t irrefutable_group(Cat& c);
 // def scalar_inner(o: Optional[int32]) -> int32:
 int32_t scalar_inner(std::optional<int32_t> o);
 // def opt_record(o: Optional[Cat]) -> None:

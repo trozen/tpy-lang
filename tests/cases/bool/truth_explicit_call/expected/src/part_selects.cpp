@@ -17,7 +17,7 @@ std::vector<int32_t>* calls{};
 //     calls[0] = 0
 //     print("select ifform", 1 if (w or False) else 0,
 //           1 if not (w or d) else 0, calls[0])
-void values(const C& x, const D& d) {
+void values(C& x, D& d) {
     ::tpy::__setitem__((*calls), 0, 0);
     std::cout << "select notnot" << " " << ::tpy::print_bool((!((!(x.__bool__()))))) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__((*calls), 0, 0);
@@ -35,7 +35,7 @@ void values(const C& x, const D& d) {
 //     if flag and not (x or y):  # tpyc: ok
 //         print("select jump body")
 //     print("select jump", calls[0])
-void jumps(bool flag, const C& x, const C& y) {
+void jumps(bool flag, C& x, C& y) {
     ::tpy::__setitem__((*calls), 0, 0);
     if ((flag && (!((x.__bool__() || y.__bool__()))))) {
         std::cout << "select jump body" << "\n" << ::tpy::check_signals;
@@ -80,9 +80,9 @@ void chains(C& x, C& y, C& z) {
 //     chains(C(True), C(False), C(False))
 //     print("select consuming", consuming(False), consuming(True))
 void main() {
-    ::tpyapp::part_selects::values(C(true), D(false));
-    ::tpyapp::part_selects::values(C(false), D(true));
-    ::tpyapp::part_selects::jumps(true, C(false), C(false));
+    ::tpyapp::part_selects::values(::tpy::as_mut_lvalue(C(true)), ::tpy::as_mut_lvalue(D(false)));
+    ::tpyapp::part_selects::values(::tpy::as_mut_lvalue(C(false)), ::tpy::as_mut_lvalue(D(true)));
+    ::tpyapp::part_selects::jumps(true, ::tpy::as_mut_lvalue(C(false)), ::tpy::as_mut_lvalue(C(false)));
     ::tpyapp::part_selects::chains(::tpy::as_mut_lvalue(C(true)), ::tpy::as_mut_lvalue(C(false)), ::tpy::as_mut_lvalue(C(false)));
     std::cout << "select consuming" << " " << ::tpyapp::part_selects::consuming(false) << " " << ::tpyapp::part_selects::consuming(true) << "\n" << ::tpy::check_signals;
 }

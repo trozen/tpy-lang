@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def mk(r: Rec) -> Own[Rec]:
 //     return Rec(r.n * 10)
-Rec mk(const Rec& r) {
+Rec mk(Rec& r) {
     return Rec((::tpy::mul_check<int32_t>(r.n, 10)));
 }
 
@@ -17,7 +17,7 @@ Rec mk(const Rec& r) {
 //     print(len(ys), [y.n for y in ys])
 void main() {
     std::array<Rec, 3> rs = {Rec(2), Rec(1), Rec(3)};
-    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(std::move(rs), [](const Rec& r) -> Inner { return Inner(::tpyapp::main::mk(r).inner); });
+    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(std::move(rs), [](Rec& r) -> Inner { return Inner(::tpyapp::main::mk(r).inner); });
     std::cout << ::tpy::__len__(ys) << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;
@@ -25,7 +25,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& y = *__beg_0;
+            auto&& y = *__beg_0;
             __result.push_back(y.n);
         }
         std::move(__result);

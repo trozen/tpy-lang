@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     print("ok")
 //     return 0
 int32_t main() {
-    ::tpyapp::main::__tpy_builder_argparse_parse_1(std::vector<std::string>{});
+    ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     std::cout << "ok" << "\n" << ::tpy::check_signals;
     return 0;
 }
@@ -22,7 +22,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // p.parse_args([])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::string_view __tpy_argparse_usage = "usage: prog [-h]";
     int32_t __tpy_argparse_h = 0;
     while ((__tpy_argparse_h < ::tpy::__len__(argv))) {

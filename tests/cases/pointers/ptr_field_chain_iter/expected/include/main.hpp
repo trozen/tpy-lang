@@ -15,13 +15,13 @@ struct Map;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def head_floor(subsectors: list[Ptr[SubSector]]) -> int32:
-int32_t head_floor(const std::vector<SubSector*>& subsectors);
+int32_t head_floor(std::vector<SubSector*>& subsectors);
 // def via_local(ss: Ptr[SubSector]) -> int32:
 int32_t via_local(SubSector* ss);
 // def total(subsectors: list[Ptr[SubSector]]) -> int32:
-int32_t total(const std::vector<SubSector*>& subsectors);
+int32_t total(std::vector<SubSector*>& subsectors);
 // def raise_floors(subsectors: list[Ptr[SubSector]]) -> None:
-void raise_floors(const std::vector<SubSector*>& subsectors);
+void raise_floors(std::vector<SubSector*>& subsectors);
 // def via_ptr(p: Ptr[Map]) -> None:
 void via_ptr(Map* p);
 // def main() -> None:

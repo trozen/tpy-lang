@@ -11,7 +11,7 @@ namespace tpyapp::main {
 
 // def f(m: M) -> tuple[int, int]:
 //     return m.v, m.v + 1
-std::tuple<::tpy::BigInt, ::tpy::BigInt> f(const M& m) {
+std::tuple<::tpy::BigInt, ::tpy::BigInt> f(M& m) {
     return std::tuple<::tpy::BigInt, ::tpy::BigInt>{m.v, ((m.v) + (::tpy::BigInt(1)))};
 }
 
@@ -19,9 +19,9 @@ std::tuple<::tpy::BigInt, ::tpy::BigInt> f(const M& m) {
 //     if isinstance(d, bytes):
 //         return len(d), 1
 //     return 0, 0
-std::tuple<::tpy::BigInt, ::tpy::BigInt> send(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<std::string, std::string>*> d) {
-    if (std::holds_alternative<const ::tpy::Bytes*>(d)) {
-        auto& __d = *std::get<const ::tpy::Bytes*>(d);
+std::tuple<::tpy::BigInt, ::tpy::BigInt> send(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> d) {
+    if (std::holds_alternative<::tpy::Bytes*>(d)) {
+        auto& __d = *std::get<::tpy::Bytes*>(d);
         return std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::__len__(__d), ::tpy::BigInt(1)};
     }
     return std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(0), ::tpy::BigInt(0)};
@@ -29,7 +29,7 @@ std::tuple<::tpy::BigInt, ::tpy::BigInt> send(::tpy::Union<std::monostate, const
 
 // def sp(m: M) -> tuple[str, int]:
 //     return "s" + str(m.v), m.v
-std::tuple<std::string, ::tpy::BigInt> sp(const M& m) {
+std::tuple<std::string, ::tpy::BigInt> sp(M& m) {
     return std::tuple<std::string, ::tpy::BigInt>{(::tpy::str_concat("s", std::string(::tpy::__str__(m.v)))), m.v};
 }
 
@@ -44,7 +44,7 @@ std::tuple<M*, M*, ::tpy::BigInt> pick(M& m) {
 //     if m.v < 0:
 //         raise E()
 //     return m.v, 2
-std::expected<std::tuple<::tpy::BigInt, ::tpy::BigInt>, E> ef(const M& m) {
+std::expected<std::tuple<::tpy::BigInt, ::tpy::BigInt>, E> ef(M& m) {
     if ((m.v < 0)) {
         return ::tpy::make_unexpected(E{});
     }
@@ -68,7 +68,7 @@ __gen_gen gen() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        auto __tup_1 = ::tpyapp::main::f(M());
+        auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
         a = std::move(std::get<0>(__tup_1));
         b = std::move(std::get<1>(__tup_1));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -80,7 +80,7 @@ __gen_gen gen() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<::tpy::BigInt>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        auto __tup_2 = ::tpyapp::main::send(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<std::string, std::string>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("hey", 3)))});
+        auto __tup_2 = ::tpyapp::main::send(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("hey", 3)))});
         c = std::move(std::get<0>(__tup_2));
         d = std::move(std::get<1>(__tup_2));
         __sub_1.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -114,10 +114,10 @@ __coro_co co() {
 //     c, d = ef(M())  # tpyc: ok
 //     return a + b + c + d
 std::expected<::tpy::BigInt, E> er_body() {
-    auto __tup_1 = ::tpyapp::main::f(M());
+    auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
     const ::tpy::BigInt& a = std::get<0>(__tup_1);
     const ::tpy::BigInt& b = std::get<1>(__tup_1);
-    auto __tup_2 = ({ auto __er_1 = ::tpyapp::main::ef(M()); if (!__er_1.has_value()) return ::tpy::make_unexpected(std::move(__er_1.error())); ::tpy::unwrap_ref_move(*__er_1); });
+    auto __tup_2 = ({ auto __er_1 = ::tpyapp::main::ef(::tpy::as_mut_lvalue(M())); if (!__er_1.has_value()) return ::tpy::make_unexpected(std::move(__er_1.error())); ::tpy::unwrap_ref_move(*__er_1); });
     const ::tpy::BigInt& c = std::get<0>(__tup_2);
     const ::tpy::BigInt& d = std::get<1>(__tup_2);
     return ((((((a) + (b))) + (c))) + (d));
@@ -192,11 +192,11 @@ std::expected<::tpy::BigInt, E> er_body() {
 //     r1.v = 9
 //     print("alias", r2.v, rn)
 void main() {
-    auto __tup_1 = ::tpyapp::main::f(M());
+    auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
     const ::tpy::BigInt& a = std::get<0>(__tup_1);
     const ::tpy::BigInt& b = std::get<1>(__tup_1);
     std::cout << "free" << " " << a << " " << b << "\n" << ::tpy::check_signals;
-    auto __tup_2 = ::tpyapp::main::send(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<std::string, std::string>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("hi", 2)))});
+    auto __tup_2 = ::tpyapp::main::send(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("hi", 2)))});
     const ::tpy::BigInt& c = std::get<0>(__tup_2);
     const ::tpy::BigInt& d = std::get<1>(__tup_2);
     std::cout << "union_lift" << " " << c << " " << d << "\n" << ::tpy::check_signals;
@@ -213,7 +213,7 @@ void main() {
     }
     std::cout << "async" << " " << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::co())) << "\n" << ::tpy::check_signals;
     auto inner = []() -> ::tpy::BigInt {
-        auto __tup_3 = ::tpyapp::main::f(M());
+        auto __tup_3 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
         const ::tpy::BigInt& p = std::get<0>(__tup_3);
         const ::tpy::BigInt& q = std::get<1>(__tup_3);
         return ((p) + (q));
@@ -223,7 +223,7 @@ void main() {
     ::tpy::BigInt g;
     {
         try {
-            auto __tup_4 = ::tpyapp::main::f(M());
+            auto __tup_4 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
             e = std::move(std::get<0>(__tup_4));
             g = std::move(std::get<1>(__tup_4));
             std::cout << "try" << " " << e << " " << g << "\n" << ::tpy::check_signals;
@@ -238,7 +238,7 @@ void main() {
     auto __ctx_1 = Cm(M());
     auto w = __ctx_1.__enter__();
     try {
-        auto __tup_5 = ::tpyapp::main::f(M());
+        auto __tup_5 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
         h = std::move(std::get<0>(__tup_5));
         i = std::move(std::get<1>(__tup_5));
         std::cout << "with" << " " << w << " " << h << " " << i << "\n" << ::tpy::check_signals;
@@ -256,7 +256,7 @@ void main() {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
-        auto __tup_6 = ::tpyapp::main::f(M());
+        auto __tup_6 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
         const ::tpy::BigInt& j = std::get<0>(__tup_6);
         const ::tpy::BigInt& l = std::get<1>(__tup_6);
         std::cout << "match" << " " << j << " " << l << "\n" << ::tpy::check_signals;
@@ -267,7 +267,7 @@ void main() {
     }
     }
     for (int32_t it = 0; it < 2; ++it) {
-        auto __tup_7 = ::tpyapp::main::f(M());
+        auto __tup_7 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
         const ::tpy::BigInt& m1 = std::get<0>(__tup_7);
         const ::tpy::BigInt& m2 = std::get<1>(__tup_7);
         std::cout << "loop" << " " << it << " " << m1 << " " << m2 << "\n" << ::tpy::check_signals;
@@ -280,11 +280,11 @@ void main() {
         std::cout << "error_return E" << "\n" << ::tpy::check_signals;
         __after_try_2:;
     }
-    auto __tup_8 = ::tpyapp::main::gv<int32_t>(M(), 7);
+    auto __tup_8 = ::tpyapp::main::gv<int32_t>(::tpy::as_mut_lvalue(M()), 7);
     int32_t g1 = std::get<0>(__tup_8);
     const ::tpy::BigInt& g2 = std::get<1>(__tup_8);
     std::cout << "generic" << " " << g1 << " " << g2 << "\n" << ::tpy::check_signals;
-    auto __tup_9 = ::tpyapp::main::sp(M());
+    auto __tup_9 = ::tpyapp::main::sp(::tpy::as_mut_lvalue(M()));
     std::string s = std::move(std::get<0>(__tup_9));
     const ::tpy::BigInt& n = std::get<1>(__tup_9);
     std::cout << "str_elem" << " " << s << " " << n << "\n" << ::tpy::check_signals;
@@ -313,7 +313,7 @@ void __tpy_init() {
 
     ::tpystd::asyncio::__tpy_init();
     ::tpyapp::main::main();
-    auto __tup_1 = ::tpyapp::main::f(M());
+    auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
     ma = std::move(std::get<0>(__tup_1));
     mb = std::move(std::get<1>(__tup_1));
     std::cout << "module" << " " << ma << " " << mb << "\n" << ::tpy::check_signals;

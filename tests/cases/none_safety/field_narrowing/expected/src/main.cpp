@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         print(p)
 //     else:
 //         print("no port")
-void show_port(const Config& cfg) {
+void show_port(Config& cfg) {
     if ((cfg.port.has_value())) {
         ::tpy::BigInt p = (*cfg.port);
         std::cout << p << "\n" << ::tpy::check_signals;
@@ -23,8 +23,8 @@ void show_port(const Config& cfg) {
 //     show_port(Config(8080))
 //     show_port(Config(None))
 void main() {
-    ::tpyapp::main::show_port(Config(8080));
-    ::tpyapp::main::show_port(Config(std::nullopt));
+    ::tpyapp::main::show_port(::tpy::as_mut_lvalue(Config(8080)));
+    ::tpyapp::main::show_port(::tpy::as_mut_lvalue(Config(std::nullopt)));
 }
 
 // main()

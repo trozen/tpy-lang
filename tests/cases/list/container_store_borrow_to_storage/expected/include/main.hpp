@@ -13,15 +13,15 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def store_opt(xs: list[A | None], p: A | None) -> None:
-void store_opt(std::vector<std::optional<A>>& xs, const A* p);
+void store_opt(std::vector<std::optional<A>>& xs, A* p);
 // def store_union(xs: list[A | B], p: A | B) -> None:
-void store_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<const A*, const B*> p);
+void store_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<A*, B*> p);
 // def append_union(xs: list[A | B], p: A | B) -> None:
-void append_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<const A*, const B*> p);
+void append_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<A*, B*> p);
 // def store_dict(d: dict[str, A | None], p: A | None) -> None:
-void store_dict(::tpy::ordered_map<std::string, std::optional<A>>& d, const A* p);
+void store_dict(::tpy::ordered_map<std::string, std::optional<A>>& d, A* p);
 // def store_narrowed(xs: list[A | B], p: A | B) -> None:  # tpyc: mir_summary(known)
-void store_narrowed(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<const A*, const B*> p);
+void store_narrowed(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<A*, B*> p);
 // def main() -> None:
 void main();
 

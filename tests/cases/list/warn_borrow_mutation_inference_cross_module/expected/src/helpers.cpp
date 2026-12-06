@@ -10,13 +10,13 @@ namespace tpyapp::helpers {
 //     for p in items:
 //         total += p.x
 //     return total
-int32_t sum_points(const std::vector<Point>& items) {
+int32_t sum_points(std::vector<Point>& items) {
     int32_t total = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = ::tpy::add_check<int32_t>(total, p.x);
     }
     return total;
@@ -25,7 +25,7 @@ int32_t sum_points(const std::vector<Point>& items) {
 // def add_point(items: list[Point], p: Point) -> None:
 //     """Mutates via append -- mutated_params = {0}."""
 //     items.append(p)
-void add_point(std::vector<Point>& items, const Point& p) {
+void add_point(std::vector<Point>& items, Point& p) {
     Point __tmp_1 = p;
     items.push_back(std::move(__tmp_1));
 }
@@ -33,14 +33,14 @@ void add_point(std::vector<Point>& items, const Point& p) {
 // def add_point_wrapper(items: list[Point], p: Point) -> None:
 //     """Transitively mutates via add_point -- mutated_params = {0}."""
 //     add_point(items, p)
-void add_point_wrapper(std::vector<Point>& items, const Point& p) {
+void add_point_wrapper(std::vector<Point>& items, Point& p) {
     ::tpyapp::helpers::add_point(items, p);
 }
 
 // def read_wrapper(items: list[Point]) -> int32:
 //     """Transitively reads via sum_points -- mutated_params = {}."""
 //     return sum_points(items)
-int32_t read_wrapper(const std::vector<Point>& items) {
+int32_t read_wrapper(std::vector<Point>& items) {
     return ::tpyapp::helpers::sum_points(items);
 }
 

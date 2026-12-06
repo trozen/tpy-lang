@@ -22,19 +22,19 @@ struct __gen_gen_hoist_ref;
 struct __gen_gen_comp_lambda;
 
 // def gen_with_yield(xs: list[int]) -> Iterator[int]:
-__gen_gen_with_yield gen_with_yield(const std::vector<::tpy::BigInt>& xs);
+__gen_gen_with_yield gen_with_yield(std::vector<::tpy::BigInt>& xs);
 // def gen_with() -> Iterator[int]:
 __gen_gen_with gen_with();
 // def gen_comp_target(xs: list[int]) -> Iterator[int]:
-__gen_gen_comp_target gen_comp_target(const std::vector<::tpy::BigInt>& xs);
+__gen_gen_comp_target gen_comp_target(std::vector<::tpy::BigInt>& xs);
 // def gen_with_then_yield(xs: list[int]) -> Iterator[int]:
-__gen_gen_with_then_yield gen_with_then_yield(const std::vector<::tpy::BigInt>& xs);
+__gen_gen_with_then_yield gen_with_then_yield(std::vector<::tpy::BigInt>& xs);
 // def gen_hoist_ref(rows: list[int]) -> Iterator[int]:
-__gen_gen_hoist_ref gen_hoist_ref(const std::vector<::tpy::BigInt>& rows);
+__gen_gen_hoist_ref gen_hoist_ref(std::vector<::tpy::BigInt>& rows);
 // def call(fn: Callable[[], int]) -> int:
 ::tpy::BigInt call(const std::function<::tpy::BigInt()>& fn);
 // def gen_comp_lambda(rowss: list[list[int]]) -> Iterator[int]:
-__gen_gen_comp_lambda gen_comp_lambda(const std::vector<std::vector<::tpy::BigInt>>& rowss);
+__gen_gen_comp_lambda gen_comp_lambda(std::vector<std::vector<::tpy::BigInt>>& rowss);
 // def main():
 void main();
 
@@ -48,10 +48,10 @@ struct Tracer {
     explicit Tracer(std::string_view label);
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tracer";
 };
 
@@ -70,10 +70,10 @@ struct Count {
     explicit Count(const ::tpy::BigInt& v);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Count";
 };
 
@@ -89,13 +89,13 @@ struct Cb {
 
     // def __init__(self, f: Callable[[], int]) -> None:
     Cb() = default;
-    explicit Cb(std::function<::tpy::BigInt()> f);
+    explicit Cb(const std::function<::tpy::BigInt()>& f);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cb";
 };
 
@@ -117,7 +117,7 @@ struct Items {
     std::vector<::tpy::BigInt>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Items";
 };
 
@@ -129,7 +129,7 @@ inline std::ostream& operator<<(std::ostream& os, const Items& obj) {
 // def gen_with_yield(xs: list[int]) -> Iterator[int]:
 struct __gen_gen_with_yield : public ::tpy::next_iter_mixin<__gen_gen_with_yield, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -145,7 +145,7 @@ struct __gen_gen_with_yield : public ::tpy::next_iter_mixin<__gen_gen_with_yield
         S_DONE = 5,
     };
 
-    __gen_gen_with_yield(const std::vector<::tpy::BigInt>& xs)
+    __gen_gen_with_yield(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -221,7 +221,7 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with, ::tpy::Big
 // def gen_comp_target(xs: list[int]) -> Iterator[int]:
 struct __gen_gen_comp_target : public ::tpy::next_iter_mixin<__gen_gen_comp_target, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt n;
     ::tpy::frame_slot<Count> __with_ctx_0;
 
@@ -233,7 +233,7 @@ struct __gen_gen_comp_target : public ::tpy::next_iter_mixin<__gen_gen_comp_targ
         S_DONE = 4,
     };
 
-    __gen_gen_comp_target(const std::vector<::tpy::BigInt>& xs)
+    __gen_gen_comp_target(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -264,7 +264,7 @@ struct __gen_gen_comp_target : public ::tpy::next_iter_mixin<__gen_gen_comp_targ
 // def gen_with_then_yield(xs: list[int]) -> Iterator[int]:
 struct __gen_gen_with_then_yield : public ::tpy::next_iter_mixin<__gen_gen_with_then_yield, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt n;
 
     enum : int32_t {
@@ -273,7 +273,7 @@ struct __gen_gen_with_then_yield : public ::tpy::next_iter_mixin<__gen_gen_with_
         S_DONE = 2,
     };
 
-    __gen_gen_with_then_yield(const std::vector<::tpy::BigInt>& xs)
+    __gen_gen_with_then_yield(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -288,7 +288,7 @@ struct __gen_gen_with_then_yield : public ::tpy::next_iter_mixin<__gen_gen_with_
 // def gen_hoist_ref(rows: list[int]) -> Iterator[int]:
 struct __gen_gen_hoist_ref : public ::tpy::next_iter_mixin<__gen_gen_hoist_ref, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& rows;
+    std::vector<::tpy::BigInt>& rows;
     ::tpy::frame_slot<::tpy::with_enter_t<Items>> xs;
     std::vector<::tpy::BigInt>* ys = nullptr;
     ::tpy::frame_slot<Items> __with_ctx_0;
@@ -300,7 +300,7 @@ struct __gen_gen_hoist_ref : public ::tpy::next_iter_mixin<__gen_gen_hoist_ref, 
         S_DONE = 3,
     };
 
-    __gen_gen_hoist_ref(const std::vector<::tpy::BigInt>& rows)
+    __gen_gen_hoist_ref(std::vector<::tpy::BigInt>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -315,7 +315,7 @@ struct __gen_gen_hoist_ref : public ::tpy::next_iter_mixin<__gen_gen_hoist_ref, 
 // def gen_comp_lambda(rowss: list[list[int]]) -> Iterator[int]:
 struct __gen_gen_comp_lambda : public ::tpy::next_iter_mixin<__gen_gen_comp_lambda, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& rowss;
+    std::vector<std::vector<::tpy::BigInt>>& rowss;
     ::tpy::frame_slot<::tpy::with_enter_t<Items>> xs;
     std::vector<::tpy::BigInt>* ys = nullptr;
     ::tpy::frame_slot<std::vector<::tpy::BigInt>> w;
@@ -329,7 +329,7 @@ struct __gen_gen_comp_lambda : public ::tpy::next_iter_mixin<__gen_gen_comp_lamb
         S_DONE = 4,
     };
 
-    __gen_gen_comp_lambda(const std::vector<std::vector<::tpy::BigInt>>& rowss)
+    __gen_gen_comp_lambda(std::vector<std::vector<::tpy::BigInt>>& rowss)
         : __state(S_INITIAL),
           rowss(rowss) {}
 
@@ -348,13 +348,13 @@ inline Tracer::Tracer(std::string_view label) : label(label) {}
 
 // def __enter__(self) -> None:
 //     print("enter", self.label)
-inline void Tracer::__enter__() const {
+inline void Tracer::__enter__() {
     std::cout << "enter" << " " << this->label << "\n" << ::tpy::check_signals;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("exit", self.label)
-inline void Tracer::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Tracer::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "exit" << " " << this->label << "\n" << ::tpy::check_signals;
 }
 
@@ -364,28 +364,28 @@ inline Count::Count(const ::tpy::BigInt& v) : v(v) {}
 
 // def __enter__(self) -> int:
 //     return self.v
-inline ::tpy::BigInt Count::__enter__() const {
+inline ::tpy::BigInt Count::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Count::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Count::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, f: Callable[[], int]) -> None:
 //     self.f = f
-inline Cb::Cb(std::function<::tpy::BigInt()> f) : f(f) {}
+inline Cb::Cb(const std::function<::tpy::BigInt()>& f) : f(f) {}
 
 // def __enter__(self) -> int:
 //     return self.f() + 100
-inline ::tpy::BigInt Cb::__enter__() const {
+inline ::tpy::BigInt Cb::__enter__() {
     return (((*this).f()) + (::tpy::BigInt(100)));
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cb::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cb::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, v: int) -> None:
@@ -400,7 +400,7 @@ inline std::vector<::tpy::BigInt>& Items::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Items::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Items::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

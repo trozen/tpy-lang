@@ -44,7 +44,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     // def put(self, v: T) -> None:
     void put(::tpy::param_val_or_ref_t<T> v);
@@ -69,11 +69,11 @@ struct Guard {
 
     // def __init__(self, val: T) -> None:
     Guard() = default;
-    explicit Guard(::tpy::param_val_or_cref_t<T> val);
+    explicit Guard(::tpy::param_val_or_ref_t<T> val);
 
     __coro_Guard___aenter__<T> __aenter__();
 
-    __coro_Guard___aexit__<T> __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Guard___aexit__<T> __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -95,10 +95,10 @@ struct Counter {
 
     // def __init__(self, limit: int32, seed: T) -> None:
     Counter() = default;
-    explicit Counter(int32_t limit, ::tpy::param_val_or_cref_t<T> seed);
+    explicit Counter(int32_t limit, ::tpy::param_val_or_ref_t<T> seed);
 
     // def __aiter__(self) -> "Counter[T]":
-    Counter<::tpy::class_arg_t<T>>& __aiter__();
+    Counter<T>& __aiter__();
 
     __coro_Counter___anext__<T> __anext__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
@@ -126,7 +126,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 
 // class Mid[U](Box[U]):
 template<typename U>
-struct Mid : Box<::tpy::class_arg_t<U>> {
+struct Mid : Box<U> {
 
     // def __init__(self, v: U) -> None:
     Mid() = default;
@@ -307,7 +307,7 @@ template <typename T>
 struct __coro_Guard___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Guard<T>& __self;
+    Guard<T>& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -319,7 +319,7 @@ struct __coro_Guard___aexit__ {
         S_DONE = 2,
     };
 
-    __coro_Guard___aexit__(const Guard<T>& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Guard___aexit__(Guard<T>& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -361,7 +361,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Guard___aexit__<T> Guard<T>::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Guard___aexit__<T> Guard<T>::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Guard___aexit__<T>(*this, et, ev, tb);
 }
 
@@ -506,7 +506,7 @@ inline Leaf::Leaf(int32_t v) : Mid<int32_t>(v) {}
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def put(self, v: T) -> None:
 //     self.v = v
@@ -519,7 +519,7 @@ inline void Box<T>::put(::tpy::param_val_or_ref_t<T> v) {
 //     self.val = val
 //     self.entered = 0
 template<typename T>
-inline Guard<T>::Guard(::tpy::param_val_or_cref_t<T> val)
+inline Guard<T>::Guard(::tpy::param_val_or_ref_t<T> val)
     : val(::tpy::param_consume<T>(val)),
       entered(0) {}
 
@@ -528,7 +528,7 @@ inline Guard<T>::Guard(::tpy::param_val_or_cref_t<T> val)
 //     self.limit = limit
 //     self.seed = seed
 template<typename T>
-inline Counter<T>::Counter(int32_t limit, ::tpy::param_val_or_cref_t<T> seed)
+inline Counter<T>::Counter(int32_t limit, ::tpy::param_val_or_ref_t<T> seed)
     : cur(0),
       limit(limit),
       seed(::tpy::param_consume<T>(seed)) {}
@@ -536,14 +536,14 @@ inline Counter<T>::Counter(int32_t limit, ::tpy::param_val_or_cref_t<T> seed)
 // def __aiter__(self) -> "Counter[T]":
 //     return self
 template<typename T>
-inline Counter<::tpy::class_arg_t<T>>& Counter<T>::__aiter__() {
+inline Counter<T>& Counter<T>::__aiter__() {
     return (*this);
 }
 
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
 template<typename U>
-inline Mid<U>::Mid(::tpy::param_val_or_ref_t<U> v) : Box<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(v)) {}
+inline Mid<U>::Mid(::tpy::param_val_or_ref_t<U> v) : Box<U>(::tpy::param_pass_last<U>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

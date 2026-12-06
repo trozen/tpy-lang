@@ -30,7 +30,7 @@ struct Vec2 {
 
     Vec2 __neg__() const;
 
-    Vec2& __iadd__(const Vec2& other);
+    Vec2& __iadd__(Vec2& other);
 
     Vec2 __pow__(int64_t exponent) const;
 
@@ -94,7 +94,7 @@ inline Vec2 Vec2::__neg__() const {
     return Vec2(::tpy::neg_check<int64_t>(this->x), ::tpy::neg_check<int64_t>(this->y));
 }
 
-inline Vec2& Vec2::__iadd__(const Vec2& other) {
+inline Vec2& Vec2::__iadd__(Vec2& other) {
     this->x = ::tpy::add_check<int64_t>(this->x, other.x);
     this->y = ::tpy::add_check<int64_t>(this->y, other.y);
     return (*this);

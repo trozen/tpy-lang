@@ -43,10 +43,10 @@ struct Holder {
     explicit Holder(std::string_view label);
 
     // def __enter__(self) -> StrView:
-    std::string_view __enter__() const;
+    std::string_view __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -226,13 +226,13 @@ inline Holder::Holder(std::string_view label) : label(label) {}
 
 // def __enter__(self) -> StrView:
 //     return self.label
-inline std::string_view Holder::__enter__() const {
+inline std::string_view Holder::__enter__() {
     return this->label;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Holder::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Holder::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

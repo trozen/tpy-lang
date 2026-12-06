@@ -14,14 +14,14 @@ __gen_squares squares(::tpy::BigInt n) {
 
 
 // def peaks(rows: list[list[int]]) -> Iterator[int]:
-__gen_peaks peaks(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+__gen_peaks peaks(std::vector<std::vector<::tpy::BigInt>>& rows) {
     return __gen_peaks(rows);
 }
 
 // def best_of(words: list[str]) -> str:
 //     # parameter: the longest word; the first of equal keys wins
 //     return max(words, key=lambda w: len(w))  # tpyc: ok
-std::string best_of(const std::vector<std::string>& words) {
+std::string best_of(std::vector<std::string>& words) {
     return ::tpy::builtin_max_key<std::string>(words, [](std::string_view w) -> int32_t { return ::tpy::__len__(w); });
 }
 
@@ -30,7 +30,7 @@ namespace {
 // print("genexpr:", max(x * x for x in xs), min(x - 5 for x in xs), max(w.upper() for w in words))  # tpyc: ok
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -43,7 +43,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_1_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -65,14 +65,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_1_frame::__next__() 
 }
 
 // print("genexpr:", max(x * x for x in xs), min(x - 5 for x in xs), max(w.upper() for w in words))  # tpyc: ok
-__genexpr_main_1_frame __genexpr_main_1(const std::array<int32_t, 3>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<int32_t, 3>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 
 // print("genexpr:", max(x * x for x in xs), min(x - 5 for x in xs), max(w.upper() for w in words))  # tpyc: ok
 struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -85,7 +85,7 @@ struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_f
         S_DONE = 3,
     };
 
-    __genexpr_main_2_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_2_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -107,14 +107,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_2_frame::__next__() 
 }
 
 // print("genexpr:", max(x * x for x in xs), min(x - 5 for x in xs), max(w.upper() for w in words))  # tpyc: ok
-__genexpr_main_2_frame __genexpr_main_2(const std::array<int32_t, 3>& __src) {
+__genexpr_main_2_frame __genexpr_main_2(std::array<int32_t, 3>& __src) {
     return __genexpr_main_2_frame(__src);
 }
 
 // print("genexpr:", max(x * x for x in xs), min(x - 5 for x in xs), max(w.upper() for w in words))  # tpyc: ok
 struct __genexpr_main_3_frame : public ::tpy::next_iter_mixin<__genexpr_main_3_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::array<std::string, 3>& __src;
+    std::array<std::string, 3>& __src;
     std::string w;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -127,7 +127,7 @@ struct __genexpr_main_3_frame : public ::tpy::next_iter_mixin<__genexpr_main_3_f
         S_DONE = 3,
     };
 
-    __genexpr_main_3_frame(const std::array<std::string, 3>& __src)
+    __genexpr_main_3_frame(std::array<std::string, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -149,14 +149,14 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_3_frame::__next_
 }
 
 // print("genexpr:", max(x * x for x in xs), min(x - 5 for x in xs), max(w.upper() for w in words))  # tpyc: ok
-__genexpr_main_3_frame __genexpr_main_3(const std::array<std::string, 3>& __src) {
+__genexpr_main_3_frame __genexpr_main_3(std::array<std::string, 3>& __src) {
     return __genexpr_main_3_frame(__src);
 }
 
 // print("genexpr_key:", max((x for x in xs), key=lambda v: -v), min((str(x) for x in xs), key=lambda s: s))  # tpyc: ok
 struct __genexpr_main_4_frame : public ::tpy::next_iter_mixin<__genexpr_main_4_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -169,7 +169,7 @@ struct __genexpr_main_4_frame : public ::tpy::next_iter_mixin<__genexpr_main_4_f
         S_DONE = 3,
     };
 
-    __genexpr_main_4_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_4_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -191,14 +191,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_4_frame::__next__() 
 }
 
 // print("genexpr_key:", max((x for x in xs), key=lambda v: -v), min((str(x) for x in xs), key=lambda s: s))  # tpyc: ok
-__genexpr_main_4_frame __genexpr_main_4(const std::array<int32_t, 3>& __src) {
+__genexpr_main_4_frame __genexpr_main_4(std::array<int32_t, 3>& __src) {
     return __genexpr_main_4_frame(__src);
 }
 
 // print("genexpr_key:", max((x for x in xs), key=lambda v: -v), min((str(x) for x in xs), key=lambda s: s))  # tpyc: ok
 struct __genexpr_main_5_frame : public ::tpy::next_iter_mixin<__genexpr_main_5_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -211,7 +211,7 @@ struct __genexpr_main_5_frame : public ::tpy::next_iter_mixin<__genexpr_main_5_f
         S_DONE = 3,
     };
 
-    __genexpr_main_5_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_5_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -233,7 +233,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_5_frame::__next_
 }
 
 // print("genexpr_key:", max((x for x in xs), key=lambda v: -v), min((str(x) for x in xs), key=lambda s: s))  # tpyc: ok
-__genexpr_main_5_frame __genexpr_main_5(const std::array<int32_t, 3>& __src) {
+__genexpr_main_5_frame __genexpr_main_5(std::array<int32_t, 3>& __src) {
     return __genexpr_main_5_frame(__src);
 }
 
@@ -302,7 +302,7 @@ void main() {
     std::cout << "genexpr:" << " " << ::tpy::builtin_max<int32_t>(::tpyapp::main::__genexpr_main_1(xs)) << " " << ::tpy::builtin_min<int32_t>(::tpyapp::main::__genexpr_main_2(xs)) << " " << ::tpy::builtin_max<std::string>(::tpyapp::main::__genexpr_main_3(words)) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr_key:" << " " << ::tpy::builtin_max_key<int32_t>(::tpyapp::main::__genexpr_main_4(xs), [](int32_t v) -> int32_t { return ::tpy::neg_check<int32_t>(v); }) << " " << ::tpy::builtin_min_key<std::string>(::tpyapp::main::__genexpr_main_5(xs), [](std::string_view s) -> std::string { return std::string(s); }) << "\n" << ::tpy::check_signals;
     std::cout << "key:" << " " << ::tpy::builtin_max_key<int32_t>(xs, [](int32_t v) -> int32_t { return ::tpy::neg_check<int32_t>(v); }) << " " << ::tpy::builtin_min_key<std::string>(std::array<std::string, 3>{"bb", "a", "ccc"}, [](std::string_view s) -> int32_t { return ::tpy::__len__(s); }) << "\n" << ::tpy::check_signals;
-    std::cout << "key_first_wins:" << " " << ::tpyapp::main::best_of({"aa", "bb", "c"}) << " " << ::tpy::builtin_min_key<std::string>(std::array<std::string, 3>{"aa", "bb", "c"}, [](std::string_view w) -> int32_t { return (::tpy::mod_floor<int32_t>(::tpy::__len__(w), 2)); }) << "\n" << ::tpy::check_signals;
+    std::cout << "key_first_wins:" << " " << ::tpyapp::main::best_of(::tpy::as_mut_lvalue(std::vector<std::string>{"aa", "bb", "c"})) << " " << ::tpy::builtin_min_key<std::string>(std::array<std::string, 3>{"aa", "bb", "c"}, [](std::string_view w) -> int32_t { return (::tpy::mod_floor<int32_t>(::tpy::__len__(w), 2)); }) << "\n" << ::tpy::check_signals;
     std::cout << "scalars:" << " " << ::std::max<int32_t>(1, 2) << " " << ::tpy::print_float(std::fmin(std::fmin(1.5, 2.5), 0.5)) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << ::tpy::print_float(Scores().spread()) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<::tpy::BigInt>> rows = {{1, 5}, {7, 2}};
@@ -313,7 +313,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& r = *__beg_2;
+            auto&& r = *__beg_2;
             __result.push_back(::tpy::builtin_max<::tpy::BigInt>(r));
         }
         std::move(__result);
@@ -324,7 +324,7 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& r = *__beg_3;
+            auto&& r = *__beg_3;
             __result.push_back(::tpy::builtin_min_key<::tpy::BigInt>(r, [](const ::tpy::BigInt& v) -> ::tpy::BigInt { return -(v); }));
         }
         std::move(__result);

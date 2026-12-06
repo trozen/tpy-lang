@@ -35,7 +35,7 @@ struct __coro_amain;
 
 // def probe_gen[T](val: T | None) -> bool:
 template<typename T>
-bool probe_gen(::tpy::opt_val_or_cptr_t<T> val);
+bool probe_gen(::tpy::opt_val_or_ptr_t<T> val);
 // def probe_twin(val: int32 | None) -> bool:
 bool probe_twin(std::optional<int32_t> val);
 // def first_or[T](val: T | None, fallback: T) -> T:
@@ -124,7 +124,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc, tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc, std::monostate tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -141,13 +141,13 @@ struct Container {
 
     // def __init__(self, val: T | None) -> None:
     Container() = default;
-    explicit Container(::tpy::opt_val_or_cptr_t<T> val);
+    explicit Container(::tpy::opt_val_or_ptr_t<T> val);
 
     // def probe(self, val: T | None) -> bool:
-    bool probe(::tpy::opt_val_or_cptr_t<T> val) const;
+    bool probe(::tpy::opt_val_or_ptr_t<T> val);
 
     // def held(self) -> bool:
-    bool held() const;
+    bool held();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -167,10 +167,10 @@ struct ContainerTwin {
     explicit ContainerTwin(std::optional<int32_t> val);
 
     // def probe(self, val: int32 | None) -> bool:
-    bool probe(std::optional<int32_t> val) const;
+    bool probe(std::optional<int32_t> val);
 
     // def held(self) -> bool:
-    bool held() const;
+    bool held();
     static constexpr std::string_view __tpy_class_name__ = "__main__.ContainerTwin";
 };
 
@@ -186,10 +186,10 @@ struct CellBox {
 
     // def __init__(self, val: Cell | None) -> None:
     CellBox() = default;
-    explicit CellBox(const Cell* val);
+    explicit CellBox(Cell* val);
 
     // def held(self) -> bool:
-    bool held() const;
+    bool held();
     static constexpr std::string_view __tpy_class_name__ = "__main__.CellBox";
 };
 
@@ -395,7 +395,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc, std::monostate tb) {
 }
 
 // def __init__(self, val: int32 | None) -> None:
@@ -404,23 +404,23 @@ inline ContainerTwin::ContainerTwin(std::optional<int32_t> val) : _val(val) {}
 
 // def probe(self, val: int32 | None) -> bool:
 //     return val is not None
-inline bool ContainerTwin::probe(std::optional<int32_t> val) const {
+inline bool ContainerTwin::probe(std::optional<int32_t> val) {
     return (val.has_value());
 }
 
 // def held(self) -> bool:
 //     return self._val is not None
-inline bool ContainerTwin::held() const {
+inline bool ContainerTwin::held() {
     return (this->_val.has_value());
 }
 
 // def __init__(self, val: Cell | None) -> None:
 //     self._val = val  # tpyc: warning(/copies Cell \| None into field/)
-inline CellBox::CellBox(const Cell* val) : _val(::tpy::ptr_to_optional(val)) {}
+inline CellBox::CellBox(Cell* val) : _val(::tpy::ptr_to_optional(val)) {}
 
 // def held(self) -> bool:
 //     return self._val is not None
-inline bool CellBox::held() const {
+inline bool CellBox::held() {
     return (this->_val.has_value());
 }
 
@@ -429,20 +429,20 @@ inline bool CellBox::held() const {
 //     # copy at a reference T -- warned, and identically for the twin below.
 //     self._val = val  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline Container<T>::Container(::tpy::opt_val_or_cptr_t<T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val)) {}
+inline Container<T>::Container(::tpy::opt_val_or_ptr_t<T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val)) {}
 
 // def probe(self, val: T | None) -> bool:
 //     # method position: the method mutates nothing, so the const spelling.
 //     return val is not None  # tpyc: ok
 template<typename T>
-inline bool Container<T>::probe(::tpy::opt_val_or_cptr_t<T> val) const {
+inline bool Container<T>::probe(::tpy::opt_val_or_ptr_t<T> val) {
     return (::tpy::opt_has_value(val));
 }
 
 // def held(self) -> bool:
 //     return self._val is not None
 template<typename T>
-inline bool Container<T>::held() const {
+inline bool Container<T>::held() {
     return (this->_val.has_value());
 }
 
@@ -450,7 +450,7 @@ inline bool Container<T>::held() const {
 //     # free function, the subject slot: the None test reads either form.
 //     return val is not None  # tpyc: ok
 template<typename T>
-bool probe_gen(::tpy::opt_val_or_cptr_t<T> val) {
+bool probe_gen(::tpy::opt_val_or_ptr_t<T> val) {
     return (::tpy::opt_has_value(val));
 }
 // def first_or[T](val: T | None, fallback: T) -> T:

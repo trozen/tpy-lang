@@ -25,10 +25,10 @@ struct Sink {
     Sink();
 
     // def take(self, xs: list[int32] | None) -> int32:
-    int32_t take(const std::vector<int32_t>* xs);
+    int32_t take(std::vector<int32_t>* xs);
 
     // def take_nested(self, xs: list[list[int32]] | None) -> int32:
-    int32_t take_nested(const std::vector<std::vector<int32_t>>* xs);
+    int32_t take_nested(std::vector<std::vector<int32_t>>* xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -46,7 +46,7 @@ inline Sink::Sink() : n(0) {}
 //     if xs is not None:
 //         self.n += len(xs)
 //     return self.n
-inline int32_t Sink::take(const std::vector<int32_t>* xs) {
+inline int32_t Sink::take(std::vector<int32_t>* xs) {
     if ((xs != nullptr)) {
         this->n = ::tpy::add_check<int32_t>(this->n, ::tpy::__len__((*xs)));
     }
@@ -57,7 +57,7 @@ inline int32_t Sink::take(const std::vector<int32_t>* xs) {
 //     if xs is not None:
 //         self.n += len(xs)
 //     return self.n
-inline int32_t Sink::take_nested(const std::vector<std::vector<int32_t>>* xs) {
+inline int32_t Sink::take_nested(std::vector<std::vector<int32_t>>* xs) {
     if ((xs != nullptr)) {
         this->n = ::tpy::add_check<int32_t>(this->n, ::tpy::__len__((*xs)));
     }

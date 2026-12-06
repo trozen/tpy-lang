@@ -17,9 +17,9 @@ struct __gen_gen_params;
 // def comp_method() -> None:
 void comp_method();
 // def literal_param(p: R) -> None:
-void literal_param(const R& p);
+void literal_param(R& p);
 // def gen_params(a: R, b: R) -> Iterator[int32]:
-__gen_gen_params gen_params(const R& a, const R& b);
+__gen_gen_params gen_params(R& a, R& b);
 // def pick(src: dict[str, R]) -> R:
 R& pick(::tpy::ordered_map<std::string, R>& src);
 // def empty_seeded(src: dict[str, R]) -> None:
@@ -65,8 +65,8 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 // def gen_params(a: R, b: R) -> Iterator[int32]:
 struct __gen_gen_params : public ::tpy::next_iter_mixin<__gen_gen_params, int32_t> {
     ::tpy::frame_state __state;
-    const R& a;
-    const R& b;
+    R& a;
+    R& b;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::array<R, 2>{a, b}))>;
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -80,7 +80,7 @@ struct __gen_gen_params : public ::tpy::next_iter_mixin<__gen_gen_params, int32_
         S_DONE = 3,
     };
 
-    __gen_gen_params(const R& a, const R& b)
+    __gen_gen_params(R& a, R& b)
         : __state(S_INITIAL),
           a(a),
           b(b) {}

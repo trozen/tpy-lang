@@ -37,7 +37,7 @@ void local();
 // def alias_elem(ps: list[P]) -> None:
 void alias_elem(std::vector<::tpyapp::fixtures::P>& ps);
 // def param(xs: list[int32]) -> Callable[[], int32]:
-std::function<int32_t()> param(const std::vector<int32_t>& xs);
+std::function<int32_t()> param(std::vector<int32_t>& xs);
 // def own_param(xs: Own[list[int32]]) -> Callable[[], int32]:  # tpyc: warning(/never consumed/)
 std::function<int32_t()> own_param(std::vector<int32_t>&& xs);
 // def ret_store_arg(h: Holder) -> Callable[[], int32]:
@@ -78,7 +78,7 @@ struct M {
     M();
 
     // def make(self) -> Callable[[], int32]:
-    std::function<int32_t()> make() const;
+    std::function<int32_t()> make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -94,7 +94,7 @@ struct C {
 
     // def __init__(self, p: P) -> None:
     C() = default;
-    explicit C(const ::tpyapp::fixtures::P& p);
+    explicit C(::tpyapp::fixtures::P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -123,15 +123,15 @@ inline M::M() : k(10) {}
 //     f: Callable[[], int32] = lambda: len(xs) + self.k  # tpyc: warning(/copies the object 'xs'/)
 //     xs.append(2)
 //     return f
-inline std::function<int32_t()> M::make() const {
+inline std::function<int32_t()> M::make() {
     std::vector<int32_t> xs = {1};
-    std::function<int32_t()> f = [this, xs]() -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(xs), this->k)); };
+    std::function<int32_t()> f = [this, xs]() mutable -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(xs), this->k)); };
     xs.push_back(2);
     return f;
 }
 
 // def __init__(self, p: P) -> None:
 //     self.getter = lambda: p.n  # tpyc: warning(/copies the object 'p'/)
-inline C::C(const ::tpyapp::fixtures::P& p) : getter([p]() -> int32_t { return p.n; }) {}
+inline C::C(::tpyapp::fixtures::P& p) : getter([p]() mutable -> int32_t { return p.n; }) {}
 void __tpy_init();
 } // namespace tpyapp::main

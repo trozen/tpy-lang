@@ -17,7 +17,7 @@ void field_access_escape() {
     Inner __slot_1 = Inner(0);
     Inner* saved = &__slot_1;
     for (int32_t i = 0; i < 3; ++i) {
-        Outer* o = &*(__slot_2 = Outer(Inner(i)));
+        Outer* o = &*(__slot_2 = Outer(::tpy::as_mut_lvalue(Inner(i))));
         saved = &(o->inner);
     }
     std::cout << saved->value << "\n" << ::tpy::check_signals;

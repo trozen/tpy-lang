@@ -163,7 +163,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_forward::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::total_of(::tpy::varargs<const int32_t>(xs));
+        return ::tpyapp::main::total_of(::tpy::varargs<int32_t>(xs));
     }
     case S_RESUME_0: {  // after: yield total_of(*xs)
         __state = S_RESUME_1;

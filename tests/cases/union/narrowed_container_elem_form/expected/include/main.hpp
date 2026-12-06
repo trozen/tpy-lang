@@ -12,20 +12,20 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def scalar_elem(x: str | list[int32]) -> int32:
-int32_t scalar_elem(::tpy::Union<const std::vector<int32_t>*, const std::string*> x);
+int32_t scalar_elem(::tpy::Union<std::vector<int32_t>*, std::string*> x);
 // def dict_elem(x: str | dict[str, int32]) -> int32:
-int32_t dict_elem(::tpy::Union<const ::tpy::ordered_map<std::string, int32_t>*, const std::string*> x);
+int32_t dict_elem(::tpy::Union<::tpy::ordered_map<std::string, int32_t>*, std::string*> x);
 // def str_elem(x: int32 | list[str]) -> str:
-std::string str_elem(::tpy::Union<const int32_t*, const std::vector<std::string>*> x);
+std::string str_elem(::tpy::Union<int32_t*, std::vector<std::string>*> x);
 // def rec_elem(x: str | list[Point]) -> None:
 void rec_elem(::tpy::Union<std::vector<Point>*, std::string*> x);
 // def nested_elem(x: str | list[list[int32]]) -> None:
 void nested_elem(::tpy::Union<std::vector<std::vector<int32_t>>*, std::string*> x);
 // def doubled(x: str | list[int32]) -> int32:
-int32_t doubled(::tpy::Union<const std::vector<int32_t>*, const std::string*> x);
+int32_t doubled(::tpy::Union<std::vector<int32_t>*, std::string*> x);
 // def drive(xs: list[int32], ss: list[str], pts: list[Point],
 //           rows: list[list[int32]], d: dict[str, int32]) -> None:
-void drive(const std::vector<int32_t>& xs, const std::vector<std::string>& ss, std::vector<Point>& pts, std::vector<std::vector<int32_t>>& rows, const ::tpy::ordered_map<std::string, int32_t>& d);
+void drive(std::vector<int32_t>& xs, std::vector<std::string>& ss, std::vector<Point>& pts, std::vector<std::vector<int32_t>>& rows, ::tpy::ordered_map<std::string, int32_t>& d);
 // def main() -> None:
 void main();
 

@@ -12,7 +12,7 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def borrow(p: P | None) -> int32:
-int32_t borrow(const P* p);
+int32_t borrow(P* p);
 // def main() -> None:
 void main();
 // def popped() -> None:

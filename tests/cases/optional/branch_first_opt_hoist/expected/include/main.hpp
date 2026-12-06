@@ -42,7 +42,7 @@ struct Box {
     explicit Box(std::string_view tag);
 
     // def pick(self, c: bool) -> int32:
-    int32_t pick(bool c) const;
+    int32_t pick(bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -118,7 +118,7 @@ inline Box::Box(std::string_view tag) : tag(tag) {}
 //     if n is None:
 //         return 0
 //     return n + len(self.tag)
-inline int32_t Box::pick(bool c) const {
+inline int32_t Box::pick(bool c) {
     std::optional<int32_t> n;
     if (c) {
         n = 4;

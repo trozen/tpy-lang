@@ -21,7 +21,7 @@ struct __coro_amain;
 // def free_fn(o: Optional[Cat]) -> int32:
 int32_t free_fn(Cat* o);
 // def unproven(o: Optional[Cat]) -> int32:
-int32_t unproven(const Cat* o);
+int32_t unproven(Cat* o);
 // def after_none(o: Optional[Cat]) -> int32:
 int32_t after_none(Cat* o);
 // async def a_bump(o: Optional[Cat]) -> int32:
@@ -61,7 +61,7 @@ struct Holder {
     explicit Holder(Cat* o);
 
     // def bump(self, o: Optional[Cat]) -> int32:
-    int32_t bump(Cat* o) const;
+    int32_t bump(Cat* o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -77,7 +77,7 @@ struct Box {
 
     // def __init__(self, pet: Optional[Cat]) -> None:
     Box() = default;
-    explicit Box(const Cat* pet);
+    explicit Box(Cat* pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -175,7 +175,7 @@ inline Holder::Holder(Cat* o) : seen(0) {
 //                 return 0
 //             v.lives += 100
 //             return v.lives
-inline int32_t Holder::bump(Cat* o) const {
+inline int32_t Holder::bump(Cat* o) {
     auto& __match_subject_1 = o;
     if (__match_subject_1 != nullptr && (*__match_subject_1).lives == 1) {
         return -1;
@@ -193,6 +193,6 @@ inline int32_t Holder::bump(Cat* o) const {
 // def __init__(self, pet: Optional[Cat]) -> None:
 //     # the parameter is a borrowed `Cat*`, the field an owning slot
 //     self.pet = pet  # tpyc: warning(/copies .* into field/)
-inline Box::Box(const Cat* pet) : pet(::tpy::ptr_to_optional(pet)) {}
+inline Box::Box(Cat* pet) : pet(::tpy::ptr_to_optional(pet)) {}
 void __tpy_init();
 } // namespace tpyapp::main

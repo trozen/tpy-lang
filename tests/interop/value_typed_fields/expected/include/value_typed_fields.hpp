@@ -62,7 +62,7 @@ struct Box {
     Box() = default;
     explicit Box(Point p);
 
-    Point get_origin() const;
+    Point get_origin();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -86,7 +86,7 @@ inline int64_t Point::__hash__() const {
 
 inline Box::Box(Point p) : origin(p) {}
 
-inline Point Box::get_origin() const {
+inline Point Box::get_origin() {
     return this->origin;
 }
 void __tpy_init();

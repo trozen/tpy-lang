@@ -85,19 +85,19 @@ void via_nested_def(std::vector<::tpy::BigInt>& a);
 // def reset_global() -> None:
 void reset_global();
 // def walk(xs: list[int]) -> None:
-void walk(const std::vector<::tpy::BigInt>& xs);
+void walk(std::vector<::tpy::BigInt>& xs);
 // def two(a: list[int], b: list[int]) -> None:  # tpyc: mir(conflict /alias_obligation/)
-void two(const std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b);
+void two(std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b);
 // def alias_target(xs: list[str]) -> None:
 void alias_target(std::vector<std::string>& xs);
 // def nested_grid() -> None:
 void nested_grid();
 // def keep_owned_target(xs: list[str]) -> None:
-void keep_owned_target(const std::vector<std::string>& xs);
+void keep_owned_target(std::vector<std::string>& xs);
 // def keep_read_only(a: list[int], s: list[str]) -> None:
-void keep_read_only(const std::vector<::tpy::BigInt>& a, const std::vector<std::string>& s);
+void keep_read_only(std::vector<::tpy::BigInt>& a, std::vector<std::string>& s);
 // def keep_unrelated(a: list[int], d: dict[str, int], other: list[str]) -> None:
-void keep_unrelated(const std::vector<::tpy::BigInt>& a, ::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector<std::string>& other);
+void keep_unrelated(std::vector<::tpy::BigInt>& a, ::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector<std::string>& other);
 // def keep_enumerate(a: list[int]) -> None:
 void keep_enumerate(std::vector<::tpy::BigInt>& a);
 // def in_closure(a: list[int]) -> None:
@@ -111,15 +111,15 @@ __coro_in_async in_async(std::vector<::tpy::BigInt>& a);
 // def comp_in_frame(a: list[int]) -> Iterator[int]:
 __gen_comp_in_frame comp_in_frame(std::vector<::tpy::BigInt>& a);
 // def dunder_in(ks: list[K], k: K) -> None:
-void dunder_in(const std::vector<K>& ks, const K& k);
+void dunder_in(std::vector<K>& ks, K& k);
 // def dunder_eq(k: K) -> None:
-void dunder_eq(const K& k);
+void dunder_eq(K& k);
 // def dunder_fstr(k: K) -> None:
-void dunder_fstr(const K& k);
+void dunder_fstr(K& k);
 // def dunder_sorted(ks: list[K]) -> None:
-void dunder_sorted(const std::vector<K>& ks);
+void dunder_sorted(std::vector<K>& ks);
 // def eq_array_comp(k: KA, b: Array[int, 2]) -> None:
-void eq_array_comp(const KA& k, const std::array<::tpy::BigInt, 2>& b);
+void eq_array_comp(KA& k, std::array<::tpy::BigInt, 2>& b);
 // def via_setter(b: Bag) -> None:
 void via_setter(Bag& b);
 // def del_item(a: list[int]) -> None:
@@ -136,31 +136,31 @@ void add_nine(std::vector<::tpy::BigInt>& r);
 template<typename T>
 void generic_touch(std::vector<::tpy::storage_t<T>>& a, const std::function<void(::tpy::param_val_or_ref_t<T>)>& touch);
 // def keep_isinstance(items: list[int | str]) -> int:
-::tpy::BigInt keep_isinstance(const std::vector<::tpy::Union<::tpy::BigInt, std::string>>& items);
+::tpy::BigInt keep_isinstance(std::vector<::tpy::Union<::tpy::BigInt, std::string>>& items);
 // @pure
 // def pure_len(a: list[int]) -> int:
 ::tpy::BigInt pure_len(const std::vector<::tpy::BigInt>& a);
 // def keep_pure(a: list[int]) -> None:
-void keep_pure(const std::vector<::tpy::BigInt>& a);
+void keep_pure(std::vector<::tpy::BigInt>& a);
 // def keep_generic_prod(xs: Iterable[int], start: int) -> int:
 template<::tpystd::typing::Iterable<::tpy::BigInt> T_xs>
 ::tpy::BigInt keep_generic_prod(T_xs&& xs, const ::tpy::BigInt& start);
 // def hash_display(w: W) -> None:
-void hash_display(const W& w);
+void hash_display(W& w);
 // def dict_key(d: dict[W, int], w: W) -> None:
-void dict_key(const ::tpy::ordered_map<W, ::tpy::BigInt>& d, const W& w);
+void dict_key(::tpy::ordered_map<W, ::tpy::BigInt>& d, W& w);
 // def list_count(ws: list[W], w: W) -> None:
-void list_count(const std::vector<W>& ws, const W& w);
+void list_count(std::vector<W>& ws, W& w);
 // def truth_test(w: W) -> None:
-void truth_test(const W& w);
+void truth_test(W& w);
 // def binary_dunder(w: W) -> None:
-void binary_dunder(const W& w);
+void binary_dunder(W& w);
 // def unary_dunder(w: W) -> None:
-void unary_dunder(const W& w);
+void unary_dunder(W& w);
 // def print_record(w: W) -> None:
-void print_record(const W& w);
+void print_record(W& w);
 // def match_guard(w: W, other: W) -> None:
-void match_guard(const W& w, const W& other);
+void match_guard(W& w, W& other);
 // def user_iterable() -> None:
 void user_iterable();
 // def with_manager() -> None:
@@ -189,11 +189,11 @@ void comp_condition(std::vector<::tpy::BigInt>& a);
 // def dict_comp(a: list[int]) -> None:
 void dict_comp(std::vector<::tpy::BigInt>& a);
 // def keep_cast(a: list[int]) -> None:
-void keep_cast(const std::vector<::tpy::BigInt>& a);
+void keep_cast(std::vector<::tpy::BigInt>& a);
 // def via_getter(h: Peek) -> None:
-void via_getter(const Peek& h);
+void via_getter(Peek& h);
 // def keep_inert_ops(a: list[int], d: dict[int, int], s: list[str]) -> None:
-void keep_inert_ops(const std::vector<::tpy::BigInt>& a, const ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d, const std::vector<std::string>& s);
+void keep_inert_ops(std::vector<::tpy::BigInt>& a, ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d, std::vector<std::string>& s);
 // def post_loop_str() -> None:
 void post_loop_str();
 // def post_loop_bytes() -> None:
@@ -203,25 +203,25 @@ void post_loop_rebind();
 // def post_loop_unpack() -> None:
 void post_loop_unpack();
 // def any_record(a: list[str], h: Any) -> None:
-void any_record(const std::vector<std::string>& a, ::tpy::Any h);
+void any_record(std::vector<std::string>& a, ::tpy::Any h);
 // def keep_comp_in_body(lines: list[str]) -> None:
-void keep_comp_in_body(const std::vector<std::string>& lines);
+void keep_comp_in_body(std::vector<std::string>& lines);
 // def poke_str(a: list[str]) -> int:
 ::tpy::BigInt poke_str(std::vector<std::string>& a);
 // def comp_in_body_writes(a: list[str]) -> None:
 void comp_in_body_writes(std::vector<std::string>& a);
 // def comp_reads_copy(a: list[str], n: list[int]) -> None:
-void comp_reads_copy(std::vector<std::string>& a, const std::vector<::tpy::BigInt>& n);
+void comp_reads_copy(std::vector<std::string>& a, std::vector<::tpy::BigInt>& n);
 // def comp_str_local(a: list[str]) -> None:
 void comp_str_local(std::vector<std::string>& a);
 // def comp_walrus_str(ys: list[str]) -> None:
-void comp_walrus_str(const std::vector<std::string>& ys);
+void comp_walrus_str(std::vector<std::string>& ys);
 // def comp_own_arg(k: Sink) -> None:
 void comp_own_arg(Sink& k);
 // def head_move(xs: list[tuple[str, str]]) -> None:
 void head_move(std::vector<std::tuple<std::string, std::string>>& xs);
 // def getitem_ref_writes(r: Rows) -> None:
-void getitem_ref_writes(const Rows& r);
+void getitem_ref_writes(Rows& r);
 // def main() -> None:
 void main();
 
@@ -424,7 +424,7 @@ struct Mgr {
     Mgr& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mgr";
 };
 
@@ -499,7 +499,7 @@ struct Plain {
     Plain& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -884,7 +884,7 @@ inline Mgr& Mgr::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     G2[0] = 71
-inline void Mgr::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Mgr::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(71));
 }
 
@@ -938,7 +938,7 @@ inline Plain& Plain::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Plain::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Plain::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:

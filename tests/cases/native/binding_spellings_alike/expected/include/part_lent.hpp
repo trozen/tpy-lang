@@ -32,15 +32,15 @@ void change_all(::Mutator& m, std::vector<::Cell>& xs);
 // def fill_all(m: Mutator, xs: list[Cell]) -> None:
 void fill_all(::Mutator& m, std::vector<::Cell>& xs);
 // def count_ints(m: Mutator, ns: list[int32]) -> int32:
-int32_t count_ints(::Mutator& m, const std::vector<int32_t>& ns);
+int32_t count_ints(::Mutator& m, std::vector<int32_t>& ns);
 // def count_floats(m: Mutator, fs: list[float]) -> int32:
-int32_t count_floats(::Mutator& m, const std::vector<double>& fs);
+int32_t count_floats(::Mutator& m, std::vector<double>& fs);
 // def forward_fill(s: Span[int32]) -> None:
 void forward_fill(std::span<int32_t> s);
 // def fill_list(ns: list[int32]) -> None:
 void fill_list(std::vector<int32_t>& ns);
 // def peek_cells(p: Peeker, xs: list[Cell]) -> int32:
-int32_t peek_cells(::Peeker& p, const std::vector<::Cell>& xs);
+int32_t peek_cells(::Peeker& p, std::vector<::Cell>& xs);
 // def fill_owned_list(xs: list[int32]) -> None:
 void fill_owned_list(std::vector<int32_t>& xs);
 // def main() -> None:
@@ -59,7 +59,7 @@ void view_rec(SpanRec r);
 template<::tpystd::typing::Iterator<::Cell> T_it>
 int32_t own_iter(T_it&& it);
 // def ro_floats(fs: list[float]) -> int32:
-int32_t ro_floats(const std::vector<double>& fs);
+int32_t ro_floats(std::vector<double>& fs);
 // def main2() -> None:
 void main2();
 

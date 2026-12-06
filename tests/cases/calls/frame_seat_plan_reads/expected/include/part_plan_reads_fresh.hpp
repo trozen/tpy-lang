@@ -43,9 +43,9 @@ Src& pick(Src& s);
 // def wrap_tup(s: Src) -> tuple[int32, Src]:
 std::tuple<int32_t, Src*> wrap_tup(Src& s);
 // def use_gen(s: Src) -> Iterator[int32]:
-__gen_use_gen use_gen(const Src& s);
+__gen_use_gen use_gen(Src& s);
 // def walk_tup(t: tuple[int32, Cell]) -> Iterator[int32]:
-__gen_walk_tup walk_tup(std::tuple<int32_t, const Cell*> t);
+__gen_walk_tup walk_tup(std::tuple<int32_t, Cell*> t);
 // def gen_tuple_field() -> Iterator[int32]:
 __gen_gen_tuple_field gen_tuple_field();
 // def gen_tuple_element() -> Iterator[int32]:
@@ -69,7 +69,7 @@ struct Mgr {
     std::vector<std::string>& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c);
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_fresh.Mgr";
 };
 
@@ -292,7 +292,7 @@ struct __gen_gen_with_field_chain : public ::tpy::next_iter_mixin<__gen_gen_with
 // def use_gen(s: Src) -> Iterator[int32]:
 struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -301,7 +301,7 @@ struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_use_gen(const Src& s)
+    __gen_use_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -316,7 +316,7 @@ struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
 // def walk_tup(t: tuple[int32, Cell]) -> Iterator[int32]:
 struct __gen_walk_tup : public ::tpy::next_iter_mixin<__gen_walk_tup, int32_t> {
     ::tpy::frame_state __state;
-    std::tuple<int32_t, const Cell*> t;
+    std::tuple<int32_t, Cell*> t;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -325,7 +325,7 @@ struct __gen_walk_tup : public ::tpy::next_iter_mixin<__gen_walk_tup, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk_tup(std::tuple<int32_t, const Cell*> t_)
+    __gen_walk_tup(std::tuple<int32_t, Cell*> t_)
         : __state(S_INITIAL),
           t(t_) {}
 
@@ -342,7 +342,7 @@ struct __gen_gen_tuple_field : public ::tpy::next_iter_mixin<__gen_gen_tuple_fie
     ::tpy::frame_state __state;
     int32_t v;
     ::tpy::frame_slot<std::array<Src, 10>> junk;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_fresh::walk_tup([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Cell*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpyapp::part_plan_reads_fresh::pick(std::declval<Src&>()).pair))))>;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_fresh::walk_tup([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Cell*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpyapp::part_plan_reads_fresh::pick(std::declval<Src&>()).pair))))>;
     ::tpy::frame_slot<Src> __head_arg_0;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_src_0_t>> __for_r_0;
@@ -406,7 +406,7 @@ inline std::vector<std::string>& Mgr::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     self.log.append("exit")
-inline void Mgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) {
+inline void Mgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     this->log.push_back("exit");
 }
 

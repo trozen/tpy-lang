@@ -22,7 +22,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def from_optional_elem(xs: list[Rec | None]) -> int:
 ::tpy::BigInt from_optional_elem(std::vector<std::optional<Rec>>& xs);
 // def readonly_recv(x: Rec) -> int:
-::tpy::BigInt readonly_recv(const Rec& x);
+::tpy::BigInt readonly_recv(Rec& x);
 // def main() -> None:
 void main();
 
@@ -36,7 +36,7 @@ struct Rec {
     explicit Rec(const ::tpy::BigInt& n);
 
     // def get(self) -> int:
-    ::tpy::BigInt get() const;
+    ::tpy::BigInt get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rec";
 };
 
@@ -69,7 +69,7 @@ inline Rec::Rec(const ::tpy::BigInt& n) : n(n) {}
 
 // def get(self) -> int:
 //     return self.n
-inline ::tpy::BigInt Rec::get() const {
+inline ::tpy::BigInt Rec::get() {
     return this->n;
 }
 

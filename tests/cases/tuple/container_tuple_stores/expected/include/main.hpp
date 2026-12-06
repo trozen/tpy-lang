@@ -19,16 +19,16 @@ std::tuple<Box, Box*> make_mixed(Box& b);
 // def make_pair(b: Box) -> tuple[Box, int32]:
 std::tuple<Box*, int32_t> make_pair(Box& b);
 // def setitem_literal(d: dict[str, tuple[Box, int32]], b: Box) -> None:
-void setitem_literal(::tpy::ordered_map<std::string, std::tuple<Box, int32_t>>& d, const Box& b);
+void setitem_literal(::tpy::ordered_map<std::string, std::tuple<Box, int32_t>>& d, Box& b);
 // def append_mixed_last_use(xs: list[tuple[Box, Box]], b: Box) -> None:
 void append_mixed_last_use(std::vector<std::tuple<Box, Box>>& xs, Box& b);
 // def append_mixed_live(xs: list[tuple[Box, Box]], b: Box) -> int32:
 int32_t append_mixed_live(std::vector<std::tuple<Box, Box>>& xs, Box& b);
 // def append_nested_literal(xs: list[tuple[int32, tuple[int32, Box]]], c: Box) -> None:
-void append_nested_literal(std::vector<std::tuple<int32_t, std::tuple<int32_t, Box>>>& xs, const Box& c);
+void append_nested_literal(std::vector<std::tuple<int32_t, std::tuple<int32_t, Box>>>& xs, Box& c);
 // def copy_nested_between_dicts(src: dict[int32, tuple[int32, tuple[int32, int32]]],
 //                               d: dict[int32, tuple[int32, tuple[int32, int32]]]) -> None:
-void copy_nested_between_dicts(const ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& src, ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& d);
+void copy_nested_between_dicts(::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& src, ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& d);
 // def store_call_result(d: dict[int32, tuple[Box, int32]],
 //                       xs: list[tuple[Box, int32]], b: Box) -> None:
 void store_call_result(::tpy::ordered_map<int32_t, std::tuple<Box, int32_t>>& d, std::vector<std::tuple<Box, int32_t>>& xs, Box& b);
@@ -39,7 +39,7 @@ void store_element_read(::tpy::ordered_map<int32_t, std::tuple<Box, int32_t>>& d
 //                          t: tuple[int32, tuple[int32, int32]]) -> None:
 void append_nested_scalar(std::vector<std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& xs, const std::tuple<int32_t, std::tuple<int32_t, int32_t>>& t);
 // def user_slot_mixed_call(s: Taker, b: Box) -> int32:
-int32_t user_slot_mixed_call(const Taker& s, Box& b);
+int32_t user_slot_mixed_call(Taker& s, Box& b);
 // def own_param_member(d: dict[int32, tuple[Box, int32]], q: Own[Box]) -> None:
 void own_param_member(::tpy::ordered_map<int32_t, std::tuple<Box, int32_t>>& d, Box&& q);
 // def own_param_member_field(s: Slot, q: Own[Box]) -> None:
@@ -69,7 +69,7 @@ struct Taker {
     Taker() = default;
 
     // def take(self, t: Own[tuple[Box, Box]]) -> int32:
-    int32_t take(std::tuple<Box, Box> t) const;
+    int32_t take(std::tuple<Box, Box> t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Taker";
 };
 
@@ -120,7 +120,7 @@ inline Box::Box(int32_t n) : n(n) {}
 
 // def take(self, t: Own[tuple[Box, Box]]) -> int32:
 //     return t[0].n + t[1].n
-inline int32_t Taker::take(std::tuple<Box, Box> t) const {
+inline int32_t Taker::take(std::tuple<Box, Box> t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t).n, std::get<1>(t).n));
 }
 

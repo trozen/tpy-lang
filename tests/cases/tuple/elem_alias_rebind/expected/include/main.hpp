@@ -62,7 +62,7 @@ void del_generic(std::vector<Box>& ps, std::vector<Box>& qs);
 // def del_tuple_elem(p: tuple[Box, int32], q: Box) -> None:
 void del_tuple_elem(const std::tuple<Box*, int32_t>& p, Box& q);
 // def del_nonlocal(q: Box) -> None:
-void del_nonlocal(const Box& q);
+void del_nonlocal(Box& q);
 // def del_fresh_only(c: bool) -> None:
 void del_fresh_only(bool c);
 // def del_alias(c: bool) -> None:
@@ -84,7 +84,7 @@ void del_walrus(std::vector<Box>& ps);
 // async def coro(p: tuple[Box, int32]) -> None:
 __coro_coro coro(std::tuple<Box*, int32_t> p);
 // def gen_del(ps: list[Box], t: tuple[Box, int32]) -> Iterator[int32]:
-__gen_gen_del gen_del(const std::vector<Box>& ps, std::tuple<const Box*, int32_t> t);
+__gen_gen_del gen_del(std::vector<Box>& ps, std::tuple<Box*, int32_t> t);
 // def gen_except() -> Iterator[int32]:
 __gen_gen_except gen_except();
 // def opt_reseat(items: list[Box], ro: readonly[list[Box]]) -> None:
@@ -108,13 +108,13 @@ struct Box {
     explicit Box(int32_t n);
 
     // def __iadd__(self, o: "Box") -> "Box":
-    Box& __iadd__(const Box& o);
+    Box& __iadd__(Box& o);
 
     // def __enter__(self) -> "Box":
     Box& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -226,9 +226,9 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def gen_del(ps: list[Box], t: tuple[Box, int32]) -> Iterator[int32]:
 struct __gen_gen_del : public ::tpy::next_iter_mixin<__gen_gen_del, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Box>& ps;
-    std::tuple<const Box*, int32_t> t;
-    const Box* b = nullptr;
+    std::vector<Box>& ps;
+    std::tuple<Box*, int32_t> t;
+    Box* b = nullptr;
     int32_t k;
     ::tpy::frame_slot<Box> w;
     Box* c = nullptr;
@@ -247,7 +247,7 @@ struct __gen_gen_del : public ::tpy::next_iter_mixin<__gen_gen_del, int32_t> {
         S_DONE = 6,
     };
 
-    __gen_gen_del(const std::vector<Box>& ps, std::tuple<const Box*, int32_t> t_)
+    __gen_gen_del(std::vector<Box>& ps, std::tuple<Box*, int32_t> t_)
         : __state(S_INITIAL),
           ps(ps),
           t(t_) {}
@@ -294,7 +294,7 @@ inline Box::Box(int32_t n)
 // def __iadd__(self, o: "Box") -> "Box":
 //     self.n += o.n
 //     return self
-inline Box& Box::__iadd__(const Box& o) {
+inline Box& Box::__iadd__(Box& o) {
     this->n = ::tpy::add_check<int32_t>(this->n, o.n);
     return (*this);
 }
@@ -307,7 +307,7 @@ inline Box& Box::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Box::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Box::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, n: int32) -> None:

@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def consume(p: tuple[T | None, T | None]) -> None:
-void consume(const std::tuple<const T*, const T*>& p);
+void consume(const std::tuple<T*, T*>& p);
 // def main() -> None:
 void main();
 
@@ -42,10 +42,10 @@ struct Holder {
     Holder();
 
     // def show_all_iter(self) -> None:
-    void show_all_iter() const;
+    void show_all_iter();
 
     // def show_all_unpack(self) -> None:
-    void show_all_unpack() const;
+    void show_all_unpack();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -64,32 +64,32 @@ inline T::T(int32_t x) : x(x) {}
 inline Holder::Holder() : pairs(std::vector<std::tuple<std::optional<T>, std::optional<T>>>{}) {}
 
 // def show_all_iter(self) -> None:
-//     # for it in self.pairs: ... -- const list iter, calls consume
+//     # for it in self.pairs: ... -- field list iter, calls consume
 //     for it in self.pairs:
 //         consume(it)
-inline void Holder::show_all_iter() const {
+inline void Holder::show_all_iter() {
     auto& __obj_0 = this->pairs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& it = *__beg_0;
-        ::tpyapp::main::consume(std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(it)), ::tpy::optional_to_ptr(std::get<1>(it))});
+        ::tpyapp::main::consume(std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(it)), ::tpy::optional_to_ptr(std::get<1>(it))});
     }
 }
 
 // def show_all_unpack(self) -> None:
-//     # for a, b in self.pairs: ... -- destructure direct from const source
+//     # for a, b in self.pairs: ... -- destructure direct from the field
 //     for a, b in self.pairs:
 //         if a is not None:
 //             print(a.x)
-inline void Holder::show_all_unpack() const {
+inline void Holder::show_all_unpack() {
     auto& __obj_0 = this->pairs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& __for_tup_0 = *__beg_0;
-        const T* a = ::tpy::optional_to_ptr(std::get<0>(__for_tup_0));
-        const T* b = ::tpy::optional_to_ptr(std::get<1>(__for_tup_0));
+        T* a = ::tpy::optional_to_ptr(std::get<0>(__for_tup_0));
+        T* b = ::tpy::optional_to_ptr(std::get<1>(__for_tup_0));
         if ((a != nullptr)) {
             std::cout << a->x << "\n" << ::tpy::check_signals;
         }

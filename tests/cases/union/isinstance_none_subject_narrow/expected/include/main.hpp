@@ -17,7 +17,7 @@ std::string scalar_tuple(const ::tpy::Union<std::monostate, ::tpy::BigInt, std::
 // def scalar_inline(v: int | str | None) -> str:
 std::string scalar_inline(const ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>& v);
 // def ref_tuple(v: A | B | None) -> str:
-std::string ref_tuple(::tpy::Union<std::monostate, const A*, const B*> v);
+std::string ref_tuple(::tpy::Union<std::monostate, A*, B*> v);
 // def main() -> None:
 void main();
 

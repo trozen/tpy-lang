@@ -56,7 +56,7 @@ void main() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& p = ::tpy::unwrap_ref(*__r_3);
+            auto&& p = ::tpy::unwrap_ref(*__r_3);
         }
     }
     std::cout << ::tpy::__getitem__(pts, 0).x << "\n" << ::tpy::check_signals;

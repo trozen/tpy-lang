@@ -17,7 +17,7 @@ namespace tpyapp::main {
 //         print("key=" + args.key)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"show", "--key", "color"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"show", "--key", "color"}));
     std::cout << args.cmd << "\n" << ::tpy::check_signals;
     if ((args.key.has_value())) {
         std::cout << (::tpy::str_concat("key=", (*args.key))) << "\n" << ::tpy::check_signals;
@@ -26,7 +26,7 @@ int32_t main() {
 }
 
 // args = parser.parse_args(["show", "--key", "color"])
-__tpy_builder_argparse_show_args_1 __tpy_builder_argparse_show_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_show_args_1 __tpy_builder_argparse_show_parse_1(std::vector<std::string>& argv) {
     std::string key = "";
     std::string_view __tpy_argparse_usage = "usage: prog show --key KEY";
     bool __tpy_argparse_seen_key = false;
@@ -60,7 +60,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["show", "--key", "color"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::optional<std::string> __tpy_argparse_acc_cmd = std::nullopt;
     std::optional<std::string> __tpy_argparse_flat_key = std::nullopt;
     std::string_view __tpy_argparse_usage = "usage: prog [-h] {show} ...";
@@ -77,7 +77,7 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<s
         if ((__tpy_argparse_tok == "show")) {
             __tpy_argparse_acc_cmd = "show";
             __tpy_argparse_i = (::tpy::add_check<int32_t>(__tpy_argparse_i, 1));
-            __tpy_builder_argparse_show_args_1 __tpy_argparse_sub_show = ::tpyapp::main::__tpy_builder_argparse_show_parse_1(::tpy::construct<std::vector<std::string>>(::tpy::list_slice(argv, ::tpy::BasicSlice{__tpy_argparse_i, std::nullopt})));
+            __tpy_builder_argparse_show_args_1 __tpy_argparse_sub_show = ::tpyapp::main::__tpy_builder_argparse_show_parse_1(::tpy::as_mut_lvalue(::tpy::construct<std::vector<std::string>>(::tpy::list_slice(argv, ::tpy::BasicSlice{__tpy_argparse_i, std::nullopt}))));
             __tpy_argparse_flat_key = __tpy_argparse_sub_show.key;
             break;
         } else if (::tpy::str_startswith(__tpy_argparse_tok, "-")) {

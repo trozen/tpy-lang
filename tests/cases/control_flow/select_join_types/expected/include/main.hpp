@@ -60,7 +60,7 @@ std::string int_float_guard(int32_t a, double g, int32_t k);
 void int_float_conditions(int32_t a, double g, bool c);
 // def mixed_truth_arms(n: int32, c: bool, r: C, xs: list[int32],
 //                      s: str) -> None:
-void mixed_truth_arms(int32_t n, bool c, const C& r, const std::vector<int32_t>& xs, std::string_view s);
+void mixed_truth_arms(int32_t n, bool c, C& r, std::vector<int32_t>& xs, std::string_view s);
 // def not_or(a: C) -> None:
 void not_or(C& a);
 // def readonly_join(c: bool, ro: readonly[C], plain: C) -> None:

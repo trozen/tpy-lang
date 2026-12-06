@@ -73,7 +73,7 @@ struct Parrot {
     explicit Parrot(std::string_view n);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parrot";
 };
 
@@ -92,7 +92,7 @@ struct Dog {
     explicit Dog(std::string_view n);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -111,10 +111,10 @@ struct Tabby {
     explicit Tabby(std::string_view n);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
 
     // def species(self) -> StrView:
-    std::string_view species() const;
+    std::string_view species();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tabby";
 };
 
@@ -166,7 +166,7 @@ inline Parrot::Parrot(std::string_view n) : _name(n) {}
 
 // def name(self) -> StrView:
 //     return self._name
-inline std::string_view Parrot::name() const {
+inline std::string_view Parrot::name() {
     return this->_name;
 }
 
@@ -176,7 +176,7 @@ inline Dog::Dog(std::string_view n) : _name(n) {}
 
 // def name(self) -> StrView:
 //     return self._name
-inline std::string_view Dog::name() const {
+inline std::string_view Dog::name() {
     return this->_name;
 }
 
@@ -186,13 +186,13 @@ inline Tabby::Tabby(std::string_view n) : _name(n) {}
 
 // def name(self) -> StrView:
 //     return self._name
-inline std::string_view Tabby::name() const {
+inline std::string_view Tabby::name() {
     return this->_name;
 }
 
 // def species(self) -> StrView:
 //     return "cat"
-inline std::string_view Tabby::species() const {
+inline std::string_view Tabby::species() {
     return "cat";
 }
 void __tpy_init();

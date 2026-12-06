@@ -15,7 +15,7 @@ N keep(N&& n) {
 
 // def nkey(n: N) -> int32:
 //     return n.v
-int32_t nkey(const N& n) {
+int32_t nkey(N& n) {
     return n.v;
 }
 
@@ -228,7 +228,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& n = *__beg_2;
+            auto&& n = *__beg_2;
             __result.push_back(n.v);
         }
         std::move(__result);
@@ -241,7 +241,7 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& n = *__beg_3;
+            auto&& n = *__beg_3;
             __result.push_back(n.v);
         }
         std::move(__result);
@@ -257,7 +257,7 @@ void main() {
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& n = *__beg_4;
+            auto&& n = *__beg_4;
             __result.push_back(n.v);
         }
         std::move(__result);

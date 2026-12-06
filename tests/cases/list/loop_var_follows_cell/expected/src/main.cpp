@@ -130,7 +130,7 @@ void nested() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_1 = *__beg_0;
+        auto&& __for_tup_1 = *__beg_0;
         int64_t n = std::get<0>(__for_tup_1);
         std::string_view name = std::get<1>(__for_tup_1);
         std::cout << "pairs" << " " << n << " " << name << "\n" << ::tpy::check_signals;
@@ -149,7 +149,7 @@ void nested() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& row = *__beg_2;
+        auto&& row = *__beg_2;
         auto& __obj_3 = row;
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
@@ -484,7 +484,7 @@ void captures() {
             std::cout << "capture" << " " << y << "\n" << ::tpy::check_signals;
         };
         show();
-        std::function<int64_t()> f = [y]() -> int64_t { return static_cast<int64_t>((::tpy::add_check<int32_t>(y, 1))); };
+        std::function<int64_t()> f = [y]() mutable -> int64_t { return static_cast<int64_t>((::tpy::add_check<int32_t>(y, 1))); };
         std::cout << "lambda" << " " << f() << "\n" << ::tpy::check_signals;
     }
     ys.push_back(3);

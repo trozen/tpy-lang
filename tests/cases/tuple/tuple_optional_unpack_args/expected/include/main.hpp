@@ -18,7 +18,7 @@ void bump(T& t);
 // def bump_opt(t: T | None) -> None:
 void bump_opt(T* t);
 // def read_first(p: tuple[T | None, T | None]) -> int32:  # tpyc: ok
-int32_t read_first(const std::tuple<const T*, const T*>& p);
+int32_t read_first(const std::tuple<T*, T*>& p);
 // def apply(p: tuple[T | None, T | None]) -> None:  # tpyc: ok
 void apply(const std::tuple<T*, T*>& p);
 // def main() -> None:

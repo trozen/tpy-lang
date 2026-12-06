@@ -35,7 +35,7 @@ struct Wrapper {
     explicit Wrapper(int32_t v);
 
     // def get_val(self) -> int32:
-    int32_t get_val() const;
+    int32_t get_val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -51,7 +51,7 @@ inline Wrapper::Wrapper(int32_t v) : val(v) {}
 
 // def get_val(self) -> int32:
 //     return self.val
-inline int32_t Wrapper::get_val() const {
+inline int32_t Wrapper::get_val() {
     return this->val;
 }
 // def show(item: Printable) -> None:

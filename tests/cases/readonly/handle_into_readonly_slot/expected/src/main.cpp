@@ -7,21 +7,21 @@ namespace tpyapp::main {
 // def n_values(d: dict[str, int32]) -> int32:
 //     # free function: `len` keeps `d` const
 //     return len(d.values())  # tpyc: ok
-int32_t n_values(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t n_values(::tpy::ordered_map<std::string, int32_t>& d) {
     return ::tpy::__len__(::tpy::dict_values(d));
 }
 
 // def has(d: dict[str, int32]) -> bool:
 //     # `in` through a readonly `__contains__` keeps `d` const
 //     return 2 in d.values()  # tpyc: ok
-bool has(const ::tpy::ordered_map<std::string, int32_t>& d) {
+bool has(::tpy::ordered_map<std::string, int32_t>& d) {
     return (::tpy::dict_values(d).contains(2));
 }
 
 // def via_ro(d: dict[str, int32]) -> int32:
 //     # a readonly parameter keeps `d` const
 //     return count_ro(d.values())  # tpyc: ok
-int32_t via_ro(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t via_ro(::tpy::ordered_map<std::string, int32_t>& d) {
     auto __tmp_1 = ::tpy::dict_values(d);
     return ::tpyapp::main::count_ro(__tmp_1);
 }
@@ -29,7 +29,7 @@ int32_t via_ro(const ::tpy::ordered_map<std::string, int32_t>& d) {
 // def twin_len(h: H) -> int32:
 //     # a TPy accessor's handle: `h` stays const too
 //     return len(h.view())  # tpyc: ok
-int32_t twin_len(const H& h) {
+int32_t twin_len(H& h) {
     return ::tpy::__len__(h.view());
 }
 

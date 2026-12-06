@@ -10,15 +10,15 @@ namespace tpyapp::main {
 //     elif isinstance(v, B):
 //         return v.x + 200
 //     return v.x + 300        # v is C; reachable fall-through, needs the extraction
-::tpy::BigInt pick(::tpy::Union<const A*, const B*, const C*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+::tpy::BigInt pick(::tpy::Union<A*, B*, C*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         return ((__v.x) + (::tpy::BigInt(100)));
-    } else if (std::holds_alternative<const B*>(v)) {
-        auto& __v = *std::get<const B*>(v);
+    } else if (std::holds_alternative<B*>(v)) {
+        auto& __v = *std::get<B*>(v);
         return ((__v.x) + (::tpy::BigInt(200)));
     }
-    auto& __v = *std::get<const C*>(v);
+    auto& __v = *std::get<C*>(v);
     return ((__v.x) + (::tpy::BigInt(300)));
 }
 
@@ -27,9 +27,9 @@ namespace tpyapp::main {
 //     print(pick(B(2)))
 //     print(pick(C(3)))
 void main() {
-    std::cout << ::tpyapp::main::pick(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

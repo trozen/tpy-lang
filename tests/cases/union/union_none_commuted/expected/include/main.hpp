@@ -12,9 +12,9 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def check(v: int32 | Cat | None) -> str:
-std::string check(::tpy::Union<std::monostate, const Cat*, const int32_t*> v);
+std::string check(::tpy::Union<std::monostate, Cat*, int32_t*> v);
 // def check_not(v: int32 | Cat | None) -> str:
-std::string check_not(::tpy::Union<std::monostate, const Cat*, const int32_t*> v);
+std::string check_not(::tpy::Union<std::monostate, Cat*, int32_t*> v);
 // def main() -> None:
 void main();
 

@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     print(a.total)
 void main() {
     Acc a = Acc(1);
-    a.__iadd__(Counter(4));
+    a.__iadd__(::tpy::as_mut_lvalue(Counter(4)));
     std::cout << a.total << "\n" << ::tpy::check_signals;
 }
 

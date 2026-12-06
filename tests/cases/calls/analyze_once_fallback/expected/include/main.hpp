@@ -18,7 +18,7 @@ int64_t val(B&& b);
 // @dispatch
 // def kw[T](xs: list[T], v: str) -> str:
 template<typename T>
-std::string kw__list_T__str(const std::vector<::tpy::storage_t<T>>& xs, std::string_view v);
+std::string kw__list_T__str(std::vector<::tpy::storage_t<T>>& xs, std::string_view v);
 // @dispatch
 // def kw[T](xs: list[T], v: T) -> T:
 template<typename T>
@@ -60,7 +60,7 @@ inline B B::take() && {
 // def kw[T](xs: list[T], v: str) -> str:
 //     return "str"
 template<typename T>
-std::string kw__list_T__str(const std::vector<::tpy::storage_t<T>>& xs, std::string_view v) {
+std::string kw__list_T__str(std::vector<::tpy::storage_t<T>>& xs, std::string_view v) {
     return "str";
 }
 // @dispatch

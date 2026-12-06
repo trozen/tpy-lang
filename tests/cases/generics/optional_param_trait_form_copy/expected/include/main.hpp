@@ -43,10 +43,10 @@ struct SendHolder {
 
     // def __init__(self, v: Send[T] | None) -> None:
     SendHolder() = default;
-    explicit SendHolder(::tpy::opt_val_or_cptr_t<T> v);
+    explicit SendHolder(::tpy::opt_val_or_ptr_t<T> v);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.SendHolder";
 };
 
@@ -63,10 +63,10 @@ struct CBox {
 
     // def __init__(self, v: C | None) -> None:
     CBox() = default;
-    explicit CBox(const C* v);
+    explicit CBox(C* v);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.CBox";
 };
 
@@ -88,11 +88,11 @@ inline std::string C::__str__() const {
 
 // def __init__(self, v: C | None) -> None:
 //     self._v = v  # tpyc: warning(/copies C \| None into field/)
-inline CBox::CBox(const C* v) : _v(::tpy::ptr_to_optional(v)) {}
+inline CBox::CBox(C* v) : _v(::tpy::ptr_to_optional(v)) {}
 
 // def show(self) -> None:
 //     print("twin_store", self._v)
-inline void CBox::show() const {
+inline void CBox::show() {
     std::cout << "twin_store" << " " << ::tpy::print_optional_val(this->_v) << "\n" << ::tpy::check_signals;
 }
 
@@ -100,12 +100,12 @@ inline void CBox::show() const {
 //     # The subject: the field holds a copy at a class `T`.
 //     self._v = v  # tpyc: warning(/may copy Send\[T\] \| None into field/)
 template<typename T>
-inline SendHolder<T>::SendHolder(::tpy::opt_val_or_cptr_t<T> v) : _v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline SendHolder<T>::SendHolder(::tpy::opt_val_or_ptr_t<T> v) : _v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def show(self) -> None:
 //     print("send_store", self._v)
 template<typename T>
-inline void SendHolder<T>::show() const {
+inline void SendHolder<T>::show() {
     std::cout << "send_store" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(this->_v) << "\n" << ::tpy::check_signals;
 }
 

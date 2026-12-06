@@ -12,7 +12,7 @@ struct Handler;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def run_handler(h: Handler) -> None:
-void run_handler(const Handler& h);
+void run_handler(Handler& h);
 // def main() -> None:
 void main();
 
@@ -23,7 +23,7 @@ struct Handler {
 
     // def __init__(self, cb: Send[Callable[[int32], None]]) -> None:
     Handler() = default;
-    explicit Handler(std::function<void(int32_t)> cb);
+    explicit Handler(const std::function<void(int32_t)>& cb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Handler";
 };
 
@@ -35,6 +35,6 @@ inline std::ostream& operator<<(std::ostream& os, const Handler& obj) {
 
 // def __init__(self, cb: Send[Callable[[int32], None]]) -> None:
 //     self.cb = cb
-inline Handler::Handler(std::function<void(int32_t)> cb) : cb(cb) {}
+inline Handler::Handler(const std::function<void(int32_t)>& cb) : cb(cb) {}
 void __tpy_init();
 } // namespace tpyapp::main

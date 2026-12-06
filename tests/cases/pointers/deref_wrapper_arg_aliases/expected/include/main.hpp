@@ -38,7 +38,7 @@ void bump_q(Q& q);
 // def show_ro(p: readonly[P]) -> int32:
 int32_t show_ro(const P& p);
 // def n_of(r: R) -> int32:
-int32_t n_of(const R& r);
+int32_t n_of(R& r);
 // def via_param(r: R) -> None:
 void via_param(R& r);
 // def via_optional(r: R | None) -> None:

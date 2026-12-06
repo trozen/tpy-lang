@@ -46,14 +46,14 @@ struct Maker {
     Maker();
 
     // def pair(self, c: Cell) -> tuple[Cell, Cell]:
-    std::tuple<Cell*, Cell*> pair(Cell& c) const;
+    std::tuple<Cell*, Cell*> pair(Cell& c);
 
     // @readonly
     // def declared_pair(self, c: Cell) -> tuple[readonly[Cell], readonly[Cell]]:
     std::tuple<const Cell*, const Cell*> declared_pair(const Cell& c) const;
 
     // def mixed(self, c: Cell) -> tuple[Own[Cell], Cell]:
-    std::tuple<Cell, Cell*> mixed(Cell& c) const;
+    std::tuple<Cell, Cell*> mixed(Cell& c);
 
     // def bump_pair(self, c: Cell) -> tuple[Cell, Cell]:
     std::tuple<Cell*, Cell*> bump_pair(Cell& c);
@@ -78,7 +78,7 @@ inline Maker::Maker() : n(0) {}
 // # self, and stays mutable.
 // def pair(self, c: Cell) -> tuple[Cell, Cell]:
 //     return (c, c)
-inline std::tuple<Cell*, Cell*> Maker::pair(Cell& c) const {
+inline std::tuple<Cell*, Cell*> Maker::pair(Cell& c) {
     return std::tuple<Cell*, Cell*>{&(c), &(c)};
 }
 
@@ -91,7 +91,7 @@ inline std::tuple<const Cell*, const Cell*> Maker::declared_pair(const Cell& c) 
 
 // def mixed(self, c: Cell) -> tuple[Own[Cell], Cell]:
 //     return (Cell(1), c)
-inline std::tuple<Cell, Cell*> Maker::mixed(Cell& c) const {
+inline std::tuple<Cell, Cell*> Maker::mixed(Cell& c) {
     return std::tuple<Cell, Cell*>{Cell(1), &(c)};
 }
 

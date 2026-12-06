@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 void bump_all(std::vector<Counter>& cs);
 // @export
 // def total(cs: list[Counter]) -> int64:  # tpyc: ok
-int64_t total(const std::vector<Counter>& cs);
+int64_t total(std::vector<Counter>& cs);
 
 // @export
 // class Counter:

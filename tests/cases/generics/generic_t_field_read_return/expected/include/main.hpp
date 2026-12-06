@@ -33,7 +33,7 @@ struct Cell {
     ::tpy::val_or_ref_t<T> pick();
 
     // def echo(self, v: T) -> T:
-    ::tpy::val_or_ref_t<T> echo(::tpy::param_val_or_ref_t<T> v) const;
+    ::tpy::val_or_ref_t<T> echo(::tpy::param_val_or_ref_t<T> v);
 
     // def store(self, v: T) -> None:
     void store(::tpy::param_val_or_ref_t<T> v);
@@ -72,7 +72,7 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::pick() {
 // def echo(self, v: T) -> T:
 //     return v
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Cell<T>::echo(::tpy::param_val_or_ref_t<T> v) const {
+inline ::tpy::val_or_ref_t<T> Cell<T>::echo(::tpy::param_val_or_ref_t<T> v) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
 }
 

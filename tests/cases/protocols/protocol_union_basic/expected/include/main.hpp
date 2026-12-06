@@ -12,11 +12,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def describe(items: Sized | Sequence[int]) -> None:
 template<typename T_items>
   requires (::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-void describe(const T_items& items);
+void describe(T_items&& items);
 // def get_value(items: Sized | Sequence[int]) -> int:
 template<typename T_items>
   requires (::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt get_value(const T_items& items);
+::tpy::BigInt get_value(T_items&& items);
 // def main() -> None:
 void main();
 
@@ -27,7 +27,7 @@ void main();
 //         print(len(items))
 template<typename T_items>
   requires (::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-void describe(const T_items& items) {
+void describe(T_items&& items) {
     if constexpr (::tpystd::typing::Sequence<std::remove_cvref_t<T_items>, ::tpy::BigInt>) {
         std::cout << ::tpy::__getitem__(items, 0) << "\n" << ::tpy::check_signals;
     } else if constexpr (::tpystd::typing::Sized<std::remove_cvref_t<T_items>>) {
@@ -42,7 +42,7 @@ void describe(const T_items& items) {
 //     return 0
 template<typename T_items>
   requires (::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt get_value(const T_items& items) {
+::tpy::BigInt get_value(T_items&& items) {
     if constexpr (::tpystd::typing::Sequence<std::remove_cvref_t<T_items>, ::tpy::BigInt>) {
         return ::tpy::__getitem__(items, 0);
     } else if constexpr (::tpystd::typing::Sized<std::remove_cvref_t<T_items>>) {

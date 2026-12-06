@@ -118,10 +118,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -139,7 +139,7 @@ struct User {
     User();
 
     // def poke(self) -> int32:
-    int32_t poke() const;
+    int32_t poke();
     static constexpr std::string_view __tpy_class_name__ = "__main__.User";
 };
 
@@ -264,13 +264,13 @@ inline Guard::~Guard() {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 0;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
 //     return False
-inline bool Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     return false;
 }
 
@@ -287,7 +287,7 @@ inline User::User() {
 // def poke(self) -> int32:
 //     M[1].n += 10  # tpyc: ok
 //     return M[1].n
-inline int32_t User::poke() const {
+inline int32_t User::poke() {
     std::get<1>(M)->n = ::tpy::add_check<int32_t>(std::get<1>(M)->n, 10);
     return std::get<1>(M)->n;
 }

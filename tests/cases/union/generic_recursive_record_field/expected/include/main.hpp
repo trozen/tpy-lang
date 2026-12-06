@@ -13,13 +13,13 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def leaf_count(t: Tree[int32]) -> int32:
-int32_t leaf_count(const Tree<int32_t>& t);
+int32_t leaf_count(Tree<int32_t>& t);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -54,7 +54,7 @@ struct Holder {
     Tree<int32_t>& get();
 
     // def matches(self, other: Tree[int32]) -> bool:
-    bool matches(const Tree<int32_t>& other) const;
+    bool matches(Tree<int32_t>& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -76,7 +76,7 @@ inline Tree<int32_t>& Holder::get() {
 
 // def matches(self, other: Tree[int32]) -> bool:
 //     return leaf_count(self.t) == leaf_count(other)
-inline bool Holder::matches(const Tree<int32_t>& other) const {
+inline bool Holder::matches(Tree<int32_t>& other) {
     return (::tpyapp::main::leaf_count(this->t) == ::tpyapp::main::leaf_count(other));
 }
 void __tpy_init();

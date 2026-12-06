@@ -119,7 +119,7 @@ void block_bind(bool c) {
 
 
 // def iter_list(xs: list[int32]) -> Iterator[int32]:
-__gen_iter_list iter_list(const std::vector<int32_t>& xs) {
+__gen_iter_list iter_list(std::vector<int32_t>& xs) {
     return __gen_iter_list(xs);
 }
 
@@ -496,7 +496,7 @@ void with_first_bound() {
 //     else:
 //         h = iter_list(xs)
 //     print("branch_first_bound", first(h), first(h))
-void branch_first_bound(const std::vector<int32_t>& xs, bool c) {
+void branch_first_bound(std::vector<int32_t>& xs, bool c) {
     std::optional<__gen_iter_list> __slot_1;
     std::optional<__gen_iter_list> __slot_2;
     __gen_iter_list* h;
@@ -514,7 +514,7 @@ void branch_first_bound(const std::vector<int32_t>& xs, bool c) {
 //         # An alias of a deduced frame bound inside a branch.
 //         j = h  # tpyc: ok
 //         print("branch_alias", first(j), first(h))
-void branch_alias(const std::vector<int32_t>& xs, bool c) {
+void branch_alias(std::vector<int32_t>& xs, bool c) {
     auto h = ::tpyapp::main::relay(xs);
     if (c) {
         auto& j = h;
@@ -596,7 +596,7 @@ void __gen_reading_fin::__finally_0() {
 }
 
 // def reading_fin(xs: list[str]) -> Iterator[str]:
-__gen_reading_fin reading_fin(const std::vector<std::string>& xs) {
+__gen_reading_fin reading_fin(std::vector<std::string>& xs) {
     return __gen_reading_fin(xs);
 }
 
@@ -705,7 +705,7 @@ void last_use_try() {
 
 
 // def loop_over_param(xs: list[int32]) -> Iterator[int32]:
-__gen_loop_over_param loop_over_param(const std::vector<int32_t>& xs) {
+__gen_loop_over_param loop_over_param(std::vector<int32_t>& xs) {
     return __gen_loop_over_param(xs);
 }
 
@@ -747,7 +747,7 @@ __coro_await_then_new_name await_then_new_name() {
 
 
 // def ternary_bound(xs: list[int32], ys: list[int32], c: bool) -> Iterator[int32]:
-__gen_ternary_bound ternary_bound(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool c) {
+__gen_ternary_bound ternary_bound(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c) {
     return __gen_ternary_bound(xs, ys, c);
 }
 
@@ -796,19 +796,19 @@ __gen_ternary_bound ternary_bound(const std::vector<int32_t>& xs, const std::vec
 
 
 // async def ternary_bound_async(xs: list[int32], ys: list[int32], c: bool) -> int32:
-__coro_ternary_bound_async ternary_bound_async(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool c) {
+__coro_ternary_bound_async ternary_bound_async(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c) {
     return __coro_ternary_bound_async(xs, ys, c);
 }
 
 
 // def loop_var_over_list(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_loop_var_over_list loop_var_over_list(const std::vector<std::vector<int32_t>>& rows) {
+__gen_loop_var_over_list loop_var_over_list(std::vector<std::vector<int32_t>>& rows) {
     return __gen_loop_var_over_list(rows);
 }
 
 
 // def walrus_bound(xs: list[int32]) -> Iterator[int32]:
-__gen_walrus_bound walrus_bound(const std::vector<int32_t>& xs) {
+__gen_walrus_bound walrus_bound(std::vector<int32_t>& xs) {
     return __gen_walrus_bound(xs);
 }
 
@@ -937,8 +937,8 @@ void main() {
     std::cout << "generic_owner" << " " << Bag<int32_t>(1, 2).count() << "\n" << ::tpy::check_signals;
     ::tpyapp::main::loop_closes_each();
     ::tpyapp::main::with_first_bound();
-    ::tpyapp::main::branch_first_bound({40, 41}, true);
-    ::tpyapp::main::branch_alias({50, 51}, true);
+    ::tpyapp::main::branch_first_bound(::tpy::as_mut_lvalue(std::vector<int32_t>{40, 41}), true);
+    ::tpyapp::main::branch_alias(::tpy::as_mut_lvalue(std::vector<int32_t>{50, 51}), true);
     std::cout << "outer_lift" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::outer_lift())) << "\n" << ::tpy::check_signals;
     std::vector<std::string> order = ::tpy::construct<std::vector<std::string>>(::tpyapp::main::frame_order(true));
     std::cout << "frame_order" << " " << ::tpy::ListPrinter(order) << "\n" << ::tpy::check_signals;
@@ -947,18 +947,18 @@ void main() {
     ::tpyapp::main::last_use_unpack();
     ::tpyapp::main::last_use_try();
     std::cout << "last_use_method" << " " << Holder().last_use() << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_1 = {60, 61};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{60, 61};
     std::cout << "loop_over_param" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::loop_over_param(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "await_then_new_name" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::await_then_new_name())) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_2 = {80, 81};
-    std::vector<int32_t> __tmp_3 = {90};
+    std::vector<int32_t> __tmp_2 = std::vector<int32_t>{80, 81};
+    std::vector<int32_t> __tmp_3 = std::vector<int32_t>{90};
     std::cout << "ternary_bound" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::ternary_bound(__tmp_2, __tmp_3, true))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_4 = {85, 86};
+    std::vector<int32_t> __tmp_4 = std::vector<int32_t>{85, 86};
     std::cout << "walrus_bound" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::walrus_bound(__tmp_4))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_5 = {1, 2};
-    std::vector<int32_t> __tmp_6 = {3};
+    std::vector<int32_t> __tmp_5 = std::vector<int32_t>{1, 2};
+    std::vector<int32_t> __tmp_6 = std::vector<int32_t>{3};
     std::cout << "ternary_bound_async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::ternary_bound_async(__tmp_5, __tmp_6, false))) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<int32_t>> __tmp_7 = {{5, 6}, {7}};
+    std::vector<std::vector<int32_t>> __tmp_7 = std::vector<std::vector<int32_t>>{{5, 6}, {7}};
     std::cout << "loop_var_over_list" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::loop_var_over_list(__tmp_7))) << "\n" << ::tpy::check_signals;
     ::tpy::Adapter<Getter, Val> __tmp_8{Val(5)};
     std::cout << "relay_getter" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::relay_getter(__tmp_8))) << "\n" << ::tpy::check_signals;

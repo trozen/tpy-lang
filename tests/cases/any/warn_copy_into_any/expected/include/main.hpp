@@ -35,7 +35,7 @@ void takes_any(::tpy::Any a);
 // def warn_arg_coerce_not_last_use() -> None:
 void warn_arg_coerce_not_last_use();
 // def returns_any(n: Node) -> Any:
-::tpy::Any returns_any(const Node& n);
+::tpy::Any returns_any(Node& n);
 // def exercise_returns_any() -> None:
 void exercise_returns_any();
 // def warn_list_literal_element() -> None:

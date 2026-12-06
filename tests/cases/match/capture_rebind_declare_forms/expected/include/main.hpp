@@ -12,11 +12,11 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def nested(a: Cat, flag: bool) -> int:
-::tpy::BigInt nested(const Cat& a, bool flag);
+::tpy::BigInt nested(Cat& a, bool flag);
 // def top_level(a: Cat) -> int:
-::tpy::BigInt top_level(const Cat& a);
+::tpy::BigInt top_level(Cat& a);
 // def walrus(a: Cat) -> int:
-::tpy::BigInt walrus(const Cat& a);
+::tpy::BigInt walrus(Cat& a);
 // def main() -> None:
 void main();
 

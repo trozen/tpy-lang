@@ -129,10 +129,10 @@ struct Guard {
     explicit Guard(std::string_view w);
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_lends.Guard";
 };
 
@@ -254,12 +254,12 @@ inline Guard::Guard(std::string_view w) : w(w) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     print("lends exit", self.w)
-inline void Guard::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void Guard::__exit__(std::monostate a, std::monostate b, std::monostate c) {
     std::cout << "lends exit" << " " << this->w << "\n" << ::tpy::check_signals;
 }
 // def name_p(x: Named) -> StrView:

@@ -40,9 +40,9 @@ __coro_amk amk(bool v);
 // async def awaited(v: bool) -> int32:
 __coro_awaited awaited(bool v);
 // async def async_select(a: A, v: bool) -> bool:
-__coro_async_select async_select(const A& a, bool v);
+__coro_async_select async_select(A& a, bool v);
 // def gen_select(a: A, n: int32) -> Iterator[bool]:
-__gen_gen_select gen_select(const A& a, int32_t n);
+__gen_gen_select gen_select(A& a, int32_t n);
 // def while_head() -> int32:
 int32_t while_head();
 // async def amk_prop() -> Own[PropFalse]:
@@ -62,7 +62,7 @@ __coro_or_await_resumed or_await_resumed(Seq a);
 // async def yes() -> bool:
 __coro_yes yes();
 // async def narrowed(x: Num | A, flag: bool) -> int32:
-__coro_narrowed narrowed(::tpy::Union<const A*, const Num*> x, bool flag);
+__coro_narrowed narrowed(::tpy::Union<A*, Num*> x, bool flag);
 // def main() -> None:
 void main();
 
@@ -219,7 +219,7 @@ struct __coro_awaited {
 struct __coro_async_select {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const A& a;
+    A& a;
     bool v;
     ::tpy::frame_slot<A> x;
     std::optional<__coro_amk> __sub_0;
@@ -230,7 +230,7 @@ struct __coro_async_select {
         S_DONE = 2,
     };
 
-    __coro_async_select(const A& a, bool v_)
+    __coro_async_select(A& a, bool v_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a),
@@ -421,7 +421,7 @@ struct __coro_yes {
 struct __coro_narrowed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const A*, const Num*> x;
+    ::tpy::Union<A*, Num*> x;
     bool flag;
     bool __await_ternary_0;
     std::optional<__coro_yes> __sub_0;
@@ -433,7 +433,7 @@ struct __coro_narrowed {
         S_DONE = 3,
     };
 
-    __coro_narrowed(::tpy::Union<const A*, const Num*> x_, bool flag_)
+    __coro_narrowed(::tpy::Union<A*, Num*> x_, bool flag_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_),
@@ -450,7 +450,7 @@ struct __coro_narrowed {
 // def gen_select(a: A, n: int32) -> Iterator[bool]:
 struct __gen_gen_select : public ::tpy::next_iter_mixin<__gen_gen_select, bool> {
     ::tpy::frame_state __state;
-    const A& a;
+    A& a;
     int32_t n;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -463,7 +463,7 @@ struct __gen_gen_select : public ::tpy::next_iter_mixin<__gen_gen_select, bool> 
         S_DONE = 3,
     };
 
-    __gen_gen_select(const A& a, int32_t n_)
+    __gen_gen_select(A& a, int32_t n_)
         : __state(S_INITIAL),
           a(a),
           n(std::move(n_)) {}

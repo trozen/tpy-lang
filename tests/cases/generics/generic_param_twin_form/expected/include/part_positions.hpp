@@ -49,10 +49,10 @@ struct Keeper {
 
     // def __init__(self, x: T, b: Box) -> None:
     Keeper() = default;
-    explicit Keeper(::tpy::param_val_or_cref_t<T> x, ::tpyapp::fixtures::Box& b);
+    explicit Keeper(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
 
     // def method(self, x: T, b: Box) -> T:
-    ::tpy::val_or_ref_t<T> method(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) const;
+    ::tpy::val_or_ref_t<T> method(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Keeper";
 };
 
@@ -213,7 +213,7 @@ __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
 //     b.n = 30
 //     self.x = x  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Keeper<T>::Keeper(::tpy::param_val_or_cref_t<T> x, ::tpyapp::fixtures::Box& b) {
+inline Keeper<T>::Keeper(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 30;
     this->x = ::tpy::param_consume<T>(x);
 }
@@ -222,7 +222,7 @@ inline Keeper<T>::Keeper(::tpy::param_val_or_cref_t<T> x, ::tpyapp::fixtures::Bo
 //     b.n = 31
 //     return x  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Keeper<T>::method(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) const {
+inline ::tpy::val_or_ref_t<T> Keeper<T>::method(::tpy::param_val_or_ref_t<T> x, ::tpyapp::fixtures::Box& b) {
     b.n = 31;
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }

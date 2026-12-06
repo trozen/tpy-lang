@@ -55,21 +55,21 @@ std::vector<C>& pick(std::vector<C>& cs);
 template <::tpystd::typing::Iterable<int32_t> T_it>
 __gen_relay<T_it> relay(T_it&& it);
 // def free(rows: list[list[int]], words: list[str], tagged: list[tuple[int, str]]) -> None:
-void free(const std::vector<std::vector<::tpy::BigInt>>& rows, const std::vector<std::string>& words, const std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged);
+void free(std::vector<std::vector<::tpy::BigInt>>& rows, std::vector<std::string>& words, std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged);
 // def bump_all(grid: list[list[C]]) -> int:
 ::tpy::BigInt bump_all(std::vector<std::vector<C>>& grid);
 // def bump_nested() -> None:
 void bump_nested();
 // def gen(rows: list[list[int]]) -> Iterator[int]:
-__gen_gen gen(const std::vector<std::vector<::tpy::BigInt>>& rows);
+__gen_gen gen(std::vector<std::vector<::tpy::BigInt>>& rows);
 // async def work(rows: list[list[int]]) -> int:
-__coro_work work(const std::vector<std::vector<::tpy::BigInt>>& rows);
+__coro_work work(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def captured() -> None:
 void captured();
 // def captured_places(limit: int) -> None:
 void captured_places(const ::tpy::BigInt& limit);
 // def kept(xs: list[int32]) -> None:
-void kept(const std::vector<int32_t>& xs);
+void kept(std::vector<int32_t>& xs);
 // def genexpr_positions(rows: list[list[int]]) -> None:
 void genexpr_positions(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def widgets(n: int) -> Iterator[Own[W]]:
@@ -83,19 +83,19 @@ __gen_shelves shelves(::tpy::BigInt n);
 // def grow_cs(cs: list[C]) -> bool:
 bool grow_cs(std::vector<C>& cs);
 // def keep(row: list[int]) -> bool:
-bool keep(const std::vector<::tpy::BigInt>& row);
+bool keep(std::vector<::tpy::BigInt>& row);
 // def inner_src(row: list[int]) -> Own[list[int]]:
-std::vector<::tpy::BigInt> inner_src(const std::vector<::tpy::BigInt>& row);
+std::vector<::tpy::BigInt> inner_src(std::vector<::tpy::BigInt>& row);
 // def lc_free(grid: list[list[int]], words: list[str], ps: list[tuple[int, int]],
 //             tagged: list[tuple[int, str]]) -> None:
-void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vector<std::string>& words, const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& ps, const std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged);
+void lc_free(std::vector<std::vector<::tpy::BigInt>>& grid, std::vector<std::string>& words, std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& ps, std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged);
 // def lc_walrus_source() -> None:
 void lc_walrus_source();
 // def lc_holder_names(pairs: list[tuple[int, int]]) -> None:
-void lc_holder_names(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& pairs);
+void lc_holder_names(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& pairs);
 // def lc_sources(pairs: list[tuple[C, int]], ds: list[dict[str, int]],
 //                opts: list[list[C | None]], a: list[list[int]], b: list[int]) -> None:
-void lc_sources(const std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, const std::vector<::tpy::ordered_map<std::string, ::tpy::BigInt>>& ds, const std::vector<std::vector<std::optional<C>>>& opts, const std::vector<std::vector<::tpy::BigInt>>& a, const std::vector<::tpy::BigInt>& b);
+void lc_sources(std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, std::vector<::tpy::ordered_map<std::string, ::tpy::BigInt>>& ds, std::vector<std::vector<std::optional<C>>>& opts, std::vector<std::vector<::tpy::BigInt>>& a, std::vector<::tpy::BigInt>& b);
 // def grow(row: list[int], x: int) -> int:
 ::tpy::BigInt grow(std::vector<::tpy::BigInt>& row, const ::tpy::BigInt& x);
 // def lc_src_temps() -> None:
@@ -129,24 +129,24 @@ void own_positions(const ::tpy::BigInt& k);
 // def own_main() -> None:
 void own_main();
 // def lc_copy(grid: list[list[int]]) -> None:
-void lc_copy(const std::vector<std::vector<::tpy::BigInt>>& grid);
+void lc_copy(std::vector<std::vector<::tpy::BigInt>>& grid);
 // def lc_bump() -> None:
 void lc_bump();
 // def lc_gen(rows: list[list[int]]) -> Iterator[int]:
-__gen_lc_gen lc_gen(const std::vector<std::vector<::tpy::BigInt>>& rows);
+__gen_lc_gen lc_gen(std::vector<std::vector<::tpy::BigInt>>& rows);
 // async def lc_async(rows: list[list[int]]) -> int:
-__coro_lc_async lc_async(const std::vector<std::vector<::tpy::BigInt>>& rows);
+__coro_lc_async lc_async(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def lc_nested() -> None:
 void lc_nested();
 // def lc_try(grid: list[list[int]]) -> None:
-void lc_try(const std::vector<std::vector<::tpy::BigInt>>& grid);
+void lc_try(std::vector<std::vector<::tpy::BigInt>>& grid);
 // def lc_with(grid: list[list[int]]) -> None:
-void lc_with(const std::vector<std::vector<::tpy::BigInt>>& grid);
+void lc_with(std::vector<std::vector<::tpy::BigInt>>& grid);
 // @error_return(Odd)
 // def lc_err(grid: list[list[int]]) -> int:
-std::expected<::tpy::BigInt, Odd> lc_err(const std::vector<std::vector<::tpy::BigInt>>& grid);
+std::expected<::tpy::BigInt, Odd> lc_err(std::vector<std::vector<::tpy::BigInt>>& grid);
 // def lc_match(grid: list[list[int]], k: int) -> None:
-void lc_match(const std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::BigInt& k);
+void lc_match(std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::BigInt& k);
 // def lc_lambda(grid: list[list[int]]) -> None:
 void lc_lambda(std::vector<std::vector<::tpy::BigInt>>& grid);
 // def lc_main() -> None:
@@ -154,16 +154,16 @@ void lc_main();
 // def main() -> None:
 void main();
 // return sum(x for row in self.rows for x in row)  # tpyc: ok
-__genexpr_total_2_frame __genexpr_total_2(const std::vector<std::vector<::tpy::BigInt>>& __src);
+__genexpr_total_2_frame __genexpr_total_2(std::vector<std::vector<::tpy::BigInt>>& __src);
 // return list(x + e for row in self.rows for x in row if x != 2 for e in self.extras)  # tpyc: ok
 template <typename F_self>
-__genexpr_crossed_3_frame<F_self> __genexpr_crossed_3(const std::vector<std::vector<::tpy::BigInt>>& __src, F_self&& self);
+__genexpr_crossed_3_frame<F_self> __genexpr_crossed_3(std::vector<std::vector<::tpy::BigInt>>& __src, F_self&& self);
 // self.total = sum(x for row in rows for x in row)  # tpyc: ok
-__genexpr___init___4_frame __genexpr___init___4(const std::vector<std::vector<::tpy::BigInt>>& __src);
+__genexpr___init___4_frame __genexpr___init___4(std::vector<std::vector<::tpy::BigInt>>& __src);
 // for v in (x + 1 for row in rows for x in row if x > 1):  # tpyc: ok
-__genexpr_gen_11_frame __genexpr_gen_11(const std::vector<std::vector<::tpy::BigInt>>& __src);
+__genexpr_gen_11_frame __genexpr_gen_11(std::vector<std::vector<::tpy::BigInt>>& __src);
 // return sum(x * 2 for row in rows for x in row)  # tpyc: ok
-__genexpr_work_12_frame __genexpr_work_12(const std::vector<std::vector<::tpy::BigInt>>& __src);
+__genexpr_work_12_frame __genexpr_work_12(std::vector<std::vector<::tpy::BigInt>>& __src);
 
 // class C:
 struct C {
@@ -195,13 +195,13 @@ struct Grid {
     Grid();
 
     // def total(self) -> int:
-    ::tpy::BigInt total() const;
+    ::tpy::BigInt total();
 
     // def crossed(self) -> Own[list[int]]:
-    std::vector<::tpy::BigInt> crossed() const;
+    std::vector<::tpy::BigInt> crossed();
 
     // def crossed_list(self) -> Own[list[int]]:
-    std::vector<::tpy::BigInt> crossed_list() const;
+    std::vector<::tpy::BigInt> crossed_list();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
@@ -248,7 +248,7 @@ struct GenCtor {
 
     // def __init__(self, rows: list[list[int]]) -> None:
     GenCtor() = default;
-    explicit GenCtor(const std::vector<std::vector<::tpy::BigInt>>& rows);
+    explicit GenCtor(std::vector<std::vector<::tpy::BigInt>>& rows);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenCtor";
 };
 
@@ -305,7 +305,7 @@ struct OwnRows {
     explicit OwnRows(const ::tpy::BigInt& n);
 
     // def doubled(self) -> Own[list[int]]:
-    std::vector<::tpy::BigInt> doubled() const;
+    std::vector<::tpy::BigInt> doubled();
     static constexpr std::string_view __tpy_class_name__ = "__main__.OwnRows";
 };
 
@@ -339,7 +339,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -364,7 +364,7 @@ inline std::ostream& operator<<(std::ostream& os, const Odd& obj) {
 struct __coro_work {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<::tpy::BigInt>>& rows;
+    std::vector<std::vector<::tpy::BigInt>>& rows;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -373,7 +373,7 @@ struct __coro_work {
         S_DONE = 2,
     };
 
-    __coro_work(const std::vector<std::vector<::tpy::BigInt>>& rows)
+    __coro_work(std::vector<std::vector<::tpy::BigInt>>& rows)
         : __state(S_INITIAL),
           __cancel_pending(false),
           rows(rows) {}
@@ -415,7 +415,7 @@ struct __coro_lc_async_src {
 struct __coro_lc_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<::tpy::BigInt>>& rows;
+    std::vector<std::vector<::tpy::BigInt>>& rows;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -424,7 +424,7 @@ struct __coro_lc_async {
         S_DONE = 2,
     };
 
-    __coro_lc_async(const std::vector<std::vector<::tpy::BigInt>>& rows)
+    __coro_lc_async(std::vector<std::vector<::tpy::BigInt>>& rows)
         : __state(S_INITIAL),
           __cancel_pending(false),
           rows(rows) {}
@@ -694,7 +694,7 @@ struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen, ::tpy::BigIn
 // def lc_gen(rows: list[list[int]]) -> Iterator[int]:
 struct __gen_lc_gen : public ::tpy::next_iter_mixin<__gen_lc_gen, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& rows;
+    std::vector<std::vector<::tpy::BigInt>>& rows;
     ::tpy::frame_slot<std::vector<::tpy::BigInt>> flat;
     ::tpy::BigInt v;
     using __for_src_0_t = decltype(((*flat)));
@@ -708,7 +708,7 @@ struct __gen_lc_gen : public ::tpy::next_iter_mixin<__gen_lc_gen, ::tpy::BigInt>
         S_DONE = 3,
     };
 
-    __gen_lc_gen(const std::vector<std::vector<::tpy::BigInt>>& rows)
+    __gen_lc_gen(std::vector<std::vector<::tpy::BigInt>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -723,7 +723,7 @@ struct __gen_lc_gen : public ::tpy::next_iter_mixin<__gen_lc_gen, ::tpy::BigInt>
 // return sum(x for row in self.rows for x in row)  # tpyc: ok
 struct __genexpr_total_2_frame : public ::tpy::next_iter_mixin<__genexpr_total_2_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -741,7 +741,7 @@ struct __genexpr_total_2_frame : public ::tpy::next_iter_mixin<__genexpr_total_2
         S_DONE = 4,
     };
 
-    __genexpr_total_2_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr_total_2_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -757,7 +757,7 @@ struct __genexpr_total_2_frame : public ::tpy::next_iter_mixin<__genexpr_total_2
 template <typename F_self>
 struct __genexpr_crossed_3_frame : public ::tpy::next_iter_mixin<__genexpr_crossed_3_frame<F_self>, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     F_self self;
     ::tpy::BigInt e;
     ::tpy::BigInt x;
@@ -782,7 +782,7 @@ struct __genexpr_crossed_3_frame : public ::tpy::next_iter_mixin<__genexpr_cross
         S_DONE = 6,
     };
 
-    __genexpr_crossed_3_frame(const std::vector<std::vector<::tpy::BigInt>>& __src, F_self&& self_)
+    __genexpr_crossed_3_frame(std::vector<std::vector<::tpy::BigInt>>& __src, F_self&& self_)
         : __state(S_INITIAL),
           __src(__src),
           self(std::forward<F_self>(self_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -852,14 +852,14 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_crossed_3_frame<F_s
 
 // return list(x + e for row in self.rows for x in row if x != 2 for e in self.extras)  # tpyc: ok
 template <typename F_self>
-__genexpr_crossed_3_frame<F_self> __genexpr_crossed_3(const std::vector<std::vector<::tpy::BigInt>>& __src, F_self&& self) {
+__genexpr_crossed_3_frame<F_self> __genexpr_crossed_3(std::vector<std::vector<::tpy::BigInt>>& __src, F_self&& self) {
     return __genexpr_crossed_3_frame<F_self>(__src, std::forward<F_self>(self));
 }
 
 // self.total = sum(x for row in rows for x in row)  # tpyc: ok
 struct __genexpr___init___4_frame : public ::tpy::next_iter_mixin<__genexpr___init___4_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -877,7 +877,7 @@ struct __genexpr___init___4_frame : public ::tpy::next_iter_mixin<__genexpr___in
         S_DONE = 4,
     };
 
-    __genexpr___init___4_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr___init___4_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -892,7 +892,7 @@ struct __genexpr___init___4_frame : public ::tpy::next_iter_mixin<__genexpr___in
 // for v in (x + 1 for row in rows for x in row if x > 1):  # tpyc: ok
 struct __genexpr_gen_11_frame : public ::tpy::next_iter_mixin<__genexpr_gen_11_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -911,7 +911,7 @@ struct __genexpr_gen_11_frame : public ::tpy::next_iter_mixin<__genexpr_gen_11_f
         S_DONE = 5,
     };
 
-    __genexpr_gen_11_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr_gen_11_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -926,7 +926,7 @@ struct __genexpr_gen_11_frame : public ::tpy::next_iter_mixin<__genexpr_gen_11_f
 // def gen(rows: list[list[int]]) -> Iterator[int]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& rows;
+    std::vector<std::vector<::tpy::BigInt>>& rows;
     ::tpy::BigInt v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::__genexpr_gen_11(rows)))>;
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -941,7 +941,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
         S_DONE = 3,
     };
 
-    __gen_gen(const std::vector<std::vector<::tpy::BigInt>>& rows)
+    __gen_gen(std::vector<std::vector<::tpy::BigInt>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -956,7 +956,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
 // return sum(x * 2 for row in rows for x in row)  # tpyc: ok
 struct __genexpr_work_12_frame : public ::tpy::next_iter_mixin<__genexpr_work_12_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -974,7 +974,7 @@ struct __genexpr_work_12_frame : public ::tpy::next_iter_mixin<__genexpr_work_12
         S_DONE = 4,
     };
 
-    __genexpr_work_12_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr_work_12_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1009,28 +1009,28 @@ inline Grid::Grid()
 // def total(self) -> int:
 //     # method: clause 0 is a field, clause 1 iterates the outer var
 //     return sum(x for row in self.rows for x in row)  # tpyc: ok
-inline ::tpy::BigInt Grid::total() const {
+inline ::tpy::BigInt Grid::total() {
     return ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr_total_2(this->rows));
 }
 
 // def crossed(self) -> Own[list[int]]:
 //     # method: an inner clause iterates a field of the captured `self`
 //     return list(x + e for row in self.rows for x in row if x != 2 for e in self.extras)  # tpyc: ok
-inline std::vector<::tpy::BigInt> Grid::crossed() const {
+inline std::vector<::tpy::BigInt> Grid::crossed() {
     return ::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::__genexpr_crossed_3(this->rows, (*this)));
 }
 
 // def crossed_list(self) -> Own[list[int]]:
 //     # method: a list comprehension whose inner clause iterates a field of `self`
 //     return [x + e for row in self.rows for x in row if x != 2 for e in self.extras]  # tpyc: ok
-inline std::vector<::tpy::BigInt> Grid::crossed_list() const {
+inline std::vector<::tpy::BigInt> Grid::crossed_list() {
     return ({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = this->rows;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             auto& __obj_1 = row;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -1063,7 +1063,7 @@ inline CPtr::CPtr(C* p) : p(p) {}
 //     self.total = 0
 //     # constructor body: a two-clause genexpr
 //     self.total = sum(x for row in rows for x in row)  # tpyc: ok
-inline GenCtor::GenCtor(const std::vector<std::vector<::tpy::BigInt>>& rows) : total(::tpy::BigInt(0)) {
+inline GenCtor::GenCtor(std::vector<std::vector<::tpy::BigInt>>& rows) : total(::tpy::BigInt(0)) {
     this->total = ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr___init___4(rows));
 }
 
@@ -1089,7 +1089,7 @@ inline OwnRows::OwnRows(const ::tpy::BigInt& n) : ns(({
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& c = *__beg_1;
+            auto&& c = *__beg_1;
             __result.push_back(c.n);
         }
     }
@@ -1100,7 +1100,7 @@ inline OwnRows::OwnRows(const ::tpy::BigInt& n) : ns(({
 //     # method
 //     r = [c.n * 2 + len(self.ns) for cs in batches(2) for c in cs]  # tpyc: ok
 //     return r
-inline std::vector<::tpy::BigInt> OwnRows::doubled() const {
+inline std::vector<::tpy::BigInt> OwnRows::doubled() {
     std::vector<::tpy::BigInt> r = ({
         std::vector<::tpy::BigInt> __result;
         auto __obj_0 = ::tpyapp::main::batches(::tpy::BigInt(2));
@@ -1112,7 +1112,7 @@ inline std::vector<::tpy::BigInt> OwnRows::doubled() const {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& c = *__beg_1;
+                auto&& c = *__beg_1;
                 __result.push_back(((((c.n) * (::tpy::BigInt(2)))) + (::tpy::BigInt(::tpy::__len__(this->ns)))));
             }
         }
@@ -1146,7 +1146,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     print("lc exit")
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     std::cout << "lc exit" << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

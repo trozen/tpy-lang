@@ -14,17 +14,17 @@ inline constexpr std::string_view __name__ = "part_generic";
 
 // def generic[K, V](d: dict[K, V], k: K, dflt: V) -> Own[V]:
 template<typename K, typename V>
-::tpy::own_return_t<V> generic(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt);
+::tpy::own_return_t<V> generic(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt);
 // def generic_use(d: dict[str, P], fb: P) -> None:
-void generic_use(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
+void generic_use(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def generic_opt[V](d: dict[str, V | None], k: str, fk: str,
 //                    read: Callable[[V], int32]) -> int32:
 template<typename V>
-int32_t generic_opt(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
+int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
 // def read_int(v: int32) -> int32:
 int32_t read_int(int32_t v);
 // def read_p(p: P) -> int32:
-int32_t read_p(const ::tpyapp::fixtures::P& p);
+int32_t read_p(::tpyapp::fixtures::P& p);
 // def generic_opt_use() -> None:
 void generic_opt_use();
 
@@ -34,7 +34,7 @@ void generic_opt_use();
 // def generic[K, V](d: dict[K, V], k: K, dflt: V) -> Own[V]:
 //     return d.get(k, dflt)  # tpyc: warning(/may copy V into owned storage/)
 template<typename K, typename V>
-::tpy::own_return_t<V> generic(const ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt) {
+::tpy::own_return_t<V> generic(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or_ref_t<V> dflt) {
     return ::tpy::dict_get_default(d, ::tpy::param_pass_last<K>(k), ::tpy::param_pass_last<V>(dflt));
 }
 // # generic body over `V | None` values: the result is the by-value optional,
@@ -55,8 +55,8 @@ template<typename K, typename V>
 //         return -1
 //     return read(m)
 template<typename V>
-int32_t generic_opt(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+int32_t generic_opt(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, std::string_view("q"), dflt);
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;

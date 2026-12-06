@@ -34,7 +34,7 @@ namespace tpyapp::part_plan_reads_kinds {
 
 
 // async def co(s: Src) -> int32:
-__coro_co co(const Src& s) {
+__coro_co co(Src& s) {
     return __coro_co(s);
 }
 
@@ -224,7 +224,7 @@ __coro_aug aug() {
 
 
 // async def drain(xs: list[int32]) -> int32:
-__coro_drain drain(const std::vector<int32_t>& xs) {
+__coro_drain drain(std::vector<int32_t>& xs) {
     return __coro_drain(xs);
 }
 

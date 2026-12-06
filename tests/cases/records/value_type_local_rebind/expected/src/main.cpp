@@ -57,7 +57,7 @@ void free_fn() {
 //             next_focus = coord  # tpyc: ok
 //             break
 //     print("loop", next_focus.column, candidates[1].column)
-void loop_var(const std::vector<Coord>& candidates) {
+void loop_var(std::vector<Coord>& candidates) {
     Coord next_focus = Coord(0, 0);
     auto& __obj_0 = candidates;
     auto __beg_0 = __obj_0.begin();
@@ -77,7 +77,7 @@ void loop_var(const std::vector<Coord>& candidates) {
 //     a = Coord(0, 0)
 //     a = xs[1]  # tpyc: ok
 //     print("subscript", a.column, xs[1].column)
-void subscript(const std::vector<Coord>& xs) {
+void subscript(std::vector<Coord>& xs) {
     Coord a = Coord(0, 0);
     a = ::tpy::__getitem__(xs, 1);
     std::cout << "subscript" << " " << a.column << " " << ::tpy::__getitem__(xs, 1).column << "\n" << ::tpy::check_signals;
@@ -256,8 +256,8 @@ std::expected<int32_t, Err> err_bind(std::string_view s) {
 //         print("err_bind failed")
 void main() {
     ::tpyapp::main::free_fn();
-    ::tpyapp::main::loop_var({Coord(1, 0), Coord(5, 0), Coord(9, 0)});
-    ::tpyapp::main::subscript({Coord(3, 0), Coord(4, 0)});
+    ::tpyapp::main::loop_var(::tpy::as_mut_lvalue(std::vector<Coord>{Coord(1, 0), Coord(5, 0), Coord(9, 0)}));
+    ::tpyapp::main::subscript(::tpy::as_mut_lvalue(std::vector<Coord>{Coord(3, 0), Coord(4, 0)}));
     Coord p = Coord(6, 0);
     ::tpyapp::main::param(p);
     ::tpyapp::main::branch(true);
@@ -266,7 +266,7 @@ void main() {
     ::tpyapp::main::closure();
     Coord spawn = Coord(0, 0);
     ::tpyapp::main::while_body(spawn);
-    Holder holder = Holder({Coord(11, 0), Coord(12, 0)});
+    Holder holder = Holder(::tpy::as_mut_lvalue(std::vector<Coord>{Coord(11, 0), Coord(12, 0)}));
     std::cout << "ctor field" << " " << holder.pos.column << "\n" << ::tpy::check_signals;
     ::tpyapp::main::try_finally(p);
     ::tpyapp::main::match_arm(1, p);

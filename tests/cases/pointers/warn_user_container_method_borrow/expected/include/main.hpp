@@ -32,7 +32,7 @@ struct NumberList {
     void set_label(std::string_view label);
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.NumberList";
 };
 
@@ -44,7 +44,7 @@ inline std::ostream& operator<<(std::ostream& os, const NumberList& obj) {
 
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self._items)
-inline auto NumberList::__iter__() const {
+inline auto NumberList::__iter__() {
     return ::tpy::__iter__(this->_items);
 }
 

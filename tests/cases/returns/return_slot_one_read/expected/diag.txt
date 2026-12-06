@@ -7,7 +7,7 @@ main.py:329: warning: copies A into owned storage (tuple element 1); use copy() 
 main.py:351: warning: copies A into owned storage (tuple element 0); use copy() to make this explicit ('b' is bound to existing storage at line 353)
 main.py:366: warning: copies tuple[A, int32] into owned storage; use copy() to make this explicit
 main.py:448: warning: Own[list[int32]] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
-main.py:463: warning: lambda at line 463 copies the object 'x' refers to when it is created; changes to that object after this are not seen by it (a Python closure sees them)
+main.py:463: warning: lambda at line 463 copies the object 'x' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object)
 main.py:463: warning: copies list[int32] into owned storage; use copy() to make this explicit
 main.py:460: warning: Own[list[int32]] param 'x' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
 main.py:522: warning: copies Sq into owned storage; use copy() to make this explicit

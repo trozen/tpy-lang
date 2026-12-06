@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         case None:
 //             return -1
 //     return 0
-int32_t f(const Point* p) {
+int32_t f(Point* p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1 == nullptr) {
         return -1;

@@ -30,9 +30,9 @@ C take(C&& x);
 // def take_list(xs: Own[list[int32]]) -> Own[list[int32]]:
 std::vector<int32_t> take_list(std::vector<int32_t>&& xs);
 // def give_or(a: C) -> Own[C]:
-C give_or(const C& a);
+C give_or(C& a);
 // def give(a: C, c: bool, log: list[str]) -> Own[C]:
-C give(const C& a, bool c, std::vector<std::string>& log);
+C give(C& a, bool c, std::vector<std::string>& log);
 // def ctor_init(c: bool) -> None:
 void ctor_init(bool c);
 // def local_decl(c: bool) -> None:
@@ -62,9 +62,9 @@ void nested_select_arm(bool c, std::vector<int32_t>& e);
 // def branch_positions(a: C, k: int32) -> None:
 void branch_positions(C& a, int32_t k);
 // def or_positions(a: C) -> None:
-void or_positions(const C& a);
+void or_positions(C& a);
 // async def async_own_sel(a: C, c: bool) -> Own[C]:
-__coro_async_own_sel async_own_sel(const C& a, bool c);
+__coro_async_own_sel async_own_sel(C& a, bool c);
 // def copy_ternary(c: bool) -> None:
 void copy_ternary(bool c);
 // def own_list_arg(c: bool) -> None:
@@ -90,7 +90,7 @@ std::vector<int32_t>& first_list(std::vector<std::vector<int32_t>>& xs);
 //                      xs: list[list[int32]]) -> Callable[[], int32]:
 std::function<int32_t()> escaping_aliases(std::vector<int32_t>& a, std::vector<std::vector<int32_t>>& xs);
 // def escaping_closure(a: list[int32], c: bool) -> Callable[[], int32]:
-std::function<int32_t()> escaping_closure(const std::vector<int32_t>& a, bool c);
+std::function<int32_t()> escaping_closure(std::vector<int32_t>& a, bool c);
 // def loop_body() -> None:
 void loop_body();
 // def comprehension() -> None:
@@ -113,7 +113,7 @@ struct C {
     void bump();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def inc(self) -> int32:
     int32_t inc();
@@ -140,10 +140,10 @@ struct Holder {
     void alias_bump(bool c);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
 
     // def peek(self, other: "Holder", c: bool) -> int32:
-    int32_t peek(const Holder& other, bool c) const;
+    int32_t peek(Holder& other, bool c);
 
     // def meth(self, c: bool, log: list[str]) -> int32:
     int32_t meth(bool c, std::vector<std::string>& log);
@@ -162,7 +162,7 @@ struct Keep {
 
     // def __init__(self, a: C, c: bool, log: list[str]) -> None:
     Keep() = default;
-    explicit Keep(const C& a, bool c, std::vector<std::string>& log);
+    explicit Keep(C& a, bool c, std::vector<std::string>& log);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keep";
 };
 
@@ -178,7 +178,7 @@ struct KeepNames {
 
     // def __init__(self, a: C, b: C, c: bool) -> None:
     KeepNames() = default;
-    explicit KeepNames(const C& a, const C& b, bool c);
+    explicit KeepNames(C& a, C& b, bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KeepNames";
 };
 
@@ -194,7 +194,7 @@ struct KeepElem {
 
     // def __init__(self, rs: list[C], c: bool) -> None:
     KeepElem() = default;
-    explicit KeepElem(const std::vector<C>& rs, bool c);
+    explicit KeepElem(std::vector<C>& rs, bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KeepElem";
 };
 
@@ -207,7 +207,7 @@ inline std::ostream& operator<<(std::ostream& os, const KeepElem& obj) {
 struct __coro_async_own_sel {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const C& a;
+    C& a;
     bool c;
 
     enum : int32_t {
@@ -215,7 +215,7 @@ struct __coro_async_own_sel {
         S_DONE = 1,
     };
 
-    __coro_async_own_sel(const C& a, bool c_)
+    __coro_async_own_sel(C& a, bool c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a),
@@ -298,7 +298,7 @@ inline void C::bump() {
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t C::get() const {
+inline int32_t C::get() {
     return this->n;
 }
 
@@ -335,7 +335,7 @@ inline void Holder::alias_bump(bool c) {
 
 // def total(self) -> int32:
 //     return self.a.n
-inline int32_t Holder::total() const {
+inline int32_t Holder::total() {
     return this->a.n;
 }
 
@@ -343,7 +343,7 @@ inline int32_t Holder::total() const {
 //     # A `self` operand of a non-mutating call keeps readonly inference
 //     # (the method stays const).
 //     return (self if c else other).total()  # tpyc: ok
-inline int32_t Holder::peek(const Holder& other, bool c) const {
+inline int32_t Holder::peek(Holder& other, bool c) {
     return ((c) ? ((*this)) : (other)).total();
 }
 
@@ -366,16 +366,16 @@ inline int32_t Holder::meth(bool c, std::vector<std::string>& log) {
 // def __init__(self, a: C, c: bool, log: list[str]) -> None:
 //     # Constructor member-init: the field stores a copy of the chosen arm.
 //     self.f = a if c else make(log)  # tpyc: warning(/copies C into field/)
-inline Keep::Keep(const C& a, bool c, std::vector<std::string>& log) : f(((c) ? (a) : (::tpyapp::main::make(log)))) {}
+inline Keep::Keep(C& a, bool c, std::vector<std::string>& log) : f(((c) ? (a) : (::tpyapp::main::make(log)))) {}
 
 // def __init__(self, a: C, b: C, c: bool) -> None:
 //     # Member-init from two names: the field stores a copy either way.
 //     self.f = a if c else b  # tpyc: warning(/copies C into field/)
-inline KeepNames::KeepNames(const C& a, const C& b, bool c) : f(((c) ? (a) : (b))) {}
+inline KeepNames::KeepNames(C& a, C& b, bool c) : f(((c) ? (a) : (b))) {}
 
 // def __init__(self, rs: list[C], c: bool) -> None:
 //     # An element arm stores a copy too, and says so.
 //     self.f = rs[0] if c else C(9)  # tpyc: warning(/copies C into field/)
-inline KeepElem::KeepElem(const std::vector<C>& rs, bool c) : f(((c) ? (::tpy::__getitem__(rs, 0)) : (C(9)))) {}
+inline KeepElem::KeepElem(std::vector<C>& rs, bool c) : f(((c) ? (::tpy::__getitem__(rs, 0)) : (C(9)))) {}
 void __tpy_init();
 } // namespace tpyapp::main

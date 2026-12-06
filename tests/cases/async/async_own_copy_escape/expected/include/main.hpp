@@ -28,7 +28,7 @@ struct C {
     // def __init__(self) -> None:
     C();
 
-    __coro_C_snapshot snapshot() const;
+    __coro_C_snapshot snapshot();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 struct __coro_C_snapshot {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const C& __self;
+    C& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -50,7 +50,7 @@ struct __coro_C_snapshot {
         S_DONE = 2,
     };
 
-    __coro_C_snapshot(const C& __self)
+    __coro_C_snapshot(C& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -63,7 +63,7 @@ struct __coro_C_snapshot {
     }
 };
 
-inline __coro_C_snapshot C::snapshot() const {
+inline __coro_C_snapshot C::snapshot() {
     return __coro_C_snapshot(*this);
 }
 

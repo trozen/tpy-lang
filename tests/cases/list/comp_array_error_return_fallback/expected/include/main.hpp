@@ -52,7 +52,7 @@ struct Gauge {
 
     // @error_return(MyErr)
     // def scaled(self, k: int32) -> int32:
-    std::expected<int32_t, MyErr> scaled(int32_t k) const;
+    std::expected<int32_t, MyErr> scaled(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gauge";
 };
 
@@ -84,7 +84,7 @@ inline std::expected<int32_t, MyErr> Gauge::val() const {
 //     if self.raw < 0:
 //         raise MyErr()
 //     return self.raw * k
-inline std::expected<int32_t, MyErr> Gauge::scaled(int32_t k) const {
+inline std::expected<int32_t, MyErr> Gauge::scaled(int32_t k) {
     if ((this->raw < 0)) {
         return ::tpy::make_unexpected(MyErr{});
     }

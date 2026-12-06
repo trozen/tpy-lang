@@ -22,7 +22,7 @@ void from_list() {
 //     t[1].val = 42
 //     print(h.pair[1].val)
 void from_field() {
-    Holder h = Holder(Box(7));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(7)));
     auto&& t = h.pair;
     std::get<1>(t).val = 42;
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;

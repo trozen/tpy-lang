@@ -56,7 +56,7 @@ struct Inner {
 
     // def __init__(self, pet: Dog | Cat) -> None:
     Inner() = default;
-    explicit Inner(::tpy::Union<const Cat*, const Dog*> pet);
+    explicit Inner(::tpy::Union<Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
 };
 
@@ -72,14 +72,14 @@ struct Zoo {
 
     // def __init__(self, inner: Inner) -> None:
     Zoo() = default;
-    explicit Zoo(const Inner& inner);
+    explicit Zoo(Inner& inner);
 
     // @readonly
     // def get_pet_name(self) -> str:
     std::string get_pet_name() const;
 
     // def get_pet_name_auto(self) -> str:
-    std::string get_pet_name_auto() const;
+    std::string get_pet_name_auto();
 
     // def rename_pet(self, new_name: str) -> None:
     void rename_pet(std::string_view new_name);
@@ -102,11 +102,11 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def __init__(self, pet: Dog | Cat) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
-inline Inner::Inner(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
+inline Inner::Inner(::tpy::Union<Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner
-inline Zoo::Zoo(const Inner& inner) : inner(inner) {}
+inline Zoo::Zoo(Inner& inner) : inner(inner) {}
 
 // @readonly
 // def get_pet_name(self) -> str:
@@ -137,14 +137,14 @@ inline std::string Zoo::get_pet_name() const {
 //     elif isinstance(p, Cat):
 //         return p.name
 //     return ""
-inline std::string Zoo::get_pet_name_auto() const {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(this->inner.pet);
-    if (std::holds_alternative<const Dog*>(p)) {
-        auto& __p = *std::get<const Dog*>(p);
+inline std::string Zoo::get_pet_name_auto() {
+    ::tpy::Union<Cat*, Dog*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(this->inner.pet);
+    if (std::holds_alternative<Dog*>(p)) {
+        auto& __p = *std::get<Dog*>(p);
         return __p.name;
     } else {
         if (true) {
-            auto& __p = *std::get<const Cat*>(p);
+            auto& __p = *std::get<Cat*>(p);
             return __p.name;
         }
     }

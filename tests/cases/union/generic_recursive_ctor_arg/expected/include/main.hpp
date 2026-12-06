@@ -13,13 +13,13 @@ struct Summary;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def count_leaves(t: Tree[int32]) -> int32:
-int32_t count_leaves(const Tree<int32_t>& t);
+int32_t count_leaves(Tree<int32_t>& t);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -48,7 +48,7 @@ struct Summary {
 
     // def __init__(self, t: Tree[int32]) -> None:
     Summary() = default;
-    explicit Summary(const Tree<int32_t>& t);
+    explicit Summary(Tree<int32_t>& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summary";
 };
 
@@ -60,6 +60,6 @@ inline std::ostream& operator<<(std::ostream& os, const Summary& obj) {
 
 // def __init__(self, t: Tree[int32]) -> None:
 //     self.n = count_leaves(t)
-inline Summary::Summary(const Tree<int32_t>& t) : n(::tpyapp::main::count_leaves(t)) {}
+inline Summary::Summary(Tree<int32_t>& t) : n(::tpyapp::main::count_leaves(t)) {}
 void __tpy_init();
 } // namespace tpyapp::main

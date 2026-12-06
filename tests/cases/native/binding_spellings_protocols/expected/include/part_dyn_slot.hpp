@@ -42,17 +42,17 @@ int32_t ro_twin_dyn(const DynCounts& p);
 // def wrap_bind(p: DynCounts) -> int32:
 int32_t wrap_bind(DynCounts& p);
 // def wrap_ro_bind(p: DynCounts) -> int32:
-int32_t wrap_ro_bind(const DynCounts& p);
+int32_t wrap_ro_bind(DynCounts& p);
 // def wrap_pure_bind(p: DynCounts) -> int32:
-int32_t wrap_pure_bind(const DynCounts& p);
+int32_t wrap_pure_bind(DynCounts& p);
 // def wrap_ro_twin(p: DynCounts) -> int32:
-int32_t wrap_ro_twin(const DynCounts& p);
+int32_t wrap_ro_twin(DynCounts& p);
 // def items(xs: CountRows) -> Iterator[int32]:
-__gen_items items(const CountRows& xs);
+__gen_items items(CountRows& xs);
 // def loop_ro_bind(xs: CountRows) -> Iterator[int32]:
-__gen_loop_ro_bind loop_ro_bind(const CountRows& xs);
+__gen_loop_ro_bind loop_ro_bind(CountRows& xs);
 // def loop_ro_twin(xs: CountRows) -> Iterator[int32]:
-__gen_loop_ro_twin loop_ro_twin(const CountRows& xs);
+__gen_loop_ro_twin loop_ro_twin(CountRows& xs);
 // def main() -> None:
 void main();
 
@@ -105,7 +105,7 @@ namespace tpyapp::part_dyn_slot {
 // def items(xs: CountRows) -> Iterator[int32]:
 struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
     ::tpy::frame_state __state;
-    const CountRows& xs;
+    CountRows& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -119,7 +119,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_items(const CountRows& xs)
+    __gen_items(CountRows& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -134,7 +134,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 // def loop_ro_bind(xs: CountRows) -> Iterator[int32]:
 struct __gen_loop_ro_bind : public ::tpy::next_iter_mixin<__gen_loop_ro_bind, int32_t> {
     ::tpy::frame_state __state;
-    const CountRows& xs;
+    CountRows& xs;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -148,7 +148,7 @@ struct __gen_loop_ro_bind : public ::tpy::next_iter_mixin<__gen_loop_ro_bind, in
         S_DONE = 4,
     };
 
-    __gen_loop_ro_bind(const CountRows& xs)
+    __gen_loop_ro_bind(CountRows& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -163,7 +163,7 @@ struct __gen_loop_ro_bind : public ::tpy::next_iter_mixin<__gen_loop_ro_bind, in
 // def loop_ro_twin(xs: CountRows) -> Iterator[int32]:
 struct __gen_loop_ro_twin : public ::tpy::next_iter_mixin<__gen_loop_ro_twin, int32_t> {
     ::tpy::frame_state __state;
-    const CountRows& xs;
+    CountRows& xs;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -177,7 +177,7 @@ struct __gen_loop_ro_twin : public ::tpy::next_iter_mixin<__gen_loop_ro_twin, in
         S_DONE = 4,
     };
 
-    __gen_loop_ro_twin(const CountRows& xs)
+    __gen_loop_ro_twin(CountRows& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

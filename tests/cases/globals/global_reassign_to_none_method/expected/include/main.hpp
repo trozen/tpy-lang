@@ -39,10 +39,10 @@ struct Registry {
     Registry() = default;
 
     // def install(self, h: Ptr[Holder], v: int) -> None:
-    void install(Holder* h, const ::tpy::BigInt& v) const;
+    void install(Holder* h, const ::tpy::BigInt& v);
 
     // def clear(self) -> None:
-    void clear() const;
+    void clear();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Registry";
 };
 
@@ -60,7 +60,7 @@ inline Holder::Holder(const ::tpy::BigInt& n) : n(n) {}
 //     global _ptr_g, _opt_int_g
 //     _ptr_g = h
 //     _opt_int_g = v
-inline void Registry::install(Holder* h, const ::tpy::BigInt& v) const {
+inline void Registry::install(Holder* h, const ::tpy::BigInt& v) {
     _ptr_g = h;
     _opt_int_g = v;
 }
@@ -69,7 +69,7 @@ inline void Registry::install(Holder* h, const ::tpy::BigInt& v) const {
 //     global _ptr_g, _opt_int_g
 //     _ptr_g = None
 //     _opt_int_g = None
-inline void Registry::clear() const {
+inline void Registry::clear() {
     _ptr_g = nullptr;
     _opt_int_g = std::nullopt;
 }

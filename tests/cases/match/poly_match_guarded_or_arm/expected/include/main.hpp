@@ -33,7 +33,7 @@ struct Hamster;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def size_of(p: Pet, flag: bool) -> str:
-std::string size_of(const Pet& p, bool flag);
+std::string size_of(Pet& p, bool flag);
 // def main() -> None:
 void main();
 

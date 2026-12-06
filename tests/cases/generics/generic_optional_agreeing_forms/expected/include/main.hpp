@@ -61,7 +61,7 @@ struct Sq {
     explicit Sq(int32_t n);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sq";
 };
 
@@ -112,7 +112,7 @@ inline Sq::Sq(int32_t n) : n(n) {}
 
 // def area(self) -> int32:
 //     return self.n * self.n
-inline int32_t Sq::area() const {
+inline int32_t Sq::area() {
     return (::tpy::mul_check<int32_t>(this->n, this->n));
 }
 

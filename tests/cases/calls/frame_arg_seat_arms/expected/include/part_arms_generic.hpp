@@ -379,7 +379,7 @@ int32_t consume_b(T_g&& g) {
     for (;;) {
         auto __r_2 = __itr_1.__next__();
         if (!__r_2.has_value()) break;
-        const auto& b = ::tpy::unwrap_ref(*__r_2);
+        auto&& b = ::tpy::unwrap_ref(*__r_2);
         total = ::tpy::add_check<int32_t>(total, b.n);
     }
     return (::tpy::sub_check<int32_t>((::tpy::add_check<int32_t>(total, ::tpy::__len__(junk))), 10));
@@ -402,7 +402,7 @@ int32_t drain(T_g&& g) {
     for (;;) {
         auto __r_2 = __itr_1.__next__();
         if (!__r_2.has_value()) break;
-        const auto& v = ::tpy::unwrap_ref(*__r_2);
+        auto&& v = ::tpy::unwrap_ref(*__r_2);
         total = ::tpy::add_check<int32_t>(total, v.n);
     }
     return (::tpy::sub_check<int32_t>((::tpy::add_check<int32_t>(total, ::tpy::__len__(junk))), 10));

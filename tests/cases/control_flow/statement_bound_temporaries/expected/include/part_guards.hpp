@@ -22,9 +22,9 @@ struct __gen_one;
 struct __gen_captured_gen;
 
 // def pair_gen(a: A, r: A) -> Iterator[int32]:
-__gen_pair_gen pair_gen(const A& a, A& r);
+__gen_pair_gen pair_gen(A& a, A& r);
 // def one(a: A) -> Iterator[int32]:
-__gen_one one(const A& a);
+__gen_one one(A& a);
 // def pick_c(cs: list[C], r: A) -> list[C]:
 std::vector<C>& pick_c(std::vector<C>& cs, A& r);
 // def bump(p: P) -> P:
@@ -34,9 +34,9 @@ std::vector<C>& pick_c(std::vector<C>& cs, A& r);
 // def conditions(q: int32, base: int32) -> None:
 void conditions(int32_t q, int32_t base);
 // def captured(p: P) -> None:
-void captured(const ::tpyapp::fixtures::P& p);
+void captured(::tpyapp::fixtures::P& p);
 // def captured_gen(p: P) -> Iterator[int32]:
-__gen_captured_gen captured_gen(const ::tpyapp::fixtures::P& p);
+__gen_captured_gen captured_gen(::tpyapp::fixtures::P& p);
 // def false_guard(flag: bool) -> None:
 void false_guard(bool flag);
 // def wide(flag: bool) -> None:
@@ -83,7 +83,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 // def pair_gen(a: A, r: A) -> Iterator[int32]:
 struct __gen_pair_gen : public ::tpy::next_iter_mixin<__gen_pair_gen, int32_t> {
     ::tpy::frame_state __state;
-    const A& a;
+    A& a;
     A& r;
 
     enum : int32_t {
@@ -93,7 +93,7 @@ struct __gen_pair_gen : public ::tpy::next_iter_mixin<__gen_pair_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_pair_gen(const A& a, A& r)
+    __gen_pair_gen(A& a, A& r)
         : __state(S_INITIAL),
           a(a),
           r(r) {}
@@ -109,7 +109,7 @@ struct __gen_pair_gen : public ::tpy::next_iter_mixin<__gen_pair_gen, int32_t> {
 // def one(a: A) -> Iterator[int32]:
 struct __gen_one : public ::tpy::next_iter_mixin<__gen_one, int32_t> {
     ::tpy::frame_state __state;
-    const A& a;
+    A& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -117,7 +117,7 @@ struct __gen_one : public ::tpy::next_iter_mixin<__gen_one, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_one(const A& a)
+    __gen_one(A& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -132,7 +132,7 @@ struct __gen_one : public ::tpy::next_iter_mixin<__gen_one, int32_t> {
 // def captured_gen(p: P) -> Iterator[int32]:
 struct __gen_captured_gen : public ::tpy::next_iter_mixin<__gen_captured_gen, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpyapp::fixtures::P& p;
+    ::tpyapp::fixtures::P& p;
     int32_t v;
     ::tpy::frame_slot<A> __head_arg_0;
 
@@ -144,7 +144,7 @@ struct __gen_captured_gen : public ::tpy::next_iter_mixin<__gen_captured_gen, in
         S_DONE = 4,
     };
 
-    __gen_captured_gen(const ::tpyapp::fixtures::P& p)
+    __gen_captured_gen(::tpyapp::fixtures::P& p)
         : __state(S_INITIAL),
           p(p) {}
 

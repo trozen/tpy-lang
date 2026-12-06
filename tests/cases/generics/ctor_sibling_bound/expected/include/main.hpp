@@ -27,7 +27,7 @@ struct IntGet {
     IntGet() = default;
 
     // def get(self) -> int:
-    ::tpy::BigInt get() const;
+    ::tpy::BigInt get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntGet";
 };
 
@@ -46,7 +46,7 @@ struct Pair {
 
     // def __init__(self, r: R, t: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<R> r, ::tpy::param_val_or_cref_t<T> t);
+    explicit Pair(::tpy::param_val_or_ref_t<R> r, ::tpy::param_val_or_ref_t<T> t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -59,7 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<R, T>& obj) {
 
 // def get(self) -> int:
 //     return 7
-inline ::tpy::BigInt IntGet::get() const {
+inline ::tpy::BigInt IntGet::get() {
     return ::tpy::BigInt(7);
 }
 
@@ -67,7 +67,7 @@ inline ::tpy::BigInt IntGet::get() const {
 //     self.r = r
 //     self.t = t
 template<typename R, Getter<R> T>
-inline Pair<R, T>::Pair(::tpy::param_val_or_cref_t<R> r, ::tpy::param_val_or_cref_t<T> t)
+inline Pair<R, T>::Pair(::tpy::param_val_or_ref_t<R> r, ::tpy::param_val_or_ref_t<T> t)
     : r(::tpy::param_consume<R>(r)),
       t(::tpy::param_consume<T>(t)) {}
 

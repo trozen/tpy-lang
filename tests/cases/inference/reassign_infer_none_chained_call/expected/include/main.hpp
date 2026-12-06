@@ -38,7 +38,7 @@ struct Factory {
     Factory() = default;
 
     // def create(self) -> Own[Product]:
-    Product create() const;
+    Product create();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Factory";
 };
 
@@ -54,7 +54,7 @@ inline Product::Product(int32_t value) : value(value) {}
 
 // def create(self) -> Own[Product]:
 //     return Product(int32(9))
-inline Product Factory::create() const {
+inline Product Factory::create() {
     return Product(9);
 }
 void __tpy_init();

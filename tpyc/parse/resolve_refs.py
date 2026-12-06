@@ -25,7 +25,7 @@ import heapq
 from typing import TYPE_CHECKING
 
 from ..typesys import (
-    TpyType, NominalType, ReadonlyType, UnionType, VOID, TypeParamKind,
+    TpyType, NominalType, ReadonlyType, OwnType, AutoOwnType, UnionType, VOID, TypeParamKind,
     TypeAliasInfo,
     BIGINT, FLOAT, STR,
 )
@@ -521,15 +521,14 @@ def resolve_refs(module: TpyModule) -> None:
             with resolver.hole_position(_RETURN):
                 msig.return_type = _resolve_return_type(msig.return_type, scope)
             if msig.self_annotation is not None:
-                # Only a readonly one is kept, for registration to refuse
-                # (`refuse_readonly_self_requirement`): the others are the
+                # Only a readonly, `Own` or `auto_own` one is kept, for
+                # registration to refuse (`refuse_readonly_self_requirement`,
+                # `refuse_writing_readonly_dunder`): the others are the
                 # receiver every requirement takes.
                 with resolver.hole_position(_PARAMETER):
                     resolved = _annotation(msig.self_annotation, scope)
-                msig.self_annotation_loc = (
-                    getattr(msig.self_annotation, "loc", None) or protocol.loc)
                 msig.self_annotation = (resolved if isinstance(
-                    resolved, ReadonlyType) else None)
+                    resolved, (ReadonlyType, OwnType, AutoOwnType)) else None)
 
     # Top-level TpyVarDecls
     for stmt in module.top_level_stmts:

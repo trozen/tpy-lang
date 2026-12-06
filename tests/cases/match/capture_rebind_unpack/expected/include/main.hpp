@@ -12,7 +12,7 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def unpack_rebind(a: Cat) -> int:
-::tpy::BigInt unpack_rebind(const Cat& a);
+::tpy::BigInt unpack_rebind(Cat& a);
 // def main():
 void main();
 

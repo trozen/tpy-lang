@@ -41,8 +41,8 @@ main::slice_source@349:0: covered (storage: no_proof_required), summary: known
 main::add_nine@357:0: uncovered (unsupported owned-leaf expression type), summary: opaque (unsupported owned-leaf expression type)
 main::generic_touch@361:0: uncovered (generic body)
 main::keep_isinstance@366:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
-main::pure_len@375:0: covered (storage: no_proof_required), summary: known
-main::keep_pure@379:0: covered (storage: no_proof_required), summary: known
+main::pure_len@375:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+main::keep_pure@379:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::keep_generic_prod@385:0: uncovered (unsupported parameter type)
 main::hash_display@423:0: uncovered (container source needs a place), summary: opaque (container source needs a place)
 main::dict_key@431:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)

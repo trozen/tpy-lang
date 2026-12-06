@@ -41,9 +41,9 @@ struct __coro_seated_co;
 // def pick(h: Holder) -> Holder:
 Holder& pick(Holder& h);
 // def use_gen(b: Box) -> Iterator[int32]:
-__gen_use_gen use_gen(const Box& b);
+__gen_use_gen use_gen(Box& b);
 // def walk(h: Holder) -> Iterator[int32]:
-__gen_walk walk(const Holder& h);
+__gen_walk walk(Holder& h);
 // def drain(g: Iterator[int32]) -> int32:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 int32_t drain(T_g&& g);
@@ -52,21 +52,21 @@ __coro_tick tick();
 // def gen_ref(s: Src) -> Iterator[Src]:
 __gen_gen_ref gen_ref(Src& s);
 // def gen_str(s: Src) -> Iterator[str]:
-__gen_gen_str gen_str(const Src& s);
+__gen_gen_str gen_str(Src& s);
 // def gen_pairs(s: Src) -> Iterator[tuple[int32, Src]]:
 __gen_gen_pairs gen_pairs(Src& s);
 // def gen_twins(s: Src) -> Iterator[tuple[Src, Src]]:
 __gen_gen_twins gen_twins(Src& s);
 // def mk_tup(s: Src) -> tuple[int32, Own[Box]]:
-std::tuple<int32_t, Box> mk_tup(const Src& s);
+std::tuple<int32_t, Box> mk_tup(Src& s);
 // def mk_own(s: Src) -> Own[Box]:
-Box mk_own(const Src& s);
+Box mk_own(Src& s);
 // async def co_n(n: int32) -> int32:
 __coro_co_n co_n(int32_t n);
 // async def co_s(s: str) -> str:
 __coro_co_s co_s(std::string_view s);
 // async def co_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
-__coro_co_mixed co_mixed(std::tuple<Src, const Src*> p);
+__coro_co_mixed co_mixed(std::tuple<Src, Src*> p);
 // async def copies() -> None:
 __coro_copies copies();
 // async def strs() -> None:
@@ -145,7 +145,7 @@ struct Plain {
 
     // def __init__(self, s: Src) -> None:
     Plain() = default;
-    explicit Plain(const Src& s);
+    explicit Plain(Src& s);
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_leaves.Plain";
 };
 
@@ -234,7 +234,7 @@ struct __coro_co_s {
 struct __coro_co_mixed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::tuple<Src, const Src*> p;
+    std::tuple<Src, Src*> p;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -243,7 +243,7 @@ struct __coro_co_mixed {
         S_DONE = 2,
     };
 
-    __coro_co_mixed(std::tuple<Src, const Src*>&& p_)
+    __coro_co_mixed(std::tuple<Src, Src*>&& p_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           p(std::move(p_)) {}
@@ -424,7 +424,7 @@ struct __coro_seated_co {
 // def use_gen(b: Box) -> Iterator[int32]:
 struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Box& b;
+    Box& b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -432,7 +432,7 @@ struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_use_gen(const Box& b)
+    __gen_use_gen(Box& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -447,7 +447,7 @@ struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
 // def walk(h: Holder) -> Iterator[int32]:
 struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& h;
+    Holder& h;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -456,7 +456,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk(const Holder& h)
+    __gen_walk(Holder& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -529,7 +529,7 @@ struct __coro_copies {
 // def gen_str(s: Src) -> Iterator[str]:
 struct __gen_gen_str : public ::tpy::next_iter_mixin<__gen_gen_str, std::string> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -537,7 +537,7 @@ struct __gen_gen_str : public ::tpy::next_iter_mixin<__gen_gen_str, std::string>
         S_DONE = 2,
     };
 
-    __gen_gen_str(const Src& s)
+    __gen_gen_str(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -671,7 +671,7 @@ inline Holder::Holder(int32_t n) : box(Box(n)) {}
 
 // def __init__(self, s: Src) -> None:
 //     self.n = s.n
-inline Plain::Plain(const Src& s) : n(s.n) {}
+inline Plain::Plain(Src& s) : n(s.n) {}
 // def drain(g: Iterator[int32]) -> int32:
 //     total = 0
 //     for v in g:

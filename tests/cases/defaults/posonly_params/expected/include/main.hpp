@@ -24,7 +24,7 @@ struct Calc {
     Calc() = default;
 
     // def scale(self, a: int32, /, k: int32 = 2) -> int32:
-    int32_t scale(int32_t a, int32_t k = 2) const;
+    int32_t scale(int32_t a, int32_t k = 2);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Calc";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Calc& obj) {
 
 // def scale(self, a: int32, /, k: int32 = 2) -> int32:
 //     return a * k
-inline int32_t Calc::scale(int32_t a, int32_t k) const {
+inline int32_t Calc::scale(int32_t a, int32_t k) {
     return (::tpy::mul_check<int32_t>(a, k));
 }
 void __tpy_init();

@@ -12,11 +12,11 @@ namespace tpyapp::main {
 //     return int32(0)
 int32_t describe(::tpy::Union<A, B>&& u) {
     if (std::holds_alternative<A>(u)) {
-        const auto& __u = std::get<A>(u);
+        auto& __u = std::get<A>(u);
         return __u.x;
     }
     if (true) {
-        const auto& __u = std::get<B>(u);
+        auto& __u = std::get<B>(u);
         return __u.y;
     }
 }
@@ -38,14 +38,14 @@ int32_t describe(::tpy::Union<A, B>&& u) {
 //     if isinstance(u, B):
 //         return u.y
 //     return int32(0)
-int32_t borrow_union(::tpy::Union<const A*, const B*> u) {
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+int32_t borrow_union(::tpy::Union<A*, B*> u) {
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         return __u.x;
     }
-    auto& __u = *std::get<const B*>(u);
+    auto& __u = *std::get<B*>(u);
     if (true) {
-        auto& __u = *std::get<const B*>(u);
+        auto& __u = *std::get<B*>(u);
         return __u.y;
     }
 }
@@ -55,7 +55,7 @@ int32_t borrow_union(::tpy::Union<const A*, const B*> u) {
 //     # slot needs to_ptr_variant; the bare value-variant doesn't convert.
 //     return borrow_union(u)
 int32_t forward_to_borrow(::tpy::Union<A, B>&& u) {
-    return ::tpyapp::main::borrow_union(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u));
+    return ::tpyapp::main::borrow_union(::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u));
 }
 
 // def test_body_isinstance_narrowing() -> None:

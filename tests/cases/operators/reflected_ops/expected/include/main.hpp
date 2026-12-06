@@ -61,9 +61,9 @@ struct Flags {
     explicit Flags(int32_t bits);
 
     // def __ror__(self, other: int32) -> Own[Flags]:
-    Flags __ror__(int32_t other) const;
+    Flags __ror__(int32_t other);
 
-    friend Flags operator|(int32_t other, const Flags& rhs) {
+    friend Flags operator|(int32_t other, Flags& rhs) {
         return rhs.__ror__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Flags";
@@ -97,7 +97,7 @@ inline Flags::Flags(int32_t bits) : bits(bits) {}
 
 // def __ror__(self, other: int32) -> Own[Flags]:
 //     return Flags(other | self.bits)
-inline Flags Flags::__ror__(int32_t other) const {
+inline Flags Flags::__ror__(int32_t other) {
     return Flags((static_cast<int32_t>(other | this->bits)));
 }
 void __tpy_init();

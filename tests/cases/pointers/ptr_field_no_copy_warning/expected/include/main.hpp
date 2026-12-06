@@ -38,7 +38,7 @@ struct Holder {
 
     // def __init__(self, a: A) -> None:
     Holder() = default;
-    explicit Holder(const A& a);
+    explicit Holder(A& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -54,6 +54,6 @@ inline A::A(int32_t v) : v(v) {}
 
 // def __init__(self, a: A) -> None:
 //     self._a = a  # tpyc: ok
-inline Holder::Holder(const A& a) : _a(&a) {}
+inline Holder::Holder(A& a) : _a(&a) {}
 void __tpy_init();
 } // namespace tpyapp::main

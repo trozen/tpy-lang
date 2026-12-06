@@ -13,13 +13,13 @@ using ::tpyapp::fixtures::grow;
 inline constexpr std::string_view __name__ = "part_kinds";
 
 // def kinds(s: set[int32], a: Array[int32, 3], xs: list[int32]) -> None:  # tpyc: mir(covered)
-void kinds(const ::tpy::ordered_set<int32_t>& s, const std::array<int32_t, 3>& a, const std::vector<int32_t>& xs);
+void kinds(::tpy::ordered_set<int32_t>& s, std::array<int32_t, 3>& a, std::vector<int32_t>& xs);
 // def span_hazard(xs: list[int32], big: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void span_hazard(std::vector<int32_t>& xs, bool big);
 // def formatted(xs: list[int32]) -> None:  # tpyc: mir(covered)
-void formatted(const std::vector<int32_t>& xs);
+void formatted(std::vector<int32_t>& xs);
 // def repr_plain(xs: list[int32]) -> None:  # tpyc: mir(covered)
-void repr_plain(const std::vector<int32_t>& xs);
+void repr_plain(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 

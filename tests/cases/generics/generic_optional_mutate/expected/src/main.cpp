@@ -28,7 +28,7 @@ namespace tpyapp::main {
 //     if dp2 is not None:
 //         print(dp2.x, dp2.y)
 void main() {
-    Container<Point> c = Container<Point>(Point(1, 2));
+    Container<Point> c = Container<Point>(::tpy::as_mut_lvalue(Point(1, 2)));
     Point* p = c.get();
     if ((p != nullptr)) {
         std::cout << p->x << " " << p->y << "\n" << ::tpy::check_signals;

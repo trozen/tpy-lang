@@ -30,19 +30,19 @@ struct __coro_unpack_target;
 struct __coro_tasks_keep_nothing;
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s);
+__coro_view view(Src& s);
 // def count(acc: list[int32], s: StrView) -> None:
 void count(std::vector<int32_t>& acc, std::string_view s);
 // async def wrap(s: Src) -> Own[W]:
-__coro_wrap wrap(const Src& s);
+__coro_wrap wrap(Src& s);
 // async def total(s: Src) -> int32:
-__coro_total total(const Src& s);
+__coro_total total(Src& s);
 // def tasks(s: Src) -> Iterator[Own[Task[int32]]]:
-__gen_tasks tasks(const Src& s);
+__gen_tasks tasks(Src& s);
 // async def co_n(n: int32) -> int32:
 __coro_co_n co_n(int32_t n);
 // def tasks_n(s: Src) -> Iterator[Own[Task[int32]]]:
-__gen_tasks_n tasks_n(const Src& s);
+__gen_tasks_n tasks_n(Src& s);
 // async def callees() -> None:
 __coro_callees callees();
 // async def loop_target() -> None:
@@ -109,7 +109,7 @@ inline std::ostream& operator<<(std::ostream& os, const Keeps& obj) {
 struct __coro_view {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -118,7 +118,7 @@ struct __coro_view {
         S_DONE = 2,
     };
 
-    __coro_view(const Src& s)
+    __coro_view(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -135,7 +135,7 @@ struct __coro_view {
 struct __coro_wrap {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -144,7 +144,7 @@ struct __coro_wrap {
         S_DONE = 2,
     };
 
-    __coro_wrap(const Src& s)
+    __coro_wrap(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -161,7 +161,7 @@ struct __coro_wrap {
 struct __coro_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -170,7 +170,7 @@ struct __coro_total {
         S_DONE = 2,
     };
 
-    __coro_total(const Src& s)
+    __coro_total(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -287,7 +287,7 @@ struct __coro_unpack_target {
 // def tasks(s: Src) -> Iterator[Own[Task[int32]]]:
 struct __gen_tasks : public ::tpy::next_iter_mixin<__gen_tasks, ::tpystd::asyncio::_executor::Task<int32_t>> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -295,7 +295,7 @@ struct __gen_tasks : public ::tpy::next_iter_mixin<__gen_tasks, ::tpystd::asynci
         S_DONE = 2,
     };
 
-    __gen_tasks(const Src& s)
+    __gen_tasks(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -346,7 +346,7 @@ struct __coro_loop_target {
 // def tasks_n(s: Src) -> Iterator[Own[Task[int32]]]:
 struct __gen_tasks_n : public ::tpy::next_iter_mixin<__gen_tasks_n, ::tpystd::asyncio::_executor::Task<int32_t>> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -354,7 +354,7 @@ struct __gen_tasks_n : public ::tpy::next_iter_mixin<__gen_tasks_n, ::tpystd::as
         S_DONE = 2,
     };
 
-    __gen_tasks_n(const Src& s)
+    __gen_tasks_n(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 

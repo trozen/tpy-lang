@@ -28,6 +28,7 @@ struct Shadow : ::Flag {
 
     Shadow() = default;
 
+    // @readonly
     // def is_on(self) -> bool:
     bool is_on() const;
     static constexpr std::string_view __tpy_class_name__ = "part_resolved.Shadow";
@@ -98,7 +99,9 @@ inline std::ostream& operator<<(std::ostream& os, const Counted& obj) {
 }
 
 
-// # its own `is_on`, the C++ name `Flag.__bool__` is bound to
+// # its own `is_on`, the C++ name `Flag.__bool__` is bound to; declared
+// # readonly so a box's const truth test can call it
+// @readonly
 // def is_on(self) -> bool:
 //     return True
 inline bool Shadow::is_on() const {

@@ -26,38 +26,38 @@ struct __coro_async_rows;
 struct __gen_Holder_items;
 
 // def inner(tag: str, xs: list[int32]) -> Iterator[int32]:
-__gen_inner inner(std::string_view tag, const std::vector<int32_t>& xs);
+__gen_inner inner(std::string_view tag, std::vector<int32_t>& xs);
 // def rows_outer(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_rows_outer rows_outer(const std::vector<std::vector<int32_t>>& rows);
+__gen_rows_outer rows_outer(std::vector<std::vector<int32_t>>& rows);
 // def global_outer() -> Iterator[int32]:
 __gen_global_outer global_outer();
 // def rebound_outer(c: bool) -> Iterator[int32]:
 __gen_rebound_outer rebound_outer(bool c);
 // def break_outer(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_break_outer break_outer(const std::vector<std::vector<int32_t>>& rows);
+__gen_break_outer break_outer(std::vector<std::vector<int32_t>>& rows);
 // def return_outer(xs: list[int32]) -> Iterator[int32]:
-__gen_return_outer return_outer(const std::vector<int32_t>& xs);
+__gen_return_outer return_outer(std::vector<int32_t>& xs);
 // def exc_outer(xs: list[int32]) -> Iterator[int32]:
-__gen_exc_outer exc_outer(const std::vector<int32_t>& xs);
+__gen_exc_outer exc_outer(std::vector<int32_t>& xs);
 // async def async_rows(rows: list[list[int32]]) -> int32:
-__coro_async_rows async_rows(const std::vector<std::vector<int32_t>>& rows);
+__coro_async_rows async_rows(std::vector<std::vector<int32_t>>& rows);
 // def first_of(tag: str, g: Iterator[int32]) -> None:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 void first_of(std::string_view tag, T_g&& g);
 // def abandon_loopvar(rows: list[list[int32]]) -> None:
-void abandon_loopvar(const std::vector<std::vector<int32_t>>& rows);
+void abandon_loopvar(std::vector<std::vector<int32_t>>& rows);
 // def abandon_global() -> None:
 void abandon_global();
 // def abandon_rebound() -> None:
 void abandon_rebound();
 // def abandon_break(rows: list[list[int32]]) -> None:
-void abandon_break(const std::vector<std::vector<int32_t>>& rows);
+void abandon_break(std::vector<std::vector<int32_t>>& rows);
 // def abandon_return(xs: list[int32]) -> None:
-void abandon_return(const std::vector<int32_t>& xs);
+void abandon_return(std::vector<int32_t>& xs);
 // def abandon_exc(xs: list[int32]) -> None:
-void abandon_exc(const std::vector<int32_t>& xs);
+void abandon_exc(std::vector<int32_t>& xs);
 // def abandon_method(h: Holder) -> None:
-void abandon_method(const Holder& h);
+void abandon_method(Holder& h);
 // def main() -> None:
 void main();
 
@@ -69,7 +69,7 @@ struct Holder {
     // def __init__(self) -> None:
     Holder();
 
-    __gen_Holder_items items() const;
+    __gen_Holder_items items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -82,7 +82,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 struct __gen_inner : public ::tpy::next_iter_mixin<__gen_inner, int32_t> {
     ::tpy::frame_state __state;
     std::string tag;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -97,7 +97,7 @@ struct __gen_inner : public ::tpy::next_iter_mixin<__gen_inner, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_inner(std::string_view tag_, const std::vector<int32_t>& xs)
+    __gen_inner(std::string_view tag_, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           tag(std::string(tag_)),
           xs(xs) {}
@@ -130,7 +130,7 @@ struct __gen_inner : public ::tpy::next_iter_mixin<__gen_inner, int32_t> {
 struct __coro_async_rows {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     int32_t total;
     int32_t v;
     using __for_src_0_t = decltype((rows));
@@ -158,7 +158,7 @@ struct __coro_async_rows {
         S_DONE = 7,
     };
 
-    __coro_async_rows(const std::vector<std::vector<int32_t>>& rows)
+    __coro_async_rows(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           __cancel_pending(false),
           rows(rows) {}
@@ -189,7 +189,7 @@ struct __coro_async_rows {
 // def rows_outer(rows: list[list[int32]]) -> Iterator[int32]:
 struct __gen_rows_outer : public ::tpy::next_iter_mixin<__gen_rows_outer, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     int32_t v;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -208,7 +208,7 @@ struct __gen_rows_outer : public ::tpy::next_iter_mixin<__gen_rows_outer, int32_
         S_DONE = 5,
     };
 
-    __gen_rows_outer(const std::vector<std::vector<int32_t>>& rows)
+    __gen_rows_outer(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -282,7 +282,7 @@ struct __gen_rebound_outer : public ::tpy::next_iter_mixin<__gen_rebound_outer, 
 // def break_outer(rows: list[list[int32]]) -> Iterator[int32]:
 struct __gen_break_outer : public ::tpy::next_iter_mixin<__gen_break_outer, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     int32_t v;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -303,7 +303,7 @@ struct __gen_break_outer : public ::tpy::next_iter_mixin<__gen_break_outer, int3
         S_DONE = 6,
     };
 
-    __gen_break_outer(const std::vector<std::vector<int32_t>>& rows)
+    __gen_break_outer(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -333,7 +333,7 @@ struct __gen_break_outer : public ::tpy::next_iter_mixin<__gen_break_outer, int3
 // def return_outer(xs: list[int32]) -> Iterator[int32]:
 struct __gen_return_outer : public ::tpy::next_iter_mixin<__gen_return_outer, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::inner("return", xs)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -349,7 +349,7 @@ struct __gen_return_outer : public ::tpy::next_iter_mixin<__gen_return_outer, in
         S_DONE = 6,
     };
 
-    __gen_return_outer(const std::vector<int32_t>& xs)
+    __gen_return_outer(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -381,7 +381,7 @@ struct __gen_return_outer : public ::tpy::next_iter_mixin<__gen_return_outer, in
 // def exc_outer(xs: list[int32]) -> Iterator[int32]:
 struct __gen_exc_outer : public ::tpy::next_iter_mixin<__gen_exc_outer, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::inner("exc", xs)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -398,7 +398,7 @@ struct __gen_exc_outer : public ::tpy::next_iter_mixin<__gen_exc_outer, int32_t>
         S_DONE = 7,
     };
 
-    __gen_exc_outer(const std::vector<int32_t>& xs)
+    __gen_exc_outer(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -428,7 +428,7 @@ struct __gen_exc_outer : public ::tpy::next_iter_mixin<__gen_exc_outer, int32_t>
 // def items(self) -> Iterator[int32]:
 struct __gen_Holder_items : public ::tpy::next_iter_mixin<__gen_Holder_items, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
+    Holder& __self;
     int32_t v;
     using __for_src_0_t = decltype((__self.rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -447,7 +447,7 @@ struct __gen_Holder_items : public ::tpy::next_iter_mixin<__gen_Holder_items, in
         S_DONE = 5,
     };
 
-    __gen_Holder_items(const Holder& __self)
+    __gen_Holder_items(Holder& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -459,7 +459,7 @@ struct __gen_Holder_items : public ::tpy::next_iter_mixin<__gen_Holder_items, in
     }
 };
 
-inline __gen_Holder_items Holder::items() const {
+inline __gen_Holder_items Holder::items() {
     return __gen_Holder_items(*this);
 }
 

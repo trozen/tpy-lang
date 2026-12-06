@@ -28,10 +28,10 @@ struct Box {
     explicit Box(::tpy::BytesView payload, std::string_view label);
 
     // def m_text(self) -> str:          # method, owned return
-    std::string m_text() const;
+    std::string m_text();
 
     // def m_name(self) -> StrView:      # method, borrow of the stable field
-    std::string_view m_name() const;
+    std::string_view m_name();
 
     // @property
     // def text(self) -> str:            # property, owned return
@@ -66,13 +66,13 @@ inline Box::Box(::tpy::BytesView payload, std::string_view label)
 
 // def m_text(self) -> str:          # method, owned return
 //     return self.payload.decode()
-inline std::string Box::m_text() const {
+inline std::string Box::m_text() {
     return ::tpy::bytes_decode(this->payload);
 }
 
 // def m_name(self) -> StrView:      # method, borrow of the stable field
 //     return self.label
-inline std::string_view Box::m_name() const {
+inline std::string_view Box::m_name() {
     return this->label;
 }
 

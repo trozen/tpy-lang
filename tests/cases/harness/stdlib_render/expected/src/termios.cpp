@@ -55,7 +55,7 @@ TermAttributes tcgetattr(int64_t fd) {
 //         attributes._cc)
 //     if err != 0:
 //         raise error(_message(err))
-void tcsetattr(int64_t fd, int32_t when, const TermAttributes& attributes) {
+void tcsetattr(int64_t fd, int32_t when, TermAttributes& attributes) {
     ::tpystd::termios::_check_fd(fd);
     int32_t err = ::tpy::stdlib::termios::tcsetattr_raw(fd, when, attributes._iflag, attributes._oflag, attributes._cflag, attributes._lflag, attributes._ispeed, attributes._ospeed, attributes._cc);
     if ((err != 0)) {

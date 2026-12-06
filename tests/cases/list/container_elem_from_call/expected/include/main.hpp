@@ -41,10 +41,10 @@ struct Maker {
     explicit Maker(std::string_view tag, int32_t n);
 
     // def row(self, n: int32) -> Own[list[str]]:
-    std::vector<std::string> row(int32_t n) const;
+    std::vector<std::string> row(int32_t n);
 
     // def built(self) -> int32:
-    int32_t built() const;
+    int32_t built();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -100,7 +100,7 @@ inline Maker::Maker(std::string_view tag, int32_t n)
 //     out: list[str] = []
 //     out.append(self.tag)
 //     return out
-inline std::vector<std::string> Maker::row(int32_t n) const {
+inline std::vector<std::string> Maker::row(int32_t n) {
     std::vector<std::string> out = std::vector<std::string>{};
     std::string __tmp_1{this->tag};
     out.push_back(std::move(__tmp_1));
@@ -112,7 +112,7 @@ inline std::vector<std::string> Maker::row(int32_t n) const {
 //     rs = [self.row(i) for i in [1, 2]]  # tpyc: ok
 //     rs[0].append("m")
 //     return len(rs[0])
-inline int32_t Maker::built() const {
+inline int32_t Maker::built() {
     std::vector<std::vector<std::string>> rs = ({
         std::vector<std::vector<std::string>> __result;
         auto __obj_0 = {1, 2};

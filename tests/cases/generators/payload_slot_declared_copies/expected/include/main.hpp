@@ -32,17 +32,17 @@ std::tuple<A, A*> make_mixed(int32_t n, A& b);
 // def mk(p: A) -> tuple[A, int32]:
 std::tuple<A*, int32_t> mk(A& p);
 // def param_lit(p: A) -> Iterator[Own[tuple[A, int32]]]:
-__gen_param_lit param_lit(const A& p);
+__gen_param_lit param_lit(A& p);
 // def borrowed_name(p: A) -> Iterator[Own[tuple[A, int32]]]:
 __gen_borrowed_name borrowed_name(A& p);
 // def lending_call(p: A) -> Iterator[Own[tuple[A, int32]]]:
 __gen_lending_call lending_call(A& p);
 // def element(ts: list[tuple[A, int32]]) -> Iterator[Own[tuple[A, int32]]]:
-__gen_element element(const std::vector<std::tuple<A, int32_t>>& ts);
+__gen_element element(std::vector<std::tuple<A, int32_t>>& ts);
 // def field(h: H) -> Iterator[Own[tuple[A, int32]]]:
-__gen_field field(const H& h);
+__gen_field field(H& h);
 // def live(a: A) -> Iterator[Own[tuple[A, int32]]]:
-__gen_live live(const A& a);
+__gen_live live(A& a);
 // def borrow_calls(h: Holds) -> Iterator[Own[A]]:
 __gen_borrow_calls borrow_calls(Holds& h);
 // def genexpr_rebind(v: A) -> None:
@@ -128,7 +128,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holds& obj) {
 // def param_lit(p: A) -> Iterator[Own[tuple[A, int32]]]:
 struct __gen_param_lit : public ::tpy::next_iter_mixin<__gen_param_lit, std::tuple<A, int32_t>> {
     ::tpy::frame_state __state;
-    const A& p;
+    A& p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -136,7 +136,7 @@ struct __gen_param_lit : public ::tpy::next_iter_mixin<__gen_param_lit, std::tup
         S_DONE = 2,
     };
 
-    __gen_param_lit(const A& p)
+    __gen_param_lit(A& p)
         : __state(S_INITIAL),
           p(p) {}
 
@@ -198,7 +198,7 @@ struct __gen_lending_call : public ::tpy::next_iter_mixin<__gen_lending_call, st
 // def element(ts: list[tuple[A, int32]]) -> Iterator[Own[tuple[A, int32]]]:
 struct __gen_element : public ::tpy::next_iter_mixin<__gen_element, std::tuple<A, int32_t>> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<A, int32_t>>& ts;
+    std::vector<std::tuple<A, int32_t>>& ts;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -206,7 +206,7 @@ struct __gen_element : public ::tpy::next_iter_mixin<__gen_element, std::tuple<A
         S_DONE = 2,
     };
 
-    __gen_element(const std::vector<std::tuple<A, int32_t>>& ts)
+    __gen_element(std::vector<std::tuple<A, int32_t>>& ts)
         : __state(S_INITIAL),
           ts(ts) {}
 
@@ -221,7 +221,7 @@ struct __gen_element : public ::tpy::next_iter_mixin<__gen_element, std::tuple<A
 // def field(h: H) -> Iterator[Own[tuple[A, int32]]]:
 struct __gen_field : public ::tpy::next_iter_mixin<__gen_field, std::tuple<A, int32_t>> {
     ::tpy::frame_state __state;
-    const H& h;
+    H& h;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -229,7 +229,7 @@ struct __gen_field : public ::tpy::next_iter_mixin<__gen_field, std::tuple<A, in
         S_DONE = 2,
     };
 
-    __gen_field(const H& h)
+    __gen_field(H& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -244,7 +244,7 @@ struct __gen_field : public ::tpy::next_iter_mixin<__gen_field, std::tuple<A, in
 // def live(a: A) -> Iterator[Own[tuple[A, int32]]]:
 struct __gen_live : public ::tpy::next_iter_mixin<__gen_live, std::tuple<A, int32_t>> {
     ::tpy::frame_state __state;
-    const A& a;
+    A& a;
     ::tpy::frame_slot<std::tuple<A, int32_t>> u;
 
     enum : int32_t {
@@ -253,7 +253,7 @@ struct __gen_live : public ::tpy::next_iter_mixin<__gen_live, std::tuple<A, int3
         S_DONE = 2,
     };
 
-    __gen_live(const A& a)
+    __gen_live(A& a)
         : __state(S_INITIAL),
           a(a) {}
 

@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //             # `v` binds the subject; a copy here would not compile.
 //             return v.n
 //     return -1
-int32_t pick(const Leaf* x) {
+int32_t pick(Leaf* x) {
     auto& __match_subject_1 = x;
     if (__match_subject_1 == nullptr) {
         return 0;

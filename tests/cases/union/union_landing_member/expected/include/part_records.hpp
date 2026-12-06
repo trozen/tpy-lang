@@ -32,11 +32,11 @@ void local_chain();
 // def arg_chain() -> None:
 void arg_chain();
 // def dominant(u: A | B | AB) -> None:
-void dominant(::tpy::Union<const A*, const AB*, const B*> u);
+void dominant(::tpy::Union<A*, AB*, B*> u);
 // def operators(x: Base | Mid) -> None:
-void operators(::tpy::Union<const Base*, const Mid*> x);
+void operators(::tpy::Union<Base*, Mid*> x);
 // def stores(flag: bool, c2: Cat) -> None:
-void stores(bool flag, const Cat& c2);
+void stores(bool flag, Cat& c2);
 // def needle() -> None:
 void needle();
 // def main() -> None:
@@ -123,10 +123,10 @@ struct Pen {
 
     // def __init__(self, u: Cat | Dog) -> None:
     Pen() = default;
-    explicit Pen(::tpy::Union<const Cat*, const Dog*> u);
+    explicit Pen(::tpy::Union<Cat*, Dog*> u);
 
     // def has_cat(self) -> bool:
-    bool has_cat() const;
+    bool has_cat();
     static constexpr std::string_view __tpy_class_name__ = "part_records.Pen";
 };
 
@@ -145,7 +145,7 @@ struct Acc {
     ::tpy::BigInt __add__(::tpy::Union<const Base*, const Mid*> other) const;
 
     // def __iadd__(self, other: Base | Mid) -> "Acc":
-    Acc& __iadd__(::tpy::Union<const Base*, const Mid*> other);
+    Acc& __iadd__(::tpy::Union<Base*, Mid*> other);
 
     friend ::tpy::BigInt operator+(const Acc& lhs, ::tpy::Union<const Base*, const Mid*> other) {
         return lhs.__add__(other);
@@ -288,14 +288,14 @@ inline Dog::Dog(const ::tpy::BigInt& y) : y(y) {}
 
 // def __init__(self, u: Cat | Dog) -> None:
 //     self.u = copy(u)
-inline Pen::Pen(::tpy::Union<const Cat*, const Dog*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::part_records::Cat, ::tpyapp::part_records::Dog>, ::tpy::uc::deref_all>(u)) {}
+inline Pen::Pen(::tpy::Union<Cat*, Dog*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::part_records::Cat, ::tpyapp::part_records::Dog>, ::tpy::uc::deref_all>(u)) {}
 
 // def has_cat(self) -> bool:
 //     u = self.u
 //     return isinstance(u, Cat)
-inline bool Pen::has_cat() const {
-    ::tpy::Union<const Cat*, const Dog*> u = ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_records::Cat*, const ::tpyapp::part_records::Dog*>, ::tpy::uc::ref_all>(this->u);
-    return std::holds_alternative<const Cat*>(u);
+inline bool Pen::has_cat() {
+    ::tpy::Union<Cat*, Dog*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_records::Cat*, ::tpyapp::part_records::Dog*>, ::tpy::uc::ref_all>(this->u);
+    return std::holds_alternative<Cat*>(u);
 }
 
 // def __init__(self) -> None:
@@ -319,8 +319,8 @@ inline ::tpy::BigInt Acc::__add__(::tpy::Union<const Base*, const Mid*> other) c
 // def __iadd__(self, other: Base | Mid) -> "Acc":
 //     print("records-iadd", isinstance(other, Mid))
 //     return self
-inline Acc& Acc::__iadd__(::tpy::Union<const Base*, const Mid*> other) {
-    std::cout << "records-iadd" << " " << ::tpy::print_bool(std::holds_alternative<const Mid*>(other)) << "\n" << ::tpy::check_signals;
+inline Acc& Acc::__iadd__(::tpy::Union<Base*, Mid*> other) {
+    std::cout << "records-iadd" << " " << ::tpy::print_bool(std::holds_alternative<Mid*>(other)) << "\n" << ::tpy::check_signals;
     return (*this);
 }
 

@@ -12,7 +12,7 @@ int32_t read_int(int32_t v) {
 
 // def read_p(p: P) -> int32:
 //     return p.n
-int32_t read_p(const P& p) {
+int32_t read_p(P& p) {
     return p.n;
 }
 

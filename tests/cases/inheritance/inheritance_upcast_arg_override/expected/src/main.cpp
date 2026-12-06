@@ -10,7 +10,7 @@ std::function<std::string(Child&)> G;
 
 // def describe(a: Animal) -> str:
 //     return a.speak()
-std::string describe(const Animal& a) {
+std::string describe(Animal& a) {
     return a.speak();
 }
 
@@ -27,13 +27,13 @@ std::string describe_ptr(Animal* a) {
 
 // def f(b: Base) -> str:
 //     return b.name()
-std::string f(const Base& b) {
+std::string f(Base& b) {
     return b.name();
 }
 
 // def f2(b: Base, k: int) -> str:
 //     return b.name()
-std::string f2(const Base& b, const ::tpy::BigInt& k) {
+std::string f2(Base& b, const ::tpy::BigInt& k) {
     return b.name();
 }
 

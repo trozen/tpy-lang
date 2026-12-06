@@ -22,11 +22,11 @@ struct Box {
 
     // def __init__(self, v: T):
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     // @classmethod
     // def of(cls, v: T) -> Own[Self]:
-    static Box<::tpy::class_arg_t<T>> of(::tpy::param_val_or_ref_t<T> v);
+    static Box<T> of(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -40,14 +40,14 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def __init__(self, v: T):
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @classmethod
 // def of(cls, v: T) -> Own[Self]:
 //     return cls(v)
 template<typename T>
-inline Box<::tpy::class_arg_t<T>> Box<T>::of(::tpy::param_val_or_ref_t<T> v) {
-    return Box<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v));
+inline Box<T> Box<T>::of(::tpy::param_val_or_ref_t<T> v) {
+    return Box<T>(::tpy::param_pass_last<T>(v));
 }
 
 void __tpy_init();

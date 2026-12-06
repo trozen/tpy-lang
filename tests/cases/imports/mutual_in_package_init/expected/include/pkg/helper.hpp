@@ -26,7 +26,7 @@ struct Boosted {
     explicit Boosted(int32_t v);
 
     // def boost(self) -> int32:
-    int32_t boost() const;
+    int32_t boost();
     static constexpr std::string_view __tpy_class_name__ = "pkg.helper.Boosted";
 };
 

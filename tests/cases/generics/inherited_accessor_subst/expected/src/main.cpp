@@ -45,7 +45,7 @@ __gen_bump_gen bump_gen(Holder<int32_t, std::vector<Rec>>& h) {
 //         print("frame:", n)
 //     print("owner:", g._v[0].x, g._v[1].x)
 void main() {
-    Sub h = Sub(5, Rec(7));
+    Sub h = Sub(5, ::tpy::as_mut_lvalue(Rec(7)));
     std::cout << h.key() << "\n" << ::tpy::check_signals;
     h.set_key(6);
     std::cout << h.key() << "\n" << ::tpy::check_signals;
@@ -55,9 +55,9 @@ void main() {
     if ((r != nullptr)) {
         std::cout << r->x << "\n" << ::tpy::check_signals;
     }
-    Holder<int32_t, Rec> d = Holder<int32_t, Rec>(1, Rec(9));
+    Holder<int32_t, Rec> d = Holder<int32_t, Rec>(1, ::tpy::as_mut_lvalue(Rec(9)));
     std::cout << d.val().x << "\n" << ::tpy::check_signals;
-    Holder<int32_t, std::vector<Rec>> g = Holder<int32_t, std::vector<Rec>>(1, {Rec(1), Rec(2)});
+    Holder<int32_t, std::vector<Rec>> g = Holder<int32_t, std::vector<Rec>>(1, ::tpy::as_mut_lvalue(std::vector<Rec>{Rec(1), Rec(2)}));
     ::tpyapp::main::bump_all(g);
     std::cout << "sync:" << " " << ::tpy::__getitem__(g._v, 0).x << " " << ::tpy::__getitem__(g._v, 1).x << "\n" << ::tpy::check_signals;
     {

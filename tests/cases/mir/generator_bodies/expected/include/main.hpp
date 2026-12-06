@@ -51,7 +51,7 @@ __gen_gen_owned gen_owned(std::string_view s);
 // async def not_async(n: int32) -> int32:  # tpyc: mir(uncovered /^async body$/)
 __coro_not_async not_async(int32_t n);
 // def not_for(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(incomplete /^suspension: loan of caller storage held across a suspension$/)
-__gen_not_for not_for(const std::vector<int32_t>& xs);
+__gen_not_for not_for(std::vector<int32_t>& xs);
 // def not_try(n: int32) -> Iterator[int32]:  # tpyc: mir(uncovered /^try across a suspension$/)
 __gen_not_try not_try(int32_t n);
 // def main() -> None:
@@ -318,7 +318,7 @@ struct __gen_gen_owned : public ::tpy::next_iter_mixin<__gen_gen_owned, std::str
 // def not_for(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(incomplete /^suspension: loan of caller storage held across a suspension$/)
 struct __gen_not_for : public ::tpy::next_iter_mixin<__gen_not_for, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -331,7 +331,7 @@ struct __gen_not_for : public ::tpy::next_iter_mixin<__gen_not_for, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_not_for(const std::vector<int32_t>& xs)
+    __gen_not_for(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

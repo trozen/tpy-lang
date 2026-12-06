@@ -41,21 +41,21 @@ __gen_own_pairs own_pairs();
 // def hooked_pairs() -> Iterator[tuple[Own[Hooked], int]]:
 __gen_hooked_pairs hooked_pairs();
 // def hidden_opt_local(o: Optional[int32], xs: list[int32]) -> None:
-void hidden_opt_local(std::optional<int32_t> o, const std::vector<int32_t>& xs);
+void hidden_opt_local(std::optional<int32_t> o, std::vector<int32_t>& xs);
 // def hidden_opt_param(v: Optional[int32], xs: list[int32]) -> None:
-void hidden_opt_param(std::optional<int32_t> v, const std::vector<int32_t>& xs);
+void hidden_opt_param(std::optional<int32_t> v, std::vector<int32_t>& xs);
 // def hidden_opt_capture(o: OptN, xs: list[int32]) -> None:
-void hidden_opt_capture(const OptN& o, const std::vector<int32_t>& xs);
+void hidden_opt_capture(OptN& o, std::vector<int32_t>& xs);
 // def param_inverse(v: int32, xs: list[int32]) -> None:
-void param_inverse(int32_t v, const std::vector<int32_t>& xs);
+void param_inverse(int32_t v, std::vector<int32_t>& xs);
 // def self_shadow(xs: list[int32]) -> None:
 void self_shadow(std::vector<int32_t>& xs);
 // def imported(xs: list[int32]) -> None:
-void imported(const std::vector<int32_t>& xs);
+void imported(std::vector<int32_t>& xs);
 // def nested(rows: list[list[int32]]) -> None:
 void nested(std::vector<std::vector<int32_t>>& rows);
 // def nested_narrow(opts: list[Optional[int32]], ys: list[int32]) -> None:
-void nested_narrow(const std::vector<std::optional<int32_t>>& opts, const std::vector<int32_t>& ys);
+void nested_narrow(std::vector<std::optional<int32_t>>& opts, std::vector<int32_t>& ys);
 // def main() -> None:
 void main();
 

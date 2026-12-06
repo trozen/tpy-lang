@@ -25,28 +25,28 @@ void main() {
     {
         try {
             throw Tagged(5);
-        } catch (const Tagged& __exc_e) {
+        } catch (Tagged& __exc_e) {
             std::cout << __exc_e.n << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
-            throw Labelled("lab", Tagged(9));
-        } catch (const Labelled& __exc_e2) {
+            throw Labelled("lab", ::tpy::as_mut_lvalue(Tagged(9)));
+        } catch (Labelled& __exc_e2) {
             std::cout << std::string(::tpy::__str__(__exc_e2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Numbered(7);
-        } catch (const Numbered& __exc_e3) {
+        } catch (Numbered& __exc_e3) {
             std::cout << __exc_e3.n << " " << std::string(::tpy::__str__(__exc_e3)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Formatted(8);
-        } catch (const Formatted& __exc_e4) {
+        } catch (Formatted& __exc_e4) {
             std::cout << __exc_e4.n << " " << std::string(::tpy::__str__(__exc_e4)) << "\n" << ::tpy::check_signals;
         }
     }

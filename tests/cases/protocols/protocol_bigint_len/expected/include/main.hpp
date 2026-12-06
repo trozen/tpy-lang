@@ -13,7 +13,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def count(items: Sized) -> int:
 template<::tpystd::typing::Sized T_items>
-::tpy::BigInt count(const T_items& items);
+::tpy::BigInt count(T_items&& items);
 // def main() -> None:
 void main();
 
@@ -49,7 +49,7 @@ inline ::tpy::BigInt MyCollection::__len__() const {
 // def count(items: Sized) -> int:
 //     return len(items)
 template<::tpystd::typing::Sized T_items>
-::tpy::BigInt count(const T_items& items) {
+::tpy::BigInt count(T_items&& items) {
     return ::tpy::BigInt(::tpy::__len__(items));
 }
 

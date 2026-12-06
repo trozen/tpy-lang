@@ -16,13 +16,13 @@ template<typename T> struct Cloneable;
 // class Cloneable[T](Protocol):
 template<typename T, typename _T0>
 concept __Cloneable_Concept__ = requires(const ::tpy::storage_t<T>& t) {
-    { t.replicate() } -> std::convertible_to<std::unique_ptr<Cloneable<::tpy::class_arg_t<_T0>>>>;
+    { t.replicate() } -> std::convertible_to<std::unique_ptr<Cloneable<_T0>>>;
     { t.value() } -> ::tpy::proto_result<_T0>;
 };
 
 template<typename T>
 struct Cloneable {
-    virtual std::unique_ptr<Cloneable<::tpy::class_arg_t<T>>> replicate() const = 0;
+    virtual std::unique_ptr<Cloneable<T>> replicate() const = 0;
     virtual ::tpy::storage_t<T> value() const = 0;
     virtual ~Cloneable() = default;
 };
@@ -72,7 +72,7 @@ struct tpy::Adapter<tpyapp::main::Cloneable<T>, __tpy_Impl> : tpyapp::main::Clon
     __tpy_Impl inner;
     template<typename... Args>
     Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
-    std::unique_ptr<tpyapp::main::Cloneable<::tpy::class_arg_t<T>>> replicate() const override { return inner.replicate(); }
+    std::unique_ptr<tpyapp::main::Cloneable<T>> replicate() const override { return inner.replicate(); }
     ::tpy::storage_t<T> value() const override { return inner.value(); }
 };
 
@@ -80,7 +80,7 @@ template<typename T, typename __tpy_Impl> requires tpyapp::main::__Cloneable_Con
 struct tpy::RefAdapter<tpyapp::main::Cloneable<T>, __tpy_Impl> : tpyapp::main::Cloneable<T> {
     __tpy_Impl& inner;
     RefAdapter(__tpy_Impl& ref) : inner(ref) {}
-    std::unique_ptr<tpyapp::main::Cloneable<::tpy::class_arg_t<T>>> replicate() const override { return std::as_const(inner).replicate(); }
+    std::unique_ptr<tpyapp::main::Cloneable<T>> replicate() const override { return std::as_const(inner).replicate(); }
     ::tpy::storage_t<T> value() const override { return std::as_const(inner).value(); }
 };
 

@@ -70,7 +70,7 @@ void sec_lambda() {
     std::function<::tpyapp::fixtures::P(int32_t)> g = [](int32_t i) -> ::tpyapp::fixtures::P { return ::tpyapp::fixtures::P(i); };
     std::cout << "lambda:" << " " << p.n << " " << s.p.n << " " << g(3).n << "\n" << ::tpy::check_signals;
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> cb = ::tpyapp::fixtures::ident;
-    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> kc = [cb](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& { return cb(q); };
+    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> kc = [cb](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& { return cb(q); };
     ::tpyapp::fixtures::P x = ::tpyapp::fixtures::P(1);
     {
         auto&& __tmp_2 = kc(x);

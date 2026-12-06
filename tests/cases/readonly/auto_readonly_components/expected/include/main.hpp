@@ -23,9 +23,9 @@ inline constexpr std::string_view __name__ = "__main__";
 // def root_write(h: Handle) -> None:
 void root_write(Handle& h);
 // def root_read(h: Handle) -> int32:
-int32_t root_read(const Handle& h);
+int32_t root_read(Handle& h);
 // def root_alias_read(h: Handle) -> int32:
-int32_t root_alias_read(const Handle& h);
+int32_t root_alias_read(Handle& h);
 // def root_walrus(h: Handle) -> None:
 void root_walrus(Handle& h);
 // def root_derived(h: Handle) -> None:
@@ -35,17 +35,17 @@ Item& root_escape(Handle& h);
 // def take_ro(x: readonly[Item]) -> int32:
 int32_t take_ro(const Item& x);
 // def root_ro_arg(h: Handle) -> int32:
-int32_t root_ro_arg(const Handle& h);
+int32_t root_ro_arg(Handle& h);
 // def chain_write(h: Handle) -> None:
 void chain_write(Handle& h);
 // def chain_read(h: Handle) -> int32:
-int32_t chain_read(const Handle& h);
+int32_t chain_read(Handle& h);
 // def select_write(h: Handle, g: Handle, c: bool) -> None:
 void select_write(Handle& h, Handle& g, bool c);
 // def loop_write(h: Handle) -> None:
 void loop_write(Handle& h);
 // def loop_read(h: Handle) -> int32:
-int32_t loop_read(const Handle& h);
+int32_t loop_read(Handle& h);
 // def component_inline(h: Handle) -> None:
 void component_inline(Handle& h);
 // def component_alias(h: Handle) -> None:
@@ -59,9 +59,9 @@ void component_arg(Handle& h);
 // def component_nullable(h: Handle) -> None:
 void component_nullable(Handle& h);
 // def unmarked_write(h: Handle) -> None:
-void unmarked_write(const Handle& h);
+void unmarked_write(Handle& h);
 // def unmarked_alias(h: Handle) -> None:
-void unmarked_alias(const Handle& h);
+void unmarked_alias(Handle& h);
 // def getitem_alias(r: Rows) -> None:
 void getitem_alias(Rows& r);
 // def getitem_inline(r: Rows) -> None:
@@ -69,7 +69,7 @@ void getitem_inline(Rows& r);
 // def getitem_ro_read(r: readonly[Rows]) -> int32:
 int32_t getitem_ro_read(const Rows& r);
 // def loop_exempt_read(al: ArrayList[int32, 4]) -> int32:
-int32_t loop_exempt_read(const ::tpystd::tplib::array_list::ArrayList<int32_t, 4>& al);
+int32_t loop_exempt_read(::tpystd::tplib::array_list::ArrayList<int32_t, 4>& al);
 // def comp_read(al: ArrayList[int32, 4]) -> int32:
 int32_t comp_read(::tpystd::tplib::array_list::ArrayList<int32_t, 4>& al);
 // def main() -> None:

@@ -12,14 +12,14 @@ D pick(D a, D b) {
 
 // def first(xs: list[D]) -> D:
 //     return xs[0]  # tpyc: ok
-D first(const std::vector<D>& xs) {
+D first(std::vector<D>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 // def again(xs: list[D]) -> D:
 //     # A by-value record call result handed straight to the return slot.
 //     return first(xs)  # tpyc: ok
-D again(const std::vector<D>& xs) {
+D again(std::vector<D>& xs) {
     return ::tpyapp::main::first(xs);
 }
 

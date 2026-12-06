@@ -24,7 +24,7 @@ struct Named {
     Named() = default;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Named";
 };
 
@@ -44,7 +44,7 @@ struct Counted {
     void inc();
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counted";
 };
 
@@ -70,7 +70,7 @@ inline std::ostream& operator<<(std::ostream& os, const Widget& obj) {
 
 // def describe(self) -> str:
 //     return self.name
-inline std::string Named::describe() const {
+inline std::string Named::describe() {
     return this->name;
 }
 
@@ -82,7 +82,7 @@ inline void Counted::inc() {
 
 // def value(self) -> int32:
 //     return self.count
-inline int32_t Counted::value() const {
+inline int32_t Counted::value() {
     return this->count;
 }
 

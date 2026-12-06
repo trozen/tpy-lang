@@ -16,14 +16,14 @@ std::tuple<::tpy::Union<A, B>, int32_t> pair() {
 //     if isinstance(u, B):
 //         return u.y
 //     return int32(0)
-int32_t borrow(::tpy::Union<const A*, const B*> u) {
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+int32_t borrow(::tpy::Union<A*, B*> u) {
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         return __u.x;
     }
-    auto& __u = *std::get<const B*>(u);
+    auto& __u = *std::get<B*>(u);
     if (true) {
-        auto& __u = *std::get<const B*>(u);
+        auto& __u = *std::get<B*>(u);
         return __u.y;
     }
 }
@@ -36,7 +36,7 @@ void main() {
     auto __tup_1 = ::tpyapp::main::pair();
     ::tpy::Union<A*, B*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);
-    std::cout << ::tpyapp::main::borrow(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(p)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::borrow(p) << "\n" << ::tpy::check_signals;
     std::cout << n << "\n" << ::tpy::check_signals;
 }
 

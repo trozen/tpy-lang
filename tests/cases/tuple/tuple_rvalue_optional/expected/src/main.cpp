@@ -11,8 +11,8 @@ namespace tpyapp::main {
 //     else:
 //         print("none")
 //     print(n)
-void show(const std::tuple<const Point*, int32_t>& p) {
-    const Point* a = std::get<0>(p);
+void show(const std::tuple<Point*, int32_t>& p) {
+    Point* a = std::get<0>(p);
     int32_t n = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
@@ -32,9 +32,9 @@ void show(const std::tuple<const Point*, int32_t>& p) {
 //         print(b.x)
 //     else:
 //         print("none")
-void show2(const std::tuple<const Point*, const Point*>& p) {
-    const Point* a = std::get<0>(p);
-    const Point* b = std::get<1>(p);
+void show2(const std::tuple<Point*, Point*>& p) {
+    Point* a = std::get<0>(p);
+    Point* b = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {
@@ -61,13 +61,13 @@ void show2(const std::tuple<const Point*, const Point*>& p) {
 //     show2((Point(20), p))
 //     show2((p, Point(30)))
 void main() {
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Point*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Point, int32_t>{Point(1), 42}));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Point*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Point, int32_t>{Point(1), 42}));
     Point p = Point(7);
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Point*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Point, int32_t>{Point(2), 99}));
-    ::tpyapp::main::show(std::tuple<const Point*, int32_t>{nullptr, 5});
-    ::tpyapp::main::show(std::tuple<const Point*, int32_t>{&(p), 11});
-    ::tpyapp::main::show2([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Point*, const Point*>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Point, const Point*>{Point(20), &(p)}));
-    ::tpyapp::main::show2([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Point*, const Point*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<const Point*, Point>{&(p), Point(30)}));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Point*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Point, int32_t>{Point(2), 99}));
+    ::tpyapp::main::show(std::tuple<Point*, int32_t>{nullptr, 5});
+    ::tpyapp::main::show(std::tuple<Point*, int32_t>{&(p), 11});
+    ::tpyapp::main::show2([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Point*, Point*>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Point, Point*>{Point(20), &(p)}));
+    ::tpyapp::main::show2([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Point*, Point*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<Point*, Point>{&(p), Point(30)}));
 }
 
 // main()

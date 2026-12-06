@@ -18,7 +18,7 @@ __gen_tails tails(std::string_view s);
 // def owned_local(s: str) -> Iterator[StrView]:
 __gen_owned_local owned_local(std::string_view s);
 // def slice_of_ref_param(ba: bytearray) -> Iterator[int32]:
-__gen_slice_of_ref_param slice_of_ref_param(const ::tpy::ByteArray& ba);
+__gen_slice_of_ref_param slice_of_ref_param(::tpy::ByteArray& ba);
 // def main() -> None:
 void main();
 
@@ -73,7 +73,7 @@ struct __gen_owned_local : public ::tpy::next_iter_mixin<__gen_owned_local, std:
 // def slice_of_ref_param(ba: bytearray) -> Iterator[int32]:
 struct __gen_slice_of_ref_param : public ::tpy::next_iter_mixin<__gen_slice_of_ref_param, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ByteArray& ba;
+    ::tpy::ByteArray& ba;
     ::tpy::Bytes c;
 
     enum : int32_t {
@@ -83,7 +83,7 @@ struct __gen_slice_of_ref_param : public ::tpy::next_iter_mixin<__gen_slice_of_r
         S_DONE = 3,
     };
 
-    __gen_slice_of_ref_param(const ::tpy::ByteArray& ba)
+    __gen_slice_of_ref_param(::tpy::ByteArray& ba)
         : __state(S_INITIAL),
           ba(ba) {}
 

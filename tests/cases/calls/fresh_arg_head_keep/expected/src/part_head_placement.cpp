@@ -219,7 +219,7 @@ void destroyed_first() {
 
 // def label(s: Src) -> str:
 //     return "label-long-enough-to-heap-" + str(s.n) * 10
-std::string label(const Src& s) {
+std::string label(Src& s) {
     return (::tpy::str_concat("label-long-enough-to-heap-", (::tpy::str_repeat(std::string(::tpy::__str__(s.n)), 10))));
 }
 

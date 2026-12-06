@@ -119,7 +119,7 @@ struct Holder {
     Holder() = default;
 
     // def check(self) -> bool:
-    bool check() const;
+    bool check();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -190,7 +190,7 @@ inline bool P::__lt__(const P& other) const {
 // def check(self) -> bool:
 //     b = Box(N(4))
 //     return 0 < b.take().v < 10  # tpyc: ok
-inline bool Holder::check() const {
+inline bool Holder::check() {
     ::tpystd::tplib::box::Box<N> b = ::tpystd::tplib::box::Box<N>(N(4));
     return ({ auto&& __r_0 = std::move(b).take(); auto&& __cmp_1 = __r_0.v; (0 < __cmp_1) && (__cmp_1 < 10); });
 }

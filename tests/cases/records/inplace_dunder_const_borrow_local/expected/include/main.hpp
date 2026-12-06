@@ -47,7 +47,7 @@ struct Acc {
     explicit Acc(int32_t total);
 
     // def __iadd__(self, other: Counter) -> "Acc":
-    Acc& __iadd__(const Counter& other);
+    Acc& __iadd__(Counter& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Acc";
 };
 
@@ -69,8 +69,8 @@ inline Acc::Acc(int32_t total) : total(total) {}
 //     c = other  # const borrow of the force-const dunder parameter
 //     self.total += c.n
 //     return self
-inline Acc& Acc::__iadd__(const Counter& other) {
-    const Counter& c = other;
+inline Acc& Acc::__iadd__(Counter& other) {
+    Counter& c = other;
     this->total = ::tpy::add_check<int32_t>(this->total, c.n);
     return (*this);
 }

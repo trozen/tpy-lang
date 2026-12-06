@@ -12,7 +12,7 @@ struct Node;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def put(parent: Node, key: str, child: Node) -> None:
-void put(Node& parent, std::string_view key, const Node& child);
+void put(Node& parent, std::string_view key, Node& child);
 // def main() -> None:
 void main();
 

@@ -36,7 +36,7 @@ struct Runner {
     explicit Runner(std::string_view tag);
 
     // def run(self, f: Callable[[int32], int32], y: int32) -> int32:
-    int32_t run(std::function<int32_t(int32_t)> f, int32_t y) const;
+    int32_t run(const std::function<int32_t(int32_t)>& f, int32_t y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -53,7 +53,7 @@ inline Runner::Runner(std::string_view tag) : tag(tag) {}
 // # method: the same shadowing param inside a record method body.
 // def run(self, f: Callable[[int32], int32], y: int32) -> int32:
 //     return f(y)  # tpyc: ok
-inline int32_t Runner::run(std::function<int32_t(int32_t)> f, int32_t y) const {
+inline int32_t Runner::run(const std::function<int32_t(int32_t)>& f, int32_t y) {
     return f(y);
 }
 void __tpy_init();

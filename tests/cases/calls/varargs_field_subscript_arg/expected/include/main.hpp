@@ -13,11 +13,11 @@ struct Pair;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_all(*items: Box) -> int32:
-int32_t sum_all(::tpy::varargs<const Box> items);
+int32_t sum_all(::tpy::varargs<Box> items);
 // def via_field(p: Pair) -> int32:
-int32_t via_field(const Pair& p);
+int32_t via_field(Pair& p);
 // def via_subscript(items: list[Box]) -> int32:
-int32_t via_subscript(const std::vector<Box>& items);
+int32_t via_subscript(std::vector<Box>& items);
 // def main() -> None:
 void main();
 

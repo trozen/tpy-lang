@@ -20,7 +20,7 @@ void test_numeric_widen();
 // def test_getitem_after_infer() -> None:
 void test_getitem_after_infer();
 // def takes_dict(d: dict[str, int32]) -> None:
-void takes_dict(const ::tpy::ordered_map<std::string, int32_t>& d);
+void takes_dict(::tpy::ordered_map<std::string, int32_t>& d);
 // def test_param_context() -> None:
 void test_param_context();
 // def test_param_only() -> None:

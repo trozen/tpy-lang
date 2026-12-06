@@ -729,7 +729,7 @@ namespace {
 template <typename F_big, typename F_ys>
 struct __genexpr_inner_25_frame : public ::tpy::next_iter_mixin<__genexpr_inner_25_frame<F_big, F_ys>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     F_ys ys;
     int32_t v;
@@ -745,7 +745,7 @@ struct __genexpr_inner_25_frame : public ::tpy::next_iter_mixin<__genexpr_inner_
         S_DONE = 4,
     };
 
-    __genexpr_inner_25_frame(const std::vector<int32_t>& __src, F_big&& big_, F_ys&& ys_)
+    __genexpr_inner_25_frame(std::vector<int32_t>& __src, F_big&& big_, F_ys&& ys_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)),
@@ -773,7 +773,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_inner_25_frame<F_big, F_y
 
 // return sum(v for v in ys if big and grow(ys))  # tpyc: warning(/Passing borrowed container 'ys' to non-readonly parameter 'ys'/)
 template <typename F_big, typename F_ys>
-__genexpr_inner_25_frame<F_big, F_ys> __genexpr_inner_25(const std::vector<int32_t>& __src, F_big&& big, F_ys&& ys) {
+__genexpr_inner_25_frame<F_big, F_ys> __genexpr_inner_25(std::vector<int32_t>& __src, F_big&& big, F_ys&& ys) {
     return __genexpr_inner_25_frame<F_big, F_ys>(__src, std::forward<F_big>(big), std::forward<F_ys>(ys));
 }
 
@@ -799,7 +799,7 @@ namespace {
 template <typename F_r>
 struct __genexpr_view_kept_26_frame : public ::tpy::next_iter_mixin<__genexpr_view_kept_26_frame<F_r>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_r r;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -814,7 +814,7 @@ struct __genexpr_view_kept_26_frame : public ::tpy::next_iter_mixin<__genexpr_vi
         S_DONE = 4,
     };
 
-    __genexpr_view_kept_26_frame(const std::vector<int32_t>& __src, F_r&& r_)
+    __genexpr_view_kept_26_frame(std::vector<int32_t>& __src, F_r&& r_)
         : __state(S_INITIAL),
           __src(__src),
           r(std::forward<F_r>(r_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -843,7 +843,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_view_kept_26_frame<F_r>::
 
 // n = sum(1 for x in xs if x > r.k)  # tpyc: ok
 template <typename F_r>
-__genexpr_view_kept_26_frame<F_r> __genexpr_view_kept_26(const std::vector<int32_t>& __src, F_r&& r) {
+__genexpr_view_kept_26_frame<F_r> __genexpr_view_kept_26(std::vector<int32_t>& __src, F_r&& r) {
     return __genexpr_view_kept_26_frame<F_r>(__src, std::forward<F_r>(r));
 }
 
@@ -855,7 +855,7 @@ __genexpr_view_kept_26_frame<F_r> __genexpr_view_kept_26(const std::vector<int32
 //     # (a field read never lends), the same form as view_demoted
 //     n = sum(1 for x in xs if x > r.k)  # tpyc: ok
 //     return lbl + " " + str(n)
-std::string view_kept(const Rec& r, const std::vector<int32_t>& xs) {
+std::string view_kept(Rec& r, std::vector<int32_t>& xs) {
     std::string lbl = r.name;
     int32_t n = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_view_kept_26(xs, r));
     return (::tpy::str_concat((::tpy::str_concat(lbl, " ")), std::string(::tpy::__str__(n))));
@@ -930,7 +930,7 @@ __genexpr_other_capture_grows_27_frame<F_seen, F_v> __genexpr_other_capture_grow
 //     for v in xs:
 //         t += sum(1 for _ in range(1) if v not in seen and add_to(seen, v))  # tpyc: ok
 //     return t * 10 + len(seen)
-int32_t other_capture_grows(const std::vector<int32_t>& xs) {
+int32_t other_capture_grows(std::vector<int32_t>& xs) {
     ::tpy::ordered_set<int32_t> seen = ::tpy::ordered_set<int32_t>();
     int32_t t = 0;
     auto& __obj_0 = xs;
@@ -1112,7 +1112,7 @@ namespace {
 template <typename F_big, typename F_xs>
 struct __genexpr_src_pop_30_frame : public ::tpy::next_iter_mixin<__genexpr_src_pop_30_frame<F_big, F_xs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     F_xs xs;
     int32_t v;
@@ -1127,7 +1127,7 @@ struct __genexpr_src_pop_30_frame : public ::tpy::next_iter_mixin<__genexpr_src_
         S_DONE = 3,
     };
 
-    __genexpr_src_pop_30_frame(const std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
+    __genexpr_src_pop_30_frame(std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)),
@@ -1154,7 +1154,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_pop_30_frame<F_big, F
 
 // return sum(v + (xs.pop() if big else 0) for v in xs)  # tpyc: warning(/Mutation of 'xs' while iterating over it \('pop' invalidates the iterator\)/)
 template <typename F_big, typename F_xs>
-__genexpr_src_pop_30_frame<F_big, F_xs> __genexpr_src_pop_30(const std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
+__genexpr_src_pop_30_frame<F_big, F_xs> __genexpr_src_pop_30(std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
     return __genexpr_src_pop_30_frame<F_big, F_xs>(__src, std::forward<F_big>(big), std::forward<F_xs>(xs));
 }
 
@@ -1173,7 +1173,7 @@ namespace {
 template <typename F_big, typename F_xs>
 struct __genexpr_src_callee_31_frame : public ::tpy::next_iter_mixin<__genexpr_src_callee_31_frame<F_big, F_xs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     F_xs xs;
     int32_t v;
@@ -1189,7 +1189,7 @@ struct __genexpr_src_callee_31_frame : public ::tpy::next_iter_mixin<__genexpr_s
         S_DONE = 4,
     };
 
-    __genexpr_src_callee_31_frame(const std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
+    __genexpr_src_callee_31_frame(std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)),
@@ -1218,7 +1218,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_callee_31_frame<F_big
 
 // return sum(v for v in xs if big and grow(xs))  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter 'ys'/)
 template <typename F_big, typename F_xs>
-__genexpr_src_callee_31_frame<F_big, F_xs> __genexpr_src_callee_31(const std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
+__genexpr_src_callee_31_frame<F_big, F_xs> __genexpr_src_callee_31(std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
     return __genexpr_src_callee_31_frame<F_big, F_xs>(__src, std::forward<F_big>(big), std::forward<F_xs>(xs));
 }
 
@@ -1237,7 +1237,7 @@ namespace {
 template <typename F_big, typename F_xs>
 struct __genexpr_src_callee_late_32_frame : public ::tpy::next_iter_mixin<__genexpr_src_callee_late_32_frame<F_big, F_xs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     F_xs xs;
     int32_t v;
@@ -1253,7 +1253,7 @@ struct __genexpr_src_callee_late_32_frame : public ::tpy::next_iter_mixin<__gene
         S_DONE = 4,
     };
 
-    __genexpr_src_callee_late_32_frame(const std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
+    __genexpr_src_callee_late_32_frame(std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)),
@@ -1282,7 +1282,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_callee_late_32_frame<
 
 // return sum(v for v in xs if big and grow_late(xs))  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter 'ys'/)
 template <typename F_big, typename F_xs>
-__genexpr_src_callee_late_32_frame<F_big, F_xs> __genexpr_src_callee_late_32(const std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
+__genexpr_src_callee_late_32_frame<F_big, F_xs> __genexpr_src_callee_late_32(std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
     return __genexpr_src_callee_late_32_frame<F_big, F_xs>(__src, std::forward<F_big>(big), std::forward<F_xs>(xs));
 }
 
@@ -1389,7 +1389,7 @@ namespace {
 template <typename F_big, typename F_ps>
 struct __genexpr_src_unpack_34_frame : public ::tpy::next_iter_mixin<__genexpr_src_unpack_34_frame<F_big, F_ps>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, int32_t>>& __src;
+    std::vector<std::tuple<int32_t, int32_t>>& __src;
     F_big big;
     F_ps ps;
     std::tuple<int32_t, int32_t> __for_tup_gx;
@@ -1407,7 +1407,7 @@ struct __genexpr_src_unpack_34_frame : public ::tpy::next_iter_mixin<__genexpr_s
         S_DONE = 4,
     };
 
-    __genexpr_src_unpack_34_frame(const std::vector<std::tuple<int32_t, int32_t>>& __src, F_big&& big_, F_ps&& ps_)
+    __genexpr_src_unpack_34_frame(std::vector<std::tuple<int32_t, int32_t>>& __src, F_big&& big_, F_ps&& ps_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)),
@@ -1438,7 +1438,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_unpack_34_frame<F_big
 
 // return sum(a + b for a, b in ps if big and grow_pairs(ps))  # tpyc: warning(/Passing borrowed container 'ps' to non-readonly parameter 'qs'/)
 template <typename F_big, typename F_ps>
-__genexpr_src_unpack_34_frame<F_big, F_ps> __genexpr_src_unpack_34(const std::vector<std::tuple<int32_t, int32_t>>& __src, F_big&& big, F_ps&& ps) {
+__genexpr_src_unpack_34_frame<F_big, F_ps> __genexpr_src_unpack_34(std::vector<std::tuple<int32_t, int32_t>>& __src, F_big&& big, F_ps&& ps) {
     return __genexpr_src_unpack_34_frame<F_big, F_ps>(__src, std::forward<F_big>(big), std::forward<F_ps>(ps));
 }
 
@@ -1457,7 +1457,7 @@ namespace {
 template <typename F_big, typename F_xs>
 struct __genexpr_src_for_over_35_frame : public ::tpy::next_iter_mixin<__genexpr_src_for_over_35_frame<F_big, F_xs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     F_xs xs;
     int32_t x;
@@ -1473,7 +1473,7 @@ struct __genexpr_src_for_over_35_frame : public ::tpy::next_iter_mixin<__genexpr
         S_DONE = 4,
     };
 
-    __genexpr_src_for_over_35_frame(const std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
+    __genexpr_src_for_over_35_frame(std::vector<int32_t>& __src, F_big&& big_, F_xs&& xs_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)),
@@ -1502,7 +1502,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_for_over_35_frame<F_b
 
 // for v in (x for x in xs if big and grow(xs)):  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter 'ys'/)
 template <typename F_big, typename F_xs>
-__genexpr_src_for_over_35_frame<F_big, F_xs> __genexpr_src_for_over_35(const std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
+__genexpr_src_for_over_35_frame<F_big, F_xs> __genexpr_src_for_over_35(std::vector<int32_t>& __src, F_big&& big, F_xs&& xs) {
     return __genexpr_src_for_over_35_frame<F_big, F_xs>(__src, std::forward<F_big>(big), std::forward<F_xs>(xs));
 }
 
@@ -1634,7 +1634,7 @@ namespace {
 template <typename F_seen>
 struct __genexpr_src_other_capture_39_frame : public ::tpy::next_iter_mixin<__genexpr_src_other_capture_39_frame<F_seen>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_seen seen;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -1649,7 +1649,7 @@ struct __genexpr_src_other_capture_39_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 4,
     };
 
-    __genexpr_src_other_capture_39_frame(const std::vector<int32_t>& __src, F_seen&& seen_)
+    __genexpr_src_other_capture_39_frame(std::vector<int32_t>& __src, F_seen&& seen_)
         : __state(S_INITIAL),
           __src(__src),
           seen(std::forward<F_seen>(seen_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1677,7 +1677,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_other_capture_39_fram
 
 // n = sum(x for x in xs if x not in seen and add_to(seen, x))  # tpyc: ok
 template <typename F_seen>
-__genexpr_src_other_capture_39_frame<F_seen> __genexpr_src_other_capture_39(const std::vector<int32_t>& __src, F_seen&& seen) {
+__genexpr_src_other_capture_39_frame<F_seen> __genexpr_src_other_capture_39(std::vector<int32_t>& __src, F_seen&& seen) {
     return __genexpr_src_other_capture_39_frame<F_seen>(__src, std::forward<F_seen>(seen));
 }
 
@@ -1688,7 +1688,7 @@ __genexpr_src_other_capture_39_frame<F_seen> __genexpr_src_other_capture_39(cons
 //     # the body grows a capture that is not the source
 //     n = sum(x for x in xs if x not in seen and add_to(seen, x))  # tpyc: ok
 //     return n * 10 + len(seen)
-int32_t src_other_capture(const std::vector<int32_t>& xs) {
+int32_t src_other_capture(std::vector<int32_t>& xs) {
     ::tpy::ordered_set<int32_t> seen = ::tpy::ordered_set<int32_t>();
     int32_t n = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_src_other_capture_39(xs, seen));
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(n, 10)), ::tpy::__len__(seen)));
@@ -1700,7 +1700,7 @@ namespace {
 template <typename F_xs>
 struct __genexpr_src_reads_40_frame : public ::tpy::next_iter_mixin<__genexpr_src_reads_40_frame<F_xs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_xs xs;
     int32_t v;
     using __for_src_0_t = decltype((__src));
@@ -1715,7 +1715,7 @@ struct __genexpr_src_reads_40_frame : public ::tpy::next_iter_mixin<__genexpr_sr
         S_DONE = 4,
     };
 
-    __genexpr_src_reads_40_frame(const std::vector<int32_t>& __src, F_xs&& xs_)
+    __genexpr_src_reads_40_frame(std::vector<int32_t>& __src, F_xs&& xs_)
         : __state(S_INITIAL),
           __src(__src),
           xs(std::forward<F_xs>(xs_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1743,7 +1743,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_src_reads_40_frame<F_xs>:
 
 // return sum(v for v in xs if len(xs) > 1)  # tpyc: ok
 template <typename F_xs>
-__genexpr_src_reads_40_frame<F_xs> __genexpr_src_reads_40(const std::vector<int32_t>& __src, F_xs&& xs) {
+__genexpr_src_reads_40_frame<F_xs> __genexpr_src_reads_40(std::vector<int32_t>& __src, F_xs&& xs) {
     return __genexpr_src_reads_40_frame<F_xs>(__src, std::forward<F_xs>(xs));
 }
 
@@ -1752,7 +1752,7 @@ __genexpr_src_reads_40_frame<F_xs> __genexpr_src_reads_40(const std::vector<int3
 // def src_reads(xs: list[int32]) -> int32:
 //     # the body only reads its source through the capture
 //     return sum(v for v in xs if len(xs) > 1)  # tpyc: ok
-int32_t src_reads(const std::vector<int32_t>& xs) {
+int32_t src_reads(std::vector<int32_t>& xs) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_src_reads_40(xs, xs));
 }
 
@@ -1764,7 +1764,7 @@ bool helper_self(Tagged& self, int32_t k) {
 
 // def helper_second(b: Tagged, self: Tagged) -> bool:
 //     return self.push()
-bool helper_second(const Tagged& b, Tagged& self) {
+bool helper_second(Tagged& b, Tagged& self) {
     return self.push();
 }
 
@@ -1884,7 +1884,7 @@ namespace {
 template <typename F_big>
 struct __genexpr_global_src_pop_42_frame : public ::tpy::next_iter_mixin<__genexpr_global_src_pop_42_frame<F_big>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     int32_t v;
     using __for_src_0_t = decltype((__src));
@@ -1898,7 +1898,7 @@ struct __genexpr_global_src_pop_42_frame : public ::tpy::next_iter_mixin<__genex
         S_DONE = 3,
     };
 
-    __genexpr_global_src_pop_42_frame(const std::vector<int32_t>& __src, F_big&& big_)
+    __genexpr_global_src_pop_42_frame(std::vector<int32_t>& __src, F_big&& big_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1924,7 +1924,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_global_src_pop_42_frame<F
 
 // return sum(v + (gsrc.pop() if big else 0) for v in gsrc)  # tpyc: warning(/Mutation of 'gsrc' while iterating over it \('pop' invalidates the iterator\)/)
 template <typename F_big>
-__genexpr_global_src_pop_42_frame<F_big> __genexpr_global_src_pop_42(const std::vector<int32_t>& __src, F_big&& big) {
+__genexpr_global_src_pop_42_frame<F_big> __genexpr_global_src_pop_42(std::vector<int32_t>& __src, F_big&& big) {
     return __genexpr_global_src_pop_42_frame<F_big>(__src, std::forward<F_big>(big));
 }
 
@@ -1943,7 +1943,7 @@ namespace {
 template <typename F_big>
 struct __genexpr_global_src_callee_43_frame : public ::tpy::next_iter_mixin<__genexpr_global_src_callee_43_frame<F_big>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big big;
     int32_t v;
     using __for_src_0_t = decltype((__src));
@@ -1958,7 +1958,7 @@ struct __genexpr_global_src_callee_43_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 4,
     };
 
-    __genexpr_global_src_callee_43_frame(const std::vector<int32_t>& __src, F_big&& big_)
+    __genexpr_global_src_callee_43_frame(std::vector<int32_t>& __src, F_big&& big_)
         : __state(S_INITIAL),
           __src(__src),
           big(std::forward<F_big>(big_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1986,7 +1986,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_global_src_callee_43_fram
 
 // return sum(v for v in gsrc if big and grow(gsrc))  # tpyc: warning(/Passing borrowed container 'gsrc' to non-readonly parameter 'ys'/)
 template <typename F_big>
-__genexpr_global_src_callee_43_frame<F_big> __genexpr_global_src_callee_43(const std::vector<int32_t>& __src, F_big&& big) {
+__genexpr_global_src_callee_43_frame<F_big> __genexpr_global_src_callee_43(std::vector<int32_t>& __src, F_big&& big) {
     return __genexpr_global_src_callee_43_frame<F_big>(__src, std::forward<F_big>(big));
 }
 
@@ -2004,7 +2004,7 @@ namespace {
 // return sum(v for v in gsrc if grow(gother))  # tpyc: ok
 struct __genexpr_global_other_grows_44_frame : public ::tpy::next_iter_mixin<__genexpr_global_other_grows_44_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t v;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2018,7 +2018,7 @@ struct __genexpr_global_other_grows_44_frame : public ::tpy::next_iter_mixin<__g
         S_DONE = 4,
     };
 
-    __genexpr_global_other_grows_44_frame(const std::vector<int32_t>& __src)
+    __genexpr_global_other_grows_44_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2043,7 +2043,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_global_other_grows_44_fra
 }
 
 // return sum(v for v in gsrc if grow(gother))  # tpyc: ok
-__genexpr_global_other_grows_44_frame __genexpr_global_other_grows_44(const std::vector<int32_t>& __src) {
+__genexpr_global_other_grows_44_frame __genexpr_global_other_grows_44(std::vector<int32_t>& __src) {
     return __genexpr_global_other_grows_44_frame(__src);
 }
 
@@ -2123,8 +2123,8 @@ void main() {
     std::cout << "src_nested_def:" << " " << ::tpyapp::main::src_nested_def(false) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> cl = {1, 2};
     std::cout << "ctor_loan:" << " " << Counted(cl, false).n << "\n" << ::tpy::check_signals;
-    std::cout << "view_kept:" << " " << ::tpyapp::main::view_kept(Rec("kept", 1), {1, 2, 3}) << "\n" << ::tpy::check_signals;
-    std::cout << "other_capture_grows:" << " " << ::tpyapp::main::other_capture_grows({1, 2, 1, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "view_kept:" << " " << ::tpyapp::main::view_kept(::tpy::as_mut_lvalue(Rec("kept", 1)), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << "other_capture_grows:" << " " << ::tpyapp::main::other_capture_grows(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 1, 3})) << "\n" << ::tpy::check_signals;
     std::cout << "after_loop:" << " " << ::tpyapp::main::after_loop(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     Bag bag = Bag();
     std::cout << "self_drain:" << " " << bag.drain() << " " << ::tpy::ListPrinter(bag.items) << "\n" << ::tpy::check_signals;
@@ -2143,15 +2143,15 @@ void main() {
     std::vector<int32_t> __tmp_4 = std::vector<int32_t>{1, 2};
     std::cout << "src_async_body:" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::src_async_body(__tmp_4, false))) << "\n" << ::tpy::check_signals;
     std::cout << "src_range:" << " " << ::tpyapp::main::src_range(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6})) << "\n" << ::tpy::check_signals;
-    std::cout << "src_other_capture:" << " " << ::tpyapp::main::src_other_capture({1, 2, 1, 3}) << "\n" << ::tpy::check_signals;
-    std::cout << "src_reads:" << " " << ::tpyapp::main::src_reads({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "src_other_capture:" << " " << ::tpyapp::main::src_other_capture(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 1, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << "src_reads:" << " " << ::tpyapp::main::src_reads(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     Tagged tg = Tagged();
     std::cout << "ctor_push:" << " " << tg.n << " " << ::tpy::ListPrinter(tg.items) << "\n" << ::tpy::check_signals;
-    std::cout << "view_via_method:" << " " << tg.view_via_method({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "view_via_method:" << " " << tg.view_via_method(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::cout << "iter_self:" << " " << tg.iter_self(false) << "\n" << ::tpy::check_signals;
     std::cout << "rec:" << " " << tg.rec(2) << " " << ::tpy::ListPrinter(tg.items) << "\n" << ::tpy::check_signals;
     std::cout << "iter_two_hop:" << " " << tg.iter_two_hop(false) << "\n" << ::tpy::check_signals;
-    std::cout << "view_other:" << " " << tg.view_other(Rec("a label long enough to live on the heap", 1)) << " " << ::tpy::ListPrinter(tg.items) << "\n" << ::tpy::check_signals;
+    std::cout << "view_other:" << " " << tg.view_other(::tpy::as_mut_lvalue(Rec("a label long enough to live on the heap", 1))) << " " << ::tpy::ListPrinter(tg.items) << "\n" << ::tpy::check_signals;
     std::cout << "free_self_walk:" << " " << ::tpyapp::main::free_self_walk(::tpy::as_mut_lvalue(Tagged()), false) << "\n" << ::tpy::check_signals;
     std::cout << "free_self_param:" << " " << ::tpyapp::main::free_self_param(::tpy::as_mut_lvalue(Tagged()), ::tpy::as_mut_lvalue(Tagged()), false) << "\n" << ::tpy::check_signals;
     Tagged other = Tagged();
@@ -2227,7 +2227,7 @@ __genexpr_module_1_frame<F_big_module, F_gl> __genexpr_module_1(int32_t __r0, F_
 template <typename F_big_module, typename F_gl>
 struct __genexpr_module_2_frame : public ::tpy::next_iter_mixin<__genexpr_module_2_frame<F_big_module, F_gl>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_big_module big_module;
     F_gl gl;
     int32_t v;
@@ -2243,7 +2243,7 @@ struct __genexpr_module_2_frame : public ::tpy::next_iter_mixin<__genexpr_module
         S_DONE = 4,
     };
 
-    __genexpr_module_2_frame(const std::vector<int32_t>& __src, F_big_module&& big_module_, F_gl&& gl_)
+    __genexpr_module_2_frame(std::vector<int32_t>& __src, F_big_module&& big_module_, F_gl&& gl_)
         : __state(S_INITIAL),
           __src(__src),
           big_module(std::forward<F_big_module>(big_module_)),
@@ -2272,7 +2272,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_module_2_frame<F_big_modu
 
 // print("module_src:", sum(v for v in gl if big_module and grow(gl)))  # tpyc: warning(/Passing borrowed container 'gl' to non-readonly parameter 'ys'/)
 template <typename F_big_module, typename F_gl>
-__genexpr_module_2_frame<F_big_module, F_gl> __genexpr_module_2(const std::vector<int32_t>& __src, F_big_module&& big_module, F_gl&& gl) {
+__genexpr_module_2_frame<F_big_module, F_gl> __genexpr_module_2(std::vector<int32_t>& __src, F_big_module&& big_module, F_gl&& gl) {
     return __genexpr_module_2_frame<F_big_module, F_gl>(__src, std::forward<F_big_module>(big_module), std::forward<F_gl>(gl));
 }
 

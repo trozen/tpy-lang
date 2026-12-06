@@ -6,19 +6,19 @@ namespace tpyapp::part_dispatch {
 
 // def animal_name(a: Animal) -> str:
 //     return a.name
-std::string animal_name(const Animal& a) {
+std::string animal_name(Animal& a) {
     return a.name;
 }
 
 // def pet_name(p: Pet) -> str:
 //     return p.name
-std::string pet_name(const Pet& p) {
+std::string pet_name(Pet& p) {
     return p.name;
 }
 
 // def dict_size(m: dict[str, int32]) -> int32:
 //     return len(m)
-int32_t dict_size(const ::tpy::ordered_map<std::string, int32_t>& m) {
+int32_t dict_size(::tpy::ordered_map<std::string, int32_t>& m) {
     return ::tpy::__len__(m);
 }
 
@@ -30,9 +30,9 @@ int32_t dict_size(const ::tpy::ordered_map<std::string, int32_t>& m) {
 //     c = Counter()
 //     print("dispatch", dict_size(c))  # tpyc: warning(/'Counter' passed as 'dict\[str, int32\]': calls through 'm' run 'dict.__getitem__', not 'Counter.__getitem__'/)
 void dispatch() {
-    std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::animal_name(Dog("rex")) << "\n" << ::tpy::check_signals;
-    std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::animal_name(Quiet("q")) << "\n" << ::tpy::check_signals;
-    std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::pet_name(Cat("tom")) << "\n" << ::tpy::check_signals;
+    std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::animal_name(::tpy::as_mut_lvalue(Dog("rex"))) << "\n" << ::tpy::check_signals;
+    std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::animal_name(::tpy::as_mut_lvalue(Quiet("q"))) << "\n" << ::tpy::check_signals;
+    std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::pet_name(::tpy::as_mut_lvalue(Cat("tom"))) << "\n" << ::tpy::check_signals;
     Counter c = Counter();
     std::cout << "dispatch" << " " << ::tpyapp::part_dispatch::dict_size(c) << "\n" << ::tpy::check_signals;
 }

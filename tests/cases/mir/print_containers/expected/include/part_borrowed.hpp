@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "part_borrowed";
 // def borrowed(h: Holder, swap: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void borrowed(Holder& h, bool swap);
 // def unchanged(h: Holder) -> None:  # tpyc: mir(covered)
-void unchanged(const Holder& h);
+void unchanged(Holder& h);
 // def main() -> None:
 void main();
 

@@ -25,7 +25,7 @@ struct Wrapper {
     explicit Wrapper(::tpy::UninitHeapStorage<::tpy::storage_t<T>>* storage);
 
     // def load_at(self, index: uint32) -> T:
-    ::tpy::val_or_ref_t<T> load_at(uint32_t index) const;
+    ::tpy::val_or_ref_t<T> load_at(uint32_t index);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -44,7 +44,7 @@ inline Wrapper<T>::Wrapper(::tpy::UninitHeapStorage<::tpy::storage_t<T>>* storag
 // def load_at(self, index: uint32) -> T:
 //     return self._storage.load(index)
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Wrapper<T>::load_at(uint32_t index) const {
+inline ::tpy::val_or_ref_t<T> Wrapper<T>::load_at(uint32_t index) {
     return ::tpy::none_attr(this->_storage, "load").load(index);
 }
 

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def build(label: str, values: list[int32]) -> Own[Config]:
 //     return Config(label, len(values))
-Config build(std::string_view label, const std::vector<int32_t>& values) {
+Config build(std::string_view label, std::vector<int32_t>& values) {
     return Config(label, ::tpy::__len__(values));
 }
 

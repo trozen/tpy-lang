@@ -286,7 +286,7 @@ __coro_cancel_wait cancel_wait() {
             try {
                 (*f).set_result(1);
                 std::cout << "direct: set_result accepted (WRONG)" << "\n" << ::tpy::check_signals;
-            } catch (const ::tpystd::asyncio::InvalidStateError& __exc_e) {
+            } catch (::tpystd::asyncio::InvalidStateError& __exc_e) {
                 std::cout << "direct: set_result rejected:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             }
         }

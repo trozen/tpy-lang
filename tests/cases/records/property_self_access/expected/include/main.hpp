@@ -42,7 +42,7 @@ struct Rect {
     int32_t area() const;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
 
     // def scale(self, factor: int32) -> None:
     void scale(int32_t factor);
@@ -92,7 +92,7 @@ inline int32_t Rect::area() const {
 
 // def describe(self) -> str:
 //     return f"{self.width}x{self.height}={self.area}"
-inline std::string Rect::describe() const {
+inline std::string Rect::describe() {
     return std::format("{}x{}={}", this->width(), this->height(), this->area());
 }
 

@@ -9,12 +9,6 @@ namespace tpyapp::part_ro_forms {
 
 template<typename T> struct Tree;
 
-// class Bump(Protocol):
-template<typename T>
-concept Bump = requires(::tpy::storage_t<T>& t) {
-    { t.bump() } -> std::convertible_to<void>;
-};
-
 // class Sized(Protocol):
 template<typename T>
 concept Sized = requires(::tpy::storage_t<T>& t) {
@@ -69,7 +63,7 @@ void reseat_ro(const C& r, const C& s, C& m);
 void alias_ro();
 // def tlen[T](xs: list[T]) -> int32:
 template<typename T>
-int32_t tlen(const std::vector<::tpy::storage_t<T>>& xs);
+int32_t tlen(std::vector<::tpy::storage_t<T>>& xs);
 // def nested_ro(c: readonly[C]) -> None:
 void nested_ro(const C& c);
 // def cb_direct[T](x: T) -> bool:
@@ -86,13 +80,8 @@ template<typename T>
 bool cb_ident(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
 // def callable_ro(c: readonly[C]) -> None:
 void callable_ro(const C& c);
-// def look[T: Bump](x: T) -> int32:
-template<::tpyapp::part_ro_forms::Bump T>
-int32_t look(::tpy::param_val_or_ref_t<T> x);
-// def bound_ro(c: readonly[C]) -> None:
-void bound_ro(const C& c);
 // def ident_ro(c: C) -> readonly[C]:
-const C& ident_ro(const C& c);
+const C& ident_ro(C& c);
 // def ident(c: C) -> C:
 C& ident(C& c);
 // def map_ro(cs: list[C]) -> None:
@@ -109,7 +98,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -145,6 +134,7 @@ struct C {
     // def bump(self) -> None:
     void bump();
 
+    // @readonly
     // def size(self) -> int32:
     int32_t size() const;
     static constexpr std::string_view __tpy_class_name__ = "part_ro_forms.C";
@@ -171,7 +161,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bad& obj) {
 template<typename T>
 struct Box {
     // ts: list[Tree[T]]
-    std::vector<Tree<::tpy::class_arg_t<T>>> ts;
+    std::vector<Tree<T>> ts;
 
     // def __init__(self) -> None:
     Box();
@@ -191,7 +181,7 @@ struct Lens {
 
     // def tlen[T](self, xs: list[T]) -> int32:
     template<typename T>
-    int32_t tlen(const std::vector<::tpy::storage_t<T>>& xs) const;
+    int32_t tlen(std::vector<::tpy::storage_t<T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_forms.Lens";
 };
 
@@ -217,6 +207,7 @@ inline void C::bump() {
     this->s += "!";
 }
 
+// @readonly
 // def size(self) -> int32:
 //     return len(self.s)
 inline int32_t C::size() const {
@@ -226,12 +217,12 @@ inline int32_t C::size() const {
 // def __init__(self) -> None:
 //     self.ts = []
 template<typename T>
-inline Box<T>::Box() : ts(std::vector<Tree<::tpy::class_arg_t<T>>>{}) {}
+inline Box<T>::Box() : ts(std::vector<Tree<T>>{}) {}
 
 // def tlen[T](self, xs: list[T]) -> int32:
 //     return len(xs)
 template<typename T>
-inline int32_t Lens::tlen(const std::vector<::tpy::storage_t<T>>& xs) const {
+inline int32_t Lens::tlen(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -329,7 +320,7 @@ template<typename T>
 // def tlen[T](xs: list[T]) -> int32:
 //     return len(xs)
 template<typename T>
-int32_t tlen(const std::vector<::tpy::storage_t<T>>& xs) {
+int32_t tlen(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::__len__(xs);
 }
 // def cb_direct[T](x: T) -> bool:
@@ -337,7 +328,7 @@ int32_t tlen(const std::vector<::tpy::storage_t<T>>& xs) {
 //     return f() is None  # the callable's own Optional, read in place  # tpyc: ok
 template<typename T>
 bool cb_direct(::tpy::param_val_or_ref_t<T> x) {
-    std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
+    std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
     return (!::tpy::opt_has_value(f()));
 }
 // def cb_bound[T](x: T) -> bool:
@@ -346,7 +337,7 @@ bool cb_direct(::tpy::param_val_or_ref_t<T> x) {
 //     return g is None
 template<typename T>
 bool cb_bound(::tpy::param_val_or_ref_t<T> x) {
-    std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
+    std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
     std::optional<::tpy::storage_t<T>> __slot_1 = f();
     ::tpy::opt_val_or_ptr_t<T> g = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<T>>(__slot_1);
     return (!::tpy::opt_has_value(g));
@@ -355,7 +346,7 @@ bool cb_bound(::tpy::param_val_or_ref_t<T> x) {
 //     return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
 template<typename T>
 std::function<std::optional<::tpy::storage_t<T>>()> make(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
+    return [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
 }
 // def cb_ident[T](x: T, f: Callable[[T], T]) -> bool:
 //     g: T | None = f(x)  # the callable returns `T`, which the trait form holds  # tpyc: ok
@@ -364,12 +355,6 @@ template<typename T>
 bool cb_ident(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f) {
     ::tpy::opt_val_or_ptr_t<T> g = ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(f(::tpy::param_pass_last<T>(x)));
     return (!::tpy::opt_has_value(g));
-}
-// def look[T: Bump](x: T) -> int32:
-//     return 1
-template<::tpyapp::part_ro_forms::Bump T>
-int32_t look(::tpy::param_val_or_ref_t<T> x) {
-    return 1;
 }
 // def walk[T: Sized](xs: list[T], f: Callable[[T], T]) -> int32:
 //     n = 0

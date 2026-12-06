@@ -12,20 +12,20 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def collect_for(xs: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> collect_for(const std::vector<int32_t>& xs);
+std::vector<int32_t> collect_for(std::vector<int32_t>& xs);
 // def widen_collect(xs: list[int32]) -> Own[list[int64]]:
-std::vector<int64_t> widen_collect(const std::vector<int32_t>& xs);
+std::vector<int64_t> widen_collect(std::vector<int32_t>& xs);
 // def collect_while(n: int32) -> Own[list[int32]]:
 std::vector<int32_t> collect_while(int32_t n);
 // def collect_cond(xs: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> collect_cond(const std::vector<int32_t>& xs);
+std::vector<int32_t> collect_cond(std::vector<int32_t>& xs);
 // def generic_collect[T](xs: list[T]) -> Own[list[T]]:
 template<typename T>
-std::vector<::tpy::storage_t<T>> generic_collect(const std::vector<::tpy::storage_t<T>>& xs);
+std::vector<::tpy::storage_t<T>> generic_collect(std::vector<::tpy::storage_t<T>>& xs);
 // def total(ys: list[int32]) -> int32:
-int32_t total(const std::vector<int32_t>& ys);
+int32_t total(std::vector<int32_t>& ys);
 // def collect_refs(src: list[Counter]) -> Own[list[Counter]]:
-std::vector<Counter> collect_refs(const std::vector<Counter>& src);
+std::vector<Counter> collect_refs(std::vector<Counter>& src);
 // def main() -> None:
 void main();
 
@@ -55,7 +55,7 @@ inline Counter::Counter(int32_t n) : n(n) {}
 //         out.append(x)
 //     return out
 template<typename T>
-std::vector<::tpy::storage_t<T>> generic_collect(const std::vector<::tpy::storage_t<T>>& xs) {
+std::vector<::tpy::storage_t<T>> generic_collect(std::vector<::tpy::storage_t<T>>& xs) {
     std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();

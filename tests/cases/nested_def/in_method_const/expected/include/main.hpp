@@ -25,10 +25,10 @@ struct C {
     C();
 
     // def peek(self, k: int32) -> int32:
-    int32_t peek(int32_t k) const;
+    int32_t peek(int32_t k);
 
     // def scaled(self, k: int32) -> int32:
-    int32_t scaled(int32_t k) const;
+    int32_t scaled(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -47,7 +47,7 @@ inline C::C() : n(42) {}
 //         return x + self.n
 //
 //     return get(k)
-inline int32_t C::peek(int32_t k) const {
+inline int32_t C::peek(int32_t k) {
     auto get = [this](int32_t x) -> int32_t {
         return (::tpy::add_check<int32_t>(x, this->n));
     };
@@ -56,7 +56,7 @@ inline int32_t C::peek(int32_t k) const {
 
 // def scaled(self, k: int32) -> int32:
 //     return apply(lambda x: x * self.n, k)
-inline int32_t C::scaled(int32_t k) const {
+inline int32_t C::scaled(int32_t k) {
     return ::tpyapp::main::apply([this](int32_t x) -> int32_t { return (::tpy::mul_check<int32_t>(x, this->n)); }, k);
 }
 void __tpy_init();

@@ -155,7 +155,7 @@ int32_t _hex_val(int32_t c) {
 //     if body is not None:
 //         data = data + body
 //     return data
-::tpy::Bytes _build_request(std::string_view method, std::string_view url, std::optional<::tpy::BytesView> body, const ::tpy::ordered_map<std::string, std::string>* headers, std::string_view host, int32_t port, int32_t default_port) {
+::tpy::Bytes _build_request(std::string_view method, std::string_view url, std::optional<::tpy::BytesView> body, ::tpy::ordered_map<std::string, std::string>* headers, std::string_view host, int32_t port, int32_t default_port) {
     std::vector<std::string> lines = std::vector<std::string>{};
     lines.push_back((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(method, " ")), url)), " HTTP/1.1")));
     bool has_host = false;
@@ -202,7 +202,7 @@ int32_t _hex_val(int32_t c) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& __for_tup_0 = *__beg_2;
+            auto&& __for_tup_0 = *__beg_2;
             std::string_view k = std::get<0>(__for_tup_0);
             std::string_view v = std::get<1>(__for_tup_0);
             lines.push_back((::tpy::str_concat((::tpy::str_concat(k, ": ")), v)));
@@ -542,7 +542,7 @@ std::optional<std::string> HTTPResponse::getheader(std::string_view name, std::o
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& kv = *__beg_0;
+        auto&& kv = *__beg_0;
         if ((::tpy::str_lower(std::get<0>(kv)) == low)) {
             if ((!(found))) {
                 result = std::get<1>(kv);

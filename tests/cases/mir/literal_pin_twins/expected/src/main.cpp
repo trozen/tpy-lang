@@ -8,13 +8,13 @@ namespace tpyapp::main {
 
 // def plain_key(d: dict[str, int32], k: str, z: int32) -> int32:
 //     return d.get(k, z)
-int32_t plain_key(const ::tpy::ordered_map<std::string, int32_t>& d, std::string_view k, int32_t z) {
+int32_t plain_key(::tpy::ordered_map<std::string, int32_t>& d, std::string_view k, int32_t z) {
     return ::tpy::dict_get_default(d, k, z);
 }
 
 // def plain_get(d: dict[str, str], k: str, z: str) -> str:
 //     return d.get(k, z)
-std::string plain_get(const ::tpy::ordered_map<std::string, std::string>& d, std::string_view k, std::string_view z) {
+std::string plain_get(::tpy::ordered_map<std::string, std::string>& d, std::string_view k, std::string_view z) {
     return ::tpy::dict_get_default(d, k, z);
 }
 
@@ -62,25 +62,25 @@ int32_t take_u(const ::tpy::Union<bool, int32_t>& x) {
 
 // def str_key(d: dict[str, int32]) -> int32:  # tpyc: mir(covered)
 //     return d.get("k", 0)  # subject: str literal at a binding's str slot
-int32_t str_key(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t str_key(::tpy::ordered_map<std::string, int32_t>& d) {
     return ::tpy::dict_get_default(d, std::string_view("k"), 0);
 }
 
 // def str_key_twin(d: dict[str, int32]) -> int32:  # tpyc: mir(covered)
 //     return plain_key(d, "k", 0)
-int32_t str_key_twin(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t str_key_twin(::tpy::ordered_map<std::string, int32_t>& d) {
     return ::tpyapp::main::plain_key(d, "k", 0);
 }
 
 // def two_str(d: dict[str, str]) -> str:  # tpyc: mir(covered)
 //     return d.get("k", "hi")  # subject: both str arguments pinned
-std::string two_str(const ::tpy::ordered_map<std::string, std::string>& d) {
+std::string two_str(::tpy::ordered_map<std::string, std::string>& d) {
     return ::tpy::dict_get_default(d, std::string_view("k"), std::string_view("hi"));
 }
 
 // def two_str_twin(d: dict[str, str]) -> str:  # tpyc: mir(covered)
 //     return plain_get(d, "k", "hi")
-std::string two_str_twin(const ::tpy::ordered_map<std::string, std::string>& d) {
+std::string two_str_twin(::tpy::ordered_map<std::string, std::string>& d) {
     return ::tpyapp::main::plain_get(d, "k", "hi");
 }
 
@@ -110,13 +110,13 @@ float binding_ctors_twin(::tpy::ordered_map<std::string, int32_t>& d) {
 
 // def f32_lit(d: dict[int32, float32]) -> float32:  # tpyc: mir(covered)
 //     return d.get(1, 0.1)  # subject: float literal at a float32 slot
-float f32_lit(const ::tpy::ordered_map<int32_t, float>& d) {
+float f32_lit(::tpy::ordered_map<int32_t, float>& d) {
     return ::tpy::dict_get_default(d, 1, static_cast<float>(0.1));
 }
 
 // def f32_inf(d: dict[int32, float32]) -> float32:  # tpyc: mir(covered)
 //     return d.get(1, 1e999)  # subject: an infinite literal at a float32 slot
-float f32_inf(const ::tpy::ordered_map<int32_t, float>& d) {
+float f32_inf(::tpy::ordered_map<int32_t, float>& d) {
     return ::tpy::dict_get_default(d, 1, std::numeric_limits<float>::infinity());
 }
 
@@ -134,7 +134,7 @@ float f32_lit_twin() {
 
 // def i16_cond(d: dict[int32, int16], c: bool) -> int16:  # tpyc: mir(covered)
 //     return d.get(1, 3 if c else 3)  # subject: evaluated literal-typed value cast
-int16_t i16_cond(const ::tpy::ordered_map<int32_t, int16_t>& d, bool c) {
+int16_t i16_cond(::tpy::ordered_map<int32_t, int16_t>& d, bool c) {
     return ::tpy::dict_get_default(d, 1, static_cast<int16_t>(((c) ? (3) : (3))));
 }
 
@@ -146,7 +146,7 @@ int16_t i16_cond_twin(bool c) {
 
 // def f32_cond(d: dict[int32, float32], c: bool) -> float32:  # tpyc: mir(covered)
 //     return d.get(1, 0.5 if c else 0.5)  # subject: evaluated float at float32
-float f32_cond(const ::tpy::ordered_map<int32_t, float>& d, bool c) {
+float f32_cond(::tpy::ordered_map<int32_t, float>& d, bool c) {
     return ::tpy::dict_get_default(d, 1, static_cast<float>(((c) ? (0.5) : (0.5))));
 }
 
@@ -163,7 +163,7 @@ float f32_cond_twin(bool c) {
 // def walrus(d: dict[int32, int32]) -> int32:  # tpyc: mir(uncovered /cpp_type/)
 //     r = d.get(1, n := 3)  # subject: walrus pinned; refused as its twin is
 //     return r + n
-int32_t walrus(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+int32_t walrus(::tpy::ordered_map<int32_t, int32_t>& d) {
     int32_t n;
     int32_t r = ::tpy::dict_get_default(d, 1, static_cast<int32_t>((n = 3)));
     return (::tpy::add_check<int32_t>(r, n));
@@ -204,12 +204,12 @@ int32_t union_cond_twin(bool c) {
 //     part_deduced.main()
 void main() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"k", 5}});
-    std::cout << "free:" << " " << ::tpyapp::main::str_key(d) << " " << ::tpyapp::main::str_key_twin(d) << " " << ::tpyapp::main::two_str(::tpy::ordered_map<std::string, std::string>({{"k", "v"}})) << " " << ::tpyapp::main::two_str_twin(::tpy::ordered_map<std::string, std::string>({{"k", "v"}})) << "\n" << ::tpy::check_signals;
+    std::cout << "free:" << " " << ::tpyapp::main::str_key(d) << " " << ::tpyapp::main::str_key_twin(d) << " " << ::tpyapp::main::two_str(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"k", "v"}}))) << " " << ::tpyapp::main::two_str_twin(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"k", "v"}}))) << "\n" << ::tpy::check_signals;
     std::cout << "ctors:" << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::binding_ctors(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", 2}}))))) << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::binding_ctors_twin(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", 2}}))))) << "\n" << ::tpy::check_signals;
-    std::cout << "f32:" << " " << ::tpy::print_bool((::tpyapp::main::f32_lit(::tpy::ordered_map<int32_t, float>()) == ::tpyapp::main::f32_lit_twin())) << " " << ::tpy::print_bool((::tpyapp::main::f32_cond(::tpy::ordered_map<int32_t, float>(), true) == ::tpyapp::main::f32_cond_twin(true))) << "\n" << ::tpy::check_signals;
-    std::cout << "f32 inf:" << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::f32_inf(::tpy::ordered_map<int32_t, float>()))) << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::f32_inf_twin())) << "\n" << ::tpy::check_signals;
-    std::cout << "i16:" << " " << ::tpyapp::main::i16_cond(::tpy::ordered_map<int32_t, int16_t>(), true) << " " << ::tpyapp::main::i16_cond_twin(false) << "\n" << ::tpy::check_signals;
-    std::cout << "walrus:" << " " << ::tpyapp::main::walrus(::tpy::ordered_map<int32_t, int32_t>()) << " " << ::tpyapp::main::walrus_twin() << "\n" << ::tpy::check_signals;
+    std::cout << "f32:" << " " << ::tpy::print_bool((::tpyapp::main::f32_lit(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, float>())) == ::tpyapp::main::f32_lit_twin())) << " " << ::tpy::print_bool((::tpyapp::main::f32_cond(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, float>()), true) == ::tpyapp::main::f32_cond_twin(true))) << "\n" << ::tpy::check_signals;
+    std::cout << "f32 inf:" << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::f32_inf(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, float>())))) << " " << ::tpy::print_float(static_cast<double>(::tpyapp::main::f32_inf_twin())) << "\n" << ::tpy::check_signals;
+    std::cout << "i16:" << " " << ::tpyapp::main::i16_cond(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int16_t>()), true) << " " << ::tpyapp::main::i16_cond_twin(false) << "\n" << ::tpy::check_signals;
+    std::cout << "walrus:" << " " << ::tpyapp::main::walrus(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>())) << " " << ::tpyapp::main::walrus_twin() << "\n" << ::tpy::check_signals;
     std::cout << "union:" << " " << ::tpyapp::main::union_cond(true) << " " << ::tpyapp::main::union_cond_twin(false) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_positions::main();
     ::tpyapp::part_deduced::main();

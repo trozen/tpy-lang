@@ -53,7 +53,7 @@ struct Source {
     explicit Source(const ::tpy::BigInt& start);
 
     // def __aiter__(self) -> Own[Counter]:
-    Counter __aiter__() const;
+    Counter __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -156,7 +156,7 @@ inline Source::Source(const ::tpy::BigInt& start) : start(start) {}
 
 // def __aiter__(self) -> Own[Counter]:
 //     return Counter(self.start)
-inline Counter Source::__aiter__() const {
+inline Counter Source::__aiter__() {
     return Counter(this->start);
 }
 void __tpy_init();

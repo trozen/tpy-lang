@@ -7,21 +7,21 @@ namespace tpyapp::main {
 // # optional: the Optional borrow copies into the owned result
 // def neg(h: H) -> Own[A | None]:
 //     return -h  # tpyc: warning(/copies A \| None into owned storage/)
-std::optional<A> neg(const H& h) {
+std::optional<A> neg(H& h) {
     return ::tpy::ptr_to_optional(-(h));
 }
 
 // # union: the union borrow copies into the owned result
 // def pos(h: H) -> Own[A | B]:
 //     return +h  # tpyc: warning(/copies A \| B into owned storage/)
-::tpy::Union<A, B> pos(const H& h) {
+::tpy::Union<A, B> pos(H& h) {
     return ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(+(h));
 }
 
 // # reference: the plain-reference twin
 // def inv(h: H) -> Own[A]:
 //     return ~h  # tpyc: warning(/copies A into owned storage/)
-A inv(const H& h) {
+A inv(H& h) {
     return A(~(h));
 }
 

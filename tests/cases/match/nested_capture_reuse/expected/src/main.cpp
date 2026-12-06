@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //                     pass
 //             return v                 # 2, not 1
 //     return -1
-::tpy::BigInt pick(const Cat& a, const Cat& b) {
+::tpy::BigInt pick(Cat& a, Cat& b) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -39,7 +39,7 @@ namespace tpyapp::main {
 //                             pass
 //             return str(v)
 //     return "?"
-std::string relabel(const Cat& a, const Cat& b) {
+std::string relabel(Cat& a, Cat& b) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -62,8 +62,8 @@ std::string relabel(const Cat& a, const Cat& b) {
 //     print(pick(Cat(1), Cat(2)))
 //     print(relabel(Cat(1), Cat(2)))
 void main() {
-    std::cout << ::tpyapp::main::pick(Cat(::tpy::BigInt(1)), Cat(::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::relabel(Cat(::tpy::BigInt(1)), Cat(::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::relabel(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

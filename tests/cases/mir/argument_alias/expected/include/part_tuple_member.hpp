@@ -13,17 +13,17 @@ struct Hq;
 inline constexpr std::string_view __name__ = "part_tuple_member";
 
 // def replace_then(h: Hq, q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t replace_then(Hq& h, const Q& q);
+int32_t replace_then(Hq& h, Q& q);
 // def clear_then(xs: list[Q], q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t clear_then(std::vector<Q>& xs, const Q& q);
+int32_t clear_then(std::vector<Q>& xs, Q& q);
 // def member_of_field(h: Hq) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t member_of_field(Hq& h);
 // def member_of_element(xs: list[Q]) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t member_of_element(std::vector<Q>& xs);
 // def replace_pair(h: Hq, pair: tuple[Q, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t replace_pair(Hq& h, const std::tuple<const Q*, int32_t>& pair);
+int32_t replace_pair(Hq& h, const std::tuple<Q*, int32_t>& pair);
 // def replace_opt(h: Hq, q: Q | None) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t replace_opt(Hq& h, const Q* q);
+int32_t replace_opt(Hq& h, Q* q);
 // def member_in_tuple(h: Hq) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t member_in_tuple(Hq& h);
 // def member_as_optional(h: Hq) -> int32:  # tpyc: mir(conflict /argument_alias/)

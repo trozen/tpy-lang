@@ -74,7 +74,7 @@ struct Holder {
     Holder() = default;
 
     // def check(self) -> None:
-    void check() const;
+    void check();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -93,7 +93,7 @@ inline S::S(int32_t n) : n(n) {}
 //     assert_send[Inline[S, N]]()  # tpyc: ok
 //     print("open extent: send ok")
 template<std::size_t N>
-inline void Holder<N>::check() const {
+inline void Holder<N>::check() {
     std::cout << "open extent: send ok" << "\n" << ::tpy::check_signals;
 }
 

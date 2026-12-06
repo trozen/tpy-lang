@@ -38,7 +38,7 @@ void view_callee(::tpyapp::fixtures::T& h) {
 //     s: StrView = a.t[1]
 //     b.t = c.t  # tpyc: mir_copy(b.t)
 //     return len(s)
-int32_t cross_copy(const ::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b, const ::tpyapp::fixtures::T& c) {
+int32_t cross_copy(::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b, ::tpyapp::fixtures::T& c) {
     std::string_view s = std::get<1>(a.t);
     b.t = c.t;
     return ::tpy::__len__(s);
@@ -47,7 +47,7 @@ int32_t cross_copy(const ::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b, con
 // # never run: the caller passes one holder as both
 // def cross_copy_call(h: T, g: T) -> int32:  # tpyc: mir(conflict /argument_alias/)
 //     return cross_copy(h, h, g)  # tpyc: warning(/argument 'h' contains 'h.t', which 'cross_copy' modifies through parameter 'b' while it still uses 'a'/)
-int32_t cross_copy_call(::tpyapp::fixtures::T& h, const ::tpyapp::fixtures::T& g) {
+int32_t cross_copy_call(::tpyapp::fixtures::T& h, ::tpyapp::fixtures::T& g) {
     return ::tpyapp::part_tuple::cross_copy(h, h, g);
 }
 
@@ -72,7 +72,7 @@ void inner_scope(bool flag) {
 // def kill_member(h: TP, p: P) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = (P(5), 6)
 //     return p.x
-int32_t kill_member(TP& h, const ::tpyapp::fixtures::P& p) {
+int32_t kill_member(TP& h, ::tpyapp::fixtures::P& p) {
     h.q = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(5), 6};
     return p.x;
 }
@@ -96,7 +96,7 @@ int32_t kill_str_call(::tpyapp::fixtures::T& h) {
 // # a view of the str member returned: published at the member's path
 // def member_view(h: T) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     return h.t[1]
-std::string_view member_view(const ::tpyapp::fixtures::T& h) {
+std::string_view member_view(::tpyapp::fixtures::T& h) {
     return std::get<1>(h.t);
 }
 
@@ -168,7 +168,7 @@ char idx_index_writes(::tpyapp::fixtures::T& h) {
 // # indexing order: a receiver writing nothing stays covered
 // def idx_pure(h: T) -> char:  # tpyc: mir(covered)
 //     return get_str(1)[eat_view(h.t[1])]
-char idx_pure(const ::tpyapp::fixtures::T& h) {
+char idx_pure(::tpyapp::fixtures::T& h) {
     return ::tpy::__getitem__(::tpyapp::part_tuple::get_str(1), ::tpyapp::part_tuple::eat_view(std::get<1>(h.t)));
 }
 
@@ -189,7 +189,7 @@ int32_t ro_read(const ::tpyapp::fixtures::T& h) {
 // # a whole copy of another holder's field
 // def copy_field(a: T, b: T) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     a.t = b.t  # tpyc: mir_copy(a.t) mir_write(a.t)
-void copy_field(::tpyapp::fixtures::T& a, const ::tpyapp::fixtures::T& b) {
+void copy_field(::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b) {
     a.t = b.t;
 }
 

@@ -13,7 +13,7 @@ extern std::array<int32_t, 3>* arr_global;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use_array(arr: Array[int32, 3]) -> None:
-void use_array(const std::array<int32_t, 3>& arr);
+void use_array(std::array<int32_t, 3>& arr);
 // def get_global_array() -> Array[int32, 3]:
 std::array<int32_t, 3>& get_global_array();
 // def main() -> None:
@@ -32,7 +32,7 @@ struct Buffer {
     std::array<::tpy::storage_t<T>, N>& get_data();
 
     // def set_data(self, arr: Array[T, N]) -> None:
-    void set_data(const std::array<::tpy::storage_t<T>, N>& arr);
+    void set_data(std::array<::tpy::storage_t<T>, N>& arr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Buffer";
 };
 
@@ -59,7 +59,7 @@ inline std::array<::tpy::storage_t<T>, N>& Buffer<T, N>::get_data() {
 // def set_data(self, arr: Array[T, N]) -> None:
 //     self.data = arr
 template<typename T, std::size_t N>
-inline void Buffer<T, N>::set_data(const std::array<::tpy::storage_t<T>, N>& arr) {
+inline void Buffer<T, N>::set_data(std::array<::tpy::storage_t<T>, N>& arr) {
     this->data = arr;
 }
 

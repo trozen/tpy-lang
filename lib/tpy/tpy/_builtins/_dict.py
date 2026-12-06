@@ -79,11 +79,13 @@ class dict[K, V](Iterable[K], NativeIterable[K]):
     @cpp_template("::tpy::dict_construct<{K}, {V}>({0})")
     def __init__(self, iterable: Iterable[Own[tuple[K, V]]], /) -> None: ...
 
+    # A mutable dict lends its keys mutably, as CPython does; a readonly one
+    # lends them readonly.
     @dispatch
     @native("tpy::__iter__", function=True)
     @pure
-    @readonly
-    def __iter__(self) -> Iterator[K]: ...
+    @auto_readonly
+    def __iter__(self) -> Iterator[auto_readonly[K]]: ...
 
     @dispatch
     @native("tpy::own_iter", function=True)
@@ -166,8 +168,8 @@ class dict[K, V](Iterable[K], NativeIterable[K]):
 
     @native("tpy::dict_keys", function=True)
     @pure
-    @readonly
-    def keys(self) -> dict_keys[K, V]: ...
+    @auto_readonly
+    def keys(self) -> dict_keys[auto_readonly[K], V]: ...
 
     @native("tpy::dict_values", function=True)
     @pure
@@ -177,4 +179,4 @@ class dict[K, V](Iterable[K], NativeIterable[K]):
     @native("tpy::dict_items", function=True)
     @pure
     @auto_readonly
-    def items(self) -> dict_items[K, auto_readonly[V]]: ...
+    def items(self) -> dict_items[auto_readonly[K], auto_readonly[V]]: ...

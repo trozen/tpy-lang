@@ -25,7 +25,7 @@ from . import validate as validate_module
 from .validate import THIRValidationError, validate_definitions, validate_function
 
 SOURCE = """\
-from tpy import int32
+from tpy import int32, readonly
 
 class Counter:
     n: int32
@@ -37,6 +37,7 @@ class Counter:
         self.items = []
     def bump(self) -> None:
         self.n += 1
+    @readonly
     def total(self) -> int32:
         t = 0
         for x in self.items:
@@ -44,7 +45,7 @@ class Counter:
         return t
     def push(self, v: int32) -> None:
         self.items.append(v)
-    def merge(self, other: Counter, label: str) -> None:
+    def merge(self, other: readonly[Counter], label: str) -> None:
         self.n += other.n
         self.name = label
     def bump_twice(self) -> None:
@@ -281,7 +282,7 @@ def free_ro(a: C, o: C) -> readonly[C]:
     return o
 
 @pure
-def free_pure(a: C, o: C) -> C:
+def free_pure(a: C, o: C) -> readonly[C]:
     return o
 
 def use(c: C, d: C) -> int32:
@@ -347,16 +348,16 @@ def test_a_method_definition_binds_its_receiver_first(program: Program) -> None:
     assert bump.identity == th.THIRFunctionIdentity("main", "bump", "__main__.Counter")
     assert bump.signature.param_types == (counter,) and bump.signature.return_type == VoidType()
     assert bump.signature.passings == (ParamPassing.MUT_REF,)
-    # An inferred readonly method takes its receiver const.
+    # A `@readonly` method takes its receiver const.
     total = program.fn("Counter", "total").resolved_callee
     assert total.signature.passings == (ParamPassing.CONST_REF,) and total.signature.return_type == INT32
     push = program.fn("Counter", "push").resolved_callee
     assert push.signature.param_types == (counter, INT32)
     assert push.signature.passings == (ParamPassing.MUT_REF, ParamPassing.VALUE)
-    # A record parameter is borrowed at its own verdict; a str parameter is a view.
+    # A readonly record parameter is borrowed const; a str parameter is a view.
     merge = program.fn("Counter", "merge").resolved_callee
-    # The receiver is the bare record; a record parameter keeps its declared reference.
-    assert merge.signature.param_types == (counter, RefType(counter), STR)
+    # The receiver is the bare record; a record parameter keeps its declared type.
+    assert merge.signature.param_types == (counter, ReadonlyType(counter), STR)
     assert merge.signature.passings == (ParamPassing.MUT_REF, ParamPassing.CONST_REF, ParamPassing.VIEW)
     # A free function has no owner and no receiver.
     free = program.fn(None, "free").resolved_callee
@@ -372,7 +373,7 @@ def test_a_method_definition_binds_its_receiver_first(program: Program) -> None:
     ("C", "other_decl", True),   # const C& other_decl(const C& o) const
     (None, "free", False),       # C& free(const C& a, C& o)
     (None, "free_ro", True),     # const C& free_ro(const C& a, const C& o)
-    (None, "free_pure", False),  # C& free_pure(const C& a, C& o)
+    (None, "free_pure", True),   # const C& free_pure(const C& a, const C& o)
 ])
 def test_a_borrowed_result_has_the_access_of_its_emitted_return(results: Program, owner: str | None, name: str,
                                                                readonly: bool) -> None:
@@ -819,7 +820,7 @@ _LIST_I32 = NominalType("list", (INT32,), _module_qname="builtins.list")
 @pytest.mark.parametrize("fixture,role,name,expected", [
     ("program", None, "merge", (
         th.THIRFunctionIdentity("main", "merge", "__main__.Counter"),
-        (_counter(), RefType(_counter()), STR), VoidType(), None,
+        (_counter(), ReadonlyType(_counter()), STR), VoidType(), None,
         (ParamPassing.MUT_REF, ParamPassing.CONST_REF, ParamPassing.VIEW), False)),
     ("accessors", None, "me", (
         th.THIRFunctionIdentity("main", "me", "__main__.Counter"),
@@ -1182,7 +1183,7 @@ def receivers() -> Program:
 @pytest.mark.parametrize("name,readonly", [
     ("mutable", False),    # Bag& b: the mutable overload
     ("declared", True),    # const Bag& b, from readonly[Bag]
-    ("inferred", True),    # const Bag& b, from the inferred verdict: the static type stays mutable
+    ("inferred", False),   # Bag& b: an unwritten parameter is not const unless declared
 ])
 def test_a_call_carries_the_access_its_receiver_is_emitted_at(receivers: Program, name: str,
                                                               readonly: bool) -> None:

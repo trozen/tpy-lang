@@ -16,7 +16,7 @@ struct Zoo;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe_zoo(z: Zoo) -> str:
-std::string describe_zoo(const Zoo& z);
+std::string describe_zoo(Zoo& z);
 // def main() -> None:
 void main();
 
@@ -61,7 +61,7 @@ struct Cat {
 
     // def __init__(self, name: str, toy: Ball | Mouse) -> None:
     Cat() = default;
-    explicit Cat(std::string_view name, ::tpy::Union<const Ball*, const Mouse*> toy);
+    explicit Cat(std::string_view name, ::tpy::Union<Ball*, Mouse*> toy);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -93,7 +93,7 @@ struct Zoo {
 
     // def __init__(self, animal: Cat | Dog) -> None:
     Zoo() = default;
-    explicit Zoo(::tpy::Union<const Cat*, const Dog*> animal);
+    explicit Zoo(::tpy::Union<Cat*, Dog*> animal);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Zoo";
 };
 
@@ -114,7 +114,7 @@ inline Mouse::Mouse(std::string_view size) : size(size) {}
 // def __init__(self, name: str, toy: Ball | Mouse) -> None:
 //     self.name = name
 //     self.toy = toy
-inline Cat::Cat(std::string_view name, ::tpy::Union<const Ball*, const Mouse*> toy)
+inline Cat::Cat(std::string_view name, ::tpy::Union<Ball*, Mouse*> toy)
     : name(name),
       toy(::tpy::union_convert<::tpy::Union<::tpyapp::main::Ball, ::tpyapp::main::Mouse>, ::tpy::uc::deref_all>(toy)) {}
 
@@ -124,6 +124,6 @@ inline Dog::Dog(std::string_view name) : name(name) {}
 
 // def __init__(self, animal: Cat | Dog) -> None:
 //     self.animal = animal
-inline Zoo::Zoo(::tpy::Union<const Cat*, const Dog*> animal) : animal(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(animal)) {}
+inline Zoo::Zoo(::tpy::Union<Cat*, Dog*> animal) : animal(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(animal)) {}
 void __tpy_init();
 } // namespace tpyapp::main

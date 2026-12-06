@@ -71,7 +71,7 @@ template<typename U>
 template<typename T>
 std::function<bool()> capture(::tpy::param_val_or_ref_t<T> x) {
     ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>> p = ::tpyapp::fixtures::opt<::tpy::unowned_t<T>>(x);
-    auto has = [p = std::move(p)]() -> bool {
+    auto has = [p = std::move(p)]() mutable -> bool {
         return (::tpy::opt_has_value(p));
     };
     return has;

@@ -52,7 +52,7 @@ struct Holder {
 
     // def __init__(self, v: T | None) -> None:
     Holder() = default;
-    explicit Holder(::tpy::opt_val_or_cptr_t<T> v);
+    explicit Holder(::tpy::opt_val_or_ptr_t<T> v);
 
     // def get(self) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> get();
@@ -71,7 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 //     # object itself: the generic owned-storage hedge, right here
 //     self._val = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline Holder<T>::Holder(::tpy::opt_val_or_cptr_t<T> v) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline Holder<T>::Holder(::tpy::opt_val_or_ptr_t<T> v) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def get(self) -> T | None:
 //     return self._val

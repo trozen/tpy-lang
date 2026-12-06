@@ -18,7 +18,7 @@ namespace tpyapp::main {
 //             return "list/" + str(len(items))
 //         case dict() as d:
 //             return "dict/" + str(len(d))
-std::string kind(const V& v) {
+std::string kind(V& v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.value.index()) {
     case 0: {
@@ -65,7 +65,7 @@ V make_dict() {
 //     if v is None:
 //         return True
 //     return False
-bool is_null(const V& v) {
+bool is_null(V& v) {
     if ((std::holds_alternative<std::monostate>(v.value))) {
         return true;
     }
@@ -89,7 +89,7 @@ bool is_null(const V& v) {
 //             return "list/" + str(len(items))
 //         case dict() as d:
 //             return "dict/" + str(len(d))
-std::string kind_after_null_guard(const V& v) {
+std::string kind_after_null_guard(V& v) {
     if ((std::holds_alternative<std::monostate>(v.value))) {
         return "null";
     }
@@ -174,7 +174,7 @@ std::string flat_kind(const W& v) {
 //             return "list/" + str(len(items))
 //         case dict() as d:
 //             return "dict/" + str(len(d))
-std::string kind_guarded(const V& v) {
+std::string kind_guarded(V& v) {
     if ((std::holds_alternative<std::monostate>(v.value))) {
         return "null";
     }
@@ -256,7 +256,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         std::cout << ::tpyapp::main::kind(x) << "\n" << ::tpy::check_signals;
     }
     V d = ::tpyapp::main::make_dict();
@@ -269,7 +269,7 @@ void main() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& y = *__beg_1;
+        auto&& y = *__beg_1;
         std::cout << ::tpyapp::main::kind_after_null_guard(y) << "\n" << ::tpy::check_signals;
     }
     std::vector<V> guarded_items = {std::monostate{}, true, false, ::tpy::BigInt(5), ::tpy::BigInt(-3), static_cast<std::string>("hi"), std::vector<V>{::tpy::BigInt(1), ::tpy::BigInt(2)}, ::tpy::ordered_map<std::string, V>({{"k", ::tpy::BigInt(1)}})};
@@ -277,7 +277,7 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& z = *__beg_2;
+        auto&& z = *__beg_2;
         std::cout << ::tpyapp::main::kind_guarded(z) << "\n" << ::tpy::check_signals;
     }
     std::vector<W> flat_items = {std::monostate{}, ::tpy::BigInt(7), static_cast<std::string>("hi")};

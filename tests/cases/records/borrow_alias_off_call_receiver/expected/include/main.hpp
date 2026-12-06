@@ -19,7 +19,7 @@ int32_t free_record(H& h);
 // def free_container(h: H) -> int32:
 int32_t free_container(H& h);
 // def free_own_receiver(h: H) -> int32:
-int32_t free_own_receiver(const H& h);
+int32_t free_own_receiver(H& h);
 // def main() -> None:
 void main();
 
@@ -70,7 +70,7 @@ struct H {
     Mid& peek();
 
     // def own_peek(self) -> Own[Mid]:
-    Mid own_peek() const;
+    Mid own_peek();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -89,7 +89,7 @@ struct Reader {
     explicit Reader(H& h);
 
     // def bump(self, h: H) -> int32:
-    int32_t bump(H& h) const;
+    int32_t bump(H& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -122,7 +122,7 @@ inline Mid& H::peek() {
 
 // def own_peek(self) -> Own[Mid]:
 //     return Mid(100)
-inline Mid H::own_peek() const {
+inline Mid H::own_peek() {
     return Mid(100);
 }
 
@@ -142,7 +142,7 @@ inline Reader::Reader(H& h) {
 //     j = h.peek().jar  # tpyc: ok
 //     j.x += 1
 //     return h.mid.jar.x
-inline int32_t Reader::bump(H& h) const {
+inline int32_t Reader::bump(H& h) {
     Jar& j = h.peek().jar;
     j.x = ::tpy::add_check<int32_t>(j.x, 1);
     return h.mid.jar.x;

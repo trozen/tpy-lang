@@ -41,7 +41,7 @@ struct Ticker {
     Ticker() = default;
     explicit Ticker(int32_t step);
 
-    __gen_Ticker_ticks ticks(int32_t n) const;
+    __gen_Ticker_ticks ticks(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ticker";
 };
 
@@ -166,7 +166,7 @@ struct __gen_rebinds : public ::tpy::next_iter_mixin<__gen_rebinds, int32_t> {
 // def ticks(self, n: int32) -> Iterator[int32]:  # tpyc: mir(covered)
 struct __gen_Ticker_ticks : public ::tpy::next_iter_mixin<__gen_Ticker_ticks, int32_t> {
     ::tpy::frame_state __state;
-    const Ticker& __self;
+    Ticker& __self;
     int32_t n;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -179,7 +179,7 @@ struct __gen_Ticker_ticks : public ::tpy::next_iter_mixin<__gen_Ticker_ticks, in
         S_DONE = 3,
     };
 
-    __gen_Ticker_ticks(const Ticker& __self, int32_t n_)
+    __gen_Ticker_ticks(Ticker& __self, int32_t n_)
         : __state(S_INITIAL),
           __self(__self),
           n(std::move(n_)) {}
@@ -192,7 +192,7 @@ struct __gen_Ticker_ticks : public ::tpy::next_iter_mixin<__gen_Ticker_ticks, in
     }
 };
 
-inline __gen_Ticker_ticks Ticker::ticks(int32_t n) const {
+inline __gen_Ticker_ticks Ticker::ticks(int32_t n) {
     return __gen_Ticker_ticks(*this, n);
 }
 

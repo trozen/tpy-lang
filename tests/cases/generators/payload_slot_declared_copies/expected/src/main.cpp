@@ -25,7 +25,7 @@ std::tuple<A*, int32_t> mk(A& p) {
 
 
 // def param_lit(p: A) -> Iterator[Own[tuple[A, int32]]]:
-__gen_param_lit param_lit(const A& p) {
+__gen_param_lit param_lit(A& p) {
     return __gen_param_lit(p);
 }
 
@@ -43,19 +43,19 @@ __gen_lending_call lending_call(A& p) {
 
 
 // def element(ts: list[tuple[A, int32]]) -> Iterator[Own[tuple[A, int32]]]:
-__gen_element element(const std::vector<std::tuple<A, int32_t>>& ts) {
+__gen_element element(std::vector<std::tuple<A, int32_t>>& ts) {
     return __gen_element(ts);
 }
 
 
 // def field(h: H) -> Iterator[Own[tuple[A, int32]]]:
-__gen_field field(const H& h) {
+__gen_field field(H& h) {
     return __gen_field(h);
 }
 
 
 // def live(a: A) -> Iterator[Own[tuple[A, int32]]]:
-__gen_live live(const A& a) {
+__gen_live live(A& a) {
     return __gen_live(a);
 }
 

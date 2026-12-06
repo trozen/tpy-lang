@@ -68,10 +68,10 @@ struct Meter {
 
     // def either[T](self, x: T, y: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> either(::tpy::param_val_or_cref_t<T> x, ::tpy::param_val_or_ref_t<T> y) const;
+    ::tpy::val_or_ref_t<T> either(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
 
     // def top(self, v: int32) -> int64:
-    int64_t top(int32_t v) const;
+    int64_t top(int32_t v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Meter";
 };
 
@@ -142,14 +142,14 @@ inline Meter::Meter(int64_t base) : base(base) {}
 // def top(self, v: int32) -> int64:
 //     # method position: the field and the narrower parameter join
 //     return self.base * max(self.base, v) * v  # tpyc: ok
-inline int64_t Meter::top(int32_t v) const {
+inline int64_t Meter::top(int32_t v) {
     return (::tpy::mul_check<int64_t>((::tpy::mul_check<int64_t>(this->base, ::std::max<int64_t>(this->base, static_cast<int64_t>(v)))), static_cast<int64_t>(v)));
 }
 
 // def either[T](self, x: T, y: T) -> T:
 //     return y
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Meter::either(::tpy::param_val_or_cref_t<T> x, ::tpy::param_val_or_ref_t<T> y) const {
+inline ::tpy::val_or_ref_t<T> Meter::either(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
 }
 

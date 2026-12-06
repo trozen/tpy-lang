@@ -69,10 +69,10 @@ struct Thrower {
     Thrower() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Thrower";
 };
 
@@ -368,13 +368,13 @@ inline Err::Err(const ::tpy::BigInt& code)
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Thrower::__enter__() const {
+inline ::tpy::BigInt Thrower::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     raise Err(bump())
-inline void Thrower::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Thrower::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     throw Err(::tpyapp::main::bump());
 }
 // def run(tag: str, g: Iterator[int]) -> None:
@@ -400,7 +400,7 @@ void run(std::string_view tag, T_g&& g) {
                 const ::tpy::BigInt& v = ::tpy::unwrap_ref(*__r_1);
                 std::cout << v << "\n" << ::tpy::check_signals;
             }
-        } catch (const Err& __exc_e) {
+        } catch (Err& __exc_e) {
             std::cout << std::format("caught code={}", (__exc_e.code).to_string()) << "\n" << ::tpy::check_signals;
         }
     }

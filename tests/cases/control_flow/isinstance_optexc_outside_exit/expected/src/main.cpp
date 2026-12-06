@@ -14,17 +14,17 @@ namespace tpyapp::main {
 //     if isinstance(e, CancelledError):  # tpyc: ok -- direct BaseException subclass
 //         return "CANCELLED"
 //     return "BASE: " + str(e)
-std::string classify(const ::tpy::BaseException* e) {
+std::string classify(::tpy::BaseException* e) {
     if ((e == nullptr)) {
         return "<none>";
     }
-    if (const ::tpy::ValueError* __e_ptr = dynamic_cast<const ::tpy::ValueError*>(e); (__e_ptr != nullptr)) {
+    if (::tpy::ValueError* __e_ptr = dynamic_cast<::tpy::ValueError*>(e); (__e_ptr != nullptr)) {
         return (::tpy::str_concat("VE: ", std::string(::tpy::__str__((*__e_ptr)))));
     }
-    if (::tpy::isinstance_any_of<const ::tpy::OSError, const ::tpy::RuntimeError>(e)) {
+    if (::tpy::isinstance_any_of<::tpy::OSError, ::tpy::RuntimeError>(e)) {
         return (::tpy::str_concat("OS/RE: ", std::string(::tpy::__str__((*e)))));
     }
-    if (const ::tpy::CancelledError* __e_ptr = dynamic_cast<const ::tpy::CancelledError*>(e); (__e_ptr != nullptr)) {
+    if (::tpy::CancelledError* __e_ptr = dynamic_cast<::tpy::CancelledError*>(e); (__e_ptr != nullptr)) {
         return "CANCELLED";
     }
     return (::tpy::str_concat("BASE: ", std::string(::tpy::__str__((*e)))));
@@ -33,8 +33,8 @@ std::string classify(const ::tpy::BaseException* e) {
 // def is_value_error(e: Optional[BaseException]) -> bool:
 //     # Optional-direct path: no preceding `is None` narrowing.
 //     return isinstance(e, ValueError)  # tpyc: ok
-bool is_value_error(const ::tpy::BaseException* e) {
-    return ::tpy::isinstance_any_of<const ::tpy::ValueError>(e);
+bool is_value_error(::tpy::BaseException* e) {
+    return ::tpy::isinstance_any_of<::tpy::ValueError>(e);
 }
 
 // def main() -> None:

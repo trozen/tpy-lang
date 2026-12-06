@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //     else:
 //         sv = default
 //     return sv
-std::string_view first_or_default(const std::vector<std::string>& items, std::string_view default_) {
+std::string_view first_or_default(std::vector<std::string>& items, std::string_view default_) {
     std::string_view sv = "";
     auto& __obj_1 = items;
     auto __beg_1 = __obj_1.begin();
@@ -34,7 +34,7 @@ std::string_view first_or_default(const std::vector<std::string>& items, std::st
 //     for item in items:
 //         sv = item
 //     return sv
-std::string_view default_literal_only(const std::vector<std::string>& items) {
+std::string_view default_literal_only(std::vector<std::string>& items) {
     std::string_view sv = "";
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
@@ -77,10 +77,10 @@ std::string_view ternary_literal_branch(bool flag, std::string_view p) {
 //     print(ternary_literal_branch(True, "param"))
 //     print(ternary_literal_branch(False, "param"))
 void main() {
-    std::cout << ::tpyapp::main::first_or_default({"hi"}, "fallback") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::first_or_default(std::vector<std::string>{}, "fallback") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::default_literal_only({"a", "b", "c"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::default_literal_only(std::vector<std::string>{}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first_or_default(::tpy::as_mut_lvalue(std::vector<std::string>{"hi"}), "fallback") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first_or_default(::tpy::as_mut_lvalue(std::vector<std::string>{}), "fallback") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::default_literal_only(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b", "c"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::default_literal_only(::tpy::as_mut_lvalue(std::vector<std::string>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::conditional_literal_or_param(true, "param") << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::conditional_literal_or_param(false, "param") << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::ternary_literal_branch(true, "param") << "\n" << ::tpy::check_signals;

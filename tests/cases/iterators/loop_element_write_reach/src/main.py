@@ -501,7 +501,7 @@ def read_only(ps: list[P]) -> int32:
     return t
 
 
-# a receiver method inferred const keeps the source const
+# a receiver method that leaves its receiver unwritten writes no source element
 def const_receiver(ps: list[P]) -> int32:
     t = 0
     for p in ps:

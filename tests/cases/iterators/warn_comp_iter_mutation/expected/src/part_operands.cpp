@@ -26,7 +26,7 @@ std::vector<int32_t> take(std::vector<int32_t>&& ys) {
 
 // def count(ys: list[int32]) -> int32:
 //     return len(ys)
-int32_t count(const std::vector<int32_t>& ys) {
+int32_t count(std::vector<int32_t>& ys) {
     return ::tpy::__len__(ys);
 }
 
@@ -53,7 +53,7 @@ int32_t order_comp(std::vector<int32_t>& xs, bool big) {
 // def order_read(xs: list[int32]) -> int32:  # tpyc: mir(covered)
 //     # a comprehension operand that writes nothing orders freely
 //     return pair(len([w for w in xs]), len(xs))  # tpyc: ok
-int32_t order_read(const std::vector<int32_t>& xs) {
+int32_t order_read(std::vector<int32_t>& xs) {
     return ::tpyapp::part_operands::pair(::tpy::__len__(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -122,7 +122,7 @@ int32_t via_pick_for(std::vector<int32_t>& xs, bool big) {
 // def nested_places(xs: list[int32], ys: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 //     # an inner comprehension over a place grows the OUTER source
 //     return len([[w for w in ys if big and grow(xs)] for v in xs])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/) warning(/may move the elements of 'xs'. and the iteration over 'xs' may still walk them/)
-int32_t nested_places(std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool big) {
+int32_t nested_places(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool big) {
     return ::tpy::__len__(({
         std::vector<std::vector<int32_t>> __result;
         auto& __obj_0 = xs;
@@ -176,7 +176,7 @@ int32_t own_argument(std::vector<int32_t>& xs, bool big) {
 //     # lent to a borrowed parameter of a user function
 //     return count([v for v in xs if big and grow(xs)])  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter/) warning(/may move the elements of 'xs'. but the iteration over 'xs' still walks them/)
 int32_t borrowed_argument(std::vector<int32_t>& xs, bool big) {
-    return ::tpyapp::part_operands::count(({
+    return ::tpyapp::part_operands::count(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -189,7 +189,7 @@ int32_t borrowed_argument(std::vector<int32_t>& xs, bool big) {
             }
         }
         std::move(__result);
-    }));
+    })));
 }
 
 // def ternary_arm(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /unsupported record initializer/)
@@ -278,7 +278,7 @@ int32_t bound_sibling(std::vector<std::vector<int32_t>>& xss, bool big) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& w = *__beg_1;
+                auto&& w = *__beg_1;
                 if ((big && (::tpy::pop_back(::tpy::__getitem__(xss, 1)) > 0))) {
                     __result.push_back(::tpy::__len__(w));
                 }
@@ -293,7 +293,7 @@ int32_t bound_sibling(std::vector<std::vector<int32_t>>& xss, bool big) {
 // def comp_len(xs: list[int32]) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     # a body with a comprehension has a known summary, as its `append` twin
 //     return len([v for v in xs])
-int32_t comp_len(const std::vector<int32_t>& xs) {
+int32_t comp_len(std::vector<int32_t>& xs) {
     return ::tpy::__len__(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -313,7 +313,7 @@ int32_t comp_len(const std::vector<int32_t>& xs) {
 //     for v in xs:
 //         out.append(v)
 //     return len(out)
-int32_t append_len(const std::vector<int32_t>& xs) {
+int32_t append_len(std::vector<int32_t>& xs) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -387,11 +387,11 @@ int32_t calls_append(std::vector<int32_t>& xs, bool big) {
 //     print("calls_append:", calls_append([1, 2], False))
 void main() {
     std::cout << "order_comp:" << " " << ::tpyapp::part_operands::order_comp(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
-    std::cout << "order_read:" << " " << ::tpyapp::part_operands::order_read({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "order_read:" << " " << ::tpyapp::part_operands::order_read(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::cout << "order_call:" << " " << ::tpyapp::part_operands::order_call(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
     std::cout << "via_pick:" << " " << ::tpyapp::part_operands::via_pick(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
     std::cout << "via_pick_for:" << " " << ::tpyapp::part_operands::via_pick_for(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
-    std::cout << "nested_places:" << " " << ::tpyapp::part_operands::nested_places(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), {3}, false) << "\n" << ::tpy::check_signals;
+    std::cout << "nested_places:" << " " << ::tpyapp::part_operands::nested_places(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3}), false) << "\n" << ::tpy::check_signals;
     std::cout << "own_argument:" << " " << ::tpyapp::part_operands::own_argument(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
     std::cout << "borrowed_argument:" << " " << ::tpyapp::part_operands::borrowed_argument(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
     std::cout << "ternary_arm:" << " " << ::tpyapp::part_operands::ternary_arm(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;

@@ -96,7 +96,7 @@ void sec_setitem() {
 
 
 // def sec_gen(o: Outer) -> Iterator[int32]:
-__gen_sec_gen sec_gen(const Outer& o) {
+__gen_sec_gen sec_gen(Outer& o) {
     return __gen_sec_gen(o);
 }
 
@@ -105,7 +105,7 @@ namespace {
 // joined = "-".join(r.name for r in rows)  # tpyc: ok
 struct __genexpr_sec_comp_1_frame : public ::tpy::next_iter_mixin<__genexpr_sec_comp_1_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<Inner>& __src;
+    std::vector<Inner>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -118,7 +118,7 @@ struct __genexpr_sec_comp_1_frame : public ::tpy::next_iter_mixin<__genexpr_sec_
         S_DONE = 3,
     };
 
-    __genexpr_sec_comp_1_frame(const std::vector<Inner>& __src)
+    __genexpr_sec_comp_1_frame(std::vector<Inner>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -140,7 +140,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_sec_comp_1_frame::__n
 }
 
 // joined = "-".join(r.name for r in rows)  # tpyc: ok
-__genexpr_sec_comp_1_frame __genexpr_sec_comp_1(const std::vector<Inner>& __src) {
+__genexpr_sec_comp_1_frame __genexpr_sec_comp_1(std::vector<Inner>& __src) {
     return __genexpr_sec_comp_1_frame(__src);
 }
 
@@ -167,7 +167,7 @@ void sec_comp(std::vector<Inner>& rows) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(r.name);
         }
         std::move(__result);
@@ -179,7 +179,7 @@ void sec_comp(std::vector<Inner>& rows) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& r = *__beg_1;
+            auto&& r = *__beg_1;
             __result.push_back(r.tag);
         }
         std::move(__result);
@@ -190,7 +190,7 @@ void sec_comp(std::vector<Inner>& rows) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& r = *__beg_2;
+            auto&& r = *__beg_2;
             __result.insert(r.name);
         }
         std::move(__result);
@@ -201,7 +201,7 @@ void sec_comp(std::vector<Inner>& rows) {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& r = *__beg_3;
+            auto&& r = *__beg_3;
             __result.insert_or_assign(r.name, r.n);
         }
         std::move(__result);
@@ -236,7 +236,7 @@ void sec_comp(std::vector<Inner>& rows) {
 //         return acc2[0]
 //
 //     print("closure", inner_build())
-void sec_blocks(const Outer& o) {
+void sec_blocks(Outer& o) {
     std::optional<std::vector<::tpy::Bytes>> acc;
     auto __ctx_1 = Gate();
     auto& g = __ctx_1.__enter__();
@@ -300,7 +300,7 @@ void main() {
     ::tpyapp::main::sec_literals();
     ::tpyapp::main::sec_setitem();
     Runner(Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2))).run();
-    (void)(Snap(Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2))));
+    (void)(Snap(::tpy::as_mut_lvalue(Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2)))));
     {
         Outer __tmp_1 = Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2));
         auto __src_0 = ::tpyapp::main::sec_gen(__tmp_1);
@@ -313,7 +313,7 @@ void main() {
         }
     }
     ::tpyapp::main::sec_comp(::tpy::as_mut_lvalue(std::vector<Inner>{Inner(::tpy::bytes_literal_owned("b1", 2), "s1", "v1", 1), Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2)}));
-    ::tpyapp::main::sec_blocks(Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2)));
+    ::tpyapp::main::sec_blocks(::tpy::as_mut_lvalue(Outer(Inner(::tpy::bytes_literal_owned("b2", 2), "s2", "v2", 2))));
 }
 
 // main()

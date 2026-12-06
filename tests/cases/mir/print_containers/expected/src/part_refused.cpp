@@ -43,7 +43,7 @@ namespace tpyapp::part_refused {
 //     if show:
 //         print(ps)  # an object address: never run
 //     print("plain_list:", len(ps))
-void plain_list(const std::vector<Plain>& ps, bool show) {
+void plain_list(std::vector<Plain>& ps, bool show) {
     if (show) {
         std::cout << ::tpy::ListPrinter(ps) << "\n" << ::tpy::check_signals;
     }
@@ -53,7 +53,7 @@ void plain_list(const std::vector<Plain>& ps, bool show) {
 // # shown_list: a record whose `__repr__` runs user code
 // def shown_list(ps: list[Shown]) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
 //     print("shown_list:", ps)
-void shown_list(const std::vector<Shown>& ps) {
+void shown_list(std::vector<Shown>& ps) {
     std::cout << "shown_list:" << " " << ::tpy::ListPrinter(ps) << "\n" << ::tpy::check_signals;
 }
 
@@ -62,7 +62,7 @@ void shown_list(const std::vector<Shown>& ps) {
 //     if show:
 //         print(cs)
 //     print("enum_list:", len(cs))
-void enum_list(const std::vector<Color>& cs, bool show) {
+void enum_list(std::vector<Color>& cs, bool show) {
     if (show) {
         std::cout << ::tpy::ListPrinter(cs) << "\n" << ::tpy::check_signals;
     }
@@ -72,42 +72,42 @@ void enum_list(const std::vector<Color>& cs, bool show) {
 // # record_arg: a record as the argument itself
 // def record_arg(p: Shown) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
 //     print("record_arg:", p)
-void record_arg(const Shown& p) {
+void record_arg(Shown& p) {
     std::cout << "record_arg:" << " " << p << "\n" << ::tpy::check_signals;
 }
 
 // # nested_record: a record two levels down, inside a tuple inside the list
 // def nested_record(ps: list[tuple[int32, Shown]]) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
 //     print("nested_record:", ps)
-void nested_record(const std::vector<std::tuple<int32_t, Shown>>& ps) {
+void nested_record(std::vector<std::tuple<int32_t, Shown>>& ps) {
     std::cout << "nested_record:" << " " << ::tpy::ListPrinter(ps) << "\n" << ::tpy::check_signals;
 }
 
 // # repr_method: a container's `__repr__` over records
 // def repr_method(ps: list[Shown]) -> str:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
 //     return ps.__repr__()
-std::string repr_method(const std::vector<Shown>& ps) {
+std::string repr_method(std::vector<Shown>& ps) {
     return ::tpy::__repr__(ps);
 }
 
 // # str_call: `str()` of a container of records
 // def str_call(ps: list[Shown]) -> str:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
 //     return str(ps)
-std::string str_call(const std::vector<Shown>& ps) {
+std::string str_call(std::vector<Shown>& ps) {
     return std::string(::tpy::__str__(ps));
 }
 
 // # repr_call: `repr()` of a container of records
 // def repr_call(ps: list[Shown]) -> str:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
 //     return repr(ps)
-std::string repr_call(const std::vector<Shown>& ps) {
+std::string repr_call(std::vector<Shown>& ps) {
     return std::string(::tpy::repr_of(ps));
 }
 
 // # optional_list: an Optional element is not shown to format as data
 // def optional_list(xs: list[int32 | None]) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
 //     print("optional_list:", xs)
-void optional_list(const std::vector<std::optional<int32_t>>& xs) {
+void optional_list(std::vector<std::optional<int32_t>>& xs) {
     std::cout << "optional_list:" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
 
@@ -122,15 +122,15 @@ void optional_list(const std::vector<std::optional<int32_t>>& xs) {
 //     print("repr_call:", repr_call([Shown(7)]))
 //     optional_list([1, None])
 void main() {
-    ::tpyapp::part_refused::plain_list({Plain(1)}, false);
-    ::tpyapp::part_refused::shown_list({Shown(2)});
-    ::tpyapp::part_refused::enum_list({Color::RED}, false);
-    ::tpyapp::part_refused::record_arg(Shown(3));
-    ::tpyapp::part_refused::nested_record({std::tuple<int32_t, Shown>{1, Shown(6)}});
-    std::cout << "repr_method:" << " " << ::tpyapp::part_refused::repr_method({Shown(4)}) << "\n" << ::tpy::check_signals;
-    std::cout << "str_call:" << " " << ::tpyapp::part_refused::str_call({Shown(5)}) << "\n" << ::tpy::check_signals;
-    std::cout << "repr_call:" << " " << ::tpyapp::part_refused::repr_call({Shown(7)}) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_refused::optional_list({1, std::nullopt});
+    ::tpyapp::part_refused::plain_list(::tpy::as_mut_lvalue(std::vector<Plain>{Plain(1)}), false);
+    ::tpyapp::part_refused::shown_list(::tpy::as_mut_lvalue(std::vector<Shown>{Shown(2)}));
+    ::tpyapp::part_refused::enum_list(::tpy::as_mut_lvalue(std::vector<Color>{Color::RED}), false);
+    ::tpyapp::part_refused::record_arg(::tpy::as_mut_lvalue(Shown(3)));
+    ::tpyapp::part_refused::nested_record(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, Shown>>{std::tuple<int32_t, Shown>{1, Shown(6)}}));
+    std::cout << "repr_method:" << " " << ::tpyapp::part_refused::repr_method(::tpy::as_mut_lvalue(std::vector<Shown>{Shown(4)})) << "\n" << ::tpy::check_signals;
+    std::cout << "str_call:" << " " << ::tpyapp::part_refused::str_call(::tpy::as_mut_lvalue(std::vector<Shown>{Shown(5)})) << "\n" << ::tpy::check_signals;
+    std::cout << "repr_call:" << " " << ::tpyapp::part_refused::repr_call(::tpy::as_mut_lvalue(std::vector<Shown>{Shown(7)})) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_refused::optional_list(::tpy::as_mut_lvalue(std::vector<std::optional<int32_t>>{1, std::nullopt}));
 }
 
 // # Formatting that may run user code keeps its body unanalyzed: a record or an

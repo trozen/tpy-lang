@@ -88,7 +88,11 @@ def _resolve_extends_type_arg(type_str: str, type_params: dict[str, "TpyType"]) 
                 if concrete is None:
                     return None
                 resolved.append(concrete)
-        return TupleType(tuple(resolved))
+        # A tuple element is a value position wherever the tuple sits: a
+        # receiver argument `readonly[str]` (a readonly dict's `items()`
+        # view) settles to the `str` it copies, as `canonical_readonly`
+        # settles a substituted result.
+        return canonical_readonly(TupleType(tuple(resolved)))
 
     # Simple name: type param or concrete type
     if type_str in type_params:

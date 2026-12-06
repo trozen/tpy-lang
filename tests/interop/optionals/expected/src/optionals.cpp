@@ -91,7 +91,7 @@ Point* bump(Point* p, std::optional<int32_t> by) {
     return p;
 }
 
-int32_t x_or(const Point* p, int32_t fallback) {
+int32_t x_or(Point* p, int32_t fallback) {
     if ((p == nullptr)) {
         return fallback;
     }
@@ -121,7 +121,7 @@ std::vector<int32_t>* opt_list(std::vector<int32_t>* xs) {
     return xs;
 }
 
-int32_t count_or(const std::vector<int32_t>* xs) {
+int32_t count_or(std::vector<int32_t>* xs) {
     if ((xs == nullptr)) {
         return -1;
     }
@@ -136,7 +136,7 @@ int32_t opt_set(::tpy::ordered_set<int32_t>* s) {
     return ::tpy::__len__((*s));
 }
 
-int32_t opt_dict(const ::tpy::ordered_map<std::string, int32_t>* d) {
+int32_t opt_dict(::tpy::ordered_map<std::string, int32_t>* d) {
     if ((d == nullptr)) {
         return -1;
     }
@@ -145,7 +145,7 @@ int32_t opt_dict(const ::tpy::ordered_map<std::string, int32_t>* d) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         std::string_view _k = std::get<0>(__for_tup_0);
         int32_t v = std::get<1>(__for_tup_0);
         total = ::tpy::add_check<int32_t>(total, v);
@@ -160,7 +160,7 @@ std::optional<std::tuple<int32_t, std::string>> opt_pair(std::optional<std::tupl
     return std::tuple<int32_t, std::string>{(::tpy::add_check<int32_t>(std::get<0>((*t)), 1)), (::tpy::str_concat(std::get<1>((*t)), std::get<1>((*t))))};
 }
 
-Point* never(const Point& p) {
+Point* never(Point& p) {
     return nullptr;
 }
 

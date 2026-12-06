@@ -37,7 +37,7 @@ struct _Environ {
     int32_t __len__() const;
 
     // def __iter__(self) -> Iterator[str]:
-    auto __iter__() const;
+    auto __iter__();
 
     // @readonly
     // def keys(self) -> Own[list[str]]:
@@ -62,7 +62,7 @@ struct _Environ {
     std::string setdefault(std::string_view key, std::string_view default_);
 
     // def update(self, other: dict[str, str]) -> None:
-    void update(const ::tpy::ordered_map<std::string, std::string>& other);
+    void update(::tpy::ordered_map<std::string, std::string>& other);
 
     // def clear(self) -> None:
     void clear();
@@ -85,7 +85,7 @@ inline std::ostream& operator<<(std::ostream& os, const _Environ& obj) {
 
 // def __iter__(self) -> Iterator[str]:
 //     return iter(self._data)
-inline auto _Environ::__iter__() const {
+inline auto _Environ::__iter__() {
     return ::tpy::__iter__(this->_data);
 }
 
@@ -263,7 +263,7 @@ inline std::string _Environ::setdefault(std::string_view key, std::string_view d
 //         value = other[k]
 //         self._data[k] = value
 //         _setenv(k, value)
-inline void _Environ::update(const ::tpy::ordered_map<std::string, std::string>& other) {
+inline void _Environ::update(::tpy::ordered_map<std::string, std::string>& other) {
     auto& __obj_0 = other;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

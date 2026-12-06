@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //     for b in items[1:]:
 //         n += b.val
 //     return n
-int32_t sum_tail(::tpy::varargs<const Box> items) {
+int32_t sum_tail(::tpy::varargs<Box> items) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::list_slice(items, ::tpy::BasicSlice{1, std::nullopt});
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, b.val);
     }
     return n;
@@ -29,12 +29,12 @@ void main() {
     Box __tmp_1 = Box(1);
     Box __tmp_2 = Box(2);
     Box __tmp_3 = Box(3);
-    std::array<const Box*, 3> __tmp_4{&__tmp_1, &__tmp_2, &__tmp_3};
-    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<const Box>(__tmp_4)) << "\n" << ::tpy::check_signals;
+    std::array<Box*, 3> __tmp_4{&__tmp_1, &__tmp_2, &__tmp_3};
+    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<Box>(__tmp_4)) << "\n" << ::tpy::check_signals;
     Box __tmp_5 = Box(10);
-    std::array<const Box*, 1> __tmp_6{&__tmp_5};
-    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<const Box>(__tmp_6)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<const Box>()) << "\n" << ::tpy::check_signals;
+    std::array<Box*, 1> __tmp_6{&__tmp_5};
+    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<Box>(__tmp_6)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<Box>()) << "\n" << ::tpy::check_signals;
 }
 
 // main()

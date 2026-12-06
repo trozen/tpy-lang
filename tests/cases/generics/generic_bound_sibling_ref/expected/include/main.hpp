@@ -34,7 +34,7 @@ struct IntBox {
     explicit IntBox(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntBox";
 };
 
@@ -53,7 +53,7 @@ struct StrBox {
     explicit StrBox(std::string_view s);
 
     // def get(self) -> StrView:
-    std::string_view get() const;
+    std::string_view get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.StrBox";
 };
 
@@ -69,7 +69,7 @@ inline IntBox::IntBox(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t IntBox::get() const {
+inline int32_t IntBox::get() {
     return this->v;
 }
 
@@ -79,7 +79,7 @@ inline StrBox::StrBox(std::string_view s) : s(s) {}
 
 // def get(self) -> StrView:
 //     return self.s
-inline std::string_view StrBox::get() const {
+inline std::string_view StrBox::get() {
     return this->s;
 }
 // def pick[R, T: Container[R]](x: T) -> R:   # tpyc: ok

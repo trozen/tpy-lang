@@ -12,15 +12,15 @@ struct Bag;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show_list_param(lst: list[int] | None) -> None:
-void show_list_param(const std::vector<::tpy::BigInt>* lst);
+void show_list_param(std::vector<::tpy::BigInt>* lst);
 // def show_dict_param(d: dict[str, int32] | None) -> None:
-void show_dict_param(const ::tpy::ordered_map<std::string, int32_t>* d);
+void show_dict_param(::tpy::ordered_map<std::string, int32_t>* d);
 // def show_set_param(s: set[int32] | None) -> None:
-void show_set_param(const ::tpy::ordered_set<int32_t>* s);
+void show_set_param(::tpy::ordered_set<int32_t>* s);
 // def show_bytes_param(b: bytes | None) -> None:
 void show_bytes_param(std::optional<::tpy::BytesView> b);
 // def show_bytearray_param(b: bytearray | None) -> None:
-void show_bytearray_param(const ::tpy::ByteArray* b);
+void show_bytearray_param(::tpy::ByteArray* b);
 // def main() -> None:
 void main();
 
@@ -46,10 +46,10 @@ struct Bag {
     //     buf: bytearray | None,
     // ) -> None:
     Bag() = default;
-    explicit Bag(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_map<std::string, int32_t>* by_key, const ::tpy::ordered_set<int32_t>* elems, std::optional<::tpy::BytesView> data, const ::tpy::ByteArray* buf);
+    explicit Bag(std::vector<::tpy::BigInt>* items, ::tpy::ordered_map<std::string, int32_t>* by_key, ::tpy::ordered_set<int32_t>* elems, std::optional<::tpy::BytesView> data, ::tpy::ByteArray* buf);
 
     // def show_fields(self) -> None:
-    void show_fields() const;
+    void show_fields();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -72,7 +72,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 //     self.elems = elems
 //     self.data = data
 //     self.buf = buf
-inline Bag::Bag(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_map<std::string, int32_t>* by_key, const ::tpy::ordered_set<int32_t>* elems, std::optional<::tpy::BytesView> data, const ::tpy::ByteArray* buf)
+inline Bag::Bag(std::vector<::tpy::BigInt>* items, ::tpy::ordered_map<std::string, int32_t>* by_key, ::tpy::ordered_set<int32_t>* elems, std::optional<::tpy::BytesView> data, ::tpy::ByteArray* buf)
     : items(::tpy::ptr_to_optional(items)),
       by_key(::tpy::ptr_to_optional(by_key)),
       elems(::tpy::ptr_to_optional(elems)),
@@ -85,7 +85,7 @@ inline Bag::Bag(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_ma
 //     print(self.elems)
 //     print(self.data)
 //     print(self.buf)
-inline void Bag::show_fields() const {
+inline void Bag::show_fields() {
     std::cout << ::tpy::print_optional_val<::tpy::ListPrinter<std::vector<::tpy::BigInt>>, std::vector<::tpy::BigInt>>(this->items) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_optional_val<::tpy::DictPrinter<std::string, int32_t>, ::tpy::ordered_map<std::string, int32_t>>(this->by_key) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_optional_val<::tpy::SetPrinter<int32_t>, ::tpy::ordered_set<int32_t>>(this->elems) << "\n" << ::tpy::check_signals;

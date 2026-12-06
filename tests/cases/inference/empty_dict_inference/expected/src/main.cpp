@@ -67,7 +67,7 @@ void test_getitem_after_infer() {
 // def takes_dict(d: dict[str, int32]) -> None:
 //     for k in d:
 //         print(k, d[k])
-void takes_dict(const ::tpy::ordered_map<std::string, int32_t>& d) {
+void takes_dict(::tpy::ordered_map<std::string, int32_t>& d) {
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

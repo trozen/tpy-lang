@@ -110,10 +110,10 @@ struct Boxed {
 
     // def __init__(self, v: T) -> None:
     Boxed() = default;
-    explicit Boxed(::tpy::param_val_or_cref_t<T> v);
+    explicit Boxed(::tpy::param_val_or_ref_t<T> v);
 
     // def holds(self, other: T) -> bool:  # tpyc: ok
-    bool holds(::tpy::param_val_or_cref_t<T> other) const;
+    bool holds(::tpy::param_val_or_ref_t<T> other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boxed";
 };
 
@@ -145,10 +145,10 @@ struct Guard {
     explicit Guard(std::string_view name);
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -333,25 +333,25 @@ inline Guard::Guard(std::string_view name) : name(name) {}
 
 // def __enter__(self) -> str:
 //     return self.name
-inline std::string Guard::__enter__() const {
+inline std::string Guard::__enter__() {
     return this->name;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("with_body_exit")
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "with_body_exit" << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
 template<typename T>
-inline Boxed<T>::Boxed(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Boxed<T>::Boxed(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def holds(self, other: T) -> bool:  # tpyc: ok
 //     return True
 template<typename T>
-inline bool Boxed<T>::holds(::tpy::param_val_or_cref_t<T> other) const {
+inline bool Boxed<T>::holds(::tpy::param_val_or_ref_t<T> other) {
     return true;
 }
 

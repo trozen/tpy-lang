@@ -82,7 +82,7 @@ void main() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& e = ::tpy::unwrap_ref(*__r_1);
+        auto&& e = ::tpy::unwrap_ref(*__r_1);
         std::cout << "ro generator class" << " " << e.n << " " << ::tpy::print_bool(::tpy::same_object(&(e), &(c))) << "\n" << ::tpy::check_signals;
     }
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_reads::co_main()));

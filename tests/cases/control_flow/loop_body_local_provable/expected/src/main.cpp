@@ -191,7 +191,7 @@ int32_t nested_loops() {
 //         for j in range(2):
 //             v = x + j
 //     return v  # tpyc: ok
-int32_t nested_outer_unprovable(const std::vector<int32_t>& xs) {
+int32_t nested_outer_unprovable(std::vector<int32_t>& xs) {
     int32_t v = -1;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -311,7 +311,7 @@ int32_t range_step_neg() {
 //     for x in xs:
 //         v = x
 //     return v  # tpyc: ok
-int32_t pre_assigned(const std::vector<int32_t>& xs) {
+int32_t pre_assigned(std::vector<int32_t>& xs) {
     int32_t v = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -635,13 +635,13 @@ int32_t if_head_walrus(bool flag) {
 //     else:
 //         found = -1
 //     return found  # tpyc: ok
-int32_t search(const std::vector<Cell>& cells, int32_t want) {
+int32_t search(std::vector<Cell>& cells, int32_t want) {
     int32_t found;
     auto& __obj_1 = cells;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& c = *__beg_1;
+        auto&& c = *__beg_1;
         if ((c.n == want)) {
             found = c.n;
             goto __after_else_0;
@@ -845,7 +845,7 @@ int32_t else_ref() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& c = *__beg_1;
+        auto&& c = *__beg_1;
     }
     {
         last = &(::tpy::__getitem__(cells, 1));
@@ -1070,14 +1070,14 @@ void main() {
     std::cout << "nested_def_in_body" << " " << ::tpyapp::main::nested_def_in_body() << "\n" << ::tpy::check_signals;
     std::cout << "if_arm" << " " << ::tpyapp::main::if_arm(true) << " " << ::tpyapp::main::if_arm(false) << "\n" << ::tpy::check_signals;
     std::cout << "nested_loops" << " " << ::tpyapp::main::nested_loops() << "\n" << ::tpy::check_signals;
-    std::cout << "nested_outer_unprovable" << " " << ::tpyapp::main::nested_outer_unprovable(std::vector<int32_t>{}) << "\n" << ::tpy::check_signals;
+    std::cout << "nested_outer_unprovable" << " " << ::tpyapp::main::nested_outer_unprovable(::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << "while_parity" << " " << ::tpyapp::main::while_parity() << "\n" << ::tpy::check_signals;
     std::cout << "literal_local" << " " << ::tpyapp::main::literal_local() << "\n" << ::tpy::check_signals;
     std::cout << "narrowed_bound" << " " << ::tpyapp::main::narrowed_bound(4) << "\n" << ::tpy::check_signals;
     std::cout << "literal_head" << " " << ::tpyapp::main::literal_head() << "\n" << ::tpy::check_signals;
     std::cout << "range_step_pos" << " " << ::tpyapp::main::range_step_pos() << "\n" << ::tpy::check_signals;
     std::cout << "range_step_neg" << " " << ::tpyapp::main::range_step_neg() << "\n" << ::tpy::check_signals;
-    std::cout << "pre_assigned" << " " << ::tpyapp::main::pre_assigned(std::vector<int32_t>{}) << "\n" << ::tpy::check_signals;
+    std::cout << "pre_assigned" << " " << ::tpyapp::main::pre_assigned(::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << "loop_var_after" << " " << ::tpyapp::main::loop_var_after() << "\n" << ::tpy::check_signals;
     std::cout << "with_body" << " " << ::tpyapp::main::with_body() << "\n" << ::tpy::check_signals;
     std::cout << "try_finally" << " " << ::tpyapp::main::try_finally() << "\n" << ::tpy::check_signals;

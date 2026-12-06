@@ -21,13 +21,13 @@ struct __coro_async_body;
 // def bump_all(patches: list[Pic | None]) -> None:
 void bump_all(std::vector<std::optional<Pic>>& patches);
 // def show(tag: str, patches: list[Pic | None]) -> None:
-void show(std::string_view tag, const std::vector<std::optional<Pic>>& patches);
+void show(std::string_view tag, std::vector<std::optional<Pic>>& patches);
 // def take_own_opt(p: Own[Pic | None], sink: list[Pic | None]) -> None:
 void take_own_opt(std::optional<Pic>&& p, std::vector<std::optional<Pic>>& sink);
 // def take_opt_own(p: Own[Pic] | None) -> int32:
 int32_t take_opt_own(std::optional<Pic> p);
 // def append_try_reassigned(d: dict[bytes, int32]) -> None:
-void append_try_reassigned(const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d);
+void append_try_reassigned(::tpy::ordered_map<::tpy::Bytes, int32_t>& d);
 // def append_branch_reassigned(c: bool) -> None:
 void append_branch_reassigned(bool c);
 // def append_none_declared() -> None:

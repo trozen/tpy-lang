@@ -65,7 +65,6 @@ form callable direct False
 form callable bound int32 False
 form callable escaped int32 False
 form callable ident class False
-form bound 1
 form map ro ORIGINAL
 form map ro B
 form map ro after B!

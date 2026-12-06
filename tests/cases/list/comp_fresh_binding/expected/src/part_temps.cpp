@@ -15,14 +15,14 @@ Src mk(int32_t x) {
 
 // def val(s: Src) -> int32:
 //     return s.n
-int32_t val(const Src& s) {
+int32_t val(Src& s) {
     return s.n;
 }
 
 // def ids(*xs: int32) -> Own[list[int32]]:
 //     calls[0] += 1
 //     return list(xs)
-std::vector<int32_t> ids(::tpy::varargs<const int32_t> xs) {
+std::vector<int32_t> ids(::tpy::varargs<int32_t> xs) {
     ::tpy::__setitem__((*calls), 0, ::tpy::add_check<int32_t>(::tpy::__getitem__((*calls), 0), 1));
     return ::tpy::construct<std::vector<int32_t>>(xs);
 }
@@ -53,7 +53,7 @@ void main() {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             int32_t x = *__beg_0;
-            auto&& __tmp_1 = ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x));
+            auto&& __tmp_1 = ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x)));
             __result.push_back((__tmp_1 ? __tmp_1 : 9));
         }
         std::move(__result);
@@ -70,7 +70,7 @@ void main() {
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
             int32_t x = *__beg_1;
-            if ((::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x)) || false)) {
+            if ((::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x))) || false)) {
                 __result.push_back(x);
             }
         }
@@ -87,8 +87,8 @@ void main() {
         for (; __beg_2 != __end_2; ++__beg_2) {
             int32_t x = *__beg_2;
             {
-                std::array<const int32_t, 2> __tmp_2{x, (::tpy::add_check<int32_t>(x, 1))};
-                auto __obj_3 = ::tpyapp::part_temps::ids(::tpy::varargs<const int32_t>(__tmp_2));
+                std::array<int32_t, 2> __tmp_2{x, (::tpy::add_check<int32_t>(x, 1))};
+                auto __obj_3 = ::tpyapp::part_temps::ids(::tpy::varargs<int32_t>(__tmp_2));
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
@@ -100,7 +100,7 @@ void main() {
         std::move(__result);
     }));
     std::cout << "temps_clause1" << " " << ::tpy::ListPrinter((*r)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_temps::array_temps({0, 2, 3}, {std::tuple<int32_t, int32_t>{0, 5}, std::tuple<int32_t, int32_t>{2, 6}}, 70);
+    ::tpyapp::part_temps::array_temps(::tpy::as_mut_lvalue(std::array<int32_t, 3>{0, 2, 3}), ::tpy::as_mut_lvalue(std::array<std::tuple<int32_t, int32_t>, 2>{std::tuple<int32_t, int32_t>{0, 5}, std::tuple<int32_t, int32_t>{2, 6}}), 70);
 }
 
 // def array_temps(arr: Array[int32, 3], ps: Array[tuple[int32, int32], 2],
@@ -124,13 +124,13 @@ void main() {
 //     calls[0] = 0
 //     e = [(val(mk(x)) or 5) if x > 1 else 0 for x in list(arr)]  # tpyc: ok
 //     print("temps_list_arm", e, calls[0])
-void array_temps(const std::array<int32_t, 3>& arr, const std::array<std::tuple<int32_t, int32_t>, 2>& ps, int32_t x) {
+void array_temps(std::array<int32_t, 3>& arr, std::array<std::tuple<int32_t, int32_t>, 2>& ps, int32_t x) {
     ::tpy::__setitem__((*calls), 0, 0);
     std::array<int32_t, 3> a = ({
         auto& __obj_0 = arr;
         ::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_0) -> int32_t {
             int32_t x = __obj_0[__i_0];
-            auto&& __tmp_1 = ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x));
+            auto&& __tmp_1 = ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x)));
             return (__tmp_1 ? __tmp_1 : 9);
         });
     });
@@ -142,15 +142,15 @@ void array_temps(const std::array<int32_t, 3>& arr, const std::array<std::tuple<
             auto& __for_tup_0 = __obj_1[__i_1];
             int32_t x = std::get<0>(__for_tup_0);
             int32_t y = std::get<1>(__for_tup_0);
-            auto&& __tmp_2 = ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x));
-            return (__tmp_2 ? __tmp_2 : ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(y)));
+            auto&& __tmp_2 = ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x)));
+            return (__tmp_2 ? __tmp_2 : ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(y))));
         });
     });
     std::cout << "temps_array_unpack" << " " << ::tpy::__getitem__(b, 0) << " " << ::tpy::__getitem__(b, 1) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__((*calls), 0, 0);
     std::array<int32_t, 3> c = ::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_2) -> int32_t {
         int32_t i = int32_t(__i_2);
-        auto&& __tmp_3 = ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(i));
+        auto&& __tmp_3 = ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(i)));
         return (__tmp_3 ? __tmp_3 : 9);
     });
     std::cout << "temps_array_range" << " " << ::tpy::__getitem__(c, 0) << " " << ::tpy::__getitem__(c, 1) << " " << ::tpy::__getitem__(c, 2) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
@@ -159,9 +159,9 @@ void array_temps(const std::array<int32_t, 3>& arr, const std::array<std::tuple<
         auto& __obj_3 = arr;
         ::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_3) -> int32_t {
             int32_t x = __obj_3[__i_3];
-            TPY_SLOT_TYPE(__tmp_4_d, ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x)));
+            TPY_SLOT_TYPE(__tmp_4_d, ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x))));
             ::tpy::elided_slot<__tmp_4_d> __tmp_4;
-            return (((x > 1)) ? (TPY_SLOT_FILL(__tmp_4, ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x))), ((*__tmp_4) ? (*__tmp_4) : 5)) : (0));
+            return (((x > 1)) ? (TPY_SLOT_FILL(__tmp_4, ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x)))), ((*__tmp_4) ? (*__tmp_4) : 5)) : (0));
         });
     });
     std::cout << "temps_array_arm" << " " << ::tpy::__getitem__(d, 0) << " " << ::tpy::__getitem__(d, 1) << " " << ::tpy::__getitem__(d, 2) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
@@ -174,9 +174,9 @@ void array_temps(const std::array<int32_t, 3>& arr, const std::array<std::tuple<
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
             int32_t x = *__beg_4;
-            TPY_SLOT_TYPE(__tmp_5_d, ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x)));
+            TPY_SLOT_TYPE(__tmp_5_d, ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x))));
             ::tpy::elided_slot<__tmp_5_d> __tmp_5;
-            __result.push_back((((x > 1)) ? (TPY_SLOT_FILL(__tmp_5, ::tpyapp::part_temps::val(::tpyapp::part_temps::mk(x))), ((*__tmp_5) ? (*__tmp_5) : 5)) : (0)));
+            __result.push_back((((x > 1)) ? (TPY_SLOT_FILL(__tmp_5, ::tpyapp::part_temps::val(::tpy::as_mut_lvalue(::tpyapp::part_temps::mk(x)))), ((*__tmp_5) ? (*__tmp_5) : 5)) : (0)));
         }
         std::move(__result);
     });

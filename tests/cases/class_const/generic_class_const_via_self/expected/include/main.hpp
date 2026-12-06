@@ -24,7 +24,7 @@ struct Bounded {
     Bounded();
 
     // def at_limit(self, n: int32) -> bool:
-    bool at_limit(int32_t n) const;
+    bool at_limit(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bounded";
 };
 
@@ -44,8 +44,8 @@ inline Bounded<T>::Bounded() {
 // def at_limit(self, n: int32) -> bool:
 //     return n >= self.LIMIT
 template<typename T>
-inline bool Bounded<T>::at_limit(int32_t n) const {
-    return (n >= Bounded<::tpy::class_arg_t<T>>::LIMIT);
+inline bool Bounded<T>::at_limit(int32_t n) {
+    return (n >= Bounded<T>::LIMIT);
 }
 
 void __tpy_init();

@@ -56,7 +56,7 @@ std::vector<int32_t>& same(std::vector<int32_t>& xs) {
 
 
 // def each(xs: list[int32]) -> Iterator[int32]:
-__gen_each each(const std::vector<int32_t>& xs) {
+__gen_each each(std::vector<int32_t>& xs) {
     return __gen_each(xs);
 }
 
@@ -89,7 +89,7 @@ __gen_each each(const std::vector<int32_t>& xs) {
 
 
 // async def ro(o: Outer) -> int32:
-__coro_ro ro(const ::tpyapp::part_borrowed_element::Outer& o) {
+__coro_ro ro(::tpyapp::part_borrowed_element::Outer& o) {
     return __coro_ro(o);
 }
 
@@ -323,7 +323,7 @@ void cond_movable(bool flag) {
 // def tick(*xs: int32) -> int32:
 //     pinned_built.append(100 + xs[0])
 //     return xs[0]
-int32_t tick(::tpy::varargs<const int32_t> xs) {
+int32_t tick(::tpy::varargs<int32_t> xs) {
     pinned_built->push_back((::tpy::add_check<int32_t>(100, ::tpy::__getitem__(xs, 0))));
     return ::tpy::__getitem__(xs, 0);
 }
@@ -347,11 +347,11 @@ int32_t mark(int32_t x) {
 //         print("fresh_nested_args", v)
 void cond_head_args(bool flag) {
     {
-        ::tpy::elided_slot<std::array<const int32_t, 1>> __tmp_1;
+        ::tpy::elided_slot<std::array<int32_t, 1>> __tmp_1;
         ::tpy::elided_slot<Pinned> __tmp_2;
-        ::tpy::elided_slot<std::array<const int32_t, 1>> __tmp_3;
+        ::tpy::elided_slot<std::array<int32_t, 1>> __tmp_3;
         ::tpy::elided_slot<Pinned> __tmp_4;
-        auto __src_0 = ((flag) ? (TPY_SLOT_FILL(__tmp_1, std::array<const int32_t, 1>{21}), TPY_SLOT_FILL(__tmp_2, Pinned(::tpyapp::part_fresh_element::tick(::tpy::varargs<const int32_t>((*__tmp_1))))), ::tpyapp::part_fresh_element::each((*__tmp_2)[0])) : (TPY_SLOT_FILL(__tmp_3, std::array<const int32_t, 1>{23}), TPY_SLOT_FILL(__tmp_4, Pinned(::tpyapp::part_fresh_element::tick(::tpy::varargs<const int32_t>((*__tmp_3))))), ::tpyapp::part_fresh_element::each((*__tmp_4)[0])));
+        auto __src_0 = ((flag) ? (TPY_SLOT_FILL(__tmp_1, std::array<int32_t, 1>{21}), TPY_SLOT_FILL(__tmp_2, Pinned(::tpyapp::part_fresh_element::tick(::tpy::varargs<int32_t>((*__tmp_1))))), ::tpyapp::part_fresh_element::each((*__tmp_2)[0])) : (TPY_SLOT_FILL(__tmp_3, std::array<int32_t, 1>{23}), TPY_SLOT_FILL(__tmp_4, Pinned(::tpyapp::part_fresh_element::tick(::tpy::varargs<int32_t>((*__tmp_3))))), ::tpyapp::part_fresh_element::each((*__tmp_4)[0])));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -361,8 +361,8 @@ void cond_head_args(bool flag) {
         }
     }
     {
-        std::array<const int32_t, 2> __tmp_5{::tpyapp::part_fresh_element::mark(25), 26};
-        Pinned __tmp_6 = Pinned(::tpyapp::part_fresh_element::tick(::tpy::varargs<const int32_t>(__tmp_5)));
+        std::array<int32_t, 2> __tmp_5{::tpyapp::part_fresh_element::mark(25), 26};
+        Pinned __tmp_6 = Pinned(::tpyapp::part_fresh_element::tick(::tpy::varargs<int32_t>(__tmp_5)));
         auto __src_2 = ::tpyapp::part_fresh_element::each(__tmp_6[0]);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {

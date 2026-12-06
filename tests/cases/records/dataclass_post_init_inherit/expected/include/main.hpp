@@ -25,7 +25,7 @@ struct Base {
     explicit Base(int32_t a);
 
     // def __post_init__(self) -> None:
-    void __post_init__() const;
+    void __post_init__();
 
     bool __eq__(const Base& other) const;
 
@@ -73,7 +73,7 @@ inline Base::Base(int32_t a) : a(a) {
 
 // def __post_init__(self) -> None:
 //     print("post_init")
-inline void Base::__post_init__() const {
+inline void Base::__post_init__() {
     std::cout << "post_init" << "\n" << ::tpy::check_signals;
 }
 

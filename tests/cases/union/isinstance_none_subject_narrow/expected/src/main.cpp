@@ -30,8 +30,8 @@ std::string scalar_inline(const ::tpy::Union<std::monostate, ::tpy::BigInt, std:
 //     if isinstance(v, (A, B)):
 //         return "ab"
 //     return "none"
-std::string ref_tuple(::tpy::Union<std::monostate, const A*, const B*> v) {
-    if (::tpy::holds_any<const A*, const B*>(v)) {
+std::string ref_tuple(::tpy::Union<std::monostate, A*, B*> v) {
+    if (::tpy::holds_any<A*, B*>(v)) {
         return "ab";
     }
     return "none";
@@ -57,9 +57,9 @@ void main() {
     std::cout << ::tpyapp::main::scalar_inline(n) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::std::monostate, ::tpyapp::main::A, ::tpyapp::main::B> __slot_1 = A();
     ::tpy::Union<std::monostate, A*, B*> x = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
-    std::cout << ::tpyapp::main::ref_tuple(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(x)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::ref_tuple(x) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, A*, B*> y = std::monostate{};
-    std::cout << ::tpyapp::main::ref_tuple(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(y)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::ref_tuple(y) << "\n" << ::tpy::check_signals;
 }
 
 // main()

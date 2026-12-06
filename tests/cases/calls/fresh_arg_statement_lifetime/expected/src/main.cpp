@@ -17,17 +17,17 @@ namespace tpyapp::main {
 //     # nested fresh arguments in one statement
 //     print("free nested", total(mk()) + grow([total([1, 1])]))  # tpyc: ok
 void free_fn() {
-    std::cout << "free" << " " << ::tpyapp::fixtures::total(::tpyapp::fixtures::mk()) << " " << ::tpyapp::fixtures::total({1, 2}) << " " << ::tpyapp::fixtures::total(({
+    std::cout << "free" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         if (4 > 0) __result.reserve(static_cast<size_t>(4));
         for (int32_t x = 0; x < 4; ++x) {
             __result.push_back(x);
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << "free repeat" << " " << ::tpyapp::fixtures::total(::tpy::from_range<std::vector<int32_t>>(::tpy::repeat_range<int32_t>(3, {2}))) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << "free repeat" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::from_range<std::vector<int32_t>>(::tpy::repeat_range<int32_t>(3, {2})))) << "\n" << ::tpy::check_signals;
     std::cout << "free written" << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(std::vector<int32_t>{5})) << " " << ::tpyapp::fixtures::bump(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(1))) << " " << ::tpyapp::fixtures::bump(::tpy::as_mut_lvalue(::tpyapp::fixtures::mkp(7))) << "\n" << ::tpy::check_signals;
-    std::cout << "free nested" << " " << (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()), ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(std::vector<int32_t>{::tpyapp::fixtures::total({1, 1})})))) << "\n" << ::tpy::check_signals;
+    std::cout << "free nested" << " " << (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())), ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(std::vector<int32_t>{::tpyapp::fixtures::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 1}))})))) << "\n" << ::tpy::check_signals;
 }
 
 // def method() -> None:
@@ -39,18 +39,18 @@ void free_fn() {
 //     b.xs.append(2)
 //     print("method receiver", b.sum_of(b.xs), peek(P(3)))
 void method() {
-    ::tpyapp::fixtures::Bag b = ::tpyapp::fixtures::Bag({1});
-    std::cout << "method" << " " << b.sum_of(::tpyapp::fixtures::mk()) << " " << b.sum_of(({
+    ::tpyapp::fixtures::Bag b = ::tpyapp::fixtures::Bag(::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
+    std::cout << "method" << " " << b.sum_of(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << " " << b.sum_of(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t x = 0; x < 3; ++x) {
             __result.push_back((::tpy::mul_check<int32_t>(x, 2)));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
     std::cout << "method written" << " " << b.grow_into(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << " " << b.grow_into(::tpy::as_mut_lvalue(std::vector<int32_t>{9, 9})) << "\n" << ::tpy::check_signals;
     b.xs.push_back(2);
-    std::cout << "method receiver" << " " << b.sum_of(b.xs) << " " << ::tpyapp::fixtures::peek(::tpyapp::fixtures::P(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "method receiver" << " " << b.sum_of(b.xs) << " " << ::tpyapp::fixtures::peek(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(3))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -89,7 +89,7 @@ void __tpy_init() {
     initialized = true;
 
     ::tpyapp::part_positions::__tpy_init();
-    std::cout << "module" << " " << ::tpyapp::fixtures::total(::tpyapp::fixtures::mk()) << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << "\n" << ::tpy::check_signals;
+    std::cout << "module" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::main();
 }
 

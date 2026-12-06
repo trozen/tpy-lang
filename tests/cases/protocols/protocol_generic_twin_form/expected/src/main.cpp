@@ -10,7 +10,7 @@ std::vector<Bag>* gbags{};
 
 
 // def gl(it: list[int32]) -> Iterator[int32]:
-__gen_gl gl(const std::vector<int32_t>& it) {
+__gen_gl gl(std::vector<int32_t>& it) {
     return __gen_gl(it);
 }
 

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if c:
 //         return 1
 //     return 0
-::tpy::BigInt if_test(const Flag* c) {
+::tpy::BigInt if_test(Flag* c) {
     if (((c != nullptr) && c->__bool__())) {
         return ::tpy::BigInt(1);
     }
@@ -19,7 +19,7 @@ namespace tpyapp::main {
 //     if not c:
 //         return 10
 //     return 11
-::tpy::BigInt not_test(const Flag* c) {
+::tpy::BigInt not_test(Flag* c) {
     if ((!(((c != nullptr) && c->__bool__())))) {
         return ::tpy::BigInt(10);
     }
@@ -30,7 +30,7 @@ namespace tpyapp::main {
 //     if c and d:
 //         return 20
 //     return 21
-::tpy::BigInt and_test(const Flag* c, const Flag* d) {
+::tpy::BigInt and_test(Flag* c, Flag* d) {
     if ((((c != nullptr) && c->__bool__()) && ((d != nullptr) && d->__bool__()))) {
         return ::tpy::BigInt(20);
     }
@@ -58,7 +58,7 @@ namespace tpyapp::main {
 //     if b:
 //         return 1
 //     return 0
-::tpy::BigInt len_test(const Bag* b) {
+::tpy::BigInt len_test(Bag* b) {
     if (((b != nullptr) && ::tpy::len_truth(b->__len__()))) {
         return ::tpy::BigInt(1);
     }
@@ -83,7 +83,7 @@ Flag* observe(Counter& cnt, Flag& f) {
 ::tpy::BigInt call_test(Flag& f) {
     Counter cnt = Counter();
     int32_t r;
-    if (([](const Flag* __truth_7) -> bool { return ((__truth_7 != nullptr) && __truth_7->__bool__()); })(::tpyapp::main::observe(cnt, f))) {
+    if (([](Flag* __truth_7) -> bool { return ((__truth_7 != nullptr) && __truth_7->__bool__()); })(::tpyapp::main::observe(cnt, f))) {
         r = 1;
     } else {
         r = 0;
@@ -108,7 +108,7 @@ Flag* observe(Counter& cnt, Flag& f) {
 //     if h.f:
 //         return 1
 //     return 0
-::tpy::BigInt field_test(const Holder& h) {
+::tpy::BigInt field_test(Holder& h) {
     if (((h.f.has_value()) && (*h.f).__bool__())) {
         return ::tpy::BigInt(1);
     }
@@ -120,8 +120,8 @@ Flag* observe(Counter& cnt, Flag& f) {
 //     if xs[0]:
 //         return 1
 //     return 0
-::tpy::BigInt elem_test(const std::vector<std::optional<Flag>>& xs) {
-    if (([](const std::optional<Flag>& __truth_9) -> bool { return ((__truth_9.has_value()) && (*__truth_9).__bool__()); })(::tpy::__getitem__(xs, 0))) {
+::tpy::BigInt elem_test(std::vector<std::optional<Flag>>& xs) {
+    if (([](std::optional<Flag>& __truth_9) -> bool { return ((__truth_9.has_value()) && (*__truth_9).__bool__()); })(::tpy::__getitem__(xs, 0))) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -146,8 +146,8 @@ void main() {
     std::cout << ::tpyapp::main::len_test(nullptr) << " " << ::tpyapp::main::len_test(&::tpy::as_mut_lvalue(Bag(::tpy::BigInt(0)))) << " " << ::tpyapp::main::len_test(&::tpy::as_mut_lvalue(Bag(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::call_test(::tpy::as_mut_lvalue(Flag(false))) << " " << ::tpyapp::main::call_test(::tpy::as_mut_lvalue(Flag(true))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::str_test(std::nullopt) << " " << ::tpyapp::main::str_test("") << " " << ::tpyapp::main::str_test("x") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::field_test(Holder(nullptr)) << " " << ::tpyapp::main::field_test(Holder(&::tpy::as_mut_lvalue(Flag(true)))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::elem_test({std::nullopt}) << " " << ::tpyapp::main::elem_test({Flag(true)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::field_test(::tpy::as_mut_lvalue(Holder(nullptr))) << " " << ::tpyapp::main::field_test(::tpy::as_mut_lvalue(Holder(&::tpy::as_mut_lvalue(Flag(true))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::elem_test(::tpy::as_mut_lvalue(std::vector<std::optional<Flag>>{std::nullopt})) << " " << ::tpyapp::main::elem_test(::tpy::as_mut_lvalue(std::vector<std::optional<Flag>>{Flag(true)})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

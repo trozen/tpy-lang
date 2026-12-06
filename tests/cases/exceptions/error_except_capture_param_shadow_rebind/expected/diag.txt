@@ -1,0 +1,1 @@
+main.py:24: error: Cannot reassign exception variable 'x' of type 'Err'; assign to a new local variable instead

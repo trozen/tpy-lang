@@ -100,7 +100,7 @@ struct H {
     H();
 
     // def live_in_method(self) -> None:
-    void live_in_method() const;
+    void live_in_method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -129,7 +129,7 @@ inline H::H() {
 //     x, k = t  # tpyc: ok
 //     x.n = 9
 //     print("live_in_method", t[0].n, k)
-inline void H::live_in_method() const {
+inline void H::live_in_method() {
     std::tuple<Box, int32_t> t = ::tpyapp::main::mk();
     Box& x = std::get<0>(t);
     int32_t k = std::get<1>(t);

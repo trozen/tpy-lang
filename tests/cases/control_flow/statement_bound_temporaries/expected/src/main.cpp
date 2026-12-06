@@ -33,24 +33,24 @@ bool g_module_guard_r{};
 void packs(std::string_view name, bool flag) {
     std::string_view fb = name;
     ::tpy::String __tmp_1 = (::tpy::str_concat(name, "-tail-long-heap-string-0123456789"));
-    std::array<const std::string_view, 2> __tmp_2{name, __tmp_1};
-    ::tpyapp::fixtures::show("pack", ::tpy::varargs<const std::string_view>(__tmp_2));
+    std::array<std::string_view, 2> __tmp_2{name, __tmp_1};
+    ::tpyapp::fixtures::show("pack", ::tpy::varargs<std::string_view>(__tmp_2));
     ::tpy::String __tmp_3 = (::tpy::str_concat(name, "-lent-long-heap-string-0123456789"));
-    std::array<const std::string_view, 1> __tmp_4{::tpyapp::fixtures::head(__tmp_3)};
-    ::tpyapp::fixtures::show("lent", ::tpy::varargs<const std::string_view>(__tmp_4));
+    std::array<std::string_view, 1> __tmp_4{::tpyapp::fixtures::head(__tmp_3)};
+    ::tpyapp::fixtures::show("lent", ::tpy::varargs<std::string_view>(__tmp_4));
     ::tpy::elided_slot<::tpy::String> __tmp_5;
-    std::array<const std::string_view, 1> __tmp_6{((flag) ? (TPY_SLOT_FILL(__tmp_5, (::tpy::str_concat(name, "-sel-long-heap-string-0123456789"))), ::tpy::str_strip((*__tmp_5))) : (fb))};
-    ::tpyapp::fixtures::show("selpack", ::tpy::varargs<const std::string_view>(__tmp_6));
+    std::array<std::string_view, 1> __tmp_6{((flag) ? (TPY_SLOT_FILL(__tmp_5, (::tpy::str_concat(name, "-sel-long-heap-string-0123456789"))), ::tpy::str_strip((*__tmp_5))) : (fb))};
+    ::tpyapp::fixtures::show("selpack", ::tpy::varargs<std::string_view>(__tmp_6));
     ::tpy::BigInt big = ::tpy::BigInt::from_str("1000000000000000000000000000000");
-    ::tpy::elided_slot<std::array<const ::tpy::BigInt, 2>> __tmp_7;
-    std::cout << "valpack" << " " << ((flag) ? (TPY_SLOT_FILL(__tmp_7, std::array<const ::tpy::BigInt, 2>{big, ((big) + (::tpy::BigInt(1)))}), ::tpyapp::fixtures::tick(::tpy::varargs<const ::tpy::BigInt>((*__tmp_7)))) : (::tpy::BigInt(0))) << "\n" << ::tpy::check_signals;
-    ::tpy::elided_slot<std::array<const ::tpy::BigInt, 2>> __tmp_8;
-    std::cout << "valpack-skip" << " " << ::tpy::print_bool(((!(flag)) && (TPY_SLOT_FILL(__tmp_8, std::array<const ::tpy::BigInt, 2>{big, big}), (::tpyapp::fixtures::tick(::tpy::varargs<const ::tpy::BigInt>((*__tmp_8))) > 0)))) << "\n" << ::tpy::check_signals;
+    ::tpy::elided_slot<std::array<::tpy::BigInt, 2>> __tmp_7;
+    std::cout << "valpack" << " " << ((flag) ? (TPY_SLOT_FILL(__tmp_7, std::array<::tpy::BigInt, 2>{big, ((big) + (::tpy::BigInt(1)))}), ::tpyapp::fixtures::tick(::tpy::varargs<::tpy::BigInt>((*__tmp_7)))) : (::tpy::BigInt(0))) << "\n" << ::tpy::check_signals;
+    ::tpy::elided_slot<std::array<::tpy::BigInt, 2>> __tmp_8;
+    std::cout << "valpack-skip" << " " << ::tpy::print_bool(((!(flag)) && (TPY_SLOT_FILL(__tmp_8, std::array<::tpy::BigInt, 2>{big, big}), (::tpyapp::fixtures::tick(::tpy::varargs<::tpy::BigInt>((*__tmp_8))) > 0)))) << "\n" << ::tpy::check_signals;
     ::tpy::elided_slot<::tpy::String> __tmp_9;
-    ::tpy::elided_slot<std::array<const std::string_view, 2>> __tmp_10;
-    std::cout << "strpack" << " " << ((flag) ? (TPY_SLOT_FILL(__tmp_9, (::tpy::str_concat(name, "x"))), TPY_SLOT_FILL(__tmp_10, std::array<const std::string_view, 2>{(*__tmp_9), name}), ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>((*__tmp_10)))) : (0)) << "\n" << ::tpy::check_signals;
-    std::array<const std::string_view, 2> __tmp_11{::tpy::char_to_str(::tpy::__getitem__(name, 0)), name};
-    ::tpyapp::fixtures::show("char", ::tpy::varargs<const std::string_view>(__tmp_11));
+    ::tpy::elided_slot<std::array<std::string_view, 2>> __tmp_10;
+    std::cout << "strpack" << " " << ((flag) ? (TPY_SLOT_FILL(__tmp_9, (::tpy::str_concat(name, "x"))), TPY_SLOT_FILL(__tmp_10, std::array<std::string_view, 2>{(*__tmp_9), name}), ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>((*__tmp_10)))) : (0)) << "\n" << ::tpy::check_signals;
+    std::array<std::string_view, 2> __tmp_11{::tpy::char_to_str(::tpy::__getitem__(name, 0)), name};
+    ::tpyapp::fixtures::show("char", ::tpy::varargs<std::string_view>(__tmp_11));
 }
 
 // def guards(flag: bool) -> None:
@@ -96,13 +96,13 @@ void guards(bool flag) {
     std::cout << "refpack-skip" << " " << ::tpy::print_bool(((!(flag)) && (__tmp_8.emplace(std::array<std::vector<int32_t>*, 2>{&a, &b}), (::tpyapp::fixtures::addall(::tpy::varargs<std::vector<int32_t>>((*__tmp_8))) > 0)))) << " " << ::tpy::ListPrinter(a) << " " << ::tpy::ListPrinter(b) << "\n" << ::tpy::check_signals;
     ::tpy::elided_slot<::tpyapp::fixtures::NM> __tmp_9;
     ::tpy::elided_slot<::tpyapp::fixtures::NM> __tmp_10;
-    std::optional<std::array<const ::tpyapp::fixtures::NM*, 2>> __tmp_11;
-    bool nomove_r = (flag && (TPY_SLOT_FILL(__tmp_9, ::tpyapp::fixtures::NM(1)), TPY_SLOT_FILL(__tmp_10, ::tpyapp::fixtures::NM(2)), __tmp_11.emplace(std::array<const ::tpyapp::fixtures::NM*, 2>{&(*__tmp_9), &(*__tmp_10)}), (::tpyapp::fixtures::sum_nm(::tpy::varargs<const ::tpyapp::fixtures::NM>((*__tmp_11))) > 0)));
+    std::optional<std::array<::tpyapp::fixtures::NM*, 2>> __tmp_11;
+    bool nomove_r = (flag && (TPY_SLOT_FILL(__tmp_9, ::tpyapp::fixtures::NM(1)), TPY_SLOT_FILL(__tmp_10, ::tpyapp::fixtures::NM(2)), __tmp_11.emplace(std::array<::tpyapp::fixtures::NM*, 2>{&(*__tmp_9), &(*__tmp_10)}), (::tpyapp::fixtures::sum_nm(::tpy::varargs<::tpyapp::fixtures::NM>((*__tmp_11))) > 0)));
     std::cout << "nomove" << " " << ::tpy::print_bool(nomove_r) << "\n" << ::tpy::check_signals;
     ::tpy::elided_slot<::tpyapp::fixtures::NM> __tmp_12;
     ::tpy::elided_slot<::tpyapp::fixtures::NM> __tmp_13;
-    std::optional<std::array<const ::tpyapp::fixtures::NM*, 2>> __tmp_14;
-    int32_t nomove_skip_r = ((flag) ? (5) : (TPY_SLOT_FILL(__tmp_12, ::tpyapp::fixtures::NM(10)), TPY_SLOT_FILL(__tmp_13, ::tpyapp::fixtures::NM(20)), __tmp_14.emplace(std::array<const ::tpyapp::fixtures::NM*, 2>{&(*__tmp_12), &(*__tmp_13)}), ::tpyapp::fixtures::sum_nm(::tpy::varargs<const ::tpyapp::fixtures::NM>((*__tmp_14)))));
+    std::optional<std::array<::tpyapp::fixtures::NM*, 2>> __tmp_14;
+    int32_t nomove_skip_r = ((flag) ? (5) : (TPY_SLOT_FILL(__tmp_12, ::tpyapp::fixtures::NM(10)), TPY_SLOT_FILL(__tmp_13, ::tpyapp::fixtures::NM(20)), __tmp_14.emplace(std::array<::tpyapp::fixtures::NM*, 2>{&(*__tmp_12), &(*__tmp_13)}), ::tpyapp::fixtures::sum_nm(::tpy::varargs<::tpyapp::fixtures::NM>((*__tmp_14)))));
     std::cout << "nomove-skip" << " " << nomove_skip_r << "\n" << ::tpy::check_signals;
 }
 
@@ -212,8 +212,8 @@ void __tpy_init() {
     ::tpyapp::part_held::__tpy_init();
     gname = "gl";
     ::tpy::String __tmp_1 = (::tpy::str_concat(gname, "-tail-long-heap-string-0123456789"));
-    std::array<const std::string_view, 2> __tmp_2{gname, __tmp_1};
-    ::tpyapp::fixtures::show("module-pack", ::tpy::varargs<const std::string_view>(__tmp_2));
+    std::array<std::string_view, 2> __tmp_2{gname, __tmp_1};
+    ::tpyapp::fixtures::show("module-pack", ::tpy::varargs<std::string_view>(__tmp_2));
     g_module_in_r = ({ auto&& __root_0 = ::tpyapp::fixtures::mk("module", 1); auto&& __in_lhs_1 = ::tpy::__getitem__(__root_0.ps, 0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
     std::cout << "module-in" << " " << ::tpy::print_bool(g_module_in_r) << "\n" << ::tpy::check_signals;
     ::tpy::elided_slot<::tpyapp::fixtures::P> __tmp_3;

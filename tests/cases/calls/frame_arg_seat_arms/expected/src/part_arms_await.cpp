@@ -15,7 +15,7 @@ __gen_gen gen(int32_t n) {
 
 
 // def gen_src(s: Src) -> Iterator[int32]:
-__gen_gen_src gen_src(const Src& s) {
+__gen_gen_src gen_src(Src& s) {
     return __gen_gen_src(s);
 }
 
@@ -51,7 +51,7 @@ __gen_gen_src gen_src(const Src& s) {
 
 
 // async def use(s: Src) -> int32:
-__coro_use use(const Src& s) {
+__coro_use use(Src& s) {
     return __coro_use(s);
 }
 

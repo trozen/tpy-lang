@@ -8,18 +8,18 @@ namespace tpyapp::part_ctor {
 //     if isinstance(x, Base):
 //         return x.n
 //     return x
-int32_t peek(::tpy::Union<const Base*, const int32_t*> x) {
-    if (std::holds_alternative<const Base*>(x)) {
-        auto& __x = *std::get<const Base*>(x);
+int32_t peek(::tpy::Union<Base*, int32_t*> x) {
+    if (std::holds_alternative<Base*>(x)) {
+        auto& __x = *std::get<Base*>(x);
         return __x.n;
     }
-    auto& __x = *std::get<const int32_t*>(x);
+    auto& __x = *std::get<int32_t*>(x);
     return __x;
 }
 
 // def peek_twin(x: Base) -> int32:
 //     return x.n
-int32_t peek_twin(const Base& x) {
+int32_t peek_twin(Base& x) {
     return x.n;
 }
 
@@ -40,7 +40,7 @@ int32_t peek_twin(const Base& x) {
 //     if isinstance(o, Base):
 //         print("ctor-own", o.n, b.n)
 void main() {
-    std::cout << "ctor-ptr" << " " << ::tpyapp::part_ctor::peek(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(::tpy::as_mut_lvalue(Sub(5))))}) << " " << ::tpyapp::part_ctor::peek_twin(Sub(5)) << "\n" << ::tpy::check_signals;
+    std::cout << "ctor-ptr" << " " << ::tpyapp::part_ctor::peek(::tpy::Union<Base*, int32_t*>{&(static_cast<Base&>(::tpy::as_mut_lvalue(Sub(5))))}) << " " << ::tpyapp::part_ctor::peek_twin(::tpy::as_mut_lvalue(Sub(5))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::part_ctor::Base, ::std::int32_t> __slot_1 = ::tpyapp::part_ctor::own_union(6);
     ::tpy::Union<Base*, int32_t*> o = ::tpy::union_convert<::tpy::Union<::tpyapp::part_ctor::Base*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     Base b = Sub(6);

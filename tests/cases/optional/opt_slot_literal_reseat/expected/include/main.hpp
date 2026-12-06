@@ -28,13 +28,13 @@ struct __coro_coro_find_loop;
 // def none_then_literal(c: bool) -> int32:
 int32_t none_then_literal(bool c);
 // def call_then_literal(f: F) -> int32:
-int32_t call_then_literal(const F& f);
+int32_t call_then_literal(F& f);
 // def literal_then_literal(c: bool) -> int32:
 int32_t literal_then_literal(bool c);
 // def literal_none_literal(c: bool) -> int32:
 int32_t literal_none_literal(bool c);
 // def branch_hoisted(f: F, c: bool, d: bool) -> int32:
-int32_t branch_hoisted(const F& f, bool c, bool d);
+int32_t branch_hoisted(F& f, bool c, bool d);
 // def gen_literal(c: bool) -> Iterator[int32]:
 __gen_gen_literal gen_literal(bool c);
 // def gen_call_then_literal(f: readonly[F]) -> Iterator[int32]:
@@ -44,11 +44,11 @@ __coro_coro_literal coro_literal(bool c);
 // async def coro_call_then_literal(f: readonly[F]) -> int32:
 __coro_coro_call_then_literal coro_call_then_literal(const F& f);
 // def gen_find_loop(ts: list[Tree]) -> Iterator[int32]:
-__gen_gen_find_loop gen_find_loop(const std::vector<Tree>& ts);
+__gen_gen_find_loop gen_find_loop(std::vector<Tree>& ts);
 // def gen_find_param(t: Tree) -> Iterator[int32]:
-__gen_gen_find_param gen_find_param(const Tree& t);
+__gen_gen_find_param gen_find_param(Tree& t);
 // async def coro_find_loop(ts: list[Tree]) -> int32:
-__coro_coro_find_loop coro_find_loop(const std::vector<Tree>& ts);
+__coro_coro_find_loop coro_find_loop(std::vector<Tree>& ts);
 // def main() -> None:
 void main();
 
@@ -122,7 +122,7 @@ struct Holder {
     explicit Holder(int32_t n);
 
     // def build(self, c: bool) -> int32:
-    int32_t build(bool c) const;
+    int32_t build(bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -192,11 +192,11 @@ struct __coro_coro_call_then_literal {
 struct __coro_coro_find_loop {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<Tree>& ts;
+    std::vector<Tree>& ts;
     int32_t total;
     using __for_src_0_t = decltype((ts));
     ::tpy::begin_elem_t<__for_src_0_t>* t = nullptr;
-    const Node* o = nullptr;
+    Node* o = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -208,7 +208,7 @@ struct __coro_coro_find_loop {
         S_DONE = 3,
     };
 
-    __coro_coro_find_loop(const std::vector<Tree>& ts)
+    __coro_coro_find_loop(std::vector<Tree>& ts)
         : __state(S_INITIAL),
           __cancel_pending(false),
           ts(ts) {}
@@ -277,10 +277,10 @@ struct __gen_gen_call_then_literal : public ::tpy::next_iter_mixin<__gen_gen_cal
 // def gen_find_loop(ts: list[Tree]) -> Iterator[int32]:
 struct __gen_gen_find_loop : public ::tpy::next_iter_mixin<__gen_gen_find_loop, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Tree>& ts;
+    std::vector<Tree>& ts;
     using __for_src_0_t = decltype((ts));
     ::tpy::begin_elem_t<__for_src_0_t>* t = nullptr;
-    const Node* o = nullptr;
+    Node* o = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -292,7 +292,7 @@ struct __gen_gen_find_loop : public ::tpy::next_iter_mixin<__gen_gen_find_loop, 
         S_DONE = 4,
     };
 
-    __gen_gen_find_loop(const std::vector<Tree>& ts)
+    __gen_gen_find_loop(std::vector<Tree>& ts)
         : __state(S_INITIAL),
           ts(ts) {}
 
@@ -307,8 +307,8 @@ struct __gen_gen_find_loop : public ::tpy::next_iter_mixin<__gen_gen_find_loop, 
 // def gen_find_param(t: Tree) -> Iterator[int32]:
 struct __gen_gen_find_param : public ::tpy::next_iter_mixin<__gen_gen_find_param, int32_t> {
     ::tpy::frame_state __state;
-    const Tree& t;
-    const Node* o = nullptr;
+    Tree& t;
+    Node* o = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -317,7 +317,7 @@ struct __gen_gen_find_param : public ::tpy::next_iter_mixin<__gen_gen_find_param
         S_DONE = 3,
     };
 
-    __gen_gen_find_param(const Tree& t)
+    __gen_gen_find_param(Tree& t)
         : __state(S_INITIAL),
           t(t) {}
 
@@ -385,7 +385,7 @@ inline Holder::Holder(int32_t n) : f(F(n)) {}
 //         return 0
 //     d[3] = 30
 //     return len(d)
-inline int32_t Holder::build(bool c) const {
+inline int32_t Holder::build(bool c) {
     ::tpy::ordered_map<int32_t, int32_t>* d = nullptr;
     std::optional<::tpy::ordered_map<int32_t, int32_t>> __slot_1;
     if (c) {

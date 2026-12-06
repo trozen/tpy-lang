@@ -195,10 +195,6 @@ user_spelling nested caught nested
 inner_rebinds lambda 2
 inner_rebinds comp [0, 2, 4]
 inner_rebinds def 15 boom
-match_capture arm 7
-match_capture after 7
-match_capture caller 11
-walrus_write 7
 generic_fn boom
 generic_cls boom
 generic results 13 14

@@ -23,7 +23,7 @@ struct Dog {
     Dog();
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -39,7 +39,7 @@ struct Cat {
     Cat();
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -55,7 +55,7 @@ struct Speaker {
     Speaker();
 
     // def voice(self, a: Dog | Cat) -> str:
-    std::string voice(::tpy::Union<const Cat*, const Dog*> a) const;
+    std::string voice(::tpy::Union<Cat*, Dog*> a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Speaker";
 };
 
@@ -72,7 +72,7 @@ inline Dog::Dog() {
 
 // def sound(self) -> str:
 //     return "woof"
-inline std::string Dog::sound() const {
+inline std::string Dog::sound() {
     return "woof";
 }
 
@@ -83,7 +83,7 @@ inline Cat::Cat() {
 
 // def sound(self) -> str:
 //     return "meow"
-inline std::string Cat::sound() const {
+inline std::string Cat::sound() {
     return "meow";
 }
 
@@ -96,12 +96,12 @@ inline Speaker::Speaker() {
 //     if isinstance(a, Dog):
 //         return a.sound()
 //     return "?"
-inline std::string Speaker::voice(::tpy::Union<const Cat*, const Dog*> a) const {
-    if (std::holds_alternative<const Dog*>(a)) {
-        auto& __a = *std::get<const Dog*>(a);
+inline std::string Speaker::voice(::tpy::Union<Cat*, Dog*> a) {
+    if (std::holds_alternative<Dog*>(a)) {
+        auto& __a = *std::get<Dog*>(a);
         return __a.sound();
     }
-    auto& __a = *std::get<const Cat*>(a);
+    auto& __a = *std::get<Cat*>(a);
     return "?";
 }
 void __tpy_init();

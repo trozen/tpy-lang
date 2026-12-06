@@ -26,7 +26,7 @@ std::string took();
 // def fresh_left() -> None:
 void fresh_left();
 // def nested(d: A) -> None:
-void nested(const A& d);
+void nested(A& d);
 // def chain(b: int) -> None:
 void chain(const ::tpy::BigInt& b);
 // def ptr_field() -> None:
@@ -125,7 +125,7 @@ struct SeenHolder {
     SeenHolder();
 
     // def test(self) -> bool:
-    bool test() const;
+    bool test();
     static constexpr std::string_view __tpy_class_name__ = "part_tested.SeenHolder";
 };
 
@@ -215,7 +215,7 @@ inline SeenHolder::SeenHolder() : s(Seen(1)) {}
 // def test(self) -> bool:
 //     # an owned Optional field: its payload is the tested object
 //     return bool(self.s or False)  # tpyc: ok
-inline bool SeenHolder::test() const {
+inline bool SeenHolder::test() {
     return (((this->s.has_value()) && (*this->s).__bool__()) || false);
 }
 

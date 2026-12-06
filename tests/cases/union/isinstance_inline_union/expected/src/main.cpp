@@ -8,11 +8,11 @@ namespace tpyapp::main {
 //     if isinstance(v, A | B):
 //         return "ab"
 //     return "c"
-std::string classify(::tpy::Union<const A*, const B*, const C*> v) {
-    if (::tpy::holds_any<const A*, const B*>(v)) {
+std::string classify(::tpy::Union<A*, B*, C*> v) {
+    if (::tpy::holds_any<A*, B*>(v)) {
         return "ab";
     }
-    auto& __v = *std::get<const C*>(v);
+    auto& __v = *std::get<C*>(v);
     return "c";
 }
 
@@ -20,9 +20,9 @@ std::string classify(::tpy::Union<const A*, const B*, const C*> v) {
 //     if not isinstance(v, A | B):
 //         return v.z
 //     return -1
-int32_t excluded(::tpy::Union<const A*, const B*, const C*> v) {
-    if ((!(::tpy::holds_any<const A*, const B*>(v)))) {
-        auto& __v = *std::get<const C*>(v);
+int32_t excluded(::tpy::Union<A*, B*, C*> v) {
+    if ((!(::tpy::holds_any<A*, B*>(v)))) {
+        auto& __v = *std::get<C*>(v);
         return __v.z;
     }
     return -1;
@@ -34,10 +34,10 @@ int32_t excluded(::tpy::Union<const A*, const B*, const C*> v) {
 //     print(excluded(C(9)))
 //     print(excluded(A(1)))
 void main() {
-    std::cout << ::tpyapp::main::classify(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(1)))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(3)))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::excluded(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(9)))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::excluded(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(1)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(1)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(3)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::excluded(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(9)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::excluded(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(1)))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

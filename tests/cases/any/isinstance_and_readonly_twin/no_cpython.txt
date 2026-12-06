@@ -1,0 +1,4 @@
+The case pins which `@readonly` twin of a `@dispatch` set a narrowed `Any`
+receiver calls. The CPython `tpy.dispatch` stand-in runs the first variant
+that binds and cannot tell a readonly receiver, so it always runs the
+mutating twin declared first.

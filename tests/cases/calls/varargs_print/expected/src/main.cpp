@@ -9,7 +9,7 @@ namespace tpyapp::main {
 // # (Regression guard: it must reach the printer, not a C++ operator<< error.)
 // def show(*xs: int) -> None:
 //     print(xs)
-void show(::tpy::varargs<const ::tpy::BigInt> xs) {
+void show(::tpy::varargs<::tpy::BigInt> xs) {
     std::cout << ::tpy::VarargsPrinter(xs) << "\n" << ::tpy::check_signals;
 }
 
@@ -18,11 +18,11 @@ void show(::tpy::varargs<const ::tpy::BigInt> xs) {
 //     show(7)
 //     show()
 void main() {
-    std::array<const ::tpy::BigInt, 3> __tmp_1{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)};
-    ::tpyapp::main::show(::tpy::varargs<const ::tpy::BigInt>(__tmp_1));
-    std::array<const ::tpy::BigInt, 1> __tmp_2{::tpy::BigInt(7)};
-    ::tpyapp::main::show(::tpy::varargs<const ::tpy::BigInt>(__tmp_2));
-    ::tpyapp::main::show(::tpy::varargs<const ::tpy::BigInt>());
+    std::array<::tpy::BigInt, 3> __tmp_1{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)};
+    ::tpyapp::main::show(::tpy::varargs<::tpy::BigInt>(__tmp_1));
+    std::array<::tpy::BigInt, 1> __tmp_2{::tpy::BigInt(7)};
+    ::tpyapp::main::show(::tpy::varargs<::tpy::BigInt>(__tmp_2));
+    ::tpyapp::main::show(::tpy::varargs<::tpy::BigInt>());
 }
 
 // main()

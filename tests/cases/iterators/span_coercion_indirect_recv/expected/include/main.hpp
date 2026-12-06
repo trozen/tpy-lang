@@ -14,9 +14,9 @@ inline constexpr std::string_view __name__ = "__main__";
 // def total(sp: Span[readonly[int32]]) -> int32:
 int32_t total(std::span<const int32_t> sp);
 // def opt_total(b: Buf | None) -> int32:
-int32_t opt_total(const Buf* b);
+int32_t opt_total(Buf* b);
 // def plain_total(b: Buf) -> int32:
-int32_t plain_total(const Buf& b);
+int32_t plain_total(Buf& b);
 // def main() -> None:
 void main();
 
@@ -37,7 +37,7 @@ struct Buf {
     std::span<const int32_t> __span__() const;
 
     // def own_total(self) -> int32:
-    int32_t own_total() const;
+    int32_t own_total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Buf";
 };
 
@@ -59,7 +59,7 @@ inline std::span<const int32_t> Buf::__span__() const {
 
 // def own_total(self) -> int32:
 //     return total(self)      # tpyc: ok -- `self` is the indirect receiver
-inline int32_t Buf::own_total() const {
+inline int32_t Buf::own_total() {
     return ::tpyapp::main::total((*this).__span__());
 }
 void __tpy_init();

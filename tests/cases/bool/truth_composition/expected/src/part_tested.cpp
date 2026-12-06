@@ -99,7 +99,7 @@ void fresh_left() {
 //     r2 = bool((a and b) or mk("m", True))
 //     calls.clear()
 //     print("tested nested and", r2)
-void nested(const A& d) {
+void nested(A& d) {
     A a = A("a", false);
     A b = A("b", true);
     A c = A("c", false);
@@ -200,11 +200,11 @@ void held() {
     bool r = h.test();
     std::cout << "tested opt field" << " " << ::tpy::print_bool(r) << " " << ::tpy::__getitem__((*seen), -1) << "\n" << ::tpy::check_signals;
     std::vector<std::optional<Seen>> xs = {Seen(0)};
-    bool r2 = (([](const std::optional<Seen>& __truth_46) -> bool { return ((__truth_46.has_value()) && (*__truth_46).__bool__()); })(::tpy::__getitem__(xs, 0)) || false);
+    bool r2 = (([](std::optional<Seen>& __truth_46) -> bool { return ((__truth_46.has_value()) && (*__truth_46).__bool__()); })(::tpy::__getitem__(xs, 0)) || false);
     Seen* e = ::tpy::optional_to_ptr(::tpy::__getitem__(xs, 0));
     if ((e != nullptr)) {
         e->n = 5;
-        std::cout << "tested opt elem" << " " << ::tpy::print_bool(r2) << " " << ::tpy::print_bool((([](const std::optional<Seen>& __truth_47) -> bool { return ((__truth_47.has_value()) && (*__truth_47).__bool__()); })(::tpy::__getitem__(xs, 0)) || false)) << " " << ::tpy::__getitem__((*seen), -1) << "\n" << ::tpy::check_signals;
+        std::cout << "tested opt elem" << " " << ::tpy::print_bool(r2) << " " << ::tpy::print_bool((([](std::optional<Seen>& __truth_47) -> bool { return ((__truth_47.has_value()) && (*__truth_47).__bool__()); })(::tpy::__getitem__(xs, 0)) || false)) << " " << ::tpy::__getitem__((*seen), -1) << "\n" << ::tpy::check_signals;
     }
     bool r3 = (::tpyapp::part_tested::first((*grown)).__bool__() || false);
     std::cout << "tested grown" << " " << ::tpy::print_bool(r3) << " " << ::tpy::__len__((*grown)) << "\n" << ::tpy::check_signals;
@@ -219,7 +219,7 @@ void held() {
 void main() {
     ::tpyapp::part_tested::held();
     ::tpyapp::part_tested::fresh_left();
-    ::tpyapp::part_tested::nested(A("d", true));
+    ::tpyapp::part_tested::nested(::tpy::as_mut_lvalue(A("d", true)));
     ::tpyapp::part_tested::chain(::tpy::BigInt(0));
     ::tpyapp::part_tested::ptr_field();
 }

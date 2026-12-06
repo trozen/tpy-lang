@@ -17,7 +17,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def write_uni(u: P | Q) -> None:  # tpyc: mir(covered) mir_summary(known)
 void write_uni(::tpy::Union<P*, Q*> u);
 // def read_uni(u: P | Q) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t read_uni(::tpy::Union<const P*, const Q*> u);
+int32_t read_uni(::tpy::Union<P*, Q*> u);
 // def scalar_uni(k: int32 | bool) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t scalar_uni(const ::tpy::Union<bool, int32_t>& k);
 // def tup_scalar(t: tuple[int32, int32]) -> int32:  # tpyc: mir(covered) mir_summary(known)
@@ -29,15 +29,15 @@ void mixed(const std::tuple<const Cell*, Cell*>& t);
 // def pass_uni(u: P | Q, p: P) -> int32:  # tpyc: mir(covered)
 int32_t pass_uni(::tpy::Union<P*, Q*> u, P& p);
 // def pass_tup(p: P, c: Cell, d: Cell) -> int32:  # tpyc: mir(covered)
-int32_t pass_tup(P& p, const Cell& c, Cell& d);
+int32_t pass_tup(P& p, Cell& c, Cell& d);
 // def scal(h: H, q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t scal(H& h, const Q& q);
+int32_t scal(H& h, Q& q);
 // def tup(h: H, t: tuple[Q, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t tup(H& h, const std::tuple<const Q*, int32_t>& t);
+int32_t tup(H& h, const std::tuple<Q*, int32_t>& t);
 // def uni(h: H, u: Q | P) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t uni(H& h, ::tpy::Union<const P*, const Q*> u);
+int32_t uni(H& h, ::tpy::Union<P*, Q*> u);
 // def wuni(u: H | P, q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t wuni(::tpy::Union<H*, P*> u, const Q& q);
+int32_t wuni(::tpy::Union<H*, P*> u, Q& q);
 // def alias_scal(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t alias_scal(H& h);
 // def alias_tup(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
@@ -53,11 +53,11 @@ int32_t two(const std::tuple<H*, Q*>& t);
 // def alias_two(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t alias_two(H& h);
 // def heldscalar(a: H, b: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t heldscalar(const H& a, H& b);
+int32_t heldscalar(H& a, H& b);
 // def heldunion(a: H | P, b: H | P) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t heldunion(::tpy::Union<const H*, const P*> a, ::tpy::Union<H*, P*> b);
+int32_t heldunion(::tpy::Union<H*, P*> a, ::tpy::Union<H*, P*> b);
 // def heldtuple(a: tuple[H, int32], b: tuple[H, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t heldtuple(const std::tuple<const H*, int32_t>& a, const std::tuple<H*, int32_t>& b);
+int32_t heldtuple(const std::tuple<H*, int32_t>& a, const std::tuple<H*, int32_t>& b);
 // def same_scalar(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t same_scalar(H& h);
 // def same_union(u: H | P) -> int32:  # tpyc: mir(conflict /argument_alias/)
@@ -65,33 +65,33 @@ int32_t same_union(::tpy::Union<H*, P*> u);
 // def same_tuple(t: tuple[H, int32]) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t same_tuple(const std::tuple<H*, int32_t>& t);
 // def apart_scal(h: H, q: Q) -> int32:
-int32_t apart_scal(H& h, const Q& q);
+int32_t apart_scal(H& h, Q& q);
 // def apart_tup(h: H, q: Q) -> int32:
-int32_t apart_tup(H& h, const Q& q);
+int32_t apart_tup(H& h, Q& q);
 // def apart_named_tup(h: H, q: Q) -> int32:
 int32_t apart_named_tup(H& h, Q& q);
 // def apart_uni(h: H, q: Q) -> int32:
-int32_t apart_uni(H& h, const Q& q);
+int32_t apart_uni(H& h, Q& q);
 // def apart_written_member(h: H, q: Q) -> int32:
-int32_t apart_written_member(H& h, const Q& q);
+int32_t apart_written_member(H& h, Q& q);
 // def apart_two(h: H, q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 int32_t apart_two(H& h, Q& q);
 // def apart_two_local() -> int32:  # tpyc: mir(covered)
 int32_t apart_two_local();
 // def apart_scalar_twin(a: H, b: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t apart_scalar_twin(const H& a, H& b);
+int32_t apart_scalar_twin(H& a, H& b);
 // def apart_union(u: H | P, w: H | P) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t apart_union(::tpy::Union<const H*, const P*> u, ::tpy::Union<H*, P*> w);
+int32_t apart_union(::tpy::Union<H*, P*> u, ::tpy::Union<H*, P*> w);
 // def apart_tuple_twin(t: tuple[H, int32], w: tuple[H, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t apart_tuple_twin(const std::tuple<const H*, int32_t>& t, const std::tuple<H*, int32_t>& w);
+int32_t apart_tuple_twin(const std::tuple<H*, int32_t>& t, const std::tuple<H*, int32_t>& w);
 // def fixed_uni(h: H) -> int32:  # tpyc: mir(covered)
 int32_t fixed_uni(H& h);
 // def fixed_union(u: H | P) -> int32:
-int32_t fixed_union(::tpy::Union<const H*, const P*> u);
+int32_t fixed_union(::tpy::Union<H*, P*> u);
 // def fixed_tuple(t: tuple[H, int32]) -> int32:
-int32_t fixed_tuple(const std::tuple<const H*, int32_t>& t);
+int32_t fixed_tuple(const std::tuple<H*, int32_t>& t);
 // def tup1(h: H, t: tuple[Q]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t tup1(H& h, const std::tuple<const Q*>& t);
+int32_t tup1(H& h, const std::tuple<Q*>& t);
 // def alias_one(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t alias_one(H& h);
 // def main() -> None:
@@ -155,7 +155,7 @@ struct H {
 
     // def __init__(self, q: Q) -> None:
     H() = default;
-    explicit H(const Q& q);
+    explicit H(Q& q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -187,6 +187,6 @@ inline Cell::Cell(int32_t v) : v(v) {}
 // def __init__(self, q: Q) -> None:
 //     # The copy is intended: each witness replaces h.q while an argument still borrows the stored member.
 //     self.q = q  # tpyc: warning(/copies Q into field/)
-inline H::H(const Q& q) : q(q) {}
+inline H::H(Q& q) : q(q) {}
 void __tpy_init();
 } // namespace tpyapp::main

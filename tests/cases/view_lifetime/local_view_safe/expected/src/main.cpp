@@ -40,7 +40,7 @@ std::string_view return_inferred_strview(std::string_view s) {
 // def return_inferred_bytesview(ba: bytearray) -> BytesView:
 //     v = ba[1:]              # tpyc: ok
 //     return v
-::tpy::BytesView return_inferred_bytesview(const ::tpy::ByteArray& ba) {
+::tpy::BytesView return_inferred_bytesview(::tpy::ByteArray& ba) {
     ::tpy::BytesView v = ::tpy::bytes_slice(ba, ::tpy::BasicSlice{1, std::nullopt});
     return v;
 }

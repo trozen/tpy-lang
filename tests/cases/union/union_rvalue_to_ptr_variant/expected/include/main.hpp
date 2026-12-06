@@ -14,7 +14,7 @@ struct Pen;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def greet(pet: Dog | Cat) -> None:
-void greet(::tpy::Union<const Cat*, const Dog*> pet);
+void greet(::tpy::Union<Cat*, Dog*> pet);
 // def main() -> None:
 void main();
 
@@ -57,10 +57,10 @@ struct Pen {
 
     // def __init__(self, pet: Dog | Cat) -> None:
     Pen() = default;
-    explicit Pen(::tpy::Union<const Cat*, const Dog*> pet);
+    explicit Pen(::tpy::Union<Cat*, Dog*> pet);
 
     // def set_pet(self, pet: Dog | Cat) -> None:
-    void set_pet(::tpy::Union<const Cat*, const Dog*> pet);
+    void set_pet(::tpy::Union<Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pen";
 };
 
@@ -80,11 +80,11 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def __init__(self, pet: Dog | Cat) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
-inline Pen::Pen(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
+inline Pen::Pen(::tpy::Union<Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def set_pet(self, pet: Dog | Cat) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
-inline void Pen::set_pet(::tpy::Union<const Cat*, const Dog*> pet) {
+inline void Pen::set_pet(::tpy::Union<Cat*, Dog*> pet) {
     this->pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
 }
 void __tpy_init();

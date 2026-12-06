@@ -580,16 +580,16 @@ def run(b: Bag, f: Fields) -> bool:
 
 
 @pytest.mark.parametrize("body, message", [
-    # sorted()'s Comparable bound.
+    # hash()'s Hashable bound.
     ("""
 class Key:
     @readonly(False)
-    def __lt__(self, other: "Key") -> bool: return True
+    def __hash__(self) -> int: return 0
 def run() -> None:
-    print(len(sorted([Key(), Key()])))
-""", r"Type 'Key' does not satisfy 'Comparable' required by 'sorted': "
-     r"'Key' fills the @readonly '__lt__' of 'Comparable' with "
-     r"'Key.__lt__', which is declared @readonly\(False\)"),
+    print(hash(Key()))
+""", r"No matching overload for 'hash' with argument types \(Key\): "
+     r"'Key' fills the @readonly '__hash__' of 'Hashable' with "
+     r"'Key.__hash__', which is declared @readonly\(False\)"),
 ])
 def test_builtin_refusal_names_the_member(body: str, message: str) -> None:
     with pytest.raises(SemanticError, match="^" + message):
@@ -660,7 +660,7 @@ class M:
     def __bool__(self) -> Callable[[], bool]: return lambda: True
 """,
 ])
-def test_writing_truth_dunder_refused(body: str) -> None:
+def test_writing_readonly_truth_dunder_refused(body: str) -> None:
     with pytest.raises(SemanticError, match="^" + _WRITING_TRUTH):
         _compile(_TRUTH_HEADER + body)
 
@@ -707,8 +707,389 @@ def test_truth_dunder_writes_allowed(body: str) -> None:
     _compile(_TRUTH_HEADER + body)
 
 
+_WRITING_COMPARISON = (r"__(eq|ne|lt|le|gt|ge)__ must not modify its operands: "
+                       r"comparison methods \(__eq__, __ne__, __lt__, __le__, "
+                       r"__gt__, __ge__\) are always readonly; move the state "
+                       r"change into a named method")
+
+
+@pytest.mark.parametrize("body", [
+    # a class's own
+    """
+class M:
+    @readonly(False)
+    def __lt__(self, other: "M") -> bool: return True
+""",
+    # a generic class's
+    """
+class G[T]:
+    @readonly(False)
+    def __ge__(self, other: "G[T]") -> bool: return True
+""",
+    # an override of a readonly base dunder
+    """
+class B:
+    def __eq__(self, other: "B") -> bool: return True
+class D(B):
+    @readonly(False)
+    def __eq__(self, other: "B") -> bool: return False
+""",
+    # beside a readonly variant
+    """
+class M:
+    @dispatch
+    def __ne__(self, other: int32) -> bool: return True
+    @dispatch
+    @readonly(False)
+    def __ne__(self, other: "M") -> bool: return False
+""",
+    # a consuming receiver
+    """
+class M:
+    def __gt__(self: Own[Self], other: "M") -> bool: return True
+""",
+    # a `@native` binding's stub
+    """
+@native
+class M:
+    @readonly(False)
+    def __le__(self, other: "M") -> bool: ...
+""",
+    # a protocol requirement
+    """
+class P(Protocol):
+    @readonly(False)
+    def __lt__(self, other: "P") -> bool: ...
+""",
+    # a protocol requirement with a consuming receiver
+    """
+class P(Protocol):
+    def __eq__(self: Own[Self], other: Self) -> bool: ...
+""",
+    # a consumed argument, by `Self`
+    """
+class M:
+    def __eq__(self, other: Own[Self]) -> bool: return True
+""",
+    # a consumed argument, by the class name
+    """
+class M:
+    def __le__(self, other: Own["M"]) -> bool: return True
+""",
+    # a consumed argument under an Optional (an accepted cost:
+    # BUGS.md#comparison-consuming-operand-refused)
+    """
+class M:
+    def __eq__(self, other: Own["M"] | None) -> bool: return True
+""",
+    # a consumed pack element (BUGS.md#comparison-consuming-operand-refused)
+    """
+class M:
+    def __eq__(self, *other: Own["M"]) -> bool: return True
+""",
+    # an open type parameter: an instantiation may be a reference type
+    # (BUGS.md#comparison-consuming-operand-refused)
+    """
+class G[T]:
+    def __eq__(self, other: Own[T]) -> bool: return True
+""",
+    # a protocol requirement with an `auto_own` receiver
+    """
+class P(Protocol):
+    def __eq__(self: auto_own[Self], other: Self) -> bool: ...
+""",
+    # a protocol requirement's `Own` of a reference record declared later
+    """
+class P(Protocol):
+    def __eq__(self, other: Own["Box"]) -> bool: ...
+class Box:
+    def __init__(self, n: int32) -> None:
+        self.n = n
+""",
+    # a protocol rebinding the short name of an earlier one: each
+    # declaration's own requirements are checked
+    """
+class R:
+    def __init__(self, n: int32) -> None:
+        self.n = n
+@native("tpy::Sized")
+class P(Protocol):
+    def __eq__(self, other: Own[R]) -> bool: ...
+@native("tpy::ValueType")
+class P(Protocol):
+    def f(self, other: int32) -> bool: ...
+""",
+])
+def test_writing_comparison_dunder_refused(body: str) -> None:
+    with pytest.raises(SemanticError, match="^" + _WRITING_COMPARISON):
+        _compile(_TRUTH_HEADER + body)
+
+
+@pytest.mark.parametrize("body", [
+    # undecorated: implicitly readonly, receiver and argument
+    """
+class M:
+    def __eq__(self, other: "M") -> bool: return True
+""",
+    # `@auto_readonly`: one readonly variant, no pair
+    """
+class M:
+    @auto_readonly
+    def __lt__(self, other: "M") -> bool: return True
+""",
+    # an `Own` of a value type moves nothing the caller sees
+    """
+class M:
+    n: int32
+    def __lt__(self, other: Own[int32]) -> bool: return self.n < other
+""",
+    # a `@native` binding's undecorated stub
+    """
+@native
+class M:
+    def __eq__(self, other: "M") -> bool: ...
+""",
+    # a spelled `self: readonly[Self]` that only reads
+    """
+class M:
+    n: int32
+    def __eq__(self: readonly[Self], other: "M") -> bool:
+        return self.n == other.n
+""",
+    # a value `Own` under readonly
+    """
+class M:
+    def __eq__(self, other: readonly[Own[int32]]) -> bool: return True
+""",
+    # a value `Own` under an Optional
+    """
+class M:
+    def __eq__(self, other: Own[int32] | None) -> bool: return True
+""",
+    # a tuple of value `Own`s
+    """
+class M:
+    def __eq__(self, other: tuple[Own[int32], Own[int32]]) -> bool:
+        return True
+""",
+    # a pack of value `Own`s
+    """
+class M:
+    def __eq__(self, *other: Own[int32]) -> bool: return True
+""",
+    # a value `Own` nested through an alias of one
+    """
+type Count = Own[int32]
+class M:
+    def __eq__(self, other: Own[Count]) -> bool: return True
+""",
+    # a pack of value `Own`s nested through an alias
+    """
+type Count = Own[int32]
+class M:
+    def __eq__(self, *other: Own[Count]) -> bool: return True
+""",
+    # a type parameter bounded `ValueType`
+    """
+class G[T: ValueType]:
+    def __eq__(self, other: Own[T]) -> bool: return True
+""",
+    # a protocol requirement's `Own` of a ValueType record declared later
+    """
+class P(Protocol):
+    def __eq__(self, other: Own["V"]) -> bool: ...
+class V(ValueType):
+    n: int32
+    def __init__(self, n: int32) -> None:
+        self.n = n
+""",
+    # protocols sharing a short name, with different requirement counts
+    """
+@native("tpy::Sized")
+class P(Protocol):
+    def __len__(self) -> int32: ...
+@native("tpy::ValueType")
+class P(Protocol):
+    pass
+""",
+    # an `auto_readonly` argument: readonly, as the plain spelling
+    """
+class M:
+    n: int32
+    def __eq__(self, other: auto_readonly["M"]) -> bool:
+        return self.n == other.n
+""",
+])
+def test_readonly_comparison_dunder_allowed(body: str) -> None:
+    _compile(_TRUTH_HEADER + body)
+
+
+def test_comparison_dunder_readonly_self_keeps_argument_readonly() -> None:
+    # `self: readonly[Self]` narrows nothing on a comparison dunder: the
+    # argument stays readonly, so writing it is refused in the body.
+    with pytest.raises(SemanticError, match="^Cannot mutate readonly reference"):
+        _compile(_TRUTH_HEADER + """
+class M:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 0
+    def __eq__(self: readonly[Self], other: "M") -> bool:
+        other.n += 1
+        return True
+""")
+
+
+@pytest.mark.parametrize("receiver", [
+    "@auto_readonly\n    def __eq__(self, other: \"M\")",
+    "def __eq__(self: auto_readonly[Self], other: \"M\")",
+    "def __eq__(self, other: auto_readonly[\"M\"])",
+])
+def test_comparison_dunder_auto_readonly_keeps_argument_readonly(
+        receiver: str) -> None:
+    # An `auto_readonly` comparison dunder gets no mutable half: the
+    # argument is readonly as on the plain spelling.
+    with pytest.raises(SemanticError, match="^Cannot mutate readonly reference"):
+        _compile(_TRUTH_HEADER + f"""
+class M:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 0
+    {receiver} -> bool:
+        other.n += 1
+        return True
+""")
+
+
+def test_protocol_writing_comparison_dunder_reported_at_its_def() -> None:
+    with pytest.raises(SemanticError, match="^" + _WRITING_COMPARISON) as e:
+        _compile(_TRUTH_HEADER + """
+class P(Protocol):
+    def read(self) -> bool: ...
+    @readonly(False)
+    def __eq__(self, other: "P") -> bool: ...
+""")
+    assert e.value.loc is not None and e.value.loc.line == 9
+
+
 _TRUTH_HEADER = """
 from typing import Callable, Protocol, Self, TypedDict, Unpack
-from tpy import Own, auto_own, auto_readonly, dispatch, int32, readonly
+from tpy import Own, ValueType, auto_own, auto_readonly, dispatch, int32, readonly
 from tpy.extern import native
 """
+
+
+# A readonly type argument meets a protocol bound only through the members
+# a readonly receiver may run: the signature is the contract, so a member
+# not declared readonly does not meet it, whatever its body does. Every
+# spelling of the call is refused as the concrete call on a `readonly[C]`
+# is, naming the member.
+_BOUND_SOURCE = """
+from typing import Protocol, Self
+from tpy import readonly, int32
+class C:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 1
+    def get(self) -> int32:
+        return self.n
+    def bump(self) -> None:
+        self.n += 1
+class Get(Protocol):
+    def get(self) -> int32: ...
+class Bump(Protocol):
+    def bump(self) -> None: ...
+def gen[T: Get](x: T) -> int32:
+    return x.get()
+def do_bump[T: Bump](x: T) -> None:
+    x.bump()
+def look[T: Bump](x: T) -> int32:
+    return 1
+def ro(c: readonly[C]) -> None:
+    {call}
+"""
+
+
+@pytest.mark.parametrize("call, bound, member", [
+    ("print(gen(c))", "Get", "get"),
+    ("print(gen[readonly[C]](c))", "Get", "get"),
+    ("do_bump(c)", "Bump", "bump"),
+    ("print(look(c))", "Bump", "bump"),
+])
+def test_readonly_type_arg_meets_bound_through_readonly_members(
+        call: str, bound: str, member: str) -> None:
+    with pytest.raises(
+            SemanticError,
+            match=rf"Type argument 'readonly\[C\]' does not satisfy bound "
+                  rf"'{bound}' .*: 'C\.{member}' is not declared readonly -- "
+                  rf"if it does not write self, mark it '@readonly'"):
+        _compile(_BOUND_SOURCE.replace("{call}", call))
+
+
+def test_receiver_only_member_meets_bound_at_readonly_argument() -> None:
+    # `self: readonly[Self]` declares the receiver alone: it meets the
+    # bound although it writes another argument.
+    _compile("""
+from typing import Protocol, Self
+from tpy import readonly, int32
+class C:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 1
+class Add(Protocol):
+    def add(self, o: C) -> int32: ...
+class A:
+    n: int32
+    def __init__(self) -> None:
+        self.n = 1
+    def add(self: readonly[Self], o: C) -> int32:
+        o.n += self.n
+        return o.n
+def send[T: Add](a: T, o: C) -> int32:
+    return a.add(o)
+def main(a: readonly[A]) -> None:
+    print(send(a, C()))
+""")
+
+
+def test_named_key_declaring_a_mutable_element_refused_over_a_readonly_source(
+        ) -> None:
+    # The element of a readonly source is readonly: a key declaring `P`
+    # does not take it, so no `max` variant fits.
+    with pytest.raises(SemanticError,
+                       match=r"No matching overload for max\(readonly\[list\[P\]\], "
+                             r"key=Fn\[\[P\], int\]\): type parameter T "
+                             r"inferred as readonly\[P\] and P"):
+        _compile("""
+from tpy import readonly
+class P:
+    n: int
+    def __init__(self, n: int) -> None:
+        self.n = n
+def kx(p: P) -> int:
+    return p.n
+def best(xs: readonly[list[P]]) -> int:
+    return max(xs, key=kx).n
+print(best([P(1)]))
+""")
+
+
+def test_generic_class_at_readonly_hands_back_readonly() -> None:
+    # `Keep[readonly[Item]]` keeps `readonly` in its identity: what `get`
+    # hands back is the caller's readonly object.
+    with pytest.raises(SemanticError, match=r"Cannot mutate readonly reference"):
+        _compile("""
+from tpy import readonly
+class Item:
+    n: int
+    def __init__(self, n: int) -> None:
+        self.n = n
+class Keep[T]:
+    def __init__(self, v: T) -> None:
+        self.v = v
+    def get(self) -> T:
+        return self.v
+def ro(c: readonly[Item]) -> None:
+    k = Keep[readonly[Item]](c)
+    k.get().n = 1
+ro(Item(2))
+""")

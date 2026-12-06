@@ -13,7 +13,7 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def copied_val(a: A) -> int32:
-int32_t copied_val(const A& a);
+int32_t copied_val(A& a);
 // def main() -> None:
 void main();
 

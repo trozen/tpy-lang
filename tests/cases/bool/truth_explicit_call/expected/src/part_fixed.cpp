@@ -7,8 +7,8 @@ namespace tpyapp::part_fixed {
 // def mapper(xs: list[B]) -> None:
 //     # `bool` at a callable slot and in a written lambda
 //     print("fixed map", list(map(bool, xs)), list(map(lambda b: bool(b), xs)))  # tpyc: ok
-void mapper(const std::vector<B>& xs) {
-    std::cout << "fixed map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const B& __tpy_fa0) -> bool { return __tpy_fa0.__bool__(); }, xs))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const B& b) -> bool { return b.__bool__(); }, xs))) << "\n" << ::tpy::check_signals;
+void mapper(std::vector<B>& xs) {
+    std::cout << "fixed map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](B& __tpy_fa0) -> bool { return __tpy_fa0.__bool__(); }, xs))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](B& b) -> bool { return b.__bool__(); }, xs))) << "\n" << ::tpy::check_signals;
 }
 
 // def walrus(z: bool) -> None:
@@ -34,7 +34,7 @@ void walrus(bool z) {
 //     print("fixed elem", bool(xs[0]), bool(xs[1]), bool(xs[2]))  # tpyc: ok
 void elem() {
     std::vector<std::optional<B>> xs = {B(false), std::nullopt, B(true)};
-    std::cout << "fixed elem" << " " << ::tpy::print_bool(([](const std::optional<B>& __truth_5) -> bool { return ((__truth_5.has_value()) && (*__truth_5).__bool__()); })(::tpy::__getitem__(xs, 0))) << " " << ::tpy::print_bool(([](const std::optional<B>& __truth_6) -> bool { return ((__truth_6.has_value()) && (*__truth_6).__bool__()); })(::tpy::__getitem__(xs, 1))) << " " << ::tpy::print_bool(([](const std::optional<B>& __truth_7) -> bool { return ((__truth_7.has_value()) && (*__truth_7).__bool__()); })(::tpy::__getitem__(xs, 2))) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed elem" << " " << ::tpy::print_bool(([](std::optional<B>& __truth_5) -> bool { return ((__truth_5.has_value()) && (*__truth_5).__bool__()); })(::tpy::__getitem__(xs, 0))) << " " << ::tpy::print_bool(([](std::optional<B>& __truth_6) -> bool { return ((__truth_6.has_value()) && (*__truth_6).__bool__()); })(::tpy::__getitem__(xs, 1))) << " " << ::tpy::print_bool(([](std::optional<B>& __truth_7) -> bool { return ((__truth_7.has_value()) && (*__truth_7).__bool__()); })(::tpy::__getitem__(xs, 2))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -42,7 +42,7 @@ void elem() {
 //     walrus(True)
 //     elem()
 void main() {
-    ::tpyapp::part_fixed::mapper({B(false), B(true)});
+    ::tpyapp::part_fixed::mapper(::tpy::as_mut_lvalue(std::vector<B>{B(false), B(true)}));
     ::tpyapp::part_fixed::walrus(true);
     ::tpyapp::part_fixed::elem();
 }

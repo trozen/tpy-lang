@@ -14,7 +14,7 @@ extern Holder* h;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(p: Point | None) -> None:
-void describe(const Point* p);
+void describe(Point* p);
 
 // class Point:
 struct Point {

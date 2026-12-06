@@ -13,9 +13,9 @@ struct Builder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def literal_position(f: F) -> int32:
-int32_t literal_position(const F& f);
+int32_t literal_position(F& f);
 // def none_arm_position(f: F, c: bool) -> int32:
-int32_t none_arm_position(const F& f, bool c);
+int32_t none_arm_position(F& f, bool c);
 // def main() -> None:
 void main();
 
@@ -29,7 +29,7 @@ struct F {
     explicit F(int32_t n);
 
     // def make(self) -> Own[list[int32]]:
-    std::vector<int32_t> make() const;
+    std::vector<int32_t> make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.F";
 };
 
@@ -48,7 +48,7 @@ struct Builder {
     explicit Builder(int32_t n);
 
     // def build(self) -> int32:
-    int32_t build() const;
+    int32_t build();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Builder";
 };
 
@@ -64,7 +64,7 @@ inline F::F(int32_t n) : n(n) {}
 
 // def make(self) -> Own[list[int32]]:
 //     return [self.n, self.n, self.n]
-inline std::vector<int32_t> F::make() const {
+inline std::vector<int32_t> F::make() {
     return std::vector<int32_t>{this->n, this->n, this->n};
 }
 

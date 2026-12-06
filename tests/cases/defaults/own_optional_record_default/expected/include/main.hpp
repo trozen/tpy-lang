@@ -42,7 +42,7 @@ struct Holder {
     explicit Holder(std::optional<Rec>&& r = std::nullopt);
 
     // def value(self) -> int64:
-    int64_t value() const;
+    int64_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -65,7 +65,7 @@ inline Holder::Holder(std::optional<Rec>&& r) : slot(std::move(r)) {}
 //     if self.slot is None:
 //         return -1
 //     return self.slot.v
-inline int64_t Holder::value() const {
+inline int64_t Holder::value() {
     if ((!this->slot.has_value())) {
         return -1;
     }

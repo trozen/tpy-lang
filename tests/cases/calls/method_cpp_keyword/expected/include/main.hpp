@@ -24,7 +24,7 @@ struct Box {
     explicit Box(int32_t n);
 
     // def double(self) -> int32:
-    int32_t double_() const;
+    int32_t double_();
 
     // def delete(self) -> None:
     void delete_();
@@ -43,7 +43,7 @@ inline Box::Box(int32_t n) : n(n) {}
 
 // def double(self) -> int32:
 //     return self.n * 2
-inline int32_t Box::double_() const {
+inline int32_t Box::double_() {
     return (::tpy::mul_check<int32_t>(this->n, 2));
 }
 

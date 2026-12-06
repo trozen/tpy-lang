@@ -17,13 +17,13 @@ std::vector<int32_t> mk();
 // def mkp(n: int32) -> Own[P]:
 P mkp(int32_t n);
 // def total(xs: list[int32]) -> int32:
-int32_t total(const std::vector<int32_t>& xs);
+int32_t total(std::vector<int32_t>& xs);
 // def grow(xs: list[int32]) -> int32:
 int32_t grow(std::vector<int32_t>& xs);
 // def bump(p: P) -> int32:
 int32_t bump(P& p);
 // def peek(p: P) -> int32:
-int32_t peek(const P& p);
+int32_t peek(P& p);
 
 // class Bag:
 struct Bag {
@@ -32,13 +32,13 @@ struct Bag {
 
     // def __init__(self, xs: list[int32]) -> None:
     Bag() = default;
-    explicit Bag(const std::vector<int32_t>& xs);
+    explicit Bag(std::vector<int32_t>& xs);
 
     // def sum_of(self, xs: list[int32]) -> int32:
-    int32_t sum_of(const std::vector<int32_t>& xs) const;
+    int32_t sum_of(std::vector<int32_t>& xs);
 
     // def grow_into(self, xs: list[int32]) -> int32:
-    int32_t grow_into(std::vector<int32_t>& xs) const;
+    int32_t grow_into(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Bag";
 };
 
@@ -67,17 +67,17 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // def __init__(self, xs: list[int32]) -> None:
 //     # a field holds its own list: the copy of the caller's is warned
 //     self.xs = xs  # tpyc: warning(/copies list\[int32\] into field/)
-inline Bag::Bag(const std::vector<int32_t>& xs) : xs(xs) {}
+inline Bag::Bag(std::vector<int32_t>& xs) : xs(xs) {}
 
 // def sum_of(self, xs: list[int32]) -> int32:
 //     return total(xs)
-inline int32_t Bag::sum_of(const std::vector<int32_t>& xs) const {
+inline int32_t Bag::sum_of(std::vector<int32_t>& xs) {
     return ::tpyapp::fixtures::total(xs);
 }
 
 // def grow_into(self, xs: list[int32]) -> int32:
 //     return grow(xs)
-inline int32_t Bag::grow_into(std::vector<int32_t>& xs) const {
+inline int32_t Bag::grow_into(std::vector<int32_t>& xs) {
     return ::tpyapp::fixtures::grow(xs);
 }
 

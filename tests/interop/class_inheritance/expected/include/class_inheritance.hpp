@@ -25,7 +25,7 @@ namespace tpyapp::class_inheritance {
 inline constexpr std::string_view __name__ = "__main__";
 
 void rename(Shape& s, std::string_view name);
-std::string describe_via_base(const Shape& s);
+std::string describe_via_base(Shape& s);
 Shape& as_shape(Circle& c);
 
 struct Shape {
@@ -34,7 +34,7 @@ struct Shape {
     Shape() = default;
     explicit Shape(std::string_view name);
 
-    std::string describe() const;
+    std::string describe();
 
     std::string label() const;
 
@@ -67,7 +67,7 @@ struct BaseBox {
     BaseBox() = default;
     explicit BaseBox(int64_t width);
 
-    int64_t w() const;
+    int64_t w();
     static constexpr std::string_view __tpy_class_name__ = "__main__.BaseBox";
 };
 
@@ -82,9 +82,9 @@ struct Circle : Shape {
     Circle() = default;
     explicit Circle(std::string_view name, double radius);
 
-    double area() const;
+    double area();
 
-    std::string describe() const;
+    std::string describe();
 
     bool __lt__(const Circle& other) const;
 
@@ -103,7 +103,7 @@ struct MidBox : BaseBox {
 
     using BaseBox::BaseBox;
 
-    std::string tag() const;
+    std::string tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.MidBox";
 };
 
@@ -116,7 +116,7 @@ struct Disc : Circle {
 
     using Circle::Circle;
 
-    std::string spin() const;
+    std::string spin();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Disc";
 };
 
@@ -129,7 +129,7 @@ struct LeafBox : MidBox {
 
     using MidBox::MidBox;
 
-    std::string tag2() const;
+    std::string tag2();
     static constexpr std::string_view __tpy_class_name__ = "__main__.LeafBox";
 };
 
@@ -141,7 +141,7 @@ inline std::ostream& operator<<(std::ostream& os, const LeafBox& obj) {
 
 inline Shape::Shape(std::string_view name) : name(name) {}
 
-inline std::string Shape::describe() const {
+inline std::string Shape::describe() {
     return (::tpy::str_concat("shape ", this->name));
 }
 
@@ -159,7 +159,7 @@ inline int64_t Shape::__hash__() const {
 
 inline BaseBox::BaseBox(int64_t width) : width(width) {}
 
-inline int64_t BaseBox::w() const {
+inline int64_t BaseBox::w() {
     return this->width;
 }
 
@@ -167,11 +167,11 @@ inline Circle::Circle(std::string_view name, double radius)
     : Shape(name),
       radius(radius) {}
 
-inline double Circle::area() const {
+inline double Circle::area() {
     return ((((this->radius) * (this->radius))) * (3.0));
 }
 
-inline std::string Circle::describe() const {
+inline std::string Circle::describe() {
     return (::tpy::str_concat("circle ", this->name));
 }
 
@@ -179,15 +179,15 @@ inline bool Circle::__lt__(const Circle& other) const {
     return (this->radius < other.radius);
 }
 
-inline std::string MidBox::tag() const {
+inline std::string MidBox::tag() {
     return "mid";
 }
 
-inline std::string Disc::spin() const {
+inline std::string Disc::spin() {
     return (::tpy::str_concat("spinning ", this->name));
 }
 
-inline std::string LeafBox::tag2() const {
+inline std::string LeafBox::tag2() {
     return "leaf";
 }
 void __tpy_init();

@@ -1,6 +1,6 @@
-# Plain `tuple[T, T]` param with read-only body is inferred const:
-# slots become `const T&`, matching the single-`T -> const T&`
-# inference. Mirrors tuple-of-Optional behavior.
+# Plain `tuple[T, T]` param with a read-only body, not declared readonly:
+# it passes as `const std::tuple<T*, T*>&` and its slots bind `T&`, as a
+# written one's do. Mirrors tuple-of-Optional behavior.
 from tpy import int32
 
 

@@ -25,38 +25,38 @@ int32_t wrap_bind(DynCounts& p) {
 // def wrap_ro_bind(p: DynCounts) -> int32:
 //     # declared to write nothing: `p` is const, as in `wrap_ro_twin`
 //     return ro_bind_dyn(p)  # tpyc: ok
-int32_t wrap_ro_bind(const DynCounts& p) {
+int32_t wrap_ro_bind(DynCounts& p) {
     return ::dyn_peek_ro(p);
 }
 
 // def wrap_pure_bind(p: DynCounts) -> int32:
 //     # `@pure` answers the same: `p` is const
 //     return pure_bind_dyn(p)  # tpyc: ok
-int32_t wrap_pure_bind(const DynCounts& p) {
+int32_t wrap_pure_bind(DynCounts& p) {
     return ::dyn_peek_pure(p);
 }
 
 // def wrap_ro_twin(p: DynCounts) -> int32:
 //     return ro_twin_dyn(p)
-int32_t wrap_ro_twin(const DynCounts& p) {
+int32_t wrap_ro_twin(DynCounts& p) {
     return ::tpyapp::part_dyn_slot::ro_twin_dyn(p);
 }
 
 
 // def items(xs: CountRows) -> Iterator[int32]:
-__gen_items items(const CountRows& xs) {
+__gen_items items(CountRows& xs) {
     return __gen_items(xs);
 }
 
 
 // def loop_ro_bind(xs: CountRows) -> Iterator[int32]:
-__gen_loop_ro_bind loop_ro_bind(const CountRows& xs) {
+__gen_loop_ro_bind loop_ro_bind(CountRows& xs) {
     return __gen_loop_ro_bind(xs);
 }
 
 
 // def loop_ro_twin(xs: CountRows) -> Iterator[int32]:
-__gen_loop_ro_twin loop_ro_twin(const CountRows& xs) {
+__gen_loop_ro_twin loop_ro_twin(CountRows& xs) {
     return __gen_loop_ro_twin(xs);
 }
 
@@ -74,11 +74,11 @@ void main() {
     CountRows xs = CountRows();
     xs.push_back(5);
     std::cout << "dyn slot: undecorated" << " " << ::tpyapp::part_dyn_slot::wrap_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << "\n" << ::tpy::check_signals;
-    std::cout << "dyn slot:" << " " << ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::RefAdapter<DynCounts, CountRows>{xs}) << " " << ::tpyapp::part_dyn_slot::wrap_pure_bind(::tpy::RefAdapter<DynCounts, CountRows>{xs}) << " " << ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::RefAdapter<DynCounts, CountRows>{xs}) << "\n" << ::tpy::check_signals;
+    std::cout << "dyn slot:" << " " << ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << " " << ::tpyapp::part_dyn_slot::wrap_pure_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << " " << ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << "\n" << ::tpy::check_signals;
     std::cout << "dyn slot: loop bind" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_dyn_slot::loop_ro_bind(xs))) << "\n" << ::tpy::check_signals;
     std::cout << "dyn slot: loop twin" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_dyn_slot::loop_ro_twin(xs))) << "\n" << ::tpy::check_signals;
     xs.push_back(6);
-    std::cout << "dyn slot: after" << " " << ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::RefAdapter<DynCounts, CountRows>{xs}) << " " << ::tpyapp::part_dyn_slot::wrap_pure_bind(::tpy::RefAdapter<DynCounts, CountRows>{xs}) << " " << ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::RefAdapter<DynCounts, CountRows>{xs}) << "\n" << ::tpy::check_signals;
+    std::cout << "dyn slot: after" << " " << ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << " " << ::tpyapp::part_dyn_slot::wrap_pure_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << " " << ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs})) << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import native

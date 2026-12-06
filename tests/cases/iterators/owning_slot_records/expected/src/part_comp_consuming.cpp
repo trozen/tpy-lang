@@ -66,7 +66,7 @@ void moved_out() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& k = *__beg_1;
+            auto&& k = *__beg_1;
             __result.push_back(k.v);
         }
         std::move(__result);
@@ -92,7 +92,7 @@ void moved_out() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& k = *__beg_3;
+            auto&& k = *__beg_3;
             __result.push_back(k.v);
         }
         std::move(__result);
@@ -129,7 +129,7 @@ void moved_out() {
         auto __beg_6 = __obj_6.begin();
         auto __end_6 = __obj_6.end();
         for (; __beg_6 != __end_6; ++__beg_6) {
-            const auto& k = *__beg_6;
+            auto&& k = *__beg_6;
             __result.push_back(k.v);
         }
         std::move(__result);
@@ -156,7 +156,7 @@ void read_only() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& r = ::tpy::unwrap_ref(*__r_1);
+            auto&& r = ::tpy::unwrap_ref(*__r_1);
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -169,7 +169,7 @@ void read_only() {
             for (;;) {
                 auto __r_3 = __itr_2.__next__();
                 if (!__r_3.has_value()) break;
-                const auto& r = ::tpy::unwrap_ref(*__r_3);
+                auto&& r = ::tpy::unwrap_ref(*__r_3);
                 __result.push_back((::tpy::mul_check<int32_t>(r.v, 2)));
             }
         }
@@ -182,7 +182,7 @@ void read_only() {
     for (;;) {
         auto __r_5 = __itr_4.__next__();
         if (!__r_5.has_value()) break;
-        const auto& r2 = ::tpy::unwrap_ref(*__r_5);
+        auto&& r2 = ::tpy::unwrap_ref(*__r_5);
         t = ::tpy::add_check<int32_t>(t, r2.v);
     }
     std::cout << "comp_consuming read for" << " " << t << "\n" << ::tpy::check_signals;

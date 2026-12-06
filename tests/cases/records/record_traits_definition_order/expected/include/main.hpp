@@ -33,7 +33,7 @@ void need_send(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
 template<typename T>
 void need_sync(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
 // def peek(h: Holder) -> int:
-::tpy::BigInt peek(const Holder& h);
+::tpy::BigInt peek(Holder& h);
 // def make(v: int) -> Own[Holder]:
 Holder make(const ::tpy::BigInt& v);
 // def main() -> None:

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //                 s = "x:" + s   # tpyc: ok
 //             return s           # "x:hi"
 //     return "?"
-std::string relabel(const Box& b) {
+std::string relabel(Box& b) {
     std::string s;
     auto& __match_subject_1 = b;
     {
@@ -31,7 +31,7 @@ std::string relabel(const Box& b) {
 //             t = (7, 8)         # tpyc: ok
 //             return t[0] + t[1]  # 15
 //     return -1
-::tpy::BigInt repair(const Box& b) {
+::tpy::BigInt repair(Box& b) {
     std::tuple<::tpy::BigInt, ::tpy::BigInt> t;
     auto& __match_subject_1 = b;
     {

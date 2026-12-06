@@ -32,7 +32,7 @@ Point make_local(int32_t n) {
 // # free function: a copy of a borrowed parameter returned (a copy event, not a move)
 // def duplicate(p: Point) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
 //     return copy(p)
-Point duplicate(const Point& p) {
+Point duplicate(Point& p) {
     return Point(p);
 }
 
@@ -105,7 +105,7 @@ int32_t use_temp(int32_t n) {
 // # free function: a method call's result as a temporary receiver
 // def spawn_temp(pool: Pool) -> int32:  # tpyc: mir(certified)
 //     return pool.spawn(4).y
-int32_t spawn_temp(const Pool& pool) {
+int32_t spawn_temp(Pool& pool) {
     return pool.spawn(4).y;
 }
 
@@ -146,7 +146,7 @@ int32_t named_caller(std::string_view s) {
 // def spawned(pool: Pool) -> int32:  # tpyc: mir(covered)
 //     p = pool.spawn(4)
 //     return p.x + p.y
-int32_t spawned(const Pool& pool) {
+int32_t spawned(Pool& pool) {
     Point p = pool.spawn(4);
     return (::tpy::add_check<int32_t>(p.x, p.y));
 }
@@ -168,7 +168,7 @@ int32_t give(int32_t n) {
 
 // def read(p: Point) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return p.y
-int32_t read(const Point& p) {
+int32_t read(Point& p) {
     return p.y;
 }
 
@@ -176,7 +176,7 @@ int32_t read(const Point& p) {
 // def lend_temp(n: int32) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return read(make(n))
 int32_t lend_temp(int32_t n) {
-    return ::tpyapp::main::read(::tpyapp::main::make(n));
+    return ::tpyapp::main::read(::tpy::as_mut_lvalue(::tpyapp::main::make(n)));
 }
 
 // # kept refusal: an Optional local bound to the result
@@ -274,11 +274,11 @@ void main() {
     std::cout << "reseat_return" << " " << ::tpyapp::main::reseat_return(3).x << "\n" << ::tpy::check_signals;
     std::cout << "use_result" << " " << ::tpyapp::main::use_result(3) << "\n" << ::tpy::check_signals;
     std::cout << "use_temp" << " " << ::tpyapp::main::use_temp(4) << "\n" << ::tpy::check_signals;
-    std::cout << "spawn_temp" << " " << ::tpyapp::main::spawn_temp(Pool()) << "\n" << ::tpy::check_signals;
+    std::cout << "spawn_temp" << " " << ::tpyapp::main::spawn_temp(::tpy::as_mut_lvalue(Pool())) << "\n" << ::tpy::check_signals;
     std::cout << "reseat" << " " << ::tpyapp::main::reseat(5) << "\n" << ::tpy::check_signals;
     std::cout << "collect" << " " << ::tpyapp::main::collect(6) << "\n" << ::tpy::check_signals;
     std::cout << "named_caller" << " " << ::tpyapp::main::named_caller("ab") << "\n" << ::tpy::check_signals;
-    std::cout << "spawned" << " " << ::tpyapp::main::spawned(Pool()) << "\n" << ::tpy::check_signals;
+    std::cout << "spawned" << " " << ::tpyapp::main::spawned(::tpy::as_mut_lvalue(Pool())) << "\n" << ::tpy::check_signals;
     std::cout << "give" << " " << ::tpyapp::main::give(1) << "\n" << ::tpy::check_signals;
     std::cout << "lend_temp" << " " << ::tpyapp::main::lend_temp(2) << "\n" << ::tpy::check_signals;
     std::cout << "maybe" << " " << ::tpyapp::main::maybe(true, 9) << " " << ::tpyapp::main::maybe(false, 9) << "\n" << ::tpy::check_signals;

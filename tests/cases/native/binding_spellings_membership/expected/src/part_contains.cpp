@@ -70,20 +70,20 @@ bool mut_call(::Node& n, ::MutBag& b) {
 //     # through a protocol needle the argument's members answer: `t` stays
 //     # mutable
 //     return t in b  # tpyc: ok
-bool bump_in(Ticker& t, const ::BumpBag& b) {
+bool bump_in(Ticker& t, ::BumpBag& b) {
     return (b.has_bumped(t));
 }
 
 // def ro_in(n: Node, b: RoBag) -> bool:
 //     # `@readonly` covers the needle: `n` is const, as for the TPy twin
 //     return n in b  # tpyc: ok
-bool ro_in(const ::Node& n, const ::RoBag& b) {
+bool ro_in(::Node& n, ::RoBag& b) {
     return (b.ro_has(n));
 }
 
 // def ro_twin_in(n: Node, b: RoTwin) -> bool:
 //     return n in b  # tpyc: ok
-bool ro_twin_in(const ::Node& n, const RoTwin& b) {
+bool ro_twin_in(::Node& n, RoTwin& b) {
     return b.__contains__(n);
 }
 
@@ -101,9 +101,9 @@ void needle_writes() {
     ::Node n2 = ::Node(2);
     std::cout << "contains: needle write" << " " << ::tpy::print_bool(::tpyapp::part_contains::mut_in(n1, ::tpy::as_mut_lvalue(::MutBag()))) << " " << n1.v << " " << ::tpy::print_bool(::tpyapp::part_contains::mut_call(n2, ::tpy::as_mut_lvalue(::MutBag()))) << " " << n2.v << "\n" << ::tpy::check_signals;
     Ticker t = Ticker();
-    std::cout << "contains: protocol needle" << " " << ::tpy::print_bool(::tpyapp::part_contains::bump_in(t, ::BumpBag())) << " " << t.n << "\n" << ::tpy::check_signals;
+    std::cout << "contains: protocol needle" << " " << ::tpy::print_bool(::tpyapp::part_contains::bump_in(t, ::tpy::as_mut_lvalue(::BumpBag()))) << " " << t.n << "\n" << ::tpy::check_signals;
     ::Node n3 = ::Node(3);
-    std::cout << "contains: readonly" << " " << ::tpy::print_bool(::tpyapp::part_contains::ro_in(n3, ::RoBag())) << " " << ::tpy::print_bool(::tpyapp::part_contains::ro_twin_in(n3, RoTwin())) << "\n" << ::tpy::check_signals;
+    std::cout << "contains: readonly" << " " << ::tpy::print_bool(::tpyapp::part_contains::ro_in(n3, ::tpy::as_mut_lvalue(::RoBag()))) << " " << ::tpy::print_bool(::tpyapp::part_contains::ro_twin_in(n3, ::tpy::as_mut_lvalue(RoTwin()))) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

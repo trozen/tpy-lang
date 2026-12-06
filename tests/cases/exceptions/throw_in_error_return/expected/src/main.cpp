@@ -97,7 +97,7 @@ void main() {
                 std::cout << "not found" << "\n" << ::tpy::check_signals;
                 __after_try_5:;
             }
-        } catch (const BadKey& __exc_e) {
+        } catch (BadKey& __exc_e) {
             std::cout << (::tpy::str_concat("bad key: ", __exc_e.key)) << "\n" << ::tpy::check_signals;
         }
     }

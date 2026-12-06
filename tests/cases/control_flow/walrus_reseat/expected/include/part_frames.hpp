@@ -29,7 +29,7 @@ __gen_gen gen(::tpyapp::fixtures::H& h);
 // def gen_cond(r: Ring) -> Iterator[int32]:
 __gen_gen_cond gen_cond(::tpyapp::fixtures::Ring& r);
 // async def get(a: A) -> int32:
-__coro_get get(const ::tpyapp::fixtures::A& a);
+__coro_get get(::tpyapp::fixtures::A& a);
 // def gen_with() -> Iterator[int32]:
 __gen_gen_with gen_with();
 // async def coro(h: H) -> int32:
@@ -41,7 +41,7 @@ void main();
 struct __coro_get {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::tpyapp::fixtures::A& a;
+    ::tpyapp::fixtures::A& a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -50,7 +50,7 @@ struct __coro_get {
         S_DONE = 2,
     };
 
-    __coro_get(const ::tpyapp::fixtures::A& a)
+    __coro_get(::tpyapp::fixtures::A& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a) {}

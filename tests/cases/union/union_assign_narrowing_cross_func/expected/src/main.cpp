@@ -15,7 +15,7 @@ void f() {
 
 // def g(a: C) -> None:
 //     print(a.x)
-void g(const C& a) {
+void g(C& a) {
     std::cout << ::tpy::print_float(a.x) << "\n" << ::tpy::check_signals;
 }
 
@@ -24,7 +24,7 @@ void g(const C& a) {
 //     g(C(2.0))
 void main() {
     ::tpyapp::main::f();
-    ::tpyapp::main::g(C(2.0));
+    ::tpyapp::main::g(::tpy::as_mut_lvalue(C(2.0)));
 }
 
 // main()

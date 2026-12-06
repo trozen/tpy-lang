@@ -55,7 +55,7 @@ struct Holder {
 
     // def __init__(self, sub: A | B) -> None:
     Holder() = default;
-    explicit Holder(::tpy::Union<const A*, const B*> sub);
+    explicit Holder(::tpy::Union<A*, B*> sub);
 
     // @property
     // def label(self) -> str:
@@ -79,7 +79,7 @@ inline B::B(std::optional<std::string_view> filter_) : filter_(filter_ ? std::ma
 
 // def __init__(self, sub: A | B) -> None:
 //     self.sub = sub
-inline Holder::Holder(::tpy::Union<const A*, const B*> sub) : sub(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(sub)) {}
+inline Holder::Holder(::tpy::Union<A*, B*> sub) : sub(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(sub)) {}
 
 // @property
 // def label(self) -> str:

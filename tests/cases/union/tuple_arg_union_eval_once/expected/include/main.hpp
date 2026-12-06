@@ -27,11 +27,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def mk(tag: str, n: int) -> Fixed:
 Fixed mk(std::string_view tag, const ::tpy::BigInt& n);
 // def take(pair: tuple[Box, int32]) -> int:
-::tpy::BigInt take(const std::tuple<const Box*, int32_t>& pair);
+::tpy::BigInt take(const std::tuple<Box*, int32_t>& pair);
 // def take2(pair: tuple[Box, Box]) -> int:
-::tpy::BigInt take2(const std::tuple<const Box*, const Box*>& pair);
+::tpy::BigInt take2(const std::tuple<Box*, Box*>& pair);
 // def take_opt(pair: tuple[Box | None, int32]) -> int:
-::tpy::BigInt take_opt(const std::tuple<const Box*, int32_t>& pair);
+::tpy::BigInt take_opt(const std::tuple<Box*, int32_t>& pair);
 // def main() -> None:
 void main();
 

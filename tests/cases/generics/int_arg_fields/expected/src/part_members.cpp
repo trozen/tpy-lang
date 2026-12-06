@@ -6,7 +6,7 @@ namespace tpyapp::part_members {
 
 // def read(tag: str, a: Array[int32, 2]) -> None:
 //     print("members:", tag, len(a), a[1])
-void read(std::string_view tag, const std::array<int32_t, 2>& a) {
+void read(std::string_view tag, std::array<int32_t, 2>& a) {
     std::cout << "members:" << " " << tag << " " << ::tpy::__len__(a) << " " << ::tpy::__getitem__(a, 1) << "\n" << ::tpy::check_signals;
 }
 

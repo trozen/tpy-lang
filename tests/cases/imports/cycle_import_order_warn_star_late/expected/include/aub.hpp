@@ -15,7 +15,7 @@ using ::tpyapp::aua::F;
 inline constexpr std::string_view __name__ = "aub";
 
 // def f(x: F) -> int:
-::tpy::BigInt f(const ::tpyapp::aua::F& x);
+::tpy::BigInt f(::tpyapp::aua::F& x);
 
 void __tpy_init();
 } // namespace tpyapp::aub

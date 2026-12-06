@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def outer_untouched(h: Holder, g: Holder) -> int:
-::tpy::BigInt outer_untouched(const Holder& h, const Holder& g);
+::tpy::BigInt outer_untouched(Holder& h, Holder& g);
 // def reseats_mutable(h: Holder, g: Holder) -> int:
 ::tpy::BigInt reseats_mutable(Holder& h, Holder& g);
 // def as_pattern_mutable(h: Holder, g: Holder) -> int:
@@ -44,7 +44,7 @@ struct Holder {
 
     // def __init__(self, inner: Inner) -> None:
     Holder() = default;
-    explicit Holder(const Inner& inner);
+    explicit Holder(Inner& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -60,6 +60,6 @@ inline Inner::Inner(const ::tpy::BigInt& n) : n(n) {}
 
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner
-inline Holder::Holder(const Inner& inner) : inner(inner) {}
+inline Holder::Holder(Inner& inner) : inner(inner) {}
 void __tpy_init();
 } // namespace tpyapp::main

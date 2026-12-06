@@ -75,7 +75,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& __for_tup_0 = ::tpy::unwrap_ref(*__r_5);
+            auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_5);
             int32_t i = std::get<0>(__for_tup_0);
             std::string_view w = std::get<1>(__for_tup_0);
             std::cout << i << " " << w << "\n" << ::tpy::check_signals;
@@ -101,7 +101,7 @@ void main() {
         for (;;) {
             auto __r_9 = __itr_8.__next__();
             if (!__r_9.has_value()) break;
-            const auto& __for_tup_2 = ::tpy::unwrap_ref(*__r_9);
+            auto&& __for_tup_2 = ::tpy::unwrap_ref(*__r_9);
             int32_t i = std::get<0>(__for_tup_2);
             std::string_view s = std::get<1>(__for_tup_2);
             std::cout << i << " " << s << "\n" << ::tpy::check_signals;

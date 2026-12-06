@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def sentinel(c: Counter) -> int32:
 //     return 0
-int32_t sentinel(const Counter& c) {
+int32_t sentinel(Counter& c) {
     return 0;
 }
 

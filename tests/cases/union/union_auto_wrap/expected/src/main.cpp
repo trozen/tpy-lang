@@ -9,12 +9,12 @@ namespace tpyapp::main {
 //         print(v.x)
 //     else:
 //         print(v.y)
-void process(::tpy::Union<const A*, const B*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+void process(::tpy::Union<A*, B*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         std::cout << __v.x << "\n" << ::tpy::check_signals;
     } else {
-        auto& __v = *std::get<const B*>(v);
+        auto& __v = *std::get<B*>(v);
         std::cout << __v.y << "\n" << ::tpy::check_signals;
     }
 }
@@ -27,8 +27,8 @@ void process(::tpy::Union<const A*, const B*> v) {
 void main() {
     A a = A(::tpy::BigInt(42));
     B b = B("hello");
-    ::tpyapp::main::process(::tpy::Union<const A*, const B*>{&(a)});
-    ::tpyapp::main::process(::tpy::Union<const A*, const B*>{&(b)});
+    ::tpyapp::main::process(::tpy::Union<A*, B*>{&(a)});
+    ::tpyapp::main::process(::tpy::Union<A*, B*>{&(b)});
 }
 
 // main()

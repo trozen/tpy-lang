@@ -105,7 +105,7 @@ struct Shelter {
     Shelter() = default;
 
     // def house(self, p: Ptr[Pet]) -> str:
-    std::string house(Pet* p) const;
+    std::string house(Pet* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelter";
 };
 
@@ -166,7 +166,7 @@ inline std::string Bird::speak() {
 //             return "cat-room"
 //         case _:
 //             return "yard"
-inline std::string Shelter::house(Pet* p) const {
+inline std::string Shelter::house(Pet* p) {
     auto& __match_subject_1 = p;
     if (Cat* __mpoly_0 = dynamic_cast<Cat*>(__match_subject_1)) {
         Cat& __case_0 = *__mpoly_0;

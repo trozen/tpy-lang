@@ -27,9 +27,9 @@ struct C {
     C() = default;
 
     // def __call__(self, p: P) -> int32:
-    int32_t __call__(::PinnedValue p) const;
+    int32_t __call__(::PinnedValue p);
 
-    int32_t operator()(::PinnedValue p) const;
+    int32_t operator()(::PinnedValue p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -41,11 +41,11 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 
 // def __call__(self, p: P) -> int32:
 //     return 7
-inline int32_t C::__call__(::PinnedValue p) const {
+inline int32_t C::__call__(::PinnedValue p) {
     return 7;
 }
 
-inline int32_t C::operator()(::PinnedValue p) const {
+inline int32_t C::operator()(::PinnedValue p) {
     return __call__(p);
 }
 void __tpy_init();

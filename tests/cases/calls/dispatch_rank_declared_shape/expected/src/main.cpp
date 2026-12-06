@@ -430,7 +430,7 @@ void plain_int() {
 //     print("callable_result:", apply(rs, lambda r: r.n), rs[0].n)  # tpyc: ok
 void callable_result() {
     std::vector<Rec> rs = {Rec(2), Rec(1)};
-    std::cout << "callable_result:" << " " << ::tpyapp::main::apply__list_Rec__Callable_Rec_int32(rs, [](const Rec& r) -> int32_t { return r.n; }) << " " << ::tpy::__getitem__(rs, 0).n << "\n" << ::tpy::check_signals;
+    std::cout << "callable_result:" << " " << ::tpyapp::main::apply__list_Rec__Callable_Rec_int32(rs, [](Rec& r) -> int32_t { return r.n; }) << " " << ::tpy::__getitem__(rs, 0).n << "\n" << ::tpy::check_signals;
 }
 
 // # The coerce_* sections: an int8 / int / float literal converts at every
@@ -464,7 +464,7 @@ std::string cbf__Animal__float32(Animal& x, float y) {
 // def cpp(x: Animal, p: Ptr[Animal]) -> str:
 //     p.hits += 1
 //     return "base"
-std::string cpp__Animal__Ptr_Animal(const Animal& x, Animal* p) {
+std::string cpp__Animal__Ptr_Animal(Animal& x, Animal* p) {
     ::tpy::none_attr(p, "hits").hits = ::tpy::add_check<int32_t>(::tpy::none_attr(p, "hits").hits, 1);
     return "base";
 }
@@ -584,7 +584,7 @@ std::string cgl__Animal__int_None(Animal& x, std::optional<::tpy::BigInt> n) {
 // def ctie(x: Animal, y: Dog, z: int64) -> str:
 //     y.hits += 1
 //     return "animal_dog"
-std::string ctie__Animal__Dog__int64(const Animal& x, Dog& y, int64_t z) {
+std::string ctie__Animal__Dog__int64(Animal& x, Dog& y, int64_t z) {
     y.hits = ::tpy::add_check<int32_t>(y.hits, 1);
     return "animal_dog";
 }
@@ -593,7 +593,7 @@ std::string ctie__Animal__Dog__int64(const Animal& x, Dog& y, int64_t z) {
 // def ctie(x: Dog, y: Animal, z: int64) -> str:
 //     y.hits += 10
 //     return "dog_animal"
-std::string ctie__Dog__Animal__int64(const Dog& x, Animal& y, int64_t z) {
+std::string ctie__Dog__Animal__int64(Dog& x, Animal& y, int64_t z) {
     y.hits = ::tpy::add_check<int32_t>(y.hits, 10);
     return "dog_animal";
 }
@@ -601,14 +601,14 @@ std::string ctie__Dog__Animal__int64(const Dog& x, Animal& y, int64_t z) {
 // @dispatch
 // def ccw(xs: list[int64], n: int64, trigger: int64) -> str:
 //     return "i64"
-std::string ccw__list_int64__int64__int64(const std::vector<int64_t>& xs, int64_t n, int64_t trigger) {
+std::string ccw__list_int64__int64__int64(std::vector<int64_t>& xs, int64_t n, int64_t trigger) {
     return "i64";
 }
 
 // @dispatch
 // def ccw(xs: list[int32], n: float, trigger: int64) -> str:
 //     return "i32-float"
-std::string ccw__list_int32__float__int64(const std::vector<int32_t>& xs, double n, int64_t trigger) {
+std::string ccw__list_int32__float__int64(std::vector<int32_t>& xs, double n, int64_t trigger) {
     return "i32-float";
 }
 
@@ -634,7 +634,7 @@ std::string cfb__Callable_int32_int32__Animal__int64(const std::function<int32_t
 // def cli(x: Animal, y: Animal, v: int64, n: int64) -> str:
 //     y.hits += 1
 //     return "bases-i64"
-std::string cli__Animal__Animal__int64__int64(const Animal& x, Animal& y, int64_t v, int64_t n) {
+std::string cli__Animal__Animal__int64__int64(Animal& x, Animal& y, int64_t v, int64_t n) {
     y.hits = ::tpy::add_check<int32_t>(y.hits, 1);
     return "bases-i64";
 }
@@ -643,7 +643,7 @@ std::string cli__Animal__Animal__int64__int64(const Animal& x, Animal& y, int64_
 // def cli(x: Dog, y: Dog, v: int, n: int64) -> str:
 //     y.hits += 10
 //     return "dogs-int"
-std::string cli__Dog__Dog__int__int64(const Dog& x, Dog& y, const ::tpy::BigInt& v, int64_t n) {
+std::string cli__Dog__Dog__int__int64(Dog& x, Dog& y, const ::tpy::BigInt& v, int64_t n) {
     y.hits = ::tpy::add_check<int32_t>(y.hits, 10);
     return "dogs-int";
 }
@@ -843,7 +843,7 @@ void coerce_tie_escape() {
 void coerce_container() {
     int64_t n64 = 1;
     int8_t n8 = 1;
-    std::cout << "coerce_container:" << " " << ::tpyapp::main::ccw__list_int64__int64__int64({1, 2}, n64, static_cast<int64_t>(n8)) << " " << ::tpyapp::main::ccw__list_int64__int64__int64({1, 2}, n64, n64) << "\n" << ::tpy::check_signals;
+    std::cout << "coerce_container:" << " " << ::tpyapp::main::ccw__list_int64__int64__int64(::tpy::as_mut_lvalue(std::vector<int64_t>{1, 2}), n64, static_cast<int64_t>(n8)) << " " << ::tpyapp::main::ccw__list_int64__int64__int64(::tpy::as_mut_lvalue(std::vector<int64_t>{1, 2}), n64, n64) << "\n" << ::tpy::check_signals;
 }
 
 // def coerce_callable() -> None:

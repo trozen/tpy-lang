@@ -33,9 +33,9 @@ struct __coro_own_slot;
 struct __gen_Ticker_ticks;
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s);
+__coro_view view(Src& s);
 // async def owned(s: Src) -> str:
-__coro_owned owned(const Src& s);
+__coro_owned owned(Src& s);
 // def gen_ref(s: Src) -> Iterator[Src]:
 __gen_gen_ref gen_ref(Src& s);
 // def call(f: Callable[[], int32]) -> int32:
@@ -43,11 +43,11 @@ int32_t call(const std::function<int32_t()>& f);
 // async def apply(f: Callable[[int32], int32]) -> int32:
 __coro_apply apply(std::function<int32_t(int32_t)> f);
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s);
+__gen_gen gen(Src& s);
 // async def co(n: int32) -> int32:
 __coro_co co(int32_t n);
 // def tasks(s: Src) -> Iterator[Own[Task[int32]]]:
-__gen_tasks tasks(const Src& s);
+__gen_tasks tasks(Src& s);
 // async def copied() -> None:
 __coro_copied copied();
 // async def in_pass() -> None:
@@ -94,7 +94,7 @@ struct Ticker {
     Ticker() = default;
     explicit Ticker(int32_t step);
 
-    __gen_Ticker_ticks ticks(const Src& s) const;
+    __gen_Ticker_ticks ticks(Src& s);
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_copies.Ticker";
 };
 
@@ -107,7 +107,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticker& obj) {
 struct __coro_view {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -116,7 +116,7 @@ struct __coro_view {
         S_DONE = 2,
     };
 
-    __coro_view(const Src& s)
+    __coro_view(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -133,7 +133,7 @@ struct __coro_view {
 struct __coro_owned {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -142,7 +142,7 @@ struct __coro_owned {
         S_DONE = 2,
     };
 
-    __coro_owned(const Src& s)
+    __coro_owned(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -436,7 +436,7 @@ struct __coro_copied {
 // def gen(s: Src) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -445,7 +445,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Src& s)
+    __gen_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -460,7 +460,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def tasks(s: Src) -> Iterator[Own[Task[int32]]]:
 struct __gen_tasks : public ::tpy::next_iter_mixin<__gen_tasks, ::tpystd::asyncio::_executor::Task<int32_t>> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -468,7 +468,7 @@ struct __gen_tasks : public ::tpy::next_iter_mixin<__gen_tasks, ::tpystd::asynci
         S_DONE = 2,
     };
 
-    __gen_tasks(const Src& s)
+    __gen_tasks(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -483,8 +483,8 @@ struct __gen_tasks : public ::tpy::next_iter_mixin<__gen_tasks, ::tpystd::asynci
 // def ticks(self, s: Src) -> Iterator[int32]:
 struct __gen_Ticker_ticks : public ::tpy::next_iter_mixin<__gen_Ticker_ticks, int32_t> {
     ::tpy::frame_state __state;
-    const Ticker& __self;
-    const Src& s;
+    Ticker& __self;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -492,7 +492,7 @@ struct __gen_Ticker_ticks : public ::tpy::next_iter_mixin<__gen_Ticker_ticks, in
         S_DONE = 2,
     };
 
-    __gen_Ticker_ticks(const Ticker& __self, const Src& s)
+    __gen_Ticker_ticks(Ticker& __self, Src& s)
         : __state(S_INITIAL),
           __self(__self),
           s(s) {}
@@ -505,7 +505,7 @@ struct __gen_Ticker_ticks : public ::tpy::next_iter_mixin<__gen_Ticker_ticks, in
     }
 };
 
-inline __gen_Ticker_ticks Ticker::ticks(const Src& s) const {
+inline __gen_Ticker_ticks Ticker::ticks(Src& s) {
     return __gen_Ticker_ticks(*this, s);
 }
 

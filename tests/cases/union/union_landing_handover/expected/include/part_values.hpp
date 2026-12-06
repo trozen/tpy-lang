@@ -57,7 +57,7 @@ void fresh();
 // def params() -> None:
 void params();
 // def ret_ref(r: RSub) -> Own[RBase | int32]:
-::tpy::Union<RBase, int32_t> ret_ref(const RSub& r);
+::tpy::Union<RBase, int32_t> ret_ref(RSub& r);
 // def apply_u(f: Callable[[RSub], Own[RBase | int32]], v: RSub) -> None:
 void apply_u(const std::function<::tpy::Union<RBase, int32_t>(RSub&)>& f, RSub& v);
 // def apply_opt(f: Callable[[RSub], Own[RBase | None]], v: RSub) -> None:

@@ -54,7 +54,7 @@ struct __coro_coro;
 
 // def free(x: int32 | None, f: float | None, b: bool | None, s: str | None,
 //          o: A | None, xs: list[int32] | None) -> None:
-void free(std::optional<int32_t> x, std::optional<double> f, std::optional<bool> b, std::optional<std::string_view> s, const A* o, const std::vector<int32_t>* xs);
+void free(std::optional<int32_t> x, std::optional<double> f, std::optional<bool> b, std::optional<std::string_view> s, A* o, std::vector<int32_t>* xs);
 // def ptrs(p: Ptr[A], q: Ptr[float], t: Ptr[bool], i: Ptr[int8]) -> None:
 void ptrs(A* p, double* q, bool* t, int8_t* i);
 // def null_ptrs(p: Ptr[A], q: Ptr[float]) -> None:
@@ -62,7 +62,7 @@ void null_ptrs(A* p, double* q);
 // def write_through(p: Ptr[A]) -> None:
 void write_through(A* p);
 // def unions(u: float | str, r: A | B, n: int32 | str | None) -> None:
-void unions(const ::tpy::Union<double, std::string>& u, ::tpy::Union<const A*, const B*> r, const ::tpy::Union<std::monostate, int32_t, std::string>& n);
+void unions(const ::tpy::Union<double, std::string>& u, ::tpy::Union<A*, B*> r, const ::tpy::Union<std::monostate, int32_t, std::string>& n);
 // def spec_text(u: float | str) -> None:
 void spec_text(const ::tpy::Union<double, std::string>& u);
 // def spans(xs: Span[int32]) -> None:
@@ -78,10 +78,10 @@ void empty_spec(std::optional<int32_t> n, const ::tpy::BigInt& big);
 // def payloads(s: String | None, u: Ptr[A] | int32) -> None:
 void payloads(std::optional<::tpy::String> s, const ::tpy::Union<A*, int32_t>& u);
 // def held_format(o: F | None, p: Ptr[F], u: F | int32) -> None:
-void held_format(const F* o, F* p, ::tpy::Union<const F*, const int32_t*> u);
+void held_format(F* o, F* p, ::tpy::Union<F*, int32_t*> u);
 // def generic_print[T](p: Ptr[T], o: T | None) -> None:
 template<typename T>
-void generic_print(::tpy::storage_t<T>* p, ::tpy::opt_val_or_cptr_t<T> o);
+void generic_print(::tpy::storage_t<T>* p, ::tpy::opt_val_or_ptr_t<T> o);
 // def ptr_forms(s: Ptr[str], v: Ptr[StrView], u: Ptr[A | B],
 //               o: Ptr[int32 | None], r: Ptr[A | None], pp: Ptr[Ptr[int32]],
 //               a: Ptr[A], xs: Ptr[list[int32]]) -> None:
@@ -89,11 +89,11 @@ void ptr_forms(std::string* s, std::string_view* v, ::tpy::Union<A, B>* u, std::
 // def ptr_tree(t: Ptr[Tree]) -> None:
 void ptr_tree(Tree* t);
 // def inherited_format(g: G | None) -> None:
-void inherited_format(const G* g);
+void inherited_format(G* g);
 // def none_param(n: None) -> None:
 void none_param(std::monostate n);
 // def spec_warnings(r: B, data: bytes, anything: Any) -> None:
-void spec_warnings(const B& r, ::tpy::BytesView data, ::tpy::Any anything);
+void spec_warnings(B& r, ::tpy::BytesView data, ::tpy::Any anything);
 // def gen(x: int32 | None, p: Ptr[A]) -> Iterator[str]:
 __gen_gen gen(std::optional<int32_t> x, A* p);
 // async def coro(x: int32 | None, p: Ptr[A]) -> str:
@@ -102,7 +102,7 @@ __coro_coro coro(std::optional<int32_t> x, A* p);
 // def checked(x: int32 | None) -> str:
 std::expected<std::string, Negative> checked(std::optional<int32_t> x);
 // def misc(c: Color | None, tree: Tree, anything: Any) -> None:
-void misc(std::optional<Color> c, const Tree& tree, ::tpy::Any anything);
+void misc(std::optional<Color> c, Tree& tree, ::tpy::Any anything);
 // def generic[T](v: T) -> str:
 template<typename T>
 std::string generic(::tpy::param_val_or_ref_t<T> v);
@@ -156,7 +156,7 @@ struct F {
     std::string __repr__() const;
 
     // def __format__(self, spec: str) -> str:
-    std::string __format__(std::string_view spec) const;
+    std::string __format__(std::string_view spec);
     static constexpr std::string_view __tpy_class_name__ = "__main__.F";
 };
 
@@ -215,7 +215,7 @@ struct Holder {
     explicit Holder(A& a, std::optional<int32_t> x);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -341,7 +341,7 @@ inline std::string F::__repr__() const {
 
 // def __format__(self, spec: str) -> str:
 //     return "F()"
-inline std::string F::__format__(std::string_view spec) const {
+inline std::string F::__format__(std::string_view spec) {
     return "F()";
 }
 
@@ -372,7 +372,7 @@ inline Holder::Holder(A& a, std::optional<int32_t> x)
 //     # Method: an Optional field and a Ptr field, f-string and print.
 //     print(f"method: {self.x} {self.p} {self.x!r}")  # tpyc: ok
 //     print("method:", self.x, self.p)
-inline void Holder::show() const {
+inline void Holder::show() {
     std::cout << std::format("method: {} {} {}", ::tpy::__str__(this->x), ::tpy::__str__(this->p), ::tpy::repr_of(this->x)) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << ::tpy::print_optional_val(this->x) << " " << ::tpy::print_optional(this->p) << "\n" << ::tpy::check_signals;
 }
@@ -380,7 +380,7 @@ inline void Holder::show() const {
 //     # A generic Ptr / Optional prints its payload as Python does.
 //     print("generic print:", p, o)  # tpyc: ok
 template<typename T>
-void generic_print(::tpy::storage_t<T>* p, ::tpy::opt_val_or_cptr_t<T> o) {
+void generic_print(::tpy::storage_t<T>* p, ::tpy::opt_val_or_ptr_t<T> o) {
     std::cout << "generic print:" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(p) << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(o) << "\n" << ::tpy::check_signals;
 }
 // def generic[T](v: T) -> str:

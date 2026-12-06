@@ -22,7 +22,7 @@ struct A {
     A();
 
     // def go(self) -> int32:
-    int32_t go() const;
+    int32_t go();
     static constexpr std::string_view __tpy_class_name__ = "a.A";
 };
 

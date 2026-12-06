@@ -58,7 +58,7 @@ __genexpr_main_1_frame __genexpr_main_1(int32_t __r0) {
 // print(sum_items(x * 2 for x in items))
 struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -71,7 +71,7 @@ struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_f
         S_DONE = 3,
     };
 
-    __genexpr_main_2_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_2_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -93,7 +93,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_2_frame::__next__() 
 }
 
 // print(sum_items(x * 2 for x in items))
-__genexpr_main_2_frame __genexpr_main_2(const std::vector<int32_t>& __src) {
+__genexpr_main_2_frame __genexpr_main_2(std::vector<int32_t>& __src) {
     return __genexpr_main_2_frame(__src);
 }
 
@@ -512,7 +512,7 @@ __genexpr_main_9_frame<F_multiplier> __genexpr_main_9(int32_t __r0, F_multiplier
 template <typename F_multiplier>
 struct __genexpr_main_10_frame : public ::tpy::next_iter_mixin<__genexpr_main_10_frame<F_multiplier>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_multiplier multiplier;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -526,7 +526,7 @@ struct __genexpr_main_10_frame : public ::tpy::next_iter_mixin<__genexpr_main_10
         S_DONE = 3,
     };
 
-    __genexpr_main_10_frame(const std::vector<int32_t>& __src, F_multiplier&& multiplier_)
+    __genexpr_main_10_frame(std::vector<int32_t>& __src, F_multiplier&& multiplier_)
         : __state(S_INITIAL),
           __src(__src),
           multiplier(std::forward<F_multiplier>(multiplier_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -552,7 +552,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_10_frame<F_multiplie
 
 // print(sum_items(x * multiplier for x in items))
 template <typename F_multiplier>
-__genexpr_main_10_frame<F_multiplier> __genexpr_main_10(const std::vector<int32_t>& __src, F_multiplier&& multiplier) {
+__genexpr_main_10_frame<F_multiplier> __genexpr_main_10(std::vector<int32_t>& __src, F_multiplier&& multiplier) {
     return __genexpr_main_10_frame<F_multiplier>(__src, std::forward<F_multiplier>(multiplier));
 }
 
@@ -616,7 +616,7 @@ __genexpr_main_11_frame<F_threshold> __genexpr_main_11(int32_t __r0, F_threshold
 template <typename F_threshold>
 struct __genexpr_main_12_frame : public ::tpy::next_iter_mixin<__genexpr_main_12_frame<F_threshold>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_threshold threshold;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -631,7 +631,7 @@ struct __genexpr_main_12_frame : public ::tpy::next_iter_mixin<__genexpr_main_12
         S_DONE = 4,
     };
 
-    __genexpr_main_12_frame(const std::vector<int32_t>& __src, F_threshold&& threshold_)
+    __genexpr_main_12_frame(std::vector<int32_t>& __src, F_threshold&& threshold_)
         : __state(S_INITIAL),
           __src(__src),
           threshold(std::forward<F_threshold>(threshold_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -659,14 +659,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_12_frame<F_threshold
 
 // print(sum_items(x for x in items if x > threshold))
 template <typename F_threshold>
-__genexpr_main_12_frame<F_threshold> __genexpr_main_12(const std::vector<int32_t>& __src, F_threshold&& threshold) {
+__genexpr_main_12_frame<F_threshold> __genexpr_main_12(std::vector<int32_t>& __src, F_threshold&& threshold) {
     return __genexpr_main_12_frame<F_threshold>(__src, std::forward<F_threshold>(threshold));
 }
 
 // print(", ".join(str(x) for x in nums))
 struct __genexpr_main_13_frame : public ::tpy::next_iter_mixin<__genexpr_main_13_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -679,7 +679,7 @@ struct __genexpr_main_13_frame : public ::tpy::next_iter_mixin<__genexpr_main_13
         S_DONE = 3,
     };
 
-    __genexpr_main_13_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_13_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -701,14 +701,14 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_13_frame::__next
 }
 
 // print(", ".join(str(x) for x in nums))
-__genexpr_main_13_frame __genexpr_main_13(const std::vector<int32_t>& __src) {
+__genexpr_main_13_frame __genexpr_main_13(std::vector<int32_t>& __src) {
     return __genexpr_main_13_frame(__src);
 }
 
 // print(sum_items(v for _, v in pairs))
 struct __genexpr_main_14_frame : public ::tpy::next_iter_mixin<__genexpr_main_14_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<std::string, int32_t>>& __src;
+    std::vector<std::tuple<std::string, int32_t>>& __src;
     std::tuple<std::string, int32_t> __for_tup_gx;
     int32_t v;
     using __for_src_0_t = decltype((__src));
@@ -722,7 +722,7 @@ struct __genexpr_main_14_frame : public ::tpy::next_iter_mixin<__genexpr_main_14
         S_DONE = 3,
     };
 
-    __genexpr_main_14_frame(const std::vector<std::tuple<std::string, int32_t>>& __src)
+    __genexpr_main_14_frame(std::vector<std::tuple<std::string, int32_t>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -745,7 +745,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_14_frame::__next__()
 }
 
 // print(sum_items(v for _, v in pairs))
-__genexpr_main_14_frame __genexpr_main_14(const std::vector<std::tuple<std::string, int32_t>>& __src) {
+__genexpr_main_14_frame __genexpr_main_14(std::vector<std::tuple<std::string, int32_t>>& __src) {
     return __genexpr_main_14_frame(__src);
 }
 

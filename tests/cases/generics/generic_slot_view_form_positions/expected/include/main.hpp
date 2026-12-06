@@ -26,16 +26,16 @@ struct __coro_async_body;
 
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
 template<::tpystd::tpy::Equatable T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def has_item_str(xs: list[str], v: str) -> bool:
-bool has_item_str(const std::vector<std::string>& xs, std::string_view v);
+bool has_item_str(std::vector<std::string>& xs, std::string_view v);
 // def peek[T](xs: list[T], v: readonly[T]) -> bool:
 template<typename T>
-bool peek(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v);
+bool peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v);
 // def peek_str(xs: list[str], v: readonly[str]) -> bool:
-bool peek_str(const std::vector<std::string>& xs, std::string_view v);
+bool peek_str(std::vector<std::string>& xs, std::string_view v);
 // def peek_bytes(xs: list[bytes], v: readonly[bytes]) -> bool:
-bool peek_bytes(const std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v);
+bool peek_bytes(std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v);
 // def free_function(k: str) -> None:
 void free_function(std::string_view k);
 // def ctor_arg(k: str) -> None:
@@ -81,7 +81,7 @@ struct Boxed {
 
     // def __init__(self, value: T) -> None:
     Boxed() = default;
-    explicit Boxed(::tpy::param_val_or_cref_t<T> value);
+    explicit Boxed(::tpy::param_val_or_ref_t<T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boxed";
 };
 
@@ -133,7 +133,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -151,7 +151,7 @@ struct Holder {
     Holder();
 
     // def method(self, k: str) -> None:
-    void method(std::string_view k) const;
+    void method(std::string_view k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -168,10 +168,10 @@ struct Labels {
 
     // def __init__(self, first: T) -> None:
     Labels() = default;
-    explicit Labels(::tpy::param_val_or_cref_t<T> first);
+    explicit Labels(::tpy::param_val_or_ref_t<T> first);
 
     // def has(self, value: T) -> bool:
-    bool has(::tpy::param_val_or_cref_t<T> value) const;
+    bool has(::tpy::param_val_or_ref_t<T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Labels";
 };
 
@@ -240,7 +240,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -251,15 +251,15 @@ inline Holder::Holder() : labels(std::vector<std::string>{"a", "b"}) {}
 //     # method
 //     xs = self.labels  # the field read is bound first: BUGS.md#generic-composite-slot-field-arg
 //     print("method", has_item(xs, k), has_item_str(xs, k))  # tpyc: ok
-inline void Holder::method(std::string_view k) const {
-    const std::vector<std::string>& xs = this->labels;
+inline void Holder::method(std::string_view k) {
+    std::vector<std::string>& xs = this->labels;
     std::cout << "method" << " " << ::tpy::print_bool(::tpyapp::main::has_item<std::string>(xs, k)) << " " << ::tpy::print_bool(::tpyapp::main::has_item_str(xs, k)) << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, value: T) -> None:
 //     self.v = value  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Boxed<T>::Boxed(::tpy::param_val_or_cref_t<T> value) : v(::tpy::param_consume<T>(value)) {}
+inline Boxed<T>::Boxed(::tpy::param_val_or_ref_t<T> value) : v(::tpy::param_consume<T>(value)) {}
 
 // def __init__(self, value: Own[T]) -> None:
 //     # An Own[T] source MOVES into the field, so no copy warning here.
@@ -277,7 +277,7 @@ inline void OwnBoxed<T>::put(::tpy::own_param_t<T> value) {
 // def __init__(self, first: T) -> None:
 //     self.items = [first]  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
-inline Labels<T>::Labels(::tpy::param_val_or_cref_t<T> first) : items(::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(first))) {}
+inline Labels<T>::Labels(::tpy::param_val_or_ref_t<T> first) : items(::tpy::make_vector<::tpy::storage_t<T>>(::tpy::param_to_storage<T>(first))) {}
 
 // def has(self, value: T) -> bool:
 //     for it in self.items:
@@ -285,12 +285,12 @@ inline Labels<T>::Labels(::tpy::param_val_or_cref_t<T> first) : items(::tpy::mak
 //             return True
 //     return False
 template<typename T>
-inline bool Labels<T>::has(::tpy::param_val_or_cref_t<T> value) const {
+inline bool Labels<T>::has(::tpy::param_val_or_ref_t<T> value) {
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& it = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
         if (::tpy::eq(it, value)) {
             return true;
         }
@@ -304,12 +304,12 @@ inline bool Labels<T>::has(::tpy::param_val_or_cref_t<T> value) const {
 //             return True
 //     return False
 template<::tpystd::tpy::Equatable T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }
@@ -324,12 +324,12 @@ bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_re
 //             return True
 //     return False
 template<typename T>
-bool peek(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) {
+bool peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }

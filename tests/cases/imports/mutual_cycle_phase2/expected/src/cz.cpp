@@ -8,7 +8,7 @@ namespace tpyapp::cz {
 // # Only forwards to cy.count, which reads: `xs` is a const reference.
 // def forward(xs: list[int32]) -> int32:
 //     return cy.count(xs)
-int32_t forward(const std::vector<int32_t>& xs) {
+int32_t forward(std::vector<int32_t>& xs) {
     return ::tpyapp::cy::count(xs);
 }
 

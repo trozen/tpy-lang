@@ -31,7 +31,7 @@ struct MyNumber {
     explicit MyNumber(int32_t v);
 
     // def add(self, x: int32) -> int32:
-    int32_t add(int32_t x) const;
+    int32_t add(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyNumber";
 };
 
@@ -48,7 +48,7 @@ struct Holder {
 
     // def __init__(self, item: T):
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> item);
+    explicit Holder(::tpy::param_val_or_ref_t<T> item);
 
     // def get_item(self) -> T:
     ::tpy::val_or_ref_t<T> get_item();
@@ -68,14 +68,14 @@ inline MyNumber::MyNumber(int32_t v) : value(v) {}
 
 // def add(self, x: int32) -> int32:
 //     return self.value + x
-inline int32_t MyNumber::add(int32_t x) const {
+inline int32_t MyNumber::add(int32_t x) {
     return (::tpy::add_check<int32_t>(this->value, x));
 }
 
 // def __init__(self, item: T):
 //     self.item = item
 template<Addable T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
 
 // def get_item(self) -> T:
 //     return self.item

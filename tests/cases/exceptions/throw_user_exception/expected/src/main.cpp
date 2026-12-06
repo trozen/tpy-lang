@@ -40,7 +40,7 @@ void main() {
     {
         try {
             ::tpyapp::main::validate(-5);
-        } catch (const AppError& __exc_e) {
+        } catch (AppError& __exc_e) {
             std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
             std::cout << __exc_e.detail << "\n" << ::tpy::check_signals;
         }
@@ -48,7 +48,7 @@ void main() {
     {
         try {
             ::tpyapp::main::validate(200);
-        } catch (const AppError& __exc_e_2) {
+        } catch (AppError& __exc_e_2) {
             std::cout << __exc_e_2.code << "\n" << ::tpy::check_signals;
             std::cout << __exc_e_2.detail << "\n" << ::tpy::check_signals;
         }
@@ -57,7 +57,7 @@ void main() {
         try {
             ::tpyapp::main::validate(50);
             std::cout << "ok" << "\n" << ::tpy::check_signals;
-        } catch (const AppError& __exc_e_3) {
+        } catch (AppError& __exc_e_3) {
             std::cout << __exc_e_3.detail << "\n" << ::tpy::check_signals;
         }
     }

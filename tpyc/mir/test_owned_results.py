@@ -143,7 +143,7 @@ def collect(n: int32) -> int32:
     return ps[0].y
 
 
-def read(p: Point) -> int32:
+def read(p: readonly[Point]) -> int32:
     return p.y
 
 

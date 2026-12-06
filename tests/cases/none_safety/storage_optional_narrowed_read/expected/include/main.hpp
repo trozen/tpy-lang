@@ -30,9 +30,9 @@ struct __coro_async_body;
 template<Value T_v>
 int32_t plain(T_v&& v);
 // def twin_r(v: R) -> int32:
-int32_t twin_r(const R& v);
+int32_t twin_r(R& v);
 // def opt_param(v: R | None) -> int32:
-int32_t opt_param(const R* v);
+int32_t opt_param(R* v);
 // def gen(v: Value) -> Iterator[int32]:
 template <Value T_v>
 __gen_gen<T_v> gen(T_v&& v);
@@ -57,7 +57,7 @@ void coro_from_loop();
 // def readonly_loop(xs: readonly[list[R | None]]) -> None:
 void readonly_loop(const std::vector<std::optional<R>>& xs);
 // def own_param(o: Own[R | None], other: R | None, p: R) -> Own[R | None]:
-std::optional<R> own_param(std::optional<R>&& o, const R* other, const R& p);
+std::optional<R> own_param(std::optional<R>&& o, R* other, R& p);
 // def comp_unpack() -> None:
 void comp_unpack();
 // def main() -> None:
@@ -73,7 +73,7 @@ struct R {
     explicit R(int32_t n);
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
 
     // def bump(self) -> None:
     void bump();
@@ -251,7 +251,7 @@ inline R::R(int32_t n) : n(n) {}
 
 // def val(self) -> int32:
 //     return self.n
-inline int32_t R::val() const {
+inline int32_t R::val() {
     return this->n;
 }
 

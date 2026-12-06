@@ -70,13 +70,13 @@ void __gen_inner::__finally_0() {
 }
 
 // def inner(tag: str, xs: list[int32]) -> Iterator[int32]:
-__gen_inner inner(std::string_view tag, const std::vector<int32_t>& xs) {
+__gen_inner inner(std::string_view tag, std::vector<int32_t>& xs) {
     return __gen_inner(tag, xs);
 }
 
 
 // def rows_outer(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_rows_outer rows_outer(const std::vector<std::vector<int32_t>>& rows) {
+__gen_rows_outer rows_outer(std::vector<std::vector<int32_t>>& rows) {
     return __gen_rows_outer(rows);
 }
 
@@ -160,7 +160,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_break_outer::__next__() {
 
 
 // def break_outer(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_break_outer break_outer(const std::vector<std::vector<int32_t>>& rows) {
+__gen_break_outer break_outer(std::vector<std::vector<int32_t>>& rows) {
     return __gen_break_outer(rows);
 }
 
@@ -261,7 +261,7 @@ void __gen_return_outer::__finally_0() {
 }
 
 // def return_outer(xs: list[int32]) -> Iterator[int32]:
-__gen_return_outer return_outer(const std::vector<int32_t>& xs) {
+__gen_return_outer return_outer(std::vector<int32_t>& xs) {
     return __gen_return_outer(xs);
 }
 
@@ -353,7 +353,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_exc_outer::__next__() {
 
 
 // def exc_outer(xs: list[int32]) -> Iterator[int32]:
-__gen_exc_outer exc_outer(const std::vector<int32_t>& xs) {
+__gen_exc_outer exc_outer(std::vector<int32_t>& xs) {
     return __gen_exc_outer(xs);
 }
 
@@ -456,7 +456,7 @@ __gen_exc_outer exc_outer(const std::vector<int32_t>& xs) {
 
 
 // async def async_rows(rows: list[list[int32]]) -> int32:
-__coro_async_rows async_rows(const std::vector<std::vector<int32_t>>& rows) {
+__coro_async_rows async_rows(std::vector<std::vector<int32_t>>& rows) {
     return __coro_async_rows(rows);
 }
 
@@ -464,7 +464,7 @@ __coro_async_rows async_rows(const std::vector<std::vector<int32_t>>& rows) {
 // def abandon_loopvar(rows: list[list[int32]]) -> None:
 //     o = rows_outer(rows)
 //     first_of("loopvar", o)
-void abandon_loopvar(const std::vector<std::vector<int32_t>>& rows) {
+void abandon_loopvar(std::vector<std::vector<int32_t>>& rows) {
     __gen_rows_outer o = ::tpyapp::main::rows_outer(rows);
     ::tpyapp::main::first_of("loopvar", o);
 }
@@ -488,7 +488,7 @@ void abandon_rebound() {
 // def abandon_break(rows: list[list[int32]]) -> None:
 //     o = break_outer(rows)
 //     first_of("break", o)
-void abandon_break(const std::vector<std::vector<int32_t>>& rows) {
+void abandon_break(std::vector<std::vector<int32_t>>& rows) {
     __gen_break_outer o = ::tpyapp::main::break_outer(rows);
     ::tpyapp::main::first_of("break", o);
 }
@@ -496,7 +496,7 @@ void abandon_break(const std::vector<std::vector<int32_t>>& rows) {
 // def abandon_return(xs: list[int32]) -> None:
 //     o = return_outer(xs)
 //     first_of("return", o)
-void abandon_return(const std::vector<int32_t>& xs) {
+void abandon_return(std::vector<int32_t>& xs) {
     __gen_return_outer o = ::tpyapp::main::return_outer(xs);
     ::tpyapp::main::first_of("return", o);
 }
@@ -504,7 +504,7 @@ void abandon_return(const std::vector<int32_t>& xs) {
 // def abandon_exc(xs: list[int32]) -> None:
 //     o = exc_outer(xs)
 //     first_of("exc", o)
-void abandon_exc(const std::vector<int32_t>& xs) {
+void abandon_exc(std::vector<int32_t>& xs) {
     __gen_exc_outer o = ::tpyapp::main::exc_outer(xs);
     ::tpyapp::main::first_of("exc", o);
 }
@@ -512,7 +512,7 @@ void abandon_exc(const std::vector<int32_t>& xs) {
 // def abandon_method(h: Holder) -> None:
 //     o = h.items()
 //     first_of("method", o)
-void abandon_method(const Holder& h) {
+void abandon_method(Holder& h) {
     __gen_Holder_items o = h.items();
     ::tpyapp::main::first_of("method", o);
 }

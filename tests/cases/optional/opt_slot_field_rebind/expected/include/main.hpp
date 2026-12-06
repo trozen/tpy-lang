@@ -64,7 +64,7 @@ struct Driver {
     explicit Driver(int32_t x);
 
     // def run(self) -> str:
-    std::string run() const;
+    std::string run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Driver";
 };
 
@@ -97,7 +97,7 @@ inline Driver::Driver(int32_t x) : x(x) {}
 //     p = None
 //     p = Point("again")
 //     return p.tag
-inline std::string Driver::run() const {
+inline std::string Driver::run() {
     std::optional<Point> __slot_1 = ::tpyapp::main::make_holder(this->x).value;
     Point* p = ::tpy::optional_to_ptr(__slot_1);
     p = nullptr;

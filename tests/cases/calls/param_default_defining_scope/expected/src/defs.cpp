@@ -181,7 +181,7 @@ __gen_gen gen(std::string_view s, int32_t tail) {
 // # not the instance's.
 // def read(c: C) -> StrView:
 //     return c.S
-std::string_view read(const C& c) {
+std::string_view read(C& c) {
     return C::S;
 }
 

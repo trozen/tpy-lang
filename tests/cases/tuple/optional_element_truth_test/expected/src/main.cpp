@@ -10,8 +10,8 @@ namespace tpyapp::main {
 //         print("yes")
 //     else:
 //         print("no")
-void f(const std::tuple<const Box*, int32_t>& t) {
-    if (([](const Box* __truth_1) -> bool { return ((__truth_1 != nullptr) && __truth_1->__bool__()); })(std::get<0>(t))) {
+void f(const std::tuple<Box*, int32_t>& t) {
+    if (([](Box* __truth_1) -> bool { return ((__truth_1 != nullptr) && __truth_1->__bool__()); })(std::get<0>(t))) {
         std::cout << "yes" << "\n" << ::tpy::check_signals;
     } else {
         std::cout << "no" << "\n" << ::tpy::check_signals;
@@ -23,9 +23,9 @@ void f(const std::tuple<const Box*, int32_t>& t) {
 //     f((Box(0), 1))
 //     f((None, 1))
 void main() {
-    ::tpyapp::main::f([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(1), 1}));
-    ::tpyapp::main::f([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(0), 1}));
-    ::tpyapp::main::f(std::tuple<const Box*, int32_t>{nullptr, 1});
+    ::tpyapp::main::f([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(1), 1}));
+    ::tpyapp::main::f([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(0), 1}));
+    ::tpyapp::main::f(std::tuple<Box*, int32_t>{nullptr, 1});
 }
 
 // main()

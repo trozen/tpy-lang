@@ -33,13 +33,13 @@ void inner_capture() {
         try {
             try {
                 throw ::tpy::ValueError("one");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "inner_capture handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                 __fin_ran_1 = true;
                 {
                     try {
                         throw ::tpy::ValueError("two");
-                    } catch (const ::tpy::ValueError& __exc_x_2) {
+                    } catch (::tpy::ValueError& __exc_x_2) {
                         std::cout << "inner_capture finally" << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
                     }
                 }
@@ -50,7 +50,7 @@ void inner_capture() {
                 {
                     try {
                         throw ::tpy::ValueError("two");
-                    } catch (const ::tpy::ValueError& __exc_x_2) {
+                    } catch (::tpy::ValueError& __exc_x_2) {
                         std::cout << "inner_capture finally" << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
                     }
                 }
@@ -76,7 +76,7 @@ void loop_only() {
         try {
             try {
                 throw ::tpy::ValueError("one");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "loop_only handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                 __fin_ran_2 = true;
                 auto __obj_0 = {7, 8};
@@ -119,7 +119,7 @@ void throw_raise() {
         try {
             try {
                 throw ::tpy::ValueError("boom");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "throw_raise handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                 throw ::tpy::KeyError("k");
             }
@@ -152,7 +152,7 @@ void returns_through(bool c) {
                 if (c) {
                     throw ::tpy::ValueError("boom");
                 }
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "returns_through handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                 __fin_ran_4 = true;
                 x = 33;
@@ -240,7 +240,7 @@ std::expected<void, Oops> rt_raise(bool c) {
                 if (c) {
                     throw ::tpy::ValueError("e");
                 }
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "rt_raise handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                 std::expected<void, Oops> __tpy_ret_0 = ::tpy::make_unexpected(Oops{});
                 __fin_ran_6 = true;
@@ -284,7 +284,7 @@ void loop_exits() {
             try {
                 try {
                     throw ::tpy::ValueError((::tpy::str_concat("v", std::string(::tpy::__str__(i)))));
-                } catch (const ::tpy::ValueError& __exc_x) {
+                } catch (::tpy::ValueError& __exc_x) {
                     std::cout << "loop_exits handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                     if ((i == 0)) {
                         __fin_ran_7 = true;
@@ -329,7 +329,7 @@ void head_and_tuple() {
         try {
             try {
                 throw ::tpy::ValueError("one");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "head_and_tuple handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                 __fin_ran_8 = true;
                 auto __obj_0 = {7, 8};
@@ -386,7 +386,7 @@ void handler_reads() {
         try {
             try {
                 throw ::tpy::ValueError("cap");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 int32_t n = ::tpyapp::part_finally_capture::apply([&__exc_x](int32_t v) -> int32_t { return (::tpy::add_check<int32_t>(v, ::tpy::__len__(std::string(::tpy::__str__(__exc_x))))); });
                 std::cout << "handler_reads lambda" << " " << n << "\n" << ::tpy::check_signals;
                 {

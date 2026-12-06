@@ -128,7 +128,7 @@ void main() {
     {
         try {
             throw E(std::move(*c).take().v);
-        } catch (const E& __exc_e) {
+        } catch (E& __exc_e) {
             std::cout << "raise-plain:" << " " << __exc_e.v << "\n" << ::tpy::check_signals;
         }
     }
@@ -137,7 +137,7 @@ void main() {
     {
         try {
             ::tpy::OSError(std::move(*c).take().v, std::string_view("seven")).__raise__();
-        } catch (const ::tpy::OSError& __exc_e_2) {
+        } catch (::tpy::OSError& __exc_e_2) {
             std::cout << "raise-group:" << " " << __exc_e_2.error_number << "\n" << ::tpy::check_signals;
         }
     }

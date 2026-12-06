@@ -19,10 +19,10 @@ struct Animal {
     Animal() = default;
 
     // def speak(self) -> None:
-    void speak() const;
+    void speak();
 
     // def make_noise(self) -> None:
-    void make_noise() const;
+    void make_noise();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -37,7 +37,7 @@ struct Dog : Animal {
     Dog() = default;
 
     // def speak(self) -> None:
-    void speak() const;
+    void speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -49,19 +49,19 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 
 // def speak(self) -> None:
 //     print("...")
-inline void Animal::speak() const {
+inline void Animal::speak() {
     std::cout << "..." << "\n" << ::tpy::check_signals;
 }
 
 // def make_noise(self) -> None:
 //     self.speak()
-inline void Animal::make_noise() const {
+inline void Animal::make_noise() {
     this->speak();
 }
 
 // def speak(self) -> None:
 //     print("Woof!")
-inline void Dog::speak() const {
+inline void Dog::speak() {
     std::cout << "Woof!" << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

@@ -25,10 +25,10 @@ std::expected<Box, Bad> decode(int32_t n) {
 //     for _i in range(1):
 //         t = h.pair  # tpyc: ok
 //     return t[0] + t[1].n
-int32_t for_const_tuple(const Holder& h) {
-    std::tuple<int32_t, const Pin*> t;
+int32_t for_const_tuple(Holder& h) {
+    std::tuple<int32_t, Pin*> t;
     for (int32_t _i = 0; _i < 1; ++_i) {
-        t = std::tuple<int32_t, const Pin*>{std::get<0>(h.pair), &(std::get<1>(h.pair))};
+        t = std::tuple<int32_t, Pin*>{std::get<0>(h.pair), &(std::get<1>(h.pair))};
     }
     return (::tpy::add_check<int32_t>(std::get<0>(t), std::get<1>(t)->n));
 }
@@ -1225,7 +1225,7 @@ void dyn_for(Plant& p) {
 //     dyn_with(Plant(1))
 //     dyn_for(Plant(1))
 void main() {
-    std::cout << "for_const_tuple" << " " << ::tpyapp::main::for_const_tuple(Holder(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "for_const_tuple" << " " << ::tpyapp::main::for_const_tuple(::tpy::as_mut_lvalue(Holder(3))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::try_error_return(::tpy::as_mut_lvalue(Holder(1)));
     ::tpyapp::main::while_error_return(::tpy::as_mut_lvalue(Holder(1)));
     ::tpyapp::main::for_error_return(::tpy::as_mut_lvalue(Holder(1)));
@@ -1273,7 +1273,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& o = *__beg_0;
+        auto&& o = *__beg_0;
         if ((o.has_value())) {
             std::cout << "storage_opt_elem after" << " " << (*o).val << "\n" << ::tpy::check_signals;
         }

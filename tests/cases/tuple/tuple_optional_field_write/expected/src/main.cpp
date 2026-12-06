@@ -42,7 +42,7 @@ void main() {
     T t1 = T(1);
     T t2 = T(2);
     Holder h = Holder();
-    h.update(std::tuple<const T*, const T*>{&(t1), &(t2)});
+    h.update(std::tuple<T*, T*>{&(t1), &(t2)});
     T* a = ::tpy::optional_to_ptr(std::get<0>(h.pair));
     T* b = ::tpy::optional_to_ptr(std::get<1>(h.pair));
     if ((a != nullptr)) {

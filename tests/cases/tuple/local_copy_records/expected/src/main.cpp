@@ -23,7 +23,7 @@ std::tuple<A, A*> make_mixed(A& a) {
 //     q = copy(t)  # tpyc: ok
 //     q[0].v = 6
 //     print("free_fn rebind", t[0].v, q[0].v)
-void free_fn(const std::tuple<const A*, int32_t>& t) {
+void free_fn(const std::tuple<A*, int32_t>& t) {
     auto __tup_1 = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
     A __slot_1 = std::move(std::get<0>(__tup_1));
     std::tuple<A*, int32_t> q{&__slot_1, std::move(std::get<1>(__tup_1))};
@@ -42,7 +42,7 @@ void free_fn(const std::tuple<const A*, int32_t>& t) {
 //     print("walrus", (w := copy(t))[0].v)  # tpyc: ok
 //     w[0].v = 7
 //     print("walrus after", t[0].v, w[0].v)
-void walrus(const std::tuple<const A*, int32_t>& t) {
+void walrus(const std::tuple<A*, int32_t>& t) {
     std::optional<std::tuple<A, int32_t>> w;
     std::cout << "walrus" << " " << std::get<0>((w = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)}, *w)).v << "\n" << ::tpy::check_signals;
     std::get<0>((*w)).v = 7;
@@ -54,7 +54,7 @@ void walrus(const std::tuple<const A*, int32_t>& t) {
 //     a, n = copy(t)  # tpyc: ok
 //     a.v = 8
 //     print("unpack", t[0].v, a.v, n)
-void unpack(const std::tuple<const A*, int32_t>& t) {
+void unpack(const std::tuple<A*, int32_t>& t) {
     auto __tup_1 = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
     auto&& a = std::move(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);
@@ -91,7 +91,7 @@ void closure(A& b) {
 //         q = copy(t)  # tpyc: ok
 //         q[0].v = 20 + i
 //         print("loop", i, t[0].v, q[0].v)
-void loop(const std::tuple<const A*, int32_t>& t) {
+void loop(const std::tuple<A*, int32_t>& t) {
     for (int32_t i = 0; i < 2; ++i) {
         auto q = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
         std::get<0>(q).v = (::tpy::add_check<int32_t>(20, i));
@@ -108,7 +108,7 @@ void loop(const std::tuple<const A*, int32_t>& t) {
 //             print("arm", t[0].v, q[0].v)
 //         case _:
 //             print("arm other")
-void arm(int32_t k, const std::tuple<const A*, int32_t>& t) {
+void arm(int32_t k, const std::tuple<A*, int32_t>& t) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -139,7 +139,7 @@ void dead_member() {
 
 
 // def gen(t: tuple[A, int32]) -> Iterator[int32]:
-__gen_gen gen(std::tuple<const A*, int32_t> t) {
+__gen_gen gen(std::tuple<A*, int32_t> t) {
     return __gen_gen(t);
 }
 
@@ -175,7 +175,7 @@ __gen_gen gen(std::tuple<const A*, int32_t> t) {
 
 
 // async def coro(t: tuple[A, int32]) -> int32:
-__coro_coro coro(std::tuple<const A*, int32_t> t) {
+__coro_coro coro(std::tuple<A*, int32_t> t) {
     return __coro_coro(t);
 }
 
@@ -186,7 +186,7 @@ __coro_coro coro(std::tuple<const A*, int32_t> t) {
 //     q[0].v = 99
 //     print("error_return", t[0].v, q[0].v)
 //     return q[0].v
-std::expected<int32_t, Bad> er(const std::tuple<const A*, int32_t>& t) {
+std::expected<int32_t, Bad> er(const std::tuple<A*, int32_t>& t) {
     auto q = std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
     std::get<0>(q).v = 99;
     std::cout << "error_return" << " " << std::get<0>(t)->v << " " << std::get<0>(q).v << "\n" << ::tpy::check_signals;
@@ -515,18 +515,18 @@ std::tuple<std::string, int32_t> fin_tuple(std::string x, int32_t n) {
 //     print("mixed_own", ma.v, mn)
 void main() {
     auto t = std::tuple<A, int32_t>{A(1), 2};
-    ::tpyapp::main::free_fn(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
-    ::tpyapp::main::walrus(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
-    ::tpyapp::main::unpack(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+    ::tpyapp::main::free_fn(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+    ::tpyapp::main::walrus(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+    ::tpyapp::main::unpack(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
     Box(3).snap();
     ::tpyapp::main::closure(::tpy::as_mut_lvalue(A(10)));
-    ::tpyapp::main::loop(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
-    ::tpyapp::main::arm(1, std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
-    ::tpyapp::main::arm(2, std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+    ::tpyapp::main::loop(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+    ::tpyapp::main::arm(1, std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+    ::tpyapp::main::arm(2, std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
     ::tpyapp::main::dead_member();
     ::tpyapp::main::module_read();
     {
-        auto __src_0 = ::tpyapp::main::gen(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+        auto __src_0 = ::tpyapp::main::gen(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -535,12 +535,12 @@ void main() {
             std::cout << "gen" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::coro(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)}))) << "\n" << ::tpy::check_signals;
+    std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::coro(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)}))) << "\n" << ::tpy::check_signals;
     (void)(Holder(1));
     int32_t n;
     {
         {
-            auto __try_tmp_2 = ::tpyapp::main::er(std::tuple<const A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
+            auto __try_tmp_2 = ::tpyapp::main::er(std::tuple<A*, int32_t>{&(std::get<0>(t)), std::get<1>(t)});
             if (!__try_tmp_2.has_value()) goto __except_1;
             n = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }

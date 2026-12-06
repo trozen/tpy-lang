@@ -66,7 +66,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    static Line __global_slot_1 = Line(Point(1, 2));
+    static Line __global_slot_1 = Line(::tpy::as_mut_lvalue(Point(1, 2)));
     line = &__global_slot_1;
     std::cout << ::tpy::print_bool(line->has_end()) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((!line->end.has_value())) << "\n" << ::tpy::check_signals;
@@ -83,7 +83,7 @@ void __tpy_init() {
     pts = &__global_slot_3;
     pts->push_back(Point(5, 50));
     pts->push_back(Point(7, 70));
-    static Line __global_slot_4 = Line(Point(0, 0));
+    static Line __global_slot_4 = Line(::tpy::as_mut_lvalue(Point(0, 0)));
     line2 = &__global_slot_4;
     line2->end = ::tpy::ptr_to_optional(::tpyapp::main::find_point((*pts), 5));
     std::cout << ::tpy::print_bool((!line2->end.has_value())) << "\n" << ::tpy::check_signals;
@@ -92,7 +92,7 @@ void __tpy_init() {
     std::cout << ::tpy::none_attr(line2->end, "y").y << "\n" << ::tpy::check_signals;
     line2->end = ::tpy::ptr_to_optional(::tpyapp::main::find_point((*pts), 99));
     std::cout << ::tpy::print_bool((!line2->end.has_value())) << "\n" << ::tpy::check_signals;
-    static Line __global_slot_5 = Line(Point(10, 20));
+    static Line __global_slot_5 = Line(::tpy::as_mut_lvalue(Point(10, 20)));
     line3 = &__global_slot_5;
     line3->end = line->end;
     std::cout << ::tpy::none_attr(line3->end, "x").x << "\n" << ::tpy::check_signals;

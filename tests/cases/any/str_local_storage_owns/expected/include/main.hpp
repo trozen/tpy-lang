@@ -33,7 +33,7 @@ struct H {
     H();
 
     // def local_in_method(self) -> str:
-    std::string local_in_method() const;
+    std::string local_in_method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -52,7 +52,7 @@ inline H::H() : slot(::tpy::make_any(::tpy::BigInt(0))) {}
 //     v = "m"
 //     a: Any = v
 //     return cast(str, a)
-inline std::string H::local_in_method() const {
+inline std::string H::local_in_method() {
     std::string_view v = "m";
     ::tpy::Any a = ::tpy::make_any(std::string(v));
     return ::tpy::any_cast_or_panic<std::string>(a);

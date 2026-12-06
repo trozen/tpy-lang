@@ -128,7 +128,7 @@ void free_function() {
             ::tpystd::termios::tcgetattr(r);
         } catch (const ::tpy::OSError&) {
             std::cout << "free: wrong: termios.error is not an OSError" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::termios::error& __exc_e) {
+        } catch (::tpystd::termios::error& __exc_e) {
             std::cout << "free: not a tty: termios.error" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)) == ::tpyapp::main::expected(::tpy_const_enotty))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -240,7 +240,7 @@ namespace {
 // and all(item.startswith("b") for item in cooked))
 struct __genexpr_repr_str_1_frame : public ::tpy::next_iter_mixin<__genexpr_repr_str_1_frame, bool> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& __src;
+    std::vector<std::string>& __src;
     std::string item;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -253,7 +253,7 @@ struct __genexpr_repr_str_1_frame : public ::tpy::next_iter_mixin<__genexpr_repr
         S_DONE = 3,
     };
 
-    __genexpr_repr_str_1_frame(const std::vector<std::string>& __src)
+    __genexpr_repr_str_1_frame(std::vector<std::string>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -275,7 +275,7 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_repr_str_1_frame::__next__()
 }
 
 // and all(item.startswith("b") for item in cooked))
-__genexpr_repr_str_1_frame __genexpr_repr_str_1(const std::vector<std::string>& __src) {
+__genexpr_repr_str_1_frame __genexpr_repr_str_1(std::vector<std::string>& __src) {
     return __genexpr_repr_str_1_frame(__src);
 }
 
@@ -364,7 +364,7 @@ void tcsetattr_errors() {
     {
         try {
             ::tpystd::termios::tcsetattr(slave, 99, attrs);
-        } catch (const ::tpystd::termios::error& __exc_e) {
+        } catch (::tpystd::termios::error& __exc_e) {
             std::cout << "seterr: bad action: EINVAL" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)) == ::tpyapp::main::expected(::tpy_const_einval))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -373,7 +373,7 @@ void tcsetattr_errors() {
     {
         try {
             ::tpystd::termios::tcsetattr(slave, ::tpy_const_termios_tcsanow, attrs);
-        } catch (const ::tpystd::termios::error& __exc_e_2) {
+        } catch (::tpystd::termios::error& __exc_e_2) {
             std::cout << "seterr: closed fd: EBADF" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e_2)) == ::tpyapp::main::expected(::tpy_const_ebadf))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -448,21 +448,21 @@ void negative_fd() {
     {
         try {
             ::tpystd::termios::tcgetattr(-1);
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "negfd: tcgetattr: ValueError" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::termios::tcsetattr(-5, ::tpy_const_termios_tcsanow, attrs);
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "negfd: tcsetattr: ValueError" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::tty::setraw(-2);
-        } catch (const ::tpy::ValueError& __exc_e_3) {
+        } catch (::tpy::ValueError& __exc_e_3) {
             std::cout << "negfd: setraw: ValueError" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }

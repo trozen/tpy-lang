@@ -496,10 +496,11 @@ inline bool union_leaf(const X& x, const Y& y) {
 // which is the cost the chain exists to avoid.
 [[noreturn]] inline void vc_valueless() { throw std::bad_variant_access{}; }
 
-template<UnionOp Op, std::size_t I, std::size_t J, class... Ts>
-inline bool union_dispatch_rhs(const std::variant<Ts...>& a,
-                               const std::variant<Ts...>& b) {
-    if constexpr (J == sizeof...(Ts)) {
+// `VA` / `VB` are the two variants: one type, or the read and the mutable
+// borrow of one union (alternatives differing only in pointee const).
+template<UnionOp Op, std::size_t I, std::size_t J, class VA, class VB>
+inline bool union_dispatch_rhs(const VA& a, const VB& b) {
+    if constexpr (J == std::variant_size_v<VB>) {
         vc_valueless();
     } else {
         if (b.index() == J) {
@@ -510,10 +511,9 @@ inline bool union_dispatch_rhs(const std::variant<Ts...>& a,
     }
 }
 
-template<UnionOp Op, std::size_t I, class... Ts>
-inline bool union_dispatch_lhs(const std::variant<Ts...>& a,
-                               const std::variant<Ts...>& b) {
-    if constexpr (I == sizeof...(Ts)) {
+template<UnionOp Op, std::size_t I, class VA, class VB>
+inline bool union_dispatch_lhs(const VA& a, const VB& b) {
+    if constexpr (I == std::variant_size_v<VA>) {
         vc_valueless();
     } else {
         if (a.index() == I) {
@@ -523,9 +523,9 @@ inline bool union_dispatch_lhs(const std::variant<Ts...>& a,
     }
 }
 
-template<UnionOp Op, class... Ts>
+template<UnionOp Op, class... Ts, class... Us>
 inline bool union_compare(const std::variant<Ts...>& a,
-                          const std::variant<Ts...>& b) {
+                          const std::variant<Us...>& b) {
     return union_dispatch_lhs<Op, 0>(a, b);
 }
 

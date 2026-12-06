@@ -14,7 +14,7 @@ extern std::vector<std::string_view>* G;
 inline constexpr std::string_view __name__ = "part_views";
 
 // def rank(n: Named) -> int32:
-int32_t rank(const Named& n);
+int32_t rank(Named& n);
 // def make() -> Own[list[StrView]]:
 std::vector<std::string_view> make();
 // def elements(xs: list[str]) -> None:
@@ -28,10 +28,10 @@ void whole(std::vector<std::string>& xs, std::string_view v);
 // def selected(vs: list[StrView], ws: list[StrView], c: bool) -> None:
 void selected(std::vector<std::string_view>& vs, std::vector<std::string_view>& ws, bool c);
 // def wrapped(vs: list[StrView], p: str) -> None:
-void wrapped(const std::vector<std::string_view>& vs, std::string_view p);
+void wrapped(std::vector<std::string_view>& vs, std::string_view p);
 // def whole_values(vs: list[StrView], ws: list[StrView], c: bool,
 //                  p: str) -> None:
-void whole_values(std::vector<std::string_view>& vs, const std::vector<std::string_view>& ws, bool c, std::string_view p);
+void whole_values(std::vector<std::string_view>& vs, std::vector<std::string_view>& ws, bool c, std::string_view p);
 // def bytes_elements(bs: list[bytes]) -> None:
 void bytes_elements(std::vector<::tpy::Bytes>& bs);
 // def whole_selects(v: StrView, p: str, xs: list[str], flag: bool) -> None:
@@ -42,11 +42,11 @@ void both_arms_built(std::vector<std::string>& xs, bool c);
 int32_t width(std::string_view s);
 // def copied_record(cs: list[Named], n: Named, flag: bool,
 //                   xs: list[str]) -> None:
-void copied_record(const std::vector<Named>& cs, const Named& n, bool flag, std::vector<std::string>& xs);
+void copied_record(std::vector<Named>& cs, Named& n, bool flag, std::vector<std::string>& xs);
 // def field_reads(v: StrView) -> None:
 void field_reads(std::string_view v);
 // def literal_positions(v: StrView, vs: list[StrView], obj: C[StrView]) -> None:
-void literal_positions(std::string_view v, const std::vector<std::string_view>& vs, const C<std::string_view>& obj);
+void literal_positions(std::string_view v, std::vector<std::string_view>& vs, C<std::string_view>& obj);
 // def mixed_select(v: StrView, xs: list[str], c: bool) -> None:
 void mixed_select(std::string_view v, std::vector<std::string>& xs, bool c);
 // def temporary_record(n: Named, p: str) -> None:
@@ -66,7 +66,7 @@ struct C {
 
     // def __init__(self, v: T) -> None:
     C() = default;
-    explicit C(::tpy::param_val_or_cref_t<T> v);
+    explicit C(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_views.C";
 };
 
@@ -102,7 +102,7 @@ inline Named::Named(std::string_view val) : val(val) {}
 //     # argument, where CPython's field shares it.
 //     self.v = v  # tpyc: warning(/may copy T/)
 template<typename T>
-inline C<T>::C(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline C<T>::C(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_views

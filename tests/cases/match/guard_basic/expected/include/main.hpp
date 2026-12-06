@@ -40,7 +40,7 @@ struct PlainN;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(a: Dog | Cat) -> str:
-std::string describe(::tpy::Union<const Cat*, const Dog*> a);
+std::string describe(::tpy::Union<Cat*, Dog*> a);
 // def chain_raise(n: int, flag: bool) -> str:
 std::string chain_raise(const ::tpy::BigInt& n, bool flag);
 // def chain_if_else(n: int, flag: bool, pick: bool) -> str:
@@ -48,21 +48,21 @@ std::string chain_if_else(const ::tpy::BigInt& n, bool flag, bool pick);
 // def chain_try_finally(n: int, flag: bool) -> str:
 std::string chain_try_finally(const ::tpy::BigInt& n, bool flag);
 // def chain_break(xs: list[int], flag: bool) -> None:
-void chain_break(const std::vector<::tpy::BigInt>& xs, bool flag);
+void chain_break(std::vector<::tpy::BigInt>& xs, bool flag);
 // def union_nested_match(a: Dog | Cat, c: Color) -> str:
-std::string union_nested_match(::tpy::Union<const Cat*, const Dog*> a, Color c);
+std::string union_nested_match(::tpy::Union<Cat*, Dog*> a, Color c);
 // def union_while_true(a: Dog | Cat) -> int:
-::tpy::BigInt union_while_true(::tpy::Union<const Cat*, const Dog*> a);
+::tpy::BigInt union_while_true(::tpy::Union<Cat*, Dog*> a);
 // def union_assert_false(a: Dog | Cat) -> str:
-std::string union_assert_false(::tpy::Union<const Cat*, const Dog*> a);
+std::string union_assert_false(::tpy::Union<Cat*, Dog*> a);
 // def union_break(pets: list[Dog | Cat]) -> None:
-void union_break(const std::vector<::tpy::Union<Cat, Dog>>& pets);
+void union_break(std::vector<::tpy::Union<Cat, Dog>>& pets);
 // def switch_while_true(a: Dog | Cat) -> int:
-::tpy::BigInt switch_while_true(::tpy::Union<const Cat*, const Dog*> a);
+::tpy::BigInt switch_while_true(::tpy::Union<Cat*, Dog*> a);
 // def switch_try_finally(a: Dog | Cat) -> str:
-std::string switch_try_finally(::tpy::Union<const Cat*, const Dog*> a);
+std::string switch_try_finally(::tpy::Union<Cat*, Dog*> a);
 // def same_capture(subject: OptN | PlainN, flag: bool) -> int32:
-int32_t same_capture(::tpy::Union<const OptN*, const PlainN*> subject, bool flag);
+int32_t same_capture(::tpy::Union<OptN*, PlainN*> subject, bool flag);
 // def main() -> None:
 void main();
 

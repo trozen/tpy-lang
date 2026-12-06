@@ -55,7 +55,7 @@ void drop_bytes(::tpystd::tplib::array_list::ArrayList<::tpy::Bytes, 4>& al, ::t
 // def has_str(box: Labels[str, 4], k: str) -> bool:
 //     # The readonly `const T&` spelling, fed a view.
 //     return box.has(k)  # tpyc: ok
-bool has_str(const Labels<std::string, 4>& box, std::string_view k) {
+bool has_str(Labels<std::string, 4>& box, std::string_view k) {
     return box.has(k);
 }
 
@@ -65,7 +65,7 @@ bool has_str(const Labels<std::string, 4>& box, std::string_view k) {
 //         if x == v:
 //             return True
 //     return False
-bool has_item_str(const std::vector<std::string>& xs, std::string_view v) {
+bool has_item_str(std::vector<std::string>& xs, std::string_view v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

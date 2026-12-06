@@ -41,7 +41,7 @@ struct Drain {
     Drain& operator=(Drain&&) = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Drain";
 };
 
@@ -63,7 +63,7 @@ inline Drain::Drain(::tpystd::socket::socket&& sock) : sock(std::move(sock)) {}
 //             break
 //         total += len(chunk)
 //     return total
-inline int32_t Drain::run() const {
+inline int32_t Drain::run() {
     int32_t total = 0;
     while (true) {
         ::tpy::Bytes chunk = this->sock.recv(65536);

@@ -26,7 +26,7 @@ struct Config {
     explicit Config(std::string_view name);
 
     // def get_retries(self) -> int32 | None:
-    std::optional<int32_t> get_retries() const;
+    std::optional<int32_t> get_retries();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };
 
@@ -45,7 +45,7 @@ inline Config::Config(std::string_view name)
 
 // def get_retries(self) -> int32 | None:
 //     return self.max_retries
-inline std::optional<int32_t> Config::get_retries() const {
+inline std::optional<int32_t> Config::get_retries() {
     return this->max_retries;
 }
 void __tpy_init();

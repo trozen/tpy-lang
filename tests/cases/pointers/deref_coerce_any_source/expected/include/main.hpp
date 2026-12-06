@@ -15,21 +15,21 @@ inline constexpr std::string_view __name__ = "__main__";
 // def bump(x: A) -> None:
 void bump(A& x);
 // def ret_field(m: M) -> A:
-A& ret_field(const M& m);
+A& ret_field(M& m);
 // def ret_call(m: M) -> A:
-A& ret_call(const M& m);
+A& ret_call(M& m);
 // def ret_elem(ps: list[Ptr[A]]) -> A:
-A& ret_elem(const std::vector<A*>& ps);
+A& ret_elem(std::vector<A*>& ps);
 // def arg_sources(m: M, ps: list[Ptr[A]]) -> None:
-void arg_sources(const M& m, const std::vector<A*>& ps);
+void arg_sources(M& m, std::vector<A*>& ps);
 // def ptr_with(a: A, scratch: list[int32]) -> Ptr[A]:
 A* ptr_with(A& a, std::vector<int32_t>& scratch);
 // def arg_temp(a: A) -> None:
 void arg_temp(A& a);
 // def decl_field(m: M) -> None:
-void decl_field(const M& m);
+void decl_field(M& m);
 // def reseat_field(m: M, m2: M, flag: bool) -> None:
-void reseat_field(const M& m, const M& m2, bool flag);
+void reseat_field(M& m, M& m2, bool flag);
 // def main() -> None:
 void main();
 
@@ -58,10 +58,10 @@ struct M {
     explicit M(A& a);
 
     // def get(self) -> A:
-    A& get() const;
+    A& get();
 
     // def ro(self) -> readonly[A]:
-    const A& ro() const;
+    const A& ro();
 
     // @property
     // def P(self) -> A:
@@ -72,7 +72,7 @@ struct M {
     const A& P() const;
 
     // def ptr(self) -> Ptr[A]:
-    A* ptr() const;
+    A* ptr();
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -92,13 +92,13 @@ inline M::M(A& a) : _a(&a) {}
 
 // def get(self) -> A:
 //     return self._a  # tpyc: ok
-inline A& M::get() const {
+inline A& M::get() {
     return ::tpy::deref_check(this->_a);
 }
 
 // def ro(self) -> readonly[A]:
 //     return self._a  # tpyc: ok
-inline const A& M::ro() const {
+inline const A& M::ro() {
     return ::tpy::deref_check(this->_a);
 }
 
@@ -118,7 +118,7 @@ inline const A& M::P() const {
 
 // def ptr(self) -> Ptr[A]:
 //     return self._a
-inline A* M::ptr() const {
+inline A* M::ptr() {
     return this->_a;
 }
 void __tpy_init();

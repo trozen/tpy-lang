@@ -316,7 +316,7 @@ void else_capture(bool c) {
         {
             try {
                 throw ::tpy::ValueError("boom");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 std::cout << "else_capture caught" << " " << __exc_x << "\n" << ::tpy::check_signals;
             }
         }

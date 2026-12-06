@@ -22,7 +22,7 @@ std::string f(std::string_view x);
 // def neg(v: int32) -> int32:
 int32_t neg(int32_t v);
 // def td_x(o: Opts) -> int64:
-int64_t td_x(const Opts& o);
+int64_t td_x(Opts& o);
 // def main() -> None:
 void main();
 
@@ -47,13 +47,13 @@ struct Disp {
 
     // @dispatch
     // def m(self, x: int64, k: int64) -> Own[list[int64]]:
-    std::vector<int64_t> m__int64__int64(int64_t x, int64_t k) const;
-    std::vector<int64_t> m(int64_t x, int64_t k) const;
+    std::vector<int64_t> m__int64__int64(int64_t x, int64_t k);
+    std::vector<int64_t> m(int64_t x, int64_t k);
 
     // @dispatch
     // def m(self, x: str, k: int64) -> Own[list[int64]]:
-    std::vector<int64_t> m__str__int64(std::string_view x, int64_t k) const;
-    std::vector<int64_t> m(std::string_view x, int64_t k) const;
+    std::vector<int64_t> m__str__int64(std::string_view x, int64_t k);
+    std::vector<int64_t> m(std::string_view x, int64_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Disp";
 };
 
@@ -71,22 +71,22 @@ inline Disp::Disp() {
 // @dispatch
 // def m(self, x: int64, k: int64) -> Own[list[int64]]:
 //     return [x * 10 + k]
-inline std::vector<int64_t> Disp::m__int64__int64(int64_t x, int64_t k) const {
+inline std::vector<int64_t> Disp::m__int64__int64(int64_t x, int64_t k) {
     return std::vector<int64_t>{(::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(x, 10)), k))};
 }
 
-inline std::vector<int64_t> Disp::m(int64_t x, int64_t k) const {
+inline std::vector<int64_t> Disp::m(int64_t x, int64_t k) {
     return this->m__int64__int64(x, k);
 }
 
 // @dispatch
 // def m(self, x: str, k: int64) -> Own[list[int64]]:
 //     return [k]
-inline std::vector<int64_t> Disp::m__str__int64(std::string_view x, int64_t k) const {
+inline std::vector<int64_t> Disp::m__str__int64(std::string_view x, int64_t k) {
     return std::vector<int64_t>{k};
 }
 
-inline std::vector<int64_t> Disp::m(std::string_view x, int64_t k) const {
+inline std::vector<int64_t> Disp::m(std::string_view x, int64_t k) {
     return this->m__str__int64(x, k);
 }
 void __tpy_init();

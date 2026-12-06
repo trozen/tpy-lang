@@ -51,7 +51,7 @@ std::function<P(P&)> make() {
     auto get = [](P& q) -> P& {
         return q;
     };
-    auto middle = [get](P& q) -> P {
+    auto middle = [get](P& q) mutable -> P {
         return P(get(q));
     };
     std::function<P&(P&)> g = get;

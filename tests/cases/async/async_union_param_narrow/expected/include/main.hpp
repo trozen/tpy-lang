@@ -19,7 +19,7 @@ struct __coro_voice;
 struct __coro_amain;
 
 // async def voice(a: Dog | Cat) -> str:
-__coro_voice voice(::tpy::Union<const Cat*, const Dog*> a);
+__coro_voice voice(::tpy::Union<Cat*, Dog*> a);
 // async def amain() -> None:
 __coro_amain amain();
 
@@ -29,7 +29,7 @@ struct Dog {
     Dog() = default;
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -44,7 +44,7 @@ struct Cat {
     Cat() = default;
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 struct __coro_voice {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_1;
 
@@ -68,7 +68,7 @@ struct __coro_voice {
         S_DONE = 3,
     };
 
-    __coro_voice(::tpy::Union<const Cat*, const Dog*> a_)
+    __coro_voice(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a_) {}
@@ -114,13 +114,13 @@ struct __coro_amain {
 
 // def sound(self) -> str:
 //     return "woof"
-inline std::string Dog::sound() const {
+inline std::string Dog::sound() {
     return "woof";
 }
 
 // def sound(self) -> str:
 //     return "meow"
-inline std::string Cat::sound() const {
+inline std::string Cat::sound() {
     return "meow";
 }
 void __tpy_init();

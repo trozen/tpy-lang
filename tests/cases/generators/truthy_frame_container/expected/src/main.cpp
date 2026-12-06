@@ -85,7 +85,7 @@ __gen_drain_list drain_list(std::vector<int32_t>& xs) {
 
 
 // def drain_dict(d: dict[int32, int32], order: list[int32]) -> Iterator[int32]:
-__gen_drain_dict drain_dict(::tpy::ordered_map<int32_t, int32_t>& d, const std::vector<int32_t>& order) {
+__gen_drain_dict drain_dict(::tpy::ordered_map<int32_t, int32_t>& d, std::vector<int32_t>& order) {
     return __gen_drain_dict(d, order);
 }
 
@@ -109,13 +109,13 @@ __gen_bytes_branch bytes_branch(::tpy::BytesView b) {
 
 
 // def record_len_branch(g: Bag) -> Iterator[int32]:
-__gen_record_len_branch record_len_branch(const Bag& g) {
+__gen_record_len_branch record_len_branch(Bag& g) {
     return __gen_record_len_branch(g);
 }
 
 
 // def record_bool_branch(f: Flag) -> Iterator[int32]:
-__gen_record_bool_branch record_bool_branch(const Flag& f) {
+__gen_record_bool_branch record_bool_branch(Flag& f) {
     return __gen_record_bool_branch(f);
 }
 
@@ -133,7 +133,7 @@ __gen_int_enum_branch int_enum_branch(Level lv) {
 
 
 // def plain_record_branch(p: Plain) -> Iterator[int32]:
-__gen_plain_record_branch plain_record_branch(const Plain& p) {
+__gen_plain_record_branch plain_record_branch(Plain& p) {
     return __gen_plain_record_branch(p);
 }
 
@@ -145,7 +145,7 @@ __gen_any_branch any_branch(::tpy::Any v) {
 
 
 // def and_branch(xs: list[int32], t: str) -> Iterator[int32]:
-__gen_and_branch and_branch(const std::vector<int32_t>& xs, std::string_view t) {
+__gen_and_branch and_branch(std::vector<int32_t>& xs, std::string_view t) {
     return __gen_and_branch(xs, t);
 }
 
@@ -193,7 +193,7 @@ void main() {
     std::vector<int32_t> __tmp_1 = std::vector<int32_t>{};
     std::cout << "empty" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::drain_list(__tmp_1))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, int32_t> dd = ::tpy::ordered_map<int32_t, int32_t>({{1, 10}, {2, 20}});
-    std::vector<int32_t> __tmp_2 = {2, 1};
+    std::vector<int32_t> __tmp_2 = std::vector<int32_t>{2, 1};
     std::cout << "dict" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::drain_dict(dd, __tmp_2))) << " " << ::tpy::DictPrinter(dd) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, int32_t> __tmp_3 = ::tpy::ordered_map<int32_t, int32_t>();
     std::vector<int32_t> __tmp_4 = std::vector<int32_t>{};
@@ -215,9 +215,9 @@ void main() {
     Plain __tmp_10 = Plain(0);
     std::cout << "plain" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::plain_record_branch(__tmp_10))) << "\n" << ::tpy::check_signals;
     std::cout << "any" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::any_branch(::tpy::make_any(::tpy::BigInt(1))))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::any_branch(::tpy::make_any(::tpy::BigInt(0))))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_11 = {1};
+    std::vector<int32_t> __tmp_11 = std::vector<int32_t>{1};
     std::vector<int32_t> __tmp_12 = std::vector<int32_t>{};
-    std::vector<int32_t> __tmp_13 = {1};
+    std::vector<int32_t> __tmp_13 = std::vector<int32_t>{1};
     std::cout << "and" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::and_branch(__tmp_11, "x"))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::and_branch(__tmp_12, "x"))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::and_branch(__tmp_13, ""))) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> __tmp_14 = std::vector<int32_t>{1};
     std::vector<int32_t> __tmp_15 = std::vector<int32_t>{};

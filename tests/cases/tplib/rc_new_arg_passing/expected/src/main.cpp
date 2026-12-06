@@ -6,13 +6,13 @@ namespace tpyapp::main {
 
 // def read_rc(c: Rc[Counter]) -> int32:
 //     return c.get().value()
-int32_t read_rc(const ::tpystd::tplib::rc::Rc<Counter>& c) {
+int32_t read_rc(::tpystd::tplib::rc::Rc<Counter>& c) {
     return c.get().value();
 }
 
 // def read_box(c: Box[Counter]) -> int32:
 //     return c.get().value()
-int32_t read_box(const ::tpystd::tplib::box::Box<Counter>& c) {
+int32_t read_box(::tpystd::tplib::box::Box<Counter>& c) {
     return c.get().value();
 }
 
@@ -20,8 +20,8 @@ int32_t read_box(const ::tpystd::tplib::box::Box<Counter>& c) {
 //     print(read_rc(Rc.new(Counter(3))))    # tpyc: ok
 //     print(read_box(Box(Counter(4))))       # tpyc: ok
 void main() {
-    std::cout << ::tpyapp::main::read_rc(Rc<Counter>::new_<Counter>(Counter(3))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read_box(::tpystd::tplib::box::Box<Counter>(Counter(4))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_rc(::tpy::as_mut_lvalue(Rc<Counter>::new_<Counter>(Counter(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_box(::tpy::as_mut_lvalue(::tpystd::tplib::box::Box<Counter>(Counter(4)))) << "\n" << ::tpy::check_signals;
 }
 
 // from tplib import Rc, Box

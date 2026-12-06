@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     xs: list[Cell] = []
 //     xs.append(v)  # tpyc: warning(/copies Cell into owned storage/)
 //     return len(xs)
-int32_t free_slot_twin(const Cell& v) {
+int32_t free_slot_twin(Cell& v) {
     std::vector<Cell> xs = std::vector<Cell>{};
     Cell __tmp_1 = v;
     xs.push_back(std::move(__tmp_1));
@@ -19,7 +19,7 @@ int32_t free_slot_twin(const Cell& v) {
 
 // def ret_own_twin(v: Cell) -> Own[Cell]:
 //     return v  # tpyc: warning(/copies Cell into owned storage/)
-Cell ret_own_twin(const Cell& v) {
+Cell ret_own_twin(Cell& v) {
     return v;
 }
 
@@ -68,7 +68,7 @@ __coro_async_driver async_driver(Cell& c) {
 //     xs: list[GBox[int32]] = []
 //     xs.append(v)  # tpyc: warning(/copies GBox\[int32\] into owned storage/)
 //     return len(xs)
-int32_t boxed_bound_twin(const GBox<int32_t>& v) {
+int32_t boxed_bound_twin(GBox<int32_t>& v) {
     std::vector<GBox<int32_t>> xs = std::vector<GBox<int32_t>>{};
     GBox<int32_t> __tmp_1 = v;
     xs.push_back(std::move(__tmp_1));
@@ -78,7 +78,7 @@ int32_t boxed_bound_twin(const GBox<int32_t>& v) {
 // def elems_ctor_twin(pairs: list[tuple[str, Cell]]) -> int32:
 //     d = dict(pairs)  # tpyc: warning(/copies tuple\[str, Cell\] elements/)
 //     return len(d)
-int32_t elems_ctor_twin(const std::vector<std::tuple<std::string, Cell>>& pairs) {
+int32_t elems_ctor_twin(std::vector<std::tuple<std::string, Cell>>& pairs) {
     ::tpy::ordered_map<std::string, Cell> d = ::tpy::dict_construct<std::string, Cell>(pairs);
     return ::tpy::__len__(d);
 }
@@ -91,7 +91,7 @@ int32_t elems_ctor_twin(const std::vector<std::tuple<std::string, Cell>>& pairs)
 // def comp_slot_twin(v: Cell) -> int32:
 //     xs: list[Cell] = [v for _ in range(2)]  # tpyc: warning(/copies Cell into owned storage/)
 //     return len(xs)
-int32_t comp_slot_twin(const Cell& v) {
+int32_t comp_slot_twin(Cell& v) {
     std::vector<Cell> xs = ({
         std::vector<Cell> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
@@ -106,7 +106,7 @@ int32_t comp_slot_twin(const Cell& v) {
 // def subscript_slot_twin(xs: list[Cell], v: Cell) -> int32:
 //     xs[0] = v  # tpyc: warning(/copies Cell into container/)
 //     return len(xs)
-int32_t subscript_slot_twin(std::vector<Cell>& xs, const Cell& v) {
+int32_t subscript_slot_twin(std::vector<Cell>& xs, Cell& v) {
     ::tpy::__setitem__(xs, 0, v);
     return ::tpy::__len__(xs);
 }

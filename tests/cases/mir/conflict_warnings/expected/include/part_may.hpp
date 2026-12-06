@@ -27,7 +27,7 @@ void b_ctor_else(bool f);
 // def h_field(f: bool) -> None:
 void h_field(bool f);
 // def store_break(xs: list[str]) -> None:
-void store_break(const std::vector<std::string>& xs);
+void store_break(std::vector<std::string>& xs);
 // def cursor_join(flag: bool) -> None:
 void cursor_join(bool flag);
 // def field_cursor(f: bool) -> None:
@@ -76,7 +76,7 @@ struct Sites {
     explicit Sites(bool f);
 
     // def run(self, f: bool) -> None:
-    void run(bool f) const;
+    void run(bool f);
     static constexpr std::string_view __tpy_class_name__ = "part_may.Sites";
 };
 
@@ -117,7 +117,7 @@ inline Sites::Sites(bool f) : n(0) {
 //         tk = Tok(buf, 1)  # tpyc: warning(/'buf' is freed at the end of this block, and 'tk.s' may still view it and is read on line 62/)
 //     junk = mk("z")
 //     print("method", tk.s[0], len(junk))
-inline void Sites::run(bool f) const {
+inline void Sites::run(bool f) {
     ::tpyapp::fixtures::Tok __slot_1 = ::tpyapp::fixtures::Tok("x", 0);
     ::tpyapp::fixtures::Tok* tk = &__slot_1;
     std::optional<::tpyapp::fixtures::Tok> __slot_2;

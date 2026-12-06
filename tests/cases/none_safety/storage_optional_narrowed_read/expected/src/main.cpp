@@ -9,13 +9,13 @@ namespace tpyapp::main {
 
 // def twin_r(v: R) -> int32:
 //     return v.n
-int32_t twin_r(const R& v) {
+int32_t twin_r(R& v) {
     return v.n;
 }
 
 // def opt_param(v: R | None) -> int32:
 //     return -1 if v is None else v.n
-int32_t opt_param(const R* v) {
+int32_t opt_param(R* v) {
     return (((v == nullptr)) ? (-1) : (v->n));
 }
 
@@ -121,7 +121,7 @@ void comprehension() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             if ((x.has_value())) {
                 __result.push_back(::tpyapp::main::plain((*x)));
             }
@@ -135,7 +135,7 @@ void comprehension() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& x = *__beg_1;
+            auto&& x = *__beg_1;
             if ((x.has_value())) {
                 __result.push_back(::tpyapp::main::twin_r((*x)));
             }
@@ -333,7 +333,7 @@ void readonly_loop(const std::vector<std::optional<R>>& xs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         if ((x.has_value())) {
             const R& y = (*x);
             std::cout << "readonly alias" << " " << y.n << " " << ::tpy::print_bool(::tpy::same_object(&((*x)), &(y))) << "\n" << ::tpy::check_signals;
@@ -351,7 +351,7 @@ void readonly_loop(const std::vector<std::optional<R>>& xs) {
 //         print("own alias", o.n, plain(o))
 //         print("own is", o is other, o is p, other is o, o is y)  # tpyc: ok
 //     return o
-std::optional<R> own_param(std::optional<R>&& o, const R* other, const R& p) {
+std::optional<R> own_param(std::optional<R>&& o, R* other, R& p) {
     if ((o.has_value())) {
         o->bump();
         std::cout << "own field" << " " << o->n << "\n" << ::tpy::check_signals;

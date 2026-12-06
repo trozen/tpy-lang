@@ -36,7 +36,7 @@ inline constexpr std::string_view __name__ = "part_hedge";
 
 // def keep_t[T](xs: list[T]) -> Callable[[], int32]:
 template<typename T>
-std::function<int32_t()> keep_t(const std::vector<::tpy::storage_t<T>>& xs);
+std::function<int32_t()> keep_t(std::vector<::tpy::storage_t<T>>& xs);
 // def cost(k: int) -> Callable[[], int]:
 std::function<::tpy::BigInt()> cost(const ::tpy::BigInt& k);
 // def rebound_param(p: Own[P], c: bool) -> None:  # tpyc: warning(/never consumed/)
@@ -58,7 +58,7 @@ struct Sq {
     explicit Sq(int32_t k);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "part_hedge.Sq";
 };
 
@@ -76,9 +76,9 @@ struct Counter {
     Counter();
 
     // def __call__(self, xs: list[int32]) -> int32:
-    int32_t __call__(const std::vector<int32_t>& xs);
+    int32_t __call__(std::vector<int32_t>& xs);
 
-    int32_t operator()(const std::vector<int32_t>& xs);
+    int32_t operator()(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_hedge.Counter";
 };
 
@@ -113,7 +113,7 @@ inline Sq::Sq(int32_t k) : k(k) {}
 
 // def area(self) -> int32:
 //     return self.k * self.k
-inline int32_t Sq::area() const {
+inline int32_t Sq::area() {
     return (::tpy::mul_check<int32_t>(this->k, this->k));
 }
 
@@ -124,20 +124,20 @@ inline Counter::Counter() : n(0) {}
 // def __call__(self, xs: list[int32]) -> int32:
 //     self.n += len(xs)
 //     return self.n
-inline int32_t Counter::__call__(const std::vector<int32_t>& xs) {
+inline int32_t Counter::__call__(std::vector<int32_t>& xs) {
     this->n = ::tpy::add_check<int32_t>(this->n, ::tpy::__len__(xs));
     return this->n;
 }
 
-inline int32_t Counter::operator()(const std::vector<int32_t>& xs) {
+inline int32_t Counter::operator()(std::vector<int32_t>& xs) {
     return __call__(xs);
 }
 // # generic: a type holding an open T is not settled here, so the wording hedges
 // def keep_t[T](xs: list[T]) -> Callable[[], int32]:
 //     return lambda: len(xs)  # tpyc: warning(/may keep its own copy of 'xs'/)
 template<typename T>
-std::function<int32_t()> keep_t(const std::vector<::tpy::storage_t<T>>& xs) {
-    return [xs]() -> int32_t { return ::tpy::__len__(xs); };
+std::function<int32_t()> keep_t(std::vector<::tpy::storage_t<T>>& xs) {
+    return [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
 }
 
 void __tpy_init();

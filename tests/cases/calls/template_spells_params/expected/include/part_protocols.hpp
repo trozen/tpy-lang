@@ -22,7 +22,7 @@ inline constexpr std::string_view __name__ = "part_protocols";
 
 // def subscript(x: Getter) -> int32:
 template<::tpyapp::part_protocols::Getter T_x>
-int32_t subscript(const T_x& x);
+int32_t subscript(T_x&& x);
 // def main() -> None:
 void main();
 
@@ -63,7 +63,7 @@ inline int32_t Impl::operator[](int32_t k, int32_t extra) const {
 //     # Impl conforms to Getter; a subscript passes only the key
 //     return x[4]  # tpyc: ok
 template<::tpyapp::part_protocols::Getter T_x>
-int32_t subscript(const T_x& x) {
+int32_t subscript(T_x&& x) {
     return ::tpy::__getitem__(x, 4);
 }
 

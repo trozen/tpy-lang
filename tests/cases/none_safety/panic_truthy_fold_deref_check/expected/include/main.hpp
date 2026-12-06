@@ -14,7 +14,7 @@ struct A;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def probe(a: A) -> int:
-::tpy::BigInt probe(const A& a);
+::tpy::BigInt probe(A& a);
 // def main() -> None:
 void main();
 
@@ -41,7 +41,7 @@ struct B {
 
     // def __init__(self, c: C):
     B() = default;
-    explicit B(const C& c);
+    explicit B(C& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -57,7 +57,7 @@ struct A {
 
     // def __init__(self, b: B | None):
     A() = default;
-    explicit A(const B* b);
+    explicit A(B* b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -73,10 +73,10 @@ inline C::C(const ::tpy::BigInt& v) : v(v) {}
 
 // def __init__(self, c: C):
 //     self.c = c
-inline B::B(const C& c) : c(c) {}
+inline B::B(C& c) : c(c) {}
 
 // def __init__(self, b: B | None):
 //     self.b = b
-inline A::A(const B* b) : b(::tpy::ptr_to_optional(b)) {}
+inline A::A(B* b) : b(::tpy::ptr_to_optional(b)) {}
 void __tpy_init();
 } // namespace tpyapp::main

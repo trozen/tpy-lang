@@ -66,14 +66,14 @@ void main() {
 
 // def f(self) -> int:
 //     return 2
-::tpy::BigInt C::f() const {
+::tpy::BigInt C::f() {
     return ::tpy::BigInt(2);
 }
 
 // # A method's default is evaluated when the class body runs the def.
 // def m(self, c: "ea.Color" = ea.Color.RED) -> int:  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
 //     return c.value
-::tpy::BigInt Holder::m(::tpyapp::ea::Color c) const {
+::tpy::BigInt Holder::m(::tpyapp::ea::Color c) {
     return ::tpy::BigInt(static_cast<int32_t>(c));
 }
 

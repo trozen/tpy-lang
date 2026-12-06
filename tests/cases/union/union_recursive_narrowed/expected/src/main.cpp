@@ -13,19 +13,19 @@ namespace tpyapp::main {
 //         if d > m:
 //             m = d
 //     return m + 1
-int32_t depth(const Tree& t) {
+int32_t depth(Tree& t) {
     if (std::holds_alternative<int32_t>(t.value)) {
-        const auto& __t = std::get<int32_t>(t.value);
+        auto& __t = std::get<int32_t>(t.value);
         return 0;
     }
-    const auto& __t = std::get<std::vector<Tree>>(t.value);
+    auto& __t = std::get<std::vector<Tree>>(t.value);
     int32_t m = 0;
     auto& __src_0 = __t;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& child = ::tpy::unwrap_ref(*__r_1);
+        auto&& child = ::tpy::unwrap_ref(*__r_1);
         int32_t d = ::tpyapp::main::depth(child);
         if ((d > m)) {
             m = d;
@@ -41,19 +41,19 @@ int32_t depth(const Tree& t) {
 //     for child in t:
 //         total = total + count(child)
 //     return total
-int32_t count(const Tree& t) {
+int32_t count(Tree& t) {
     if (std::holds_alternative<int32_t>(t.value)) {
-        const auto& __t = std::get<int32_t>(t.value);
+        auto& __t = std::get<int32_t>(t.value);
         return 1;
     }
-    const auto& __t = std::get<std::vector<Tree>>(t.value);
+    auto& __t = std::get<std::vector<Tree>>(t.value);
     int32_t total = 0;
     auto& __src_0 = __t;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& child = ::tpy::unwrap_ref(*__r_1);
+        auto&& child = ::tpy::unwrap_ref(*__r_1);
         total = (::tpy::add_check<int32_t>(total, ::tpyapp::main::count(child)));
     }
     return total;
@@ -66,19 +66,19 @@ int32_t count(const Tree& t) {
 //     for child in t:
 //         s = s + leaf_sum(child)
 //     return s
-int32_t leaf_sum(const Tree& t) {
+int32_t leaf_sum(Tree& t) {
     if (std::holds_alternative<int32_t>(t.value)) {
-        const auto& __t = std::get<int32_t>(t.value);
+        auto& __t = std::get<int32_t>(t.value);
         return __t;
     }
-    const auto& __t = std::get<std::vector<Tree>>(t.value);
+    auto& __t = std::get<std::vector<Tree>>(t.value);
     int32_t s = 0;
     auto& __src_0 = __t;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& child = ::tpy::unwrap_ref(*__r_1);
+        auto&& child = ::tpy::unwrap_ref(*__r_1);
         s = (::tpy::add_check<int32_t>(s, ::tpyapp::main::leaf_sum(child)));
     }
     return s;
@@ -88,12 +88,12 @@ int32_t leaf_sum(const Tree& t) {
 //     if isinstance(t, int32):
 //         return 0
 //     return len(t)
-int32_t child_count(const Tree& t) {
+int32_t child_count(Tree& t) {
     if (std::holds_alternative<int32_t>(t.value)) {
-        const auto& __t = std::get<int32_t>(t.value);
+        auto& __t = std::get<int32_t>(t.value);
         return 0;
     }
-    const auto& __t = std::get<std::vector<Tree>>(t.value);
+    auto& __t = std::get<std::vector<Tree>>(t.value);
     return ::tpy::__len__(__t);
 }
 
@@ -110,22 +110,22 @@ int32_t child_count(const Tree& t) {
 //             if d > m:
 //                 m = d
 //         return m + 1
-int32_t depth_nested(const Tree& t, int32_t offset) {
+int32_t depth_nested(Tree& t, int32_t offset) {
     if ((offset < 0)) {
         return 0;
     } else {
         if (std::holds_alternative<int32_t>(t.value)) {
-            const auto& __t = std::get<int32_t>(t.value);
+            auto& __t = std::get<int32_t>(t.value);
             return offset;
         }
-        const auto& __t = std::get<std::vector<Tree>>(t.value);
+        auto& __t = std::get<std::vector<Tree>>(t.value);
         int32_t m = 0;
         auto& __src_0 = __t;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& child = ::tpy::unwrap_ref(*__r_1);
+            auto&& child = ::tpy::unwrap_ref(*__r_1);
             int32_t d = ::tpyapp::main::depth_nested(child, offset);
             if ((d > m)) {
                 m = d;
@@ -144,22 +144,22 @@ int32_t depth_nested(const Tree& t, int32_t offset) {
 //     for child in e:
 //         parts.append(eval_expr(child))
 //     return ", ".join(parts)
-std::string eval_expr(const Expr& e) {
+std::string eval_expr(Expr& e) {
     if (std::holds_alternative<int32_t>(e.value)) {
-        const auto& __e = std::get<int32_t>(e.value);
+        auto& __e = std::get<int32_t>(e.value);
         return std::string(::tpy::__str__(__e));
     } else if (std::holds_alternative<std::string>(e.value)) {
-        const auto& __e = std::get<std::string>(e.value);
+        auto& __e = std::get<std::string>(e.value);
         return __e;
     }
-    const auto& __e = std::get<std::vector<Expr>>(e.value);
+    auto& __e = std::get<std::vector<Expr>>(e.value);
     std::vector<std::string> parts = std::vector<std::string>{};
     auto& __src_0 = __e;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& child = ::tpy::unwrap_ref(*__r_1);
+        auto&& child = ::tpy::unwrap_ref(*__r_1);
         parts.push_back(::tpyapp::main::eval_expr(child));
     }
     return ::tpy::str_join(", ", parts);
@@ -207,8 +207,8 @@ void main() {
     std::cout << ::tpyapp::main::child_count(branch) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::depth_nested(branch, 1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::depth_nested(leaf, 1) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::eval_expr(42) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::eval_expr(Expr(std::vector<Expr>{1, static_cast<std::string>("two"), std::vector<Expr>{3}})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(42))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(std::vector<Expr>{1, static_cast<std::string>("two"), std::vector<Expr>{3}}))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

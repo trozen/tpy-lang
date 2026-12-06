@@ -12,7 +12,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def own_return(ba: bytearray) -> bytes:
-::tpy::Bytes own_return(const ::tpy::ByteArray& ba);
+::tpy::Bytes own_return(::tpy::ByteArray& ba);
 // def tuple_arg(t: tuple[bytes, int]) -> int:
 ::tpy::BigInt tuple_arg(const std::tuple<::tpy::Bytes, ::tpy::BigInt>& t);
 // def main() -> None:
@@ -27,7 +27,7 @@ struct Holder {
     Holder();
 
     // def keep(self, src: bytearray) -> None:
-    void keep(const ::tpy::ByteArray& src);
+    void keep(::tpy::ByteArray& src);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -46,7 +46,7 @@ inline Holder::Holder() : data(::tpy::Bytes{}) {}
 //     # call at a member-init field rejects
 //     # (BUGS.md#bytearray-ctor-field-and-list-conv)
 //     self.data = bytes(src)  # tpyc: ok
-inline void Holder::keep(const ::tpy::ByteArray& src) {
+inline void Holder::keep(::tpy::ByteArray& src) {
     this->data = ::tpy::Bytes(src);
 }
 void __tpy_init();

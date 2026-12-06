@@ -73,7 +73,7 @@ __gen_run run() {
 
 
 // def first_value(t: Push | Emit) -> Iterator[int]:
-__gen_first_value first_value(::tpy::Union<const Emit*, const Push*> t) {
+__gen_first_value first_value(::tpy::Union<Emit*, Push*> t) {
     return __gen_first_value(t);
 }
 
@@ -82,12 +82,12 @@ __gen_first_value first_value(::tpy::Union<const Emit*, const Push*> t) {
 //     if isinstance(t, Push):
 //         return len(t.items)
 //     return -1
-::tpy::BigInt plain(::tpy::Union<const Emit*, const Push*> t) {
-    if (std::holds_alternative<const Push*>(t)) {
-        auto& __t = *std::get<const Push*>(t);
+::tpy::BigInt plain(::tpy::Union<Emit*, Push*> t) {
+    if (std::holds_alternative<Push*>(t)) {
+        auto& __t = *std::get<Push*>(t);
         return ::tpy::BigInt(::tpy::__len__(__t.items));
     }
-    auto& __t = *std::get<const Emit*>(t);
+    auto& __t = *std::get<Emit*>(t);
     return ::tpy::BigInt(-1);
 }
 
@@ -111,7 +111,7 @@ void main() {
     }
     {
         Push __tmp_1 = Push(std::vector<::tpy::BigInt>{7, 8});
-        auto __src_2 = ::tpyapp::main::first_value(::tpy::Union<const Emit*, const Push*>{&(__tmp_1)});
+        auto __src_2 = ::tpyapp::main::first_value(::tpy::Union<Emit*, Push*>{&(__tmp_1)});
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -120,8 +120,8 @@ void main() {
             std::cout << "first" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    std::cout << "plain" << " " << ::tpyapp::main::plain(::tpy::Union<const Emit*, const Push*>{&(::tpy::as_mut_lvalue(Push(std::vector<::tpy::BigInt>{1, 2, 3, 4})))}) << "\n" << ::tpy::check_signals;
-    std::cout << "plain" << " " << ::tpyapp::main::plain(::tpy::Union<const Emit*, const Push*>{&(::tpy::as_mut_lvalue(Emit("z")))}) << "\n" << ::tpy::check_signals;
+    std::cout << "plain" << " " << ::tpyapp::main::plain(::tpy::Union<Emit*, Push*>{&(::tpy::as_mut_lvalue(Push(std::vector<::tpy::BigInt>{1, 2, 3, 4})))}) << "\n" << ::tpy::check_signals;
+    std::cout << "plain" << " " << ::tpyapp::main::plain(::tpy::Union<Emit*, Push*>{&(::tpy::as_mut_lvalue(Emit("z")))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

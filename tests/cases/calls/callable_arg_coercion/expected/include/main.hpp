@@ -12,7 +12,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def cb(x: int32) -> None:
 void cb(int32_t x);
 // def take_list(xs: list[int32]) -> None:
-void take_list(const std::vector<int32_t>& xs);
+void take_list(std::vector<int32_t>& xs);
 // def use_fn(f: Fn[[int32], None]) -> None:
 template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {

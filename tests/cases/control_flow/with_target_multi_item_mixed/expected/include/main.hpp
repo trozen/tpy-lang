@@ -50,7 +50,7 @@ struct Owner {
     Item& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owner";
 };
 
@@ -73,10 +73,10 @@ struct Delegator {
     ~Delegator();
 
     // def __enter__(self) -> Item:
-    Item& __enter__() const;
+    Item& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Delegator";
 };
 
@@ -127,7 +127,7 @@ inline Item& Owner::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Owner::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Owner::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 inline Delegator::Delegator(Delegator&& other) noexcept {
@@ -151,13 +151,13 @@ inline Delegator::~Delegator() {
 
 // def __enter__(self) -> Item:
 //     return SHARED
-inline Item& Delegator::__enter__() const {
+inline Item& Delegator::__enter__() {
     return (*SHARED);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Delegator::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Delegator::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

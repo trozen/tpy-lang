@@ -81,7 +81,7 @@ int32_t early_return(Box&& b, bool cond) {
 //     for item in items:
 //         return forward(b)
 //     return b.value
-int32_t loop_consume(Box&& b, const std::vector<int32_t>& items) {
+int32_t loop_consume(Box&& b, std::vector<int32_t>& items) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -162,7 +162,7 @@ void main() {
     std::cout << ::tpyapp::main::partial_consume(Box(6), true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::both_branches(Box(7), false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::early_return(Box(8), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::loop_consume(Box(9), {1}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::loop_consume(Box(9), ::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::match_partial_arm(Box(10), 1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::match_all_arms(Box(11), 2) << "\n" << ::tpy::check_signals;
 }

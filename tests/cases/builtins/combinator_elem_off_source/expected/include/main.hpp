@@ -24,31 +24,31 @@ struct __gen_gen_zip_mut;
 struct __coro_async_mut;
 
 // def pos(c: Cell) -> bool:
-bool pos(const Cell& c);
+bool pos(Cell& c);
 // def big(c: Cell) -> bool:
-bool big(const Cell& c);
+bool big(Cell& c);
 // def same(c: Cell) -> Cell:
 Cell& same(Cell& c);
 // def valof(c: Cell) -> int32:
-int32_t valof(const Cell& c);
+int32_t valof(Cell& c);
 // def mk() -> Own[list[Cell]]:
 std::vector<Cell> mk();
 // def each(cells: list[Cell]) -> Iterator[Cell]:
 __gen_each each(std::vector<Cell>& cells);
 // def show(tag: str, cells: list[Cell]) -> None:
-void show(std::string_view tag, const std::vector<Cell>& cells);
+void show(std::string_view tag, std::vector<Cell>& cells);
 // def ro_enumerate(cells: list[Cell]) -> int32:
-int32_t ro_enumerate(const std::vector<Cell>& cells);
+int32_t ro_enumerate(std::vector<Cell>& cells);
 // def ro_zip(cells: list[Cell], ws: list[int32]) -> int32:
-int32_t ro_zip(const std::vector<Cell>& cells, const std::vector<int32_t>& ws);
+int32_t ro_zip(std::vector<Cell>& cells, std::vector<int32_t>& ws);
 // def ro_filter(cells: list[Cell]) -> int32:
-int32_t ro_filter(const std::vector<Cell>& cells);
+int32_t ro_filter(std::vector<Cell>& cells);
 // def ro_reversed(cells: list[Cell]) -> int32:
-int32_t ro_reversed(const std::vector<Cell>& cells);
+int32_t ro_reversed(std::vector<Cell>& cells);
 // def mut_enumerate(cells: list[Cell]) -> int32:
 int32_t mut_enumerate(std::vector<Cell>& cells);
 // def mut_zip(cells: list[Cell], ws: list[int32]) -> None:
-void mut_zip(std::vector<Cell>& cells, const std::vector<int32_t>& ws);
+void mut_zip(std::vector<Cell>& cells, std::vector<int32_t>& ws);
 // def mut_filter(cells: list[Cell]) -> None:
 void mut_filter(std::vector<Cell>& cells);
 // def mut_reversed(cells: list[Cell]) -> None:
@@ -58,25 +58,25 @@ void mut_map(std::vector<Cell>& cells);
 // def nested_enumerate_filter(ns: list[Cell]) -> None:
 void nested_enumerate_filter(std::vector<Cell>& ns);
 // def nested_zip_reversed(ns: list[Cell], xs: list[int32]) -> None:
-void nested_zip_reversed(std::vector<Cell>& ns, const std::vector<int32_t>& xs);
+void nested_zip_reversed(std::vector<Cell>& ns, std::vector<int32_t>& xs);
 // def nested_map_filter(ns: list[Cell]) -> None:
 void nested_map_filter(std::vector<Cell>& ns);
 // def nested_zip_filter(ns: list[Cell], xs: list[int32]) -> None:
-void nested_zip_filter(std::vector<Cell>& ns, const std::vector<int32_t>& xs);
+void nested_zip_filter(std::vector<Cell>& ns, std::vector<int32_t>& xs);
 // def ro_map(cells: list[Cell]) -> int32:
-int32_t ro_map(const std::vector<Cell>& cells);
+int32_t ro_map(std::vector<Cell>& cells);
 // def collect_copies() -> None:
 void collect_copies();
 // def closure_mut() -> None:
 void closure_mut();
 // def gen_ro(cells: list[Cell]) -> Iterator[int32]:
-__gen_gen_ro gen_ro(const std::vector<Cell>& cells);
+__gen_gen_ro gen_ro(std::vector<Cell>& cells);
 // def gen_mut(cells: list[Cell]) -> Iterator[int32]:
 __gen_gen_mut gen_mut(std::vector<Cell>& cells);
 // def gen_zip_mut(cells: list[Cell], ws: list[int32]) -> Iterator[int32]:
-__gen_gen_zip_mut gen_zip_mut(std::vector<Cell>& cells, const std::vector<int32_t>& ws);
+__gen_gen_zip_mut gen_zip_mut(std::vector<Cell>& cells, std::vector<int32_t>& ws);
 // def genexpr_ro(cells: list[Cell]) -> int32:
-int32_t genexpr_ro(const std::vector<Cell>& cells);
+int32_t genexpr_ro(std::vector<Cell>& cells);
 // def genexpr_mut(cells: list[Cell]) -> int32:
 int32_t genexpr_mut(std::vector<Cell>& cells);
 // def comp_shapes() -> None:
@@ -84,9 +84,9 @@ void comp_shapes();
 // async def async_mut(cells: list[Cell]) -> int32:
 __coro_async_mut async_mut(std::vector<Cell>& cells);
 // def explicit_ro(cells: Span[readonly[Cell]], ws: list[int32]) -> int32:
-int32_t explicit_ro(std::span<const Cell> cells, const std::vector<int32_t>& ws);
+int32_t explicit_ro(std::span<const Cell> cells, std::vector<int32_t>& ws);
 // def values(names: list[str], ns: list[int32]) -> None:
-void values(const std::vector<std::string>& names, const std::vector<int32_t>& ns);
+void values(std::vector<std::string>& names, std::vector<int32_t>& ns);
 // @error_return(Failed)
 // def er_body(cells: list[Cell]) -> int32:
 std::expected<int32_t, Failed> er_body(std::vector<Cell>& cells);
@@ -155,13 +155,13 @@ struct Bag {
     Bag();
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
 
     // def bump_all(self) -> None:
     void bump_all();
 
     // def comp_total(self, ws: list[int32]) -> int32:
-    int32_t comp_total(const std::vector<int32_t>& ws) const;
+    int32_t comp_total(std::vector<int32_t>& ws);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -235,7 +235,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each, ::tpy::val_or_ref<
 // def gen_ro(cells: list[Cell]) -> Iterator[int32]:
 struct __gen_gen_ro : public ::tpy::next_iter_mixin<__gen_gen_ro, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_enumerate(cells)))>;
     ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* __for_tup_8 = nullptr;
     int32_t i;
@@ -250,7 +250,7 @@ struct __gen_gen_ro : public ::tpy::next_iter_mixin<__gen_gen_ro, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_ro(const std::vector<Cell>& cells)
+    __gen_gen_ro(std::vector<Cell>& cells)
         : __state(S_INITIAL),
           cells(cells) {}
 
@@ -296,7 +296,7 @@ struct __gen_gen_mut : public ::tpy::next_iter_mixin<__gen_gen_mut, int32_t> {
 struct __gen_gen_zip_mut : public ::tpy::next_iter_mixin<__gen_gen_zip_mut, int32_t> {
     ::tpy::frame_state __state;
     std::vector<Cell>& cells;
-    const std::vector<int32_t>& ws;
+    std::vector<int32_t>& ws;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_zip(cells, ws)))>;
     ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* __for_tup_10 = nullptr;
     ::tpy::step_elem_member_t<0, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* c = nullptr;
@@ -311,7 +311,7 @@ struct __gen_gen_zip_mut : public ::tpy::next_iter_mixin<__gen_gen_zip_mut, int3
         S_DONE = 3,
     };
 
-    __gen_gen_zip_mut(std::vector<Cell>& cells, const std::vector<int32_t>& ws)
+    __gen_gen_zip_mut(std::vector<Cell>& cells, std::vector<int32_t>& ws)
         : __state(S_INITIAL),
           cells(cells),
           ws(ws) {}
@@ -357,7 +357,7 @@ inline Bag::Bag() : cells(std::vector<Cell>{Cell(1), Cell(2)}) {}
 //     for i, c in enumerate(self.cells):  # tpyc: ok
 //         t += c.v + i
 //     return t
-inline int32_t Bag::total() const {
+inline int32_t Bag::total() {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(this->cells);
@@ -392,11 +392,11 @@ inline void Bag::bump_all() {
     }
 }
 
-// # comprehension over a FIELD under a const-inferred receiver: the field
-// # arrives const and the combinator lends const
+// # comprehension over a FIELD under an undeclared receiver that only reads:
+// # the field arrives mutable and the combinator lends mutable
 // def comp_total(self, ws: list[int32]) -> int32:
 //     return sum([c.v * w for c, w in zip(self.cells, ws)])  # tpyc: ok
-inline int32_t Bag::comp_total(const std::vector<int32_t>& ws) const {
+inline int32_t Bag::comp_total(std::vector<int32_t>& ws) {
     return ::tpy::builtin_sum<int32_t>(({
         std::vector<int32_t> __result;
         auto __obj_0 = ::tpy::builtin_zip(this->cells, ws);

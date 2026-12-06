@@ -183,7 +183,7 @@ struct DInit2 : DBare {
 
     // def __init__(self, d: list[tuple[str, int32]]) -> None:
     DInit2() = default;
-    explicit DInit2(const std::vector<std::tuple<std::string, int32_t>>& d);
+    explicit DInit2(std::vector<std::tuple<std::string, int32_t>>& d);
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<::tpy::ordered_map<std::string, int32_t>>(os, "DInit2", *this);
@@ -246,7 +246,7 @@ struct LInit2 : LBare {
 
     // def __init__(self, xs: list[int32]) -> None:
     LInit2() = default;
-    explicit LInit2(const std::vector<int32_t>& xs);
+    explicit LInit2(std::vector<int32_t>& xs);
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<int32_t>>(os, "LInit2", *this);
@@ -318,7 +318,7 @@ struct SInit2 : SBare {
 
     // def __init__(self, s: set[int32]) -> None:
     SInit2() = default;
-    explicit SInit2(const ::tpy::ordered_set<int32_t>& s);
+    explicit SInit2(::tpy::ordered_set<int32_t>& s);
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<::tpy::ordered_set<int32_t>>(os, "SInit2", *this);
@@ -339,11 +339,11 @@ inline std::ostream& operator<<(std::ostream& os, const SInit2& obj) {
 
 // class GLInit[U](GL[U]):
 template<typename U>
-struct GLInit : GL<::tpy::class_arg_t<U>> {
+struct GLInit : GL<U> {
 
     // def __init__(self, xs: list[U]) -> None:
     GLInit() = default;
-    explicit GLInit(const std::vector<::tpy::storage_t<U>>& xs);
+    explicit GLInit(std::vector<::tpy::storage_t<U>>& xs);
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<::tpy::storage_t<U>>>(os, "GLInit", *this);
@@ -374,7 +374,7 @@ inline SSeeded::SSeeded(int32_t n) : ::tpy::ordered_set<int32_t>(::tpy::set_cons
 
 // def __init__(self, d: list[tuple[str, int32]]) -> None:
 //     super().__init__(d)  # tpyc: ok
-inline DInit2::DInit2(const std::vector<std::tuple<std::string, int32_t>>& d) : DBare(::tpy::dict_construct<std::string, int32_t>(d)) {}
+inline DInit2::DInit2(std::vector<std::tuple<std::string, int32_t>>& d) : DBare(::tpy::dict_construct<std::string, int32_t>(d)) {}
 
 // def __repr__(self) -> str:
 //     return "Named!"
@@ -384,7 +384,7 @@ inline std::string NamedL::__repr__() const {
 
 // def __init__(self, xs: list[int32]) -> None:
 //     super().__init__(xs)  # tpyc: ok
-inline LInit2::LInit2(const std::vector<int32_t>& xs) : LBare(::tpy::construct<std::vector<int32_t>>(xs)) {}
+inline LInit2::LInit2(std::vector<int32_t>& xs) : LBare(::tpy::construct<std::vector<int32_t>>(xs)) {}
 
 // def __init__(self) -> None:
 //     super().__init__()  # tpyc: ok
@@ -398,12 +398,12 @@ inline void SupTop::append(int32_t x) {
 
 // def __init__(self, s: set[int32]) -> None:
 //     super().__init__(s)  # tpyc: ok
-inline SInit2::SInit2(const ::tpy::ordered_set<int32_t>& s) : SBare(::tpy::set_construct<int32_t>(s)) {}
+inline SInit2::SInit2(::tpy::ordered_set<int32_t>& s) : SBare(::tpy::set_construct<int32_t>(s)) {}
 
 // def __init__(self, xs: list[U]) -> None:
 //     super().__init__(xs)  # tpyc: warning(/may copy U elements/)
 template<typename U>
-inline GLInit<U>::GLInit(const std::vector<::tpy::storage_t<U>>& xs) : GL<::tpy::class_arg_t<U>>(::tpy::construct<std::vector<::tpy::class_arg_t<U>>>(xs)) {}
+inline GLInit<U>::GLInit(std::vector<::tpy::storage_t<U>>& xs) : GL<U>(::tpy::construct<std::vector<::tpy::storage_t<U>>>(xs)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_init

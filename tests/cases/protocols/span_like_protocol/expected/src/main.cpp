@@ -26,8 +26,8 @@ int32_t accept_ro(std::span<const int32_t> s) {
 //     print(test_pass_to_ro_span(Buffer()))
 //     print("done")
 void main() {
-    std::cout << ::tpyapp::main::sum_span(Buffer()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_pass_to_ro_span(Buffer()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_span(::tpy::as_mut_lvalue(Buffer())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_pass_to_ro_span(::tpy::as_mut_lvalue(Buffer())) << "\n" << ::tpy::check_signals;
     std::cout << "done" << "\n" << ::tpy::check_signals;
 }
 

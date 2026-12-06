@@ -13,7 +13,7 @@ struct Ref;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def print_point(p: Point) -> None:
-void print_point(const Point& p);
+void print_point(Point& p);
 // def test() -> None:
 void test();
 
@@ -42,7 +42,7 @@ struct Ref {
 
     // def __init__(self, target: Point) -> None:
     Ref() = default;
-    explicit Ref(const Point& target);
+    explicit Ref(Point& target);
 
     // @auto_readonly
     // def __deref__(self) -> Point:
@@ -73,7 +73,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, target: Point) -> None:
 //     self._target = target
-inline Ref::Ref(const Point& target) : _target(target) {}
+inline Ref::Ref(Point& target) : _target(target) {}
 
 // @auto_readonly
 // def __deref__(self) -> Point:

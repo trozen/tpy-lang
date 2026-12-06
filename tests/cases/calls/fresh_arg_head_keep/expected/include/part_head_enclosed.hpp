@@ -26,7 +26,7 @@ struct __gen_owned_gen;
 struct __gen_rebound_gen;
 
 // def label(s: Src) -> str:
-std::string label(const Src& s);
+std::string label(Src& s);
 // def mk(n: int32) -> int32:
 int32_t mk(int32_t n);
 // def values() -> None:
@@ -36,7 +36,7 @@ void references(bool flag);
 // def chains() -> None:
 void chains();
 // def build(s: Src) -> Own[Pt]:
-Pt build(const Src& s);
+Pt build(Src& s);
 // def views() -> None:
 void views();
 // def matches(p: Pt) -> None:
@@ -82,7 +82,7 @@ struct Holder {
     ::tpy::val_or_ref_t<T> __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_enclosed.Holder";
 };
 
@@ -121,7 +121,7 @@ struct Mgr {
     Box& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c);
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_enclosed.Mgr";
 };
 
@@ -149,7 +149,7 @@ struct NcMgr {
     Box& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_enclosed.NcMgr";
 };
 
@@ -171,7 +171,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c);
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_enclosed.CM";
 };
 
@@ -228,10 +228,10 @@ struct PtrCM {
     explicit PtrCM(Src& s);
 
     // def __enter__(self) -> Src:
-    Src& __enter__() const;
+    Src& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_enclosed.PtrCM";
 };
 
@@ -247,13 +247,13 @@ struct ViewCM {
 
     // def __init__(self, s: Src) -> None:
     ViewCM() = default;
-    explicit ViewCM(const Src& s);
+    explicit ViewCM(Src& s);
 
     // def __enter__(self) -> StrView:
-    std::string_view __enter__() const;
+    std::string_view __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_enclosed.ViewCM";
 };
 
@@ -405,7 +405,7 @@ inline Box& Mgr::__enter__() {
 // def __exit__(self, a, b, c) -> None:
 //     # the manager mutates what the target refers to on exit
 //     self.b.src.n += 100
-inline void Mgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) {
+inline void Mgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     this->b.src.n = ::tpy::add_check<int32_t>(this->b.src.n, 100);
 }
 
@@ -421,7 +421,7 @@ inline Box& NcMgr::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void NcMgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void NcMgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -436,7 +436,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     self.name += "!"
-inline void CM::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) {
+inline void CM::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     this->name += "!";
 }
 
@@ -466,28 +466,28 @@ inline PtrCM::PtrCM(Src& s) : s(&s) {}
 
 // def __enter__(self) -> Src:
 //     return self.s
-inline Src& PtrCM::__enter__() const {
+inline Src& PtrCM::__enter__() {
     return ::tpy::deref_check(this->s);
 }
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void PtrCM::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void PtrCM::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, s: Src) -> None:
 //     self.text = "view-cm-text-long-enough-to-heap-" + str(s.n) * 20
-inline ViewCM::ViewCM(const Src& s) : text((::tpy::str_concat("view-cm-text-long-enough-to-heap-", (::tpy::str_repeat(std::string(::tpy::__str__(s.n)), 20))))) {}
+inline ViewCM::ViewCM(Src& s) : text((::tpy::str_concat("view-cm-text-long-enough-to-heap-", (::tpy::str_repeat(std::string(::tpy::__str__(s.n)), 20))))) {}
 
 // def __enter__(self) -> StrView:
 //     return self.text
-inline std::string_view ViewCM::__enter__() const {
+inline std::string_view ViewCM::__enter__() {
     return this->text;
 }
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void ViewCM::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void ViewCM::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, x: int32) -> None:
@@ -514,7 +514,7 @@ inline ::tpy::val_or_ref_t<T> Holder<T>::__enter__() {
 // def __exit__(self, a, b, c) -> None:
 //     pass
 template<typename T>
-inline void Holder<T>::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Holder<T>::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 void __tpy_init();

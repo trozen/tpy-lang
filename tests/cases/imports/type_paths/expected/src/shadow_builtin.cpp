@@ -8,8 +8,8 @@ namespace tpyapp::shadow_builtin {
 //     if isinstance(e, TimeoutError):  # tpyc: ok
 //         return "mx"
 //     return "other"
-std::string classify(const ::tpy::Exception& e) {
-    if (const ::tpyapp::mx::TimeoutError* __e_ptr = dynamic_cast<const ::tpyapp::mx::TimeoutError*>(&e); (__e_ptr != nullptr)) {
+std::string classify(::tpy::Exception& e) {
+    if (::tpyapp::mx::TimeoutError* __e_ptr = dynamic_cast<::tpyapp::mx::TimeoutError*>(&e); (__e_ptr != nullptr)) {
         return "mx";
     }
     return "other";
@@ -21,10 +21,10 @@ std::string classify(const ::tpy::Exception& e) {
 //             return "mx"
 //         case _:
 //             return "other"
-std::string matched(const ::tpy::Exception& e) {
+std::string matched(::tpy::Exception& e) {
     auto& __match_subject_1 = e;
-    if (const ::tpyapp::mx::TimeoutError* __mpoly_0 = dynamic_cast<const ::tpyapp::mx::TimeoutError*>(&__match_subject_1)) {
-        const ::tpyapp::mx::TimeoutError& __case_0 = *__mpoly_0;
+    if (::tpyapp::mx::TimeoutError* __mpoly_0 = dynamic_cast<::tpyapp::mx::TimeoutError*>(&__match_subject_1)) {
+        ::tpyapp::mx::TimeoutError& __case_0 = *__mpoly_0;
         return "mx";
     } else {
         return "other";
@@ -41,7 +41,7 @@ void run() {
     {
         try {
             throw ::tpyapp::mx::TimeoutError("");
-        } catch (const ::tpy::Exception& __exc_e) {
+        } catch (::tpy::Exception& __exc_e) {
             std::cout << "shadow builtin:" << " " << ::tpyapp::shadow_builtin::classify(__exc_e) << " " << ::tpyapp::shadow_builtin::matched(__exc_e) << "\n" << ::tpy::check_signals;
         }
     }

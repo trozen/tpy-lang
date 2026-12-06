@@ -7,7 +7,7 @@ std::vector<int32_t>* built{};
 
 // def keep(p: Probe) -> bool:
 //     return p.n > 0
-bool keep(const Probe& p) {
+bool keep(Probe& p) {
     return (p.n > 0);
 }
 
@@ -100,7 +100,7 @@ void main() {
         for (; __beg_4 != __end_4; ++__beg_4) {
             int32_t x = *__beg_4;
             if ((x > 3)) {
-                if (::tpyapp::main::keep(Probe(x))) {
+                if (::tpyapp::main::keep(::tpy::as_mut_lvalue(Probe(x)))) {
                     __result.push_back(x);
                 }
             }

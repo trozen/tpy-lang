@@ -20,13 +20,13 @@ inline constexpr std::string_view __name__ = "part_reduce";
 // def own_add2(a: Own[P], b: Own[P]) -> Own[P]:
 P own_add2(P&& a, P&& b);
 // def own_acc(a: Own[P], b: P) -> Own[P]:
-P own_acc(P&& a, const P& b);
+P own_acc(P&& a, P& b);
 // def add(a: int32, b: int32) -> int32:
 int32_t add(int32_t a, int32_t b);
 // def bigger(a: P, b: P) -> P:
 P& bigger(P& a, P& b);
 // def add_p(a: P, b: P) -> Own[P]:
-P add_p(const P& a, const P& b);
+P add_p(P& a, P& b);
 // def red_b[T, U: ReferenceType](func: Fn[[U, T], U], a: list[T],
 //                                initial: U) -> U:
 template<typename T, ::tpy::ReferenceType U, typename __F0>

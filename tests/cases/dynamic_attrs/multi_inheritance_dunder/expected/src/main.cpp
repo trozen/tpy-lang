@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     print(c.key)
 //     print(c.helper())
 void main() {
-    Combined c = Combined(::tpy::ordered_map<std::string, std::string>({{"key", "value"}}));
+    Combined c = Combined(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"key", "value"}})));
     std::cout << c.__getattr__("key") << "\n" << ::tpy::check_signals;
     std::cout << c.helper() << "\n" << ::tpy::check_signals;
 }

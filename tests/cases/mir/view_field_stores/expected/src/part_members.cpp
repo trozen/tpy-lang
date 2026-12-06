@@ -12,7 +12,7 @@ namespace tpyapp::part_members {
 //         o.inner = R(mk(k + 1), o.inner.buf)  # tpyc: warning(/this assignment frees the old value of 'o.inner', and 'o.inner.s' may still view it/)
 //     print("member_self", o.inner.s)
 void member_self(int32_t k, bool flag) {
-    Holder o = Holder(::tpyapp::fixtures::R(::tpyapp::fixtures::mk(k), "static"));
+    Holder o = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R(::tpyapp::fixtures::mk(k), "static")));
     if (flag) {
         o.inner = ::tpyapp::fixtures::R(::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1))), o.inner.buf);
     }
@@ -25,7 +25,7 @@ void member_self(int32_t k, bool flag) {
 //     o.inner = R(mk(k + 1), "lit")
 //     print("member_fresh", o.inner.s)
 void member_fresh(int32_t k) {
-    Holder o = Holder(::tpyapp::fixtures::R(::tpyapp::fixtures::mk(k), "static"));
+    Holder o = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R(::tpyapp::fixtures::mk(k), "static")));
     o.inner = ::tpyapp::fixtures::R(::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1))), "lit");
     std::cout << "member_fresh" << " " << o.inner.s << "\n" << ::tpy::check_signals;
 }
@@ -39,7 +39,7 @@ void member_fresh(int32_t k) {
 //         o.inner = R(mk(k + 1), a.buf)  # tpyc: warning(/while borrowed/) warning(/this assignment may overwrite what 'a' refers to in place/) warning(/this assignment frees the old value of 'o.inner', and 'o.inner.s' may still view it/)
 //     print("member_alias", a.s)
 void member_alias(int32_t k, bool flag) {
-    Holder o = Holder(::tpyapp::fixtures::R(::tpyapp::fixtures::mk(k), "static"));
+    Holder o = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R(::tpyapp::fixtures::mk(k), "static")));
     ::tpyapp::fixtures::R& a = o.inner;
     if (flag) {
         o.inner = ::tpyapp::fixtures::R(::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1))), a.buf);
@@ -73,7 +73,7 @@ void fill_inner(Holder& o, std::string_view s) {
 //         s = mk(k + 1)  # tpyc: warning(/this assignment frees the old value of 's', and 'o.inner.s' may still view it/)
 //     print("fill_inner_replaced", o.inner.s)
 void fill_inner_replaced(int32_t k, bool flag) {
-    Holder o = Holder(::tpyapp::fixtures::R("member", "static"));
+    Holder o = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R("member", "static")));
     std::string s = ::tpyapp::fixtures::mk(k);
     ::tpyapp::part_members::fill_inner(o, s);
     if (flag) {
@@ -148,7 +148,7 @@ void shell_temp(int32_t k, bool flag) {
 // # free function: a view member read under a member record of a borrowed parameter (nested key, seeded)
 // def nested_read(o: Holder) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     return o.inner.s
-std::string_view nested_read(const Holder& o) {
+std::string_view nested_read(Holder& o) {
     return o.inner.s;
 }
 
@@ -188,8 +188,8 @@ int32_t member_own_local(Holder&& o, int32_t k) {
 //     print("member_either", a.inner.s, b.inner.s)
 void member_either(int32_t k, bool flag) {
     std::string src = ::tpyapp::fixtures::mk(k);
-    Holder a = Holder(::tpyapp::fixtures::R("a", src));
-    Holder b = Holder(::tpyapp::fixtures::R("b", "static"));
+    Holder a = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R("a", src)));
+    Holder b = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R("b", "static")));
     Holder& x = ((flag) ? (a) : (b));
     x.inner = ::tpyapp::fixtures::R("c", "lit");
     if (flag) {
@@ -215,7 +215,7 @@ void member_either(int32_t k, bool flag) {
 //     print("member_from_call", o.inner.s)
 void member_from_call(int32_t k, bool flag) {
     std::string src = ::tpyapp::fixtures::mk(k);
-    Holder o = Holder(::tpyapp::fixtures::R("member", "static"));
+    Holder o = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R("member", "static")));
     o.inner = ::tpyapp::part_members::make_r(src);
     if (flag) {
         src = ::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1)));
@@ -290,7 +290,7 @@ void main(bool flag) {
     ::tpyapp::part_members::member_self(1, false);
     ::tpyapp::part_members::member_fresh(1);
     ::tpyapp::part_members::member_alias(1, false);
-    Holder hd = Holder(::tpyapp::fixtures::R("member", "static"));
+    Holder hd = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R("member", "static")));
     ::tpyapp::part_members::member_param(hd, "p");
     std::cout << "member_param" << " " << hd.inner.s << "\n" << ::tpy::check_signals;
     ::tpyapp::part_members::fill_inner(hd, "q");
@@ -299,7 +299,7 @@ void main(bool flag) {
     if (flag) {
         ::tpyapp::part_members::member_param_local(hd, 1);
     }
-    std::cout << "member_own_local" << " " << ::tpyapp::part_members::member_own_local(Holder(::tpyapp::fixtures::R("own", "static")), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "member_own_local" << " " << ::tpyapp::part_members::member_own_local(Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::R("own", "static"))), 1) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_members::member_either(1, false);
     ::tpyapp::part_members::member_from_call(1, false);
     ::tpyapp::part_members::copy_either(1, false);
@@ -311,7 +311,7 @@ void main(bool flag) {
     ::tpyapp::part_members::kid_temp(1, false);
     std::cout << "fixed_base" << " " << ::tpyapp::part_members::fixed_base() << "\n" << ::tpy::check_signals;
     ::tpyapp::part_members::shell_temp(1, false);
-    ::tpyapp::part_members::element_view_replaced(::tpy::as_mut_lvalue(Items({::tpyapp::fixtures::mk(1)}, "static")), 2, false);
+    ::tpyapp::part_members::element_view_replaced(::tpy::as_mut_lvalue(Items(::tpy::as_mut_lvalue(std::vector<std::string>{::tpyapp::fixtures::mk(1)}), "static")), 2, false);
 }
 
 // # MIR over whole members holding a view: replaced, reseated through a borrowed parameter, built

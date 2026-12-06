@@ -24,7 +24,7 @@ inline constexpr std::string_view __name__ = "fixtures";
 // def clear(h: H) -> None:  # tpyc: mir(covered) mir_summary(known)
 void clear(H& h);
 // def read(h: H) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t read(const H& h);
+int32_t read(H& h);
 // def mutate(h: T, flag: bool) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t mutate(T& h, bool flag);
 
@@ -56,7 +56,7 @@ struct H {
 
     // def __init__(self, p: P | None, n: int32) -> None:  # tpyc: mir(covered)
     H() = default;
-    explicit H(const P* p, int32_t n);
+    explicit H(P* p, int32_t n);
 
     // def reset(self) -> None:  # tpyc: mir(covered) mir_summary(known)
     void reset();
@@ -109,7 +109,7 @@ struct Pair {
 
     // def __init__(self, t: tuple[int32, P]) -> None:  # tpyc: mir(uncovered /unsupported container element/)
     Pair() = default;
-    explicit Pair(const std::tuple<int32_t, const P*>& t);
+    explicit Pair(const std::tuple<int32_t, P*>& t);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Pair";
 };
 
@@ -125,7 +125,7 @@ struct Ro {
 
     // def __init__(self, p: P | None) -> None:  # tpyc: mir(covered)
     Ro() = default;
-    explicit Ro(const P* p);
+    explicit Ro(P* p);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Ro";
 };
 
@@ -161,7 +161,7 @@ struct HL {
 
     // def __init__(self, p: P | None, q: P, s: str) -> None:
     HL() = default;
-    explicit HL(const P* p, const P& q, std::string_view s);
+    explicit HL(P* p, P& q, std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.HL";
 };
 
@@ -232,7 +232,7 @@ inline void P::bump() {
 // def __init__(self, p: P | None, n: int32) -> None:  # tpyc: mir(covered)
 //     self.p = p  # tpyc: warning(/copies P \| None into field/)
 //     self.n = n
-inline H::H(const P* p, int32_t n)
+inline H::H(P* p, int32_t n)
     : p(::tpy::ptr_to_optional(p)),
       n(n) {}
 
@@ -275,12 +275,12 @@ inline Built::Built(int32_t x) : p(P(x)) {}
 // # kept refusal: a tuple parameter copied into a tuple field holding a record
 // def __init__(self, t: tuple[int32, P]) -> None:  # tpyc: mir(uncovered /unsupported container element/)
 //     self.t = t  # tpyc: warning(/copies P into field \(tuple element 1\)/)
-inline Pair::Pair(const std::tuple<int32_t, const P*>& t) : t(std::tuple<int32_t, P>{std::get<0>(t), (*std::get<1>(t))}) {}
+inline Pair::Pair(const std::tuple<int32_t, P*>& t) : t(std::tuple<int32_t, P>{std::get<0>(t), (*std::get<1>(t))}) {}
 
 // # constructor: a readonly Optional record field (a store to it is a sema error)
 // def __init__(self, p: P | None) -> None:  # tpyc: mir(covered)
 //     self.p = p  # tpyc: warning(/copies P \| None into field/)
-inline Ro::Ro(const P* p) : p(::tpy::ptr_to_optional(p)) {}
+inline Ro::Ro(P* p) : p(::tpy::ptr_to_optional(p)) {}
 
 // # constructor: an Optional of a scalar, its payload stored inline
 // def __init__(self, k: int32 | None) -> None:  # tpyc: mir(covered)
@@ -291,7 +291,7 @@ inline Num::Num(std::optional<int32_t> k) : k(k) {}
 //     self.p = p  # tpyc: warning(/copies P \| None into field/)
 //     self.q = q  # tpyc: warning(/copies P into field/)
 //     self.s = s
-inline HL::HL(const P* p, const P& q, std::string_view s)
+inline HL::HL(P* p, P& q, std::string_view s)
     : p(::tpy::ptr_to_optional(p)),
       q(q),
       s(s) {}

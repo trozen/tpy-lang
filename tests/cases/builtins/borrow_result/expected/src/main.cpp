@@ -12,7 +12,7 @@ P* GM{};
 
 // def key_of(p: P) -> int:
 //     return p.v
-::tpy::BigInt key_of(const P& p) {
+::tpy::BigInt key_of(P& p) {
     return p.v;
 }
 
@@ -255,7 +255,7 @@ void comp_fn() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& p = *__beg_2;
+            auto&& p = *__beg_2;
             __result.push_back(p.v);
         }
         std::move(__result);
@@ -266,7 +266,7 @@ void comp_fn() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& p = *__beg_3;
+            auto&& p = *__beg_3;
             __result.push_back(p.v);
         }
         std::move(__result);
@@ -375,7 +375,7 @@ void unproven_fn() {
 void rows_fn() {
     std::vector<::tpy::BigInt> r1 = {1, 2, 3};
     std::vector<::tpy::BigInt> r2 = {4, 5};
-    std::vector<::tpy::BigInt>& longest = ::tpy::assert_lent(::tpy::max_key(r1, r2, [](const std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }));
+    std::vector<::tpy::BigInt>& longest = ::tpy::assert_lent(::tpy::max_key(r1, r2, [](std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }));
     longest.push_back(9);
     std::cout << "rows" << " " << ::tpy::ListPrinter(r1) << " " << ::tpy::ListPrinter(r2) << "\n" << ::tpy::check_signals;
 }
@@ -394,7 +394,7 @@ void consumers_fn() {
     std::cout << "consumers" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, key_of)) << " " << std::string(::tpy::__str__(::tpy::assert_lent(::tpy::max_key(a, b, key_of)))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> r1 = {1, 2, 3};
     std::vector<::tpy::BigInt> r2 = {4, 5};
-    std::cout << "consumers len" << " " << ::tpy::__len__(::tpy::assert_lent(::tpy::max_key(r1, r2, [](const std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }))) << "\n" << ::tpy::check_signals;
+    std::cout << "consumers len" << " " << ::tpy::__len__(::tpy::assert_lent(::tpy::max_key(r1, r2, [](std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }))) << "\n" << ::tpy::check_signals;
 }
 
 // # value types are untouched
@@ -620,7 +620,7 @@ void params_fn() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(p.v);
         }
         std::move(__result);

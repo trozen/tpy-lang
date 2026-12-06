@@ -17,7 +17,7 @@ std::vector<H> make_hs() {
 
 // def make_h_set() -> Own[set[H]]:
 //     out: set[H] = set()
-//     out.add(H(3))  # the set's own copy of the element (BUGS.md#ordered-set-map-key-stored-twice)
+//     out.add(H(3))  # moved in: the set stores each element once
 //     return out
 ::tpy::ordered_set<H> make_h_set() {
     ::tpy::ordered_set<H> out = ::tpy::ordered_set<H>();
@@ -198,8 +198,7 @@ int32_t bump(int32_t k, Item&& x) {
 //     print("append only", append_only(ll), ll)  # tpyc: warning(/copies list\[int32\] elements/)
 //     print("bump only", bump_only(items), items[0].value)  # tpyc: warning(/copies Item elements/)
 //     print("closure write", closure_write(ll), ll)  # tpyc: warning(/copies list\[int32\] elements/)
-//     # set() and extend move in what they are handed; the one copy per element
-//     # left is the set's own (BUGS.md#ordered-set-map-key-stored-twice).
+//     # set() and extend move in what they are handed, so no copy runs.
 //     print("set of list")
 //     hs = set(make_hs())  # tpyc: ok
 //     print("set of gen")

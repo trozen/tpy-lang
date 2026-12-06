@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     def get_value() -> int32:
 //         return cfg.value
 //     return get_value
-std::function<int32_t()> make_getter(const Config& cfg) {
+std::function<int32_t()> make_getter(Config& cfg) {
     auto get_value = [&cfg]() -> int32_t {
         return cfg.value;
     };

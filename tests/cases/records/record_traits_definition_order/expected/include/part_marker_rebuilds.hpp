@@ -72,15 +72,15 @@ inline constexpr std::string_view __name__ = "part_marker_rebuilds";
 // def read_later(g: DynGetter, x: Later) -> int32:
 int32_t read_later(DynGetter& g, Later& x);
 // def total(xs: list[M[ImpInt]], p: M[ImpPair]) -> int32:
-int32_t total(const std::vector<int32_t>& xs, const std::tuple<const ::tpyapp::part_shape::Item*, int32_t>& p);
+int32_t total(std::vector<int32_t>& xs, const std::tuple<::tpyapp::part_shape::Item*, int32_t>& p);
 // def clone(c: Closed) -> Own[Closed]:
-Closed clone(const Closed& c);
+Closed clone(Closed& c);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<int32_t, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<int32_t, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -112,7 +112,7 @@ struct Node {
     explicit Node(int32_t x);
 
     // def plus(self, other: M[Self]) -> int32:  # tpyc: ok
-    int32_t plus(const Node& other) const;
+    int32_t plus(Node& other);
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Node";
 };
 
@@ -129,7 +129,7 @@ struct Base {
 
     // def __init__(self, x: T) -> None:
     Base() = default;
-    explicit Base(::tpy::param_val_or_cref_t<T> x);
+    explicit Base(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Base";
 };
 
@@ -145,7 +145,7 @@ struct Leaf {
     Leaf() = default;
 
     // def f(self) -> int32:
-    int32_t f() const;
+    int32_t f();
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.Leaf";
 };
 
@@ -220,7 +220,7 @@ struct ListSink {
     ListSink() = default;
 
     // def put(self, xs: list[int32]) -> int32:
-    int32_t put(const std::vector<int32_t>& xs) const;
+    int32_t put(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.ListSink";
 };
 
@@ -251,7 +251,7 @@ struct LaterGetter {
     LaterGetter() = default;
 
     // def get(self, x: Later) -> int32:
-    int32_t get(const Later& x) const;
+    int32_t get(Later& x);
     static constexpr std::string_view __tpy_class_name__ = "part_marker_rebuilds.LaterGetter";
 };
 
@@ -381,13 +381,13 @@ inline Node::Node(int32_t x) : x(x) {}
 // # `Self` substituted under the alias while Node is registered.
 // def plus(self, other: M[Self]) -> int32:  # tpyc: ok
 //     return self.x
-inline int32_t Node::plus(const Node& other) const {
+inline int32_t Node::plus(Node& other) {
     return this->x;
 }
 
 // def f(self) -> int32:
 //     return 3
-inline int32_t Leaf::f() const {
+inline int32_t Leaf::f() {
     return 3;
 }
 
@@ -405,7 +405,7 @@ inline Add::Add() : children(std::vector<Expr>{}) {}
 
 // def put(self, xs: list[int32]) -> int32:
 //     return len(xs)
-inline int32_t ListSink::put(const std::vector<int32_t>& xs) const {
+inline int32_t ListSink::put(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -415,7 +415,7 @@ inline Later::Later(int32_t n) : n(n) {}
 
 // def get(self, x: Later) -> int32:
 //     return x.n
-inline int32_t LaterGetter::get(const Later& x) const {
+inline int32_t LaterGetter::get(Later& x) {
     return x.n;
 }
 
@@ -428,7 +428,7 @@ inline Tok::Tok() : n(1) {}
 //     # would share it): the warning names that copy.
 //     self.x = x  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Base<T>::Base(::tpy::param_val_or_cref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+inline Base<T>::Base(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_marker_rebuilds

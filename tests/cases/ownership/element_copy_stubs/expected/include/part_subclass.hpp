@@ -67,10 +67,10 @@ struct LA : std::vector<A> {
     explicit LA(std::vector<A> __base) : std::vector<A>(std::move(__base)) {}
 
     // def dup(self) -> Own[list[A]]:
-    std::vector<A> dup() const;
+    std::vector<A> dup();
 
     // def dup_base(self) -> Own[list[A]]:
-    std::vector<A> dup_base() const;
+    std::vector<A> dup_base();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<A>>(os, "LA", *this);
@@ -182,15 +182,15 @@ inline bool A::__eq__(const A& o) const {
 // def dup(self) -> Own[list[A]]:
 //     # base-part call: the receiver is `self`
 //     return super().copy()  # tpyc: ok
-inline std::vector<A> LA::dup() const {
-    return ::tpy::list_copy(static_cast<const std::vector<A>&>((*this)));
+inline std::vector<A> LA::dup() {
+    return ::tpy::list_copy(static_cast<std::vector<A>&>((*this)));
 }
 
 // def dup_base(self) -> Own[list[A]]:
 //     # base-part call through the base class: the receiver is `self`
 //     return list.copy(self)  # tpyc: ok
-inline std::vector<A> LA::dup_base() const {
-    return ::tpy::list_copy(static_cast<const std::vector<A>&>((*this)));
+inline std::vector<A> LA::dup_base() {
+    return ::tpy::list_copy(static_cast<std::vector<A>&>((*this)));
 }
 void __tpy_init();
 } // namespace tpyapp::part_subclass

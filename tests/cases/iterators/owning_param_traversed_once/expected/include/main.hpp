@@ -97,7 +97,7 @@ template<::tpystd::typing::Iterable<std::tuple<R, int32_t>> T_it>
 int32_t tuple_steps(T_it&& it);
 // def count(b: Sizes[Own[R]]) -> int32:
 template<Sizes<R> T_b>
-int32_t count(const T_b& b);
+int32_t count(T_b&& b);
 // def main() -> None:
 void main();
 
@@ -159,10 +159,10 @@ struct Quiet {
     Quiet() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, et, ev, tb) -> bool:
-    bool __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    bool __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Quiet";
 };
 
@@ -395,12 +395,12 @@ inline Acc::Acc() : rows(std::vector<R>{}) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Quiet::__enter__() const {
+inline void Quiet::__enter__() {
 }
 
 // def __exit__(self, et, ev, tb) -> bool:
 //     return True
-inline bool Quiet::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline bool Quiet::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     return true;
 }
 
@@ -527,14 +527,14 @@ int32_t twice(T_it&& it) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r = *__beg_0;
+        auto&& r = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, r.n);
     }
     auto& __obj_1 = xs;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& r = *__beg_1;
+        auto&& r = *__beg_1;
         n = ::tpy::add_check<int32_t>(n, r.n);
     }
     return n;
@@ -823,7 +823,7 @@ int32_t tuple_steps(T_it&& it) {
 // def count(b: Sizes[Own[R]]) -> int32:
 //     return b.size()  # tpyc: ok
 template<Sizes<R> T_b>
-int32_t count(const T_b& b) {
+int32_t count(T_b&& b) {
     return b.size();
 }
 

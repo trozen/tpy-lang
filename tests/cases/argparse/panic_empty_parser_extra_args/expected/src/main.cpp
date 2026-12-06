@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     p.parse_args(["unexpected"])
 //     return 0
 int32_t main() {
-    ::tpyapp::main::__tpy_builder_argparse_parse_1({"unexpected"});
+    ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"unexpected"}));
     return 0;
 }
 
@@ -20,7 +20,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // p.parse_args(["unexpected"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::string_view __tpy_argparse_usage = "usage: prog [-h]";
     int32_t __tpy_argparse_h = 0;
     while ((__tpy_argparse_h < ::tpy::__len__(argv))) {

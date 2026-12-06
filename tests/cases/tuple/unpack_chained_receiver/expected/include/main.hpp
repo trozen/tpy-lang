@@ -34,11 +34,11 @@ void ref_getitem_hop(Store& s);
 // def ref_property_hop(o: Owner) -> None:
 void ref_property_hop(Owner& o);
 // def pack_read(*hs: Holder) -> None:
-void pack_read(::tpy::varargs<const Holder> hs);
+void pack_read(::tpy::varargs<Holder> hs);
 // def pack_bump(*hs: Holder) -> None:
 void pack_bump(::tpy::varargs<Holder> hs);
 // def pack_direct(*hs: Holder) -> None:
-void pack_direct(::tpy::varargs<const Holder> hs);
+void pack_direct(::tpy::varargs<Holder> hs);
 // def pack_direct_bump(*hs: Holder) -> None:
 void pack_direct_bump(::tpy::varargs<Holder> hs);
 // def ptr_root_bump(p: Ptr[Grid]) -> None:
@@ -52,7 +52,7 @@ void ptr_ro_loop(const Grid* p);
 // def ro_field_loop(g: readonly[Grid]) -> None:
 void ro_field_loop(const Grid& g);
 // def value_elements(hs: list[Holder]) -> None:
-void value_elements(const std::vector<Holder>& hs);
+void value_elements(std::vector<Holder>& hs);
 // def main() -> None:
 void main();
 

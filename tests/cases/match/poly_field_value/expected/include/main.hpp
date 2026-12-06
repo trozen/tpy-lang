@@ -32,7 +32,7 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(p: Pet) -> str:
-std::string describe(const Pet& p);
+std::string describe(Pet& p);
 // def main() -> None:
 void main();
 

@@ -382,7 +382,7 @@ void pointers() {
     ::tpyapp::main::show("optional record", g2);
     ::tpy::Union<::tpyapp::main::R, ::std::int32_t> __slot_3 = ::tpyapp::main::pick(2);
     ::tpy::Union<R*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::R*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_3);
-    auto g3 = ::tpyapp::main::gen_text(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::R*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u));
+    auto g3 = ::tpyapp::main::gen_text(auto(u));
     if (std::holds_alternative<R*>(u)) {
         auto& __u = *std::get<R*>(u);
         __u.n = 8;
@@ -451,7 +451,7 @@ void plain_views() {
 // def plain_pack(*args: int32) -> None:
 //     # *args pack at a plain call.
 //     print("plain args", plain_len(args))  # tpyc: ok
-void plain_pack(::tpy::varargs<const int32_t> args) {
+void plain_pack(::tpy::varargs<int32_t> args) {
     std::cout << "plain args" << " " << ::tpyapp::main::plain_len(auto(args)) << "\n" << ::tpy::check_signals;
 }
 
@@ -695,7 +695,7 @@ __gen_relay relay() {
         __sub_7 = nullptr;
         std::cout << "async optional record" << " " << __await_lift_7 << "\n" << ::tpy::check_signals;
         u.emplace(::tpyapp::main::pick(2));
-        c7 = ::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_text(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::R*, const ::std::int32_t*>, ::tpy::uc::ref_all>((*u))));
+        c7 = ::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_text(::tpy::union_convert<::tpy::Union<::tpyapp::main::R*, ::std::int32_t*>, ::tpy::uc::ref_all>((*u))));
         if (std::holds_alternative<R>((*u))) {
             auto& __u = std::get<R>((*u));
             __u.n = 8;
@@ -835,8 +835,8 @@ void main() {
     ::tpyapp::main::optional_view("abc");
     ::tpyapp::main::aliases();
     ::tpyapp::main::plain_views();
-    std::array<const int32_t, 3> __tmp_1{1, 2, 3};
-    ::tpyapp::main::plain_pack(::tpy::varargs<const int32_t>(__tmp_1));
+    std::array<int32_t, 3> __tmp_1{1, 2, 3};
+    ::tpyapp::main::plain_pack(::tpy::varargs<int32_t>(__tmp_1));
     auto __tmp_2 = ::tpyapp::main::relay();
     ::tpyapp::main::show("relay", __tmp_2);
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::coros()));

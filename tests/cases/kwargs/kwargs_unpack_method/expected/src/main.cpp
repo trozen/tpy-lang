@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     c.connect(host="localhost", port=int32(8080))
 void main() {
     Client c = Client("MyClient");
-    c.connect(Options("localhost", 8080));
+    c.connect(::tpy::as_mut_lvalue(Options("localhost", 8080)));
 }
 
 // main()

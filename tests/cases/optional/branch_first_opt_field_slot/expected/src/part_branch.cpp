@@ -6,7 +6,7 @@ namespace tpyapp::part_branch {
 
 // def show(x: A | None) -> int32:
 //     return -1 if x is None else x.n
-int32_t show(const A* x) {
+int32_t show(A* x) {
     return (((x == nullptr)) ? (-1) : (x->n));
 }
 

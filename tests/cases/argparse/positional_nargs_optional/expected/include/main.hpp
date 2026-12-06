@@ -24,11 +24,11 @@ int32_t main();
 // a1 = parser.parse_args([])
 void __tpy_builder_argparse_help_1();
 // a1 = parser.parse_args([])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv);
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv);
 // a2 = parser2.parse_args(["alice"])
 void __tpy_builder_argparse_help_2();
 // a2 = parser2.parse_args(["alice"])
-__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(const std::vector<std::string>& argv);
+__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::string>& argv);
 
 // a1 = parser.parse_args([])
 struct __tpy_builder_argparse_args_1 {

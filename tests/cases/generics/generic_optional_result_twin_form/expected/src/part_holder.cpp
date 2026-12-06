@@ -165,7 +165,7 @@ void field() {
     std::optional<bool> fb = bb._v;
     bb._v = std::nullopt;
     std::cout << "field b" << " " << ::tpy::print_optional_val(fb) << " " << ::tpy::print_optional_val(bb._v) << "\n" << ::tpy::check_signals;
-    Box<::tpyapp::fixtures::C> bc = Box<::tpyapp::fixtures::C>(::tpyapp::fixtures::C(1));
+    Box<::tpyapp::fixtures::C> bc = Box<::tpyapp::fixtures::C>(::tpy::as_mut_lvalue(::tpyapp::fixtures::C(1)));
     ::tpyapp::fixtures::C* fc = ::tpy::optional_to_ptr(bc._v);
     if ((fc != nullptr)) {
         fc->n = 7;

@@ -28,7 +28,7 @@ struct __coro_arun;
 struct __gen_gen;
 
 // def ns(ps: list[P]) -> Own[list[int32]]:
-std::vector<int32_t> ns(const std::vector<P>& ps);
+std::vector<int32_t> ns(std::vector<P>& ps);
 // def bump(p: P) -> None:
 void bump(P& p);
 // def bumped(p: P) -> int32:
@@ -64,7 +64,7 @@ void alias_writes(std::vector<P>& ps, bool k);
 // def union_capture(us: list[P | R]) -> None:
 void union_capture(std::vector<::tpy::Union<P, R>>& us);
 // def uns(us: list[P | R]) -> Own[list[int32]]:
-std::vector<int32_t> uns(const std::vector<::tpy::Union<P, R>>& us);
+std::vector<int32_t> uns(std::vector<::tpy::Union<P, R>>& us);
 // def tuple_alias(ps: list[P]) -> None:
 void tuple_alias(std::vector<P>& ps);
 // def list_comp(ps: list[P]) -> Own[list[int32]]:
@@ -76,7 +76,7 @@ std::vector<int32_t> list_comp(std::vector<P>& ps);
 // def two_clause(rows: list[list[P]]) -> Own[list[int32]]:
 std::vector<int32_t> two_clause(std::vector<std::vector<P>>& rows);
 // def comp_zip(ps: list[P], qs: list[P]) -> Own[list[int32]]:
-std::vector<int32_t> comp_zip(std::vector<P>& ps, const std::vector<P>& qs);
+std::vector<int32_t> comp_zip(std::vector<P>& ps, std::vector<P>& qs);
 // def varargs(*ps: P) -> None:
 void varargs(::tpy::varargs<P> ps);
 // def array(ps: Array[P, 2]) -> None:
@@ -88,7 +88,7 @@ void dict_items(::tpy::ordered_map<std::string, P>& d);
 // def tuple_target(pairs: list[tuple[P, P]]) -> None:
 void tuple_target(std::vector<std::tuple<P, P>>& pairs);
 // def zip_slot(ps: list[P], qs: list[P]) -> None:
-void zip_slot(std::vector<P>& ps, const std::vector<P>& qs);
+void zip_slot(std::vector<P>& ps, std::vector<P>& qs);
 // def enumerated(ps: list[P]) -> None:
 void enumerated(std::vector<P>& ps);
 // def reversed_src(ps: list[P]) -> None:
@@ -102,7 +102,7 @@ int32_t genexpr_in_loop(std::vector<std::vector<P>>& rows);
 // def enumerate_in_loop(rows: list[list[P]]) -> None:
 void enumerate_in_loop(std::vector<std::vector<P>>& rows);
 // def other_method(w: Poker, ps: list[P]) -> None:
-void other_method(const Poker& w, std::vector<P>& ps);
+void other_method(Poker& w, std::vector<P>& ps);
 // def deep_above(ps: list[P]) -> None:
 void deep_above(std::vector<P>& ps);
 // def deep_below(ps: list[P]) -> None:
@@ -124,13 +124,13 @@ void outer_alias_nested(std::vector<std::vector<P>>& rows);
 // def local_source() -> Own[list[int32]]:
 std::vector<int32_t> local_source();
 // def comp_shadow(n: P, ms: list[P]) -> Own[list[int32]]:
-std::vector<int32_t> comp_shadow(const P& n, std::vector<P>& ms);
+std::vector<int32_t> comp_shadow(P& n, std::vector<P>& ms);
 // def comp_shadow_alias(a: P, qs: list[P]) -> None:
-void comp_shadow_alias(P& a, const std::vector<P>& qs);
+void comp_shadow_alias(P& a, std::vector<P>& qs);
 // def loop_shadow_alias(ps: list[P], qs: list[P]) -> None:
-void loop_shadow_alias(std::vector<P>& ps, const std::vector<P>& qs);
+void loop_shadow_alias(std::vector<P>& ps, std::vector<P>& qs);
 // def reused_loop_name(ros: list[H], others: list[H], m: H) -> int32:
-int32_t reused_loop_name(std::vector<H>& ros, const std::vector<H>& others, H& m);
+int32_t reused_loop_name(std::vector<H>& ros, std::vector<H>& others, H& m);
 // def join_loop_name(c: bool, ros: list[H], others: list[H], m: H) -> None:
 void join_loop_name(bool c, std::vector<H>& ros, std::vector<H>& others, H& m);
 // def raise_if(k: int32) -> None:
@@ -138,13 +138,13 @@ void raise_if(int32_t k);
 // def try_rebound(k: int32, ros: list[H], others: list[H], m: H) -> None:
 void try_rebound(int32_t k, std::vector<H>& ros, std::vector<H>& others, H& m);
 // def read_only(ps: list[P]) -> int32:
-int32_t read_only(const std::vector<P>& ps);
+int32_t read_only(std::vector<P>& ps);
 // def const_receiver(ps: list[P]) -> int32:
-int32_t const_receiver(const std::vector<P>& ps);
+int32_t const_receiver(std::vector<P>& ps);
 // def const_alias_receiver(ps: list[P]) -> int32:
-int32_t const_alias_receiver(const std::vector<P>& ps);
+int32_t const_alias_receiver(std::vector<P>& ps);
 // def const_nested_receiver(ps: list[P]) -> int32:
-int32_t const_nested_receiver(const std::vector<P>& ps);
+int32_t const_nested_receiver(std::vector<P>& ps);
 // def auto_readonly_alias(qs: list[Q]) -> None:
 void auto_readonly_alias(std::vector<Q>& qs);
 // def closure_rebound_capture(ps: list[P]) -> None:
@@ -158,9 +158,9 @@ int32_t aug_nonlocal_value();
 // def aug_nonlocal_iadd(xs: list[IAcc]) -> None:
 void aug_nonlocal_iadd(std::vector<IAcc>& xs);
 // def aug_iadd_zip(xs: list[IAcc], ks: list[int32]) -> None:
-void aug_iadd_zip(std::vector<IAcc>& xs, const std::vector<int32_t>& ks);
+void aug_iadd_zip(std::vector<IAcc>& xs, std::vector<int32_t>& ks);
 // def rebind_zip(vs: list[Acc], ks: list[int32]) -> None:
-void rebind_zip(std::vector<Acc>& vs, const std::vector<int32_t>& ks);
+void rebind_zip(std::vector<Acc>& vs, std::vector<int32_t>& ks);
 // def via_below(p: P) -> None:
 void via_below(P& p);
 // def bump_below(p: P) -> None:
@@ -184,7 +184,7 @@ struct P {
     int32_t inc_get();
 
     // def peek(self) -> int32:
-    int32_t peek() const;
+    int32_t peek();
     static constexpr std::string_view __tpy_class_name__ = "__main__.P";
 };
 
@@ -199,7 +199,7 @@ struct Poker {
     Poker() = default;
 
     // def poke(self, p: P) -> None:
-    void poke(P& p) const;
+    void poke(P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Poker";
 };
 
@@ -253,7 +253,7 @@ struct W {
     W() = default;
 
     // def run(self, ps: list[P]) -> None:
-    void run(std::vector<P>& ps) const;
+    void run(std::vector<P>& ps);
 
     // @staticmethod
     // def srun(ps: list[P]) -> None:
@@ -291,7 +291,7 @@ struct Cm {
     Cm& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -465,13 +465,13 @@ inline int32_t P::inc_get() {
 
 // def peek(self) -> int32:
 //     return self.n
-inline int32_t P::peek() const {
+inline int32_t P::peek() {
     return this->n;
 }
 
 // def poke(self, p: P) -> None:
 //     p.n += 10
-inline void Poker::poke(P& p) const {
+inline void Poker::poke(P& p) {
     p.n = ::tpy::add_check<int32_t>(p.n, 10);
 }
 
@@ -501,7 +501,7 @@ inline const std::vector<int32_t>& Q::items() const {
 // def run(self, ps: list[P]) -> None:
 //     for p in ps:
 //         bump(p)  # tpyc: ok
-inline void W::run(std::vector<P>& ps) const {
+inline void W::run(std::vector<P>& ps) {
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -550,7 +550,7 @@ inline Cm& Cm::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("with: exit")
-inline void Cm::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Cm::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "with: exit" << "\n" << ::tpy::check_signals;
 }
 

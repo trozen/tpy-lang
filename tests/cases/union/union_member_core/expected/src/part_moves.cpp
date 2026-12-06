@@ -4,34 +4,6 @@
 namespace tpyapp::part_moves {
 
 
-// # narrowed: a narrowed member of a const union parameter is lent to a
-// # pointer-variant parameter by its alias's address (`&(__u)`)
-// def ptr_union(x: Base | V) -> str:
-//     if isinstance(x, Base):
-//         return "base"
-//     return x.s
-std::string ptr_union(::tpy::Union<const Base*, const V*> x) {
-    if (std::holds_alternative<const Base*>(x)) {
-        auto& __x = *std::get<const Base*>(x);
-        return "base";
-    }
-    auto& __x = *std::get<const V*>(x);
-    return __x.s;
-}
-
-// def lend_narrowed(u: V | str) -> str:
-//     if isinstance(u, V):
-//         return ptr_union(u)  # tpyc: ok
-//     return "none"
-std::string lend_narrowed(const ::tpy::Union<V, std::string>& u) {
-    if (std::holds_alternative<V>(u)) {
-        const auto& __u = std::get<V>(u);
-        return ::tpyapp::part_moves::ptr_union(::tpy::Union<const Base*, const V*>{&(__u)});
-    }
-    const auto& __u = std::get<std::string>(u);
-    return "none";
-}
-
 // # narrowed: a nested def returning a captured local's narrowed member
 // # copies it -- the alias is a reference no `return` moves -- so the
 // # enclosing local reads the same value on a second call and after
@@ -334,15 +306,14 @@ std::tuple<A, int32_t> rec_copied_twin(int32_t k) {
 // def show(tag: str, u: A | int32, n: int32) -> None:
 //     if isinstance(u, A):
 //         print(tag, len(u.xs), n)
-void show(std::string_view tag, ::tpy::Union<const A*, const int32_t*> u, int32_t n) {
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+void show(std::string_view tag, ::tpy::Union<A*, int32_t*> u, int32_t n) {
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         std::cout << tag << " " << ::tpy::__len__(__u.xs) << " " << n << "\n" << ::tpy::check_signals;
     }
 }
 
 // def main() -> None:
-//     print("moves-narrowed", lend_narrowed(V("v")))
 //     captured_narrowed(3)
 //     nf = narrowed_finally(4)
 //     if isinstance(nf, V):
@@ -382,7 +353,6 @@ void show(std::string_view tag, ::tpy::Union<const A*, const int32_t*> u, int32_
 //     t = h.t
 //     print("moves-relocate", t[0].n)
 void main() {
-    std::cout << "moves-narrowed" << " " << ::tpyapp::part_moves::lend_narrowed(::tpy::Union<V, std::string>(V("v"))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_moves::captured_narrowed(3);
     ::tpy::Union<V, int32_t> nf = ::tpyapp::part_moves::narrowed_finally(4);
     if (std::holds_alternative<V>(nf)) {
@@ -415,7 +385,7 @@ void main() {
     auto __tup_3 = ::tpyapp::part_moves::rec_closure(3);
     ::tpy::Union<A*, int32_t*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(std::get<0>(__tup_3));
     int32_t n = std::get<1>(__tup_3);
-    ::tpyapp::part_moves::show("moves-closure", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_moves::A*, const ::std::int32_t*>, ::tpy::uc::pass_all>(c), n);
+    ::tpyapp::part_moves::show("moves-closure", c, n);
     auto __tup_4 = ::tpyapp::part_moves::rec_closure_twin(3);
     auto&& c2 = std::move(std::get<0>(__tup_4));
     int32_t n2 = std::get<1>(__tup_4);
@@ -427,7 +397,7 @@ void main() {
     auto __tup_6 = ::tpyapp::part_moves::rec_copied(8);
     ::tpy::Union<A*, int32_t*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::part_moves::A*, ::std::int32_t*>, ::tpy::uc::ref_all>(std::get<0>(__tup_6));
     int32_t pk = std::get<1>(__tup_6);
-    ::tpyapp::part_moves::show("moves-copy", ::tpy::union_convert<::tpy::Union<const ::tpyapp::part_moves::A*, const ::std::int32_t*>, ::tpy::uc::pass_all>(p), pk);
+    ::tpyapp::part_moves::show("moves-copy", p, pk);
     auto __tup_7 = ::tpyapp::part_moves::rec_copied_twin(8);
     auto&& p2 = std::move(std::get<0>(__tup_7));
     int32_t pk2 = std::get<1>(__tup_7);

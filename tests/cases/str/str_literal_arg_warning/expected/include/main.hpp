@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def one(x: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_x>
-std::string one(const T_x& x);
+std::string one(T_x&& x);
 // def shapes() -> None:
 void shapes();
 // def main() -> None:
@@ -23,7 +23,7 @@ void main();
 // def one(x: Stringable) -> str:
 //     return str(x)
 template<::tpystd::tpy::Stringable T_x>
-std::string one(const T_x& x) {
+std::string one(T_x&& x) {
     return std::string(::tpy::__str__(x));
 }
 

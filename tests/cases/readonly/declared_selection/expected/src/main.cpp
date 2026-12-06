@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     # Gauge.read is undeclared: Reader is no match, Tagged runs.
 //     print("imported", select(g, 3))  # tpyc: ok
 //     print("imported bound", select_bound(g, 3))  # tpyc: ok
-void run(const ::tpyapp::provider::Gauge& g) {
+void run(::tpyapp::provider::Gauge& g) {
     std::cout << "imported" << " " << ::tpyapp::main::select__Tagged__float(g, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
     std::cout << "imported bound" << " " << ::tpyapp::main::select_bound__Tagged__float(g, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
 }
@@ -32,9 +32,9 @@ void run(const ::tpyapp::provider::Gauge& g) {
 void main() {
     ::tpyapp::provider::Gauge g = ::tpyapp::provider::Gauge(3);
     ::tpyapp::main::run(g);
-    std::cout << "local" << " " << ::tpyapp::main::select__Tagged__float(LocalGauge(4), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "local bound" << " " << ::tpyapp::main::select_bound__Tagged__float(LocalGauge(4), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "declared" << " " << ::tpyapp::main::select__Reader__int32(::tpyapp::provider::Sealed(5), 3) << "\n" << ::tpy::check_signals;
+    std::cout << "local" << " " << ::tpyapp::main::select__Tagged__float(::tpy::as_mut_lvalue(LocalGauge(4)), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "local bound" << " " << ::tpyapp::main::select_bound__Tagged__float(::tpy::as_mut_lvalue(LocalGauge(4)), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "declared" << " " << ::tpyapp::main::select__Reader__int32(::tpy::as_mut_lvalue(::tpyapp::provider::Sealed(5)), 3) << "\n" << ::tpy::check_signals;
     std::cout << "declared bound" << " " << ::tpyapp::main::select_bound__T__int32<::tpyapp::provider::Sealed>(::tpy::as_mut_lvalue(::tpyapp::provider::Sealed(5)), 3) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_nested::main();
     ::tpyapp::part_callback::main();

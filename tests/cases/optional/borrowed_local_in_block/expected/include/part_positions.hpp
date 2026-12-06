@@ -60,10 +60,10 @@ struct Cm {
     Cm() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Cm";
 };
 
@@ -103,13 +103,13 @@ struct __gen_in_generator : public ::tpy::next_iter_mixin<__gen_in_generator, ::
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Cm::__enter__() const {
+inline ::tpy::BigInt Cm::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cm::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::part_positions

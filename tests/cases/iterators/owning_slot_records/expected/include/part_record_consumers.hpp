@@ -148,10 +148,10 @@ struct NamedSteps : Steps {
     using Steps::Steps;
 
     // def begin(self) -> int32:
-    int32_t begin() const;
+    int32_t begin();
 
     // def end(self) -> int32:
-    int32_t end() const;
+    int32_t end();
     static constexpr std::string_view __tpy_class_name__ = "part_record_consumers.NamedSteps";
 };
 
@@ -227,13 +227,13 @@ inline std::expected<::tpyapp::part_records::R, ::tpy::StopIteration> Walk::__ne
 // # range: a consumer still steps its `__next__`, never its `__iter__`.
 // def begin(self) -> int32:
 //     return 7
-inline int32_t NamedSteps::begin() const {
+inline int32_t NamedSteps::begin() {
     return 7;
 }
 
 // def end(self) -> int32:
 //     return 8
-inline int32_t NamedSteps::end() const {
+inline int32_t NamedSteps::end() {
     return 8;
 }
 

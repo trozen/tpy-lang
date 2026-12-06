@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def read_rec(a: A) -> int32:
 //     return a.x
-int32_t read_rec(const A& a) {
+int32_t read_rec(A& a) {
     return a.x;
 }
 
@@ -19,7 +19,7 @@ void mutate_rec(A& a) {
 // def pass_both(a: A, b: A) -> int32:
 //     mutate_rec(b)
 //     return read_rec(a) + read_rec(b)
-int32_t pass_both(const A& a, A& b) {
+int32_t pass_both(A& a, A& b) {
     ::tpyapp::main::mutate_rec(b);
     return (::tpy::add_check<int32_t>(::tpyapp::main::read_rec(a), ::tpyapp::main::read_rec(b)));
 }

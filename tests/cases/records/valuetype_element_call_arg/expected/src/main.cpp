@@ -39,13 +39,13 @@ void poke(A& a) {
 
 // def bag_own(b: Bag[A]) -> Own[A]:
 //     return b[0]  # tpyc: warning(/copies A into owned storage/)
-A bag_own(const Bag<A>& b) {
+A bag_own(Bag<A>& b) {
     return A(b[0]);
 }
 
 // def bag_own_call(b: Bag[A]) -> Own[A]:
 //     return b.__getitem__(0)  # tpyc: warning(/copies A into owned storage/)
-A bag_own_call(const Bag<A>& b) {
+A bag_own_call(Bag<A>& b) {
     return A(b.__getitem__(0));
 }
 
@@ -131,19 +131,19 @@ void mutate_own(std::vector<A>& xs) {
 // def ret_elem(xs: list[Color]) -> Color:
 //     # return of an element.
 //     return xs[0]  # tpyc: ok
-Color ret_elem(const std::vector<Color>& xs) {
+Color ret_elem(std::vector<Color>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 // def ret_call(xs: list[Color]) -> Color:
 //     return xs.__getitem__(0)  # tpyc: ok
-Color ret_call(const std::vector<Color>& xs) {
+Color ret_call(std::vector<Color>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 
 // def gen(xs: list[Color]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<Color>& xs) {
+__gen_gen gen(std::vector<Color>& xs) {
     return __gen_gen(xs);
 }
 
@@ -175,7 +175,7 @@ __gen_gen gen(const std::vector<Color>& xs) {
 
 
 // async def coro(xs: list[Color]) -> int32:
-__coro_coro coro(const std::vector<Color>& xs) {
+__coro_coro coro(std::vector<Color>& xs) {
     return __coro_coro(xs);
 }
 
@@ -184,13 +184,13 @@ __coro_coro coro(const std::vector<Color>& xs) {
 // # section prints only the returned objects).
 // def own_elem(xs: list[Own[A]]) -> Own[A]:
 //     return xs[0]  # tpyc: warning(/copies A into owned storage/)
-A own_elem(const std::vector<A>& xs) {
+A own_elem(std::vector<A>& xs) {
     return A(::tpy::__getitem__(xs, 0));
 }
 
 // def own_elem_call(xs: list[Own[A]]) -> Own[A]:
 //     return xs.__getitem__(0)  # tpyc: warning(/copies A into owned storage/)
-A own_elem_call(const std::vector<A>& xs) {
+A own_elem_call(std::vector<A>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
@@ -246,7 +246,7 @@ A own_elem_call(const std::vector<A>& xs) {
 //     # inverse: a reference-record element at a reference parameter is the element itself.
 //     bump(ps[0])  # tpyc: ok
 //     print("reference element", ps[0].n)
-void free_fn(const std::vector<Color>& pts) {
+void free_fn(std::vector<Color>& pts) {
     std::vector<Color> lit = {Color(1), Color(2)};
     std::cout << "free literal" << " " << ::tpyapp::main::mix(::tpy::__getitem__(lit, 0), ::tpy::__getitem__(lit, 1)).r << " " << ::tpyapp::main::mix(::tpy::__getitem__(lit, 0), ::tpy::__getitem__(lit, 1)).r << "\n" << ::tpy::check_signals;
     std::cout << "free param" << " " << ::tpyapp::main::mix(::tpy::__getitem__(pts, 0), ::tpy::__getitem__(pts, 1)).r << " " << ::tpyapp::main::mix(::tpy::__getitem__(pts, 0), ::tpy::__getitem__(pts, 1)).r << "\n" << ::tpy::check_signals;
@@ -310,7 +310,7 @@ void free_fn(const std::vector<Color>& pts) {
 // def main() -> None:
 //     free_fn([Color(1), Color(2)])
 void main() {
-    ::tpyapp::main::free_fn({Color(1), Color(2)});
+    ::tpyapp::main::free_fn(::tpy::as_mut_lvalue(std::vector<Color>{Color(1), Color(2)}));
 }
 
 // import asyncio

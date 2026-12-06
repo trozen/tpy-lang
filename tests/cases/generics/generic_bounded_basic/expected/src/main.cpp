@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     # len() works on the concrete type after retrieval
 //     print(len(items))
 void main() {
-    Container<std::vector<::tpy::BigInt>> c = Container<std::vector<::tpy::BigInt>>({1, 2, 3});
+    Container<std::vector<::tpy::BigInt>> c = Container<std::vector<::tpy::BigInt>>(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3}));
     std::vector<::tpy::BigInt>& items = c.get_item();
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }

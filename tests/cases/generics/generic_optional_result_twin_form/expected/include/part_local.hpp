@@ -92,7 +92,7 @@ struct N {
     explicit N(std::string_view n);
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "part_local.N";
 };
 
@@ -109,10 +109,10 @@ struct SyncHolder {
 
     // def __init__(self, v: Sync[T]) -> None:
     SyncHolder() = default;
-    explicit SyncHolder(::tpy::param_val_or_cref_t<T> v);
+    explicit SyncHolder(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> Sync[T] | None:
-    ::tpy::opt_val_or_ptr_t<T> get() const;
+    ::tpy::opt_val_or_ptr_t<T> get();
     static constexpr std::string_view __tpy_class_name__ = "part_local.SyncHolder";
 };
 
@@ -130,10 +130,10 @@ struct VBox {
 
     // def __init__(self, v: Send[T]) -> None:
     VBox() = default;
-    explicit VBox(::tpy::param_val_or_cref_t<T> v);
+    explicit VBox(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get() const;
+    ::tpy::opt_val_or_ptr_t<T> get();
 
     // def clear(self) -> None:
     void clear();
@@ -153,31 +153,31 @@ inline N::N(std::string_view n) : n(n) {}
 
 // def name(self) -> str:
 //     return "N"
-inline std::string N::name() const {
+inline std::string N::name() {
     return "N";
 }
 
 // def __init__(self, v: Sync[T]) -> None:
 //     self._v = v  # a qualified ctor store  # tpyc: ok
 template<::tpy::ValueType T>
-inline SyncHolder<T>::SyncHolder(::tpy::param_val_or_cref_t<T> v) : _v(::tpy::param_consume<T>(v)) {}
+inline SyncHolder<T>::SyncHolder(::tpy::param_val_or_ref_t<T> v) : _v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> Sync[T] | None:
 //     return self._v
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> SyncHolder<T>::get() const {
+inline ::tpy::opt_val_or_ptr_t<T> SyncHolder<T>::get() {
     return this->_v;
 }
 
 // def __init__(self, v: Send[T]) -> None:
 //     self.v = v
 template<::tpy::ValueType T>
-inline VBox<T>::VBox(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline VBox<T>::VBox(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> T | None:
 //     return self.v
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> VBox<T>::get() const {
+inline ::tpy::opt_val_or_ptr_t<T> VBox<T>::get() {
     return this->v;
 }
 

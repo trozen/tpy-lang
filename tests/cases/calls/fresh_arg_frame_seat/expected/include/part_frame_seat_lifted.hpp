@@ -29,7 +29,7 @@ struct __coro_solo;
 struct __coro_value_out;
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s);
+__coro_view view(Src& s);
 // def mks() -> str:
 std::string mks();
 // def sp(s: str) -> StrView:
@@ -109,7 +109,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 struct __coro_view {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -118,7 +118,7 @@ struct __coro_view {
         S_DONE = 2,
     };
 
-    __coro_view(const Src& s)
+    __coro_view(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}

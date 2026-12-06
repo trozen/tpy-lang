@@ -25,7 +25,7 @@ Tree<int32_t> make_branch() {
 //             return total
 //         case _:
 //             return 1
-int32_t leaf_count(const Tree<int32_t>& t) {
+int32_t leaf_count(Tree<int32_t>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -35,7 +35,7 @@ int32_t leaf_count(const Tree<int32_t>& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& child = *__beg_0;
+            auto&& child = *__beg_0;
             total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::leaf_count(child));
         }
         return total;
@@ -51,8 +51,8 @@ int32_t leaf_count(const Tree<int32_t>& t) {
 //     print(leaf_count(make_leaf()))
 //     print(leaf_count(make_branch()))
 void main() {
-    std::cout << ::tpyapp::main::leaf_count(Tree<int32_t>(::tpyapp::main::make_leaf())) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::leaf_count(Tree<int32_t>(::tpyapp::main::make_branch())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::leaf_count(::tpy::as_mut_lvalue(Tree<int32_t>(::tpyapp::main::make_leaf()))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::leaf_count(::tpy::as_mut_lvalue(Tree<int32_t>(::tpyapp::main::make_branch()))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

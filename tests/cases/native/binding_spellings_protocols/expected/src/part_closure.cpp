@@ -7,14 +7,14 @@ namespace tpyapp::part_closure {
 
 // def call_flat(r: ReadPeek) -> int32:
 //     return flat(r)
-int32_t call_flat(const ReadPeek& r) {
+int32_t call_flat(ReadPeek& r) {
     return ::tpyapp::part_closure::flat(r);
 }
 
 // def call_nested(r: ReadPeek) -> int32:
 //     # `ReadPeek.peek` reads: `r` binds const, as for `call_flat`
 //     return nested(r)  # tpyc: ok
-int32_t call_nested(const ReadPeek& r) {
+int32_t call_nested(ReadPeek& r) {
     return ::tpyapp::part_closure::nested(r);
 }
 

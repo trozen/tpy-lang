@@ -26,7 +26,7 @@ int32_t match_arm(::tpyapp::fixtures::H& h, int32_t k);
 // def element(hs: list[H]) -> int32:  # tpyc: mir(uncovered /unsupported native container element/)
 int32_t element(std::vector<::tpyapp::fixtures::H>& hs);
 // def gen_payload(h: H) -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
-__gen_gen_payload gen_payload(const ::tpyapp::fixtures::H& h);
+__gen_gen_payload gen_payload(::tpyapp::fixtures::H& h);
 // def main() -> None:
 void main();
 
@@ -55,8 +55,8 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 // def gen_payload(h: H) -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
 struct __gen_gen_payload : public ::tpy::next_iter_mixin<__gen_gen_payload, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpyapp::fixtures::H& h;
-    const ::tpyapp::fixtures::P* r = nullptr;
+    ::tpyapp::fixtures::H& h;
+    ::tpyapp::fixtures::P* r = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -65,7 +65,7 @@ struct __gen_gen_payload : public ::tpy::next_iter_mixin<__gen_gen_payload, int3
         S_DONE = 3,
     };
 
-    __gen_gen_payload(const ::tpyapp::fixtures::H& h)
+    __gen_gen_payload(::tpyapp::fixtures::H& h)
         : __state(S_INITIAL),
           h(h) {}
 

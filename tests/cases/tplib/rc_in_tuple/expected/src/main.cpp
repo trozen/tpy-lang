@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def both(t: tuple[Rc[Node], Rc[Node]]) -> int32:
 //     # Borrow form: tuple of Rc[T] borrows.
 //     return t[0].get().value + t[1].get().value
-int32_t both(const std::tuple<const ::tpystd::tplib::rc::Rc<Node>*, const ::tpystd::tplib::rc::Rc<Node>*>& t) {
+int32_t both(const std::tuple<::tpystd::tplib::rc::Rc<Node>*, ::tpystd::tplib::rc::Rc<Node>*>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t)->get().value, std::get<1>(t)->get().value));
 }
 
@@ -30,7 +30,7 @@ void main() {
     ::tpystd::tplib::rc::Rc<Node> a = Rc<Node>::new_<Node>(Node(10));
     ::tpystd::tplib::rc::Rc<Node> b = Rc<Node>::new_<Node>(Node(20));
     auto pair = std::tuple<::tpystd::tplib::rc::Rc<Node>, ::tpystd::tplib::rc::Rc<Node>>{a.clone(), b.clone()};
-    std::cout << ::tpyapp::main::both(std::tuple<const ::tpystd::tplib::rc::Rc<Node>*, const ::tpystd::tplib::rc::Rc<Node>*>{&(std::get<0>(pair)), &(std::get<1>(pair))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::both(std::tuple<::tpystd::tplib::rc::Rc<Node>*, ::tpystd::tplib::rc::Rc<Node>*>{&(std::get<0>(pair)), &(std::get<1>(pair))}) << "\n" << ::tpy::check_signals;
     std::get<0>(pair).get().value = 100;
     std::cout << a.get().value << "\n" << ::tpy::check_signals;
     b.get().value = 200;

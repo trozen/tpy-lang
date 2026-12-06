@@ -34,7 +34,7 @@ int32_t take_vu(const ::tpy::Union<double, int32_t>& v) {
 
 // def head(xs: list[int]) -> int:
 //     return xs[0]
-::tpy::BigInt head(const std::vector<::tpy::BigInt>& xs) {
+::tpy::BigInt head(std::vector<::tpy::BigInt>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
@@ -93,7 +93,7 @@ int32_t countdown(int32_t total) {
 ::tpy::BigInt literal_reads_loop_var(const ::tpy::BigInt& start) {
     ::tpy::BigInt n = start;
     int32_t it = 0;
-    while ((::tpyapp::main::head({n}) > 0)) {
+    while ((::tpyapp::main::head(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{n})) > 0)) {
         n = (n) - (::tpy::BigInt(1));
         it = ::tpy::add_check<int32_t>(it, 1);
         if ((it > 50)) {
@@ -122,7 +122,7 @@ int32_t countdown(int32_t total) {
 ::tpy::BigInt else_break_continue(const ::tpy::BigInt& start, const ::tpy::BigInt& stop_at) {
     ::tpy::BigInt n = start;
     int32_t steps = 0;
-    while ((::tpyapp::main::head({n}) > 0)) {
+    while ((::tpyapp::main::head(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{n})) > 0)) {
         n = (n) - (::tpy::BigInt(1));
         if ((n == stop_at)) {
             goto __after_else_0;
@@ -141,7 +141,7 @@ int32_t countdown(int32_t total) {
 
 // def weigh(p: Pack) -> int32:
 //     return p.n
-int32_t weigh(const Pack& p) {
+int32_t weigh(Pack& p) {
     return p.n;
 }
 
@@ -158,7 +158,7 @@ int32_t weigh(const Pack& p) {
 int32_t ctor_rvalue_cond(int32_t start) {
     int32_t n = start;
     int32_t it = 0;
-    while ((::tpyapp::main::weigh(Pack(n)) > 0)) {
+    while ((::tpyapp::main::weigh(::tpy::as_mut_lvalue(Pack(n))) > 0)) {
         n = ::tpy::sub_check<int32_t>(n, 1);
         it = ::tpy::add_check<int32_t>(it, 1);
         if ((it > 50)) {
@@ -181,7 +181,7 @@ int32_t ctor_rvalue_cond(int32_t start) {
     int32_t hits = 0;
     for (int32_t _ = 0; _ < 2; ++_) {
         int32_t n = 2;
-        while ((::tpyapp::main::head({n}) > 0)) {
+        while ((::tpyapp::main::head(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{n})) > 0)) {
             n = ::tpy::sub_check<int32_t>(n, 1);
             hits = ::tpy::add_check<int32_t>(hits, 1);
         }

@@ -18,7 +18,7 @@ void main() {
         try {
             ::tpystd::json::JsonValue v = ::tpystd::json::loads("\"caf\xc3\xa9\"");
             std::cout << ::tpystd::json::dumps(v, 0, false) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::json::JSONDecodeError& __exc_e) {
+        } catch (::tpystd::json::JSONDecodeError& __exc_e) {
             std::cout << "ERR:" << " " << __exc_e.msg << "\n" << ::tpy::check_signals;
         }
     }

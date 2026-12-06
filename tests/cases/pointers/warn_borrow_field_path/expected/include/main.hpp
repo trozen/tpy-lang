@@ -79,7 +79,7 @@ struct Holder {
 
     // def __init__(self, p: Point) -> None:
     Holder() = default;
-    explicit Holder(const Point& p);
+    explicit Holder(Point& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -110,7 +110,7 @@ inline void Container::iter_then_mutate() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         this->items.push_back(Point(p.x, p.y));
         break;
     }
@@ -162,6 +162,6 @@ inline void Container::field_reassign_while_borrowed() {
 
 // def __init__(self, p: Point) -> None:
 //     self.point = p
-inline Holder::Holder(const Point& p) : point(p) {}
+inline Holder::Holder(Point& p) : point(p) {}
 void __tpy_init();
 } // namespace tpyapp::main

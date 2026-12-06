@@ -18,7 +18,7 @@ struct Outer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_through_get(o: Outer) -> int32:   # const Outer&
-int32_t read_through_get(const Outer& o);
+int32_t read_through_get(Outer& o);
 // def write_through_get(o: Outer):           # Outer&
 void write_through_get(Outer& o);
 // def mutate_through_get(o: Outer):          # Outer&
@@ -26,19 +26,19 @@ void mutate_through_get(Outer& o);
 // def aug_through_get(o: Outer):             # Outer&
 void aug_through_get(Outer& o);
 // def alias_read(o: Outer) -> int32:         # const Outer&: the alias is never written
-int32_t alias_read(const Outer& o);
+int32_t alias_read(Outer& o);
 // def alias_write(o: Outer):                 # Outer&
 void alias_write(Outer& o);
 // def elem_alias_write(o: Outer):            # Outer&: field-path element-borrow alias write
 void elem_alias_write(Outer& o);
 // def read_user_accessor(c: Cell) -> int32:  # const Cell&
-int32_t read_user_accessor(const Cell& c);
+int32_t read_user_accessor(Cell& c);
 // def write_user_accessor(c: Cell):          # Cell&
 void write_user_accessor(Cell& c);
 // def peek_user_accessor(c: Cell) -> int32:  # const Cell&: value return, only read
-int32_t peek_user_accessor(const Cell& c);
+int32_t peek_user_accessor(Cell& c);
 // def sum_boxes(boxes: list[Box[Inner]]) -> int32:   # const list&: loop var read through accessor
-int32_t sum_boxes(const std::vector<::tpystd::tplib::box::Box<Inner>>& boxes);
+int32_t sum_boxes(std::vector<::tpystd::tplib::box::Box<Inner>>& boxes);
 // def main():
 void main();
 

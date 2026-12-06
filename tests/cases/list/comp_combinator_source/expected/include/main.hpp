@@ -16,7 +16,7 @@ int32_t dbl(int32_t v);
 // def odd(v: int32) -> bool:
 bool odd(int32_t v);
 // def node_pos(n: Node) -> bool:
-bool node_pos(const Node& n);
+bool node_pos(Node& n);
 // def make_nodes() -> Own[list[Node]]:
 std::vector<Node> make_nodes();
 // def main() -> None:

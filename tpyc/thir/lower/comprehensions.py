@@ -445,12 +445,10 @@ def _source_route(gen, declared: dict[str, TpyType],
         lvalue = True
     elif isinstance(it, TpyArrayLiteral) and not owns and it.elements:
         # A LIST-LITERAL iterable (`[len(x) for x in ["a", "bb"]]`): the
-        # capture is the BRACED init-list itself
-        # (`auto __obj_N = {"a", "bb"};` -- no container spelling, so the
-        # element type comes from sema) and iterates begin/end; the
-        # init-list is sized, so the reserve fires like a container's. An
-        # unpack head destructures the (const) init-list element like any
-        # other tuple element.
+        # capture is the braced literal (`auto __obj_N = {"a", "bb"};`, the
+        # element type from sema; an aliasing element spells the owned
+        # container, `_comprehension_loop`) and iterates begin/end; it is
+        # sized, so the reserve fires like a container's.
         it_type = analyzer.get_expr_type(it)
         it_type = resolve_pending_container(it_type, analyzer) or it_type
         if it_type is None:
@@ -1405,6 +1403,14 @@ def _comprehension_loop(route: _CompRoute, gen, lc: '_LowerCtx',
             it, lc, declared,
             use=_ExprUse(result=_ExprResultUse.ITERABLE,
                          pos=SinkPos.ITER_SOURCE, allow_temps=True)), lc)
+        if (isinstance(it, TpyArrayLiteral)
+                and isinstance(iterable, THIRContainerLiteral)
+                and _statements._aliasing_loop_elem(route.et)):
+            # A bare brace-init deduces a `std::initializer_list`, whose
+            # elements are const; an aliasing loop var reads the owned
+            # container the for statement's literal source spells.
+            iterable = replace(iterable, typed_brace_cpp=lc.render_type(
+                _statements._owned_literal_type(route.it_type)))
     if route.iter_protocol:
         _witness("comp.iter_protocol_source")
         # A source driven by `__iter__`/`__next__` has no size to reserve.

@@ -35,7 +35,7 @@ namespace tpyapp::main {
                 __sub_0.reset();
                 throw;
             }
-        } catch (const ::tpy::StopAsyncIteration& __exc_e) {
+        } catch (::tpy::StopAsyncIteration& __exc_e) {
             __sub_0.reset();
             __state = S_DONE;
             std::string __tpy_async_ret = (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
@@ -57,7 +57,7 @@ namespace tpyapp::main {
             } catch (...) {
                 throw;
             }
-        } catch (const ::tpy::StopAsyncIteration& __exc_e) {
+        } catch (::tpy::StopAsyncIteration& __exc_e) {
             __state = S_DONE;
             std::string __tpy_async_ret = (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
@@ -73,7 +73,7 @@ namespace tpyapp::main {
             __for_itr_0.emplace((c).__aiter__());
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::StopAsyncIteration& __exc_e) {
+        } catch (::tpy::StopAsyncIteration& __exc_e) {
             __state = S_DONE;
             std::string __tpy_async_ret = (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
@@ -88,7 +88,7 @@ namespace tpyapp::main {
             }
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::StopAsyncIteration& __exc_e) {
+        } catch (::tpy::StopAsyncIteration& __exc_e) {
             __state = S_DONE;
             std::string __tpy_async_ret = (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
@@ -101,7 +101,7 @@ namespace tpyapp::main {
             __state = S_DONE;
             std::string __tpy_async_ret = "loop-finished";
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
-        } catch (const ::tpy::StopAsyncIteration& __exc_e) {
+        } catch (::tpy::StopAsyncIteration& __exc_e) {
             __state = S_DONE;
             std::string __tpy_async_ret = (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
@@ -116,7 +116,7 @@ namespace tpyapp::main {
 
 
 // async def runner(c: Counts) -> str:
-__coro_runner runner(const Counts& c) {
+__coro_runner runner(Counts& c) {
     return __coro_runner(c);
 }
 

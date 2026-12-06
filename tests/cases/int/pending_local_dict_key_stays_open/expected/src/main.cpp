@@ -19,7 +19,7 @@ namespace tpyapp::main {
 //     # the wider store after the key widens `p` to int
 //     p = big()  # tpyc: ok
 //     print(p)
-void main(const ::tpy::ordered_map<::tpy::BigInt, std::string>& d) {
+void main(::tpy::ordered_map<::tpy::BigInt, std::string>& d) {
     ::tpy::BigInt p = ::tpy::BigInt(0);
     std::cout << ::tpy::__getitem__(d, p) << "\n" << ::tpy::check_signals;
     p = ::tpyapp::main::big();
@@ -32,7 +32,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    ::tpyapp::main::main(::tpy::ordered_map<::tpy::BigInt, std::string>({{::tpy::BigInt(0), "zero"}}));
+    ::tpyapp::main::main(::tpy::as_mut_lvalue(::tpy::ordered_map<::tpy::BigInt, std::string>({{::tpy::BigInt(0), "zero"}})));
 }
 
 } // namespace tpyapp::main

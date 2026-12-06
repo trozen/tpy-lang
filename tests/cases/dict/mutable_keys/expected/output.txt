@@ -1,0 +1,27 @@
+dict iter [1, 1] 2
+keys [2, 2]
+items a 12
+items b 12
+next [13, 12]
+lookup a True
+set iter [1, 1] 2 True
+comp [3, 4] [1, 2]
+map [23, 22]
+filter 1 33
+after [33, 32]
+hashed False False none 2
+hashed pop y 1 False
+hashed set False False 1
+hashed set pop 70 0
+hashed set after 0 False
+ro iter 1
+ro keys 1
+ro items 1 a
+ro dict __iter__ 1
+ro set __iter__ 2
+stored algebra 3 5 5 0 False True
+stored iand 0
+stored isub 3
+stored set() 3 False False
+stored set update 4 False
+stored dict update 4 False True

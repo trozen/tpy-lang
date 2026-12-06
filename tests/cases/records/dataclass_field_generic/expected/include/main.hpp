@@ -24,12 +24,12 @@ struct Pair {
     ::tpy::storage_t<T> second;
 
     // def __init__(self, first: T = T(), second: T = T()) -> None:
-    explicit Pair(::tpy::param_val_or_cref_t<T> first = T{}, ::tpy::param_val_or_cref_t<T> second = T{});
+    explicit Pair(::tpy::param_val_or_ref_t<T> first = ::tpy::param_pass<T>(T{}), ::tpy::param_val_or_ref_t<T> second = ::tpy::param_pass<T>(T{}));
 
     // def __eq__(self, other: Pair[T]) -> bool:
-    bool __eq__(const Pair<::tpy::class_arg_t<T>>& other) const;
+    bool __eq__(const Pair<T>& other) const;
 
-    friend decltype(auto) operator==(const Pair& lhs, const Pair<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator==(const Pair& lhs, const Pair<T>& other) {
         return lhs.__eq__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
@@ -84,14 +84,14 @@ inline std::string Wrapper::__repr__() const {
 //     self.first = first
 //     self.second = second
 template<typename T>
-inline Pair<T>::Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second)
+inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second)
     : first(::tpy::param_consume<T>(first)),
       second(::tpy::param_consume<T>(second)) {}
 
 // def __eq__(self, other: Pair[T]) -> bool:
 //     return self.first == other.first and self.second == other.second
 template<typename T>
-inline bool Pair<T>::__eq__(const Pair<::tpy::class_arg_t<T>>& other) const {
+inline bool Pair<T>::__eq__(const Pair<T>& other) const {
     return (::tpy::eq(this->first, other.first) && ::tpy::eq(this->second, other.second));
 }
 

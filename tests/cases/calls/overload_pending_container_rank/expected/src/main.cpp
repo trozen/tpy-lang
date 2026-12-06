@@ -34,7 +34,7 @@ std::string floor_b__list_int64(std::vector<int64_t>& xs) {
 // @dispatch
 // def concrete_first(xs: list[int64]) -> str:
 //     return "list64"
-std::string concrete_first__list_int64(const std::vector<int64_t>& xs) {
+std::string concrete_first__list_int64(std::vector<int64_t>& xs) {
     return "list64";
 }
 
@@ -43,14 +43,14 @@ std::string concrete_first__list_int64(const std::vector<int64_t>& xs) {
 // @dispatch
 // def scalar32(n: int32, xs: list[int64]) -> str:
 //     return "list"
-std::string scalar32__int32__list_int64(int32_t n, const std::vector<int64_t>& xs) {
+std::string scalar32__int32__list_int64(int32_t n, std::vector<int64_t>& xs) {
     return "list";
 }
 
 // @dispatch
 // def scalar_big(n: int, xs: list[int64]) -> str:
 //     return "list"
-std::string scalar_big__int__list_int64(const ::tpy::BigInt& n, const std::vector<int64_t>& xs) {
+std::string scalar_big__int__list_int64(const ::tpy::BigInt& n, std::vector<int64_t>& xs) {
     return "list";
 }
 
@@ -58,7 +58,7 @@ std::string scalar_big__int__list_int64(const ::tpy::BigInt& n, const std::vecto
 // @dispatch
 // def to_big(xs: list[int]) -> str:
 //     return "big"
-std::string to_big__list_int(const std::vector<::tpy::BigInt>& xs) {
+std::string to_big__list_int(std::vector<::tpy::BigInt>& xs) {
     return "big";
 }
 
@@ -76,7 +76,7 @@ std::string tiers__list_int64(std::vector<int64_t>& xs) {
 // @dispatch
 // def gv(xs: list[int64], t: int32) -> str:
 //     return "list64"
-std::string gv__list_int64__int32(const std::vector<int64_t>& xs, int32_t t) {
+std::string gv__list_int64__int32(std::vector<int64_t>& xs, int32_t t) {
     return "list64";
 }
 

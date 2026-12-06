@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         print(pet2.name)
 //     elif isinstance(pet2, Cat):
 //         print(pet2.name)
-void print_copy_param(::tpy::Union<const Cat*, const Dog*> pet) {
+void print_copy_param(::tpy::Union<Cat*, Dog*> pet) {
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
     ::tpy::Union<Cat*, Dog*> pet2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<Dog*>(pet2)) {
@@ -102,7 +102,7 @@ void main() {
     }
     Dog d2 = Dog("Fido");
     ::tpy::Union<Cat*, Dog*> param_pet{&(d2)};
-    ::tpyapp::main::print_copy_param(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(param_pet));
+    ::tpyapp::main::print_copy_param(param_pet);
     Cat c2 = Cat("Mittens");
     ::tpy::Union<Cat*, Dog*> pet6{&(c2)};
     if (true) {

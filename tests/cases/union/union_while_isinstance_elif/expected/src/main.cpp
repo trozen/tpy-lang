@@ -14,17 +14,17 @@ namespace tpyapp::main {
 //         else:
 //             print(s.base)
 //         i += 1
-void describe(::tpy::Union<const Circle*, const Rect*, const Triangle*> s) {
+void describe(::tpy::Union<Circle*, Rect*, Triangle*> s) {
     int32_t i = 0;
     while ((i < 2)) {
-        if (std::holds_alternative<const Circle*>(s)) {
-            auto& __s = *std::get<const Circle*>(s);
+        if (std::holds_alternative<Circle*>(s)) {
+            auto& __s = *std::get<Circle*>(s);
             std::cout << ::tpy::print_float(__s.radius) << "\n" << ::tpy::check_signals;
-        } else if (std::holds_alternative<const Rect*>(s)) {
-            auto& __s = *std::get<const Rect*>(s);
+        } else if (std::holds_alternative<Rect*>(s)) {
+            auto& __s = *std::get<Rect*>(s);
             std::cout << ::tpy::print_float(__s.width) << "\n" << ::tpy::check_signals;
         } else {
-            auto& __s = *std::get<const Triangle*>(s);
+            auto& __s = *std::get<Triangle*>(s);
             std::cout << ::tpy::print_float(__s.base) << "\n" << ::tpy::check_signals;
         }
         i = ::tpy::add_check<int32_t>(i, 1);
@@ -41,13 +41,13 @@ void describe(::tpy::Union<const Circle*, const Rect*, const Triangle*> s) {
 void main() {
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_1 = Circle(1.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(c));
+    ::tpyapp::main::describe(c);
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_2 = Rect(2.0, 3.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(r));
+    ::tpyapp::main::describe(r);
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect, ::tpyapp::main::Triangle> __slot_3 = Triangle(4.0);
     ::tpy::Union<Circle*, Rect*, Triangle*> t = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*, ::tpyapp::main::Triangle*>, ::tpy::uc::ref_all>(__slot_3);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*, const ::tpyapp::main::Triangle*>, ::tpy::uc::pass_all>(t));
+    ::tpyapp::main::describe(t);
 }
 
 // main()

@@ -36,7 +36,7 @@ struct Box {
 
     // def __init__(self, val: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> val);
+    explicit Box(::tpy::param_val_or_ref_t<T> val);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -59,7 +59,7 @@ struct Pair {
 
     // def __init__(self, a: T, b: U) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<U> b);
+    explicit Pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -100,11 +100,11 @@ struct Mapper {
 
     // def __init__(self, val: T) -> None:
     Mapper() = default;
-    explicit Mapper(::tpy::param_val_or_cref_t<T> val);
+    explicit Mapper(::tpy::param_val_or_ref_t<T> val);
 
     // def transform[U, V](self, u: U, v: V) -> V:
     template<typename U, typename V>
-    ::tpy::val_or_ref_t<V> transform(::tpy::param_val_or_cref_t<U> u, ::tpy::param_val_or_ref_t<V> v) const;
+    ::tpy::val_or_ref_t<V> transform(::tpy::param_val_or_ref_t<U> u, ::tpy::param_val_or_ref_t<V> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mapper";
 };
 
@@ -118,7 +118,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mapper<T>& obj) {
 // def __init__(self, val: T) -> None:
 //     self.val = val
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def get(self) -> T:
 //     return self.val
@@ -131,7 +131,7 @@ inline ::tpy::val_or_ref_t<T> Box<T>::get() {
 //     self.a = a
 //     self.b = b
 template<typename T, typename U>
-inline Pair<T, U>::Pair(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<U> b)
+inline Pair<T, U>::Pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<U> b)
     : a(::tpy::param_consume<T>(a)),
       b(::tpy::param_consume<U>(b)) {}
 
@@ -158,13 +158,13 @@ inline ::tpy::val_or_ref_t<T> Container<T>::get() {
 // def __init__(self, val: T) -> None:
 //     self.val = val
 template<typename T>
-inline Mapper<T>::Mapper(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Mapper<T>::Mapper(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def transform[U, V](self, u: U, v: V) -> V:
 //     return v
 template<typename T>
 template<typename U, typename V>
-inline ::tpy::val_or_ref_t<V> Mapper<T>::transform(::tpy::param_val_or_cref_t<U> u, ::tpy::param_val_or_ref_t<V> v) const {
+inline ::tpy::val_or_ref_t<V> Mapper<T>::transform(::tpy::param_val_or_ref_t<U> u, ::tpy::param_val_or_ref_t<V> v) {
     return ::tpy::param_to_return<V>(::tpy::param_handoff<V>(v));
 }
 

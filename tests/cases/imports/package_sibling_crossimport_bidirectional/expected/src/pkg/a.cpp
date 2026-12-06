@@ -16,7 +16,7 @@ int32_t with_b() {
 
 // def kind(self) -> int32:
 //     return int32(1)
-int32_t A::kind() const {
+int32_t A::kind() {
     return 1;
 }
 // # pkg.a and pkg.b mutually cross-import (cycle peers under TPy's

@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def identity(pet: Dog | Cat) -> Dog | Cat:
 ::tpy::Union<Cat*, Dog*> identity(::tpy::Union<Cat*, Dog*> pet);
 // def get_name(pet: Dog | Cat) -> str:
-std::string get_name(::tpy::Union<const Cat*, const Dog*> pet);
+std::string get_name(::tpy::Union<Cat*, Dog*> pet);
 // def main() -> None:
 void main();
 

@@ -39,21 +39,21 @@ void main() {
     {
         try {
             std::cout << ::tpy::__getitem__(d, "missing") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::KeyError& __exc_e) {
+        } catch (::tpy::KeyError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::dict_pop(d, std::string_view("missing"));
-        } catch (const ::tpy::KeyError& __exc_e_2) {
+        } catch (::tpy::KeyError& __exc_e_2) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::__delitem__(d, "missing");
-        } catch (const ::tpy::KeyError& __exc_e_3) {
+        } catch (::tpy::KeyError& __exc_e_3) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -61,7 +61,7 @@ void main() {
     {
         try {
             ::tpy::set_remove(s, ::tpy::BigInt(99));
-        } catch (const ::tpy::KeyError& __exc_e_4) {
+        } catch (::tpy::KeyError& __exc_e_4) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -69,7 +69,7 @@ void main() {
     {
         try {
             ::tpy::set_pop(empty);
-        } catch (const ::tpy::KeyError& __exc_e_5) {
+        } catch (::tpy::KeyError& __exc_e_5) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }

@@ -48,7 +48,7 @@ struct __gen_gen_addr;
 // def decode(n: int32) -> Own[Box]:
 std::expected<Box, Bad> decode(int32_t n);
 // def for_const_tuple(h: Holder) -> int32:
-int32_t for_const_tuple(const Holder& h);
+int32_t for_const_tuple(Holder& h);
 // def try_error_return(h: Holder) -> None:
 void try_error_return(Holder& h);
 // def while_error_return(h: Holder) -> None:
@@ -233,10 +233,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -378,13 +378,13 @@ inline BoxPair::BoxPair(int32_t v) : pair(std::tuple<int32_t, Box>{v, Box(v)}) {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:

@@ -44,7 +44,7 @@ __coro_bump bump(A& a) {
         h.emplace(Holder<int32_t>(5));
         a.emplace(A());
         t.emplace(::tpystd::asyncio::create_task<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::bump((*a)))));
-        __sub_0.emplace((*h), ::tpy::Union<const A*, const B*>{&((*a))});
+        __sub_0.emplace((*h), ::tpy::Union<A*, B*>{&((*a))});
         __state = S_RESUME_0;
         continue;
     }
@@ -65,7 +65,7 @@ __coro_bump bump(A& a) {
         __sub_1 = nullptr;
         p.emplace(PlainHolder(7));
         b.emplace(B());
-        __sub_2.emplace((*p), ::tpy::Union<const A*, const B*>{&((*b))});
+        __sub_2.emplace((*p), ::tpy::Union<A*, B*>{&((*b))});
         __state = S_RESUME_2;
         continue;
     }
@@ -113,13 +113,13 @@ void main() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (std::holds_alternative<const A*>(u)) {
-            auto& __u = *std::get<const A*>(u);
+        if (std::holds_alternative<A*>(u)) {
+            auto& __u = *std::get<A*>(u);
             __state = S_DONE;
             int32_t __tpy_async_ret = __u.x;
             return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
         }
-        auto& __u = *std::get<const B*>(u);
+        auto& __u = *std::get<B*>(u);
         __state = S_DONE;
         int32_t __tpy_async_ret = __u.y;
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));

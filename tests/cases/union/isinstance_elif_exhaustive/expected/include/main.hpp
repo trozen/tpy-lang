@@ -13,9 +13,9 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def by_field(pet: Dog | Cat) -> int:
-::tpy::BigInt by_field(::tpy::Union<const Cat*, const Dog*> pet);
+::tpy::BigInt by_field(::tpy::Union<Cat*, Dog*> pet);
 // def by_method(pet: Dog | Cat) -> int:
-::tpy::BigInt by_method(::tpy::Union<const Cat*, const Dog*> pet);
+::tpy::BigInt by_method(::tpy::Union<Cat*, Dog*> pet);
 // def main() -> None:
 void main();
 
@@ -29,7 +29,7 @@ struct Dog {
     explicit Dog(const ::tpy::BigInt& n);
 
     // def sound(self) -> int:
-    ::tpy::BigInt sound() const;
+    ::tpy::BigInt sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -48,7 +48,7 @@ struct Cat {
     explicit Cat(const ::tpy::BigInt& n);
 
     // def sound(self) -> int:
-    ::tpy::BigInt sound() const;
+    ::tpy::BigInt sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -64,7 +64,7 @@ inline Dog::Dog(const ::tpy::BigInt& n) : n(n) {}
 
 // def sound(self) -> int:
 //     return self.n + 100
-inline ::tpy::BigInt Dog::sound() const {
+inline ::tpy::BigInt Dog::sound() {
     return ((this->n) + (::tpy::BigInt(100)));
 }
 
@@ -74,7 +74,7 @@ inline Cat::Cat(const ::tpy::BigInt& n) : n(n) {}
 
 // def sound(self) -> int:
 //     return self.n + 200
-inline ::tpy::BigInt Cat::sound() const {
+inline ::tpy::BigInt Cat::sound() {
     return ((this->n) + (::tpy::BigInt(200)));
 }
 void __tpy_init();

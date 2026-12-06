@@ -85,7 +85,7 @@ std::string pad__str__int32(std::string_view s, int32_t width = 4);
 std::string pad__int32__int32(int32_t n, int32_t width = 2);
 // @dispatch
 // def apply_to(xs: list[int32], *, fn: Callable[[int32], int32]) -> int32:
-int32_t apply_to__list_int32__Callable_int32_int32(const std::vector<int32_t>& xs, const std::function<int32_t(int32_t)>& fn);
+int32_t apply_to__list_int32__Callable_int32_int32(std::vector<int32_t>& xs, const std::function<int32_t(int32_t)>& fn);
 // @dispatch
 // def apply_to(s: str, *, fn: Callable[[int32], int32]) -> int32:
 int32_t apply_to__str__Callable_int32_int32(std::string_view s, const std::function<int32_t(int32_t)>& fn);
@@ -96,9 +96,9 @@ std::string conv__Callable_int32_int32__int32(const std::function<int32_t(int32_
 // def conv(fn: Callable[[str], str], x: str) -> str:
 std::string conv__Callable_str_str__str(const std::function<std::string(std::string_view)>& fn, std::string_view x);
 // def region(x: int32, /, **kw: Unpack[Opts]) -> str:
-std::string region(int32_t x, const Opts& kw);
+std::string region(int32_t x, Opts& kw);
 // def rest(*args: int32, **kw: Unpack[Rest]) -> str:
-std::string rest(::tpy::varargs<const int32_t> args, const Rest& kw);
+std::string rest(::tpy::varargs<int32_t> args, Rest& kw);
 // @dispatch
 // def half(x: float) -> str:
 std::string half__float(double x);
@@ -179,7 +179,7 @@ struct Conformer {
     Conformer();
 
     // def m(self, *, k: int32) -> int32:
-    int32_t m(int32_t k) const;
+    int32_t m(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Conformer";
 };
 
@@ -198,43 +198,43 @@ struct Shape {
 
     // @dispatch
     // def grow(self, *, by: int32) -> str:
-    std::string grow__int32(int32_t by) const;
-    std::string grow(int32_t by) const;
+    std::string grow__int32(int32_t by);
+    std::string grow(int32_t by);
 
     // @dispatch
     // def grow(self, *, to: str) -> str:
-    std::string grow__str(std::string_view to) const;
-    std::string grow(std::string_view to) const;
+    std::string grow__str(std::string_view to);
+    std::string grow(std::string_view to);
 
     // @dispatch
     // def conf(self, x: int32, /, **kw: Unpack[Opts]) -> str:
-    std::string conf__int32__Opts(int32_t x, const Opts& kw) const;
-    std::string conf(int32_t x, const Opts& kw) const;
+    std::string conf__int32__Opts(int32_t x, Opts& kw);
+    std::string conf(int32_t x, Opts& kw);
 
     // @dispatch
     // def conf(self, s: str) -> str:
-    std::string conf__str(std::string_view s) const;
-    std::string conf(std::string_view s) const;
+    std::string conf__str(std::string_view s);
+    std::string conf(std::string_view s);
 
     // @dispatch
     // def fconf(self, x: float, /, **kw: Unpack[Opts]) -> str:
-    std::string fconf__float__Opts(double x, const Opts& kw) const;
-    std::string fconf(double x, const Opts& kw) const;
+    std::string fconf__float__Opts(double x, Opts& kw);
+    std::string fconf(double x, Opts& kw);
 
     // @dispatch
     // def fconf(self, s: str) -> str:
-    std::string fconf__str(std::string_view s) const;
-    std::string fconf(std::string_view s) const;
+    std::string fconf__str(std::string_view s);
+    std::string fconf(std::string_view s);
 
     // @dispatch
     // def opt(self, x: int32, **kw: Unpack[Maybe]) -> str:
-    std::string opt__int32__Maybe(int32_t x, const Maybe& kw = {}) const;
-    std::string opt(int32_t x, const Maybe& kw = {}) const;
+    std::string opt__int32__Maybe(int32_t x, Maybe& kw = ::tpy::as_mut_lvalue(Maybe{}));
+    std::string opt(int32_t x, Maybe& kw = ::tpy::as_mut_lvalue(Maybe{}));
 
     // @dispatch
     // def opt(self, s: str) -> str:
-    std::string opt__str(std::string_view s) const;
-    std::string opt(std::string_view s) const;
+    std::string opt__str(std::string_view s);
+    std::string opt(std::string_view s);
 
     // @dispatch
     // def __getitem__(self, i: int32) -> str:
@@ -281,7 +281,7 @@ struct Seven {
     Seven() = default;
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Seven";
 };
 
@@ -338,7 +338,7 @@ inline Conformer::Conformer() : n(10) {}
 
 // def m(self, *, k: int32) -> int32:
 //     return self.n + k
-inline int32_t Conformer::m(int32_t k) const {
+inline int32_t Conformer::m(int32_t k) {
     return (::tpy::add_check<int32_t>(this->n, k));
 }
 
@@ -349,88 +349,88 @@ inline Shape::Shape() : n(1) {}
 // @dispatch
 // def grow(self, *, by: int32) -> str:
 //     return f"by {self.n + by}"
-inline std::string Shape::grow__int32(int32_t by) const {
+inline std::string Shape::grow__int32(int32_t by) {
     return std::format("by {}", (::tpy::add_check<int32_t>(this->n, by)));
 }
 
-inline std::string Shape::grow(int32_t by) const {
+inline std::string Shape::grow(int32_t by) {
     return this->grow__int32(by);
 }
 
 // @dispatch
 // def grow(self, *, to: str) -> str:
 //     return f"to {to}"
-inline std::string Shape::grow__str(std::string_view to) const {
+inline std::string Shape::grow__str(std::string_view to) {
     return std::format("to {}", to);
 }
 
-inline std::string Shape::grow(std::string_view to) const {
+inline std::string Shape::grow(std::string_view to) {
     return this->grow__str(to);
 }
 
 // @dispatch
 // def conf(self, x: int32, /, **kw: Unpack[Opts]) -> str:
 //     return f"conf {x} {kw['x']}"
-inline std::string Shape::conf__int32__Opts(int32_t x, const Opts& kw) const {
+inline std::string Shape::conf__int32__Opts(int32_t x, Opts& kw) {
     return std::format("conf {} {}", x, kw.x);
 }
 
-inline std::string Shape::conf(int32_t x, const Opts& kw) const {
+inline std::string Shape::conf(int32_t x, Opts& kw) {
     return this->conf__int32__Opts(x, kw);
 }
 
 // @dispatch
 // def conf(self, s: str) -> str:
 //     return f"conf-s {s}"
-inline std::string Shape::conf__str(std::string_view s) const {
+inline std::string Shape::conf__str(std::string_view s) {
     return std::format("conf-s {}", s);
 }
 
-inline std::string Shape::conf(std::string_view s) const {
+inline std::string Shape::conf(std::string_view s) {
     return this->conf__str(s);
 }
 
 // @dispatch
 // def fconf(self, x: float, /, **kw: Unpack[Opts]) -> str:
 //     return f"fconf {x} {kw['x']}"
-inline std::string Shape::fconf__float__Opts(double x, const Opts& kw) const {
+inline std::string Shape::fconf__float__Opts(double x, Opts& kw) {
     return std::format("fconf {} {}", ::tpy::float_to_str(x), kw.x);
 }
 
-inline std::string Shape::fconf(double x, const Opts& kw) const {
+inline std::string Shape::fconf(double x, Opts& kw) {
     return this->fconf__float__Opts(x, kw);
 }
 
 // @dispatch
 // def fconf(self, s: str) -> str:
 //     return f"fconf-s {s}"
-inline std::string Shape::fconf__str(std::string_view s) const {
+inline std::string Shape::fconf__str(std::string_view s) {
     return std::format("fconf-s {}", s);
 }
 
-inline std::string Shape::fconf(std::string_view s) const {
+inline std::string Shape::fconf(std::string_view s) {
     return this->fconf__str(s);
 }
 
 // @dispatch
 // def opt(self, x: int32, **kw: Unpack[Maybe]) -> str:
 //     return f"opt {x + kw.get('y', 0)}"
-inline std::string Shape::opt__int32__Maybe(int32_t x, const Maybe& kw) const {
+inline std::string Shape::opt__int32__Maybe(int32_t x, Maybe& kw) {
     return std::format("opt {}", (::tpy::add_check<int32_t>(x, kw.y.value_or(0))));
 }
 
-inline std::string Shape::opt(int32_t x, const Maybe& kw) const {
+inline std::string Shape::opt(int32_t x, Maybe& kw) {
     return this->opt__int32__Maybe(x, kw);
 }
 
 // @dispatch
 // def opt(self, s: str) -> str:
 //     return f"opt-s {s}"
-inline std::string Shape::opt__str(std::string_view s) const {
+inline std::string Shape::opt__str(std::string_view s) {
     return std::format("opt-s {}", s);
 }
 
-inline std::string Shape::opt(std::string_view s) const {
+inline std::string Shape::opt(std::string_view s) {
     return this->opt__str(s);
 }
 
@@ -488,7 +488,7 @@ inline std::string Shape::operator[](std::string_view k) const {
 
 // def value(self) -> int32:
 //     return 7
-inline int32_t Seven::value() const {
+inline int32_t Seven::value() {
     return 7;
 }
 using MaybeValued = std::optional<Valued>;

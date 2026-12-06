@@ -32,7 +32,7 @@ void fn_record_position(::tpy::Union<A*, B*> x) {
 void escaping_value_position(const ::tpy::Union<double, std::string>& v) {
     if (std::holds_alternative<double>(v)) {
         const auto& __v = std::get<double>(v);
-        std::cout << "escaping_value:" << " " << ::tpyapp::main::hold([__v]() -> int32_t { return (::tpy::add_check<int32_t>(::tpy::from_float_check<int32_t>(__v), 1)); }) << "\n" << ::tpy::check_signals;
+        std::cout << "escaping_value:" << " " << ::tpyapp::main::hold([__v]() mutable -> int32_t { return (::tpy::add_check<int32_t>(::tpy::from_float_check<int32_t>(__v), 1)); }) << "\n" << ::tpy::check_signals;
     }
 }
 

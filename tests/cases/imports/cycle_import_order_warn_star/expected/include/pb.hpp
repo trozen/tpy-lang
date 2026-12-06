@@ -17,7 +17,7 @@ inline constexpr std::string_view __name__ = "pb";
 // def use() -> int:
 ::tpy::BigInt use();
 // def use2(x: F) -> int:
-::tpy::BigInt use2(const ::tpyapp::pa::F& x);
+::tpy::BigInt use2(::tpyapp::pa::F& x);
 
 void __tpy_init();
 } // namespace tpyapp::pb

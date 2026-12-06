@@ -55,7 +55,7 @@ __coro_open_co<T> open_co(::tpy::param_val_or_ref_t<T> x, std::function<int32_t(
 // def poke(v: list[int32]) -> int32:
 int32_t poke(std::vector<int32_t>& v);
 // def gsrc(s: Src) -> Iterator[int32]:
-__gen_gsrc gsrc(const Src& s);
+__gen_gsrc gsrc(Src& s);
 // async def open_mono_co() -> int32:
 __coro_open_mono_co open_mono_co();
 // def mk_t[T](v: T) -> Own[T]:
@@ -66,9 +66,9 @@ template <typename T>
 __gen_own_gen<T> own_gen(::tpy::param_val_or_ref_t<T> v);
 // def pick_second(a: HasN, b: Src) -> Src:
 template<::tpyapp::part_plan_reads_generic::HasN T_a>
-Src& pick_second(const T_a& a, Src& b);
+Src& pick_second(T_a&& a, Src& b);
 // async def co_n(s: Src) -> int32:
-__coro_co_n co_n(const Src& s);
+__coro_co_n co_n(Src& s);
 // async def task_pick() -> int32:
 __coro_task_pick task_pick();
 // def first_item(xs: Iterable[Src]) -> Src:
@@ -77,7 +77,7 @@ Src& first_item(T_xs&& xs);
 // def get_list() -> Own[list[Src]]:
 std::vector<Src> get_list();
 // def gen_src(s: Src) -> Iterator[int32]:
-__gen_gen_src gen_src(const Src& s);
+__gen_gen_src gen_src(Src& s);
 // def first_head() -> Own[list[int32]]:
 std::vector<int32_t> first_head();
 // async def first_head_co() -> int32:
@@ -110,7 +110,7 @@ struct Src {
     ~Src();
 
     // def get_n(self) -> int32:
-    int32_t get_n() const;
+    int32_t get_n();
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_generic.Src";
 };
 
@@ -129,7 +129,7 @@ struct Picker {
 
     // def first(self, xs: Iterable[Src]) -> Src:
     template<::tpystd::typing::Iterable<Src> T_xs>
-    Src& first(T_xs&& xs) const;
+    Src& first(T_xs&& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_generic.Picker";
 };
 
@@ -142,7 +142,7 @@ inline std::ostream& operator<<(std::ostream& os, const Picker& obj) {
 struct __coro_co_n {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -151,7 +151,7 @@ struct __coro_co_n {
         S_DONE = 2,
     };
 
-    __coro_co_n(const Src& s)
+    __coro_co_n(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -428,7 +428,7 @@ __gen_open_gen<T> open_gen(::tpy::param_val_or_ref_t<T> x, std::function<int32_t
 // def gsrc(s: Src) -> Iterator[int32]:
 struct __gen_gsrc : public ::tpy::next_iter_mixin<__gen_gsrc, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -437,7 +437,7 @@ struct __gen_gsrc : public ::tpy::next_iter_mixin<__gen_gsrc, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gsrc(const Src& s)
+    __gen_gsrc(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -548,7 +548,7 @@ __gen_own_gen<T> own_gen(::tpy::param_val_or_ref_t<T> v) {
 // def gen_src(s: Src) -> Iterator[int32]:
 struct __gen_gen_src : public ::tpy::next_iter_mixin<__gen_gen_src, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -557,7 +557,7 @@ struct __gen_gen_src : public ::tpy::next_iter_mixin<__gen_gen_src, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_src(const Src& s)
+    __gen_gen_src(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -625,7 +625,7 @@ inline Src::~Src() {
 
 // def get_n(self) -> int32:
 //     return self.n
-inline int32_t Src::get_n() const {
+inline int32_t Src::get_n() {
     return this->n;
 }
 
@@ -638,7 +638,7 @@ inline Picker::Picker() : n(0) {}
 //         return x
 //     raise ValueError("empty")
 template<::tpystd::typing::Iterable<Src> T_xs>
-inline Src& Picker::first(T_xs&& xs) const {
+inline Src& Picker::first(T_xs&& xs) {
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
@@ -688,7 +688,7 @@ template<typename T>
 // def pick_second(a: HasN, b: Src) -> Src:
 //     return b
 template<::tpyapp::part_plan_reads_generic::HasN T_a>
-Src& pick_second(const T_a& a, Src& b) {
+Src& pick_second(T_a&& a, Src& b) {
     return b;
 }
 // def first_item(xs: Iterable[Src]) -> Src:

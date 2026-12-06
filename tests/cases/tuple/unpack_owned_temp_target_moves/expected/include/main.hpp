@@ -139,10 +139,10 @@ struct Maker {
     Maker();
 
     // def make(self) -> Own[tuple[A, int32]]:
-    std::tuple<A, int32_t> make() const;
+    std::tuple<A, int32_t> make();
 
     // def use(self) -> None:
-    void use() const;
+    void use();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -193,7 +193,7 @@ inline Maker::Maker() : k(5) {}
 
 // def make(self) -> Own[tuple[A, int32]]:
 //     return (A(self.k), 1)
-inline std::tuple<A, int32_t> Maker::make() const {
+inline std::tuple<A, int32_t> Maker::make() {
     return std::tuple<A, int32_t>{A(this->k), 1};
 }
 
@@ -202,7 +202,7 @@ inline std::tuple<A, int32_t> Maker::make() const {
 //     r = sinka("method", a)  # tpyc: ok
 //     r.v += 100
 //     print("method", r.v, n)
-inline void Maker::use() const {
+inline void Maker::use() {
     auto __tup_1 = this->make();
     auto&& a = std::move(std::get<0>(__tup_1));
     int32_t n = std::get<1>(__tup_1);

@@ -63,7 +63,7 @@ Sq make_sq(int32_t n);
 // def free_function(q: Sq) -> None:
 void free_function(Sq& q);
 // def inferred_const(q: Sq, m: Sq) -> None:
-void inferred_const(const Sq& q, Sq& m);
+void inferred_const(Sq& q, Sq& m);
 // def readonly_param(q: readonly[Sq], m: Sq) -> None:
 void readonly_param(const Sq& q, Sq& m);
 // def pointer_sources(o: Sq | None) -> None:
@@ -71,11 +71,11 @@ void pointer_sources(Sq* o);
 // def nocopy_source(n: Pinned) -> None:
 void nocopy_source(Pinned& n);
 // def inheritance(d: Dog, c: Dog) -> None:
-void inheritance(Dog& d, const Dog& c);
+void inheritance(Dog& d, Dog& c);
 // def value_type() -> None:
 void value_type();
 // def rvalues(q: Sq) -> None:
-void rvalues(const Sq& q);
+void rvalues(Sq& q);
 // def protocol_source(p: Shape) -> None:
 void protocol_source(Shape& p);
 // @error_return(Bad)
@@ -98,13 +98,13 @@ void block_local(Sq& q, bool c, int32_t k);
 // def block_escape(q: Sq, c: bool) -> None:
 void block_escape(Sq& q, bool c);
 // def look(s: Shape) -> int32:
-int32_t look(const Shape& s);
+int32_t look(Shape& s);
 // def look_ro(s: readonly[Shape]) -> int32:
 int32_t look_ro(const Shape& s);
 // def const_args(q: Sq, r: readonly[Sq], m: Sq) -> None:
-void const_args(const Sq& q, const Sq& r, Sq& m);
+void const_args(Sq& q, const Sq& r, Sq& m);
 // def opt_look(s: Shape | None) -> int32:
-int32_t opt_look(const Shape* s);
+int32_t opt_look(Shape* s);
 // def opt_look_ro(s: readonly[Shape | None]) -> int32:
 int32_t opt_look_ro(const Shape* s);
 // def optional_param(o: Sq | None, q: readonly[Sq], m: Sq) -> None:
@@ -265,10 +265,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -287,7 +287,7 @@ struct User {
     explicit User(Sq& q);
 
     // def method(self, q: Sq) -> None:
-    void method(Sq& q) const;
+    void method(Sq& q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.User";
 };
 
@@ -408,13 +408,13 @@ inline int32_t VI::area() const {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, q: Sq) -> None:
@@ -434,7 +434,7 @@ inline User::User(Sq& q) {
 //     s: Shape = q  # tpyc: ok
 //     s.grow()
 //     print("method", s.area(), q.s, self.k)
-inline void User::method(Sq& q) const {
+inline void User::method(Sq& q) {
     ::tpy::RefAdapter<Shape, Sq> __slot_1{q};
     Shape* s = &__slot_1;
     s->grow();

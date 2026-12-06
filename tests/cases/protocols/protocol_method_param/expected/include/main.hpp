@@ -29,7 +29,7 @@ struct Words {
 
     // def __init__(self, items: list[str]) -> None:
     Words() = default;
-    explicit Words(const std::vector<std::string>& items);
+    explicit Words(std::vector<std::string>& items);
 
     // @readonly
     // def length(self) -> int:
@@ -49,7 +49,7 @@ struct Numbers {
 
     // def __init__(self, items: list[int]) -> None:
     Numbers() = default;
-    explicit Numbers(const std::vector<::tpy::BigInt>& items);
+    explicit Numbers(std::vector<::tpy::BigInt>& items);
 
     // @readonly
     // def length(self) -> int:
@@ -70,11 +70,11 @@ struct Container {
     // def __init__(self, items: HasLength) -> None:
     Container() = default;
     template<HasLength T_items>
-    explicit Container(const T_items& items);
+    explicit Container(T_items&& items);
 
     // def update(self, items: HasLength) -> None:
     template<HasLength T_items>
-    void update(const T_items& items);
+    void update(T_items&& items);
 
     // @readonly
     // def combined_len(self, other: HasLength) -> int:
@@ -91,7 +91,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container& obj) {
 
 // def __init__(self, items: list[str]) -> None:
 //     self.items = copy(items)
-inline Words::Words(const std::vector<std::string>& items) : items(items) {}
+inline Words::Words(std::vector<std::string>& items) : items(items) {}
 
 // @readonly
 // def length(self) -> int:
@@ -102,7 +102,7 @@ inline ::tpy::BigInt Words::length() const {
 
 // def __init__(self, items: list[int]) -> None:
 //     self.items = copy(items)
-inline Numbers::Numbers(const std::vector<::tpy::BigInt>& items) : items(items) {}
+inline Numbers::Numbers(std::vector<::tpy::BigInt>& items) : items(items) {}
 
 // @readonly
 // def length(self) -> int:
@@ -114,12 +114,12 @@ inline ::tpy::BigInt Numbers::length() const {
 // def __init__(self, items: HasLength) -> None:
 //     self.count = items.length()
 template<HasLength T_items>
-inline Container::Container(const T_items& items) : count(items.length()) {}
+inline Container::Container(T_items&& items) : count(items.length()) {}
 
 // def update(self, items: HasLength) -> None:
 //     self.count = items.length()
 template<HasLength T_items>
-inline void Container::update(const T_items& items) {
+inline void Container::update(T_items&& items) {
     this->count = items.length();
 }
 

@@ -7,12 +7,12 @@ namespace tpyapp::main {
 // def use_all(*args: Resource) -> None:
 //     for r in args:
 //         print("use", r.id)
-void use_all(::tpy::varargs<const Resource> args) {
+void use_all(::tpy::varargs<Resource> args) {
     auto& __obj_0 = args;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r = *__beg_0;
+        auto&& r = *__beg_0;
         std::cout << "use" << " " << r.id << "\n" << ::tpy::check_signals;
     }
 }
@@ -25,8 +25,8 @@ void use_all(::tpy::varargs<const Resource> args) {
 void main() {
     Resource a = Resource(1);
     Resource b = Resource(2);
-    std::array<const Resource*, 2> __tmp_1{&a, &b};
-    ::tpyapp::main::use_all(::tpy::varargs<const Resource>(__tmp_1));
+    std::array<Resource*, 2> __tmp_1{&a, &b};
+    ::tpyapp::main::use_all(::tpy::varargs<Resource>(__tmp_1));
     std::cout << "after use_all" << "\n" << ::tpy::check_signals;
 }
 

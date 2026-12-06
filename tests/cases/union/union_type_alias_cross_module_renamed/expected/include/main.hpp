@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 using MyShape = ::tpyapp::shapes::Shape;
 
 // def describe(s: MyShape) -> str:
-std::string describe(::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*> s);
+std::string describe(::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> s);
 // def grow(s: MyShape) -> None:
 void grow(::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> s);
 // def main() -> None:

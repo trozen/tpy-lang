@@ -30,7 +30,7 @@ struct __coro_captures;
 struct __coro_consumed;
 
 // def gen_str(s: Src) -> Iterator[str]:
-__gen_gen_str gen_str(const Src& s);
+__gen_gen_str gen_str(Src& s);
 // def strs(s: str) -> Iterator[str]:
 __gen_strs strs(std::string_view s);
 // def pairs(s: Src) -> Iterator[tuple[str, Src]]:
@@ -44,9 +44,9 @@ __gen_gen_src_str gen_src_str(Src& s);
 // def gen_twins(s: Src) -> Iterator[tuple[Src, Src]]:
 __gen_gen_twins gen_twins(Src& s);
 // def use_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
-int32_t use_mixed(std::tuple<Src, const Src*>&& p);
+int32_t use_mixed(std::tuple<Src, Src*>&& p);
 // async def co_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
-__coro_co_mixed co_mixed(std::tuple<Src, const Src*> p);
+__coro_co_mixed co_mixed(std::tuple<Src, Src*> p);
 // def mk(i: int32) -> str:
 std::string mk(int32_t i);
 // async def co_s(s: str) -> str:
@@ -84,7 +84,7 @@ inline std::ostream& operator<<(std::ostream& os, const Src& obj) {
 struct __coro_co_mixed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::tuple<Src, const Src*> p;
+    std::tuple<Src, Src*> p;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -93,7 +93,7 @@ struct __coro_co_mixed {
         S_DONE = 2,
     };
 
-    __coro_co_mixed(std::tuple<Src, const Src*>&& p_)
+    __coro_co_mixed(std::tuple<Src, Src*>&& p_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           p(std::move(p_)) {}
@@ -200,7 +200,7 @@ struct __coro_captures {
 // def gen_str(s: Src) -> Iterator[str]:
 struct __gen_gen_str : public ::tpy::next_iter_mixin<__gen_gen_str, std::string> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -208,7 +208,7 @@ struct __gen_gen_str : public ::tpy::next_iter_mixin<__gen_gen_str, std::string>
         S_DONE = 2,
     };
 
-    __gen_gen_str(const Src& s)
+    __gen_gen_str(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 

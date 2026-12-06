@@ -33,13 +33,13 @@ struct M {
 
     // @dispatch
     // def pick(self, x: int32 | str) -> int32:
-    int32_t pick__int32_str(const ::tpy::Union<int32_t, std::string>& x) const;
-    int32_t pick(const ::tpy::Union<int32_t, std::string>& x) const;
+    int32_t pick__int32_str(const ::tpy::Union<int32_t, std::string>& x);
+    int32_t pick(const ::tpy::Union<int32_t, std::string>& x);
 
     // @dispatch
     // def pick(self, x: float) -> int32:
-    int32_t pick__float(double x) const;
-    int32_t pick(double x) const;
+    int32_t pick__float(double x);
+    int32_t pick(double x);
     static constexpr std::string_view __tpy_class_name__ = "part_union.M";
 };
 
@@ -57,22 +57,22 @@ inline M::M() {
 // @dispatch
 // def pick(self, x: int32 | str) -> int32:
 //     return 1
-inline int32_t M::pick__int32_str(const ::tpy::Union<int32_t, std::string>& x) const {
+inline int32_t M::pick__int32_str(const ::tpy::Union<int32_t, std::string>& x) {
     return 1;
 }
 
-inline int32_t M::pick(const ::tpy::Union<int32_t, std::string>& x) const {
+inline int32_t M::pick(const ::tpy::Union<int32_t, std::string>& x) {
     return this->pick__int32_str(x);
 }
 
 // @dispatch
 // def pick(self, x: float) -> int32:
 //     return 2
-inline int32_t M::pick__float(double x) const {
+inline int32_t M::pick__float(double x) {
     return 2;
 }
 
-inline int32_t M::pick(double x) const {
+inline int32_t M::pick(double x) {
     return this->pick__float(x);
 }
 // def run(p: Picker, x: int32) -> int32:

@@ -32,7 +32,7 @@ struct __coro_async_body;
 struct __gen_tick;
 
 // def key_of(p: P) -> int:
-::tpy::BigInt key_of(const P& p);
+::tpy::BigInt key_of(P& p);
 // def bump(p: P) -> None:
 void bump(P& p);
 // def free_fn() -> None:
@@ -220,13 +220,13 @@ struct Keeper {
 
     // def __init__(self, p: P) -> None:
     Keeper() = default;
-    explicit Keeper(const P& p);
+    explicit Keeper(P& p);
 
     // def write(self, p: P) -> int:
-    ::tpy::BigInt write(P& p) const;
+    ::tpy::BigInt write(P& p);
 
     // def ret(self, p: P) -> P:
-    P& ret(P& p) const;
+    P& ret(P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
@@ -241,10 +241,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -470,12 +470,12 @@ inline Outer::Outer(Holder&& h) : h(std::move(h)) {}
 //     # here (CPython aliases; the copy is the declared behaviour, so the
 //     # case does not write through `kept`)
 //     self.kept = p  # tpyc: warning(/copies P into field/)
-inline Keeper::Keeper(const P& p) : kept(p) {}
+inline Keeper::Keeper(P& p) : kept(p) {}
 
 // def write(self, p: P) -> int:
 //     p.v += 100
 //     return p.v
-inline ::tpy::BigInt Keeper::write(P& p) const {
+inline ::tpy::BigInt Keeper::write(P& p) {
     p.v = (p.v) + (::tpy::BigInt(100));
     return p.v;
 }
@@ -483,19 +483,19 @@ inline ::tpy::BigInt Keeper::write(P& p) const {
 // def ret(self, p: P) -> P:
 //     p.v += 1
 //     return p
-inline P& Keeper::ret(P& p) const {
+inline P& Keeper::ret(P& p) {
     p.v = (p.v) + (::tpy::BigInt(1));
     return p;
 }
 
 // def __enter__(self) -> None:
 //     pass
-inline void Ctx::__enter__() const {
+inline void Ctx::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

@@ -29,13 +29,13 @@ template<Animal T_x>
 std::string describe__Animal(T_x&& x);
 // @dispatch
 // def describe(x: Dog) -> str:
-std::string describe__Dog(const Dog& x);
+std::string describe__Dog(Dog& x);
 // def concrete_section() -> None:
 void concrete_section();
 // @dispatch
 // def count(v: HasLen) -> str:
 template<HasLen T_v>
-std::string count__HasLen(const T_v& v);
+std::string count__HasLen(T_v&& v);
 // @dispatch
 // def count(v: Iterable[int]) -> str:
 template<::tpystd::typing::Iterable<::tpy::BigInt> T_v>
@@ -88,7 +88,7 @@ std::string describe__Animal(T_x&& x) {
 // def count(v: HasLen) -> str:
 //     return "sized " + str(len(v))
 template<HasLen T_v>
-std::string count__HasLen(const T_v& v) {
+std::string count__HasLen(T_v&& v) {
     return (::tpy::str_concat("sized ", std::string(::tpy::__str__(::tpy::__len__(v)))));
 }
 // @dispatch

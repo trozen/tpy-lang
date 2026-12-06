@@ -32,10 +32,10 @@ struct Pair {
     explicit Pair(int32_t a, int32_t b);
 
     // def __enter__(self) -> tuple[int32, int32]:
-    std::tuple<int32_t, int32_t> __enter__() const;
+    std::tuple<int32_t, int32_t> __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -50,10 +50,10 @@ struct Blob {
     Blob() = default;
 
     // def __enter__(self) -> bytes:
-    ::tpy::Bytes __enter__() const;
+    ::tpy::Bytes __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Blob";
 };
 
@@ -72,10 +72,10 @@ struct Either {
     explicit Either(int32_t n);
 
     // def __enter__(self) -> int32 | StrView:
-    ::tpy::Union<std::string_view, int32_t> __enter__() const;
+    ::tpy::Union<std::string_view, int32_t> __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Either";
 };
 
@@ -94,25 +94,25 @@ inline Pair::Pair(int32_t a, int32_t b)
 
 // def __enter__(self) -> tuple[int32, int32]:
 //     return (self.a, self.b)
-inline std::tuple<int32_t, int32_t> Pair::__enter__() const {
+inline std::tuple<int32_t, int32_t> Pair::__enter__() {
     return std::tuple<int32_t, int32_t>{this->a, this->b};
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("pair exit")
-inline void Pair::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Pair::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "pair exit" << "\n" << ::tpy::check_signals;
 }
 
 // def __enter__(self) -> bytes:
 //     return b"abc"
-inline ::tpy::Bytes Blob::__enter__() const {
+inline ::tpy::Bytes Blob::__enter__() {
     return ::tpy::bytes_literal_owned("abc", 3);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("blob exit")
-inline void Blob::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Blob::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "blob exit" << "\n" << ::tpy::check_signals;
 }
 
@@ -124,7 +124,7 @@ inline Either::Either(int32_t n) : n(n) {}
 //     if self.n > 0:
 //         return self.n
 //     return "zero"
-inline ::tpy::Union<std::string_view, int32_t> Either::__enter__() const {
+inline ::tpy::Union<std::string_view, int32_t> Either::__enter__() {
     if ((this->n > 0)) {
         return this->n;
     }
@@ -133,7 +133,7 @@ inline ::tpy::Union<std::string_view, int32_t> Either::__enter__() const {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("either exit")
-inline void Either::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Either::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "either exit" << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

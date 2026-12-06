@@ -15,13 +15,13 @@ struct MyErr;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def count_rows(ps: list[Ptr[Row]]) -> int32:
-int32_t count_rows(const std::vector<::Row*>& ps);
+int32_t count_rows(std::vector<::Row*>& ps);
 // def ptr_bags(p: Ptr[Bags]) -> bool:
 bool ptr_bags(::Bags* p);
 // def generic_bags(v: MyVec[int32], o: MyVec[int32] | None) -> None:
-void generic_bags(const ::MyVec<int32_t>& v, const ::MyVec<int32_t>* o);
+void generic_bags(::MyVec<int32_t>& v, ::MyVec<int32_t>* o);
 // def stored_bags(label: str, xs: list[Bags | None]) -> None:
-void stored_bags(std::string_view label, const std::vector<std::optional<::Bags>>& xs);
+void stored_bags(std::string_view label, std::vector<std::optional<::Bags>>& xs);
 // def ptr_int(p: Ptr[int32]) -> bool:
 bool ptr_int(int32_t* p);
 // def ptr_list(p: Ptr[list[int32]]) -> bool:
@@ -32,7 +32,7 @@ bool ptr_err(MyErr* p);
 int32_t count_present(::Opaque* p);
 // def positions(v: IntVec, o: IntVec | None, p: Ptr[IntVec], vs: list[IntVec],
 //               l: Lit, s: SubLit) -> None:
-void positions(const ::IntVec& v, const ::IntVec* o, ::IntVec* p, const std::vector<::IntVec>& vs, const ::Lit& l, const SubLit& s);
+void positions(::IntVec& v, ::IntVec* o, ::IntVec* p, std::vector<::IntVec>& vs, ::Lit& l, SubLit& s);
 // def main() -> None:
 void main();
 

@@ -22,11 +22,11 @@ struct Box {
 
     // def __init__(self, val: T):
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> val);
+    explicit Box(::tpy::param_val_or_ref_t<T> val);
 
     // def transform[U](self, other: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> transform(::tpy::param_val_or_ref_t<U> other) const;
+    ::tpy::val_or_ref_t<U> transform(::tpy::param_val_or_ref_t<U> other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -40,13 +40,13 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def __init__(self, val: T):
 //     self.val = val
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def transform[U](self, other: U) -> U:
 //     return other
 template<typename T>
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Box<T>::transform(::tpy::param_val_or_ref_t<U> other) const {
+inline ::tpy::val_or_ref_t<U> Box<T>::transform(::tpy::param_val_or_ref_t<U> other) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(other));
 }
 

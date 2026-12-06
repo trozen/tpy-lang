@@ -25,10 +25,10 @@ struct Label {
     Label() = default;
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Label";
 };
 
@@ -43,10 +43,10 @@ struct Blob {
     Blob() = default;
 
     // def __enter__(self) -> bytes:
-    ::tpy::Bytes __enter__() const;
+    ::tpy::Bytes __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Blob";
 };
 
@@ -81,24 +81,24 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 
 // def __enter__(self) -> str:
 //     return "hello" + "-world"
-inline std::string Label::__enter__() const {
+inline std::string Label::__enter__() {
     return (::tpy::str_concat("hello", "-world"));
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Label::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Label::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __enter__(self) -> bytes:
 //     return b"abc" + b"def"
-inline ::tpy::Bytes Blob::__enter__() const {
+inline ::tpy::Bytes Blob::__enter__() {
     return (::tpy::bytes_concat(::tpy::bytes_literal("abc", 3), ::tpy::bytes_literal("def", 3)));
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Blob::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Blob::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

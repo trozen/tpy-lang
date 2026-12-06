@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     print(args.name)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"alice"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"alice"}));
     std::cout << args.name << "\n" << ::tpy::check_signals;
     return 0;
 }
@@ -23,7 +23,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["alice"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::string name = "";
     std::string_view __tpy_argparse_usage = "usage: prog [-h] name";
     int32_t __tpy_argparse_h = 0;

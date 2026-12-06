@@ -13,7 +13,7 @@ struct M;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def rebind(m: M) -> None:
-void rebind(const M& m);
+void rebind(M& m);
 
 // class Rec:
 struct Rec {
@@ -39,13 +39,13 @@ struct M {
 
     // @dispatch
     // def run(self, r: Rec, f: Callable[[float], float]) -> float:
-    double run__Rec__Callable_float_float(Rec& r, std::function<double(double)> f) const;
-    double run(Rec& r, std::function<double(double)> f) const;
+    double run__Rec__Callable_float_float(Rec& r, const std::function<double(double)>& f);
+    double run(Rec& r, const std::function<double(double)>& f);
 
     // @dispatch
     // def run(self, s: str) -> str:
-    std::string run__str(std::string_view s) const;
-    std::string run(std::string_view s) const;
+    std::string run__str(std::string_view s);
+    std::string run(std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -68,23 +68,23 @@ inline M::M() {
 // def run(self, r: Rec, f: Callable[[float], float]) -> float:
 //     r.v = 100
 //     return f(1.0)
-inline double M::run__Rec__Callable_float_float(Rec& r, std::function<double(double)> f) const {
+inline double M::run__Rec__Callable_float_float(Rec& r, const std::function<double(double)>& f) {
     r.v = 100;
     return f(1.0);
 }
 
-inline double M::run(Rec& r, std::function<double(double)> f) const {
+inline double M::run(Rec& r, const std::function<double(double)>& f) {
     return this->run__Rec__Callable_float_float(r, f);
 }
 
 // @dispatch
 // def run(self, s: str) -> str:
 //     return s
-inline std::string M::run__str(std::string_view s) const {
+inline std::string M::run__str(std::string_view s) {
     return std::string(s);
 }
 
-inline std::string M::run(std::string_view s) const {
+inline std::string M::run(std::string_view s) {
     return this->run__str(s);
 }
 void __tpy_init();

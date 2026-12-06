@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 
 // def gen_snapshot(s: Snap) -> Iterator[int32]:
-__gen_gen_snapshot gen_snapshot(const Snap& s) {
+__gen_gen_snapshot gen_snapshot(Snap& s) {
     return __gen_gen_snapshot(s);
 }
 
@@ -79,7 +79,7 @@ __coro_tick tick() {
 
 
 // async def drain(s: Snap) -> int32:
-__coro_drain drain(const Snap& s) {
+__coro_drain drain(Snap& s) {
     return __coro_drain(s);
 }
 

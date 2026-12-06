@@ -22,7 +22,7 @@ void main() {
     {
         try {
             ::tpyapp::main::fail();
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << "caught RuntimeError:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

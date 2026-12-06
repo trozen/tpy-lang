@@ -23,7 +23,7 @@ struct __coro_async_held;
 // def er(n: int32) -> int32:
 std::expected<int32_t, E> er(int32_t n);
 // def total(*xs: int32) -> int32:
-int32_t total(::tpy::varargs<const int32_t> xs);
+int32_t total(::tpy::varargs<int32_t> xs);
 // def make_list(n: int32) -> Own[list[int32]]:
 std::vector<int32_t> make_list(int32_t n);
 // def mk(n: int32) -> str:
@@ -32,11 +32,11 @@ std::string mk(int32_t n);
 // def comp_source(g: bool, k: int32) -> int32:
 std::expected<int32_t, E> comp_source(bool g, int32_t k);
 // def comp_narrow(u: A | B, k: int32) -> None:
-void comp_narrow(::tpy::Union<const A*, const B*> u, int32_t k);
+void comp_narrow(::tpy::Union<A*, B*> u, int32_t k);
 // def banked_rebind(g: bool, n: int32) -> None:
 void banked_rebind(bool g, int32_t n);
 // def or_chain(u: A | B, k: int32) -> None:
-void or_chain(::tpy::Union<const A*, const B*> u, int32_t k);
+void or_chain(::tpy::Union<A*, B*> u, int32_t k);
 // def gen_held(u: int32 | str, n: int32) -> Iterator[int32]:
 __gen_gen_held gen_held(::tpy::Union<int32_t, std::string> u, int32_t n);
 // async def tick(n: int32) -> int32:

@@ -12,9 +12,9 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def relabel(b: Box) -> str:
-std::string relabel(const Box& b);
+std::string relabel(Box& b);
 // def repair(b: Box) -> int:
-::tpy::BigInt repair(const Box& b);
+::tpy::BigInt repair(Box& b);
 // def main() -> None:
 void main();
 

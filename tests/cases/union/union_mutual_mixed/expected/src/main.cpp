@@ -11,15 +11,15 @@ namespace tpyapp::main {
 //         return str(v)
 //     else:
 //         return v
-std::string show(const Value& v) {
+std::string show(Value& v) {
     if (std::holds_alternative<Neg>(v.value)) {
-        const auto& __v = std::get<Neg>(v.value);
+        auto& __v = std::get<Neg>(v.value);
         return (::tpy::str_concat("-", ::tpyapp::main::show(__v.inner.get())));
     } else if (std::holds_alternative<::tpy::BigInt>(v.value)) {
-        const auto& __v = std::get<::tpy::BigInt>(v.value);
+        auto& __v = std::get<::tpy::BigInt>(v.value);
         return std::string(::tpy::__str__(__v));
     } else {
-        const auto& __v = std::get<std::string>(v.value);
+        auto& __v = std::get<std::string>(v.value);
         return __v;
     }
 }
@@ -28,8 +28,8 @@ std::string show(const Value& v) {
 //     print(show(42))
 //     print(show("hello"))
 void main() {
-    std::cout << ::tpyapp::main::show(Value(::tpy::BigInt(42))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::show(Value(static_cast<std::string>("hello"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show(::tpy::as_mut_lvalue(Value(Value(::tpy::BigInt(42))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show(::tpy::as_mut_lvalue(Value(static_cast<std::string>("hello")))) << "\n" << ::tpy::check_signals;
 }
 
 // # Mutual recursion with mix of primitives and records

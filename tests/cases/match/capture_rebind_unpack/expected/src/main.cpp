@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //             v, w = xs             # tuple-unpack rebinds the capture v
 //             return v + w          # 11
 //     return -1
-::tpy::BigInt unpack_rebind(const Cat& a) {
+::tpy::BigInt unpack_rebind(Cat& a) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {

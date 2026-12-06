@@ -32,7 +32,7 @@ __gen_count_up count_up(int32_t n) {
 // # an unconstrained index keeps its bounds check
 // def at(xs: list[int32], i: int32) -> int32:
 //     return xs[i]  # tpyc: bounds_checked(xs)
-int32_t at(const std::vector<int32_t>& xs, int32_t i) {
+int32_t at(std::vector<int32_t>& xs, int32_t i) {
     return ::tpy::__getitem__(xs, i);
 }
 

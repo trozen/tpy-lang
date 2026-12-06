@@ -226,7 +226,7 @@ GH mk_gh() {
 // @dispatch
 // def tot3(d: dict[str, float]) -> float:
 //     return 1.5 + len(d)
-double tot3__dict_str_float(const ::tpy::ordered_map<std::string, double>& d) {
+double tot3__dict_str_float(::tpy::ordered_map<std::string, double>& d) {
     return ((1.5) + static_cast<double>(::tpy::__len__(d)));
 }
 
@@ -256,13 +256,13 @@ A take_own_a(A&& o) {
 //         # narrowed_union_own: the narrowed read's warned copy into `Own[A]`
 //         return take_own_a(u).v  # tpyc: warning(/copies A into owned storage/)
 //     return 0
-int32_t use_union(::tpy::Union<const A*, const UB*> u) {
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+int32_t use_union(::tpy::Union<A*, UB*> u) {
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         A __tmp_1 = __u;
         return ::tpyapp::main::take_own_a(std::move(__tmp_1)).v;
     }
-    auto& __u = *std::get<const UB*>(u);
+    auto& __u = *std::get<UB*>(u);
     return 0;
 }
 
@@ -390,10 +390,10 @@ void reference_args(bool c) {
     std::cout << "property_temp_receiver_insert" << " " << ::tpy::__len__(rows) << "\n" << ::tpy::check_signals;
     std::cout << "generic_dict_literal" << " " << ::tpyapp::main::take_dict<int32_t>(1, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"b", 2}}))) << "\n" << ::tpy::check_signals;
     double y = 0.5;
-    y = ::tpyapp::main::tot3__dict_str_float(((c) ? (::tpy::ordered_map<std::string, double>()) : (::tpy::ordered_map<std::string, double>())));
+    y = ::tpyapp::main::tot3__dict_str_float(::tpy::as_mut_lvalue(((c) ? (::tpy::ordered_map<std::string, double>()) : (::tpy::ordered_map<std::string, double>()))));
     std::cout << "select_arg" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     std::cout << "own_bytearray" << " " << ::tpyapp::main::first_byte(::tpy::ByteArray(::tpy::bytes_literal("ab", 2))) << "\n" << ::tpy::check_signals;
-    std::cout << "narrowed_union_own" << " " << ::tpyapp::main::use_union(::tpy::Union<const A*, const UB*>{&(::tpy::as_mut_lvalue(A(1)))}) << "\n" << ::tpy::check_signals;
+    std::cout << "narrowed_union_own" << " " << ::tpyapp::main::use_union(::tpy::Union<A*, UB*>{&(::tpy::as_mut_lvalue(A(1)))}) << "\n" << ::tpy::check_signals;
     std::cout << "readonly_ctor_literal" << " " << Numbers({1, 2, 3}).total << "\n" << ::tpy::check_signals;
 }
 
@@ -533,7 +533,7 @@ Dog mk_dog() {
 
 // def has_crate(c: Crate[int32] | None) -> bool:
 //     return c is not None
-bool has_crate(const Crate<int32_t>* c) {
+bool has_crate(Crate<int32_t>* c) {
     return (c != nullptr);
 }
 
@@ -598,7 +598,7 @@ void base_init_args() {
     {
         try {
             throw TaggedError(5);
-        } catch (const TaggedError& __exc_e) {
+        } catch (TaggedError& __exc_e) {
             std::cout << "base_init_format_spec" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -861,7 +861,7 @@ int32_t apply_fn(const std::function<int32_t(A&)>& f, A& a) {
 
 // def check(a: A | None) -> int32:
 //     return -1 if a is None else a.v
-int32_t check(const A* a) {
+int32_t check(A* a) {
     return (((a == nullptr)) ? (-1) : (a->v));
 }
 
@@ -1068,13 +1068,13 @@ void once() {
 //     if isinstance(t, str):
 //         return 1
 //     return 0
-int32_t tree_v(const RTree& t) {
+int32_t tree_v(RTree& t) {
     if (std::holds_alternative<A>(t.value)) {
-        const auto& __t = std::get<A>(t.value);
+        auto& __t = std::get<A>(t.value);
         return __t.v;
     }
     if (std::holds_alternative<std::string>(t.value)) {
-        const auto& __t = std::get<std::string>(t.value);
+        auto& __t = std::get<std::string>(t.value);
         return 1;
     }
     return 0;
@@ -1099,9 +1099,9 @@ void method_slot_args() {
     std::cout << "method_callable_object" << " " << s.apply(inc) << "\n" << ::tpy::check_signals;
     TreeSink ts = TreeSink();
     A a = A(7);
-    std::cout << "method_ru_member_name" << " " << ts.take(RTree(std::move(a))) << "\n" << ::tpy::check_signals;
-    std::cout << "method_ru_member_rvalue" << " " << ts.take(RTree(A(8))) << "\n" << ::tpy::check_signals;
-    std::cout << "method_ru_literal" << " " << ts.take(RTree(static_cast<std::string>("hi"))) << "\n" << ::tpy::check_signals;
+    std::cout << "method_ru_member_name" << " " << ts.take(::tpy::as_mut_lvalue(RTree(std::move(a)))) << "\n" << ::tpy::check_signals;
+    std::cout << "method_ru_member_rvalue" << " " << ts.take(::tpy::as_mut_lvalue(RTree(A(8)))) << "\n" << ::tpy::check_signals;
+    std::cout << "method_ru_literal" << " " << ts.take(::tpy::as_mut_lvalue(RTree(static_cast<std::string>("hi")))) << "\n" << ::tpy::check_signals;
 }
 
 // def aug_key() -> None:

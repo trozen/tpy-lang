@@ -88,7 +88,7 @@ struct G {
 
     // def __init__(self, v: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_cref_t<T> v);
+    explicit G(::tpy::param_val_or_ref_t<T> v);
 
     // @property
     // def v(self) -> T:
@@ -120,7 +120,7 @@ struct Poker {
     explicit Poker(int32_t k);
 
     // def poke(self, p: Ptr[Box]) -> None:
-    void poke(Box* p) const;
+    void poke(Box* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Poker";
 };
 
@@ -182,7 +182,7 @@ inline Poker::Poker(int32_t k) : k(k) {}
 // def poke(self, p: Ptr[Box]) -> None:
 //     # method body: setter through a nullable Ptr param
 //     p.v = self.k  # tpyc: nullable(p)
-inline void Poker::poke(Box* p) const {
+inline void Poker::poke(Box* p) {
     ::tpy::none_attr(p, "v").set_v(this->k);
 }
 
@@ -190,7 +190,7 @@ inline void Poker::poke(Box* p) const {
 //     # expected: a generic T stored into a field may be a reference type
 //     self._v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline G<T>::G(::tpy::param_val_or_cref_t<T> v) : _v(::tpy::param_consume<T>(v)) {}
+inline G<T>::G(::tpy::param_val_or_ref_t<T> v) : _v(::tpy::param_consume<T>(v)) {}
 
 // @property
 // def v(self) -> T:

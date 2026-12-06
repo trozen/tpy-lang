@@ -29,7 +29,7 @@ struct Int32One {
     Int32One() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[int32]]:
-    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker w) const;
+    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker w);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Int32One";
 };
 
@@ -44,7 +44,7 @@ struct Nothing {
     Nothing() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[None]]:
-    ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker w) const;
+    ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker w);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Nothing";
 };
 
@@ -56,13 +56,13 @@ inline std::ostream& operator<<(std::ostream& os, const Nothing& obj) {
 
 // def __poll__(self, w: Waker) -> Own[Poll[int32]]:
 //     return poll_ready(int32(1))
-inline ::tpystd::tpy::Poll<int32_t> Int32One::__poll__(::tpystd::coro::Waker w) const {
+inline ::tpystd::tpy::Poll<int32_t> Int32One::__poll__(::tpystd::coro::Waker w) {
     return ::tpystd::coro::poll_ready<int32_t>(1);
 }
 
 // def __poll__(self, w: Waker) -> Own[Poll[None]]:
 //     return poll_ready_none()
-inline ::tpystd::tpy::Poll<std::monostate> Nothing::__poll__(::tpystd::coro::Waker w) const {
+inline ::tpystd::tpy::Poll<std::monostate> Nothing::__poll__(::tpystd::coro::Waker w) {
     return ::tpystd::coro::poll_ready_none();
 }
 // def drain[T](aw: Awaitable[T]) -> T:

@@ -38,7 +38,7 @@ struct __gen_KwDefaultTokBag___iter__;
 
 // def next_at(x: WithArg) -> int32:
 template<::tpyapp::part_dispatch::WithArg T_x>
-int32_t next_at(const T_x& x);
+int32_t next_at(T_x&& x);
 // @dispatch
 // def pick(xs: Iterable[Own[Cell]]) -> int32:
 template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> T_xs>
@@ -46,7 +46,7 @@ int32_t pick__Iterable_Own_Cell(T_xs&& xs);
 // @dispatch
 // def pick(xs: Iterable[Cell]) -> int32:
 template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> T_xs>
-int32_t pick__Iterable_Cell(const T_xs& xs);
+int32_t pick__Iterable_Cell(T_xs&& xs);
 // def main() -> None:
 void main();
 
@@ -55,11 +55,11 @@ struct ArgTokBag {
 
     ArgTokBag() = default;
 
-    __gen_ArgTokBag___iter____int32 __iter____int32(int32_t mode) const;
-    __gen_ArgTokBag___iter____int32 __iter__(int32_t mode) const;
+    __gen_ArgTokBag___iter____int32 __iter____int32(int32_t mode);
+    __gen_ArgTokBag___iter____int32 __iter__(int32_t mode);
 
-    __gen_ArgTokBag___iter____noargs __iter____noargs() const;
-    __gen_ArgTokBag___iter____noargs __iter__() const;
+    __gen_ArgTokBag___iter____noargs __iter____noargs();
+    __gen_ArgTokBag___iter____noargs __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.ArgTokBag";
 };
 
@@ -73,14 +73,14 @@ struct KwTokBag {
 
     KwTokBag() = default;
 
-    __gen_KwTokBag___iter____bool __iter____bool(bool unused) const;
-    __gen_KwTokBag___iter____bool __iter__(bool unused) const;
+    __gen_KwTokBag___iter____bool __iter____bool(bool unused);
+    __gen_KwTokBag___iter____bool __iter__(bool unused);
 
-    __gen_KwTokBag___iter____int32 __iter____int32(int32_t mode) const;
-    __gen_KwTokBag___iter____int32 __iter__(int32_t mode) const;
+    __gen_KwTokBag___iter____int32 __iter____int32(int32_t mode);
+    __gen_KwTokBag___iter____int32 __iter__(int32_t mode);
 
-    __gen_KwTokBag___iter____noargs __iter____noargs() const;
-    __gen_KwTokBag___iter____noargs __iter__() const;
+    __gen_KwTokBag___iter____noargs __iter____noargs();
+    __gen_KwTokBag___iter____noargs __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.KwTokBag";
 };
 
@@ -94,7 +94,7 @@ struct KwDefaultTokBag {
 
     KwDefaultTokBag() = default;
 
-    __gen_KwDefaultTokBag___iter__ __iter__(int32_t mode = 0) const;
+    __gen_KwDefaultTokBag___iter__ __iter__(int32_t mode = 0);
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.KwDefaultTokBag";
 };
 
@@ -113,13 +113,13 @@ struct ArgCursor {
 
     // @dispatch
     // def __next__(self) -> Own[Cell]:
-    std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> __next____noargs() const;
-    std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> __next__() const;
+    std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> __next____noargs();
+    std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> __next__();
 
     // @dispatch
     // def __next__(self, index: int32) -> Cell:
-    std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> __next____int32(int32_t index) const;
-    std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> __next__(int32_t index) const;
+    std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> __next____int32(int32_t index);
+    std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> __next__(int32_t index);
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.ArgCursor";
 };
 
@@ -132,7 +132,7 @@ inline std::ostream& operator<<(std::ostream& os, const ArgCursor& obj) {
 // def __iter__(self, mode: int32) -> Iterator[Tok]:
 struct __gen_ArgTokBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_ArgTokBag___iter____int32, ::tpy::val_or_ref<::tpyapp::fixtures::Tok>> {
     ::tpy::frame_state __state;
-    const ArgTokBag& __self;
+    ArgTokBag& __self;
     int32_t mode;
 
     enum : int32_t {
@@ -141,7 +141,7 @@ struct __gen_ArgTokBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_Arg
         S_DONE = 2,
     };
 
-    __gen_ArgTokBag___iter____int32(const ArgTokBag& __self, int32_t mode_)
+    __gen_ArgTokBag___iter____int32(ArgTokBag& __self, int32_t mode_)
         : __state(S_INITIAL),
           __self(__self),
           mode(std::move(mode_)) {}
@@ -154,11 +154,11 @@ struct __gen_ArgTokBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_Arg
     }
 };
 
-inline __gen_ArgTokBag___iter____int32 ArgTokBag::__iter____int32(int32_t mode) const {
+inline __gen_ArgTokBag___iter____int32 ArgTokBag::__iter____int32(int32_t mode) {
     return __gen_ArgTokBag___iter____int32(*this, mode);
 }
 
-inline __gen_ArgTokBag___iter____int32 ArgTokBag::__iter__(int32_t mode) const {
+inline __gen_ArgTokBag___iter____int32 ArgTokBag::__iter__(int32_t mode) {
     return __gen_ArgTokBag___iter____int32(*this, mode);
 }
 
@@ -166,7 +166,7 @@ inline __gen_ArgTokBag___iter____int32 ArgTokBag::__iter__(int32_t mode) const {
 // def __iter__(self) -> Iterator[Own[Tok]]:
 struct __gen_ArgTokBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_ArgTokBag___iter____noargs, ::tpyapp::fixtures::Tok> {
     ::tpy::frame_state __state;
-    const ArgTokBag& __self;
+    ArgTokBag& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -174,7 +174,7 @@ struct __gen_ArgTokBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_Ar
         S_DONE = 2,
     };
 
-    __gen_ArgTokBag___iter____noargs(const ArgTokBag& __self)
+    __gen_ArgTokBag___iter____noargs(ArgTokBag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -186,11 +186,11 @@ struct __gen_ArgTokBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_Ar
     }
 };
 
-inline __gen_ArgTokBag___iter____noargs ArgTokBag::__iter____noargs() const {
+inline __gen_ArgTokBag___iter____noargs ArgTokBag::__iter____noargs() {
     return __gen_ArgTokBag___iter____noargs(*this);
 }
 
-inline __gen_ArgTokBag___iter____noargs ArgTokBag::__iter__() const {
+inline __gen_ArgTokBag___iter____noargs ArgTokBag::__iter__() {
     return __gen_ArgTokBag___iter____noargs(*this);
 }
 
@@ -198,7 +198,7 @@ inline __gen_ArgTokBag___iter____noargs ArgTokBag::__iter__() const {
 // def __iter__(self, unused: bool) -> Iterator[Own[Tok]]:
 struct __gen_KwTokBag___iter____bool : public ::tpy::next_iter_mixin<__gen_KwTokBag___iter____bool, ::tpyapp::fixtures::Tok> {
     ::tpy::frame_state __state;
-    const KwTokBag& __self;
+    KwTokBag& __self;
     bool unused;
 
     enum : int32_t {
@@ -207,7 +207,7 @@ struct __gen_KwTokBag___iter____bool : public ::tpy::next_iter_mixin<__gen_KwTok
         S_DONE = 2,
     };
 
-    __gen_KwTokBag___iter____bool(const KwTokBag& __self, bool unused_)
+    __gen_KwTokBag___iter____bool(KwTokBag& __self, bool unused_)
         : __state(S_INITIAL),
           __self(__self),
           unused(std::move(unused_)) {}
@@ -220,11 +220,11 @@ struct __gen_KwTokBag___iter____bool : public ::tpy::next_iter_mixin<__gen_KwTok
     }
 };
 
-inline __gen_KwTokBag___iter____bool KwTokBag::__iter____bool(bool unused) const {
+inline __gen_KwTokBag___iter____bool KwTokBag::__iter____bool(bool unused) {
     return __gen_KwTokBag___iter____bool(*this, unused);
 }
 
-inline __gen_KwTokBag___iter____bool KwTokBag::__iter__(bool unused) const {
+inline __gen_KwTokBag___iter____bool KwTokBag::__iter__(bool unused) {
     return __gen_KwTokBag___iter____bool(*this, unused);
 }
 
@@ -232,7 +232,7 @@ inline __gen_KwTokBag___iter____bool KwTokBag::__iter__(bool unused) const {
 // def __iter__(self, *, mode: int32) -> Iterator[Tok]:
 struct __gen_KwTokBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_KwTokBag___iter____int32, ::tpy::val_or_ref<::tpyapp::fixtures::Tok>> {
     ::tpy::frame_state __state;
-    const KwTokBag& __self;
+    KwTokBag& __self;
     int32_t mode;
 
     enum : int32_t {
@@ -241,7 +241,7 @@ struct __gen_KwTokBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_KwTo
         S_DONE = 2,
     };
 
-    __gen_KwTokBag___iter____int32(const KwTokBag& __self, int32_t mode_)
+    __gen_KwTokBag___iter____int32(KwTokBag& __self, int32_t mode_)
         : __state(S_INITIAL),
           __self(__self),
           mode(std::move(mode_)) {}
@@ -254,11 +254,11 @@ struct __gen_KwTokBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_KwTo
     }
 };
 
-inline __gen_KwTokBag___iter____int32 KwTokBag::__iter____int32(int32_t mode) const {
+inline __gen_KwTokBag___iter____int32 KwTokBag::__iter____int32(int32_t mode) {
     return __gen_KwTokBag___iter____int32(*this, mode);
 }
 
-inline __gen_KwTokBag___iter____int32 KwTokBag::__iter__(int32_t mode) const {
+inline __gen_KwTokBag___iter____int32 KwTokBag::__iter__(int32_t mode) {
     return __gen_KwTokBag___iter____int32(*this, mode);
 }
 
@@ -266,7 +266,7 @@ inline __gen_KwTokBag___iter____int32 KwTokBag::__iter__(int32_t mode) const {
 // def __iter__(self) -> Iterator[Own[Tok]]:
 struct __gen_KwTokBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_KwTokBag___iter____noargs, ::tpyapp::fixtures::Tok> {
     ::tpy::frame_state __state;
-    const KwTokBag& __self;
+    KwTokBag& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -274,7 +274,7 @@ struct __gen_KwTokBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_KwT
         S_DONE = 2,
     };
 
-    __gen_KwTokBag___iter____noargs(const KwTokBag& __self)
+    __gen_KwTokBag___iter____noargs(KwTokBag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -286,18 +286,18 @@ struct __gen_KwTokBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_KwT
     }
 };
 
-inline __gen_KwTokBag___iter____noargs KwTokBag::__iter____noargs() const {
+inline __gen_KwTokBag___iter____noargs KwTokBag::__iter____noargs() {
     return __gen_KwTokBag___iter____noargs(*this);
 }
 
-inline __gen_KwTokBag___iter____noargs KwTokBag::__iter__() const {
+inline __gen_KwTokBag___iter____noargs KwTokBag::__iter__() {
     return __gen_KwTokBag___iter____noargs(*this);
 }
 
 // def __iter__(self, *, mode: int32 = 0) -> Iterator[Own[Tok]]:
 struct __gen_KwDefaultTokBag___iter__ : public ::tpy::next_iter_mixin<__gen_KwDefaultTokBag___iter__, ::tpyapp::fixtures::Tok> {
     ::tpy::frame_state __state;
-    const KwDefaultTokBag& __self;
+    KwDefaultTokBag& __self;
     int32_t mode;
 
     enum : int32_t {
@@ -306,7 +306,7 @@ struct __gen_KwDefaultTokBag___iter__ : public ::tpy::next_iter_mixin<__gen_KwDe
         S_DONE = 2,
     };
 
-    __gen_KwDefaultTokBag___iter__(const KwDefaultTokBag& __self, int32_t mode_ = 0)
+    __gen_KwDefaultTokBag___iter__(KwDefaultTokBag& __self, int32_t mode_ = 0)
         : __state(S_INITIAL),
           __self(__self),
           mode(std::move(mode_)) {}
@@ -319,7 +319,7 @@ struct __gen_KwDefaultTokBag___iter__ : public ::tpy::next_iter_mixin<__gen_KwDe
     }
 };
 
-inline __gen_KwDefaultTokBag___iter__ KwDefaultTokBag::__iter__(int32_t mode) const {
+inline __gen_KwDefaultTokBag___iter__ KwDefaultTokBag::__iter__(int32_t mode) {
     return __gen_KwDefaultTokBag___iter__(*this, mode);
 }
 
@@ -335,14 +335,14 @@ inline ArgCursor& ArgCursor::__iter__() {
 //     if ARG_CELL.v < 0:
 //         raise StopIteration
 //     return Cell(1)
-inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> ArgCursor::__next____noargs() const {
+inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> ArgCursor::__next____noargs() {
     if ((ARG_CELL->v < 0)) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
     return ::tpyapp::fixtures::Cell(1);
 }
 
-inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> ArgCursor::__next__() const {
+inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> ArgCursor::__next__() {
     return this->__next____noargs();
 }
 
@@ -351,21 +351,21 @@ inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> ArgCursor::
 //     if index < 0:
 //         raise StopIteration
 //     return ARG_CELL
-inline std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> ArgCursor::__next____int32(int32_t index) const {
+inline std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> ArgCursor::__next____int32(int32_t index) {
     if ((index < 0)) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
     return (*ARG_CELL);
 }
 
-inline std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> ArgCursor::__next__(int32_t index) const {
+inline std::expected<::tpy::val_or_ref<::tpyapp::fixtures::Cell>, ::tpy::StopIteration> ArgCursor::__next__(int32_t index) {
     return this->__next____int32(index);
 }
 // def next_at(x: WithArg) -> int32:
 //     # the conformance at the call is the subject
 //     return 42
 template<::tpyapp::part_dispatch::WithArg T_x>
-int32_t next_at(const T_x& x) {
+int32_t next_at(T_x&& x) {
     return 42;
 }
 // # The owning variant is declared first: the CPython stand-in runs the
@@ -393,7 +393,7 @@ int32_t pick__Iterable_Own_Cell(T_xs&& xs) {
 // def pick(xs: Iterable[Cell]) -> int32:
 //     return 100
 template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> T_xs>
-int32_t pick__Iterable_Cell(const T_xs& xs) {
+int32_t pick__Iterable_Cell(T_xs&& xs) {
     return 100;
 }
 

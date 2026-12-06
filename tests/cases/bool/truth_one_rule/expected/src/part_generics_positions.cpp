@@ -9,7 +9,7 @@ namespace tpyapp::part_generics_positions {
 
 
 // def gen(xs: list[Bag]) -> Iterator[bool]:
-__gen_gen gen(const std::vector<::tpyapp::fixtures::Bag>& xs) {
+__gen_gen gen(std::vector<::tpyapp::fixtures::Bag>& xs) {
     return __gen_gen(xs);
 }
 
@@ -41,7 +41,7 @@ __gen_gen gen(const std::vector<::tpyapp::fixtures::Bag>& xs) {
 
 
 // async def coro(f: Flag) -> bool:
-__coro_coro coro(const ::tpyapp::fixtures::Flag& f) {
+__coro_coro coro(::tpyapp::fixtures::Flag& f) {
     return __coro_coro(f);
 }
 
@@ -51,7 +51,7 @@ __coro_coro coro(const ::tpyapp::fixtures::Flag& f) {
 //     if not f:
 //         raise E()
 //     return bool(f)
-std::expected<bool, E> checked(const ::tpyapp::fixtures::Flag& f) {
+std::expected<bool, E> checked(::tpyapp::fixtures::Flag& f) {
     if ((!(f.__bool__()))) {
         return ::tpy::make_unexpected(E{});
     }
@@ -89,8 +89,8 @@ std::expected<bool, E> checked(const ::tpyapp::fixtures::Flag& f) {
 //             print("pos match other")
 void positions() {
     std::cout << "pos module" << " " << ::tpy::print_bool(TRUE_ONE) << "\n" << ::tpy::check_signals;
-    std::cout << "pos ctor" << " " << ::tpy::print_bool(Probe(::tpyapp::fixtures::Flag(false)).on) << " " << ::tpy::print_bool(Probe(::tpyapp::fixtures::Flag(true)).test<::tpyapp::fixtures::Bag>(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(0)))) << "\n" << ::tpy::check_signals;
-    std::vector<::tpyapp::fixtures::Bag> __tmp_1 = {::tpyapp::fixtures::Bag(0), ::tpyapp::fixtures::Bag(1)};
+    std::cout << "pos ctor" << " " << ::tpy::print_bool(Probe(::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(false))).on) << " " << ::tpy::print_bool(Probe(::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(true))).test<::tpyapp::fixtures::Bag>(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(0)))) << "\n" << ::tpy::check_signals;
+    std::vector<::tpyapp::fixtures::Bag> __tmp_1 = std::vector<::tpyapp::fixtures::Bag>{::tpyapp::fixtures::Bag(0), ::tpyapp::fixtures::Bag(1)};
     std::cout << "pos gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_generics_positions::gen(__tmp_1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Flag __tmp_2 = ::tpyapp::fixtures::Flag(true);
     std::cout << "pos async" << " " << ::tpy::print_bool(::tpystd::asyncio::run<bool>(::tpy::make_adapter<::tpystd::coro::Cancellable<bool>>(::tpyapp::part_generics_positions::coro(__tmp_2)))) << "\n" << ::tpy::check_signals;
@@ -102,7 +102,7 @@ void positions() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& b = *__beg_0;
+            auto&& b = *__beg_0;
             __result.push_back(::tpy::len_truth(b.__len__()));
         }
         std::move(__result);
@@ -113,7 +113,7 @@ void positions() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& b = *__beg_1;
+            auto&& b = *__beg_1;
             if (::tpy::len_truth(b.__len__())) {
                 __result.push_back(b.n);
             }
@@ -149,7 +149,7 @@ void positions() {
         std::cout << "pos finally" << " " << ::tpy::print_bool((!(f.__bool__()))) << "\n" << ::tpy::check_signals;
     }
     {
-        std::cout << "pos error_return" << " " << ::tpy::print_bool(({ auto __er_2 = ::tpyapp::part_generics_positions::checked(::tpyapp::fixtures::Flag(true)); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); })) << "\n" << ::tpy::check_signals;
+        std::cout << "pos error_return" << " " << ::tpy::print_bool(({ auto __er_2 = ::tpyapp::part_generics_positions::checked(::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(true))); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); })) << "\n" << ::tpy::check_signals;
         {
             auto __try_tmp_3 = ::tpyapp::part_generics_positions::checked(f);
             if (!__try_tmp_3.has_value()) goto __except_1;
@@ -183,7 +183,7 @@ bool apply(const std::function<bool(int32_t)>& fn, int32_t v) {
 //     print("gen wide", bool(5000000000))  # tpyc: warning(/passed as int \(BigInt\)/)
 void callables() {
     std::array<::tpyapp::fixtures::Bag, 2> bags = {::tpyapp::fixtures::Bag(0), ::tpyapp::fixtures::Bag(1)};
-    std::cout << "gen map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::tpyapp::fixtures::Bag& __tpy_fa0) -> bool { return ::tpy::len_truth(__tpy_fa0.__len__()); }, bags))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::tpyapp::fixtures::Bag& b) -> bool { return ::tpy::len_truth(b.__len__()); }, bags))) << "\n" << ::tpy::check_signals;
+    std::cout << "gen map" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::tpyapp::fixtures::Bag& __tpy_fa0) -> bool { return ::tpy::len_truth(__tpy_fa0.__len__()); }, bags))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::tpyapp::fixtures::Bag& b) -> bool { return ::tpy::len_truth(b.__len__()); }, bags))) << "\n" << ::tpy::check_signals;
     std::cout << "gen slot" << " " << ::tpy::print_bool(::tpyapp::part_generics_positions::apply([](int32_t __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, 0)) << " " << ::tpy::print_bool(::tpyapp::part_generics_positions::apply([](int32_t __tpy_fa0) -> bool { return ::tpy::truthy(__tpy_fa0); }, 5)) << "\n" << ::tpy::check_signals;
     std::cout << "gen wide" << " " << ::tpy::print_bool(::tpy::truthy(::tpy::BigInt(static_cast<int64_t>(5000000000LL)))) << "\n" << ::tpy::check_signals;
 }
@@ -216,7 +216,7 @@ void lazy_twins() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& _ = ::tpy::unwrap_ref(*__r_1);
+        auto&& _ = ::tpy::unwrap_ref(*__r_1);
         k = ::tpy::add_check<int32_t>(k, 1);
     }
     int32_t j = 0;
@@ -225,7 +225,7 @@ void lazy_twins() {
     for (;;) {
         auto __r_3 = __itr_2.__next__();
         if (!__r_3.has_value()) break;
-        const auto& _ = ::tpy::unwrap_ref(*__r_3);
+        auto&& _ = ::tpy::unwrap_ref(*__r_3);
         j = ::tpy::add_check<int32_t>(j, 1);
     }
     std::cout << "twin lazy" << " " << k << " " << j << "\n" << ::tpy::check_signals;

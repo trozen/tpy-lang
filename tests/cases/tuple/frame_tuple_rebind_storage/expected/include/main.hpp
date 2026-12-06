@@ -220,7 +220,7 @@ __gen_gen_unpack_mixed gen_unpack_mixed(Box& v);
 // def pick_box(b: Box) -> tuple[Box, int32]:
 std::tuple<Box*, int32_t> pick_box(Box& b);
 // async def box_value(b: Box) -> int32:
-__coro_box_value box_value(const Box& b);
+__coro_box_value box_value(Box& b);
 // def gen_untracked_two_hop(c: bool) -> Iterator[int32]:
 __gen_gen_untracked_two_hop gen_untracked_two_hop(bool c);
 // def gen_untracked_call_unpack(c: bool) -> Iterator[int32]:
@@ -288,7 +288,7 @@ struct H {
 
     // def __init__(self, a: Box, b: Box) -> None:
     H() = default;
-    explicit H(const Box& a, const Box& b);
+    explicit H(Box& a, Box& b);
 
     __gen_H_walk walk(Box& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
@@ -305,10 +305,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -741,7 +741,7 @@ struct __coro_co_two_step {
 struct __coro_box_value {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Box& b;
+    Box& b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -750,7 +750,7 @@ struct __coro_box_value {
         S_DONE = 2,
     };
 
-    __coro_box_value(const Box& b)
+    __coro_box_value(Box& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b) {}
@@ -2342,17 +2342,17 @@ inline U::U(int32_t x) : x(x) {}
 
 // def __init__(self, a: Box, b: Box) -> None:
 //     self.bp = (a, b)  # tpyc: warning(/copies Box into field \(tuple element 0\)/) warning(/copies Box into field \(tuple element 1\)/)
-inline H::H(const Box& a, const Box& b) : bp(std::tuple<Box, Box>{Box(a), Box(b)}) {}
+inline H::H(Box& a, Box& b) : bp(std::tuple<Box, Box>{Box(a), Box(b)}) {}
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, i: int32) -> None:

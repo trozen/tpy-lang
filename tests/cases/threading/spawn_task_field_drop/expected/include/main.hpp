@@ -104,7 +104,7 @@ struct Task {
     Task& operator=(Task&&) = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Task";
 };
 
@@ -178,7 +178,7 @@ inline Task::Task(Notifier&& notifier) : notifier(std::move(notifier)) {}
 
 // def run(self) -> None:
 //     pass
-inline void Task::run() const {
+inline void Task::run() {
 }
 void __tpy_init();
 } // namespace tpyapp::main

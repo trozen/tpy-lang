@@ -16,14 +16,14 @@ int32_t poke_pure(std::span<int32_t> s) {
 // def via_inferred(p: Pad, k: Sink) -> None:
 //     # inferred-readonly callee: `p` is mutable
 //     k.poke(p.view())  # tpyc: ok
-void via_inferred(Pad& p, const Sink& k) {
+void via_inferred(Pad& p, Sink& k) {
     k.poke(p.view());
 }
 
 // def via_readonly(p: Pad, k: Sink) -> None:
 //     # declared @readonly callee, view parameter: `p` is mutable
 //     k.poke_ro(p.view())  # tpyc: ok
-void via_readonly(Pad& p, const Sink& k) {
+void via_readonly(Pad& p, Sink& k) {
     k.poke_ro(p.view());
 }
 

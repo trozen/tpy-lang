@@ -18,14 +18,14 @@ Point make_point() {
 
 // def use_point(p: Point) -> None:
 //     print(p.x)
-void use_point(const Point& p) {
+void use_point(Point& p) {
     std::cout << p.x << "\n" << ::tpy::check_signals;
 }
 
 // def main():
 //     use_point(make_point())  # tpyc: ok
 void main() {
-    ::tpyapp::main::use_point(::tpyapp::main::make_point());
+    ::tpyapp::main::use_point(::tpy::as_mut_lvalue(::tpyapp::main::make_point()));
 }
 
 // main()

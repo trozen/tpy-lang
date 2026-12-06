@@ -64,7 +64,7 @@ void for_leak();
 // def with_default(n: int32 = K) -> int32:
 int32_t with_default(int32_t n = ::tpyapp::main::K);
 // def match_class(v: P | int32) -> None:
-void match_class(::tpy::Union<const P*, const int32_t*> v);
+void match_class(::tpy::Union<P*, int32_t*> v);
 // def gen_bind() -> Iterator[int32]:
 __gen_gen_bind gen_bind();
 // async def coro_bind() -> int32:
@@ -72,11 +72,11 @@ __coro_coro_bind coro_bind();
 // def nested_own_binders() -> None:
 void nested_own_binders();
 // def len(xs: list[int32]) -> int32:
-int32_t len(const std::vector<int32_t>& xs);
+int32_t len(std::vector<int32_t>& xs);
 // def user_len_total(xs: list[int32]) -> int32:
-int32_t user_len_total(const std::vector<int32_t>& xs);
+int32_t user_len_total(std::vector<int32_t>& xs);
 // def isinstance_class(v: P | int32) -> None:
-void isinstance_class(::tpy::Union<const P*, const int32_t*> v);
+void isinstance_class(::tpy::Union<P*, int32_t*> v);
 // def except_and_del() -> None:
 void except_and_del();
 // def alias_shadow() -> None:
@@ -86,7 +86,7 @@ void isinstance_builtin();
 // def param_capture(n: int32) -> None:
 void param_capture(int32_t n);
 // def imported_types(v: Shape | int32) -> None:
-void imported_types(::tpy::Union<const ::tpyapp::user_range::Shape*, const int32_t*> v);
+void imported_types(::tpy::Union<::tpyapp::user_range::Shape*, int32_t*> v);
 // def rebound_after() -> None:
 void rebound_after();
 // def bound_before() -> None:
@@ -94,7 +94,7 @@ void bound_before();
 // def dotted_try_parse() -> None:
 void dotted_try_parse();
 // def aliased_range(xs: list[int32]) -> None:
-void aliased_range(const std::vector<int32_t>& xs);
+void aliased_range(std::vector<int32_t>& xs);
 // def aliased_range_gen() -> None:
 void aliased_range_gen();
 // def aliased_range_in_gen() -> Iterator[int32]:
@@ -102,9 +102,9 @@ __gen_aliased_range_in_gen aliased_range_in_gen();
 // def aliased_len_cond(xs: list[int32]) -> None:
 void aliased_len_cond(std::vector<int32_t>& xs);
 // def dotted_range(xs: list[int32]) -> None:
-void dotted_range(const std::vector<int32_t>& xs);
+void dotted_range(std::vector<int32_t>& xs);
 // def reexported_len(xs: list[int32]) -> None:
-void reexported_len(const std::vector<int32_t>& xs);
+void reexported_len(std::vector<int32_t>& xs);
 // def aliased_len_views() -> None:
 void aliased_len_views();
 // def main() -> None:
@@ -132,7 +132,7 @@ struct Reader {
     Reader() = default;
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -162,7 +162,7 @@ struct Binder {
     Binder() = default;
 
     // def bind(self) -> int32:
-    int32_t bind() const;
+    int32_t bind();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Binder";
 };
 
@@ -197,14 +197,14 @@ struct Maker {
 
     // @classmethod
     // def make(cls, o: 'Maker') -> None:
-    static void make(const Maker& o);
+    static void make(Maker& o);
 
     // @classmethod
     // def via_lambda(cls) -> None:
     static void via_lambda();
 
     // def self_lambda(self) -> None:
-    void self_lambda() const;
+    void self_lambda();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -223,7 +223,7 @@ struct Summer {
     explicit Summer(int32_t base);
 
     // def total(self, n: int32) -> int32:
-    int32_t total(int32_t n) const;
+    int32_t total(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -355,7 +355,7 @@ inline P::P(int32_t n) : n(n) {}
 // # Method: a module name the method never binds.
 // def read(self) -> int32:
 //     return helper() + G  # tpyc: ok
-inline int32_t Reader::read() const {
+inline int32_t Reader::read() {
     return (::tpy::add_check<int32_t>(::tpyapp::main::helper(), G));
 }
 
@@ -371,7 +371,7 @@ inline Ctor::Ctor() {
 // def bind(self) -> int32:
 //     helper = 10
 //     return helper + 1  # tpyc: ok
-inline int32_t Binder::bind() const {
+inline int32_t Binder::bind() {
     int32_t helper = 10;
     return (::tpy::add_check<int32_t>(helper, 1));
 }
@@ -393,7 +393,7 @@ inline Maker::Maker() : v(9) {}
 //     def check() -> bool:
 //         return isinstance(o, cls)  # tpyc: ok
 //     print("nested_cls", inner(), check())
-inline void Maker::make(const Maker& o) {
+inline void Maker::make(Maker& o) {
     auto inner = []() -> int32_t {
         return Maker().v;
     };
@@ -417,7 +417,7 @@ inline void Maker::via_lambda() {
 // def self_lambda(self) -> None:
 //     get: Callable[[], int32] = lambda: self.v + 1  # tpyc: ok
 //     print("self_lambda", get())
-inline void Maker::self_lambda() const {
+inline void Maker::self_lambda() {
     std::function<int32_t()> get = [this]() -> int32_t { return (::tpy::add_check<int32_t>(this->v, 1)); };
     std::cout << "self_lambda" << " " << get() << "\n" << ::tpy::check_signals;
 }
@@ -431,7 +431,7 @@ inline Summer::Summer(int32_t base) : base(base) {}
 //     for i in rng(n):  # tpyc: ok
 //         t += i
 //     return t
-inline int32_t Summer::total(int32_t n) const {
+inline int32_t Summer::total(int32_t n) {
     int32_t t = this->base;
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {

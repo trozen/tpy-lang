@@ -78,9 +78,9 @@ int32_t keep_t(std::tuple<P, P> t) {
 // def first_len(t: tuple[P, P]) -> int32:
 //     a, b = t
 //     return len(a.xs)
-int32_t first_len(const std::tuple<const P*, const P*>& t) {
-    const P& a = (*std::get<0>(t));
-    const P& b = (*std::get<1>(t));
+int32_t first_len(const std::tuple<P*, P*>& t) {
+    P& a = (*std::get<0>(t));
+    P& b = (*std::get<1>(t));
     return ::tpy::__len__(a.xs);
 }
 
@@ -115,7 +115,7 @@ void __gen_gen_of::__finally_0() {
 }
 
 // def gen_of(p: P) -> Iterator[int32]:
-__gen_gen_of gen_of(const P& p) {
+__gen_gen_of gen_of(P& p) {
     return __gen_gen_of(p);
 }
 
@@ -289,7 +289,7 @@ void main() {
     std::cout << "comprehension_in_return" << " " << H().comprehension_in_return() << "\n" << ::tpy::check_signals;
     std::cout << "walrus_in_return" << " " << H().walrus_in_return() << "\n" << ::tpy::check_signals;
     std::cout << "property_in_return" << " " << H().property_in_return() << "\n" << ::tpy::check_signals;
-    std::cout << "nonscalar_param_in_return" << " " << H().nonscalar_param_in_return(O()) << "\n" << ::tpy::check_signals;
+    std::cout << "nonscalar_param_in_return" << " " << H().nonscalar_param_in_return(::tpy::as_mut_lvalue(O())) << "\n" << ::tpy::check_signals;
     std::cout << "module_var_in_return" << " " << H().module_var_in_return() << "\n" << ::tpy::check_signals;
     std::cout << "scalar_kinds_ok" << " " << H().scalar_kinds_ok() << "\n" << ::tpy::check_signals;
     std::cout << "scalar_field_twice_ok" << " " << H().scalar_field_twice_ok() << "\n" << ::tpy::check_signals;

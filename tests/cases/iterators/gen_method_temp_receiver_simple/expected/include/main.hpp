@@ -25,7 +25,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(const ::tpy::BigInt& n);
 
-    __gen_Counter_each each() const;
+    __gen_Counter_each each();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // def each(self) -> Iterator[int]:
 struct __gen_Counter_each : public ::tpy::next_iter_mixin<__gen_Counter_each, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Counter& __self;
+    Counter& __self;
     ::tpy::BigInt i;
     ::tpy::frame_loop_slot<::tpy::BigInt> __for_i_0;
     ::tpy::frame_loop_slot<::tpy::BigInt> __for_stop_0;
@@ -49,7 +49,7 @@ struct __gen_Counter_each : public ::tpy::next_iter_mixin<__gen_Counter_each, ::
         S_DONE = 3,
     };
 
-    __gen_Counter_each(const Counter& __self)
+    __gen_Counter_each(Counter& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -61,7 +61,7 @@ struct __gen_Counter_each : public ::tpy::next_iter_mixin<__gen_Counter_each, ::
     }
 };
 
-inline __gen_Counter_each Counter::each() const {
+inline __gen_Counter_each Counter::each() {
     return __gen_Counter_each(*this);
 }
 

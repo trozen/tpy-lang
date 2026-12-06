@@ -111,7 +111,7 @@ struct Popper {
     explicit Popper(std::vector<::tpy::storage_t<T>>&& items);
 
     // def __iter__(self) -> Self:
-    Popper<::tpy::class_arg_t<T>>& __iter__();
+    Popper<T>& __iter__();
 
     // def __next__(self) -> Own[T]:
     std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __next__();
@@ -130,7 +130,7 @@ struct PopBag {
     PopBag() = default;
 
     // def __iter__(self) -> Own[Popper[Tok]]:
-    Popper<::tpyapp::fixtures::Tok> __iter__() const;
+    Popper<::tpyapp::fixtures::Tok> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_source_shapes.PopBag";
 };
 
@@ -152,7 +152,7 @@ struct Holder {
     explicit Holder(::tpy::own_param_t<T> item);
 
     // def __iter__(self) -> Self:
-    Holder<::tpy::class_arg_t<T>>& __iter__();
+    Holder<T>& __iter__();
 
     // def __next__(self) -> T:
     std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteration> __next__();
@@ -171,7 +171,7 @@ struct HolderBag {
     HolderBag() = default;
 
     // def __iter__(self) -> Own[Holder[Cell]]:
-    Holder<::tpyapp::fixtures::Cell> __iter__() const;
+    Holder<::tpyapp::fixtures::Cell> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_source_shapes.HolderBag";
 };
 
@@ -254,7 +254,7 @@ inline std::expected<::tpyapp::fixtures::Cell, ::tpy::StopIteration> OwnCounter:
 //     toks: list[Tok] = []
 //     toks.append(Tok(5))
 //     return Popper(toks)
-inline Popper<::tpyapp::fixtures::Tok> PopBag::__iter__() const {
+inline Popper<::tpyapp::fixtures::Tok> PopBag::__iter__() {
     std::vector<::tpyapp::fixtures::Tok> toks = std::vector<::tpyapp::fixtures::Tok>{};
     toks.push_back(::tpyapp::fixtures::Tok(5));
     return Popper<::tpyapp::fixtures::Tok>(std::move(toks));
@@ -262,7 +262,7 @@ inline Popper<::tpyapp::fixtures::Tok> PopBag::__iter__() const {
 
 // def __iter__(self) -> Own[Holder[Cell]]:
 //     return Holder[Cell](Cell(3))
-inline Holder<::tpyapp::fixtures::Cell> HolderBag::__iter__() const {
+inline Holder<::tpyapp::fixtures::Cell> HolderBag::__iter__() {
     return Holder<::tpyapp::fixtures::Cell>(::tpyapp::fixtures::Cell(3));
 }
 
@@ -274,7 +274,7 @@ inline Popper<T>::Popper(std::vector<::tpy::storage_t<T>>&& items) : items(std::
 // def __iter__(self) -> Self:
 //     return self
 template<typename T>
-inline Popper<::tpy::class_arg_t<T>>& Popper<T>::__iter__() {
+inline Popper<T>& Popper<T>::__iter__() {
     return (*this);
 }
 
@@ -301,7 +301,7 @@ inline Holder<T>::Holder(::tpy::own_param_t<T> item)
 // def __iter__(self) -> Self:
 //     return self
 template<typename T>
-inline Holder<::tpy::class_arg_t<T>>& Holder<T>::__iter__() {
+inline Holder<T>& Holder<T>::__iter__() {
     return (*this);
 }
 
@@ -350,7 +350,7 @@ int32_t first_lent(T_xs&& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        auto&& x = ::tpy::unwrap_ref(*__r_1);
         return x.v;
     }
     return 0;

@@ -13,7 +13,7 @@ struct Leaf;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(t: Tree) -> str:
-std::string describe(const Tree& t);
+std::string describe(Tree& t);
 // def main() -> None:
 void main();
 

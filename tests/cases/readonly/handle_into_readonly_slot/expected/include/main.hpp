@@ -20,16 +20,16 @@ struct H;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def n_values(d: dict[str, int32]) -> int32:
-int32_t n_values(const ::tpy::ordered_map<std::string, int32_t>& d);
+int32_t n_values(::tpy::ordered_map<std::string, int32_t>& d);
 // def has(d: dict[str, int32]) -> bool:
-bool has(const ::tpy::ordered_map<std::string, int32_t>& d);
+bool has(::tpy::ordered_map<std::string, int32_t>& d);
 // def count_ro(v: readonly[Iterable[int32]]) -> int32:
 template<::tpystd::typing::Iterable<int32_t> T_v>
 int32_t count_ro(const T_v& v);
 // def via_ro(d: dict[str, int32]) -> int32:
-int32_t via_ro(const ::tpy::ordered_map<std::string, int32_t>& d);
+int32_t via_ro(::tpy::ordered_map<std::string, int32_t>& d);
 // def twin_len(h: H) -> int32:
-int32_t twin_len(const H& h);
+int32_t twin_len(H& h);
 // def count(v: Iterable[int32]) -> int32:
 template<::tpystd::typing::Iterable<int32_t> T_v>
 int32_t count(T_v&& v);
@@ -53,7 +53,7 @@ struct Counts {
     Counts();
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counts";
 };
 
@@ -93,7 +93,7 @@ inline Counts::Counts() : d(::tpy::ordered_map<std::string, int32_t>({{"a", 1}, 
 // def total(self) -> int32:
 //     # method: `sum` is @pure, so `total` stays inferred readonly
 //     return sum(self.d.values())  # tpyc: ok
-inline int32_t Counts::total() const {
+inline int32_t Counts::total() {
     return ::tpy::builtin_sum<int32_t>(::tpy::dict_values(this->d));
 }
 

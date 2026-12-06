@@ -25,7 +25,7 @@ void add_tag(Tags& t, int32_t tag) {
 //         print(c["zz"])  # tpyc: ok
 //     except KeyError:
 //         print("missing:", len(c))
-void missing(const Counter& c) {
+void missing(Counter& c) {
     {
         try {
             std::cout << ::tpy::__getitem__(c, std::string_view("zz")) << "\n" << ::tpy::check_signals;
@@ -42,7 +42,7 @@ void missing(const Counter& c) {
 //         print(cs[0]["zz"])  # tpyc: ok
 //     except KeyError:
 //         print("missing_elem: KeyError")
-void missing_elem(const std::vector<Counter>& cs) {
+void missing_elem(std::vector<Counter>& cs) {
     {
         try {
             std::cout << ::tpy::__getitem__(::tpy::__getitem__(cs, 0), std::string_view("zz")) << "\n" << ::tpy::check_signals;

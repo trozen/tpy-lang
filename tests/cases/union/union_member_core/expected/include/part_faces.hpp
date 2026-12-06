@@ -34,7 +34,7 @@ RBase walrus_twin(Holder& h);
 // def pick_twin(x: RSub) -> RBase:
 RBase& pick_twin(RSub& x);
 // def size(u: RBase | int32) -> int32:
-int32_t size(::tpy::Union<const RBase*, const int32_t*> u);
+int32_t size(::tpy::Union<RBase*, int32_t*> u);
 // def main() -> None:
 void main();
 

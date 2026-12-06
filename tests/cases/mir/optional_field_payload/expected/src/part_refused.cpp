@@ -10,7 +10,7 @@ namespace tpyapp::part_refused {
 //         s = h.s
 //         return len(s)
 //     return 0
-int32_t str_payload(const SH& h) {
+int32_t str_payload(SH& h) {
     if ((h.s.has_value())) {
         std::string s = (*h.s);
         return ::tpy::__len__(s);

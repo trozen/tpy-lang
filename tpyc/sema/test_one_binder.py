@@ -307,3 +307,40 @@ def f() -> int32:
         return len(a)
     return 0
 """)
+
+
+_MATCH_REBIND = """\
+from tpy import int32
+class P:
+    x: int32
+    def __init__(self, x: int32) -> None:
+        self.x = x
+def f(p: P) -> None:
+{body}
+"""
+
+
+@pytest.mark.parametrize("body,what", [
+    # a parameter, the capture nested under an `if`
+    ("""\
+    if p.x == 1:
+        match P(2):
+            case P() as p:
+                print(p.x)
+""", "parameter 'p'"),
+    # a loop variable
+    ("""\
+    for x in [p]:
+        match P(2):
+            case P() as x:
+                print(x.x)
+""", "loop variable 'x'"),
+])
+def test_match_capture_takes_the_assignment_rebind_refusal(
+        body: str, what: str) -> None:
+    # A capture rebinding a reference-typed parameter or loop variable is
+    # refused as `p = P(2)` is: it would write the bound object.
+    with pytest.raises(SemanticError,
+                       match=rf"^Cannot reassign {what} of type 'P'; assign "
+                             rf"to a new local variable instead"):
+        _compile(_MATCH_REBIND.format(body=body))

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def show(p: T | None) -> None:  # tpyc: ok
 //     if p is not None:
 //         print(p.x)
-void show(const T* p) {
+void show(T* p) {
     if ((p != nullptr)) {
         std::cout << p->x << "\n" << ::tpy::check_signals;
     }

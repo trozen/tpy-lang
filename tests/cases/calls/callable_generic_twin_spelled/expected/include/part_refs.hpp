@@ -26,7 +26,7 @@ template<typename T>
 template<::tpy::ReferenceType T>
 ::tpy::val_or_ref_t<T> first_ref(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs);
 // def own_acc(a: Own[X], b: X) -> Own[X]:
-X own_acc(X&& a, const X& b);
+X own_acc(X&& a, X& b);
 // def main() -> None:
 void main();
 

@@ -66,7 +66,7 @@ struct Holder {
     Holder();
 
     // def go(self, r: Rec) -> None:
-    void go(::tpyapp::keeper::Rec& r) const;
+    void go(::tpyapp::keeper::Rec& r);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -84,7 +84,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -177,7 +177,7 @@ inline Holder::Holder() : f(::tpyapp::keeper::Factory()) {}
 // # method: the imported method is reached through a field of self
 // def go(self, r: Rec) -> None:
 //     self.f.touch(r)
-inline void Holder::go(::tpyapp::keeper::Rec& r) const {
+inline void Holder::go(::tpyapp::keeper::Rec& r) {
     this->f.touch(r);
 }
 
@@ -189,7 +189,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

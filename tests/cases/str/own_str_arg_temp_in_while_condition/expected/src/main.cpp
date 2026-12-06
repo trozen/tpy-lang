@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def drain(s: Sink, r: Row) -> None:
 //     while s.check(r.label):  # the temp lands in the loop head
 //         break
-void drain(Sink& s, const Row& r) {
+void drain(Sink& s, Row& r) {
     while (true) {
         std::string __tmp_1{r.label};
         if (!(s.check(std::move(__tmp_1)))) break;
@@ -21,7 +21,7 @@ void drain(Sink& s, const Row& r) {
 //     print(len(s.kept), s.kept[0])
 void main() {
     Sink s = Sink();
-    ::tpyapp::main::drain(s, Row("a"));
+    ::tpyapp::main::drain(s, ::tpy::as_mut_lvalue(Row("a")));
     std::cout << ::tpy::__len__(s.kept) << " " << ::tpy::__getitem__(s.kept, 0) << "\n" << ::tpy::check_signals;
 }
 

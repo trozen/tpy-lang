@@ -9,14 +9,14 @@ namespace tpyapp::part_b {
 //         return "square"
 //     assert isinstance(s, Tri)
 //     return "tri"
-std::string describe(::tpy::Union<const ::tpyapp::figures::Square*, const ::tpyapp::figures::Tri*> s) {
-    if (std::holds_alternative<const ::tpyapp::figures::Square*>(s)) {
-        auto& __s = *std::get<const ::tpyapp::figures::Square*>(s);
+std::string describe(::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> s) {
+    if (std::holds_alternative<::tpyapp::figures::Square*>(s)) {
+        auto& __s = *std::get<::tpyapp::figures::Square*>(s);
         return "square";
     }
-    auto& __s = *std::get<const ::tpyapp::figures::Tri*>(s);
+    auto& __s = *std::get<::tpyapp::figures::Tri*>(s);
     if (!(true)) ::tpy::raise_assertion_error();
-    auto& __s_2 = *std::get<const ::tpyapp::figures::Tri*>(s);
+    auto& __s_2 = *std::get<::tpyapp::figures::Tri*>(s);
     return "tri";
 }
 
@@ -41,10 +41,10 @@ void main() {
     ::tpyapp::figures::Square sq = ::tpyapp::figures::Square(10);
     ::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> c{&(sq)};
     ::tpyapp::part_b::grow(c);
-    std::cout << "part_b:" << " " << ::tpyapp::part_b::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::figures::Square*, const ::tpyapp::figures::Tri*>, ::tpy::uc::pass_all>(c)) << " " << sq.side << "\n" << ::tpy::check_signals;
+    std::cout << "part_b:" << " " << ::tpyapp::part_b::describe(c) << " " << sq.side << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::figures::Square, ::tpyapp::figures::Tri> __slot_1 = ::tpyapp::figures::Tri(3);
     ::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*>, ::tpy::uc::ref_all>(__slot_1);
-    std::cout << "part_b:" << " " << ::tpyapp::part_b::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::figures::Square*, const ::tpyapp::figures::Tri*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << "part_b:" << " " << ::tpyapp::part_b::describe(d) << "\n" << ::tpy::check_signals;
 }
 
 // # Declares the same union shape as its sibling module under its own alias,

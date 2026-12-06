@@ -12,15 +12,15 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def list_literal(items: list[tuple[int32, P]]) -> None:
-void list_literal(const std::vector<std::tuple<int32_t, P>>& items);
+void list_literal(std::vector<std::tuple<int32_t, P>>& items);
 // def dict_value(items: list[tuple[int32, P]]) -> None:
-void dict_value(const std::vector<std::tuple<int32_t, P>>& items);
+void dict_value(std::vector<std::tuple<int32_t, P>>& items);
 // def via_append(items: list[tuple[int32, P]]) -> None:
-void via_append(const std::vector<std::tuple<int32_t, P>>& items);
+void via_append(std::vector<std::tuple<int32_t, P>>& items);
 // def exempt_fresh(n: int32) -> None:
 void exempt_fresh(int32_t n);
 // def exempt_copy(p: P) -> None:
-void exempt_copy(const P& p);
+void exempt_copy(P& p);
 // def main() -> None:
 void main();
 

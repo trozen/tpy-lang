@@ -27,13 +27,13 @@ struct __gen_Holder_peek;
 // def walk_free(xs: list[tuple[int32, A]]) -> Iterator[int32]:
 __gen_walk_free walk_free(std::vector<std::tuple<int32_t, A>>& xs);
 // def walk_value(xs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_walk_value walk_value(const std::vector<std::tuple<int32_t, int32_t>>& xs);
+__gen_walk_value walk_value(std::vector<std::tuple<int32_t, int32_t>>& xs);
 // async def walk_async(xs: list[tuple[int32, A]]) -> int32:
 __coro_walk_async walk_async(std::vector<std::tuple<int32_t, A>>& xs);
 // def walk_items(d: dict[int32, A]) -> Iterator[int32]:
 __gen_walk_items walk_items(::tpy::ordered_map<int32_t, A>& d);
 // async def sum_items(d: dict[int32, int32]) -> int32:
-__coro_sum_items sum_items(const ::tpy::ordered_map<int32_t, int32_t>& d);
+__coro_sum_items sum_items(::tpy::ordered_map<int32_t, int32_t>& d);
 // async def async_section() -> None:
 __coro_async_section async_section();
 // def main() -> None:
@@ -111,7 +111,7 @@ struct __coro_walk_async {
 struct __coro_sum_items {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::tpy::ordered_map<int32_t, int32_t>& d;
+    ::tpy::ordered_map<int32_t, int32_t>& d;
     int32_t total;
     std::tuple<int32_t, int32_t> kv;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_items(d)))>;
@@ -127,7 +127,7 @@ struct __coro_sum_items {
         S_DONE = 3,
     };
 
-    __coro_sum_items(const ::tpy::ordered_map<int32_t, int32_t>& d)
+    __coro_sum_items(::tpy::ordered_map<int32_t, int32_t>& d)
         : __state(S_INITIAL),
           __cancel_pending(false),
           d(d) {}
@@ -202,7 +202,7 @@ struct __gen_walk_free : public ::tpy::next_iter_mixin<__gen_walk_free, int32_t>
 // def walk_value(xs: list[tuple[int32, int32]]) -> Iterator[int32]:
 struct __gen_walk_value : public ::tpy::next_iter_mixin<__gen_walk_value, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, int32_t>>& xs;
+    std::vector<std::tuple<int32_t, int32_t>>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* t = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -216,7 +216,7 @@ struct __gen_walk_value : public ::tpy::next_iter_mixin<__gen_walk_value, int32_
         S_DONE = 4,
     };
 
-    __gen_walk_value(const std::vector<std::tuple<int32_t, int32_t>>& xs)
+    __gen_walk_value(std::vector<std::tuple<int32_t, int32_t>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

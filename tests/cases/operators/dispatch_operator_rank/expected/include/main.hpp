@@ -389,13 +389,13 @@ struct OptStr {
 
     // @dispatch
     // def m(self, x: str | None) -> str:
-    std::string m__str_None(std::optional<std::string_view> x) const;
-    std::string m(std::optional<std::string_view> x) const;
+    std::string m__str_None(std::optional<std::string_view> x);
+    std::string m(std::optional<std::string_view> x);
 
     // @dispatch
     // def m(self, x: bool) -> str:
-    std::string m__bool(bool x) const;
-    std::string m(bool x) const;
+    std::string m__bool(bool x);
+    std::string m(bool x);
 
     friend int32_t operator+(const OptStr& lhs, std::optional<std::string_view> x) {
         return lhs.__add__(x);
@@ -421,7 +421,7 @@ struct Holder {
     Holder();
 
     // def add(self) -> int32:
-    int32_t add() const;
+    int32_t add();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -791,22 +791,22 @@ inline int32_t OptStr::__add__(bool x) const {
 // @dispatch
 // def m(self, x: str | None) -> str:
 //     return "opt"
-inline std::string OptStr::m__str_None(std::optional<std::string_view> x) const {
+inline std::string OptStr::m__str_None(std::optional<std::string_view> x) {
     return "opt";
 }
 
-inline std::string OptStr::m(std::optional<std::string_view> x) const {
+inline std::string OptStr::m(std::optional<std::string_view> x) {
     return this->m__str_None(x);
 }
 
 // @dispatch
 // def m(self, x: bool) -> str:
 //     return "bool"
-inline std::string OptStr::m__bool(bool x) const {
+inline std::string OptStr::m__bool(bool x) {
     return "bool";
 }
 
-inline std::string OptStr::m(bool x) const {
+inline std::string OptStr::m(bool x) {
     return this->m__bool(x);
 }
 
@@ -818,7 +818,7 @@ inline Holder::Holder() : v(L()) {}
 //     xs = [1, 2]
 //     # Method: the undecided list ranks at the default int, as a call's.
 //     return self.v + xs  # tpyc: ok
-inline int32_t Holder::add() const {
+inline int32_t Holder::add() {
     std::vector<int32_t> xs = {1, 2};
     return ((this->v).__add____list_int32(xs));
 }

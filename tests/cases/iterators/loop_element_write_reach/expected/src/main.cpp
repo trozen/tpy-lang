@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 // def ns(ps: list[P]) -> Own[list[int32]]:
 //     return [p.n for p in ps]
-std::vector<int32_t> ns(const std::vector<P>& ps) {
+std::vector<int32_t> ns(std::vector<P>& ps) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ps;
@@ -17,7 +17,7 @@ std::vector<int32_t> ns(const std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(p.n);
         }
         std::move(__result);
@@ -362,13 +362,13 @@ void union_capture(std::vector<::tpy::Union<P, R>>& us) {
 //         if isinstance(u, P):
 //             out.append(u.n)
 //     return out
-std::vector<int32_t> uns(const std::vector<::tpy::Union<P, R>>& us) {
+std::vector<int32_t> uns(std::vector<::tpy::Union<P, R>>& us) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = us;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& u = *__beg_0;
+        auto&& u = *__beg_0;
         if (std::holds_alternative<P>(u)) {
             auto& __u = std::get<P>(u);
             out.push_back(__u.n);
@@ -470,7 +470,7 @@ std::vector<int32_t> two_clause(std::vector<std::vector<P>>& rows) {
 // # zip in a comprehension: the write reaches its own slot's source only
 // def comp_zip(ps: list[P], qs: list[P]) -> Own[list[int32]]:
 //     return [bumped(p) for p, q in zip(ps, qs)]  # tpyc: ok
-std::vector<int32_t> comp_zip(std::vector<P>& ps, const std::vector<P>& qs) {
+std::vector<int32_t> comp_zip(std::vector<P>& ps, std::vector<P>& qs) {
     return ({
         std::vector<int32_t> __result;
         auto __obj_0 = ::tpy::builtin_zip(ps, qs);
@@ -560,7 +560,7 @@ void tuple_target(std::vector<std::tuple<P, P>>& pairs) {
 // def zip_slot(ps: list[P], qs: list[P]) -> None:
 //     for p, q in zip(ps, qs):
 //         bump(p)  # tpyc: ok
-void zip_slot(std::vector<P>& ps, const std::vector<P>& qs) {
+void zip_slot(std::vector<P>& ps, std::vector<P>& qs) {
     {
         auto __src_0 = ::tpy::builtin_zip(ps, qs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -750,7 +750,7 @@ void enumerate_in_loop(std::vector<std::vector<P>>& rows) {
 // def other_method(w: Poker, ps: list[P]) -> None:
 //     for p in ps:
 //         w.poke(p)  # tpyc: ok
-void other_method(const Poker& w, std::vector<P>& ps) {
+void other_method(Poker& w, std::vector<P>& ps) {
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -940,7 +940,7 @@ std::vector<int32_t> local_source() {
 // # the parameter
 // def comp_shadow(n: P, ms: list[P]) -> Own[list[int32]]:
 //     return [n.inc_get() for n in ms]  # tpyc: ok
-std::vector<int32_t> comp_shadow(const P& n, std::vector<P>& ms) {
+std::vector<int32_t> comp_shadow(P& n, std::vector<P>& ms) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ms;
@@ -963,7 +963,7 @@ std::vector<int32_t> comp_shadow(const P& n, std::vector<P>& ms) {
 //     # the same write as an argument
 //     r2 = [bumped(b) for a in qs]  # tpyc: ok
 //     print("comp_shadow_alias:", r, r2, a.n, ns(qs))
-void comp_shadow_alias(P& a, const std::vector<P>& qs) {
+void comp_shadow_alias(P& a, std::vector<P>& qs) {
     P& b = a;
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
@@ -972,7 +972,7 @@ void comp_shadow_alias(P& a, const std::vector<P>& qs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& a = *__beg_0;
+            auto&& a = *__beg_0;
             __result.push_back(b.inc_get());
         }
         std::move(__result);
@@ -984,7 +984,7 @@ void comp_shadow_alias(P& a, const std::vector<P>& qs) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& a = *__beg_1;
+            auto&& a = *__beg_1;
             __result.push_back(::tpyapp::main::bumped(b));
         }
         std::move(__result);
@@ -999,7 +999,7 @@ void comp_shadow_alias(P& a, const std::vector<P>& qs) {
 //         r = [b.inc_get() for a in qs]  # tpyc: ok
 //         r2 = [bumped(b) for a in qs]  # tpyc: ok
 //         print("loop_shadow_alias:", r, r2, a.n)
-void loop_shadow_alias(std::vector<P>& ps, const std::vector<P>& qs) {
+void loop_shadow_alias(std::vector<P>& ps, std::vector<P>& qs) {
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1013,7 +1013,7 @@ void loop_shadow_alias(std::vector<P>& ps, const std::vector<P>& qs) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& a = *__beg_1;
+                auto&& a = *__beg_1;
                 __result.push_back(b.inc_get());
             }
             std::move(__result);
@@ -1025,7 +1025,7 @@ void loop_shadow_alias(std::vector<P>& ps, const std::vector<P>& qs) {
             auto __beg_2 = __obj_2.begin();
             auto __end_2 = __obj_2.end();
             for (; __beg_2 != __end_2; ++__beg_2) {
-                const auto& a = *__beg_2;
+                auto&& a = *__beg_2;
                 __result.push_back(::tpyapp::main::bumped(b));
             }
             std::move(__result);
@@ -1045,7 +1045,7 @@ void loop_shadow_alias(std::vector<P>& ps, const std::vector<P>& qs) {
 //         s += r.bp[1].n
 //     t[0].n += 1000  # tpyc: ok
 //     return s
-int32_t reused_loop_name(std::vector<H>& ros, const std::vector<H>& others, H& m) {
+int32_t reused_loop_name(std::vector<H>& ros, std::vector<H>& others, H& m) {
     int32_t s = 0;
     std::tuple<P*, P*> t = std::tuple<P*, P*>{&(std::get<0>(m.bp)), &(std::get<1>(m.bp))};
     auto& __obj_0 = ros;
@@ -1059,7 +1059,7 @@ int32_t reused_loop_name(std::vector<H>& ros, const std::vector<H>& others, H& m
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& r = *__beg_1;
+        auto&& r = *__beg_1;
         s = ::tpy::add_check<int32_t>(s, std::get<1>(r.bp).n);
     }
     std::get<0>(t)->n = ::tpy::add_check<int32_t>(std::get<0>(t)->n, 1000);
@@ -1151,31 +1151,31 @@ void try_rebound(int32_t k, std::vector<H>& ros, std::vector<H>& others, H& m) {
 //     for p in ps:
 //         t += p.n  # tpyc: ok
 //     return t
-int32_t read_only(const std::vector<P>& ps) {
+int32_t read_only(std::vector<P>& ps) {
     int32_t t = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         t = ::tpy::add_check<int32_t>(t, p.n);
     }
     return t;
 }
 
-// # a receiver method inferred const keeps the source const
+// # a receiver method that leaves its receiver unwritten writes no source element
 // def const_receiver(ps: list[P]) -> int32:
 //     t = 0
 //     for p in ps:
 //         t += p.peek()  # tpyc: ok
 //     return t
-int32_t const_receiver(const std::vector<P>& ps) {
+int32_t const_receiver(std::vector<P>& ps) {
     int32_t t = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         t = ::tpy::add_check<int32_t>(t, p.peek());
     }
     return t;
@@ -1188,14 +1188,14 @@ int32_t const_receiver(const std::vector<P>& ps) {
 //         q = p
 //         t += q.peek()  # tpyc: ok
 //     return t
-int32_t const_alias_receiver(const std::vector<P>& ps) {
+int32_t const_alias_receiver(std::vector<P>& ps) {
     int32_t t = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
-        const P& q = p;
+        auto&& p = *__beg_0;
+        P& q = p;
         t = ::tpy::add_check<int32_t>(t, q.peek());
     }
     return t;
@@ -1209,13 +1209,13 @@ int32_t const_alias_receiver(const std::vector<P>& ps) {
 //             return p.peek()
 //         t += f()  # tpyc: ok
 //     return t
-int32_t const_nested_receiver(const std::vector<P>& ps) {
+int32_t const_nested_receiver(std::vector<P>& ps) {
     int32_t t = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         auto f = [&p]() -> int32_t {
             return p.peek();
         };
@@ -1338,7 +1338,7 @@ void aug_nonlocal_iadd(std::vector<IAcc>& xs) {
 // def aug_iadd_zip(xs: list[IAcc], ks: list[int32]) -> None:
 //     for x, k in zip(xs, ks):
 //         x += k  # tpyc: ok
-void aug_iadd_zip(std::vector<IAcc>& xs, const std::vector<int32_t>& ks) {
+void aug_iadd_zip(std::vector<IAcc>& xs, std::vector<int32_t>& ks) {
     {
         auto __src_0 = ::tpy::builtin_zip(xs, ks);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -1358,7 +1358,7 @@ void aug_iadd_zip(std::vector<IAcc>& xs, const std::vector<int32_t>& ks) {
 //     for v, k in zip(vs, ks):
 //         v = v + k  # tpyc: ok
 //         print("rebind_zip: v", v.n)
-void rebind_zip(std::vector<Acc>& vs, const std::vector<int32_t>& ks) {
+void rebind_zip(std::vector<Acc>& vs, std::vector<int32_t>& ks) {
     std::optional<Acc> __slot_1;
     {
         auto __src_0 = ::tpy::builtin_zip(vs, ks);
@@ -1714,7 +1714,7 @@ void main() {
     std::cout << "enumerate_in_loop:" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::__getitem__((*rows), 0))) << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::__getitem__((*rows), 1))) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<P>> __slot_29;
     ps = &*(__slot_29 = std::vector<P>{P(1), P(2)});
-    ::tpyapp::main::other_method(Poker(), (*ps));
+    ::tpyapp::main::other_method(::tpy::as_mut_lvalue(Poker()), (*ps));
     std::cout << "other_method:" << " " << ::tpy::ListPrinter(::tpyapp::main::ns((*ps))) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<P>> __slot_30;
     ps = &*(__slot_30 = std::vector<P>{P(1), P(2)});
@@ -1761,7 +1761,7 @@ void main() {
     ::tpyapp::main::comp_shadow_alias(alias_src, qs3);
     std::cout << "comp_shadow_alias after:" << " " << alias_src.n << " " << ::tpy::ListPrinter(::tpyapp::main::ns(qs3)) << "\n" << ::tpy::check_signals;
     std::vector<P> ps3 = {P(1), P(2)};
-    ::tpyapp::main::loop_shadow_alias(ps3, {P(5)});
+    ::tpyapp::main::loop_shadow_alias(ps3, ::tpy::as_mut_lvalue(std::vector<P>{P(5)}));
     std::cout << "loop_shadow_alias after:" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(ps3)) << "\n" << ::tpy::check_signals;
     std::vector<H> __slot_39 = {H(1)};
     std::vector<H>* ros = &__slot_39;
@@ -1804,10 +1804,10 @@ void main() {
     ::tpyapp::main::aug_nonlocal_iadd(ia);
     std::cout << "aug_nonlocal_iadd:" << " " << ::tpy::__getitem__(ia, 0).n << " " << ::tpy::__getitem__(ia, 1).n << "\n" << ::tpy::check_signals;
     std::vector<IAcc> xs = {IAcc(1), IAcc(2)};
-    ::tpyapp::main::aug_iadd_zip(xs, {10, 20});
+    ::tpyapp::main::aug_iadd_zip(xs, ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}));
     std::cout << "aug_iadd_zip:" << " " << ::tpy::__getitem__(xs, 0).n << " " << ::tpy::__getitem__(xs, 1).n << "\n" << ::tpy::check_signals;
     std::vector<Acc> vs = {Acc(1), Acc(2)};
-    ::tpyapp::main::rebind_zip(vs, {10, 20});
+    ::tpyapp::main::rebind_zip(vs, ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}));
     std::cout << "rebind_zip:" << " " << ::tpy::__getitem__(vs, 0).n << " " << ::tpy::__getitem__(vs, 1).n << "\n" << ::tpy::check_signals;
 }
 

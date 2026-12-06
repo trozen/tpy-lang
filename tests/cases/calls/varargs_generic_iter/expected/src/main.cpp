@@ -13,8 +13,8 @@ void main() {
     std::cout << ::tpyapp::main::first<int32_t>(::tpy::varargs<int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
     std::array<std::string, 2> __tmp_2{"a", "b"};
     std::cout << ::tpyapp::main::first<std::string>(::tpy::varargs<std::string>(__tmp_2)) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 4> __tmp_3{1, 2, 3, 4};
-    std::cout << ::tpyapp::main::count_rest<int32_t>(::tpy::varargs<const int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 4> __tmp_3{1, 2, 3, 4};
+    std::cout << ::tpyapp::main::count_rest<int32_t>(::tpy::varargs<int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

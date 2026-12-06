@@ -23,7 +23,7 @@ struct A {
     A() = default;
 
     // def foo(self) -> str:
-    std::string foo() const;
+    std::string foo();
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -38,7 +38,7 @@ struct C {
     C() = default;
 
     // def bar(self) -> str:
-    std::string bar() const;
+    std::string bar();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -65,7 +65,7 @@ struct D : B, C {
     D() = default;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.D";
 };
 
@@ -77,19 +77,19 @@ inline std::ostream& operator<<(std::ostream& os, const D& obj) {
 
 // def foo(self) -> str:
 //     return "A.foo"
-inline std::string A::foo() const {
+inline std::string A::foo() {
     return "A.foo";
 }
 
 // def bar(self) -> str:
 //     return "C.bar"
-inline std::string C::bar() const {
+inline std::string C::bar() {
     return "C.bar";
 }
 
 // def describe(self) -> str:
 //     return super().foo() + " + " + super().bar()
-inline std::string D::describe() const {
+inline std::string D::describe() {
     return (::tpy::str_concat((::tpy::str_concat(this->A::foo(), " + ")), this->C::bar()));
 }
 void __tpy_init();

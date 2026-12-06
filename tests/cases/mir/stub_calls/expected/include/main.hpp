@@ -40,9 +40,9 @@ double twice(double x);
 // def both(s: str, a: int, b: int) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t both(std::string_view s, const ::tpy::BigInt& a, const ::tpy::BigInt& b);
 // def dict_get_value(d: dict[str, int32], k: str) -> int32:  # tpyc: mir(covered)
-int32_t dict_get_value(const ::tpy::ordered_map<std::string, int32_t>& d, std::string_view k);
+int32_t dict_get_value(::tpy::ordered_map<std::string, int32_t>& d, std::string_view k);
 // def record_len(r: Rec) -> int32:  # tpyc: mir(uncovered /^stub protocol argument is not a builtin leaf$/)
-int32_t record_len(const Rec& r);
+int32_t record_len(Rec& r);
 // def builtin_ctors(n: int32, b: bytes, s: str) -> None:  # tpyc: mir(covered)
 void builtin_ctors(int32_t n, ::tpy::BytesView b, std::string_view s);
 // def append_while_iterating() -> None:  # tpyc: mir(conflict /replacement/)
@@ -83,7 +83,7 @@ struct Rec {
     int32_t __len__() const;
 
     // def label_len(self, s: str) -> int32:  # tpyc: mir(covered)
-    int32_t label_len(std::string_view s) const;
+    int32_t label_len(std::string_view s);
 
     size_t size() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rec";
@@ -145,7 +145,7 @@ inline int32_t Rec::__len__() const {
 // # method: `len` on a str parameter, lent to the @pure stub
 // def label_len(self, s: str) -> int32:  # tpyc: mir(covered)
 //     return len(s)
-inline int32_t Rec::label_len(std::string_view s) const {
+inline int32_t Rec::label_len(std::string_view s) {
     return ::tpy::__len__(s);
 }
 

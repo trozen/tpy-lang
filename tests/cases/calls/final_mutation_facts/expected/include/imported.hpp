@@ -38,13 +38,13 @@ struct Shelf {
     Shelf();
 
     // def put(self, xs: list[Item]) -> None:
-    void put(std::vector<Item>& xs) const;
+    void put(std::vector<Item>& xs);
 
     // def touch_all(self, xs: list[Item]) -> None:
-    void touch_all(std::vector<Item>& xs) const;
+    void touch_all(std::vector<Item>& xs);
 
     // def bump(self, it: Item) -> None:
-    void bump(Item& it) const;
+    void bump(Item& it);
     static constexpr std::string_view __tpy_class_name__ = "imported.Shelf";
 };
 
@@ -63,7 +63,7 @@ struct Stacker {
 
     // @overload
     // def put(self, xs: list[Item]) -> None: ...
-    void put(std::vector<Item>& xs) const;
+    void put(std::vector<Item>& xs);
     static constexpr std::string_view __tpy_class_name__ = "imported.Stacker";
 };
 
@@ -84,7 +84,7 @@ inline Shelf::Shelf() : k(::tpy::BigInt(0)) {}
 // # Inferred readonly (self is not written) while it grows its argument.
 // def put(self, xs: list[Item]) -> None:
 //     xs.append(Item(9))
-inline void Shelf::put(std::vector<Item>& xs) const {
+inline void Shelf::put(std::vector<Item>& xs) {
     xs.push_back(Item(::tpy::BigInt(9)));
 }
 
@@ -92,7 +92,7 @@ inline void Shelf::put(std::vector<Item>& xs) const {
 // def touch_all(self, xs: list[Item]) -> None:
 //     for x in xs:
 //         x.n += 1
-inline void Shelf::touch_all(std::vector<Item>& xs) const {
+inline void Shelf::touch_all(std::vector<Item>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -105,7 +105,7 @@ inline void Shelf::touch_all(std::vector<Item>& xs) const {
 // # Inferred readonly while it writes its argument's field.
 // def bump(self, it: Item) -> None:
 //     it.n += 1
-inline void Shelf::bump(Item& it) const {
+inline void Shelf::bump(Item& it) {
     it.n = (it.n) + (::tpy::BigInt(1));
 }
 
@@ -116,7 +116,7 @@ inline Stacker::Stacker() : k(::tpy::BigInt(0)) {}
 // # A `typing.overload` stub whose implementation grows its argument.
 // @overload
 // def put(self, xs: list[Item]) -> None: ...
-inline void Stacker::put(std::vector<Item>& xs) const {
+inline void Stacker::put(std::vector<Item>& xs) {
     xs.push_back(Item(::tpy::BigInt(9)));
 }
 void __tpy_init();

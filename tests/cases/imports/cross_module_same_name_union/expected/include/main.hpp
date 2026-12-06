@@ -18,9 +18,9 @@ using ::tpyapp::pkg_a::Foo;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def uses_pkg_a(x: Foo) -> int32:
-int32_t uses_pkg_a(const ::tpyapp::pkg_a::Foo& x);
+int32_t uses_pkg_a(::tpyapp::pkg_a::Foo& x);
 // def describe(u: Foo | Bar) -> str:
-std::string describe(::tpy::Union<const ::tpyapp::pkg_b::Bar*, const ::tpyapp::pkg_a::Foo*> u);
+std::string describe(::tpy::Union<::tpyapp::pkg_b::Bar*, ::tpyapp::pkg_a::Foo*> u);
 // def main() -> None:
 void main();
 

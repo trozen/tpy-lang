@@ -41,7 +41,7 @@ struct Container {
 
     // def __init__(self, p: Point, n: int32) -> None:
     Container() = default;
-    explicit Container(const Point& p, int32_t n);
+    explicit Container(Point& p, int32_t n);
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
@@ -60,7 +60,7 @@ struct ContainerOk {
 
     // def __init__(self, p: Point, n: int32) -> None:
     ContainerOk() = default;
-    explicit ContainerOk(const Point& p, int32_t n);
+    explicit ContainerOk(Point& p, int32_t n);
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
@@ -82,7 +82,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, p: Point, n: int32) -> None:
 //     self.data = (p, n)  # tpyc: warning(/copies Point into field/)
-inline Container::Container(const Point& p, int32_t n) : data(std::tuple<Point, int32_t>{Point(p), n}) {}
+inline Container::Container(Point& p, int32_t n) : data(std::tuple<Point, int32_t>{Point(p), n}) {}
 
 // def __repr__(self) -> str:
 //     return "Container"
@@ -92,7 +92,7 @@ inline std::string Container::__repr__() const {
 
 // def __init__(self, p: Point, n: int32) -> None:
 //     self.data = (copy(p), n)  # tpyc: ok
-inline ContainerOk::ContainerOk(const Point& p, int32_t n) : data(std::tuple<Point, int32_t>{Point(p), n}) {}
+inline ContainerOk::ContainerOk(Point& p, int32_t n) : data(std::tuple<Point, int32_t>{Point(p), n}) {}
 
 // def __repr__(self) -> str:
 //     return "ContainerOk"

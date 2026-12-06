@@ -91,7 +91,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_scores::__next__() {
         }
         i = ((*__for_i_0))++;
         __state = S_RESUME_0;
-        return ::tpyapp::main::score(Node(i));
+        return ::tpyapp::main::score(::tpy::as_mut_lvalue(Node(i)));
     }
     case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
     }

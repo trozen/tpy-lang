@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def g(o: Outer) -> int:
 //     return o.n
-::tpy::BigInt g(const Outer& o) {
+::tpy::BigInt g(Outer& o) {
     return o.n;
 }
 
@@ -15,13 +15,13 @@ namespace tpyapp::main {
 //     f: Callable[[int], int] = lambda k: g(Outer(Inner(k)))  # tpyc: ok
 //     print("const_rvalue_arg:", f(4))
 void const_rvalue_arg() {
-    std::function<::tpy::BigInt(const ::tpy::BigInt&)> f = [](const ::tpy::BigInt& k) -> ::tpy::BigInt { return ::tpyapp::main::g(Outer(Inner(k))); };
+    std::function<::tpy::BigInt(const ::tpy::BigInt&)> f = [](const ::tpy::BigInt& k) -> ::tpy::BigInt { return ::tpyapp::main::g(::tpy::as_mut_lvalue(Outer(::tpy::as_mut_lvalue(Inner(k))))); };
     std::cout << "const_rvalue_arg:" << " " << f(::tpy::BigInt(4)) << "\n" << ::tpy::check_signals;
 }
 
 // def h(c: Cnt) -> int32:
 //     return c.n
-int32_t h(const Cnt& c) {
+int32_t h(Cnt& c) {
     return c.n;
 }
 
@@ -30,7 +30,7 @@ int32_t h(const Cnt& c) {
 //     f: Callable[[int32], int32] = lambda k: h(Cnt(k + 1))  # tpyc: ok
 //     print("own_scalar_peel:", f(4))
 void own_scalar_peel() {
-    std::function<int32_t(int32_t)> f = [](int32_t k) -> int32_t { return ::tpyapp::main::h(Cnt((::tpy::add_check<int32_t>(k, 1)))); };
+    std::function<int32_t(int32_t)> f = [](int32_t k) -> int32_t { return ::tpyapp::main::h(::tpy::as_mut_lvalue(Cnt((::tpy::add_check<int32_t>(k, 1))))); };
     std::cout << "own_scalar_peel:" << " " << f(4) << "\n" << ::tpy::check_signals;
 }
 

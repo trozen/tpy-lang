@@ -34,13 +34,13 @@ std::string f__int32(int32_t x);
 std::string f__str(std::string_view x);
 // @dispatch
 // def f(x: list[int32]) -> str:
-std::string f__list_int32(const std::vector<int32_t>& x);
+std::string f__list_int32(std::vector<int32_t>& x);
 // @dispatch
 // def f(x: dict[str, int32]) -> str:
-std::string f__dict_str_int32(const ::tpy::ordered_map<std::string, int32_t>& x);
+std::string f__dict_str_int32(::tpy::ordered_map<std::string, int32_t>& x);
 // @dispatch
 // def f(x: set[int32]) -> str:
-std::string f__set_int32(const ::tpy::ordered_set<int32_t>& x);
+std::string f__set_int32(::tpy::ordered_set<int32_t>& x);
 // @dispatch
 // def f(x: tuple[int32, str]) -> str:
 std::string f__tuple_int32_str(const std::tuple<int32_t, std::string>& x);
@@ -82,7 +82,7 @@ struct Runner {
     Runner() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -178,7 +178,7 @@ inline B B::take() && {
 //     # method position
 //     b = B(20)
 //     print("method:", f(b.take().v))  # tpyc: ok
-inline void Runner::run() const {
+inline void Runner::run() {
     B b = B(20);
     std::cout << "method:" << " " << ::tpyapp::main::f__int32(std::move(b).take().v) << "\n" << ::tpy::check_signals;
 }

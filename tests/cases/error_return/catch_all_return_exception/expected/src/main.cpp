@@ -22,7 +22,7 @@ std::expected<int32_t, ParseError> parse_digit(std::string_view s) {
 //         if items[i] == target:
 //             return i
 //     raise NotFound
-std::expected<int32_t, NotFound> lookup(const std::vector<int32_t>& items, int32_t target) {
+std::expected<int32_t, NotFound> lookup(std::vector<int32_t>& items, int32_t target) {
     int32_t __stop_0 = ::tpy::__len__(items);
     for (int32_t i = 0; i < __stop_0; ++i) {
         if ((items[static_cast<std::size_t>(i)] == target)) {

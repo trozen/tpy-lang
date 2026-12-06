@@ -14,7 +14,7 @@ struct Counter;
 inline constexpr std::string_view __name__ = "ry";
 
 // def count(xs: list[int32]) -> int32:
-int32_t count(const std::vector<int32_t>& xs);
+int32_t count(std::vector<int32_t>& xs);
 // def push(xs: list[int32]) -> None:
 void push(std::vector<int32_t>& xs);
 
@@ -28,7 +28,7 @@ struct Counter {
     explicit Counter(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "ry.Counter";
 };
 

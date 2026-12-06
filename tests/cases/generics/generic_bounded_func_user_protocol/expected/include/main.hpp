@@ -35,7 +35,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def to_string(self) -> str:
-    std::string to_string() const;
+    std::string to_string();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -54,7 +54,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def to_string(self) -> str:
 //     return "Point"
-inline std::string Point::to_string() const {
+inline std::string Point::to_string() {
     return "Point";
 }
 // def print_item[T: Printable](item: T) -> None:

@@ -325,7 +325,7 @@ void main() {
     ::tpyapp::main::s_try<A>(std::tuple<A*, int32_t>{&(a), 1}, std::tuple<A*, int32_t>{&(b), 2}, 0, bump);
     ::tpyapp::main::s_try<A>(std::tuple<A*, int32_t>{&(a), 1}, std::tuple<A*, int32_t>{&(b), 2}, 1, bump);
     ::tpyapp::main::s_try<int32_t>(std::tuple<int32_t, int32_t>{5, 1}, std::tuple<int32_t, int32_t>{6, 2}, 1, nop);
-    std::cout << "residue" << " " << ::tpyapp::main::s_residue<int32_t>(std::tuple<int32_t, int32_t>{5, 4}, 6, 7, {std::tuple<int32_t, int32_t>{8, 8}}, true) << "\n" << ::tpy::check_signals;
+    std::cout << "residue" << " " << ::tpyapp::main::s_residue<int32_t>(std::tuple<int32_t, int32_t>{5, 4}, 6, 7, ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{8, 8}}), true) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::s_move_last<std::string>(std::tuple<std::string, int32_t>{"in", 1}, "last", show);
     ::tpyapp::main::s_move_loop<std::string>(std::tuple<std::string, int32_t>{"in", 1}, "loop", show);
     ::tpyapp::main::s_move_continue<std::string>(std::tuple<std::string, int32_t>{"in", 1}, "continue", show);

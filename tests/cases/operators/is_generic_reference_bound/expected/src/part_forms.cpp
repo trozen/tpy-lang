@@ -7,7 +7,7 @@ namespace tpyapp::part_forms {
 // # a generic call's result in a concrete caller: a borrow of the element
 // def head_is(xs: list[Node], v: Node) -> bool:
 //     return head(xs) is v  # tpyc: ok
-bool head_is(std::vector<Node>& xs, const Node& v) {
+bool head_is(std::vector<Node>& xs, Node& v) {
     return ::tpy::same_object(&(::tpyapp::part_forms::head<Node>(xs)), &(v));
 }
 
@@ -52,10 +52,14 @@ bool same_object(const Node* a, const Node* b) {
 //     held = cr.items[0]
 //     held.child.n = 8  # mutate through the bound name, observe through the crate
 //     print("forms member:", cr.has(held.child), cr.has(n), cr.items[0].child.n)
-//     # exception objects, StopIteration included (a caught one through a generic
-//     # parameter: BUGS.md#except-capture-field-assign-const)
+//     # exception objects, StopIteration included, and a caught one: the
+//     # mutable catch reference binds the generic parameter
 //     ve = ValueError("x")
 //     print("forms exception:", same(ve, ve), same(ve, ValueError("x")))
+//     try:
+//         raise ValueError("c")
+//     except ValueError as ce:
+//         print("forms caught exception:", same(ce, ce), same(ce, ve))  # tpyc: ok
 //     si = StopIteration()
 //     print("forms stop iteration:", same(si, si), same(si, StopIteration()))
 //     ls = [Node(1)]
@@ -100,6 +104,13 @@ void main() {
     std::cout << "forms member:" << " " << ::tpy::print_bool(cr.has(held.child)) << " " << ::tpy::print_bool(cr.has(n)) << " " << ::tpy::__getitem__(cr.items, 0).child.n << "\n" << ::tpy::check_signals;
     ::tpy::ValueError ve = ::tpy::ValueError("x");
     std::cout << "forms exception:" << " " << ::tpy::print_bool(::tpyapp::part_forms::same<::tpy::ValueError>(ve, ve)) << " " << ::tpy::print_bool(::tpyapp::part_forms::same<::tpy::ValueError>(ve, ::tpy::as_mut_lvalue(::tpy::ValueError("x")))) << "\n" << ::tpy::check_signals;
+    {
+        try {
+            throw ::tpy::ValueError("c");
+        } catch (::tpy::ValueError& __exc_ce) {
+            std::cout << "forms caught exception:" << " " << ::tpy::print_bool(::tpyapp::part_forms::same<::tpy::ValueError>(__exc_ce, __exc_ce)) << " " << ::tpy::print_bool(::tpyapp::part_forms::same<::tpy::ValueError>(__exc_ce, ve)) << "\n" << ::tpy::check_signals;
+        }
+    }
     ::tpy::StopIteration si = ::tpy::StopIteration();
     std::cout << "forms stop iteration:" << " " << ::tpy::print_bool(::tpyapp::part_forms::same<::tpy::StopIteration>(si, si)) << " " << ::tpy::print_bool(::tpyapp::part_forms::same<::tpy::StopIteration>(si, ::tpy::as_mut_lvalue(::tpy::StopIteration()))) << "\n" << ::tpy::check_signals;
     std::vector<Node> ls = {Node(1)};

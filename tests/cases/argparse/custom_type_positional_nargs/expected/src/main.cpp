@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     args = parser.parse_args(["src/main.py", "src/util.py", "tests/main.py"])
 //     print(args.paths)
 void main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"src/main.py", "src/util.py", "tests/main.py"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"src/main.py", "src/util.py", "tests/main.py"}));
     std::cout << ::tpy::ListPrinter(args.paths) << "\n" << ::tpy::check_signals;
 }
 
@@ -21,7 +21,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["src/main.py", "src/util.py", "tests/main.py"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::vector<Tag> paths = std::vector<Tag>{};
     std::string_view __tpy_argparse_usage = "usage: prog [-h] paths [paths ...]";
     int32_t __tpy_argparse_h = 0;

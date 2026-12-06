@@ -29,7 +29,7 @@ struct Box {
 
     bool __contains__(int64_t value) const;
 
-    Box __iter__() const;
+    Box __iter__();
 
     std::expected<int32_t, ::tpy::StopIteration> __next__();
 
@@ -105,7 +105,7 @@ inline bool Box::__contains__(int64_t value) const {
     return (((value == this->a) || (value == this->b)) || (value == this->c));
 }
 
-inline Box Box::__iter__() const {
+inline Box Box::__iter__() {
     return Box(this->a, this->b, this->c);
 }
 

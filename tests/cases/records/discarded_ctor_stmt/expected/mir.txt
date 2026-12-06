@@ -7,7 +7,7 @@ main::spellings@109:0: uncovered (unsupported expression type), summary: opaque 
 main::positions@133:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::conversions@163:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 main::__init__@190:0: covered (storage: no_proof_required), summary: known
-main::calls_stay_bare@195:0: uncovered (call receiver access disagrees with its binding), summary: opaque (call receiver access disagrees with its binding)
+main::calls_stay_bare@195:0: covered (storage: no_proof_required), summary: known
 main::main@204:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Point.__post_init__@35:4: covered (storage: no_proof_required), summary: known
 main::Point.__eq__: covered (storage: no_proof_required)

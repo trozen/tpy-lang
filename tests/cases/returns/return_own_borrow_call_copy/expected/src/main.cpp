@@ -47,7 +47,7 @@ Payload take_record_free(Holder& h) {
 // def take_record_field(h: Holder) -> Own[Payload]:
 //     # A FIELD read is an lvalue source, admitted by the same value-form rule.
 //     return copy(h.p)  # tpyc: ok
-Payload take_record_field(const Holder& h) {
+Payload take_record_field(Holder& h) {
     return Payload(h.p);
 }
 

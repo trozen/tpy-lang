@@ -70,7 +70,7 @@ std::string_view ternary_params(std::string_view a, std::string_view b, bool fla
 //     for item in items:
 //         sv = item
 //     return sv
-std::string_view loop_iter(const std::vector<std::string>& items, std::string_view default_) {
+std::string_view loop_iter(std::vector<std::string>& items, std::string_view default_) {
     std::string_view sv = default_;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
@@ -100,8 +100,8 @@ void main() {
     std::cout << ::tpyapp::main::conditional_rebind("aa", "bb", true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::conditional_rebind("cc", "dd", false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::ternary_params("yes", "no", true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::loop_iter({"a", "b", "c"}, "d") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::loop_iter(std::vector<std::string>{}, "empty") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::loop_iter(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b", "c"}), "d") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::loop_iter(::tpy::as_mut_lvalue(std::vector<std::string>{}), "empty") << "\n" << ::tpy::check_signals;
 }
 
 // main()

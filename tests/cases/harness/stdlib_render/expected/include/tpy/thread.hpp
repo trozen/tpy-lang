@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "tpy.thread";
 
 // def spawn[R: Send, T: ThreadTask[R]](task: Send[Own[T]]) -> Own[JoinHandle[R]]:
 template<typename R, ::tpystd::tpy::thread::ThreadTask<R> T>
-JoinHandle<::tpy::class_arg_t<R>> spawn(::tpy::own_param_t<T> task);
+JoinHandle<R> spawn(::tpy::own_param_t<T> task);
 
 // @nocopy
 // class JoinHandle[R]:
@@ -141,8 +141,8 @@ inline void JoinHandle<R>::detach() {
 // def spawn[R: Send, T: ThreadTask[R]](task: Send[Own[T]]) -> Own[JoinHandle[R]]:
 //     return JoinHandle[R](_spawn_native[R, T](task))
 template<typename R, ::tpystd::tpy::thread::ThreadTask<R> T>
-JoinHandle<::tpy::class_arg_t<R>> spawn(::tpy::own_param_t<T> task) {
-    return JoinHandle<::tpy::class_arg_t<R>>(::tpy::spawn_thread(std::move(task)));
+JoinHandle<R> spawn(::tpy::own_param_t<T> task) {
+    return JoinHandle<R>(::tpy::spawn_thread(std::move(task)));
 }
 
 void __tpy_init();

@@ -1,9 +1,9 @@
-# Auto-infer const for methods that never mutate self (no explicit @readonly needed).
-# Covers: pure readers, self-delegation chains, inherited protocols, dynamic vtable guard,
-# field.method() deferred inference, Optional field const propagation, parameter
-# receivers (a read-only call keeps the param const; a writing call, a write
-# through a field, in a free function, method, generator or async body, keeps it
-# mutable; a @staticmethod called through a param instance writes nothing).
+# Sema's receiver write fact for methods without @readonly (their C++ stays
+# non-const). Covers: pure readers, self-delegation chains, inherited protocols,
+# dynamic vtable guard, field.method() deferred to Phase 2, Optional fields,
+# parameter receivers (a read-only call records the param unwritten; a writing
+# call, a write through a field, in a free function, method, generator or async
+# body, records it written; a @staticmethod through a param writes nothing).
 import asyncio
 from tpy import int32, dynamic
 from typing import Iterator, Optional, Protocol
@@ -21,10 +21,10 @@ class Counter:
         self.increment()
         self.increment()
 
-    def get(self) -> int32:             # only reads -- inferred const
+    def get(self) -> int32:             # only reads -- receiver unwritten, not const
         return self.count
 
-    def is_zero(self) -> bool:          # only reads -- inferred const
+    def is_zero(self) -> bool:          # only reads -- receiver unwritten, not const
         return self.count == 0
 
 
@@ -40,7 +40,7 @@ class Box:
     def push_default(self) -> None:    # calls self.push() -- must NOT be const
         self.push(0)
 
-    def size(self) -> int32:           # only reads -- inferred const
+    def size(self) -> int32:           # only reads -- receiver unwritten, not const
         return len(self.items)
 
 
@@ -60,7 +60,7 @@ class SortableBox:
     def sort_items(self) -> None:                  # self.field.method() -- must NOT be const
         self.items.sort()
 
-    def get_first(self) -> int32:                  # only reads -- inferred const
+    def get_first(self) -> int32:                  # only reads -- receiver unwritten, not const
         return self.items[0]
 
 
@@ -87,28 +87,28 @@ class Outer:
         self.items = [Inner(1), Inner(2)]
         self.extra = Inner(3)
 
-    def sum_items(self) -> int32:                  # for-each + readonly method -- inferred const
+    def sum_items(self) -> int32:                  # for-each + readonly method -- receiver unwritten
         total = 0
         for item in self.items:
             total += item.get()
         return total
 
-    def get_extra(self) -> int32:                  # field.method() readonly -- inferred const
+    def get_extra(self) -> int32:                  # field.method() readonly -- receiver unwritten
         return self.extra.get()
 
     def mutate_extra(self) -> None:                # field.method() mutating -- must NOT be const
         self.items.append(Inner(4))
 
 
-# Optional[UserType] field: const inference + codegen const propagation for
-# optional_to_ptr narrowing in const methods.
+# Optional[UserType] field: optional_to_ptr narrowing in a method that only
+# reads it.
 class WithOpt:
     child: Optional[Inner]
 
     def __init__(self) -> None:
         self.child = Inner(5)
 
-    def get_child_value(self) -> int32:            # Optional field + readonly -- inferred const
+    def get_child_value(self) -> int32:            # Optional field + readonly -- receiver unwritten
         c = self.child
         if c is not None:
             return c.get()
@@ -116,9 +116,9 @@ class WithOpt:
 
 
 # @dynamic protocol with a non-dynamic parent: the concrete class that implements
-# DynValued must keep value() non-const so it matches the C++ pure virtual signature.
-# Without the recursive ancestor walk in _dynamic_proto_requires_nonconst, value()
-# would be incorrectly inferred as const, making Valued abstract.
+# DynValued must keep value() non-const so it matches the C++ pure virtual
+# signature (a non-const one); otherwise Valued would be abstract and could not
+# be constructed.
 class HasValue(Protocol):
     def value(self) -> int32: ...
 
@@ -140,8 +140,8 @@ def show(v: DynValued) -> None:
     print(v.value())
 
 
-# Parameter receivers: the call's receiver mutation is decided in Phase 2, as
-# for self, so a param only calling inferred-const methods stays const.
+# Parameter receivers: the call's receiver write is decided in Phase 2, as for
+# self, so a param only calling receiver-unwritten methods is recorded unwritten.
 class Holder:
     inner: Inner
 
@@ -149,11 +149,11 @@ class Holder:
         self.inner = Inner(9)
 
 
-def read_counter(c: Counter) -> int32:  # c.get() is inferred const -- c is const
+def read_counter(c: Counter) -> int32:  # c.get() leaves c unwritten -- c is not const
     return c.get()
 
 
-def read_holder(h: Holder) -> int32:    # h.inner.get() -- h is const
+def read_holder(h: Holder) -> int32:    # h.inner.get() -- h unwritten, not const
     return h.inner.get()
 
 

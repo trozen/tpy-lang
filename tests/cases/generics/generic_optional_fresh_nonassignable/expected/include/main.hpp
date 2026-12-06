@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def present[V](d: dict[str, V | None], k: str, k2: str) -> str:
 template<typename V>
-std::string present(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2);
+std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2);
 // def main() -> None:
 void main();
 
@@ -31,7 +31,7 @@ void main();
 //     m = d.get(k2, None)  # the slot's payload is rebuilt  # tpyc: warning(/may copy V \| None into local 'm'/)
 //     return str(first) + " " + str(m is not None)
 template<typename V>
-std::string present(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2) {
+std::string present(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view k2) {
     std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::opt_val_or_cptr_t<V>{});
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
     bool first = (::tpy::opt_has_value(m));

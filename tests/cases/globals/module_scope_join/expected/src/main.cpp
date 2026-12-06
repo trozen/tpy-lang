@@ -229,7 +229,7 @@ void loop_rebind_param(std::string_view __param_ps, std::vector<std::string>& px
 //         pass
 //     eys[0] = "Z" * 30
 //     print("loop_rebind_elem:", ev)
-void loop_rebind_elem(const std::vector<std::string>& exs, std::vector<std::string>& eys) {
+void loop_rebind_elem(std::vector<std::string>& exs, std::vector<std::string>& eys) {
     std::string ev = ::tpy::__getitem__(exs, 0);
     auto& __obj_0 = eys;
     auto __beg_0 = __obj_0.begin();
@@ -399,7 +399,7 @@ namespace {
 // stot = sum((ssy := x) for x in sxs)  # tpyc: ok
 struct __genexpr_genexpr_walrus_sibling_fn_8_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_walrus_sibling_fn_8_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     int32_t ssy;
     using __for_src_0_t = decltype((__src));
@@ -413,7 +413,7 @@ struct __genexpr_genexpr_walrus_sibling_fn_8_frame : public ::tpy::next_iter_mix
         S_DONE = 3,
     };
 
-    __genexpr_genexpr_walrus_sibling_fn_8_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_genexpr_walrus_sibling_fn_8_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -435,7 +435,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_genexpr_walrus_sibling_fn
 }
 
 // stot = sum((ssy := x) for x in sxs)  # tpyc: ok
-__genexpr_genexpr_walrus_sibling_fn_8_frame __genexpr_genexpr_walrus_sibling_fn_8(const std::array<int32_t, 3>& __src) {
+__genexpr_genexpr_walrus_sibling_fn_8_frame __genexpr_genexpr_walrus_sibling_fn_8(std::array<int32_t, 3>& __src) {
     return __genexpr_genexpr_walrus_sibling_fn_8_frame(__src);
 }
 
@@ -1579,7 +1579,7 @@ void __tpy_init() {
     auto __beg_11 = __obj_11.begin();
     auto __end_11 = __obj_11.end();
     for (; __beg_11 != __end_11; ++__beg_11) {
-        const auto& __for_tup_0 = *__beg_11;
+        auto&& __for_tup_0 = *__beg_11;
         lpa = std::get<0>(__for_tup_0);
         lpn = std::get<1>(__for_tup_0);
     }
@@ -1621,7 +1621,7 @@ void __tpy_init() {
     ::tpyapp::main::show_loop_rebind();
     ::tpyapp::main::loop_rebind_view_fn();
     ::tpyapp::main::loop_rebind_param("initial", ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("f", 30))}));
-    ::tpyapp::main::loop_rebind_elem({(::tpy::str_repeat("g", 30))}, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("h", 30))}));
+    ::tpyapp::main::loop_rebind_elem(::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("g", 30))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("h", 30))}));
     {
         std::vector<std::string> __tmp_1 = std::vector<std::string>{(::tpy::str_repeat("i", 30))};
         auto __src_15 = ::tpyapp::main::loop_rebind_gen(__tmp_1);

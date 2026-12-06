@@ -45,7 +45,7 @@ struct Engine {
     explicit Engine(int32_t base);
 
     // def step(self, c: bool) -> int32:
-    int32_t step(bool c) const;
+    int32_t step(bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Engine";
 };
 
@@ -118,7 +118,7 @@ inline Engine::Engine(int32_t base) : base(base) {}
 //     else:
 //         frame_count = 2
 //     return frame_count + self.base
-inline int32_t Engine::step(bool c) const {
+inline int32_t Engine::step(bool c) {
     int32_t frame_count;
     if (c) {
         frame_count = 1;

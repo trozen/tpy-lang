@@ -97,7 +97,7 @@ void s_overload() {
     std::cout << "overload" << " " << ::tpyapp::main::ov_grow__Growable(r) << " " << ::tpyapp::main::ov_grow__Growable__int32(r, 5) << " " << ::tpyapp::main::ov_grow__Growable(::tpy::as_mut_lvalue(Rect(3, 3))) << " " << r.w << "\n" << ::tpy::check_signals;
     OvMeter m = OvMeter();
     std::cout << "overload method" << " " << m.area_of__HasArea(::tpy::as_mut_lvalue(Rect(2, 2))) << " " << m.area_of__HasArea__int32(r, 1) << "\n" << ::tpy::check_signals;
-    std::cout << "overload const" << " " << OvReader().w_of__ReadsW(Wide(4)) << " " << OvReader().w_of__ReadsW__int32(Wide(5), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "overload const" << " " << OvReader().w_of__ReadsW(::tpy::as_mut_lvalue(Wide(4))) << " " << OvReader().w_of__ReadsW__int32(::tpy::as_mut_lvalue(Wide(5)), 1) << "\n" << ::tpy::check_signals;
 }
 
 // def s_span() -> None:
@@ -124,7 +124,7 @@ void s_declared() {
 //     print("redeclared", through_sees(w), through_sees(Wide(7)))  # tpyc: ok
 void s_redeclared() {
     Wide w = Wide(6);
-    std::cout << "redeclared" << " " << ::tpyapp::main::through_sees(w) << " " << ::tpyapp::main::through_sees(Wide(7)) << "\n" << ::tpy::check_signals;
+    std::cout << "redeclared" << " " << ::tpyapp::main::through_sees(w) << " " << ::tpyapp::main::through_sees(::tpy::as_mut_lvalue(Wide(7))) << "\n" << ::tpy::check_signals;
 }
 
 // def s_method() -> None:
@@ -201,7 +201,7 @@ bool s_cond(bool b) {
 void s_kept() {
     ::tpy::ordered_map<std::string, int32_t> d = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}, {"b", 2}});
     auto __tmp_1 = ::tpy::dict_keys(d);
-    std::cout << "kept" << " " << ::tpyapp::main::m_len(std::string_view("hello")) << " " << Lens().m_len(std::array<int32_t, 2>{1, 2}) << " " << ::tpyapp::main::m_len(__tmp_1) << "\n" << ::tpy::check_signals;
+    std::cout << "kept" << " " << ::tpyapp::main::m_len(std::string_view("hello")) << " " << Lens().m_len(::tpy::as_mut_lvalue(std::array<int32_t, 2>{1, 2})) << " " << ::tpyapp::main::m_len(__tmp_1) << "\n" << ::tpy::check_signals;
     std::array<int32_t, 3> ys = {1, 2, 3};
     std::cout << "span" << " " << ::tpyapp::main::sum_span(ys) << "\n" << ::tpy::check_signals;
 }

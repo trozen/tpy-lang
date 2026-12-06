@@ -27,7 +27,7 @@ struct Series {
     Series() = default;
     explicit Series(int32_t a, int32_t b);
 
-    __gen_Series_items items() const;
+    __gen_Series_items items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Series";
 };
 
@@ -39,7 +39,7 @@ inline std::ostream& operator<<(std::ostream& os, const Series& obj) {
 // def items(self) -> Iterator[int32]:
 struct __gen_Series_items : public ::tpy::next_iter_mixin<__gen_Series_items, int32_t> {
     ::tpy::frame_state __state;
-    const Series& __self;
+    Series& __self;
     ::tpy::frame_slot<std::array<int32_t, 3>> tmp;
     int32_t x;
     using __for_src_0_t = decltype(((*tmp)));
@@ -54,7 +54,7 @@ struct __gen_Series_items : public ::tpy::next_iter_mixin<__gen_Series_items, in
         S_DONE = 4,
     };
 
-    __gen_Series_items(const Series& __self)
+    __gen_Series_items(Series& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -66,7 +66,7 @@ struct __gen_Series_items : public ::tpy::next_iter_mixin<__gen_Series_items, in
     }
 };
 
-inline __gen_Series_items Series::items() const {
+inline __gen_Series_items Series::items() {
     return __gen_Series_items(*this);
 }
 

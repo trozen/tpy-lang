@@ -380,7 +380,8 @@ def test_real_producer_stamps_storage_duration_and_constructor_entry() -> None:
         assert {s.storage_duration for s in wrappers} == {MIRStorageDuration.BODY, MIRStorageDuration.CALLER}
         parameter = next(s for s in bodies["record_union"].slots if s.kind is MIRSlotKind.PARAMETER)
         assert parameter.storage_duration is None
-        assert re.search(r"record_union\(::tpy::Union<const Cell\*, const Other\*> value\)", source)
+        # Undeclared readonly: the borrow form's alternatives are mutable even though the body only reads.
+        assert re.search(r"record_union\(::tpy::Union<Cell\*, Other\*> value\)", source)
         assert re.search(r"scalar\(const ::tpy::Union<bool, int32_t>& value\)", source)
         bad = bind_parameters(replace(bodies["record_union"], slots=tuple(
             replace(s, storage_duration=MIRStorageDuration.CALLER) if s.id == parameter.id else s

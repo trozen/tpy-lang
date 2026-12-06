@@ -92,7 +92,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, exc_type, exc_value, tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_value, std::monostate tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -271,7 +271,7 @@ inline CM& CM::__enter__() {
 // def __exit__(self, exc_type, exc_value, tb) -> None:
 //     print("exit body")
 //     return None  # tpyc: ok
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_value, std::monostate tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_value, std::monostate tb) {
     std::cout << "exit body" << "\n" << ::tpy::check_signals;
     return;
 }

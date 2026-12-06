@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for k, v in d.items():
 //         s = s + k + v
 //     return s
-int32_t sum_items(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+int32_t sum_items(::tpy::ordered_map<int32_t, int32_t>& d) {
     int32_t s = 0;
     auto __obj_0 = ::tpy::dict_items(d);
     auto __beg_0 = __obj_0.begin();
@@ -28,7 +28,7 @@ int32_t sum_items(const ::tpy::ordered_map<int32_t, int32_t>& d) {
 //     for a, b in ps:
 //         s = s + a * b
 //     return s
-int32_t sum_pairs(const std::vector<std::tuple<int32_t, int32_t>>& ps) {
+int32_t sum_pairs(std::vector<std::tuple<int32_t, int32_t>>& ps) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
@@ -47,7 +47,7 @@ int32_t sum_pairs(const std::vector<std::tuple<int32_t, int32_t>>& ps) {
 //     for a, _ in ps:  # the second target is discarded
 //         s = s + a
 //     return s
-int32_t discard_snd(const std::vector<std::tuple<int32_t, int32_t>>& ps) {
+int32_t discard_snd(std::vector<std::tuple<int32_t, int32_t>>& ps) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();

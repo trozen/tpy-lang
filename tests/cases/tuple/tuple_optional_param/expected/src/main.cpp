@@ -14,9 +14,9 @@ namespace tpyapp::main {
 //         print(b.x)
 //     else:
 //         print("None")
-void show(const std::tuple<const T*, const T*>& p) {
-    const T* a = std::get<0>(p);
-    const T* b = std::get<1>(p);
+void show(const std::tuple<T*, T*>& p) {
+    T* a = std::get<0>(p);
+    T* b = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {
@@ -39,9 +39,9 @@ void show(const std::tuple<const T*, const T*>& p) {
 void main() {
     T a = T(10);
     T b = T(20);
-    ::tpyapp::main::show(std::tuple<const T*, const T*>{&(a), &(b)});
-    ::tpyapp::main::show(std::tuple<const T*, const T*>{&(a), nullptr});
-    ::tpyapp::main::show(std::tuple<const T*, const T*>{nullptr, nullptr});
+    ::tpyapp::main::show(std::tuple<T*, T*>{&(a), &(b)});
+    ::tpyapp::main::show(std::tuple<T*, T*>{&(a), nullptr});
+    ::tpyapp::main::show(std::tuple<T*, T*>{nullptr, nullptr});
 }
 
 // main()

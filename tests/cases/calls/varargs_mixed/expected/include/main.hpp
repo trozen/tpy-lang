@@ -10,7 +10,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def join_parts(sep: str, *parts: str) -> str:
-std::string join_parts(std::string_view sep, ::tpy::varargs<const std::string> parts);
+std::string join_parts(std::string_view sep, ::tpy::varargs<std::string> parts);
 // def main() -> None:
 void main();
 

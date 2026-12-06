@@ -1,0 +1,26 @@
+narrow wrapper 3
+narrow setitem 2
+narrow own 7 0 5
+narrow any 1 0
+comp read [7, 8]
+comp write [2, 3]
+comp lvalue [11, 21] 11 21
+proto fresh 3
+proto lvalue 4 1
+proto fresh 0
+proto lvalue 0 0
+borrowed item 70
+borrowed item 71
+borrowed nocopy 10
+borrowed nocopy 11
+borrowed ops 3 5 5 7
+union eq True False True False
+union eq written 4
+union eq auto_readonly True False
+value own eq True True False
+wrapper literal -1
+wrapper call 2
+wrapper cond 0 -1
+wrapper lvalue 3 4
+ptr ctor 5
+ptr capture C(3)

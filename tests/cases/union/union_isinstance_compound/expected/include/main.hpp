@@ -13,15 +13,15 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def test_and_rhs(v: A | B) -> int:
-::tpy::BigInt test_and_rhs(::tpy::Union<const A*, const B*> v);
+::tpy::BigInt test_and_rhs(::tpy::Union<A*, B*> v);
 // def test_and_true(v: A | B) -> int:
-::tpy::BigInt test_and_true(::tpy::Union<const A*, const B*> v);
+::tpy::BigInt test_and_true(::tpy::Union<A*, B*> v);
 // def test_or_rhs(v: A | B) -> bool:
-bool test_or_rhs(::tpy::Union<const A*, const B*> v);
+bool test_or_rhs(::tpy::Union<A*, B*> v);
 // def test_negation(v: A | B) -> int:
-::tpy::BigInt test_negation(::tpy::Union<const A*, const B*> v);
+::tpy::BigInt test_negation(::tpy::Union<A*, B*> v);
 // def test_multi_var(a: A | B, b: A | B) -> int:
-::tpy::BigInt test_multi_var(::tpy::Union<const A*, const B*> a, ::tpy::Union<const A*, const B*> b);
+::tpy::BigInt test_multi_var(::tpy::Union<A*, B*> a, ::tpy::Union<A*, B*> b);
 // def main() -> None:
 void main();
 

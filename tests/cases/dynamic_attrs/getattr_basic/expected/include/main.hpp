@@ -32,10 +32,10 @@ struct Config {
 
     // def __init__(self, data: dict[str, Any]) -> None:
     Config() = default;
-    explicit Config(const ::tpy::ordered_map<std::string, ::tpy::Any>& data);
+    explicit Config(::tpy::ordered_map<std::string, ::tpy::Any>& data);
 
     // def __getattr__(self, name: str) -> Any:
-    ::tpy::Any __getattr__(std::string_view name) const;
+    ::tpy::Any __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };
 
@@ -50,10 +50,10 @@ struct Echo {
     Echo() = default;
 
     // def __setattr__(self, name: str, value: int) -> None:
-    void __setattr__(std::string_view name, const ::tpy::BigInt& value) const;
+    void __setattr__(std::string_view name, const ::tpy::BigInt& value);
 
     // def __delattr__(self, name: str) -> None:
-    void __delattr__(std::string_view name) const;
+    void __delattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Echo";
 };
 
@@ -100,23 +100,23 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 
 // def __init__(self, data: dict[str, Any]) -> None:
 //     self._data = data
-inline Config::Config(const ::tpy::ordered_map<std::string, ::tpy::Any>& data) : _data(data) {}
+inline Config::Config(::tpy::ordered_map<std::string, ::tpy::Any>& data) : _data(data) {}
 
 // def __getattr__(self, name: str) -> Any:
 //     return self._data[name]
-inline ::tpy::Any Config::__getattr__(std::string_view name) const {
+inline ::tpy::Any Config::__getattr__(std::string_view name) {
     return ::tpy::__getitem__(this->_data, name);
 }
 
 // def __setattr__(self, name: str, value: int) -> None:
 //     print("set", name, value)
-inline void Echo::__setattr__(std::string_view name, const ::tpy::BigInt& value) const {
+inline void Echo::__setattr__(std::string_view name, const ::tpy::BigInt& value) {
     std::cout << "set" << " " << name << " " << value << "\n" << ::tpy::check_signals;
 }
 
 // def __delattr__(self, name: str) -> None:
 //     print("del", name)
-inline void Echo::__delattr__(std::string_view name) const {
+inline void Echo::__delattr__(std::string_view name) {
     std::cout << "del" << " " << name << "\n" << ::tpy::check_signals;
 }
 

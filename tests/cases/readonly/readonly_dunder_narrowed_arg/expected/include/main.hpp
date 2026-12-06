@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def f(v: readonly[Item | str], h: Holder) -> None:
-void f(::tpy::Union<const Item*, const std::string*> v, const Holder& h);
+void f(::tpy::Union<const Item*, const std::string*> v, Holder& h);
 // def main() -> None:
 void main();
 

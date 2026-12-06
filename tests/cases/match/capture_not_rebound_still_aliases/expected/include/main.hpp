@@ -40,7 +40,7 @@ struct Holder {
 
     // def __init__(self, inner: Inner) -> None:
     Holder() = default;
-    explicit Holder(const Inner& inner);
+    explicit Holder(Inner& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -56,6 +56,6 @@ inline Inner::Inner(const ::tpy::BigInt& n) : n(n) {}
 
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner
-inline Holder::Holder(const Inner& inner) : inner(inner) {}
+inline Holder::Holder(Inner& inner) : inner(inner) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def identity(p: Point) -> Point:
 Point& identity(Point& p);
 // def make_new(p: Point) -> Own[Point]:
-Point make_new(const Point& p);
+Point make_new(Point& p);
 // def set_x(p: Point, new_x: int32) -> Point:
 Point& set_x(Point& p, int32_t new_x);
 // def main() -> None:

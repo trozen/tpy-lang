@@ -24,7 +24,7 @@ void refused() {
         try {
             s.connect(std::tuple<std::string, int32_t>{"127.0.0.1", 1});
             std::cout << "NO ERROR" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OSError& __exc_e) {
+        } catch (::tpy::OSError& __exc_e) {
             std::cout << "refused:" << " " << ::tpy::print_bool((__exc_e.error_number == ::tpy_const_econnrefused)) << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)).find(__exc_e.strerror_text) != std::string::npos)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -45,7 +45,7 @@ void resolve_failure() {
         try {
             ::tpystd::socket::gethostbyname("bad name!");
             std::cout << "NO ERROR" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::socket::gaierror& __exc_e) {
+        } catch (::tpystd::socket::gaierror& __exc_e) {
             std::cout << "gaierror:" << " " << ::tpy::print_bool((__exc_e.error_number != 0)) << " " << ::tpy::print_bool((::tpy::__len__(__exc_e.strerror_text) > 0)) << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)).find(__exc_e.strerror_text) != std::string::npos)) << "\n" << ::tpy::check_signals;
         }
     }

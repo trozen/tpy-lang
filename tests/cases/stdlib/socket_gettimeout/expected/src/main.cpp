@@ -62,7 +62,7 @@ void main() {
         try {
             a.settimeout(-(1.0));
             std::cout << "NO ERROR" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "neg:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -70,7 +70,7 @@ void main() {
         try {
             a.settimeout(std::numeric_limits<double>::quiet_NaN());
             std::cout << "NO ERROR" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "nan:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -78,7 +78,7 @@ void main() {
         try {
             a.settimeout(std::numeric_limits<double>::infinity());
             std::cout << "NO ERROR" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OverflowError& __exc_e_3) {
+        } catch (::tpy::OverflowError& __exc_e_3) {
             std::cout << "inf:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }

@@ -53,7 +53,7 @@ int32_t take_opt(std::tuple<std::optional<P>, std::optional<P>> t) {
 //     # (an element of a nested tuple param does not read back yet:
 //     # BUGS.md#nested-storage-tuple-element-read)
 //     return 1
-int32_t nested_borrow(const std::tuple<int32_t, std::tuple<int32_t, const Box*>>& t) {
+int32_t nested_borrow(const std::tuple<int32_t, std::tuple<int32_t, Box*>>& t) {
     return 1;
 }
 
@@ -65,7 +65,7 @@ int32_t nested_own(std::tuple<int32_t, std::tuple<int32_t, Box>> t) {
 
 // def flat_borrow(t: tuple[int32, Box]) -> int32:
 //     return t[1].n
-int32_t flat_borrow(const std::tuple<int32_t, const Box*>& t) {
+int32_t flat_borrow(const std::tuple<int32_t, Box*>& t) {
     return std::get<1>(t)->n;
 }
 
@@ -127,7 +127,7 @@ int32_t mixed_call(std::vector<std::tuple<Box, Box>>& xs, Box& b) {
 // # free function: a tuple FIELD read is a stored lvalue the slot copies
 // def field_read(xs: list[tuple[Box, int32]], h: H) -> int32:
 //     return keep(xs, h.t)  # tpyc: warning(/tuple element 0\)/)
-int32_t field_read(std::vector<std::tuple<Box, int32_t>>& xs, const H& h) {
+int32_t field_read(std::vector<std::tuple<Box, int32_t>>& xs, H& h) {
     return ::tpyapp::main::keep(xs, h.t);
 }
 
@@ -136,7 +136,7 @@ int32_t field_read(std::vector<std::tuple<Box, int32_t>>& xs, const H& h) {
 // def literal(xs: list[tuple[Box, int32]], b: Box, q: Own[Box]) -> int32:
 //     keep(xs, (b, 1))  # tpyc: warning(/argument 't' tuple element 0\)/)
 //     return keep(xs, (q, 2))  # tpyc: ok
-int32_t literal(std::vector<std::tuple<Box, int32_t>>& xs, const Box& b, Box&& q) {
+int32_t literal(std::vector<std::tuple<Box, int32_t>>& xs, Box& b, Box&& q) {
     ::tpyapp::main::keep(xs, std::tuple<Box, int32_t>{Box(b), 1});
     return ::tpyapp::main::keep(xs, std::tuple<Box, int32_t>{std::move(q), 2});
 }
@@ -190,7 +190,7 @@ int32_t amp_slot() {
 // # included
 // def optional_member(o: P | None) -> int32:
 //     return take_opt((o, o))  # tpyc: warning(/tuple element 0\)/) warning(/tuple element 1\)/)
-int32_t optional_member(const P* o) {
+int32_t optional_member(P* o) {
     return ::tpyapp::main::take_opt(std::tuple<std::optional<P>, std::optional<P>>{::tpy::ptr_to_optional(o), ::tpy::ptr_to_optional(o)});
 }
 
@@ -198,15 +198,15 @@ int32_t optional_member(const P* o) {
 // # down; at an owning one it stores
 // def nested(c: Box) -> int32:
 //     return nested_borrow((1, (2, c))) + nested_own((1, (2, c)))  # tpyc: warning(/tuple element 1.1\)/)
-int32_t nested(const Box& c) {
-    return (::tpy::add_check<int32_t>(::tpyapp::main::nested_borrow(std::tuple<int32_t, std::tuple<int32_t, const Box*>>{1, std::tuple<int32_t, const Box*>{2, &(c)}}), ::tpyapp::main::nested_own(std::tuple<int32_t, std::tuple<int32_t, Box>>{1, std::tuple<int32_t, Box>{2, c}})));
+int32_t nested(Box& c) {
+    return (::tpy::add_check<int32_t>(::tpyapp::main::nested_borrow(std::tuple<int32_t, std::tuple<int32_t, Box*>>{1, std::tuple<int32_t, Box*>{2, &(c)}}), ::tpyapp::main::nested_own(std::tuple<int32_t, std::tuple<int32_t, Box>>{1, std::tuple<int32_t, Box>{2, c}})));
 }
 
 // # free function: a literal over an un-mutated parameter borrows it const
 // def const_borrow(c: Box) -> int32:
 //     return flat_borrow((1, c))  # tpyc: ok
-int32_t const_borrow(const Box& c) {
-    return ::tpyapp::main::flat_borrow(std::tuple<int32_t, const Box*>{1, &(c)});
+int32_t const_borrow(Box& c) {
+    return ::tpyapp::main::flat_borrow(std::tuple<int32_t, Box*>{1, &(c)});
 }
 
 // # constructor: the same sources at an `Own[tuple]` ctor slot
@@ -217,7 +217,7 @@ int32_t const_borrow(const Box& c) {
 //     k3 = K(h.t)  # tpyc: warning(/tuple element 0\)/)
 //     k1.t[0].n += 100
 //     return k1.t[0].n + k2.t[0].n + k3.t[1]
-int32_t ctor_sources(const H& h) {
+int32_t ctor_sources(H& h) {
     auto t = std::tuple<Box, int32_t>{Box(11), 1};
     K k1 = K(std::move(t));
     K k2 = K(std::tuple<Box, int32_t>{Box(12), 2});
@@ -327,7 +327,7 @@ void main() {
     auto&& x2 = ::tpy::__getitem__(xd, 0);
     std::cout << "field_read" << " " << n << " " << std::get<0>(x2).n << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<Box, int32_t>> xe = std::vector<std::tuple<Box, int32_t>>{};
-    n = ::tpyapp::main::literal(xe, Box(40), Box(41));
+    n = ::tpyapp::main::literal(xe, ::tpy::as_mut_lvalue(Box(40)), Box(41));
     auto&& x3 = ::tpy::__getitem__(xe, 1);
     std::cout << "literal" << " " << n << " " << std::get<0>(x3).n << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<Box, int32_t>> xf = std::vector<std::tuple<Box, int32_t>>{};
@@ -340,13 +340,13 @@ void main() {
     std::cout << "element_last_use stored" << " " << ::tpy::__getitem__(ks, 0).n << "\n" << ::tpy::check_signals;
     std::cout << "element_live" << " " << ::tpyapp::main::element_live(ks, std::tuple<Box, int32_t>{Box(51), 1}) << "\n" << ::tpy::check_signals;
     Box nb = Box(53);
-    std::cout << "method_mixed_element" << " " << Holder().mixed_element(ks, std::tuple<Box, const Box*>{Box(52), &(nb)}) << "\n" << ::tpy::check_signals;
+    std::cout << "method_mixed_element" << " " << Holder().mixed_element(ks, std::tuple<Box, Box*>{Box(52), &(nb)}) << "\n" << ::tpy::check_signals;
     ::tpy::__getitem__(ks, 2).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(ks, 2).n, 100);
     std::cout << "method_mixed_element stored" << " " << ::tpy::__getitem__(ks, 2).n << " " << nb.n << "\n" << ::tpy::check_signals;
     std::cout << "amp_slot" << " " << ::tpyapp::main::amp_slot() << "\n" << ::tpy::check_signals;
     std::cout << "optional_member" << " " << ::tpyapp::main::optional_member(&::tpy::as_mut_lvalue(P(7))) << " " << ::tpyapp::main::optional_member(nullptr) << "\n" << ::tpy::check_signals;
-    std::cout << "nested" << " " << ::tpyapp::main::nested(Box(60)) << "\n" << ::tpy::check_signals;
-    std::cout << "const_borrow" << " " << ::tpyapp::main::const_borrow(Box(61)) << "\n" << ::tpy::check_signals;
+    std::cout << "nested" << " " << ::tpyapp::main::nested(::tpy::as_mut_lvalue(Box(60))) << "\n" << ::tpy::check_signals;
+    std::cout << "const_borrow" << " " << ::tpyapp::main::const_borrow(::tpy::as_mut_lvalue(Box(61))) << "\n" << ::tpy::check_signals;
     std::cout << "ctor_sources" << " " << ::tpyapp::main::ctor_sources(h) << "\n" << ::tpy::check_signals;
     KB kb = ::tpyapp::main::ctor_element(std::tuple<Box, int32_t>{Box(70), 1});
     kb.b.n = ::tpy::add_check<int32_t>(kb.b.n, 100);

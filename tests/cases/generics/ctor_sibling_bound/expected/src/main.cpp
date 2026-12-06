@@ -14,9 +14,9 @@ namespace tpyapp::main {
 //     q = Pair[int, IntGet](3, IntGet())  # tpyc: ok
 //     print("written", q.r, q.t.get())
 void main() {
-    Pair<::tpy::BigInt, IntGet> p = Pair<::tpy::BigInt, IntGet>(IntGet().get(), IntGet());
+    Pair<::tpy::BigInt, IntGet> p = Pair<::tpy::BigInt, IntGet>(IntGet().get(), ::tpy::as_mut_lvalue(IntGet()));
     std::cout << "inferred" << " " << p.r << " " << p.t.get() << "\n" << ::tpy::check_signals;
-    Pair<::tpy::BigInt, IntGet> q = Pair<::tpy::BigInt, IntGet>(::tpy::BigInt(3), IntGet());
+    Pair<::tpy::BigInt, IntGet> q = Pair<::tpy::BigInt, IntGet>(::tpy::BigInt(3), ::tpy::as_mut_lvalue(IntGet()));
     std::cout << "written" << " " << q.r << " " << q.t.get() << "\n" << ::tpy::check_signals;
 }
 

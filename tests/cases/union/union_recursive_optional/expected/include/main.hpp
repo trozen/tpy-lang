@@ -12,17 +12,17 @@ struct Tree;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def depth(t: Tree) -> int:
-::tpy::BigInt depth(const Tree& t);
+::tpy::BigInt depth(Tree& t);
 // def maybe_depth(t: Tree | None) -> int:
-::tpy::BigInt maybe_depth(const Tree* t);
+::tpy::BigInt maybe_depth(Tree* t);
 // def show(t: Tree | None) -> None:
-void show(const Tree* t);
+void show(Tree* t);
 // def first_or_none(items: list[Tree]) -> Tree | None:
 Tree* first_or_none(std::vector<Tree>& items);
 // def get_depth_or_default(t: Tree | None, default: int) -> int:
-::tpy::BigInt get_depth_or_default(const Tree* t, const ::tpy::BigInt& default_);
+::tpy::BigInt get_depth_or_default(Tree* t, const ::tpy::BigInt& default_);
 // def describe(t: Tree | None) -> str:
-std::string describe(const Tree* t);
+std::string describe(Tree* t);
 // def main() -> None:
 void main();
 

@@ -27,7 +27,7 @@ std::expected<int32_t, E> er(int32_t n) {
 //     for x in xs:
 //         n += x
 //     return n
-int32_t total(::tpy::varargs<const int32_t> xs) {
+int32_t total(::tpy::varargs<int32_t> xs) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -88,13 +88,13 @@ std::expected<int32_t, E> comp_source(bool g, int32_t k) {
 //         print("comp narrow", k)
 //         k -= 1
 //     print("comp narrow after", k)
-void comp_narrow(::tpy::Union<const A*, const B*> u, int32_t k) {
+void comp_narrow(::tpy::Union<A*, B*> u, int32_t k) {
     int32_t y;
-    while (((std::holds_alternative<const A*>(u) && ((y = k) > 0)) && (::tpy::__len__(({
+    while (((std::holds_alternative<A*>(u) && ((y = k) > 0)) && (::tpy::__len__(({
         std::vector<int32_t> __result;
         {
-            std::array<const int32_t, 2> __tmp_1{k, -1};
-            auto __obj_0 = ::tpyapp::main::make_list(::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1)));
+            std::array<int32_t, 2> __tmp_1{k, -1};
+            auto __obj_0 = ::tpyapp::main::make_list(::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)));
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
@@ -105,7 +105,7 @@ void comp_narrow(::tpy::Union<const A*, const B*> u, int32_t k) {
         }
         std::move(__result);
     })) > 0))) {
-        auto& __u = *std::get<const A*>(u);
+        auto& __u = *std::get<A*>(u);
         std::cout << "comp narrow" << " " << k << "\n" << ::tpy::check_signals;
         k = ::tpy::sub_check<int32_t>(k, 1);
     }
@@ -135,13 +135,13 @@ void banked_rebind(bool g, int32_t n) {
 //         print("or chain", k)
 //         k -= 1
 //     print("or chain after", k)
-void or_chain(::tpy::Union<const A*, const B*> u, int32_t k) {
+void or_chain(::tpy::Union<A*, B*> u, int32_t k) {
     int32_t y;
-    while ((std::holds_alternative<const B*>(u) || (((y = k) > 0) && (::tpy::__len__(({
+    while ((std::holds_alternative<B*>(u) || (((y = k) > 0) && (::tpy::__len__(({
         std::vector<int32_t> __result;
         {
-            std::array<const int32_t, 2> __tmp_1{k, -1};
-            auto __obj_0 = ::tpyapp::main::make_list(::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1)));
+            std::array<int32_t, 2> __tmp_1{k, -1};
+            auto __obj_0 = ::tpyapp::main::make_list(::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)));
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
@@ -266,10 +266,10 @@ void main() {
         std::cout << "comp source E" << "\n" << ::tpy::check_signals;
         __after_try_2:;
     }
-    ::tpyapp::main::comp_narrow(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(1)))}, 2);
+    ::tpyapp::main::comp_narrow(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(1)))}, 2);
     ::tpyapp::main::banked_rebind(false, 2);
     ::tpyapp::main::banked_rebind(true, 2);
-    ::tpyapp::main::or_chain(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(1)))}, 2);
+    ::tpyapp::main::or_chain(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(1)))}, 2);
     {
         auto __src_0 = ::tpyapp::main::gen_held(::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "x"), 2);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

@@ -94,6 +94,7 @@ struct C {
     C() = default;
     explicit C(int32_t n);
 
+    // @readonly
     // def get(self) -> int32:
     int32_t get() const;
     static constexpr std::string_view __tpy_class_name__ = "part_ro_loops.C";
@@ -112,13 +113,13 @@ struct Lend {
 
     // def __init__(self, x: T) -> None:
     Lend() = default;
-    explicit Lend(::tpy::param_val_or_cref_t<T> x);
+    explicit Lend(::tpy::param_val_or_ref_t<T> x);
 
     // def __enter__(self) -> T:
     ::tpy::val_or_ref_t<T> __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_loops.Lend";
 };
 
@@ -135,7 +136,7 @@ struct Walk {
 
     // def enum[T: Get](self, xs: list[T], m: C) -> int32:
     template<::tpyapp::part_ro_loops::Get T>
-    int32_t enum_(std::vector<::tpy::storage_t<T>>& xs, C& m) const;
+    int32_t enum_(std::vector<::tpy::storage_t<T>>& xs, C& m);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_loops.Walk";
 };
 
@@ -322,8 +323,8 @@ struct __coro_co_with {
     bool __cancel_pending;
     ::tpy::val_or_ref_t<T> x;
     C& m;
-    ::tpy::frame_slot<Lend<::tpy::class_arg_t<T>>> __with_ctx_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::with_enter_t<Lend<::tpy::class_arg_t<T>>>>> t;
+    ::tpy::frame_slot<Lend<T>> __with_ctx_0;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::with_enter_t<Lend<T>>>> t;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -372,7 +373,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __with_ctx_0.emplace(Lend<::tpy::class_arg_t<T>>(::tpy::param_pass<T>(x)));
+        __with_ctx_0.emplace(Lend<T>(::tpy::param_pass<T>(x)));
         t.emplace((*__with_ctx_0).__enter__());
         __state = S_JOIN_0;
         continue;
@@ -704,8 +705,8 @@ template <typename T>
 struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with<T>, int32_t> {
     ::tpy::frame_state __state;
     ::tpy::val_or_ref_t<T> x;
-    ::tpy::frame_slot<Lend<::tpy::class_arg_t<T>>> __with_ctx_0;
-    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::with_enter_t<Lend<::tpy::class_arg_t<T>>>>> t;
+    ::tpy::frame_slot<Lend<T>> __with_ctx_0;
+    ::tpy::frame_slot<::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::with_enter_t<Lend<T>>>> t;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -753,7 +754,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with<T>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __with_ctx_0.emplace(Lend<::tpy::class_arg_t<T>>(::tpy::param_pass<T>(x)));
+        __with_ctx_0.emplace(Lend<T>(::tpy::param_pass<T>(x)));
         t.emplace((*__with_ctx_0).__enter__());
         __state = S_JOIN_1;
         continue;
@@ -877,6 +878,7 @@ __gen_gen_sync_loop<T> gen_sync_loop(std::vector<::tpy::storage_t<T>>& xs, C& m)
 //     self.n = n
 inline C::C(int32_t n) : n(n) {}
 
+// @readonly
 // def get(self) -> int32:
 //     return self.n
 inline int32_t C::get() const {
@@ -886,7 +888,7 @@ inline int32_t C::get() const {
 // def __init__(self, x: T) -> None:
 //     self.x = copy(x)
 template<typename T>
-inline Lend<T>::Lend(::tpy::param_val_or_cref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+inline Lend<T>::Lend(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
 
 // def __enter__(self) -> T:
 //     return self.x
@@ -898,7 +900,7 @@ inline ::tpy::val_or_ref_t<T> Lend<T>::__enter__() {
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
 template<typename T>
-inline void Lend<T>::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void Lend<T>::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 
 // def enum[T: Get](self, xs: list[T], m: C) -> int32:
@@ -908,7 +910,7 @@ inline void Lend<T>::__exit__(std::monostate a, std::monostate b, std::monostate
 //         s += (i + 1) * x.get()
 //     return s
 template<::tpyapp::part_ro_loops::Get T>
-inline int32_t Walk::enum_(std::vector<::tpy::storage_t<T>>& xs, C& m) const {
+inline int32_t Walk::enum_(std::vector<::tpy::storage_t<T>>& xs, C& m) {
     int32_t s = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(xs);

@@ -15,7 +15,7 @@ namespace {
 // for i, s in enumerate(list(str(x) for x in nums)):
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -28,7 +28,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_1_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -50,7 +50,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_1_frame::__next_
 }
 
 // for i, s in enumerate(list(str(x) for x in nums)):
-__genexpr_main_1_frame __genexpr_main_1(const std::array<int32_t, 3>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<int32_t, 3>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 
@@ -76,7 +76,7 @@ void main() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
+            auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_0);
             std::string_view s = std::get<1>(__for_tup_0);
             std::cout << i << " " << s << "\n" << ::tpy::check_signals;
@@ -88,7 +88,7 @@ void main() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& __for_tup_1 = ::tpy::unwrap_ref(*__r_3);
+            auto&& __for_tup_1 = ::tpy::unwrap_ref(*__r_3);
             int32_t i = std::get<0>(__for_tup_1);
             std::string_view s = std::get<1>(__for_tup_1);
             std::cout << i << " " << s << "\n" << ::tpy::check_signals;
@@ -101,7 +101,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& __for_tup_2 = ::tpy::unwrap_ref(*__r_5);
+            auto&& __for_tup_2 = ::tpy::unwrap_ref(*__r_5);
             int32_t i = std::get<0>(__for_tup_2);
             std::string_view s = std::get<1>(__for_tup_2);
             std::cout << i << " " << s << "\n" << ::tpy::check_signals;

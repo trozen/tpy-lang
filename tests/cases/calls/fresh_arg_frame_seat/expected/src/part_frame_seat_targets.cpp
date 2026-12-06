@@ -34,13 +34,13 @@ namespace tpyapp::part_frame_seat_targets {
 
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s) {
+__coro_view view(Src& s) {
     return __coro_view(s);
 }
 
 
 // def sub_gen(s: Src) -> Iterator[int32]:
-__gen_sub_gen sub_gen(const Src& s) {
+__gen_sub_gen sub_gen(Src& s) {
     return __gen_sub_gen(s);
 }
 

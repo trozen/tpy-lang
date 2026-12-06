@@ -201,7 +201,7 @@ V& wrap(V& v) {
 //             return 1
 //         case list():
 //             return len(t)
-int32_t size(const Tree& t) {
+int32_t size(Tree& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 0: {
@@ -275,8 +275,8 @@ void union_bump(::tpy::Union<Item*, Slot*> p) {
 // def any_store(s: Slot, it: Item) -> None:
 //     s.x = (w := it)  # tpyc: warning(/copies Item into Any/)
 //     print("walrus-Any", w.n)
-void any_store(Slot& s, const Item& it) {
-    const Item* w = nullptr;
+void any_store(Slot& s, Item& it) {
+    Item* w = nullptr;
     s.x = ::tpy::make_any((w = &(it), *w));
     std::cout << "walrus-Any" << " " << w->n << "\n" << ::tpy::check_signals;
 }

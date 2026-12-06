@@ -7,7 +7,7 @@ namespace tpyapp::rb {
 
 // def count(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t count(const std::vector<int32_t>& xs) {
+int32_t count(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -24,7 +24,7 @@ Counter::Counter(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-int32_t Counter::get() const {
+int32_t Counter::get() {
     return this->n;
 }
 // import ra

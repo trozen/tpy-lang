@@ -9,13 +9,13 @@ namespace tpyapp::main {
 
 // def pos(c: Cell) -> bool:
 //     return c.v > 0
-bool pos(const Cell& c) {
+bool pos(Cell& c) {
     return (c.v > 0);
 }
 
 // def big(c: Cell) -> bool:
 //     return c.v > 1
-bool big(const Cell& c) {
+bool big(Cell& c) {
     return (c.v > 1);
 }
 
@@ -27,7 +27,7 @@ Cell& same(Cell& c) {
 
 // def valof(c: Cell) -> int32:
 //     return c.v
-int32_t valof(const Cell& c) {
+int32_t valof(Cell& c) {
     return c.v;
 }
 
@@ -45,7 +45,7 @@ __gen_each each(std::vector<Cell>& cells) {
 
 // def show(tag: str, cells: list[Cell]) -> None:
 //     print(tag, [c.v for c in cells])
-void show(std::string_view tag, const std::vector<Cell>& cells) {
+void show(std::string_view tag, std::vector<Cell>& cells) {
     std::cout << tag << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = cells;
@@ -53,7 +53,7 @@ void show(std::string_view tag, const std::vector<Cell>& cells) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             __result.push_back(c.v);
         }
         std::move(__result);
@@ -67,7 +67,7 @@ void show(std::string_view tag, const std::vector<Cell>& cells) {
 //     for i, c in enumerate(cells):  # tpyc: ok
 //         t += c.v + i
 //     return t
-int32_t ro_enumerate(const std::vector<Cell>& cells) {
+int32_t ro_enumerate(std::vector<Cell>& cells) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(cells);
@@ -89,7 +89,7 @@ int32_t ro_enumerate(const std::vector<Cell>& cells) {
 //     for c, w in zip(cells, ws):  # tpyc: ok
 //         t += c.v * w
 //     return t
-int32_t ro_zip(const std::vector<Cell>& cells, const std::vector<int32_t>& ws) {
+int32_t ro_zip(std::vector<Cell>& cells, std::vector<int32_t>& ws) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_zip(cells, ws);
@@ -111,7 +111,7 @@ int32_t ro_zip(const std::vector<Cell>& cells, const std::vector<int32_t>& ws) {
 //     for c in filter(big, cells):  # tpyc: ok
 //         t += c.v
 //     return t
-int32_t ro_filter(const std::vector<Cell>& cells) {
+int32_t ro_filter(std::vector<Cell>& cells) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_filter(big, cells);
@@ -119,7 +119,7 @@ int32_t ro_filter(const std::vector<Cell>& cells) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_1);
+            auto&& c = ::tpy::unwrap_ref(*__r_1);
             t = ::tpy::add_check<int32_t>(t, c.v);
         }
     }
@@ -131,7 +131,7 @@ int32_t ro_filter(const std::vector<Cell>& cells) {
 //     for c in reversed(cells):  # tpyc: ok
 //         t = t * 10 + c.v
 //     return t
-int32_t ro_reversed(const std::vector<Cell>& cells) {
+int32_t ro_reversed(std::vector<Cell>& cells) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_reversed(cells);
@@ -139,7 +139,7 @@ int32_t ro_reversed(const std::vector<Cell>& cells) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_1);
+            auto&& c = ::tpy::unwrap_ref(*__r_1);
             t = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(t, 10)), c.v));
         }
     }
@@ -173,7 +173,7 @@ int32_t mut_enumerate(std::vector<Cell>& cells) {
 // def mut_zip(cells: list[Cell], ws: list[int32]) -> None:
 //     for c, w in zip(cells, ws):  # tpyc: ok
 //         c.bump(w)
-void mut_zip(std::vector<Cell>& cells, const std::vector<int32_t>& ws) {
+void mut_zip(std::vector<Cell>& cells, std::vector<int32_t>& ws) {
     {
         auto __src_0 = ::tpy::builtin_zip(cells, ws);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -259,7 +259,7 @@ void nested_enumerate_filter(std::vector<Cell>& ns) {
 // def nested_zip_reversed(ns: list[Cell], xs: list[int32]) -> None:
 //     for n, x in zip(reversed(ns), xs):  # tpyc: ok
 //         n.bump(x)
-void nested_zip_reversed(std::vector<Cell>& ns, const std::vector<int32_t>& xs) {
+void nested_zip_reversed(std::vector<Cell>& ns, std::vector<int32_t>& xs) {
     {
         auto __src_0 = ::tpy::builtin_zip(::tpy::builtin_reversed(ns), xs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -293,7 +293,7 @@ void nested_map_filter(std::vector<Cell>& ns) {
 // def nested_zip_filter(ns: list[Cell], xs: list[int32]) -> None:
 //     for n, x in zip(filter(pos, ns), xs):  # tpyc: ok
 //         n.bump(x)
-void nested_zip_filter(std::vector<Cell>& ns, const std::vector<int32_t>& xs) {
+void nested_zip_filter(std::vector<Cell>& ns, std::vector<int32_t>& xs) {
     {
         auto __src_0 = ::tpy::builtin_zip(::tpy::builtin_filter(pos, ns), xs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -317,7 +317,7 @@ void nested_zip_filter(std::vector<Cell>& ns, const std::vector<int32_t>& xs) {
 //     for v in map(valof, cells):  # tpyc: ok
 //         t += v
 //     return t
-int32_t ro_map(const std::vector<Cell>& cells) {
+int32_t ro_map(std::vector<Cell>& cells) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_map<int32_t>(valof, cells);
@@ -381,7 +381,7 @@ void closure_mut() {
 
 
 // def gen_ro(cells: list[Cell]) -> Iterator[int32]:
-__gen_gen_ro gen_ro(const std::vector<Cell>& cells) {
+__gen_gen_ro gen_ro(std::vector<Cell>& cells) {
     return __gen_gen_ro(cells);
 }
 
@@ -393,7 +393,7 @@ __gen_gen_mut gen_mut(std::vector<Cell>& cells) {
 
 
 // def gen_zip_mut(cells: list[Cell], ws: list[int32]) -> Iterator[int32]:
-__gen_gen_zip_mut gen_zip_mut(std::vector<Cell>& cells, const std::vector<int32_t>& ws) {
+__gen_gen_zip_mut gen_zip_mut(std::vector<Cell>& cells, std::vector<int32_t>& ws) {
     return __gen_gen_zip_mut(cells, ws);
 }
 
@@ -476,7 +476,7 @@ __genexpr_genexpr_ro_1_frame<std::invoke_result_t<F_make>> __genexpr_genexpr_ro_
 // # mutation climbs to the caller's parameter
 // def genexpr_ro(cells: list[Cell]) -> int32:
 //     return sum(c.v + i for i, c in enumerate(cells))  # tpyc: ok
-int32_t genexpr_ro(const std::vector<Cell>& cells) {
+int32_t genexpr_ro(std::vector<Cell>& cells) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_genexpr_ro_1(std::in_place, [&]() { return ::tpy::builtin_enumerate(cells); }));
 }
 
@@ -780,7 +780,7 @@ __coro_async_mut async_mut(std::vector<Cell>& cells) {
 //     for i, c in enumerate(cells):  # tpyc: ok
 //         t += c.val() * (i + 1)
 //     return t + sum([c.val() + w for c, w in zip(cells, ws)])  # tpyc: ok
-int32_t explicit_ro(std::span<const Cell> cells, const std::vector<int32_t>& ws) {
+int32_t explicit_ro(std::span<const Cell> cells, std::vector<int32_t>& ws) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpy::builtin_enumerate(cells);
@@ -818,14 +818,14 @@ int32_t explicit_ro(std::span<const Cell> cells, const std::vector<int32_t>& ws)
 //         n += 1
 //         print("values", n, s)
 //     print("values", ns)
-void values(const std::vector<std::string>& names, const std::vector<int32_t>& ns) {
+void values(std::vector<std::string>& names, std::vector<int32_t>& ns) {
     {
         auto __src_0 = ::tpy::builtin_enumerate(names);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& __for_tup_25 = ::tpy::unwrap_ref(*__r_1);
+            auto&& __for_tup_25 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_25);
             std::string_view s = std::get<1>(__for_tup_25);
             std::cout << "values" << " " << i << " " << s << "\n" << ::tpy::check_signals;
@@ -837,7 +837,7 @@ void values(const std::vector<std::string>& names, const std::vector<int32_t>& n
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& __for_tup_26 = ::tpy::unwrap_ref(*__r_3);
+            auto&& __for_tup_26 = ::tpy::unwrap_ref(*__r_3);
             int32_t n = std::get<0>(__for_tup_26);
             std::string_view s = std::get<1>(__for_tup_26);
             n = ::tpy::add_check<int32_t>(n, 1);
@@ -881,7 +881,7 @@ namespace {
 // return sum(c.v for c in cells)
 struct __genexpr_match_arm_3_frame : public ::tpy::next_iter_mixin<__genexpr_match_arm_3_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& __src;
+    std::vector<Cell>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -894,7 +894,7 @@ struct __genexpr_match_arm_3_frame : public ::tpy::next_iter_mixin<__genexpr_mat
         S_DONE = 3,
     };
 
-    __genexpr_match_arm_3_frame(const std::vector<Cell>& __src)
+    __genexpr_match_arm_3_frame(std::vector<Cell>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -916,7 +916,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_match_arm_3_frame::__next
 }
 
 // return sum(c.v for c in cells)
-__genexpr_match_arm_3_frame __genexpr_match_arm_3(const std::vector<Cell>& __src) {
+__genexpr_match_arm_3_frame __genexpr_match_arm_3(std::vector<Cell>& __src) {
     return __genexpr_match_arm_3_frame(__src);
 }
 
@@ -1020,12 +1020,12 @@ void main() {
     std::vector<Cell> __slot_1 = {Cell(1), Cell(2)};
     std::vector<Cell>* cells = &__slot_1;
     std::cout << "ro_enumerate" << " " << ::tpyapp::main::ro_enumerate((*cells)) << "\n" << ::tpy::check_signals;
-    std::cout << "ro_zip" << " " << ::tpyapp::main::ro_zip((*cells), {3, 4}) << "\n" << ::tpy::check_signals;
+    std::cout << "ro_zip" << " " << ::tpyapp::main::ro_zip((*cells), ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4})) << "\n" << ::tpy::check_signals;
     std::cout << "ro_filter" << " " << ::tpyapp::main::ro_filter((*cells)) << "\n" << ::tpy::check_signals;
     std::cout << "ro_reversed" << " " << ::tpyapp::main::ro_reversed((*cells)) << "\n" << ::tpy::check_signals;
     std::cout << "mut_enumerate" << " " << ::tpyapp::main::mut_enumerate((*cells)) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::show("mut_enumerate", (*cells));
-    ::tpyapp::main::mut_zip((*cells), {10, 20});
+    ::tpyapp::main::mut_zip((*cells), ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}));
     ::tpyapp::main::show("mut_zip", (*cells));
     ::tpyapp::main::mut_filter((*cells));
     ::tpyapp::main::show("mut_filter", (*cells));
@@ -1037,9 +1037,9 @@ void main() {
     std::optional<std::vector<Cell>> __slot_2;
     cells = &*(__slot_2 = std::vector<Cell>{Cell(1), Cell(2)});
     ::tpyapp::main::nested_enumerate_filter((*cells));
-    ::tpyapp::main::nested_zip_reversed((*cells), {10, 20});
+    ::tpyapp::main::nested_zip_reversed((*cells), ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}));
     ::tpyapp::main::nested_map_filter((*cells));
-    ::tpyapp::main::nested_zip_filter((*cells), {100, 200});
+    ::tpyapp::main::nested_zip_filter((*cells), ::tpy::as_mut_lvalue(std::vector<int32_t>{100, 200}));
     ::tpyapp::main::show("nested_param", (*cells));
     ::tpyapp::main::collect_copies();
     ::tpyapp::main::closure_mut();
@@ -1048,7 +1048,7 @@ void main() {
     std::cout << "gen_ro" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_ro((*cells)))) << "\n" << ::tpy::check_signals;
     std::cout << "gen_mut" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_mut((*cells)))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::show("gen_mut", (*cells));
-    std::vector<int32_t> __tmp_1 = {1, 2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
     std::cout << "gen_zip_mut" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_zip_mut((*cells), __tmp_1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::show("gen_zip_mut", (*cells));
     std::cout << "genexpr_ro" << " " << ::tpyapp::main::genexpr_ro((*cells)) << "\n" << ::tpy::check_signals;
@@ -1059,13 +1059,13 @@ void main() {
     std::cout << "method_total" << " " << bag.total() << "\n" << ::tpy::check_signals;
     bag.bump_all();
     ::tpyapp::main::show("method_bump", bag.cells);
-    std::cout << "comp_total" << " " << bag.comp_total({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "comp_total" << " " << bag.comp_total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::optional<std::vector<Cell>> __slot_4;
     cells = &*(__slot_4 = std::vector<Cell>{Cell(1), Cell(2)});
     std::cout << "async_mut" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_mut((*cells)))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::show("async_mut", (*cells));
-    std::cout << "explicit_ro" << " " << ::tpyapp::main::explicit_ro(::tpy::as_span((*cells)), {10, 20}) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::values({"a", "bb"}, {1, 2});
+    std::cout << "explicit_ro" << " " << ::tpyapp::main::explicit_ro(::tpy::as_span((*cells)), ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20})) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::values(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "bb"}), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     std::optional<std::vector<Cell>> __slot_5;
     cells = &*(__slot_5 = std::vector<Cell>{Cell(1), Cell(2)});
     {

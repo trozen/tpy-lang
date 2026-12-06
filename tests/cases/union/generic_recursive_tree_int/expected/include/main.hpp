@@ -13,15 +13,15 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def leaf_count[T](t: Tree[T]) -> int32:  # tpyc: ok
 template<typename T>
-int32_t leaf_count(const Tree<::tpy::class_arg_t<T>>& t);
+int32_t leaf_count(Tree<T>& t);
 // def sum_leaves(t: Tree[int]) -> int32:
-int32_t sum_leaves(const Tree<::tpy::BigInt>& t);
+int32_t sum_leaves(Tree<::tpy::BigInt>& t);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -53,7 +53,7 @@ struct Tree {
 //         case _:
 //             return 1
 template<typename T>
-int32_t leaf_count(const Tree<::tpy::class_arg_t<T>>& t) {
+int32_t leaf_count(Tree<T>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -63,7 +63,7 @@ int32_t leaf_count(const Tree<::tpy::class_arg_t<T>>& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& child = *__beg_0;
+            auto&& child = *__beg_0;
             total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::leaf_count<::tpy::unowned_t<T>>(child));
         }
         return total;

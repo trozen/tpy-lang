@@ -63,7 +63,7 @@ int32_t if_arm(bool flag);
 // def nested_loops() -> int32:
 int32_t nested_loops();
 // def nested_outer_unprovable(xs: list[int32]) -> int32:
-int32_t nested_outer_unprovable(const std::vector<int32_t>& xs);
+int32_t nested_outer_unprovable(std::vector<int32_t>& xs);
 // def while_parity() -> int32:
 int32_t while_parity();
 // def literal_local() -> int32:
@@ -77,7 +77,7 @@ int32_t range_step_pos();
 // def range_step_neg() -> int32:
 int32_t range_step_neg();
 // def pre_assigned(xs: list[int32]) -> int32:
-int32_t pre_assigned(const std::vector<int32_t>& xs);
+int32_t pre_assigned(std::vector<int32_t>& xs);
 // def loop_var_after() -> int32:
 int32_t loop_var_after();
 // def with_body() -> int32:
@@ -109,7 +109,7 @@ int32_t while_nested_or_after(bool flag);
 // def if_head_walrus(flag: bool) -> int32:
 int32_t if_head_walrus(bool flag);
 // def search(cells: list[Cell], want: int32) -> int32:
-int32_t search(const std::vector<Cell>& cells, int32_t want);
+int32_t search(std::vector<Cell>& cells, int32_t want);
 // def else_free_fn(n: int32) -> int32:
 int32_t else_free_fn(int32_t n);
 // def else_while(k: int32) -> int32:
@@ -180,10 +180,10 @@ struct Guard {
     explicit Guard(int32_t tag);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -201,7 +201,7 @@ struct Holder {
     Holder();
 
     // def bump(self) -> int32:
-    int32_t bump() const;
+    int32_t bump();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -220,7 +220,7 @@ struct ElseHolder {
     explicit ElseHolder(int32_t n);
 
     // def widen(self, n: int32) -> int32:
-    int32_t widen(int32_t n) const;
+    int32_t widen(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ElseHolder";
 };
 
@@ -342,13 +342,13 @@ inline Guard::Guard(int32_t tag) : tag(tag) {}
 
 // def __enter__(self) -> int32:
 //     return self.tag
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return this->tag;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor -- range(1, 4)
@@ -371,7 +371,7 @@ inline Holder::Holder() {
 //         last = c
 //     last.n += 100  # tpyc: ok
 //     return cells[1].n
-inline int32_t Holder::bump() const {
+inline int32_t Holder::bump() {
     std::array<Cell, 2> cells = {Cell(1), Cell(2)};
     Cell* last;
     auto& __obj_0 = cells;
@@ -411,7 +411,7 @@ inline ElseHolder::ElseHolder(int32_t n) {
 //     else:
 //         v = self.tag + 1
 //     return v  # tpyc: ok
-inline int32_t ElseHolder::widen(int32_t n) const {
+inline int32_t ElseHolder::widen(int32_t n) {
     int32_t v;
     int32_t __stop_1 = n;
     for (int32_t i = 0; i < __stop_1; ++i) {

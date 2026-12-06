@@ -22,7 +22,7 @@ extern "C" void tpy_signal_dispatch(int32_t sig) {
 // def default_int_handler(signum: int32, frame: FrameType | None) -> None:
 //     """SIGINT's default handler: raise KeyboardInterrupt."""
 //     raise KeyboardInterrupt()
-void default_int_handler(int32_t signum, const ::tpystd::types::FrameType* frame) {
+void default_int_handler(int32_t signum, ::tpystd::types::FrameType* frame) {
     throw ::tpy::KeyboardInterrupt("");
 }
 

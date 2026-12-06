@@ -27,7 +27,7 @@ struct Repeater {
     explicit Repeater(int32_t times);
 
     template <::tpystd::typing::Iterable<int32_t> T_it>
-    __gen_Repeater_run<T_it> run(T_it&& it) const;
+    __gen_Repeater_run<T_it> run(T_it&& it);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Repeater";
 };
 
@@ -40,7 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Repeater& obj) {
 template <::tpystd::typing::Iterable<int32_t> T_it>
 struct __gen_Repeater_run : public ::tpy::next_iter_mixin<__gen_Repeater_run<T_it>, int32_t> {
     ::tpy::frame_state __state;
-    const Repeater& __self;
+    Repeater& __self;
     T_it it;
     int32_t _;
     int32_t x;
@@ -59,7 +59,7 @@ struct __gen_Repeater_run : public ::tpy::next_iter_mixin<__gen_Repeater_run<T_i
         S_DONE = 4,
     };
 
-    __gen_Repeater_run(const Repeater& __self, T_it&& it_)
+    __gen_Repeater_run(Repeater& __self, T_it&& it_)
         : __state(S_INITIAL),
           __self(__self),
           it(std::forward<T_it>(it_)) {}
@@ -115,7 +115,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Repeater_run<T_it>::__next__(
 
 
 template <::tpystd::typing::Iterable<int32_t> T_it>
-inline __gen_Repeater_run<T_it> Repeater::run(T_it&& it) const {
+inline __gen_Repeater_run<T_it> Repeater::run(T_it&& it) {
     return __gen_Repeater_run<T_it>(*this, std::forward<T_it>(it));
 }
 

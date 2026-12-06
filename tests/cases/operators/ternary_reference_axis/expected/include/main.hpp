@@ -24,7 +24,7 @@ void pick_array(bool c, std::array<int32_t, 2>& a, std::array<int32_t, 2>& b);
 // def pick_record(c: bool, a: Tag, b: Tag) -> None:
 void pick_record(bool c, Tag& a, Tag& b);
 // def read_through(c: bool, a: bytearray, b: bytearray) -> int32:
-int32_t read_through(bool c, const ::tpy::ByteArray& a, const ::tpy::ByteArray& b);
+int32_t read_through(bool c, ::tpy::ByteArray& a, ::tpy::ByteArray& b);
 // def main() -> None:
 void main();
 

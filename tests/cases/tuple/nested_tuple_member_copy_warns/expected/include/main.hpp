@@ -13,19 +13,19 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def via_list_literal(c: P) -> int32:
-int32_t via_list_literal(const P& c);
+int32_t via_list_literal(P& c);
 // def via_inner_lvalue(c: P) -> int32:
 int32_t via_inner_lvalue(P& c);
 // def via_append(c: P) -> int32:
-int32_t via_append(const P& c);
+int32_t via_append(P& c);
 // def via_field(h: Holder, c: P) -> int32:
-int32_t via_field(Holder& h, const P& c);
+int32_t via_field(Holder& h, P& c);
 // def via_setitem(c: P) -> int32:
-int32_t via_setitem(const P& c);
+int32_t via_setitem(P& c);
 // def three_levels(c: P) -> int32:
-int32_t three_levels(const P& c);
+int32_t three_levels(P& c);
 // def acknowledged(c: P) -> int32:
-int32_t acknowledged(const P& c);
+int32_t acknowledged(P& c);
 // def fresh_member() -> int32:
 int32_t fresh_member();
 // def no_reference_member() -> int32:
@@ -56,7 +56,7 @@ struct Holder {
 
     // def __init__(self, c: P) -> None:
     Holder() = default;
-    explicit Holder(const P& c);
+    explicit Holder(P& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -72,6 +72,6 @@ inline P::P(int32_t n) : n(n) {}
 
 // def __init__(self, c: P) -> None:
 //     self.q = (1, (2, c))  # tpyc: warning(/copies P into field \(tuple element 1.1\)/)
-inline Holder::Holder(const P& c) : q(std::tuple<int32_t, std::tuple<int32_t, P>>{1, std::tuple<int32_t, P>{2, c}}) {}
+inline Holder::Holder(P& c) : q(std::tuple<int32_t, std::tuple<int32_t, P>>{1, std::tuple<int32_t, P>{2, c}}) {}
 void __tpy_init();
 } // namespace tpyapp::main

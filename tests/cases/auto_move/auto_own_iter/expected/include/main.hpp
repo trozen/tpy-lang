@@ -23,7 +23,7 @@ struct Stack {
     Stack();
 
     // def consume(self: auto_own[Self]) -> auto_own[int32]:
-    int32_t consume() const &;
+    int32_t consume() &;
 
     // def consume(self: auto_own[Self]) -> auto_own[int32]:
     int32_t consume() &&;
@@ -46,7 +46,7 @@ inline Stack::Stack() : items(std::vector<int32_t>{1, 2, 3}) {}
 //     for x in it:
 //         total += x
 //     return total
-inline int32_t Stack::consume() const & {
+inline int32_t Stack::consume() & {
     auto it = ::tpy::__iter__(this->items);
     int32_t total = 0;
     auto& __src_0 = it;

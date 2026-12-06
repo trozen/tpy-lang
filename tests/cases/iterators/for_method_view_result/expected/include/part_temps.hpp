@@ -23,7 +23,7 @@ inline constexpr std::string_view __name__ = "part_temps";
 // def opt_sum(m: readonly[Opts]) -> int32:
 int32_t opt_sum(const Opts& m);
 // def ro_tup_view(xs: list[tuple[Rec, int32]]) -> Span[readonly[tuple[Rec, int32]]]:
-std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> ro_tup_view(const std::vector<std::tuple<::tpyapp::fixtures::Rec, int32_t>>& xs);
+std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> ro_tup_view(std::vector<std::tuple<::tpyapp::fixtures::Rec, int32_t>>& xs);
 // def main() -> None:
 void main();
 
@@ -33,7 +33,7 @@ struct Trim {
     Trim() = default;
 
     // def trim_view(self, x: String) -> StrView:
-    std::string_view trim_view(const ::tpy::String& x) const;
+    std::string_view trim_view(const ::tpy::String& x);
     static constexpr std::string_view __tpy_class_name__ = "part_temps.Trim";
 };
 
@@ -51,7 +51,7 @@ struct Pairs {
     Pairs();
 
     // def view(self) -> Span[readonly[tuple[Rec, int32]]]:
-    std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> view() const;
+    std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> view();
     static constexpr std::string_view __tpy_class_name__ = "part_temps.Pairs";
 };
 
@@ -83,7 +83,7 @@ inline std::ostream& operator<<(std::ostream& os, const Opts& obj) {
 
 // def trim_view(self, x: String) -> StrView:
 //     return x.strip()
-inline std::string_view Trim::trim_view(const ::tpy::String& x) const {
+inline std::string_view Trim::trim_view(const ::tpy::String& x) {
     return ::tpy::str_strip(x);
 }
 
@@ -93,7 +93,7 @@ inline Pairs::Pairs() : ts(std::vector<std::tuple<::tpyapp::fixtures::Rec, int32
 
 // def view(self) -> Span[readonly[tuple[Rec, int32]]]:
 //     return self.ts
-inline std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> Pairs::view() const {
+inline std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> Pairs::view() {
     return ::tpy::as_span(this->ts);
 }
 

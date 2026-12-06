@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def show(pair: tuple[Point, int32]) -> None:
 //     print(pair[0].x, pair[0].y, pair[1])
-void show(const std::tuple<const Point*, int32_t>& pair) {
+void show(const std::tuple<Point*, int32_t>& pair) {
     std::cout << std::get<0>(pair)->x << " " << std::get<0>(pair)->y << " " << std::get<1>(pair) << "\n" << ::tpy::check_signals;
 }
 
@@ -18,9 +18,9 @@ void show(const std::tuple<const Point*, int32_t>& pair) {
 //     show((p, int32(7)))
 void main() {
     Point p = Point(10, 20);
-    ::tpyapp::main::show(std::tuple<const Point*, int32_t>{&(p), 42});
+    ::tpyapp::main::show(std::tuple<Point*, int32_t>{&(p), 42});
     p.x = 99;
-    ::tpyapp::main::show(std::tuple<const Point*, int32_t>{&(p), 7});
+    ::tpyapp::main::show(std::tuple<Point*, int32_t>{&(p), 7});
 }
 
 // main()

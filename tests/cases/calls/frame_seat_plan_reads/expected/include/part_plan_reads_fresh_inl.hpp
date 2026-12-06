@@ -100,7 +100,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen_tuple_field::__nex
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __for_src_0.emplace(::tpyapp::part_plan_reads_fresh::walk_tup([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Cell*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpyapp::part_plan_reads_fresh::pick(__head_arg_0.emplace(Src(41))).pair)));
+        __for_src_0.emplace(::tpyapp::part_plan_reads_fresh::walk_tup([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Cell*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpyapp::part_plan_reads_fresh::pick(__head_arg_0.emplace(Src(41))).pair)));
         __state = S_JOIN_0;
         continue;
     }

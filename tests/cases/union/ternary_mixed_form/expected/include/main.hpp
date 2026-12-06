@@ -57,7 +57,7 @@ struct Holder {
 
     // def __init__(self, p: A | B) -> None:
     Holder() = default;
-    explicit Holder(::tpy::Union<const A*, const B*> p);
+    explicit Holder(::tpy::Union<A*, B*> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -77,6 +77,6 @@ inline B::B(const ::tpy::BigInt& y) : y(y) {}
 
 // def __init__(self, p: A | B) -> None:
 //     self.pet = p
-inline Holder::Holder(::tpy::Union<const A*, const B*> p) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p)) {}
+inline Holder::Holder(::tpy::Union<A*, B*> p) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p)) {}
 void __tpy_init();
 } // namespace tpyapp::main

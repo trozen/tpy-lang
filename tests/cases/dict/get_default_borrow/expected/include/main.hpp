@@ -49,7 +49,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def hit_miss() -> None:
 void hit_miss();
 // def ro(d: readonly[dict[str, P]], fb: P) -> int32:
-int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb);
+int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def temp_default() -> None:
 void temp_default();
 // def comp(d: dict[str, P], fb: P) -> None:
@@ -73,7 +73,7 @@ void walrus(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp:
 // def try_hit(d: dict[str, P], fb: P) -> None:
 void try_hit(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def ro_branches(d: readonly[dict[str, P]], fb: P, c: bool) -> int32:
-int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb, bool c);
+int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb, bool c);
 // def field_hop(d: dict[str, R], fb: R) -> None:
 void field_hop(::tpy::ordered_map<std::string, R>& d, R& fb);
 // def main() -> None:
@@ -110,7 +110,7 @@ struct Holder {
 
     // def __init__(self, p: P) -> None:
     Holder() = default;
-    explicit Holder(const ::tpyapp::fixtures::P& p);
+    explicit Holder(::tpyapp::fixtures::P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -192,7 +192,7 @@ inline void H::bump() {
 
 // def __init__(self, p: P) -> None:
 //     self.p = p  # tpyc: warning(/copies P into field/)
-inline Holder::Holder(const ::tpyapp::fixtures::P& p) : p(p) {}
+inline Holder::Holder(::tpyapp::fixtures::P& p) : p(p) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

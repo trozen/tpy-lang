@@ -31,7 +31,7 @@ std::vector<std::vector<int32_t>> make_junk() {
 
 
 // def inner_items(a: Inner) -> Iterator[int32]:
-__gen_inner_items inner_items(const Inner& a) {
+__gen_inner_items inner_items(Inner& a) {
     return __gen_inner_items(a);
 }
 
@@ -64,13 +64,13 @@ __gen_inner_items inner_items(const Inner& a) {
 
 
 // async def read_inner(s: Inner) -> int32:
-__coro_read_inner read_inner(const Inner& s) {
+__coro_read_inner read_inner(Inner& s) {
     return __coro_read_inner(s);
 }
 
 
 // def acc_items(a: Acc) -> Iterator[int32]:
-__gen_acc_items acc_items(const Acc& a) {
+__gen_acc_items acc_items(Acc& a) {
     return __gen_acc_items(a);
 }
 
@@ -220,7 +220,7 @@ __gen_field_of_element_gen field_of_element_gen(int32_t n) {
 
 
 // async def method_root(h: Holder) -> None:
-__coro_method_root method_root(const Holder& h) {
+__coro_method_root method_root(Holder& h) {
     return __coro_method_root(h);
 }
 
@@ -228,7 +228,7 @@ __coro_method_root method_root(const Holder& h) {
 //     for x in acc_items(h.make_acc(1).get()):  # tpyc: ok
 //         junk = make_junk()
 //         print("root_method_head", x + len(junk) - 20)
-void method_root_head(const Holder& h) {
+void method_root_head(Holder& h) {
     {
         Acc __tmp_1 = h.make_acc(1);
         auto __src_0 = ::tpyapp::part_root_seat::acc_items(__tmp_1.get());

@@ -12,7 +12,7 @@ namespace tpyapp::part_enclosing {
 //         if big:
 //             xs.append(v)  # tpyc: warning(/Mutation of 'xs' while iterating/) warning(/may move the elements of 'xs'. but the iteration over 'xs' still walks them/)
 //     return t
-int32_t in_for_body(std::vector<int32_t>& xs, const std::vector<int32_t>& zs, bool big) {
+int32_t in_for_body(std::vector<int32_t>& xs, std::vector<int32_t>& zs, bool big) {
     int32_t t = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -59,7 +59,7 @@ int32_t enclosing_element_loan(std::vector<std::vector<int32_t>>& xss, bool big)
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& w = *__beg_1;
+                auto&& w = *__beg_1;
                 if ((big && (::tpy::pop_back(::tpy::__getitem__(xss, 0)) > 0))) {
                     __result.push_back(::tpy::__len__(w));
                 }
@@ -90,7 +90,7 @@ int32_t enclosing_sibling(std::vector<std::vector<int32_t>>& xss, bool big) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& w = *__beg_1;
+                auto&& w = *__beg_1;
                 if ((big && (::tpy::pop_back(::tpy::__getitem__(xss, 1)) > 0))) {
                     __result.push_back(::tpy::__len__(w));
                 }
@@ -121,7 +121,7 @@ int32_t enclosing_unknown_index(std::vector<std::vector<int32_t>>& xss, int32_t 
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& w = *__beg_1;
+                auto&& w = *__beg_1;
                 if ((big && (::tpy::pop_back(::tpy::__getitem__(xss, i)) > 0))) {
                     __result.push_back(::tpy::__len__(w));
                 }
@@ -152,7 +152,7 @@ int32_t for_nest_element(std::vector<std::vector<int32_t>>& xss, bool big) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& w = *__beg_1;
+            auto&& w = *__beg_1;
             if (big) {
                 ::tpy::pop_back(::tpy::__getitem__(xss, 0));
             }
@@ -182,7 +182,7 @@ int32_t for_nest_sibling(std::vector<std::vector<int32_t>>& xss, bool big) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& w = *__beg_1;
+            auto&& w = *__beg_1;
             if (big) {
                 ::tpy::pop_back(::tpy::__getitem__(xss, 1));
             }
@@ -202,7 +202,7 @@ int32_t rows(std::vector<std::vector<int32_t>>& xss, bool big) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& v = *__beg_0;
+            auto&& v = *__beg_0;
             auto& __obj_1 = v;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -230,7 +230,7 @@ int32_t rows_for(std::vector<std::vector<int32_t>>& xss, bool big) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& v = *__beg_0;
+        auto&& v = *__beg_0;
         auto& __obj_1 = v;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -254,7 +254,7 @@ int32_t rows_for(std::vector<std::vector<int32_t>>& xss, bool big) {
 //     print("rows:", rows([[1, 2], [3]], False))
 //     print("rows_for:", rows_for([[1, 2], [3]], False))
 void main() {
-    std::cout << "in_for_body:" << " " << ::tpyapp::part_enclosing::in_for_body(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), {3}, false) << "\n" << ::tpy::check_signals;
+    std::cout << "in_for_body:" << " " << ::tpyapp::part_enclosing::in_for_body(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3}), false) << "\n" << ::tpy::check_signals;
     std::cout << "enclosing_element_loan:" << " " << ::tpyapp::part_enclosing::enclosing_element_loan(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}, {3}}), false) << "\n" << ::tpy::check_signals;
     std::cout << "enclosing_sibling:" << " " << ::tpyapp::part_enclosing::enclosing_sibling(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}, {3}}), false) << "\n" << ::tpy::check_signals;
     std::cout << "enclosing_unknown_index:" << " " << ::tpyapp::part_enclosing::enclosing_unknown_index(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}, {3}}), 1, false) << "\n" << ::tpy::check_signals;

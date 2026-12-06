@@ -12,16 +12,16 @@ namespace tpyapp::main {
 //     elif isinstance(a, Bird):
 //         return "bird: " + a.name
 //     return "unknown"
-std::string describe(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
-    if (std::holds_alternative<const Dog*>(a)) {
-        auto& __a = *std::get<const Dog*>(a);
+std::string describe(::tpy::Union<Bird*, Cat*, Dog*> a) {
+    if (std::holds_alternative<Dog*>(a)) {
+        auto& __a = *std::get<Dog*>(a);
         return (::tpy::str_concat("dog: ", __a.name));
-    } else if (std::holds_alternative<const Cat*>(a)) {
-        auto& __a = *std::get<const Cat*>(a);
+    } else if (std::holds_alternative<Cat*>(a)) {
+        auto& __a = *std::get<Cat*>(a);
         return (::tpy::str_concat("cat: ", __a.name));
     } else {
         if (true) {
-            auto& __a = *std::get<const Bird*>(a);
+            auto& __a = *std::get<Bird*>(a);
             return (::tpy::str_concat("bird: ", __a.name));
         }
     }
@@ -42,9 +42,9 @@ void main() {
     ::tpy::Union<Bird*, Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Bird("Tweety");
     ::tpy::Union<Bird*, Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(b) << "\n" << ::tpy::check_signals;
 }
 
 // main()

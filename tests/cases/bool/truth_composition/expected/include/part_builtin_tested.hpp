@@ -18,15 +18,15 @@ bool str_or_literal(std::string_view x);
 // def emit() -> int32:
 int32_t emit();
 // def display_leaf(xs: list[int32]) -> bool:
-bool display_leaf(const std::vector<int32_t>& xs);
+bool display_leaf(std::vector<int32_t>& xs);
 // def first(empty: bool) -> str:
 std::string first(bool empty);
 // def str_call_or(empty: bool, other: str) -> bool:
 bool str_call_or(bool empty, std::string_view other);
 // def group_arms(a: A, b: A, f: bool) -> bool:
-bool group_arms(const A& a, const A& b, bool f);
+bool group_arms(A& a, A& b, bool f);
 // def ternary_arms(a: A, b: A, f: bool, g: bool) -> bool:
-bool ternary_arms(const A& a, const A& b, bool f, bool g);
+bool ternary_arms(A& a, A& b, bool f, bool g);
 // def bump(x: int32) -> int32:
 int32_t bump(int32_t x);
 // def cmp_named(__cmp_0: int32) -> bool:

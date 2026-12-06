@@ -34,10 +34,10 @@ struct Counter {
 
     // def __init__(self, n: T) -> None:
     Counter() = default;
-    explicit Counter(::tpy::param_val_or_cref_t<T> n);
+    explicit Counter(::tpy::param_val_or_ref_t<T> n);
 
     // def as_int32(self) -> int32:
-    int32_t as_int32() const;
+    int32_t as_int32();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -51,13 +51,13 @@ inline std::ostream& operator<<(std::ostream& os, const Counter<T>& obj) {
 // def __init__(self, n: T) -> None:
 //     self.n = n  # tpyc: warning(/may copy T into field/)
 template<::tpy::AnyFixedInt T>
-inline Counter<T>::Counter(::tpy::param_val_or_cref_t<T> n) : n(::tpy::param_consume<T>(n)) {}
+inline Counter<T>::Counter(::tpy::param_val_or_ref_t<T> n) : n(::tpy::param_consume<T>(n)) {}
 
 // # method: the same conversion off a T-typed FIELD read.
 // def as_int32(self) -> int32:
 //     return int32(self.n)  # tpyc: ok
 template<::tpy::AnyFixedInt T>
-inline int32_t Counter<T>::as_int32() const {
+inline int32_t Counter<T>::as_int32() {
     return ::tpy::int_cast_check<int32_t>(this->n);
 }
 

@@ -7,7 +7,7 @@ namespace tpyapp::part_tuple_member {
 // def replace_then(h: Hq, q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = Q(5)
 //     return q.v
-int32_t replace_then(Hq& h, const Q& q) {
+int32_t replace_then(Hq& h, Q& q) {
     h.q = Q(5);
     return q.v;
 }
@@ -15,7 +15,7 @@ int32_t replace_then(Hq& h, const Q& q) {
 // def clear_then(xs: list[Q], q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     xs.clear()
 //     return q.v
-int32_t clear_then(std::vector<Q>& xs, const Q& q) {
+int32_t clear_then(std::vector<Q>& xs, Q& q) {
     xs.clear();
     return q.v;
 }
@@ -41,7 +41,7 @@ int32_t member_of_element(std::vector<Q>& xs) {
 // def replace_pair(h: Hq, pair: tuple[Q, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = Q(5)
 //     return pair[0].v
-int32_t replace_pair(Hq& h, const std::tuple<const Q*, int32_t>& pair) {
+int32_t replace_pair(Hq& h, const std::tuple<Q*, int32_t>& pair) {
     h.q = Q(5);
     return std::get<0>(pair)->v;
 }
@@ -49,7 +49,7 @@ int32_t replace_pair(Hq& h, const std::tuple<const Q*, int32_t>& pair) {
 // def replace_opt(h: Hq, q: Q | None) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = Q(5)
 //     return q.v if q is not None else 0
-int32_t replace_opt(Hq& h, const Q* q) {
+int32_t replace_opt(Hq& h, Q* q) {
     h.q = Q(5);
     return (((q != nullptr)) ? (q->v) : (0));
 }
@@ -60,7 +60,7 @@ int32_t replace_opt(Hq& h, const Q* q) {
 //     return replace_pair(h, (t[0], 2))  # tpyc: warning(/argument 't\[0\]' is what 'replace_pair' modifies through parameter 'h' while it still uses 'pair'/)
 int32_t member_in_tuple(Hq& h) {
     auto t = std::tuple<Q*, int32_t>{&(h.q), 1};
-    return ::tpyapp::part_tuple_member::replace_pair(h, std::tuple<const Q*, int32_t>{std::get<0>(t), 2});
+    return ::tpyapp::part_tuple_member::replace_pair(h, std::tuple<Q*, int32_t>{std::get<0>(t), 2});
 }
 
 // # a member passed at an Optional parameter IS the field, as `h.q` is: warns
@@ -79,9 +79,9 @@ int32_t member_as_optional(Hq& h) {
 //     print("tuple_member clear_then", clear_then(xs, Q(4)), len(xs))
 void main() {
     Hq h = Hq();
-    std::cout << "tuple_member replace_then" << " " << ::tpyapp::part_tuple_member::replace_then(h, Q(2)) << " " << h.q.v << "\n" << ::tpy::check_signals;
+    std::cout << "tuple_member replace_then" << " " << ::tpyapp::part_tuple_member::replace_then(h, ::tpy::as_mut_lvalue(Q(2))) << " " << h.q.v << "\n" << ::tpy::check_signals;
     std::vector<Q> xs = {Q(3)};
-    std::cout << "tuple_member clear_then" << " " << ::tpyapp::part_tuple_member::clear_then(xs, Q(4)) << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
+    std::cout << "tuple_member clear_then" << " " << ::tpyapp::part_tuple_member::clear_then(xs, ::tpy::as_mut_lvalue(Q(4))) << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

@@ -16,28 +16,28 @@ namespace tpyapp::main {
 //             return "odd dog"
 //         case _:
 //             return "not a dog"
-std::string describe(const Pet& p) {
+std::string describe(Pet& p) {
     auto& __match_subject_1 = p;
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         if (__case_0.legs == 4 && (__case_0.weight > 10)) {
             return "big quad dog";
         }
     }
-    if (const Dog* __mpoly_1 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_1 = *__mpoly_1;
+    if (Dog* __mpoly_1 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_1 = *__mpoly_1;
         if (__case_1.legs == 4) {
             return "small quad dog";
         }
     }
-    if (const Dog* __mpoly_2 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_2 = *__mpoly_2;
+    if (Dog* __mpoly_2 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_2 = *__mpoly_2;
         if (__case_2.legs == 3) {
             return "tripod dog";
         }
     }
-    if (const Dog* __mpoly_3 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_3 = *__mpoly_3;
+    if (Dog* __mpoly_3 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_3 = *__mpoly_3;
         return "odd dog";
     }
     {
@@ -52,10 +52,10 @@ std::string describe(const Pet& p) {
 //     print(describe(Dog(3, 5)))
 //     print(describe(Dog(2, 5)))
 void main() {
-    std::cout << ::tpyapp::main::describe(Dog{Dog(::tpy::BigInt(4), ::tpy::BigInt(20))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Dog{Dog(::tpy::BigInt(4), ::tpy::BigInt(5))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Dog{Dog(::tpy::BigInt(3), ::tpy::BigInt(5))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Dog{Dog(::tpy::BigInt(2), ::tpy::BigInt(5))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog(::tpy::BigInt(4), ::tpy::BigInt(20))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog(::tpy::BigInt(4), ::tpy::BigInt(5))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog(::tpy::BigInt(3), ::tpy::BigInt(5))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog(::tpy::BigInt(2), ::tpy::BigInt(5))})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

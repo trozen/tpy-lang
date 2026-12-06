@@ -20,7 +20,7 @@ struct Factory {
     Factory() = default;
 
     // def make_adder(self, n: int32) -> Callable[[int32], int32]:
-    std::function<int32_t(int32_t)> make_adder(int32_t n) const;
+    std::function<int32_t(int32_t)> make_adder(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Factory";
 };
 
@@ -34,8 +34,8 @@ inline std::ostream& operator<<(std::ostream& os, const Factory& obj) {
 //     def add(x: int32) -> int32:
 //         return x + n
 //     return add
-inline std::function<int32_t(int32_t)> Factory::make_adder(int32_t n) const {
-    auto add = [n](int32_t x) -> int32_t {
+inline std::function<int32_t(int32_t)> Factory::make_adder(int32_t n) {
+    auto add = [n](int32_t x) mutable -> int32_t {
         return (::tpy::add_check<int32_t>(x, n));
     };
     return add;

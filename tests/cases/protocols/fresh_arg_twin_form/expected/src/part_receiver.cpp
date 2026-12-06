@@ -8,7 +8,7 @@ namespace tpyapp::part_receiver {
 //     # a list repeat at a Sized parameter in a conditional operand
 //     print("cond repeat", measure([1] * n) if n > 0 else 0)  # tpyc: ok
 void cond_repeat(int32_t n) {
-    std::cout << "cond repeat" << " " << (((n > 0)) ? (::tpyapp::part_receiver::measure(::tpy::repeat_range<int32_t>(n, {1}))) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << "cond repeat" << " " << (((n > 0)) ? (::tpyapp::part_receiver::measure(::tpy::as_mut_lvalue(::tpy::repeat_range<int32_t>(n, {1})))) : (0)) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

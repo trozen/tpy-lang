@@ -12,7 +12,7 @@ std::vector<std::optional<int32_t>>* vals{};
 //             continue
 //         total = total + item  # tpyc: ok
 //     return total
-int32_t sum_non_none(const std::vector<std::optional<int32_t>>& items) {
+int32_t sum_non_none(std::vector<std::optional<int32_t>>& items) {
     int32_t total = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();

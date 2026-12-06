@@ -12,7 +12,7 @@ struct V;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first_kind(v: V) -> str:
-std::string first_kind(const V& v);
+std::string first_kind(V& v);
 // def main() -> None:
 void main();
 

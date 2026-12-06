@@ -292,7 +292,7 @@ bool and_container(std::vector<int32_t>& xs, int32_t i) {
 // def and_walrus_index(xs: list[int32], j: int32) -> bool:
 //     i = j
 //     return i >= 0 and i < len(xs) and (i := i - 1) >= 0 and xs[i] > 0  # tpyc: bounds_checked(xs)
-bool and_walrus_index(const std::vector<int32_t>& xs, int32_t j) {
+bool and_walrus_index(std::vector<int32_t>& xs, int32_t j) {
     int32_t i = j;
     return ((((i >= 0) && (i < ::tpy::__len__(xs))) && ((i = (::tpy::sub_check<int32_t>(i, 1))) >= 0)) && (::tpy::__getitem__(xs, i) > 0));
 }
@@ -322,7 +322,7 @@ void filter_container(std::vector<int32_t>& xs) {
 //     if i >= 0 and i < len(xs) and (i := i - 1) >= 0:
 //         return xs[i]  # tpyc: bounds_checked(xs)
 //     return 0
-int32_t if_head_walrus(const std::vector<int32_t>& xs, int32_t j) {
+int32_t if_head_walrus(std::vector<int32_t>& xs, int32_t j) {
     int32_t i = j;
     if ((((i >= 0) && (i < ::tpy::__len__(xs))) && ((i = (::tpy::sub_check<int32_t>(i, 1))) >= 0))) {
         return ::tpy::__getitem__(xs, i);
@@ -362,12 +362,12 @@ void comp_alias() {
     if ((a.n.has_value())) {
         std::vector<int32_t> r = ({
             std::vector<int32_t> __result;
-            auto __obj_0 = {Box()};
+            auto __obj_0 = std::array<Box, 1>{Box()};
             __result.reserve(static_cast<std::size_t>(__obj_0.size()));
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& a = *__beg_0;
+                auto&& a = *__beg_0;
                 __result.push_back(b.clear());
             }
             std::move(__result);
@@ -436,13 +436,13 @@ void ternary_fresh(bool c) {
 // # controls: what the operands before an access proved holds there
 // def control_bounds(xs: list[int32], i: int32) -> bool:
 //     return i >= 0 and i < len(xs) and xs[i] > 0  # tpyc: bounds_safe(xs)
-bool control_bounds(const std::vector<int32_t>& xs, int32_t i) {
+bool control_bounds(std::vector<int32_t>& xs, int32_t i) {
     return (((i >= 0) && (i < ::tpy::__len__(xs))) && (xs[static_cast<std::size_t>(i)] > 0));
 }
 
 // def control_pointer(h: H) -> bool:
 //     return h.p is not None and h.p.x >= 0  # tpyc: non_null(h.p)
-bool control_pointer(const H& h) {
+bool control_pointer(H& h) {
     return ((h.p != nullptr) && (h.p->x >= 0));
 }
 
@@ -647,7 +647,7 @@ void break_finally(P& a, P* b) {
 //         total += xs[i]  # tpyc: bounds_safe(xs)
 //         i += 1
 //     return total
-int32_t step_up(const std::vector<int32_t>& xs) {
+int32_t step_up(std::vector<int32_t>& xs) {
     int32_t total = 0;
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
@@ -665,7 +665,7 @@ int32_t step_up(const std::vector<int32_t>& xs) {
 //         total += xs[i]  # tpyc: bounds_safe(xs)
 //         i = i + 1
 //     return total
-int32_t step_up_spelled(const std::vector<int32_t>& xs) {
+int32_t step_up_spelled(std::vector<int32_t>& xs) {
     int32_t total = 0;
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
@@ -683,7 +683,7 @@ int32_t step_up_spelled(const std::vector<int32_t>& xs) {
 //         print("step-down", xs[i])  # tpyc: bounds_checked(xs)
 //         i -= 1
 //         n += 1
-void step_down(const std::vector<int32_t>& xs) {
+void step_down(std::vector<int32_t>& xs) {
     int32_t i = 0;
     int32_t n = 0;
     while (((i < ::tpy::__len__(xs)) && (n < 2))) {
@@ -704,7 +704,7 @@ void step_down(const std::vector<int32_t>& xs) {
 //         else:
 //             i -= 1
 //         n += 1
-void step_mixed(const std::vector<int32_t>& xs) {
+void step_mixed(std::vector<int32_t>& xs) {
     int32_t i = 0;
     int32_t n = 0;
     while (((i < ::tpy::__len__(xs)) && (n < 4))) {
@@ -733,7 +733,7 @@ void step_mixed(const std::vector<int32_t>& xs) {
 //         if n == 1:
 //             reset()
 //         n += 1
-void step_closure(const std::vector<int32_t>& xs) {
+void step_closure(std::vector<int32_t>& xs) {
     int32_t i = 0;
     auto reset = [&i]() {
         i = -1;
@@ -758,7 +758,7 @@ void step_closure(const std::vector<int32_t>& xs) {
 //         j = i + 1
 //         i = j
 //     return total
-int32_t step_rebind(const std::vector<int32_t>& xs) {
+int32_t step_rebind(std::vector<int32_t>& xs) {
     int32_t total = 0;
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
@@ -808,7 +808,7 @@ void finally_step(bool flag) {
 //             break
 //         p = a
 //     print("for-break-exit", p.x)  # tpyc: nullable(p)
-void for_break_exit(const std::vector<int32_t>& xs, P& a, P* b, bool c) {
+void for_break_exit(std::vector<int32_t>& xs, P& a, P* b, bool c) {
     P* p = &a;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -1007,7 +1007,7 @@ void finally_around(P& a, P* b) {
 //         finally:
 //             p = b
 //     print("for-break-finally", p.x)  # tpyc: nullable(p)
-void for_break_finally(const std::vector<int32_t>& xs, P& a, P* b) {
+void for_break_finally(std::vector<int32_t>& xs, P& a, P* b) {
     P* p = &a;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -1042,7 +1042,7 @@ void for_break_finally(const std::vector<int32_t>& xs, P& a, P* b) {
 //         if n == 1:
 //             i += -1
 //         n += 1
-void step_neg_literal(const std::vector<int32_t>& xs) {
+void step_neg_literal(std::vector<int32_t>& xs) {
     int32_t i = 0;
     int32_t n = 0;
     while (((i < ::tpy::__len__(xs)) && (n < 3))) {
@@ -1062,7 +1062,7 @@ void step_neg_literal(const std::vector<int32_t>& xs) {
 //         print("step-walrus", xs[i])  # tpyc: bounds_checked(xs)
 //         if (i := i + 1) > 10:
 //             break
-void step_walrus(const std::vector<int32_t>& xs) {
+void step_walrus(std::vector<int32_t>& xs) {
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
         std::cout << "step-walrus" << " " << ::tpy::__getitem__(xs, i) << "\n" << ::tpy::check_signals;
@@ -1074,7 +1074,7 @@ void step_walrus(const std::vector<int32_t>& xs) {
 
 
 // def step_suspends(xs: list[int32]) -> Iterator[int32]:
-__gen_step_suspends step_suspends(const std::vector<int32_t>& xs) {
+__gen_step_suspends step_suspends(std::vector<int32_t>& xs) {
     return __gen_step_suspends(xs);
 }
 
@@ -1154,7 +1154,7 @@ void terminating_else_inner(bool c, P& a, P* b) {
 //     else:
 //         assert p is not None
 //     print("for-else-assert", p.x)  # tpyc: warning(/Potential None access/)
-void for_else_assert(const P* p, int32_t n) {
+void for_else_assert(P* p, int32_t n) {
     int32_t __stop_1 = n;
     for (int32_t i = 0; i < __stop_1; ++i) {
         goto __after_else_0;
@@ -1182,7 +1182,7 @@ __gen_for_else_assert_gen for_else_assert_gen(P* p, int32_t n) {
 //     else:
 //         assert p is not None
 //     print("inner-else-break", p.x)  # tpyc: warning(/Potential None access/)
-void inner_else_break(const P* p, int32_t n) {
+void inner_else_break(P* p, int32_t n) {
     for (int32_t j = 0; j < 2; ++j) {
         int32_t __stop_3 = n;
         for (int32_t i = 0; i < __stop_3; ++i) {
@@ -1211,7 +1211,7 @@ void inner_else_break(const P* p, int32_t n) {
 //         finally:
 //             pass
 //     print("break-under-head", p.x)  # tpyc: warning(/Potential None access/)
-void break_under_head(const P* p, int32_t n) {
+void break_under_head(P* p, int32_t n) {
     int32_t i = 0;
     while (((p == nullptr) || (i < n))) {
         i = ::tpy::add_check<int32_t>(i, 1);
@@ -1521,16 +1521,16 @@ void main() {
     std::cout << "and-receiver" << " " << ::tpy::print_bool(::tpyapp::main::and_receiver(::tpy::as_mut_lvalue(H(&p1)), &p2)) << "\n" << ::tpy::check_signals;
     std::cout << "ternary-receiver" << " " << ::tpyapp::main::ternary_receiver(::tpy::as_mut_lvalue(H(&p1)), &p2) << "\n" << ::tpy::check_signals;
     std::cout << "and-container" << " " << ::tpy::print_bool(::tpyapp::main::and_container(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9}), 1)) << "\n" << ::tpy::check_signals;
-    std::cout << "and-walrus-index" << " " << ::tpy::print_bool(::tpyapp::main::and_walrus_index({5, 7, 9}, 1)) << "\n" << ::tpy::check_signals;
+    std::cout << "and-walrus-index" << " " << ::tpy::print_bool(::tpyapp::main::and_walrus_index(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9}), 1)) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::filter_container(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9}));
-    std::cout << "if-head-walrus" << " " << ::tpyapp::main::if_head_walrus({5, 7, 9}, 1) << "\n" << ::tpy::check_signals;
+    std::cout << "if-head-walrus" << " " << ::tpyapp::main::if_head_walrus(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9}), 1) << "\n" << ::tpy::check_signals;
     std::cout << "while-head" << " " << ::tpyapp::main::while_head(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::comp_alias();
     ::tpyapp::main::chained_walrus(1);
     ::tpyapp::main::comp_zero_trip(2, 3);
     ::tpyapp::main::ternary_fresh(false);
-    std::cout << "control-bounds" << " " << ::tpy::print_bool(::tpyapp::main::control_bounds({5, 7, 9}, 1)) << "\n" << ::tpy::check_signals;
-    std::cout << "control-pointer" << " " << ::tpy::print_bool(::tpyapp::main::control_pointer(H(&p1))) << "\n" << ::tpy::check_signals;
+    std::cout << "control-bounds" << " " << ::tpy::print_bool(::tpyapp::main::control_bounds(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9}), 1)) << "\n" << ::tpy::check_signals;
+    std::cout << "control-pointer" << " " << ::tpy::print_bool(::tpyapp::main::control_pointer(::tpy::as_mut_lvalue(H(&p1)))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::literal_join("w");
     ::tpyapp::main::assert_kill();
     std::cout << "while-receiver" << " " << ::tpyapp::main::while_receiver(::tpy::as_mut_lvalue(H(&p1)), &p2) << "\n" << ::tpy::check_signals;
@@ -1540,23 +1540,23 @@ void main() {
     ::tpyapp::main::while_head_rebind();
     ::tpyapp::main::break_exit(&p1);
     ::tpyapp::main::break_finally(p1, &p2);
-    std::cout << "step-up" << " " << ::tpyapp::main::step_up({5, 7, 9}) << "\n" << ::tpy::check_signals;
-    std::cout << "step-up-spelled" << " " << ::tpyapp::main::step_up_spelled({5, 7, 9}) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::step_down({1, 2, 3});
-    ::tpyapp::main::step_mixed({1, 2, 3});
-    ::tpyapp::main::step_closure({1, 2, 3});
-    std::cout << "step-rebind" << " " << ::tpyapp::main::step_rebind({5, 7, 9}) << "\n" << ::tpy::check_signals;
+    std::cout << "step-up" << " " << ::tpyapp::main::step_up(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9})) << "\n" << ::tpy::check_signals;
+    std::cout << "step-up-spelled" << " " << ::tpyapp::main::step_up_spelled(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9})) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::step_down(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
+    ::tpyapp::main::step_mixed(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
+    ::tpyapp::main::step_closure(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
+    std::cout << "step-rebind" << " " << ::tpyapp::main::step_rebind(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 7, 9})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::finally_step(false);
-    ::tpyapp::main::for_break_exit({1, 2}, p1, &p2, true);
+    ::tpyapp::main::for_break_exit(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), p1, &p2, true);
     ::tpyapp::main::with_exit_straight();
     ::tpyapp::main::with_exit_break();
     ::tpyapp::main::with_exit_loop();
     ::tpyapp::main::break_two_finally(p1, &p2);
     ::tpyapp::main::finally_around(p1, &p2);
-    ::tpyapp::main::for_break_finally({1}, p1, &p2);
-    ::tpyapp::main::step_neg_literal({1, 2, 3});
-    ::tpyapp::main::step_walrus({1, 2, 3});
-    std::vector<int32_t> __tmp_1 = {1, 2, 3};
+    ::tpyapp::main::for_break_finally(::tpy::as_mut_lvalue(std::vector<int32_t>{1}), p1, &p2);
+    ::tpyapp::main::step_neg_literal(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
+    ::tpyapp::main::step_walrus(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
     std::cout << "step-suspends" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::step_suspends(__tmp_1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::for_target_kill();
     ::tpyapp::main::terminating_else(true, p1, &p2);

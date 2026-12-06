@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     # a borrowed union parameter is the caller's storage: the element copies, warned
 //     h = UQ((u, 2))  # tpyc: warning(/copies P \| Q into owned storage \(argument 'pair' tuple element 0\)/)
 //     print("union leaf:", h)
-void wrap(::tpy::Union<const P*, const Q*> u) {
+void wrap(::tpy::Union<P*, Q*> u) {
     UQ h = UQ(std::tuple<::tpy::Union<P, Q>, int32_t>{::tpy::union_convert<::tpy::Union<::tpyapp::main::P, ::tpyapp::main::Q>, ::tpy::uc::deref_all>(u), 2});
     std::cout << "union leaf:" << " " << h << "\n" << ::tpy::check_signals;
 }
@@ -150,7 +150,7 @@ void main() {
     if ((oq != nullptr)) {
         std::cout << "optional leaf:" << " " << oq->n << " " << op.n << "\n" << ::tpy::check_signals;
     }
-    ::tpyapp::main::wrap(::tpy::Union<const P*, const Q*>{&(::tpy::as_mut_lvalue(Q(27)))});
+    ::tpyapp::main::wrap(::tpy::Union<P*, Q*>{&(::tpy::as_mut_lvalue(Q(27)))});
     P target = P(24);
     R r = R(&target);
     ::tpy::none_attr(r.p, "n").n = 240;

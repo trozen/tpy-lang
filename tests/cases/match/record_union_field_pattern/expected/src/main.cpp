@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             return "dog: " + d.name
 //         case _:
 //             return "unknown"
-std::string describe(const Wrapper& w) {
+std::string describe(Wrapper& w) {
     auto& __match_subject_1 = w;
     if (std::holds_alternative<Cat>(__match_subject_1.pet)) {
         auto& c = std::get<Cat>(__match_subject_1.pet);
@@ -36,7 +36,7 @@ std::string describe(const Wrapper& w) {
 //             return "dog " + n
 //         case _:
 //             return "unknown"
-std::string get_name(const Wrapper& w) {
+std::string get_name(Wrapper& w) {
     auto& __match_subject_1 = w;
     if (std::holds_alternative<Cat>(__match_subject_1.pet)) {
         auto& __field_match_subject_1_pet = std::get<Cat>(__match_subject_1.pet);
@@ -59,7 +59,7 @@ std::string get_name(const Wrapper& w) {
 //             return "yes"
 //         case _:
 //             return "no"
-std::string is_cat(const Wrapper& w) {
+std::string is_cat(Wrapper& w) {
     auto& __match_subject_1 = w;
     if (std::holds_alternative<Cat>(__match_subject_1.pet)) {
         return "yes";
@@ -77,7 +77,7 @@ std::string is_cat(const Wrapper& w) {
 //             return "number: " + str(n)
 //         case _:
 //             return "other"
-std::string show_tagged(const Tagged& t) {
+std::string show_tagged(Tagged& t) {
     auto& __match_subject_1 = t;
     if (__match_subject_1.tag == "s" && std::holds_alternative<std::string>(__match_subject_1.value)) {
         auto& v = std::get<std::string>(__match_subject_1.value);
@@ -108,8 +108,8 @@ std::string show_tagged(const Tagged& t) {
 //     print(show_tagged(t2))
 //     print(show_tagged(t3))
 void main() {
-    Wrapper w1 = Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))});
-    Wrapper w2 = Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
+    Wrapper w1 = Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))});
+    Wrapper w2 = Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
     std::cout << ::tpyapp::main::describe(w1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe(w2) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::get_name(w1) << "\n" << ::tpy::check_signals;

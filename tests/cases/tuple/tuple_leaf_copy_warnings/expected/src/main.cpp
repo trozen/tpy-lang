@@ -55,7 +55,7 @@ void s1b() {
 //     print("s1c", r[0].v, t[0].v)
 void s1c() {
     auto t = std::tuple<A, int32_t>{A(1), 3};
-    std::function<std::tuple<A, int32_t>()> f = [t]() -> std::tuple<A, int32_t> { return t; };
+    std::function<std::tuple<A, int32_t>()> f = [t]() mutable -> std::tuple<A, int32_t> { return t; };
     auto r = f();
     std::get<0>(t).v = 10;
     std::cout << "s1c" << " " << std::get<0>(r).v << " " << std::get<0>(t).v << "\n" << ::tpy::check_signals;

@@ -13,7 +13,7 @@ X make() {
 // def own_acc(a: Own[X], b: X) -> Own[X]:
 //     a.n += b.n
 //     return a
-X own_acc(X&& a, const X& b) {
+X own_acc(X&& a, X& b) {
     a.n = ::tpy::add_check<int32_t>(a.n, b.n);
     return a;
 }

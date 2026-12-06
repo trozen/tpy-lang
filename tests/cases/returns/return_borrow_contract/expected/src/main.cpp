@@ -56,7 +56,7 @@ void main() {
     Point r = ::tpyapp::main::make_point(5);
     std::cout << r.x << "\n" << ::tpy::check_signals;
     Container c = Container();
-    c.add(Point(7, 8));
+    c.add(::tpy::as_mut_lvalue(Point(7, 8)));
     Point& first = c.first();
     std::cout << first.x << "\n" << ::tpy::check_signals;
 }

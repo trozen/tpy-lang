@@ -21,10 +21,10 @@ struct Handler {
 
     // def __init__(self, cb: Callable[[int32], None]) -> None:
     Handler() = default;
-    explicit Handler(std::function<void(int32_t)> cb);
+    explicit Handler(const std::function<void(int32_t)>& cb);
 
     // def trigger(self, value: int32) -> None:
-    void trigger(int32_t value) const;
+    void trigger(int32_t value);
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -39,11 +39,11 @@ inline std::ostream& operator<<(std::ostream& os, const Handler& obj) {
 
 // def __init__(self, cb: Callable[[int32], None]) -> None:
 //     self.on_event = cb
-inline Handler::Handler(std::function<void(int32_t)> cb) : on_event(cb) {}
+inline Handler::Handler(const std::function<void(int32_t)>& cb) : on_event(cb) {}
 
 // def trigger(self, value: int32) -> None:
 //     self.on_event(value)
-inline void Handler::trigger(int32_t value) const {
+inline void Handler::trigger(int32_t value) {
     (*this).on_event(value);
 }
 

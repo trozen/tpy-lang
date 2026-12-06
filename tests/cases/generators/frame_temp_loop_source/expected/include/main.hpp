@@ -77,7 +77,7 @@ __gen_gen_literal gen_literal();
 // def gen_slice() -> Iterator[str]:
 __gen_gen_slice gen_slice();
 // def gen_const_param(cells: list[Cell]) -> Iterator[str]:
-__gen_gen_const_param gen_const_param(const std::vector<Cell>& cells);
+__gen_gen_const_param gen_const_param(std::vector<Cell>& cells);
 // def gen_break_finally() -> Iterator[str]:
 __gen_gen_break_finally gen_break_finally();
 // def gen_param_slice(cells: list[Cell]) -> Iterator[str]:
@@ -194,11 +194,11 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
-    __gen_Bag_rows rows() const;
+    __gen_Bag_rows rows();
 
-    __gen_Bag_own_rows own_rows() const;
+    __gen_Bag_own_rows own_rows();
 
-    __coro_Bag_total total() const;
+    __coro_Bag_total total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -213,10 +213,10 @@ struct Scope {
     Scope() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -229,7 +229,7 @@ inline std::ostream& operator<<(std::ostream& os, const Scope& obj) {
 struct __coro_Bag_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Bag& __self;
+    Bag& __self;
     int32_t n;
     ::tpy::frame_slot<Cell> x;
     Cell* r = nullptr;
@@ -244,7 +244,7 @@ struct __coro_Bag_total {
         S_DONE = 2,
     };
 
-    __coro_Bag_total(const Bag& __self)
+    __coro_Bag_total(Bag& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -257,7 +257,7 @@ struct __coro_Bag_total {
     }
 };
 
-inline __coro_Bag_total Bag::total() const {
+inline __coro_Bag_total Bag::total() {
     return __coro_Bag_total(*this);
 }
 
@@ -562,10 +562,10 @@ struct __gen_gen_slice : public ::tpy::next_iter_mixin<__gen_gen_slice, std::str
 // def gen_const_param(cells: list[Cell]) -> Iterator[str]:
 struct __gen_gen_const_param : public ::tpy::next_iter_mixin<__gen_gen_const_param, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     int32_t n;
     ::tpy::frame_slot<Cell> x;
-    const Cell* r = nullptr;
+    Cell* r = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -574,7 +574,7 @@ struct __gen_gen_const_param : public ::tpy::next_iter_mixin<__gen_gen_const_par
         S_DONE = 3,
     };
 
-    __gen_gen_const_param(const std::vector<Cell>& cells)
+    __gen_gen_const_param(std::vector<Cell>& cells)
         : __state(S_INITIAL),
           cells(cells) {}
 
@@ -958,7 +958,7 @@ struct __gen_gen_in_with : public ::tpy::next_iter_mixin<__gen_gen_in_with, std:
 // def rows(self) -> Iterator[str]:
 struct __gen_Bag_rows : public ::tpy::next_iter_mixin<__gen_Bag_rows, std::string> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t n;
     ::tpy::frame_slot<Cell> x;
     Cell* r = nullptr;
@@ -973,7 +973,7 @@ struct __gen_Bag_rows : public ::tpy::next_iter_mixin<__gen_Bag_rows, std::strin
         S_DONE = 3,
     };
 
-    __gen_Bag_rows(const Bag& __self)
+    __gen_Bag_rows(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -985,17 +985,17 @@ struct __gen_Bag_rows : public ::tpy::next_iter_mixin<__gen_Bag_rows, std::strin
     }
 };
 
-inline __gen_Bag_rows Bag::rows() const {
+inline __gen_Bag_rows Bag::rows() {
     return __gen_Bag_rows(*this);
 }
 
 // def own_rows(self) -> Iterator[str]:
 struct __gen_Bag_own_rows : public ::tpy::next_iter_mixin<__gen_Bag_own_rows, std::string> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t n;
     ::tpy::frame_slot<Cell> x;
-    const Cell* r = nullptr;
+    Cell* r = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1004,7 +1004,7 @@ struct __gen_Bag_own_rows : public ::tpy::next_iter_mixin<__gen_Bag_own_rows, st
         S_DONE = 3,
     };
 
-    __gen_Bag_own_rows(const Bag& __self)
+    __gen_Bag_own_rows(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1016,7 +1016,7 @@ struct __gen_Bag_own_rows : public ::tpy::next_iter_mixin<__gen_Bag_own_rows, st
     }
 };
 
-inline __gen_Bag_own_rows Bag::own_rows() const {
+inline __gen_Bag_own_rows Bag::own_rows() {
     return __gen_Bag_own_rows(*this);
 }
 
@@ -1070,13 +1070,13 @@ inline Bag::Bag() : cells(std::vector<Cell>{Cell(11), Cell(22)}) {}
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Scope::__enter__() const {
+inline int32_t Scope::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Scope::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

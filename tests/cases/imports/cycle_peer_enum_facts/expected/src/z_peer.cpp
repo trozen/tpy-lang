@@ -167,7 +167,7 @@ int32_t peer_call() {
 
 // def label(self) -> str:
 //     return "<" + self.name + ">"
-std::string __enum_Tone::label() const {
+std::string __enum_Tone::label() {
     return (::tpy::str_concat((::tpy::str_concat("<", ::tpy::EnumUtil<Tone>::name(self))), ">"));
 }
 

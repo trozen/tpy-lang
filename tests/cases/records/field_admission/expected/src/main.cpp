@@ -27,7 +27,7 @@ int32_t g_limit{};
 //     k = Keep()
 //     k.flat = Flat([bytes([i]) for i in range(4)])  # tpyc: ok
 //     print("holder.ctor_arg_temp", k.flat.n)
-void holder_writes(std::optional<std::string_view> s, std::string_view text, int32_t n, const std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs) {
+void holder_writes(std::optional<std::string_view> s, std::string_view text, int32_t n, std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs) {
     Box h = Box(::tpy::Union<int32_t, std::string>(0));
     h.tag = s ? std::make_optional(std::string(*s)) : std::nullopt;
     h.either = std::string(text);
@@ -40,14 +40,14 @@ void holder_writes(std::optional<std::string_view> s, std::string_view text, int
     h.n64 = ::tpy::__getitem__(wides, 0);
     h.show("holder.writes");
     Keep k = Keep();
-    k.flat = Flat(({
+    k.flat = Flat(::tpy::as_mut_lvalue(({
         std::vector<::tpy::Bytes> __result;
         if (4 > 0) __result.reserve(static_cast<size_t>(4));
         for (int32_t i = 0; i < 4; ++i) {
             __result.push_back(::tpy::bytes_from_int_iterable(std::array<int32_t, 1>{i}));
         }
         std::move(__result);
-    }));
+    })));
     std::cout << "holder.ctor_arg_temp" << " " << k.flat.n << "\n" << ::tpy::check_signals;
 }
 
@@ -85,20 +85,20 @@ int32_t pick(int32_t a) {
 
 // def count(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t count(const std::vector<int32_t>& xs) {
+int32_t count(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
 // def mk(xs: list[int32]) -> Own[list[int32]]:
 //     return [xs[0], 9]
-std::vector<int32_t> mk(const std::vector<int32_t>& xs) {
+std::vector<int32_t> mk(std::vector<int32_t>& xs) {
     return std::vector<int32_t>{::tpy::__getitem__(xs, 0), 9};
 }
 
 // def union_tag(x: UA | UB) -> int32:
 //     return x.v if isinstance(x, UA) else -x.v
-int32_t union_tag(::tpy::Union<const UA*, const UB*> x) {
-    return ((std::holds_alternative<const UA*>(x)) ? ((*std::get<const UA*>(x)).v) : (::tpy::neg_check<int32_t>((*std::get<const UB*>(x)).v)));
+int32_t union_tag(::tpy::Union<UA*, UB*> x) {
+    return ((std::holds_alternative<UA*>(x)) ? ((*std::get<UA*>(x)).v) : (::tpy::neg_check<int32_t>((*std::get<UB*>(x)).v)));
 }
 
 // def opt_loop_param(o: Optional[int32], xs: list[Optional[int32]]) -> None:
@@ -107,7 +107,7 @@ int32_t union_tag(::tpy::Union<const UA*, const UB*> x) {
 //         pass
 //     h = OptHolder(o, xs)
 //     print("opt_loop_param", o, h.o)  # tpyc: ok
-void opt_loop_param(std::optional<int32_t> o, const std::vector<std::optional<int32_t>>& xs) {
+void opt_loop_param(std::optional<int32_t> o, std::vector<std::optional<int32_t>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -178,7 +178,7 @@ void lambda_reads() {
     Sink k = Sink();
     std::vector<int32_t> __tmp_1 = xs;
     int32_t n = k.put(std::move(__tmp_1));
-    std::cout << "lambda.live" << " " << n << " " << ::tpyapp::main::call_lambda([xs]() -> int32_t { return ::tpy::__len__(xs); }) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda.live" << " " << n << " " << ::tpyapp::main::call_lambda([xs]() mutable -> int32_t { return ::tpy::__len__(xs); }) << "\n" << ::tpy::check_signals;
 }
 
 // def ctor_writes() -> None:
@@ -220,7 +220,7 @@ void ctor_writes() {
     built.show();
     Closed closed = Closed(Pt(2), 6, 0, "tt", ::tpy::bytes_literal("bb", 2), false);
     closed.show();
-    Placed pl = Placed(3, 0, {5});
+    Placed pl = Placed(3, 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{5}));
     pl.show();
     pl.fill();
     Derived d = Derived("a string long enough to leave the small buffer");
@@ -241,8 +241,8 @@ void ctor_writes() {
     sh.reset(::tpy::as_mut_span(c), none);
     ::tpy::__setitem__(c, 1, 9);
     std::cout << "method.span_loop_param" << " " << ::tpy::__getitem__(sh.sp, 0) << " " << ::tpy::__getitem__(sh.sp, 1) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::opt_loop_param(4, {std::nullopt, 5});
-    ::tpyapp::main::opt_loop_param(std::nullopt, std::vector<std::optional<int32_t>>{});
+    ::tpyapp::main::opt_loop_param(4, ::tpy::as_mut_lvalue(std::vector<std::optional<int32_t>>{std::nullopt, 5}));
+    ::tpyapp::main::opt_loop_param(std::nullopt, ::tpy::as_mut_lvalue(std::vector<std::optional<int32_t>>{}));
     ::tpyapp::main::view_of_borrow();
 }
 
@@ -297,8 +297,8 @@ __coro_main_coro main_coro(Box& b) {
 void main() {
     Box b = Box(::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "init"));
     b.show("start");
-    b.method_writes("s", ::tpy::bytes_literal_owned("b", 1), "text", 42, static_cast<int64_t>(5000000000), {std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(1), "one"}}, ::tpy::as_mut_lvalue(std::vector<P>{P(5)}), Inner("in"), true);
-    b.method_writes(std::nullopt, std::nullopt, "abc", 7, 1, {std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(2), "two"}}, ::tpy::as_mut_lvalue(std::vector<P>{P(6)}), Inner(std::nullopt), false);
+    b.method_writes("s", ::tpy::bytes_literal_owned("b", 1), "text", 42, static_cast<int64_t>(5000000000), ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, std::string>>{std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(1), "one"}}), ::tpy::as_mut_lvalue(std::vector<P>{P(5)}), ::tpy::as_mut_lvalue(Inner("in")), true);
+    b.method_writes(std::nullopt, std::nullopt, "abc", 7, 1, ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, std::string>>{std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(2), "two"}}), ::tpy::as_mut_lvalue(std::vector<P>{P(6)}), ::tpy::as_mut_lvalue(Inner(std::nullopt)), false);
     {
         auto __src_0 = b.gen_writes("gen", "gt", 8);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -310,7 +310,7 @@ void main() {
         }
     }
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_coro(b)));
-    ::tpyapp::main::holder_writes("hold", "ht", 9, {std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(3), "three"}});
+    ::tpyapp::main::holder_writes("hold", "ht", 9, ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, std::string>>{std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(3), "three"}}));
     Keep __slot_1 = Keep();
     Keep* k = &__slot_1;
     k->load(::tpy::bytes_literal("src", 3));
@@ -452,7 +452,7 @@ Box::Box(const ::tpy::Union<int32_t, std::string>& e)
 //     op = self.op
 //     if op is not None:
 //         print("method.op_copy", op.v, ps[0].v)
-void Box::method_writes(std::optional<std::string_view> s, std::optional<::tpy::BytesView> b, std::string_view text, int32_t n, int64_t wide, const std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs, std::vector<P>& ps, const Inner& inner, bool flag) {
+void Box::method_writes(std::optional<std::string_view> s, std::optional<::tpy::BytesView> b, std::string_view text, int32_t n, int64_t wide, std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs, std::vector<P>& ps, Inner& inner, bool flag) {
     this->tag = s ? std::make_optional(std::string(*s)) : std::nullopt;
     this->raw = b ? std::make_optional(::tpy::Bytes(*b)) : std::nullopt;
     this->show("method.opt_params");
@@ -524,7 +524,7 @@ Built::Built(int32_t n, Src& s, ::tpy::Any p, std::string_view text, P&& own, bo
       cp(s.peek()),
       cb(s.cb),
       n(n),
-      action([n]() { std::cout << "ctor.lambda" << " " << n << "\n" << ::tpy::check_signals; }),
+      action([n]() mutable { std::cout << "ctor.lambda" << " " << n << "\n" << ::tpy::check_signals; }),
       payload(p),
       name(text),
       lab(::tpy::str_slice(text, ::tpy::BasicSlice{1, 3})),
@@ -533,14 +533,14 @@ Built::Built(int32_t n, Src& s, ::tpy::Any p, std::string_view text, P&& own, bo
       lim(g_limit),
       lim2((::tpy::add_check<int32_t>(g_limit, 1))),
       res(((flag) ? (::tpyapp::main::make_res(1)) : (::tpyapp::main::make_res(2)))),
-      flat(Flat(({
+      flat(Flat(::tpy::as_mut_lvalue(({
     std::vector<::tpy::Bytes> __result;
     if (3 > 0) __result.reserve(static_cast<size_t>(3));
     for (int32_t i = 0; i < 3; ++i) {
         __result.push_back(::tpy::bytes_from_int_iterable(std::array<int32_t, 1>{i}));
     }
     std::move(__result);
-}))) {
+})))) {
     int32_t k = (::tpy::mul_check<int32_t>(n, 2));
     this->late = k;
 }
@@ -562,13 +562,13 @@ Built::Built(int32_t n, Src& s, ::tpy::Any p, std::string_view text, P&& own, bo
 //     self.zs = mk(src) or [1]  # tpyc: ok
 //     self.u = union_tag(UA(a + 4))  # tpyc: ok
 //     self.xs = []
-Placed::Placed(int32_t n, int32_t a, const std::vector<int32_t>& src)
+Placed::Placed(int32_t n, int32_t a, std::vector<int32_t>& src)
     : ks(({
     std::vector<int32_t> __result;
     int32_t __stop_0 = n;
     if (__stop_0 > 0) __result.reserve(static_cast<size_t>(__stop_0));
     for (int32_t i = 0; i < __stop_0; ++i) {
-        __result.push_back(::tpyapp::main::count({i}));
+        __result.push_back(::tpyapp::main::count(::tpy::as_mut_lvalue(std::vector<int32_t>{i})));
     }
     std::move(__result);
 })),
@@ -587,13 +587,13 @@ Placed::Placed(int32_t n, int32_t a, const std::vector<int32_t>& src)
     }
     std::move(__result);
 })),
-      n(::tpyapp::main::count({1, 2})),
-      n2(::tpyapp::main::count(::tpyapp::main::mk({1}))) {
+      n(::tpyapp::main::count(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))),
+      n2(::tpyapp::main::count(::tpy::as_mut_lvalue(::tpyapp::main::mk(::tpy::as_mut_lvalue(std::vector<int32_t>{1}))))) {
     auto&& __tmp_2 = ::tpyapp::main::pick(a);
     this->t = std::tuple<int32_t, int32_t>{(__tmp_2 ? __tmp_2 : 1), 2};
     auto&& __tmp_3 = ::tpyapp::main::mk(src);
     this->zs = (::tpy::truthy(__tmp_3) ? std::move(__tmp_3) : std::vector<int32_t>{1});
-    this->u = ::tpyapp::main::union_tag(::tpy::Union<const UA*, const UB*>{&(::tpy::as_mut_lvalue(UA((::tpy::add_check<int32_t>(a, 4)))))});
+    this->u = ::tpyapp::main::union_tag(::tpy::Union<UA*, UB*>{&(::tpy::as_mut_lvalue(UA((::tpy::add_check<int32_t>(a, 4)))))});
     this->xs = std::vector<int32_t>{};
 }
 

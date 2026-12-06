@@ -42,7 +42,7 @@ struct Holder {
 
     // def __init__(self, x: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> x);
+    explicit Holder(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -59,10 +59,10 @@ struct Box {
     Box() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
 
     // def nested(self) -> None:
-    void nested() const;
+    void nested();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -79,7 +79,7 @@ struct Small {
     Small() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Small";
 };
 
@@ -94,7 +94,7 @@ inline std::ostream& operator<<(std::ostream& os, const Small<M>& obj) {
 //     # A bare `T` field may hold a reference type: the store warns.
 //     self.x = x  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
 
 // def run(self) -> None:
 //     # Operators compute in int32.
@@ -114,7 +114,7 @@ inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> x) : x(::tpy::param_consu
 //     # Overloads rank `N` as an int32: it widens to int64, not to uint8.
 //     print("fn", pick(N), take(N))  # tpyc: ok
 template<std::size_t N>
-inline void Box<N>::run() const {
+inline void Box<N>::run() {
     std::cout << "ops" << " " << ::tpy::neg_check<int32_t>(::tpy::int_cast_check<int32_t>(N)) << " " << static_cast<int32_t>(~(::tpy::int_cast_check<int32_t>(N))) << " " << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1)) << " " << ::tpy::print_bool((::tpy::int_cast_check<int32_t>(N) < 5)) << "\n" << ::tpy::check_signals;
     int32_t x = 0;
     x = ::tpy::add_check<int32_t>(x, ::tpy::int_cast_check<int32_t>(N));
@@ -136,7 +136,7 @@ inline void Box<N>::run() const {
 //     # A lambda's body reads `N` as an int32.
 //     print("lambda", call(lambda: N * 2))  # tpyc: ok
 template<std::size_t N>
-inline void Box<N>::nested() const {
+inline void Box<N>::nested() {
     auto inner = []() -> int64_t {
         return ::tpy::int_cast_check<int64_t>(N);
     };
@@ -148,7 +148,7 @@ inline void Box<N>::nested() const {
 //     # A narrowing constructor checks the int32 value.
 //     print("small", uint8(M))  # tpyc: ok
 template<std::size_t M>
-inline void Small<M>::run() const {
+inline void Small<M>::run() {
     std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(M))) << "\n" << ::tpy::check_signals;
 }
 

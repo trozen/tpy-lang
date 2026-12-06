@@ -1,6 +1,6 @@
-# A method that never mutates `self` is inferred const, but only the RECEIVER
-# is proven: a return that borrows a PARAMETER keeps its declared mutable type
-# (`Rec& pick(B& other) const`), as the free-function spelling does. Every
+# A method that never mutates `self` has its receiver recorded unwritten, but
+# a return that borrows a PARAMETER keeps its declared mutable type
+# (`Rec& rec(B& other)`), as the free-function spelling does. Every
 # section writes through the result and reads the source afterwards, so a
 # const or copied return would show.
 from typing import Optional
@@ -56,7 +56,7 @@ class K:
         first.bump()
         return other.m
 
-    # the method's OWN type parameter: the inferred-const signature picks
+    # the method's OWN type parameter: the undeclared signature picks
     # `val_or_ref_t<U>` / `param_val_or_ref_t<U>` over the const forms, which
     # only a REFERENCE instantiation mutated through the result can tell apart
     def echo[U](self, v: U) -> U:

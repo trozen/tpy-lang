@@ -17,7 +17,7 @@ void bump(const std::tuple<int32_t, Box*>& t) {
 //     bump(h.pair)
 //     print(h.pair[1].val)
 void main() {
-    Holder h = Holder(Box(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)));
     ::tpyapp::main::bump(std::tuple<int32_t, Box*>{std::get<0>(h.pair), &(std::get<1>(h.pair))});
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;
     ::tpyapp::main::bump(std::tuple<int32_t, Box*>{std::get<0>(h.pair), &(std::get<1>(h.pair))});

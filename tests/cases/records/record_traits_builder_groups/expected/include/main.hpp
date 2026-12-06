@@ -62,7 +62,7 @@ __tpy_builder_config_6 __tpy_builder_build_config_6();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -92,7 +92,7 @@ struct Parcel {
 
     // def __init__(self, v: T) -> None:
     Parcel() = default;
-    explicit Parcel(::tpy::param_val_or_cref_t<T> v);
+    explicit Parcel(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parcel";
 };
 
@@ -141,7 +141,7 @@ struct SendParcel {
 
     // def __init__(self, v: T) -> None:
     SendParcel() = default;
-    explicit SendParcel(::tpy::param_val_or_cref_t<T> v);
+    explicit SendParcel(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SendParcel";
 };
 
@@ -207,7 +207,7 @@ struct __tpy_builder_wrap_1 {
     __tpy_builder_wrap_1() = default;
     explicit __tpy_builder_wrap_1(int32_t n);
 
-    int32_t take(const SendParcel<std::vector<__tpy_builder_wrap_1>>& x) const;
+    int32_t take(SendParcel<std::vector<__tpy_builder_wrap_1>>& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.__tpy_builder_wrap_1";
 };
 
@@ -359,7 +359,7 @@ struct __tpy_builder_wrap_2 {
     __tpy_builder_wrap_2() = default;
     explicit __tpy_builder_wrap_2(int32_t n);
 
-    int32_t take(const Parcel<std::vector<__tpy_builder_wrap_2>>& x) const;
+    int32_t take(Parcel<std::vector<__tpy_builder_wrap_2>>& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.__tpy_builder_wrap_2";
 };
 
@@ -451,7 +451,7 @@ inline Tree<int32_t> Treed::get() {
 // top_cfg = top.build()  # tpyc: ok
 inline __tpy_builder_wrap_1::__tpy_builder_wrap_1(int32_t n) : n(n) {}
 
-inline int32_t __tpy_builder_wrap_1::take(const SendParcel<std::vector<__tpy_builder_wrap_1>>& x) const {
+inline int32_t __tpy_builder_wrap_1::take(SendParcel<std::vector<__tpy_builder_wrap_1>>& x) {
     return 0;
 }
 
@@ -485,7 +485,7 @@ inline __tpy_builder_config_4::__tpy_builder_config_4(std::string_view stage) : 
 // cfg = bound.build()  # tpyc: ok
 inline __tpy_builder_wrap_2::__tpy_builder_wrap_2(int32_t n) : n(n) {}
 
-inline int32_t __tpy_builder_wrap_2::take(const Parcel<std::vector<__tpy_builder_wrap_2>>& x) const {
+inline int32_t __tpy_builder_wrap_2::take(Parcel<std::vector<__tpy_builder_wrap_2>>& x) {
     return 0;
 }
 
@@ -503,14 +503,14 @@ inline __tpy_builder_config_6::__tpy_builder_config_6(std::string_view port) : p
 //     # would share it): the warning names that copy.
 //     self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
 template<::tpy::Copyable T>
-inline Parcel<T>::Parcel(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Parcel<T>::Parcel(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     # The field stores its own copy of a reference-type T (CPython
 //     # would share it): the warning names that copy.
 //     self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
 template<typename T>
-inline SendParcel<T>::SendParcel(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline SendParcel<T>::SendParcel(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def need_send[T: Send](tag: str, v: T) -> None:
 //     print(tag, "ok")

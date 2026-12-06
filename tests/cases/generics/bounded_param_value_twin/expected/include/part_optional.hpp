@@ -31,7 +31,7 @@ template<::tpy::ValueType T>
 ::tpy::storage_t<T> describe(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
 // def first[T: ValueType](*xs: T) -> T | None:
 template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> first(::tpy::varargs<const ::tpy::unowned_t<T>> xs);
+::tpy::opt_val_or_ptr_t<T> first(::tpy::varargs<T> xs);
 // def via[T: ValueType](x: T) -> T | None:
 template<::tpy::ValueType T>
 ::tpy::opt_val_or_ptr_t<T> via(::tpy::param_val_or_ref_t<T> x);
@@ -48,10 +48,10 @@ struct P {
     P();
 
     // def m(self, x: T | None, d: T) -> T:
-    ::tpy::storage_t<T> m(::tpy::opt_val_or_cptr_t<T> x, ::tpy::param_val_or_cref_t<T> d) const;
+    ::tpy::storage_t<T> m(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d);
 
     // def opt(self, x: T) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_cref_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_optional.P";
 };
 
@@ -69,7 +69,7 @@ struct Show {
     Show();
 
     // def show(self, x: T | None) -> None:
-    void show(::tpy::opt_val_or_cptr_t<T> x) const;
+    void show(::tpy::opt_val_or_ptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_optional.Show";
 };
 
@@ -149,7 +149,7 @@ inline P<T>::P() {
 //         return d
 //     return x
 template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> P<T>::m(::tpy::opt_val_or_cptr_t<T> x, ::tpy::param_val_or_cref_t<T> d) const {
+inline ::tpy::storage_t<T> P<T>::m(::tpy::opt_val_or_ptr_t<T> x, ::tpy::param_val_or_ref_t<T> d) {
     if ((!::tpy::opt_has_value(x))) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(d));
     }
@@ -160,7 +160,7 @@ inline ::tpy::storage_t<T> P<T>::m(::tpy::opt_val_or_cptr_t<T> x, ::tpy::param_v
 // def opt(self, x: T) -> T | None:
 //     return x
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> P<T>::opt(::tpy::param_val_or_cref_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> P<T>::opt(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
 
@@ -173,7 +173,7 @@ inline Show<T>::Show() {
 // def show(self, x: T | None) -> None:
 //     print("show", x)  # tpyc: ok
 template<::tpy::ValueType T>
-inline void Show<T>::show(::tpy::opt_val_or_cptr_t<T> x) const {
+inline void Show<T>::show(::tpy::opt_val_or_ptr_t<T> x) {
     std::cout << "show" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -224,7 +224,7 @@ template<::tpy::ValueType T>
 //         return x  # tpyc: ok
 //     return None
 template<::tpy::ValueType T>
-::tpy::opt_val_or_ptr_t<T> first(::tpy::varargs<const ::tpy::unowned_t<T>> xs) {
+::tpy::opt_val_or_ptr_t<T> first(::tpy::varargs<T> xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

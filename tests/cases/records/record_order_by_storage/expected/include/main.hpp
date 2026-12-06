@@ -108,7 +108,7 @@ void main();
 
 template<typename T>
 struct TreeHeap {
-    using variant_type = ::tpy::Union<int32_t, std::vector<::tpy::storage_t<T>>, std::vector<TreeHeap<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<int32_t, std::vector<::tpy::storage_t<T>>, std::vector<TreeHeap<T>>>;
     variant_type value;
 
     TreeHeap() requires std::default_initializable<variant_type> = default;
@@ -131,7 +131,7 @@ struct TreeHeap {
 };
 template<typename T>
 struct TreeInline {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<TreeInline<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<TreeInline<T>>>;
     variant_type value;
 
     TreeInline() requires std::default_initializable<variant_type> = default;
@@ -154,7 +154,7 @@ struct TreeInline {
 };
 template<typename T>
 struct TreePtr {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>*, int32_t, std::vector<TreePtr<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>*, int32_t, std::vector<TreePtr<T>>>;
     variant_type value;
 
     TreePtr() requires std::default_initializable<variant_type> = default;
@@ -816,7 +816,7 @@ struct ParamUser {
     ParamUser() = default;
 
     // def read(self, x: ParamOuter.Inner) -> int32:  # tpyc: ok
-    int32_t read(const ParamOuter::Inner& x) const;
+    int32_t read(ParamOuter::Inner& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ParamUser";
 };
 
@@ -857,7 +857,7 @@ struct RetUser {
     RetUser() = default;
 
     // def make(self) -> Own[RetOuter.Inner]:  # tpyc: ok
-    RetOuter::Inner make() const;
+    RetOuter::Inner make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.RetUser";
 };
 
@@ -874,7 +874,7 @@ struct DedFirst {
     DedFirst() = default;
 
     // def __iter__(self) -> Iterator[DedOuter.Inner]:  # tpyc: ok
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.DedFirst";
 };
 
@@ -898,7 +898,7 @@ struct DedCaller {
     // def __iter__(self) -> Iterator[int32]:
     //     print("deduced call", ded_number(3))  # tpyc: ok
     //     return iter(self.items)
-    auto __iter__() const {
+    auto __iter__() {
         std::cout << "deduced call" << " " << ::tpyapp::main::ded_number(3) << "\n" << ::tpy::check_signals;
         return ::tpy::__iter__(this->items);
     }
@@ -973,13 +973,13 @@ struct OvlHolder {
 
     // @overload
     // def use(self, value: OvlOuter.Inner) -> int32: ...  # tpyc: ok
-    int32_t use__OvlOuter_Inner(const OvlOuter::Inner& value) const;
-    int32_t use(const OvlOuter::Inner& value) const;
+    int32_t use__OvlOuter_Inner(OvlOuter::Inner& value);
+    int32_t use(OvlOuter::Inner& value);
 
     // @overload
     // def use(self, value: int32) -> int32: ...
-    int32_t use__int32(int32_t value) const;
-    int32_t use(int32_t value) const;
+    int32_t use__int32(int32_t value);
+    int32_t use(int32_t value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OvlHolder";
 };
 
@@ -1064,7 +1064,7 @@ struct GenmHolder {
 
     GenmHolder() = default;
 
-    __gen_GenmHolder_values values(const GenmOuter::Inner& value) const;
+    __gen_GenmHolder_values values(GenmOuter::Inner& value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenmHolder";
 };
 
@@ -1104,7 +1104,7 @@ struct AsyHolder {
 
     AsyHolder() = default;
 
-    __coro_AsyHolder_value value(const AsyOuter::Inner& value) const;
+    __coro_AsyHolder_value value(AsyOuter::Inner& value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.AsyHolder";
 };
 
@@ -1271,7 +1271,7 @@ struct InlFirst {
 
     // @dispatch
     // def pick(self, value: int32) -> int32:
-    int32_t pick(int32_t value) const;
+    int32_t pick(int32_t value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.InlFirst";
 };
 
@@ -1295,7 +1295,7 @@ struct InlCaller {
     // def __iter__(self) -> Iterator[int32]:
     //     print("inline call", inl_number(3))  # tpyc: ok
     //     return iter(self.items)
-    auto __iter__() const {
+    auto __iter__() {
         std::cout << "inline call" << " " << ::tpyapp::main::inl_number(3) << "\n" << ::tpy::check_signals;
         return ::tpy::__iter__(this->items);
     }
@@ -1458,7 +1458,7 @@ struct ProtoDerived : ProtoBase {
     // def __iter__(self) -> Iterator[int32]:
     //     print("proto call", proto_number(3))  # tpyc: ok
     //     return iter(self.items)
-    auto __iter__() const {
+    auto __iter__() {
         std::cout << "proto call" << " " << ::tpyapp::main::proto_number(3) << "\n" << ::tpy::check_signals;
         return ::tpy::__iter__(this->items);
     }
@@ -1485,7 +1485,7 @@ struct HbCaller {
     // def __iter__(self) -> Iterator[int32]:
     //     print("hash baseline call", hb_number(3))  # tpyc: ok
     //     return iter(self.items)
-    auto __iter__() const {
+    auto __iter__() {
         std::cout << "hash baseline call" << " " << ::tpyapp::main::hb_number(3) << "\n" << ::tpy::check_signals;
         return ::tpy::__iter__(this->items);
     }
@@ -1502,15 +1502,15 @@ inline std::ostream& operator<<(std::ostream& os, const HbCaller<T>& obj) {
 struct __coro_AsyHolder_value {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const AsyHolder& __self;
-    const AsyOuter::Inner& value;
+    AsyHolder& __self;
+    AsyOuter::Inner& value;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_AsyHolder_value(const AsyHolder& __self, const AsyOuter::Inner& value)
+    __coro_AsyHolder_value(AsyHolder& __self, AsyOuter::Inner& value)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -1524,7 +1524,7 @@ struct __coro_AsyHolder_value {
     }
 };
 
-inline __coro_AsyHolder_value AsyHolder::value(const AsyOuter::Inner& value) const {
+inline __coro_AsyHolder_value AsyHolder::value(AsyOuter::Inner& value) {
     return __coro_AsyHolder_value(*this, value);
 }
 
@@ -1558,8 +1558,8 @@ struct __coro_async_section {
 // def values(self, value: GenmOuter.Inner) -> Iterator[int32]:  # tpyc: ok
 struct __gen_GenmHolder_values : public ::tpy::next_iter_mixin<__gen_GenmHolder_values, int32_t> {
     ::tpy::frame_state __state;
-    const GenmHolder& __self;
-    const GenmOuter::Inner& value;
+    GenmHolder& __self;
+    GenmOuter::Inner& value;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1567,7 +1567,7 @@ struct __gen_GenmHolder_values : public ::tpy::next_iter_mixin<__gen_GenmHolder_
         S_DONE = 2,
     };
 
-    __gen_GenmHolder_values(const GenmHolder& __self, const GenmOuter::Inner& value)
+    __gen_GenmHolder_values(GenmHolder& __self, GenmOuter::Inner& value)
         : __state(S_INITIAL),
           __self(__self),
           value(value) {}
@@ -1580,14 +1580,14 @@ struct __gen_GenmHolder_values : public ::tpy::next_iter_mixin<__gen_GenmHolder_
     }
 };
 
-inline __gen_GenmHolder_values GenmHolder::values(const GenmOuter::Inner& value) const {
+inline __gen_GenmHolder_values GenmHolder::values(GenmOuter::Inner& value) {
     return __gen_GenmHolder_values(*this, value);
 }
 
 
 // def __iter__(self) -> Iterator[DedOuter.Inner]:  # tpyc: ok
 //     return iter(ded_owner.items)
-inline auto DedFirst::__iter__() const {
+inline auto DedFirst::__iter__() {
     return ::tpy::__iter__(ded_owner->items);
 }
 
@@ -1756,13 +1756,13 @@ inline bool HcKey::__eq__(const HcKey& other) const {
 
 // def read(self, x: ParamOuter.Inner) -> int32:  # tpyc: ok
 //     return x.n
-inline int32_t ParamUser::read(const ParamOuter::Inner& x) const {
+inline int32_t ParamUser::read(ParamOuter::Inner& x) {
     return x.n;
 }
 
 // def make(self) -> Own[RetOuter.Inner]:  # tpyc: ok
 //     return RetOuter.Inner()
-inline RetOuter::Inner RetUser::make() const {
+inline RetOuter::Inner RetUser::make() {
     return RetOuter::Inner();
 }
 
@@ -1772,25 +1772,25 @@ inline DedOuter::DedOuter() : items(std::vector<DedOuter::Inner>{}) {}
 
 // @overload
 // def use(self, value: OvlOuter.Inner) -> int32: ...  # tpyc: ok
-inline int32_t OvlHolder::use__OvlOuter_Inner(const OvlOuter::Inner& value) const {
+inline int32_t OvlHolder::use__OvlOuter_Inner(OvlOuter::Inner& value) {
     if (true) {
         return value.n;
     }
 }
 
-inline int32_t OvlHolder::use(const OvlOuter::Inner& value) const {
+inline int32_t OvlHolder::use(OvlOuter::Inner& value) {
     return this->use__OvlOuter_Inner(value);
 }
 
 // @overload
 // def use(self, value: int32) -> int32: ...
-inline int32_t OvlHolder::use__int32(int32_t value) const {
+inline int32_t OvlHolder::use__int32(int32_t value) {
     if (false) {
     }
     return value;
 }
 
-inline int32_t OvlHolder::use(int32_t value) const {
+inline int32_t OvlHolder::use(int32_t value) {
     return this->use__int32(value);
 }
 
@@ -1842,7 +1842,7 @@ inline NkHolder::NkHolder() : keys(::tpy::ordered_set<NkOuter::Key>({NkOuter::Ke
 // @dispatch
 // def pick(self, value: int32) -> int32:
 //     return value
-inline int32_t InlFirst::pick(int32_t value) const {
+inline int32_t InlFirst::pick(int32_t value) {
     return value;
 }
 

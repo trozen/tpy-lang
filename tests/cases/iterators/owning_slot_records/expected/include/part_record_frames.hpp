@@ -38,7 +38,7 @@ struct __gen_GenCounts___iter__;
 
 // def gen_owned_box[T](b: Own[GenCounts[T]]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_owned_box<T> gen_owned_box(GenCounts<::tpy::class_arg_t<T>> b);
+__gen_gen_owned_box<T> gen_owned_box(GenCounts<T> b);
 // def gen_fresh() -> Iterator[Own[R]]:
 __gen_gen_fresh gen_fresh();
 // def gen_dead(keep: list[R]) -> Iterator[int32]:
@@ -132,7 +132,7 @@ struct SizedIter {
     std::expected<::tpyapp::part_records::R, ::tpy::StopIteration> __next__();
 
     // def size(self) -> uint64:
-    uint64_t size() const;
+    uint64_t size();
     static constexpr std::string_view __tpy_class_name__ = "part_record_frames.SizedIter";
 };
 
@@ -408,7 +408,7 @@ inline __gen_GenCounts___iter__<T> GenCounts<T>::__iter__() && {
 template <typename T>
 struct __gen_gen_owned_box : public ::tpy::next_iter_mixin<__gen_gen_owned_box<T>, ::tpy::storage_t<T>> {
     ::tpy::frame_state __state;
-    GenCounts<::tpy::class_arg_t<T>> b;
+    GenCounts<T> b;
     ::tpy::frame_slot<::tpy::storage_t<T>> x;
     using __for_src_0_t = decltype((::tpy::own_iter(std::move(b))));
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -421,7 +421,7 @@ struct __gen_gen_owned_box : public ::tpy::next_iter_mixin<__gen_gen_owned_box<T
         S_DONE = 3,
     };
 
-    __gen_gen_owned_box(GenCounts<::tpy::class_arg_t<T>>&& b_)
+    __gen_gen_owned_box(GenCounts<T>&& b_)
         : __state(S_INITIAL),
           b(std::move(b_)) {}
 
@@ -464,7 +464,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_gen_owned_box<T>:
 
 // def gen_owned_box[T](b: Own[GenCounts[T]]) -> Iterator[Own[T]]:  # tpyc: frame_send(no)
 template <typename T>
-__gen_gen_owned_box<T> gen_owned_box(GenCounts<::tpy::class_arg_t<T>> b) {
+__gen_gen_owned_box<T> gen_owned_box(GenCounts<T> b) {
     return __gen_gen_owned_box<T>(std::move(b));
 }
 
@@ -501,7 +501,7 @@ inline std::expected<::tpyapp::part_records::R, ::tpy::StopIteration> SizedIter:
 // def size(self) -> uint64:
 //     print("record frames size called")
 //     return 100
-inline uint64_t SizedIter::size() const {
+inline uint64_t SizedIter::size() {
     std::cout << "record frames size called" << "\n" << ::tpy::check_signals;
     return 100;
 }

@@ -33,7 +33,7 @@ struct Canvas {
     void slurp(std::string_view data);
 
     // def merge(self, a: set[int32], b: set[int32]) -> None:
-    void merge(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set<int32_t>& b);
+    void merge(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Canvas";
 };
 
@@ -66,7 +66,7 @@ inline void Canvas::slurp(std::string_view data) {
 
 // def merge(self, a: set[int32], b: set[int32]) -> None:
 //     self.tags = a.union(b)  # tpyc: ok -- the same row on a set field
-inline void Canvas::merge(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set<int32_t>& b) {
+inline void Canvas::merge(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
     this->tags = ::tpy::set_union(a, b);
 }
 void __tpy_init();

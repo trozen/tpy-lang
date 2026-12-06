@@ -78,7 +78,7 @@ struct Worker {
     Worker();
 
     // def method(self) -> int:
-    ::tpy::BigInt method() const;
+    ::tpy::BigInt method();
 
     // @staticmethod
     // def static() -> int:
@@ -106,10 +106,10 @@ struct Gate {
     Gate& operator=(Gate&&) = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -232,7 +232,7 @@ inline Worker::Worker() : count(::tpy::BigInt(0)) {
 //     for j in range(3):  # tpyc: ok
 //         count += j
 //     return count
-inline ::tpy::BigInt Worker::method() const {
+inline ::tpy::BigInt Worker::method() {
     int32_t count = 0;
     for (int32_t __range_0 = 0; __range_0 < 3; ++__range_0) {
         int32_t i = __range_0;
@@ -269,14 +269,14 @@ inline Gate::Gate() : exits(::tpy::BigInt(0)) {}
 
 // def __enter__(self) -> int32:
 //     return 10
-inline int32_t Gate::__enter__() const {
+inline int32_t Gate::__enter__() {
     return 10;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
 //     self.exits += 1
 //     return False
-inline bool Gate::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline bool Gate::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->exits = (this->exits) + (::tpy::BigInt(1));
     return false;
 }

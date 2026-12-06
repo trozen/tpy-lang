@@ -72,7 +72,7 @@ void main() {
     std::cout << "protocol-slot:" << " " << ::tpy::__len__(::tpyapp::main::ident<std::vector<int32_t>>(xs)) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> r1 = {1};
     std::vector<::tpy::BigInt> r2 = {1, 2};
-    std::cout << "protocol-slot-key:" << " " << ::tpy::__len__(::tpy::assert_lent(::tpy::max_key(r1, r2, [](const std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }))) << "\n" << ::tpy::check_signals;
+    std::cout << "protocol-slot-key:" << " " << ::tpy::__len__(::tpy::assert_lent(::tpy::max_key(r1, r2, [](std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }))) << "\n" << ::tpy::check_signals;
     std::string_view s1 = "ab";
     std::string_view s2 = "abc";
     std::cout << "protocol-slot-str:" << " " << ::tpy::__len__(::tpy::max_key(s1, s2, [](std::string_view r) -> int32_t { return ::tpy::__len__(r); })) << "\n" << ::tpy::check_signals;

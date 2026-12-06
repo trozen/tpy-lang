@@ -36,7 +36,7 @@ from .testutil import no_layouts, compiled_definitions, reslot, prepared, worksp
 from .prepare import validate_function
 
 
-SOURCE = '''from tpy import int32, nocopy
+SOURCE = '''from tpy import int32, nocopy, readonly
 
 @nocopy
 class Cell:
@@ -55,10 +55,10 @@ class Caller:
 def identity(value: int32) -> int32:
     return value
 
-def forward(cell: Cell) -> int32:
+def forward(cell: readonly[Cell]) -> int32:
     return read(cell)
 
-def read(cell: Cell) -> int32:
+def read(cell: readonly[Cell]) -> int32:
     return cell.value
 
 def choice(flag: bool, cell: Cell) -> int32:

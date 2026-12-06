@@ -129,6 +129,7 @@ struct C {
     C() = default;
     explicit C(int32_t n);
 
+    // @readonly
     // def get(self) -> int32:
     int32_t get() const;
     static constexpr std::string_view __tpy_class_name__ = "part_ro_borrows.C";
@@ -450,6 +451,7 @@ __gen_a_gen_local<T> a_gen_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //     self.n = n
 inline C::C(int32_t n) : n(n) {}
 
+// @readonly
 // def get(self) -> int32:
 //     return self.n
 inline int32_t C::get() const {

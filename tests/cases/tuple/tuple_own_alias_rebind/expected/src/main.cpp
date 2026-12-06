@@ -32,7 +32,7 @@ int32_t use(Holder& h) {
 //     print(r)                # 9 (owning slot's Box)
 //     print(h.pair[1].val)    # 99 (alias mutation observed -- not a copy)
 void main() {
-    Holder h = Holder(Box(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)));
     int32_t r = ::tpyapp::main::use(h);
     std::cout << r << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;

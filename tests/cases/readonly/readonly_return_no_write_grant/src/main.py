@@ -1,7 +1,7 @@
 # A `readonly[T]` return hands the caller a CONST borrow, so the source it
-# borrows from keeps no write grant: the param stays `const T&`, the enclosing
-# method keeps its auto-const, and a caller that only reads the borrow stays
-# const too. The constness is pinned by the committed .hpp; the sections here
+# borrows from keeps no write grant: the write fact records the param, the
+# enclosing receiver and a caller that only reads the borrow unwritten; their
+# C++ const follows the declaration (the committed .hpp). The sections here
 # pin the aliasing half -- each borrow is BOUND before the owner is mutated and
 # read again after, so a silent copy would print the stale value.
 from tpy import int32, readonly
@@ -36,20 +36,20 @@ class Reader:
         self.reg = Reg(x)
 
     # caller position: reading a readonly borrow through a field leaves the
-    # caller's own receiver unmutated, so `read` is still inferred const
+    # caller's own receiver unwritten (`read` is not declared, so not const)
     def read(self) -> int32:
         v = self.reg.view()  # tpyc: ok
         return v.x
 
 
 class Writer:
-    # param position in an inferred-const method: the readonly return grants
-    # no write, so `a` stays `const Point&`...
+    # param position: the readonly return grants no write, so `a` is recorded
+    # unwritten (`Point&`, as declared)...
     def pick(self, a: Point) -> readonly[Point]:  # tpyc: ok
         return a
 
-    # ...but the body's own write keeps `r` a mutable `Point&` -- the return
-    # borrow must not erase it
+    # ...but the body's own write records `r` written -- the return borrow
+    # must not erase it
     def touch(self, r: Point) -> readonly[Point]:  # tpyc: ok
         r.x = 1
         return r

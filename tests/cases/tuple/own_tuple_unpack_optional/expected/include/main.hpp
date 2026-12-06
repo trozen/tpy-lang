@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def pair() -> tuple[Own[P | None], int32]:
 std::tuple<std::optional<P>, int32_t> pair();
 // def borrow(p: P | None) -> int32:
-int32_t borrow(const P* p);
+int32_t borrow(P* p);
 // def main() -> None:
 void main();
 

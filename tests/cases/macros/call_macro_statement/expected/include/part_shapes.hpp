@@ -50,11 +50,11 @@ struct Checker {
 
     // @error_return(Neg)
     // def chk(self, n: int) -> None:
-    std::expected<void, ::tpyapp::fixtures::Neg> chk(const ::tpy::BigInt& n) const;
+    std::expected<void, ::tpyapp::fixtures::Neg> chk(const ::tpy::BigInt& n);
 
     // @error_return(Neg)
     // def count(self, n: int32) -> int32:
-    std::expected<int32_t, ::tpyapp::fixtures::Neg> count(int32_t n) const;
+    std::expected<int32_t, ::tpyapp::fixtures::Neg> count(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "part_shapes.Checker";
 };
 
@@ -70,10 +70,10 @@ struct Bag {
     Bag();
 
     // def __setattr__(self, name: str, value: Any) -> None:
-    void __setattr__(std::string_view name, ::tpy::Any value) const;
+    void __setattr__(std::string_view name, ::tpy::Any value);
 
     // def __delattr__(self, name: str) -> None:
-    void __delattr__(std::string_view name) const;
+    void __delattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "part_shapes.Bag";
 };
 
@@ -137,7 +137,7 @@ inline Checker::Checker() {
 //     print("er method:", n)
 //     if n < 0:
 //         raise Neg()
-inline std::expected<void, ::tpyapp::fixtures::Neg> Checker::chk(const ::tpy::BigInt& n) const {
+inline std::expected<void, ::tpyapp::fixtures::Neg> Checker::chk(const ::tpy::BigInt& n) {
     std::cout << "er method:" << " " << n << "\n" << ::tpy::check_signals;
     if ((n < 0)) {
         return ::tpy::make_unexpected(::tpyapp::fixtures::Neg{});
@@ -151,7 +151,7 @@ inline std::expected<void, ::tpyapp::fixtures::Neg> Checker::chk(const ::tpy::Bi
 //     if n < 0:
 //         raise Neg()
 //     return n
-inline std::expected<int32_t, ::tpyapp::fixtures::Neg> Checker::count(int32_t n) const {
+inline std::expected<int32_t, ::tpyapp::fixtures::Neg> Checker::count(int32_t n) {
     std::cout << "er method value:" << " " << n << "\n" << ::tpy::check_signals;
     if ((n < 0)) {
         return ::tpy::make_unexpected(::tpyapp::fixtures::Neg{});
@@ -166,13 +166,13 @@ inline Bag::Bag() {
 
 // def __setattr__(self, name: str, value: Any) -> None:
 //     print("setattr:", name)
-inline void Bag::__setattr__(std::string_view name, ::tpy::Any value) const {
+inline void Bag::__setattr__(std::string_view name, ::tpy::Any value) {
     std::cout << "setattr:" << " " << name << "\n" << ::tpy::check_signals;
 }
 
 // def __delattr__(self, name: str) -> None:
 //     print("delattr:", name)
-inline void Bag::__delattr__(std::string_view name) const {
+inline void Bag::__delattr__(std::string_view name) {
     std::cout << "delattr:" << " " << name << "\n" << ::tpy::check_signals;
 }
 

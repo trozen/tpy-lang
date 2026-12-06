@@ -101,12 +101,12 @@ __coro_bad bad(int32_t tag) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             if ((r.exception.has_value())) {
                 {
                     try {
                         (*r.exception).__deref__().__raise__();
-                    } catch (const ::tpy::BaseException& __exc_e) {
+                    } catch (::tpy::BaseException& __exc_e) {
                         std::cout << "exc:" << " " << __exc_e.message << "\n" << ::tpy::check_signals;
                     }
                 }

@@ -1717,15 +1717,16 @@ def _populate() -> None:
         return False
 
     def _readonly_view_elem(args: tuple):
-        # Element type for a Span/SpanIter view. Keep readonly[T] on a
-        # reference element so a write through it is caught by the
-        # readonly-mutation gate at sema, not only by C++ const; strip it on a
-        # value element, where a by-value read drops const anyway (else
+        # Element type for a Span/SpanIter view. Keep readonly[T] on an
+        # element holding a reference (a tuple with a record element
+        # included) so a write through it is caught by the readonly-mutation
+        # gate at sema, not only by C++ const; strip it where it protects
+        # nothing, where a by-value read drops const anyway (else
         # numeric/value consumers see readonly[int32] and reject).
-        from tpyc.typesys import ReadonlyType, unwrap_readonly
+        from tpyc.typesys import ReadonlyType, canonical_readonly
         elem = args[0]
-        if isinstance(elem, ReadonlyType) and unwrap_readonly(elem).is_value_type():
-            return unwrap_readonly(elem)
+        if isinstance(elem, ReadonlyType):
+            return canonical_readonly(elem)
         return elem
 
     _span_elem = _readonly_view_elem

@@ -29,7 +29,7 @@ struct State {
     explicit State(int32_t x);
 
     // def doubled(self) -> int32:
-    int32_t doubled() const;
+    int32_t doubled();
     static constexpr std::string_view __tpy_class_name__ = "__main__.State";
 };
 
@@ -45,7 +45,7 @@ inline State::State(int32_t x) : x(x) {}
 
 // def doubled(self) -> int32:
 //     return self.x * 2
-inline int32_t State::doubled() const {
+inline int32_t State::doubled() {
     return (::tpy::mul_check<int32_t>(this->x, 2));
 }
 void __tpy_init();

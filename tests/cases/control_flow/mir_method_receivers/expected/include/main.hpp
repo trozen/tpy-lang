@@ -30,7 +30,7 @@ struct Cell {
     int32_t mixed();
 
     // def inferred(self, other: Cell) -> int32:
-    int32_t inferred(Cell& other) const;
+    int32_t inferred(Cell& other);
 
     // def optional(self, other: Cell) -> int32:
     int32_t optional(Cell& other);
@@ -77,8 +77,8 @@ inline int32_t Cell::mixed() {
 //     # Readonly self must still observe mutation through a shared mutable argument.
 //     other.value = 14  # tpyc: ok
 //     return saved.value
-inline int32_t Cell::inferred(Cell& other) const {
-    const Cell& saved = (*this);
+inline int32_t Cell::inferred(Cell& other) {
+    Cell& saved = (*this);
     other.value = 14;
     return saved.value;
 }

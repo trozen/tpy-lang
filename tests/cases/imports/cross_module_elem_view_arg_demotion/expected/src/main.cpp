@@ -13,7 +13,7 @@ void bump_local(std::vector<std::string>& xs) {
 
 // def touch_local(xs: list[str]) -> int32:
 //     return len(xs)
-int32_t touch_local(const std::vector<std::string>& xs) {
+int32_t touch_local(std::vector<std::string>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -38,7 +38,7 @@ void sec_imported_write(std::vector<std::string>& xs) {
 // def sec_imported_nowrite(xs: list[str]) -> None:
 //     v = xs[0]  # tpyc: type(str)
 //     print("imported nowrite", v, touch(xs))
-void sec_imported_nowrite(const std::vector<std::string>& xs) {
+void sec_imported_nowrite(std::vector<std::string>& xs) {
     std::string v = ::tpy::__getitem__(xs, 0);
     std::cout << "imported nowrite" << " " << v << " " << ::tpyapp::viewmod::touch(xs) << "\n" << ::tpy::check_signals;
 }
@@ -48,7 +48,7 @@ void sec_imported_nowrite(const std::vector<std::string>& xs) {
 // def sec_imported_readonly(xs: list[str]) -> None:
 //     v = xs[0]  # tpyc: type(str)
 //     print("imported readonly", v, peek(xs))
-void sec_imported_readonly(const std::vector<std::string>& xs) {
+void sec_imported_readonly(std::vector<std::string>& xs) {
     std::string v = ::tpy::__getitem__(xs, 0);
     std::cout << "imported readonly" << " " << v << " " << ::tpyapp::viewmod::peek(xs) << "\n" << ::tpy::check_signals;
 }
@@ -66,7 +66,7 @@ void sec_local_write(std::vector<std::string>& xs) {
 // def sec_local_nowrite(xs: list[str]) -> None:
 //     v = xs[0]  # tpyc: type(str)
 //     print("local nowrite", v, touch_local(xs))
-void sec_local_nowrite(const std::vector<std::string>& xs) {
+void sec_local_nowrite(std::vector<std::string>& xs) {
     std::string v = ::tpy::__getitem__(xs, 0);
     std::cout << "local nowrite" << " " << v << " " << ::tpyapp::main::touch_local(xs) << "\n" << ::tpy::check_signals;
 }
@@ -74,7 +74,7 @@ void sec_local_nowrite(const std::vector<std::string>& xs) {
 // def sec_local_readonly(xs: list[str]) -> None:
 //     v = xs[0]  # tpyc: type(str)
 //     print("local readonly", v, peek_local(xs))
-void sec_local_readonly(const std::vector<std::string>& xs) {
+void sec_local_readonly(std::vector<std::string>& xs) {
     std::string v = ::tpy::__getitem__(xs, 0);
     std::cout << "local readonly" << " " << v << " " << ::tpyapp::main::peek_local(xs) << "\n" << ::tpy::check_signals;
 }
@@ -90,9 +90,9 @@ __gen_sec_gen sec_gen(std::vector<std::string>& xs) {
 //     v = xs[0]  # tpyc: type(str)
 //     ys = xs
 //     print("alias bind", v, len(ys))
-void sec_alias_bind(const std::vector<std::string>& xs) {
+void sec_alias_bind(std::vector<std::string>& xs) {
     std::string v = ::tpy::__getitem__(xs, 0);
-    const std::vector<std::string>& ys = xs;
+    std::vector<std::string>& ys = xs;
     std::cout << "alias bind" << " " << v << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
 }
 
@@ -101,7 +101,7 @@ void sec_alias_bind(const std::vector<std::string>& xs) {
 // def sec_field(o: Outer) -> None:
 //     v = o.name  # tpyc: type(str)
 //     print("field", v, peek_rec(o))
-void sec_field(const ::tpyapp::viewmod::Outer& o) {
+void sec_field(::tpyapp::viewmod::Outer& o) {
     std::string v = o.name;
     std::cout << "field" << " " << v << " " << ::tpyapp::viewmod::peek_rec(o) << "\n" << ::tpy::check_signals;
 }
@@ -157,7 +157,7 @@ void main() {
     }
     std::vector<std::string> i = {"a1", "x"};
     ::tpyapp::main::sec_alias_bind(i);
-    ::tpyapp::main::sec_field(::tpyapp::viewmod::Outer("f1"));
+    ::tpyapp::main::sec_field(::tpy::as_mut_lvalue(::tpyapp::viewmod::Outer("f1")));
 }
 
 // from viewmod import Outer, bump, touch, peek, peek_rec

@@ -16,7 +16,7 @@ void main() {
     {
         try {
             throw MyErr(&(n));
-        } catch (const MyErr& __exc_e) {
+        } catch (MyErr& __exc_e) {
             if ((__exc_e.node.has_value())) {
                 std::cout << (*__exc_e.node).v << "\n" << ::tpy::check_signals;
             }

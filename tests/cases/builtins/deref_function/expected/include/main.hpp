@@ -13,7 +13,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def deref_protocol(p: Deref[int32]) -> int32:
 template<::tpystd::tpy::Deref<int32_t> T_p>
-int32_t deref_protocol(const T_p& p);
+int32_t deref_protocol(T_p&& p);
 // def main() -> None:
 void main();
 
@@ -55,7 +55,7 @@ inline auto Box::operator*() -> decltype(__deref__()) {
 // def deref_protocol(p: Deref[int32]) -> int32:
 //     return deref(p)
 template<::tpystd::tpy::Deref<int32_t> T_p>
-int32_t deref_protocol(const T_p& p) {
+int32_t deref_protocol(T_p&& p) {
     return ::tpy::deref_check(p);
 }
 

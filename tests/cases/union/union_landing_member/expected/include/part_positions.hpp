@@ -40,7 +40,7 @@ void narrowed_reassign(std::optional<int32_t> x);
 // def narrowed_member(x: str | int32) -> None:
 void narrowed_member(const ::tpy::Union<int32_t, std::string>& x);
 // def narrowed_record_member(x: RA | int32) -> None:
-void narrowed_record_member(::tpy::Union<const RA*, const int32_t*> x);
+void narrowed_record_member(::tpy::Union<RA*, int32_t*> x);
 // def main() -> None:
 void main();
 
@@ -98,7 +98,7 @@ struct Q {
     explicit Q(const ::tpy::Union<int32_t, int64_t>& v, std::string_view tag);
 
     // def m(self, v: int32 | int64) -> None:
-    void m(const ::tpy::Union<int32_t, int64_t>& v) const;
+    void m(const ::tpy::Union<int32_t, int64_t>& v);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Q";
 };
 
@@ -205,7 +205,7 @@ inline Q::Q(const ::tpy::Union<int32_t, int64_t>& v, std::string_view tag) {
 
 // def m(self, v: int32 | int64) -> None:
 //     print("positions-method", isinstance(v, int64))
-inline void Q::m(const ::tpy::Union<int32_t, int64_t>& v) const {
+inline void Q::m(const ::tpy::Union<int32_t, int64_t>& v) {
     std::cout << "positions-method" << " " << ::tpy::print_bool(std::holds_alternative<int64_t>(v)) << "\n" << ::tpy::check_signals;
 }
 

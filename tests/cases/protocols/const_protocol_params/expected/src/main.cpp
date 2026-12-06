@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // # @dynamic protocol: non-mutated param -> const Base&
 // def print_area(s: Shape) -> None:
 //     print(s.area())
-void print_area(const Shape& s) {
+void print_area(Shape& s) {
     std::cout << s.area() << "\n" << ::tpy::check_signals;
 }
 
@@ -24,9 +24,9 @@ void main() {
     std::cout << ::tpyapp::main::get_measure(b) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::double_resize(b) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::get_measure(b) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::copy_measure(Box(5), b);
+    ::tpyapp::main::copy_measure(::tpy::as_mut_lvalue(Box(5)), b);
     std::cout << b.measure() << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::print_area(::tpy::Adapter<Shape, Rect>{Rect(3, 4)});
+    ::tpyapp::main::print_area(::tpy::as_mut_lvalue(::tpy::Adapter<Shape, Rect>{Rect(3, 4)}));
 }
 
 // main()

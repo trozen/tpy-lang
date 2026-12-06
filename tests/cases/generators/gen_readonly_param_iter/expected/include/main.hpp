@@ -33,7 +33,7 @@ struct Holder {
     // def __init__(self):
     Holder();
 
-    __coro_Holder_total total() const;
+    __coro_Holder_total total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 struct __coro_Holder_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& __self;
+    Holder& __self;
     int32_t n;
     int32_t x;
     using __for_src_0_t = decltype(((*__self.lst)));
@@ -62,7 +62,7 @@ struct __coro_Holder_total {
         S_DONE = 4,
     };
 
-    __coro_Holder_total(const Holder& __self)
+    __coro_Holder_total(Holder& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -75,7 +75,7 @@ struct __coro_Holder_total {
     }
 };
 
-inline __coro_Holder_total Holder::total() const {
+inline __coro_Holder_total Holder::total() {
     return __coro_Holder_total(*this);
 }
 

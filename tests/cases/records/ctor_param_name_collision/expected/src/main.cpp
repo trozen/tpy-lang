@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def g(v: A | B) -> Iterator[bool]:
-__gen_g g(::tpy::Union<const A*, const B*> v) {
+__gen_g g(::tpy::Union<A*, B*> v) {
     return __gen_g(v);
 }
 
@@ -22,7 +22,7 @@ __gen_g g(::tpy::Union<const A*, const B*> v) {
 void main() {
     {
         A __tmp_1 = A(1);
-        auto __src_0 = ::tpyapp::main::g(::tpy::Union<const A*, const B*>{&(__tmp_1)});
+        auto __src_0 = ::tpyapp::main::g(::tpy::Union<A*, B*>{&(__tmp_1)});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();

@@ -76,7 +76,7 @@ std::vector<::tpy::BigInt> test_return_context() {
 // def takes_list(items: list[int]) -> None:
 //     for x in items:
 //         print(x)
-void takes_list(const std::vector<::tpy::BigInt>& items) {
+void takes_list(std::vector<::tpy::BigInt>& items) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

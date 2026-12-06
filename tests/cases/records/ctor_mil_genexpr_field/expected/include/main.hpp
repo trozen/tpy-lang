@@ -18,9 +18,9 @@ struct __genexpr___init___2_frame;
 // def main() -> None:
 void main();
 // self.t = (sum(k for k in d), 1)
-__genexpr___init___1_frame __genexpr___init___1(const ::tpy::ordered_map<int32_t, int32_t>& __src);
+__genexpr___init___1_frame __genexpr___init___1(::tpy::ordered_map<int32_t, int32_t>& __src);
 // self.t = (1, (sum(k for k in d), "a"))
-__genexpr___init___2_frame __genexpr___init___2(const ::tpy::ordered_map<int32_t, int32_t>& __src);
+__genexpr___init___2_frame __genexpr___init___2(::tpy::ordered_map<int32_t, int32_t>& __src);
 
 // class H:
 struct H {
@@ -29,7 +29,7 @@ struct H {
 
     // def __init__(self, d: dict[int32, int32]) -> None:
     H() = default;
-    explicit H(const ::tpy::ordered_map<int32_t, int32_t>& d);
+    explicit H(::tpy::ordered_map<int32_t, int32_t>& d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -45,10 +45,10 @@ struct N {
 
     // def __init__(self, d: dict[int32, int32]) -> None:
     N() = default;
-    explicit N(const ::tpy::ordered_map<int32_t, int32_t>& d);
+    explicit N(::tpy::ordered_map<int32_t, int32_t>& d);
 
     // def inner(self) -> int32:
-    int32_t inner() const;
+    int32_t inner();
     static constexpr std::string_view __tpy_class_name__ = "__main__.N";
 };
 
@@ -60,7 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const N& obj) {
 // self.t = (sum(k for k in d), 1)
 struct __genexpr___init___1_frame : public ::tpy::next_iter_mixin<__genexpr___init___1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<int32_t, int32_t>& __src;
+    ::tpy::ordered_map<int32_t, int32_t>& __src;
     int32_t k;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -73,7 +73,7 @@ struct __genexpr___init___1_frame : public ::tpy::next_iter_mixin<__genexpr___in
         S_DONE = 3,
     };
 
-    __genexpr___init___1_frame(const ::tpy::ordered_map<int32_t, int32_t>& __src)
+    __genexpr___init___1_frame(::tpy::ordered_map<int32_t, int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -88,7 +88,7 @@ struct __genexpr___init___1_frame : public ::tpy::next_iter_mixin<__genexpr___in
 // self.t = (1, (sum(k for k in d), "a"))
 struct __genexpr___init___2_frame : public ::tpy::next_iter_mixin<__genexpr___init___2_frame, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<int32_t, int32_t>& __src;
+    ::tpy::ordered_map<int32_t, int32_t>& __src;
     int32_t k;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -101,7 +101,7 @@ struct __genexpr___init___2_frame : public ::tpy::next_iter_mixin<__genexpr___in
         S_DONE = 3,
     };
 
-    __genexpr___init___2_frame(const ::tpy::ordered_map<int32_t, int32_t>& __src)
+    __genexpr___init___2_frame(::tpy::ordered_map<int32_t, int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -117,18 +117,18 @@ struct __genexpr___init___2_frame : public ::tpy::next_iter_mixin<__genexpr___in
 // def __init__(self, d: dict[int32, int32]) -> None:
 //     # The genexpr reads `d`, a ctor param, from inside the init list.
 //     self.t = (sum(k for k in d), 1)
-inline H::H(const ::tpy::ordered_map<int32_t, int32_t>& d) : t(std::tuple<int32_t, int32_t>{::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr___init___1(d)), 1}) {}
+inline H::H(::tpy::ordered_map<int32_t, int32_t>& d) : t(std::tuple<int32_t, int32_t>{::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr___init___1(d)), 1}) {}
 
 // def __init__(self, d: dict[int32, int32]) -> None:
 //     # ... the same capture one tuple level deeper.
 //     self.t = (1, (sum(k for k in d), "a"))
-inline N::N(const ::tpy::ordered_map<int32_t, int32_t>& d) : t(std::tuple<int32_t, std::tuple<int32_t, std::string>>{1, std::tuple<int32_t, std::string>{::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr___init___2(d)), "a"}}) {}
+inline N::N(::tpy::ordered_map<int32_t, int32_t>& d) : t(std::tuple<int32_t, std::tuple<int32_t, std::string>>{1, std::tuple<int32_t, std::string>{::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr___init___2(d)), "a"}}) {}
 
 // def inner(self) -> int32:
 //     a, b = self.t
 //     c, s = b
 //     return c
-inline int32_t N::inner() const {
+inline int32_t N::inner() {
     int32_t a = std::get<0>(this->t);
     std::tuple<int32_t, std::string> b = std::get<1>(this->t);
     int32_t c = std::get<0>(b);

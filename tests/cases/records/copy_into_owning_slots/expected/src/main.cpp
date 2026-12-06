@@ -13,7 +13,7 @@ W mk(int32_t v) {
 // # return: the copy moves into the owned result
 // def ret(p: P) -> Own[P]:
 //     return copy(p)  # tpyc: ok
-P ret(const P& p) {
+P ret(P& p) {
     return P(p);
 }
 

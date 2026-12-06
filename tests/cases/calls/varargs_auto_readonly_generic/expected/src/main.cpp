@@ -6,9 +6,9 @@ namespace tpyapp::main {
 
 // def via_param(b: Box, c: Box) -> int32:
 //     return count_them(b, c)
-int32_t via_param(const Box& b, const Box& c) {
-    std::array<const Box*, 2> __tmp_1{&b, &c};
-    return ::tpyapp::main::count_them<Box>(::tpy::varargs<const Box>(__tmp_1));
+int32_t via_param(Box& b, Box& c) {
+    std::array<Box*, 2> __tmp_1{&b, &c};
+    return ::tpyapp::main::count_them<Box>(::tpy::varargs<Box>(__tmp_1));
 }
 
 // def main() -> None:

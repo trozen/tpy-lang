@@ -9,7 +9,7 @@ namespace tpyapp::main {
 // def or_skips_fallible(c: list[int], d: list[int]) -> int:
 //     # c[0] truthy -> d[0] (out of range) must NOT be evaluated
 //     return c[0] or d[0]
-::tpy::BigInt or_skips_fallible(const std::vector<::tpy::BigInt>& c, const std::vector<::tpy::BigInt>& d) {
+::tpy::BigInt or_skips_fallible(std::vector<::tpy::BigInt>& c, std::vector<::tpy::BigInt>& d) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
     return (__tmp_1 ? __tmp_1 : ::tpy::__getitem__(d, 0));
 }
@@ -17,7 +17,7 @@ namespace tpyapp::main {
 // def and_skips_fallible(c: list[int], d: list[int]) -> int:
 //     # c[0] falsy (0) -> d[0] (out of range) must NOT be evaluated
 //     return c[0] and d[0]
-::tpy::BigInt and_skips_fallible(const std::vector<::tpy::BigInt>& c, const std::vector<::tpy::BigInt>& d) {
+::tpy::BigInt and_skips_fallible(std::vector<::tpy::BigInt>& c, std::vector<::tpy::BigInt>& d) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
     return (__tmp_1 ? ::tpy::__getitem__(d, 0) : __tmp_1);
 }
@@ -57,7 +57,7 @@ namespace tpyapp::main {
 // def chained_or_skips_tail(c: list[int]) -> int:
 //     # first truthy operand wins; the rest (incl. out-of-range c[1]) not evaluated
 //     return c[0] or c[1] or c[1]
-::tpy::BigInt chained_or_skips_tail(const std::vector<::tpy::BigInt>& c) {
+::tpy::BigInt chained_or_skips_tail(std::vector<::tpy::BigInt>& c) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
     auto&& __tmp_2 = (__tmp_1 ? __tmp_1 : ::tpy::__getitem__(c, 1));
     return (__tmp_2 ? __tmp_2 : ::tpy::__getitem__(c, 1));
@@ -66,7 +66,7 @@ namespace tpyapp::main {
 // def chained_and_skips_tail(c: list[int]) -> int:
 //     # first falsy operand wins; the rest (incl. out-of-range c[1]) not evaluated
 //     return c[0] and c[1] and c[1]
-::tpy::BigInt chained_and_skips_tail(const std::vector<::tpy::BigInt>& c) {
+::tpy::BigInt chained_and_skips_tail(std::vector<::tpy::BigInt>& c) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
     auto&& __tmp_2 = (__tmp_1 ? ::tpy::__getitem__(c, 1) : __tmp_1);
     return (__tmp_2 ? ::tpy::__getitem__(c, 1) : __tmp_2);
@@ -86,16 +86,16 @@ namespace tpyapp::main {
 //     print(chained_or_skips_tail([3]))       # 3 (no IndexError on c[1])
 //     print(chained_and_skips_tail([0]))      # 0 (no IndexError on c[1])
 void main() {
-    std::cout << ::tpyapp::main::or_skips_fallible({5}, std::vector<::tpy::BigInt>{}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_skips_fallible({0}, std::vector<::tpy::BigInt>{}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_skips_fallible(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_skips_fallible(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{0}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{})) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> log1 = std::vector<::tpy::BigInt>{};
     std::cout << ::tpyapp::main::or_skips_side_effect(log1) << " " << ::tpy::__len__(log1) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> log2 = std::vector<::tpy::BigInt>{};
     std::cout << ::tpyapp::main::and_skips_side_effect(log2) << " " << ::tpy::__len__(log2) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> log3 = std::vector<::tpy::BigInt>{};
     std::cout << ::tpyapp::main::and_runs_rhs_when_truthy(log3) << " " << ::tpy::__len__(log3) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::chained_or_skips_tail({3}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::chained_and_skips_tail({0}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::chained_or_skips_tail(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::chained_and_skips_tail(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{0})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -43,13 +43,13 @@ struct __gen_gen_cb;
 struct __coro_co_cb;
 
 // def describe(a: Animal) -> str:
-std::string describe(const Animal& a);
+std::string describe(Animal& a);
 // def describe_ptr(a: Ptr[Animal]) -> str:
 std::string describe_ptr(Animal* a);
 // def f(b: Base) -> str:
-std::string f(const Base& b);
+std::string f(Base& b);
 // def f2(b: Base, k: int) -> str:
-std::string f2(const Base& b, const ::tpy::BigInt& k);
+std::string f2(Base& b, const ::tpy::BigInt& k);
 // def fro(b: readonly[Base]) -> str:
 std::string fro(const Base& b);
 // def call_child(g: Fn[[Child], str], c: Child) -> str:
@@ -77,7 +77,7 @@ template<typename __F0>
   requires requires(__F0& __fn, const ::tpy::BigInt& __a0) {
       { __fn(__a0) } -> std::convertible_to<std::string>;
   }
-std::string ov__Fn_int_str__Child(__F0&& g, const Child& c);
+std::string ov__Fn_int_str__Child(__F0&& g, Child& c);
 // @dispatch
 // def ovp(g: Fn[[Base], str], c: Child) -> str:
 template<typename __F0>
@@ -91,7 +91,7 @@ template<typename __F0>
   requires requires(__F0& __fn, Child& __a0) {
       { __fn(__a0) } -> std::convertible_to<std::string>;
   }
-std::string ovp__Fn_Child_str__Child(__F0&& g, const Child& c);
+std::string ovp__Fn_Child_str__Child(__F0&& g, Child& c);
 // def ap[T](g: Fn[[T], str], x: T) -> str:
 template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
@@ -138,7 +138,7 @@ struct Animal {
     explicit Animal(std::string_view name);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -170,9 +170,9 @@ struct Namer {
     Namer() = default;
 
     // def __call__(self, b: Base) -> str:
-    std::string __call__(const Base& b) const;
+    std::string __call__(Base& b);
 
-    std::string operator()(const Base& b) const;
+    std::string operator()(Base& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Namer";
 };
 
@@ -188,14 +188,14 @@ struct Holder {
 
     // def __init__(self, g: Callable[[Child], str]) -> None:
     Holder() = default;
-    explicit Holder(std::function<std::string(Child&)> g);
+    explicit Holder(const std::function<std::string(Child&)>& g);
 
     // def run(self, g: Fn[[Child], str], c: Child) -> str:
     template<typename __F0>
       requires requires(__F0& __fn, Child& __a0) {
           { __fn(__a0) } -> std::convertible_to<std::string>;
       }
-    std::string run(__F0&& g, Child& c) const;
+    std::string run(__F0&& g, Child& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -214,7 +214,7 @@ struct Dog : Animal {
     explicit Dog(std::string_view name, std::string_view breed);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -328,7 +328,7 @@ inline Animal::Animal(std::string_view name) : name(name) {}
 
 // def speak(self) -> str:
 //     return "..."
-inline std::string Animal::speak() const {
+inline std::string Animal::speak() {
     return "...";
 }
 
@@ -346,17 +346,17 @@ inline std::string Base::name() const {
 
 // def __call__(self, b: Base) -> str:
 //     return b.name()
-inline std::string Namer::__call__(const Base& b) const {
+inline std::string Namer::__call__(Base& b) {
     return b.name();
 }
 
-inline std::string Namer::operator()(const Base& b) const {
+inline std::string Namer::operator()(Base& b) {
     return __call__(b);
 }
 
 // def __init__(self, g: Callable[[Child], str]) -> None:
 //     self.g = g
-inline Holder::Holder(std::function<std::string(Child&)> g) : g(g) {}
+inline Holder::Holder(const std::function<std::string(Child&)>& g) : g(g) {}
 
 // def __init__(self, name: str, breed: str) -> None:
 //     super().__init__(name)
@@ -367,7 +367,7 @@ inline Dog::Dog(std::string_view name, std::string_view breed)
 
 // def speak(self) -> str:
 //     return "Woof!"
-inline std::string Dog::speak() const {
+inline std::string Dog::speak() {
     return "Woof!";
 }
 
@@ -398,7 +398,7 @@ template<typename __F0>
   requires requires(__F0& __fn, Child& __a0) {
       { __fn(__a0) } -> std::convertible_to<std::string>;
   }
-inline std::string Holder::run(__F0&& g, Child& c) const {
+inline std::string Holder::run(__F0&& g, Child& c) {
     return g(c);
 }
 
@@ -428,7 +428,7 @@ template<typename __F0>
   requires requires(__F0& __fn, const ::tpy::BigInt& __a0) {
       { __fn(__a0) } -> std::convertible_to<std::string>;
   }
-std::string ov__Fn_int_str__Child(__F0&& g, const Child& c) {
+std::string ov__Fn_int_str__Child(__F0&& g, Child& c) {
     return "int";
 }
 // @dispatch
@@ -448,7 +448,7 @@ template<typename __F0>
   requires requires(__F0& __fn, Child& __a0) {
       { __fn(__a0) } -> std::convertible_to<std::string>;
   }
-std::string ovp__Fn_Child_str__Child(__F0&& g, const Child& c) {
+std::string ovp__Fn_Child_str__Child(__F0&& g, Child& c) {
     return "child";
 }
 // def ap[T](g: Fn[[T], str], x: T) -> str:

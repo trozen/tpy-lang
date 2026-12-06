@@ -126,7 +126,7 @@ void write_basic() {
     ::tpystd::csv::DictWriter<::tpystd::io::StringIO> w = ::tpystd::csv::DictWriter<::tpystd::io::StringIO>(out, std::vector<std::string>{"name", "age"}, "", ",", "\"", true, "\r\n");
     w.writeheader();
     w.writerow(::tpy::ordered_map<std::string, std::string>({{"name", "Alice"}, {"age", "30"}}));
-    w.writerows({::tpy::ordered_map<std::string, std::string>({{"name", "Bob"}, {"age", "25"}}), ::tpy::ordered_map<std::string, std::string>({{"name", "Cy"}, {"age", "40"}})});
+    w.writerows(::tpy::as_mut_lvalue(std::vector<::tpy::ordered_map<std::string, std::string>>{::tpy::ordered_map<std::string, std::string>({{"name", "Bob"}, {"age", "25"}}), ::tpy::ordered_map<std::string, std::string>({{"name", "Cy"}, {"age", "40"}})}));
     std::cout << std::string(::tpy::repr_of(out.getvalue())) << "\n" << ::tpy::check_signals;
 }
 

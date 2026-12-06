@@ -37,7 +37,7 @@ template<typename T> struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_copied(xs: list[int32]) -> int32:
-int32_t sum_copied(const std::vector<int32_t>& xs);
+int32_t sum_copied(std::vector<int32_t>& xs);
 // def consume() -> int32:
 int32_t consume();
 // def main() -> None:
@@ -51,13 +51,13 @@ struct Holder {
 
     // def __init__(self, value: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> value);
+    explicit Holder(::tpy::param_val_or_ref_t<T> value);
 
     // def dup(self) -> T:
-    ::tpy::val_or_ref_t<T> dup() const;
+    ::tpy::val_or_ref_t<T> dup();
 
     // def dup_via_module(self) -> T:
-    ::tpy::val_or_ref_t<T> dup_via_module() const;
+    ::tpy::val_or_ref_t<T> dup_via_module();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -71,12 +71,12 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def dup(self) -> T:
 //     return copy(self.value)  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::dup() const {
+inline ::tpy::val_or_ref_t<T> Holder<T>::dup() {
     ::tpy::fresh_return<T>();
     return ::tpy::storage_t<T>(this->value);
 }
@@ -84,7 +84,7 @@ inline ::tpy::val_or_ref_t<T> Holder<T>::dup() const {
 // def dup_via_module(self) -> T:
 //     return t.copy(self.value)  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::dup_via_module() const {
+inline ::tpy::val_or_ref_t<T> Holder<T>::dup_via_module() {
     ::tpy::fresh_return<T>();
     return ::tpy::storage_t<T>(this->value);
 }

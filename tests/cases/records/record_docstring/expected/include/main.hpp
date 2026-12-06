@@ -26,7 +26,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def magnitude_sq(self) -> int32:
-    int32_t magnitude_sq() const;
+    int32_t magnitude_sq();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -48,7 +48,7 @@ inline Point::Point(int32_t x, int32_t y)
 // def magnitude_sq(self) -> int32:
 //     """Return the squared magnitude."""
 //     return self.x * self.x + self.y * self.y
-inline int32_t Point::magnitude_sq() const {
+inline int32_t Point::magnitude_sq() {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(this->x, this->x)), (::tpy::mul_check<int32_t>(this->y, this->y))));
 }
 void __tpy_init();

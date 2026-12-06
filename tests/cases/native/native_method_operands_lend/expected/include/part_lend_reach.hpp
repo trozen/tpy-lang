@@ -23,7 +23,7 @@ template<typename T>
 std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> n);
 // def base_of[T](h: Holder[T]) -> Base:
 template<typename T>
-::tpyapp::fixtures::Base& base_of(Holder<::tpy::class_arg_t<T>>& h);
+::tpyapp::fixtures::Base& base_of(Holder<T>& h);
 // def opt_first[T](a: T, b: T) -> T | None:
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> opt_first(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
@@ -78,7 +78,7 @@ struct Text {
     explicit Text(std::string_view s);
 
     // def view(self) -> StrView:
-    std::string_view view() const;
+    std::string_view view();
     static constexpr std::string_view __tpy_class_name__ = "part_lend_reach.Text";
 };
 
@@ -119,7 +119,7 @@ inline Text::Text(std::string_view s) : s(s) {}
 
 // def view(self) -> StrView:
 //     return self.s[1:]
-inline std::string_view Text::view() const {
+inline std::string_view Text::view() {
     return ::tpy::str_slice(this->s, ::tpy::BasicSlice{1, std::nullopt});
 }
 
@@ -171,7 +171,7 @@ std::tuple<::tpy::val_or_ptr_t<T>, int32_t> pair(::tpy::param_val_or_ref_t<T> n)
 // def base_of[T](h: Holder[T]) -> Base:
 //     return h.c  # tpyc: warning(/upcast narrows 'Child' to 'Base'/)
 template<typename T>
-::tpyapp::fixtures::Base& base_of(Holder<::tpy::class_arg_t<T>>& h) {
+::tpyapp::fixtures::Base& base_of(Holder<T>& h) {
     return h.c;
 }
 // def opt_first[T](a: T, b: T) -> T | None:

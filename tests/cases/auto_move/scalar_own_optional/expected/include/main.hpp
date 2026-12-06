@@ -19,7 +19,7 @@ std::optional<P> make(int32_t v);
 // def passthrough(x: Own[P | None]) -> Own[P | None]:
 std::optional<P> passthrough(std::optional<P>&& x);
 // def borrow(p: P | None) -> int32:
-int32_t borrow(const P* p);
+int32_t borrow(P* p);
 // def forward_borrow(x: Own[P | None]) -> int32:
 int32_t forward_borrow(std::optional<P>&& x);
 // def reassign_pointer(x: Own[P | None]) -> int32:

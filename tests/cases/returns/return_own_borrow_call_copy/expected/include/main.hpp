@@ -25,7 +25,7 @@ Payload take_record(Holder& h);
 // def take_record_free(h: Holder) -> Own[Payload]:
 Payload take_record_free(Holder& h);
 // def take_record_field(h: Holder) -> Own[Payload]:
-Payload take_record_field(const Holder& h);
+Payload take_record_field(Holder& h);
 // def take_record_ifexpr(h: Holder, pick: bool) -> Own[Payload]:
 Payload take_record_ifexpr(Holder& h, bool pick);
 // def main() -> None:

@@ -128,7 +128,7 @@ struct Box {
     Box();
 
     // def tag(self) -> StrView:
-    std::string_view tag() const;
+    std::string_view tag();
     static constexpr std::string_view __tpy_class_name__ = "part_ctor.Box";
 };
 
@@ -175,7 +175,7 @@ struct D : Base {
 
     // def __init__(self, b: Box) -> None:
     D() = default;
-    explicit D(const Box& b);
+    explicit D(Box& b);
     static constexpr std::string_view __tpy_class_name__ = "part_ctor.D";
 };
 
@@ -196,7 +196,7 @@ inline Pin::Pin(int32_t k) {
 // def __init__(self) -> None:
 //     # member-init: the field is built once, from the fresh argument
 //     self.p = Pin(total(mk()))  # tpyc: ok
-inline H::H() : p(Pin(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()))) {}
+inline H::H() : p(Pin(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())))) {}
 
 // def __init__(self) -> None:
 //     # member-init, written parameter: still one construction
@@ -212,7 +212,7 @@ inline NoDefault::NoDefault(int32_t k) : k(k) {}
 //     # a no-default member after it: still initialized in the list
 //     self.b = NoDefault(bump(P(self.a.k)))  # tpyc: ok
 inline After::After()
-    : a(NoDefault(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()))),
+    : a(NoDefault(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())))),
       b(NoDefault(::tpyapp::fixtures::bump(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(this->a.k))))) {}
 
 // def __init__(self) -> None:
@@ -221,7 +221,7 @@ inline Box::Box() : name((::tpy::str_concat("box-", std::string(::tpy::__str__(:
 
 // def tag(self) -> StrView:
 //     return self.name
-inline std::string_view Box::tag() const {
+inline std::string_view Box::tag() {
     return this->name;
 }
 
@@ -238,7 +238,7 @@ inline Base::Base(std::string_view v)
 //     self.n = total([4, 4]) + grow(mk())  # tpyc: ok
 inline Body::Body() {
     std::cout << "ctor body" << "\n" << ::tpy::check_signals;
-    this->n = (::tpy::add_check<int32_t>(::tpyapp::fixtures::total({4, 4}), ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk()))));
+    this->n = (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 4})), ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk()))));
 }
 
 // def __init__(self, b: Box) -> None:
@@ -247,7 +247,7 @@ inline Body::Body() {
 //     # with the initializer)
 //     super().__init__(label(b))  # tpyc: ok
 //     print("ctor base", self.n)
-inline D::D(const Box& b) : Base(::tpyapp::part_ctor::label(b)) {
+inline D::D(Box& b) : Base(::tpyapp::part_ctor::label(b)) {
     std::cout << "ctor base" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 // def label(s: Named) -> StrView:

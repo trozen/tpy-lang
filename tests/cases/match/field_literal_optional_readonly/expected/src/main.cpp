@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             return "bye" if v is not None else "unreachable"
 //         case _:
 //             return "other"
-std::string describe(const R& r) {
+std::string describe(R& r) {
     auto& __match_subject_1 = r;
     if (__match_subject_1.inner == "hi") {
         return "hi";
@@ -41,7 +41,7 @@ void main() {
     R b = R();
     b.inner = "bye";
     std::cout << ::tpyapp::main::describe(b) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(R()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(R())) << "\n" << ::tpy::check_signals;
 }
 
 // main()

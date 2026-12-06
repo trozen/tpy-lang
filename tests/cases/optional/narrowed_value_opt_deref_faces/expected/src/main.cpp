@@ -49,7 +49,7 @@ int32_t aug_param(std::optional<int32_t> p) {
 //         if val is not None:
 //             total += val
 //     return total
-int32_t aug_loopvar(const ::tpy::ordered_map<std::string, std::optional<int32_t>>& d) {
+int32_t aug_loopvar(::tpy::ordered_map<std::string, std::optional<int32_t>>& d) {
     int32_t total = 0;
     auto __obj_0 = ::tpy::dict_values(d);
     auto __beg_0 = __obj_0.begin();

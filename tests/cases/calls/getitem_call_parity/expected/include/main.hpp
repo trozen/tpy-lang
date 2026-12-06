@@ -31,7 +31,7 @@ struct __coro_borrow_item;
 struct __coro_await_write;
 
 // def capture_read(c: Bag) -> int32:
-int32_t capture_read(const Bag& c);
+int32_t capture_read(Bag& c);
 // def capture_nested(s: Shelf) -> None:
 void capture_nested(Shelf& s);
 // def capture_union(s: Shelf) -> None:
@@ -40,13 +40,13 @@ void capture_union(Shelf& s);
 void capture_then_clear(::tpy::ordered_map<std::string, Item>& d, Item& fallback);
 // def pair_count[T](p: Pair[T]) -> int32:
 template<typename T>
-int32_t pair_count(Pair<::tpy::class_arg_t<T>>& p);
+int32_t pair_count(Pair<T>& p);
 // def gen(c: Bag) -> Iterator[int32]:
 __gen_gen gen(Bag& c);
 // async def agen(c: Bag) -> int32:
 __coro_agen agen(Bag& c);
 // def gen_match(c: Bag) -> Iterator[str]:
-__gen_gen_match gen_match(const Bag& c);
+__gen_gen_match gen_match(Bag& c);
 // async def agen_match(c: Bag) -> str:
 __coro_agen_match agen_match(Bag& c);
 // def capture(c: Bag) -> None:
@@ -70,9 +70,9 @@ void capture_dangle(Bag& c);
 // def plain_getter(c: Bag, f: bool) -> None:
 void plain_getter(Bag& c, bool f);
 // def classify(c: Bag, i: int32) -> str:
-std::string classify(const Bag& c, int32_t i);
+std::string classify(Bag& c, int32_t i);
 // def classify_sub(c: Bag, i: int32) -> str:
-std::string classify_sub(const Bag& c, int32_t i);
+std::string classify_sub(Bag& c, int32_t i);
 // def pick(c: Bag, f: bool) -> None:
 void pick(Bag& c, bool f);
 // def main() -> None:
@@ -112,10 +112,10 @@ struct Bag {
     Item& get(int32_t i);
 
     // def classify(self, i: int32) -> str:
-    std::string classify(int32_t i) const;
+    std::string classify(int32_t i);
 
     // def classify_sub(self, i: int32) -> str:
-    std::string classify_sub(int32_t i) const;
+    std::string classify_sub(int32_t i);
 
     // def pick(self, f: bool) -> None:
     void pick(bool f);
@@ -417,7 +417,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def gen_match(c: Bag) -> Iterator[str]:
 struct __gen_gen_match : public ::tpy::next_iter_mixin<__gen_gen_match, std::string> {
     ::tpy::frame_state __state;
-    const Bag& c;
+    Bag& c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -427,7 +427,7 @@ struct __gen_gen_match : public ::tpy::next_iter_mixin<__gen_gen_match, std::str
         S_DONE = 4,
     };
 
-    __gen_gen_match(const Bag& c)
+    __gen_gen_match(Bag& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -473,7 +473,7 @@ inline Item& Bag::get(int32_t i) {
 //             return "ten"
 //         case _:
 //             return "other"
-inline std::string Bag::classify(int32_t i) const {
+inline std::string Bag::classify(int32_t i) {
     auto& __match_subject_1 = this->__getitem__(i).n;
     switch (__match_subject_1) {
     case 10: {
@@ -492,7 +492,7 @@ inline std::string Bag::classify(int32_t i) const {
 //             return "ten"
 //         case _:
 //             return "other"
-inline std::string Bag::classify_sub(int32_t i) const {
+inline std::string Bag::classify_sub(int32_t i) {
     auto& __match_subject_1 = (*this)[i].n;
     switch (__match_subject_1) {
     case 10: {
@@ -663,7 +663,7 @@ inline std::tuple<::tpy::val_or_ptr_t<T>, int32_t> Pair<T>::pair() {
 //     t = p.pair()  # tpyc: ok
 //     return t[1]
 template<typename T>
-int32_t pair_count(Pair<::tpy::class_arg_t<T>>& p) {
+int32_t pair_count(Pair<T>& p) {
     auto t = p.pair();
     return std::get<1>(t);
 }

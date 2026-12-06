@@ -40,7 +40,7 @@ struct H {
 
     // @error_return(E)
     // def poke(self) -> int32:
-    std::expected<int32_t, E> poke() const;
+    std::expected<int32_t, E> poke();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -63,7 +63,7 @@ inline std::vector<int32_t>& H::view() {
 // @error_return(E)
 // def poke(self) -> int32:
 //     return 1
-inline std::expected<int32_t, E> H::poke() const {
+inline std::expected<int32_t, E> H::poke() {
     return 1;
 }
 void __tpy_init();

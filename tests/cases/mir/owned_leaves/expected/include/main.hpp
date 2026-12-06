@@ -102,13 +102,13 @@ void print_call(std::string_view s);
 // def bytes_literal() -> bytes:  # tpyc: mir(covered) mir_summary(known)
 ::tpy::Bytes bytes_literal();
 // def take_point(p: Point) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t take_point(const Point& p);
+int32_t take_point(Point& p);
 // def rvalue_temp() -> int32:  # tpyc: mir(covered)
 int32_t rvalue_temp();
 // def lent_big(p: BigP) -> int:
-::tpy::BigInt lent_big(const BigP& p);
+::tpy::BigInt lent_big(BigP& p);
 // def take_big(p: BigP) -> bool:
-bool take_big(const BigP& p);
+bool take_big(BigP& p);
 // def lent_temp_return() -> int:  # tpyc: mir(covered)
 ::tpy::BigInt lent_temp_return();
 // def lent_temp_bind() -> int:  # tpyc: mir(covered)
@@ -124,7 +124,7 @@ bool lent_temp_select(bool c);
 // def made(t: str) -> str:
 std::string made(std::string_view t);
 // def view_len(v: ViewP) -> int32:
-int32_t view_len(const ViewP& v);
+int32_t view_len(ViewP& v);
 // def lent_view_temp(t: str) -> int32:  # tpyc: mir(covered)
 int32_t lent_view_temp(std::string_view t);
 // def make(k: int32) -> Own[Gauge]:
@@ -140,7 +140,7 @@ void conditional_hoist();
 // def view_local(s: str) -> int32:  # tpyc: mir(covered)
 int32_t view_local(std::string_view s);
 // def str_field(r: Rec) -> bool:  # tpyc: mir(covered)
-bool str_field(const Rec& r);
+bool str_field(Rec& r);
 // def str_field_write(r: Rec, s: str) -> None:  # tpyc: mir(covered)
 void str_field_write(Rec& r, std::string_view s);
 // def global_write() -> None:  # tpyc: mir(uncovered /^owned-leaf global write$/)
@@ -148,7 +148,7 @@ void global_write();
 // def view_return(s: str) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 std::string_view view_return(std::string_view s);
 // def buffer(b: bytearray) -> int32:  # tpyc: mir(uncovered /^unsupported parameter type$/)
-int32_t buffer(const ::tpy::ByteArray& b);
+int32_t buffer(::tpy::ByteArray& b);
 // def global_copy() -> int32:  # tpyc: mir(uncovered /^unsupported owned-leaf expression$/)
 int32_t global_copy();
 // def view_caller(s: str) -> int32:  # tpyc: mir(covered)
@@ -178,7 +178,7 @@ struct Rec {
     explicit Rec(std::string_view name, int32_t count);
 
     // def positive_x(self, s: str) -> bool:  # tpyc: mir(covered)
-    bool positive_x(std::string_view s) const;
+    bool positive_x(std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rec";
 };
 
@@ -297,7 +297,7 @@ inline Rec::Rec(std::string_view name, int32_t count)
 // # method: an int32 field read and a borrowed str parameter
 // def positive_x(self, s: str) -> bool:  # tpyc: mir(covered)
 //     return self.count > 0 and s == "x"
-inline bool Rec::positive_x(std::string_view s) const {
+inline bool Rec::positive_x(std::string_view s) {
     return ((this->count > 0) && (s == "x"));
 }
 

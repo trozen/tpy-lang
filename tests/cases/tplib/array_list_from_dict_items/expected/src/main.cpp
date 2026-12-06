@@ -21,7 +21,7 @@ void main() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& pair = ::tpy::unwrap_ref(*__r_1);
+        auto&& pair = ::tpy::unwrap_ref(*__r_1);
         std::cout << ::tpy::TuplePrinter(pair) << "\n" << ::tpy::check_signals;
     }
     std::vector<int32_t> src = {10, 20, 30};

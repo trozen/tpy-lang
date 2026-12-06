@@ -23,9 +23,9 @@ struct Counter {
 
     void incr(int64_t by);
 
-    int64_t get() const;
+    int64_t get();
 
-    std::string echo(std::string_view s) const;
+    std::string echo(std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -43,11 +43,11 @@ inline void Counter::incr(int64_t by) {
     this->value = ::tpy::add_check<int64_t>(this->value, by);
 }
 
-inline int64_t Counter::get() const {
+inline int64_t Counter::get() {
     return this->value;
 }
 
-inline std::string Counter::echo(std::string_view s) const {
+inline std::string Counter::echo(std::string_view s) {
     return std::string(s);
 }
 void __tpy_init();

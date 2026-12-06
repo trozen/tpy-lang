@@ -95,7 +95,7 @@ void handler_loop_else(bool c) {
 
 
 // def gen(xs: list[int]) -> Iterator[int]:
-__gen_gen gen(const std::vector<::tpy::BigInt>& xs) {
+__gen_gen gen(std::vector<::tpy::BigInt>& xs) {
     return __gen_gen(xs);
 }
 
@@ -248,7 +248,7 @@ void retry() {
 //         finally:
 //             print("loop_capture_finally fin", i)
 //         print("loop_capture_finally last", last)  # tpyc: ok
-void loop_capture_finally(const std::vector<::tpy::BigInt>& xs) {
+void loop_capture_finally(std::vector<::tpy::BigInt>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -444,7 +444,7 @@ void main() {
         }
     }
     ::tpyapp::part_positions::retry();
-    ::tpyapp::part_positions::loop_capture_finally({1, 2, 3});
+    ::tpyapp::part_positions::loop_capture_finally(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3}));
     ::tpyapp::part_positions::in_match(::tpy::BigInt(0), true);
     ::tpyapp::part_positions::in_match(::tpy::BigInt(0), false);
     ::tpyapp::part_positions::in_match(::tpy::BigInt(1), false);

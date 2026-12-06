@@ -1073,8 +1073,8 @@ class THIRResumableFrame:
     # Per parameter, aligned with `params`: how the frame holds it across
     # suspensions.
     captures: 'tuple[FrameCaptureKind, ...]'
-    # The parameters whose capture the frame const-qualifies: `readonly[T]`
-    # or the inferred const-borrow verdict.
+    # The parameters whose capture the frame const-qualifies: the declared
+    # const-borrow verdict (`readonly[T]`, a whole-readonly callable).
     const_params: frozenset[str]
     # A method frame's `self`: the owning record (a generic record's with
     # its type parameters) at the body's access, read-only for a

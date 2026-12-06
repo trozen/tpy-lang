@@ -35,9 +35,9 @@ std::expected<::tpyapp::fixtures::P, E> er_p(int32_t n);
 // def one() -> int32:
 int32_t one();
 // def sum_pins(*ps: Pin) -> int32:
-int32_t sum_pins(::tpy::varargs<const Pin> ps);
+int32_t sum_pins(::tpy::varargs<Pin> ps);
 // def count(*bs: bool) -> int32:
-int32_t count(::tpy::varargs<const bool> bs);
+int32_t count(::tpy::varargs<bool> bs);
 // @error_return(E)
 // def run(k: int32, flag: bool, n: int32) -> int32:
 std::expected<int32_t, E> run(int32_t k, bool flag, int32_t n);

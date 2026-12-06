@@ -41,7 +41,7 @@ struct Material {
 
     // def __init__(self, color: V3, emission: V3 | None = None) -> None:
     Material() = default;
-    explicit Material(const V3& color, const V3* emission = nullptr);
+    explicit Material(V3& color, V3* emission = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Material";
 };
 
@@ -57,7 +57,7 @@ struct Layer {
 
     // def __init__(self, given: V3, use_given: bool) -> None:
     Layer() = default;
-    explicit Layer(const V3& given, bool use_given);
+    explicit Layer(V3& given, bool use_given);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Layer";
 };
 
@@ -75,13 +75,13 @@ inline V3::V3(double x_) : x(x_) {}
 //     self.color = copy(color)
 //     # The subject: a ctor rvalue arm beside a narrowed-Optional NAME arm.
 //     self.emission = V3(0.0) if emission is None else emission  # tpyc: warning(/copies .* into field/)
-inline Material::Material(const V3& color, const V3* emission)
+inline Material::Material(V3& color, V3* emission)
     : color(color),
       emission((((emission == nullptr)) ? (V3(0.0)) : ((*emission)))) {}
 
 // def __init__(self, given: V3, use_given: bool) -> None:
 //     # The same shape with a plain (never-Optional) name arm.
 //     self.base = given if use_given else V3(9.0)  # tpyc: warning(/copies .* into field/)
-inline Layer::Layer(const V3& given, bool use_given) : base(((use_given) ? (given) : (V3(9.0)))) {}
+inline Layer::Layer(V3& given, bool use_given) : base(((use_given) ? (given) : (V3(9.0)))) {}
 void __tpy_init();
 } // namespace tpyapp::main

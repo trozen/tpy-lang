@@ -30,7 +30,7 @@ __coro_inner inner(int32_t n);
 // async def outer(n: int32) -> int32:     # tpyc: frame_send(yes)
 __coro_outer outer(int32_t n);
 // async def borrowing(xs: list[int32]) -> int32:  # tpyc: frame_send(no)
-__coro_borrowing borrowing(const std::vector<int32_t>& xs);
+__coro_borrowing borrowing(std::vector<int32_t>& xs);
 // async def chained(n: int32) -> int32:   # tpyc: frame_send(no)
 __coro_chained chained(int32_t n);
 // def gen_while(n: int32) -> Iterator[int32]:     # tpyc: frame_send(yes)
@@ -42,7 +42,7 @@ __gen_gen_str gen_str(std::string_view s);
 // def gen_own(xs: Own[list[int32]]) -> Iterator[int32]:  # tpyc: frame_send(yes)
 __gen_gen_own gen_own(std::vector<int32_t> xs);
 // async def tup_ref(pair: tuple[Counter, Counter]) -> int32:  # tpyc: frame_send(no)
-__coro_tup_ref tup_ref(std::tuple<const Counter*, const Counter*> pair);
+__coro_tup_ref tup_ref(std::tuple<Counter*, Counter*> pair);
 // async def tup_val(pair: tuple[int32, int32]) -> int32:      # tpyc: frame_send(yes)
 __coro_tup_val tup_val(std::tuple<int32_t, int32_t> pair);
 // def main() -> None:
@@ -57,7 +57,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(int32_t n);
 
-    __coro_Counter_bump bump() const;
+    __coro_Counter_bump bump();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -70,14 +70,14 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 struct __coro_Counter_bump {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Counter& __self;
+    Counter& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Counter_bump(const Counter& __self)
+    __coro_Counter_bump(Counter& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -90,7 +90,7 @@ struct __coro_Counter_bump {
     }
 };
 
-inline __coro_Counter_bump Counter::bump() const {
+inline __coro_Counter_bump Counter::bump() {
     return __coro_Counter_bump(*this);
 }
 
@@ -149,14 +149,14 @@ struct __coro_outer {
 struct __coro_borrowing {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_borrowing(const std::vector<int32_t>& xs)
+    __coro_borrowing(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -200,14 +200,14 @@ struct __coro_chained {
 struct __coro_tup_ref {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::tuple<const Counter*, const Counter*> pair;
+    std::tuple<Counter*, Counter*> pair;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_tup_ref(std::tuple<const Counter*, const Counter*> pair_)
+    __coro_tup_ref(std::tuple<Counter*, Counter*> pair_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           pair(pair_) {}

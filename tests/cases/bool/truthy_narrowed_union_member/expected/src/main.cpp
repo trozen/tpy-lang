@@ -11,15 +11,15 @@ namespace tpyapp::main {
 //             return "flag-true"
 //         return "flag-false"
 //     return "plain"
-std::string bool_member(::tpy::Union<const Flag*, const Plain*> x) {
-    if (std::holds_alternative<const Flag*>(x)) {
-        auto& __x = *std::get<const Flag*>(x);
+std::string bool_member(::tpy::Union<Flag*, Plain*> x) {
+    if (std::holds_alternative<Flag*>(x)) {
+        auto& __x = *std::get<Flag*>(x);
         if (__x.__bool__()) {
             return "flag-true";
         }
         return "flag-false";
     }
-    auto& __x = *std::get<const Plain*>(x);
+    auto& __x = *std::get<Plain*>(x);
     return "plain";
 }
 
@@ -30,15 +30,15 @@ std::string bool_member(::tpy::Union<const Flag*, const Plain*> x) {
 //             return "bag-nonempty"
 //         return "bag-empty"
 //     return "plain"
-std::string len_member(::tpy::Union<const Bag*, const Plain*> x) {
-    if (std::holds_alternative<const Bag*>(x)) {
-        auto& __x = *std::get<const Bag*>(x);
+std::string len_member(::tpy::Union<Bag*, Plain*> x) {
+    if (std::holds_alternative<Bag*>(x)) {
+        auto& __x = *std::get<Bag*>(x);
         if (::tpy::len_truth(__x.__len__())) {
             return "bag-nonempty";
         }
         return "bag-empty";
     }
-    auto& __x = *std::get<const Plain*>(x);
+    auto& __x = *std::get<Plain*>(x);
     return "plain";
 }
 
@@ -71,10 +71,10 @@ int32_t drain(::tpy::Union<Bag*, Plain*> x) {
 //     print("method", Reader("r").check(Flag(True)),
 //           Reader("r").check(Flag(False)))
 void main() {
-    std::cout << "bool" << " " << ::tpyapp::main::bool_member(::tpy::Union<const Flag*, const Plain*>{&(::tpy::as_mut_lvalue(Flag(true)))}) << " " << ::tpyapp::main::bool_member(::tpy::Union<const Flag*, const Plain*>{&(::tpy::as_mut_lvalue(Flag(false)))}) << " " << ::tpyapp::main::bool_member(::tpy::Union<const Flag*, const Plain*>{&(::tpy::as_mut_lvalue(Plain("p")))}) << "\n" << ::tpy::check_signals;
-    std::cout << "len" << " " << ::tpyapp::main::len_member(::tpy::Union<const Bag*, const Plain*>{&(::tpy::as_mut_lvalue(Bag(2)))}) << " " << ::tpyapp::main::len_member(::tpy::Union<const Bag*, const Plain*>{&(::tpy::as_mut_lvalue(Bag(0)))}) << " " << ::tpyapp::main::len_member(::tpy::Union<const Bag*, const Plain*>{&(::tpy::as_mut_lvalue(Plain("p")))}) << "\n" << ::tpy::check_signals;
+    std::cout << "bool" << " " << ::tpyapp::main::bool_member(::tpy::Union<Flag*, Plain*>{&(::tpy::as_mut_lvalue(Flag(true)))}) << " " << ::tpyapp::main::bool_member(::tpy::Union<Flag*, Plain*>{&(::tpy::as_mut_lvalue(Flag(false)))}) << " " << ::tpyapp::main::bool_member(::tpy::Union<Flag*, Plain*>{&(::tpy::as_mut_lvalue(Plain("p")))}) << "\n" << ::tpy::check_signals;
+    std::cout << "len" << " " << ::tpyapp::main::len_member(::tpy::Union<Bag*, Plain*>{&(::tpy::as_mut_lvalue(Bag(2)))}) << " " << ::tpyapp::main::len_member(::tpy::Union<Bag*, Plain*>{&(::tpy::as_mut_lvalue(Bag(0)))}) << " " << ::tpyapp::main::len_member(::tpy::Union<Bag*, Plain*>{&(::tpy::as_mut_lvalue(Plain("p")))}) << "\n" << ::tpy::check_signals;
     std::cout << "while" << " " << ::tpyapp::main::drain(::tpy::Union<Bag*, Plain*>{&(::tpy::as_mut_lvalue(Bag(3)))}) << " " << ::tpyapp::main::drain(::tpy::Union<Bag*, Plain*>{&(::tpy::as_mut_lvalue(Plain("p")))}) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << Reader("r").check(::tpy::Union<const Flag*, const Plain*>{&(::tpy::as_mut_lvalue(Flag(true)))}) << " " << Reader("r").check(::tpy::Union<const Flag*, const Plain*>{&(::tpy::as_mut_lvalue(Flag(false)))}) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << Reader("r").check(::tpy::Union<Flag*, Plain*>{&(::tpy::as_mut_lvalue(Flag(true)))}) << " " << Reader("r").check(::tpy::Union<Flag*, Plain*>{&(::tpy::as_mut_lvalue(Flag(false)))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

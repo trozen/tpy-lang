@@ -1,0 +1,1 @@
+main.py:17: error: in function 'own_param': a pointer taken from an element of 'p', or an iterator over it, still refers to the object that element was bound to, so the object the rebind of 'p' creates needs storage of its own, which is not yet supported here; bind the new value to a name of its own

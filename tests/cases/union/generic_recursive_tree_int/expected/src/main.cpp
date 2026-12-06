@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             return total
 //         case int() as v:
 //             return v
-int32_t sum_leaves(const Tree<::tpy::BigInt>& t) {
+int32_t sum_leaves(Tree<::tpy::BigInt>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -23,7 +23,7 @@ int32_t sum_leaves(const Tree<::tpy::BigInt>& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& child = *__beg_0;
+            auto&& child = *__beg_0;
             total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::sum_leaves(child));
         }
         return total;

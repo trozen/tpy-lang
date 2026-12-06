@@ -26,7 +26,7 @@ struct Stats {
     explicit Stats(std::optional<::tpy::BigInt> total, std::optional<::tpy::BigInt> label);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stats";
 };
 
@@ -50,7 +50,7 @@ inline Stats::Stats(std::optional<::tpy::BigInt> total, std::optional<::tpy::Big
 //         print(self.total)
 //     if self.label is not None:
 //         print(self.label, self.total)
-inline void Stats::show() const {
+inline void Stats::show() {
     if ((!this->total.has_value())) {
         std::cout << "no total" << "\n" << ::tpy::check_signals;
     } else {

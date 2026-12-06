@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def guarded(xs: list[int]) -> Iterator[int]:
-__gen_guarded guarded(const std::vector<::tpy::BigInt>& xs) {
+__gen_guarded guarded(std::vector<::tpy::BigInt>& xs) {
     return __gen_guarded(xs);
 }
 
@@ -16,7 +16,7 @@ __gen_guarded guarded(const std::vector<::tpy::BigInt>& xs) {
 //     for v in g:
 //         print(v)
 void main() {
-    std::vector<::tpy::BigInt> __tmp_1 = {1, -2, 3, -4, 5};
+    std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{1, -2, 3, -4, 5};
     __gen_guarded g = ::tpyapp::main::guarded(__tmp_1);
     auto& __src_0 = g;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

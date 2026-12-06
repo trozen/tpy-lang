@@ -33,10 +33,10 @@ struct Bag {
     //     tup: tuple[int, int32] | None,
     // ) -> None:
     Bag() = default;
-    explicit Bag(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_map<std::string, int32_t>* by_key, const ::tpy::ordered_set<int32_t>* elems, std::optional<std::tuple<::tpy::BigInt, int32_t>> tup);
+    explicit Bag(std::vector<::tpy::BigInt>* items, ::tpy::ordered_map<std::string, int32_t>* by_key, ::tpy::ordered_set<int32_t>* elems, std::optional<std::tuple<::tpy::BigInt, int32_t>> tup);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 //     self.by_key = by_key
 //     self.elems = elems
 //     self.tup = tup
-inline Bag::Bag(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_map<std::string, int32_t>* by_key, const ::tpy::ordered_set<int32_t>* elems, std::optional<std::tuple<::tpy::BigInt, int32_t>> tup)
+inline Bag::Bag(std::vector<::tpy::BigInt>* items, ::tpy::ordered_map<std::string, int32_t>* by_key, ::tpy::ordered_set<int32_t>* elems, std::optional<std::tuple<::tpy::BigInt, int32_t>> tup)
     : items(::tpy::ptr_to_optional(items)),
       by_key(::tpy::ptr_to_optional(by_key)),
       elems(::tpy::ptr_to_optional(elems)),

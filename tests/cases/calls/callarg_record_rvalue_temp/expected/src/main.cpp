@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def take_rec(r: A) -> int32:
 //     return r.x
-int32_t take_rec(const A& r) {
+int32_t take_rec(A& r) {
     return r.x;
 }
 
@@ -21,14 +21,14 @@ void mutate_rec(A& r) {
 // def use_ret() -> int32:
 //     return take_rec(A(7))
 int32_t use_ret() {
-    return ::tpyapp::main::take_rec(A(7));
+    return ::tpyapp::main::take_rec(::tpy::as_mut_lvalue(A(7)));
 }
 
 // def use_decl() -> int32:
 //     r = take_rec(A(8))
 //     return r
 int32_t use_decl() {
-    int32_t r = ::tpyapp::main::take_rec(A(8));
+    int32_t r = ::tpyapp::main::take_rec(::tpy::as_mut_lvalue(A(8)));
     return r;
 }
 

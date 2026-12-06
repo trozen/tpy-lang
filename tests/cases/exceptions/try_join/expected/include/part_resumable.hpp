@@ -50,10 +50,10 @@ struct Two {
     Two() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_resumable.Two";
 };
 
@@ -300,13 +300,13 @@ struct __gen_gen_keyword_target : public ::tpy::next_iter_mixin<__gen_gen_keywor
 
 // def __enter__(self) -> int:
 //     return 2
-inline ::tpy::BigInt Two::__enter__() const {
+inline ::tpy::BigInt Two::__enter__() {
     return ::tpy::BigInt(2);
 }
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     pass
-inline void Two::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Two::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::part_resumable

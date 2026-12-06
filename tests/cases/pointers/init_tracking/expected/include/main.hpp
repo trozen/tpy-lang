@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def direct_assign() -> None:
 void direct_assign();
 // def param_use(p: Point) -> None:
-void param_use(const Point& p);
+void param_use(Point& p);
 // def value_init() -> None:
 void value_init();
 // def assign_before_if(cond: bool) -> None:

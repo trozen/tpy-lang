@@ -1194,9 +1194,9 @@ class ExtensionGenerator:
         """The local's C++ declaration type and marshal expression for a single
         incoming value (scalar/exposed-class/exposed-enum -- containers/Span
         don't reach here). Shared by an operator dunder's non-self operand and a
-        getset field setter. An exposed-class value binds a const reference to
-        the live embedded payload (mirrors the record's own `const Cls&` param,
-        no copy); a scalar/enum value is a fresh owned value, like a normal
+        getset field setter. An exposed-class value binds a reference to the
+        live embedded payload with the access the record's own `Cls&` param
+        takes (no copy; a const one binds to it too); a scalar/enum value is a fresh owned value, like a normal
         @export function param. (For a getset field setter the exposed-class arm
         is reached only by an immutable value-type field, where the copy-in is
         sound; a mutable reference-class field is sema-rejected.)"""
@@ -1209,7 +1209,7 @@ class ExtensionGenerator:
                     self._marshal_in_expr(typ, src, 0))
         if is_exposed_class(typ):
             cpp, tv = self._class_cpp_var(typ, sym)
-            return (f"const {cpp} &",
+            return (f"{cpp} &",
                     f"*::tpy::interop::instance_payload<{cpp}>("
                     f"{src}, (::tpy::cpy::PyTypeObject *){tv})")
         if is_exposed_enum(typ):

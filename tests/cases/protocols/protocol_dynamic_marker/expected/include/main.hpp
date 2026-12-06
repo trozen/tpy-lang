@@ -29,7 +29,7 @@ struct Sub;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def classify(r: Optional[Root]) -> str:
-std::string classify(const Root* r);
+std::string classify(Root* r);
 // def main() -> None:
 void main();
 

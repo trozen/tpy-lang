@@ -183,10 +183,10 @@ void main() {
 // # An open-`T` parameter renders `param_val_or_ref_t<T>`, a MUTABLE `T&` at
 // # every reference instantiation, so whatever a caller binds there must stay a
 // # mutable lvalue: a caller param that only feeds such a slot keeps its mutable
-// # borrow instead of being inferred `const T&`, which no `T&` slot could bind.
-// # The mutation verdict is what decides the caller's own spelling, so the
-// # generic slot has to count as a mutable use even though the generic body never
-// # writes. (`readonly[T]` is the declared opt-out, it renders
+// # borrow (`T&`, as declared), which no `const T&` could feed into the slot.
+// # Sema's write fact counts the generic slot as a mutable use even though the
+// # generic body never writes, so the caller's param is recorded written.
+// # (`readonly[T]` is the declared opt-out, it renders
 // # `param_val_or_cref_t<T>`; an argument at such a slot is a lowering reject today,
 // # `call.generic_arg_shape`, so there is no section for it.)
 // #

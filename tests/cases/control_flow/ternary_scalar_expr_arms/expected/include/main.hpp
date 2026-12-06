@@ -19,7 +19,7 @@ int32_t maybe_sum(int32_t k, bool c);
 // def maybe_call(k: int32, c: bool) -> int32:
 int32_t maybe_call(int32_t k, bool c);
 // def tag(u: A | B) -> str:
-std::string tag(::tpy::Union<const A*, const B*> u);
+std::string tag(::tpy::Union<A*, B*> u);
 // def main() -> None:
 void main();
 

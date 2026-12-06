@@ -24,7 +24,7 @@ void main();
 // args = parser.parse_args(["core:strict", "--out", "release"])
 void __tpy_builder_argparse_help_1();
 // args = parser.parse_args(["core:strict", "--out", "release"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv);
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv);
 
 // class Tag:
 struct Tag {

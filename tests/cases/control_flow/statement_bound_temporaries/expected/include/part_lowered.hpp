@@ -25,19 +25,19 @@ __gen_sub sub(std::string_view sv);
 // def junk(s: str) -> str:
 std::string junk(std::string_view s);
 // def gen_names(xs: list[str], ws: list[str], zs: list[str]) -> Iterator[str]:
-__gen_gen_names gen_names(const std::vector<std::string>& xs, const std::vector<std::string>& ws, const std::vector<std::string>& zs);
+__gen_gen_names gen_names(std::vector<std::string>& xs, std::vector<std::string>& ws, std::vector<std::string>& zs);
 // def gen_tern(xs: list[str], s: str, f: bool) -> Iterator[str]:
-__gen_gen_tern gen_tern(const std::vector<std::string>& xs, std::string_view s, bool f);
+__gen_gen_tern gen_tern(std::vector<std::string>& xs, std::string_view s, bool f);
 // def plain_tern(xs: list[str], s: str, f: bool) -> None:
-void plain_tern(const std::vector<std::string>& xs, std::string_view s, bool f);
+void plain_tern(std::vector<std::string>& xs, std::string_view s, bool f);
 // def asv_plain(sv: StrView) -> str:
 std::string asv_plain(std::string_view sv);
 // def widen(a: int32, b: int64, c: int64, flag: bool, guard: bool) -> int64:
 int64_t widen(int32_t a, int64_t b, int64_t c, bool flag, bool guard);
 // def captured(xs: list[str], s: str, zs: list[str], guard: bool) -> str:
-std::string captured(const std::vector<std::string>& xs, std::string_view s, const std::vector<std::string>& zs, bool guard);
+std::string captured(std::vector<std::string>& xs, std::string_view s, std::vector<std::string>& zs, bool guard);
 // def narrowed(xs: list[str], s: str | None, zs: list[str], guard: bool) -> None:
-void narrowed(const std::vector<std::string>& xs, std::optional<std::string_view> s, const std::vector<std::string>& zs, bool guard);
+void narrowed(std::vector<std::string>& xs, std::optional<std::string_view> s, std::vector<std::string>& zs, bool guard);
 // def wide(big: int, big2: int, guard: bool) -> int:
 ::tpy::BigInt wide(const ::tpy::BigInt& big, const ::tpy::BigInt& big2, bool guard);
 // def mkq(v: int32) -> Own[Q]:
@@ -62,7 +62,7 @@ std::expected<int32_t, ::tpyapp::part_unwraps::E> arm(bool g, int32_t n);
 std::expected<int32_t, ::tpyapp::part_unwraps::E> inner_or(bool g, int32_t n);
 // @error_return(E)
 // def elem(g: bool, n: int32, xs: list[str]) -> str:
-std::expected<std::string, ::tpyapp::part_unwraps::E> elem(bool g, int32_t n, const std::vector<std::string>& xs);
+std::expected<std::string, ::tpyapp::part_unwraps::E> elem(bool g, int32_t n, std::vector<std::string>& xs);
 // @error_return(E)
 // def pick_big(g: bool, a: int, b: int, n: int32) -> int:
 std::expected<::tpy::BigInt, ::tpyapp::part_unwraps::E> pick_big(bool g, const ::tpy::BigInt& a, const ::tpy::BigInt& b, int32_t n);
@@ -86,7 +86,7 @@ int32_t tpl(bool g, int32_t x);
 // def tpl_unlikely(g: bool, x: int32) -> int32:
 int32_t tpl_unlikely(bool g, int32_t x);
 // def tpl_break(g: bool, xs: list[int32]) -> int32:
-int32_t tpl_break(bool g, const std::vector<int32_t>& xs);
+int32_t tpl_break(bool g, std::vector<int32_t>& xs);
 // @error_return(E)
 // def case_c(k: int32, n: int32, x: int) -> str:
 std::expected<std::string, ::tpyapp::part_unwraps::E> case_c(int32_t k, int32_t n, const ::tpy::BigInt& x);
@@ -138,9 +138,9 @@ struct __gen_sub : public ::tpy::next_iter_mixin<__gen_sub, std::string_view> {
 // def gen_names(xs: list[str], ws: list[str], zs: list[str]) -> Iterator[str]:
 struct __gen_gen_names : public ::tpy::next_iter_mixin<__gen_gen_names, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& xs;
-    const std::vector<std::string>& ws;
-    const std::vector<std::string>& zs;
+    std::vector<std::string>& xs;
+    std::vector<std::string>& ws;
+    std::vector<std::string>& zs;
     std::string_view x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_lowered::sub((::tpy::truthy(std::declval<std::remove_reference_t<decltype(((::tpy::truthy(std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>()) ? std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>() : ::tpy::__getitem__(ws, 0))))>&>()) ? std::declval<std::remove_reference_t<decltype(((::tpy::truthy(std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>()) ? std::declval<std::remove_reference_t<decltype((::tpy::__getitem__(xs, 0)))>&>() : ::tpy::__getitem__(ws, 0))))>&>() : ::tpy::__getitem__(zs, 0)))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -153,7 +153,7 @@ struct __gen_gen_names : public ::tpy::next_iter_mixin<__gen_gen_names, std::str
         S_DONE = 3,
     };
 
-    __gen_gen_names(const std::vector<std::string>& xs, const std::vector<std::string>& ws, const std::vector<std::string>& zs)
+    __gen_gen_names(std::vector<std::string>& xs, std::vector<std::string>& ws, std::vector<std::string>& zs)
         : __state(S_INITIAL),
           xs(xs),
           ws(ws),
@@ -170,7 +170,7 @@ struct __gen_gen_names : public ::tpy::next_iter_mixin<__gen_gen_names, std::str
 // def gen_tern(xs: list[str], s: str, f: bool) -> Iterator[str]:
 struct __gen_gen_tern : public ::tpy::next_iter_mixin<__gen_gen_tern, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& xs;
+    std::vector<std::string>& xs;
     std::string s;
     bool f;
     std::string_view x;
@@ -186,7 +186,7 @@ struct __gen_gen_tern : public ::tpy::next_iter_mixin<__gen_gen_tern, std::strin
         S_DONE = 3,
     };
 
-    __gen_gen_tern(const std::vector<std::string>& xs, std::string_view s_, bool f_)
+    __gen_gen_tern(std::vector<std::string>& xs, std::string_view s_, bool f_)
         : __state(S_INITIAL),
           xs(xs),
           s(std::string(s_)),

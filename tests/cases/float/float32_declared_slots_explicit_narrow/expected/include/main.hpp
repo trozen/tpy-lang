@@ -25,9 +25,9 @@ void show(float x);
 // def rescale(x: float32, wide: float) -> float32:
 float rescale(float x, double wide);
 // def accumulate(xs: list[float32], step: float) -> float32:
-float accumulate(const std::vector<float>& xs, double step);
+float accumulate(std::vector<float>& xs, double step);
 // def halves(xs: list[float32], wide: float) -> Iterator[float32]:
-__gen_halves halves(const std::vector<float>& xs, double wide);
+__gen_halves halves(std::vector<float>& xs, double wide);
 // async def fetch(wide: float) -> float32:
 __coro_fetch fetch(double wide);
 // def bump(x: float32, wide: float) -> float32:
@@ -85,7 +85,7 @@ struct __coro_fetch {
 // def halves(xs: list[float32], wide: float) -> Iterator[float32]:
 struct __gen_halves : public ::tpy::next_iter_mixin<__gen_halves, float> {
     ::tpy::frame_state __state;
-    const std::vector<float>& xs;
+    std::vector<float>& xs;
     double wide;
     float x;
     using __for_src_0_t = decltype((xs));
@@ -99,7 +99,7 @@ struct __gen_halves : public ::tpy::next_iter_mixin<__gen_halves, float> {
         S_DONE = 3,
     };
 
-    __gen_halves(const std::vector<float>& xs, double wide_)
+    __gen_halves(std::vector<float>& xs, double wide_)
         : __state(S_INITIAL),
           xs(xs),
           wide(std::move(wide_)) {}

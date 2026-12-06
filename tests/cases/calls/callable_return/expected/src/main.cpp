@@ -7,13 +7,13 @@ namespace tpyapp::main {
 // def make_adder(n: int32) -> Callable[[int32], int32]:
 //     return lambda x: x + n
 std::function<int32_t(int32_t)> make_adder(int32_t n) {
-    return [n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); };
+    return [n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); };
 }
 
 // def make_multiplier(factor: int32) -> Callable[[int32], int32]:
 //     return lambda x: x * factor
 std::function<int32_t(int32_t)> make_multiplier(int32_t factor) {
-    return [factor](int32_t x) -> int32_t { return (::tpy::mul_check<int32_t>(x, factor)); };
+    return [factor](int32_t x) mutable -> int32_t { return (::tpy::mul_check<int32_t>(x, factor)); };
 }
 
 // def main() -> None:

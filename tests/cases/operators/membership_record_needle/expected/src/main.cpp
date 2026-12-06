@@ -10,7 +10,7 @@ namespace tpyapp::main {
 // # free function: a reflexive `__eq__` needle over a container PARAM haystack.
 // def reflexive(tags: list[Tag], t: Tag) -> bool:
 //     return t in tags  # tpyc: ok
-bool reflexive(const std::vector<Tag>& tags, const Tag& t) {
+bool reflexive(std::vector<Tag>& tags, Tag& t) {
     return ::tpy::seq_contains(tags, t);
 }
 
@@ -18,14 +18,14 @@ bool reflexive(const std::vector<Tag>& tags, const Tag& t) {
 // # reflexive -- only the identity leg can find it.
 // def holds(pts: list[Pt], p: Pt) -> bool:
 //     return p in pts  # tpyc: ok
-bool holds(const std::vector<Pt>& pts, const Pt& p) {
+bool holds(std::vector<Pt>& pts, Pt& p) {
     return ::tpy::seq_contains(pts, p);
 }
 
 // # free function: `not in` over the same shape.
 // def lacks(pts: list[Pt], p: Pt) -> bool:
 //     return p not in pts  # tpyc: ok
-bool lacks(const std::vector<Pt>& pts, const Pt& p) {
+bool lacks(std::vector<Pt>& pts, Pt& p) {
     return !::tpy::seq_contains(pts, p);
 }
 
@@ -33,7 +33,7 @@ bool lacks(const std::vector<Pt>& pts, const Pt& p) {
 // def equal_not_identical(tags: list[Tag]) -> bool:
 //     q = Tag(2)
 //     return q in tags  # tpyc: ok
-bool equal_not_identical(const std::vector<Tag>& tags) {
+bool equal_not_identical(std::vector<Tag>& tags) {
     Tag q = Tag(2);
     return ::tpy::seq_contains(tags, q);
 }
@@ -41,7 +41,7 @@ bool equal_not_identical(const std::vector<Tag>& tags) {
 // # free function: the test nested in an f-string, over a container FIELD.
 // def in_fstring(bag: Bag, t: Tag) -> str:
 //     return f"{t in bag.tags}"  # tpyc: ok
-std::string in_fstring(const Bag& bag, const Tag& t) {
+std::string in_fstring(Bag& bag, Tag& t) {
     return std::format("{}", ::tpy::bool_to_str(::tpy::seq_contains(bag.tags, t)));
 }
 
@@ -49,13 +49,13 @@ std::string in_fstring(const Bag& bag, const Tag& t) {
 // # still holds through it).
 // def in_slice(pts: list[Pt], p: Pt) -> bool:
 //     return p in pts[0:2]  # tpyc: ok
-bool in_slice(const std::vector<Pt>& pts, const Pt& p) {
+bool in_slice(std::vector<Pt>& pts, Pt& p) {
     return ::tpy::seq_contains(::tpy::list_slice(pts, ::tpy::BasicSlice{0, 2}), p);
 }
 
 
 // def gen_found(pts: list[Pt], probes: list[Pt]) -> Iterator[bool]:
-__gen_gen_found gen_found(const std::vector<Pt>& pts, const std::vector<Pt>& probes) {
+__gen_gen_found gen_found(std::vector<Pt>& pts, std::vector<Pt>& probes) {
     return __gen_gen_found(pts, probes);
 }
 
@@ -78,7 +78,7 @@ __gen_gen_found gen_found(const std::vector<Pt>& pts, const std::vector<Pt>& pro
 
 
 // async def async_holds(pts: list[Pt], p: Pt) -> bool:
-__coro_async_holds async_holds(const std::vector<Pt>& pts, const Pt& p) {
+__coro_async_holds async_holds(std::vector<Pt>& pts, Pt& p) {
     return __coro_async_holds(pts, p);
 }
 
@@ -88,7 +88,7 @@ __coro_async_holds async_holds(const std::vector<Pt>& pts, const Pt& p) {
 //     def look() -> bool:
 //         return t in tags  # tpyc: ok
 //     return look()
-bool via_closure(const std::vector<Tag>& tags, const Tag& t) {
+bool via_closure(std::vector<Tag>& tags, Tag& t) {
     auto look = [&t, &tags]() -> bool {
         return ::tpy::seq_contains(tags, t);
     };
@@ -98,7 +98,7 @@ bool via_closure(const std::vector<Tag>& tags, const Tag& t) {
 // # comprehension: the membership test as the comprehension element.
 // def comp_flags(tags: list[Tag], probes: list[Tag]) -> Own[list[bool]]:
 //     return [t in tags for t in probes]  # tpyc: ok
-std::vector<bool> comp_flags(const std::vector<Tag>& tags, const std::vector<Tag>& probes) {
+std::vector<bool> comp_flags(std::vector<Tag>& tags, std::vector<Tag>& probes) {
     return ({
         std::vector<bool> __result;
         auto& __obj_0 = probes;
@@ -106,7 +106,7 @@ std::vector<bool> comp_flags(const std::vector<Tag>& tags, const std::vector<Tag
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& t = *__beg_0;
+            auto&& t = *__beg_0;
             __result.push_back(::tpy::seq_contains(tags, t));
         }
         std::move(__result);
@@ -149,19 +149,19 @@ std::vector<bool> comp_flags(const std::vector<Tag>& tags, const std::vector<Tag
 //     print("distinct-nan", holds(pts, Pt(float64("nan"))))
 void main() {
     std::vector<Tag> tags = {Tag(1), Tag(2)};
-    std::cout << "reflexive" << " " << ::tpy::print_bool(::tpyapp::main::reflexive(tags, Tag(1))) << " " << ::tpy::print_bool(::tpyapp::main::reflexive(tags, Tag(9))) << "\n" << ::tpy::check_signals;
+    std::cout << "reflexive" << " " << ::tpy::print_bool(::tpyapp::main::reflexive(tags, ::tpy::as_mut_lvalue(Tag(1)))) << " " << ::tpy::print_bool(::tpyapp::main::reflexive(tags, ::tpy::as_mut_lvalue(Tag(9)))) << "\n" << ::tpy::check_signals;
     std::cout << "equal-not-identical" << " " << ::tpy::print_bool(::tpyapp::main::equal_not_identical(tags)) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << ::tpy::print_bool(Bag().has(Tag(2))) << " " << ::tpy::print_bool(Bag().has(Tag(9))) << "\n" << ::tpy::check_signals;
-    std::cout << "fstring" << " " << ::tpyapp::main::in_fstring(Bag(), Tag(1)) << "\n" << ::tpy::check_signals;
-    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp_flags(tags, {Tag(2), Tag(7)})) << "\n" << ::tpy::check_signals;
-    std::cout << "closure" << " " << ::tpy::print_bool(::tpyapp::main::via_closure(tags, Tag(1))) << " " << ::tpy::print_bool(::tpyapp::main::via_closure(tags, Tag(9))) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << ::tpy::print_bool(Bag().has(::tpy::as_mut_lvalue(Tag(2)))) << " " << ::tpy::print_bool(Bag().has(::tpy::as_mut_lvalue(Tag(9)))) << "\n" << ::tpy::check_signals;
+    std::cout << "fstring" << " " << ::tpyapp::main::in_fstring(::tpy::as_mut_lvalue(Bag()), ::tpy::as_mut_lvalue(Tag(1))) << "\n" << ::tpy::check_signals;
+    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp_flags(tags, ::tpy::as_mut_lvalue(std::vector<Tag>{Tag(2), Tag(7)}))) << "\n" << ::tpy::check_signals;
+    std::cout << "closure" << " " << ::tpy::print_bool(::tpyapp::main::via_closure(tags, ::tpy::as_mut_lvalue(Tag(1)))) << " " << ::tpy::print_bool(::tpyapp::main::via_closure(tags, ::tpy::as_mut_lvalue(Tag(9)))) << "\n" << ::tpy::check_signals;
     std::vector<Pt> pts = {Pt(std::numeric_limits<double>::quiet_NaN()), Pt(1.0)};
     int32_t i = 0;
     auto& __obj_0 = pts;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         std::cout << "holds" << " " << i << " " << ::tpy::print_bool(::tpyapp::main::holds(pts, p)) << " " << ::tpy::print_bool(::tpyapp::main::lacks(pts, p)) << "\n" << ::tpy::check_signals;
         i = ::tpy::add_check<int32_t>(i, 1);
     }
@@ -185,13 +185,13 @@ void main() {
     auto __beg_3 = __obj_3.begin();
     auto __end_3 = __obj_3.end();
     for (; __beg_3 != __end_3; ++__beg_3) {
-        const auto& q = *__beg_3;
+        auto&& q = *__beg_3;
         std::cout << "generic-record" << " " << j << " " << ::tpy::print_bool(::tpyapp::main::has<Pt>(pts, q)) << "\n" << ::tpy::check_signals;
         j = ::tpy::add_check<int32_t>(j, 1);
     }
     std::vector<int32_t> ns = {1, 2, 3};
     std::cout << "generic-int" << " " << ::tpy::print_bool(::tpyapp::main::has<int32_t>(ns, 2)) << " " << ::tpy::print_bool(::tpyapp::main::has<int32_t>(ns, 9)) << "\n" << ::tpy::check_signals;
-    std::cout << "distinct-nan" << " " << ::tpy::print_bool(::tpyapp::main::holds(pts, Pt(std::numeric_limits<double>::quiet_NaN()))) << "\n" << ::tpy::check_signals;
+    std::cout << "distinct-nan" << " " << ::tpy::print_bool(::tpyapp::main::holds(pts, ::tpy::as_mut_lvalue(Pt(std::numeric_limits<double>::quiet_NaN())))) << "\n" << ::tpy::check_signals;
 }
 
 // # `x in xs` with a user-RECORD needle. Containment is CPython's

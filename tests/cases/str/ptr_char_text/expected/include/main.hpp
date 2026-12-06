@@ -33,15 +33,15 @@ template<typename T>
 void gen_key(::tpy::param_val_or_ref_t<T> p);
 // def stext(v: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string stext(const T_v& v);
+std::string stext(T_v&& v);
 // def sprint(tag: str, v: Stringable) -> None:
 template<::tpystd::tpy::Stringable T_v>
-void sprint(std::string_view tag, const T_v& v);
+void sprint(std::string_view tag, T_v&& v);
 // def iprint_chars(items: Iterable[char]) -> None:
 template<::tpystd::typing::Iterable<char> T_items>
 void iprint_chars(T_items&& items);
 // def ternaries(c: bool, d: bool, v: Box | Holder) -> None:
-void ternaries(bool c, bool d, ::tpy::Union<const Box*, const Holder*> v);
+void ternaries(bool c, bool d, ::tpy::Union<Box*, Holder*> v);
 // def main() -> None:
 void main();
 
@@ -90,7 +90,7 @@ struct Holder {
     explicit Holder(std::string_view tag);
 
     // def show(self, p: Ptr[char]) -> None:
-    void show(char* p) const;
+    void show(char* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -122,7 +122,7 @@ inline Holder::Holder(std::string_view tag) : tag(tag) {}
 // def show(self, p: Ptr[char]) -> None:
 //     print(self.tag, str(p), repr(p), f"{p}", f"{p!r}")  # tpyc: ok
 //     print(self.tag, p)  # tpyc: ok
-inline void Holder::show(char* p) const {
+inline void Holder::show(char* p) {
     std::cout << this->tag << " " << std::string(::tpy::__str__(p)) << " " << std::string(::tpy::repr_of(p)) << " " << std::format("{}", ::tpy::__str__(p)) << " " << std::format("{}", ::tpy::repr_of(p)) << "\n" << ::tpy::check_signals;
     std::cout << this->tag << " " << ::tpy::print_optional(p) << "\n" << ::tpy::check_signals;
 }
@@ -166,13 +166,13 @@ void gen_key(::tpy::param_val_or_ref_t<T> p) {
 // def stext(v: Stringable) -> str:
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string stext(const T_v& v) {
+std::string stext(T_v&& v) {
     return std::string(::tpy::__str__(v));
 }
 // def sprint(tag: str, v: Stringable) -> None:
 //     print(tag, v)  # tpyc: ok
 template<::tpystd::tpy::Stringable T_v>
-void sprint(std::string_view tag, const T_v& v) {
+void sprint(std::string_view tag, T_v&& v) {
     std::cout << tag << " " << ::tpy::ValuePrinter(v) << "\n" << ::tpy::check_signals;
 }
 // # generic structural protocol parameter given a str literal: print keeps

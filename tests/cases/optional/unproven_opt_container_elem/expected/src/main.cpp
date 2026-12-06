@@ -20,7 +20,7 @@ std::vector<P> make() {
 //     n += d[0].x  # tpyc: warning(/Potential None access/)
 //     print("free print", d[0].x)  # tpyc: warning(/Potential None access/)
 //     return n
-int32_t free_fn(const std::vector<P>* d) {
+int32_t free_fn(std::vector<P>* d) {
     int32_t n = 0;
     n = ::tpy::add_check<int32_t>(n, ::tpy::__getitem__(::tpy::none_item(d), 0).x);
     std::cout << "free print" << " " << ::tpy::__getitem__(::tpy::none_item(d), 0).x << "\n" << ::tpy::check_signals;
@@ -103,7 +103,7 @@ __coro_async_main async_main() {
 //         # closure: the receiver is a captured binding
 //         return d[0].x  # tpyc: warning(/Potential None access/)
 //     return inner()
-int32_t closure(const std::vector<P>* d) {
+int32_t closure(std::vector<P>* d) {
     auto inner = [&d]() -> int32_t {
         return ::tpy::__getitem__(::tpy::none_item(d), 0).x;
     };
@@ -113,7 +113,7 @@ int32_t closure(const std::vector<P>* d) {
 // def comprehension(d: Optional[list[P]]) -> Own[list[int32]]:
 //     # comprehension: the read in the element expression
 //     return [d[0].x for _ in range(2)]  # tpyc: warning(/Potential None access/)
-std::vector<int32_t> comprehension(const std::vector<P>* d) {
+std::vector<int32_t> comprehension(std::vector<P>* d) {
     return ({
         std::vector<int32_t> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
@@ -130,7 +130,7 @@ std::vector<int32_t> comprehension(const std::vector<P>* d) {
 //         return d[0].x  # tpyc: warning(/Potential None access/)
 //     finally:
 //         print("finally ran")
-int32_t try_finally(const std::vector<P>* d) {
+int32_t try_finally(std::vector<P>* d) {
     {
         bool __fin_ran_1 = false;
         try {
@@ -154,7 +154,7 @@ int32_t try_finally(const std::vector<P>* d) {
 //             return d[0].x  # tpyc: warning(/Potential None access/)
 //         case _:
 //             return 0
-int32_t match_arm(const std::vector<P>* d, int32_t k) {
+int32_t match_arm(std::vector<P>* d, int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -185,7 +185,7 @@ int32_t pointer_local(bool flag) {
 // def field_recv(h: H) -> int32:
 //     # field receiver: the storage optional member is checked whole
 //     return h.d[0].x  # tpyc: warning(/Potential None access/)
-int32_t field_recv(const H& h) {
+int32_t field_recv(H& h) {
     return ::tpy::__getitem__(::tpy::none_item(h.d), 0).x;
 }
 
@@ -223,7 +223,7 @@ void decl_alias(std::vector<std::optional<Rec>>* xs) {
 // def is_none(xs: list[Rec | None] | None) -> bool:
 //     # is-None test of an element off the unproven receiver
 //     return xs[0] is None  # tpyc: warning(/Potential None access/)
-bool is_none(const std::vector<std::optional<Rec>>* xs) {
+bool is_none(std::vector<std::optional<Rec>>* xs) {
     return (!::tpy::__getitem__(::tpy::none_item(xs), 0).has_value());
 }
 
@@ -232,8 +232,8 @@ bool is_none(const std::vector<std::optional<Rec>>* xs) {
 //     if xs[0]:  # tpyc: warning(/Potential None access/)
 //         return 1
 //     return 0
-int32_t truthy(const std::vector<std::optional<Rec>>* xs) {
-    if (([](const std::optional<Rec>& __truth_1) -> bool { return (__truth_1.has_value()); })(::tpy::__getitem__(::tpy::none_item(xs), 0))) {
+int32_t truthy(std::vector<std::optional<Rec>>* xs) {
+    if (([](std::optional<Rec>& __truth_1) -> bool { return (__truth_1.has_value()); })(::tpy::__getitem__(::tpy::none_item(xs), 0))) {
         return 1;
     }
     return 0;
@@ -244,7 +244,7 @@ int32_t truthy(const std::vector<std::optional<Rec>>* xs) {
 //     # (a container element never lends a view)
 //     t = d[0]  # tpyc: warning(/Potential None access/) type(str)
 //     return len(t)
-int32_t str_elem(const std::vector<std::string>* d) {
+int32_t str_elem(std::vector<std::string>* d) {
     std::string t = ::tpy::__getitem__(::tpy::none_item(d), 0);
     return ::tpy::__len__(t);
 }
@@ -253,7 +253,7 @@ int32_t str_elem(const std::vector<std::string>* d) {
 //     # bytes element decl: owns a copy, like the str section above
 //     t = d[0]  # tpyc: warning(/Potential None access/) type(bytes)
 //     return len(t)
-int32_t bytes_elem(const std::vector<::tpy::Bytes>* d) {
+int32_t bytes_elem(std::vector<::tpy::Bytes>* d) {
     ::tpy::Bytes t = ::tpy::__getitem__(::tpy::none_item(d), 0);
     return ::tpy::__len__(t);
 }
@@ -283,7 +283,7 @@ void loop_var_elem(std::vector<std::optional<std::vector<std::string>>>& rows) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& d = *__beg_0;
+        auto&& d = *__beg_0;
         t = ::tpy::__getitem__(::tpy::none_item(d), 0);
     }
     rows.clear();
@@ -293,21 +293,21 @@ void loop_var_elem(std::vector<std::optional<std::vector<std::string>>>& rows) {
 // def index_read(h: H) -> int32:
 //     # index read: the checked receiver keeps the index normalisation
 //     return h.lst[-1]  # tpyc: warning(/Potential None access/)
-int32_t index_read(const H& h) {
+int32_t index_read(H& h) {
     return ::tpy::__getitem__(::tpy::none_item(h.lst), -1);
 }
 
 // def nested_field_elem(d: Optional[list[P]]) -> int32:
 //     # nested: an element of an element field
 //     return d[0].rows[1]  # tpyc: warning(/Potential None access/)
-int32_t nested_field_elem(const std::vector<P>* d) {
+int32_t nested_field_elem(std::vector<P>* d) {
     return ::tpy::__getitem__(::tpy::__getitem__(::tpy::none_item(d), 0).rows, 1);
 }
 
 // def nested_elem(d: Optional[list[list[int32]]]) -> int32:
 //     # nested: an element of an element
 //     return d[0][1]  # tpyc: warning(/Potential None access/)
-int32_t nested_elem(const std::vector<std::vector<int32_t>>* d) {
+int32_t nested_elem(std::vector<std::vector<int32_t>>* d) {
     return ::tpy::__getitem__(::tpy::__getitem__(::tpy::none_item(d), 0), 1);
 }
 
@@ -315,7 +315,7 @@ int32_t nested_elem(const std::vector<std::vector<int32_t>>* d) {
 //     # tuple unpack: an element field as the unpack source
 //     a, b = d[0].pair  # tpyc: warning(/Potential None access/)
 //     return a + b
-int32_t unpack_source(const std::vector<P>* d) {
+int32_t unpack_source(std::vector<P>* d) {
     auto&& __tup_1 = ::tpy::__getitem__(::tpy::none_item(d), 0).pair;
     int32_t a = std::get<0>(__tup_1);
     int32_t b = std::get<1>(__tup_1);
@@ -325,7 +325,7 @@ int32_t unpack_source(const std::vector<P>* d) {
 // def storage_loop_var(rows: list[list[int32] | None]) -> Own[list[int32]]:
 //     # storage-opt loop variable: the element optional is checked whole
 //     return [r[0] for r in rows]  # tpyc: warning(/Potential None access/)
-std::vector<int32_t> storage_loop_var(const std::vector<std::optional<std::vector<int32_t>>>& rows) {
+std::vector<int32_t> storage_loop_var(std::vector<std::optional<std::vector<int32_t>>>& rows) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = rows;
@@ -333,7 +333,7 @@ std::vector<int32_t> storage_loop_var(const std::vector<std::optional<std::vecto
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(::tpy::__getitem__(::tpy::none_item(r), 0));
         }
         std::move(__result);
@@ -343,14 +343,14 @@ std::vector<int32_t> storage_loop_var(const std::vector<std::optional<std::vecto
 // def record_getitem(b: Optional[Bag]) -> int32:
 //     # a user record's `__getitem__` off the unproven receiver
 //     return b[0].x  # tpyc: warning(/Potential None access/)
-int32_t record_getitem(const Bag* b) {
+int32_t record_getitem(Bag* b) {
     return ::tpy::none_item(b)[0].x;
 }
 
 // def bytearray_read(b: Optional[bytearray]) -> int32:
 //     # a bytearray byte off the unproven receiver
 //     return b[1]  # tpyc: warning(/Potential None access/)
-int32_t bytearray_read(const ::tpy::ByteArray* b) {
+int32_t bytearray_read(::tpy::ByteArray* b) {
     return static_cast<int32_t>(::tpy::bytes_getitem(::tpy::none_item(b), 1));
 }
 
@@ -362,7 +362,7 @@ int32_t bytearray_read(const ::tpy::ByteArray* b) {
 //     return trial(lambda d: d[0].x + len(d), rows)  # tpyc: ok
 int32_t overload_trial() {
     std::vector<std::vector<P>> rows = {{P(1)}};
-    return ::tpyapp::main::trial__Fn_T_U__list_T<std::vector<P>, int32_t>([](const std::vector<P>& d) -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__getitem__(d, 0).x, ::tpy::__len__(d))); }, rows);
+    return ::tpyapp::main::trial__Fn_T_U__list_T<std::vector<P>, int32_t>([](std::vector<P>& d) -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__getitem__(d, 0).x, ::tpy::__len__(d))); }, rows);
 }
 
 // def global_slot() -> int32:
@@ -432,7 +432,7 @@ void main() {
     std::cout << "try" << " " << n << "\n" << ::tpy::check_signals;
     std::cout << "match" << " " << ::tpyapp::main::match_arm(&::tpy::as_mut_lvalue(std::vector<P>{P(12)}), 1) << "\n" << ::tpy::check_signals;
     std::cout << "pointer local" << " " << ::tpyapp::main::pointer_local(true) << "\n" << ::tpy::check_signals;
-    std::cout << "field" << " " << ::tpyapp::main::field_recv(H()) << "\n" << ::tpy::check_signals;
+    std::cout << "field" << " " << ::tpyapp::main::field_recv(::tpy::as_mut_lvalue(H())) << "\n" << ::tpy::check_signals;
     std::cout << "own" << " " << ::tpyapp::main::own_param(::tpyapp::main::make()) << "\n" << ::tpy::check_signals;
     std::cout << "readonly" << " " << ::tpyapp::main::readonly_param(&::tpy::as_mut_lvalue(std::vector<P>{P(14)})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::decl_alias(&::tpy::as_mut_lvalue(std::vector<std::optional<Rec>>{Rec(4)}));
@@ -442,11 +442,11 @@ void main() {
     std::cout << "bytes elem" << " " << ::tpyapp::main::bytes_elem(&::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("xyz", 3)})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::owned_after_mutation(&::tpy::as_mut_lvalue(std::vector<std::string>{"long enough to live on the heap, not in SSO"}));
     ::tpyapp::main::loop_var_elem(::tpy::as_mut_lvalue(std::vector<std::optional<std::vector<std::string>>>{std::vector<std::string>{"long enough to live on the heap, not in SSO"}}));
-    std::cout << "index" << " " << ::tpyapp::main::index_read(H()) << "\n" << ::tpy::check_signals;
+    std::cout << "index" << " " << ::tpyapp::main::index_read(::tpy::as_mut_lvalue(H())) << "\n" << ::tpy::check_signals;
     std::cout << "nested field elem" << " " << ::tpyapp::main::nested_field_elem(&::tpy::as_mut_lvalue(std::vector<P>{P(15)})) << "\n" << ::tpy::check_signals;
     std::cout << "nested elem" << " " << ::tpyapp::main::nested_elem(&::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{16, 17}})) << "\n" << ::tpy::check_signals;
     std::cout << "unpack" << " " << ::tpyapp::main::unpack_source(&::tpy::as_mut_lvalue(std::vector<P>{P(18)})) << "\n" << ::tpy::check_signals;
-    std::cout << "storage loop var" << " " << ::tpy::ListPrinter(::tpyapp::main::storage_loop_var({std::vector<int32_t>{19}, std::vector<int32_t>{20}})) << "\n" << ::tpy::check_signals;
+    std::cout << "storage loop var" << " " << ::tpy::ListPrinter(::tpyapp::main::storage_loop_var(::tpy::as_mut_lvalue(std::vector<std::optional<std::vector<int32_t>>>{std::vector<int32_t>{19}, std::vector<int32_t>{20}}))) << "\n" << ::tpy::check_signals;
     std::cout << "record getitem" << " " << ::tpyapp::main::record_getitem(&::tpy::as_mut_lvalue(Bag())) << "\n" << ::tpy::check_signals;
     std::cout << "bytearray" << " " << ::tpyapp::main::bytearray_read(&::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("ab", 2)))) << "\n" << ::tpy::check_signals;
     std::cout << "global" << " " << ::tpyapp::main::global_slot() << "\n" << ::tpy::check_signals;

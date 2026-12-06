@@ -1,0 +1,1 @@
+main.py:20: error: Cannot call non-readonly method 'bump' on readonly reference: 'Q.bump' is not declared readonly -- if it does not write self, mark it '@readonly'

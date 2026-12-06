@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     xs: list[tuple[int32, tuple[int32, P]]] = [(1, (2, c))]  # tpyc: warning(/copies P into owned storage \(tuple element 1.1\)/)
 //     xs[0][1][1].n = 41
 //     return c.n
-int32_t via_list_literal(const P& c) {
+int32_t via_list_literal(P& c) {
     std::vector<std::tuple<int32_t, std::tuple<int32_t, P>>> xs = ::tpy::make_vector<std::tuple<int32_t, std::tuple<int32_t, P>>>(std::tuple<int32_t, std::tuple<int32_t, P>>{1, std::tuple<int32_t, P>{2, c}});
     std::get<1>(std::get<1>(::tpy::__getitem__(xs, 0))).n = 41;
     return c.n;
@@ -38,7 +38,7 @@ int32_t via_inner_lvalue(P& c) {
 //     xs.append(q)  # tpyc: warning(/copies P into owned storage \(tuple element 1.1\)/)
 //     xs[0][1][1].n = 43
 //     return q[1][1].n
-int32_t via_append(const P& c) {
+int32_t via_append(P& c) {
     std::tuple<int32_t, std::tuple<int32_t, P>> q = std::tuple<int32_t, std::tuple<int32_t, P>>{1, std::tuple<int32_t, P>{2, c}};
     std::vector<std::tuple<int32_t, std::tuple<int32_t, P>>> xs = std::vector<std::tuple<int32_t, std::tuple<int32_t, P>>>{};
     xs.push_back(q);
@@ -50,7 +50,7 @@ int32_t via_append(const P& c) {
 //     h.q = (9, (8, c))  # tpyc: warning(/copies P into field \(tuple element 1.1\)/)
 //     h.q[1][1].n = 44
 //     return c.n
-int32_t via_field(Holder& h, const P& c) {
+int32_t via_field(Holder& h, P& c) {
     h.q = std::tuple<int32_t, std::tuple<int32_t, P>>{9, std::tuple<int32_t, P>{8, c}};
     std::get<1>(std::get<1>(h.q)).n = 44;
     return c.n;
@@ -63,7 +63,7 @@ int32_t via_field(Holder& h, const P& c) {
 //     d[0] = (9, (8, c))  # tpyc: warning(/copies P into container \(tuple element 1.1\)/)
 //     d[0][1][1].n = 47
 //     return c.n
-int32_t via_setitem(const P& c) {
+int32_t via_setitem(P& c) {
     ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, P>>> d = ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, P>>>();
     ::tpy::__setitem__(d, 0, std::tuple<int32_t, std::tuple<int32_t, P>>{9, std::tuple<int32_t, P>{8, c}});
     std::get<1>(std::get<1>(::tpy::__getitem__(d, 0))).n = 47;
@@ -74,7 +74,7 @@ int32_t via_setitem(const P& c) {
 //     xs: list[tuple[int32, tuple[int32, tuple[int32, P]]]] = [(1, (2, (3, c)))]  # tpyc: warning(/copies P into owned storage \(tuple element 1.1.1\)/)
 //     xs[0][1][1][1].n = 45
 //     return c.n
-int32_t three_levels(const P& c) {
+int32_t three_levels(P& c) {
     std::vector<std::tuple<int32_t, std::tuple<int32_t, std::tuple<int32_t, P>>>> xs = ::tpy::make_vector<std::tuple<int32_t, std::tuple<int32_t, std::tuple<int32_t, P>>>>(std::tuple<int32_t, std::tuple<int32_t, std::tuple<int32_t, P>>>{1, std::tuple<int32_t, std::tuple<int32_t, P>>{2, std::tuple<int32_t, P>{3, c}}});
     std::get<1>(std::get<1>(std::get<1>(::tpy::__getitem__(xs, 0)))).n = 45;
     return c.n;
@@ -85,7 +85,7 @@ int32_t three_levels(const P& c) {
 //     xs: list[tuple[int32, tuple[int32, P]]] = [(1, (2, copy(c)))]  # tpyc: ok
 //     xs[0][1][1].n = 46
 //     return c.n
-int32_t acknowledged(const P& c) {
+int32_t acknowledged(P& c) {
     std::vector<std::tuple<int32_t, std::tuple<int32_t, P>>> xs = ::tpy::make_vector<std::tuple<int32_t, std::tuple<int32_t, P>>>(std::tuple<int32_t, std::tuple<int32_t, P>>{1, std::tuple<int32_t, P>{2, P(c)}});
     std::get<1>(std::get<1>(::tpy::__getitem__(xs, 0))).n = 46;
     return c.n;

@@ -20,7 +20,7 @@ int32_t check_positive(int32_t n, std::string_view msg) {
 // def check_error(n: int32, e: Error) -> int32:
 //     assert n > 0, e.message
 //     return n
-int32_t check_error(int32_t n, const Error& e) {
+int32_t check_error(int32_t n, Error& e) {
     if (!((n > 0))) {
         ::tpy::raise_assertion_error(e.message);
     }
@@ -31,7 +31,7 @@ int32_t check_error(int32_t n, const Error& e) {
 //     # a @property message: the getter CALL, not a member read
 //     assert n > 0, e.detail  # tpyc: ok
 //     return n
-int32_t check_property(int32_t n, const Error& e) {
+int32_t check_property(int32_t n, Error& e) {
     if (!((n > 0))) {
         ::tpy::raise_assertion_error(e.detail());
     }
@@ -41,7 +41,7 @@ int32_t check_property(int32_t n, const Error& e) {
 // def check_method(n: int32, e: Error) -> int32:
 //     assert n > 0, e.described()  # tpyc: ok
 //     return n
-int32_t check_method(int32_t n, const Error& e) {
+int32_t check_method(int32_t n, Error& e) {
     if (!((n > 0))) {
         ::tpy::raise_assertion_error(e.described());
     }
@@ -50,7 +50,7 @@ int32_t check_method(int32_t n, const Error& e) {
 
 
 // def gen(n: int32, e: Error) -> Iterator[int32]:
-__gen_gen gen(int32_t n, const Error& e) {
+__gen_gen gen(int32_t n, Error& e) {
     return __gen_gen(n, e);
 }
 
@@ -86,7 +86,7 @@ __gen_gen gen(int32_t n, const Error& e) {
 
 
 // async def coro(n: int32, e: Error) -> int32:
-__coro_coro coro(int32_t n, const Error& e) {
+__coro_coro coro(int32_t n, Error& e) {
     return __coro_coro(n, e);
 }
 

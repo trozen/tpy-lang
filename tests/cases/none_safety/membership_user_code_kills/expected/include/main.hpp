@@ -23,19 +23,19 @@ extern std::optional<int32_t> G;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def protocol(c: Needle, b: ProtoBag) -> None:
-void protocol(const Needle& c, const ProtoBag& b);
+void protocol(Needle& c, ProtoBag& b);
 // def readonly_protocol(c: Needle, b: RoProtoBag) -> None:
-void readonly_protocol(const Needle& c, const RoProtoBag& b);
+void readonly_protocol(Needle& c, RoProtoBag& b);
 // def concrete(c: Needle, b: NeedleBag) -> None:
-void concrete(const Needle& c, const NeedleBag& b);
+void concrete(Needle& c, NeedleBag& b);
 // def undecorated(c: Needle, b: PlainBag) -> None:
-void undecorated(const Needle& c, const PlainBag& b);
+void undecorated(Needle& c, PlainBag& b);
 // def element_eq(c: Needle, xs: list[Needle]) -> None:
-void element_eq(const Needle& c, const std::vector<Needle>& xs);
+void element_eq(Needle& c, std::vector<Needle>& xs);
 // def everyday(x: int32 | None, n: int32, k: str, d: dict[str, Needle],
 //              xs: list[int32], t: tuple[int32, int32],
 //              ts: list[tuple[int32, int32]]) -> None:
-void everyday(std::optional<int32_t> x, int32_t n, std::string_view k, const ::tpy::ordered_map<std::string, Needle>& d, const std::vector<int32_t>& xs, const std::tuple<int32_t, int32_t>& t, const std::vector<std::tuple<int32_t, int32_t>>& ts);
+void everyday(std::optional<int32_t> x, int32_t n, std::string_view k, ::tpy::ordered_map<std::string, Needle>& d, std::vector<int32_t>& xs, const std::tuple<int32_t, int32_t>& t, std::vector<std::tuple<int32_t, int32_t>>& ts);
 // def main() -> None:
 void main();
 

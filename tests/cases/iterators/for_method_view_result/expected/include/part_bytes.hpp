@@ -23,9 +23,9 @@ struct __gen_codes;
 // def fnv(s: str) -> uint32:
 uint32_t fnv(std::string_view s);
 // async def total(c: Codec) -> int:
-__coro_total total(const Codec& c);
+__coro_total total(Codec& c);
 // def codes(c: Codec) -> Iterator[int]:
-__gen_codes codes(const Codec& c);
+__gen_codes codes(Codec& c);
 // def main() -> None:
 void main();
 
@@ -39,10 +39,10 @@ struct Codec {
     explicit Codec(std::string_view tag);
 
     // def encode(self) -> bytes:
-    ::tpy::Bytes encode() const;
+    ::tpy::Bytes encode();
 
     // def head(self, b: bytes) -> BytesView:
-    ::tpy::BytesView head(::tpy::BytesView b) const;
+    ::tpy::BytesView head(::tpy::BytesView b);
     static constexpr std::string_view __tpy_class_name__ = "part_bytes.Codec";
 };
 
@@ -55,7 +55,7 @@ inline std::ostream& operator<<(std::ostream& os, const Codec& obj) {
 struct __coro_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Codec& c;
+    Codec& c;
     int32_t t;
     uint8_t b;
 
@@ -64,7 +64,7 @@ struct __coro_total {
         S_DONE = 1,
     };
 
-    __coro_total(const Codec& c)
+    __coro_total(Codec& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
@@ -80,7 +80,7 @@ struct __coro_total {
 // def codes(c: Codec) -> Iterator[int]:
 struct __gen_codes : public ::tpy::next_iter_mixin<__gen_codes, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Codec& c;
+    Codec& c;
     uint8_t b;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::declval<Codec&>().encode()))>;
     ::tpy::frame_slot<::tpy::String> __head_arg_0;
@@ -96,7 +96,7 @@ struct __gen_codes : public ::tpy::next_iter_mixin<__gen_codes, ::tpy::BigInt> {
         S_DONE = 3,
     };
 
-    __gen_codes(const Codec& c)
+    __gen_codes(Codec& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -115,13 +115,13 @@ inline Codec::Codec(std::string_view tag) : tag(tag) {}
 
 // def encode(self) -> bytes:
 //     return self.tag.encode()
-inline ::tpy::Bytes Codec::encode() const {
+inline ::tpy::Bytes Codec::encode() {
     return ::tpy::bytes_from_str(this->tag);
 }
 
 // def head(self, b: bytes) -> BytesView:
 //     return b[0:2]
-inline ::tpy::BytesView Codec::head(::tpy::BytesView b) const {
+inline ::tpy::BytesView Codec::head(::tpy::BytesView b) {
     return ::tpy::bytes_slice(b, ::tpy::BasicSlice{0, 2});
 }
 void __tpy_init();

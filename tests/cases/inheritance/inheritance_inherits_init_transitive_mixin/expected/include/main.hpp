@@ -39,7 +39,7 @@ struct Mixin {
     Mixin() = default;
 
     // def hello(self) -> str:
-    std::string hello() const;
+    std::string hello();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mixin";
 };
 
@@ -79,7 +79,7 @@ inline Base::Base(int32_t x) : x(x) {}
 
 // def hello(self) -> str:
 //     return "hi"
-inline std::string Mixin::hello() const {
+inline std::string Mixin::hello() {
     return "hi";
 }
 void __tpy_init();

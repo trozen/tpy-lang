@@ -131,7 +131,7 @@ void hoisted(bool c, bool d) {
 // def give(a: C, c: bool, log: list[str]) -> Own[C]:
 //     # Own return of an all-fresh select.
 //     return copy(a) if c else make(log)  # tpyc: ok
-C give(const C& a, bool c, std::vector<std::string>& log) {
+C give(C& a, bool c, std::vector<std::string>& log) {
     return ((c) ? (C(a)) : (::tpyapp::main::make(log)));
 }
 
@@ -186,7 +186,7 @@ void or_local(std::vector<std::string>& log) {
 // def give_or_name(a: C) -> Own[C]:
 //     # A name LHS is copied into the owned result, and warned.
 //     return a or C(2)  # tpyc: warning(/copies C into owned storage/)
-C give_or_name(const C& a) {
+C give_or_name(C& a) {
     return C((a.__bool__() ? a : C(2)));
 }
 
@@ -216,7 +216,7 @@ std::vector<int32_t> give_or_list() {
 //     xs.append(3)
 //     print("or_return", r.n, q.n, xs, len(log))
 void or_return(std::vector<std::string>& log) {
-    C r = ::tpyapp::main::give_or_name(C(0));
+    C r = ::tpyapp::main::give_or_name(::tpy::as_mut_lvalue(C(0)));
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     C q = ::tpyapp::main::give_or_fresh(log);
     q.n = ::tpy::add_check<int32_t>(q.n, 1);
@@ -238,7 +238,7 @@ void member_init(bool c, std::vector<std::string>& log) {
 // def give_chain(a: C, b: C) -> Own[C]:
 //     # A nested name select LHS is copied into the owned result, and warned.
 //     return (a or b) or C(3)  # tpyc: warning(/copies C into owned storage/)
-C give_chain(const C& a, const C& b) {
+C give_chain(C& a, C& b) {
     auto&& __tmp_1 = (a.__bool__() ? a : b);
     return C((__tmp_1.__bool__() ? __tmp_1 : C(3)));
 }
@@ -249,7 +249,7 @@ C give_chain(const C& a, const C& b) {
 //     r.n += 1
 //     print("or_chain", r.n)
 void or_chain() {
-    C r = ::tpyapp::main::give_chain(C(0), C(0));
+    C r = ::tpyapp::main::give_chain(::tpy::as_mut_lvalue(C(0)), ::tpy::as_mut_lvalue(C(0)));
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     std::cout << "or_chain" << " " << r.n << "\n" << ::tpy::check_signals;
 }

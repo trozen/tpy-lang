@@ -235,7 +235,7 @@ void bump(::tpyapp::m::Outer::Inner& a, ::tpyapp::m::Outer::Inner& b, ::tpyapp::
 // # annotation: return and generic argument
 // def first_kind(xs: list[m.Outer.Inner]) -> m.Outer.Kind:  # tpyc: ok
 //     return MO.Kind.B if xs[0].v > 1 else MO.Kind.A
-::tpyapp::m::Outer::Kind first_kind(const std::vector<::tpyapp::m::Outer::Inner>& xs) {
+::tpyapp::m::Outer::Kind first_kind(std::vector<::tpyapp::m::Outer::Inner>& xs) {
     return (((::tpy::__getitem__(xs, 0).v > 1)) ? (::tpyapp::m::Outer::Kind::B) : (::tpyapp::m::Outer::Kind::A));
 }
 
@@ -258,7 +258,7 @@ std::string kind_names(::tpyapp::m::Outer::Kind k, ::tpyapp::pkg::sub::mod::Oute
 // # annotation: mx's own Outer.Inner is a different class
 // def mx_value(x: mx.Outer.Inner) -> int:  # tpyc: ok
 //     return x.v
-::tpy::BigInt mx_value(const ::tpyapp::mx::Outer::Inner& x) {
+::tpy::BigInt mx_value(::tpyapp::mx::Outer::Inner& x) {
     return x.v;
 }
 
@@ -303,7 +303,7 @@ void annotations() {
     h.i.v = (h.i.v) + (::tpy::BigInt(1));
     std::cout << "field:" << " " << h.i.v << "\n" << ::tpy::check_signals;
     std::cout << "base:" << " " << Sub(::tpy::BigInt(7)).v << " " << SubP(::tpy::BigInt(8)).v << "\n" << ::tpy::check_signals;
-    std::cout << "mx:" << " " << ::tpyapp::main::mx_value(::tpyapp::mx::Outer::Inner(::tpy::BigInt(9))) << "\n" << ::tpy::check_signals;
+    std::cout << "mx:" << " " << ::tpyapp::main::mx_value(::tpy::as_mut_lvalue(::tpyapp::mx::Outer::Inner(::tpy::BigInt(9)))) << "\n" << ::tpy::check_signals;
     auto inner = [](::tpyapp::m::Outer::Inner& x) -> ::tpy::BigInt {
         x.v = (x.v) + (::tpy::BigInt(1));
         return x.v;
@@ -380,8 +380,8 @@ void members() {
 //     # The cast hands back o2 itself, as in CPython.
 //     p = cast(m.Outer, o2)  # tpyc: ok
 //     print("cast:", p.LIMIT)
-void type_tests(::tpy::Union<const ::tpyapp::m::Outer*, const ::tpyapp::m::Outer::Inner*> o) {
-    std::cout << "isinstance:" << " " << ::tpy::print_bool(std::holds_alternative<const ::tpyapp::m::Outer::Inner*>(o)) << " " << ::tpy::print_bool(::tpy::holds_any<const ::tpyapp::m::Outer*, const ::tpyapp::m::Outer::Inner*>(o)) << " " << ::tpy::print_bool(::tpy::holds_any<const ::tpyapp::m::Outer*, const ::tpyapp::m::Outer::Inner*>(o)) << "\n" << ::tpy::check_signals;
+void type_tests(::tpy::Union<::tpyapp::m::Outer*, ::tpyapp::m::Outer::Inner*> o) {
+    std::cout << "isinstance:" << " " << ::tpy::print_bool(std::holds_alternative<::tpyapp::m::Outer::Inner*>(o)) << " " << ::tpy::print_bool(::tpy::holds_any<::tpyapp::m::Outer*, ::tpyapp::m::Outer::Inner*>(o)) << " " << ::tpy::print_bool(::tpy::holds_any<::tpyapp::m::Outer*, ::tpyapp::m::Outer::Inner*>(o)) << "\n" << ::tpy::check_signals;
     ::tpyapp::m::Outer o2 = ::tpyapp::m::Outer();
     ::tpyapp::m::Outer& p = o2;
     std::cout << "cast:" << " " << ::tpyapp::m::Outer::LIMIT << "\n" << ::tpy::check_signals;
@@ -401,7 +401,7 @@ void type_tests(::tpy::Union<const ::tpyapp::m::Outer*, const ::tpyapp::m::Outer
 //             print("value pattern: red")
 //         case mm.Color.BLUE:
 //             print("value pattern: blue")
-void patterns(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::pkg::sub::mod::Outer::Inner*> x, ::tpyapp::m::Color c) {
+void patterns(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::pkg::sub::mod::Outer::Inner*> x, ::tpyapp::m::Color c) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -450,7 +450,7 @@ __match_end_2:;
 //             print("local pattern: m")
 //         case _:
 //             print("local pattern: other")
-void local_pattern(::tpy::Union<const Outer::Inner*, const ::tpyapp::m::Outer::Inner*> o) {
+void local_pattern(::tpy::Union<Outer::Inner*, ::tpyapp::m::Outer::Inner*> o) {
     auto& __match_subject_1 = o;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -495,7 +495,7 @@ __match_end_2:;
 //             print("field pattern: m")
 //         case _:
 //             print("field pattern: other")
-void field_pattern(const Holds2& h) {
+void field_pattern(Holds2& h) {
     auto& __match_subject_1 = h;
     if (std::holds_alternative<::tpyapp::mx::Outer::Inner>(__match_subject_1.p)) {
         std::cout << "field pattern: mx" << "\n" << ::tpy::check_signals;
@@ -513,7 +513,7 @@ void field_pattern(const Holds2& h) {
 //             print("generic pattern: A")
 //         case m.Box(v=m.B()):
 //             print("generic pattern: B")
-void generic_pattern(::tpy::Union<const ::tpyapp::m::Box<::tpyapp::m::A>*, const ::tpyapp::m::Box<::tpyapp::m::B>*> x) {
+void generic_pattern(::tpy::Union<::tpyapp::m::Box<::tpyapp::m::A>*, ::tpyapp::m::Box<::tpyapp::m::B>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -586,14 +586,14 @@ void same_name_generic(Holds3& h) {
 //         print("same-name isinstance: mx", p.v)
 //     elif isinstance(p, m.Outer.Inner):  # tpyc: ok
 //         print("same-name isinstance: m", p.v)
-void same_name_isinstance(const Holds2& h) {
-    ::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*>, ::tpy::uc::ref_all>(h.p);
-    if (std::holds_alternative<const ::tpyapp::mx::Outer::Inner*>(p)) {
-        auto& __p = *std::get<const ::tpyapp::mx::Outer::Inner*>(p);
+void same_name_isinstance(Holds2& h) {
+    ::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*>, ::tpy::uc::ref_all>(h.p);
+    if (std::holds_alternative<::tpyapp::mx::Outer::Inner*>(p)) {
+        auto& __p = *std::get<::tpyapp::mx::Outer::Inner*>(p);
         std::cout << "same-name isinstance: mx" << " " << __p.v << "\n" << ::tpy::check_signals;
     } else {
         if (true) {
-            auto& __p = *std::get<const ::tpyapp::m::Outer::Inner*>(p);
+            auto& __p = *std::get<::tpyapp::m::Outer::Inner*>(p);
             std::cout << "same-name isinstance: m" << " " << __p.v << "\n" << ::tpy::check_signals;
         }
     }
@@ -650,7 +650,7 @@ std::string local_defaults(std::string_view s, int32_t n) {
 // # a signature naming a nested class of this module
 // def local_inner(i: Outer.Inner) -> int:  # tpyc: ok
 //     return i.v
-::tpy::BigInt local_inner(const Outer::Inner& i) {
+::tpy::BigInt local_inner(Outer::Inner& i) {
     return i.v;
 }
 
@@ -867,14 +867,14 @@ void exceptions() {
     {
         try {
             throw ::tpyapp::m::Err(::tpy::BigInt(3));
-        } catch (const ::tpyapp::m::Err& __exc_e) {
+        } catch (::tpyapp::m::Err& __exc_e) {
             std::cout << "except: keyword" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw KErr(::tpy::BigInt(4));
-        } catch (const KErr& __exc_e_2) {
+        } catch (KErr& __exc_e_2) {
             std::cout << "except: bare keyword" << " " << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
     }
@@ -1024,23 +1024,23 @@ void main() {
     ::tpyapp::main::constructors();
     ::tpyapp::main::members();
     ::tpyapp::m::Outer::Inner t = ::tpyapp::m::Outer::Inner(::tpy::BigInt(1));
-    ::tpyapp::main::type_tests(::tpy::Union<const ::tpyapp::m::Outer*, const ::tpyapp::m::Outer::Inner*>{&(t)});
+    ::tpyapp::main::type_tests(::tpy::Union<::tpyapp::m::Outer*, ::tpyapp::m::Outer::Inner*>{&(t)});
     ::tpyapp::pkg::sub::mod::Outer::Inner i = ::tpyapp::pkg::sub::mod::Outer::Inner(::tpy::BigInt(2));
-    ::tpyapp::main::patterns(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::pkg::sub::mod::Outer::Inner*>{&(i)}, ::tpyapp::m::Color::BLUE);
+    ::tpyapp::main::patterns(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::pkg::sub::mod::Outer::Inner*>{&(i)}, ::tpyapp::m::Color::BLUE);
     ::tpyapp::m::Outer::Inner j = ::tpyapp::m::Outer::Inner(::tpy::BigInt(1));
-    ::tpyapp::main::patterns(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::pkg::sub::mod::Outer::Inner*>{&(j)}, ::tpyapp::m::Color::RED);
+    ::tpyapp::main::patterns(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::pkg::sub::mod::Outer::Inner*>{&(j)}, ::tpyapp::m::Color::RED);
     Outer::Inner l1 = Outer::Inner(::tpy::BigInt(1));
-    ::tpyapp::main::local_pattern(::tpy::Union<const Outer::Inner*, const ::tpyapp::m::Outer::Inner*>{&(l1)});
+    ::tpyapp::main::local_pattern(::tpy::Union<Outer::Inner*, ::tpyapp::m::Outer::Inner*>{&(l1)});
     ::tpyapp::m::Outer::Inner l2 = ::tpyapp::m::Outer::Inner(::tpy::BigInt(1001));
-    ::tpyapp::main::local_pattern(::tpy::Union<const Outer::Inner*, const ::tpyapp::m::Outer::Inner*>{&(l2)});
+    ::tpyapp::main::local_pattern(::tpy::Union<Outer::Inner*, ::tpyapp::m::Outer::Inner*>{&(l2)});
     ::tpyapp::m::Outer::Inner f1 = ::tpyapp::m::make_inner(::tpy::BigInt(1));
-    ::tpyapp::main::field_pattern(Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*>{&(f1)}));
+    ::tpyapp::main::field_pattern(::tpy::as_mut_lvalue(Holds2(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*>{&(f1)})));
     ::tpyapp::mx::Outer::Inner f2 = ::tpyapp::mx::make_inner(::tpy::BigInt(1));
-    ::tpyapp::main::field_pattern(Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*>{&(f2)}));
+    ::tpyapp::main::field_pattern(::tpy::as_mut_lvalue(Holds2(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*>{&(f2)})));
     ::tpyapp::m::Box<::tpyapp::m::A> ga = ::tpyapp::m::Box<::tpyapp::m::A>(::tpyapp::m::A(::tpy::BigInt(1)));
-    ::tpyapp::main::generic_pattern(::tpy::Union<const ::tpyapp::m::Box<::tpyapp::m::A>*, const ::tpyapp::m::Box<::tpyapp::m::B>*>{&(ga)});
+    ::tpyapp::main::generic_pattern(::tpy::Union<::tpyapp::m::Box<::tpyapp::m::A>*, ::tpyapp::m::Box<::tpyapp::m::B>*>{&(ga)});
     ::tpyapp::m::Box<::tpyapp::m::B> gb = ::tpyapp::m::Box<::tpyapp::m::B>(::tpyapp::m::B(::tpy::BigInt(2)));
-    ::tpyapp::main::generic_pattern(::tpy::Union<const ::tpyapp::m::Box<::tpyapp::m::A>*, const ::tpyapp::m::Box<::tpyapp::m::B>*>{&(gb)});
+    ::tpyapp::main::generic_pattern(::tpy::Union<::tpyapp::m::Box<::tpyapp::m::A>*, ::tpyapp::m::Box<::tpyapp::m::B>*>{&(gb)});
     std::cout << "local defaults:" << " " << ::tpyapp::main::local_defaults() << " " << ::tpyapp::main::local_defaults("x", 4) << "\n" << ::tpy::check_signals;
     std::cout << "field str default:" << " " << Config().label << "\n" << ::tpy::check_signals;
     std::cout << "generic caller:" << " " << Wrap<int32_t>(1).call() << "\n" << ::tpy::check_signals;
@@ -1056,9 +1056,9 @@ void main() {
     ::tpyapp::main::same_name_generic(::tpy::as_mut_lvalue(Holds3(false)));
     ::tpyapp::main::same_name_generic(::tpy::as_mut_lvalue(Holds3(true)));
     ::tpyapp::m::Outer::Inner s1 = ::tpyapp::m::make_inner(::tpy::BigInt(3));
-    ::tpyapp::main::same_name_isinstance(Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*>{&(s1)}));
+    ::tpyapp::main::same_name_isinstance(::tpy::as_mut_lvalue(Holds2(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*>{&(s1)})));
     ::tpyapp::mx::Outer::Inner s2 = ::tpyapp::mx::make_inner(::tpy::BigInt(3));
-    ::tpyapp::main::same_name_isinstance(Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*>{&(s2)}));
+    ::tpyapp::main::same_name_isinstance(::tpy::as_mut_lvalue(Holds2(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*>{&(s2)})));
     ::tpyapp::main::bare_generic_isinstance(::tpy::as_mut_lvalue(Holds4(::tpy::BigInt(5))));
     std::cout << "callable builtin:" << " " << ::tpyapp::main::mk([](std::string_view __tpy_fa0) -> ::tpy::ValueError { return ::tpy::ValueError(__tpy_fa0); }, "boom") << "\n" << ::tpy::check_signals;
     std::cout << "make:" << " " << Tree().make() << "\n" << ::tpy::check_signals;
@@ -1086,7 +1086,7 @@ void main() {
 //         print("shade: wrong module")
 //     except Shade.LErr:
 //         print("shade: nested")
-void Shade::run() const {
+void Shade::run() {
     std::cout << "shade:" << " " << static_cast<int32_t>(::tpyapp::main::Color::BLUE) << " " << ::tpy::EnumUtil<::tpyapp::main::Color>::name(::tpy::EnumUtil<::tpyapp::main::Color>::from_value(1)) << " " << ::tpyapp::main::Cfg::N << " " << ::tpyapp::main::Cfg::make() << "\n" << ::tpy::check_signals;
     ::tpyapp::main::Kind x = ::tpyapp::main::Kind::B;
     std::cout << "shade:" << " " << static_cast<int32_t>(x) << "\n" << ::tpy::check_signals;

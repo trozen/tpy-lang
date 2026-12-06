@@ -25,7 +25,7 @@ namespace tpyapp::part_dispatch {
 //     print("iter with defaulted keyword", take_tok(KwDefaultTokBag()))  # tpyc: ok
 void main() {
     std::cout << "dispatch owning" << " " << ::tpyapp::part_dispatch::pick__Iterable_Own_Cell(::tpyapp::fixtures::make(2)) << "\n" << ::tpy::check_signals;
-    std::cout << "next with argument" << " " << ::tpyapp::part_dispatch::next_at(ArgCursor()) << "\n" << ::tpy::check_signals;
+    std::cout << "next with argument" << " " << ::tpyapp::part_dispatch::next_at(::tpy::as_mut_lvalue(ArgCursor())) << "\n" << ::tpy::check_signals;
     auto __tmp_1 = ArgTokBag();
     std::cout << "iter with argument" << " " << ::tpyapp::fixtures::take_tok(__tmp_1) << "\n" << ::tpy::check_signals;
     auto __tmp_2 = KwTokBag();

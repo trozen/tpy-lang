@@ -58,7 +58,7 @@ int32_t shout(int32_t x) {
 
 // def getv(b: Base) -> int32:
 //     return b.v
-int32_t getv(const Base& b) {
+int32_t getv(Base& b) {
     return b.v;
 }
 
@@ -147,7 +147,7 @@ int32_t same(int32_t x) {
 
 // def getp(p: P) -> int32:
 //     return p.v
-int32_t getp(const P& p) {
+int32_t getp(P& p) {
     return p.v;
 }
 
@@ -268,7 +268,7 @@ void call_ptr(const std::function<P*(P&)>& f, P& p) {
 
 // def new_p(h: Hp) -> Own[P]:
 //     return P(h.p.v + 1)
-P new_p(const Hp& h) {
+P new_p(Hp& h) {
     return P((::tpy::add_check<int32_t>(h.p.v, 1)));
 }
 
@@ -463,7 +463,7 @@ void main() {
     std::cout << "optional" << " " << ::tpyapp::main::call32(maybe, 4) << "\n" << ::tpy::check_signals;
     std::cout << "optional-str" << " " << ::tpyapp::main::call_str(maybe_s, "abc") << "\n" << ::tpy::check_signals;
     std::cout << "subclass" << " " << ::tpyapp::main::call_child(getv, ::tpy::as_mut_lvalue(Child(10))) << "\n" << ::tpy::check_signals;
-    std::cout << "dynamic" << " " << ::tpyapp::main::call_dog(ask, Dog(12)) << "\n" << ::tpy::check_signals;
+    std::cout << "dynamic" << " " << ::tpyapp::main::call_dog(ask, ::tpy::as_mut_lvalue(Dog(12))) << "\n" << ::tpy::check_signals;
     Puppy pup = Puppy(3);
     std::cout << "dynamic-member" << " " << ::tpyapp::main::call_puppy(pet_speak, pup) << "\n" << ::tpy::check_signals;
     pup.v = 4;

@@ -50,25 +50,25 @@ inline constexpr std::string_view __name__ = "part_boundaries";
 // def as_bytes(b: bytes) -> bool:
 bool as_bytes(::tpy::BytesView b);
 // def as_len_base(b: LenBase) -> bool:
-bool as_len_base(const LenBase& b);
+bool as_len_base(LenBase& b);
 // def as_plain_base(b: PlainBase) -> bool:
-bool as_plain_base(const PlainBase& b);
+bool as_plain_base(PlainBase& b);
 // def as_mix(b: Mix) -> bool:
-bool as_mix(const Mix& b);
+bool as_mix(Mix& b);
 // def as_len_one(b: LenOne) -> bool:
-bool as_len_one(const LenOne& b);
+bool as_len_one(LenOne& b);
 // @dispatch
 // def kind(x: Truthy) -> str:
 template<::tpystd::tpy::Truthy T_x>
-std::string kind__Truthy(const T_x& x);
+std::string kind__Truthy(T_x&& x);
 // @dispatch
 // def kind(x: Sized) -> str:
 template<::tpystd::typing::Sized T_x>
-std::string kind__Sized(const T_x& x);
+std::string kind__Sized(T_x&& x);
 // @dispatch
 // def kind2(x: Truthy) -> str:
 template<::tpystd::tpy::Truthy T_x>
-std::string kind2__Truthy(const T_x& x);
+std::string kind2__Truthy(T_x&& x);
 // @dispatch
 // def kind2[T](x: T) -> str:
 template<typename T>
@@ -273,21 +273,21 @@ inline bool TruthSub::__bool__() const {
 // def kind(x: Truthy) -> str:
 //     return "truthy"
 template<::tpystd::tpy::Truthy T_x>
-std::string kind__Truthy(const T_x& x) {
+std::string kind__Truthy(T_x&& x) {
     return "truthy";
 }
 // @dispatch
 // def kind(x: Sized) -> str:
 //     return "sized"
 template<::tpystd::typing::Sized T_x>
-std::string kind__Sized(const T_x& x) {
+std::string kind__Sized(T_x&& x) {
     return "sized";
 }
 // @dispatch
 // def kind2(x: Truthy) -> str:
 //     return "truthy"
 template<::tpystd::tpy::Truthy T_x>
-std::string kind2__Truthy(const T_x& x) {
+std::string kind2__Truthy(T_x&& x) {
     return "truthy";
 }
 // @dispatch

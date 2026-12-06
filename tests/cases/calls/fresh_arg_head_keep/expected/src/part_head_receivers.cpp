@@ -14,7 +14,7 @@ int32_t side(int32_t n) {
 
 // def pair(a: int32, xs: list[int32]) -> int32:
 //     return a + len(xs)
-int32_t pair(int32_t a, const std::vector<int32_t>& xs) {
+int32_t pair(int32_t a, std::vector<int32_t>& xs) {
     return (::tpy::add_check<int32_t>(a, ::tpy::__len__(xs)));
 }
 
@@ -305,7 +305,7 @@ void with_after() {
 //     # divergence): no side effect is printed, the render is pinned
 //     print("order", pair(side(5), [x for x in Vec(6).items()]))  # tpyc: ok
 void order() {
-    std::cout << "order" << " " << ::tpyapp::part_head_receivers::pair(::tpyapp::part_head_receivers::side(5), ({
+    std::cout << "order" << " " << ::tpyapp::part_head_receivers::pair(::tpyapp::part_head_receivers::side(5), ::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         {
             Vec __tmp_1 = Vec(6);
@@ -319,7 +319,7 @@ void order() {
             }
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
 }
 
 // def chained() -> None:

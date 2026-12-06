@@ -20,10 +20,10 @@ namespace tpyapp::main {
 //     for x in c:
 //         print(x)
 void main() {
-    Box<std::vector<int32_t>> b1 = Box<std::vector<int32_t>>({1, 2, 3});
+    Box<std::vector<int32_t>> b1 = Box<std::vector<int32_t>>(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     b1.take().push_back(4);
     std::cout << "chained call ok" << "\n" << ::tpy::check_signals;
-    Box<std::vector<int32_t>> b2 = Box<std::vector<int32_t>>({10, 20, 30});
+    Box<std::vector<int32_t>> b2 = Box<std::vector<int32_t>>(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20, 30}));
     std::vector<int32_t> c = b2.take();
     c.push_back(40);
     auto& __obj_0 = c;

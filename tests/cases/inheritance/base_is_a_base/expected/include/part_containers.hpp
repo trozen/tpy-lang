@@ -42,11 +42,11 @@ void constructors();
 // def printing() -> None:
 void printing();
 // def gen_keys(d: DSub) -> Iterator[str]:
-__gen_gen_keys gen_keys(const ::tpyapp::fixtures::DSub& d);
+__gen_gen_keys gen_keys(::tpyapp::fixtures::DSub& d);
 // def positions() -> None:
 void positions();
 // def log(e: Exception) -> str:
-std::string log(const ::tpy::Exception& e);
+std::string log(::tpy::Exception& e);
 // def exceptions() -> None:
 void exceptions();
 // def bytearray_print() -> None:
@@ -167,7 +167,7 @@ inline std::ostream& operator<<(std::ostream& os, const BSub& obj) {
 // def gen_keys(d: DSub) -> Iterator[str]:
 struct __gen_gen_keys : public ::tpy::next_iter_mixin<__gen_gen_keys, std::string> {
     ::tpy::frame_state __state;
-    const ::tpyapp::fixtures::DSub& d;
+    ::tpyapp::fixtures::DSub& d;
     std::string k;
     using __for_src_0_t = decltype((d));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -182,7 +182,7 @@ struct __gen_gen_keys : public ::tpy::next_iter_mixin<__gen_gen_keys, std::strin
         S_DONE = 4,
     };
 
-    __gen_gen_keys(const ::tpyapp::fixtures::DSub& d)
+    __gen_gen_keys(::tpyapp::fixtures::DSub& d)
         : __state(S_INITIAL),
           d(d) {}
 

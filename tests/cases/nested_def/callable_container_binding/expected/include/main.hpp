@@ -52,7 +52,7 @@ struct Registry {
     void replace();
 
     // def invoke(self, x: int32) -> int32:
-    int32_t invoke(int32_t x) const;
+    int32_t invoke(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Registry";
 };
 
@@ -126,7 +126,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 //     # Constructor captures use the same escaping callable context.
 //     self.callbacks.append(lambda x: x + offset)  # tpyc: ok
 inline Registry::Registry(int32_t offset) : callbacks(std::vector<std::function<int32_t(int32_t)>>{}) {
-    this->callbacks.push_back([offset](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, offset)); });
+    this->callbacks.push_back([offset](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, offset)); });
 }
 
 // def replace(self):
@@ -139,8 +139,8 @@ inline void Registry::replace() {
 // def invoke(self, x: int32) -> int32:
 //     callbacks = self.callbacks
 //     return callbacks[0](x)
-inline int32_t Registry::invoke(int32_t x) const {
-    const std::vector<std::function<int32_t(int32_t)>>& callbacks = this->callbacks;
+inline int32_t Registry::invoke(int32_t x) {
+    std::vector<std::function<int32_t(int32_t)>>& callbacks = this->callbacks;
     return (::tpy::__getitem__(callbacks, 0))(x);
 }
 void __tpy_init();

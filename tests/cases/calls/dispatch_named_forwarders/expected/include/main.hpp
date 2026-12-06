@@ -28,11 +28,11 @@ struct Sum;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def via_param(c: Child) -> int32:
-int32_t via_param(const Child& c);
+int32_t via_param(Child& c);
 // def via_own(c: Own[Child]) -> Own[Child]:
 Child via_own(Child&& c);
 // def via_opt(c: Child | None) -> int32:
-int32_t via_opt(const Child* c);
+int32_t via_opt(Child* c);
 // def via_ptr(p: Ptr[Child]) -> int32:
 int32_t via_ptr(Child* p);
 // def ro(mx: readonly[Mix], a: str) -> str:
@@ -98,38 +98,38 @@ struct Store {
       requires requires(__F0& __fn, int32_t __a0) {
           { __fn(__a0) } -> std::convertible_to<int32_t>;
       }
-    int32_t apply__Fn_int32_int32(__F0&& f) const;
+    int32_t apply__Fn_int32_int32(__F0&& f);
     template<typename __F0>
       requires requires(__F0& __fn, int32_t __a0) {
           { __fn(__a0) } -> std::convertible_to<int32_t>;
       }
-    int32_t apply(__F0&& f) const;
+    int32_t apply(__F0&& f);
 
     // @dispatch
     // def apply(self, x: str, k: int32) -> int32:
-    int32_t apply__str__int32(std::string_view x, int32_t k) const;
-    int32_t apply(std::string_view x, int32_t k) const;
+    int32_t apply__str__int32(std::string_view x, int32_t k);
+    int32_t apply(std::string_view x, int32_t k);
 
     // @dispatch
     // def mode(self, m: Literal["r"]) -> str:
-    std::string mode__lit_r(std::string_view m) const;
+    std::string mode__lit_r(std::string_view m);
 
     // @dispatch
     // def mode(self, m: Literal["w"]) -> str:
-    std::string mode__lit_w(std::string_view m) const;
+    std::string mode__lit_w(std::string_view m);
 
     // @dispatch
     // def mode(self, m: str) -> str:
-    std::string mode__str(std::string_view m) const;
-    std::string mode(std::string_view m) const;
+    std::string mode__str(std::string_view m);
+    std::string mode(std::string_view m);
 
     // @dispatch
     // def flag(self, f: Literal[1]) -> str:
-    std::string flag__lit_1(int32_t f) const;
+    std::string flag__lit_1(int32_t f);
 
     // @dispatch
     // def flag(self, f: Literal[2]) -> str:
-    std::string flag__lit_2(int32_t f) const;
+    std::string flag__lit_2(int32_t f);
 
     // @property
     // def foo__int32(self) -> int32:
@@ -209,21 +209,21 @@ struct Base {
 
     // @dispatch
     // def m(self, x: int32) -> int32:
-    int32_t m__int32(int32_t x) const;
-    int32_t m(int32_t x) const;
+    int32_t m__int32(int32_t x);
+    int32_t m(int32_t x);
 
     // @dispatch
     // def m(self, x: str) -> int32:
-    int32_t m__str(std::string_view x) const;
-    int32_t m(std::string_view x) const;
+    int32_t m__str(std::string_view x);
+    int32_t m(std::string_view x);
 
     // @dispatch
     // def lit(self, x: Literal["a"]) -> int32:
-    int32_t lit__lit_a(std::string_view x) const;
+    int32_t lit__lit_a(std::string_view x);
 
     // @dispatch
     // def lit(self, x: Literal["b"]) -> int32:
-    int32_t lit__lit_b(std::string_view x) const;
+    int32_t lit__lit_b(std::string_view x);
 
     // @dispatch
     // def __add__(self, x: int32) -> int32:
@@ -237,23 +237,23 @@ struct Base {
 
     // @dispatch
     // def pair(self, x: int32, y: str) -> int32:
-    int32_t pair__int32__str(int32_t x, std::string_view y) const;
-    int32_t pair(int32_t x, std::string_view y) const;
+    int32_t pair__int32__str(int32_t x, std::string_view y);
+    int32_t pair(int32_t x, std::string_view y);
 
     // @dispatch
     // def pair(self, x: str, y: int32) -> int32:
-    int32_t pair__str__int32(std::string_view x, int32_t y) const;
-    int32_t pair(std::string_view x, int32_t y) const;
+    int32_t pair__str__int32(std::string_view x, int32_t y);
+    int32_t pair(std::string_view x, int32_t y);
 
     // @dispatch
     // def set_q(self, x: int32) -> int32:
-    int32_t set_q__int32(int32_t x) const;
-    int32_t set_q(int32_t x) const;
+    int32_t set_q__int32(int32_t x);
+    int32_t set_q(int32_t x);
 
     // @dispatch
     // def set_q(self, x: str) -> int32:
-    int32_t set_q__str(std::string_view x) const;
-    int32_t set_q(std::string_view x) const;
+    int32_t set_q__str(std::string_view x);
+    int32_t set_q(std::string_view x);
 
     friend int32_t operator+(const Base& lhs, int32_t x) {
         return lhs.__add__(x);
@@ -316,16 +316,16 @@ struct Named {
 
     // @dispatch
     // def m(self, m__int32: int32) -> int32:
-    int32_t m__int32(int32_t m__int32) const;
-    int32_t m(int32_t m__int32) const;
+    int32_t m__int32(int32_t m__int32);
+    int32_t m(int32_t m__int32);
 
     // @dispatch
     // def m(self, x: str) -> int32:
-    int32_t m__str(std::string_view x) const;
-    int32_t m(std::string_view x) const;
+    int32_t m__str(std::string_view x);
+    int32_t m(std::string_view x);
 
     // def use(self, x: m__str) -> int32:
-    int32_t use(const ::tpyapp::main::m__str& x) const;
+    int32_t use(::tpyapp::main::m__str& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Named";
 };
 
@@ -434,13 +434,13 @@ struct Keeper {
 
     // @dispatch
     // def m(self, x: Mammal) -> str:
-    std::string m__Mammal(const Mammal& x) const;
-    std::string m(const Mammal& x) const;
+    std::string m__Mammal(Mammal& x);
+    std::string m(Mammal& x);
 
     // @dispatch
     // def m(self, x: Pet) -> str:
-    std::string m__Pet(const Pet& x) const;
-    std::string m(const Pet& x) const;
+    std::string m__Pet(Pet& x);
+    std::string m(Pet& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
@@ -494,16 +494,16 @@ struct Sum {
     // @overload
     // def f(self, xs: Iterable[int32]) -> int32: ...
     template<::tpystd::typing::Iterable<int32_t> T_xs>
-    int32_t f__Iterable_int32(T_xs&& xs) const;
+    int32_t f__Iterable_int32(T_xs&& xs);
     template<::tpystd::typing::Iterable<int32_t> T_xs>
-    int32_t f(T_xs&& xs) const;
+    int32_t f(T_xs&& xs);
 
     // @overload
     // def f(self, xs: Iterable[int32], k: int32) -> int32: ...
     template<::tpystd::typing::Iterable<int32_t> T_xs>
-    int32_t f__Iterable_int32__int32(T_xs&& xs, int32_t k) const;
+    int32_t f__Iterable_int32__int32(T_xs&& xs, int32_t k);
     template<::tpystd::typing::Iterable<int32_t> T_xs>
-    int32_t f(T_xs&& xs, int32_t k) const;
+    int32_t f(T_xs&& xs, int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sum";
 };
 
@@ -523,13 +523,13 @@ struct Child : ::tpyapp::main::Base {
 
     // @dispatch
     // def pair__int32(self, x: str) -> int32:
-    int32_t pair__int32__str__v0(std::string_view x) const;
-    int32_t pair__int32(std::string_view x) const;
+    int32_t pair__int32__str__v0(std::string_view x);
+    int32_t pair__int32(std::string_view x);
 
     // @dispatch
     // def pair__int32(self, x: bool) -> int32:
-    int32_t pair__int32__bool(bool x) const;
-    int32_t pair__int32(bool x) const;
+    int32_t pair__int32__bool(bool x);
+    int32_t pair__int32(bool x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -545,13 +545,13 @@ struct Redef : ::tpyapp::main::Base {
 
     // @dispatch
     // def m(self, x: int32) -> int32:
-    int32_t m__int32(int32_t x) const;
-    int32_t m(int32_t x) const;
+    int32_t m__int32(int32_t x);
+    int32_t m(int32_t x);
 
     // @dispatch
     // def m(self, x: str) -> int32:
-    int32_t m__str(std::string_view x) const;
-    int32_t m(std::string_view x) const;
+    int32_t m__str(std::string_view x);
+    int32_t m(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Redef";
 };
 
@@ -566,7 +566,7 @@ struct Grand : ::tpyapp::main::Child {
     Grand() = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grand";
 };
 
@@ -644,11 +644,11 @@ inline Item& Store::at(std::string_view i) {
 // @dispatch
 // def apply(self, x: str, k: int32) -> int32:
 //     return len(x) + k
-inline int32_t Store::apply__str__int32(std::string_view x, int32_t k) const {
+inline int32_t Store::apply__str__int32(std::string_view x, int32_t k) {
     return (::tpy::add_check<int32_t>(::tpy::__len__(x), k));
 }
 
-inline int32_t Store::apply(std::string_view x, int32_t k) const {
+inline int32_t Store::apply(std::string_view x, int32_t k) {
     return this->apply__str__int32(x, k);
 }
 
@@ -656,39 +656,39 @@ inline int32_t Store::apply(std::string_view x, int32_t k) const {
 // @dispatch
 // def mode(self, m: Literal["r"]) -> str:
 //     return "read"
-inline std::string Store::mode__lit_r(std::string_view m) const {
+inline std::string Store::mode__lit_r(std::string_view m) {
     return "read";
 }
 
 // @dispatch
 // def mode(self, m: Literal["w"]) -> str:
 //     return "write"
-inline std::string Store::mode__lit_w(std::string_view m) const {
+inline std::string Store::mode__lit_w(std::string_view m) {
     return "write";
 }
 
 // @dispatch
 // def mode(self, m: str) -> str:
 //     return "other " + m
-inline std::string Store::mode__str(std::string_view m) const {
+inline std::string Store::mode__str(std::string_view m) {
     return (::tpy::str_concat("other ", m));
 }
 
-inline std::string Store::mode(std::string_view m) const {
+inline std::string Store::mode(std::string_view m) {
     return this->mode__str(m);
 }
 
 // @dispatch
 // def flag(self, f: Literal[1]) -> str:
 //     return "one"
-inline std::string Store::flag__lit_1(int32_t f) const {
+inline std::string Store::flag__lit_1(int32_t f) {
     return "one";
 }
 
 // @dispatch
 // def flag(self, f: Literal[2]) -> str:
 //     return "two"
-inline std::string Store::flag__lit_2(int32_t f) const {
+inline std::string Store::flag__lit_2(int32_t f) {
     return "two";
 }
 
@@ -813,36 +813,36 @@ inline int32_t Chain::finish(std::string_view k) && {
 // @dispatch
 // def m(self, x: int32) -> int32:
 //     return 1
-inline int32_t Base::m__int32(int32_t x) const {
+inline int32_t Base::m__int32(int32_t x) {
     return 1;
 }
 
-inline int32_t Base::m(int32_t x) const {
+inline int32_t Base::m(int32_t x) {
     return this->m__int32(x);
 }
 
 // @dispatch
 // def m(self, x: str) -> int32:
 //     return 2
-inline int32_t Base::m__str(std::string_view x) const {
+inline int32_t Base::m__str(std::string_view x) {
     return 2;
 }
 
-inline int32_t Base::m(std::string_view x) const {
+inline int32_t Base::m(std::string_view x) {
     return this->m__str(x);
 }
 
 // @dispatch
 // def lit(self, x: Literal["a"]) -> int32:
 //     return 3
-inline int32_t Base::lit__lit_a(std::string_view x) const {
+inline int32_t Base::lit__lit_a(std::string_view x) {
     return 3;
 }
 
 // @dispatch
 // def lit(self, x: Literal["b"]) -> int32:
 //     return 4
-inline int32_t Base::lit__lit_b(std::string_view x) const {
+inline int32_t Base::lit__lit_b(std::string_view x) {
     return 4;
 }
 
@@ -871,44 +871,44 @@ inline int32_t Base::__add__(std::string_view x) const {
 // @dispatch
 // def pair(self, x: int32, y: str) -> int32:
 //     return 7
-inline int32_t Base::pair__int32__str(int32_t x, std::string_view y) const {
+inline int32_t Base::pair__int32__str(int32_t x, std::string_view y) {
     return 7;
 }
 
-inline int32_t Base::pair(int32_t x, std::string_view y) const {
+inline int32_t Base::pair(int32_t x, std::string_view y) {
     return this->pair__int32__str(x, y);
 }
 
 // @dispatch
 // def pair(self, x: str, y: int32) -> int32:
 //     return 8
-inline int32_t Base::pair__str__int32(std::string_view x, int32_t y) const {
+inline int32_t Base::pair__str__int32(std::string_view x, int32_t y) {
     return 8;
 }
 
-inline int32_t Base::pair(std::string_view x, int32_t y) const {
+inline int32_t Base::pair(std::string_view x, int32_t y) {
     return this->pair__str__int32(x, y);
 }
 
 // @dispatch
 // def set_q(self, x: int32) -> int32:
 //     return 9
-inline int32_t Base::set_q__int32(int32_t x) const {
+inline int32_t Base::set_q__int32(int32_t x) {
     return 9;
 }
 
-inline int32_t Base::set_q(int32_t x) const {
+inline int32_t Base::set_q(int32_t x) {
     return this->set_q__int32(x);
 }
 
 // @dispatch
 // def set_q(self, x: str) -> int32:
 //     return 10
-inline int32_t Base::set_q__str(std::string_view x) const {
+inline int32_t Base::set_q__str(std::string_view x) {
     return 10;
 }
 
-inline int32_t Base::set_q(std::string_view x) const {
+inline int32_t Base::set_q(std::string_view x) {
     return this->set_q__str(x);
 }
 
@@ -947,28 +947,28 @@ inline m__str::m__str() : v(7) {}
 // @dispatch
 // def m(self, m__int32: int32) -> int32:
 //     return m__int32
-inline int32_t Named::m__int32(int32_t m__int32) const {
+inline int32_t Named::m__int32(int32_t m__int32) {
     return m__int32;
 }
 
-inline int32_t Named::m(int32_t m__int32) const {
+inline int32_t Named::m(int32_t m__int32) {
     return this->m__int32(m__int32);
 }
 
 // @dispatch
 // def m(self, x: str) -> int32:
 //     return len(x)
-inline int32_t Named::m__str(std::string_view x) const {
+inline int32_t Named::m__str(std::string_view x) {
     return ::tpy::__len__(x);
 }
 
-inline int32_t Named::m(std::string_view x) const {
+inline int32_t Named::m(std::string_view x) {
     return this->m__str(x);
 }
 
 // def use(self, x: m__str) -> int32:
 //     return x.v
-inline int32_t Named::use(const ::tpyapp::main::m__str& x) const {
+inline int32_t Named::use(::tpyapp::main::m__str& x) {
     return x.v;
 }
 
@@ -1013,22 +1013,22 @@ inline Pet::Pet() {
 // @dispatch
 // def m(self, x: Mammal) -> str:
 //     return "mammal"
-inline std::string Keeper::m__Mammal(const Mammal& x) const {
+inline std::string Keeper::m__Mammal(Mammal& x) {
     return "mammal";
 }
 
-inline std::string Keeper::m(const Mammal& x) const {
+inline std::string Keeper::m(Mammal& x) {
     return this->m__Mammal(x);
 }
 
 // @dispatch
 // def m(self, x: Pet) -> str:
 //     return "pet"
-inline std::string Keeper::m__Pet(const Pet& x) const {
+inline std::string Keeper::m__Pet(Pet& x) {
     return "pet";
 }
 
-inline std::string Keeper::m(const Pet& x) const {
+inline std::string Keeper::m(Pet& x) {
     return this->m__Pet(x);
 }
 
@@ -1102,22 +1102,22 @@ inline int32_t Child::q__int32() const {
 // @dispatch
 // def pair__int32(self, x: str) -> int32:
 //     return 97
-inline int32_t Child::pair__int32__str__v0(std::string_view x) const {
+inline int32_t Child::pair__int32__str__v0(std::string_view x) {
     return 97;
 }
 
-inline int32_t Child::pair__int32(std::string_view x) const {
+inline int32_t Child::pair__int32(std::string_view x) {
     return this->pair__int32__str__v0(x);
 }
 
 // @dispatch
 // def pair__int32(self, x: bool) -> int32:
 //     return 98
-inline int32_t Child::pair__int32__bool(bool x) const {
+inline int32_t Child::pair__int32__bool(bool x) {
     return 98;
 }
 
-inline int32_t Child::pair__int32(bool x) const {
+inline int32_t Child::pair__int32(bool x) {
     return this->pair__int32__bool(x);
 }
 
@@ -1125,29 +1125,29 @@ inline int32_t Child::pair__int32(bool x) const {
 // @dispatch
 // def m(self, x: int32) -> int32:
 //     return 11
-inline int32_t Redef::m__int32(int32_t x) const {
+inline int32_t Redef::m__int32(int32_t x) {
     return 11;
 }
 
-inline int32_t Redef::m(int32_t x) const {
+inline int32_t Redef::m(int32_t x) {
     return this->m__int32(x);
 }
 
 // @dispatch
 // def m(self, x: str) -> int32:
 //     return 12
-inline int32_t Redef::m__str(std::string_view x) const {
+inline int32_t Redef::m__str(std::string_view x) {
     return 12;
 }
 
-inline int32_t Redef::m(std::string_view x) const {
+inline int32_t Redef::m(std::string_view x) {
     return this->m__str(x);
 }
 
 // def run(self) -> int32:
 //     # super() from a grandchild reaches Base's variant.
 //     return self.m(4) * 10 + super().m(5)
-inline int32_t Grand::run() const {
+inline int32_t Grand::run() {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(this->m__int32(4), 10)), this->::tpyapp::main::Child::m__int32(5)));
 }
 
@@ -1159,7 +1159,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-inline int32_t Store::apply__Fn_int32_int32(__F0&& f) const {
+inline int32_t Store::apply__Fn_int32_int32(__F0&& f) {
     return f(::tpy::__getitem__(this->items, 0).v);
 }
 
@@ -1167,7 +1167,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-inline int32_t Store::apply(__F0&& f) const {
+inline int32_t Store::apply(__F0&& f) {
     return this->apply__Fn_int32_int32(f);
 }
 
@@ -1211,7 +1211,7 @@ inline std::string Box<T>::put(int32_t x) {
 // @overload
 // def f(self, xs: Iterable[int32]) -> int32: ...
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-inline int32_t Sum::f__Iterable_int32(T_xs&& xs) const {
+inline int32_t Sum::f__Iterable_int32(T_xs&& xs) {
     int32_t k = 0;
     int32_t t = k;
     auto& __src_0 = xs;
@@ -1226,14 +1226,14 @@ inline int32_t Sum::f__Iterable_int32(T_xs&& xs) const {
 }
 
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-inline int32_t Sum::f(T_xs&& xs) const {
+inline int32_t Sum::f(T_xs&& xs) {
     return this->f__Iterable_int32(xs);
 }
 
 // @overload
 // def f(self, xs: Iterable[int32], k: int32) -> int32: ...
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-inline int32_t Sum::f__Iterable_int32__int32(T_xs&& xs, int32_t k) const {
+inline int32_t Sum::f__Iterable_int32__int32(T_xs&& xs, int32_t k) {
     int32_t t = k;
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -1247,7 +1247,7 @@ inline int32_t Sum::f__Iterable_int32__int32(T_xs&& xs, int32_t k) const {
 }
 
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-inline int32_t Sum::f(T_xs&& xs, int32_t k) const {
+inline int32_t Sum::f(T_xs&& xs, int32_t k) {
     return this->f__Iterable_int32__int32(xs, k);
 }
 

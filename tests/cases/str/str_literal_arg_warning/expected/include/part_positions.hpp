@@ -24,15 +24,15 @@ std::expected<std::string, Fail> fallible(bool bad);
 // @overload
 // def ovp(x: Stringable, y: int32) -> str: ...
 template<::tpystd::tpy::Stringable T_x>
-std::string ovp__Stringable__int32(const T_x& x, int32_t y);
+std::string ovp__Stringable__int32(T_x&& x, int32_t y);
 // @overload
 // def ovp(x: Stringable, y: str) -> str: ...
 template<::tpystd::tpy::Stringable T_x>
-std::string ovp__Stringable__str(const T_x& x, std::string_view y);
+std::string ovp__Stringable__str(T_x&& x, std::string_view y);
 // @dispatch
 // def dp(x: Stringable, y: int32) -> str:
 template<::tpystd::tpy::Stringable T_x>
-std::string dp__Stringable__int32(const T_x& x, int32_t y);
+std::string dp__Stringable__int32(T_x&& x, int32_t y);
 // @dispatch
 // def dp(x: str) -> str:
 std::string dp__str(std::string_view x);
@@ -67,7 +67,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Ctx";
 };
 
@@ -84,11 +84,11 @@ struct K {
     // def __init__(self, x: Stringable) -> None:
     K() = default;
     template<::tpystd::tpy::Stringable T_x>
-    explicit K(const T_x& x);
+    explicit K(T_x&& x);
 
     // def m(self, x: Stringable) -> str:
     template<::tpystd::tpy::Stringable T_x>
-    std::string m(const T_x& x) const;
+    std::string m(T_x&& x);
 
     // def __contains__(self, x: Stringable) -> bool:
     template<::tpystd::tpy::Stringable T_x>
@@ -160,7 +160,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // @auto_readonly
@@ -182,12 +182,12 @@ inline std::string K::text() const {
 // def __init__(self, x: Stringable) -> None:
 //     self.s = str(x)
 template<::tpystd::tpy::Stringable T_x>
-inline K::K(const T_x& x) : s(std::string(::tpy::__str__(x))) {}
+inline K::K(T_x&& x) : s(std::string(::tpy::__str__(x))) {}
 
 // def m(self, x: Stringable) -> str:
 //     return str(x)
 template<::tpystd::tpy::Stringable T_x>
-inline std::string K::m(const T_x& x) const {
+inline std::string K::m(T_x&& x) {
     return std::string(::tpy::__str__(x));
 }
 
@@ -201,20 +201,20 @@ inline bool K::__contains__(const T_x& x) const {
 // @overload
 // def ovp(x: Stringable, y: int32) -> str: ...
 template<::tpystd::tpy::Stringable T_x>
-std::string ovp__Stringable__int32(const T_x& x, int32_t y) {
+std::string ovp__Stringable__int32(T_x&& x, int32_t y) {
     return std::string(::tpy::__str__(x));
 }
 // @overload
 // def ovp(x: Stringable, y: str) -> str: ...
 template<::tpystd::tpy::Stringable T_x>
-std::string ovp__Stringable__str(const T_x& x, std::string_view y) {
+std::string ovp__Stringable__str(T_x&& x, std::string_view y) {
     return std::string(::tpy::__str__(x));
 }
 // @dispatch
 // def dp(x: Stringable, y: int32) -> str:
 //     return "dispatch " + str(x)
 template<::tpystd::tpy::Stringable T_x>
-std::string dp__Stringable__int32(const T_x& x, int32_t y) {
+std::string dp__Stringable__int32(T_x&& x, int32_t y) {
     return (::tpy::str_concat("dispatch ", std::string(::tpy::__str__(x))));
 }
 // def twice[T](x: T) -> str:

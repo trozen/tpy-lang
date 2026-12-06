@@ -27,19 +27,19 @@ void view_write(::tpyapp::fixtures::T& h);
 // def view_callee(h: T) -> None:  # tpyc: mir(conflict /replacement/)
 void view_callee(::tpyapp::fixtures::T& h);
 // def cross_copy(a: T, b: T, c: T) -> int32:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-int32_t cross_copy(const ::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b, const ::tpyapp::fixtures::T& c);
+int32_t cross_copy(::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b, ::tpyapp::fixtures::T& c);
 // def cross_copy_call(h: T, g: T) -> int32:  # tpyc: mir(conflict /argument_alias/)
-int32_t cross_copy_call(::tpyapp::fixtures::T& h, const ::tpyapp::fixtures::T& g);
+int32_t cross_copy_call(::tpyapp::fixtures::T& h, ::tpyapp::fixtures::T& g);
 // def inner_scope(flag: bool) -> None:  # tpyc: mir(conflict /scope/)
 void inner_scope(bool flag);
 // def kill_member(h: TP, p: P) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t kill_member(TP& h, const ::tpyapp::fixtures::P& p);
+int32_t kill_member(TP& h, ::tpyapp::fixtures::P& p);
 // def kill_str(h: T, v: str) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 int32_t kill_str(::tpyapp::fixtures::T& h, std::string_view v);
 // def kill_str_call(h: T) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t kill_str_call(::tpyapp::fixtures::T& h);
 // def member_view(h: T) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-std::string_view member_view(const ::tpyapp::fixtures::T& h);
+std::string_view member_view(::tpyapp::fixtures::T& h);
 // def member_view_call(h: T) -> None:  # tpyc: mir(conflict /replacement/)
 void member_view_call(::tpyapp::fixtures::T& h);
 // def eat(t: tuple[int32, int32], s: str) -> int32:  # tpyc: mir(covered)
@@ -59,13 +59,13 @@ char idx_recv_writes(::tpyapp::fixtures::T& h);
 // def idx_index_writes(h: T) -> char:  # tpyc: mir(conflict /replacement/)
 char idx_index_writes(::tpyapp::fixtures::T& h);
 // def idx_pure(h: T) -> char:  # tpyc: mir(covered)
-char idx_pure(const ::tpyapp::fixtures::T& h);
+char idx_pure(::tpyapp::fixtures::T& h);
 // def idx_literal(h: T) -> char:  # tpyc: mir(covered)
 char idx_literal(::tpyapp::fixtures::T& h);
 // def ro_read(h: readonly[T]) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t ro_read(const ::tpyapp::fixtures::T& h);
 // def copy_field(a: T, b: T) -> None:  # tpyc: mir(covered) mir_summary(known)
-void copy_field(::tpyapp::fixtures::T& a, const ::tpyapp::fixtures::T& b);
+void copy_field(::tpyapp::fixtures::T& a, ::tpyapp::fixtures::T& b);
 // def members(h: TS) -> Iterator[int32]:  # tpyc: mir(covered)
 __gen_members members(TS& h);
 // def main() -> None:

@@ -28,7 +28,7 @@ void via_param(Node* p) {
 
 // def via_subscript(ps: list[Ptr[Node]]) -> None:
 //     bump((ps[0], 1000))
-void via_subscript(const std::vector<Node*>& ps) {
+void via_subscript(std::vector<Node*>& ps) {
     ::tpyapp::main::bump(std::tuple<Node*, int32_t>{::tpy::__getitem__(ps, 0), 1000});
 }
 

@@ -14,11 +14,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def process(items: Sized | Sequence[int] | None = None) -> int:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt process(const T_items* items = nullptr);
+::tpy::BigInt process(T_items* items = nullptr);
 // def with_else(items: Sized | Sequence[int] | None = None) -> int:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt with_else(const T_items* items = nullptr);
+::tpy::BigInt with_else(T_items* items = nullptr);
 // def main() -> None:
 void main();
 
@@ -31,7 +31,7 @@ struct Holder {
     Holder();
     template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-    explicit Holder(const T_items* items = nullptr);
+    explicit Holder(T_items* items = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -52,7 +52,7 @@ inline Holder::Holder() : Holder(static_cast<std::nullptr_t*>(nullptr)) {}
 //             self.count = -1
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-inline Holder::Holder(const T_items* items) : count(::tpy::BigInt(0)) {
+inline Holder::Holder(T_items* items) : count(::tpy::BigInt(0)) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         if constexpr ((!std::same_as<T_items, std::nullptr_t> && ::tpystd::typing::Sized<std::remove_cvref_t<T_items>>)) {
             this->count = ::tpy::BigInt(::tpy::__len__((*items)));
@@ -71,7 +71,7 @@ inline Holder::Holder(const T_items* items) : count(::tpy::BigInt(0)) {
 //     return -1
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt process(const T_items* items) {
+::tpy::BigInt process(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         if constexpr ((!std::same_as<T_items, std::nullptr_t> && ::tpystd::typing::Sequence<std::remove_cvref_t<T_items>, ::tpy::BigInt>)) {
             return ::tpy::__getitem__((*items), 0);
@@ -92,7 +92,7 @@ template<typename T_items>
 //     return -1
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sequence<T_items, ::tpy::BigInt> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt with_else(const T_items* items) {
+::tpy::BigInt with_else(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         if constexpr ((!std::same_as<T_items, std::nullptr_t> && ::tpystd::typing::Sequence<std::remove_cvref_t<T_items>, ::tpy::BigInt>)) {
             return ::tpy::__getitem__((*items), 0);

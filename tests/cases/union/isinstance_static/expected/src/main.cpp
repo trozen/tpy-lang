@@ -33,7 +33,7 @@ bool tuple_miss(int32_t x) {
 //     if isinstance(a, A):
 //         return a.x
 //     return -1
-::tpy::BigInt record_self(const A& a) {
+::tpy::BigInt record_self(A& a) {
     if (true) {
         return a.x;
     }
@@ -43,7 +43,7 @@ bool tuple_miss(int32_t x) {
 //     if isinstance(a, B):
 //         return -1
 //     return a.x
-::tpy::BigInt record_other(const A& a) {
+::tpy::BigInt record_other(A& a) {
     if (false) {
     }
     return a.x;
@@ -96,8 +96,8 @@ void main() {
     std::cout << ::tpy::print_bool(::tpyapp::main::mismatch(1)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::tuple_contains(1)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::tuple_miss(1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::record_self(A(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::record_other(A(::tpy::BigInt(8))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::record_self(::tpy::as_mut_lvalue(A(::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::record_other(::tpy::as_mut_lvalue(A(::tpy::BigInt(8)))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::negate(1)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::compound(1, true)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpyapp::main::compound(1, false)) << "\n" << ::tpy::check_signals;

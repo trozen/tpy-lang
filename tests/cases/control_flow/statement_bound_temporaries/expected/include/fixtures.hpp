@@ -24,15 +24,15 @@ M& same(M& m);
 // def head(s: str) -> StrView:
 std::string_view head(std::string_view s);
 // def show(label: str, *xs: StrView) -> None:
-void show(std::string_view label, ::tpy::varargs<const std::string_view> xs);
+void show(std::string_view label, ::tpy::varargs<std::string_view> xs);
 // def total(*xs: StrView) -> int32:
-int32_t total(::tpy::varargs<const std::string_view> xs);
+int32_t total(::tpy::varargs<std::string_view> xs);
 // def tick(*xs: int) -> int:
-::tpy::BigInt tick(::tpy::varargs<const ::tpy::BigInt> xs);
+::tpy::BigInt tick(::tpy::varargs<::tpy::BigInt> xs);
 // def addall(*ls: list[int32]) -> int32:
 int32_t addall(::tpy::varargs<std::vector<int32_t>> ls);
 // def sum_nm(*args: NM) -> int32:
-int32_t sum_nm(::tpy::varargs<const NM> args);
+int32_t sum_nm(::tpy::varargs<NM> args);
 
 // class P:
 struct P {

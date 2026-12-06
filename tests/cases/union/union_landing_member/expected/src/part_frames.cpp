@@ -192,7 +192,7 @@ __coro_run_deferred run_deferred() {
 
 
 // def gen_u(u: Base | Mid) -> Iterator[int]:
-__gen_gen_u gen_u(::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*> u) {
+__gen_gen_u gen_u(::tpy::Union<::tpyapp::part_records::Base*, ::tpyapp::part_records::Mid*> u) {
     return __gen_gen_u(u);
 }
 
@@ -203,7 +203,7 @@ __gen_gen_u gen_u(::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpya
 void frame_temp() {
     {
         ::tpyapp::part_records::Leaf __tmp_1 = ::tpyapp::part_records::Leaf(::tpy::BigInt(6));
-        auto __src_0 = ::tpyapp::part_frames::gen_u(::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*>{&(static_cast<const ::tpyapp::part_records::Mid&>(__tmp_1))});
+        auto __src_0 = ::tpyapp::part_frames::gen_u(::tpy::Union<::tpyapp::part_records::Base*, ::tpyapp::part_records::Mid*>{&(static_cast<::tpyapp::part_records::Mid&>(__tmp_1))});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();

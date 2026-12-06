@@ -313,7 +313,7 @@ void print_call(std::string_view s) {
 // # free function: a record parameter read through its field
 // def take_point(p: Point) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return p.x
-int32_t take_point(const Point& p) {
+int32_t take_point(Point& p) {
     return p.x;
 }
 
@@ -321,18 +321,18 @@ int32_t take_point(const Point& p) {
 // def rvalue_temp() -> int32:  # tpyc: mir(covered)
 //     return take_point(Point(7, 0))
 int32_t rvalue_temp() {
-    return ::tpyapp::main::take_point(Point(7, 0));
+    return ::tpyapp::main::take_point(::tpy::as_mut_lvalue(Point(7, 0)));
 }
 
 // def lent_big(p: BigP) -> int:
 //     return p.x
-::tpy::BigInt lent_big(const BigP& p) {
+::tpy::BigInt lent_big(BigP& p) {
     return p.x;
 }
 
 // def take_big(p: BigP) -> bool:
 //     return p.x > 0
-bool take_big(const BigP& p) {
+bool take_big(BigP& p) {
     return (p.x > 0);
 }
 
@@ -340,7 +340,7 @@ bool take_big(const BigP& p) {
 // def lent_temp_return() -> int:  # tpyc: mir(covered)
 //     return lent_big(BigP(2))
 ::tpy::BigInt lent_temp_return() {
-    return ::tpyapp::main::lent_big(BigP(::tpy::BigInt(2)));
+    return ::tpyapp::main::lent_big(::tpy::as_mut_lvalue(BigP(::tpy::BigInt(2))));
 }
 
 // # bound: the same operand region at a declaration
@@ -348,7 +348,7 @@ bool take_big(const BigP& p) {
 //     y = lent_big(BigP(2))
 //     return y
 ::tpy::BigInt lent_temp_bind() {
-    ::tpy::BigInt y = ::tpyapp::main::lent_big(BigP(::tpy::BigInt(2)));
+    ::tpy::BigInt y = ::tpyapp::main::lent_big(::tpy::as_mut_lvalue(BigP(::tpy::BigInt(2))));
     return y;
 }
 
@@ -358,7 +358,7 @@ bool take_big(const BigP& p) {
 //         return 1
 //     return 0
 ::tpy::BigInt lent_temp_cond() {
-    if ((::tpyapp::main::lent_big(BigP(::tpy::BigInt(5))) > 1)) {
+    if ((::tpyapp::main::lent_big(::tpy::as_mut_lvalue(BigP(::tpy::BigInt(5)))) > 1)) {
         return ::tpy::BigInt(1);
     }
     return ::tpy::BigInt(0);
@@ -371,7 +371,7 @@ bool take_big(const BigP& p) {
 //     return 0
 ::tpy::BigInt lent_temp_scoped(bool c) {
     if (c) {
-        return ::tpyapp::main::lent_big(BigP(::tpy::BigInt(2)));
+        return ::tpyapp::main::lent_big(::tpy::as_mut_lvalue(BigP(::tpy::BigInt(2))));
     }
     return ::tpy::BigInt(0);
 }
@@ -380,14 +380,14 @@ bool take_big(const BigP& p) {
 // def lent_temp_and(c: bool) -> bool:  # tpyc: mir(covered)
 //     return c and take_big(BigP(2))
 bool lent_temp_and(bool c) {
-    return (c && ::tpyapp::main::take_big(BigP(::tpy::BigInt(2))));
+    return (c && ::tpyapp::main::take_big(::tpy::as_mut_lvalue(BigP(::tpy::BigInt(2)))));
 }
 
 // # select anchor: the same inside the chosen arm
 // def lent_temp_select(c: bool) -> bool:  # tpyc: mir(covered)
 //     return take_big(BigP(2)) if c else False
 bool lent_temp_select(bool c) {
-    return ((c) ? (::tpyapp::main::take_big(BigP(::tpy::BigInt(2)))) : (false));
+    return ((c) ? (::tpyapp::main::take_big(::tpy::as_mut_lvalue(BigP(::tpy::BigInt(2))))) : (false));
 }
 
 // def made(t: str) -> str:
@@ -398,7 +398,7 @@ std::string made(std::string_view t) {
 
 // def view_len(v: ViewP) -> int32:
 //     return len(v.s)
-int32_t view_len(const ViewP& v) {
+int32_t view_len(ViewP& v) {
     return ::tpy::__len__(v.s);
 }
 
@@ -407,7 +407,7 @@ int32_t view_len(const ViewP& v) {
 //     y = view_len(ViewP(made(t)))
 //     return y
 int32_t lent_view_temp(std::string_view t) {
-    int32_t y = ::tpyapp::main::view_len(ViewP(::tpyapp::main::made(t)));
+    int32_t y = ::tpyapp::main::view_len(::tpy::as_mut_lvalue(ViewP(::tpyapp::main::made(t))));
     return y;
 }
 
@@ -471,7 +471,7 @@ int32_t view_local(std::string_view s) {
 // # covered: an owned-leaf field read is a borrow of the field place
 // def str_field(r: Rec) -> bool:  # tpyc: mir(covered)
 //     return r.name == "x"
-bool str_field(const Rec& r) {
+bool str_field(Rec& r) {
     return (r.name == "x");
 }
 
@@ -500,7 +500,7 @@ std::string_view view_return(std::string_view s) {
 // # refused: a bytearray parameter
 // def buffer(b: bytearray) -> int32:  # tpyc: mir(uncovered /^unsupported parameter type$/)
 //     return 1
-int32_t buffer(const ::tpy::ByteArray& b) {
+int32_t buffer(::tpy::ByteArray& b) {
     return 1;
 }
 
@@ -695,7 +695,7 @@ void main() {
     std::cout << "str_field_write:" << " " << r.name << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << ::tpy::print_bool(r.positive_x("x")) << " " << ::tpy::print_bool(r.positive_x("y")) << "\n" << ::tpy::check_signals;
     std::cout << "view_return:" << " " << ::tpyapp::main::view_return("vr") << "\n" << ::tpy::check_signals;
-    std::cout << "buffer:" << " " << ::tpyapp::main::buffer(::tpy::ByteArray(::tpy::bytes_literal("ba", 2))) << "\n" << ::tpy::check_signals;
+    std::cout << "buffer:" << " " << ::tpyapp::main::buffer(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("ba", 2)))) << "\n" << ::tpy::check_signals;
     std::cout << "global_copy:" << " " << ::tpyapp::main::global_copy() << "\n" << ::tpy::check_signals;
     std::cout << "view_caller:" << " " << ::tpyapp::main::view_caller("vc") << "\n" << ::tpy::check_signals;
     std::cout << "fstring:" << " " << ::tpyapp::main::fstring(::tpy::BigInt(42)) << "\n" << ::tpy::check_signals;

@@ -21,6 +21,7 @@ from ..typesys import (
     impl_proto_matches_name, get_protocol_qname, unwrap_qualifiers,
     del_suppresses_default_ctor, is_void_like_type,
     unwrap_send_sync, unwrap_ref_type, unwrap_readonly, returns_cpp_reference_shape,
+    readonly_receiver_may_run,
     is_dynamic_dispatch_inner, ptr_text_pointee, peel_slot,
 )
 from ..identity_map import IdentityMap
@@ -357,7 +358,8 @@ def readonly_fill_note(facts: list[str]) -> str:
 
 def readonly_requirement_hint(owner: str, member: FunctionInfo,
                               protocol: str, library: bool = False, *,
-                              remedy: bool = True) -> str:
+                              remedy: bool = True,
+                              receiver: bool = False) -> str:
     """Why `member` of `owner` does not fill the `@readonly` requirement of
     its name in `protocol`, and with `remedy` the declaration to edit -- for
     a `library` member the user cannot edit, the user-side lever. The
@@ -366,6 +368,18 @@ def readonly_requirement_hint(owner: str, member: FunctionInfo,
     states the fact alone (`remedy` False)."""
     definer = member.root.owning_type_qname
     name = f"{definer.rsplit('.', 1)[-1] if definer else owner}.{member.name}"
+    if receiver:
+        # A readonly argument meets the bound through what a readonly
+        # receiver may run, as the concrete call on it does.
+        decl = member.root.body or member.root.declaration
+        if decl is not None and decl.readonly_opt_out:
+            return (f"'{name}' is declared @readonly(False) and so does not "
+                    f"run on a readonly '{owner}'")
+        fact = f"'{name}' is not declared readonly"
+        if library:
+            return fact + (f" -- take a mutable '{owner}'" if remedy else "")
+        return fact + (" -- if it does not write self, mark it '@readonly'"
+                       if remedy else "")
     head = f"'{owner}' fills the @readonly '{member.name}' of '{protocol}' with"
     if library:
         fact = (f"{head} library method '{name}', which is not declared "
@@ -392,6 +406,17 @@ def readonly_requirement_hint(owner: str, member: FunctionInfo,
         return (f"{fact} -- if it writes neither self nor its parameters, "
                 f"declare '{name}' @readonly")
     return f"{fact} -- if it does not write self, declare '{name}' @readonly"
+
+
+def readonly_receiver_of(t: TpyType) -> TpyType | None:
+    """The reference type `t` reads through a readonly reference, or None:
+    a readonly value-type argument is a copy, whose members cannot reach
+    the caller's object."""
+    inner = unwrap_ref_type(t)
+    if not isinstance(inner, ReadonlyType):
+        return None
+    bare = unwrap_qualifiers(inner)
+    return None if bare.is_value_type() else bare
 
 
 def _meets_readonly(member: FunctionInfo) -> bool:
@@ -590,6 +615,10 @@ class ProtocolChecker:
         self._conformance_in_progress: set[tuple[TpyType, NominalType]] = set()
         # Inside a diagnostic's question (`_ignoring_undeclared_readonly`).
         self._ignoring_undeclared = False
+        # The type a bound check reads through a readonly receiver
+        # (`satisfies_bound`): its members count only where a readonly
+        # receiver may run them.
+        self._readonly_receiver: TpyType | None = None
         # Set once every module of this one's import component has
         # registered its declarations: before that a cycle peer's protocol
         # may still be an empty skeleton, so a vtable is computed uncached.
@@ -658,6 +687,10 @@ class ProtocolChecker:
         actual = leaves_as_numbers(unwrap_own(actual))
         bound = self.substituted_bound(bound, subst)
         if is_protocol_type(bound):
+            receiver = readonly_receiver_of(actual)
+            if receiver is not None:
+                with self.at_readonly_receiver(receiver):
+                    return self.type_conforms_to_protocol(actual, bound)
             return self.type_conforms_to_protocol(actual, bound)
         if isinstance(bound, TypeParamRef):
             # Unsubstituted bound (a sibling/enclosing type param that wasn't
@@ -666,6 +699,20 @@ class ProtocolChecker:
             return actual == bound
         # A class bound, user record or builtin (`U: dict[str, int32]`).
         return actual == bound or self.ctx.registry.is_subclass_of(actual, bound)
+
+    @contextlib.contextmanager
+    def at_readonly_receiver(self, receiver: TpyType) -> Iterator[None]:
+        """Conformance of `receiver` read through a readonly reference: a
+        method requirement is met only by a member a readonly receiver may
+        run (`readonly_receiver_may_run`), as the concrete twin's call on a
+        `readonly[C]` is. The signature is the contract: a member not
+        declared readonly does not meet it, whatever its body does."""
+        saved = self._readonly_receiver
+        self._readonly_receiver = receiver
+        try:
+            yield
+        finally:
+            self._readonly_receiver = saved
 
     def substituted_bound(self, bound: TpyType,
                           subst: 'Mapping[str, TpyType | int] | None' = None,
@@ -916,6 +963,16 @@ class ProtocolChecker:
                 return (ProtocolConformanceKind.EXPLICIT
                         if returns_cpp_reference_shape(bound) else None)
             if bound is not None and is_protocol_type(bound):
+                if (actual == self._readonly_receiver
+                        and self._declares_members(protocol)):
+                    # Read through a readonly reference, the parameter
+                    # meets `protocol` only by bound members a readonly
+                    # receiver may run, as a concrete `readonly[C]` does.
+                    # A requirement without members asks nothing to be
+                    # run, so there is nothing to write through.
+                    with self.at_readonly_receiver(bound):
+                        return self.classify_protocol_conformance(
+                            bound, protocol)
                 return self.classify_protocol_conformance(bound, protocol)
             # No protocol-typed bound to delegate to. Stop here rather than
             # fall through: the downstream marker arm runs `not predicate(T)`
@@ -972,8 +1029,11 @@ class ProtocolChecker:
                 if (at.type_args == protocol.type_args
                         or (not protocol.type_args
                             and not same_class(actual, protocol))):
-                    return ProtocolConformanceKind.EXPLICIT
-                if ([unwrap_own(a) for a in at.type_args]
+                    # A readonly receiver asks the members themselves, as
+                    # for a declared `extends` below.
+                    if actual != self._readonly_receiver:
+                        return ProtocolConformanceKind.EXPLICIT
+                elif ([unwrap_own(a) for a in at.type_args]
                         != [unwrap_own(a) for a in protocol.type_args]):
                     return None
                 explicit_walk = True
@@ -1015,7 +1075,10 @@ class ProtocolChecker:
         # For builtin types, extends_protocols strings are maintained by the compiler
         # and are always consistent with the actual C++ implementation. Treat as
         # authoritative to avoid re-checking methods we know exist.
-        if self._check_builtin_extends(actual, protocol):
+        # A readonly receiver asks the members themselves: a declared
+        # `extends` does not say which of them it may run.
+        if (actual != self._readonly_receiver
+                and self._check_builtin_extends(actual, protocol)):
             return ProtocolConformanceKind.EXPLICIT
 
         requirements = self._method_requirements(actual, protocol,
@@ -1233,7 +1296,10 @@ class ProtocolChecker:
         by `Self`)."""
         if is_protocol_type(actual):
             member = self._protocol_member_at(actual, req.name, bind_self)
+            # Through a readonly receiver only a readonly member runs, as
+            # for a record's (`_matching_overloads`).
             return (member is not None
+                    and (member[2] or not self._asks_readonly_receiver(actual))
                     and self._member_meets(actual, *member, req))
         return bool(self._matching_overloads(actual, req))
 
@@ -1691,12 +1757,30 @@ class ProtocolChecker:
         match. A diagnostic's question (`_ignoring_undeclared_readonly`)
         reaches the conformance a member's signature asks in turn as well."""
         ignoring = self._ignoring_undeclared
+        readonly_receiver = self._asks_readonly_receiver(actual)
         return [resolved for _method, resolved
                 in self._substituted_overloads(actual, req.name)
-                if self._member_meets(actual, resolved.params,
-                                      resolved.return_type,
-                                      ignoring or _meets_readonly(resolved),
-                                      req)]
+                if (not readonly_receiver
+                    or readonly_receiver_may_run(resolved))
+                and self._member_meets(actual, resolved.params,
+                                       resolved.return_type,
+                                       ignoring or _meets_readonly(resolved),
+                                       req)]
+
+    def _declares_members(self, protocol: NominalType) -> bool:
+        """Whether `protocol` requires any method or field, its parents'
+        included."""
+        info = protocol_info_of(protocol)
+        return bool(self.collect_protocol_methods(info)
+                    or self.collect_protocol_fields(info))
+
+    def _asks_readonly_receiver(self, actual: TpyType) -> bool:
+        """Whether `actual`'s members are asked through a readonly receiver
+        -- only members a readonly receiver may run meet a requirement --
+        unless a diagnostic's question counts undeclared ones
+        (`_ignoring_undeclared_readonly`)."""
+        return (actual == self._readonly_receiver
+                and not self._ignoring_undeclared)
 
     @contextlib.contextmanager
     def _ignoring_undeclared_readonly(self) -> Iterator[None]:
@@ -1718,13 +1802,17 @@ class ProtocolChecker:
         """': <why>' when `type_arg` misses protocol `bound` only because
         plain members fill `@readonly` requirements (`readonly_fill_hint`),
         else ""."""
+        receiver = readonly_receiver_of(leaves_as_numbers(unwrap_own(type_arg)))
         actual = unwrap_readonly(leaves_as_numbers(unwrap_own(type_arg)))
         bound = unwrap_own(bound)
         if not (isinstance(actual, NominalType) and isinstance(bound, NominalType)
                 and is_protocol_type(bound)):
             return ""
-        plain = self.readonly_fill_hint(actual, bound, user_type_name(actual),
-                                        user_type_name(bound), remedy=remedy)
+        with (self.at_readonly_receiver(receiver) if receiver is not None
+              else contextlib.nullcontext()):
+            plain = self.readonly_fill_hint(
+                actual, bound, user_type_name(actual), user_type_name(bound),
+                remedy=remedy)
         return "" if plain is None else ": " + plain
 
     def readonly_fill_facts(
@@ -1805,7 +1893,8 @@ class ProtocolChecker:
             readonly_requirement_hint(
                 owner if at is actual else user_type_name(at), member,
                 shown if required is protocol else user_type_name(required),
-                defined_in_library(self.ctx, member), remedy=remedy)
+                defined_in_library(self.ctx, member), remedy=remedy,
+                receiver=at == self._readonly_receiver)
             for at, member, required in fills))
 
     def plain_readonly_fill(
@@ -1838,6 +1927,14 @@ class ProtocolChecker:
             if req.readonly and plain:
                 fills += [(actual, r, protocol) for r in plain]
                 continue
+            if actual == self._readonly_receiver:
+                # Read through a readonly reference: a member its receiver
+                # may not run, as the concrete call's refusal names it.
+                held = [r for r in ignoring
+                        if not readonly_receiver_may_run(r)]
+                if held:
+                    fills += [(actual, r, protocol) for r in held]
+                    continue
             for r in ignoring:
                 fills += self._nested_plain_fill(actual, req, r, seen)
         return fills

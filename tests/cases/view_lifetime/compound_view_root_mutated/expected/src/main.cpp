@@ -20,7 +20,7 @@ std::string ternary(std::vector<std::string>& c, std::vector<std::string>& d, bo
 //     x = c[0] or d[0]  # tpyc: type(str)
 //     c.append("padding long enough to force the backing vector to reallocate")
 //     return x
-std::string or_chain(std::vector<std::string>& c, const std::vector<std::string>& d) {
+std::string or_chain(std::vector<std::string>& c, std::vector<std::string>& d) {
     auto&& __tmp_1 = ::tpy::__getitem__(c, 0);
     std::string x = (::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(d, 0));
     c.push_back("padding long enough to force the backing vector to reallocate");
@@ -44,7 +44,7 @@ std::string and_chain(std::vector<std::string>& c, std::vector<std::string>& d) 
 //     x = (c[0] if cond else d[0]) or e[0]  # tpyc: type(str)
 //     d.append("padding long enough to force the backing vector to reallocate")
 //     return x
-std::string nested(const std::vector<std::string>& c, std::vector<std::string>& d, const std::vector<std::string>& e, bool cond) {
+std::string nested(std::vector<std::string>& c, std::vector<std::string>& d, std::vector<std::string>& e, bool cond) {
     auto&& __tmp_1 = ((cond) ? (::tpy::__getitem__(c, 0)) : (::tpy::__getitem__(d, 0)));
     std::string x = (::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(e, 0));
     d.push_back("padding long enough to force the backing vector to reallocate");
@@ -55,7 +55,7 @@ std::string nested(const std::vector<std::string>& c, std::vector<std::string>& 
 //     x = r.s if cond else t.s  # tpyc: type(str)
 //     r.s = "padding long enough to force the std::string buffer to reallocate"
 //     return x
-std::string field_arm(Rec& r, const Rec& t, bool cond) {
+std::string field_arm(Rec& r, Rec& t, bool cond) {
     std::string x = ((cond) ? (r.s) : (t.s));
     r.s = "padding long enough to force the std::string buffer to reallocate";
     return x;
@@ -65,7 +65,7 @@ std::string field_arm(Rec& r, const Rec& t, bool cond) {
 //     x = c[0] if cond else d[0]  # tpyc: type(bytes)
 //     c.append(b"padding long enough to force the backing vector to reallocate")
 //     return len(x)
-::tpy::BigInt bytes_ternary(std::vector<::tpy::Bytes>& c, const std::vector<::tpy::Bytes>& d, bool cond) {
+::tpy::BigInt bytes_ternary(std::vector<::tpy::Bytes>& c, std::vector<::tpy::Bytes>& d, bool cond) {
     ::tpy::Bytes x = ((cond) ? (::tpy::__getitem__(c, 0)) : (::tpy::__getitem__(d, 0)));
     c.push_back(::tpy::bytes_literal_owned("padding long enough to force the backing vector to reallocate", 61));
     return ::tpy::BigInt(::tpy::__len__(x));
@@ -80,11 +80,11 @@ std::string field_arm(Rec& r, const Rec& t, bool cond) {
 //     print(bytes_ternary([b"abcd"], [b"ef"], True))
 void main() {
     std::cout << ::tpyapp::main::ternary(::tpy::as_mut_lvalue(std::vector<std::string>{"alpha"}), ::tpy::as_mut_lvalue(std::vector<std::string>{"beta"}), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_chain(::tpy::as_mut_lvalue(std::vector<std::string>{"gamma"}), {"delta"}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_chain(::tpy::as_mut_lvalue(std::vector<std::string>{"gamma"}), ::tpy::as_mut_lvalue(std::vector<std::string>{"delta"})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::and_chain(::tpy::as_mut_lvalue(std::vector<std::string>{"epsilon"}), ::tpy::as_mut_lvalue(std::vector<std::string>{"zeta"})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::nested({"one"}, ::tpy::as_mut_lvalue(std::vector<std::string>{"two"}), {"three"}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::field_arm(::tpy::as_mut_lvalue(Rec("eta")), Rec("theta"), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::bytes_ternary(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("abcd", 4)}), {::tpy::bytes_literal_owned("ef", 2)}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::nested(::tpy::as_mut_lvalue(std::vector<std::string>{"one"}), ::tpy::as_mut_lvalue(std::vector<std::string>{"two"}), ::tpy::as_mut_lvalue(std::vector<std::string>{"three"}), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::field_arm(::tpy::as_mut_lvalue(Rec("eta")), ::tpy::as_mut_lvalue(Rec("theta")), true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::bytes_ternary(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("abcd", 4)}), ::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("ef", 2)}), true) << "\n" << ::tpy::check_signals;
 }
 
 // main()

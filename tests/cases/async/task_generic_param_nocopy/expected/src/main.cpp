@@ -32,7 +32,7 @@ __coro_co co(int32_t x) {
 //     # Signature only: param is a Task[int32] borrow. Body proves the
 //     # codegen path accepts the binding without copying.
 //     return 0
-int32_t task_arity_concrete(const ::tpystd::asyncio::_executor::Task<int32_t>& t) {
+int32_t task_arity_concrete(::tpystd::asyncio::_executor::Task<int32_t>& t) {
     return 0;
 }
 

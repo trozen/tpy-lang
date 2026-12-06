@@ -7,14 +7,14 @@ namespace tpyapp::part_recursive {
 // def self_chain(c: ChainNode) -> int32:
 //     # monomorphic recursion: `again` reads, `c` binds const
 //     return use_self(c)  # tpyc: ok
-int32_t self_chain(const ChainNode& c) {
+int32_t self_chain(ChainNode& c) {
     return (static_cast<void>(c), 2);
 }
 
 // def siblings(a: IntPeer, b: ListPeer) -> int32:
 //     # each instantiation answered on its own: `ListPeer.get` writes `b`
 //     return pair(a, b)  # tpyc: ok
-int32_t siblings(const IntPeer& a, ListPeer& b) {
+int32_t siblings(IntPeer& a, ListPeer& b) {
     return (static_cast<void>(a), static_cast<void>(b), 2);
 }
 

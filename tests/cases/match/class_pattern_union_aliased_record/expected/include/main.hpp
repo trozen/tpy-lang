@@ -16,9 +16,9 @@ struct Other;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(p: Point | Other) -> int:
-::tpy::BigInt pick(::tpy::Union<const Other*, const Point*> p);
+::tpy::BigInt pick(::tpy::Union<Other*, Point*> p);
 // def use_foreign(p: Foreign) -> int:
-::tpy::BigInt use_foreign(const ::tpyapp::shapes::Point& p);
+::tpy::BigInt use_foreign(::tpyapp::shapes::Point& p);
 // def main() -> None:
 void main();
 

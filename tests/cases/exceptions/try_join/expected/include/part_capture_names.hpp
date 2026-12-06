@@ -33,10 +33,6 @@ void suffix_names();
 void user_spelling(std::string_view __exc_x);
 // def inner_rebinds() -> None:
 void inner_rebinds();
-// def match_capture(x: Err, other: Err) -> None:
-void match_capture(Err& x, const Err& other);
-// def walrus_write() -> None:
-void walrus_write();
 // def generic_fn[__exc_x](v: __exc_x) -> __exc_x:
 template<typename __exc_x>
 ::tpy::val_or_ref_t<__exc_x> generic_fn(::tpy::param_val_or_ref_t<__exc_x> v);
@@ -67,7 +63,7 @@ struct GenericCls {
 
     // def __init__(self, val: __exc_x) -> None:
     GenericCls() = default;
-    explicit GenericCls(::tpy::param_val_or_cref_t<__exc_x> val);
+    explicit GenericCls(::tpy::param_val_or_ref_t<__exc_x> val);
 
     // def go(self) -> __exc_x:
     ::tpy::val_or_ref_t<__exc_x> go();
@@ -89,7 +85,7 @@ inline Err::Err(int32_t n) : n(n) {}
 // def __init__(self, val: __exc_x) -> None:
 //     self.val = copy(val)
 template<typename __exc_x>
-inline GenericCls<__exc_x>::GenericCls(::tpy::param_val_or_cref_t<__exc_x> val) : val(::tpy::param_consume<__exc_x>(val)) {}
+inline GenericCls<__exc_x>::GenericCls(::tpy::param_val_or_ref_t<__exc_x> val) : val(::tpy::param_consume<__exc_x>(val)) {}
 
 // def go(self) -> __exc_x:
 //     try:
@@ -102,7 +98,7 @@ inline ::tpy::val_or_ref_t<__exc_x> GenericCls<__exc_x>::go() {
     {
         try {
             throw ::tpy::ValueError("boom");
-        } catch (const ::tpy::ValueError& __exc_x_2) {
+        } catch (::tpy::ValueError& __exc_x_2) {
             std::cout << "generic_cls" << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
         }
     }
@@ -130,7 +126,7 @@ template<typename __exc_x>
     {
         try {
             throw ::tpy::ValueError("boom");
-        } catch (const ::tpy::ValueError& __exc_x_2) {
+        } catch (::tpy::ValueError& __exc_x_2) {
             std::cout << "generic_fn" << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
         }
     }

@@ -31,7 +31,7 @@ struct Entity {
     explicit Entity(std::string_view name, int32_t id);
 
     // def get_name(self) -> str:
-    std::string get_name() const;
+    std::string get_name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Entity";
 };
 
@@ -69,7 +69,7 @@ inline Entity::Entity(std::string_view name, int32_t id)
 
 // def get_name(self) -> str:
 //     return self.name
-inline std::string Entity::get_name() const {
+inline std::string Entity::get_name() {
     return this->name;
 }
 

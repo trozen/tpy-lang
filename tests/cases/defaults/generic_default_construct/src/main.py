@@ -2,6 +2,8 @@
 from typing import Final
 from tpy import int32, ValueType
 
+import part_reference_t
+
 K: Final[int32] = 7
 
 
@@ -41,5 +43,6 @@ def main() -> None:
     # a ValueType heir's `T()` runs the inherited `__init__` with its defaults
     f = make_default[NoisyHeir]()  # tpyc: ok
     print(f.n)
+    part_reference_t.main()
 
 main()

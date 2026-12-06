@@ -9,12 +9,12 @@ namespace tpyapp::fixtures {
 //     if isinstance(x, A):
 //         return x.n
 //     return x.s
-int32_t show(::tpy::Union<const A*, const B*> x) {
-    if (std::holds_alternative<const A*>(x)) {
-        auto& __x = *std::get<const A*>(x);
+int32_t show(::tpy::Union<A*, B*> x) {
+    if (std::holds_alternative<A*>(x)) {
+        auto& __x = *std::get<A*>(x);
         return __x.n;
     }
-    auto& __x = *std::get<const B*>(x);
+    auto& __x = *std::get<B*>(x);
     return __x.s;
 }
 
@@ -59,7 +59,7 @@ std::vector<int32_t> take_list(std::vector<int32_t>&& xs) {
 
 // def size(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t size(const std::vector<int32_t>& xs) {
+int32_t size(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 

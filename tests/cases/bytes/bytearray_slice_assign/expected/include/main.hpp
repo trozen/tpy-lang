@@ -23,7 +23,7 @@ struct __gen_frame;
 // def fill(b: bytearray, n: int32) -> None:
 void fill(::tpy::ByteArray& b, int32_t n);
 // def head(b: bytearray) -> bytes:
-::tpy::Bytes head(const ::tpy::ByteArray& b);
+::tpy::Bytes head(::tpy::ByteArray& b);
 // def letters() -> Iterator[uint8]:
 __gen_letters letters();
 // def noisy() -> Iterator[uint8]:

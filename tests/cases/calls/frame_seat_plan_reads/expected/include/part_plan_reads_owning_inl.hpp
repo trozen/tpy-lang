@@ -126,10 +126,10 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_stmt_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        auto __tmp_1 = std::format("q{}", n);
+        std::string __tmp_1 = std::format("q{}", n);
         auto __tmp_2 = ::tpyapp::part_plan_reads_owning::each(__tmp_1);
         a = ::tpyapp::part_plan_reads_owning::drain(__tmp_2);
-        auto __tmp_3 = (::tpy::str_concat(k, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"));
+        ::tpy::String __tmp_3 = (::tpy::str_concat(k, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"));
         b = ::tpy::__len__(::tpy::construct<std::vector<char>>(::tpyapp::part_plan_reads_owning::each(__tmp_3)));
         __state = S_RESUME_0;
         return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(a, 100)), b));

@@ -41,7 +41,7 @@ __coro_inner inner() {
         {
             try {
                 ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::inner()));
-            } catch (const ::tpy::RuntimeError& __exc_e) {
+            } catch (::tpy::RuntimeError& __exc_e) {
                 std::cout << "caught:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             }
         }

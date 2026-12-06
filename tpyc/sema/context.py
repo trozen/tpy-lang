@@ -1716,6 +1716,37 @@ class NestedMutationMark(NamedTuple):
     # enclosing function's protocol parameter where that name is one
     # (`MutationCallEdge.forward_slots`).
     whole: bool = False
+    # The callable value whose call made a mark with no `callee`: its body
+    # is unknown, so the mark stands for the write it may make.
+    via: str | None = None
+
+
+class ClosureWrites(NamedTuple):
+    """What a closure's body writes (`SemanticContext.nested_def_writes`):
+    the closure's node, the mutation marks its body made, and -- for a
+    nested def -- the call edges that hand one of its own parameters to a
+    callee (`MutationCallEdge.param_map` indexes its parameters), which
+    write it once the callee's facts are final."""
+    closure: object
+    marks: tuple[NestedMutationMark, ...]
+    param_edges: tuple[MutationCallEdge, ...] = ()
+
+
+@dataclass(eq=False)
+class LambdaWrites:
+    """The write record of a lambda whose body is being analyzed: the
+    marks its body makes (`NestedMutationMark`), each on one of its
+    `captures` -- a name it reads from the enclosing scope, with the
+    binding site that name resolves to there (`binding_site`). A lambda
+    runs in the enclosing function state, so the mark producers file into
+    every lambda around them whose capture the written storage is; a name
+    a lambda inside binds itself (its parameter) resolves to another site
+    and is no capture of the one around it."""
+    captures: dict[str, object]
+    marks: list[NestedMutationMark] = field(default_factory=list)
+
+    def captures_node(self, name: str, site: object) -> bool:
+        return name in self.captures and self.captures[name] is site
 
 
 class LoopSources(NamedTuple):
@@ -1752,15 +1783,22 @@ def _slot_sources(site: object, name: str, srcs: LoopSources,
     return srcs.reach if fallback else srcs.loans
 
 
+# A closure capture a write reaches: `(name, element step, lent, lambda)`,
+# the lambda whose capture it is (`LambdaWrites`), None for the nested def
+# being analyzed.
+CapturedWrite = tuple[str, bool, bool, 'LambdaWrites | None']
+
+
 class WriteReach(NamedTuple):
     """What a callee's write through one operand reaches
     (`SemanticContext.write_reach`): the loop bindings, the caller params
-    (-1: the receiver) each as `(index, element step, lent)`, in a nested
-    def the enclosing function's names as `(name, element step, lent)`, and
-    whether the bindings are reached only across a handle."""
+    (-1: the receiver) each as `(index, element step, lent)`, the captures
+    of the closures around it (`CapturedWrite`) -- in a nested def the
+    enclosing function's names, in a lambda the names it reads from around
+    it -- and whether the bindings are reached only across a handle."""
     bindings: tuple[object, ...] = ()
     params: tuple[tuple[int, bool, bool], ...] = ()
-    captured: tuple[tuple[str, bool, bool], ...] = ()
+    captured: tuple[CapturedWrite, ...] = ()
     bindings_lent: bool = False
 
 
@@ -1768,13 +1806,13 @@ class ReceiverCredit(NamedTuple):
     """What a mutating call on a receiver operand writes
     (`SemanticContext.receiver_credits`): the name, and what its mutation
     is deferred to Phase 2 under -- the caller params it reaches
-    (`WriteReach.params`), the loop bindings it climbs through, and in a
-    nested def the enclosing function's names (`write_reach`). Deferred when
-    any is non-empty; marked at once otherwise."""
+    (`WriteReach.params`), the loop bindings it climbs through, and the
+    closure captures (`write_reach`). Deferred when any is non-empty;
+    marked at once otherwise."""
     name: str
     targets: tuple[tuple[int, bool, bool], ...] = ()
     bindings: tuple[object, ...] = ()
-    captured: tuple[tuple[str, bool, bool], ...] = ()
+    captured: tuple[CapturedWrite, ...] = ()
 
     @property
     def deferred(self) -> bool:
@@ -3738,6 +3776,19 @@ class SemanticContext:
     # Rolled back by `trial_scope`, so a candidate trial queues nothing.
     pending_lambda_borrow_checks: list[LambdaResultCheck] = field(
         default_factory=list)
+    # Closures handed to a `Sync[...]` slot: whether the body writes a
+    # capture it holds by value -- its own copy, which concurrent calls
+    # would share -- reads callee write facts, final only in the finalize
+    # pass. Rolled back by `trial_scope` like the lambda checks above.
+    pending_closure_sync_checks: list['TpyExpr'] = field(
+        default_factory=list)
+    # A nested def's FunctionInfo, or a lambda node -> what its body
+    # writes (`ClosureWrites`): neither gets mutation facts of its own, and
+    # its callees' facts are final only after the body is analyzed.
+    nested_def_writes: IdentityMap = field(default_factory=IdentityMap)
+    # The write record of each lambda whose body is being analyzed,
+    # innermost last (`LambdaWrites`).
+    lambda_writes: list[LambdaWrites] = field(default_factory=list)
 
     # --- Diagnostics ---
     diagnostics: list[Diagnostic] = field(default_factory=list)
@@ -5307,14 +5358,18 @@ class SemanticContext:
         """Register nested def `stmt`, bound where it is analyzed."""
         self.func.nested_def_nodes.setdefault(stmt.func.name, []).append(stmt)
 
-    def mark_nested_def_escape(self, name: str) -> None:
+    def mark_nested_def_escape(self, name: str, *,
+                               at_parameter: bool = False) -> None:
         """The nested def `name` reaches here escapes: its value reaches a
         type-erased `Callable` or a return, so it is materialized as a
-        closure object."""
+        closure object. `at_parameter`: the `Callable` is a call's
+        parameter."""
         self.assert_slot_effect("a nested def's escape")
         node = self.visible_nested_def(name)
         if node is not None:
             self.func.nested_def_escapes.add(node)
+            if not at_parameter:
+                node.escapes_without_parameter = True
 
     def record_closure_captured_defs(self, closure: 'TpyNestedDef | TpyLambda',
                                      captured: 'Iterable[str]') -> None:
@@ -5408,6 +5463,7 @@ class SemanticContext:
             (k, set(self.composite_leaves_noted[k]))
             for k in self.composite_leaves_noted)
         saved_lambda_checks_len = len(self.pending_lambda_borrow_checks)
+        saved_sync_checks_len = len(self.pending_closure_sync_checks)
         saved_binding_lens = (len(self.loop_binders), len(self.binding_writes),
                               len(self.binding_edges))
         # What the trial reads is the trial's: it analyzes the live nodes.
@@ -5420,6 +5476,7 @@ class SemanticContext:
             self.trial_depth -= 1
             self.slot_reads = saved_slot_reads
             del self.pending_lambda_borrow_checks[saved_lambda_checks_len:]
+            del self.pending_closure_sync_checks[saved_sync_checks_len:]
             del self.loop_binders[saved_binding_lens[0]:]
             del self.binding_writes[saved_binding_lens[1]:]
             del self.binding_edges[saved_binding_lens[2]:]
@@ -5687,16 +5744,21 @@ class SemanticContext:
         binding too; a bare name is resolved here."""
         bindings: list[object] = []
         bindings_lent = True
-        # (caller param or enclosing name, element step) -> reached only
+        # (caller param or closure capture, element step) -> reached only
         # across a handle.
         params: dict[tuple[int, bool], bool] = {}
-        captured: dict[tuple[str, bool], bool] = {}
+        captured: dict[tuple[str, bool, 'LambdaWrites | None'], bool] = {}
         fn = self.func
         idx = fn.current_param_name_to_idx
         for node in self.storage_climb(
                 start if isinstance(start, SitedKey)
                 else StorageKey.of_name(start), via_element=stepped,
                 members=True, handles=handles):
+            name = node.key.as_name()
+            if name is not None:
+                for lam in self.lambdas_capturing(name, node.site):
+                    ckey = (name, stepped or node.loop_elem, lam)
+                    captured[ckey] = captured.get(ckey, True) and node.handle
             if is_loop_site(node.site):
                 if not any(b is node.site for b in bindings):
                     bindings.append(node.site)
@@ -5708,8 +5770,8 @@ class SemanticContext:
             elem = stepped or node.loop_elem
             if root == "self" and self.self_site_is_receiver(node.site):
                 if fn.in_nested_def:
-                    captured[(root, elem)] = (captured.get((root, elem), True)
-                                              and node.handle)
+                    ckey = (root, elem, None)
+                    captured[ckey] = captured.get(ckey, True) and node.handle
                     continue
                 i = -1
             elif self.is_param_node(node):
@@ -5719,34 +5781,53 @@ class SemanticContext:
                         and root != "self"
                         and root in fn.outer_scope_locals
                         and root not in fn.local_names):
-                    captured[(root, elem)] = (captured.get((root, elem), True)
-                                              and node.handle)
+                    ckey = (root, elem, None)
+                    captured[ckey] = captured.get(ckey, True) and node.handle
                 continue
             if i is not None:
                 params[(i, elem)] = params.get((i, elem), True) and node.handle
         return WriteReach(
             tuple(bindings),
             tuple((i, elem, lent) for (i, elem), lent in params.items()),
-            tuple((name, elem, lent)
-                  for (name, elem), lent in captured.items()),
+            tuple((name, elem, lent, lam)
+                  for (name, elem, lam), lent in captured.items()),
             bool(bindings) and bindings_lent)
 
+    def lambdas_capturing(self, name: str, site: object
+                          ) -> list[LambdaWrites]:
+        """The lambdas being analyzed whose capture storage `name`, bound
+        at `site`, is (`LambdaWrites`)."""
+        return [lam for lam in self.lambda_writes
+                if lam.captures_node(name, site)]
+
+    def note_closure_mark(self, mark: NestedMutationMark,
+                          site: object) -> None:
+        """File a mutation mark made here into the write record of each
+        closure around it: the nested def being analyzed (every mark, its
+        replay keeps the outer names) and each lambda whose capture the
+        marked storage, its root bound at `site`, is."""
+        if self.func.in_nested_def:
+            self.func.nested_mutation_marks.append(mark)
+        for lam in self.lambdas_capturing(mark.key.root, site):
+            lam.marks.append(mark)
+
     def defer_nested_writes(self, callee: FunctionInfo, slot: int,
-                            names: 'Iterable[tuple[str, bool, bool]]',
+                            names: 'Iterable[CapturedWrite]',
                             writes: 'CallArgWrites | None', *,
                             lent: bool = False,
                             arg: 'TpyExpr | None' = None) -> None:
-        """Inside a nested def: the enclosing function's storage `names`
-        (`write_reach`'s captures, each with whether it was reached through
-        an element step and only across a handle; `lent`: the argument is a
-        handle over all of them) is written if `callee` writes through its
-        slot `slot` as the call's record `writes` answers -- replayed onto
-        the enclosing function as a call edge (`_analyze_nested_def`).
-        `write_reach` captures `self` only as the receiver. `arg`: the
-        argument the call passes at the slot."""
+        """Inside a closure: the captures `names` (`write_reach`'s, each
+        with whether it was reached through an element step and only
+        across a handle, and the closure it is a capture of; `lent`: the
+        argument is a handle over all of them) are written if `callee`
+        writes through its slot `slot` as the call's record `writes`
+        answers -- in a nested def's record replayed onto the enclosing
+        function as a call edge (`_analyze_nested_def`), in a lambda's read
+        by the Sync check. `write_reach` captures `self` only as the
+        receiver. `arg`: the argument the call passes at the slot."""
         named = peel_coerce(arg) if arg is not None else None
-        for name, elem, crossed in names:
-            self.func.nested_mutation_marks.append(NestedMutationMark(
+        for name, elem, crossed, lam in names:
+            mark = NestedMutationMark(
                 StorageKey.of_name(name), through_field=False,
                 structural=False, via_element=elem,
                 receiver=name == "self",
@@ -5754,7 +5835,9 @@ class SemanticContext:
                 writes=writes,
                 whole=(not (elem or lent or crossed)
                        and isinstance(named, TpyName)
-                       and named.name == name)))
+                       and named.name == name))
+            (lam.marks if lam is not None
+             else self.func.nested_mutation_marks).append(mark)
 
     def name_read(self, name: str) -> 'NameRead':
         """What a read of `name` here resolves to, in the order
@@ -6714,7 +6797,8 @@ class SemanticContext:
     def mark_param_mutated(self, key: StorageKey | SitedKey, *,
                            through_field: bool = False,
                            via_element: bool = False,
-                           protocol_only: bool = False) -> None:
+                           protocol_only: bool = False,
+                           via: str | None = None) -> None:
         """Mark a function parameter as directly mutated (Phase 1 of mutation inference).
 
         `key` is the storage written: a name, or a member path a loan was
@@ -6742,6 +6826,8 @@ class SemanticContext:
         ``protocol_only``: the write is through the name's structural
         protocol; it stays one only at a node reached as the name itself --
         storage reached through an element or a borrow is written directly.
+
+        ``via``: the callable value whose call writes (`NestedMutationMark.via`).
         """
         fn = self.func
         start = (key if isinstance(key, StorageKey) else key.key).as_name()
@@ -6756,11 +6842,11 @@ class SemanticContext:
             through_protocol = protocol_only and (
                 (not node.via_element and not node.handle)
                 or (alias_of is not None and name == alias_of))
-            if fn.in_nested_def:
-                fn.nested_mutation_marks.append(NestedMutationMark(
-                    node.key, through_field=node.through_field,
-                    structural=False, via_element=node.via_element,
-                    receiver=receiver, protocol_only=through_protocol))
+            self.note_closure_mark(NestedMutationMark(
+                node.key, through_field=node.through_field,
+                structural=False, via_element=node.via_element,
+                receiver=receiver, protocol_only=through_protocol,
+                via=via), node.site)
             if receiver:
                 fn.current_self_mutated = True
                 if node.via_element:
@@ -6812,10 +6898,9 @@ class SemanticContext:
             name = node.key.as_name()
             receiver = (name == "self"
                         and self.self_site_is_receiver(node.site))
-            if fn.in_nested_def:
-                fn.nested_mutation_marks.append(NestedMutationMark(
-                    node.key, through_field=False, structural=True,
-                    via_element=False, receiver=receiver))
+            self.note_closure_mark(NestedMutationMark(
+                node.key, through_field=False, structural=True,
+                via_element=False, receiver=receiver), node.site)
             if receiver:
                 fn.current_self_struct_mutated = True
             elif self.is_param_node(node):

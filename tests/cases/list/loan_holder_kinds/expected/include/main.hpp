@@ -18,7 +18,7 @@ struct __gen_gen;
 // def comp_in_iterable() -> None:
 void comp_in_iterable();
 // def named_like_iterator(xs: list[P], ys: list[int32], go: bool) -> None:
-void named_like_iterator(std::vector<P>& xs, const std::vector<int32_t>& ys, bool go);
+void named_like_iterator(std::vector<P>& xs, std::vector<int32_t>& ys, bool go);
 // def gen(n: int32) -> Iterator[int32]:
 __gen_gen gen(int32_t n);
 // def generator_alias() -> None:

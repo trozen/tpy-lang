@@ -262,7 +262,7 @@ void slice_of_param(std::vector<int32_t>& xs) {
 
 
 // def each_pad(p: Pad) -> Iterator[str]:
-__gen_each_pad each_pad(const Pad& p) {
+__gen_each_pad each_pad(Pad& p) {
     return __gen_each_pad(p);
 }
 

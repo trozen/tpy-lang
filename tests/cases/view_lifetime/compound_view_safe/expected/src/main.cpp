@@ -21,7 +21,7 @@ void compound_of_params(std::string_view a, std::string_view b, bool cond) {
 //     # roots c/d give an owned copy.
 //     x = c[0] if cond else d[0]  # tpyc: type(str)
 //     print(x, c[0], d[0])
-void compound_of_unmutated_elems(const std::vector<std::string>& c, const std::vector<std::string>& d, bool cond) {
+void compound_of_unmutated_elems(std::vector<std::string>& c, std::vector<std::string>& d, bool cond) {
     std::string x = ((cond) ? (::tpy::__getitem__(c, 0)) : (::tpy::__getitem__(d, 0)));
     std::cout << x << " " << ::tpy::__getitem__(c, 0) << " " << ::tpy::__getitem__(d, 0) << "\n" << ::tpy::check_signals;
 }
@@ -48,7 +48,7 @@ std::string mk() {
 //     owning_rvalue_arm("kept", True)
 void main() {
     ::tpyapp::main::compound_of_params("hi", "yo", true);
-    ::tpyapp::main::compound_of_unmutated_elems({"aa"}, {"bb"}, false);
+    ::tpyapp::main::compound_of_unmutated_elems(::tpy::as_mut_lvalue(std::vector<std::string>{"aa"}), ::tpy::as_mut_lvalue(std::vector<std::string>{"bb"}), false);
     ::tpyapp::main::owning_rvalue_arm("kept", true);
 }
 

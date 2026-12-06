@@ -48,7 +48,7 @@ struct Dog {
     explicit Dog(std::string_view n);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -67,7 +67,7 @@ struct Cat {
     explicit Cat(std::string_view n);
 
     // def name(self) -> String:
-    ::tpy::String name() const;
+    ::tpy::String name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -140,7 +140,7 @@ inline Dog::Dog(std::string_view n) : _name(n) {}
 
 // def name(self) -> StrView:
 //     return self._name
-inline std::string_view Dog::name() const {
+inline std::string_view Dog::name() {
     return this->_name;
 }
 
@@ -150,7 +150,7 @@ inline Cat::Cat(std::string_view n) : _name(n) {}
 
 // def name(self) -> String:
 //     return self._name
-inline ::tpy::String Cat::name() const {
+inline ::tpy::String Cat::name() {
     return this->_name;
 }
 

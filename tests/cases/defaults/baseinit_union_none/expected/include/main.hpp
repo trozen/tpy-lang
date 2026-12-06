@@ -58,7 +58,7 @@ struct Base {
 
     // def __init__(self, tag: int64, pet: Cat | Dog | None = None) -> None:
     Base() = default;
-    explicit Base(int64_t tag, ::tpy::Union<std::monostate, const Cat*, const Dog*> pet = {});
+    explicit Base(int64_t tag, ::tpy::Union<std::monostate, Cat*, Dog*> pet = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -95,13 +95,13 @@ inline Dog::Dog(int64_t n) : n(n) {}
 // def __init__(self, tag: int64, pet: Cat | Dog | None = None) -> None:
 //     self.tag = tag
 //     self.has_pet = pet is not None
-inline Base::Base(int64_t tag, ::tpy::Union<std::monostate, const Cat*, const Dog*> pet)
+inline Base::Base(int64_t tag, ::tpy::Union<std::monostate, Cat*, Dog*> pet)
     : tag(tag),
       has_pet((!std::holds_alternative<std::monostate>(pet))) {}
 
 // def __init__(self, tag: int64) -> None:
 //     # The subject: `None` converts at the base's union parameter.
 //     super().__init__(tag, None)  # tpyc: ok
-inline Sub::Sub(int64_t tag) : Base(tag, ::tpy::Union<std::monostate, const Cat*, const Dog*>{std::monostate{}}) {}
+inline Sub::Sub(int64_t tag) : Base(tag, ::tpy::Union<std::monostate, Cat*, Dog*>{std::monostate{}}) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -12,7 +12,7 @@ struct Sink;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take(row: list[float]) -> int:
-::tpy::BigInt take(const std::vector<double>& row);
+::tpy::BigInt take(std::vector<double>& row);
 // def main() -> None:
 void main();
 
@@ -25,13 +25,13 @@ struct Sink {
     Sink();
 
     // def saverow(self, row: list[float]) -> Own[str]:
-    std::string saverow(const std::vector<double>& row) const;
+    std::string saverow(std::vector<double>& row);
 
     // def count(self, seen: set[int]) -> int:
-    ::tpy::BigInt count(const ::tpy::ordered_set<::tpy::BigInt>& seen) const;
+    ::tpy::BigInt count(::tpy::ordered_set<::tpy::BigInt>& seen);
 
     // def index(self, m: dict[int, float]) -> int:
-    ::tpy::BigInt index(const ::tpy::ordered_map<::tpy::BigInt, double>& m) const;
+    ::tpy::BigInt index(::tpy::ordered_map<::tpy::BigInt, double>& m);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -50,7 +50,7 @@ inline Sink::Sink() : total(0.0) {}
 //     for v in row:
 //         out += f"{v} "
 //     return out
-inline std::string Sink::saverow(const std::vector<double>& row) const {
+inline std::string Sink::saverow(std::vector<double>& row) {
     std::string out = "";
     auto& __obj_0 = row;
     auto __beg_0 = __obj_0.begin();
@@ -64,13 +64,13 @@ inline std::string Sink::saverow(const std::vector<double>& row) const {
 
 // def count(self, seen: set[int]) -> int:
 //     return len(seen)
-inline ::tpy::BigInt Sink::count(const ::tpy::ordered_set<::tpy::BigInt>& seen) const {
+inline ::tpy::BigInt Sink::count(::tpy::ordered_set<::tpy::BigInt>& seen) {
     return ::tpy::BigInt(::tpy::__len__(seen));
 }
 
 // def index(self, m: dict[int, float]) -> int:
 //     return len(m)
-inline ::tpy::BigInt Sink::index(const ::tpy::ordered_map<::tpy::BigInt, double>& m) const {
+inline ::tpy::BigInt Sink::index(::tpy::ordered_map<::tpy::BigInt, double>& m) {
     return ::tpy::BigInt(::tpy::__len__(m));
 }
 void __tpy_init();

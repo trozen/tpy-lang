@@ -13,11 +13,11 @@ struct Node;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def test_method_arg(x: str | None, p: Printer) -> None:
-void test_method_arg(std::optional<std::string_view> x, const Printer& p);
+void test_method_arg(std::optional<std::string_view> x, Printer& p);
 // def test_method_arg_int(x: int | None, p: Printer) -> None:
-void test_method_arg_int(std::optional<::tpy::BigInt> x, const Printer& p);
+void test_method_arg_int(std::optional<::tpy::BigInt> x, Printer& p);
 // def test_self_call(p: Printer) -> None:
-void test_self_call(const Printer& p);
+void test_self_call(Printer& p);
 // def main() -> None:
 void main();
 
@@ -27,13 +27,13 @@ struct Printer {
     Printer() = default;
 
     // def show(self, s: str) -> None:
-    void show(std::string_view s) const;
+    void show(std::string_view s);
 
     // def show_int(self, n: int) -> None:
-    void show_int(const ::tpy::BigInt& n) const;
+    void show_int(const ::tpy::BigInt& n);
 
     // def process(self, x: str | None) -> None:
-    void process(std::optional<std::string_view> x) const;
+    void process(std::optional<std::string_view> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Printer";
 };
 
@@ -60,20 +60,20 @@ inline std::ostream& operator<<(std::ostream& os, const Node& obj) {
 
 // def show(self, s: str) -> None:
 //     print(s)
-inline void Printer::show(std::string_view s) const {
+inline void Printer::show(std::string_view s) {
     std::cout << s << "\n" << ::tpy::check_signals;
 }
 
 // def show_int(self, n: int) -> None:
 //     print(n)
-inline void Printer::show_int(const ::tpy::BigInt& n) const {
+inline void Printer::show_int(const ::tpy::BigInt& n) {
     std::cout << n << "\n" << ::tpy::check_signals;
 }
 
 // def process(self, x: str | None) -> None:
 //     if x is not None:
 //         self.show(x)
-inline void Printer::process(std::optional<std::string_view> x) const {
+inline void Printer::process(std::optional<std::string_view> x) {
     if ((x.has_value())) {
         this->show((*x));
     }

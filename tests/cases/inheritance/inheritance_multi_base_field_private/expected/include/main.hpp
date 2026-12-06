@@ -57,7 +57,7 @@ struct Service : RateLimiter, CacheStats {
     void tick_cache();
 
     // def report(self) -> str:
-    std::string report() const;
+    std::string report();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Service";
 };
 
@@ -91,7 +91,7 @@ inline void Service::tick_cache() {
 
 // def report(self) -> str:
 //     return "req=" + str(RateLimiter._count) + " cache=" + str(CacheStats._count)
-inline std::string Service::report() const {
+inline std::string Service::report() {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("req=", std::string(::tpy::__str__(this->RateLimiter::_count)))), " cache=")), std::string(::tpy::__str__(this->CacheStats::_count))));
 }
 void __tpy_init();

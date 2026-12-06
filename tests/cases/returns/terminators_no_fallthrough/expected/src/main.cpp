@@ -40,7 +40,7 @@ int32_t nested_break_ok(int32_t n) {
 //         if xs[i] == v:
 //             return i
 //     assert False, "not found"
-int32_t find_or_die(const std::vector<int32_t>& xs, int32_t v) {
+int32_t find_or_die(std::vector<int32_t>& xs, int32_t v) {
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
         if ((xs[static_cast<std::size_t>(i)] == v)) {
@@ -74,7 +74,7 @@ int32_t finally_returns(int32_t n) {
 void main() {
     std::cout << ::tpyapp::main::spin(0) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::nested_break_ok(2) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::find_or_die({5, 6, 7}, 6) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::find_or_die(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6, 7}), 6) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::finally_returns(9) << "\n" << ::tpy::check_signals;
 }
 

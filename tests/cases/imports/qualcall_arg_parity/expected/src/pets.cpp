@@ -9,12 +9,12 @@ namespace tpyapp::pets {
 //     if isinstance(pet, Dog):
 //         return pet.age
 //     return pet.lives
-::tpy::BigInt code(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+::tpy::BigInt code(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.age;
     }
-    auto& __pet = *std::get<const Cat*>(pet);
+    auto& __pet = *std::get<Cat*>(pet);
     return __pet.lives;
 }
 
@@ -30,7 +30,7 @@ void bump(::tpy::Union<Cat*, Dog*> pet) {
 
 // def ls(xs: list[int]) -> int:
 //     return len(xs)
-::tpy::BigInt ls(const std::vector<::tpy::BigInt>& xs) {
+::tpy::BigInt ls(std::vector<::tpy::BigInt>& xs) {
     return ::tpy::BigInt(::tpy::__len__(xs));
 }
 
@@ -44,7 +44,7 @@ void bump(::tpy::Union<Cat*, Dog*> pet) {
 
 // def dct(d: dict[str, int]) -> int:
 //     return len(d)
-::tpy::BigInt dct(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
+::tpy::BigInt dct(::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
     return ::tpy::BigInt(::tpy::__len__(d));
 }
 
@@ -99,7 +99,7 @@ __gen_gen_sizes gen_sizes(::tpy::BytesView data) {
 
 // def seq(xs: list[int], y: int) -> int:
 //     return len(xs) + y
-::tpy::BigInt seq(const std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& y) {
+::tpy::BigInt seq(std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& y) {
     return ((::tpy::BigInt(::tpy::__len__(xs))) + (y));
 }
 

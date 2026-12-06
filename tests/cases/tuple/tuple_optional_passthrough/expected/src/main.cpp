@@ -18,9 +18,9 @@ std::tuple<T*, T*> make_pair(T& a, T& b) {
 //     if b is not None:
 //         total = total + b.x
 //     return total
-int32_t consume(const std::tuple<const T*, const T*>& p) {
-    const T* a = std::get<0>(p);
-    const T* b = std::get<1>(p);
+int32_t consume(const std::tuple<T*, T*>& p) {
+    T* a = std::get<0>(p);
+    T* b = std::get<1>(p);
     int32_t total = 0;
     if ((a != nullptr)) {
         total = (::tpy::add_check<int32_t>(total, a->x));

@@ -23,7 +23,7 @@ template<::tpystd::typing::Iterable<int32_t> T_outer, ::tpystd::typing::Iterable
 int32_t nested_iteration(T_outer&& outer, T_inner&& inner);
 // def contains_value(items: Iterable[int32], target: int32) -> bool:
 template<::tpystd::typing::Iterable<int32_t> T_items>
-bool contains_value(const T_items& items, int32_t target);
+bool contains_value(T_items&& items, int32_t target);
 // def main() -> None:
 void main();
 
@@ -99,7 +99,7 @@ int32_t nested_iteration(T_outer&& outer, T_inner&& inner) {
 //     # `in` operator on protocol-typed param
 //     return target in items
 template<::tpystd::typing::Iterable<int32_t> T_items>
-bool contains_value(const T_items& items, int32_t target) {
+bool contains_value(T_items&& items, int32_t target) {
     return ({ int32_t __in_lhs_0 = target; ({ auto&& __itr = ::tpy::__iter__(items); bool __found = false; for (;;) { auto __r = __itr.__next__(); if (!__r.has_value()) break; if (::tpy::unwrap_ref(*__r) == __in_lhs_0) { __found = true; break; } } __found; }); });
 }
 

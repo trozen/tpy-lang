@@ -80,7 +80,7 @@ template<::tpystd::typing::Iterator<R> T_xs>
 int32_t take_iter(T_xs&& xs);
 // def take_seq(xs: Sequence[Own[R]]) -> int32:
 template<::tpystd::typing::Sequence<R> T_xs>
-int32_t take_seq(const T_xs& xs);
+int32_t take_seq(T_xs&& xs);
 // def alias(xs: Iterable[Own[R]]) -> int32:
 template<::tpystd::typing::Iterable<R> T_xs>
 int32_t alias(T_xs&& xs);
@@ -145,7 +145,7 @@ struct OneBag {
     R& get();
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
     static constexpr std::string_view __tpy_class_name__ = "part_slots.OneBag";
 };
 
@@ -217,7 +217,7 @@ inline R& OneBag::get() {
 
 // def size(self) -> int32:
 //     return self.r.v
-inline int32_t OneBag::size() const {
+inline int32_t OneBag::size() {
     return this->r.v;
 }
 // def take_it(xs: OwnIt[Own[R]]) -> int32:
@@ -343,7 +343,7 @@ int32_t take_iter(T_xs&& xs) {
 // def take_seq(xs: Sequence[Own[R]]) -> int32:
 //     return len(xs)
 template<::tpystd::typing::Sequence<R> T_xs>
-int32_t take_seq(const T_xs& xs) {
+int32_t take_seq(T_xs&& xs) {
     return ::tpy::__len__(xs);
 }
 // def alias(xs: Iterable[Own[R]]) -> int32:

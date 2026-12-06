@@ -45,7 +45,7 @@ struct Widget {
 
     void set_color(Color c);
 
-    Color get_color() const;
+    Color get_color();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Widget";
 };
 
@@ -61,7 +61,7 @@ inline void Widget::set_color(Color c) {
     this->color = c;
 }
 
-inline Color Widget::get_color() const {
+inline Color Widget::get_color() {
     return this->color;
 }
 void __tpy_init();

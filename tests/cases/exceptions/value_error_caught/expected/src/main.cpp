@@ -103,7 +103,7 @@ void main() {
         try {
             std::vector<::tpy::BigInt> xs = {1, 2, 3};
             ::tpy::list_remove(xs, ::tpy::BigInt(99));
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -111,42 +111,42 @@ void main() {
         try {
             ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("abc", 3));
             ::tpy::bytearray_remove(ba, 200);
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::BytesPrinter(::tpy::bytes_from_int_iterable(std::array<int32_t, 1>{300})) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_3) {
+        } catch (::tpy::ValueError& __exc_e_3) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::str_split("abc", "");
-        } catch (const ::tpy::ValueError& __exc_e_4) {
+        } catch (::tpy::ValueError& __exc_e_4) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::str_index("hello", "xyz") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_5) {
+        } catch (::tpy::ValueError& __exc_e_5) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_5)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::str_rindex("hello", "xyz") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_6) {
+        } catch (::tpy::ValueError& __exc_e_6) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_6)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpy::Range<int32_t>(0, 10, 0))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_7) {
+        } catch (::tpy::ValueError& __exc_e_7) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_7)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -154,35 +154,35 @@ void main() {
         try {
             std::vector<::tpy::BigInt> zs = {1, 2, 3, 4};
             std::cout << ::tpy::ListPrinter(::tpy::list_stepped_slice(zs, ::tpy::Slice{std::nullopt, std::nullopt, 0})) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_8) {
+        } catch (::tpy::ValueError& __exc_e_8) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_8)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::TextFile f = ::tpy::builtin_open_mode(std::string_view("anything"), std::string_view("z"));
-        } catch (const ::tpy::ValueError& __exc_e_9) {
+        } catch (::tpy::ValueError& __exc_e_9) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_9)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_float(::tpy::float_from_str(std::string_view("not_a_number"))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_10) {
+        } catch (::tpy::ValueError& __exc_e_10) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_10)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::BigInt::from_str(std::string_view("not_a_number")) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_11) {
+        } catch (::tpy::ValueError& __exc_e_11) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_11)) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpy::time_sleep(-(1.0));
-        } catch (const ::tpy::ValueError& __exc_e_12) {
+        } catch (::tpy::ValueError& __exc_e_12) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_12)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -191,7 +191,7 @@ void main() {
             int32_t a = 1;
             int32_t b = -1;
             std::cout << (::tpy::lshift_check<int32_t>(a, b)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_13) {
+        } catch (::tpy::ValueError& __exc_e_13) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_13)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -199,7 +199,7 @@ void main() {
         try {
             ::tpy::BigInt c = ::tpy::BigInt(1);
             std::cout << ((c) << (::tpy::BigInt(-1))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_14) {
+        } catch (::tpy::ValueError& __exc_e_14) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_14)) << "\n" << ::tpy::check_signals;
         }
     }

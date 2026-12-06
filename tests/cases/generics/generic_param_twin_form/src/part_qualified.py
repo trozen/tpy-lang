@@ -2,10 +2,13 @@
 # `Send[T]` parameter is the callee's own value at `int32` (a body writing the
 # argument's field does not change it), and a `Send[T]` dunder parameter binds
 # a `str` view; a `readonly[T]` parameter returned at `-> readonly[T]` keeps
-# its const at a class instantiation, in a function and a coroutine.
+# its const at a class instantiation, in a function and a coroutine. A
+# `readonly[U]` meets a bound that declares no member (ReferenceType, Default,
+# AnyFixedInt) as `U` does: there is nothing to write through.
 import asyncio
-from typing import Callable, Iterator
-from tpy import Own, Send, Sync, int32, readonly
+from typing import Callable, Iterator, Protocol
+from tpy import (AnyFixedInt, Default, Own, ReferenceType, Send, Sync, int32,
+                 readonly)
 from fixtures import Box, C, V
 
 
@@ -36,6 +39,49 @@ def bump_sync[T](x: Sync[T], f: Callable[[T], None]) -> None:
 
 def ret_ro[T](x: readonly[T]) -> readonly[T]:
     return x  # tpyc: ok
+
+
+def ref_inner[T: ReferenceType](v: T) -> int32:
+    return 17
+
+
+def ref_outer[U: ReferenceType](v: readonly[U]) -> int32:
+    return ref_inner(v)  # tpyc: ok
+
+
+class Rich(ReferenceType, Protocol):
+    def read(self) -> int32: ...
+
+
+class Reads:
+    def __init__(self, n: int32) -> None:
+        self.n = n
+
+    @readonly
+    def read(self) -> int32:
+        return self.n
+
+
+def rich_outer[U: Rich](v: readonly[U]) -> int32:
+    # the requirement met is the memberless `ReferenceType`, whatever the
+    # source bound declares
+    return ref_inner(v)  # tpyc: ok
+
+
+def default_inner[T: Default](v: T) -> int32:
+    return 18
+
+
+def default_outer[U: Default](v: readonly[U]) -> int32:
+    return default_inner(v)  # tpyc: ok
+
+
+def fixed_inner[T: AnyFixedInt](v: T) -> int32:
+    return 19
+
+
+def fixed_outer[U: AnyFixedInt](v: readonly[U]) -> int32:
+    return fixed_inner(v)  # tpyc: ok
 
 
 def pick_send[T](x: Send[T]) -> T:
@@ -134,4 +180,6 @@ def main() -> None:
     r = ret_ro(c)
     print("qualified readonly", r.n, r is c)
     print("qualified readonly value", ret_ro(5), ret_ro("rs"))
+    print("qualified readonly marker bound", ref_outer(c), default_outer(3),
+          fixed_outer(4), rich_outer(Reads(2)))
     asyncio.run(co_main(c))

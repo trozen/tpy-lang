@@ -251,7 +251,7 @@ void int_positions() {
 
 // def box_opt(o: Ix | None) -> Any:
 //     return o  # tpyc: ok
-::tpy::Any box_opt(const Ix* o) {
+::tpy::Any box_opt(Ix* o) {
     return ::tpy::make_any(o);
 }
 
@@ -277,7 +277,7 @@ void fields() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& h = *__beg_0;
+            auto&& h = *__beg_0;
             __result.push_back(((h.p != nullptr) && h.p->__bool__()));
         }
         std::move(__result);
@@ -288,7 +288,7 @@ void fields() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& h = *__beg_1;
+            auto&& h = *__beg_1;
             __result.push_back(h.explicit_call());
         }
         std::move(__result);

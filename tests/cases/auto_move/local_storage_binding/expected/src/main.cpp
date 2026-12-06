@@ -179,7 +179,7 @@ int32_t hoisted_loops() {
 //         target = source  # tpyc: ok
 //         result += target.value
 //     return result
-int32_t native_loop(const std::vector<int32_t>& items) {
+int32_t native_loop(std::vector<int32_t>& items) {
     int32_t result = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
@@ -914,7 +914,7 @@ void main() {
     int32_t closure_value = ::tpyapp::main::closure_collision();
     std::cout << "closure owner" << " " << closure_value << "\n" << ::tpy::check_signals;
     std::cout << "hoisted loops" << " " << ::tpyapp::main::hoisted_loops() << "\n" << ::tpy::check_signals;
-    std::cout << "native" << " " << ::tpyapp::main::native_loop({2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "native" << " " << ::tpyapp::main::native_loop(::tpy::as_mut_lvalue(std::vector<int32_t>{2, 3})) << "\n" << ::tpy::check_signals;
     int32_t managed_value = ::tpyapp::main::managed();
     std::cout << "with" << " " << managed_value << "\n" << ::tpy::check_signals;
     int32_t finalized_value = ::tpyapp::main::finalized();

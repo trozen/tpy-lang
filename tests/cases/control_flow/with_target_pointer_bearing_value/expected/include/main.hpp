@@ -50,7 +50,7 @@ struct Pair {
     std::tuple<Item*, int32_t> __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -106,7 +106,7 @@ inline std::tuple<Item*, int32_t> Pair::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Pair::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Pair::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

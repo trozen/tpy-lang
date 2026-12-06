@@ -14,11 +14,11 @@ struct Cnt;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def g(o: Outer) -> int:
-::tpy::BigInt g(const Outer& o);
+::tpy::BigInt g(Outer& o);
 // def const_rvalue_arg() -> None:
 void const_rvalue_arg();
 // def h(c: Cnt) -> int32:
-int32_t h(const Cnt& c);
+int32_t h(Cnt& c);
 // def own_scalar_peel() -> None:
 void own_scalar_peel();
 // def main() -> None:
@@ -47,7 +47,7 @@ struct Outer {
 
     // def __init__(self, i: Inner) -> None:
     Outer() = default;
-    explicit Outer(const Inner& i);
+    explicit Outer(Inner& i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -79,7 +79,7 @@ inline Inner::Inner(const ::tpy::BigInt& v) : v(v) {}
 
 // def __init__(self, i: Inner) -> None:
 //     self.n = i.v
-inline Outer::Outer(const Inner& i) : n(i.v) {}
+inline Outer::Outer(Inner& i) : n(i.v) {}
 
 // def __init__(self, n: Own[int32]) -> None:
 //     self.n = n

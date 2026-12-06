@@ -26,10 +26,10 @@ struct Holder {
     explicit Holder(int64_t n);
 
     // def same(self, xs: list[int64]) -> list[int64]:  # tpyc: warning(/list parameter 'xs' is copied in/)
-    std::vector<int64_t>& same(std::vector<int64_t>& xs) const;
+    std::vector<int64_t>& same(std::vector<int64_t>& xs);
 
     // def fresh(self, xs: list[int64]) -> Own[list[int64]]:  # tpyc: ok
-    std::vector<int64_t> fresh(const std::vector<int64_t>& xs) const;
+    std::vector<int64_t> fresh(std::vector<int64_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -45,7 +45,7 @@ inline Holder::Holder(int64_t n) : n(n) {}
 
 // def same(self, xs: list[int64]) -> list[int64]:  # tpyc: warning(/list parameter 'xs' is copied in/)
 //     return xs  # tpyc: warning(/method 'same': returns a list by reference.*copied across the CPython boundary.*return Own/)
-inline std::vector<int64_t>& Holder::same(std::vector<int64_t>& xs) const {
+inline std::vector<int64_t>& Holder::same(std::vector<int64_t>& xs) {
     return xs;
 }
 
@@ -54,7 +54,7 @@ inline std::vector<int64_t>& Holder::same(std::vector<int64_t>& xs) const {
 //     for x in xs:
 //         out.append(x)
 //     return out
-inline std::vector<int64_t> Holder::fresh(const std::vector<int64_t>& xs) const {
+inline std::vector<int64_t> Holder::fresh(std::vector<int64_t>& xs) {
     std::vector<int64_t> out = std::vector<int64_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();

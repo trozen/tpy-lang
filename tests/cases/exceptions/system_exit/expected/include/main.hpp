@@ -26,7 +26,7 @@ void leave_with(const ::tpy::Union<std::monostate, int32_t, std::string>& code);
 // def raise_code(u: int32 | str | None) -> None:
 void raise_code(const ::tpy::Union<std::monostate, int32_t, std::string>& u);
 // def show(tag: str, e: SystemExit) -> None:
-void show(std::string_view tag, const ::tpy::SystemExit& e);
+void show(std::string_view tag, ::tpy::SystemExit& e);
 // def codes() -> None:
 void codes();
 // def not_an_exception() -> None:
@@ -62,7 +62,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -94,7 +94,7 @@ struct Shutdown {
     Shutdown() = default;
 
     // def stop(self, code: int32) -> None:
-    void stop(int32_t code) const;
+    void stop(int32_t code);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shutdown";
 };
 
@@ -168,13 +168,13 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print(self.tag + ": __exit__ sees an exception", exc_val is not None)
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << (::tpy::str_concat(this->tag, ": __exit__ sees an exception")) << " " << ::tpy::print_bool((exc_val != nullptr)) << "\n" << ::tpy::check_signals;
 }
 
 // def stop(self, code: int32) -> None:
 //     sys.exit(code)  # tpyc: ok
-inline void Shutdown::stop(int32_t code) const {
+inline void Shutdown::stop(int32_t code) {
     ::tpystd::sys::exit__int32(code);
 }
 void __tpy_init();

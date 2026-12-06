@@ -36,7 +36,7 @@ namespace tpyapp::main {
 //     relayed = list(stream(4))  # tpyc: ok
 //     print("relayed", relayed)
 void main() {
-    std::vector<int32_t> __tmp_1 = {2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{2};
     std::cout << "free" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::gens::squares(5, __tmp_1)) << "\n" << ::tpy::check_signals;
     ::tpyapp::gens::Bag bag = ::tpyapp::gens::Bag();
     for (int32_t i = 0; i < 4; ++i) {
@@ -59,13 +59,13 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& c = *__beg_3;
+            auto&& c = *__beg_3;
             __result.push_back(c.v);
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     std::vector<std::string> log = std::vector<std::string>{};
-    std::vector<int32_t> __tmp_2 = {1, 2};
+    std::vector<int32_t> __tmp_2 = std::vector<int32_t>{1, 2};
     std::vector<int32_t> got = ::tpy::construct<std::vector<int32_t>>(::tpyapp::gens::guarded(__tmp_2, log));
     std::cout << "finally" << " " << ::tpy::ListPrinter(got) << " " << ::tpy::ListPrinter(log) << "\n" << ::tpy::check_signals;
     std::cout << "echoed" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::gens::echoed(3))) << "\n" << ::tpy::check_signals;

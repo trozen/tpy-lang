@@ -4,8 +4,8 @@
  * At `T := readonly[C]` a function template's argument is `const C`. The
  * forms the generated code spells over an open `T` must then be the
  * concrete twin's: storage owns a `C` (`storage_t`), a borrow keeps the
- * const (`unowned_t`), a class formed at `T` is `Hold<C>` (`class_arg_t`),
- * and `Own[T]` owns a `C`. At any `T` that is not const, every form is the
+ * const (`unowned_t`), a class formed at `T` is `Hold<const C>` as the
+ * function's argument is, and `Own[T]` owns a `C`. At any `T` that is not const, every form is the
  * one it was before `const C` arguments existed. A wrong form is a g++
  * error far from its cause or a silent copy, so the identities are pinned
  * here; the TU fails to compile on a break.
@@ -32,10 +32,9 @@ struct Agg { int a; };
 template <class A, class B>
 constexpr bool same = std::is_same_v<A, B>;
 
-// A non-const `T`: `unowned_t<T>` is `storage_t<T>`, `class_arg_t<T>` is `T`.
+// A non-const `T`: `unowned_t<T>` is `storage_t<T>`.
 template <class T>
-constexpr bool unchanged = same<unowned_t<T>, storage_t<T>>
-                           && same<class_arg_t<T>, T>;
+constexpr bool unchanged = same<unowned_t<T>, storage_t<T>>;
 
 static_assert(unchanged<int32_t> && unchanged<C> && unchanged<std::string>
               && unchanged<BigInt> && unchanged<std::vector<C>>
@@ -44,7 +43,6 @@ static_assert(unchanged<int32_t> && unchanged<C> && unchanged<std::string>
 // `own_arg<X>` stays a class's identity and peels everywhere else.
 static_assert(same<storage_t<own_arg<C>>, C>);
 static_assert(same<unowned_t<own_arg<C>>, C>);
-static_assert(same<class_arg_t<own_arg<C>>, own_arg<C>>);
 static_assert(same<own_param_t<C>, C&&>);
 static_assert(same<own_param_t<own_arg<C>>, C&&>);
 static_assert(same<own_return_t<C>, C>);
@@ -53,10 +51,8 @@ static_assert(same<own_param_t<std::string>, std::string>);
 // `T := readonly[C]`.
 static_assert(same<storage_t<const C>, C>);
 static_assert(same<unowned_t<const C>, const C>);
-static_assert(same<class_arg_t<const C>, C>);
 static_assert(same<storage_t<const own_arg<C>>, const C>);
 static_assert(same<unowned_t<const own_arg<C>>, const C>);
-static_assert(same<class_arg_t<const own_arg<C>>, own_arg<C>>);
 static_assert(same<own_param_t<const C>, C&&>);
 static_assert(same<own_param_t<const own_arg<C>>, C&&>);
 static_assert(same<own_return_t<const C>, C>);

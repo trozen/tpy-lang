@@ -38,11 +38,11 @@ void store_and_replace(::tpyapp::fixtures::Tok& t, std::string_view s, ::tpyapp:
 // def transfer_replace(flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void transfer_replace(bool flag);
 // def write_copy(a: Tok, b: Tok, s: str) -> Own[Tok]:  # tpyc: mir(covered) mir_summary(known)
-::tpyapp::fixtures::Tok write_copy(::tpyapp::fixtures::Tok& a, const ::tpyapp::fixtures::Tok& b, std::string_view s);
+::tpyapp::fixtures::Tok write_copy(::tpyapp::fixtures::Tok& a, ::tpyapp::fixtures::Tok& b, std::string_view s);
 // def alias_result(flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void alias_result(bool flag);
 // def put_read(a: Tok, b: Tok, s: str) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-std::string_view put_read(::tpyapp::fixtures::Tok& a, const ::tpyapp::fixtures::Tok& b, std::string_view s);
+std::string_view put_read(::tpyapp::fixtures::Tok& a, ::tpyapp::fixtures::Tok& b, std::string_view s);
 // def borrowed_result(flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void borrowed_result(bool flag);
 // def put(t: Tok, s: str) -> int32:  # tpyc: mir(covered) mir_summary(known)
@@ -54,7 +54,7 @@ void eager(bool flag);
 // def store_return(t: Tok, s: str) -> str:  # tpyc: mir(covered) mir_summary(known)
 std::string store_return(::tpyapp::fixtures::Tok& t, std::string_view s);
 // def keep_return(t: Tok, s: str) -> str:  # tpyc: mir(covered) mir_summary(known)
-std::string keep_return(const ::tpyapp::fixtures::Tok& t, std::string_view s);
+std::string keep_return(::tpyapp::fixtures::Tok& t, std::string_view s);
 // def call_fill(flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void call_fill(bool flag);
 // def call_fill_other(k: int32, flag: bool) -> None:  # tpyc: mir(conflict /replacement/)

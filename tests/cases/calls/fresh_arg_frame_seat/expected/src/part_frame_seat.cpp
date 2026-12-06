@@ -106,7 +106,7 @@ __gen_flips flips(bool f, Cnt& other) {
 
 
 // def walk(b: Box) -> Iterator[int32]:
-__gen_walk walk(const Box& b) {
+__gen_walk walk(Box& b) {
     return __gen_walk(b);
 }
 
@@ -139,7 +139,7 @@ __gen_walk walk(const Box& b) {
 
 
 // async def co(b: Box) -> int32:
-__coro_co co(const Box& b) {
+__coro_co co(Box& b) {
     return __coro_co(b);
 }
 
@@ -178,7 +178,7 @@ std::vector<::tpystd::asyncio::_executor::Task<int32_t>> one(::tpystd::asyncio::
         auto __beg_0 = (*__for_src_0).begin();
         auto __end_0 = (*__for_src_0).end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& t = *__beg_0;
+            auto&& t = *__beg_0;
             std::cout << "seat got" << "\n" << ::tpy::check_signals;
         }
         junk.emplace(::tpy::array_from_index<std::array<int32_t, 50>, 20>([&](std::size_t __i_1) -> std::array<int32_t, 50> {

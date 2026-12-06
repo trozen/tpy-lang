@@ -1,4 +1,4 @@
-part_slots.py:27: warning: lambda at line 27 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_slots.py:27: warning: lambda at line 27 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_slots.py:27: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 part_slots.py:36: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 part_slots.py:49: error: 'opt' does not yet support `T = Cancellable[int32]` for its `T | None` result
@@ -7,11 +7,11 @@ part_slots.py:58: error: 'via_cb' does not yet support `T = None` for its `T | N
 part_slots.py:60: error: 'apply_opt' does not yet support `T = int32 | None` for its `T | None` parameter 'fn' result
 part_slots.py:64: error: 'dict.get' does not yet support `V = None | A | C` for its `V | None` result
 part_storage.py:17: warning: may copy T into field if not a value type; use copy() to make this explicit
-part_storage.py:33: warning: lambda at line 33 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_storage.py:33: warning: lambda at line 33 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it; declare the parameter `Fn[...]` to share the object
 part_storage.py:33: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
-part_storage.py:38: warning: lambda at line 38 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_storage.py:38: warning: lambda at line 38 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_storage.py:38: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
-part_storage.py:44: warning: lambda at line 44 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_storage.py:44: warning: lambda at line 44 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_storage.py:44: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 part_storage.py:52: error: 'cb_result' does not yet support `T = readonly[C]` for its `T | None` local 'g' bound to a callable's result
 part_storage.py:54: error: 'cb_unpacked' does not yet support `T = readonly[C]` for its `T | None` local 'g' bound to a callable's result

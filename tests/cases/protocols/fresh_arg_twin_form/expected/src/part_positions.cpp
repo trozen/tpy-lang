@@ -141,7 +141,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_with::__next__() {
 
 
 // def gen_with(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_with gen_with(const std::vector<int32_t>& xs) {
+__gen_gen_with gen_with(std::vector<int32_t>& xs) {
     return __gen_gen_with(xs);
 }
 
@@ -174,7 +174,7 @@ void comp_pos(int32_t k) {
         int32_t __stop_2 = k;
         if (__stop_2 > 0) __result.reserve(static_cast<size_t>(__stop_2));
         for (int32_t i = 0; i < __stop_2; ++i) {
-            __result.push_back(::tpyapp::fixtures::total_l({i, i}));
+            __result.push_back(::tpyapp::fixtures::total_l(::tpy::as_mut_lvalue(std::vector<int32_t>{i, i})));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
@@ -205,7 +205,7 @@ void main() {
     std::cout << "super range" << " " << FromRange().acc << "\n" << ::tpy::check_signals;
     std::cout << "super comp" << " " << FromComp(3).acc << "\n" << ::tpy::check_signals;
     std::cout << "gen body" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_positions::gen_body(3))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_1 = {1, 2, 3};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
     std::cout << "gen with" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_positions::gen_with(__tmp_1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_positions::comp_pos(4);
 }

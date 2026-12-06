@@ -157,10 +157,8 @@ def _check_callable_structure(func: TpyFunction, analyzer,
     if is_record_callable:
         if self_type is None or not _f1_record(self_type, analyzer):
             raise ThirUnsupported("sig.receiver_record")
-        # Inplace dunders (__iadd__ ...) admit: the forced-const param
-        # verdict is applied by `_param_is_const_at` (`forced_param_const`),
-        # including the slices decide_param_const drops the force for --
-        # and the mandatory `return
+        # Inplace dunders (__iadd__ ...) admit: their params take the
+        # declared verdict as any method's -- and the mandatory `return
         # self` renders `return *this;` through the record-self return arm
         # (the T& return type is SKELETON -- the signature emitter's
         # is_inplace_dunder branch).
@@ -528,7 +526,7 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
     # A static method has no receiver -- it lowers like a free function, but
     # keeps `record_name` so `_param_is_const_at` resolves its param verdicts from
     # the method's FunctionInfo on the owning record (the same lookup codegen's
-    # `_get_method_mutated_params` uses). That holds for either spelling of a
+    # `param_consts` uses). That holds for either spelling of a
     # static: the parser's (`is_method` set) and the macro API's (`is_method`
     # clear, ownership carried only by `self_type`).
     is_record_method = self_type is not None and (func.is_method

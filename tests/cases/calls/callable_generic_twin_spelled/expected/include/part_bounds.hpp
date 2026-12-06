@@ -76,7 +76,7 @@ struct C {
     C();
 
     // def test[T: ReferenceType](self) -> int32:
-    int32_t test() const
+    int32_t test()
       requires ::tpy::ReferenceType<T>;
     static constexpr std::string_view __tpy_class_name__ = "part_bounds.C";
 };
@@ -153,7 +153,7 @@ inline C<T>::C() {
 // def test[T: ReferenceType](self) -> int32:
 //     return 1
 template<typename T>
-inline int32_t C<T>::test() const
+inline int32_t C<T>::test()
   requires ::tpy::ReferenceType<T> {
     return 1;
 }

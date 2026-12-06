@@ -12,7 +12,7 @@ P& identity(P& p) {
 
 // def mk(p: P) -> Own[P]:
 //     return P(p.n + 1)
-P mk(const P& p) {
+P mk(P& p) {
     return P((::tpy::add_check<int32_t>(p.n, 1)));
 }
 

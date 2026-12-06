@@ -84,7 +84,7 @@ struct Plain {
     explicit Plain(int32_t n);
 
     // def get_n(self) -> int32:
-    int32_t get_n() const;
+    int32_t get_n();
     static constexpr std::string_view __tpy_class_name__ = "part_values.Plain";
 };
 
@@ -104,7 +104,7 @@ struct H {
     H();
 
     // def held(self) -> int32:
-    int32_t held() const;
+    int32_t held();
 
     // def take(self) -> VBase | int32:
     ::tpy::Union<VBase, int32_t> take();
@@ -149,7 +149,7 @@ inline Plain::Plain(int32_t n) : n((::tpy::sub_check<int32_t>(n, 1000))) {}
 
 // def get_n(self) -> int32:
 //     return self.n
-inline int32_t Plain::get_n() const {
+inline int32_t Plain::get_n() {
     return this->n;
 }
 
@@ -167,7 +167,7 @@ inline H::H()
 //             return b.n
 //         case _:
 //             return -1
-inline int32_t H::held() const {
+inline int32_t H::held() {
     auto& __match_subject_1 = this->u;
     switch (__match_subject_1.index()) {
     case 0: {

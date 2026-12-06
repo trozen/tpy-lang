@@ -116,7 +116,7 @@ struct TextR {
     TextR();
 
     // def f(self) -> str:
-    std::string f() const;
+    std::string f();
     static constexpr std::string_view __tpy_class_name__ = "part_value_steps.TextR";
 };
 
@@ -132,7 +132,7 @@ struct TextQ {
     TextQ();
 
     // def f(self) -> str:
-    std::string f() const;
+    std::string f();
     static constexpr std::string_view __tpy_class_name__ = "part_value_steps.TextQ";
 };
 
@@ -168,7 +168,7 @@ struct Task {
     Task() = default;
 
     // def run(self) -> Own[list[str]]:
-    std::vector<std::string> run() const;
+    std::vector<std::string> run();
     static constexpr std::string_view __tpy_class_name__ = "part_value_steps.Task";
 };
 
@@ -204,7 +204,7 @@ struct Holder {
     Holder() = default;
 
     // def __iter__(self) -> Own[CountIter]:
-    CountIter __iter__() const;
+    CountIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_value_steps.Holder";
 };
 
@@ -219,9 +219,9 @@ struct Lender {
     Lender() = default;
 
     // def token(self) -> int32:
-    int32_t token() const;
+    int32_t token();
 
-    __gen_Lender___iter__ __iter__() const;
+    __gen_Lender___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_value_steps.Lender";
 };
 
@@ -267,7 +267,7 @@ namespace tpyapp::part_value_steps {
 // def __iter__(self) -> Iterator[Cell]:
 struct __gen_Lender___iter__ : public ::tpy::next_iter_mixin<__gen_Lender___iter__, ::tpy::val_or_ref<::tpyapp::fixtures::Cell>> {
     ::tpy::frame_state __state;
-    const Lender& __self;
+    Lender& __self;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -280,7 +280,7 @@ struct __gen_Lender___iter__ : public ::tpy::next_iter_mixin<__gen_Lender___iter
         S_DONE = 3,
     };
 
-    __gen_Lender___iter__(const Lender& __self)
+    __gen_Lender___iter__(Lender& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -292,7 +292,7 @@ struct __gen_Lender___iter__ : public ::tpy::next_iter_mixin<__gen_Lender___iter
     }
 };
 
-inline __gen_Lender___iter__ Lender::__iter__() const {
+inline __gen_Lender___iter__ Lender::__iter__() {
     return __gen_Lender___iter__(*this);
 }
 
@@ -304,7 +304,7 @@ inline TextR::TextR() {
 
 // def f(self) -> str:
 //     return "r"
-inline std::string TextR::f() const {
+inline std::string TextR::f() {
     return "r";
 }
 
@@ -315,7 +315,7 @@ inline TextQ::TextQ() {
 
 // def f(self) -> str:
 //     return "q"
-inline std::string TextQ::f() const {
+inline std::string TextQ::f() {
     return "q";
 }
 
@@ -344,7 +344,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> IntCounter::__next__() {
 
 // def run(self) -> Own[list[str]]:
 //     return ["done"]
-inline std::vector<std::string> Task::run() const {
+inline std::vector<std::string> Task::run() {
     return std::vector<std::string>{"done"};
 }
 
@@ -373,13 +373,13 @@ inline std::expected<int32_t, ::tpy::StopIteration> CountIter::__next__() {
 
 // def __iter__(self) -> Own[CountIter]:
 //     return CountIter()
-inline CountIter Holder::__iter__() const {
+inline CountIter Holder::__iter__() {
     return CountIter();
 }
 
 // def token(self) -> int32:
 //     return 7
-inline int32_t Lender::token() const {
+inline int32_t Lender::token() {
     return 7;
 }
 // def text_of[T: OwnFirst](x: T) -> str:

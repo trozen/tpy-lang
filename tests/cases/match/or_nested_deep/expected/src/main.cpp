@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         case ((A() | B()) | C()) | D():
 //             return "any"
 //     return "none"
-std::string pick(::tpy::Union<const A*, const B*, const C*, const D*> x) {
+std::string pick(::tpy::Union<A*, B*, C*, D*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0:
@@ -30,7 +30,7 @@ std::string pick(::tpy::Union<const A*, const B*, const C*, const D*> x) {
 //         case ((A(n=v) | B(n=v)) | C(n=v)) | D(n=v):
 //             return v
 //     return -1
-::tpy::BigInt value(::tpy::Union<const A*, const B*, const C*, const D*> x) {
+::tpy::BigInt value(::tpy::Union<A*, B*, C*, D*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -76,10 +76,10 @@ void main() {
     ::tpy::Union<A*, B*, C*, D*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*, ::tpyapp::main::D*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B, ::tpyapp::main::C, ::tpyapp::main::D> __slot_4 = D(::tpy::BigInt(4));
     ::tpy::Union<A*, B*, C*, D*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*, ::tpyapp::main::D*>, ::tpy::uc::ref_all>(__slot_4);
-    std::cout << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::value(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(b)) << " " << ::tpyapp::main::value(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(c)) << " " << ::tpyapp::main::value(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(d)) << " " << ::tpyapp::main::value(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*, const ::tpyapp::main::D*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(a) << " " << ::tpyapp::main::value(a) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(b) << " " << ::tpyapp::main::value(b) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(c) << " " << ::tpyapp::main::value(c) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(d) << " " << ::tpyapp::main::value(d) << "\n" << ::tpy::check_signals;
 }
 
 // # Three levels of parenthesized or-pattern groups: flattening is bottom-up,

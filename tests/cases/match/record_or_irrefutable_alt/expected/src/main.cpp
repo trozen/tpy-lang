@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return "hit"
 //         case _:
 //             return "miss"
-std::string plain(const Cat& c) {
+std::string plain(Cat& c) {
     auto& __match_subject_1 = c;
     {
         return "hit";
@@ -33,7 +33,7 @@ std::string plain(const Cat& c) {
 //             return "second"
 //         case _:
 //             return "other"
-std::string nonfinal(const Cat& c) {
+std::string nonfinal(Cat& c) {
     auto& __match_subject_1 = c;
     {
         return "first";
@@ -54,7 +54,7 @@ std::string nonfinal(const Cat& c) {
 //             return "none"
 //         case Cat() | Cat(lives=3):
 //             return "cat"
-std::string opt_inner(const Cat* o) {
+std::string opt_inner(Cat* o) {
     auto& __match_subject_1 = o;
     if (__match_subject_1 == nullptr) {
         return "none";
@@ -69,7 +69,7 @@ std::string opt_inner(const Cat* o) {
 
 
 // def counts(c: Cat) -> Iterator[int32]:
-__gen_counts counts(const Cat& c) {
+__gen_counts counts(Cat& c) {
     return __gen_counts(c);
 }
 
@@ -134,7 +134,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_counts_ordered::__next__() {
 
 
 // def counts_ordered(c: Cat, k: bool) -> Iterator[int32]:
-__gen_counts_ordered counts_ordered(const Cat& c, bool k) {
+__gen_counts_ordered counts_ordered(Cat& c, bool k) {
     return __gen_counts_ordered(c, k);
 }
 
@@ -152,8 +152,8 @@ __gen_counts_ordered counts_ordered(const Cat& c, bool k) {
 //     for v in counts_ordered(Cat(1), False):
 //         print("gen_unguarded:", v)
 void main() {
-    std::cout << "plain:" << " " << ::tpyapp::main::plain(Cat(3)) << " " << ::tpyapp::main::plain(Cat(5)) << "\n" << ::tpy::check_signals;
-    std::cout << "nonfinal:" << " " << ::tpyapp::main::nonfinal(Cat(3)) << " " << ::tpyapp::main::nonfinal(Cat(5)) << " " << ::tpyapp::main::nonfinal(Cat(7)) << "\n" << ::tpy::check_signals;
+    std::cout << "plain:" << " " << ::tpyapp::main::plain(::tpy::as_mut_lvalue(Cat(3))) << " " << ::tpyapp::main::plain(::tpy::as_mut_lvalue(Cat(5))) << "\n" << ::tpy::check_signals;
+    std::cout << "nonfinal:" << " " << ::tpyapp::main::nonfinal(::tpy::as_mut_lvalue(Cat(3))) << " " << ::tpyapp::main::nonfinal(::tpy::as_mut_lvalue(Cat(5))) << " " << ::tpyapp::main::nonfinal(::tpy::as_mut_lvalue(Cat(7))) << "\n" << ::tpy::check_signals;
     std::cout << "opt_inner:" << " " << ::tpyapp::main::opt_inner(nullptr) << " " << ::tpyapp::main::opt_inner(&::tpy::as_mut_lvalue(Cat(3))) << " " << ::tpyapp::main::opt_inner(&::tpy::as_mut_lvalue(Cat(5))) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << Shelter(Cat(3)).status() << " " << Shelter(Cat(5)).status() << "\n" << ::tpy::check_signals;
     {

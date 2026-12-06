@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for p in parts:
 //         out = out + p
 //     return out
-std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts) {
+std::string joins(std::string_view a, ::tpy::varargs<std::string> parts) {
     std::string out = std::string(a);
     auto& __obj_0 = parts;
     auto __beg_0 = __obj_0.begin();
@@ -26,7 +26,7 @@ std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts) {
 //     for p in parts:
 //         n += len(p)
 //     return n
-int32_t total_len(::tpy::BytesView a, ::tpy::varargs<const ::tpy::Bytes> parts) {
+int32_t total_len(::tpy::BytesView a, ::tpy::varargs<::tpy::Bytes> parts) {
     int32_t n = ::tpy::__len__(a);
     auto& __obj_0 = parts;
     auto __beg_0 = __obj_0.begin();
@@ -43,7 +43,7 @@ int32_t total_len(::tpy::BytesView a, ::tpy::varargs<const ::tpy::Bytes> parts) 
 //     for n in nums:
 //         t += n
 //     return t
-int32_t addall(::tpy::varargs<const int32_t> nums) {
+int32_t addall(::tpy::varargs<int32_t> nums) {
     int32_t t = 0;
     auto& __obj_0 = nums;
     auto __beg_0 = __obj_0.begin();
@@ -60,23 +60,23 @@ int32_t addall(::tpy::varargs<const int32_t> nums) {
 //     return p
 std::string reassign_view_param(std::string_view __param_p) {
     std::string p = std::string(__param_p);
-    std::array<const std::string, 1> __tmp_1{"!"};
-    p = ::tpyapp::main::joins(p, ::tpy::varargs<const std::string>(__tmp_1));
+    std::array<std::string, 1> __tmp_1{"!"};
+    p = ::tpyapp::main::joins(p, ::tpy::varargs<std::string>(__tmp_1));
     return std::string(p);
 }
 
 // def from_str_view(sv: StrView) -> str:
 //     return joins("x", sv)              # view arg into *parts: str
 std::string from_str_view(std::string_view sv) {
-    std::array<const std::string, 1> __tmp_1{std::string(sv)};
-    return ::tpyapp::main::joins("x", ::tpy::varargs<const std::string>(__tmp_1));
+    std::array<std::string, 1> __tmp_1{std::string(sv)};
+    return ::tpyapp::main::joins("x", ::tpy::varargs<std::string>(__tmp_1));
 }
 
 // def from_bytes_view(bv: BytesView) -> int32:
 //     return total_len(b"x", bv)         # view arg into *parts: bytes
 int32_t from_bytes_view(::tpy::BytesView bv) {
-    std::array<const ::tpy::Bytes, 1> __tmp_1{::tpy::Bytes(bv)};
-    return ::tpyapp::main::total_len(::tpy::bytes_literal("x", 1), ::tpy::varargs<const ::tpy::Bytes>(__tmp_1));
+    std::array<::tpy::Bytes, 1> __tmp_1{::tpy::Bytes(bv)};
+    return ::tpyapp::main::total_len(::tpy::bytes_literal("x", 1), ::tpy::varargs<::tpy::Bytes>(__tmp_1));
 }
 
 // def loop_var_into_join(names: list[str]) -> None:
@@ -86,15 +86,15 @@ int32_t from_bytes_view(::tpy::BytesView bv) {
 //         out.append(joins("/", d))
 //     for s in out:
 //         print(s)
-void loop_var_into_join(const std::vector<std::string>& names) {
+void loop_var_into_join(std::vector<std::string>& names) {
     std::vector<std::string> out = std::vector<std::string>{};
     auto& __obj_0 = names;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         std::string d = *__beg_0;
-        std::array<const std::string, 1> __tmp_1{d};
-        out.push_back(::tpyapp::main::joins("/", ::tpy::varargs<const std::string>(__tmp_1)));
+        std::array<std::string, 1> __tmp_1{d};
+        out.push_back(::tpyapp::main::joins("/", ::tpy::varargs<std::string>(__tmp_1)));
     }
     auto& __obj_1 = out;
     auto __beg_1 = __obj_1.begin();
@@ -111,8 +111,8 @@ void loop_var_into_join(const std::vector<std::string>& names) {
 //     return s.joins("m", sv)
 std::string method_view_vararg(std::string_view sv) {
     Sink s = Sink();
-    std::array<const std::string, 1> __tmp_1{std::string(sv)};
-    return s.joins("m", ::tpy::varargs<const std::string>(__tmp_1));
+    std::array<std::string, 1> __tmp_1{std::string(sv)};
+    return s.joins("m", ::tpy::varargs<std::string>(__tmp_1));
 }
 
 // def main() -> None:
@@ -133,10 +133,10 @@ void main() {
     std::cout << ::tpyapp::main::method_view_vararg("v") << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::from_bytes_view(::tpy::bytes_literal("hello", 5)) << "\n" << ::tpy::check_signals;
     ::tpy::String owned = (::tpy::str_concat("a", "b"));
-    std::array<const std::string, 2> __tmp_1{owned, "q"};
-    std::cout << ::tpyapp::main::joins("p", ::tpy::varargs<const std::string>(__tmp_1)) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 3> __tmp_2{1, 2, 3};
-    std::cout << ::tpyapp::main::addall(::tpy::varargs<const int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 2> __tmp_1{owned, "q"};
+    std::cout << ::tpyapp::main::joins("p", ::tpy::varargs<std::string>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 3> __tmp_2{1, 2, 3};
+    std::cout << ::tpyapp::main::addall(::tpy::varargs<int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
     std::vector<std::string> ns = std::vector<std::string>{};
     ns.push_back("a");
     ns.push_back("b");

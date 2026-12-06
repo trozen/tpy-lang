@@ -23,7 +23,7 @@ struct __gen_gen_live;
 struct __gen_Src_pairs;
 
 // def first_item(b: Box) -> int32:
-int32_t first_item(const Box& b);
+int32_t first_item(Box& b);
 // def mk(v: int32) -> Own[tuple[int32, Own[Box]]]:
 std::tuple<int32_t, Box> mk(int32_t v);
 // def gen(n: int32) -> Iterator[tuple[int32, Own[Box]]]:
@@ -72,7 +72,7 @@ struct Src {
     Src() = default;
     explicit Src(int32_t base);
 
-    __gen_Src_pairs pairs(int32_t n) const;
+    __gen_Src_pairs pairs(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Src";
 };
 
@@ -306,7 +306,7 @@ struct __gen_gen_live : public ::tpy::next_iter_mixin<__gen_gen_live, std::tuple
 // def pairs(self, n: int32) -> Iterator[tuple[int32, Own[Box]]]:
 struct __gen_Src_pairs : public ::tpy::next_iter_mixin<__gen_Src_pairs, std::tuple<int32_t, Box>> {
     ::tpy::frame_state __state;
-    const Src& __self;
+    Src& __self;
     int32_t n;
     int32_t i;
     ::tpy::frame_slot<std::tuple<int32_t, Box>> t;
@@ -320,7 +320,7 @@ struct __gen_Src_pairs : public ::tpy::next_iter_mixin<__gen_Src_pairs, std::tup
         S_DONE = 4,
     };
 
-    __gen_Src_pairs(const Src& __self, int32_t n_)
+    __gen_Src_pairs(Src& __self, int32_t n_)
         : __state(S_INITIAL),
           __self(__self),
           n(std::move(n_)) {}
@@ -333,7 +333,7 @@ struct __gen_Src_pairs : public ::tpy::next_iter_mixin<__gen_Src_pairs, std::tup
     }
 };
 
-inline __gen_Src_pairs Src::pairs(int32_t n) const {
+inline __gen_Src_pairs Src::pairs(int32_t n) {
     return __gen_Src_pairs(*this, n);
 }
 

@@ -7,13 +7,13 @@ namespace tpyapp::part_guards {
 
 
 // def pair_gen(a: A, r: A) -> Iterator[int32]:
-__gen_pair_gen pair_gen(const A& a, A& r) {
+__gen_pair_gen pair_gen(A& a, A& r) {
     return __gen_pair_gen(a, r);
 }
 
 
 // def one(a: A) -> Iterator[int32]:
-__gen_one one(const A& a) {
+__gen_one one(A& a) {
     return __gen_one(a);
 }
 
@@ -88,7 +88,7 @@ void conditions(int32_t q, int32_t base) {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& c = *__beg_0;
+                auto&& c = *__beg_0;
                 __result.push_back(c.n);
             }
         }
@@ -114,7 +114,7 @@ void conditions(int32_t q, int32_t base) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& c = *__beg_1;
+                auto&& c = *__beg_1;
                 __result.push_back(c.n);
             }
         }
@@ -130,7 +130,7 @@ void conditions(int32_t q, int32_t base) {
 //             print("guards-capture", v)
 //         case _:
 //             print("guards-capture-other", p.n)
-void captured(const ::tpyapp::fixtures::P& p) {
+void captured(::tpyapp::fixtures::P& p) {
     auto& __match_subject_1 = p;
     {
         auto v = __match_subject_1.n;
@@ -149,7 +149,7 @@ void captured(const ::tpyapp::fixtures::P& p) {
 
 
 // def captured_gen(p: P) -> Iterator[int32]:
-__gen_captured_gen captured_gen(const ::tpyapp::fixtures::P& p) {
+__gen_captured_gen captured_gen(::tpyapp::fixtures::P& p) {
     return __gen_captured_gen(p);
 }
 
@@ -209,26 +209,26 @@ void literal_split(bool flag, int32_t v) {
 //     return 10 if q == 1 else 20
 int32_t packs(int32_t q, std::string_view name) {
     ::tpy::String __tmp_1 = (::tpy::str_concat(name, "-if"));
-    std::array<const std::string_view, 2> __tmp_2{name, __tmp_1};
-    auto&& __tmp_3 = ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_2));
+    std::array<std::string_view, 2> __tmp_2{name, __tmp_1};
+    auto&& __tmp_3 = ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_2));
     if (((__tmp_3 ? __tmp_3 : 5) == 7)) {
         std::cout << "guards-if-pack" << "\n" << ::tpy::check_signals;
     }
     ::tpy::elided_slot<::tpy::String> __tmp_4;
-    ::tpy::elided_slot<std::array<const std::string_view, 2>> __tmp_5;
-    TPY_SLOT_TYPE(__tmp_6_d, (((q > 5)) ? (1) : (TPY_SLOT_FILL(__tmp_4, (::tpy::str_concat(name, "-arm"))), TPY_SLOT_FILL(__tmp_5, std::array<const std::string_view, 2>{name, (*__tmp_4)}), ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>((*__tmp_5))))));
+    ::tpy::elided_slot<std::array<std::string_view, 2>> __tmp_5;
+    TPY_SLOT_TYPE(__tmp_6_d, (((q > 5)) ? (1) : (TPY_SLOT_FILL(__tmp_4, (::tpy::str_concat(name, "-arm"))), TPY_SLOT_FILL(__tmp_5, std::array<std::string_view, 2>{name, (*__tmp_4)}), ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>((*__tmp_5))))));
     ::tpy::elided_slot<__tmp_6_d> __tmp_6;
-    bool arm_r = ((q > 0) && (TPY_SLOT_FILL(__tmp_6, (((q > 5)) ? (1) : (TPY_SLOT_FILL(__tmp_4, (::tpy::str_concat(name, "-arm"))), TPY_SLOT_FILL(__tmp_5, std::array<const std::string_view, 2>{name, (*__tmp_4)}), ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>((*__tmp_5)))))), (((*__tmp_6) ? (*__tmp_6) : 5) > 0)));
+    bool arm_r = ((q > 0) && (TPY_SLOT_FILL(__tmp_6, (((q > 5)) ? (1) : (TPY_SLOT_FILL(__tmp_4, (::tpy::str_concat(name, "-arm"))), TPY_SLOT_FILL(__tmp_5, std::array<std::string_view, 2>{name, (*__tmp_4)}), ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>((*__tmp_5)))))), (((*__tmp_6) ? (*__tmp_6) : 5) > 0)));
     std::cout << "guards-arm-pack" << " " << ::tpy::print_bool(arm_r) << "\n" << ::tpy::check_signals;
     ::tpy::String __tmp_7 = (::tpy::str_concat(name, "-assert"));
-    std::array<const std::string_view, 2> __tmp_8{name, __tmp_7};
-    if (!((::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_8)) > 0))) ::tpy::raise_assertion_error();
+    std::array<std::string_view, 2> __tmp_8{name, __tmp_7};
+    if (!((::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_8)) > 0))) ::tpy::raise_assertion_error();
     auto& __match_subject_1 = q;
     switch (__match_subject_1) {
     case 1: {
         ::tpy::String __tmp_9 = (::tpy::str_concat(name, "-case"));
-        std::array<const std::string_view, 2> __tmp_10{name, __tmp_9};
-        if ((::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_10)) == 9)) {
+        std::array<std::string_view, 2> __tmp_10{name, __tmp_9};
+        if ((::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_10)) == 9)) {
             std::cout << "guards-match-pack" << "\n" << ::tpy::check_signals;
         } else {
             goto __match_default_2;
@@ -271,8 +271,8 @@ void main() {
     ::tpyapp::part_guards::conditions(3, 0);
     ::tpyapp::part_guards::conditions(3, 5);
     ::tpyapp::part_guards::conditions(4, 0);
-    ::tpyapp::part_guards::captured(::tpyapp::fixtures::P(2));
-    ::tpyapp::part_guards::captured(::tpyapp::fixtures::P(0));
+    ::tpyapp::part_guards::captured(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(2)));
+    ::tpyapp::part_guards::captured(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(0)));
     {
         ::tpyapp::fixtures::P __tmp_1 = ::tpyapp::fixtures::P(4);
         auto __src_0 = ::tpyapp::part_guards::captured_gen(__tmp_1);

@@ -388,7 +388,7 @@ void reused_name(bool flag) {
             auto __beg_2 = __obj_2.begin();
             auto __end_2 = __obj_2.end();
             for (; __beg_2 != __end_2; ++__beg_2) {
-                const auto& q = *__beg_2;
+                auto&& q = *__beg_2;
                 std::cout << "reused_name: other" << " " << q.n << "\n" << ::tpy::check_signals;
             }
         }

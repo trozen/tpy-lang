@@ -27,7 +27,7 @@ struct Page {
     Page();
 
     // def size(self) -> int:
-    ::tpy::BigInt size() const;
+    ::tpy::BigInt size();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Page";
 };
 
@@ -43,7 +43,7 @@ inline Page::Page() : body(::tpy::Bytes{}) {}
 
 // def size(self) -> int:
 //     return len(self.body)
-inline ::tpy::BigInt Page::size() const {
+inline ::tpy::BigInt Page::size() {
     return ::tpy::BigInt(::tpy::__len__(this->body));
 }
 void __tpy_init();

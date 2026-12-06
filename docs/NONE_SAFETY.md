@@ -327,7 +327,7 @@ inside the region. Re-check after the block (`if x is not None:` or
   - Readonly is about not mutating pre-existing observable state; constructing fresh local objects and returning them (for example via `Own[T]`) is intended to be allowed.
 - Remaining work:
   - protocol-level effect contracts for read APIs (e.g., `Sized.__len__`, `Sequence.__getitem__` marked readonly)
-  - protocol conformance rule: readonly-required protocol methods must be implemented by readonly (explicit or inferred) methods
+  - protocol conformance rule: readonly-required protocol methods must be implemented by declared-readonly methods
   - richer effect metadata (`may_mutate`, qualifiers)
   - conservative effect inference for unannotated functions
   - decorator form `@tpy.readonly` (currently `@readonly` only)

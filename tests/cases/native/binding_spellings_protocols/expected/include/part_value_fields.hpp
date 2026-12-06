@@ -41,9 +41,9 @@ void twin_field(::SpanBag& b);
 // def generic_field(b: SpanBag) -> None:
 void generic_field(::SpanBag& b);
 // def scalar_field(b: SpanBag) -> int32:
-int32_t scalar_field(const ::SpanBag& b);
+int32_t scalar_field(::SpanBag& b);
 // def own_int_field(b: SpanBag) -> int32:
-int32_t own_int_field(const ::SpanBag& b);
+int32_t own_int_field(::SpanBag& b);
 // def main() -> None:
 void main();
 
@@ -77,7 +77,7 @@ struct OwnHold {
 
     // def __init__(self, s: T) -> None:
     OwnHold() = default;
-    explicit OwnHold(::tpy::param_val_or_cref_t<T> s);
+    explicit OwnHold(::tpy::param_val_or_ref_t<T> s);
     static constexpr std::string_view __tpy_class_name__ = "part_value_fields.OwnHold";
 };
 
@@ -101,7 +101,7 @@ inline TSpan::TSpan(std::span<int32_t> s) : s(s) {}
 // def __init__(self, s: T) -> None:
 //     self.s = s
 template<::tpy::ValueType T>
-inline OwnHold<T>::OwnHold(::tpy::param_val_or_cref_t<T> s) : s(::tpy::param_consume<T>(s)) {}
+inline OwnHold<T>::OwnHold(::tpy::param_val_or_ref_t<T> s) : s(::tpy::param_consume<T>(s)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_value_fields

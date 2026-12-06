@@ -33,7 +33,7 @@ class Ignore:
 class W:
     p: P
 
-    def __init__(self, p: P) -> None:
+    def __init__(self, p: readonly[P]) -> None:
         self.p = copy(p)
 
 

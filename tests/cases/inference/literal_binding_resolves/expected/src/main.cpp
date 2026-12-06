@@ -11,7 +11,7 @@ namespace {
 // parts = list(str(x) for x in nums)  # tpyc: type(list[str])
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -24,7 +24,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_1_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -46,7 +46,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_1_frame::__next_
 }
 
 // parts = list(str(x) for x in nums)  # tpyc: type(list[str])
-__genexpr_main_1_frame __genexpr_main_1(const std::array<int32_t, 3>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<int32_t, 3>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 

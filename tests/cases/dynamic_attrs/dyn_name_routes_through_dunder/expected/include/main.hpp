@@ -24,7 +24,7 @@ struct Hybrid {
     explicit Hybrid(std::string_view declared);
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Hybrid";
 };
 
@@ -41,7 +41,7 @@ inline Hybrid::Hybrid(std::string_view declared) : declared(declared) {}
 // def __getattr__(self, name: str) -> str:
 //     # Reports who got asked, distinct from the field's value.
 //     return "dunder:" + name
-inline std::string Hybrid::__getattr__(std::string_view name) const {
+inline std::string Hybrid::__getattr__(std::string_view name) {
     return (::tpy::str_concat("dunder:", name));
 }
 void __tpy_init();

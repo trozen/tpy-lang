@@ -185,7 +185,7 @@ __coro_sleeper sleeper() {
             __sub_1 = nullptr;
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::CancelledError& __exc_e) {
+        } catch (::tpy::CancelledError& __exc_e) {
             __sub_1 = nullptr;
             std::cout << "cancel-task" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
@@ -199,7 +199,7 @@ __coro_sleeper sleeper() {
         {
             try {
                 throw ::tpy::CancelledError("");
-            } catch (const ::tpy::CancelledError& __exc_e2) {
+            } catch (::tpy::CancelledError& __exc_e2) {
                 std::cout << "cancel-raise" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_e2)))) << "\n" << ::tpy::check_signals;
             }
         }
@@ -302,28 +302,28 @@ void main() {
     {
         try {
             throw Thrown();
-        } catch (const Thrown& __exc_t) {
+        } catch (Thrown& __exc_t) {
             std::cout << "thrown-subclass" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_t)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::ValueError("");
-        } catch (const ::tpy::ValueError& __exc_v) {
+        } catch (::tpy::ValueError& __exc_v) {
             std::cout << "raise-builtin" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_v)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Plain("hello");
-        } catch (const Plain& __exc_p) {
+        } catch (Plain& __exc_p) {
             std::cout << "inherited-arg" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_p)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Plain("");
-        } catch (const Plain& __exc_p2) {
+        } catch (Plain& __exc_p2) {
             std::cout << "inherited-argless" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_p2)))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -337,7 +337,7 @@ void main() {
     {
         try {
             throw EB<std::vector<int32_t>>(std::vector<int32_t>{1, 2});
-        } catch (const ::tpy::Exception& __exc_eb) {
+        } catch (::tpy::Exception& __exc_eb) {
             std::cout << "raise-generic-inferred" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(__exc_eb)))) << "\n" << ::tpy::check_signals;
         }
     }

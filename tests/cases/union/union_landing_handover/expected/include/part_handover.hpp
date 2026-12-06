@@ -46,7 +46,7 @@ void owner();
 // def captured() -> VBase | int32:
 ::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> captured();
 // def loop_var(xs: list[VSub]) -> VBase | int32:
-::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_var(const std::vector<::tpyapp::part_subclass::VSub>& xs);
+::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_var(std::vector<::tpyapp::part_subclass::VSub>& xs);
 // def match_cap(u: VSub | int32) -> VBase | int32:
 ::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> match_cap(const ::tpy::Union<::tpyapp::part_subclass::VSub, int32_t>& u);
 // def global_ret() -> VBase | int32:
@@ -92,10 +92,10 @@ struct CM {
     CM();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.CM";
 };
 
@@ -278,13 +278,13 @@ inline CM::CM() {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t CM::__enter__() const {
+inline int32_t CM::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("handover-with-exit")
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "handover-with-exit" << "\n" << ::tpy::check_signals;
 }
 

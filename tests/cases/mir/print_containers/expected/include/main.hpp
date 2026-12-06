@@ -20,7 +20,7 @@ using ::tpyapp::fixtures::tick;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def free(xs: list[int32], rows: list[list[int32]], d: dict[str, int64], ps: list[tuple[int32, str]]) -> None:  # tpyc: mir(covered)
-void free(const std::vector<int32_t>& xs, const std::vector<std::vector<int32_t>>& rows, const ::tpy::ordered_map<std::string, int64_t>& d, const std::vector<std::tuple<int32_t, std::string>>& ps);
+void free(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& rows, ::tpy::ordered_map<std::string, int64_t>& d, std::vector<std::tuple<int32_t, std::string>>& ps);
 // def comprehension(xs: list[int32], big: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void comprehension(std::vector<int32_t>& xs, bool big);
 // def after_loop(xs: list[int32]) -> None:  # tpyc: mir(covered)

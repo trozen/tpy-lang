@@ -32,7 +32,7 @@ struct __coro_amain;
 template<::tpy::ValueType T>
 ::tpy::opt_val_or_ptr_t<T> fopt(::tpy::opt_val_or_ptr_t<T> x);
 // def read_cell(c: Cell[str]) -> str:
-std::string read_cell(const Cell<std::string>& c);
+std::string read_cell(Cell<std::string>& c);
 // def gen[T: ValueType](x: T) -> Iterator[T]:
 template <typename T>
 __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x);
@@ -73,11 +73,11 @@ struct Holder {
 
     // def __init__(self, u: U) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<U> u);
+    explicit Holder(::tpy::param_val_or_ref_t<U> u);
 
     // def tag[T: ValueType](self, x: T) -> T | None:
     template<::tpy::ValueType T>
-    ::tpy::opt_val_or_ptr_t<T> tag(::tpy::param_val_or_cref_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> tag(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -95,7 +95,7 @@ struct C {
     C();
 
     // def opt(self, x: T) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_cref_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -113,10 +113,10 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
-    ::tpy::storage_t<T> get() const;
+    ::tpy::storage_t<T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -431,13 +431,13 @@ __gen_drain<T, T_xs> drain(T_xs&& xs) {
 //     # the copy is real at a reference `U`
 //     self.u = u  # tpyc: warning(/may copy U into field/)
 template<typename U>
-inline Holder<U>::Holder(::tpy::param_val_or_cref_t<U> u) : u(::tpy::param_consume<U>(u)) {}
+inline Holder<U>::Holder(::tpy::param_val_or_ref_t<U> u) : u(::tpy::param_consume<U>(u)) {}
 
 // def tag[T: ValueType](self, x: T) -> T | None:
 //     return x  # tpyc: ok
 template<typename U>
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Holder<U>::tag(::tpy::param_val_or_cref_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> Holder<U>::tag(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
 
@@ -450,19 +450,19 @@ inline C<T>::C() {
 // def opt(self, x: T) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::param_val_or_cref_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(x));
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<::tpy::ValueType T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
 template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Cell<T>::get() const {
+inline ::tpy::storage_t<T> Cell<T>::get() {
     ::tpy::fresh_return<T>();
     return this->v;
 }

@@ -13,7 +13,7 @@ extern Helper* h;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use_helper(Helper: Helper) -> int32:
-int32_t use_helper(const Helper& Helper);
+int32_t use_helper(Helper& Helper);
 
 // class Helper:
 struct Helper {
@@ -29,7 +29,7 @@ struct Helper {
     static int32_t add(int32_t a, int32_t b);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Helper";
 };
 
@@ -52,7 +52,7 @@ inline int32_t Helper::add(int32_t a, int32_t b) {
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Helper::get() const {
+inline int32_t Helper::get() {
     return this->value;
 }
 void __tpy_init();

@@ -27,7 +27,7 @@ int32_t bump(H& h, int32_t k) {
 //         dst.append(v)
 //         total += v
 //     return total
-int32_t walk(const std::vector<int32_t>& src, std::vector<int32_t>& dst) {
+int32_t walk(std::vector<int32_t>& src, std::vector<int32_t>& dst) {
     int32_t total = 0;
     auto& __obj_0 = src;
     auto __beg_0 = __obj_0.begin();
@@ -50,7 +50,7 @@ int32_t walk(const std::vector<int32_t>& src, std::vector<int32_t>& dst) {
 // # a different list: silent, the obligation moves to this function's own (an alias_obligation conflict)
 // def other_int(dst: list[int], src: list[int]) -> int:  # tpyc: mir(conflict /alias_obligation/)
 //     return bound(dst, 1, src[0])  # tpyc: ok
-::tpy::BigInt other_int(std::vector<::tpy::BigInt>& dst, const std::vector<::tpy::BigInt>& src) {
+::tpy::BigInt other_int(std::vector<::tpy::BigInt>& dst, std::vector<::tpy::BigInt>& src) {
     return ::tpyapp::main::bound(dst, ::tpy::BigInt(1), ::tpy::__getitem__(src, 0));
 }
 
@@ -128,7 +128,7 @@ int32_t receiver_slice(H& h) {
 // # a field of another record: silent
 // def other_field(h: H, g: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     return h.setname(g.name, "long-name-long-name-long-name")  # tpyc: ok
-int32_t other_field(H& h, const H& g) {
+int32_t other_field(H& h, H& g) {
     return h.setname(g.name, "long-name-long-name-long-name");
 }
 
@@ -145,15 +145,15 @@ int32_t str_local(H& h) {
 // def list_copy(xs: list[int32]) -> int32:  # tpyc: mir(uncovered /unsupported metadata: cpp_template/)
 //     return walk(copy(xs), xs)  # tpyc: ok
 int32_t list_copy(std::vector<int32_t>& xs) {
-    return ::tpyapp::main::walk(std::vector<int32_t>(xs), xs);
+    return ::tpyapp::main::walk(::tpy::as_mut_lvalue(std::vector<int32_t>(xs)), xs);
 }
 
 // def alias_external(left: Line, right: Line) -> bool:  # tpyc: mir(conflict /alias_obligation/)
 //     held = left.a
 //     right.a = Point(9, "new")
 //     return held.x > 0
-bool alias_external(const Line& left, Line& right) {
-    const Point& held = left.a;
+bool alias_external(Line& left, Line& right) {
+    Point& held = left.a;
     right.a = Point(9, "new");
     return (held.x > 0);
 }
@@ -250,7 +250,7 @@ __gen_gen_caller gen_caller(std::vector<::tpy::BigInt>& xs) {
 // # record remedy: copy() hands the callee its own record: silent
 // def line_copy(ln: Line) -> bool:  # tpyc: mir(covered)
 //     return alias_external(ln, copy(ln))  # tpyc: ok
-bool line_copy(const Line& ln) {
+bool line_copy(Line& ln) {
     return ::tpyapp::main::alias_external(ln, ::tpy::as_mut_lvalue(Line(ln)));
 }
 
@@ -259,9 +259,9 @@ bool line_copy(const Line& ln) {
 //     r = v[0]
 //     a.append(Cell(5))  # tpyc: warning(/this call may move the elements of 'a', and 'r' may still refer to them/)
 //     return r.x
-int32_t pick(bool c, std::vector<Cell>& a, const std::vector<Cell>& b) {
-    const std::vector<Cell>& v = ((c) ? (a) : (b));
-    const Cell& r = ::tpy::__getitem__(v, 0);
+int32_t pick(bool c, std::vector<Cell>& a, std::vector<Cell>& b) {
+    std::vector<Cell>& v = ((c) ? (a) : (b));
+    Cell& r = ::tpy::__getitem__(v, 0);
     a.push_back(Cell(5));
     return r.x;
 }
@@ -355,16 +355,16 @@ int32_t element_field(std::vector<Named>& ps) {
 //     tuple_member_main()
 //     printing_main()
 void main() {
-    std::cout << "other_int" << " " << ::tpyapp::main::other_int(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1}), {2}) << "\n" << ::tpy::check_signals;
+    std::cout << "other_int" << " " << ::tpyapp::main::other_int(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{2})) << "\n" << ::tpy::check_signals;
     std::cout << "local_copy" << " " << ::tpyapp::main::local_copy(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3})) << "\n" << ::tpy::check_signals;
     std::cout << "scalar_field" << " " << ::tpyapp::main::scalar_field(::tpy::as_mut_lvalue(H("a"))) << "\n" << ::tpy::check_signals;
-    std::cout << "walk" << " " << ::tpyapp::main::walk({1, 2}, ::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
-    std::cout << "other_field" << " " << ::tpyapp::main::other_field(::tpy::as_mut_lvalue(H("a")), H("b")) << "\n" << ::tpy::check_signals;
+    std::cout << "walk" << " " << ::tpyapp::main::walk(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "other_field" << " " << ::tpyapp::main::other_field(::tpy::as_mut_lvalue(H("a")), ::tpy::as_mut_lvalue(H("b"))) << "\n" << ::tpy::check_signals;
     std::cout << "copied_list" << " " << ::tpyapp::main::copied_list(::tpy::as_mut_lvalue(std::vector<int32_t>{7, 8})) << "\n" << ::tpy::check_signals;
     std::cout << "str_local" << " " << ::tpyapp::main::str_local(::tpy::as_mut_lvalue(H("abc"))) << "\n" << ::tpy::check_signals;
     std::cout << "list_copy" << " " << ::tpyapp::main::list_copy(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5})) << "\n" << ::tpy::check_signals;
     std::cout << "forwarded_then_reuse" << " " << ::tpyapp::main::forwarded_then_reuse(::tpy::as_mut_lvalue(H("a")), "bcd") << "\n" << ::tpy::check_signals;
-    std::cout << "alias_external" << " " << ::tpy::print_bool(::tpyapp::main::alias_external(Line(Point(1, "p")), ::tpy::as_mut_lvalue(Line(Point(2, "q"))))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias_external" << " " << ::tpy::print_bool(::tpyapp::main::alias_external(::tpy::as_mut_lvalue(Line(::tpy::as_mut_lvalue(Point(1, "p")))), ::tpy::as_mut_lvalue(Line(::tpy::as_mut_lvalue(Point(2, "q")))))) << "\n" << ::tpy::check_signals;
     Counter __unpack_0_0 = Counter();
     Counter __unpack_0_1 = Counter();
     Counter c = std::move(__unpack_0_0);
@@ -372,10 +372,10 @@ void main() {
     d.items.push_back(3);
     c.merge_from(d);
     std::cout << "merge_from" << " " << ::tpy::__len__(c.items) << "\n" << ::tpy::check_signals;
-    Holder o = Holder(R("x", "y"));
+    Holder o = Holder(::tpy::as_mut_lvalue(R("x", "y")));
     ::tpyapp::main::member_param(o, "zz");
     std::cout << "member_param" << " " << o.inner.buf << "\n" << ::tpy::check_signals;
-    std::cout << "line_copy" << " " << ::tpy::print_bool(::tpyapp::main::line_copy(Line(Point(5, "r")))) << "\n" << ::tpy::check_signals;
+    std::cout << "line_copy" << " " << ::tpy::print_bool(::tpyapp::main::line_copy(::tpy::as_mut_lvalue(Line(::tpy::as_mut_lvalue(Point(5, "r")))))) << "\n" << ::tpy::check_signals;
     std::vector<Cell> cells = {Cell(1)};
     std::vector<Cell> others = {Cell(2)};
     std::cout << "container_select pick b:" << " " << ::tpyapp::main::pick(false, cells, others) << "\n" << ::tpy::check_signals;

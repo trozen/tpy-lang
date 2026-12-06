@@ -33,7 +33,7 @@ B* opt(B& b);
 // def mk(v: bool) -> Own[B]:
 B mk(bool v);
 // def test_all(b: B, o: B | None, h: H, u: B | L, ls: list[B]) -> None:
-void test_all(B& b, const B* o, const H& h, ::tpy::Union<const B*, const L*> u, const std::vector<B>& ls);
+void test_all(B& b, B* o, H& h, ::tpy::Union<B*, L*> u, std::vector<B>& ls);
 // def main() -> None:
 void main();
 

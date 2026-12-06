@@ -38,10 +38,10 @@ struct Holder {
     Holder() = default;
 
     // def take(self, rows: list[Row]) -> Own[Row]:
-    Row take(std::vector<Row>& rows) const;
+    Row take(std::vector<Row>& rows);
 
     // def take_copy(self, rows: list[Row]) -> Own[Row]:
-    Row take_copy(std::vector<Row>& rows) const;
+    Row take_copy(std::vector<Row>& rows);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -57,7 +57,7 @@ struct Picker {
     Picker();
 
     // def pick(self, rows: list[Row]) -> Row:
-    Row& pick(std::vector<Row>& rows) const;
+    Row& pick(std::vector<Row>& rows);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -74,13 +74,13 @@ inline Row::Row(int32_t v) : v(v) {}
 // def take(self, rows: list[Row]) -> Own[Row]:
 //     # Receiver is a temporary, but `Picker.pick` is not analyzed yet.
 //     return Picker().pick(rows)  # tpyc: warning(/copies Row into owned storage/)
-inline Row Holder::take(std::vector<Row>& rows) const {
+inline Row Holder::take(std::vector<Row>& rows) {
     return Row(Picker().pick(rows));
 }
 
 // def take_copy(self, rows: list[Row]) -> Own[Row]:
 //     return copy(Picker().pick(rows))  # tpyc: ok
-inline Row Holder::take_copy(std::vector<Row>& rows) const {
+inline Row Holder::take_copy(std::vector<Row>& rows) {
     return Row(Picker().pick(rows));
 }
 
@@ -92,7 +92,7 @@ inline Picker::Picker() {
 // def pick(self, rows: list[Row]) -> Row:
 //     # Borrows from ARGUMENT 0, not from self.
 //     return rows[0]
-inline Row& Picker::pick(std::vector<Row>& rows) const {
+inline Row& Picker::pick(std::vector<Row>& rows) {
     return ::tpy::__getitem__(rows, 0);
 }
 void __tpy_init();

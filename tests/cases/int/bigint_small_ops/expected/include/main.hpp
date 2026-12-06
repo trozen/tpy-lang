@@ -54,7 +54,7 @@ struct Number {
     explicit Number(const ::tpy::BigInt& a, const ::tpy::BigInt& b);
 
     // def check(self, other: int) -> bool:
-    bool check(const ::tpy::BigInt& other) const;
+    bool check(const ::tpy::BigInt& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Number";
 };
 
@@ -87,10 +87,10 @@ struct Scope {
     Scope() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -176,7 +176,7 @@ inline Number::Number(const ::tpy::BigInt& a, const ::tpy::BigInt& b) : value(((
 // def check(self, other: int) -> bool:
 //     # Method: the field's value takes the same signed comparison path.
 //     return self.value < other  # tpyc: ok
-inline bool Number::check(const ::tpy::BigInt& other) const {
+inline bool Number::check(const ::tpy::BigInt& other) {
     return (this->value < other);
 }
 
@@ -194,13 +194,13 @@ inline ::tpy::BigInt Counter::get(const ::tpy::BigInt& value) {
 
 // def __enter__(self) -> None:
 //     print("context enter")
-inline void Scope::__enter__() const {
+inline void Scope::__enter__() {
     std::cout << "context enter" << "\n" << ::tpy::check_signals;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("context exit")
-inline void Scope::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "context exit" << "\n" << ::tpy::check_signals;
 }
 // def generic_compare[T: Comparable](a: T, b: T) -> bool:

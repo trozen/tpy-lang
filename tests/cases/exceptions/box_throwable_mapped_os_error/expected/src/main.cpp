@@ -28,12 +28,12 @@ void main() {
     {
         try {
             ::tpy::OSError(2, std::string_view("No such file or directory")).__raise__();
-        } catch (const ::tpy::OSError& __exc_e) {
+        } catch (::tpy::OSError& __exc_e) {
             stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             {
                 try {
                     (*stored).__deref__().__raise__();
-                } catch (const ::tpy::FileNotFoundError& __exc_f) {
+                } catch (::tpy::FileNotFoundError& __exc_f) {
                     std::cout << "caught clone as FileNotFoundError:" << " " << __exc_f.error_number << "\n" << ::tpy::check_signals;
                 } catch (const ::tpy::OSError&) {
                     std::cout << "WRONG: mapping lost through clone" << "\n" << ::tpy::check_signals;
@@ -46,7 +46,7 @@ void main() {
     {
         try {
             boxed.__deref__().__raise__();
-        } catch (const ::tpy::FileExistsError& __exc_f_2) {
+        } catch (::tpy::FileExistsError& __exc_f_2) {
             std::cout << "unraised clone maps at raise:" << " " << __exc_f_2.error_number << "\n" << ::tpy::check_signals;
         } catch (const ::tpy::OSError&) {
             std::cout << "WRONG: unraised clone did not map" << "\n" << ::tpy::check_signals;

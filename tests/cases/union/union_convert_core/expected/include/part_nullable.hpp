@@ -17,7 +17,7 @@ struct Pet;
 inline constexpr std::string_view __name__ = "part_nullable";
 
 // def describe(p: Node | int32 | None) -> int32:
-int32_t describe(::tpy::Union<std::monostate, const ::tpyapp::fixtures::Node*, const int32_t*> p);
+int32_t describe(::tpy::Union<std::monostate, ::tpyapp::fixtures::Node*, int32_t*> p);
 // def bump_n(p: Node | int32 | None) -> None:
 void bump_n(::tpy::Union<std::monostate, ::tpyapp::fixtures::Node*, int32_t*> p);
 // def describe_ro(p: readonly[Node | int32 | None]) -> int32:
@@ -36,7 +36,7 @@ struct Pet {
 
     // def __init__(self, p: Node | int32 | None) -> None:
     Pet() = default;
-    explicit Pet(::tpy::Union<std::monostate, const ::tpyapp::fixtures::Node*, const int32_t*> p);
+    explicit Pet(::tpy::Union<std::monostate, ::tpyapp::fixtures::Node*, int32_t*> p);
     static constexpr std::string_view __tpy_class_name__ = "part_nullable.Pet";
 };
 
@@ -49,6 +49,6 @@ inline std::ostream& operator<<(std::ostream& os, const Pet& obj) {
 // def __init__(self, p: Node | int32 | None) -> None:
 //     # The borrowed argument is copied into the field: no copy() spells it.
 //     self.p = p  # tpyc: warning(/copies/)
-inline Pet::Pet(::tpy::Union<std::monostate, const ::tpyapp::fixtures::Node*, const int32_t*> p) : p(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(p)) {}
+inline Pet::Pet(::tpy::Union<std::monostate, ::tpyapp::fixtures::Node*, int32_t*> p) : p(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(p)) {}
 void __tpy_init();
 } // namespace tpyapp::part_nullable

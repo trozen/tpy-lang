@@ -34,9 +34,9 @@ std::vector<Box>& borrow(std::vector<Box>& w) {
 // def head(h: Pair) -> int32:
 //     a, b = h.pair
 //     return len(a.xs)
-int32_t head(const Pair& h) {
-    const Box& a = std::get<0>(h.pair);
-    const Box& b = std::get<1>(h.pair);
+int32_t head(Pair& h) {
+    Box& a = std::get<0>(h.pair);
+    Box& b = std::get<1>(h.pair);
     return ::tpy::__len__(a.xs);
 }
 
@@ -503,13 +503,13 @@ Box unpacked(const std::tuple<Box*, int32_t>& p, bool c) {
 //         if k == 1:
 //             return b  # tpyc: warning(/copies Box into owned storage/)
 //     return Box(0)
-Box for_head(const std::vector<std::tuple<Box, int32_t>>& ps) {
+Box for_head(std::vector<std::tuple<Box, int32_t>>& ps) {
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& __for_tup_0 = *__beg_0;
-        const auto& b = std::get<0>(__for_tup_0);
+        auto& b = std::get<0>(__for_tup_0);
         int32_t k = std::get<1>(__for_tup_0);
         if ((k == 1)) {
             return b;
@@ -522,9 +522,9 @@ Box for_head(const std::vector<std::tuple<Box, int32_t>>& ps) {
 // def ternary(w: Box, c: bool) -> Own[Box]:
 //     b = w if c else Box(1)
 //     return b  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
-Box ternary(const Box& w, bool c) {
+Box ternary(Box& w, bool c) {
     std::optional<Box> __select_slot_1;
-    const Box& b = ((c) ? (w) : (__select_slot_1.emplace(Box(1))));
+    Box& b = ((c) ? (w) : (__select_slot_1.emplace(Box(1))));
     return b;
 }
 
@@ -573,8 +573,8 @@ Box explicit_(Box& w, bool c) {
 //     print("second_name", b.n)
 //     d = Cell(2)
 //     return d  # tpyc: ok
-Cell second_name(const Cell& w) {
-    const Cell& b = w;
+Cell second_name(Cell& w) {
+    Cell& b = w;
     std::cout << "second_name" << " " << b.n << "\n" << ::tpy::check_signals;
     Cell d = Cell(2);
     return d;
@@ -618,7 +618,7 @@ Box nested(Box& w, bool c) {
 
 
 // def gen(w: Box) -> Iterator[int32]:
-__gen_gen gen(const Box& w) {
+__gen_gen gen(Box& w) {
     return __gen_gen(w);
 }
 
@@ -629,7 +629,7 @@ __gen_gen gen(const Box& w) {
 //             return b  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
 //         case _:
 //             return Box(0)
-Box matcher(const Box* w) {
+Box matcher(Box* w) {
     auto& __match_subject_1 = w;
     if (__match_subject_1 != nullptr) {
         auto& b = (*__match_subject_1);
@@ -860,8 +860,8 @@ __coro_async_owning async_owning() {
 //     if (b := hd.b) is hd.b:
 //         return b  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
 //     return Box(0)
-Box walrus(const Holder& hd) {
-    const Box* b = nullptr;
+Box walrus(Holder& hd) {
+    Box* b = nullptr;
     if (::tpy::same_object(&((b = &(hd.b), *b)), &(hd.b))) {
         return Box((*b));
     }
@@ -899,9 +899,9 @@ Box ov__Pair__bool__None(Pair& h, bool c, std::monostate tag) {
 //     if c:
 //         o, k = (hd.b, 1)  # tpyc: warning(/copies Box into owned storage/)
 //     return o  # tpyc: ok
-Box own_param_unpack(Box&& o, const Holder& hd, bool c) {
+Box own_param_unpack(Box&& o, Holder& hd, bool c) {
     if (c) {
-        const Box& __unpack_0_0 = hd.b;
+        Box& __unpack_0_0 = hd.b;
         int32_t __unpack_0_1 = 1;
         o = __unpack_0_0;
         int32_t k = __unpack_0_1;
@@ -1302,7 +1302,7 @@ void main() {
     std::optional<Box> __slot_26;
     r = &*(__slot_26 = ::tpyapp::main::explicit_(w, false));
     std::cout << "explicit" << " " << ::tpy::ListPrinter(w.xs) << " " << ::tpy::ListPrinter(r->xs) << "\n" << ::tpy::check_signals;
-    Cell sn = ::tpyapp::main::second_name(Cell(1));
+    Cell sn = ::tpyapp::main::second_name(::tpy::as_mut_lvalue(Cell(1)));
     std::cout << "second_name" << " " << sn.n << "\n" << ::tpy::check_signals;
     Holder hf = Holder(Box(0));
     std::optional<std::vector<Box>> __slot_27;

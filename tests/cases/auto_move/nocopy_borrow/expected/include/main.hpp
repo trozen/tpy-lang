@@ -12,7 +12,7 @@ struct Handle;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def inspect(h: Handle) -> int32:
-int32_t inspect(const Handle& h);
+int32_t inspect(Handle& h);
 // def close(h: Own[Handle]) -> int32:
 int32_t close(Handle&& h);
 // def main():

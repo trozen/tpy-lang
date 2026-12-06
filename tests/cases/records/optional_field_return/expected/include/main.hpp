@@ -44,7 +44,7 @@ struct Box {
     Point* get_item();
 
     // def has_item(self) -> bool:
-    bool has_item() const;
+    bool has_item();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -73,7 +73,7 @@ inline Point* Box::get_item() {
 
 // def has_item(self) -> bool:
 //     return self.item is not None
-inline bool Box::has_item() const {
+inline bool Box::has_item() {
     return (this->item.has_value());
 }
 void __tpy_init();

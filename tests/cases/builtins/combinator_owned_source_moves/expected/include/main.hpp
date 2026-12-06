@@ -43,18 +43,18 @@ Noisy make_noisy(int32_t n);
 // def make_holder(n: int32) -> Own[Holder]:
 Holder make_holder(int32_t n);
 // async def acount(xs: list[int32]) -> int32:
-__coro_acount acount(const std::vector<int32_t>& xs);
+__coro_acount acount(std::vector<int32_t>& xs);
 // @error_return(Failed)
 // def checked(xs: list[int32]) -> int32:
-std::expected<int32_t, Failed> checked(const std::vector<int32_t>& xs);
+std::expected<int32_t, Failed> checked(std::vector<int32_t>& xs);
 // def by_match(k: int32, xs: list[int32]) -> int32:
-int32_t by_match(int32_t k, const std::vector<int32_t>& xs);
+int32_t by_match(int32_t k, std::vector<int32_t>& xs);
 // def dbl(v: int32) -> int32:
 int32_t dbl(int32_t v);
 // def odd(v: int32) -> bool:
 bool odd(int32_t v);
 // def pairs(xs: list[int32]) -> Iterator[int32]:
-__gen_pairs pairs(const std::vector<int32_t>& xs);
+__gen_pairs pairs(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -94,7 +94,7 @@ struct Rng {
     explicit Rng(int32_t n);
 
     // def __iter__(self) -> Own["Rng"]:
-    Rng __iter__() const;
+    Rng __iter__();
 
     // def __next__(self) -> int32:
     std::expected<int32_t, ::tpy::StopIteration> __next__();
@@ -116,7 +116,7 @@ struct Noisy {
     explicit Noisy(int32_t n);
 
     // def __iter__(self) -> Own[Cur]:
-    Cur __iter__() const;
+    Cur __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Noisy";
 };
 
@@ -135,7 +135,7 @@ struct Quiet {
     explicit Quiet(int32_t n);
 
     // def __iter__(self) -> Own[Cur]:
-    Cur __iter__() const;
+    Cur __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Quiet";
 };
 
@@ -154,7 +154,7 @@ struct Loud {
     explicit Loud(int32_t n);
 
     // def __iter__(self) -> Own[Cur]:
-    Cur __iter__() const;
+    Cur __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Loud";
 };
 
@@ -181,10 +181,10 @@ struct Scope {
     Scope() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -207,14 +207,14 @@ struct Holder {
     explicit Holder(int32_t n);
 
     // def make(self) -> Own[Quiet]:
-    Quiet make() const;
+    Quiet make();
 
     // @staticmethod
     // def stat(n: int32) -> Own[Quiet]:
     static Quiet stat(int32_t n);
 
     // def total(self, xs: list[int32]) -> int32:
-    int32_t total(const std::vector<int32_t>& xs) const;
+    int32_t total(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -260,14 +260,14 @@ inline std::ostream& operator<<(std::ostream& os, const Deleg& obj) {
 struct __coro_acount {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_acount(const std::vector<int32_t>& xs)
+    __coro_acount(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -329,7 +329,7 @@ struct __gen_ranged : public ::tpy::next_iter_mixin<__gen_ranged, int32_t> {
 // def pairs(xs: list[int32]) -> Iterator[int32]:
 struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t t;
     std::tuple<int32_t, int32_t> __for_tup_1;
     int32_t i;
@@ -343,7 +343,7 @@ struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_pairs(const std::vector<int32_t>& xs)
+    __gen_pairs(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -394,7 +394,7 @@ inline Rng::Rng(int32_t n)
 // def __iter__(self) -> Own["Rng"]:
 //     print("  Rng.__iter__", self.n)
 //     return Rng(self.n)
-inline Rng Rng::__iter__() const {
+inline Rng Rng::__iter__() {
     std::cout << "  Rng.__iter__" << " " << this->n << "\n" << ::tpy::check_signals;
     return Rng(this->n);
 }
@@ -419,7 +419,7 @@ inline Noisy::Noisy(int32_t n) : n(n) {}
 // def __iter__(self) -> Own[Cur]:
 //     print("  Noisy.__iter__", self.n)
 //     return Cur(self.n)
-inline Cur Noisy::__iter__() const {
+inline Cur Noisy::__iter__() {
     std::cout << "  Noisy.__iter__" << " " << this->n << "\n" << ::tpy::check_signals;
     return Cur(this->n);
 }
@@ -430,7 +430,7 @@ inline Quiet::Quiet(int32_t n) : n(n) {}
 
 // def __iter__(self) -> Own[Cur]:
 //     return Cur(self.n)
-inline Cur Quiet::__iter__() const {
+inline Cur Quiet::__iter__() {
     return Cur(this->n);
 }
 
@@ -444,19 +444,19 @@ inline Loud::Loud(int32_t n) {
 
 // def __iter__(self) -> Own[Cur]:
 //     return Cur(self.n)
-inline Cur Loud::__iter__() const {
+inline Cur Loud::__iter__() {
     return Cur(this->n);
 }
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Scope::__enter__() const {
+inline int32_t Scope::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Scope::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor position: no statement-level slot in a member init
@@ -471,7 +471,7 @@ inline Holder::Holder(int32_t n)
 
 // def make(self) -> Own[Quiet]:
 //     return Quiet(self.n)
-inline Quiet Holder::make() const {
+inline Quiet Holder::make() {
     return Quiet(this->n);
 }
 
@@ -488,7 +488,7 @@ inline Quiet Holder::stat(int32_t n) {
 //     for a, b in zip(Noisy(self.n), xs):  # tpyc: ok
 //         t += a * b
 //     return t
-inline int32_t Holder::total(const std::vector<int32_t>& xs) const {
+inline int32_t Holder::total(std::vector<int32_t>& xs) {
     int32_t t = 0;
     {
         Noisy __tmp_1 = Noisy(this->n);

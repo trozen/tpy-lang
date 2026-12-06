@@ -33,8 +33,8 @@ FunctionInfo._mutated_params
 FunctionInfo._native_function
 FunctionInfo._native_name
 FunctionInfo._overloaded
-FunctionInfo._pack_inferred_const
 FunctionInfo._protocol_only_mutated_params
+FunctionInfo._receiver_unwritten
 FunctionInfo._return_borrows_from
 FunctionInfo._structural_mutated_params
 FunctionInfo._twin_frame_cpp_name
@@ -120,6 +120,7 @@ FunctionInfo.variant_decl
 MethodSignature.cpp_template
 MethodSignature.is_readonly
 MethodSignature.keyword_only_start
+MethodSignature.loc
 MethodSignature.name
 MethodSignature.num_posonly_params
 MethodSignature.param_defaults
@@ -127,7 +128,6 @@ MethodSignature.params
 MethodSignature.readonly_opt_out
 MethodSignature.return_type
 MethodSignature.self_annotation
-MethodSignature.self_annotation_loc
 ModuleInfo.enums
 ModuleInfo.functions
 ModuleInfo.generates_header

@@ -16,7 +16,7 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(lst: ArrayList[Point, 8]) -> None:
-void show(const ::tpystd::tplib::array_list::ArrayList<Point, 8>& lst);
+void show(::tpystd::tplib::array_list::ArrayList<Point, 8>& lst);
 // def bump(lst: ArrayList[Point, 8]) -> None:
 void bump(::tpystd::tplib::array_list::ArrayList<Point, 8>& lst);
 // def replace_move(lst: ArrayList[Point, 8]) -> None:

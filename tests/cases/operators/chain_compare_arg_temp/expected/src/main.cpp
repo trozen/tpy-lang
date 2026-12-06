@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def take(p: Probe | None) -> int32:
 //     """Reference param, so a `Probe(...)` rvalue argument needs a hoisted temp."""
 //     return 1 if p is not None else 0
-int32_t take(const Probe* p) {
+int32_t take(Probe* p) {
     return (((p != nullptr)) ? (1) : (0));
 }
 
@@ -23,14 +23,14 @@ bool inline_chain(Counter& c, int32_t a, int32_t b) {
 //     # xs[0] is a non-duplicable intermediate, forcing the statement-expression
 //     # render. The last comparator is still skipped when the first pair fails.
 //     return a < xs[0] < take(Probe(c, 2))
-bool stmtexpr_chain(Counter& c, int32_t a, const std::vector<int32_t>& xs) {
+bool stmtexpr_chain(Counter& c, int32_t a, std::vector<int32_t>& xs) {
     return ({ auto&& __cmp_0 = ::tpy::__getitem__(xs, 0); (a < __cmp_0) && (__cmp_0 < ::tpyapp::main::take(&::tpy::as_mut_lvalue(Probe(c, 2)))); });
 }
 
 // def stmtexpr_chain_long(c: Counter, a: int32, xs: list[int32]) -> bool:
 //     # Two bound intermediates: the middle comparator is itself conditional.
 //     return a < xs[0] < xs[1] < take(Probe(c, 3))
-bool stmtexpr_chain_long(Counter& c, int32_t a, const std::vector<int32_t>& xs) {
+bool stmtexpr_chain_long(Counter& c, int32_t a, std::vector<int32_t>& xs) {
     return ({ auto&& __cmp_0 = ::tpy::__getitem__(xs, 0); (a < __cmp_0) && ({ auto&& __cmp_1 = ::tpy::__getitem__(xs, 1); (__cmp_0 < __cmp_1) && (__cmp_1 < ::tpyapp::main::take(&::tpy::as_mut_lvalue(Probe(c, 3)))); }); });
 }
 
@@ -69,19 +69,19 @@ void main() {
     std::cout << "inline_taken" << " " << ::tpy::print_bool(::tpyapp::main::first_pair_only((*c), 0, 5)) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_3;
     c = &*(__slot_3 = Counter());
-    std::cout << "stmtexpr_skipped" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain((*c), 5, {1})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "stmtexpr_skipped" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain((*c), 5, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_4;
     c = &*(__slot_4 = Counter());
-    std::cout << "stmtexpr_taken" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain((*c), 0, {5})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "stmtexpr_taken" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain((*c), 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{5}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_5;
     c = &*(__slot_5 = Counter());
-    std::cout << "long_skip_first" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 5, {1, 9})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "long_skip_first" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 5, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 9}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_6;
     c = &*(__slot_6 = Counter());
-    std::cout << "long_skip_mid" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 0, {5, 1})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "long_skip_mid" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{5, 1}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_7;
     c = &*(__slot_7 = Counter());
-    std::cout << "long_taken" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 0, {1, 5})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "long_taken" << " " << ::tpy::print_bool(::tpyapp::main::stmtexpr_chain_long((*c), 0, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 5}))) << " " << c->n << "\n" << ::tpy::check_signals;
 }
 
 // main()

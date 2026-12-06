@@ -122,7 +122,7 @@ int32_t pair_take(std::tuple<Tok, Tok>&& p);
 // def main() -> None:
 void main();
 // def reader(p: tuple[Own[Box], Box]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
-int32_t reader(std::tuple<Box, const Box*>&& p);
+int32_t reader(std::tuple<Box, Box*>&& p);
 
 // class Box:
 struct Box {
@@ -174,7 +174,7 @@ struct H {
     H();
 
     // def unpack(self, p: tuple[Own[Tok], Box]) -> int32:  # tpyc: ok
-    int32_t unpack(std::tuple<Tok, Box*>&& p) const;
+    int32_t unpack(std::tuple<Tok, Box*>&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -244,10 +244,10 @@ struct TakerImpl {
     explicit TakerImpl(int32_t k);
 
     // def pair(self, p: tuple[Own[Tok], Own[Tok]]) -> int32:  # tpyc: ok
-    int32_t pair(std::tuple<Tok, Tok>&& p) const;
+    int32_t pair(std::tuple<Tok, Tok>&& p);
 
     // def one(self, t: Own[Tok]) -> int32:  # tpyc: ok
-    int32_t one(Tok&& t) const;
+    int32_t one(Tok&& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.TakerImpl";
 };
 
@@ -271,7 +271,7 @@ struct TokPair {
     TokPair& operator=(TokPair&&) = default;
 
     // def sum(self, p: tuple[Own[Tok], Own[Tok]]) -> int32:  # tpyc: ok
-    int32_t sum(std::tuple<Tok, Tok>&& p) const;
+    int32_t sum(std::tuple<Tok, Tok>&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.TokPair";
 };
 
@@ -307,7 +307,7 @@ struct Slot {
     Slot();
 
     // def put(self, p: tuple[Own[Box], Box]) -> None:
-    void put(std::tuple<Box, const Box*>&& p);
+    void put(std::tuple<Box, Box*>&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 
@@ -419,7 +419,7 @@ inline H::H() : k(0) {}
 //     a, c = p  # tpyc: ok
 //     c.n = 22
 //     return take(a) + self.k
-inline int32_t H::unpack(std::tuple<Tok, Box*>&& p) const {
+inline int32_t H::unpack(std::tuple<Tok, Box*>&& p) {
     Tok a = std::move(std::get<0>(p));
     Box& c = (*std::get<1>(p));
     c.n = 22;
@@ -464,7 +464,7 @@ inline TakerImpl::TakerImpl(int32_t k) : k(k) {}
 // def pair(self, p: tuple[Own[Tok], Own[Tok]]) -> int32:  # tpyc: ok
 //     a, c = p
 //     return self.k + take(a) + take(c)
-inline int32_t TakerImpl::pair(std::tuple<Tok, Tok>&& p) const {
+inline int32_t TakerImpl::pair(std::tuple<Tok, Tok>&& p) {
     Tok a = std::move(std::get<0>(p));
     Tok c = std::move(std::get<1>(p));
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(this->k, ::tpyapp::main::take(std::move(a)))), ::tpyapp::main::take(std::move(c))));
@@ -472,7 +472,7 @@ inline int32_t TakerImpl::pair(std::tuple<Tok, Tok>&& p) const {
 
 // def one(self, t: Own[Tok]) -> int32:  # tpyc: ok
 //     return self.k + take(t)
-inline int32_t TakerImpl::one(Tok&& t) const {
+inline int32_t TakerImpl::one(Tok&& t) {
     return (::tpy::add_check<int32_t>(this->k, ::tpyapp::main::take(std::move(t))));
 }
 
@@ -488,7 +488,7 @@ inline TokPair::TokPair(std::tuple<Tok, Tok>&& p) {
 // def sum(self, p: tuple[Own[Tok], Own[Tok]]) -> int32:  # tpyc: ok
 //     a, c = p
 //     return take(a) + take(c) + self.first.n
-inline int32_t TokPair::sum(std::tuple<Tok, Tok>&& p) const {
+inline int32_t TokPair::sum(std::tuple<Tok, Tok>&& p) {
     Tok a = std::move(std::get<0>(p));
     Tok c = std::move(std::get<1>(p));
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpyapp::main::take(std::move(a)), ::tpyapp::main::take(std::move(c)))), this->first.n));
@@ -507,7 +507,7 @@ inline Slot::Slot() : pair(std::tuple<Box, Box>{Box(0), Box(0)}) {}
 
 // def put(self, p: tuple[Own[Box], Box]) -> None:
 //     self.pair = p  # tpyc: warning(/copies Box into field \(tuple element 1\)/)
-inline void Slot::put(std::tuple<Box, const Box*>&& p) {
+inline void Slot::put(std::tuple<Box, Box*>&& p) {
     this->pair = std::tuple<Box, Box>{std::move(std::get<0>(p)), (*std::get<1>(p))};
 }
 // # generic: `tuple[Own[T], T]` takes the same transfer, and the borrowed element

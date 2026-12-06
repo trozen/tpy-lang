@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         s += x
 //     return s
-int32_t total(::tpy::varargs<const int32_t> xs) {
+int32_t total(::tpy::varargs<int32_t> xs) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -31,12 +31,12 @@ void main() {
     B __slot_1 = B(1);
     B* c = &__slot_1;
     B d = B(2);
-    std::array<const int32_t, 3> __tmp_1{std::move(*c).take().v, std::move(d).take().v, 3};
-    std::cout << "plain:" << " " << ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 3> __tmp_1{std::move(*c).take().v, std::move(d).take().v, 3};
+    std::cout << "plain:" << " " << ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_2;
     c = &*(__slot_2 = B(4));
-    std::array<const int32_t, 2> __tmp_2{std::move(*c).take().v, 5};
-    std::cout << "generic:" << " " << ::tpyapp::main::count<int32_t>(::tpy::varargs<const int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 2> __tmp_2{std::move(*c).take().v, 5};
+    std::cout << "generic:" << " " << ::tpyapp::main::count<int32_t>(::tpy::varargs<int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -13,13 +13,13 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_first_value::__n
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (!(std::holds_alternative<const Push*>(t))) ::tpy::raise_assertion_error();
-        auto& __t = *std::get<const Push*>(t);
+        if (!(std::holds_alternative<Push*>(t))) ::tpy::raise_assertion_error();
+        auto& __t = *std::get<Push*>(t);
         __state = S_RESUME_0;
         return ::tpy::__getitem__(__t.items, 0);
     }
     case S_RESUME_0: {  // after: yield t.items[0]
-        auto& __t = *std::get<const Push*>(t);
+        auto& __t = *std::get<Push*>(t);
         __state = S_DONE;
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }

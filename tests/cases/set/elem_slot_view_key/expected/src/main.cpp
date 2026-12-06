@@ -41,7 +41,7 @@ void remove_literal(::tpy::ordered_set<std::string>& s) {
 
 // def has(s: set[str], k: str) -> bool:
 //     return k in s  # tpyc: ok -- the same view key at the membership read
-bool has(const ::tpy::ordered_set<std::string>& s, std::string_view k) {
+bool has(::tpy::ordered_set<std::string>& s, std::string_view k) {
     return (s.contains(k));
 }
 

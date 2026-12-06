@@ -10,6 +10,8 @@ from typing import Iterator
 
 from tpy import int32, ReturnException, error_return, nocopy, readonly
 
+import part_mixed_order
+
 
 class Boom(Exception, ReturnException):
     pass
@@ -400,6 +402,7 @@ def main() -> None:
 
     bump(d1)
     print("mutate through borrow", d1.n, eq(d1, d2))
+    part_mixed_order.main()
 
 
 main()

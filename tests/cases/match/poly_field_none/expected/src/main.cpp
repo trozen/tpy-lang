@@ -12,16 +12,16 @@ namespace tpyapp::main {
 //             return "named dog"
 //         case _:
 //             return "?"
-std::string describe(const Pet& p) {
+std::string describe(Pet& p) {
     auto& __match_subject_1 = p;
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         if (!__case_0.name.has_value()) {
             return "nameless dog";
         }
     }
-    if (const Dog* __mpoly_1 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_1 = *__mpoly_1;
+    if (Dog* __mpoly_1 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_1 = *__mpoly_1;
         return "named dog";
     }
     {
@@ -34,8 +34,8 @@ std::string describe(const Pet& p) {
 //     print(describe(Dog(None)))
 //     print(describe(Dog("rex")))
 void main() {
-    std::cout << ::tpyapp::main::describe(Dog{Dog(std::nullopt)}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Dog{Dog("rex")}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog(std::nullopt)})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog("rex")})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

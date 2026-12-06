@@ -26,7 +26,7 @@ int32_t element_loan_bound(std::vector<std::vector<int32_t>>& xss, bool big) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& w = *__beg_1;
+                auto&& w = *__beg_1;
                 if ((big && (::tpy::pop_back(::tpy::__getitem__(xss, 0)) > 0))) {
                     __result.push_back(::tpy::__len__(w));
                 }
@@ -59,7 +59,7 @@ int32_t unknown_index_bound(std::vector<std::vector<int32_t>>& xss, int32_t i, b
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& w = *__beg_1;
+                auto&& w = *__beg_1;
                 if ((big && (::tpy::pop_back(::tpy::__getitem__(xss, i)) > 0))) {
                     __result.push_back(::tpy::__len__(w));
                 }
@@ -90,7 +90,7 @@ int32_t unknown_index_for(std::vector<std::vector<int32_t>>& xss, int32_t i, boo
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& w = *__beg_1;
+            auto&& w = *__beg_1;
             if (big) {
                 ::tpy::pop_back(::tpy::__getitem__(xss, i));
             }
@@ -188,7 +188,7 @@ int32_t other_named_bound(bool big) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& x = *__beg_1;
+                auto&& x = *__beg_1;
                 if ((big && ::tpyapp::fixtures::grow_rows(c))) {
                     __result.push_back(::tpy::__len__(x));
                 }
@@ -220,7 +220,7 @@ int32_t other_named_for(bool big) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& x = *__beg_1;
+            auto&& x = *__beg_1;
             if ((big && ::tpyapp::fixtures::grow_rows(c))) {
                 t = ::tpy::add_check<int32_t>(t, ::tpy::__len__(x));
             }

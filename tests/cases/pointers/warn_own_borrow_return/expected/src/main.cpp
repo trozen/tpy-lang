@@ -6,13 +6,13 @@ namespace tpyapp::main {
 
 // def bad_return(b: Box) -> Own[Box]:
 //     return b  # tpyc: warning(/copies Box into owned storage/)
-Box bad_return(const Box& b) {
+Box bad_return(Box& b) {
     return b;
 }
 
 // def good_return(b: Box) -> Own[Box]:
 //     return copy(b)  # tpyc: ok
-Box good_return(const Box& b) {
+Box good_return(Box& b) {
     return Box(b);
 }
 

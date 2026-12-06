@@ -20,7 +20,7 @@ namespace tpyapp::main {
 //         if n > 0:
 //             return n
 //     return None
-std::optional<::tpy::BigInt> first_positive(const std::vector<::tpy::BigInt>& nums) {
+std::optional<::tpy::BigInt> first_positive(std::vector<::tpy::BigInt>& nums) {
     auto& __obj_0 = nums;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -38,8 +38,8 @@ std::optional<::tpy::BigInt> first_positive(const std::vector<::tpy::BigInt>& nu
 //     print(unwrap_or(first_positive([-1, -2]), 0))
 //     print(unwrap_or(None, 42))
 void main() {
-    std::cout << ::tpyapp::main::unwrap_or(::tpyapp::main::first_positive({1, 2, 3}), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::unwrap_or(::tpyapp::main::first_positive({-1, -2}), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::unwrap_or(::tpyapp::main::first_positive(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3})), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::unwrap_or(::tpyapp::main::first_positive(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{-1, -2})), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::unwrap_or(std::nullopt, ::tpy::BigInt(42)) << "\n" << ::tpy::check_signals;
 }
 

@@ -96,7 +96,7 @@ template <::tpystd::typing::Sized T_v>
 __coro_coro_len<T_v> coro_len(T_v&& v);
 // def plain_len(v: Sized) -> int32:
 template<::tpystd::typing::Sized T_v>
-int32_t plain_len(const T_v& v);
+int32_t plain_len(T_v&& v);
 // def show(tag: str, it: Iterator[str]) -> None:
 template<::tpystd::typing::Iterator<std::string> T_it>
 void show(std::string_view tag, T_it&& it);
@@ -117,7 +117,7 @@ void aliases();
 // def plain_views() -> None:
 void plain_views();
 // def plain_pack(*args: int32) -> None:
-void plain_pack(::tpy::varargs<const int32_t> args);
+void plain_pack(::tpy::varargs<int32_t> args);
 // def relay() -> Iterator[str]:
 __gen_relay relay();
 // async def coros() -> None:
@@ -749,7 +749,7 @@ inline Box::Box(int32_t n) : r(R(n)) {}
 // def plain_len(v: Sized) -> int32:
 //     return len(v)
 template<::tpystd::typing::Sized T_v>
-int32_t plain_len(const T_v& v) {
+int32_t plain_len(T_v&& v) {
     return ::tpy::__len__(v);
 }
 // def show(tag: str, it: Iterator[str]) -> None:

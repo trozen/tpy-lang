@@ -20,9 +20,9 @@ void bump_payload(::tpyapp::fixtures::H& h) {
 //         q = h.p
 //         return q.x
 //     return 0
-int32_t payload_borrow(const ::tpyapp::fixtures::H& h) {
+int32_t payload_borrow(::tpyapp::fixtures::H& h) {
     if ((h.p.has_value())) {
-        const ::tpyapp::fixtures::P& q = (*h.p);
+        ::tpyapp::fixtures::P& q = (*h.p);
         return q.x;
     }
     return 0;
@@ -94,7 +94,7 @@ int32_t keep_payload(::tpyapp::fixtures::SH& h, bool flag) {
 //     if h.o is not None:
 //         return h.o.s
 //     return fallback.s
-std::string_view payload_sub_return(const ::tpyapp::fixtures::SH& h, const ::tpyapp::fixtures::S& fallback) {
+std::string_view payload_sub_return(::tpyapp::fixtures::SH& h, ::tpyapp::fixtures::S& fallback) {
     if ((h.o.has_value())) {
         return (*h.o).s;
     }
@@ -138,7 +138,7 @@ void payload_write(::tpyapp::fixtures::H& h) {
 //     if r.p is not None:
 //         return r.p.x
 //     return 0
-int32_t ro_read(const ::tpyapp::fixtures::Ro& r) {
+int32_t ro_read(::tpyapp::fixtures::Ro& r) {
     if ((r.p.has_value())) {
         return (*r.p).x;
     }
@@ -166,7 +166,7 @@ void local() {
 //     if f.p is not None:
 //         return f.p.x + e.n
 //     return e.n
-int32_t local_forms(const ::tpyapp::fixtures::H& a) {
+int32_t local_forms(::tpyapp::fixtures::H& a) {
     ::tpyapp::fixtures::H e = ::tpyapp::fixtures::H(nullptr, 3);
     ::tpyapp::fixtures::H f = ::tpyapp::fixtures::H(::tpy::optional_to_ptr(a.p), 4);
     if ((f.p.has_value())) {
@@ -230,11 +230,11 @@ void main() {
     std::cout << "payload_borrow" << " " << ::tpyapp::part_payload::payload_borrow(c) << "\n" << ::tpy::check_signals;
     std::cout << "payload_return" << " " << ::tpyapp::part_payload::payload_return(c, seven).x << "\n" << ::tpy::check_signals;
     std::cout << "payload_return_call" << " " << ::tpyapp::part_payload::payload_return_call(c, seven).x << "\n" << ::tpy::check_signals;
-    std::cout << "payload_sub_return" << " " << ::tpyapp::part_payload::payload_sub_return(::tpyapp::fixtures::SH("sixteen"), ::tpyapp::fixtures::S("none")) << "\n" << ::tpy::check_signals;
+    std::cout << "payload_sub_return" << " " << ::tpyapp::part_payload::payload_sub_return(::tpy::as_mut_lvalue(::tpyapp::fixtures::SH("sixteen")), ::tpy::as_mut_lvalue(::tpyapp::fixtures::S("none"))) << "\n" << ::tpy::check_signals;
     std::cout << "keep_payload" << " " << ::tpyapp::part_payload::keep_payload(::tpy::as_mut_lvalue(::tpyapp::fixtures::SH("seventeen")), false) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_payload::payload_write(c);
     std::cout << "payload_write" << " " << ::tpyapp::fixtures::read(c) << "\n" << ::tpy::check_signals;
-    std::cout << "ro_read" << " " << ::tpyapp::part_payload::ro_read(::tpyapp::fixtures::Ro(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(15)))) << "\n" << ::tpy::check_signals;
+    std::cout << "ro_read" << " " << ::tpyapp::part_payload::ro_read(::tpy::as_mut_lvalue(::tpyapp::fixtures::Ro(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(15))))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_payload::local();
     std::cout << "local_forms" << " " << ::tpyapp::part_payload::local_forms(a) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_payload::local_temporary();

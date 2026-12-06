@@ -42,7 +42,7 @@ void inference() {
     ::tpyapp::fixtures::Holder<::tpy::own_arg<::tpyapp::fixtures::P>> h = ::tpyapp::fixtures::Holder<::tpy::own_arg<::tpyapp::fixtures::P>>(own_mk);
     ::tpyapp::fixtures::P g = h.get();
     g.n = 9;
-    ::tpyapp::fixtures::Box<::tpyapp::fixtures::P> b = ::tpyapp::fixtures::Box<::tpyapp::fixtures::P>(::tpyapp::fixtures::mk());
+    ::tpyapp::fixtures::Box<::tpyapp::fixtures::P> b = ::tpyapp::fixtures::Box<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk()));
     ::tpyapp::fixtures::P& lent = b.get();
     lent.n = 8;
     std::cout << "infer" << " " << g.n << " " << b.v.n << "\n" << ::tpy::check_signals;
@@ -55,7 +55,7 @@ void inference() {
 //     inner.v.n = 60
 //     print("nested", nb.v.v.n, inner.v.n)
 void nested() {
-    ::tpyapp::fixtures::Box<::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>> nb = ::tpyapp::fixtures::Box<::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>>(::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>(::tpyapp::fixtures::P(6)));
+    ::tpyapp::fixtures::Box<::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>> nb = ::tpyapp::fixtures::Box<::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>>(::tpy::as_mut_lvalue(::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>(::tpyapp::fixtures::P(6))));
     ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>& inner = nb.get();
     inner.v.n = 60;
     std::cout << "nested" << " " << nb.v.v.n << " " << inner.v.n << "\n" << ::tpy::check_signals;
@@ -107,8 +107,8 @@ void main() {
     ::tpyapp::part_generic::give();
     Shelf<::tpy::own_arg<::tpyapp::fixtures::P>> s = Shelf<::tpy::own_arg<::tpyapp::fixtures::P>>();
     s.items.push_back(::tpyapp::fixtures::P(1));
-    std::cout << "bound-default" << " " << ::tpyapp::part_generic::bound_default<::tpy::own_arg<::tpyapp::fixtures::P>>(s) << " " << ::tpyapp::part_generic::bound_default<::tpyapp::fixtures::P>(Shelf<::tpyapp::fixtures::P>()) << " " << ::tpyapp::part_generic::bound_default_v<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(2))) << "\n" << ::tpy::check_signals;
-    std::cout << "bound-chain" << " " << ::tpyapp::part_generic::via_chain<::tpy::own_arg<::tpyapp::fixtures::P>>(s) << " " << ::tpyapp::part_generic::via_chain<::tpyapp::fixtures::P>(Shelf<::tpyapp::fixtures::P>()) << "\n" << ::tpy::check_signals;
+    std::cout << "bound-default" << " " << ::tpyapp::part_generic::bound_default<::tpy::own_arg<::tpyapp::fixtures::P>>(s) << " " << ::tpyapp::part_generic::bound_default<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(Shelf<::tpyapp::fixtures::P>())) << " " << ::tpyapp::part_generic::bound_default_v<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "bound-chain" << " " << ::tpyapp::part_generic::via_chain<::tpy::own_arg<::tpyapp::fixtures::P>>(s) << " " << ::tpyapp::part_generic::via_chain<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(Shelf<::tpyapp::fixtures::P>())) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import Box, Holder, P, mk

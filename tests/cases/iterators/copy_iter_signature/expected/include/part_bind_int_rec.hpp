@@ -16,9 +16,9 @@ struct __gen_fresh_ints;
 struct __gen_fresh_cells;
 
 // def fresh_ints(xs: list[int]) -> Iterator[Own[int]]:
-__gen_fresh_ints fresh_ints(const std::vector<::tpy::BigInt>& xs);
+__gen_fresh_ints fresh_ints(std::vector<::tpy::BigInt>& xs);
 // def fresh_cells(cs: list[Cell]) -> Iterator[Own[Cell]]:
-__gen_fresh_cells fresh_cells(const std::vector<::tpyapp::fixtures::Cell>& cs);
+__gen_fresh_cells fresh_cells(std::vector<::tpyapp::fixtures::Cell>& cs);
 // def ints() -> None:
 void ints();
 // def ints_nested() -> None:
@@ -33,7 +33,7 @@ void main();
 // def fresh_ints(xs: list[int]) -> Iterator[Own[int]]:
 struct __gen_fresh_ints : public ::tpy::next_iter_mixin<__gen_fresh_ints, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -46,7 +46,7 @@ struct __gen_fresh_ints : public ::tpy::next_iter_mixin<__gen_fresh_ints, ::tpy:
         S_DONE = 3,
     };
 
-    __gen_fresh_ints(const std::vector<::tpy::BigInt>& xs)
+    __gen_fresh_ints(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -61,7 +61,7 @@ struct __gen_fresh_ints : public ::tpy::next_iter_mixin<__gen_fresh_ints, ::tpy:
 // def fresh_cells(cs: list[Cell]) -> Iterator[Own[Cell]]:
 struct __gen_fresh_cells : public ::tpy::next_iter_mixin<__gen_fresh_cells, ::tpyapp::fixtures::Cell> {
     ::tpy::frame_state __state;
-    const std::vector<::tpyapp::fixtures::Cell>& cs;
+    std::vector<::tpyapp::fixtures::Cell>& cs;
     using __for_src_0_t = decltype((cs));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -74,7 +74,7 @@ struct __gen_fresh_cells : public ::tpy::next_iter_mixin<__gen_fresh_cells, ::tp
         S_DONE = 3,
     };
 
-    __gen_fresh_cells(const std::vector<::tpyapp::fixtures::Cell>& cs)
+    __gen_fresh_cells(std::vector<::tpyapp::fixtures::Cell>& cs)
         : __state(S_INITIAL),
           cs(cs) {}
 

@@ -48,7 +48,7 @@ struct Acc {
     // def size(self) -> int:
     ::tpy::BigInt size() const;
 
-    __gen_Acc_count count() const;
+    __gen_Acc_count count();
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Acc";
 };
 
@@ -82,11 +82,11 @@ struct Acc2 : Acc {
     // def base_logs(self) -> list[int]:  # tpyc: mir(covered)
     const std::vector<::tpy::BigInt>& base_logs() const;
 
-    __gen_Acc2_count count() const;
+    __gen_Acc2_count count();
 
-    __gen_Acc2_sizes sizes() const;
+    __gen_Acc2_sizes sizes();
 
-    __gen_Acc2_base_sizes base_sizes() const;
+    __gen_Acc2_base_sizes base_sizes();
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Acc2";
 };
 
@@ -98,7 +98,7 @@ inline std::ostream& operator<<(std::ostream& os, const Acc2& obj) {
 // def count(self) -> Iterator[int]:
 struct __gen_Acc_count : public ::tpy::next_iter_mixin<__gen_Acc_count, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Acc& __self;
+    Acc& __self;
     int32_t i;
 
     enum : int32_t {
@@ -108,7 +108,7 @@ struct __gen_Acc_count : public ::tpy::next_iter_mixin<__gen_Acc_count, ::tpy::B
         S_DONE = 3,
     };
 
-    __gen_Acc_count(const Acc& __self)
+    __gen_Acc_count(Acc& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -120,14 +120,14 @@ struct __gen_Acc_count : public ::tpy::next_iter_mixin<__gen_Acc_count, ::tpy::B
     }
 };
 
-inline __gen_Acc_count Acc::count() const {
+inline __gen_Acc_count Acc::count() {
     return __gen_Acc_count(*this);
 }
 
 // def count(self) -> Iterator[int]:  # tpyc: mir(uncovered /unsupported hoisted value/)
 struct __gen_Acc2_count : public ::tpy::next_iter_mixin<__gen_Acc2_count, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Acc2& __self;
+    Acc2& __self;
     ::tpy::BigInt v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((__self.Acc::count()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -140,7 +140,7 @@ struct __gen_Acc2_count : public ::tpy::next_iter_mixin<__gen_Acc2_count, ::tpy:
         S_DONE = 3,
     };
 
-    __gen_Acc2_count(const Acc2& __self)
+    __gen_Acc2_count(Acc2& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -152,14 +152,14 @@ struct __gen_Acc2_count : public ::tpy::next_iter_mixin<__gen_Acc2_count, ::tpy:
     }
 };
 
-inline __gen_Acc2_count Acc2::count() const {
+inline __gen_Acc2_count Acc2::count() {
     return __gen_Acc2_count(*this);
 }
 
 // def sizes(self) -> Iterator[int]:  # tpyc: mir(covered)
 struct __gen_Acc2_sizes : public ::tpy::next_iter_mixin<__gen_Acc2_sizes, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Acc2& __self;
+    Acc2& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -167,7 +167,7 @@ struct __gen_Acc2_sizes : public ::tpy::next_iter_mixin<__gen_Acc2_sizes, ::tpy:
         S_DONE = 2,
     };
 
-    __gen_Acc2_sizes(const Acc2& __self)
+    __gen_Acc2_sizes(Acc2& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -179,14 +179,14 @@ struct __gen_Acc2_sizes : public ::tpy::next_iter_mixin<__gen_Acc2_sizes, ::tpy:
     }
 };
 
-inline __gen_Acc2_sizes Acc2::sizes() const {
+inline __gen_Acc2_sizes Acc2::sizes() {
     return __gen_Acc2_sizes(*this);
 }
 
 // def base_sizes(self) -> Iterator[int]:  # tpyc: mir(covered)
 struct __gen_Acc2_base_sizes : public ::tpy::next_iter_mixin<__gen_Acc2_base_sizes, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Acc2& __self;
+    Acc2& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -194,7 +194,7 @@ struct __gen_Acc2_base_sizes : public ::tpy::next_iter_mixin<__gen_Acc2_base_siz
         S_DONE = 2,
     };
 
-    __gen_Acc2_base_sizes(const Acc2& __self)
+    __gen_Acc2_base_sizes(Acc2& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -206,7 +206,7 @@ struct __gen_Acc2_base_sizes : public ::tpy::next_iter_mixin<__gen_Acc2_base_siz
     }
 };
 
-inline __gen_Acc2_base_sizes Acc2::base_sizes() const {
+inline __gen_Acc2_base_sizes Acc2::base_sizes() {
     return __gen_Acc2_base_sizes(*this);
 }
 

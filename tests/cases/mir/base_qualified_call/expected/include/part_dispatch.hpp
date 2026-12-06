@@ -102,7 +102,7 @@ struct Outer {
         explicit Inner(const ::tpy::BigInt& x);
 
         // def value(self) -> int:
-        ::tpy::BigInt value() const;
+        ::tpy::BigInt value();
         static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Outer.Inner";
     };
 
@@ -114,7 +114,7 @@ struct Outer {
 
         // def __init__(self, v: T) -> None:
         Pair() = default;
-        explicit Pair(::tpy::param_val_or_cref_t<T> v);
+        explicit Pair(::tpy::param_val_or_ref_t<T> v);
 
         // def m(self) -> T:
         ::tpy::val_or_ref_t<T> m();
@@ -148,7 +148,7 @@ struct Leaf : Outer::Inner {
     using Outer::Inner::Inner;
 
     // def doubled_value(self) -> int:  # tpyc: mir(covered)
-    ::tpy::BigInt doubled_value() const;
+    ::tpy::BigInt doubled_value();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Leaf";
 };
 
@@ -159,9 +159,9 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
 
 // class Twin[T](Outer.Pair[T]):
 template<typename T>
-struct Twin : Outer::Pair<::tpy::class_arg_t<T>> {
+struct Twin : Outer::Pair<T> {
 
-    using Outer::Pair<::tpy::class_arg_t<T>>::Pair;
+    using Outer::Pair<T>::Pair;
 
     // def via_super(self) -> T:  # tpyc: mir(uncovered /generic body/)
     ::tpy::val_or_ref_t<T> via_super();
@@ -204,10 +204,10 @@ struct W : V {
     bool __lt__(const V& o) const;
 
     // def doubled(self) -> int:  # tpyc: mir(uncovered /call needs resolved ordinary callee/)
-    ::tpy::BigInt doubled() const;
+    ::tpy::BigInt doubled();
 
     // def bumped(self) -> int:  # tpyc: mir(uncovered /call needs resolved ordinary callee/)
-    ::tpy::BigInt bumped() const;
+    ::tpy::BigInt bumped();
 
     friend bool operator<(const W& lhs, const V& o) {
         return lhs.__lt__(o);
@@ -292,13 +292,13 @@ inline Outer::Inner::Inner(const ::tpy::BigInt& x) : x(x) {}
 
 // def value(self) -> int:
 //     return self.x
-inline ::tpy::BigInt Outer::Inner::value() const {
+inline ::tpy::BigInt Outer::Inner::value() {
     return this->x;
 }
 
 // def doubled_value(self) -> int:  # tpyc: mir(covered)
 //     return super().value() + Outer.Inner.value(self)
-inline ::tpy::BigInt Leaf::doubled_value() const {
+inline ::tpy::BigInt Leaf::doubled_value() {
     return ((this->Outer::Inner::value()) + (this->Outer::Inner::value()));
 }
 
@@ -331,14 +331,14 @@ inline bool W::__lt__(const V& o) const {
 // # static target: `this->V::stat(...)` / `V::stat(...)`, a free call MIR does not resolve
 // def doubled(self) -> int:  # tpyc: mir(uncovered /call needs resolved ordinary callee/)
 //     return super().stat(self.x) + V.stat(1)
-inline ::tpy::BigInt W::doubled() const {
+inline ::tpy::BigInt W::doubled() {
     return ((this->V::stat(this->x)) + (V::stat(::tpy::BigInt(1))));
 }
 
 // # classmethod target: stays a prefixed free call, `this->V::cm(...)` / `V::cm(...)`
 // def bumped(self) -> int:  # tpyc: mir(uncovered /call needs resolved ordinary callee/)
 //     return super().cm(self.x) + V.cm(1)
-inline ::tpy::BigInt W::bumped() const {
+inline ::tpy::BigInt W::bumped() {
     return ((this->V::cm(this->x)) + (V::cm(::tpy::BigInt(1))));
 }
 
@@ -346,7 +346,7 @@ inline ::tpy::BigInt W::bumped() const {
 //     # storing a type parameter may copy, which TPy shows
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Outer::Pair<T>::Pair(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Outer::Pair<T>::Pair(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def m(self) -> T:
 //     return self.v
@@ -359,14 +359,14 @@ inline ::tpy::val_or_ref_t<T> Outer::Pair<T>::m() {
 //     return super().m()
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Twin<T>::via_super() {
-    return this->Outer::Pair<::tpy::class_arg_t<T>>::m();
+    return this->Outer::Pair<T>::m();
 }
 
 // def via_base(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return Outer.Pair.m(self)
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Twin<T>::via_base() {
-    return this->Outer::Pair<::tpy::class_arg_t<T>>::m();
+    return this->Outer::Pair<T>::m();
 }
 
 void __tpy_init();

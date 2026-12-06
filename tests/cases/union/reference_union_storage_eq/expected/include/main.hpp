@@ -28,39 +28,39 @@ struct __coro_in_async;
 struct __coro_amain;
 
 // def mixed_list_eq(xs: list[Mixed], ys: list[Mixed]) -> bool:  # free function
-bool mixed_list_eq(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+bool mixed_list_eq(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def pet_list_eq(xs: list[Pet], ys: list[Pet]) -> bool:  # free function
-bool pet_list_eq(const std::vector<::tpy::Union<Cat, Dog>>& xs, const std::vector<::tpy::Union<Cat, Dog>>& ys);
+bool pet_list_eq(std::vector<::tpy::Union<Cat, Dog>>& xs, std::vector<::tpy::Union<Cat, Dog>>& ys);
 // def tag_list_ne(xs: list[Labelled], ys: list[Labelled]) -> bool:  # free function
-bool tag_list_ne(const std::vector<::tpy::Union<Mark, Tag>>& xs, const std::vector<::tpy::Union<Mark, Tag>>& ys);
+bool tag_list_ne(std::vector<::tpy::Union<Mark, Tag>>& xs, std::vector<::tpy::Union<Mark, Tag>>& ys);
 // def gen_eq(xs: list[Mixed], ys: list[Mixed]) -> Iterator[bool]:  # generator
-__gen_gen_eq gen_eq(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+__gen_gen_eq gen_eq(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def in_closure(xs: list[Mixed], ys: list[Mixed]) -> bool:  # closure
-bool in_closure(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+bool in_closure(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // async def in_async(xs: list[Mixed], ys: list[Mixed]) -> bool:  # async
-__coro_in_async in_async(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+__coro_in_async in_async(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def in_with(xs: list[Mixed], ys: list[Mixed]) -> bool:  # with body
-bool in_with(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+bool in_with(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def in_try(xs: list[Mixed], ys: list[Mixed]) -> bool:  # try/finally
-bool in_try(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+bool in_try(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // @error_return(Boom)
 // def in_error_return(xs: list[Mixed], ys: list[Mixed]) -> bool:  # @error_return
-std::expected<bool, Boom> in_error_return(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+std::expected<bool, Boom> in_error_return(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def in_match(xs: list[Mixed], ys: list[Mixed]) -> bool:  # match arm
-bool in_match(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+bool in_match(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def in_comprehension(xs: list[Mixed], ys: list[Mixed]) -> int32:  # comprehension
-int32_t in_comprehension(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+int32_t in_comprehension(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def nullable_eq(xs: list[Dog | Cat | None],
 //                 ys: list[Dog | Cat | None]) -> bool:  # nullable alternatives
-bool nullable_eq(const std::vector<::tpy::Union<std::monostate, Cat, Dog>>& xs, const std::vector<::tpy::Union<std::monostate, Cat, Dog>>& ys);
+bool nullable_eq(std::vector<::tpy::Union<std::monostate, Cat, Dog>>& xs, std::vector<::tpy::Union<std::monostate, Cat, Dog>>& ys);
 // def crate_pet_n(c: Crate) -> int32:
-int32_t crate_pet_n(const Crate& c);
+int32_t crate_pet_n(Crate& c);
 // def bump_first(xs: list[Pet]) -> None:
 void bump_first(std::vector<::tpy::Union<Cat, Dog>>& xs);
 // def first_n(xs: list[Pet]) -> int32:
-int32_t first_n(const std::vector<::tpy::Union<Cat, Dog>>& xs);
+int32_t first_n(std::vector<::tpy::Union<Cat, Dog>>& xs);
 // async def amain(xs: list[Mixed], ys: list[Mixed]) -> None:
-__coro_amain amain(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+__coro_amain amain(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 // def main() -> None:
 void main();
 
@@ -85,7 +85,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -200,13 +200,13 @@ struct Kennel {
 
     // def __init__(self, xs: list[Mixed], ys: list[Mixed]) -> None:
     Kennel() = default;
-    explicit Kennel(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
+    explicit Kennel(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys);
 
     // def dict_eq(self, a: dict[str, Mixed], b: dict[str, Mixed]) -> bool:  # method
-    bool dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& a, const ::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& b) const;
+    bool dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& a, ::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& b);
 
     // def pet_dict_eq(self, a: dict[str, Pet], b: dict[str, Pet]) -> bool:  # method
-    bool pet_dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& a, const ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& b) const;
+    bool pet_dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& a, ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Kennel";
 };
 
@@ -222,7 +222,7 @@ struct Crate {
 
     // def __init__(self, pet: Pet) -> None:
     Crate() = default;
-    explicit Crate(::tpy::Union<const Cat*, const Dog*> pet);
+    explicit Crate(::tpy::Union<Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Crate";
 };
 
@@ -235,15 +235,15 @@ inline std::ostream& operator<<(std::ostream& os, const Crate& obj) {
 struct __coro_in_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<::tpy::Union<Dog, double, int32_t>>& xs;
-    const std::vector<::tpy::Union<Dog, double, int32_t>>& ys;
+    std::vector<::tpy::Union<Dog, double, int32_t>>& xs;
+    std::vector<::tpy::Union<Dog, double, int32_t>>& ys;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_in_async(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys)
+    __coro_in_async(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -261,8 +261,8 @@ struct __coro_in_async {
 struct __coro_amain {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<::tpy::Union<Dog, double, int32_t>>& xs;
-    const std::vector<::tpy::Union<Dog, double, int32_t>>& ys;
+    std::vector<::tpy::Union<Dog, double, int32_t>>& xs;
+    std::vector<::tpy::Union<Dog, double, int32_t>>& ys;
     bool __await_lift_0;
     std::optional<__coro_in_async> __sub_0;
 
@@ -272,7 +272,7 @@ struct __coro_amain {
         S_DONE = 2,
     };
 
-    __coro_amain(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys)
+    __coro_amain(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -289,8 +289,8 @@ struct __coro_amain {
 // def gen_eq(xs: list[Mixed], ys: list[Mixed]) -> Iterator[bool]:  # generator
 struct __gen_gen_eq : public ::tpy::next_iter_mixin<__gen_gen_eq, bool> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::Union<Dog, double, int32_t>>& xs;
-    const std::vector<::tpy::Union<Dog, double, int32_t>>& ys;
+    std::vector<::tpy::Union<Dog, double, int32_t>>& xs;
+    std::vector<::tpy::Union<Dog, double, int32_t>>& ys;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -298,7 +298,7 @@ struct __gen_gen_eq : public ::tpy::next_iter_mixin<__gen_gen_eq, bool> {
         S_DONE = 2,
     };
 
-    __gen_gen_eq(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys)
+    __gen_gen_eq(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys)
         : __state(S_INITIAL),
           xs(xs),
           ys(ys) {}
@@ -320,7 +320,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -394,23 +394,23 @@ inline bool Mark::__eq__(const Mark& other) const {
 
 // def __init__(self, xs: list[Mixed], ys: list[Mixed]) -> None:
 //     self.flag = xs == ys  # constructor  # tpyc: ok
-inline Kennel::Kennel(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs, const std::vector<::tpy::Union<Dog, double, int32_t>>& ys) : flag((xs == ys)) {}
+inline Kennel::Kennel(std::vector<::tpy::Union<Dog, double, int32_t>>& xs, std::vector<::tpy::Union<Dog, double, int32_t>>& ys) : flag((xs == ys)) {}
 
 // def dict_eq(self, a: dict[str, Mixed], b: dict[str, Mixed]) -> bool:  # method
 //     return a == b  # tpyc: ok
-inline bool Kennel::dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& a, const ::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& b) const {
+inline bool Kennel::dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& a, ::tpy::ordered_map<std::string, ::tpy::Union<Dog, double, int32_t>>& b) {
     return (a == b);
 }
 
 // def pet_dict_eq(self, a: dict[str, Pet], b: dict[str, Pet]) -> bool:  # method
 //     return a == b  # tpyc: ok
-inline bool Kennel::pet_dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& a, const ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& b) const {
+inline bool Kennel::pet_dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& a, ::tpy::ordered_map<std::string, ::tpy::Union<Cat, Dog>>& b) {
     return (a == b);
 }
 
 // def __init__(self, pet: Pet) -> None:
 //     self.pet = pet  # tpyc: warning(/copies Pet into field/)
-inline Crate::Crate(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
+inline Crate::Crate(::tpy::Union<Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 using Labelled = ::tpy::Union<Mark, Tag>;
 using Mixed = ::tpy::Union<Dog, double, int32_t>;
 using Pet = ::tpy::Union<Cat, Dog>;

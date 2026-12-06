@@ -51,7 +51,7 @@ struct MyRange {
     explicit MyRange(int32_t start, int32_t limit);
 
     // def __iter__(self) -> Own[RangeIter]:
-    RangeIter __iter__() const;
+    RangeIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyRange";
 };
 
@@ -68,10 +68,10 @@ struct Summer {
 
     // def __init__(self, items: T) -> None:
     Summer() = default;
-    explicit Summer(::tpy::param_val_or_cref_t<T> items);
+    explicit Summer(::tpy::param_val_or_ref_t<T> items);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -113,14 +113,14 @@ inline MyRange::MyRange(int32_t start, int32_t limit)
 
 // def __iter__(self) -> Own[RangeIter]:
 //     return RangeIter(self.start, self.limit)
-inline RangeIter MyRange::__iter__() const {
+inline RangeIter MyRange::__iter__() {
     return RangeIter(this->start, this->limit);
 }
 
 // def __init__(self, items: T) -> None:
 //     self.items = items
 template<::tpystd::typing::Iterable<int32_t> T>
-inline Summer<T>::Summer(::tpy::param_val_or_cref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
+inline Summer<T>::Summer(::tpy::param_val_or_ref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
 
 // def total(self) -> int32:
 //     result: int32 = 0
@@ -128,7 +128,7 @@ inline Summer<T>::Summer(::tpy::param_val_or_cref_t<T> items) : items(::tpy::par
 //         result += x
 //     return result
 template<::tpystd::typing::Iterable<int32_t> T>
-inline int32_t Summer<T>::total() const {
+inline int32_t Summer<T>::total() {
     int32_t result = 0;
     auto& __src_0 = this->items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

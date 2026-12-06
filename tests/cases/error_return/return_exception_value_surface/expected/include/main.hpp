@@ -62,7 +62,7 @@ std::expected<int32_t, ParseError> parse_twice(std::string_view s);
 std::expected<int32_t, ParseError> parse_logged(std::string_view s);
 // @error_return(StopIteration)
 // def first_even(xs: list[int32]) -> int32:
-std::expected<int32_t, ::tpy::StopIteration> first_even(const std::vector<int32_t>& xs);
+std::expected<int32_t, ::tpy::StopIteration> first_even(std::vector<int32_t>& xs);
 // def count(n: int32) -> Iterator[int32]:
 __gen_count count(int32_t n);
 // def pairs(it: Iterator[int32]) -> Iterator[int32]:

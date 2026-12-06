@@ -161,7 +161,7 @@ __coro_async_fn async_fn() {
 //     s = 0  # tpyc: type(int64)
 //     s = w64(5000000000)
 //     return [s + x for x in xs]
-std::vector<int64_t> comp(const std::vector<int32_t>& xs) {
+std::vector<int64_t> comp(std::vector<int32_t>& xs) {
     int64_t s = 0;
     s = ::tpyapp::main::w64(static_cast<int64_t>(5000000000));
     return ({
@@ -435,7 +435,7 @@ void slice_bound(std::vector<int32_t>& xs) {
 //     for x in xs:
 //         s += x
 //     return s
-::tpy::BigInt accumulate(const std::vector<::tpy::BigInt>& xs) {
+::tpy::BigInt accumulate(std::vector<::tpy::BigInt>& xs) {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -557,7 +557,7 @@ void overload_trial() {
 //     p = big()
 //     print("sum", r, p + a)
 //     return p
-::tpy::BigInt uses(const std::vector<int32_t>& xs, int32_t a) {
+::tpy::BigInt uses(std::vector<int32_t>& xs, int32_t a) {
     int64_t k = 0;
     std::cout << "param" << " " << ::tpyapp::main::take64(k) << "\n" << ::tpy::check_signals;
     std::cout << std::format("fstring {}", k) << "\n" << ::tpy::check_signals;
@@ -847,7 +847,7 @@ void arm_try(bool fail) {
 //     for b in data:
 //         count += b
 //     print("first_accum", count)
-void first_accum(const std::vector<int8_t>& data) {
+void first_accum(std::vector<int8_t>& data) {
     int32_t count = static_cast<int32_t>(0);
     auto& __obj_0 = data;
     auto __beg_0 = __obj_0.begin();
@@ -881,7 +881,7 @@ void first_annotation() {
 //     v = f8()  # tpyc: type(int8)
 //     v = g8()
 //     print("first_unchanged", count, total, v)
-void first_unchanged(const std::vector<uint8_t>& data) {
+void first_unchanged(std::vector<uint8_t>& data) {
     int32_t count = 0;
     auto& __obj_0 = data;
     auto __beg_0 = __obj_0.begin();
@@ -962,7 +962,7 @@ __coro_first_async first_async() {
 //     print("first_comp", [x * v for v in xs])
 //     x = int8(3)
 //     print("first_comp", x)
-void first_comp(const std::vector<int8_t>& xs) {
+void first_comp(std::vector<int8_t>& xs) {
     int32_t x = 100;
     std::cout << "first_comp" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
@@ -1192,7 +1192,7 @@ void main() {
     b.first_method();
     std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int64_t>>(::tpyapp::main::gen())) << "\n" << ::tpy::check_signals;
     std::cout << "async" << " " << ::tpystd::asyncio::run<int64_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int64_t>>(::tpyapp::main::async_fn())) << "\n" << ::tpy::check_signals;
-    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp({1, 2})) << "\n" << ::tpy::check_signals;
+    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))) << "\n" << ::tpy::check_signals;
     int64_t c = ::tpyapp::main::closure();
     std::cout << "closure" << " " << c << "\n" << ::tpy::check_signals;
     ::tpyapp::main::cm_body();
@@ -1212,14 +1212,14 @@ void main() {
         __after_try_1:;
     }
     ::tpyapp::main::match_arm(0);
-    std::cout << "acc" << " " << ::tpyapp::main::accumulate({1, 2, ::tpy::BigInt::from_str("100000000000000000000")}) << "\n" << ::tpy::check_signals;
+    std::cout << "acc" << " " << ::tpyapp::main::accumulate(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, ::tpy::BigInt::from_str("100000000000000000000")})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::derived();
     ::tpyapp::main::unsigned_store(250);
     ::tpyapp::main::negative_seed();
     ::tpyapp::main::wide_literal();
     ::tpyapp::main::wide_literal_operand();
     ::tpyapp::main::overload_trial();
-    ::tpy::BigInt u = ::tpyapp::main::uses({10, 20}, 5);
+    ::tpy::BigInt u = ::tpyapp::main::uses(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}), 5);
     std::cout << "uses" << " " << u << "\n" << ::tpy::check_signals;
     ::tpyapp::main::declared_aug();
     ::tpyapp::main::float_literal(15, 7, static_cast<float>(1.5));
@@ -1236,14 +1236,14 @@ void main() {
     ::tpyapp::main::arm_match(2, 7);
     ::tpyapp::main::arm_try(false);
     ::tpyapp::main::arm_try(true);
-    ::tpyapp::main::first_accum({1, 2});
+    ::tpyapp::main::first_accum(::tpy::as_mut_lvalue(std::vector<int8_t>{1, 2}));
     ::tpyapp::main::first_annotation();
-    ::tpyapp::main::first_unchanged({200, 100});
+    ::tpyapp::main::first_unchanged(::tpy::as_mut_lvalue(std::vector<uint8_t>{200, 100}));
     ::tpyapp::main::first_float_explicit(2.5);
     std::cout << "first_gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::first_gen())) << "\n" << ::tpy::check_signals;
     int32_t va = ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::first_async()));
     std::cout << "first_async" << " " << va << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::first_comp({1, 2});
+    ::tpyapp::main::first_comp(::tpy::as_mut_lvalue(std::vector<int8_t>{1, 2}));
     ::tpyapp::main::first_closure();
     ::tpyapp::main::first_with();
     ::tpyapp::main::first_try();

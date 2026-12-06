@@ -24,13 +24,13 @@ void bump_all(std::vector<Counter>& cs) {
 //     for c in cs:
 //         t += c.value
 //     return t
-int64_t total(const std::vector<Counter>& cs) {
+int64_t total(std::vector<Counter>& cs) {
     int64_t t = 0;
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& c = *__beg_0;
+        auto&& c = *__beg_0;
         t = ::tpy::add_check<int64_t>(t, c.value);
     }
     return t;

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if o.inner.value is not None:
 //         return o.inner.value  # tpyc: ok
 //     return 0
-::tpy::BigInt get_value(const Outer& o) {
+::tpy::BigInt get_value(Outer& o) {
     if ((o.inner.value.has_value())) {
         return (*o.inner.value);
     }
@@ -19,7 +19,7 @@ namespace tpyapp::main {
 //     if o.inner.value:
 //         return o.inner.value  # tpyc: ok
 //     return 0
-::tpy::BigInt get_value_truthy(const Outer& o) {
+::tpy::BigInt get_value_truthy(Outer& o) {
     if (::tpy::truthy(o.inner.value)) {
         return (*o.inner.value);
     }
@@ -34,8 +34,8 @@ namespace tpyapp::main {
 //     print(get_value_truthy(o1))
 //     print(get_value_truthy(o2))
 void main() {
-    Outer o1 = Outer(Inner(42));
-    Outer o2 = Outer(Inner(std::nullopt));
+    Outer o1 = Outer(::tpy::as_mut_lvalue(Inner(42)));
+    Outer o2 = Outer(::tpy::as_mut_lvalue(Inner(std::nullopt)));
     std::cout << ::tpyapp::main::get_value(o1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::get_value(o2) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::get_value_truthy(o1) << "\n" << ::tpy::check_signals;

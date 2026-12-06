@@ -27,7 +27,7 @@ struct Base {
 
     // def __init__(self, b: bytearray, xs: list[int32]) -> None:
     Base() = default;
-    explicit Base(const ::tpy::ByteArray& b, const std::vector<int32_t>& xs);
+    explicit Base(::tpy::ByteArray& b, std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -59,7 +59,7 @@ struct Child : Base {
 
     // def __init__(self, b: bytearray, xs: list[int32]) -> None:
     Child() = default;
-    explicit Child(const ::tpy::ByteArray& b, const std::vector<int32_t>& xs);
+    explicit Child(::tpy::ByteArray& b, std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -99,7 +99,7 @@ inline std::ostream& operator<<(std::ostream& os, const Fixed& obj) {
 // def __init__(self, b: bytearray, xs: list[int32]) -> None:
 //     self.buf = b  # tpyc: warning(/copies bytearray into field/)
 //     self.xs = xs  # tpyc: warning(/copies list\[int32\] into field/)
-inline Base::Base(const ::tpy::ByteArray& b, const std::vector<int32_t>& xs)
+inline Base::Base(::tpy::ByteArray& b, std::vector<int32_t>& xs)
     : buf(b),
       xs(xs) {}
 
@@ -110,7 +110,7 @@ inline Label::Label(std::string_view s) : s(std::string(::tpy::__str__(s))) {}
 // def __init__(self, b: bytearray, xs: list[int32]) -> None:
 //     super().__init__(b, xs)  # tpyc: ok
 //     self.n = 1
-inline Child::Child(const ::tpy::ByteArray& b, const std::vector<int32_t>& xs)
+inline Child::Child(::tpy::ByteArray& b, std::vector<int32_t>& xs)
     : Base(b, xs),
       n(1) {}
 

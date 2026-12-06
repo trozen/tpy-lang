@@ -24,7 +24,7 @@ void body_local_then_head();
 // def body_local_unprovable(k: int32, end: int) -> None:
 void body_local_unprovable(int32_t k, const ::tpy::BigInt& end);
 // def body_local_over_list(xs: list[int32]) -> None:
-void body_local_over_list(const std::vector<int32_t>& xs);
+void body_local_over_list(std::vector<int32_t>& xs);
 // def gen(k: int32) -> Iterator[int32]:
 __gen_gen gen(int32_t k);
 // def main() -> None:

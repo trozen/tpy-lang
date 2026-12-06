@@ -38,10 +38,10 @@ struct Picker {
     Picker() = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
 
     // def first(self, xs: list[P]) -> P:
-    P& first(std::vector<P>& xs) const;
+    P& first(std::vector<P>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -60,7 +60,7 @@ inline P::P() : vals(std::vector<int32_t>{5}) {}
 //     n = self.first(xs)
 //     r = drop(xs)  # tpyc: warning(/copies/)
 //     return r + n.vals[0]
-inline int32_t Picker::run() const {
+inline int32_t Picker::run() {
     std::vector<P> xs = {P()};
     P& n = this->first(xs);
     std::vector<P> __tmp_1 = xs;
@@ -70,7 +70,7 @@ inline int32_t Picker::run() const {
 
 // def first(self, xs: list[P]) -> P:
 //     return xs[0]
-inline P& Picker::first(std::vector<P>& xs) const {
+inline P& Picker::first(std::vector<P>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 void __tpy_init();

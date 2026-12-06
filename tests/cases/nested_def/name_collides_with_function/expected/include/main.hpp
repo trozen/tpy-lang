@@ -13,7 +13,7 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def tally(xs: list[int32]) -> int32:
-int32_t tally(const std::vector<int32_t>& xs);
+int32_t tally(std::vector<int32_t>& xs);
 // def free_position() -> None:
 void free_position();
 // def closure_position() -> None:
@@ -61,10 +61,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -82,7 +82,7 @@ struct Counter {
     Counter();
 
     // def tally(self, xs: list[int32]) -> int32:
-    int32_t tally(std::vector<int32_t>& xs) const;
+    int32_t tally(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -94,12 +94,12 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -113,7 +113,7 @@ inline Counter::Counter() : n(3) {}
 //         return len(ys)
 //
 //     return tally(xs)
-inline int32_t Counter::tally(std::vector<int32_t>& xs) const {
+inline int32_t Counter::tally(std::vector<int32_t>& xs) {
     auto tally = [this](std::vector<int32_t>& ys) -> int32_t {
         ys.push_back(this->n);
         return ::tpy::__len__(ys);

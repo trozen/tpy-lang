@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         if items[i] < 0:
 //             return items[i]
 //     raise StopIteration
-std::expected<int32_t, StopIteration> first_negative(const std::vector<int32_t>& items) {
+std::expected<int32_t, StopIteration> first_negative(std::vector<int32_t>& items) {
     int32_t __stop_0 = ::tpy::__len__(items);
     for (int32_t i = 0; i < __stop_0; ++i) {
         if ((items[static_cast<std::size_t>(i)] < 0)) {
@@ -38,7 +38,7 @@ void main() {
     int32_t v;
     {
         {
-            auto __try_tmp_2 = ::tpyapp::main::first_negative({1, -2, 3});
+            auto __try_tmp_2 = ::tpyapp::main::first_negative(::tpy::as_mut_lvalue(std::vector<int32_t>{1, -2, 3}));
             if (!__try_tmp_2.has_value()) goto __except_1;
             v = ::tpy::unwrap_ref_move(*__try_tmp_2);
         }
@@ -55,7 +55,7 @@ void main() {
     int32_t v2;
     {
         {
-            auto __try_tmp_4 = ::tpyapp::main::first_negative({1, 2, 3});
+            auto __try_tmp_4 = ::tpyapp::main::first_negative(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
             if (!__try_tmp_4.has_value()) goto __except_3;
             v2 = ::tpy::unwrap_ref_move(*__try_tmp_4);
         }

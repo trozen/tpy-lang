@@ -17,7 +17,7 @@ template<::tpystd::typing::Iterable<std::string> T_items>
 std::string join_from(std::string_view sep, T_items&& items);
 // def list_from(items: Iterable[int32]) -> Own[list[int32]]:
 template<::tpystd::typing::Iterable<int32_t> T_items>
-std::vector<int32_t> list_from(const T_items& items);
+std::vector<int32_t> list_from(T_items&& items);
 // def main() -> None:
 void main();
 
@@ -36,7 +36,7 @@ std::string join_from(std::string_view sep, T_items&& items) {
 // def list_from(items: Iterable[int32]) -> Own[list[int32]]:
 //     return list(items)
 template<::tpystd::typing::Iterable<int32_t> T_items>
-std::vector<int32_t> list_from(const T_items& items) {
+std::vector<int32_t> list_from(T_items&& items) {
     return ::tpy::construct<std::vector<int32_t>>(items);
 }
 

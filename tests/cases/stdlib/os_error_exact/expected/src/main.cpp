@@ -66,7 +66,7 @@ void main() {
     {
         try {
             ::tpy::builtin_open(std::string_view("definitely_missing_tpy_xyz.txt"));
-        } catch (const ::tpy::FileNotFoundError& __exc_e) {
+        } catch (::tpy::FileNotFoundError& __exc_e) {
             std::cout << __exc_e << "\n" << ::tpy::check_signals;
             std::cout << ::tpy::print_bool((__exc_e.error_number == ::tpy_const_enoent)) << " " << __exc_e.strerror_text << " " << __exc_e.filename << "\n" << ::tpy::check_signals;
         }
@@ -74,14 +74,14 @@ void main() {
     {
         try {
             ::tpystd::os::stat("also_missing_tpy_xyz");
-        } catch (const ::tpy::FileNotFoundError& __exc_e_2) {
+        } catch (::tpy::FileNotFoundError& __exc_e_2) {
             std::cout << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::os::mkdir((::tpy::str_concat(base, "/d")));
-        } catch (const ::tpy::FileExistsError& __exc_e_3) {
+        } catch (::tpy::FileExistsError& __exc_e_3) {
             std::cout << __exc_e_3 << "\n" << ::tpy::check_signals;
             std::cout << ::tpy::print_bool((__exc_e_3.error_number == ::tpy_const_eexist)) << " " << __exc_e_3.filename << "\n" << ::tpy::check_signals;
         }
@@ -89,7 +89,7 @@ void main() {
     {
         try {
             ::tpy::stdlib::os::rename("missing_src_tpy_xyz", "missing_dst_tpy_xyz");
-        } catch (const ::tpy::FileNotFoundError& __exc_e_4) {
+        } catch (::tpy::FileNotFoundError& __exc_e_4) {
             std::cout << __exc_e_4 << "\n" << ::tpy::check_signals;
             std::cout << __exc_e_4.filename << " " << __exc_e_4.filename2 << "\n" << ::tpy::check_signals;
         }
@@ -97,7 +97,7 @@ void main() {
     {
         try {
             ::tpystd::os::close(999999);
-        } catch (const ::tpy::OSError& __exc_e_5) {
+        } catch (::tpy::OSError& __exc_e_5) {
             std::cout << __exc_e_5 << "\n" << ::tpy::check_signals;
             std::cout << ::tpy::print_bool((__exc_e_5.error_number == ::tpy_const_ebadf)) << " " << ::tpy::print_bool((!(::tpy::truthy(__exc_e_5.filename)))) << "\n" << ::tpy::check_signals;
         }

@@ -33,14 +33,14 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     // def mk(self, x: T) -> Callable[[], None]:
-    std::function<void()> mk(::tpy::param_val_or_cref_t<T> x) const;
+    std::function<void()> mk(::tpy::param_val_or_ref_t<T> x);
 
     // def mk2[U](self, y: U) -> Callable[[], None]:
     template<typename U>
-    std::function<void()> mk2(::tpy::param_val_or_cref_t<U> y) const;
+    std::function<void()> mk2(::tpy::param_val_or_ref_t<U> y);
     static constexpr std::string_view __tpy_class_name__ = "part_method.Box";
 };
 
@@ -54,7 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def mk(self, x: T) -> Callable[[], None]:
 //     def g() -> None:  # tpyc: ok
@@ -63,8 +63,8 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(
 //         print("meth.T", x)
 //     return g
 template<typename T>
-inline std::function<void()> Box<T>::mk(::tpy::param_val_or_cref_t<T> x) const {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() {
+inline std::function<void()> Box<T>::mk(::tpy::param_val_or_ref_t<T> x) {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "meth.T" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };
@@ -77,8 +77,8 @@ inline std::function<void()> Box<T>::mk(::tpy::param_val_or_cref_t<T> x) const {
 //     return g
 template<typename T>
 template<typename U>
-inline std::function<void()> Box<T>::mk2(::tpy::param_val_or_cref_t<U> y) const {
-    auto g = [__cap_y = ::tpy::capture_slot<::tpy::storage_t<U>, decltype(y)>(::tpy::param_pass_last<U>(y))]() {
+inline std::function<void()> Box<T>::mk2(::tpy::param_val_or_ref_t<U> y) {
+    auto g = [__cap_y = ::tpy::capture_slot<::tpy::storage_t<U>, decltype(y)>(::tpy::param_pass_last<U>(y))]() mutable {
         auto& y = __cap_y.v;
         std::cout << "meth.U" << " " << ::tpy::ValuePrinter(y) << "\n" << ::tpy::check_signals;
     };
@@ -91,7 +91,7 @@ inline std::function<void()> Box<T>::mk2(::tpy::param_val_or_cref_t<U> y) const 
 //     return g
 template<typename T, typename U>
 std::function<void()> two(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<U> y) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x)), __cap_y = ::tpy::capture_slot<::tpy::storage_t<U>, decltype(y)>(::tpy::param_pass_last<U>(y))]() {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x)), __cap_y = ::tpy::capture_slot<::tpy::storage_t<U>, decltype(y)>(::tpy::param_pass_last<U>(y))]() mutable {
         auto& x = __cap_x.v;
         auto& y = __cap_y.v;
         std::cout << "two" << " " << ::tpy::ValuePrinter(x) << " " << ::tpy::ValuePrinter(y) << "\n" << ::tpy::check_signals;
@@ -106,7 +106,7 @@ std::function<void()> two(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_re
 template<::tpy::ValueType T>
 std::function<void()> rebound(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
     ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable {
         auto& x = __cap_x.v;
         std::cout << "rebound" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
     };

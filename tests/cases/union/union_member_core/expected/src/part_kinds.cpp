@@ -29,19 +29,19 @@ Leaf leaf_twin(int32_t n) {
 //     for c in t:
 //         total += count(c)
 //     return total
-int32_t count(const Tree& t) {
+int32_t count(Tree& t) {
     if (std::holds_alternative<Leaf>(t.value)) {
-        const auto& __t = std::get<Leaf>(t.value);
+        auto& __t = std::get<Leaf>(t.value);
         return __t.v;
     }
-    const auto& __t = std::get<std::vector<Tree>>(t.value);
+    auto& __t = std::get<std::vector<Tree>>(t.value);
     int32_t total = 0;
     auto& __src_0 = __t;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& c = ::tpy::unwrap_ref(*__r_1);
+        auto&& c = ::tpy::unwrap_ref(*__r_1);
         total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_kinds::count(c));
     }
     return total;
@@ -53,7 +53,7 @@ int32_t count(const Tree& t) {
 //     return 0
 int32_t v2_len(V2& x) {
     if (std::holds_alternative<std::string>(x.value)) {
-        const auto& __x = std::get<std::string>(x.value);
+        auto& __x = std::get<std::string>(x.value);
         return ::tpy::__len__(__x);
     }
     return 0;
@@ -172,7 +172,7 @@ Branch<std::optional<int32_t>> wrap_opt() {
 //     print("wrapper", acc.n, v2_narrowed(5))
 void main() {
     Leaf lf = Leaf(5);
-    std::cout << "rec" << " " << ::tpyapp::part_kinds::count(::tpyapp::part_kinds::leaf_tree(3)) << " " << ::tpyapp::part_kinds::leaf_twin(4).v << " " << ::tpyapp::part_kinds::count(Tree(std::move(lf))) << "\n" << ::tpy::check_signals;
+    std::cout << "rec" << " " << ::tpyapp::part_kinds::count(::tpy::as_mut_lvalue(Tree(::tpyapp::part_kinds::leaf_tree(3)))) << " " << ::tpyapp::part_kinds::leaf_twin(4).v << " " << ::tpyapp::part_kinds::count(::tpy::as_mut_lvalue(Tree(std::move(lf)))) << "\n" << ::tpy::check_signals;
     A a = A(3);
     std::cout << "proto" << " " << ::tpyapp::part_kinds::proto_union(a) << " " << ::tpyapp::part_kinds::proto_twin(a) << "\n" << ::tpy::check_signals;
     std::cout << "ro" << " " << ::tpyapp::part_kinds::ro_union(::tpy::Union<const A*, const int32_t*>{&(a)}) << " " << ::tpyapp::part_kinds::ro_twin(a) << "\n" << ::tpy::check_signals;
@@ -188,8 +188,8 @@ void main() {
     std::cout << "opt-field" << " " << ::tpy::print_bool((!std::holds_alternative<std::monostate>(s.u))) << "\n" << ::tpy::check_signals;
     Acc acc = Acc(10);
     ::tpy::String w = (::tpy::str_concat("a", "b"));
-    acc.__iadd__(V2(static_cast<std::string>("hi")));
-    acc.__iadd__(V2(static_cast<std::string>(w)));
+    acc.__iadd__(::tpy::as_mut_lvalue(V2(static_cast<std::string>("hi"))));
+    acc.__iadd__(::tpy::as_mut_lvalue(V2(static_cast<std::string>(w))));
     std::cout << "wrapper" << " " << acc.n << " " << ::tpyapp::part_kinds::v2_narrowed(::tpy::Union<int32_t, std::string>(5)) << "\n" << ::tpy::check_signals;
 }
 

@@ -10,9 +10,9 @@ namespace tpyapp::main {
 //         print(a.x)
 //     else:
 //         print("None")
-void consume(const std::tuple<const T*, const T*>& p) {
-    const T* a = std::get<0>(p);
-    const T* b = std::get<1>(p);
+void consume(const std::tuple<T*, T*>& p) {
+    T* a = std::get<0>(p);
+    T* b = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {
@@ -55,9 +55,9 @@ void main() {
     T t1 = T(1);
     T t2 = T(2);
     std::vector<std::tuple<std::optional<T>, std::optional<T>>> items = ::tpy::make_vector<std::tuple<std::optional<T>, std::optional<T>>>(std::tuple<std::optional<T>, std::optional<T>>{t1, std::move(t2)}, std::tuple<std::optional<T>, std::optional<T>>{t1, std::nullopt}, std::tuple<std::optional<T>, std::optional<T>>{std::nullopt, std::nullopt});
-    ::tpyapp::main::consume([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(items, 0)));
-    ::tpyapp::main::consume([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(items, 1)));
-    ::tpyapp::main::consume([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(items, 2)));
+    ::tpyapp::main::consume([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(items, 0)));
+    ::tpyapp::main::consume([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(items, 1)));
+    ::tpyapp::main::consume([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(items, 2)));
     auto&& __tup_1 = ::tpy::__getitem__(items, 0);
     T* a = ::tpy::optional_to_ptr(std::get<0>(__tup_1));
     T* b = ::tpy::optional_to_ptr(std::get<1>(__tup_1));
@@ -69,10 +69,10 @@ void main() {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& it = *__beg_0;
-        ::tpyapp::main::consume(std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(it)), ::tpy::optional_to_ptr(std::get<1>(it))});
+        ::tpyapp::main::consume(std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(it)), ::tpy::optional_to_ptr(std::get<1>(it))});
     }
     auto&& snap = ::tpy::__getitem__(items, 0);
-    ::tpyapp::main::consume(std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(snap)), ::tpy::optional_to_ptr(std::get<1>(snap))});
+    ::tpyapp::main::consume(std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(snap)), ::tpy::optional_to_ptr(std::get<1>(snap))});
     auto& __obj_1 = items;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();

@@ -11,10 +11,10 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(items: Sized) -> None:
 template<::tpystd::typing::Sized T_items>
-void describe(const T_items& items);
+void describe(T_items&& items);
 // def check_not(items: Sized) -> None:
 template<::tpystd::typing::Sized T_items>
-void check_not(const T_items& items);
+void check_not(T_items&& items);
 // def main() -> None:
 void main();
 
@@ -24,7 +24,7 @@ void main();
 //     else:
 //         print("not sized")
 template<::tpystd::typing::Sized T_items>
-void describe(const T_items& items) {
+void describe(T_items&& items) {
     if constexpr (::tpystd::typing::Sized<std::remove_cvref_t<T_items>>) {
         std::cout << "sized:" << " " << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
     } else {
@@ -37,7 +37,7 @@ void describe(const T_items& items) {
 //     else:
 //         print("sized:", len(items))
 template<::tpystd::typing::Sized T_items>
-void check_not(const T_items& items) {
+void check_not(T_items&& items) {
     if constexpr ((!(::tpystd::typing::Sized<std::remove_cvref_t<T_items>>))) {
         std::cout << "not sized" << "\n" << ::tpy::check_signals;
     } else {

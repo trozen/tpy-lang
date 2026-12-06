@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     a.bump()          # void, statement position
 //     a.add_from(b)     # record name as method arg
 //     return a.diff(b)
-int32_t combine(Counter& a, const Counter& b) {
+int32_t combine(Counter& a, Counter& b) {
     a.bump();
     a.add_from(b);
     return a.diff(b);

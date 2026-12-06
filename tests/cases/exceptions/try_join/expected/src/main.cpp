@@ -180,7 +180,7 @@ void loop_in_body(bool c) {
             if ((k == 1)) {
                 throw ::tpy::ValueError("v");
             }
-        } catch (const ::tpy::ValueError& __exc_x) {
+        } catch (::tpy::ValueError& __exc_x) {
             std::cout << "as_over_arm_name caught" << " " << __exc_x << "\n" << ::tpy::check_signals;
             return ::tpy::BigInt(-1);
             goto __after_else_4;
@@ -365,7 +365,7 @@ void __tpy_init() {
     {
         try {
             ::tpyapp::main::boom();
-        } catch (const ::tpy::ValueError& __exc_mod_e) {
+        } catch (::tpy::ValueError& __exc_mod_e) {
             std::cout << "module capture in" << " " << __exc_mod_e << "\n" << ::tpy::check_signals;
         }
     }

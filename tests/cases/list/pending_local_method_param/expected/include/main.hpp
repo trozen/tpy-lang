@@ -24,22 +24,22 @@ struct Sink {
     Sink() = default;
 
     // def take(self, xs: list[int32]) -> None:
-    void take(std::vector<int32_t>& xs) const;
+    void take(std::vector<int32_t>& xs);
 
     // def widen(self, xs: list[int64]) -> None:
-    void widen(std::vector<int64_t>& xs) const;
+    void widen(std::vector<int64_t>& xs);
 
     // def first(self, xs: Span[int32]) -> int32:
-    int32_t first(std::span<int32_t> xs) const;
+    int32_t first(std::span<int32_t> xs);
 
     // def add(self, d: dict[str, int32]) -> None:
-    void add(::tpy::ordered_map<std::string, int32_t>& d) const;
+    void add(::tpy::ordered_map<std::string, int32_t>& d);
 
     // def grow(self, s: set[int32]) -> None:
-    void grow(::tpy::ordered_set<int32_t>& s) const;
+    void grow(::tpy::ordered_set<int32_t>& s);
 
     // def greet(self, name: str) -> str:
-    std::string greet(std::string_view name) const;
+    std::string greet(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -51,37 +51,37 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 
 // def take(self, xs: list[int32]) -> None:
 //     xs.append(99)
-inline void Sink::take(std::vector<int32_t>& xs) const {
+inline void Sink::take(std::vector<int32_t>& xs) {
     xs.push_back(99);
 }
 
 // def widen(self, xs: list[int64]) -> None:
 //     xs.append(1000)
-inline void Sink::widen(std::vector<int64_t>& xs) const {
+inline void Sink::widen(std::vector<int64_t>& xs) {
     xs.push_back(1000);
 }
 
 // def first(self, xs: Span[int32]) -> int32:
 //     return xs[0]
-inline int32_t Sink::first(std::span<int32_t> xs) const {
+inline int32_t Sink::first(std::span<int32_t> xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
 // def add(self, d: dict[str, int32]) -> None:
 //     d["z"] = 100
-inline void Sink::add(::tpy::ordered_map<std::string, int32_t>& d) const {
+inline void Sink::add(::tpy::ordered_map<std::string, int32_t>& d) {
     ::tpy::__setitem__(d, "z", 100);
 }
 
 // def grow(self, s: set[int32]) -> None:
 //     s.add(50)
-inline void Sink::grow(::tpy::ordered_set<int32_t>& s) const {
+inline void Sink::grow(::tpy::ordered_set<int32_t>& s) {
     s.insert(50);
 }
 
 // def greet(self, name: str) -> str:
 //     return name + "!"
-inline std::string Sink::greet(std::string_view name) const {
+inline std::string Sink::greet(std::string_view name) {
     return (::tpy::str_concat(name, "!"));
 }
 void __tpy_init();

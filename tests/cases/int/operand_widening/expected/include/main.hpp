@@ -29,7 +29,7 @@ __gen_gen gen(int64_t a, int32_t b, int32_t e);
 // async def async_fn(a: int64, b: int32) -> int64:
 __coro_async_fn async_fn(int64_t a, int32_t b);
 // def comp(a: int64, bs: list[int32]) -> Own[list[int64]]:
-std::vector<int64_t> comp(int64_t a, const std::vector<int32_t>& bs);
+std::vector<int64_t> comp(int64_t a, std::vector<int32_t>& bs);
 // def closure(a: int64, b: int32) -> int64:
 int64_t closure(int64_t a, int32_t b);
 // def cm_body(a: int64, b: int32) -> int64:
@@ -69,7 +69,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -163,7 +163,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor: int64 // int32

@@ -21,7 +21,7 @@ void global_alias() {
 
 
 // def gen_field_write(src: Src) -> Iterator[int32]:
-__gen_gen_field_write gen_field_write(const Src& src) {
+__gen_gen_field_write gen_field_write(Src& src) {
     return __gen_gen_field_write(src);
 }
 
@@ -50,7 +50,7 @@ __gen_gen_field_write gen_field_write(const Src& src) {
 
 
 // async def async_field_write(src: Src) -> int32:
-__coro_async_field_write async_field_write(const Src& src) {
+__coro_async_field_write async_field_write(Src& src) {
     return __coro_async_field_write(src);
 }
 
@@ -86,7 +86,7 @@ void nested_narrowed(std::vector<int32_t>* o) {
 void main() {
     ::tpyapp::main::global_alias();
     Holder().narrowed(&::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
-    (void)(CtorWriter(Src()));
+    (void)(CtorWriter(::tpy::as_mut_lvalue(Src())));
     ::tpyapp::main::nested_narrowed(&::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
     {
         Src __tmp_1 = Src();

@@ -7,7 +7,7 @@ namespace tpyapp::part_inverse {
 
 
 // def walk(xs: list[int32]) -> Iterator[int32]:
-__gen_walk walk(const std::vector<int32_t>& xs) {
+__gen_walk walk(std::vector<int32_t>& xs) {
     return __gen_walk(xs);
 }
 
@@ -21,7 +21,7 @@ std::vector<int32_t> keep(std::vector<int32_t>&& xs) {
 
 // def count(*vals: int32) -> int32:
 //     return len(vals)
-int32_t count(::tpy::varargs<const int32_t> vals) {
+int32_t count(::tpy::varargs<int32_t> vals) {
     return ::tpy::__len__(vals);
 }
 
@@ -32,7 +32,7 @@ int32_t count(::tpy::varargs<const int32_t> vals) {
 //     zs = keep(b.xs)  # tpyc: warning(/copies/)
 //     zs.append(9)
 //     print("own copy", zs)
-void own_copy(const ::tpyapp::fixtures::Bag& b) {
+void own_copy(::tpyapp::fixtures::Bag& b) {
     std::vector<int32_t> __tmp_1 = b.xs;
     std::vector<int32_t> zs = ::tpyapp::part_inverse::keep(std::move(__tmp_1));
     zs.push_back(9);
@@ -54,9 +54,9 @@ void main() {
     std::cout << "frame kept" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(g)) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> __tmp_2 = (((::tpy::__len__(::tpyapp::fixtures::mk()) > 1)) ? (::tpyapp::fixtures::mk()) : (std::vector<int32_t>{7}));
     std::cout << "frame ternary" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_inverse::walk(__tmp_2))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_inverse::own_copy(::tpyapp::fixtures::Bag({5, 6}));
-    std::array<const int32_t, 3> __tmp_3{1, 2, ::tpy::__len__(::tpyapp::fixtures::mk())};
-    std::cout << "varargs" << " " << ::tpyapp::part_inverse::count(::tpy::varargs<const int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_inverse::own_copy(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}))));
+    std::array<int32_t, 3> __tmp_3{1, 2, ::tpy::__len__(::tpyapp::fixtures::mk())};
+    std::cout << "varargs" << " " << ::tpyapp::part_inverse::count(::tpy::varargs<int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import Bag, mk

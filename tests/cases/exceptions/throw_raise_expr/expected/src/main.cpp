@@ -22,7 +22,7 @@ void test_raise_variable() {
         try {
             AppError e = AppError(10);
             e.__raise__();
-        } catch (const AppError& __exc_caught) {
+        } catch (AppError& __exc_caught) {
             std::cout << __exc_caught.code << "\n" << ::tpy::check_signals;
         }
     }
@@ -44,7 +44,7 @@ void test_raise_reassigned() {
             AppError* e = &__slot_1;
             e = &*(__slot_2 = AppError(2));
             (*e).__raise__();
-        } catch (const AppError& __exc_caught) {
+        } catch (AppError& __exc_caught) {
             std::cout << __exc_caught.code << "\n" << ::tpy::check_signals;
         }
     }
@@ -62,7 +62,7 @@ void test_raise_different_types() {
         try {
             OtherError e = OtherError("first");
             e.__raise__();
-        } catch (const OtherError& __exc_caught) {
+        } catch (OtherError& __exc_caught) {
             std::cout << __exc_caught.tag << "\n" << ::tpy::check_signals;
         }
     }
@@ -78,7 +78,7 @@ void test_raise_function_result() {
     {
         try {
             ::tpyapp::main::make_error(7).__raise__();
-        } catch (const AppError& __exc_caught) {
+        } catch (AppError& __exc_caught) {
             std::cout << __exc_caught.code << "\n" << ::tpy::check_signals;
         }
     }

@@ -43,6 +43,7 @@ class Cell:
         def tail() -> int32:
             return self.value
         print(tail())
+    @readonly
     def peek(self) -> int32:
         def get() -> int32:
             return self.value
@@ -52,6 +53,7 @@ class Cell:
             self.value += 1
             return self.value
         return bump()
+    @readonly
     def snapshot_receiver(self) -> Callable[[], int32]:
         return lambda: self.value
 def scalars(x: int32, flag: bool) -> int32:
@@ -177,7 +179,8 @@ def test_float_and_int64_captures_are_scalar_bindings(functions: dict[str, th.TH
                and f.source_kind is th.THIRCaptureSourceKind.PARAMETER for f in facts.values())
 
 
-@pytest.mark.parametrize("name,readonly", [("record_read", True), ("record_write", False),
+# A parameter the closure only reads is not readonly unless declared.
+@pytest.mark.parametrize("name,readonly", [("record_read", False), ("record_write", False),
                                            ("explicit_readonly", True)])
 def test_record_capture_access(functions: dict[str, th.THIRFunction], name: str, readonly: bool) -> None:
     fact, = closures(functions[name])[0].captures

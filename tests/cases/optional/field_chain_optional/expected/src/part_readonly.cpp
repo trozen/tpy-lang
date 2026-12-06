@@ -38,9 +38,9 @@ int32_t ro_leaf(const ::tpyapp::fixtures::Holder& h) {
 //         q = h.o.q  # tpyc: ok
 //         if q is not None:
 //             print("peek", q.v)
-void peek(const ::tpyapp::fixtures::Holder& h) {
+void peek(::tpyapp::fixtures::Holder& h) {
     if ((h.o.has_value())) {
-        const ::tpyapp::fixtures::Inner* q = ::tpy::optional_to_ptr((*h.o).q);
+        ::tpyapp::fixtures::Inner* q = ::tpy::optional_to_ptr((*h.o).q);
         if ((q != nullptr)) {
             std::cout << "peek" << " " << q->v << "\n" << ::tpy::check_signals;
         }

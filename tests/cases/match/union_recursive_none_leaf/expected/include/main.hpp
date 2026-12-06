@@ -12,13 +12,13 @@ template<typename T> struct Tree;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def branch_count(t: Tree[None]) -> int32:
-int32_t branch_count(const Tree<std::monostate>& t);
+int32_t branch_count(Tree<std::monostate>& t);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;

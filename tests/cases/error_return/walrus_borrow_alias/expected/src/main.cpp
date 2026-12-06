@@ -86,7 +86,7 @@ void in_if(H& h) {
 // def readonly_walrus(h: H) -> None:
 //     if len(r := h.rview()) > 0:
 //         print(r[0])
-void readonly_walrus(const H& h) {
+void readonly_walrus(H& h) {
     const std::vector<int32_t>* r = nullptr;
     if ((::tpy::__len__((r = &(h.rview()), *r)) > 0)) {
         std::cout << ::tpy::__getitem__((*r), 0) << "\n" << ::tpy::check_signals;

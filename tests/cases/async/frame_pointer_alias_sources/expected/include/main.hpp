@@ -25,7 +25,7 @@ struct __coro_Steps___anext__;
 // async def enter_each(gates: list[Gate]) -> int32:
 __coro_enter_each enter_each(std::vector<Gate>& gates);
 // async def iterate_each(sources: list[Source]) -> int32:
-__coro_iterate_each iterate_each(const std::vector<Source>& sources);
+__coro_iterate_each iterate_each(std::vector<Source>& sources);
 // async def main_coro() -> None:
 __coro_main_coro main_coro();
 // def main() -> None:
@@ -41,7 +41,7 @@ struct Gate {
 
     __coro_Gate___aenter__ __aenter__();
 
-    __coro_Gate___aexit__ __aexit__(std::monostate a, std::monostate b, std::monostate c) const;
+    __coro_Gate___aexit__ __aexit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -86,7 +86,7 @@ struct Source {
     Source& operator=(Source&&) = default;
 
     // def __aiter__(self) -> Own[Steps]:
-    Steps __aiter__() const;
+    Steps __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -127,7 +127,7 @@ inline __coro_Gate___aenter__ Gate::__aenter__() {
 struct __coro_Gate___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
     std::monostate a;
     std::monostate b;
     std::monostate c;
@@ -137,7 +137,7 @@ struct __coro_Gate___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_Gate___aexit__(const Gate& __self, std::monostate a_, std::monostate b_, std::monostate c_)
+    __coro_Gate___aexit__(Gate& __self, std::monostate a_, std::monostate b_, std::monostate c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -153,7 +153,7 @@ struct __coro_Gate___aexit__ {
     }
 };
 
-inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate a, std::monostate b, std::monostate c) {
     return __coro_Gate___aexit__(*this, a, b, c);
 }
 
@@ -229,7 +229,7 @@ struct __coro_enter_each {
 struct __coro_iterate_each {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<Source>& sources;
+    std::vector<Source>& sources;
     int32_t total;
     int32_t x;
     using __for_src_0_t = decltype((sources));
@@ -249,7 +249,7 @@ struct __coro_iterate_each {
         S_DONE = 6,
     };
 
-    __coro_iterate_each(const std::vector<Source>& sources)
+    __coro_iterate_each(std::vector<Source>& sources)
         : __state(S_INITIAL),
           __cancel_pending(false),
           sources(sources) {}
@@ -316,7 +316,7 @@ inline Source::Source(int32_t limit) : limit(limit) {}
 
 // def __aiter__(self) -> Own[Steps]:
 //     return Steps(self.limit)
-inline Steps Source::__aiter__() const {
+inline Steps Source::__aiter__() {
     return Steps(this->limit);
 }
 void __tpy_init();

@@ -34,7 +34,7 @@ struct Labels {
 
     // def __init__(self, first: T) -> None:
     Labels() = default;
-    explicit Labels(::tpy::param_val_or_cref_t<T> first);
+    explicit Labels(::tpy::param_val_or_ref_t<T> first);
 
     __gen_Labels_gen_it<T> gen_it(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Labels";
@@ -161,7 +161,7 @@ inline __gen_Labels_gen_it<T> Labels<T>::gen_it(::tpy::param_val_or_ref_t<T> v) 
 // def __init__(self, first: T) -> None:
 //     self.first = first
 template<typename T>
-inline Labels<T>::Labels(::tpy::param_val_or_cref_t<T> first) : first(::tpy::param_consume<T>(first)) {}
+inline Labels<T>::Labels(::tpy::param_val_or_ref_t<T> first) : first(::tpy::param_consume<T>(first)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -64,10 +64,10 @@ void positions();
 // def keys() -> None:
 void keys();
 // def receivers(*args: int32) -> None:
-void receivers(::tpy::varargs<const int32_t> args);
+void receivers(::tpy::varargs<int32_t> args);
 // def proven(st: str, bs: bytes, ba: bytearray, arr: Array[int32, 3],
 //            sv: StrView, sg: String, bv: BytesView, *args: int32) -> None:
-void proven(std::string_view st, ::tpy::BytesView bs, ::tpy::ByteArray& ba, std::array<int32_t, 3>& arr, std::string_view sv, const ::tpy::String& sg, ::tpy::BytesView bv, ::tpy::varargs<const int32_t> args);
+void proven(std::string_view st, ::tpy::BytesView bs, ::tpy::ByteArray& ba, std::array<int32_t, 3>& arr, std::string_view sv, const ::tpy::String& sg, ::tpy::BytesView bv, ::tpy::varargs<int32_t> args);
 // def bump(p: P) -> None:
 void bump(P& p);
 // def bump_proven(ps: list[P]) -> None:
@@ -79,7 +79,7 @@ void proven_mutation();
 // def first_ro(xs: readonly[list[P]], d: readonly[dict[str, list[int32]]]) -> int32:
 int32_t first_ro(const std::vector<P>& xs, const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
 // def opt_reads(xs: list[int32] | None, d: dict[str, int32] | None) -> int32:
-int32_t opt_reads(const std::vector<int32_t>* xs, const ::tpy::ordered_map<std::string, int32_t>* d);
+int32_t opt_reads(std::vector<int32_t>* xs, ::tpy::ordered_map<std::string, int32_t>* d);
 // def generic_store[T](xs: list[T], v: T) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> generic_store(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
@@ -98,7 +98,7 @@ void nested(bool flag);
 // def pending() -> None:
 void pending();
 // def record_keys(flag: bool, a: Named, b: Named) -> None:
-void record_keys(bool flag, const Named& a, const Named& b);
+void record_keys(bool flag, Named& a, Named& b);
 // def explicit_calls() -> None:
 void explicit_calls();
 // def union_store() -> None:

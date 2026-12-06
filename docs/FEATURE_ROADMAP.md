@@ -1576,18 +1576,17 @@ methods, it is readonly.
 Also improves None-safety narrowing (more methods known readonly = fewer false
 invalidations).
 
-**Current state**: Done. `tpyc/sema/mutation_propagation.py::infer_method_const`
-runs in Phase 2 (call-graph fixpoint) and back-propagates const inference: any
-method with `self_mutated=False` (Phase 1 + Phase 2 facts) gets `emits_const=True`:
-the C++ member is `const`, and nothing else reads it -- receiver enforcement,
-protocol conformance and overload selection read the declaration
-(`declared_readonly`), so the inferred const is an optimization only, the
-same in one module and across several. Excluded: staticmethods, consuming methods
-(`Own[Self]` receiver), explicit `@readonly` (already set), `auto_readonly` mutable
-clones, constructors / in-place operators (`_NEVER_INFER_CONST`), and methods
-that return a borrow from self's mutable storage (would silently change `T&`
-to `const T&` and override the user's declared return type -- inherently-const
-view returns are still inferred).
+**Current state**: Withdrawn as a C++ spelling (2026-12-03): the C++ `const`
+of a member follows the declaration only (`@readonly`, `@pure`, an implicitly
+readonly dunder, a `ValueType`'s member). `tpyc/sema/mutation_propagation.py::infer_method_const`
+still runs in Phase 2 (call-graph fixpoint), but it sets the write fact
+`receiver_unwritten` that sema's effect questions read (borrow checks,
+copy-vs-borrow, narrowing); receiver enforcement, protocol conformance and
+overload selection read the declaration (`declared_readonly`). Excluded from
+the write fact: staticmethods, consuming methods (`Own[Self]` receiver),
+`auto_readonly` mutable clones, property accessors, constructors / in-place
+operators (`_NEVER_INFER_CONST`), and methods that return a borrow from self's
+mutable storage.
 
 **Dependencies**: `@readonly` system (done). Effect framework would generalize this.
 

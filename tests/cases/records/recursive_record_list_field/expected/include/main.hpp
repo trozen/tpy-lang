@@ -12,7 +12,7 @@ struct Node;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def add(parent: Node, child: Node) -> None:
-void add(Node& parent, const Node& child);
+void add(Node& parent, Node& child);
 // def main() -> None:
 void main();
 

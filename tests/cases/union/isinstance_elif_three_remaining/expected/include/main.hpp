@@ -14,7 +14,7 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(v: A | B | C) -> int:
-::tpy::BigInt pick(::tpy::Union<const A*, const B*, const C*> v);
+::tpy::BigInt pick(::tpy::Union<A*, B*, C*> v);
 // def main() -> None:
 void main();
 

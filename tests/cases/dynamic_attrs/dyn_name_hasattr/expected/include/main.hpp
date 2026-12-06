@@ -12,7 +12,7 @@ struct Headers;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def has(h: Headers, name: str) -> bool:
-bool has(const Headers& h, std::string_view name);
+bool has(Headers& h, std::string_view name);
 // def main() -> None:
 void main();
 
@@ -22,7 +22,7 @@ struct Headers {
     Headers() = default;
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Headers";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Headers& obj) {
 //     if name == "host":
 //         return "example.com"
 //     raise AttributeError(name)
-inline std::string Headers::__getattr__(std::string_view name) const {
+inline std::string Headers::__getattr__(std::string_view name) {
     if ((name == "host")) {
         return "example.com";
     }

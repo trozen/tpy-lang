@@ -16,21 +16,26 @@ from dataclasses import dataclass
 
 from ..diagnostics import Scope
 from ..parse import TpyFunction
-from ..typesys import (PendingViewType, TpyType, unwrap_readonly,
+from ..typesys import (PendingViewType, TpyType, holds_reference_object,
+                       param_takes_ownership, unwrap_readonly,
                        unwrap_ref_type)
 from .context import SemanticContext, binding_loop_line
 
 
 def nonvalue_params(func: object) -> dict[str, TpyType]:
-    """The parameters of `func` a rebinding is refused for -- each of a
-    non-value type, at that type -- or none when `func` is no function."""
+    """The parameters of `func` a rebinding is refused for -- each holding
+    a reference object (`holds_reference_object`) it borrows, at its type
+    -- or none when `func` is no function. One that takes its argument by
+    ownership transfer (`param_takes_ownership`: `Own[T]`, a tuple with an
+    owned element) is the body's own value, so a rebind replaces nothing
+    the caller sees, as for a local."""
     if not isinstance(func, TpyFunction):
         return {}
     out: dict[str, TpyType] = {}
     for pname, ptype in func.params:
-        bare = unwrap_readonly(unwrap_ref_type(ptype))
-        if not bare.is_value_type():
-            out[pname] = bare
+        if (holds_reference_object(ptype)
+                and not param_takes_ownership(ptype)):
+            out[pname] = unwrap_readonly(unwrap_ref_type(ptype))
     return out
 
 

@@ -40,7 +40,7 @@ struct PointList {
 
     // def __init__(self, pts: list[Point]) -> None:
     PointList() = default;
-    explicit PointList(const std::vector<Point>& pts);
+    explicit PointList(std::vector<Point>& pts);
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -76,7 +76,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, pts: list[Point]) -> None:
 //     self.data = pts
-inline PointList::PointList(const std::vector<Point>& pts) : data(pts) {}
+inline PointList::PointList(std::vector<Point>& pts) : data(pts) {}
 
 // def __len__(self) -> int32:
 //     return len(self.data)

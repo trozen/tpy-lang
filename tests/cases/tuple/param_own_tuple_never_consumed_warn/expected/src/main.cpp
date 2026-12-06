@@ -29,7 +29,7 @@ int32_t read_owned(std::tuple<A, A>&& p) {
 
 // def read_borrow(p: tuple[A, A]) -> int32:  # tpyc: ok
 //     return p[0].n + p[1].n
-int32_t read_borrow(const std::tuple<const A*, const A*>& p) {
+int32_t read_borrow(const std::tuple<A*, A*>& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p)->n, std::get<1>(p)->n));
 }
 
@@ -70,7 +70,7 @@ void drop_on_branch(std::tuple<A, A>&& p, bool c, std::vector<A>& into) {
 // # param nothing consumes warns the same way.
 // def mixed(p: tuple[Own[A], A]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
 //     return p[0].n + p[1].n
-int32_t mixed(std::tuple<A, const A*>&& p) {
+int32_t mixed(std::tuple<A, A*>&& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p)->n));
 }
 
@@ -175,13 +175,13 @@ void main() {
     std::cout << ::tpyapp::main::read_owned(std::tuple<A, A>{A(1), A(2)}) << "\n" << ::tpy::check_signals;
     A a = A(3);
     A b = A(4);
-    std::cout << ::tpyapp::main::read_borrow(std::tuple<const A*, const A*>{&(a), &(b)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_borrow(std::tuple<A*, A*>{&(a), &(b)}) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::read_nocopy(std::tuple<B, B>{B(5), B(6)}) << "\n" << ::tpy::check_signals;
     std::vector<A> kept = std::vector<A>{};
     std::cout << "drop_one" << " " << ::tpyapp::main::drop_one(std::tuple<A, A>{A(1), A(2)}, kept) << "\n" << ::tpy::check_signals;
     std::cout << "drop_first" << " " << H().drop_first(std::tuple<A, A>{A(3), A(4)}, kept) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::drop_on_branch(std::tuple<A, A>{A(5), A(6)}, false, kept);
-    std::cout << "mixed" << " " << ::tpyapp::main::mixed(std::tuple<A, const A*>{A(7), &(a)}) << "\n" << ::tpy::check_signals;
+    std::cout << "mixed" << " " << ::tpyapp::main::mixed(std::tuple<A, A*>{A(7), &(a)}) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::through_local(A(8), kept);
     ::tpyapp::main::consume_all(std::tuple<A, A>{A(9), A(10)}, kept);
     std::cout << "drop_nocopy" << " " << ::tpyapp::main::drop_nocopy(std::tuple<A, B>{A(11), B(12)}, kept) << "\n" << ::tpy::check_signals;
@@ -194,7 +194,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(x.n);
         }
         std::move(__result);
@@ -211,7 +211,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& x = *__beg_1;
+            auto&& x = *__beg_1;
             __result.push_back(x.n);
         }
         std::move(__result);

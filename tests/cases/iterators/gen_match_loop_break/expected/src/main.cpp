@@ -77,7 +77,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen::__next__() {
 
 
 // def gen(items: list[int]) -> Iterator[int]:
-__gen_gen gen(const std::vector<::tpy::BigInt>& items) {
+__gen_gen gen(std::vector<::tpy::BigInt>& items) {
     return __gen_gen(items);
 }
 
@@ -86,7 +86,7 @@ __gen_gen gen(const std::vector<::tpy::BigInt>& items) {
 //         print(y)
 void main() {
     {
-        std::vector<::tpy::BigInt> __tmp_1 = {3, 20, 0, 5};
+        std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{3, 20, 0, 5};
         auto __src_0 = ::tpyapp::main::gen(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

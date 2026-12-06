@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_span(c: Spannable[int32]) -> int32:
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t sum_span(const T_c& c);
+int32_t sum_span(T_c&& c);
 // def test_list() -> None:
 void test_list();
 // def test_array() -> None:
@@ -33,7 +33,7 @@ void test_arraylist();
 //         total += x
 //     return total
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t sum_span(const T_c& c) {
+int32_t sum_span(T_c&& c) {
     int32_t total = 0;
     auto& __obj_0 = c;
     auto __beg_0 = __obj_0.begin();

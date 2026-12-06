@@ -23,7 +23,7 @@ __gen_from_param from_param(std::vector<std::vector<int32_t>>& xs) {
 
 // def keep(x: list[int32]) -> bool:
 //     return True
-bool keep(const std::vector<int32_t>& x) {
+bool keep(std::vector<int32_t>& x) {
     return true;
 }
 

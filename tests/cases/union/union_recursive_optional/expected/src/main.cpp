@@ -14,19 +14,19 @@ namespace tpyapp::main {
 //             if d > result:
 //                 result = d
 //         return result + 1
-::tpy::BigInt depth(const Tree& t) {
+::tpy::BigInt depth(Tree& t) {
     if (std::holds_alternative<::tpy::BigInt>(t.value)) {
-        const auto& __t = std::get<::tpy::BigInt>(t.value);
+        auto& __t = std::get<::tpy::BigInt>(t.value);
         return ::tpy::BigInt(0);
     } else {
-        const auto& __t = std::get<std::vector<Tree>>(t.value);
+        auto& __t = std::get<std::vector<Tree>>(t.value);
         ::tpy::BigInt result = ::tpy::BigInt(0);
         auto& __src_0 = __t;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& child = ::tpy::unwrap_ref(*__r_1);
+            auto&& child = ::tpy::unwrap_ref(*__r_1);
             ::tpy::BigInt d = ::tpyapp::main::depth(child);
             if ((d > result)) {
                 result = d;
@@ -40,7 +40,7 @@ namespace tpyapp::main {
 //     if t is None:
 //         return -1
 //     return depth(t)
-::tpy::BigInt maybe_depth(const Tree* t) {
+::tpy::BigInt maybe_depth(Tree* t) {
     if ((t == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -52,7 +52,7 @@ namespace tpyapp::main {
 //         print(depth(t))
 //     else:
 //         print("none")
-void show(const Tree* t) {
+void show(Tree* t) {
     if ((t != nullptr)) {
         std::cout << ::tpyapp::main::depth((*t)) << "\n" << ::tpy::check_signals;
     } else {
@@ -76,7 +76,7 @@ Tree* first_or_none(std::vector<Tree>& items) {
 //         return default
 //     result = depth(t)
 //     return result
-::tpy::BigInt get_depth_or_default(const Tree* t, const ::tpy::BigInt& default_) {
+::tpy::BigInt get_depth_or_default(Tree* t, const ::tpy::BigInt& default_) {
     if ((t == nullptr)) {
         return default_;
     }
@@ -90,7 +90,7 @@ Tree* first_or_none(std::vector<Tree>& items) {
 //     if isinstance(t, int):
 //         return "leaf"
 //     return "branch"
-std::string describe(const Tree* t) {
+std::string describe(Tree* t) {
     if ((t == nullptr)) {
         return "nothing";
     }

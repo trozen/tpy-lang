@@ -12,13 +12,13 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first(items: list[int32]) -> int32:
-int32_t first(const std::vector<int32_t>& items);
+int32_t first(std::vector<int32_t>& items);
 // def at(items: list[int32], i: int32) -> int32:
-int32_t at(const std::vector<int32_t>& items, int32_t i);
+int32_t at(std::vector<int32_t>& items, int32_t i);
 // def sum_two(items: list[int32], i: int32, j: int32) -> int32:
-int32_t sum_two(const std::vector<int32_t>& items, int32_t i, int32_t j);
+int32_t sum_two(std::vector<int32_t>& items, int32_t i, int32_t j);
 // def dget(d: dict[int32, int32], k: int32) -> int32:
-int32_t dget(const ::tpy::ordered_map<int32_t, int32_t>& d, int32_t k);
+int32_t dget(::tpy::ordered_map<int32_t, int32_t>& d, int32_t k);
 // def read_through_call(b: Box) -> int32:
 int32_t read_through_call(Box& b);
 // def main() -> None:

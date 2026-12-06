@@ -98,12 +98,12 @@ void address_taken() {
 //     print("class", Bin[int32]().take(1), Bin[str]().take("a", "b"))  # tpyc: ok
 //     address_taken()
 void main() {
-    std::cout << "inferred" << " " << ::tpyapp::main::pick__T__T<int32_t>(3) << " " << ::tpyapp::main::pick__T__T<std::string>("a") << "\n" << ::tpy::check_signals;
-    std::cout << "explicit" << " " << ::tpyapp::main::pick__T__T<int32_t>(3) << " " << ::tpyapp::main::pick__T__T<int32_t>(3, 4) << " " << ::tpyapp::main::pick__T__T__int32<int32_t>(3, 4, 1) << "\n" << ::tpy::check_signals;
-    int32_t a = ::tpyapp::main::posonly__T__T__int32<int32_t>(3);
+    std::cout << "inferred" << " " << ::tpyapp::main::pick__T__T<int32_t>(3, 0) << " " << ::tpyapp::main::pick__T__T<std::string>("a", std::string()) << "\n" << ::tpy::check_signals;
+    std::cout << "explicit" << " " << ::tpyapp::main::pick__T__T<int32_t>(3, 0) << " " << ::tpyapp::main::pick__T__T<int32_t>(3, 4) << " " << ::tpyapp::main::pick__T__T__int32<int32_t>(3, 4, 1) << "\n" << ::tpy::check_signals;
+    int32_t a = ::tpyapp::main::posonly__T__T__int32<int32_t>(3, 0);
     int32_t b = ::tpyapp::main::posonly__T__T__int32<int32_t>(3, 4);
     std::cout << "posonly" << " " << a << " " << b << "\n" << ::tpy::check_signals;
-    std::cout << "class" << " " << Bin<int32_t>().take__int32__T(1) << " " << Bin<std::string>().take__str__T("a", "b") << "\n" << ::tpy::check_signals;
+    std::cout << "class" << " " << Bin<int32_t>().take__int32__T(1, 0) << " " << Bin<std::string>().take__str__T("a", "b") << "\n" << ::tpy::check_signals;
     ::tpyapp::main::address_taken();
 }
 

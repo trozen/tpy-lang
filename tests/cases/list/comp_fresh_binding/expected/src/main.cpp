@@ -38,7 +38,7 @@ __gen_hooked_pairs hooked_pairs() {
 //     # The variable is the element, not the outer Optional.
 //     if v is not None and any([v > 0 for v in xs]):  # tpyc: ok
 //         print("opt_local", v + 1)
-void hidden_opt_local(std::optional<int32_t> o, const std::vector<int32_t>& xs) {
+void hidden_opt_local(std::optional<int32_t> o, std::vector<int32_t>& xs) {
     std::optional<int32_t> v = o;
     if (((v.has_value()) && ::tpy::builtin_any(({
         std::vector<bool> __result;
@@ -60,7 +60,7 @@ void hidden_opt_local(std::optional<int32_t> o, const std::vector<int32_t>& xs) 
 //     # An Optional parameter hidden by the variable.
 //     if v is not None and any([v > 0 for v in xs]):  # tpyc: ok
 //         print("opt_param", v + 1)
-void hidden_opt_param(std::optional<int32_t> v, const std::vector<int32_t>& xs) {
+void hidden_opt_param(std::optional<int32_t> v, std::vector<int32_t>& xs) {
     if (((v.has_value()) && ::tpy::builtin_any(({
         std::vector<bool> __result;
         auto& __obj_0 = xs;
@@ -89,7 +89,7 @@ void hidden_opt_param(std::optional<int32_t> v, const std::vector<int32_t>& xs) 
 //                 print("opt_capture", v + 1, [v * 2 for v in xs])  # tpyc: ok
 //             else:
 //                 print("opt_capture none")
-void hidden_opt_capture(const OptN& o, const std::vector<int32_t>& xs) {
+void hidden_opt_capture(OptN& o, std::vector<int32_t>& xs) {
     std::optional<int32_t> v;
     auto& __match_subject_1 = o;
     {
@@ -148,7 +148,7 @@ void hidden_opt_capture(const OptN& o, const std::vector<int32_t>& xs) {
 //     # A hidden parameter: the outer one reads as before after.
 //     r = [v * 2 for v in xs]  # tpyc: ok
 //     print("param", r, v)
-void param_inverse(int32_t v, const std::vector<int32_t>& xs) {
+void param_inverse(int32_t v, std::vector<int32_t>& xs) {
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -188,7 +188,7 @@ void self_shadow(std::vector<int32_t>& xs) {
 // def imported(xs: list[int32]) -> None:
 //     # The variable hides an imported global: reads see the element.
 //     print("imported", [G + 1 for G in xs], {G + 1 for G in xs}, G)  # tpyc: ok
-void imported(const std::vector<int32_t>& xs) {
+void imported(std::vector<int32_t>& xs) {
     std::cout << "imported" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -227,7 +227,7 @@ void nested(std::vector<std::vector<int32_t>>& rows) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(({
                 std::vector<int32_t> __result;
                 auto& __obj_1 = x;
@@ -250,7 +250,7 @@ void nested(std::vector<std::vector<int32_t>>& rows) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if ((::tpy::__len__(x) > 1)) {
                 __result.push_back(({
                     std::vector<int32_t> __result;
@@ -275,7 +275,7 @@ void nested(std::vector<std::vector<int32_t>>& rows) {
 // def nested_narrow(opts: list[Optional[int32]], ys: list[int32]) -> None:
 //     # The filter narrows the outer clause's x, which the inner clause hides.
 //     print("nested_narrow", [[x + 1 for x in ys] for x in opts if x is not None])  # tpyc: ok
-void nested_narrow(const std::vector<std::optional<int32_t>>& opts, const std::vector<int32_t>& ys) {
+void nested_narrow(std::vector<std::optional<int32_t>>& opts, std::vector<int32_t>& ys) {
     std::cout << "nested_narrow" << " " << ::tpy::ListPrinter(({
         std::vector<std::vector<int32_t>> __result;
         auto& __obj_0 = opts;
@@ -329,17 +329,17 @@ void main() {
     x->push_back(40);
     std::cout << "module" << " " << ::tpy::ListPrinter((*s)) << " " << ::tpy::ListPrinter((*x)) << " " << ::tpy::ListPrinter((*og)) << " " << ::tpy::print_optional_val(OG) << " " << ::tpy::ListPrinter((*w)) << " " << W << " " << ::tpy::ListPrinter((*owned_head)) << "\n" << ::tpy::check_signals;
     std::cout << "module_hooked" << " " << ::tpy::ListPrinter((*hooked)) << " " << ::tpy::ListPrinter((*hooked_comp)) << " " << ::tpy::ListPrinter((*COPIES)) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::hidden_opt_local(5, {0, 3});
-    ::tpyapp::main::hidden_opt_local(std::nullopt, {1});
-    ::tpyapp::main::hidden_opt_param(4, {1});
-    ::tpyapp::main::hidden_opt_param(std::nullopt, {1});
-    ::tpyapp::main::hidden_opt_capture(OptN(6), {2});
-    ::tpyapp::main::hidden_opt_capture(OptN(6), {7});
-    ::tpyapp::main::hidden_opt_capture(OptN(std::nullopt), {2});
-    ::tpyapp::main::nested_narrow({1, std::nullopt, 2}, {10});
-    ::tpyapp::main::param_inverse(3, {1, 2});
+    ::tpyapp::main::hidden_opt_local(5, ::tpy::as_mut_lvalue(std::vector<int32_t>{0, 3}));
+    ::tpyapp::main::hidden_opt_local(std::nullopt, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
+    ::tpyapp::main::hidden_opt_param(4, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
+    ::tpyapp::main::hidden_opt_param(std::nullopt, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
+    ::tpyapp::main::hidden_opt_capture(::tpy::as_mut_lvalue(OptN(6)), ::tpy::as_mut_lvalue(std::vector<int32_t>{2}));
+    ::tpyapp::main::hidden_opt_capture(::tpy::as_mut_lvalue(OptN(6)), ::tpy::as_mut_lvalue(std::vector<int32_t>{7}));
+    ::tpyapp::main::hidden_opt_capture(::tpy::as_mut_lvalue(OptN(std::nullopt)), ::tpy::as_mut_lvalue(std::vector<int32_t>{2}));
+    ::tpyapp::main::nested_narrow(::tpy::as_mut_lvalue(std::vector<std::optional<int32_t>>{1, std::nullopt, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{10}));
+    ::tpyapp::main::param_inverse(3, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::self_shadow(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
-    ::tpyapp::main::imported({1, 2});
+    ::tpyapp::main::imported(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::nested(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}, {3}}));
     ::tpyapp::part_positions::main();
     ::tpyapp::part_shapes::main();

@@ -8,12 +8,12 @@ namespace tpyapp::main {
 //     if isinstance(v, int):
 //         return 0
 //     return 1
-::tpy::BigInt depth(const JsonValue& v) {
+::tpy::BigInt depth(JsonValue& v) {
     if (std::holds_alternative<::tpy::BigInt>(v.value)) {
-        const auto& __v = std::get<::tpy::BigInt>(v.value);
+        auto& __v = std::get<::tpy::BigInt>(v.value);
         return ::tpy::BigInt(0);
     }
-    const auto& __v = std::get<std::vector<::tpystd::json::JsonValue>>(v.value);
+    auto& __v = std::get<std::vector<::tpystd::json::JsonValue>>(v.value);
     return ::tpy::BigInt(1);
 }
 

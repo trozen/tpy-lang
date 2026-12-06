@@ -26,7 +26,7 @@ bool gfind(const ::tpy::ordered_set<::tpy::storage_t<T>>& s, ::tpy::param_val_or
 // def user_recv(p: readonly[Pos]) -> bool:
 bool user_recv(const Pos& p);
 // def each(d: readonly[dict[str, int32]], ks: list[str]) -> Iterator[bool]:
-__gen_each each(const ::tpy::ordered_map<std::string, int32_t>& d, const std::vector<std::string>& ks);
+__gen_each each(const ::tpy::ordered_map<std::string, int32_t>& d, std::vector<std::string>& ks);
 // def via_closure(d: readonly[dict[str, int32]]) -> bool:
 bool via_closure(const ::tpy::ordered_map<std::string, int32_t>& d);
 // def via_alias(d: readonly[dict[str, int32]]) -> bool:
@@ -47,7 +47,7 @@ struct Bag {
     bool __contains__(::tpy::param_val_or_cref_t<K> key) const;
 
     // def has(self, key: K) -> bool:
-    bool has(::tpy::param_val_or_cref_t<K> key) const;
+    bool has(::tpy::param_val_or_ref_t<K> key);
 
     // def add(self, key: K, v: V) -> None:
     void add(::tpy::param_val_or_ref_t<K> key, ::tpy::param_val_or_ref_t<V> v);
@@ -79,7 +79,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pos& obj) {
 struct __gen_each : public ::tpy::next_iter_mixin<__gen_each, bool> {
     ::tpy::frame_state __state;
     const ::tpy::ordered_map<std::string, int32_t>& d;
-    const std::vector<std::string>& ks;
+    std::vector<std::string>& ks;
     std::string k;
     using __for_src_0_t = decltype((ks));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -92,7 +92,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each, bool> {
         S_DONE = 3,
     };
 
-    __gen_each(const ::tpy::ordered_map<std::string, int32_t>& d, const std::vector<std::string>& ks)
+    __gen_each(const ::tpy::ordered_map<std::string, int32_t>& d, std::vector<std::string>& ks)
         : __state(S_INITIAL),
           d(d),
           ks(ks) {}
@@ -130,7 +130,7 @@ inline bool Bag<K, V>::__contains__(::tpy::param_val_or_cref_t<K> key) const {
 // def has(self, key: K) -> bool:
 //     return key in self._data  # tpyc: ok
 template<::tpystd::tpy::Hashable K, typename V>
-inline bool Bag<K, V>::has(::tpy::param_val_or_cref_t<K> key) const {
+inline bool Bag<K, V>::has(::tpy::param_val_or_ref_t<K> key) {
     return (this->_data.contains(key));
 }
 

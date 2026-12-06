@@ -27,7 +27,7 @@ int32_t fresh(::tpyapp::fixtures::H& h, bool flag) {
 //         b.p = None
 //         return a.p.x
 //     return 0
-int32_t fresh_alias(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+int32_t fresh_alias(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     if ((a.p.has_value())) {
         b.p = std::nullopt;
         return (*a.p).x;
@@ -41,7 +41,7 @@ int32_t fresh_alias(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
 //         clear(b)
 //         return a.p.x
 //     return 0
-int32_t fresh_call(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+int32_t fresh_call(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     if ((a.p.has_value())) {
         ::tpyapp::fixtures::clear(b);
         return (*a.p).x;
@@ -62,7 +62,7 @@ bool empties(::tpyapp::fixtures::H& h) {
 //     if a.p is not None and empties(b):
 //         return a.p.x
 //     return 0
-int32_t fresh_condition(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+int32_t fresh_condition(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     if (((a.p.has_value()) && ::tpyapp::part_presence::empties(b))) {
         return (*a.p).x;
     }
@@ -75,7 +75,7 @@ int32_t fresh_condition(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b
 //         b.n = 2
 //         return a.p.x
 //     return 0
-int32_t keep_other_field(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+int32_t keep_other_field(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     if ((a.p.has_value())) {
         b.n = 2;
         return (*a.p).x;
@@ -91,7 +91,7 @@ int32_t keep_other_field(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& 
 //         h.p = None
 //         return a.p.x + h.n
 //     return 0
-int32_t own_field_write(const ::tpyapp::fixtures::H& a) {
+int32_t own_field_write(::tpyapp::fixtures::H& a) {
     ::tpyapp::fixtures::P q = ::tpyapp::fixtures::P(1);
     ::tpyapp::fixtures::H h = ::tpyapp::fixtures::H(&(q), 1);
     if ((a.p.has_value())) {
@@ -134,7 +134,7 @@ int32_t holders() {
 //         b.q = P(3)
 //         return a.p.x
 //     return 0
-int32_t keep_record_field(const ::tpyapp::fixtures::HL& a, ::tpyapp::fixtures::HL& b) {
+int32_t keep_record_field(::tpyapp::fixtures::HL& a, ::tpyapp::fixtures::HL& b) {
     if ((a.p.has_value())) {
         b.q = ::tpyapp::fixtures::P(3);
         return (*a.p).x;
@@ -148,7 +148,7 @@ int32_t keep_record_field(const ::tpyapp::fixtures::HL& a, ::tpyapp::fixtures::H
 //         b.s = "z"
 //         return a.p.x
 //     return 0
-int32_t keep_leaf_field(const ::tpyapp::fixtures::HL& a, ::tpyapp::fixtures::HL& b) {
+int32_t keep_leaf_field(::tpyapp::fixtures::HL& a, ::tpyapp::fixtures::HL& b) {
     if ((a.p.has_value())) {
         b.s = "z";
         return (*a.p).x;
@@ -203,7 +203,7 @@ int32_t keep_root_condition(::tpyapp::fixtures::H& h, int32_t x) {
 //         h = H(q, 2)
 //         return a.p.x + h.n
 //     return 0
-int32_t keep_initialization(const ::tpyapp::fixtures::H& a) {
+int32_t keep_initialization(::tpyapp::fixtures::H& a) {
     if ((a.p.has_value())) {
         ::tpyapp::fixtures::P q = ::tpyapp::fixtures::P(1);
         ::tpyapp::fixtures::H h = ::tpyapp::fixtures::H(&(q), 2);
@@ -221,7 +221,7 @@ int32_t keep_initialization(const ::tpyapp::fixtures::H& a) {
 //             return 0
 //         return a.p.x + r.x
 //     return 0
-int32_t keep_backing(const ::tpyapp::fixtures::H& a, bool flag) {
+int32_t keep_backing(::tpyapp::fixtures::H& a, bool flag) {
     if ((a.p.has_value())) {
         std::optional<::tpyapp::fixtures::P> r;
         if (flag) {
@@ -263,7 +263,7 @@ int32_t loop_write(::tpyapp::fixtures::H& h) {
 //     if o is not None:
 //         return o.x + len(s)
 //     return len(s)
-int32_t eat_opt_p(const ::tpyapp::fixtures::P* o, std::string_view s) {
+int32_t eat_opt_p(::tpyapp::fixtures::P* o, std::string_view s) {
     if ((o != nullptr)) {
         return (::tpy::add_check<int32_t>(o->x, ::tpy::__len__(s)));
     }
@@ -281,7 +281,7 @@ int32_t order_opt_record(::tpyapp::fixtures::T& h) {
 // # argument order: the same Optional record argument writing nothing stays covered
 // def order_opt_pure(h: T) -> int32:  # tpyc: mir(covered)
 //     return eat_opt_p(P(2), h.t[1])
-int32_t order_opt_pure(const ::tpyapp::fixtures::T& h) {
+int32_t order_opt_pure(::tpyapp::fixtures::T& h) {
     return ::tpyapp::part_presence::eat_opt_p(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(2)), std::get<1>(h.t));
 }
 
@@ -309,22 +309,22 @@ void main() {
     ::tpyapp::fixtures::H a = ::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(1)), 10);
     ::tpyapp::fixtures::H b = ::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(2)), 20);
     std::cout << "fresh" << " " << ::tpyapp::part_presence::fresh(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(3)), 30)), false) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_alias" << " " << ::tpyapp::part_presence::fresh_alias(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(4)), 40), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(5)), 50))) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_call" << " " << ::tpyapp::part_presence::fresh_call(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(6)), 60), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(7)), 70))) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_alias" << " " << ::tpyapp::part_presence::fresh_alias(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(4)), 40)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(5)), 50))) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_call" << " " << ::tpyapp::part_presence::fresh_call(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(6)), 60)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(7)), 70))) << "\n" << ::tpy::check_signals;
     std::cout << "keep_other_field" << " " << ::tpyapp::part_presence::keep_other_field(a, b) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_condition" << " " << ::tpyapp::part_presence::fresh_condition(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(12)), 1), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(13)), 2))) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_condition" << " " << ::tpyapp::part_presence::fresh_condition(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(12)), 1)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(13)), 2))) << "\n" << ::tpy::check_signals;
     std::cout << "own_field_write" << " " << ::tpyapp::part_presence::own_field_write(a) << "\n" << ::tpy::check_signals;
     std::cout << "keep_root_condition" << " " << ::tpyapp::part_presence::keep_root_condition(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(20)), 1)), 19) << "\n" << ::tpy::check_signals;
     std::cout << "keep_initialization" << " " << ::tpyapp::part_presence::keep_initialization(a) << "\n" << ::tpy::check_signals;
     std::cout << "keep_backing" << " " << ::tpyapp::part_presence::keep_backing(a, true) << "\n" << ::tpy::check_signals;
     std::cout << "holders" << " " << ::tpyapp::part_presence::holders() << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::HL hl = ::tpyapp::fixtures::HL(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(16)), ::tpyapp::fixtures::P(17), "hl");
-    std::cout << "keep_record_field" << " " << ::tpyapp::part_presence::keep_record_field(hl, ::tpy::as_mut_lvalue(::tpyapp::fixtures::HL(nullptr, ::tpyapp::fixtures::P(18), "other"))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::fixtures::HL hl = ::tpyapp::fixtures::HL(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(16)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::P(17)), "hl");
+    std::cout << "keep_record_field" << " " << ::tpyapp::part_presence::keep_record_field(hl, ::tpy::as_mut_lvalue(::tpyapp::fixtures::HL(nullptr, ::tpy::as_mut_lvalue(::tpyapp::fixtures::P(18)), "other"))) << "\n" << ::tpy::check_signals;
     std::cout << "keep_leaf_field" << " " << ::tpyapp::part_presence::keep_leaf_field(hl, hl) << "\n" << ::tpy::check_signals;
     std::cout << "keep_root" << " " << ::tpyapp::part_presence::keep_root(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(19)), 1)), 20) << "\n" << ::tpy::check_signals;
     std::cout << "loop_write" << " " << ::tpyapp::part_presence::loop_write(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(21)), 1))) << "\n" << ::tpy::check_signals;
     std::cout << "order_opt_record" << " " << ::tpyapp::part_presence::order_opt_record(::tpy::as_mut_lvalue(::tpyapp::fixtures::T())) << "\n" << ::tpy::check_signals;
-    std::cout << "order_opt_pure" << " " << ::tpyapp::part_presence::order_opt_pure(::tpyapp::fixtures::T()) << "\n" << ::tpy::check_signals;
+    std::cout << "order_opt_pure" << " " << ::tpyapp::part_presence::order_opt_pure(::tpy::as_mut_lvalue(::tpyapp::fixtures::T())) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import H, HL, P, T, clear, mutate

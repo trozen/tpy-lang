@@ -15,7 +15,7 @@ namespace tpyapp::main {
 std::function<int32_t()> make_getter() {
     Config cfg = Config(42);
     Config cfg_copy = Config(cfg);
-    auto get_value = [cfg_copy = std::move(cfg_copy)]() -> int32_t {
+    auto get_value = [cfg_copy = std::move(cfg_copy)]() mutable -> int32_t {
         return cfg_copy.value;
     };
     cfg.value = 999;

@@ -29,7 +29,7 @@ void main() {
 //         print(self.elems)
 //     if self.tup is not None:
 //         print(self.tup)
-void Bag::show() const {
+void Bag::show() {
     if ((this->items.has_value())) {
         std::cout << ::tpy::print_optional_val<::tpy::ListPrinter<std::vector<::tpy::BigInt>>, std::vector<::tpy::BigInt>>(this->items) << "\n" << ::tpy::check_signals;
     }

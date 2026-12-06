@@ -123,7 +123,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_pairs_gen::__next__() 
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_0 = *__beg_0;
+            auto&& __for_tup_0 = *__beg_0;
             std::string name = std::get<0>(__for_tup_0);
             int32_t n = std::get<1>(__for_tup_0);
             std::cout << name << " " << n << "\n" << ::tpy::check_signals;

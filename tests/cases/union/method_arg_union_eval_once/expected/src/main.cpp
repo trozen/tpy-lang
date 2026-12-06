@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def free_eat(other: Box) -> int:
 //     return int(other.v)
-::tpy::BigInt free_eat(const Box& other) {
+::tpy::BigInt free_eat(Box& other) {
     return ::tpy::BigInt(static_cast<int64_t>(other.v));
 }
 
@@ -36,10 +36,10 @@ Fixed mk(std::string_view tag, const ::tpy::BigInt& n) {
 //     print(len(xs), int(xs[0].v))
 void main() {
     Box b = Box();
-    std::cout << b.eat(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("method", ::tpy::BigInt(3))))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::free_eat(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("free", ::tpy::BigInt(4))))) << "\n" << ::tpy::check_signals;
-    std::cout << b.eat(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("direct", ::tpy::BigInt(5))))) << "\n" << ::tpy::check_signals;
-    std::cout << b.eat(Box(::tpy::Union<std::monostate, Fixed, Zone>(Zone(9)))) << "\n" << ::tpy::check_signals;
+    std::cout << b.eat(::tpy::as_mut_lvalue(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("method", ::tpy::BigInt(3)))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::free_eat(::tpy::as_mut_lvalue(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("free", ::tpy::BigInt(4)))))) << "\n" << ::tpy::check_signals;
+    std::cout << b.eat(::tpy::as_mut_lvalue(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("direct", ::tpy::BigInt(5)))))) << "\n" << ::tpy::check_signals;
+    std::cout << b.eat(::tpy::as_mut_lvalue(Box(::tpy::Union<std::monostate, Fixed, Zone>(Zone(9))))) << "\n" << ::tpy::check_signals;
     std::vector<Box> xs = std::vector<Box>{};
     xs.push_back(Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("append", ::tpy::BigInt(8)))));
     std::cout << ::tpy::__len__(xs) << " " << ::tpy::BigInt(static_cast<int64_t>(::tpy::__getitem__(xs, 0).v)) << "\n" << ::tpy::check_signals;

@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //                 print("vegetable")
 //             case _:
 //                 print("unknown: " + item)
-void classify_items(const std::vector<std::string>& items) {
+void classify_items(std::vector<std::string>& items) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -47,7 +47,7 @@ void classify_items(const std::vector<std::string>& items) {
 //                 print("animal")
 //             case other:
 //                 print("other: " + other)
-void classify_many(const std::vector<std::string>& items) {
+void classify_many(std::vector<std::string>& items) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -106,8 +106,8 @@ void classify_many(const std::vector<std::string>& items) {
 //     classify_items(["apple", "carrot", "banana"])
 //     classify_many(["red", "cat", "dog", "xyz"])
 void main() {
-    ::tpyapp::main::classify_items({"apple", "carrot", "banana"});
-    ::tpyapp::main::classify_many({"red", "cat", "dog", "xyz"});
+    ::tpyapp::main::classify_items(::tpy::as_mut_lvalue(std::vector<std::string>{"apple", "carrot", "banana"}));
+    ::tpyapp::main::classify_many(::tpy::as_mut_lvalue(std::vector<std::string>{"red", "cat", "dog", "xyz"}));
 }
 
 // main()

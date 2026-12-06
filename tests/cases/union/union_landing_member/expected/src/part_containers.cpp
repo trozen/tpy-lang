@@ -9,9 +9,9 @@ namespace tpyapp::part_containers {
 //     if isinstance(t, list):
 //         return len(t)
 //     return -1
-::tpy::BigInt tr_len(const Tr& t) {
+::tpy::BigInt tr_len(Tr& t) {
     if (std::holds_alternative<std::vector<Tr>>(t.value)) {
-        const auto& __t = std::get<std::vector<Tr>>(t.value);
+        auto& __t = std::get<std::vector<Tr>>(t.value);
         return ::tpy::BigInt(::tpy::__len__(__t));
     }
     return ::tpy::BigInt(-1);
@@ -21,9 +21,9 @@ namespace tpyapp::part_containers {
 //     if isinstance(t, list):
 //         return len(t)
 //     return -1
-::tpy::BigInt js_len(const Js& t) {
+::tpy::BigInt js_len(Js& t) {
     if (std::holds_alternative<std::vector<Js>>(t.value)) {
-        const auto& __t = std::get<std::vector<Js>>(t.value);
+        auto& __t = std::get<std::vector<Js>>(t.value);
         return ::tpy::BigInt(::tpy::__len__(__t));
     }
     return ::tpy::BigInt(-1);
@@ -110,7 +110,7 @@ void main() {
     auto __beg_4 = __obj_4.begin();
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
-        const auto& __for_tup_2 = *__beg_4;
+        auto&& __for_tup_2 = *__beg_4;
         ::tpy::Union<int64_t, uint64_t> w = std::get<0>(__for_tup_2);
         std::cout << "containers-tuple-widen" << " " << ::tpy::print_bool(std::holds_alternative<uint64_t>(w)) << "\n" << ::tpy::check_signals;
     }

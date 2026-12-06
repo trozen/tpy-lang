@@ -7,13 +7,13 @@ namespace tpyapp::part_gate {
 
 
 // def doubled(items: list[int32]) -> Iterator[int32]:  # tpyc: mir(incomplete /suspension: loan of caller storage held across a suspension/)
-__gen_doubled doubled(const std::vector<int32_t>& items) {
+__gen_doubled doubled(std::vector<int32_t>& items) {
     return __gen_doubled(items);
 }
 
 
 // def retoken(t: Tok, b: Buf) -> Iterator[int32]:  # tpyc: mir(incomplete /suspension: loan of caller storage held across a suspension/)
-__gen_retoken retoken(Tok& t, const Buf& b) {
+__gen_retoken retoken(Tok& t, Buf& b) {
     return __gen_retoken(t, b);
 }
 
@@ -31,7 +31,7 @@ __gen_retoken_literal retoken_literal(Tok& t) {
 //     print("stored_loan:", list(retoken(t, b)))
 //     print("stored_literal:", list(retoken_literal(Tok("initial"))))
 void main() {
-    std::vector<int32_t> __tmp_1 = {1, 2, 3};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
     std::cout << "param_list:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_gate::doubled(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "receiver_field:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(Bag())) << "\n" << ::tpy::check_signals;
     Tok t = Tok("initial");

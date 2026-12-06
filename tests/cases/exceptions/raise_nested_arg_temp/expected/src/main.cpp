@@ -6,20 +6,20 @@ namespace tpyapp::main {
 
 // def describe(t: Tag) -> str:
 //     return "tag" + str(t.n)
-std::string describe(const Tag& t) {
+std::string describe(Tag& t) {
     return (::tpy::str_concat("tag", std::string(::tpy::__str__(t.n))));
 }
 
 // def fail_nested() -> None:
 //     raise ValueError(describe(Tag(7)))  # the temp sits under `describe`, one level below the ctor
 void fail_nested() {
-    throw ::tpy::ValueError(::tpyapp::main::describe(Tag(::tpy::BigInt(7))));
+    throw ::tpy::ValueError(::tpyapp::main::describe(::tpy::as_mut_lvalue(Tag(::tpy::BigInt(7)))));
 }
 
 // def fail_direct() -> None:
 //     raise TagError(Tag(3))  # the ctor's own argument binds directly: no temp, the ordinary form
 void fail_direct() {
-    throw TagError(Tag(::tpy::BigInt(3)));
+    throw TagError(::tpy::as_mut_lvalue(Tag(::tpy::BigInt(3))));
 }
 
 // def main() -> None:
@@ -35,14 +35,14 @@ void main() {
     {
         try {
             ::tpyapp::main::fail_nested();
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "nested:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::fail_direct();
-        } catch (const TagError& __exc_e_2) {
+        } catch (TagError& __exc_e_2) {
             std::cout << "direct:" << " " << __exc_e_2.n << "\n" << ::tpy::check_signals;
         }
     }

@@ -21,10 +21,10 @@ struct Shape {
     Shape() = default;
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shape";
 };
 
@@ -44,11 +44,11 @@ struct Square : Shape {
 
     // @override
     // def area(self) -> int32:  # tpyc: warning(/non-polymorphic/)
-    int32_t area() const;
+    int32_t area();
 
     // @override
     // def describe(self) -> str:  # tpyc: warning(/non-polymorphic/)
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Square";
 };
 
@@ -60,13 +60,13 @@ inline std::ostream& operator<<(std::ostream& os, const Square& obj) {
 
 // def area(self) -> int32:
 //     return int32(0)
-inline int32_t Shape::area() const {
+inline int32_t Shape::area() {
     return 0;
 }
 
 // def describe(self) -> str:
 //     return "shape"
-inline std::string Shape::describe() const {
+inline std::string Shape::describe() {
     return "shape";
 }
 
@@ -79,14 +79,14 @@ inline Square::Square(int32_t side)
 // @override
 // def area(self) -> int32:  # tpyc: warning(/non-polymorphic/)
 //     return self.side * self.side
-inline int32_t Square::area() const {
+inline int32_t Square::area() {
     return (::tpy::mul_check<int32_t>(this->side, this->side));
 }
 
 // @override
 // def describe(self) -> str:  # tpyc: warning(/non-polymorphic/)
 //     return "square"
-inline std::string Square::describe() const {
+inline std::string Square::describe() {
     return "square";
 }
 void __tpy_init();

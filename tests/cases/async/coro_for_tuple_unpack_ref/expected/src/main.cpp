@@ -31,8 +31,8 @@ namespace tpyapp::main {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& __for_tup_0 = *__beg_0;
-            const auto& a = std::get<0>(__for_tup_0);
-            const auto& b = std::get<1>(__for_tup_0);
+            auto& a = std::get<0>(__for_tup_0);
+            auto& b = std::get<1>(__for_tup_0);
             s = ::tpy::add_check<int32_t>(s, (::tpy::add_check<int32_t>(a.n, b.n)));
         }
         __state = S_DONE;
@@ -46,7 +46,7 @@ namespace tpyapp::main {
 
 
 // async def total(pairs: list[tuple[Item, Item]]) -> int32:
-__coro_total total(const std::vector<std::tuple<Item, Item>>& pairs) {
+__coro_total total(std::vector<std::tuple<Item, Item>>& pairs) {
     return __coro_total(pairs);
 }
 

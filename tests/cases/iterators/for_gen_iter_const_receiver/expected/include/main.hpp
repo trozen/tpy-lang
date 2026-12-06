@@ -26,7 +26,7 @@ struct Source {
     Source() = default;
     explicit Source(int32_t n);
 
-    __gen_Source___iter__ __iter__() const;
+    __gen_Source___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -45,7 +45,7 @@ struct Consumer {
     explicit Consumer(Source&& src);
 
     // def sum_all(self) -> int32:
-    int32_t sum_all() const;
+    int32_t sum_all();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Consumer";
 };
 
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Consumer& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Source___iter__ : public ::tpy::next_iter_mixin<__gen_Source___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
     int32_t i;
 
     enum : int32_t {
@@ -67,7 +67,7 @@ struct __gen_Source___iter__ : public ::tpy::next_iter_mixin<__gen_Source___iter
         S_DONE = 3,
     };
 
-    __gen_Source___iter__(const Source& __self)
+    __gen_Source___iter__(Source& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -79,7 +79,7 @@ struct __gen_Source___iter__ : public ::tpy::next_iter_mixin<__gen_Source___iter
     }
 };
 
-inline __gen_Source___iter__ Source::__iter__() const {
+inline __gen_Source___iter__ Source::__iter__() {
     return __gen_Source___iter__(*this);
 }
 
@@ -97,7 +97,7 @@ inline Consumer::Consumer(Source&& src) : _src(std::move(src)) {}
 //     for v in self._src:
 //         acc += v
 //     return acc
-inline int32_t Consumer::sum_all() const {
+inline int32_t Consumer::sum_all() {
     int32_t acc = 0;
     auto& __src_0 = this->_src;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

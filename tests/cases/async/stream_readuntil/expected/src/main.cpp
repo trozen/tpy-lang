@@ -90,7 +90,7 @@ namespace tpyapp::main {
             std::cout << "no incomplete" << "\n" << ::tpy::check_signals;
             __state = S_JOIN_1;
             continue;
-        } catch (const ::tpystd::asyncio::IncompleteReadError& __exc_e) {
+        } catch (::tpystd::asyncio::IncompleteReadError& __exc_e) {
             __sub_4.reset();
             std::cout << (::tpy::str_concat("incomplete partial=", ::tpy::bytes_decode(__exc_e.partial))) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_1;
@@ -137,7 +137,7 @@ namespace tpyapp::main {
             __sub_4.emplace((*reader), ::tpy::bytes_literal("|", 1));
             __state = S_RESUME_4;
             continue;
-        } catch (const ::tpystd::asyncio::IncompleteReadError& __exc_e) {
+        } catch (::tpystd::asyncio::IncompleteReadError& __exc_e) {
             std::cout << (::tpy::str_concat("incomplete partial=", ::tpy::bytes_decode(__exc_e.partial))) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_1;
             continue;

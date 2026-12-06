@@ -28,18 +28,18 @@ namespace tpyapp::main {
 //         print("coord none")
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 a1 = ::tpyapp::main::__tpy_builder_argparse_parse_1(std::vector<std::string>{});
+    __tpy_builder_argparse_args_1 a1 = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     if ((!a1.tag.has_value())) {
         std::cout << "tag none" << "\n" << ::tpy::check_signals;
     }
     if ((!a1.num.has_value())) {
         std::cout << "num none" << "\n" << ::tpy::check_signals;
     }
-    __tpy_builder_argparse_args_2 a2 = ::tpyapp::main::__tpy_builder_argparse_parse_2({"--tag", "x", "--tag", "y"});
+    __tpy_builder_argparse_args_2 a2 = ::tpyapp::main::__tpy_builder_argparse_parse_2(::tpy::as_mut_lvalue(std::vector<std::string>{"--tag", "x", "--tag", "y"}));
     if (!((a2.tag.has_value()))) ::tpy::raise_assertion_error();
     std::cout << ::tpy::__getitem__((*a2.tag), 0) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__((*a2.tag), 1) << "\n" << ::tpy::check_signals;
-    __tpy_builder_argparse_args_3 a3 = ::tpyapp::main::__tpy_builder_argparse_parse_3(std::vector<std::string>{});
+    __tpy_builder_argparse_args_3 a3 = ::tpyapp::main::__tpy_builder_argparse_parse_3(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     if ((!a3.coord.has_value())) {
         std::cout << "coord none" << "\n" << ::tpy::check_signals;
     }
@@ -53,7 +53,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // a1 = p1.parse_args([])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::vector<std::string>* tag = nullptr;
     std::vector<std::string> __tpy_argparse_acc_tag = std::vector<std::string>{};
     bool __tpy_argparse_seen_tag = false;
@@ -110,7 +110,7 @@ void __tpy_builder_argparse_help_2() {
 }
 
 // a2 = p2.parse_args(["--tag", "x", "--tag", "y"])
-__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::string>& argv) {
     std::vector<std::string>* tag = nullptr;
     std::vector<std::string> __tpy_argparse_acc_tag = std::vector<std::string>{};
     bool __tpy_argparse_seen_tag = false;
@@ -152,7 +152,7 @@ void __tpy_builder_argparse_help_3() {
 }
 
 // a3 = p3.parse_args([])
-__tpy_builder_argparse_args_3 __tpy_builder_argparse_parse_3(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_3 __tpy_builder_argparse_parse_3(std::vector<std::string>& argv) {
     std::vector<::tpy::BigInt>* coord = nullptr;
     std::vector<::tpy::BigInt> __slot_1 = std::vector<::tpy::BigInt>{};
     std::vector<::tpy::BigInt>* __tpy_argparse_acc_coord = &__slot_1;

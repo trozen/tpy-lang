@@ -177,7 +177,7 @@ void fn_member_loop_narrowed(P* o) {
 //     o = h.po
 //     for c in o.cells:
 //         bump(c)  # the subject
-void inv_ptr_member_loop(const HP& h) {
+void inv_ptr_member_loop(HP& h) {
     P* o = h.po;
     auto& __obj_0 = ::tpy::none_attr(o, "cells").cells;
     auto __beg_0 = __obj_0.begin();
@@ -553,7 +553,7 @@ void fn_iter_warn(K& k) {
 //     bump(q)
 //     q.n += 1  # the subject: a write into the new object, not `s`
 //     return q.n
-int32_t inv_fresh_getter(const G& s) {
+int32_t inv_fresh_getter(G& s) {
     Cell q = s.snap();
     ::tpyapp::main::bump(q);
     q.n = ::tpy::add_check<int32_t>(q.n, 1);
@@ -564,7 +564,7 @@ int32_t inv_fresh_getter(const G& s) {
 // def inv_ptr_member(h: H) -> None:
 //     q = h.p
 //     q.n += 1  # the subject
-void inv_ptr_member(const H& h) {
+void inv_ptr_member(H& h) {
     Cell* q = h.p;
     ::tpy::none_attr(q, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr(q, "n").n, 1);
 }
@@ -574,7 +574,7 @@ void inv_ptr_member(const H& h) {
 //     if h is not None:
 //         q = h.p
 //         q.n += 1  # the subject: `h` stays a const pointer
-void inv_ptr_narrowed(const H* h) {
+void inv_ptr_narrowed(H* h) {
     if ((h != nullptr)) {
         Cell* q = h->p;
         ::tpy::none_attr(q, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr(q, "n").n, 1);
@@ -586,9 +586,9 @@ void inv_ptr_narrowed(const H* h) {
 //     if isinstance(h, H):
 //         q = h.p
 //         q.n += 1  # the subject: `h` stays const
-void inv_ptr_union(::tpy::Union<const H*, const Q*> h) {
-    if (std::holds_alternative<const H*>(h)) {
-        auto& __h = *std::get<const H*>(h);
+void inv_ptr_union(::tpy::Union<H*, Q*> h) {
+    if (std::holds_alternative<H*>(h)) {
+        auto& __h = *std::get<H*>(h);
         Cell* q = __h.p;
         ::tpy::none_attr(q, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr(q, "n").n, 1);
     }
@@ -599,7 +599,7 @@ void inv_ptr_union(::tpy::Union<const H*, const Q*> h) {
 // def ro_alias(p: Outer) -> readonly[Cell]:
 //     q = p.inner.c
 //     return q
-const Cell& ro_alias(const Outer& p) {
+const Cell& ro_alias(Outer& p) {
     const Cell& q = p.inner.c();
     return q;
 }
@@ -609,7 +609,7 @@ const Cell& ro_alias(const Outer& p) {
 //     for c in p.inner.cl:
 //         return c
 //     return p.inner.cell
-const Cell& ro_loop(const Outer& p) {
+const Cell& ro_loop(Outer& p) {
     auto& __obj_0 = p.inner.cl();
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -625,8 +625,8 @@ const Cell& ro_loop(const Outer& p) {
 //     m = p.inner
 //     q = m.c
 //     return q
-const Cell& ro_two_line(const Outer& p) {
-    const Inner& m = p.inner;
+const Cell& ro_two_line(Outer& p) {
+    Inner& m = p.inner;
     const Cell& q = m.c();
     return q;
 }
@@ -637,7 +637,7 @@ const Cell& ro_two_line(const Outer& p) {
 //     o = h.po
 //     q = o.cell
 //     return q
-const Cell& via_ptr(const HP& h) {
+const Cell& via_ptr(HP& h) {
     P* o = h.po;
     Cell& q = ::tpy::none_attr(o, "cell").cell;
     return q;
@@ -674,7 +674,7 @@ void ro_warnings(P& p) {
     Outer oc = Outer();
     const Cell& _c = ::tpyapp::main::ro_two_line(oc);
     oc.inner = Inner();
-    const Cell& _d = ::tpyapp::main::via_ptr(HP(p));
+    const Cell& _d = ::tpyapp::main::via_ptr(::tpy::as_mut_lvalue(HP(p)));
     Outer o = Outer();
     const Cell& r = ::tpyapp::main::ro_alias(o);
     int32_t seen = r.n;
@@ -687,7 +687,7 @@ void ro_warnings(P& p) {
 // def fn_readonly_method(p: P, c: Cell) -> None:
 //     x = p.a.pick(c)
 //     x.inc()  # the subject
-void fn_readonly_method(const P& p, Cell& c) {
+void fn_readonly_method(P& p, Cell& c) {
     Cell& x = p.a.pick(c);
     x.inc();
 }
@@ -733,7 +733,7 @@ int32_t fn_gen_handed(P& p) {
 // def inv_ptr_getter(h: H) -> None:
 //     q = h.pp
 //     bump(q)  # the subject
-void inv_ptr_getter(const H& h) {
+void inv_ptr_getter(H& h) {
     Cell* q = h.pp();
     ::tpyapp::main::bump(::tpy::deref_check(q));
 }
@@ -742,8 +742,8 @@ void inv_ptr_getter(const H& h) {
 // def inv_read_only(p: P) -> int32:
 //     q = p.cell
 //     return q.n  # the subject: `p` stays const
-int32_t inv_read_only(const P& p) {
-    const Cell& q = p.cell;
+int32_t inv_read_only(P& p) {
+    Cell& q = p.cell;
     return q.n;
 }
 
@@ -754,10 +754,10 @@ int32_t inv_read_only(const P& p) {
 //     r = q1
 //     r = q2  # the subject: re-pointing `r` writes neither owner
 //     return r.n
-int32_t inv_rebound(const P& p1, const P& p2) {
-    const Cell& q1 = p1.cell;
-    const Cell& q2 = p2.cell;
-    const Cell* r = &(q1);
+int32_t inv_rebound(P& p1, P& p2) {
+    Cell& q1 = p1.cell;
+    Cell& q2 = p2.cell;
+    Cell* r = &(q1);
     r = &(q2);
     return r->n;
 }
@@ -770,7 +770,7 @@ int32_t inv_rebound(const P& p1, const P& p2) {
 //     q = Cell(10)
 //     r.n += 1  # the subject: `s` stays const
 //     return r.n + q.n
-int32_t inv_rebound_getter(const G& s) {
+int32_t inv_rebound_getter(G& s) {
     Cell __slot_1 = s.snap();
     Cell* q = &__slot_1;
     Cell& r = (*q);
@@ -982,7 +982,7 @@ void main() {
     h.self_ptr();
     std::cout << "self_ptr" << " " << c.n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::fn_member_loop_narrowed(&(p));
-    ::tpyapp::main::inv_ptr_member_loop(HP(p));
+    ::tpyapp::main::inv_ptr_member_loop(::tpy::as_mut_lvalue(HP(p)));
     std::cout << "member_loop" << " " << ::tpy::__getitem__(p.cells, 0).n << " " << ::tpyapp::main::fn_comprehension(p) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::fn_walrus(p);
     ::tpyapp::main::fn_rc(p);
@@ -995,7 +995,7 @@ void main() {
     ::tpyapp::main::fn_closure_field_loop(p);
     std::cout << "closures" << " " << ::tpy::__getitem__(cs, 0).n << " " << ::tpy::__getitem__(vs, 0).n << " " << ::tpy::__getitem__(p.cells, 0).n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::inv_ptr_narrowed(&(h));
-    ::tpyapp::main::inv_ptr_union(::tpy::Union<const H*, const Q*>{&(h)});
+    ::tpyapp::main::inv_ptr_union(::tpy::Union<H*, Q*>{&(h)});
     std::cout << "inv_ptr_narrowed" << " " << c.n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::ro_warnings(p);
     Cell c2 = Cell(1);

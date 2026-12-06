@@ -23,7 +23,7 @@ struct Walker {
 
     Walker() = default;
 
-    __gen_Walker_walk walk(const std::vector<int32_t>& xs) const;
+    __gen_Walker_walk walk(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -35,8 +35,8 @@ inline std::ostream& operator<<(std::ostream& os, const Walker& obj) {
 // def walk(self, xs: list[int32]) -> Iterator[int32]:
 struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Walker& __self;
-    const std::vector<int32_t>& xs;
+    Walker& __self;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -49,7 +49,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
         S_DONE = 3,
     };
 
-    __gen_Walker_walk(const Walker& __self, const std::vector<int32_t>& xs)
+    __gen_Walker_walk(Walker& __self, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -62,7 +62,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
     }
 };
 
-inline __gen_Walker_walk Walker::walk(const std::vector<int32_t>& xs) const {
+inline __gen_Walker_walk Walker::walk(std::vector<int32_t>& xs) {
     return __gen_Walker_walk(*this, xs);
 }
 

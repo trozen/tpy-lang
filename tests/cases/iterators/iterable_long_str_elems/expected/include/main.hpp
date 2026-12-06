@@ -14,9 +14,9 @@ inline constexpr std::string_view __name__ = "__main__";
 template<::tpystd::typing::Iterable<std::string> T_xs>
 ::tpy::BigInt proto_hits(T_xs&& xs);
 // def narrow_list_hits(xs: list[str] | None) -> int:
-::tpy::BigInt narrow_list_hits(const std::vector<std::string>* xs);
+::tpy::BigInt narrow_list_hits(std::vector<std::string>* xs);
 // def narrow_set_hits(xs: set[str] | None) -> int:
-::tpy::BigInt narrow_set_hits(const ::tpy::ordered_set<std::string>* xs);
+::tpy::BigInt narrow_set_hits(::tpy::ordered_set<std::string>* xs);
 // def append_needle(xs: list[str] | None) -> None:
 void append_needle(std::vector<std::string>* xs);
 // def main() -> None:

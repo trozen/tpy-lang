@@ -90,15 +90,15 @@ int32_t literal_mixed_optional(Box* p) {
     return y.n;
 }
 
-// # free function: an element alias off a const-inferred container alias
-// # binds `const Box&`
+// # free function: an element alias off a read-only container alias of an
+// # undeclared param binds `Box&`
 // def const_alias(xs: list[tuple[Box, int32]]) -> int32:
 //     t = xs[0]  # tpyc: ok
 //     a = t[0]  # tpyc: ok
 //     return a.n
-int32_t const_alias(const std::vector<std::tuple<Box, int32_t>>& xs) {
+int32_t const_alias(std::vector<std::tuple<Box, int32_t>>& xs) {
     auto&& t = ::tpy::__getitem__(xs, 0);
-    const Box& a = std::get<0>(t);
+    Box& a = std::get<0>(t);
     return a.n;
 }
 
@@ -144,7 +144,7 @@ int32_t literal_mixed_ternary(Box& b, bool flag) {
 //     t = (Box(1), b)
 //     values = [t[2].n for t in rows]  # tpyc: ok
 //     return values[0] + t[0].n
-int32_t shadowed_in_comprehension(Box& b, const std::vector<std::tuple<int32_t, int32_t, Box>>& rows) {
+int32_t shadowed_in_comprehension(Box& b, std::vector<std::tuple<int32_t, int32_t, Box>>& rows) {
     b.n = ::tpy::add_check<int32_t>(b.n, 1);
     auto t = std::tuple<Box, Box*>{Box(1), &(b)};
     std::vector<int32_t> values = ({
@@ -162,15 +162,15 @@ int32_t shadowed_in_comprehension(Box& b, const std::vector<std::tuple<int32_t, 
     return (::tpy::add_check<int32_t>(::tpy::__getitem__(values, 0), std::get<0>(t).n));
 }
 
-// # free function: an alias of a const-inferred tuple parameter binds its
-// # element `const Box&`
+// # free function: an alias of a read-only tuple parameter binds its element
+// # `Box&` (the param is not declared readonly)
 // def param_alias(pair: tuple[Box, int32]) -> int32:
 //     saved = pair  # tpyc: ok
 //     a = saved[0]  # tpyc: ok
 //     return a.n
-int32_t param_alias(const std::tuple<const Box*, int32_t>& pair) {
+int32_t param_alias(const std::tuple<Box*, int32_t>& pair) {
     auto saved = pair;
-    const Box& a = (*std::get<0>(saved));
+    Box& a = (*std::get<0>(saved));
     return a.n;
 }
 
@@ -331,8 +331,8 @@ void main() {
     std::cout << "literal_mixed_optional" << " " << ::tpyapp::main::literal_mixed_optional(&::tpy::as_mut_lvalue(Box(0))) << "\n" << ::tpy::check_signals;
     std::cout << "const_alias" << " " << ::tpyapp::main::const_alias(xs) << "\n" << ::tpy::check_signals;
     std::cout << "literal_mixed_ternary" << " " << ::tpyapp::main::literal_mixed_ternary(::tpy::as_mut_lvalue(Box(0)), true) << "\n" << ::tpy::check_signals;
-    std::cout << "shadowed_in_comprehension" << " " << ::tpyapp::main::shadowed_in_comprehension(::tpy::as_mut_lvalue(Box(0)), {std::tuple<int32_t, int32_t, Box>{0, 0, Box(7)}}) << "\n" << ::tpy::check_signals;
-    std::cout << "param_alias" << " " << ::tpyapp::main::param_alias([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(7), 0})) << "\n" << ::tpy::check_signals;
+    std::cout << "shadowed_in_comprehension" << " " << ::tpyapp::main::shadowed_in_comprehension(::tpy::as_mut_lvalue(Box(0)), ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t, Box>>{std::tuple<int32_t, int32_t, Box>{0, 0, Box(7)}})) << "\n" << ::tpy::check_signals;
+    std::cout << "param_alias" << " " << ::tpyapp::main::param_alias([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(7), 0})) << "\n" << ::tpy::check_signals;
     std::cout << "nested_shadow" << " " << ::tpyapp::main::nested_shadow(::tpy::as_mut_lvalue(std::vector<std::tuple<Box, int32_t>>{std::tuple<Box, int32_t>{Box(1), 0}, std::tuple<Box, int32_t>{Box(2), 0}}), ::tpy::as_mut_lvalue(Box(0))) << "\n" << ::tpy::check_signals;
     std::cout << "readonly_optional_unpack" << " " << ::tpyapp::main::readonly_optional_unpack([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(4), 1})) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_3;
@@ -344,7 +344,7 @@ void main() {
     std::cout << "mixed_local" << " " << ::tpyapp::main::mixed_local((*b)) << " " << b->n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::elem_of_param_list(xs);
     std::cout << "elem_of_param_list" << " " << std::get<0>(::tpy::__getitem__(xs, 0)).n << "\n" << ::tpy::check_signals;
-    H h = H(Box(0));
+    H h = H(::tpy::as_mut_lvalue(Box(0)));
     ::tpyapp::main::field_alias(h);
     std::cout << "field_alias" << " " << std::get<0>(h.t).n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::loop_var(xs);

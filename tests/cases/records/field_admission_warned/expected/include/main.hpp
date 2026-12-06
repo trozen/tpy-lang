@@ -56,45 +56,45 @@ void bump(P* p);
 // def bumpu(u: P | R) -> None:
 void bumpu(::tpy::Union<P*, R*> u);
 // def show(p: P | None) -> int32:
-int32_t show(const P* p);
+int32_t show(P* p);
 // def bump_at(xs: list[P | None], i: int32) -> None:
 void bump_at(std::vector<std::optional<P>>& xs, int32_t i);
 // def show_at(xs: list[P | None], i: int32) -> int32:
-int32_t show_at(const std::vector<std::optional<P>>& xs, int32_t i);
+int32_t show_at(std::vector<std::optional<P>>& xs, int32_t i);
 // def bump_key(d: dict[str, P | None], k: str) -> None:
 void bump_key(::tpy::ordered_map<std::string, std::optional<P>>& d, std::string_view k);
 // def show_key(d: dict[str, P | None], k: str) -> int32:
-int32_t show_key(const ::tpy::ordered_map<std::string, std::optional<P>>& d, std::string_view k);
+int32_t show_key(::tpy::ordered_map<std::string, std::optional<P>>& d, std::string_view k);
 // def showu(u: P | R) -> int32:
-int32_t showu(::tpy::Union<const P*, const R*> u);
+int32_t showu(::tpy::Union<P*, R*> u);
 // def bumpu_at(us: list[P | R], i: int32) -> None:
 void bumpu_at(std::vector<::tpy::Union<P, R>>& us, int32_t i);
 // def showu_at(us: list[P | R], i: int32) -> int32:
-int32_t showu_at(const std::vector<::tpy::Union<P, R>>& us, int32_t i);
+int32_t showu_at(std::vector<::tpy::Union<P, R>>& us, int32_t i);
 // def bumpu_key(d: dict[str, P | R], k: str) -> None:
 void bumpu_key(::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k);
 // def showu_key(d: dict[str, P | R], k: str) -> int32:
-int32_t showu_key(const ::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k);
+int32_t showu_key(::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k);
 // def bump_src(o: OptSrc) -> None:
 void bump_src(OptSrc& o);
 // def show_src(o: OptSrc) -> int32:
-int32_t show_src(const OptSrc& o);
+int32_t show_src(OptSrc& o);
 // def bumpu_src(u: PqSrc) -> None:
 void bumpu_src(PqSrc& u);
 // def showu_src(u: PqSrc) -> int32:
-int32_t showu_src(const PqSrc& u);
+int32_t showu_src(PqSrc& u);
 // def bump_deep(h: Deep) -> None:
 void bump_deep(Deep& h);
 // def show_deep(h: Deep) -> int32:
-int32_t show_deep(const Deep& h);
+int32_t show_deep(Deep& h);
 // def bumpu_deep(h: Deep) -> None:
 void bumpu_deep(Deep& h);
 // def showu_deep(h: Deep) -> int32:
-int32_t showu_deep(const Deep& h);
+int32_t showu_deep(Deep& h);
 // def store_g(s: Slots, g: Own[P] | None) -> None:
 void store_g(Slots& s, std::optional<P> g);
 // def slot_holder(o: OptSrc, u: PqSrc, xs: list[P | None]) -> None:
-void slot_holder(const OptSrc& o, PqSrc& u, std::vector<std::optional<P>>& xs);
+void slot_holder(OptSrc& o, PqSrc& u, std::vector<std::optional<P>>& xs);
 // def slot_writes() -> None:
 void slot_writes();
 // def literal_list_elem() -> None:
@@ -170,7 +170,7 @@ struct Holder {
 
     // def __init__(self, xs: list[int32]) -> None:
     Holder() = default;
-    explicit Holder(const std::vector<int32_t>& xs);
+    explicit Holder(std::vector<int32_t>& xs);
 
     // def writes(self, xs: list[int32], items: list[int32] | None,
     //            s: Src) -> None:
@@ -196,7 +196,7 @@ struct Built {
 
     // def __init__(self, s: Src, a: P) -> None:
     Built() = default;
-    explicit Built(Src& s, const P& a);
+    explicit Built(Src& s, P& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Built";
 };
 
@@ -281,7 +281,7 @@ struct Many {
     explicit Many(P&& p);
 
     // def reset(self, p: Own[P], r: P) -> None:  # tpyc: warning(/'p' is never consumed/)
-    void reset(P&& p, const P& r);
+    void reset(P&& p, P& r);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Many";
 };
 
@@ -372,25 +372,25 @@ struct Slots {
 
     // def __init__(self, o: OptSrc, u: PqSrc) -> None:
     Slots() = default;
-    explicit Slots(const OptSrc& o, const PqSrc& u);
+    explicit Slots(OptSrc& o, PqSrc& u);
 
     // def show_op(self) -> int32:
-    int32_t show_op() const;
+    int32_t show_op();
 
     // def showu_pq(self) -> int32:
-    int32_t showu_pq() const;
+    int32_t showu_pq();
 
     // def bump_g2(self) -> None:
     void bump_g2();
 
     // def show_g2(self) -> int32:
-    int32_t show_g2() const;
+    int32_t show_g2();
 
     // def bumpu_g3(self) -> None:
     void bumpu_g3();
 
     // def showu_g3(self) -> int32:
-    int32_t showu_g3() const;
+    int32_t showu_g3();
 
     // def writes(self, o: OptSrc, u: PqSrc, h: Deep, xs: list[P | None],
     //            us: list[P | R], d: dict[str, P | None],
@@ -572,7 +572,7 @@ inline Q::Q(int32_t w) : w(w) {}
 //     self.p = P(0)
 //     self.items = None
 //     self.byval = None
-inline Holder::Holder(const std::vector<int32_t>& xs)
+inline Holder::Holder(std::vector<int32_t>& xs)
     : xs((::tpy::truthy(xs) ? xs : std::vector<int32_t>{0})),
       ys(std::vector<int32_t>{}),
       p(P(0)),
@@ -586,7 +586,7 @@ inline Holder::Holder(const std::vector<int32_t>& xs)
 //     self.u = a  # tpyc: warning(/copies P into field/)
 //     self.a = a  # tpyc: warning(/copies P into field/)
 //     self.b = self.a  # tpyc: warning(/copies P into field/)
-inline Built::Built(Src& s, const P& a)
+inline Built::Built(Src& s, P& a)
     : mine(s.peek()),
       u(a),
       a(a),
@@ -646,7 +646,7 @@ inline Many::Many(P&& p)
 //     # dict-comp value from an outer record name.
 //     self.xs = [p for _ in range(2)]  # tpyc: warning(/copies P into owned storage/)
 //     self.d = {i: r for i in range(2)}  # tpyc: warning(/copies P into owned storage/)
-inline void Many::reset(P&& p, const P& r) {
+inline void Many::reset(P&& p, P& r) {
     this->xs = ({
         std::vector<P> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
@@ -697,7 +697,7 @@ inline Deep::Deep(OptSrc&& a, PqSrc&& b)
 //     self.g2 = mk_opt(2)
 //     # an owning call into a union field moves its result in, silently
 //     self.g3 = mk_pq(-3)  # tpyc: ok
-inline Slots::Slots(const OptSrc& o, const PqSrc& u)
+inline Slots::Slots(OptSrc& o, PqSrc& u)
     : op(o.f),
       pq(u.f),
       g2(::tpyapp::main::mk_opt(2)),
@@ -706,17 +706,17 @@ inline Slots::Slots(const OptSrc& o, const PqSrc& u)
 // def show_op(self) -> int32:
 //     e = self.op
 //     return -1 if e is None else e.v
-inline int32_t Slots::show_op() const {
-    const P* e = ::tpy::optional_to_ptr(this->op);
+inline int32_t Slots::show_op() {
+    P* e = ::tpy::optional_to_ptr(this->op);
     return (((e == nullptr)) ? (-1) : (e->v));
 }
 
 // def showu_pq(self) -> int32:
 //     e = self.pq
 //     return e.v if isinstance(e, P) else -e.n
-inline int32_t Slots::showu_pq() const {
-    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->pq);
-    return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
+inline int32_t Slots::showu_pq() {
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->pq);
+    return ((std::holds_alternative<P*>(e)) ? ((*std::get<P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<R*>(e)).n)));
 }
 
 // def bump_g2(self) -> None:
@@ -733,8 +733,8 @@ inline void Slots::bump_g2() {
 // def show_g2(self) -> int32:
 //     e = self.g2
 //     return -1 if e is None else e.v
-inline int32_t Slots::show_g2() const {
-    const P* e = ::tpy::optional_to_ptr(this->g2);
+inline int32_t Slots::show_g2() {
+    P* e = ::tpy::optional_to_ptr(this->g2);
     return (((e == nullptr)) ? (-1) : (e->v));
 }
 
@@ -758,9 +758,9 @@ inline void Slots::bumpu_g3() {
 // def showu_g3(self) -> int32:
 //     e = self.g3
 //     return e.v if isinstance(e, P) else -e.n
-inline int32_t Slots::showu_g3() const {
-    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->g3);
-    return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
+inline int32_t Slots::showu_g3() {
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(this->g3);
+    return ((std::holds_alternative<P*>(e)) ? ((*std::get<P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<R*>(e)).n)));
 }
 
 // def __init__(self) -> None:

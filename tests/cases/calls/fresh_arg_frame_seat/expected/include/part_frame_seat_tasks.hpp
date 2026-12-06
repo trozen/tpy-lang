@@ -64,7 +64,7 @@ int32_t first(T_it&& it);
 // def per_pass(k: int32) -> Iterator[int32]:
 __gen_per_pass per_pass(int32_t k);
 // async def work(s: Src) -> int32:
-__coro_work work(const Src& s);
+__coro_work work(Src& s);
 // async def tasks(a: int32) -> None:
 __coro_tasks tasks(int32_t a);
 // async def consume(it: Iterable[int32]) -> int32:
@@ -112,7 +112,7 @@ struct Src {
     Src() = default;
     explicit Src(int32_t n);
 
-    __coro_Src_total total() const;
+    __coro_Src_total total();
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_tasks.Src";
 };
 
@@ -131,7 +131,7 @@ struct Bag {
     explicit Bag(int32_t n);
 
     // def first(self) -> int32:
-    int32_t first() const;
+    int32_t first();
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_tasks.Bag";
 };
 
@@ -150,7 +150,7 @@ struct P {
     explicit P(int32_t x);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_tasks.P";
 };
 
@@ -182,7 +182,7 @@ namespace tpyapp::part_frame_seat_tasks {
 struct __coro_Src_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& __self;
+    Src& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -191,7 +191,7 @@ struct __coro_Src_total {
         S_DONE = 2,
     };
 
-    __coro_Src_total(const Src& __self)
+    __coro_Src_total(Src& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -204,7 +204,7 @@ struct __coro_Src_total {
     }
 };
 
-inline __coro_Src_total Src::total() const {
+inline __coro_Src_total Src::total() {
     return __coro_Src_total(*this);
 }
 
@@ -212,7 +212,7 @@ inline __coro_Src_total Src::total() const {
 struct __coro_work {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -221,7 +221,7 @@ struct __coro_work {
         S_DONE = 2,
     };
 
-    __coro_work(const Src& s)
+    __coro_work(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -662,7 +662,7 @@ inline Bag::Bag(int32_t n) : xs(std::vector<int32_t>{n, (::tpy::add_check<int32_
 
 // def first(self) -> int32:
 //     return self.xs[0]
-inline int32_t Bag::first() const {
+inline int32_t Bag::first() {
     return ::tpy::__getitem__(this->xs, 0);
 }
 
@@ -672,7 +672,7 @@ inline P::P(int32_t x) : tag((::tpy::str_concat("tag-abcdefghijklmnopqrstuvwxyz-
 
 // def name(self) -> StrView:
 //     return self.tag
-inline std::string_view P::name() const {
+inline std::string_view P::name() {
     return this->tag;
 }
 // def first(it: Iterator[Item]) -> int32:
@@ -688,7 +688,7 @@ int32_t first(T_it&& it) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        auto&& x = ::tpy::unwrap_ref(*__r_1);
         int32_t n = x.v;
         return n;
     }

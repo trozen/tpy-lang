@@ -19,7 +19,7 @@ inline constexpr std::string_view __name__ = "part_handover";
 
 // def take_lid[T](c: Lid[T]) -> int32:
 template<typename T>
-int32_t take_lid(const Lid<::tpy::class_arg_t<T>>& c);
+int32_t take_lid(Lid<T>& c);
 // def lid_arg[T](v: Own[T]) -> int32:  # tpyc: warning(/never consumed/)
 template<typename T>
 int32_t lid_arg(::tpy::own_param_t<T> v);
@@ -50,7 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
 template<typename T>
 struct Outer {
     // _in: Inner[T]
-    Inner<::tpy::class_arg_t<T>> _in;
+    Inner<T> _in;
 
     // def __init__(self) -> None:
     Outer();
@@ -77,10 +77,10 @@ struct Keep {
     Keep();
 
     // def get_after(self, x: T) -> Callable[[], Own[T]]:
-    std::function<::tpy::storage_t<T>()> get_after(::tpy::param_val_or_cref_t<T> x) const;
+    std::function<::tpy::storage_t<T>()> get_after(::tpy::param_val_or_ref_t<T> x);
 
     // def get_last(self, x: T) -> Callable[[], Own[T]]:
-    std::function<::tpy::storage_t<T>()> get_last(::tpy::param_val_or_cref_t<T> x) const;
+    std::function<::tpy::storage_t<T>()> get_last(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Keep";
 };
 
@@ -98,7 +98,7 @@ struct Lid {
 
     // def __init__(self, v: T) -> None:
     Lid() = default;
-    explicit Lid(::tpy::param_val_or_cref_t<T> v);
+    explicit Lid(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Lid";
 };
 
@@ -124,7 +124,7 @@ inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
 // def __init__(self) -> None:
 //     self._in = Inner[T]()
 template<typename T>
-inline Outer<T>::Outer() : _in(Inner<::tpy::class_arg_t<T>>()) {}
+inline Outer<T>::Outer() : _in(Inner<T>()) {}
 
 // def put_own(self, value: Own[T]) -> None:
 //     # the last use moves on at `Own[P]`: no copy reported for this line
@@ -158,8 +158,8 @@ inline Keep<T>::Keep() {
 //     print("keep-after", len(ys))
 //     return inner
 template<typename T>
-inline std::function<::tpy::storage_t<T>()> Keep<T>::get_after(::tpy::param_val_or_cref_t<T> x) const {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() -> ::tpy::own_return_t<T> {
+inline std::function<::tpy::storage_t<T>()> Keep<T>::get_after(::tpy::param_val_or_ref_t<T> x) {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() mutable -> ::tpy::own_return_t<T> {
         auto& x = __cap_x.v;
         return ::tpy::param_to_storage<T>(x);
     };
@@ -174,8 +174,8 @@ inline std::function<::tpy::storage_t<T>()> Keep<T>::get_after(::tpy::param_val_
 //         return x  # tpyc: warning(/may copy T into owned storage/)
 //     return inner
 template<typename T>
-inline std::function<::tpy::storage_t<T>()> Keep<T>::get_last(::tpy::param_val_or_cref_t<T> x) const {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() -> ::tpy::own_return_t<T> {
+inline std::function<::tpy::storage_t<T>()> Keep<T>::get_last(::tpy::param_val_or_ref_t<T> x) {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable -> ::tpy::own_return_t<T> {
         auto& x = __cap_x.v;
         return ::tpy::param_to_storage<T>(x);
     };
@@ -185,12 +185,12 @@ inline std::function<::tpy::storage_t<T>()> Keep<T>::get_last(::tpy::param_val_o
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Lid<T>::Lid(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Lid<T>::Lid(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def take_lid[T](c: Lid[T]) -> int32:
 //     return 1
 template<typename T>
-int32_t take_lid(const Lid<::tpy::class_arg_t<T>>& c) {
+int32_t take_lid(Lid<T>& c) {
     return 1;
 }
 // # never consumed: BUGS.md#own-t-never-consumed-per-body
@@ -200,7 +200,7 @@ int32_t take_lid(const Lid<::tpy::class_arg_t<T>>& c) {
 //     return take_lid(Lid[T](v))  # tpyc: ok
 template<typename T>
 int32_t lid_arg(::tpy::own_param_t<T> v) {
-    return ::tpyapp::part_handover::take_lid<T>(Lid<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v)));
+    return ::tpyapp::part_handover::take_lid<T>(::tpy::as_mut_lvalue(Lid<T>(::tpy::param_pass_last<T>(v))));
 }
 
 void __tpy_init();

@@ -70,6 +70,15 @@ def nonempty_container_literal(expr: TpyExpr) -> bool | None:
     return None
 
 
+def any_isinstance_fact(check_type: TpyType) -> TpyType:
+    """What `isinstance(v, P)` on an `Any` subject proves on its true path:
+    `readonly[P]`, a const borrow into the cell. Readonly because the cell
+    may be a copy of the caller's object (an `Any` parameter or loop binder
+    is a value), so a write through it would silently miss the object
+    CPython writes."""
+    return make_readonly(check_type)
+
+
 class NarrowingTracker:
     """Centralized type narrowing flow analysis.
 
@@ -283,12 +292,9 @@ class NarrowingTracker:
             name = expr.isinstance_var
             check_type = expr.isinstance_type
             effective = self.effective_union_type(name)
-            # Any narrowing (D15): non-consuming -- the true branch sees the
-            # variable as `check_type` (a borrow into the cell); the false
-            # branch keeps the original Any (no narrowing). The outer cell
-            # remains alive in both branches.
+            # Any narrowing (D15): the false branch keeps the original Any.
             if isinstance(effective, AnyType):
-                return {name: check_type}, {}, frozenset()
+                return {name: any_isinstance_fact(check_type)}, {}, frozenset()
             if isinstance(effective, UnionType):
                 # Tuple form isinstance(x, (A, B)) packs check types as a union.
                 check_members = (tuple(check_type.members)

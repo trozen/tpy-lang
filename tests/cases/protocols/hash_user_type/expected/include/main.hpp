@@ -21,7 +21,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def get_hash(x: Hashable) -> uint64:
 template<::tpystd::tpy::Hashable T_x>
-uint64_t get_hash(const T_x& x);
+uint64_t get_hash(T_x&& x);
 // def main() -> None:
 void main();
 
@@ -70,7 +70,7 @@ inline uint64_t Point::__hash__() const {
 // def get_hash(x: Hashable) -> uint64:
 //     return hash(x)
 template<::tpystd::tpy::Hashable T_x>
-uint64_t get_hash(const T_x& x) {
+uint64_t get_hash(T_x&& x) {
     return ::tpy::__hash__(x);
 }
 

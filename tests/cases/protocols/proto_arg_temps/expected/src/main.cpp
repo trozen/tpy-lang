@@ -23,7 +23,7 @@ namespace tpyapp::main {
 //     print(tag, "union local", sk.take_union(n))  # tpyc: ok
 //     print(tag, "union subscript", sk.take_union(xs[1]))  # tpyc: ok
 //     print(tag, "union ctor", sk.take_ru(R(6)))  # tpyc: ok
-void via_dyn(std::string_view tag, DSink& sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt) {
+void via_dyn(std::string_view tag, DSink& sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt) {
     R r0 = R(1);
     R __tmp_1 = r0;
     std::cout << tag << " " << "rec_own local" << " " << sk.take_rec(std::move(__tmp_1)) << " " << r0.x << "\n" << ::tpy::check_signals;
@@ -31,7 +31,7 @@ void via_dyn(std::string_view tag, DSink& sk, const std::vector<int32_t>& pv, co
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r1 = *__beg_0;
+        auto&& r1 = *__beg_0;
         R __tmp_2 = r1;
         std::cout << tag << " " << "rec_own loop" << " " << sk.take_rec(std::move(__tmp_2)) << " " << r1.x << "\n" << ::tpy::check_signals;
     }
@@ -74,7 +74,7 @@ void via_dyn(std::string_view tag, DSink& sk, const std::vector<int32_t>& pv, co
 //     print(tag, "union subscript", sk.take_union(xs[1]))  # tpyc: ok
 //     print(tag, "union ctor", sk.take_ru(R(6)))  # tpyc: ok
 //     return sk
-std::unique_ptr<DSink> via_own(std::string_view tag, std::unique_ptr<DSink> sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt) {
+std::unique_ptr<DSink> via_own(std::string_view tag, std::unique_ptr<DSink> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt) {
     R r0 = R(1);
     R __tmp_1 = r0;
     std::cout << tag << " " << "rec_own local" << " " << sk->take_rec(std::move(__tmp_1)) << " " << r0.x << "\n" << ::tpy::check_signals;
@@ -82,7 +82,7 @@ std::unique_ptr<DSink> via_own(std::string_view tag, std::unique_ptr<DSink> sk, 
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r1 = *__beg_0;
+        auto&& r1 = *__beg_0;
         R __tmp_2 = r1;
         std::cout << tag << " " << "rec_own loop" << " " << sk->take_rec(std::move(__tmp_2)) << " " << r1.x << "\n" << ::tpy::check_signals;
     }
@@ -121,7 +121,7 @@ void via_dyn_param(Taker& sk) {
 //     s = xs[0] + "x"
 //     print("optdyn union local", o.take_union(n))  # tpyc: ok
 //     print("optdyn str_own owned", o.take_str(s), s)  # tpyc: ok
-void via_opt_dyn(DSink* o, const std::vector<std::string>& xs) {
+void via_opt_dyn(DSink* o, std::vector<std::string>& xs) {
     if ((o == nullptr)) {
         return;
     }
@@ -140,7 +140,7 @@ void via_opt_dyn(DSink* o, const std::vector<std::string>& xs) {
 //     # and free forms pin the render.
 //     print("elem record", r.take(d["k"]), d["k"].n)  # tpyc: ok
 //     print("elem free", take_free(d["k"]), d["k"].n)  # tpyc: ok
-void via_elem(const ElemReader& r, ::tpy::ordered_map<std::string, Elem>& d) {
+void via_elem(ElemReader& r, ::tpy::ordered_map<std::string, Elem>& d) {
     std::cout << "elem record" << " " << r.take(::tpy::__getitem__(d, "k")) << " " << ::tpy::__getitem__(d, "k").n << "\n" << ::tpy::check_signals;
     std::cout << "elem free" << " " << ::tpyapp::main::take_free(::tpy::__getitem__(d, "k")) << " " << ::tpy::__getitem__(d, "k").n << "\n" << ::tpy::check_signals;
 }
@@ -158,18 +158,18 @@ void via_elem(const ElemReader& r, ::tpy::ordered_map<std::string, Elem>& d) {
 //     via_opt_dyn(Impl(), ["b"])
 //     via_elem(ElemReader(), {"k": Elem()})
 void main() {
-    ::tpyapp::main::via_proto("proto", ::tpy::as_mut_lvalue(Impl()), {1, 2}, &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
-    ::tpyapp::main::via_dyn("dyn", ::tpy::as_mut_lvalue(Impl{Impl()}), {1, 2}, &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
-    ::tpyapp::main::via_bound<Impl>("bound", ::tpy::as_mut_lvalue(Impl()), {1, 2}, &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
-    ::tpyapp::main::via_own("own", std::make_unique<Impl>(Impl()), {1, 2}, &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
+    ::tpyapp::main::via_proto("proto", ::tpy::as_mut_lvalue(Impl()), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
+    ::tpyapp::main::via_dyn("dyn", ::tpy::as_mut_lvalue(Impl{Impl()}), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
+    ::tpyapp::main::via_bound<Impl>("bound", ::tpy::as_mut_lvalue(Impl()), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
+    ::tpyapp::main::via_own("own", std::make_unique<Impl>(Impl()), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), &::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
     ::tpyapp::main::via_opt(::tpy::as_mut_lvalue(OptImpl()));
     Bag<std::string> b = Bag<std::string>();
-    ::tpyapp::main::via_generic(b, {"a"});
+    ::tpyapp::main::via_generic(b, ::tpy::as_mut_lvalue(std::vector<std::string>{"a"}));
     std::cout << "generic items" << " " << ::tpy::ListPrinter(b.items) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::via_dyn_param(::tpy::as_mut_lvalue(TakerImpl{TakerImpl()}));
     Impl __tmp_1 = Impl();
-    ::tpyapp::main::via_opt_dyn(&(__tmp_1), {"b"});
-    ::tpyapp::main::via_elem(ElemReader(), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Elem>({{"k", Elem()}})));
+    ::tpyapp::main::via_opt_dyn(&(__tmp_1), ::tpy::as_mut_lvalue(std::vector<std::string>{"b"}));
+    ::tpyapp::main::via_elem(::tpy::as_mut_lvalue(ElemReader()), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Elem>({{"k", Elem()}})));
 }
 
 // main()

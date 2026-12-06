@@ -83,7 +83,7 @@ struct Grid {
     Pt& __getitem__(int32_t i);
 
     // def __setitem__(self, i: int32, v: Pt) -> None:
-    void __setitem__(int32_t i, const Pt& v);
+    void __setitem__(int32_t i, Pt& v);
 
     // @readonly(False)
     // def __contains__(self, i: int32) -> bool:
@@ -93,13 +93,13 @@ struct Grid {
     int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
 
     // def __iter__(self) -> "Grid":
     Grid& __iter__();
 
     // def __next__(self) -> int32:
-    std::expected<int32_t, ::tpy::StopIteration> __next__() const;
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
 
     Pt& operator[](int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
@@ -132,7 +132,7 @@ struct Closer {
     int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb);
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Closer";
 };
 
@@ -279,7 +279,7 @@ inline Pt& Grid::__getitem__(int32_t i) {
 //     while len(self.ps) <= i:
 //         self.ps.append(Pt(0))
 //     self.ps[i].x = v.x
-inline void Grid::__setitem__(int32_t i, const Pt& v) {
+inline void Grid::__setitem__(int32_t i, Pt& v) {
     while ((::tpy::__len__(this->ps) <= i)) {
         this->ps.push_back(Pt(0));
     }
@@ -308,7 +308,7 @@ inline int32_t Grid::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Grid::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Grid::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __iter__(self) -> "Grid":
@@ -321,7 +321,7 @@ inline Grid& Grid::__iter__() {
 
 // def __next__(self) -> int32:
 //     raise StopIteration()
-inline std::expected<int32_t, ::tpy::StopIteration> Grid::__next__() const {
+inline std::expected<int32_t, ::tpy::StopIteration> Grid::__next__() {
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }
 
@@ -361,7 +361,7 @@ inline int32_t Closer::__enter__() {
 // # Only `__exit__` grows the manager.
 // def __exit__(self, kind, value, tb) -> None:
 //     self.ps.append(Pt(0))
-inline void Closer::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) {
+inline void Closer::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     this->ps.push_back(Pt(0));
 }
 

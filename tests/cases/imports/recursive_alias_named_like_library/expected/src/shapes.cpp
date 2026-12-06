@@ -11,19 +11,19 @@ namespace tpyapp::shapes {
 //     for x in v:
 //         s += total(x)
 //     return s
-::tpy::BigInt total(const JsonValue& v) {
+::tpy::BigInt total(JsonValue& v) {
     if (std::holds_alternative<::tpy::BigInt>(v.value)) {
-        const auto& __v = std::get<::tpy::BigInt>(v.value);
+        auto& __v = std::get<::tpy::BigInt>(v.value);
         return __v;
     }
-    const auto& __v = std::get<std::vector<JsonValue>>(v.value);
+    auto& __v = std::get<std::vector<JsonValue>>(v.value);
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __src_0 = __v;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        auto&& x = ::tpy::unwrap_ref(*__r_1);
         s = (s) + (::tpyapp::shapes::total(x));
     }
     return s;

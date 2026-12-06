@@ -167,7 +167,7 @@ int32_t ro_records(const ::tpystd::tplib::array_list::ArrayList<Pt, 4>& lst) {
 
 
 // def walk(b: Box[list[int32]]) -> Iterator[int32]:
-__gen_walk walk(const Box<std::vector<int32_t>>& b) {
+__gen_walk walk(Box<std::vector<int32_t>>& b) {
     return __gen_walk(b);
 }
 
@@ -176,7 +176,7 @@ __gen_walk walk(const Box<std::vector<int32_t>>& b) {
 //     def count(i: int32) -> int32:
 //         return len(r[i])  # tpyc: ok
 //     return count(0)
-int32_t with_closure(const Rows& r) {
+int32_t with_closure(Rows& r) {
     auto count = [&r](int32_t i) -> int32_t {
         return ::tpy::__len__(r[i]);
     };

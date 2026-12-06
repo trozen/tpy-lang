@@ -25,7 +25,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def free_eat(other: Box) -> int:
-::tpy::BigInt free_eat(const Box& other);
+::tpy::BigInt free_eat(Box& other);
 // def mk(tag: str, n: int) -> Fixed:
 Fixed mk(std::string_view tag, const ::tpy::BigInt& n);
 // def main() -> None:
@@ -120,7 +120,7 @@ struct Box {
     explicit Box(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
 
     // def eat(self, other: "Box") -> int:
-    ::tpy::BigInt eat(const Box& other) const;
+    ::tpy::BigInt eat(Box& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -181,7 +181,7 @@ inline Box::Box(const ::tpy::Union<std::monostate, Fixed, Zone>& tz) {
 
 // def eat(self, other: "Box") -> int:
 //     return int(other.v)
-inline ::tpy::BigInt Box::eat(const Box& other) const {
+inline ::tpy::BigInt Box::eat(Box& other) {
     return ::tpy::BigInt(static_cast<int64_t>(other.v));
 }
 void __tpy_init();

@@ -11,7 +11,7 @@ Holder* h{};
 //         print(p.y)
 //     else:
 //         print("empty")
-void describe(const Point* p) {
+void describe(Point* p) {
     if ((p != nullptr)) {
         std::cout << p->x << "\n" << ::tpy::check_signals;
         std::cout << p->y << "\n" << ::tpy::check_signals;

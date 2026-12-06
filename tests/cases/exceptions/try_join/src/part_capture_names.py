@@ -110,28 +110,6 @@ def inner_rebinds() -> None:
         print("inner_rebinds def", inner(5), e)
 
 
-def match_capture(x: Err, other: Err) -> None:
-    # return tier: a match capture of the handler's name writes the alias,
-    # not the same-named parameter.
-    x.n = 11
-    try:
-        fail(3)
-    except Err as x:
-        match other:
-            case x:  # tpyc: ok
-                print("match_capture arm", x.n)
-        print("match_capture after", x.n)
-
-
-def walrus_write() -> None:
-    # return tier: a walrus rebinding the capture writes the alias.
-    try:
-        fail(3)
-    except Err as x:
-        if (x := Err(7)).n == 7:  # tpyc: ok
-            print("walrus_write", x.n)
-
-
 def generic_fn[__exc_x](v: __exc_x) -> __exc_x:
     # The capture's C++ name avoids the function's type parameter.
     try:
@@ -156,9 +134,11 @@ class GenericCls[__exc_x]:
         return self.val
 
 
-# A plain `x = ...`, a tuple target or a `for x` head rebinding the capture
-# inside the handler does not compile yet: BUGS.md#except-capture-field-assign-const
-# (the const catch parameter) and BUGS.md#for-head-rebind-of-reference-local-rejected.
+# Rebinding a reference-type capture inside the handler (an assignment, a
+# walrus, a tuple target, a `match` capture) is refused, as a loop
+# variable's rebind is: exceptions/error_except_capture_rebind,
+# error_except_capture_match_rebind, error_except_capture_param_shadow_rebind.
+# A `for x` head: BUGS.md#for-head-rebind-of-reference-local-rejected.
 
 
 def main() -> None:
@@ -170,10 +150,6 @@ def main() -> None:
     suffix_names()
     user_spelling("param")
     inner_rebinds()
-    before = Err(1)
-    match_capture(before, Err(7))
-    print("match_capture caller", before.n)
-    walrus_write()
     g1 = generic_fn(13)
     g2 = GenericCls(14).go()
     print("generic results", g1, g2)

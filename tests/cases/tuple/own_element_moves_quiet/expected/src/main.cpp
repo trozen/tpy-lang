@@ -117,7 +117,7 @@ std::vector<std::tuple<std::tuple<P, P>, int32_t>> copy_nested_member(P& p) {
 // def copy_param(t: tuple[P, P]) -> Own[list[tuple[P, P]]]:
 //     # the same for a tuple PARAMETER
 //     return [copy(t)]  # tpyc: ok
-std::vector<std::tuple<P, P>> copy_param(const std::tuple<const P*, const P*>& t) {
+std::vector<std::tuple<P, P>> copy_param(const std::tuple<P*, P*>& t) {
     return ::tpy::make_vector<std::tuple<P, P>>(std::tuple<P, P>{(*std::get<0>(t)), (*std::get<1>(t))});
 }
 
@@ -210,7 +210,7 @@ void main() {
     ::tpyapp::main::copy_into_append(q, ca);
     auto cr = ::tpyapp::main::copy_return(q);
     std::vector<std::tuple<std::tuple<P, P>, int32_t>> cn2 = ::tpyapp::main::copy_nested_member(q);
-    std::vector<std::tuple<P, P>> cpar = ::tpyapp::main::copy_param(std::tuple<const P*, const P*>{&(q), &(q)});
+    std::vector<std::tuple<P, P>> cpar = ::tpyapp::main::copy_param(std::tuple<P*, P*>{&(q), &(q)});
     q.xs.push_back(5);
     auto& __obj_1 = cl;
     auto __beg_1 = __obj_1.begin();

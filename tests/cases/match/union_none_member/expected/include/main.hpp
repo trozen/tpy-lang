@@ -13,7 +13,7 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(x: A | B | None) -> int32:
-int32_t pick(::tpy::Union<std::monostate, const A*, const B*> x);
+int32_t pick(::tpy::Union<std::monostate, A*, B*> x);
 // def main() -> None:
 void main();
 

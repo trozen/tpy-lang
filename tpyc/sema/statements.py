@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 
 from ..holders import Holder, IterHolder
 from ..typesys import pending_view_of, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
-from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
+from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, holds_reference_object, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
                        holds_result_member,
                        ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
                        BASIC_SLICE, SLICE)
@@ -91,7 +91,7 @@ from ..parse.nodes import (
     SourceLocation, VarLinkage, op_spelling, name_path, DeferredCapture,
     method_call_through, walrus_bindings, written_names,
 )
-from .arg_binding import source_view
+from .arg_binding import SlotKind, source_view
 from .calls import class_callee, filled_default
 from .registration import constant_storage_type, is_extern_call
 from .scope_tracker import register_binder, unregister_binder
@@ -186,7 +186,7 @@ from .context import (
     element_loan_mutation_warning, storage_loan_mutation_warning,
     register_binding_borrow, ephemeral_borrow_root, ephemeral_escape_error,
     contains_pending_leaf,
-    SitedKey,
+    SitedKey, ClosureWrites,
 )
 from ..value_category import (
     peeled_read,
@@ -593,7 +593,7 @@ def register_call_result_borrow(ctx: SemanticContext, borrower: Holder,
             # argument's does, and borrows nothing of the caller's.
             if fi is not None and not temp_arg_kept_alive(
                     fi, src.idx, src.expr, src.slot, ctx):
-                warn_once(loan, _temp_arg_warning(fi, src.idx))
+                warn_once(loan, _temp_arg_warning(loan.call, fi, src.idx))
             continue
         # Whether a write through the result writes the loan's storage:
         # not through a receiver the call grants no write through (the
@@ -625,7 +625,7 @@ def register_call_result_borrow(ctx: SemanticContext, borrower: Holder,
             if src.idx >= 0:
                 if not temp_arg_kept_alive(fi, src.idx, src.expr, src.slot,
                                            ctx):
-                    warn_once(loan, _temp_arg_warning(fi, src.idx))
+                    warn_once(loan, _temp_arg_warning(loan.call, fi, src.idx))
             elif src.idx == -1 and not loan.declared_only:
                 # A borrow-returning callee can hand back storage that
                 # OUTLIVES its receiver (a global, a longer-lived object), so
@@ -657,7 +657,14 @@ def register_call_result_borrow(ctx: SemanticContext, borrower: Holder,
                           elem_index=info.elem_index, merge=True)
 
 
-def _temp_arg_warning(fi: FunctionInfo, idx: int) -> str:
+def _temp_arg_warning(call: TpyExpr, fi: FunctionInfo, idx: int) -> str:
+    binding = call.binding if isinstance(call, TpyCallLike) else None
+    if (binding is not None and idx < len(binding.slots)
+            and binding.slots[idx].kind is SlotKind.DEFAULT):
+        # The caller wrote nothing there: the call filled the default.
+        return (f"Result borrows from the default argument "
+                f"'{fi.params[idx].name}'; the default argument is a "
+                f"temporary destroyed at end-of-statement")
     return (f"Result borrows from temporary {temp_arg_spelling(fi, idx)}; "
             f"the temporary is destroyed at end-of-statement")
 
@@ -3172,7 +3179,7 @@ class StatementAnalyzer:
                         stmt, iterable_type)
                     # A user `__iter__` that mutates its receiver needs a
                     # non-const receiver; record that so an enclosing read-only
-                    # method isn't wrongly inferred const (the loop_var_iterable
+                    # method's receiver isn't recorded unwritten (the loop_var_iterable
                     # self-tracing set above must already be populated).
                     _record_iter_receiver_mutation(
                         self.ctx, stmt.iterable, inner_iterable_type,
@@ -4499,11 +4506,9 @@ class StatementAnalyzer:
                     exit_info, ctx_type)
 
             # A borrowed manager whose __[a]enter__ / __[a]exit__ mutates
-            # self must be bound non-const, so mark its durable root mutated
-            # (mirrors the non-readonly method-call / await-operand receiver
-            # marking). Without this the manager's param/local can be
-            # inferred const and the borrow binds `const T&`, failing on the
-            # mutating enter/exit call.
+            # self writes its durable root, so mark it mutated (mirrors the
+            # non-readonly method-call / await-operand receiver marking): the
+            # write fact the borrow checks read.
             # Acceptance reads the declaration, before the effect gate below.
             for method, fi in ((enter_method, enter_info),
                                (exit_method, exit_info)):
@@ -4511,12 +4516,12 @@ class StatementAnalyzer:
                     self.ctx, item.context_expr, fi, method,
                     item.context_expr, record=False)
             if item.manager_borrowed and not (
-                    enter_info.emits_const and exit_info.emits_const):
+                    enter_info.receiver_unwritten and exit_info.receiver_unwritten):
                 self._mark_with_manager_mutated(
                     item.context_expr, ctx_type,
                     [(m, fi) for m, fi in ((enter_method, enter_info),
                                            (exit_method, exit_info))
-                     if not fi.emits_const])
+                     if not fi.receiver_unwritten])
 
             # An @error_return enter/exit has no admission site: the `with`
             # header calls it implicitly, so it never reaches the call
@@ -5240,7 +5245,10 @@ class StatementAnalyzer:
             # them: attempted mutation marks (filtered to outer names below),
             # the writes deferred to a callee among them, and self-receiver
             # call edges as such (their param_map indexes the nested def's
-            # own params, so only the index-free self fact is portable).
+            # own params, so only the index-free self fact is portable). The
+            # call edges are kept whole too: a nested def gets no mutation
+            # facts of its own, so a write of its own parameters through a
+            # callee can only be folded from them once the callee's are final.
             nested_marks = list(self.ctx.func.nested_mutation_marks) + [
                 NestedMutationMark(StorageKey.of_name("self"),
                                    through_field=False, structural=False,
@@ -5248,6 +5256,7 @@ class StatementAnalyzer:
                                    callee=e.callee_fi, writes=e.writes)
                 for e in self.ctx.func.current_call_edges
                 if e.receiver_idx == -1]
+            param_edges = tuple(self.ctx.func.current_call_edges)
         # After the scope restore: any later call in the enclosing function
         # may invoke this closure, killing facts for its nonlocal targets and
         # for the outer storage it writes through.
@@ -5320,6 +5329,8 @@ class StatementAnalyzer:
             for name in captured
         ]
         stmt.frame_type = frame_type_of_function(fi)
+        self.ctx.nested_def_writes[fi] = ClosureWrites(
+            stmt, tuple(nested_marks), param_edges)
         # Its body was analyzed above, as part of the enclosing one.
         stamp_may_interrupt(self.ctx, func, fi, may_interrupt)
 
@@ -5510,14 +5521,15 @@ class StatementAnalyzer:
             return
         exist_bare = self._resolve_literal_type(
             unwrap_readonly(unwrap_ref_type(existing)))
-        # A tuple answers is_value_type() for its own shape. A body-first
-        # local's reference element is rejected like a bare reference
-        # (whichever read promoted it): its one declaration is settled from
-        # the body's binding (an owning literal, a const element), which the
-        # head's per-iteration pointer binding cannot assign into.
+        # A reference object held as a tuple element or union member is
+        # rejected like a bare one. A body-first local is rejected for one
+        # behind an indirection too (whichever read promoted it): its one
+        # declaration is settled from the body's binding (an owning literal,
+        # a const element), which the head's per-iteration pointer binding
+        # cannot assign into.
         is_reference = (contains_reference_type(exist_bare)
                         if body_first_origin
-                        else not exist_bare.is_value_type())
+                        else holds_reference_object(exist_bare))
         if is_reference:
             raise self.ctx.error(
                 f"for-loop rebind of reference-type variable '{stmt.var}' "
@@ -5917,9 +5929,10 @@ class StatementAnalyzer:
         return expr
 
     def _check_nonvalue_rebinding(self, name: str, node: TpyStmt) -> None:
-        """Error if reassigning a non-value-type param, loop variable, or
-        global -- the enclosing function's param or loop variable, for a
-        `nonlocal` name."""
+        """Error if reassigning a param or loop variable holding a reference
+        object (`holds_reference_object`), or a global bound by reference --
+        the enclosing function's param or loop variable, for a `nonlocal`
+        name."""
         fs = self.ctx.func
         existing_type = fs.current_scope.bound_type(name)
         if existing_type is None:
@@ -5928,12 +5941,21 @@ class StatementAnalyzer:
                 and global_binds_by_reference(existing_type)):
             raise self.ctx.error(
                 global_rebind_message(name, existing_type), node)
-        if unwrap_readonly(existing_type).is_value_type():
+        if not holds_reference_object(existing_type):
             return
         is_nonlocal = name in fs.current_nonlocal_names
         loop_vars = fs.enclosing_loop_vars if is_nonlocal else fs.loop_vars
         params = (fs.enclosing_nonvalue_params if is_nonlocal
                   else nonvalue_params(fs.current_function))
+        # An `except E as e` capture refers to the in-flight exception
+        # object, as a loop variable refers to its element: a rebind would
+        # write the caught object a bare `raise` rethrows. Asked first: the
+        # capture shadows a same-named parameter or loop variable.
+        if isinstance(fs.binding_site(name), TpyExceptHandler):
+            raise self.ctx.error(
+                f"Cannot reassign exception variable '{name}' of type "
+                f"'{existing_type}'; assign to a new local variable instead",
+                node)
         if name in params:
             raise self.ctx.error(
                 f"Cannot reassign parameter '{name}' of type "
@@ -6174,7 +6196,15 @@ class StatementAnalyzer:
         """The loop variable's copy verdict, over the body and `else`
         clause once they are analyzed. A variable the loop may write the
         source of holds its own copy: the planner binds a value element by
-        value, and a str / bytes view owns."""
+        value, and a str / bytes view owns. A tuple or union variable the
+        body rebinds holds its own copy too: the rebind assigns the
+        variable, never the element it was bound to (one holding a
+        reference object is refused, `_check_nonvalue_rebinding`)."""
+        if (not stmt.is_tuple_unpack
+                and stmt.var in (stmt.loop_body_rebinds or ())
+                and isinstance(unwrap_qualifiers(elem_type),
+                               (UnionType, TupleType))):
+            stmt.copies_var = True
         decide_copies_var(self.ctx, stmt, stmt.iterable, iterable_type,
                           lambda: for_live_region(stmt), elem_type,
                           handed_over=stmt.consuming_iter_fi is not None)
@@ -6328,9 +6358,9 @@ class StatementAnalyzer:
                                                  for_yield=True)
         # A borrow yield hands the consumer a reference into the frame's
         # source storage (a self field, a param, a borrow tuple's element
-        # pointers), as returning one does: a mutable one keeps the source
-        # writable, so an enclosing method is not auto-inferred readonly and
-        # the mutable val_or_ref<T> slot can bind it. An Own[T] yield moves.
+        # pointers), as returning one does: a mutable one marks the source
+        # written, so an enclosing method's receiver is not recorded
+        # unwritten. An Own[T] yield moves.
         self.ctx.escape_marks(stmt.value, unwrap_ref_type(elem_type),
                               position=EscapePosition.YIELD)
         # The yield value above was analyzed pre-suspension; everything

@@ -24,9 +24,9 @@ Node mk(int32_t v);
 // def mk_row(v: int32) -> Own[list[int32]]:
 std::vector<int32_t> mk_row(int32_t v);
 // def fresh_records(src: list[Node]) -> Iterator[Own[Node]]:
-__gen_fresh_records fresh_records(const std::vector<Node>& src);
+__gen_fresh_records fresh_records(std::vector<Node>& src);
 // def fresh_rows(src: list[list[int32]]) -> Iterator[Own[list[int32]]]:
-__gen_fresh_rows fresh_rows(const std::vector<std::vector<int32_t>>& src);
+__gen_fresh_rows fresh_rows(std::vector<std::vector<int32_t>>& src);
 // def main() -> None:
 void main();
 
@@ -54,7 +54,7 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
-    __gen_Bag_drain drain() const;
+    __gen_Bag_drain drain();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -93,7 +93,7 @@ struct __gen_boxes : public ::tpy::next_iter_mixin<__gen_boxes, Node> {
 // def fresh_records(src: list[Node]) -> Iterator[Own[Node]]:
 struct __gen_fresh_records : public ::tpy::next_iter_mixin<__gen_fresh_records, Node> {
     ::tpy::frame_state __state;
-    const std::vector<Node>& src;
+    std::vector<Node>& src;
     using __for_src_0_t = decltype((src));
     ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -107,7 +107,7 @@ struct __gen_fresh_records : public ::tpy::next_iter_mixin<__gen_fresh_records, 
         S_DONE = 4,
     };
 
-    __gen_fresh_records(const std::vector<Node>& src)
+    __gen_fresh_records(std::vector<Node>& src)
         : __state(S_INITIAL),
           src(src) {}
 
@@ -122,7 +122,7 @@ struct __gen_fresh_records : public ::tpy::next_iter_mixin<__gen_fresh_records, 
 // def fresh_rows(src: list[list[int32]]) -> Iterator[Own[list[int32]]]:
 struct __gen_fresh_rows : public ::tpy::next_iter_mixin<__gen_fresh_rows, std::vector<int32_t>> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& src;
+    std::vector<std::vector<int32_t>>& src;
     using __for_src_0_t = decltype((src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -136,7 +136,7 @@ struct __gen_fresh_rows : public ::tpy::next_iter_mixin<__gen_fresh_rows, std::v
         S_DONE = 4,
     };
 
-    __gen_fresh_rows(const std::vector<std::vector<int32_t>>& src)
+    __gen_fresh_rows(std::vector<std::vector<int32_t>>& src)
         : __state(S_INITIAL),
           src(src) {}
 
@@ -151,7 +151,7 @@ struct __gen_fresh_rows : public ::tpy::next_iter_mixin<__gen_fresh_rows, std::v
 // def drain(self) -> Iterator[Own[Node]]:
 struct __gen_Bag_drain : public ::tpy::next_iter_mixin<__gen_Bag_drain, Node> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     using __for_src_0_t = decltype((__self.items));
     ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -165,7 +165,7 @@ struct __gen_Bag_drain : public ::tpy::next_iter_mixin<__gen_Bag_drain, Node> {
         S_DONE = 4,
     };
 
-    __gen_Bag_drain(const Bag& __self)
+    __gen_Bag_drain(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -177,7 +177,7 @@ struct __gen_Bag_drain : public ::tpy::next_iter_mixin<__gen_Bag_drain, Node> {
     }
 };
 
-inline __gen_Bag_drain Bag::drain() const {
+inline __gen_Bag_drain Bag::drain() {
     return __gen_Bag_drain(*this);
 }
 

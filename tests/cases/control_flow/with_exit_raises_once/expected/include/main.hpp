@@ -27,10 +27,10 @@ struct Thrower {
     Thrower() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Thrower";
 };
 
@@ -49,10 +49,10 @@ struct Quiet {
     explicit Quiet(std::string_view tag);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Quiet";
 };
 
@@ -64,14 +64,14 @@ inline std::ostream& operator<<(std::ostream& os, const Quiet& obj) {
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Thrower::__enter__() const {
+inline ::tpy::BigInt Thrower::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("exit ran")
 //     raise RuntimeError("from exit")
-inline void Thrower::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Thrower::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "exit ran" << "\n" << ::tpy::check_signals;
     throw ::tpy::RuntimeError("from exit");
 }
@@ -82,13 +82,13 @@ inline Quiet::Quiet(std::string_view tag) : tag(tag) {}
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Quiet::__enter__() const {
+inline ::tpy::BigInt Quiet::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print(f"exit {self.tag}")
-inline void Quiet::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Quiet::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << std::format("exit {}", this->tag) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

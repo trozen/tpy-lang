@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 template<::tpystd::typing::Iterable<int32_t> T_xs>
 int32_t total(T_xs&& xs);
 // def total_l(xs: list[int32]) -> int32:
-int32_t total_l(const std::vector<int32_t>& xs);
+int32_t total_l(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 

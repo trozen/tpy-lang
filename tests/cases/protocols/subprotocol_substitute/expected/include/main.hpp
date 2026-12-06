@@ -165,7 +165,7 @@ concept __DynChild_Concept__ = requires(::tpy::storage_t<T>& t) {
 };
 
 template<typename T>
-struct DynChild : DynSource<::tpy::class_arg_t<T>> {
+struct DynChild : DynSource<T> {
     virtual ~DynChild() = default;
 };
 
@@ -331,23 +331,23 @@ template<KwChild T_k>
 int32_t fwd_kw(T_k&& k);
 // def add_twice(a: SubAddable) -> None:
 template<SubAddable T_a>
-void add_twice(const T_a& a);
+void add_twice(T_a&& a);
 // def use_holder(h: Holder[int32]) -> int32:
 template<Holder<int32_t> T_h>
-int32_t use_holder(const T_h& h);
+int32_t use_holder(T_h&& h);
 // def fwd_holders(a: IntHolder, b: GenHolder[int32]) -> int32:
 template<IntHolder T_a, GenHolder<int32_t> T_b>
-int32_t fwd_holders(const T_a& a, const T_b& b);
+int32_t fwd_holders(T_a&& a, T_b&& b);
 // def use_dyn(s: DynSource[int32]) -> int32:
 int32_t use_dyn(DynSource<int32_t>& s);
 // def fwd_dyn(c: DynChild[int32]) -> int32:
 int32_t fwd_dyn(DynChild<int32_t>& c);
 // def use_right(r: Right) -> int32:
 template<Right T_r>
-int32_t use_right(const T_r& r);
+int32_t use_right(T_r&& r);
 // def fwd_diamond(d: Diamond) -> int32:
 template<Diamond T_d>
-int32_t fwd_diamond(const T_d& d);
+int32_t fwd_diamond(T_d&& d);
 // def use_iterable(xs: Iterable[int32]) -> int32:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
 int32_t use_iterable(T_xs&& xs);
@@ -423,7 +423,7 @@ struct Seven {
     Seven();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Seven";
 };
 
@@ -439,7 +439,7 @@ struct Shouter {
     Shouter();
 
     // def rename(self, x: Animal) -> None:
-    void rename(Animal& x) const;
+    void rename(Animal& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shouter";
 };
 
@@ -475,7 +475,7 @@ struct Tens {
     Tens();
 
     // def f(self, x: int32, y: int32 = 5) -> int32:
-    int32_t f(int32_t x, int32_t y = 5) const;
+    int32_t f(int32_t x, int32_t y = 5);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tens";
 };
 
@@ -497,7 +497,7 @@ struct Link {
     Link& chain();
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Link";
 };
 
@@ -513,7 +513,7 @@ struct Nine {
     Nine();
 
     // def take(self) -> int32:
-    int32_t take() const;
+    int32_t take();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Nine";
 };
 
@@ -529,7 +529,7 @@ struct KwImpl {
     KwImpl();
 
     // def g(self, *, x: int32, y: int32 = 1) -> int32:
-    int32_t g(int32_t x, int32_t y = 1) const;
+    int32_t g(int32_t x, int32_t y = 1);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KwImpl";
 };
 
@@ -722,7 +722,7 @@ struct Renamed {
     Renamed();
 
     // def f(self, y: int32) -> int32:  # tpyc: ok
-    int32_t f(int32_t y) const;
+    int32_t f(int32_t y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Renamed";
 };
 
@@ -738,7 +738,7 @@ struct PosOnlyMember {
     PosOnlyMember();
 
     // def f(self, x: int32, /) -> int32:  # tpyc: ok
-    int32_t f(int32_t x) const;
+    int32_t f(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PosOnlyMember";
 };
 
@@ -754,7 +754,7 @@ struct RenamedPosOnly {
     RenamedPosOnly();
 
     // def h(self, z: int32) -> int32:  # tpyc: ok
-    int32_t h(int32_t z) const;
+    int32_t h(int32_t z);
     static constexpr std::string_view __tpy_class_name__ = "__main__.RenamedPosOnly";
 };
 
@@ -770,7 +770,7 @@ struct ExtraOptKw {
     ExtraOptKw();
 
     // def f(self, x: int32, *, scale: int32 = 3) -> int32:  # tpyc: ok
-    int32_t f(int32_t x, int32_t scale = 3) const;
+    int32_t f(int32_t x, int32_t scale = 3);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ExtraOptKw";
 };
 
@@ -886,7 +886,7 @@ inline Seven::Seven() {
 
 // def get(self) -> int32:
 //     return 7
-inline int32_t Seven::get() const {
+inline int32_t Seven::get() {
     return 7;
 }
 
@@ -897,7 +897,7 @@ inline Shouter::Shouter() {
 
 // def rename(self, x: Animal) -> None:
 //     x.name = x.name + "!"
-inline void Shouter::rename(Animal& x) const {
+inline void Shouter::rename(Animal& x) {
     x.name = (::tpy::str_concat(x.name, "!"));
 }
 
@@ -919,7 +919,7 @@ inline Tens::Tens() {
 
 // def f(self, x: int32, y: int32 = 5) -> int32:
 //     return x * 10 + y
-inline int32_t Tens::f(int32_t x, int32_t y) const {
+inline int32_t Tens::f(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
@@ -937,7 +937,7 @@ inline Link& Link::chain() {
 
 // def val(self) -> int32:
 //     return self.n
-inline int32_t Link::val() const {
+inline int32_t Link::val() {
     return this->n;
 }
 
@@ -948,7 +948,7 @@ inline Nine::Nine() {
 
 // def take(self) -> int32:
 //     return 9
-inline int32_t Nine::take() const {
+inline int32_t Nine::take() {
     return 9;
 }
 
@@ -959,7 +959,7 @@ inline KwImpl::KwImpl() {
 
 // def g(self, *, x: int32, y: int32 = 1) -> int32:
 //     return x * y
-inline int32_t KwImpl::g(int32_t x, int32_t y) const {
+inline int32_t KwImpl::g(int32_t x, int32_t y) {
     return (::tpy::mul_check<int32_t>(x, y));
 }
 
@@ -1117,7 +1117,7 @@ inline Renamed::Renamed() {
 
 // def f(self, y: int32) -> int32:  # tpyc: ok
 //     return y + 1
-inline int32_t Renamed::f(int32_t y) const {
+inline int32_t Renamed::f(int32_t y) {
     return (::tpy::add_check<int32_t>(y, 1));
 }
 
@@ -1128,7 +1128,7 @@ inline PosOnlyMember::PosOnlyMember() {
 
 // def f(self, x: int32, /) -> int32:  # tpyc: ok
 //     return x + 10
-inline int32_t PosOnlyMember::f(int32_t x) const {
+inline int32_t PosOnlyMember::f(int32_t x) {
     return (::tpy::add_check<int32_t>(x, 10));
 }
 
@@ -1139,7 +1139,7 @@ inline RenamedPosOnly::RenamedPosOnly() {
 
 // def h(self, z: int32) -> int32:  # tpyc: ok
 //     return z + 100
-inline int32_t RenamedPosOnly::h(int32_t z) const {
+inline int32_t RenamedPosOnly::h(int32_t z) {
     return (::tpy::add_check<int32_t>(z, 100));
 }
 
@@ -1150,7 +1150,7 @@ inline ExtraOptKw::ExtraOptKw() {
 
 // def f(self, x: int32, *, scale: int32 = 3) -> int32:  # tpyc: ok
 //     return x * scale
-inline int32_t ExtraOptKw::f(int32_t x, int32_t scale) const {
+inline int32_t ExtraOptKw::f(int32_t x, int32_t scale) {
     return (::tpy::mul_check<int32_t>(x, scale));
 }
 
@@ -1284,7 +1284,7 @@ int32_t fwd_kw(T_k&& k) {
 //     b = a + a  # the parent's `__add__`, through the child
 //     print("operator", b.val())
 template<SubAddable T_a>
-void add_twice(const T_a& a) {
+void add_twice(T_a&& a) {
     auto b = (a + a);
     std::cout << "operator" << " " << b.val() << "\n" << ::tpy::check_signals;
 }
@@ -1293,25 +1293,25 @@ void add_twice(const T_a& a) {
 //     # (`Cannot access field`); the forward is the subject here.
 //     return 1
 template<Holder<int32_t> T_h>
-int32_t use_holder(const T_h& h) {
+int32_t use_holder(T_h&& h) {
     return 1;
 }
 // def fwd_holders(a: IntHolder, b: GenHolder[int32]) -> int32:
 //     return use_holder(a) + use_holder(b)
 template<IntHolder T_a, GenHolder<int32_t> T_b>
-int32_t fwd_holders(const T_a& a, const T_b& b) {
+int32_t fwd_holders(T_a&& a, T_b&& b) {
     return (::tpy::add_check<int32_t>(::tpyapp::main::use_holder(a), ::tpyapp::main::use_holder(b)));
 }
 // def use_right(r: Right) -> int32:
 //     return r.f()
 template<Right T_r>
-int32_t use_right(const T_r& r) {
+int32_t use_right(T_r&& r) {
     return r.f();
 }
 // def fwd_diamond(d: Diamond) -> int32:
 //     return use_right(d)
 template<Diamond T_d>
-int32_t fwd_diamond(const T_d& d) {
+int32_t fwd_diamond(T_d&& d) {
     return ::tpyapp::main::use_right(d);
 }
 // def use_iterable(xs: Iterable[int32]) -> int32:

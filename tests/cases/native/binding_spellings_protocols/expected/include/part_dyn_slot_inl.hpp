@@ -49,7 +49,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_loop_ro_bind::__next__
     }
     case S_RESUME_0: {  // after: yield next(g, 0)
         __state = S_RESUME_1;
-        return ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::RefAdapter<DynCounts, const CountRows>{xs});
+        return ::tpyapp::part_dyn_slot::wrap_ro_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs}));
     }
     case S_RESUME_1:  // after: yield wrap_ro_bind(xs)  # tpyc: ok
     case S_JOIN_0: {
@@ -83,7 +83,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_loop_ro_twin::__next__
     }
     case S_RESUME_0: {  // after: yield next(g, 0)
         __state = S_RESUME_1;
-        return ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::RefAdapter<DynCounts, const CountRows>{xs});
+        return ::tpyapp::part_dyn_slot::wrap_ro_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynCounts, CountRows>{xs}));
     }
     case S_RESUME_1:  // after: yield wrap_ro_twin(xs)
     case S_JOIN_0: {

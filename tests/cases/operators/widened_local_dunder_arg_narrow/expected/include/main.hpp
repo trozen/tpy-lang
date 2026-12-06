@@ -14,11 +14,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def widen() -> int:
 ::tpy::BigInt widen();
 // def forward(b: Bag) -> None:
-void forward(const Bag& b);
+void forward(Bag& b);
 // def reflected(b: Bag) -> None:
-void reflected(const Bag& b);
+void reflected(Bag& b);
 // def composite(b: Bag) -> None:
-void composite(const Bag& b);
+void composite(Bag& b);
 // def main() -> None:
 void main();
 

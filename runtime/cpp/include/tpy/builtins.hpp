@@ -420,11 +420,11 @@ T builtin_max(Iter&& iterable) {
 template<typename T, typename Iter, typename KeyFn, typename Better>
 T builtin_extreme_key(Iter&& iterable, KeyFn&& key, std::string_view name,
                       Better&& better) {
-    using K = std::decay_t<decltype(key(std::declval<const T&>()))>;
-    std::optional<K> best_key;
     if constexpr (stable_elements<Iter, T>
                   && std::ranges::random_access_range<std::remove_reference_t<Iter>>
                   && std::ranges::sized_range<std::remove_reference_t<Iter>>) {
+        using K = std::decay_t<decltype(key(std::ranges::begin(iterable)[0]))>;
+        std::optional<K> best_key;
         // By index, re-reading the size and the element after the key ran:
         // a key that appends to the source is walked as Python walks a list,
         // the new elements included, with no iterator to invalidate.
@@ -443,8 +443,10 @@ T builtin_extreme_key(Iter&& iterable, KeyFn&& key, std::string_view name,
         if (!best) raise_value_error("{}() iterable argument is empty", name);
         return std::move(*best);
     } else if constexpr (stable_elements<Iter, T>) {
+        using K = std::decay_t<decltype(key(*std::ranges::begin(iterable)))>;
+        std::optional<K> best_key;
         std::optional<T> best;
-        for (const T& elem : iterable) {
+        for (auto&& elem : iterable) {
             K k = key(elem);
             if (!best || better(k, *best_key)) {
                 if (best) *best = elem;
@@ -455,6 +457,9 @@ T builtin_extreme_key(Iter&& iterable, KeyFn&& key, std::string_view name,
         if (!best) raise_value_error("{}() iterable argument is empty", name);
         return std::move(*best);
     } else {
+        // The key runs on the copy held here, which is the operand it sees.
+        using K = std::decay_t<decltype(key(std::declval<T&>()))>;
+        std::optional<K> best_key;
         std::optional<T> slots[2];
         int best = -1;
         for (auto&& elem : ::tpy::iter_range(iterable)) {
@@ -695,68 +700,72 @@ namespace detail {
 
 }
 
+namespace detail {
+    // The operand with the best key, as `Ref`. Every key is computed first,
+    // in operand order, each on the operand as the caller passed it; a tie
+    // keeps the earlier operand.
+    template<typename Ref, typename KeyFn, typename Better, typename... Ops>
+    Ref extreme_operand_key(KeyFn& key, Better better, Ops&... ops) {
+        using K = std::decay_t<decltype(key(
+            std::declval<std::tuple_element_t<0, std::tuple<Ops&...>>>()))>;
+        K keys[] = {key(ops)...};
+        std::remove_reference_t<Ref>* operands[] = {std::addressof(ops)...};
+        std::size_t best = 0;
+        for (std::size_t i = 1; i < sizeof...(Ops); ++i)
+            if (better(keys[i], keys[best])) best = i;
+        return static_cast<Ref>(*operands[best]);
+    }
+
+    inline constexpr auto key_less = [](auto& a, auto& b) { return a < b; };
+    inline constexpr auto key_greater = [](auto& a, auto& b) { return b < a; };
+}
+
 template<typename T, typename KeyFn>
 const T& min_key(const T& a, const T& b, KeyFn&& key) {
-    auto ka = key(a), kb = key(b);
-    return kb < ka ? b : a;
+    return detail::extreme_operand_key<const T&>(key, detail::key_less, a, b);
 }
 
 template<typename A, typename B, typename KeyFn>
     requires detail::mutable_operands<A, B>
 std::remove_cvref_t<A>& min_key(A&& a, B&& b, KeyFn&& key) {
-    using T = std::remove_cvref_t<A>;
-    return const_cast<T&>(min_key(std::as_const(a),
-                                 std::as_const(b), key));
+    return detail::extreme_operand_key<std::remove_cvref_t<A>&>(
+        key, detail::key_less, a, b);
 }
 
 template<typename T, typename KeyFn>
 const T& min3_key(const T& a, const T& b, const T& c, KeyFn&& key) {
-    auto ka = key(a), kb = key(b), kc = key(c);
-    if (kb < ka) {
-        return kc < kb ? c : b;
-    }
-    return kc < ka ? c : a;
+    return detail::extreme_operand_key<const T&>(key, detail::key_less, a, b, c);
 }
 
 template<typename A, typename B, typename C, typename KeyFn>
     requires detail::mutable_operands<A, B, C>
 std::remove_cvref_t<A>& min3_key(A&& a, B&& b, C&& c, KeyFn&& key) {
-    using T = std::remove_cvref_t<A>;
-    return const_cast<T&>(min3_key(std::as_const(a),
-                                  std::as_const(b),
-                                  std::as_const(c), key));
+    return detail::extreme_operand_key<std::remove_cvref_t<A>&>(
+        key, detail::key_less, a, b, c);
 }
 
 template<typename T, typename KeyFn>
 const T& max_key(const T& a, const T& b, KeyFn&& key) {
-    auto ka = key(a), kb = key(b);
-    return ka < kb ? b : a;
+    return detail::extreme_operand_key<const T&>(key, detail::key_greater, a, b);
 }
 
 template<typename A, typename B, typename KeyFn>
     requires detail::mutable_operands<A, B>
 std::remove_cvref_t<A>& max_key(A&& a, B&& b, KeyFn&& key) {
-    using T = std::remove_cvref_t<A>;
-    return const_cast<T&>(max_key(std::as_const(a),
-                                 std::as_const(b), key));
+    return detail::extreme_operand_key<std::remove_cvref_t<A>&>(
+        key, detail::key_greater, a, b);
 }
 
 template<typename T, typename KeyFn>
 const T& max3_key(const T& a, const T& b, const T& c, KeyFn&& key) {
-    auto ka = key(a), kb = key(b), kc = key(c);
-    if (ka < kb) {
-        return kb < kc ? c : b;
-    }
-    return ka < kc ? c : a;
+    return detail::extreme_operand_key<const T&>(key, detail::key_greater, a, b, c);
 }
 
 template<typename A, typename B, typename C, typename KeyFn>
     requires detail::mutable_operands<A, B, C>
 std::remove_cvref_t<A>& max3_key(A&& a, B&& b, C&& c, KeyFn&& key) {
-    using T = std::remove_cvref_t<A>;
-    return const_cast<T&>(max3_key(std::as_const(a),
-                                  std::as_const(b),
-                                  std::as_const(c), key));
+    return detail::extreme_operand_key<std::remove_cvref_t<A>&>(
+        key, detail::key_greater, a, b, c);
 }
 
 // -- bin / hex / oct --

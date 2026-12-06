@@ -36,11 +36,11 @@ void free_function();
 // def method() -> None:
 void method();
 // def gen(b: Bag, t: Tag) -> Iterator[str]:
-__gen_gen gen(const Bag& b, Tag& t);
+__gen_gen gen(Bag& b, Tag& t);
 // def generator() -> None:
 void generator();
 // async def coro(b: Bag, t: Tag) -> str:
-__coro_coro coro(const Bag& b, Tag& t);
+__coro_coro coro(Bag& b, Tag& t);
 // def async_def() -> None:
 void async_def();
 // def comprehension() -> None:
@@ -53,7 +53,7 @@ void with_body();
 void try_finally();
 // @error_return(Bad)
 // def checked(b: Bag, t: Tag) -> str:
-std::expected<std::string, Bad> checked(const Bag& b, Tag& t);
+std::expected<std::string, Bad> checked(Bag& b, Tag& t);
 // def error_return_body() -> None:
 void error_return_body();
 // def match_arm(k: int32) -> None:
@@ -94,8 +94,8 @@ struct Bag {
 
     // @dispatch
     // def put(self, t: Tag) -> str:
-    std::string put__Tag(Tag& t) const;
-    std::string put(Tag& t) const;
+    std::string put__Tag(Tag& t);
+    std::string put(Tag& t);
 
     // @dispatch
     // def put(self, x: int32) -> str:
@@ -255,7 +255,7 @@ struct Holder {
     Holder();
 
     // def run(self, t: Tag) -> str:
-    std::string run(Tag& t) const;
+    std::string run(Tag& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -273,7 +273,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -289,7 +289,7 @@ struct Built {
 
     // def __init__(self, b: Bag, t: Tag) -> None:
     Built() = default;
-    explicit Built(const Bag& b, Tag& t);
+    explicit Built(Bag& b, Tag& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Built";
 };
 
@@ -321,8 +321,8 @@ struct Vet {
 
     // @dispatch
     // def g(self, a: Animal) -> str:
-    std::string g__Animal(const Animal& a);
-    std::string g(const Animal& a);
+    std::string g__Animal(Animal& a);
+    std::string g(Animal& a);
 
     // @dispatch
     // @readonly
@@ -370,7 +370,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Bag& b;
+    Bag& b;
     Tag& t;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -380,7 +380,7 @@ struct __coro_coro {
         S_DONE = 2,
     };
 
-    __coro_coro(const Bag& b, Tag& t)
+    __coro_coro(Bag& b, Tag& t)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b),
@@ -397,7 +397,7 @@ struct __coro_coro {
 // def gen(b: Bag, t: Tag) -> Iterator[str]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
     ::tpy::frame_state __state;
-    const Bag& b;
+    Bag& b;
     Tag& t;
 
     enum : int32_t {
@@ -407,7 +407,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Bag& b, Tag& t)
+    __gen_gen(Bag& b, Tag& t)
         : __state(S_INITIAL),
           b(b),
           t(t) {}
@@ -433,12 +433,12 @@ inline Bag::Bag() : n(0) {}
 // def put(self, t: Tag) -> str:
 //     t.hits += 1
 //     return "tag"
-inline std::string Bag::put__Tag(Tag& t) const {
+inline std::string Bag::put__Tag(Tag& t) {
     t.hits = ::tpy::add_check<int32_t>(t.hits, 1);
     return "tag";
 }
 
-inline std::string Bag::put(Tag& t) const {
+inline std::string Bag::put(Tag& t) {
     return this->put__Tag(t);
 }
 
@@ -636,7 +636,7 @@ inline Holder::Holder() : b(Bag()) {}
 // def run(self, t: Tag) -> str:
 //     # Method: a field receiver.
 //     return f"{self.b.put(t)} {self.b * 2}"  # tpyc: ok
-inline std::string Holder::run(Tag& t) const {
+inline std::string Holder::run(Tag& t) {
     return std::format("{} {}", this->b.put__Tag(t), ((this->b).__mul____int(::tpy::BigInt(2))));
 }
 
@@ -648,13 +648,13 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, b: Bag, t: Tag) -> None:
 //     # Constructor body.
 //     self.out = f"{b.put(t)} {b * 2}"  # tpyc: ok
-inline Built::Built(const Bag& b, Tag& t) : out(std::format("{} {}", b.put__Tag(t), ((b).__mul____int(::tpy::BigInt(2))))) {}
+inline Built::Built(Bag& b, Tag& t) : out(std::format("{} {}", b.put__Tag(t), ((b).__mul____int(::tpy::BigInt(2))))) {}
 
 // def __init__(self) -> None:
 //     pass
@@ -669,12 +669,12 @@ inline Vet::Vet() : seen(0) {}
 // def g(self, a: Animal) -> str:
 //     self.seen += 1
 //     return "animal"
-inline std::string Vet::g__Animal(const Animal& a) {
+inline std::string Vet::g__Animal(Animal& a) {
     this->seen = ::tpy::add_check<int32_t>(this->seen, 1);
     return "animal";
 }
 
-inline std::string Vet::g(const Animal& a) {
+inline std::string Vet::g(Animal& a) {
     return this->g__Animal(a);
 }
 

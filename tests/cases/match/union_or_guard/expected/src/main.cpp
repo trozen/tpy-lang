@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //         case Bird():
 //             return "bird"
 //     return ""
-std::string describe(::tpy::Union<const Bird*, const Cat*, const Dog*> a, bool verbose) {
+std::string describe(::tpy::Union<Bird*, Cat*, Dog*> a, bool verbose) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -54,7 +54,7 @@ std::string describe(::tpy::Union<const Bird*, const Cat*, const Dog*> a, bool v
 //         case Bird(name=n):
 //             return "bird: " + n
 //     return ""
-std::string find(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
+std::string find(::tpy::Union<Bird*, Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -111,13 +111,13 @@ void main() {
     ::tpy::Union<Bird*, Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Bird("Tweety");
     ::tpy::Union<Bird*, Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::find(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::find(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::find(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(b, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::find(d) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::find(c) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::find(b) << "\n" << ::tpy::check_signals;
 }
 
 // # match/case or-patterns combined with guards on union subjects

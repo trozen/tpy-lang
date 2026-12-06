@@ -36,7 +36,7 @@ __tpy__ = {"cpp_namespace": "tpystd::json"}
 #     allow_nan, default, cls, skipkeys
 #   - loads kwargs: object_hook, object_pairs_hook, parse_float, parse_int,
 #     parse_constant
-from tpy import int32, Own, Readable, Writable, error_return
+from tpy import int32, Own, Readable, Writable, error_return, readonly
 from tplib.json import JsonError, JsonReader, JsonToken, JsonWriter
 
 
@@ -176,7 +176,7 @@ def loads(s: str) -> Own[JsonValue]:
 # dumps
 # ----------------------------------------------------------------------
 
-def _write_value(v: JsonValue, w: JsonWriter, sort_keys: bool) -> None:
+def _write_value(v: readonly[JsonValue], w: JsonWriter, sort_keys: bool) -> None:
     match v:
         case None:
             w.write_null()
@@ -202,7 +202,7 @@ def _write_value(v: JsonValue, w: JsonWriter, sort_keys: bool) -> None:
             w.object_end()
 
 
-def dumps(obj: JsonValue, *, indent: int32 = 0, sort_keys: bool = False) -> str:
+def dumps(obj: readonly[JsonValue], *, indent: int32 = 0, sort_keys: bool = False) -> str:
     """Serialize a JsonValue to a JSON-formatted str.
 
     indent: non-zero turns on pretty-printing with that many spaces per level.
@@ -226,7 +226,7 @@ def load(fp: Readable) -> Own[JsonValue]:
     return loads(fp.read())
 
 
-def dump(obj: JsonValue, fp: Writable, *, indent: int32 = 0, sort_keys: bool = False) -> None:
+def dump(obj: readonly[JsonValue], fp: Writable, *, indent: int32 = 0, sort_keys: bool = False) -> None:
     """Serialize a JsonValue as JSON to a text file object.
 
     `fp` is any object with a `write(str) -> int32` method (e.g. io.StringIO

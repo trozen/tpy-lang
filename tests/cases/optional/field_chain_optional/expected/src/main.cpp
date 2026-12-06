@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     if h.o is not None:
 //         # The None test reads the leaf through the narrowed link.
 //         print("none_test", h.o.q is not None, h.o.n is None)  # tpyc: ok
-void none_test(const ::tpyapp::fixtures::Holder& h) {
+void none_test(::tpyapp::fixtures::Holder& h) {
     if ((h.o.has_value())) {
         std::cout << "none_test" << " " << ::tpy::print_bool(((*h.o).q.has_value())) << " " << ::tpy::print_bool((!(*h.o).n.has_value())) << "\n" << ::tpy::check_signals;
     }
@@ -23,7 +23,7 @@ void none_test(const ::tpyapp::fixtures::Holder& h) {
 //     if h.o is not None:
 //         if h.o.q:  # tpyc: ok
 //             print("truthy", h.o.q.v)
-void truthy(const ::tpyapp::fixtures::Holder& h) {
+void truthy(::tpyapp::fixtures::Holder& h) {
     if ((h.o.has_value())) {
         if (((*h.o).q.has_value())) {
             std::cout << "truthy" << " " << (*(*h.o).q).v << "\n" << ::tpy::check_signals;
@@ -209,8 +209,8 @@ void ternary_mirrored(::tpyapp::fixtures::Holder& h, bool c) {
 //     part_folded.main()
 //     part_borrows.main()
 void main() {
-    ::tpyapp::main::none_test(::tpyapp::fixtures::Holder(1));
-    ::tpyapp::main::truthy(::tpyapp::fixtures::Holder(2));
+    ::tpyapp::main::none_test(::tpy::as_mut_lvalue(::tpyapp::fixtures::Holder(1)));
+    ::tpyapp::main::truthy(::tpy::as_mut_lvalue(::tpyapp::fixtures::Holder(2)));
     ::tpyapp::main::bind_whole(::tpy::as_mut_lvalue(::tpyapp::fixtures::Holder(3)));
     ::tpyapp::main::bind_leaf(::tpy::as_mut_lvalue(::tpyapp::fixtures::Holder(4)));
     ::tpyapp::main::bind_record(::tpy::as_mut_lvalue(::tpyapp::fixtures::Holder(5)));

@@ -111,7 +111,7 @@ void generic_link(::tpyapp::fixtures::GHolder& g) {
 //     if g.g.n:  # tpyc: warning(/Truthiness check on optional/)
 //         ran = True
 //     print("falsy_payload", g.g.n is not None, ran)
-void falsy_payload(const ::tpyapp::fixtures::GHolder& g) {
+void falsy_payload(::tpyapp::fixtures::GHolder& g) {
     bool ran = false;
     if (::tpy::truthy(g.g.n)) {
         ran = true;

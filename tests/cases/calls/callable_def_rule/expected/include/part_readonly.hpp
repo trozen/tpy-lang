@@ -14,7 +14,7 @@ using ::tpyapp::fixtures::Pin;
 inline constexpr std::string_view __name__ = "part_readonly";
 
 // def ro_ident(p: P) -> readonly[P]:
-const ::tpyapp::fixtures::P& ro_ident(const ::tpyapp::fixtures::P& p);
+const ::tpyapp::fixtures::P& ro_ident(::tpyapp::fixtures::P& p);
 // def apply_ro(f: Callable[[P], readonly[P]], x: P) -> readonly[P]:
 const ::tpyapp::fixtures::P& apply_ro(const std::function<const ::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)>& f, ::tpyapp::fixtures::P& x);
 // def sec_readonly() -> None:

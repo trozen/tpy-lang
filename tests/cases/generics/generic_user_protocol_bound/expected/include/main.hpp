@@ -41,7 +41,7 @@ struct IntBox {
     explicit IntBox(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def set(self, value: int32) -> None:
     void set(int32_t value);
@@ -63,7 +63,7 @@ struct StrBox {
     explicit StrBox(std::string_view v);
 
     // def get(self) -> str:
-    std::string get() const;
+    std::string get();
 
     // def set(self, value: str) -> None:
     void set(std::string_view value);
@@ -82,7 +82,7 @@ inline IntBox::IntBox(int32_t v) : value(v) {}
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t IntBox::get() const {
+inline int32_t IntBox::get() {
     return this->value;
 }
 
@@ -98,7 +98,7 @@ inline StrBox::StrBox(std::string_view v) : value(v) {}
 
 // def get(self) -> str:
 //     return self.value
-inline std::string StrBox::get() const {
+inline std::string StrBox::get() {
     return this->value;
 }
 

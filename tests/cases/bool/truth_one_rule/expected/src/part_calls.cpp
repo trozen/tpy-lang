@@ -81,8 +81,8 @@ void main() {
     std::cout << "calls: Any IntEnum result" << " " << ::tpy::print_bool(::tpy::len_truth(AnyEnumLen().__len__())) << "\n" << ::tpy::check_signals;
     ::tpy::Any boxed = ::tpy::make_any(Tie());
     std::cout << "calls: boxed tying __index__" << " " << ::tpy::print_bool((!(boxed.value.has_value() && boxed.value.type() == typeid(std::monostate)))) << "\n" << ::tpy::check_signals;
-    std::cout << "calls: *args" << " " << ::tpy::print_bool(VarBool().__bool__(::tpy::varargs<const int32_t>())) << " " << ::tpyapp::part_calls::kept<VarBool>({VarBool()}) << "\n" << ::tpy::check_signals;
-    std::cout << "calls: **kwargs" << " " << ::tpy::print_bool(KwBool().__bool__(Opts(std::nullopt))) << " " << ::tpyapp::part_calls::kept<KwBool>({KwBool()}) << "\n" << ::tpy::check_signals;
+    std::cout << "calls: *args" << " " << ::tpy::print_bool(VarBool().__bool__(::tpy::varargs<const int32_t>())) << " " << ::tpyapp::part_calls::kept<VarBool>(::tpy::as_mut_lvalue(std::vector<VarBool>{VarBool()})) << "\n" << ::tpy::check_signals;
+    std::cout << "calls: **kwargs" << " " << ::tpy::print_bool(KwBool().__bool__(Opts(std::nullopt))) << " " << ::tpyapp::part_calls::kept<KwBool>(::tpy::as_mut_lvalue(std::vector<KwBool>{KwBool()})) << "\n" << ::tpy::check_signals;
     std::array<Pair, 1> prs = {Pair()};
     Pair& pr = ::tpy::__getitem__(prs, 0);
     std::cout << "calls: auto_readonly" << " " << ::tpy::print_bool(pr.__bool__()) << " " << ::tpy::print_bool(::tpyapp::part_calls::ro_pair(pr)) << " " << ::tpy::print_bool(::tpy::builtin_any(prs)) << "\n" << ::tpy::check_signals;

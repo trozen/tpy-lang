@@ -26,7 +26,7 @@ struct Outer {
         explicit Inner(int32_t y);
 
         // def doubled(self) -> int32:
-        int32_t doubled() const;
+        int32_t doubled();
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Inner";
     };
 
@@ -72,7 +72,7 @@ inline Outer::Inner::Inner(int32_t y) : y(y) {}
 
 // def doubled(self) -> int32:
 //     return self.y * 2
-inline int32_t Outer::Inner::doubled() const {
+inline int32_t Outer::Inner::doubled() {
     return (::tpy::mul_check<int32_t>(this->y, 2));
 }
 

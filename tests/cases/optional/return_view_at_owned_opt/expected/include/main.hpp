@@ -28,7 +28,7 @@ struct Tagger {
     explicit Tagger(std::string_view prefix);
 
     // def tag(self, s: str) -> str | None:
-    std::optional<std::string> tag(std::string_view s) const;
+    std::optional<std::string> tag(std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagger";
 };
 
@@ -47,7 +47,7 @@ inline Tagger::Tagger(std::string_view prefix) : prefix(prefix) {}
 //     if len(s) == 0:
 //         return None
 //     return s  # tpyc: ok
-inline std::optional<std::string> Tagger::tag(std::string_view s) const {
+inline std::optional<std::string> Tagger::tag(std::string_view s) {
     if ((::tpy::__len__(s) == 0)) {
         return std::nullopt;
     }

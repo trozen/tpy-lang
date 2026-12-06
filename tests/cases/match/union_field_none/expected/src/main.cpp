@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return "full wrapper"
 //         case _:
 //             return "other"
-std::string describe(::tpy::Union<const Other*, const Wrapper*> w) {
+std::string describe(::tpy::Union<Other*, Wrapper*> w) {
     auto& __match_subject_1 = w;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -38,9 +38,9 @@ std::string describe(::tpy::Union<const Other*, const Wrapper*> w) {
 //     print(describe(Wrapper("hi")))
 //     print(describe(Other(1)))
 void main() {
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const Other*, const Wrapper*>{&(::tpy::as_mut_lvalue(Wrapper(std::nullopt)))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const Other*, const Wrapper*>{&(::tpy::as_mut_lvalue(Wrapper("hi")))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const Other*, const Wrapper*>{&(::tpy::as_mut_lvalue(Other(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<Other*, Wrapper*>{&(::tpy::as_mut_lvalue(Wrapper(std::nullopt)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<Other*, Wrapper*>{&(::tpy::as_mut_lvalue(Wrapper("hi")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<Other*, Wrapper*>{&(::tpy::as_mut_lvalue(Other(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

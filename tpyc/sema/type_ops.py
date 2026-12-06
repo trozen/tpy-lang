@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Literal, Mapping, Sequence, TYPE_CHECKING
 
 from ..typesys import (
+    _collapse_readonly_arg, make_cancellable,
     native_storage_arg, own_arg_is_identity,
     call_result_form,
     attach_type_param_bounds,
@@ -32,6 +33,7 @@ from ..typesys import (
     type_param_names,
     resolve_int_literals, INT_TYPE_ARG_MAX, unowned, replace_holes, hole_param,
     contains_unknown_element, view_owned_leaf, peel_slot,
+    readonly_receiver_may_run,
 )
 from ..facts import records_unsolved
 from ..coercions import resolve_coercion, CoercionContext, callable_value_fits
@@ -47,7 +49,9 @@ from ..type_def_registry import (
 from ..parse import TpyFunction, SourceLocation, ParseError
 from ..parse.resolve_refs import promote_bare_nominals
 from tpyc import modules as builtin_modules
-from ..modules.type_resolution import adapter_contract
+from ..modules.type_resolution import (ITERABLE_PROTOCOL_QNAMES,
+                                       adapter_contract,
+                                       get_iterable_element_type)
 from .arg_binding import positional_param_index
 from .overloads import call_ranking, operand_param_type
 from .slot_hint import SlotHint, params_at_inferred
@@ -1470,6 +1474,19 @@ class TypeOperations:
         the copy check reads."""
         return call_result_form(self.substitute_type_params(typ, subst))
 
+    def callee_result(self, fi: FunctionInfo,
+                      subst: dict[str, TpyType | int]) -> TpyType:
+        """What a call to `fi` at `subst` returns (`substitute_call_result`).
+        A coroutine's `Cancellable` is formed at its declared result
+        substituted, not at the bare awaited `T`: `-> Own[T]` at
+        `T := readonly[C]` hands out an owned `C`."""
+        if fi.async_inner_return is not None:
+            result = self.substitute_call_result(fi.async_inner_return, subst)
+            # `-> None` awaits to None: the type argument position's None.
+            return make_cancellable(
+                NONE if isinstance(result, VoidType) else result)
+        return self.substitute_call_result(fi.return_type, subst)
+
     def field_type_at(self, field_type: TpyType,
                       subst: dict[str, TpyType | int]) -> TpyType:
         """A field declared `field_type` as a receiver at `subst` reads it:
@@ -1517,6 +1534,10 @@ class TypeOperations:
         # PERF TODO: candidate for memoization by (typ, frozen(subst)) if profile
         # shows this is hot. Frozen dataclass types are hashable. Needs profiling
         # data post-mypyc before acting; not a top hotspot in current profiles.
+        collapsed = _collapse_readonly_arg(
+            typ, lambda t: self._substitute(t, subst))
+        if collapsed is not None:
+            return collapsed
         if isinstance(typ, TypeParamRef):
             if typ.name in subst:
                 replacement = subst[typ.name]
@@ -1763,6 +1784,12 @@ class TypeOperations:
             arg_unwrapped = (OwnType(unwrap_readonly(arg_type.wrapped))
                              if isinstance(arg_type, OwnType)
                              else unwrap_readonly(arg_type))
+            # A protocol is conformed to through the argument's access
+            # (`protocol_type_args_of`): a readonly source lends its
+            # elements readonly.
+            if (is_protocol_type(param_type.wrapped)
+                    and not isinstance(arg_type, OwnType)):
+                arg_unwrapped = arg_type
             return self.match_type_with_inference(param_type.wrapped, arg_unwrapped, inferred, exact)
 
         # Own[T] wrapper on argument -- unwrap before matching.
@@ -2017,6 +2044,23 @@ class TypeOperations:
         `class_args`, when given, gets the positions whose open `T` a
         class argument of the conformer's signatures gave
         (`InferenceBindings.class_args`)."""
+        # A readonly conformer offers its elements at that access: an
+        # iteration protocol reads the element it lends readonly, a
+        # structural one the members a readonly receiver can call.
+        if (isinstance(unwrap_ref_type(unwrap_own(arg_type)), ReadonlyType)
+                and isinstance(protocol, NominalType)
+                and not is_protocol_type(unwrap_qualifiers(arg_type))):
+            bare = unwrap_qualifiers(arg_type)
+            if protocol.qualified_name() in ITERABLE_PROTOCOL_QNAMES:
+                elem = get_iterable_element_type(arg_type, self.ctx.registry)
+                if elem is not None:
+                    return [elem]
+            elif builtin_modules.get_extends_protocol_type_arg(
+                    bare, protocol.name, registry=self.ctx.registry) is None:
+                got = self._infer_protocol_type_arg_structurally(
+                    bare, protocol, class_args, readonly_recv=True)
+                if got is not None:
+                    return got
         # Mirror classify_protocol_conformance: conformance is on the
         # underlying record, not its Ref/readonly/Own wrapper.
         arg_type = unwrap_qualifiers(arg_type)
@@ -2113,9 +2157,11 @@ class TypeOperations:
 
     def _infer_protocol_type_arg_structurally(
         self, arg_type: TpyType, protocol: NominalType,
-        class_args: 'set[int] | None' = None,
+        class_args: 'set[int] | None' = None, readonly_recv: bool = False,
     ) -> list[TpyType | None] | None:
         """Infer a protocol's type args by matching method signatures structurally.
+        `readonly_recv`: the conformer is read through a readonly receiver,
+        so a mutable `@auto_readonly` clone is not among its members.
 
         Returns the protocol's params resolved positionally (aligned to the
         protocol's own type_params; an entry is None when the conformer's
@@ -2163,6 +2209,13 @@ class TypeOperations:
         for method_sig in protocol_info.methods:
             for method_info in self.ctx.registry.get_method_overloads_with_parents(record, method_sig.name):
                 if len(method_info.params) != len(method_sig.params):
+                    continue
+                # Through a readonly receiver only the members it may run
+                # count: never the mutable clone of an `@auto_readonly`
+                # pair, nor a member not declared readonly.
+                if readonly_recv and (
+                        method_info.is_auto_readonly_mutable_clone
+                        or not readonly_receiver_may_run(method_info)):
                     continue
                 if isinstance(arg_type, NominalType):
                     _, method_info = self.bind_inherited_method(
@@ -3413,8 +3466,7 @@ class TypeOperations:
             dc_replace(p, type=self.substitute_type_params(p.type, effective_subst))
             for p in method.params
         ]
-        substituted_return = self.substitute_call_result(method.return_type,
-                                                         effective_subst)
+        substituted_return = self.callee_result(method, effective_subst)
 
         shadowed = {tp for tp in method.type_params
                     if tp in type_subst and tp in class_params}

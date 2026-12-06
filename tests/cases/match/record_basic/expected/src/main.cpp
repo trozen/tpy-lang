@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //         case Point(x=x, y=y):
 //             return "(" + str(x) + ", " + str(y) + ")"
 //     return ""
-std::string describe(const Point& p) {
+std::string describe(Point& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 0 && __match_subject_1.y == 0) {
         return "origin";
@@ -41,7 +41,7 @@ std::string describe(const Point& p) {
 //         case _:
 //             return "not origin"
 //     return ""
-std::string check_quadrant(const Point& p) {
+std::string check_quadrant(Point& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 0 && __match_subject_1.y == 0) {
         return "origin";
@@ -61,7 +61,7 @@ std::string check_quadrant(const Point& p) {
 //         case _:
 //             return "other"
 //     return ""
-std::string positional(const Point& p) {
+std::string positional(Point& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 0 && __match_subject_1.y == 0) {
         return "origin";
@@ -79,7 +79,7 @@ std::string positional(const Point& p) {
 //         case Point() as q:
 //             return "point: " + str(q.x) + ", " + str(q.y)
 //     return ""
-std::string with_capture(const Point& p) {
+std::string with_capture(Point& p) {
     auto& __match_subject_1 = p;
     {
         auto& q = __match_subject_1;
@@ -101,16 +101,16 @@ std::string with_capture(const Point& p) {
 //     print(positional(Point(int32(1), int32(2))))
 //     print(with_capture(Point(int32(7), int32(8))))
 void main() {
-    std::cout << ::tpyapp::main::describe(Point(0, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Point(3, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Point(0, 5)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Point(3, 4)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_quadrant(Point(0, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_quadrant(Point(1, 2)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::positional(Point(0, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::positional(Point(5, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::positional(Point(1, 2)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::with_capture(Point(7, 8)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Point(0, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Point(3, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Point(0, 5))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Point(3, 4))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_quadrant(::tpy::as_mut_lvalue(Point(0, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_quadrant(::tpy::as_mut_lvalue(Point(1, 2))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::positional(::tpy::as_mut_lvalue(Point(0, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::positional(::tpy::as_mut_lvalue(Point(5, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::positional(::tpy::as_mut_lvalue(Point(1, 2))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::with_capture(::tpy::as_mut_lvalue(Point(7, 8))) << "\n" << ::tpy::check_signals;
 }
 
 // # match/case on concrete record subjects with field-value matching

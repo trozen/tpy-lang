@@ -18,7 +18,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def body_len(s: Sized) -> int32:
 template<::tpystd::typing::Sized T_s>
-int32_t body_len(const T_s& s);
+int32_t body_len(T_s&& s);
 // def main() -> None:
 void main();
 
@@ -55,7 +55,7 @@ inline bool BodyBag::__contains__(const T_s& s) const {
 // def body_len(s: Sized) -> int32:
 //     return len(s)
 template<::tpystd::typing::Sized T_s>
-int32_t body_len(const T_s& s) {
+int32_t body_len(T_s&& s) {
     return ::tpy::__len__(s);
 }
 

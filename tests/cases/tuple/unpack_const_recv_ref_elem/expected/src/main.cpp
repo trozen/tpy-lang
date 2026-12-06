@@ -9,10 +9,10 @@ namespace tpyapp::main {
 //     # spells `const Box*`
 //     a, b = pairs[0]  # tpyc: ok
 //     return a + b.n
-int32_t read_only(const std::vector<std::tuple<int32_t, Box>>& pairs) {
+int32_t read_only(std::vector<std::tuple<int32_t, Box>>& pairs) {
     auto&& __tup_1 = ::tpy::__getitem__(pairs, 0);
     int32_t a = std::get<0>(__tup_1);
-    const Box& b = std::get<1>(__tup_1);
+    Box& b = std::get<1>(__tup_1);
     return (::tpy::add_check<int32_t>(a, b.n));
 }
 
@@ -34,9 +34,9 @@ int32_t mutating(std::vector<std::tuple<int32_t, Box>>& pairs) {
 //     # field source off a const receiver
 //     a, b = h.pair  # tpyc: ok
 //     return a + b.n
-int32_t field_read(const Holder& h) {
+int32_t field_read(Holder& h) {
     int32_t a = std::get<0>(h.pair);
-    const Box& b = std::get<1>(h.pair);
+    Box& b = std::get<1>(h.pair);
     return (::tpy::add_check<int32_t>(a, b.n));
 }
 
@@ -50,8 +50,8 @@ void main() {
     std::vector<std::tuple<int32_t, Box>> xs = ::tpy::make_vector<std::tuple<int32_t, Box>>(std::tuple<int32_t, Box>{1, Box(2)});
     std::cout << "read" << " " << ::tpyapp::main::read_only(xs) << "\n" << ::tpy::check_signals;
     std::cout << "mut" << " " << ::tpyapp::main::mutating(xs) << " " << std::get<1>(::tpy::__getitem__(xs, 0)).n << "\n" << ::tpy::check_signals;
-    std::cout << "field" << " " << ::tpyapp::main::field_read(Holder(Box(5))) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << Holder(Box(6)).total() << "\n" << ::tpy::check_signals;
+    std::cout << "field" << " " << ::tpyapp::main::field_read(::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Box(5))))) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << Holder(::tpy::as_mut_lvalue(Box(6))).total() << "\n" << ::tpy::check_signals;
 }
 
 // main()

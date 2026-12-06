@@ -40,7 +40,7 @@ struct Box {
     explicit Box(int32_t* p);
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -81,7 +81,7 @@ inline Box::Box(int32_t* p) : p(p) {}
 // def value(self) -> int32:
 //     # method: deref of a null field
 //     return self.p.__deref__()  # tpyc: ok
-inline int32_t Box::value() const {
+inline int32_t Box::value() {
     return ::tpy::deref_check(this->p);
 }
 void __tpy_init();

@@ -18,7 +18,7 @@ void add_to_set(::tpy::ordered_set<int32_t>& s, int32_t val) {
 
 // def get_size(s: set[int32]) -> int32:
 //     return len(s)
-int32_t get_size(const ::tpy::ordered_set<int32_t>& s) {
+int32_t get_size(::tpy::ordered_set<int32_t>& s) {
     return ::tpy::__len__(s);
 }
 

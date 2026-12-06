@@ -102,10 +102,10 @@ struct __coro_Feed_fetch__Cat_Owner__str;
 
 // @overload
 // def area(s: Square) -> float: ...
-double area__Square(const Square& s);
+double area__Square(Square& s);
 // @overload
 // def area(s: Circle) -> float: ...
-double area__Circle(const Circle& s);
+double area__Circle(Circle& s);
 // @overload
 // def first[T](xs: list[T]) -> T: ...
 template<typename T>
@@ -137,7 +137,7 @@ std::string fmt__int32__str_None(int32_t v, std::optional<std::string_view> __pa
 std::string label__int32(int32_t v);
 // @overload
 // def label(v: int32, tag: Tag | None) -> str: ...
-std::string label__int32__Tag_None(int32_t v, const Tag* tag);
+std::string label__int32__Tag_None(int32_t v, Tag* tag);
 // @overload
 // def k(n: int32) -> str: ...
 std::string k__int32(int32_t n);
@@ -252,12 +252,12 @@ int32_t plain_shade__int32(int32_t x);
 int32_t plain_shade__int32__int32(int32_t x, int32_t k);
 // @overload
 // def who(a: Animal) -> str: ...
-std::string who__Animal(const Animal& a);
+std::string who__Animal(Animal& a);
 // @overload
 // def who(a: Dog) -> str: ...
-std::string who__Dog(const Dog& a);
+std::string who__Dog(Dog& a);
 // def via(a: Animal) -> str:
-std::string via(const Animal& a);
+std::string via(Animal& a);
 // @overload
 // def push(xs: list[int32], v: int32) -> int32: ...
 int32_t push__list_int32__int32(std::vector<int32_t>& xs, int32_t v);
@@ -278,16 +278,16 @@ std::string sub__int32_str(const ::tpy::Union<int32_t, std::string>& x);
 std::string sub__float(double x);
 // @overload
 // def describe(a: Cat, k: int32) -> str: ...
-std::string describe__Cat__int32(const Cat& a, int32_t k);
+std::string describe__Cat__int32(Cat& a, int32_t k);
 // @overload
 // def describe(a: Owner, k: int32) -> str: ...
 std::string describe__Owner__int32(Owner& a, int32_t k);
 // @overload
 // def judge(a: Cat, n: int32) -> str: ...
-std::string judge__Cat__int32(const Cat& a, int32_t n);
+std::string judge__Cat__int32(Cat& a, int32_t n);
 // @overload
 // def judge(a: Owner, n: int32) -> str: ...
-std::string judge__Owner__int32(const Owner& a, int32_t n);
+std::string judge__Owner__int32(Owner& a, int32_t n);
 // @overload
 // def tern(x: int32) -> str: ...
 std::string tern__int32(int32_t x);
@@ -296,7 +296,7 @@ std::string tern__int32(int32_t x);
 std::string tern__str(std::string_view x);
 // @overload
 // def size(x: list[int64]) -> int32: ...
-int32_t size__list_int64(const std::vector<int64_t>& x);
+int32_t size__list_int64(std::vector<int64_t>& x);
 // @overload
 // def size(x: str) -> int32: ...
 int32_t size__str(std::string_view x);
@@ -318,10 +318,10 @@ int32_t effect__int32__Cat(int32_t x, Cat& a);
 int32_t effect__str__Cat(std::string_view x, Cat& a);
 // @overload
 // def pre(a: Cat) -> int32: ...
-int32_t pre__Cat(const Cat& a);
+int32_t pre__Cat(Cat& a);
 // @overload
 // def pre(a: Owner) -> int32: ...
-int32_t pre__Owner(const Owner& a);
+int32_t pre__Owner(Owner& a);
 // def log(msg: str) -> bool:
 bool log(std::string_view msg);
 // @overload
@@ -369,16 +369,16 @@ std::string lit_wide__int32(int32_t x);
 std::string lit_wide__int64(int64_t x);
 // @overload
 // def rank_cell(x: RankA, y: int32 = 5) -> str: ...
-std::string rank_cell__RankA__int32(const RankA& x, int32_t y = 5);
+std::string rank_cell__RankA__int32(RankA& x, int32_t y = 5);
 // @overload
 // def rank_cell(x: RankB) -> str: ...
-std::string rank_cell__RankB(const RankB& x);
+std::string rank_cell__RankB(RankB& x);
 // @overload
 // def rank_typed(x: RankA, y: int32 = int32(5)) -> str: ...
-std::string rank_typed__RankA__int32(const RankA& x, int32_t y = 5);
+std::string rank_typed__RankA__int32(RankA& x, int32_t y = 5);
 // @overload
 // def rank_typed(x: RankB) -> str: ...
-std::string rank_typed__RankB(const RankB& x);
+std::string rank_typed__RankB(RankB& x);
 // @overload
 // def ch(x: char = Q) -> str: ...
 std::string ch__char(char x = ::tpyapp::main::Q);
@@ -470,25 +470,25 @@ struct Shop {
 
     // @overload
     // def sell(self, s: Square) -> str: ...
-    std::string sell__Square(const Square& s);
-    std::string sell(const Square& s);
+    std::string sell__Square(Square& s);
+    std::string sell(Square& s);
 
     // @overload
     // def sell(self, s: Circle) -> str: ...
-    std::string sell__Circle(const Circle& s);
-    std::string sell(const Circle& s);
+    std::string sell__Circle(Circle& s);
+    std::string sell(Circle& s);
 
     // @overload
     // @staticmethod
     // def kind(s: Square) -> str: ...
-    static std::string kind__Square(const Square& s);
-    static std::string kind(const Square& s);
+    static std::string kind__Square(Square& s);
+    static std::string kind(Square& s);
 
     // @overload
     // @staticmethod
     // def kind(s: Circle) -> str: ...
-    static std::string kind__Circle(const Circle& s);
-    static std::string kind(const Circle& s);
+    static std::string kind__Circle(Circle& s);
+    static std::string kind(Circle& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shop";
 };
 
@@ -505,7 +505,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     // @overload
     // def get(self, i: int32) -> T: ...
@@ -575,13 +575,13 @@ struct Counter {
 
     // @overload
     // def total(self) -> int32: ...
-    int32_t total__noargs() const;
-    int32_t total() const;
+    int32_t total__noargs();
+    int32_t total();
 
     // @overload
     // def total(self, other: Self | None) -> int32: ...
-    int32_t total__Counter_None(const Counter* other) const;
-    int32_t total(const Counter* other) const;
+    int32_t total__Counter_None(Counter* other);
+    int32_t total(Counter* other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -743,7 +743,7 @@ struct Owner {
 
     // def __init__(self, pet: Cat) -> None:
     Owner() = default;
-    explicit Owner(const Cat& pet);
+    explicit Owner(Cat& pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owner";
 };
 
@@ -820,17 +820,17 @@ struct Feed {
     Feed() = default;
     explicit Feed(int32_t base);
 
-    __gen_Feed_items__Cat_Owner items__Cat_Owner(::tpy::Union<Cat*, Owner*> x) const;
-    __gen_Feed_items__Cat_Owner items(::tpy::Union<Cat*, Owner*> x) const;
+    __gen_Feed_items__Cat_Owner items__Cat_Owner(::tpy::Union<Cat*, Owner*> x);
+    __gen_Feed_items__Cat_Owner items(::tpy::Union<Cat*, Owner*> x);
 
-    __gen_Feed_items__str items__str(std::string_view x) const;
-    __gen_Feed_items__str items(std::string_view x) const;
+    __gen_Feed_items__str items__str(std::string_view x);
+    __gen_Feed_items__str items(std::string_view x);
 
-    __coro_Feed_fetch__Cat_Owner__int32 fetch__Cat_Owner__int32(::tpy::Union<Cat*, Owner*> x, int32_t k) const;
-    __coro_Feed_fetch__Cat_Owner__int32 fetch(::tpy::Union<Cat*, Owner*> x, int32_t k) const;
+    __coro_Feed_fetch__Cat_Owner__int32 fetch__Cat_Owner__int32(::tpy::Union<Cat*, Owner*> x, int32_t k);
+    __coro_Feed_fetch__Cat_Owner__int32 fetch(::tpy::Union<Cat*, Owner*> x, int32_t k);
 
-    __coro_Feed_fetch__Cat_Owner__str fetch__Cat_Owner__str(::tpy::Union<Cat*, Owner*> x, std::string_view k) const;
-    __coro_Feed_fetch__Cat_Owner__str fetch(::tpy::Union<Cat*, Owner*> x, std::string_view k) const;
+    __coro_Feed_fetch__Cat_Owner__str fetch__Cat_Owner__str(::tpy::Union<Cat*, Owner*> x, std::string_view k);
+    __coro_Feed_fetch__Cat_Owner__str fetch(::tpy::Union<Cat*, Owner*> x, std::string_view k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Feed";
 };
 
@@ -878,23 +878,23 @@ struct Wide {
 
     // @overload
     // def m(self, x: int32 = 0) -> str: ...
-    std::string m__int32(int32_t x) const;
-    std::string m(int32_t x) const;
+    std::string m__int32(int32_t x);
+    std::string m(int32_t x);
 
     // @overload
     // def m(self, x: int64 = 3000000000) -> str: ...
-    std::string m__int64(int64_t x = static_cast<int64_t>(3000000000)) const;
-    std::string m(int64_t x = static_cast<int64_t>(3000000000)) const;
+    std::string m__int64(int64_t x = static_cast<int64_t>(3000000000));
+    std::string m(int64_t x = static_cast<int64_t>(3000000000));
 
     // @overload
     // def e(self, x: int8 = 0) -> str: ...
-    std::string e__int8(int8_t x = 127) const;
-    std::string e(int8_t x = 127) const;
+    std::string e__int8(int8_t x = 127);
+    std::string e(int8_t x = 127);
 
     // @overload
     // def e(self, x: int32, y: str) -> str: ...
-    std::string e__int32__str(int32_t x, std::string_view y) const;
-    std::string e(int32_t x, std::string_view y) const;
+    std::string e__int32__str(int32_t x, std::string_view y);
+    std::string e(int32_t x, std::string_view y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wide";
 };
 
@@ -973,7 +973,7 @@ namespace tpyapp::main {
 struct __coro_Feed_fetch__Cat_Owner__int32 {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Feed& __self;
+    Feed& __self;
     ::tpy::Union<Cat*, Owner*> x;
     int32_t k;
     int32_t n;
@@ -983,7 +983,7 @@ struct __coro_Feed_fetch__Cat_Owner__int32 {
         S_DONE = 1,
     };
 
-    __coro_Feed_fetch__Cat_Owner__int32(const Feed& __self, ::tpy::Union<Cat*, Owner*> x_, int32_t k_)
+    __coro_Feed_fetch__Cat_Owner__int32(Feed& __self, ::tpy::Union<Cat*, Owner*> x_, int32_t k_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -998,11 +998,11 @@ struct __coro_Feed_fetch__Cat_Owner__int32 {
     }
 };
 
-inline __coro_Feed_fetch__Cat_Owner__int32 Feed::fetch__Cat_Owner__int32(::tpy::Union<Cat*, Owner*> x, int32_t k) const {
+inline __coro_Feed_fetch__Cat_Owner__int32 Feed::fetch__Cat_Owner__int32(::tpy::Union<Cat*, Owner*> x, int32_t k) {
     return __coro_Feed_fetch__Cat_Owner__int32(*this, x, k);
 }
 
-inline __coro_Feed_fetch__Cat_Owner__int32 Feed::fetch(::tpy::Union<Cat*, Owner*> x, int32_t k) const {
+inline __coro_Feed_fetch__Cat_Owner__int32 Feed::fetch(::tpy::Union<Cat*, Owner*> x, int32_t k) {
     return __coro_Feed_fetch__Cat_Owner__int32(*this, x, k);
 }
 
@@ -1011,7 +1011,7 @@ inline __coro_Feed_fetch__Cat_Owner__int32 Feed::fetch(::tpy::Union<Cat*, Owner*
 struct __coro_Feed_fetch__Cat_Owner__str {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Feed& __self;
+    Feed& __self;
     ::tpy::Union<Cat*, Owner*> x;
     std::string k;
     int32_t n;
@@ -1021,7 +1021,7 @@ struct __coro_Feed_fetch__Cat_Owner__str {
         S_DONE = 1,
     };
 
-    __coro_Feed_fetch__Cat_Owner__str(const Feed& __self, ::tpy::Union<Cat*, Owner*> x_, std::string_view k_)
+    __coro_Feed_fetch__Cat_Owner__str(Feed& __self, ::tpy::Union<Cat*, Owner*> x_, std::string_view k_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -1036,11 +1036,11 @@ struct __coro_Feed_fetch__Cat_Owner__str {
     }
 };
 
-inline __coro_Feed_fetch__Cat_Owner__str Feed::fetch__Cat_Owner__str(::tpy::Union<Cat*, Owner*> x, std::string_view k) const {
+inline __coro_Feed_fetch__Cat_Owner__str Feed::fetch__Cat_Owner__str(::tpy::Union<Cat*, Owner*> x, std::string_view k) {
     return __coro_Feed_fetch__Cat_Owner__str(*this, x, k);
 }
 
-inline __coro_Feed_fetch__Cat_Owner__str Feed::fetch(::tpy::Union<Cat*, Owner*> x, std::string_view k) const {
+inline __coro_Feed_fetch__Cat_Owner__str Feed::fetch(::tpy::Union<Cat*, Owner*> x, std::string_view k) {
     return __coro_Feed_fetch__Cat_Owner__str(*this, x, k);
 }
 
@@ -1189,7 +1189,7 @@ struct __gen_count__int32__int32 : public ::tpy::next_iter_mixin<__gen_count__in
 // def items(self, x: Cat | Owner) -> Iterator[int32]: ...
 struct __gen_Feed_items__Cat_Owner : public ::tpy::next_iter_mixin<__gen_Feed_items__Cat_Owner, int32_t> {
     ::tpy::frame_state __state;
-    const Feed& __self;
+    Feed& __self;
     ::tpy::Union<Cat*, Owner*> x;
 
     enum : int32_t {
@@ -1201,7 +1201,7 @@ struct __gen_Feed_items__Cat_Owner : public ::tpy::next_iter_mixin<__gen_Feed_it
         S_DONE = 5,
     };
 
-    __gen_Feed_items__Cat_Owner(const Feed& __self, ::tpy::Union<Cat*, Owner*> x_)
+    __gen_Feed_items__Cat_Owner(Feed& __self, ::tpy::Union<Cat*, Owner*> x_)
         : __state(S_INITIAL),
           __self(__self),
           x(x_) {}
@@ -1214,11 +1214,11 @@ struct __gen_Feed_items__Cat_Owner : public ::tpy::next_iter_mixin<__gen_Feed_it
     }
 };
 
-inline __gen_Feed_items__Cat_Owner Feed::items__Cat_Owner(::tpy::Union<Cat*, Owner*> x) const {
+inline __gen_Feed_items__Cat_Owner Feed::items__Cat_Owner(::tpy::Union<Cat*, Owner*> x) {
     return __gen_Feed_items__Cat_Owner(*this, x);
 }
 
-inline __gen_Feed_items__Cat_Owner Feed::items(::tpy::Union<Cat*, Owner*> x) const {
+inline __gen_Feed_items__Cat_Owner Feed::items(::tpy::Union<Cat*, Owner*> x) {
     return __gen_Feed_items__Cat_Owner(*this, x);
 }
 
@@ -1226,7 +1226,7 @@ inline __gen_Feed_items__Cat_Owner Feed::items(::tpy::Union<Cat*, Owner*> x) con
 // def items(self, x: str) -> Iterator[int32]: ...
 struct __gen_Feed_items__str : public ::tpy::next_iter_mixin<__gen_Feed_items__str, int32_t> {
     ::tpy::frame_state __state;
-    const Feed& __self;
+    Feed& __self;
     std::string x;
 
     enum : int32_t {
@@ -1237,7 +1237,7 @@ struct __gen_Feed_items__str : public ::tpy::next_iter_mixin<__gen_Feed_items__s
         S_DONE = 4,
     };
 
-    __gen_Feed_items__str(const Feed& __self, std::string_view x_)
+    __gen_Feed_items__str(Feed& __self, std::string_view x_)
         : __state(S_INITIAL),
           __self(__self),
           x(std::string(x_)) {}
@@ -1250,11 +1250,11 @@ struct __gen_Feed_items__str : public ::tpy::next_iter_mixin<__gen_Feed_items__s
     }
 };
 
-inline __gen_Feed_items__str Feed::items__str(std::string_view x) const {
+inline __gen_Feed_items__str Feed::items__str(std::string_view x) {
     return __gen_Feed_items__str(*this, x);
 }
 
-inline __gen_Feed_items__str Feed::items(std::string_view x) const {
+inline __gen_Feed_items__str Feed::items(std::string_view x) {
     return __gen_Feed_items__str(*this, x);
 }
 
@@ -1273,53 +1273,53 @@ inline Shop::Shop() : sold(0) {}
 
 // @overload
 // def sell(self, s: Square) -> str: ...
-inline std::string Shop::sell__Square(const Square& s) {
+inline std::string Shop::sell__Square(Square& s) {
     this->sold = ::tpy::add_check<int32_t>(this->sold, 1);
     if (true) {
         return "square";
     }
 }
 
-inline std::string Shop::sell(const Square& s) {
+inline std::string Shop::sell(Square& s) {
     return this->sell__Square(s);
 }
 
 // @overload
 // def sell(self, s: Circle) -> str: ...
-inline std::string Shop::sell__Circle(const Circle& s) {
+inline std::string Shop::sell__Circle(Circle& s) {
     this->sold = ::tpy::add_check<int32_t>(this->sold, 1);
     if (false) {
     }
     return "circle";
 }
 
-inline std::string Shop::sell(const Circle& s) {
+inline std::string Shop::sell(Circle& s) {
     return this->sell__Circle(s);
 }
 
 // @overload
 // @staticmethod
 // def kind(s: Square) -> str: ...
-inline std::string Shop::kind__Square(const Square& s) {
+inline std::string Shop::kind__Square(Square& s) {
     if (true) {
         return "s";
     }
 }
 
-inline std::string Shop::kind(const Square& s) {
+inline std::string Shop::kind(Square& s) {
     return Shop::kind__Square(s);
 }
 
 // @overload
 // @staticmethod
 // def kind(s: Circle) -> str: ...
-inline std::string Shop::kind__Circle(const Circle& s) {
+inline std::string Shop::kind__Circle(Circle& s) {
     if (false) {
     }
     return "c";
 }
 
-inline std::string Shop::kind(const Circle& s) {
+inline std::string Shop::kind(Circle& s) {
     return Shop::kind__Circle(s);
 }
 
@@ -1351,27 +1351,27 @@ inline Counter::Counter(int32_t n) : n(n) {}
 
 // @overload
 // def total(self) -> int32: ...
-inline int32_t Counter::total__noargs() const {
+inline int32_t Counter::total__noargs() {
     Counter* other = nullptr;
     if (true) {
         return this->n;
     }
 }
 
-inline int32_t Counter::total() const {
+inline int32_t Counter::total() {
     return this->total__noargs();
 }
 
 // @overload
 // def total(self, other: Self | None) -> int32: ...
-inline int32_t Counter::total__Counter_None(const Counter* other) const {
+inline int32_t Counter::total__Counter_None(Counter* other) {
     if ((other == nullptr)) {
         return this->n;
     }
     return (::tpy::add_check<int32_t>(this->n, other->n));
 }
 
-inline int32_t Counter::total(const Counter* other) const {
+inline int32_t Counter::total(Counter* other) {
     return this->total__Counter_None(other);
 }
 
@@ -1528,7 +1528,7 @@ inline Cat::Cat(int32_t lives) : lives(lives) {}
 // def __init__(self, pet: Cat) -> None:
 //     # the constructor's own store, not the overload's
 //     self.pet = pet  # tpyc: warning(/copies Cat into field/)
-inline Owner::Owner(const Cat& pet) : pet(pet) {}
+inline Owner::Owner(Cat& pet) : pet(pet) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -1581,42 +1581,42 @@ inline Wide::Wide() {
 
 // @overload
 // def m(self, x: int32 = 0) -> str: ...
-inline std::string Wide::m__int32(int32_t x) const {
+inline std::string Wide::m__int32(int32_t x) {
     return (::tpy::str_concat("m ", std::string(::tpy::__str__(x))));
 }
 
-inline std::string Wide::m(int32_t x) const {
+inline std::string Wide::m(int32_t x) {
     return this->m__int32(x);
 }
 
 // @overload
 // def m(self, x: int64 = 3000000000) -> str: ...
-inline std::string Wide::m__int64(int64_t x) const {
+inline std::string Wide::m__int64(int64_t x) {
     return (::tpy::str_concat("m ", std::string(::tpy::__str__(x))));
 }
 
-inline std::string Wide::m(int64_t x) const {
+inline std::string Wide::m(int64_t x) {
     return this->m__int64(x);
 }
 
 // @overload
 // def e(self, x: int8 = 0) -> str: ...
-inline std::string Wide::e__int8(int8_t x) const {
+inline std::string Wide::e__int8(int8_t x) {
     std::string_view y = "s";
     return (::tpy::str_concat((::tpy::str_concat("e ", std::string(::tpy::__str__(x)))), y));
 }
 
-inline std::string Wide::e(int8_t x) const {
+inline std::string Wide::e(int8_t x) {
     return this->e__int8(x);
 }
 
 // @overload
 // def e(self, x: int32, y: str) -> str: ...
-inline std::string Wide::e__int32__str(int32_t x, std::string_view y) const {
+inline std::string Wide::e__int32__str(int32_t x, std::string_view y) {
     return (::tpy::str_concat((::tpy::str_concat("e ", std::string(::tpy::__str__(x)))), y));
 }
 
-inline std::string Wide::e(int32_t x, std::string_view y) const {
+inline std::string Wide::e(int32_t x, std::string_view y) {
     return this->e__int32__str(x, y);
 }
 
@@ -1642,7 +1642,7 @@ using Num = ::tpy::Union<int64_t, std::string>;
 //     # a generic field store warns as everywhere, not per copy
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @overload
 // def get(self, i: int32) -> T: ...

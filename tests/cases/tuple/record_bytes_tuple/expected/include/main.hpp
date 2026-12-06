@@ -25,7 +25,7 @@ std::tuple<Rec*, Rec, ::tpy::Bytes> mix(Rec& p);
 // def show(t: tuple[Rec, bytes]) -> None:
 void show(const std::tuple<Rec*, ::tpy::Bytes>& t);
 // def mixp(t: tuple[Rec, Own[Rec], bytes]) -> None:  # tpyc: warning(/never consumed/)
-void mixp(std::tuple<const Rec*, Rec, ::tpy::Bytes>&& t);
+void mixp(std::tuple<Rec*, Rec, ::tpy::Bytes>&& t);
 // def spair(p: Rec) -> tuple[Rec, String]:
 std::tuple<Rec*, ::tpy::String> spair(Rec& p);
 // def sshow(t: tuple[Rec, String]) -> None:
@@ -60,7 +60,7 @@ struct Holder {
     Holder();
 
     // def get(self, p: Rec) -> tuple[Rec, bytes]:
-    std::tuple<Rec*, ::tpy::Bytes> get(Rec& p) const;
+    std::tuple<Rec*, ::tpy::Bytes> get(Rec& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -132,7 +132,7 @@ inline Holder::Holder() {
 // # method
 // def get(self, p: Rec) -> tuple[Rec, bytes]:
 //     return (p, b"h")  # tpyc: ok
-inline std::tuple<Rec*, ::tpy::Bytes> Holder::get(Rec& p) const {
+inline std::tuple<Rec*, ::tpy::Bytes> Holder::get(Rec& p) {
     return std::tuple<Rec*, ::tpy::Bytes>{&(p), ::tpy::bytes_literal_owned("h", 1)};
 }
 void __tpy_init();

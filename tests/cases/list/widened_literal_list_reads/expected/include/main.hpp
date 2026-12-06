@@ -37,7 +37,7 @@ int64_t neg(int64_t x);
 // def flag() -> bool:
 bool flag();
 // def take_any(v: list[int8] | list[int64]) -> None:
-void take_any(::tpy::Union<const std::vector<int64_t>*, const std::vector<int8_t>*> v);
+void take_any(::tpy::Union<std::vector<int64_t>*, std::vector<int8_t>*> v);
 // def grow(*xs: list[int64]) -> None:
 void grow(::tpy::varargs<std::vector<int64_t>> xs);
 // def pair_sum(t: tuple[list[int64], int64]) -> int64:
@@ -46,7 +46,7 @@ int64_t pair_sum(const std::tuple<std::vector<int64_t>*, int64_t>& t);
 std::vector<int64_t> pick(bool f);
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
 template<::tpystd::tpy::Equatable T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // @dispatch
 // def total(v: Span[int32]) -> int64:
 int64_t total__Span_int32(std::span<int32_t> v);
@@ -150,10 +150,10 @@ struct Maker {
     explicit Maker(int64_t base);
 
     // def make(self) -> Own[list[int64]]:
-    std::vector<int64_t> make() const;
+    std::vector<int64_t> make();
 
     // def fill(self, h: Holder) -> None:
-    void fill(Holder& h) const;
+    void fill(Holder& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -168,10 +168,10 @@ struct Scope {
     Scope() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> bool:
-    bool __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    bool __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -301,7 +301,7 @@ inline Maker::Maker(int64_t base) {
 //     n = ys[0]  # tpyc: type(int64)
 //     ys.append(n + self.base)
 //     return ys
-inline std::vector<int64_t> Maker::make() const {
+inline std::vector<int64_t> Maker::make() {
     std::vector<int64_t> ys = {1};
     int64_t n = ::tpy::__getitem__(ys, 0);
     ys.push_back((::tpy::add_check<int64_t>(n, this->base)));
@@ -317,7 +317,7 @@ inline std::vector<int64_t> Maker::make() const {
 //     h.v = ys  # tpyc: warning(/copies/)
 //     h.v.append(self.base)
 //     print("method.field", h.v, n)
-inline void Maker::fill(Holder& h) const {
+inline void Maker::fill(Holder& h) {
     std::vector<int64_t> ys = {1, 2};
     int64_t n = ::tpy::__getitem__(ys, 0);
     ys.push_back(3);
@@ -328,13 +328,13 @@ inline void Maker::fill(Holder& h) const {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Scope::__enter__() const {
+inline int32_t Scope::__enter__() {
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> bool:
 //     return False
-inline bool Scope::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline bool Scope::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     return false;
 }
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
@@ -343,12 +343,12 @@ inline bool Scope::__exit__(std::monostate et, const ::tpy::BaseException* ev, s
 //             return True
 //     return False
 template<::tpystd::tpy::Equatable T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }

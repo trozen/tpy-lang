@@ -65,7 +65,7 @@ struct Reader {
     explicit Reader(B& b);
 
     // def read(self, b: B) -> int32:
-    int32_t read(B& b) const;
+    int32_t read(B& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -150,7 +150,7 @@ inline Reader::Reader(B& b) : v(0) {
 //     if 1 in b.items_m():  # tpyc: ok
 //         return 1
 //     return 0
-inline int32_t Reader::read(B& b) const {
+inline int32_t Reader::read(B& b) {
     if (::tpy::seq_contains(b.items_m(), 1)) {
         return 1;
     }

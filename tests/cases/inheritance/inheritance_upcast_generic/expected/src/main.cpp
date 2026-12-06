@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def read_container(c: Container[int32]) -> None:
 //     print(c.value)
-void read_container(const Container<int32_t>& c) {
+void read_container(Container<int32_t>& c) {
     std::cout << c.value << "\n" << ::tpy::check_signals;
 }
 

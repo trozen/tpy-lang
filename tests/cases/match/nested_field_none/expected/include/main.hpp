@@ -13,7 +13,7 @@ struct Outer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(o: Outer) -> str:
-std::string describe(const Outer& o);
+std::string describe(Outer& o);
 // def main() -> None:
 void main();
 
@@ -40,7 +40,7 @@ struct Outer {
 
     // def __init__(self, inner: Inner) -> None:
     Outer() = default;
-    explicit Outer(const Inner& inner);
+    explicit Outer(Inner& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -56,6 +56,6 @@ inline Inner::Inner(std::optional<std::string_view> child) : child(child ? std::
 
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner
-inline Outer::Outer(const Inner& inner) : inner(inner) {}
+inline Outer::Outer(Inner& inner) : inner(inner) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -52,7 +52,7 @@ struct Runner {
     Runner();
 
     // def method(self) -> int32:
-    int32_t method() const;
+    int32_t method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -87,7 +87,7 @@ inline Runner::Runner() : result(0) {
 //     chain = saved  # tpyc: ok
 //     pair[0].value = 13
 //     return chain[0].value
-inline int32_t Runner::method() const {
+inline int32_t Runner::method() {
     auto pair = std::tuple<Cell, int32_t>{Cell(2), 7};
     auto&& saved = pair;
     auto&& chain = saved;

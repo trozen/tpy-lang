@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def from_param(ex: Maker) -> float:
 //     result: _ = ex.native_global("x")  # tpyc: ok
 //     return result
-double from_param(const Maker& ex) {
+double from_param(Maker& ex) {
     double result = ex.native_global("x");
     return result;
 }
@@ -26,7 +26,7 @@ double from_local() {
 //     print("param:", from_param(Maker()))
 //     print("local:", from_local())
 void main() {
-    std::cout << "param:" << " " << ::tpy::print_float(::tpyapp::main::from_param(Maker())) << "\n" << ::tpy::check_signals;
+    std::cout << "param:" << " " << ::tpy::print_float(::tpyapp::main::from_param(::tpy::as_mut_lvalue(Maker()))) << "\n" << ::tpy::check_signals;
     std::cout << "local:" << " " << ::tpy::print_float(::tpyapp::main::from_local()) << "\n" << ::tpy::check_signals;
 }
 

@@ -53,8 +53,8 @@ void optional_arm(std::vector<Rec>& rs, bool c) {
 //     picked = xs if c else ys
 //     xs.append(Rec(3))              # tpyc: ok
 //     print(len(picked))
-void alias_arms(std::vector<Rec>& xs, const std::vector<Rec>& ys, bool c) {
-    const std::vector<Rec>& picked = ((c) ? (xs) : (ys));
+void alias_arms(std::vector<Rec>& xs, std::vector<Rec>& ys, bool c) {
+    std::vector<Rec>& picked = ((c) ? (xs) : (ys));
     xs.push_back(Rec(3));
     std::cout << ::tpy::__len__(picked) << "\n" << ::tpy::check_signals;
 }
@@ -174,7 +174,7 @@ void main() {
     ::tpyapp::main::both_element_arms(rs, true);
     ::tpyapp::main::two_containers(::tpy::as_mut_lvalue(std::vector<Rec>{Rec(1)}), ::tpy::as_mut_lvalue(std::vector<Rec>{Rec(2)}), false);
     ::tpyapp::main::optional_arm(rs, true);
-    ::tpyapp::main::alias_arms(::tpy::as_mut_lvalue(std::vector<Rec>{Rec(1)}), {Rec(2)}, true);
+    ::tpyapp::main::alias_arms(::tpy::as_mut_lvalue(std::vector<Rec>{Rec(1)}), ::tpy::as_mut_lvalue(std::vector<Rec>{Rec(2)}), true);
     ::tpyapp::main::value_elements(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), true);
     ::tpyapp::main::nested_select(::tpy::as_mut_lvalue(std::vector<Rec>{Rec(1)}), ::tpy::as_mut_lvalue(std::vector<Rec>{Rec(2)}), ::tpy::as_mut_lvalue(std::vector<Rec>{Rec(3)}), false, false);
     Tree t = Tree(0);

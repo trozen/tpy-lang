@@ -404,7 +404,7 @@ std::tuple<Box, int32_t> rebind_own_param(Box&& b) {
 //     finally:
 //         b.n += 1
 //         c = 40
-std::tuple<Box, int32_t> rebind_other(const Box& a) {
+std::tuple<Box, int32_t> rebind_other(Box& a) {
     Box b = Box(1);
     int32_t c = 4;
     {

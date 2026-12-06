@@ -841,7 +841,7 @@ void while_borrowed(std::vector<P>& xs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(x.n);
         }
         std::move(__result);
@@ -1184,7 +1184,7 @@ void owning_property_kinds_call() {
 //     xs = [5]  # tpyc: ok
 //     zs.append(3)
 //     print("decl", "repeat_rebound", len(xs), len(zs))
-void declaration_rows(const P& o) {
+void declaration_rows(P& o) {
     P __slot_1 = P(o);
     P* p = &__slot_1;
     P& r = (*p);
@@ -1454,7 +1454,7 @@ Holder::Holder() {
 //         c = other  # tpyc: ok
 //         other.n += 1
 //         print("method", "for_own_lvalue", d.n, c.n)
-void Holder::method() const {
+void Holder::method() {
     P other = P(100);
     auto __tup_1 = ::tpyapp::main::mk(5);
     P* a = &(std::get<0>(__tup_1));
@@ -1577,7 +1577,7 @@ void __tpy_init() {
     ::tpyapp::main::optional_reseat();
     ::tpyapp::main::optional_reseat_temp_receiver(false);
     ::tpyapp::main::owning_property_kinds_call();
-    ::tpyapp::main::declaration_rows(P(1));
+    ::tpyapp::main::declaration_rows(::tpy::as_mut_lvalue(P(1)));
     ::tpyapp::main::compare_operands();
     static std::optional<P> __global_slot_2;
     {

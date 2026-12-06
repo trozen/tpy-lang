@@ -21,7 +21,7 @@ namespace tpyapp::main {
 
 // def opt(e: V3 | None = None) -> int:
 //     return 0 if e is None else int(e.x)
-::tpy::BigInt opt(const V3* e) {
+::tpy::BigInt opt(V3* e) {
     return (((e == nullptr)) ? (::tpy::BigInt(0)) : (::tpy::BigInt::from_float(e->x)));
 }
 
@@ -41,8 +41,8 @@ namespace tpyapp::main {
 
 // def uni(e: V3 | int32) -> int:
 //     return int(e.x) if isinstance(e, V3) else int(e)
-::tpy::BigInt uni(::tpy::Union<const V3*, const int32_t*> e) {
-    return ((std::holds_alternative<const V3*>(e)) ? (::tpy::BigInt::from_float((*std::get<const V3*>(e)).x)) : (::tpy::BigInt(static_cast<int64_t>((*std::get<const int32_t*>(e))))));
+::tpy::BigInt uni(::tpy::Union<V3*, int32_t*> e) {
+    return ((std::holds_alternative<V3*>(e)) ? (::tpy::BigInt::from_float((*std::get<V3*>(e)).x)) : (::tpy::BigInt(static_cast<int64_t>((*std::get<int32_t*>(e))))));
 }
 
 // def take_i(n: int) -> int:
@@ -101,7 +101,7 @@ __gen_gen gen() {
 //     xs = [opt(V3(7.0))]
 //     print("local:", own_ints(xs))
 void main() {
-    Scene s = Scene(::tpy::make_vector<Body>(Body(::tpystd::tplib::box::Box<Material>(Material(V3(1.0), &::tpy::as_mut_lvalue(V3(2.0)))))));
+    Scene s = Scene(::tpy::make_vector<Body>(Body(::tpystd::tplib::box::Box<Material>(Material(::tpy::as_mut_lvalue(V3(1.0)), &::tpy::as_mut_lvalue(V3(2.0)))))));
     std::cout << "scene:" << " " << ::tpy::print_float(::tpy::__getitem__(s.objects, 0).material.get().emission.x) << "\n" << ::tpy::check_signals;
     std::cout << "own:" << " " << ::tpyapp::main::own_ints(std::vector<::tpy::BigInt>{::tpyapp::main::opt(&::tpy::as_mut_lvalue(V3(2.0))), ::tpyapp::main::opt()}) << "\n" << ::tpy::check_signals;
     std::cout << "set:" << " " << ::tpy::__len__(::tpyapp::main::own_set(::tpy::ordered_set<::tpy::BigInt>({::tpyapp::main::opt(&::tpy::as_mut_lvalue(V3(3.0)))}))) << "\n" << ::tpy::check_signals;
@@ -111,7 +111,7 @@ void main() {
     std::cout << "method:" << " " << ::tpyapp::main::own_ints(std::vector<::tpy::BigInt>{v.opt_m(&::tpy::as_mut_lvalue(V3(8.0)))}) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<::tpy::BigInt>> nest = ::tpyapp::main::own_nested(std::vector<std::vector<::tpy::BigInt>>{{::tpyapp::main::opt(&::tpy::as_mut_lvalue(V3(6.0)))}});
     std::cout << "nested:" << " " << ::tpy::__getitem__(::tpy::__getitem__(nest, 0), 0) << "\n" << ::tpy::check_signals;
-    std::cout << "union param:" << " " << ::tpyapp::main::own_ints(std::vector<::tpy::BigInt>{::tpyapp::main::uni(::tpy::Union<const V3*, const int32_t*>{&(::tpy::as_mut_lvalue(V3(2.0)))})}) << "\n" << ::tpy::check_signals;
+    std::cout << "union param:" << " " << ::tpyapp::main::own_ints(std::vector<::tpy::BigInt>{::tpyapp::main::uni(::tpy::Union<V3*, int32_t*>{&(::tpy::as_mut_lvalue(V3(2.0)))})}) << "\n" << ::tpy::check_signals;
     std::cout << "gen:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen())) << "\n" << ::tpy::check_signals;
     int32_t n = 0;
     while ((::tpyapp::main::own_ints(std::vector<::tpy::BigInt>{::tpyapp::main::opt(&::tpy::as_mut_lvalue(V3(1.0))), n}) < 3)) {

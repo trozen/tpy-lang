@@ -10,7 +10,7 @@ namespace tpyapp::part_hedge {
 //     return lambda: k + len(s)  # tpyc: warning(/copies 'k' when it is created/) warning(/copies 's' when it is created/)
 std::function<::tpy::BigInt()> cost(const ::tpy::BigInt& k) {
     ::tpy::String s = (::tpy::str_concat("v", std::string(::tpy::__str__(k))));
-    return [k, s]() -> ::tpy::BigInt { return ((k) + (::tpy::BigInt(::tpy::__len__(s)))); };
+    return [k, s]() mutable -> ::tpy::BigInt { return ((k) + (::tpy::BigInt(::tpy::__len__(s)))); };
 }
 
 // # rebound_param: an Own parameter the body may rebind; the wording hedges
@@ -24,7 +24,7 @@ void rebound_param(::tpyapp::fixtures::P&& p, bool c) {
     if (c) {
         p = ::tpyapp::fixtures::P(5);
     }
-    std::function<int32_t()> f = [p]() -> int32_t { return p.n; };
+    std::function<int32_t()> f = [p]() mutable -> int32_t { return p.n; };
     p.n = 9;
     std::cout << "rebound_param:" << " " << f() << "\n" << ::tpy::check_signals;
 }
@@ -37,7 +37,7 @@ void rebound_param(::tpyapp::fixtures::P&& p, bool c) {
 void dyn_local(Sq& sq) {
     ::tpy::RefAdapter<Shape, Sq> __slot_1{sq};
     Shape* s = &__slot_1;
-    std::function<int32_t()> f = [s]() -> int32_t { return s->area(); };
+    std::function<int32_t()> f = [s]() mutable -> int32_t { return s->area(); };
     sq.k = 3;
     std::cout << "dynamic:" << " " << f() << "\n" << ::tpy::check_signals;
 }
@@ -48,7 +48,7 @@ void dyn_local(Sq& sq) {
 //     print("callable_state:", f([1]), g([1]), f([1]), g([1]))
 void callable_state() {
     std::function<int32_t(std::vector<int32_t>&)> f = Counter();
-    std::function<int32_t(std::vector<int32_t>&)> g = [f](std::vector<int32_t>& xs) -> int32_t { return f(xs); };
+    std::function<int32_t(std::vector<int32_t>&)> g = [f](std::vector<int32_t>& xs) mutable -> int32_t { return f(xs); };
     std::cout << "callable_state:" << " " << f(::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << " " << g(::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << " " << f(::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << " " << g(::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << "\n" << ::tpy::check_signals;
 }
 

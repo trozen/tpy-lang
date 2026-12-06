@@ -23,17 +23,17 @@ struct __gen_gen;
 struct __coro_co;
 
 // def fget(h: H) -> readonly[Optional[R]]:
-const R* fget(const H& h);
+const R* fget(H& h);
 // def relay_method(h: H) -> readonly[Optional[R]]:
-const R* relay_method(const H& h);
+const R* relay_method(H& h);
 // def relay_free(h: H) -> readonly[Optional[R]]:
-const R* relay_free(const H& h);
+const R* relay_free(H& h);
 // @overload
 // def pick(h: H, k: int32) -> readonly[Optional[R]]: ...
-const R* pick__H__int32(const H& h, int32_t k);
+const R* pick__H__int32(H& h, int32_t k);
 // @overload
 // def pick(h: H, k: str) -> readonly[Optional[R]]: ...
-const R* pick__H__str(const H& h, std::string_view k);
+const R* pick__H__str(H& h, std::string_view k);
 // @overload
 // def pick_ro(h: readonly[H], k: int32) -> readonly[Optional[R]]: ...
 const R* pick_ro__readonly_H__int32(const H& h, int32_t k);
@@ -78,10 +78,10 @@ struct Guard {
     Guard();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -192,13 +192,13 @@ inline Guard::Guard() {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return 0;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

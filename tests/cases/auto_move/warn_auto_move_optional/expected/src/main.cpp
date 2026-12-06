@@ -14,8 +14,8 @@ int32_t consume(Point&& p) {
 //     q: Point | None = a
 //     assert q is not None
 //     return consume(q)  # tpyc: warning(/copies.*into owned storage/)
-int32_t test(const Point* a) {
-    const Point* q = a;
+int32_t test(Point* a) {
+    Point* q = a;
     if (!((q != nullptr))) ::tpy::raise_assertion_error();
     Point __tmp_1 = (*q);
     return ::tpyapp::main::consume(std::move(__tmp_1));

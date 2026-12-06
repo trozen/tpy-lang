@@ -22,7 +22,7 @@ struct A {
     A() = default;
 
     // def foo(self) -> str:
-    std::string foo() const;
+    std::string foo();
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -37,7 +37,7 @@ struct B {
     B() = default;
 
     // def bar(self) -> str:
-    std::string bar() const;
+    std::string bar();
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -53,11 +53,11 @@ struct Both : A, B {
 
     // @override
     // def foo(self) -> str:  # tpyc: warning(/non-polymorphic/)
-    std::string foo() const;
+    std::string foo();
 
     // @override
     // def bar(self) -> str:  # tpyc: warning(/non-polymorphic/)
-    std::string bar() const;
+    std::string bar();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Both";
 };
 
@@ -69,27 +69,27 @@ inline std::ostream& operator<<(std::ostream& os, const Both& obj) {
 
 // def foo(self) -> str:
 //     return "A.foo"
-inline std::string A::foo() const {
+inline std::string A::foo() {
     return "A.foo";
 }
 
 // def bar(self) -> str:
 //     return "B.bar"
-inline std::string B::bar() const {
+inline std::string B::bar() {
     return "B.bar";
 }
 
 // @override
 // def foo(self) -> str:  # tpyc: warning(/non-polymorphic/)
 //     return "Both.foo"
-inline std::string Both::foo() const {
+inline std::string Both::foo() {
     return "Both.foo";
 }
 
 // @override
 // def bar(self) -> str:  # tpyc: warning(/non-polymorphic/)
 //     return "Both.bar"
-inline std::string Both::bar() const {
+inline std::string Both::bar() {
     return "Both.bar";
 }
 void __tpy_init();

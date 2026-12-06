@@ -31,7 +31,7 @@ concept __Counter_Concept__ = requires(::tpy::storage_t<T>& t) {
 };
 
 template<typename T>
-struct Counter : Source<::tpy::class_arg_t<T>> {
+struct Counter : Source<T> {
     virtual void bump() = 0;
     virtual ~Counter() = default;
 };
@@ -64,7 +64,7 @@ struct IntCounter {
     IntCounter();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def bump(self) -> None:
     void bump();
@@ -119,7 +119,7 @@ inline IntCounter::IntCounter() : n(0) {}
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t IntCounter::get() const {
+inline int32_t IntCounter::get() {
     return this->n;
 }
 

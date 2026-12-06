@@ -48,6 +48,7 @@ class Bag:
     def __init__(self, pts: list[P]) -> None:
         self.pts = pts
 
+    @readonly
     def total(self) -> int32:
         n = 0
         for p in self.pts:

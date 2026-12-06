@@ -216,7 +216,7 @@ int32_t lambda_local(Point&& x) {
         x.items.push_back(11);
         return ::tpy::__len__(x.items);
     };
-    std::function<int32_t()> k = [grow]() -> int32_t { return grow(); };
+    std::function<int32_t()> k = [grow]() mutable -> int32_t { return grow(); };
     Point __tmp_1 = x;
     return ::tpyapp::main::run(k, std::move(__tmp_1));
 }
@@ -243,7 +243,7 @@ Wrap with_exit(Point&& x, bool flag) {
         return ::tpy::__len__(x.items);
     };
     if (flag) {
-        auto __ctx_1 = Ctx([grow]() -> int32_t { return grow(); });
+        auto __ctx_1 = Ctx([grow]() mutable -> int32_t { return grow(); });
         __ctx_1.__enter__();
         bool __fin_ran_1 = false;
         try {
@@ -418,7 +418,7 @@ int32_t via_callee(Point&& x) {
         x.items.push_back(17);
         return (::tpy::add_check<int32_t>(::tpy::__len__(x.items), i));
     };
-    std::vector<int32_t> __tmp_1 = {0};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{0};
     auto it = ::tpyapp::main::each(grow, __tmp_1);
     Point __tmp_2 = x;
     s.consume(std::move(__tmp_2));
@@ -472,10 +472,10 @@ void held_then_rebind(Point&& x, std::vector<int32_t>& out) {
 int32_t chained() {
     Sink s = Sink();
     Point p = Point();
-    auto size = [p]() -> int32_t {
+    auto size = [p]() mutable -> int32_t {
         return ::tpy::__len__(p.items);
     };
-    auto outer = [size = std::move(size)]() -> int32_t {
+    auto outer = [size = std::move(size)]() mutable -> int32_t {
         return size();
     };
     std::vector<std::function<int32_t()>> cbs = std::vector<std::function<int32_t()>>{};
@@ -512,7 +512,7 @@ int32_t held_on_break(bool flag) {
     std::function<int32_t()> k = []() -> int32_t { return 0; };
     while (true) {
         if (flag) {
-            k = [size]() -> int32_t { return size(); };
+            k = [size]() mutable -> int32_t { return size(); };
             break;
         }
         flag = true;
@@ -551,7 +551,7 @@ int32_t held_on_raise(bool flag) {
     {
         try {
             if (flag) {
-                k = [size]() -> int32_t { return size(); };
+                k = [size]() mutable -> int32_t { return size(); };
                 throw ::tpy::ValueError("held");
             }
         } catch (const ::tpy::ValueError&) {
@@ -582,10 +582,10 @@ int32_t held_on_raise(bool flag) {
 int32_t via_property() {
     Sink s = Sink();
     Point p = Point();
-    auto grow = [p]() -> int32_t {
+    auto grow = [p]() mutable -> int32_t {
         return ::tpy::__len__(p.items);
     };
-    auto outer = [grow = std::move(grow)]() -> int32_t {
+    auto outer = [grow = std::move(grow)]() mutable -> int32_t {
         return grow();
     };
     Hook h = Hook(outer);
@@ -613,10 +613,10 @@ int32_t via_property() {
 int32_t via_getitem() {
     Sink s = Sink();
     Point p = Point();
-    auto grow = [p]() -> int32_t {
+    auto grow = [p]() mutable -> int32_t {
         return ::tpy::__len__(p.items);
     };
-    auto outer = [grow = std::move(grow)]() -> int32_t {
+    auto outer = [grow = std::move(grow)]() mutable -> int32_t {
         return grow();
     };
     Hook h = Hook(outer);
@@ -688,7 +688,7 @@ int32_t finally_after_handler(bool flag) {
                     throw ::tpy::ValueError("e");
                 }
             } catch (const ::tpy::ValueError&) {
-                k = [g]() -> int32_t { return g(); };
+                k = [g]() mutable -> int32_t { return g(); };
             }
         } catch (...) {
             Point __tmp_1 = p;
@@ -748,10 +748,10 @@ Point finally_return_defers(Point&& x) {
 //     h = Holder(lambda: g())  # tpyc: warning(/copies nested function 'g' when it is created, and with it its own copy of 'x'/)
 //     return x  # tpyc: warning(/copies Point into owned storage/)
 Point del_holder_return(Point&& x) {
-    auto g = [x]() -> int32_t {
+    auto g = [x]() mutable -> int32_t {
         return ::tpy::__len__(x.items);
     };
-    Holder h = Holder([g]() -> int32_t { return g(); });
+    Holder h = Holder([g]() mutable -> int32_t { return g(); });
     return Point(x);
 }
 
@@ -766,10 +766,10 @@ Point del_holder_return(Point&& x) {
 //     return (p, 1)  # tpyc: warning(/copies Point into owned storage \(tuple element 0\)/)
 std::tuple<Point, int32_t> del_holder_tuple() {
     Point p = Point();
-    auto g = [p]() -> int32_t {
+    auto g = [p]() mutable -> int32_t {
         return ::tpy::__len__(p.items);
     };
-    Holder h = Holder([g]() -> int32_t { return g(); });
+    Holder h = Holder([g]() mutable -> int32_t { return g(); });
     return std::tuple<Point, int32_t>{Point(p), 1};
 }
 
@@ -797,10 +797,10 @@ int32_t lambda_same_call() {
 //     h = Holder(lambda: g())  # tpyc: warning(/copies nested function 'g' when it is created, and with it what it may hold of 't'/)
 //     return t  # tpyc: warning(/copies tuple\[Own\[Point\], Own\[Point\]\] into owned storage/)
 std::tuple<Point, Point> del_holder_tuple_name(std::tuple<Point, Point>&& t) {
-    auto g = [t]() -> int32_t {
+    auto g = [t]() mutable -> int32_t {
         return ::tpy::__len__(std::get<0>(t).items);
     };
-    Holder h = Holder([g]() -> int32_t { return g(); });
+    Holder h = Holder([g]() mutable -> int32_t { return g(); });
     return std::tuple<Point, Point>(t);
 }
 
@@ -877,7 +877,7 @@ void main() {
     {
         try {
             ::tpyapp::main::raising(Point());
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "raise" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -892,7 +892,7 @@ void main() {
     {
         try {
             ::tpyapp::main::raise_copies(Point(), true);
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "raise_copies" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }

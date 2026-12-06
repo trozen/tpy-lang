@@ -17,13 +17,13 @@ inline constexpr std::string_view __name__ = "pool";
 
 // def make_pool[T](items: Own[list[T]]) -> Own[Pool[T]]:
 template<typename T>
-Pool<::tpy::class_arg_t<T>> make_pool(std::vector<::tpy::storage_t<T>>&& items);
+Pool<T> make_pool(std::vector<::tpy::storage_t<T>>&& items);
 
 // class Pool[T](Spannable[T]):
 template<typename T>
 struct Pool {
     // _items: ArrayList[T, 8]
-    ::tpystd::tplib::array_list::ArrayList<::tpy::class_arg_t<T>, 8> _items;
+    ::tpystd::tplib::array_list::ArrayList<T, 8> _items;
 
     // def __init__(self, items: Own[list[T]]) -> None:
     Pool() = default;
@@ -49,7 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pool<T>& obj) {
 // def __init__(self, items: Own[list[T]]) -> None:
 //     self._items = ArrayList[T, 8](items)
 template<typename T>
-inline Pool<T>::Pool(std::vector<::tpy::storage_t<T>>&& items) : _items(::tpystd::tplib::array_list::ArrayList<::tpy::class_arg_t<T>, 8>(&(items))) {}
+inline Pool<T>::Pool(std::vector<::tpy::storage_t<T>>&& items) : _items(::tpystd::tplib::array_list::ArrayList<T, 8>(&(items))) {}
 
 // def __span__(self) -> Span[readonly[T]]:
 //     return span(self._items)
@@ -61,8 +61,8 @@ inline std::span<const ::tpy::unowned_t<T>> Pool<T>::__span__() const {
 // def make_pool[T](items: Own[list[T]]) -> Own[Pool[T]]:
 //     return Pool[T](items)
 template<typename T>
-Pool<::tpy::class_arg_t<T>> make_pool(std::vector<::tpy::storage_t<T>>&& items) {
-    return Pool<::tpy::class_arg_t<T>>(std::move(items));
+Pool<T> make_pool(std::vector<::tpy::storage_t<T>>&& items) {
+    return Pool<T>(std::move(items));
 }
 
 void __tpy_init();

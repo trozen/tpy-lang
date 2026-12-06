@@ -6,13 +6,13 @@ namespace tpyapp::main {
 
 // def greet_dog(d: Dog) -> None:
 //     print("Woof!", d.name)
-void greet_dog(const Dog& d) {
+void greet_dog(Dog& d) {
     std::cout << "Woof!" << " " << d.name << "\n" << ::tpy::check_signals;
 }
 
 // def greet_cat(c: Cat) -> None:
 //     print("Meow!", c.name)
-void greet_cat(const Cat& c) {
+void greet_cat(Cat& c) {
     std::cout << "Meow!" << " " << c.name << "\n" << ::tpy::check_signals;
 }
 

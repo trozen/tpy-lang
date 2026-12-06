@@ -32,7 +32,7 @@ void show(const std::tuple<Rec*, ::tpy::Bytes>& t) {
 // # a mixed tuple param that only reads its Own element never consumes it
 // def mixp(t: tuple[Rec, Own[Rec], bytes]) -> None:  # tpyc: warning(/never consumed/)
 //     print("mixparam", t[0].n, t[1].n, t[2])
-void mixp(std::tuple<const Rec*, Rec, ::tpy::Bytes>&& t) {
+void mixp(std::tuple<Rec*, Rec, ::tpy::Bytes>&& t) {
     std::cout << "mixparam" << " " << std::get<0>(t)->n << " " << std::get<1>(t).n << " " << ::tpy::BytesPrinter(std::get<2>(t)) << "\n" << ::tpy::check_signals;
 }
 
@@ -225,8 +225,8 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& __for_tup_0 = *__beg_2;
-        const auto& e0 = std::get<0>(__for_tup_0);
+        auto&& __for_tup_0 = *__beg_2;
+        auto& e0 = std::get<0>(__for_tup_0);
         ::tpy::BytesView e1 = std::get<1>(__for_tup_0);
         std::cout << "container" << " " << e0.n << " " << ::tpy::BytesPrinter(e1) << "\n" << ::tpy::check_signals;
     }
@@ -236,7 +236,7 @@ void main() {
     auto __beg_3 = __obj_3.begin();
     auto __end_3 = __obj_3.end();
     for (; __beg_3 != __end_3; ++__beg_3) {
-        const auto& w = *__beg_3;
+        auto&& w = *__beg_3;
         std::cout << "mixstore" << " " << std::get<1>(w).n << " " << ::tpy::BytesPrinter(std::get<2>(w)) << "\n" << ::tpy::check_signals;
     }
     auto u = ::tpyapp::main::pair(r);
@@ -277,8 +277,8 @@ void main() {
     auto __beg_4 = __obj_4.begin();
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
-        const auto& __for_tup_1 = *__beg_4;
-        const auto& z0 = std::get<0>(__for_tup_1);
+        auto&& __for_tup_1 = *__beg_4;
+        auto& z0 = std::get<0>(__for_tup_1);
         const auto& z1 = std::get<1>(__for_tup_1);
         std::cout << "string container" << " " << z0.n << " " << z1 << "\n" << ::tpy::check_signals;
     }

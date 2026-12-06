@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     slb.main()
 void main() {
     ::tpyapp::vcb::main();
-    std::cout << "reexport:" << " " << ::tpyapp::rxb::use(::tpyapp::rxc::E()) << "\n" << ::tpy::check_signals;
+    std::cout << "reexport:" << " " << ::tpyapp::rxb::use(::tpy::as_mut_lvalue(::tpyapp::rxc::E())) << "\n" << ::tpy::check_signals;
     ::tpyapp::slb::main();
 }
 

@@ -61,7 +61,7 @@ struct Picker {
 
     // def sum(self, c: bool, t1: tuple[int32, int32],
     //         t2: tuple[int32, int32]) -> int32:
-    int32_t sum(bool c, const std::tuple<int32_t, int32_t>& t1, const std::tuple<int32_t, int32_t>& t2) const;
+    int32_t sum(bool c, const std::tuple<int32_t, int32_t>& t1, const std::tuple<int32_t, int32_t>& t2);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -172,7 +172,7 @@ inline Picker::Picker(int32_t lo) : lo(lo) {}
 //         t2: tuple[int32, int32]) -> int32:
 //     x, y = t1 if c else t2  # tpyc: ok
 //     return self.lo + x + y
-inline int32_t Picker::sum(bool c, const std::tuple<int32_t, int32_t>& t1, const std::tuple<int32_t, int32_t>& t2) const {
+inline int32_t Picker::sum(bool c, const std::tuple<int32_t, int32_t>& t1, const std::tuple<int32_t, int32_t>& t2) {
     auto&& __tup_1 = ((c) ? (t1) : (t2));
     int32_t x = std::get<0>(__tup_1);
     int32_t y = std::get<1>(__tup_1);

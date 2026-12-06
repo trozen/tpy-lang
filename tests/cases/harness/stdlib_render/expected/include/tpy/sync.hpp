@@ -110,7 +110,7 @@ inline std::ostream& operator<<(std::ostream& os, const _RwLockCell<T>& obj) {
 template<typename T>
 struct Mutex {
     // _cell: Ptr[_MutexCell[T]]
-    _MutexCell<::tpy::class_arg_t<T>>* _cell;
+    _MutexCell<T>* _cell;
     // _payload: Ptr[T]
     ::tpy::storage_t<T>* _payload;
     bool __tpy_owned_ = true;
@@ -128,11 +128,11 @@ struct Mutex {
 
     // @staticmethod
     // def new(value: Own[T]) -> Own[Mutex[T]]:
-    static Mutex<::tpy::class_arg_t<T>> new_(::tpy::own_param_t<T> value);
+    static Mutex<T> new_(::tpy::own_param_t<T> value);
 
     // @readonly
     // def lock(self) -> Own[MutexGuard[T]]:
-    MutexGuard<::tpy::class_arg_t<T>> lock() const;
+    MutexGuard<T> lock() const;
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.Mutex";
 };
 
@@ -147,7 +147,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mutex<T>& obj) {
 template<typename T>
 struct MutexGuard {
     // _cell: Ptr[_MutexCell[T]]
-    _MutexCell<::tpy::class_arg_t<T>>* _cell;
+    _MutexCell<T>* _cell;
     // _payload: Ptr[T]
     ::tpy::storage_t<T>* _payload;
     // _locked: bool
@@ -157,7 +157,7 @@ struct MutexGuard {
 
     // def __init__(self, cell: Ptr[_MutexCell[T]], payload: Ptr[T]) -> None:
     MutexGuard() = default;
-    explicit MutexGuard(_MutexCell<::tpy::class_arg_t<T>>* cell, ::tpy::storage_t<T>* payload);
+    explicit MutexGuard(_MutexCell<T>* cell, ::tpy::storage_t<T>* payload);
     // non-copyable (@nocopy)
     MutexGuard(const MutexGuard&) = delete;
     MutexGuard& operator=(const MutexGuard&) = delete;
@@ -165,10 +165,10 @@ struct MutexGuard {
     MutexGuard& operator=(MutexGuard&&) = default;
 
     // def __enter__(self) -> Self:
-    MutexGuard<::tpy::class_arg_t<T>>& __enter__();
+    MutexGuard<T>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def __deref__(self) -> T:
     ::tpy::val_or_ref_t<T> __deref__();
@@ -209,7 +209,7 @@ inline std::ostream& operator<<(std::ostream& os, const MutexGuard<T>& obj) {
 template<typename T>
 struct RwLock {
     // _cell: Ptr[_RwLockCell[T]]
-    _RwLockCell<::tpy::class_arg_t<T>>* _cell;
+    _RwLockCell<T>* _cell;
     // _payload: Ptr[T]
     ::tpy::storage_t<T>* _payload;
     bool __tpy_owned_ = true;
@@ -227,15 +227,15 @@ struct RwLock {
 
     // @staticmethod
     // def new(value: Own[T]) -> Own[RwLock[T]]:
-    static RwLock<::tpy::class_arg_t<T>> new_(::tpy::own_param_t<T> value);
+    static RwLock<T> new_(::tpy::own_param_t<T> value);
 
     // @readonly
     // def read(self) -> Own[ReadGuard[T]]:
-    ReadGuard<::tpy::class_arg_t<T>> read() const;
+    ReadGuard<T> read() const;
 
     // @readonly
     // def write(self) -> Own[WriteGuard[T]]:
-    WriteGuard<::tpy::class_arg_t<T>> write() const;
+    WriteGuard<T> write() const;
     static constexpr std::string_view __tpy_class_name__ = "tpy.sync.RwLock";
 };
 
@@ -250,7 +250,7 @@ inline std::ostream& operator<<(std::ostream& os, const RwLock<T>& obj) {
 template<typename T>
 struct ReadGuard {
     // _cell: Ptr[_RwLockCell[T]]
-    _RwLockCell<::tpy::class_arg_t<T>>* _cell;
+    _RwLockCell<T>* _cell;
     // _payload: Ptr[readonly[T]]
     const ::tpy::storage_t<T>* _payload;
     // _locked: bool
@@ -258,7 +258,7 @@ struct ReadGuard {
 
     // def __init__(self, cell: Ptr[_RwLockCell[T]], payload: Ptr[readonly[T]]) -> None:
     ReadGuard() = default;
-    explicit ReadGuard(_RwLockCell<::tpy::class_arg_t<T>>* cell, const ::tpy::storage_t<T>* payload);
+    explicit ReadGuard(_RwLockCell<T>* cell, const ::tpy::storage_t<T>* payload);
     // non-copyable (@nocopy)
     ReadGuard(const ReadGuard&) = delete;
     ReadGuard& operator=(const ReadGuard&) = delete;
@@ -266,10 +266,10 @@ struct ReadGuard {
     ReadGuard& operator=(ReadGuard&&) = default;
 
     // def __enter__(self) -> Self:
-    ReadGuard<::tpy::class_arg_t<T>>& __enter__();
+    ReadGuard<T>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def __deref__(self) -> readonly[T]:
     ::tpy::val_or_cref_t<T> __deref__() const;
@@ -293,7 +293,7 @@ inline std::ostream& operator<<(std::ostream& os, const ReadGuard<T>& obj) {
 template<typename T>
 struct WriteGuard {
     // _cell: Ptr[_RwLockCell[T]]
-    _RwLockCell<::tpy::class_arg_t<T>>* _cell;
+    _RwLockCell<T>* _cell;
     // _payload: Ptr[T]
     ::tpy::storage_t<T>* _payload;
     // _locked: bool
@@ -301,7 +301,7 @@ struct WriteGuard {
 
     // def __init__(self, cell: Ptr[_RwLockCell[T]], payload: Ptr[T]) -> None:
     WriteGuard() = default;
-    explicit WriteGuard(_RwLockCell<::tpy::class_arg_t<T>>* cell, ::tpy::storage_t<T>* payload);
+    explicit WriteGuard(_RwLockCell<T>* cell, ::tpy::storage_t<T>* payload);
     // non-copyable (@nocopy)
     WriteGuard(const WriteGuard&) = delete;
     WriteGuard& operator=(const WriteGuard&) = delete;
@@ -309,10 +309,10 @@ struct WriteGuard {
     WriteGuard& operator=(WriteGuard&&) = default;
 
     // def __enter__(self) -> Self:
-    WriteGuard<::tpy::class_arg_t<T>>& __enter__();
+    WriteGuard<T>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def __deref__(self) -> T:
     ::tpy::val_or_ref_t<T> __deref__();
@@ -534,7 +534,7 @@ inline void _RwLockCell<T>::unlock_shared() {
 //     self._payload = cell.storage.ptr()
 template<typename T>
 inline Mutex<T>::Mutex(::tpy::own_param_t<T> value) {
-    _MutexCell<::tpy::class_arg_t<T>>* cell = ::tpy::heap_take(_MutexCell<::tpy::class_arg_t<T>>());
+    _MutexCell<T>* cell = ::tpy::heap_take(_MutexCell<T>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
     this->_cell = cell;
     this->_payload = cell->storage.ptr();
@@ -567,16 +567,16 @@ inline Mutex<T>::~Mutex() {
 // def new(value: Own[T]) -> Own[Mutex[T]]:
 //     return Mutex[T](value)
 template<typename T>
-inline Mutex<::tpy::class_arg_t<T>> Mutex<T>::new_(::tpy::own_param_t<T> value) {
-    return Mutex<::tpy::class_arg_t<T>>(std::move(value));
+inline Mutex<T> Mutex<T>::new_(::tpy::own_param_t<T> value) {
+    return Mutex<T>(std::move(value));
 }
 
 // @readonly
 // def lock(self) -> Own[MutexGuard[T]]:
 //     return MutexGuard[T](self._cell, self._payload)
 template<typename T>
-inline MutexGuard<::tpy::class_arg_t<T>> Mutex<T>::lock() const {
-    return MutexGuard<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+inline MutexGuard<T> Mutex<T>::lock() const {
+    return MutexGuard<T>(this->_cell, this->_payload);
 }
 
 // def __init__(self, cell: Ptr[_MutexCell[T]], payload: Ptr[T]) -> None:
@@ -585,7 +585,7 @@ inline MutexGuard<::tpy::class_arg_t<T>> Mutex<T>::lock() const {
 //     self._locked = False
 //     self._raw_mu = take_ptr(cell._mu)
 template<typename T>
-inline MutexGuard<T>::MutexGuard(_MutexCell<::tpy::class_arg_t<T>>* cell, ::tpy::storage_t<T>* payload)
+inline MutexGuard<T>::MutexGuard(_MutexCell<T>* cell, ::tpy::storage_t<T>* payload)
     : _cell(cell),
       _payload(payload),
       _locked(false),
@@ -599,7 +599,7 @@ inline MutexGuard<T>::MutexGuard(_MutexCell<::tpy::class_arg_t<T>>* cell, ::tpy:
 //     self._locked = True
 //     return self
 template<typename T>
-inline MutexGuard<::tpy::class_arg_t<T>>& MutexGuard<T>::__enter__() {
+inline MutexGuard<T>& MutexGuard<T>::__enter__() {
     ::tpy::none_attr(this->_cell, "lock").lock();
     this->_locked = true;
     return (*this);
@@ -609,7 +609,7 @@ inline MutexGuard<::tpy::class_arg_t<T>>& MutexGuard<T>::__enter__() {
 //     self._locked = False
 //     self._cell.unlock()
 template<typename T>
-inline void MutexGuard<T>::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void MutexGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->_locked = false;
     ::tpy::none_attr(this->_cell, "unlock").unlock();
 }
@@ -659,8 +659,8 @@ inline ::tpy::val_or_cref_t<T> MutexGuard<T>::get() const {
 // # `Own[T]`, not `T`: this writes into the lock's owned storage, so a borrowed
 // # reference payload would be copied where CPython aliases the passed object.
 // # Moving in consumes the source, so the two models are indistinguishable.
-// # It writes only through `_payload`, so readonly inference would make it
-// # callable on a readonly guard, which hands out a readonly payload.
+// # It writes only through `_payload`, no write of the guard: the opt-out
+// # keeps it off a readonly guard, whose payload is readonly.
 // @readonly(False)
 // def set(self, value: Own[T]) -> None:
 //     _require_locked(self._locked)
@@ -706,7 +706,7 @@ inline auto MutexGuard<T>::operator*() const -> decltype(__deref__()) {
 //     self._payload = cell.storage.ptr()
 template<typename T>
 inline RwLock<T>::RwLock(::tpy::own_param_t<T> value) {
-    _RwLockCell<::tpy::class_arg_t<T>>* cell = ::tpy::heap_take(_RwLockCell<::tpy::class_arg_t<T>>());
+    _RwLockCell<T>* cell = ::tpy::heap_take(_RwLockCell<T>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
     this->_cell = cell;
     this->_payload = cell->storage.ptr();
@@ -739,24 +739,24 @@ inline RwLock<T>::~RwLock() {
 // def new(value: Own[T]) -> Own[RwLock[T]]:
 //     return RwLock[T](value)
 template<typename T>
-inline RwLock<::tpy::class_arg_t<T>> RwLock<T>::new_(::tpy::own_param_t<T> value) {
-    return RwLock<::tpy::class_arg_t<T>>(std::move(value));
+inline RwLock<T> RwLock<T>::new_(::tpy::own_param_t<T> value) {
+    return RwLock<T>(std::move(value));
 }
 
 // @readonly
 // def read(self) -> Own[ReadGuard[T]]:
 //     return ReadGuard[T](self._cell, self._payload)
 template<typename T>
-inline ReadGuard<::tpy::class_arg_t<T>> RwLock<T>::read() const {
-    return ReadGuard<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+inline ReadGuard<T> RwLock<T>::read() const {
+    return ReadGuard<T>(this->_cell, this->_payload);
 }
 
 // @readonly
 // def write(self) -> Own[WriteGuard[T]]:
 //     return WriteGuard[T](self._cell, self._payload)
 template<typename T>
-inline WriteGuard<::tpy::class_arg_t<T>> RwLock<T>::write() const {
-    return WriteGuard<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+inline WriteGuard<T> RwLock<T>::write() const {
+    return WriteGuard<T>(this->_cell, this->_payload);
 }
 
 // def __init__(self, cell: Ptr[_RwLockCell[T]], payload: Ptr[readonly[T]]) -> None:
@@ -764,7 +764,7 @@ inline WriteGuard<::tpy::class_arg_t<T>> RwLock<T>::write() const {
 //     self._payload = payload
 //     self._locked = False
 template<typename T>
-inline ReadGuard<T>::ReadGuard(_RwLockCell<::tpy::class_arg_t<T>>* cell, const ::tpy::storage_t<T>* payload)
+inline ReadGuard<T>::ReadGuard(_RwLockCell<T>* cell, const ::tpy::storage_t<T>* payload)
     : _cell(cell),
       _payload(payload),
       _locked(false) {}
@@ -774,7 +774,7 @@ inline ReadGuard<T>::ReadGuard(_RwLockCell<::tpy::class_arg_t<T>>* cell, const :
 //     self._locked = True
 //     return self
 template<typename T>
-inline ReadGuard<::tpy::class_arg_t<T>>& ReadGuard<T>::__enter__() {
+inline ReadGuard<T>& ReadGuard<T>::__enter__() {
     ::tpy::none_attr(this->_cell, "lock_shared").lock_shared();
     this->_locked = true;
     return (*this);
@@ -784,7 +784,7 @@ inline ReadGuard<::tpy::class_arg_t<T>>& ReadGuard<T>::__enter__() {
 //     self._locked = False
 //     self._cell.unlock_shared()
 template<typename T>
-inline void ReadGuard<T>::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void ReadGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->_locked = false;
     ::tpy::none_attr(this->_cell, "unlock_shared").unlock_shared();
 }
@@ -818,7 +818,7 @@ inline auto ReadGuard<T>::operator*() -> decltype(__deref__()) {
 //     self._payload = payload
 //     self._locked = False
 template<typename T>
-inline WriteGuard<T>::WriteGuard(_RwLockCell<::tpy::class_arg_t<T>>* cell, ::tpy::storage_t<T>* payload)
+inline WriteGuard<T>::WriteGuard(_RwLockCell<T>* cell, ::tpy::storage_t<T>* payload)
     : _cell(cell),
       _payload(payload),
       _locked(false) {}
@@ -828,7 +828,7 @@ inline WriteGuard<T>::WriteGuard(_RwLockCell<::tpy::class_arg_t<T>>* cell, ::tpy
 //     self._locked = True
 //     return self
 template<typename T>
-inline WriteGuard<::tpy::class_arg_t<T>>& WriteGuard<T>::__enter__() {
+inline WriteGuard<T>& WriteGuard<T>::__enter__() {
     ::tpy::none_attr(this->_cell, "lock").lock();
     this->_locked = true;
     return (*this);
@@ -838,7 +838,7 @@ inline WriteGuard<::tpy::class_arg_t<T>>& WriteGuard<T>::__enter__() {
 //     self._locked = False
 //     self._cell.unlock()
 template<typename T>
-inline void WriteGuard<T>::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void WriteGuard<T>::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->_locked = false;
     ::tpy::none_attr(this->_cell, "unlock").unlock();
 }
@@ -888,8 +888,8 @@ inline ::tpy::val_or_cref_t<T> WriteGuard<T>::get() const {
 // # `Own[T]`, not `T`: this writes into the lock's owned storage, so a borrowed
 // # reference payload would be copied where CPython aliases the passed object.
 // # Moving in consumes the source, so the two models are indistinguishable.
-// # It writes only through `_payload`, so readonly inference would make it
-// # callable on a readonly guard, which hands out a readonly payload.
+// # It writes only through `_payload`, no write of the guard: the opt-out
+// # keeps it off a readonly guard, whose payload is readonly.
 // @readonly(False)
 // def set(self, value: Own[T]) -> None:
 //     _require_locked(self._locked)

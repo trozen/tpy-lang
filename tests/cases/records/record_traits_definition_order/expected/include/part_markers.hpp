@@ -30,15 +30,15 @@ struct Late;
 inline constexpr std::string_view __name__ = "part_markers";
 
 // def take_early(g: Getter[Early]) -> int32:
-int32_t take_early(const Getter<Early>& g);
+int32_t take_early(Getter<Early>& g);
 // def take_late(g: Getter[Late]) -> int32:
-int32_t take_late(const Getter<Late>& g);
+int32_t take_late(Getter<Late>& g);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -103,7 +103,7 @@ struct Getter {
     Getter() = default;
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "part_markers.Getter";
 };
 
@@ -353,7 +353,7 @@ inline SyncBase<T>::SyncBase(::tpy::own_param_t<T> x) : x(std::move(x)) {}
 // def get(self) -> int32:
 //     return 1
 template<typename T>
-inline int32_t Getter<T>::get() const {
+inline int32_t Getter<T>::get() {
     return 1;
 }
 

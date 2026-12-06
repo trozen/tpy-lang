@@ -22,7 +22,7 @@ struct AppError : ::tpy::Exception {
     explicit AppError(std::string_view message);
 
     // def detail(self) -> str:
-    std::string detail() const;
+    std::string detail();
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<AppError>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -46,7 +46,7 @@ inline AppError::AppError(std::string_view message) : ::tpy::Exception(message) 
 
 // def detail(self) -> str:
 //     return self.message
-inline std::string AppError::detail() const {
+inline std::string AppError::detail() {
     return this->message;
 }
 void __tpy_init();

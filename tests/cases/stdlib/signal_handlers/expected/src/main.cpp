@@ -11,50 +11,50 @@ int32_t hits{};
 // def count(signum: int, frame: FrameType | None) -> None:
 //     global hits
 //     hits += 1
-void count(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void count(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     hits = ::tpy::add_check<int32_t>(hits, 1);
 }
 
 // def on_usr1(signum: int, frame: FrameType | None) -> None:
 //     print("handler: got", signum == signal.SIGUSR1)
-void on_usr1(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void on_usr1(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     std::cout << "handler: got" << " " << ::tpy::print_bool((signum == ::tpy::BigInt(::tpy_const_sigusr1))) << "\n" << ::tpy::check_signals;
 }
 
 // def on_term(signum: int, frame: FrameType | None) -> None:
 //     sys.exit(128 + signum)
-void on_term(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void on_term(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     ::tpystd::sys::exit__int32((((::tpy::BigInt(::tpy::BigInt(128))) + (signum))).to_fixed_check<int32_t>());
 }
 
 // def on_hup(signum: int, frame: FrameType | None) -> None:
 //     raise KeyboardInterrupt()
-void on_hup(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void on_hup(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     throw ::tpy::KeyboardInterrupt("");
 }
 
 // def on_int(signum: int, frame: FrameType | None) -> None:
 //     print("sigint: user handler ran")
-void on_int(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void on_int(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     std::cout << "sigint: user handler ran" << "\n" << ::tpy::check_signals;
 }
 
 // def raises_stop(signum: int, frame: FrameType | None) -> None:
 //     raise Stop()
-void raises_stop(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void raises_stop(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     throw Stop("");
 }
 
 // def second(signum: int, frame: FrameType | None) -> None:
 //     print("replace: second ran")
-void second(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void second(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     std::cout << "replace: second ran" << "\n" << ::tpy::check_signals;
 }
 
 // def first(signum: int, frame: FrameType | None) -> None:
 //     signal.signal(signal.SIGUSR2, second)
 //     print("replace: first ran and replaced itself")
-void first(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void first(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     ::tpystd::signal::signal(::tpy_const_sigusr2, second);
     std::cout << "replace: first ran and replaced itself" << "\n" << ::tpy::check_signals;
 }
@@ -95,7 +95,7 @@ void exit_in_handler() {
                 }
                 std::cout << "exit: finally ran" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "exit: code" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -620,7 +620,7 @@ void in_asyncio_user_sigint() {
 
 // def on_int_run(signum: int, frame: FrameType | None) -> None:
 //     print("run sigint: user handler ran")
-void on_int_run(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void on_int_run(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     std::cout << "run sigint: user handler ran" << "\n" << ::tpy::check_signals;
 }
 
@@ -686,7 +686,7 @@ void in_asyncio_resets_sigint() {
 
 // def on_int_kept(signum: int, frame: FrameType | None) -> None:
 //     print("kept sigint: user handler ran")
-void on_int_kept(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void on_int_kept(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     std::cout << "kept sigint: user handler ran" << "\n" << ::tpy::check_signals;
 }
 
@@ -1720,7 +1720,7 @@ void errors() {
     {
         try {
             ::tpystd::signal::signal(::tpy_const_sigkill, count);
-        } catch (const ::tpy::OSError& __exc_e) {
+        } catch (::tpy::OSError& __exc_e) {
             std::cout << "errors: SIGKILL" << " " << __exc_e.error_number << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -1732,7 +1732,7 @@ void errors() {
         {
             try {
                 ::tpystd::signal::signal(sig, count);
-            } catch (const ::tpy::ValueError& __exc_e_2) {
+            } catch (::tpy::ValueError& __exc_e_2) {
                 std::cout << "errors:" << " " << sig << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
             }
         }
@@ -1740,7 +1740,7 @@ void errors() {
     {
         try {
             (void)(::tpystd::types::FrameType());
-        } catch (const ::tpy::TypeError& __exc_e_3) {
+        } catch (::tpy::TypeError& __exc_e_3) {
             std::cout << "errors: FrameType" << " " << __exc_e_3 << "\n" << ::tpy::check_signals;
         }
     }

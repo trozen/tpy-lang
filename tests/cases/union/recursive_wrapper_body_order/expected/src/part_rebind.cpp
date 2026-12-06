@@ -14,12 +14,12 @@ std::string echo(std::string_view x) {
 //     if isinstance(h, list):
 //         return len(h)
 //     return 0
-int32_t width(::tpy::Union<const int32_t*, const std::vector<std::string>*> h) {
-    if (std::holds_alternative<const std::vector<std::string>*>(h)) {
-        auto& __h = *std::get<const std::vector<std::string>*>(h);
+int32_t width(::tpy::Union<int32_t*, std::vector<std::string>*> h) {
+    if (std::holds_alternative<std::vector<std::string>*>(h)) {
+        auto& __h = *std::get<std::vector<std::string>*>(h);
         return ::tpy::__len__(__h);
     }
-    auto& __h = *std::get<const int32_t*>(h);
+    auto& __h = *std::get<int32_t*>(h);
     return 0;
 }
 
@@ -30,7 +30,7 @@ int32_t width(::tpy::Union<const int32_t*, const std::vector<std::string>*> h) {
 void main() {
     std::cout << "rebind:" << " " << ::tpyapp::part_rebind::echo("hi") << "\n" << ::tpy::check_signals;
     std::vector<std::string> names = {"p", "q"};
-    std::cout << "rebind chain:" << " " << ::tpyapp::part_rebind::width(::tpy::Union<const int32_t*, const std::vector<std::string>*>{&(names)}) << "\n" << ::tpy::check_signals;
+    std::cout << "rebind chain:" << " " << ::tpyapp::part_rebind::width(::tpy::Union<int32_t*, std::vector<std::string>*>{&(names)}) << "\n" << ::tpy::check_signals;
 }
 
 // from part_item import Item

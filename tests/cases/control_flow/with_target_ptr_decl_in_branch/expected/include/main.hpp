@@ -48,7 +48,7 @@ struct Res {
     Slot& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -74,7 +74,7 @@ inline Slot& Res::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("exit", self.s.v)
-inline void Res::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Res::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "exit" << " " << this->s.v << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

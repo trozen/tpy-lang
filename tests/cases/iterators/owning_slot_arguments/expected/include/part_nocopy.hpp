@@ -68,7 +68,7 @@ __gen_gen_slice_in<T_xs> gen_slice_in(T_xs&& xs);
 // def keep(n: Own[N]) -> Own[N]:
 N keep(N&& n);
 // def nkey(n: N) -> int32:
-int32_t nkey(const N& n);
+int32_t nkey(N& n);
 // def mk() -> Own[list[N]]:
 std::vector<N> mk();
 // def gen_caller() -> Iterator[int32]:
@@ -539,7 +539,7 @@ std::vector<int32_t> slice_in(T_xs&& xs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& n = *__beg_0;
+            auto&& n = *__beg_0;
             __result.push_back(n.v);
         }
         std::move(__result);
@@ -560,7 +560,7 @@ std::vector<int32_t> stepped_in(T_xs&& xs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& n = *__beg_0;
+            auto&& n = *__beg_0;
             __result.push_back(n.v);
         }
         std::move(__result);

@@ -31,25 +31,25 @@ void set_comp(std::vector<::tpy::BigInt>& rows);
 // def genexpr(rows: list[int]) -> None:
 void genexpr(std::vector<::tpy::BigInt>& rows);
 // def unpack_head(d: dict[str, int]) -> None:
-void unpack_head(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
+void unpack_head(::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
 // def reassigned_rec(a: Rec, b: Rec, rows: list[int]) -> None:
-void reassigned_rec(Rec& a, Rec& b, const std::vector<::tpy::BigInt>& rows);
+void reassigned_rec(Rec& a, Rec& b, std::vector<::tpy::BigInt>& rows);
 // def array_range() -> None:
 void array_range();
 // def array_source(a: Array[int, 3]) -> None:
-void array_source(const std::array<::tpy::BigInt, 3>& a);
+void array_source(std::array<::tpy::BigInt, 3>& a);
 // def in_lambda(rows: list[int]) -> None:
-void in_lambda(const std::vector<::tpy::BigInt>& rows);
+void in_lambda(std::vector<::tpy::BigInt>& rows);
 // def nested_def(rows: list[int]) -> None:
-void nested_def(const std::vector<::tpy::BigInt>& rows);
+void nested_def(std::vector<::tpy::BigInt>& rows);
 // def nested_comp(rows: list[list[int]]) -> None:
-void nested_comp(const std::vector<std::vector<::tpy::BigInt>>& rows);
+void nested_comp(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def later_clause(rows: list[list[int]]) -> None:
-void later_clause(const std::vector<std::vector<::tpy::BigInt>>& rows);
+void later_clause(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def two_ptrs() -> None:
 void two_ptrs();
 // def global_name(rows: list[list[int]]) -> None:
-void global_name(const std::vector<std::vector<::tpy::BigInt>>& rows);
+void global_name(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def main() -> None:
 void main();
 
@@ -66,7 +66,7 @@ struct Items {
     std::vector<::tpy::BigInt>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Items";
 };
 
@@ -100,7 +100,7 @@ struct Meth {
     Meth();
 
     // def method(self, a: list[int], b: list[int], rows: list[int]) -> None:
-    void method(std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b, const std::vector<::tpy::BigInt>& rows) const;
+    void method(std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b, std::vector<::tpy::BigInt>& rows);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Meth";
 };
 
@@ -122,7 +122,7 @@ inline std::vector<::tpy::BigInt>& Items::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Items::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Items::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, n: int) -> None:
@@ -144,7 +144,7 @@ inline Meth::Meth() : v(::tpy::BigInt(1)) {}
 //     m = [ys + self.v for ys in rows]  # tpyc: ok
 //     ys.append(3)
 //     print("method:", m, len(ys), ys[-1], b)
-inline void Meth::method(std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b, const std::vector<::tpy::BigInt>& rows) const {
+inline void Meth::method(std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b, std::vector<::tpy::BigInt>& rows) {
     std::vector<::tpy::BigInt>* ys = &(a);
     ys = &(b);
     std::vector<::tpy::BigInt> m = ({

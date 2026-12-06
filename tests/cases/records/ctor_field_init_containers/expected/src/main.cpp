@@ -19,7 +19,7 @@ namespace tpyapp::main {
 //     h.ones.append(2)
 //     print("ones", h.ones, len(h.ones), "one_arr", h.one_arr)
 void main() {
-    Holder h = Holder("pre", Point(7), Point(9), {40, 41});
+    Holder h = Holder("pre", ::tpy::as_mut_lvalue(Point(7)), Point(9), ::tpy::as_mut_lvalue(std::vector<int32_t>{40, 41}));
     h.items.push_back(3);
     h.tags.insert(30);
     ::tpy::__getitem__(h.grid, 0).push_back(6);
@@ -48,7 +48,7 @@ void main() {
 //     self.copied = copied  # tpyc: warning(/copies list\[int32\] into field/)
 //     self.ones = [1]  # tpyc: ok -- one BigInt element: must not become a size
 //     self.one_arr = [1]  # tpyc: ok -- the Array sibling of the same shape
-Holder::Holder(std::string_view prefix, const Point& p, Point&& q, const std::vector<int32_t>& copied)
+Holder::Holder(std::string_view prefix, Point& p, Point&& q, std::vector<int32_t>& copied)
     : items(std::vector<int32_t>{1, 2}),
       names(std::vector<std::string>{std::string(prefix), "lit"}),
       counts(::tpy::ordered_map<std::string, int32_t>({{"k", 1}, {"j", 2}})),

@@ -13,7 +13,7 @@ struct Row;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def drain(s: Sink, r: Row) -> None:
-void drain(Sink& s, const Row& r);
+void drain(Sink& s, Row& r);
 // def main() -> None:
 void main();
 

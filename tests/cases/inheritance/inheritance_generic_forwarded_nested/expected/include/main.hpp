@@ -23,7 +23,7 @@ struct Container {
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<T> value);
 
     // def get_value(self) -> T:
     ::tpy::val_or_ref_t<T> get_value();
@@ -47,7 +47,7 @@ struct Child : Container<std::vector<::tpy::storage_t<T>>> {
     explicit Child(std::vector<::tpy::storage_t<T>>& value, int32_t extra);
 
     // def get_extra(self) -> int32:
-    int32_t get_extra() const;
+    int32_t get_extra();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -61,7 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const Child<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def get_value(self) -> T:
 //     return self.value
@@ -81,7 +81,7 @@ inline Child<T>::Child(std::vector<::tpy::storage_t<T>>& value, int32_t extra)
 // def get_extra(self) -> int32:
 //     return self.extra
 template<typename T>
-inline int32_t Child<T>::get_extra() const {
+inline int32_t Child<T>::get_extra() {
     return this->extra;
 }
 

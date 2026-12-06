@@ -42,9 +42,9 @@ void bump(P& p);
 // def poke(a: A) -> None:
 void poke(A& a);
 // def bag_own(b: Bag[A]) -> Own[A]:
-A bag_own(const Bag<A>& b);
+A bag_own(Bag<A>& b);
 // def bag_own_call(b: Bag[A]) -> Own[A]:
-A bag_own_call(const Bag<A>& b);
+A bag_own_call(Bag<A>& b);
 // def bag_ret(b: Bag[A]) -> A:
 A& bag_ret(Bag<A>& b);
 // def mutate_plain_bag(b: Bag[A]) -> None:
@@ -54,19 +54,19 @@ void mutate_bag(Bag<A>& b);
 // def mutate_own(xs: list[Own[A]]) -> None:
 void mutate_own(std::vector<A>& xs);
 // def ret_elem(xs: list[Color]) -> Color:
-Color ret_elem(const std::vector<Color>& xs);
+Color ret_elem(std::vector<Color>& xs);
 // def ret_call(xs: list[Color]) -> Color:
-Color ret_call(const std::vector<Color>& xs);
+Color ret_call(std::vector<Color>& xs);
 // def gen(xs: list[Color]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<Color>& xs);
+__gen_gen gen(std::vector<Color>& xs);
 // async def coro(xs: list[Color]) -> int32:
-__coro_coro coro(const std::vector<Color>& xs);
+__coro_coro coro(std::vector<Color>& xs);
 // def own_elem(xs: list[Own[A]]) -> Own[A]:
-A own_elem(const std::vector<A>& xs);
+A own_elem(std::vector<A>& xs);
 // def own_elem_call(xs: list[Own[A]]) -> Own[A]:
-A own_elem_call(const std::vector<A>& xs);
+A own_elem_call(std::vector<A>& xs);
 // def free_fn(pts: list[Color]) -> None:
-void free_fn(const std::vector<Color>& pts);
+void free_fn(std::vector<Color>& pts);
 // def main() -> None:
 void main();
 
@@ -219,10 +219,10 @@ struct Mixer {
 
     // def __init__(self, pts: list[Color]) -> None:
     Mixer() = default;
-    explicit Mixer(const std::vector<Color>& pts);
+    explicit Mixer(std::vector<Color>& pts);
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mixer";
 };
 
@@ -235,7 +235,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mixer& obj) {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<Color>& xs;
+    std::vector<Color>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -244,7 +244,7 @@ struct __coro_coro {
         S_DONE = 2,
     };
 
-    __coro_coro(const std::vector<Color>& xs)
+    __coro_coro(std::vector<Color>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -260,7 +260,7 @@ struct __coro_coro {
 // def gen(xs: list[Color]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Color>& xs;
+    std::vector<Color>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -268,7 +268,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_gen(const std::vector<Color>& xs)
+    __gen_gen(std::vector<Color>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -336,12 +336,12 @@ inline Slot::Slot(Color c) : c(c) {}
 // def __init__(self, pts: list[Color]) -> None:
 //     # constructor: element reads at a by-value parameter.
 //     self.pts = [mix(pts[0], pts[1])]  # tpyc: ok
-inline Mixer::Mixer(const std::vector<Color>& pts) : pts(std::vector<Color>{::tpyapp::main::mix(::tpy::__getitem__(pts, 0), ::tpy::__getitem__(pts, 1))}) {}
+inline Mixer::Mixer(std::vector<Color>& pts) : pts(std::vector<Color>{::tpyapp::main::mix(::tpy::__getitem__(pts, 0), ::tpy::__getitem__(pts, 1))}) {}
 
 // def run(self) -> int32:
 //     # method: a field's elements.
 //     return mix(self.pts[0], self.pts[0]).r  # tpyc: ok
-inline int32_t Mixer::run() const {
+inline int32_t Mixer::run() {
     return ::tpyapp::main::mix(::tpy::__getitem__(this->pts, 0), ::tpy::__getitem__(this->pts, 0)).r;
 }
 

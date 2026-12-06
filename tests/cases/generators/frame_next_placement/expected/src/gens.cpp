@@ -7,7 +7,7 @@ namespace tpyapp::gens {
 
 
 // def squares(n: int32, skip: list[int32]) -> Iterator[int32]:
-__gen_squares squares(int32_t n, const std::vector<int32_t>& skip) {
+__gen_squares squares(int32_t n, std::vector<int32_t>& skip) {
     return __gen_squares(n, skip);
 }
 
@@ -75,7 +75,7 @@ void __gen_guarded::__finally_0() {
 }
 
 // def guarded(xs: list[int32], log: list[str]) -> Iterator[int32]:
-__gen_guarded guarded(const std::vector<int32_t>& xs, std::vector<std::string>& log) {
+__gen_guarded guarded(std::vector<int32_t>& xs, std::vector<std::string>& log) {
     return __gen_guarded(xs, log);
 }
 

@@ -27,7 +27,7 @@ struct C;
 inline constexpr std::string_view __name__ = "a_user";
 
 // def dump(c: C) -> str:
-std::string dump(const C& c);
+std::string dump(C& c);
 
 // @model
 // class C:

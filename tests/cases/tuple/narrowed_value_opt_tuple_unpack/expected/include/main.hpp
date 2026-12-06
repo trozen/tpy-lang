@@ -62,10 +62,10 @@ struct K {
     explicit K(std::optional<std::tuple<double, int32_t>> tup);
 
     // def use(self, r: tuple[float, int32] | None) -> None:
-    void use(std::optional<std::tuple<double, int32_t>> r) const;
+    void use(std::optional<std::tuple<double, int32_t>> r);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -80,10 +80,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -114,7 +114,7 @@ inline K::K(std::optional<std::tuple<double, int32_t>> tup) : tup(tup) {}
 //     if r is not None:
 //         a, b = r  # tpyc: ok
 //         print("method", a, b)
-inline void K::use(std::optional<std::tuple<double, int32_t>> r) const {
+inline void K::use(std::optional<std::tuple<double, int32_t>> r) {
     if ((r.has_value())) {
         double a = std::get<0>((*r));
         int32_t b = std::get<1>((*r));
@@ -129,7 +129,7 @@ inline void K::use(std::optional<std::tuple<double, int32_t>> r) const {
 //         print("field", a, b)
 //     else:
 //         print("field none")
-inline void K::show() const {
+inline void K::show() {
     if ((this->tup.has_value())) {
         double a = std::get<0>((*this->tup));
         int32_t b = std::get<1>((*this->tup));
@@ -141,12 +141,12 @@ inline void K::show() const {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("with exit")
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "with exit" << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

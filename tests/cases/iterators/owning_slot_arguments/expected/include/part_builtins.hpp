@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "part_builtins";
 struct __gen_Sevens___iter__;
 
 // def rkey(r: R) -> int32:
-int32_t rkey(const R& r);
+int32_t rkey(R& r);
 // def mk() -> Own[list[R]]:
 std::vector<R> mk();
 // def inst_rebound(h: H) -> Own[list[R]]:
@@ -82,7 +82,7 @@ struct Sevens : std::vector<int32_t> {
     explicit Sevens(std::vector<int32_t> __base) : std::vector<int32_t>(std::move(__base)) {}
     using tpy_iter_dunder = void;
 
-    __gen_Sevens___iter__ __iter__() const;
+    __gen_Sevens___iter__ __iter__();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<int32_t>>(os, "Sevens", *this);
@@ -104,7 +104,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sevens& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Sevens& __self;
+    Sevens& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -113,7 +113,7 @@ struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter
         S_DONE = 3,
     };
 
-    __gen_Sevens___iter__(const Sevens& __self)
+    __gen_Sevens___iter__(Sevens& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -125,7 +125,7 @@ struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter
     }
 };
 
-inline __gen_Sevens___iter__ Sevens::__iter__() const {
+inline __gen_Sevens___iter__ Sevens::__iter__() {
     return __gen_Sevens___iter__(*this);
 }
 

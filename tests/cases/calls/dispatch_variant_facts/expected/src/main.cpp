@@ -34,7 +34,7 @@ void poke(Box& b) {
 // @dispatch
 // def late(r: R) -> int32:
 //     return r.n
-int32_t late__R(const R& r) {
+int32_t late__R(R& r) {
     return r.n;
 }
 
@@ -60,7 +60,7 @@ int32_t early__Bag(Bag& b) {
 // @dispatch
 // def early(xs: list[float]) -> int32:
 //     return len(xs)
-int32_t early__list_float(const std::vector<double>& xs) {
+int32_t early__list_float(std::vector<double>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -97,17 +97,17 @@ int32_t early__list_float(const std::vector<double>& xs) {
 //     print("setter-callee:", bx.size, bx.items)
 void main() {
     K k = K();
-    k.take__R(::tpyapp::main::mkr());
-    std::cout << "method-read:" << " " << k.n << " " << k.look__list_float(::tpyapp::main::mk()) << " " << k.look__list_float({1.5, 2.5}) << " " << k.look__list_float(std::vector<double>()) << " " << k.look__str("x") << "\n" << ::tpy::check_signals;
-    std::cout << "method-empty:" << " " << k.look_d__dict_str_int32(::tpy::ordered_map<std::string, int32_t>()) << " " << k.look_s__set_int32(::tpy::ordered_set<int32_t>()) << " " << k.look_d__dict_str_int32(::tpy::ordered_map<std::string, int32_t>({{"a", 1}})) << "\n" << ::tpy::check_signals;
+    k.take__R(::tpy::as_mut_lvalue(::tpyapp::main::mkr()));
+    std::cout << "method-read:" << " " << k.n << " " << k.look__list_float(::tpy::as_mut_lvalue(::tpyapp::main::mk())) << " " << k.look__list_float(::tpy::as_mut_lvalue(std::vector<double>{1.5, 2.5})) << " " << k.look__list_float(::tpy::as_mut_lvalue(std::vector<double>())) << " " << k.look__str("x") << "\n" << ::tpy::check_signals;
+    std::cout << "method-empty:" << " " << k.look_d__dict_str_int32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>())) << " " << k.look_s__set_int32(::tpy::as_mut_lvalue(::tpy::ordered_set<int32_t>())) << " " << k.look_d__dict_str_int32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 1}}))) << "\n" << ::tpy::check_signals;
     std::vector<double> ys = {1.0};
     k.take__list_float(ys);
     ys.push_back(9.0);
     std::cout << "method-mutate:" << " " << k.n << " " << ::tpy::ListPrinter(ys) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> zs = {1, 2};
-    std::cout << "free-late:" << " " << ::tpyapp::main::late__R(::tpyapp::main::mkr()) << " " << ::tpyapp::main::late__list_int32(zs) << " " << ::tpy::ListPrinter(zs) << "\n" << ::tpy::check_signals;
+    std::cout << "free-late:" << " " << ::tpyapp::main::late__R(::tpy::as_mut_lvalue(::tpyapp::main::mkr())) << " " << ::tpyapp::main::late__list_int32(zs) << " " << ::tpy::ListPrinter(zs) << "\n" << ::tpy::check_signals;
     Bag bag = Bag();
-    std::cout << "free-early:" << " " << ::tpyapp::main::early__Bag(bag) << " " << ::tpyapp::main::early__list_float(::tpyapp::main::mk()) << " " << ::tpy::ListPrinter(bag.items) << "\n" << ::tpy::check_signals;
+    std::cout << "free-early:" << " " << ::tpyapp::main::early__Bag(bag) << " " << ::tpyapp::main::early__list_float(::tpy::as_mut_lvalue(::tpyapp::main::mk())) << " " << ::tpy::ListPrinter(bag.items) << "\n" << ::tpy::check_signals;
     std::vector<R> rs = {R(1)};
     {
         auto __src_0 = ::tpyapp::main::first_of<R>(rs);

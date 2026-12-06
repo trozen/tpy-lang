@@ -63,7 +63,7 @@ struct P {
     P& operator=(P&&) = default;
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -117,7 +117,7 @@ inline P::P(int32_t n) : n(n) {}
 
 // def name(self) -> str:
 //     return "p"
-inline std::string P::name() const {
+inline std::string P::name() {
     return "p";
 }
 

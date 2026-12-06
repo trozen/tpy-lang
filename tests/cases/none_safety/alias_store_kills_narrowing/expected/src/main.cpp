@@ -249,7 +249,7 @@ void len_range(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c) {
 //         print("len_range_unrelated:", xs[i])  # tpyc: bounds_safe(xs)
 //     # read through ys after the loop, so t stays an alias of it
 //     print("len_range_unrelated ys:", len(ys))
-void len_range_unrelated(const std::vector<int32_t>& xs) {
+void len_range_unrelated(std::vector<int32_t>& xs) {
     std::vector<int32_t> ys = {3};
     std::vector<int32_t>& t = ys;
     int32_t __stop_0 = ::tpy::__len__(xs);
@@ -443,7 +443,7 @@ void kept_non_none_name(N& a, const ::tpy::BigInt& k) {
 //         u.v = None
 //         y = a.v  # tpyc: type(int)
 //         print("kept_unrelated:", y + 1)
-void kept_unrelated(const N& a) {
+void kept_unrelated(N& a) {
     if ((a.v.has_value())) {
         N u = N();
         u.v = std::nullopt;
@@ -513,9 +513,9 @@ void queued_deref(Holder& h, P* q, bool c) {
 //         t = a
 //         y = a.v  # tpyc: type(/None/)
 //         print("plain_bind:", y, t.w)
-void plain_bind(const N& a) {
+void plain_bind(N& a) {
     if ((a.v.has_value())) {
-        const N& t = a;
+        N& t = a;
         std::optional<::tpy::BigInt> y = a.v;
         std::cout << "plain_bind:" << " " << ::tpy::print_optional_val(y) << " " << ::tpy::print_optional_val(t.w) << "\n" << ::tpy::check_signals;
     }
@@ -528,7 +528,7 @@ void plain_bind(const N& a) {
 //             it.pos.shift(1)
 //             y = cfg.v  # tpyc: type(int)
 //             print("everyday_loop:", y + it.pos.x)
-void everyday_loop(const N& cfg, std::vector<Item>& items) {
+void everyday_loop(N& cfg, std::vector<Item>& items) {
     if ((cfg.v.has_value())) {
         auto& __obj_0 = items;
         auto __beg_0 = __obj_0.begin();
@@ -550,7 +550,7 @@ void everyday_loop(const N& cfg, std::vector<Item>& items) {
 //             nx.n = 3
 //         y = a.v  # tpyc: type(int)
 //         print("ptr_hop_kept:", y + 1)
-void ptr_hop_kept(const L& a) {
+void ptr_hop_kept(L& a) {
     L* nx = a.next;
     if ((a.v.has_value())) {
         if ((nx != nullptr)) {
@@ -569,7 +569,7 @@ void ptr_hop_kept(const L& a) {
 //             node = node.next
 //         y = cfg.v  # tpyc: type(int)
 //         print("walk_rebind_kept:", y + 1)
-void walk_rebind_kept(L& head, const N& cfg) {
+void walk_rebind_kept(L& head, N& cfg) {
     if ((cfg.v.has_value())) {
         L* node = &head;
         while ((node != nullptr)) {
@@ -679,9 +679,9 @@ void and_alias(N& a, N& b) {
 //         x.v = None
 //         y = a.v  # tpyc: type(/None/)
 //         print("unpack:", y, z.v)
-void unpack(N& a, const N& b) {
+void unpack(N& a, N& b) {
     N& x = a;
-    const N& z = b;
+    N& z = b;
     if ((a.v.has_value())) {
         x.v = std::nullopt;
         std::optional<::tpy::BigInt> y = a.v;
@@ -807,7 +807,7 @@ void loop_kwarg_alias(N& a, N& b, bool c) {
 //         clear(n=b)
 //         y = a.v  # tpyc: type(int)
 //         print("kept_call_unrelated:", y + 1, b.v)
-void kept_call_unrelated(const N& a, N& b) {
+void kept_call_unrelated(N& a, N& b) {
     if ((a.v.has_value())) {
         ::tpyapp::main::clear(b);
         ::tpyapp::main::clear(b);
@@ -826,7 +826,7 @@ void kept_call_unrelated(const N& a, N& b) {
 //         except ValueError:
 //             y = a.v  # tpyc: type(int)
 //             print("kept_try_unrelated:", y + 1, u.v)
-void kept_try_unrelated(const N& a) {
+void kept_try_unrelated(N& a) {
     if ((a.v.has_value())) {
         N u = N();
         ::tpy::BigInt y;
@@ -954,7 +954,7 @@ void main() {
     ::tpyapp::main::loop_entry(::tpy::as_mut_lvalue(N()), true);
     ::tpyapp::main::handler_finally(::tpy::as_mut_lvalue(N()), false);
     ::tpyapp::main::len_range(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4, 5}), false);
-    ::tpyapp::main::len_range_unrelated({1, 2});
+    ::tpyapp::main::len_range_unrelated(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::local_root(true);
     ::tpyapp::main::direct(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::store_optional(::tpy::as_mut_lvalue(N()), std::nullopt);
@@ -970,7 +970,7 @@ void main() {
     ::tpyapp::main::reassigned_call(::tpy::as_mut_lvalue(N()), other_call);
     ::tpyapp::main::kept_non_none(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::kept_non_none_name(::tpy::as_mut_lvalue(N()), ::tpy::BigInt(4));
-    ::tpyapp::main::kept_unrelated(N());
+    ::tpyapp::main::kept_unrelated(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::kept_sibling(::tpy::as_mut_lvalue(N()));
     N s = N();
     N o = N();
@@ -982,28 +982,28 @@ void main() {
     p1.shift(2);
     P p2 = P();
     ::tpyapp::main::queued_deref(::tpy::as_mut_lvalue(Holder(&p1)), &p2, true);
-    ::tpyapp::main::plain_bind(N());
-    ::tpyapp::main::everyday_loop(N(), ::tpy::as_mut_lvalue(std::vector<Item>{Item(), Item()}));
+    ::tpyapp::main::plain_bind(::tpy::as_mut_lvalue(N()));
+    ::tpyapp::main::everyday_loop(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(std::vector<Item>{Item(), Item()}));
     L hop_tail = L(nullptr);
     L hop = L(&hop_tail);
     ::tpyapp::main::ptr_hop_kept(hop);
     L wt = L(nullptr);
     L wh = L(&wt);
-    ::tpyapp::main::walk_rebind_kept(wh, N());
+    ::tpyapp::main::walk_rebind_kept(wh, ::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::copy_int(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::copy_str(::tpy::as_mut_lvalue(S()));
     ::tpyapp::main::copy_ptr(::tpy::as_mut_lvalue(Holder(&p1)));
     ::tpyapp::main::kept_alias_non_none(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::sub_object(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(N()), true);
     ::tpyapp::main::and_alias(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(N()));
-    ::tpyapp::main::unpack(::tpy::as_mut_lvalue(N()), N());
+    ::tpyapp::main::unpack(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::with_target(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::match_capture(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::loop_arg_chain(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::loop_receiver_ternary(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(N()), true);
     ::tpyapp::main::loop_kwarg_alias(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(N()), true);
-    ::tpyapp::main::kept_call_unrelated(N(), ::tpy::as_mut_lvalue(N()));
-    ::tpyapp::main::kept_try_unrelated(N());
+    ::tpyapp::main::kept_call_unrelated(::tpy::as_mut_lvalue(N()), ::tpy::as_mut_lvalue(N()));
+    ::tpyapp::main::kept_try_unrelated(::tpy::as_mut_lvalue(N()));
     ::tpyapp::main::kept_try_alias_non_none(::tpy::as_mut_lvalue(N()), true);
     ::tpyapp::main::no_fact_created(::tpy::as_mut_lvalue(N()));
 }

@@ -43,7 +43,7 @@ __coro_deferred deferred();
 // async def run_deferred() -> None:
 __coro_run_deferred run_deferred();
 // def gen_u(u: Base | Mid) -> Iterator[int]:
-__gen_gen_u gen_u(::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*> u);
+__gen_gen_u gen_u(::tpy::Union<::tpyapp::part_records::Base*, ::tpyapp::part_records::Mid*> u);
 // def frame_temp() -> None:
 void frame_temp();
 // @error_return(Failed)
@@ -175,7 +175,7 @@ struct __coro_run_deferred {
 // def gen_u(u: Base | Mid) -> Iterator[int]:
 struct __gen_gen_u : public ::tpy::next_iter_mixin<__gen_gen_u, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*> u;
+    ::tpy::Union<::tpyapp::part_records::Base*, ::tpyapp::part_records::Mid*> u;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -185,7 +185,7 @@ struct __gen_gen_u : public ::tpy::next_iter_mixin<__gen_gen_u, ::tpy::BigInt> {
         S_DONE = 4,
     };
 
-    __gen_gen_u(::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*> u_)
+    __gen_gen_u(::tpy::Union<::tpyapp::part_records::Base*, ::tpyapp::part_records::Mid*> u_)
         : __state(S_INITIAL),
           u(u_) {}
 

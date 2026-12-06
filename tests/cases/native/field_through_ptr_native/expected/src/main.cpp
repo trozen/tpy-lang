@@ -24,7 +24,7 @@ void write_ptr_local() {
 //     v = other()
 //     # ... through a Ptr held in a native field
 //     m.ph.t = v  # tpyc: ok
-void write_ptr_field(const ::M& m) {
+void write_ptr_field(::M& m) {
     ::V v = ::other();
     ::tpy::none_attr(m.ph, "t").t = v;
 }

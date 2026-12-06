@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def put(parent: Node, key: str, child: Node) -> None:
 //     parent.kids[key] = child  # tpyc: warning(/copies Node into container/)
-void put(Node& parent, std::string_view key, const Node& child) {
+void put(Node& parent, std::string_view key, Node& child) {
     ::tpy::__setitem__(parent.kids, key, child);
 }
 

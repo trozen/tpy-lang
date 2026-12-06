@@ -44,7 +44,7 @@ struct Slots {
     Slots();
 
     // def __setitem__(self, index: int32, value: Data) -> None:
-    void __setitem__(int32_t index, const Data& value);
+    void __setitem__(int32_t index, Data& value);
 
     // def __getitem__(self, index: int32) -> Data:
     Data& __getitem__(int32_t index);
@@ -80,7 +80,7 @@ inline Slots::Slots()
 //         self.a = value
 //     else:
 //         self.b = value
-inline void Slots::__setitem__(int32_t index, const Data& value) {
+inline void Slots::__setitem__(int32_t index, Data& value) {
     if ((index == 0)) {
         this->a = value;
     } else {

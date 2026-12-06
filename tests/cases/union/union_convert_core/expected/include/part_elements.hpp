@@ -25,7 +25,7 @@ void pick(::tpyapp::fixtures::Holder& h, ::tpy::Union<::tpyapp::fixtures::Node*,
 // def take_own(u: Own[Node | int32]) -> int32:  # tpyc: warning(/never consumed/)
 int32_t take_own(::tpy::Union<::tpyapp::fixtures::Node, int32_t>&& u);
 // def stores(w: Node | Leaf, u: Node | int32) -> None:
-void stores(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*> w, ::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*> u);
+void stores(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> w, ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u);
 // def bump_nl(u: Node | Leaf) -> None:
 void bump_nl(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> u);
 // def mut_val(u: Node | Leaf) -> int32:  # tpyc: mir(covered)

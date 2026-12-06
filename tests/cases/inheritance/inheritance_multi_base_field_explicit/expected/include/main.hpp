@@ -52,7 +52,7 @@ struct Combined : Counter, Tag {
     explicit Combined(int32_t n, std::string_view label);
 
     // def summary(self) -> str:
-    std::string summary() const;
+    std::string summary();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Combined";
 };
 
@@ -76,7 +76,7 @@ inline Combined::Combined(int32_t n, std::string_view label)
 //     n = Counter.value
 //     label = Tag.value
 //     return label + "=" + str(n)
-inline std::string Combined::summary() const {
+inline std::string Combined::summary() {
     int32_t n = this->Counter::value;
     std::string label = this->Tag::value;
     return (::tpy::str_concat((::tpy::str_concat(label, "=")), std::string(::tpy::__str__(n))));

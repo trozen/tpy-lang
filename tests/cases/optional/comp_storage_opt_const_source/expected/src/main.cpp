@@ -23,7 +23,7 @@ void from_readonly(const std::vector<std::optional<P>>& items) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& v = *__beg_0;
+            auto&& v = *__beg_0;
             __result.push_back((((v.has_value())) ? ((*v).x) : (-1)));
         }
         std::move(__result);
@@ -35,7 +35,7 @@ void from_readonly(const std::vector<std::optional<P>>& items) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& v = *__beg_1;
+            auto&& v = *__beg_1;
             __result.push_back(::tpyapp::main::peek(::tpy::optional_to_ptr(v)));
         }
         std::move(__result);
@@ -45,7 +45,7 @@ void from_readonly(const std::vector<std::optional<P>>& items) {
 // def from_inferred(items: list[P | None]) -> None:
 //     # Sema infers the const borrow here too (nothing mutates items).
 //     print([v.x if v is not None else -1 for v in items])  # tpyc: ok
-void from_inferred(const std::vector<std::optional<P>>& items) {
+void from_inferred(std::vector<std::optional<P>>& items) {
     std::cout << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = items;
@@ -53,7 +53,7 @@ void from_inferred(const std::vector<std::optional<P>>& items) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& v = *__beg_0;
+            auto&& v = *__beg_0;
             __result.push_back((((v.has_value())) ? ((*v).x) : (-1)));
         }
         std::move(__result);
@@ -73,7 +73,7 @@ void from_local() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& v = *__beg_0;
+            auto&& v = *__beg_0;
             __result.push_back((((v.has_value())) ? ((*v).x) : (-1)));
         }
         std::move(__result);
@@ -84,7 +84,7 @@ void from_local() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& v = *__beg_1;
+            auto&& v = *__beg_1;
             __result.insert(::tpyapp::main::peek(::tpy::optional_to_ptr(v)));
         }
         std::move(__result);

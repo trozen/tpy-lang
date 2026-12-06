@@ -19,7 +19,7 @@ R mkr() {
 void main() {
     P c = P();
     std::cout << "first-reads:" << " " << c.tk2__list_int32(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
-    std::cout << "first-writes:" << " " << c.m__R(R(7)) << " " << c.m__R(::tpyapp::main::mkr()) << " " << c.m__list_float(::tpy::as_mut_lvalue(std::vector<double>{2.0})) << "\n" << ::tpy::check_signals;
+    std::cout << "first-writes:" << " " << c.m__R(::tpy::as_mut_lvalue(R(7))) << " " << c.m__R(::tpy::as_mut_lvalue(::tpyapp::main::mkr())) << " " << c.m__list_float(::tpy::as_mut_lvalue(std::vector<double>{2.0})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

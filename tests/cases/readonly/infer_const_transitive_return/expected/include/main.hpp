@@ -48,7 +48,7 @@ struct Container {
     const Point& first_readonly() const;
 
     // def first_x(self) -> int:            # auto-const: value return, no self borrow
-    ::tpy::BigInt first_x() const;
+    ::tpy::BigInt first_x();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -99,7 +99,7 @@ inline const Point& Container::first_readonly() const {
 
 // def first_x(self) -> int:            # auto-const: value return, no self borrow
 //     return self._items[0].x
-inline ::tpy::BigInt Container::first_x() const {
+inline ::tpy::BigInt Container::first_x() {
     return ::tpy::__getitem__(this->_items, 0).x;
 }
 

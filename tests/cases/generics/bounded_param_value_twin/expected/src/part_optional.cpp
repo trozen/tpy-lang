@@ -62,10 +62,10 @@ void main() {
     std::cout << "pick" << " " << ::tpyapp::part_optional::pick<int32_t>(std::nullopt, 4) << " " << ::tpyapp::part_optional::pick<int32_t>(5, 4) << " " << ::tpyapp::part_optional::pick<std::string>(std::nullopt, "d") << " " << ::tpyapp::part_optional::pick<std::string>("s", "d") << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << P<int32_t>().m(std::nullopt, 1) << " " << P<int32_t>().m(2, 1) << " " << P<std::string>().m(std::nullopt, "d") << " " << P<std::string>().m("s", "d") << "\n" << ::tpy::check_signals;
     std::cout << "match" << " " << ::tpyapp::part_optional::describe<int32_t>(std::nullopt, 1) << " " << ::tpyapp::part_optional::describe<int32_t>(3, 1) << " " << ::tpyapp::part_optional::describe<std::string>(std::nullopt, "d") << " " << ::tpyapp::part_optional::describe<std::string>("m", "d") << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 2> __tmp_1{"a", "b"};
-    std::optional<std::string> a = ::tpyapp::part_optional::first<std::string>(::tpy::varargs<const std::string>(__tmp_1));
-    std::array<const int32_t, 2> __tmp_2{9, 8};
-    std::optional<int32_t> n = ::tpyapp::part_optional::first<int32_t>(::tpy::varargs<const int32_t>(__tmp_2));
+    std::array<std::string, 2> __tmp_1{"a", "b"};
+    std::optional<std::string> a = ::tpyapp::part_optional::first<std::string>(::tpy::varargs<std::string>(__tmp_1));
+    std::array<int32_t, 2> __tmp_2{9, 8};
+    std::optional<int32_t> n = ::tpyapp::part_optional::first<int32_t>(::tpy::varargs<int32_t>(__tmp_2));
     std::cout << "first" << " " << ::tpy::print_optional_val(a) << " " << ::tpy::print_optional_val(n) << "\n" << ::tpy::check_signals;
     std::cout << "via" << " " << ::tpy::print_optional_val(::tpyapp::part_optional::via<int32_t>(5)) << " " << ::tpy::print_optional_val(::tpyapp::part_optional::via<std::string>("s")) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_optional::locals_into_optional();

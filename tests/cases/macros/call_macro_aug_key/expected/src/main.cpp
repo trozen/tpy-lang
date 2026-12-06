@@ -20,7 +20,7 @@ int32_t neg(int32_t v) {
 
 // def td_x(o: Opts) -> int64:
 //     return o["x"]
-int64_t td_x(const Opts& o) {
+int64_t td_x(Opts& o) {
     return o.x;
 }
 
@@ -72,7 +72,7 @@ void main() {
     std::cout << "first-key:" << " " << ::tpy::__getitem__(::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::array<int32_t, 3>{3, 1, 2}, neg), 0) << "\n" << ::tpy::check_signals;
     Disp dm = Disp();
     std::cout << "first-dispatch-method:" << " " << ::tpy::__getitem__(dm.m__int64__int64(static_cast<int64_t>(2), static_cast<int64_t>(3)), 0) << "\n" << ::tpy::check_signals;
-    std::cout << "twice-td:" << " " << ::tpy::TuplePrinter(std::tuple<int64_t, int64_t>{::tpyapp::main::td_x(Opts(2)), ::tpyapp::main::td_x(Opts(2))}) << "\n" << ::tpy::check_signals;
+    std::cout << "twice-td:" << " " << ::tpy::TuplePrinter(std::tuple<int64_t, int64_t>{::tpyapp::main::td_x(::tpy::as_mut_lvalue(Opts(2))), ::tpyapp::main::td_x(::tpy::as_mut_lvalue(Opts(2)))}) << "\n" << ::tpy::check_signals;
     Opts o = Opts(3);
     std::cout << "identity-td:" << " " << o.x << "\n" << ::tpy::check_signals;
     std::cout << "twice-ctor-group:" << " " << ::tpy::TuplePrinter(std::tuple<int32_t, int32_t>{::tpy::OSError(2, std::string_view("nope")).error_number, ::tpy::OSError(2, std::string_view("nope")).error_number}) << "\n" << ::tpy::check_signals;

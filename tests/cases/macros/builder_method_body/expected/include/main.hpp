@@ -26,7 +26,7 @@ struct __tpy_builder_counter_1 {
     __tpy_builder_counter_1() = default;
     explicit __tpy_builder_counter_1(int32_t v0, int32_t v1, int32_t v2);
 
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.__tpy_builder_counter_1";
 };
 
@@ -42,7 +42,7 @@ inline __tpy_builder_counter_1::__tpy_builder_counter_1(int32_t v0, int32_t v1, 
       v1(v1),
       v2(v2) {}
 
-inline int32_t __tpy_builder_counter_1::total() const {
+inline int32_t __tpy_builder_counter_1::total() {
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(this->v0, this->v1)), this->v2));
 }
 void __tpy_init();

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 
 // def ns(ps: list[P]) -> Own[list[int32]]:
 //     return [p.n for p in ps]
-std::vector<int32_t> ns(const std::vector<P>& ps) {
+std::vector<int32_t> ns(std::vector<P>& ps) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ps;
@@ -16,7 +16,7 @@ std::vector<int32_t> ns(const std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(p.n);
         }
         std::move(__result);

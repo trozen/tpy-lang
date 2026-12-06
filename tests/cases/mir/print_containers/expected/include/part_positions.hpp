@@ -21,7 +21,7 @@ struct __gen_gen;
 // def gen_grown(xs: list[int32], big: bool) -> Iterator[int32]:  # tpyc: mir(conflict /replacement/)
 __gen_gen_grown gen_grown(std::vector<int32_t>& xs, bool big);
 // def gen(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_gen gen(const std::vector<int32_t>& xs);
+__gen_gen gen(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -32,10 +32,10 @@ struct Bag {
 
     // def __init__(self, items: list[int32]) -> None:  # tpyc: mir(covered)
     Bag() = default;
-    explicit Bag(const std::vector<int32_t>& items);
+    explicit Bag(std::vector<int32_t>& items);
 
     // def show(self) -> None:  # tpyc: mir(covered)
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Bag";
 };
 
@@ -93,7 +93,7 @@ struct __gen_gen_grown : public ::tpy::next_iter_mixin<__gen_gen_grown, int32_t>
 // def gen(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(covered)
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -102,7 +102,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const std::vector<int32_t>& xs)
+    __gen_gen(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -119,14 +119,14 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def __init__(self, items: list[int32]) -> None:  # tpyc: mir(covered)
 //     self.items = [0]
 //     print("ctor:", items)  # tpyc: ok
-inline Bag::Bag(const std::vector<int32_t>& items) : items(std::vector<int32_t>{0}) {
+inline Bag::Bag(std::vector<int32_t>& items) : items(std::vector<int32_t>{0}) {
     std::cout << "ctor:" << " " << ::tpy::ListPrinter(items) << "\n" << ::tpy::check_signals;
 }
 
 // # method: a method printing its field list and a nested literal
 // def show(self) -> None:  # tpyc: mir(covered)
 //     print("method:", self.items, [[1, 2], [3]])  # tpyc: ok
-inline void Bag::show() const {
+inline void Bag::show() {
     std::cout << "method:" << " " << ::tpy::ListPrinter(this->items) << " " << ::tpy::ListPrinter(std::array<std::vector<int32_t>, 2>{{{1, 2}, {3}}}) << "\n" << ::tpy::check_signals;
 }
 

@@ -14,11 +14,11 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def value_downcast(a: Animal) -> bool:
-bool value_downcast(const Animal& a);
+bool value_downcast(Animal& a);
 // def ptr_downcast(a: Ptr[Animal]) -> bool:
 bool ptr_downcast(Animal* a);
 // def multi_downcast_tuple(a: Animal) -> bool:
-bool multi_downcast_tuple(const Animal& a);
+bool multi_downcast_tuple(Animal& a);
 // def main() -> None:
 void main();
 

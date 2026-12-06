@@ -106,7 +106,7 @@ namespace {
 // if sum(ys for ys in rows) > 1:  # tpyc: ok
 struct __genexpr_genexpr_2_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_2_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& __src;
+    std::vector<::tpy::BigInt>& __src;
     ::tpy::BigInt ys;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -119,7 +119,7 @@ struct __genexpr_genexpr_2_frame : public ::tpy::next_iter_mixin<__genexpr_genex
         S_DONE = 3,
     };
 
-    __genexpr_genexpr_2_frame(const std::vector<::tpy::BigInt>& __src)
+    __genexpr_genexpr_2_frame(std::vector<::tpy::BigInt>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -144,7 +144,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_genexpr_2_frame::__
 }
 
 // if sum(ys for ys in rows) > 1:  # tpyc: ok
-__genexpr_genexpr_2_frame __genexpr_genexpr_2(const std::vector<::tpy::BigInt>& __src) {
+__genexpr_genexpr_2_frame __genexpr_genexpr_2(std::vector<::tpy::BigInt>& __src) {
     return __genexpr_genexpr_2_frame(__src);
 }
 
@@ -178,7 +178,7 @@ void genexpr(std::vector<::tpy::BigInt>& rows) {
 //     m = {k: ys * 2 for k, ys in d.items()}  # tpyc: ok
 //     ys.append(3)
 //     print("unpack_head:", m, ys, xs)
-void unpack_head(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
+void unpack_head(::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_1 = Items(::tpy::BigInt(1));
     auto& xs = __ctx_1.__enter__();
@@ -200,7 +200,7 @@ void unpack_head(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_0 = *__beg_0;
+            auto&& __for_tup_0 = *__beg_0;
             std::string_view k = std::get<0>(__for_tup_0);
             ::tpy::BigInt ys = std::get<1>(__for_tup_0);
             __result.insert_or_assign(std::string(k), ((ys) * (::tpy::BigInt(2))));
@@ -218,7 +218,7 @@ void unpack_head(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
 //     m = [r + 1 for r in rows]  # tpyc: ok
 //     r.n += 5
 //     print("reassigned_rec:", m, r.n, b.n)
-void reassigned_rec(Rec& a, Rec& b, const std::vector<::tpy::BigInt>& rows) {
+void reassigned_rec(Rec& a, Rec& b, std::vector<::tpy::BigInt>& rows) {
     Rec* r = &(a);
     r = &(b);
     std::vector<::tpy::BigInt> m = ({
@@ -275,7 +275,7 @@ void array_range() {
 //     m: Array[int, 3] = [ys * 2 for ys in a]  # tpyc: ok
 //     ys.append(3)
 //     print("array_source:", list(m), ys, xs)
-void array_source(const std::array<::tpy::BigInt, 3>& a) {
+void array_source(std::array<::tpy::BigInt, 3>& a) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_3 = Items(::tpy::BigInt(1));
     auto& xs = __ctx_3.__enter__();
@@ -310,7 +310,7 @@ void array_source(const std::array<::tpy::BigInt, 3>& a) {
 //     f: Callable[[], int] = lambda: len([ys for ys in rows])  # tpyc: warning(/copies the object 'rows'/)
 //     ys.append(3)
 //     print("in_lambda:", f(), ys, xs)
-void in_lambda(const std::vector<::tpy::BigInt>& rows) {
+void in_lambda(std::vector<::tpy::BigInt>& rows) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_4 = Items(::tpy::BigInt(1));
     auto& xs = __ctx_4.__enter__();
@@ -326,7 +326,7 @@ void in_lambda(const std::vector<::tpy::BigInt>& rows) {
     }
     __with_exit_4:
     __ctx_4.__exit__({}, nullptr, {});
-    std::function<::tpy::BigInt()> f = [rows]() -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
+    std::function<::tpy::BigInt()> f = [rows]() mutable -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = rows;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -352,7 +352,7 @@ void in_lambda(const std::vector<::tpy::BigInt>& rows) {
 //
 //     ys.append(3)
 //     print("nested_def:", inner(), ys, xs)
-void nested_def(const std::vector<::tpy::BigInt>& rows) {
+void nested_def(std::vector<::tpy::BigInt>& rows) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_5 = Items(::tpy::BigInt(1));
     auto& xs = __ctx_5.__enter__();
@@ -393,7 +393,7 @@ void nested_def(const std::vector<::tpy::BigInt>& rows) {
 //     m = [[ys * 2 for ys in r] for r in rows]  # tpyc: ok
 //     ys.append(3)
 //     print("nested_comp:", m, ys, xs)
-void nested_comp(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+void nested_comp(std::vector<std::vector<::tpy::BigInt>>& rows) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_6 = Items(::tpy::BigInt(1));
     auto& xs = __ctx_6.__enter__();
@@ -416,7 +416,7 @@ void nested_comp(const std::vector<std::vector<::tpy::BigInt>>& rows) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(({
                 std::vector<::tpy::BigInt> __result;
                 auto& __obj_1 = r;
@@ -443,7 +443,7 @@ void nested_comp(const std::vector<std::vector<::tpy::BigInt>>& rows) {
 //     m = [ys for r in rows for ys in r if ys > 1]  # tpyc: ok
 //     ys.append(3)
 //     print("later_clause:", m, ys, xs)
-void later_clause(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+void later_clause(std::vector<std::vector<::tpy::BigInt>>& rows) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_7 = Items(::tpy::BigInt(1));
     auto& xs = __ctx_7.__enter__();
@@ -465,7 +465,7 @@ void later_clause(const std::vector<std::vector<::tpy::BigInt>>& rows) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             auto& __obj_1 = r;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -531,7 +531,7 @@ void two_ptrs() {
 //     print("global_name:", [len(row) for row in rows])  # tpyc: ok
 //     row.append(1)
 //     print("global_name:", row)
-void global_name(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+void global_name(std::vector<std::vector<::tpy::BigInt>>& rows) {
     std::cout << "global_name:" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = rows;
@@ -539,7 +539,7 @@ void global_name(const std::vector<std::vector<::tpy::BigInt>>& rows) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             __result.push_back(::tpy::__len__(row));
         }
         std::move(__result);
@@ -586,17 +586,17 @@ void main() {
     ::tpyapp::main::dict_comp(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5, 6}));
     ::tpyapp::main::set_comp(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5, 6}));
     ::tpyapp::main::genexpr(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5, 6}));
-    ::tpyapp::main::unpack_head(::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", ::tpy::BigInt(1)}, {"b", ::tpy::BigInt(2)}}));
-    ::tpyapp::main::reassigned_rec(::tpy::as_mut_lvalue(Rec(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Rec(::tpy::BigInt(2))), {1, 2});
+    ::tpyapp::main::unpack_head(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", ::tpy::BigInt(1)}, {"b", ::tpy::BigInt(2)}})));
+    ::tpyapp::main::reassigned_rec(::tpy::as_mut_lvalue(Rec(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Rec(::tpy::BigInt(2))), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     ::tpyapp::main::array_range();
-    ::tpyapp::main::array_source({::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)});
-    ::tpyapp::main::in_lambda({1, 2});
-    Meth().method(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{0}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1}), {1, 2});
-    ::tpyapp::main::nested_def({1, 2});
-    ::tpyapp::main::nested_comp({{1, 2}, {3}});
-    ::tpyapp::main::later_clause({{1, 2}, {3}});
+    ::tpyapp::main::array_source(::tpy::as_mut_lvalue(std::array<::tpy::BigInt, 3>{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)}));
+    ::tpyapp::main::in_lambda(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
+    Meth().method(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{0}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
+    ::tpyapp::main::nested_def(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
+    ::tpyapp::main::nested_comp(::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}}));
+    ::tpyapp::main::later_clause(::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}}));
     ::tpyapp::main::two_ptrs();
-    ::tpyapp::main::global_name({{1, 2}, {3}});
+    ::tpyapp::main::global_name(::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}}));
     std::cout << "global_name:" << " " << ::tpy::ListPrinter((*row)) << "\n" << ::tpy::check_signals;
 }
 

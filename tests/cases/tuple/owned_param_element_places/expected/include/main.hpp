@@ -134,19 +134,19 @@ struct H {
     H();
 
     // def alias_mixed(self, p: tuple[Own[Box], Box]) -> int32:  # tpyc: warning(/never consumed/)
-    int32_t alias_mixed(std::tuple<Box, Box*>&& p) const;
+    int32_t alias_mixed(std::tuple<Box, Box*>&& p);
 
     // def alias_owned(self, p: tuple[Own[Box], Own[Box]]) -> int32:  # tpyc: warning(/never consumed/)
-    int32_t alias_owned(std::tuple<Box, Box>&& p) const;
+    int32_t alias_owned(std::tuple<Box, Box>&& p);
 
     // def method_owned(self, p: tuple[Own[Box], Own[Box]]) -> int32:  # tpyc: warning(/never consumed/)
-    int32_t method_owned(std::tuple<Box, Box>&& p) const;
+    int32_t method_owned(std::tuple<Box, Box>&& p);
 
     // def method_mixed(self, p: tuple[Own[Box], Box]) -> int32:  # tpyc: warning(/never consumed/)
-    int32_t method_mixed(std::tuple<Box, Box*>&& p) const;
+    int32_t method_mixed(std::tuple<Box, Box*>&& p);
 
     // def field_method(self, p: tuple[Own[Box], int32]) -> int32:  # tpyc: warning(/never consumed/)
-    int32_t field_method(std::tuple<Box, int32_t>&& p) const;
+    int32_t field_method(std::tuple<Box, int32_t>&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -272,7 +272,7 @@ inline H::H() : k(3) {}
 //     q = p[1]
 //     q.n += 100
 //     return p[0].n
-inline int32_t H::alias_mixed(std::tuple<Box, Box*>&& p) const {
+inline int32_t H::alias_mixed(std::tuple<Box, Box*>&& p) {
     Box& o = std::get<0>(p);
     o.n = ::tpy::add_check<int32_t>(o.n, this->k);
     Box& q = (*std::get<1>(p));
@@ -284,7 +284,7 @@ inline int32_t H::alias_mixed(std::tuple<Box, Box*>&& p) const {
 //     o = p[0]  # tpyc: ok
 //     o.n += self.k
 //     return p[0].n + p[1].n
-inline int32_t H::alias_owned(std::tuple<Box, Box>&& p) const {
+inline int32_t H::alias_owned(std::tuple<Box, Box>&& p) {
     Box& o = std::get<0>(p);
     o.n = ::tpy::add_check<int32_t>(o.n, this->k);
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p).n));
@@ -293,7 +293,7 @@ inline int32_t H::alias_owned(std::tuple<Box, Box>&& p) const {
 // def method_owned(self, p: tuple[Own[Box], Own[Box]]) -> int32:  # tpyc: warning(/never consumed/)
 //     p[0].inc()  # tpyc: ok
 //     return p[0].get() + p[1].n + self.k
-inline int32_t H::method_owned(std::tuple<Box, Box>&& p) const {
+inline int32_t H::method_owned(std::tuple<Box, Box>&& p) {
     std::get<0>(p).inc();
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(std::get<0>(p).get(), std::get<1>(p).n)), this->k));
 }
@@ -302,7 +302,7 @@ inline int32_t H::method_owned(std::tuple<Box, Box>&& p) const {
 //     p[0].inc()  # tpyc: ok
 //     p[1].inc()
 //     return p[0].get() + self.k
-inline int32_t H::method_mixed(std::tuple<Box, Box*>&& p) const {
+inline int32_t H::method_mixed(std::tuple<Box, Box*>&& p) {
     std::get<0>(p).inc();
     std::get<1>(p)->inc();
     return (::tpy::add_check<int32_t>(std::get<0>(p).get(), this->k));
@@ -311,7 +311,7 @@ inline int32_t H::method_mixed(std::tuple<Box, Box*>&& p) const {
 // def field_method(self, p: tuple[Own[Box], int32]) -> int32:  # tpyc: warning(/never consumed/)
 //     p[0].xs.pop()  # tpyc: ok
 //     return len(p[0].xs) + p[1] + self.k
-inline int32_t H::field_method(std::tuple<Box, int32_t>&& p) const {
+inline int32_t H::field_method(std::tuple<Box, int32_t>&& p) {
     ::tpy::pop_back(std::get<0>(p).xs);
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::__len__(std::get<0>(p).xs), std::get<1>(p))), this->k));
 }

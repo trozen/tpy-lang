@@ -29,7 +29,7 @@ Inner* mko(Slot& s) {
 //             v = g.inner
 //     alias.inner.n = 11
 //     return v.n
-::tpy::BigInt same_field(const Holder& h, Holder& g, Holder& alias) {
+::tpy::BigInt same_field(Holder& h, Holder& g, Holder& alias) {
     Inner* v;
     auto& __match_subject_1 = h;
     if (__match_subject_1.inner.n == 1) {
@@ -103,7 +103,7 @@ Inner* mko(Slot& s) {
 //     if o is not None:
 //         return o.n
 //     return 0
-::tpy::BigInt nullable_or_none(const Holder& h, Slot& g, Slot& alias) {
+::tpy::BigInt nullable_or_none(Holder& h, Slot& g, Slot& alias) {
     Inner* o;
     auto& __match_subject_1 = h;
     if (__match_subject_1.inner.n == 1) {
@@ -135,7 +135,7 @@ Inner* mko(Slot& s) {
 //     if a is not None:
 //         return a.n
 //     return 0
-::tpy::BigInt nullable_rebound(const Holder& h, Slot& s) {
+::tpy::BigInt nullable_rebound(Holder& h, Slot& s) {
     Inner* o;
     auto& __match_subject_1 = h;
     if (__match_subject_1.inner.n == 1) {
@@ -162,7 +162,7 @@ Inner* mko(Slot& s) {
 //             return 0
 //     r.p.n = 14
 //     return v.n
-::tpy::BigInt readonly_one(const Holder& h, Src& r) {
+::tpy::BigInt readonly_one(Holder& h, Src& r) {
     const Inner* v;
     auto& __match_subject_1 = h;
     if (__match_subject_1.inner.n == 1) {
@@ -183,7 +183,7 @@ Inner* mko(Slot& s) {
 //             v = r.view()
 //     r.p.n = 15
 //     return v.n
-::tpy::BigInt readonly_both(const Holder& h, Src& r) {
+::tpy::BigInt readonly_both(Holder& h, Src& r) {
     const Inner* v;
     auto& __match_subject_1 = h;
     if (__match_subject_1.inner.n == 1) {
@@ -502,7 +502,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
 //             xs.append(3)
 //             return q.n + len(xs)
 //     return 0
-::tpy::BigInt nested_container(const Holder& h, const Holder& g) {
+::tpy::BigInt nested_container(Holder& h, Holder& g) {
     auto& __match_subject_1 = h;
     {
         auto& q = __match_subject_1.inner;
@@ -724,11 +724,11 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
 //                 xs.append(i)
 //                 t += q.n + len(xs)
 //     return t
-::tpy::BigInt container_existing(const Holder& h, const Holder& g, std::vector<std::vector<::tpy::BigInt>>& keep) {
+::tpy::BigInt container_existing(Holder& h, Holder& g, std::vector<std::vector<::tpy::BigInt>>& keep) {
     ::tpy::BigInt t = ::tpy::BigInt(0);
     std::optional<std::vector<::tpy::BigInt>> __slot_1;
     for (int32_t i = 0; i < 2; ++i) {
-        const Inner* q;
+        Inner* q;
         std::vector<::tpy::BigInt>* xs;
         auto& __match_subject_1 = h;
         {
@@ -823,7 +823,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p) {
 void main() {
     Holder __slot_1 = Holder(::tpy::BigInt(2));
     Holder* g = &__slot_1;
-    std::cout << "same_field:" << " " << ::tpyapp::main::same_field(Holder(::tpy::BigInt(1)), (*g), (*g)) << "\n" << ::tpy::check_signals;
+    std::cout << "same_field:" << " " << ::tpyapp::main::same_field(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), (*g), (*g)) << "\n" << ::tpy::check_signals;
     Holder k = Holder(::tpy::BigInt(2));
     Holder hh = Holder(::tpy::BigInt(5));
     std::cout << "const_capture:" << " " << ::tpyapp::main::const_capture(Holder(::tpy::BigInt(1)), k, k) << " " << ::tpyapp::main::const_capture(hh, k, hh) << "\n" << ::tpy::check_signals;
@@ -831,13 +831,13 @@ void main() {
     Holder h5 = Holder(::tpy::BigInt(5));
     std::cout << "owned_or_field:" << " " << ::tpyapp::main::owned_or_field(h1, h1) << " " << ::tpyapp::main::owned_or_field(h5, h5) << "\n" << ::tpy::check_signals;
     Slot sg = Slot(::tpy::BigInt(2));
-    std::cout << "nullable_or_none:" << " " << ::tpyapp::main::nullable_or_none(Holder(::tpy::BigInt(1)), sg, sg) << " " << ::tpyapp::main::nullable_or_none(Holder(::tpy::BigInt(5)), sg, sg) << "\n" << ::tpy::check_signals;
+    std::cout << "nullable_or_none:" << " " << ::tpyapp::main::nullable_or_none(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), sg, sg) << " " << ::tpyapp::main::nullable_or_none(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(5))), sg, sg) << "\n" << ::tpy::check_signals;
     Slot s1 = Slot(::tpy::BigInt(1));
     Slot s2 = Slot(::tpy::BigInt(1));
-    std::cout << "nullable_rebound:" << " " << ::tpyapp::main::nullable_rebound(Holder(::tpy::BigInt(1)), s1) << " " << ::tpyapp::main::nullable_rebound(Holder(::tpy::BigInt(5)), s2) << "\n" << ::tpy::check_signals;
+    std::cout << "nullable_rebound:" << " " << ::tpyapp::main::nullable_rebound(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), s1) << " " << ::tpyapp::main::nullable_rebound(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(5))), s2) << "\n" << ::tpy::check_signals;
     Src r = Src(::tpy::BigInt(3));
-    std::cout << "readonly_one:" << " " << ::tpyapp::main::readonly_one(Holder(::tpy::BigInt(1)), r) << " " << ::tpyapp::main::readonly_one(Holder(::tpy::BigInt(5)), r) << "\n" << ::tpy::check_signals;
-    std::cout << "readonly_both:" << " " << ::tpyapp::main::readonly_both(Holder(::tpy::BigInt(1)), ::tpy::as_mut_lvalue(Src(::tpy::BigInt(3)))) << " " << ::tpyapp::main::readonly_both(Holder(::tpy::BigInt(5)), ::tpy::as_mut_lvalue(Src(::tpy::BigInt(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly_one:" << " " << ::tpyapp::main::readonly_one(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), r) << " " << ::tpyapp::main::readonly_one(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(5))), r) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly_both:" << " " << ::tpyapp::main::readonly_both(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Src(::tpy::BigInt(3)))) << " " << ::tpyapp::main::readonly_both(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(5))), ::tpy::as_mut_lvalue(Src(::tpy::BigInt(3)))) << "\n" << ::tpy::check_signals;
     Inner __slot_2 = Inner(::tpy::BigInt(3));
     Inner* b = &__slot_2;
     std::cout << "try_capture:" << " " << ::tpyapp::main::try_capture(b) << " " << b->n << "\n" << ::tpy::check_signals;
@@ -885,7 +885,7 @@ void main() {
     o = &*(__slot_12 = Inner(::tpy::BigInt(1)));
     std::vector<Inner> xs = {Inner(::tpy::BigInt(10))};
     std::cout << "for_after:" << " " << ::tpyapp::main::for_after(o, xs) << " " << o->n << "\n" << ::tpy::check_signals;
-    std::cout << "nested_container:" << " " << ::tpyapp::main::nested_container(Holder(::tpy::BigInt(1)), Holder(::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "nested_container:" << " " << ::tpyapp::main::nested_container(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Holder(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
     Holder __slot_13 = Holder(::tpy::BigInt(1));
     Holder* h = &__slot_13;
     std::cout << "match_in_if:" << " " << ::tpyapp::main::match_in_if((*h), true) << " " << h->inner.n << "\n" << ::tpy::check_signals;
@@ -907,7 +907,7 @@ void main() {
     g = &*(__slot_17 = Holder(::tpy::BigInt(2)));
     std::cout << "on_self:" << " " << Holder(::tpy::BigInt(1)).on_self((*g)) << " " << g->inner.n << "\n" << ::tpy::check_signals;
     std::vector<std::vector<::tpy::BigInt>> keep = {{7}};
-    std::cout << "container_existing:" << " " << ::tpyapp::main::container_existing(Holder(::tpy::BigInt(1)), Holder(::tpy::BigInt(2)), keep) << " " << ::tpy::ListPrinter(keep) << "\n" << ::tpy::check_signals;
+    std::cout << "container_existing:" << " " << ::tpyapp::main::container_existing(::tpy::as_mut_lvalue(Holder(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Holder(::tpy::BigInt(2))), keep) << " " << ::tpy::ListPrinter(keep) << "\n" << ::tpy::check_signals;
     Inner ob = Inner(::tpy::BigInt(3));
     std::cout << "narrowed_method:" << " " << Narrow().bump(&(ob)) << " " << ob.n << "\n" << ::tpy::check_signals;
 }

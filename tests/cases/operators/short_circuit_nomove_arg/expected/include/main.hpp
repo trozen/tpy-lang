@@ -13,7 +13,7 @@ struct Noisy;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take(p: Pinned | None) -> int32:
-int32_t take(const Pinned* p);
+int32_t take(Pinned* p);
 // def and_rhs(flag: bool) -> bool:
 bool and_rhs(bool flag);
 // def and_rhs_hatch(flag: bool) -> bool:
@@ -31,7 +31,7 @@ bool chained(int32_t a, int32_t b);
 // def chained_hatch(a: int32, b: int32) -> bool:
 bool chained_hatch(int32_t a, int32_t b);
 // def take_ref(p: Pinned) -> int32:
-int32_t take_ref(const Pinned& p);
+int32_t take_ref(Pinned& p);
 // def ref_param(flag: bool) -> bool:
 bool ref_param(bool flag);
 // def ref_param_hatch(flag: bool) -> bool:
@@ -41,7 +41,7 @@ int32_t take_own(Pinned&& p);
 // def own_param(flag: bool) -> bool:
 bool own_param(bool flag);
 // def use(p: Noisy) -> int32:
-int32_t use(const Noisy& p);
+int32_t use(Noisy& p);
 // def comp_rhs(flag: bool) -> bool:
 bool comp_rhs(bool flag);
 // def left_operand(flag: bool) -> bool:

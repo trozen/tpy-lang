@@ -50,7 +50,7 @@ struct SM;
 inline constexpr std::string_view __name__ = "part_own";
 
 // def use(m: Maker[Own[Sq]]) -> None:
-void use(const Maker<Sq>& m);
+void use(Maker<Sq>& m);
 // def use_shape(m: Maker[Own[Shape]]) -> None:
 void use_shape(Maker<std::unique_ptr<Shape>>& m);
 // def main() -> None:
@@ -66,7 +66,7 @@ struct Sq {
     explicit Sq(const ::tpy::BigInt& s);
 
     // def area(self) -> int:
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
     static constexpr std::string_view __tpy_class_name__ = "part_own.Sq";
 };
 
@@ -152,7 +152,7 @@ inline Sq::Sq(const ::tpy::BigInt& s) : s(s) {}
 
 // def area(self) -> int:
 //     return self.s
-inline ::tpy::BigInt Sq::area() const {
+inline ::tpy::BigInt Sq::area() {
     return this->s;
 }
 

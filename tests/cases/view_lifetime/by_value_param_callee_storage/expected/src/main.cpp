@@ -145,7 +145,7 @@ __gen_gnames gnames(::tpyapp::fixtures::V x) {
 //     g: Callable[[], str] = lambda: x.name  # tpyc: ok
 //     return g()
 std::string via_lambda(::tpyapp::fixtures::V x) {
-    std::function<std::string()> g = [x]() -> std::string { return x.name; };
+    std::function<std::string()> g = [x]() mutable -> std::string { return x.name; };
     return g();
 }
 

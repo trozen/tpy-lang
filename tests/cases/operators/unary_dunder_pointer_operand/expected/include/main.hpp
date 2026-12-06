@@ -22,21 +22,21 @@ struct __gen_gen;
 struct __coro_coro;
 
 // def opt_param(o: Optional[Cell]) -> int32:
-int32_t opt_param(const Cell* o);
+int32_t opt_param(Cell* o);
 // def opt_local(flag: bool) -> int32:
 int32_t opt_local(bool flag);
 // def escape_hoisted() -> int32:
 int32_t escape_hoisted();
 // def field_operand(h: Holder) -> int32:
-int32_t field_operand(const Holder& h);
+int32_t field_operand(Holder& h);
 // def foreach(cells: list[Cell]) -> int32:
-int32_t foreach(const std::vector<Cell>& cells);
+int32_t foreach(std::vector<Cell>& cells);
 // def union_alt(u: Cell | Holder) -> int32:
-int32_t union_alt(::tpy::Union<const Cell*, const Holder*> u);
+int32_t union_alt(::tpy::Union<Cell*, Holder*> u);
 // def gen(o: Optional[Cell]) -> Iterator[int32]:
 __gen_gen gen(Cell* o);
 // async def coro(h: Holder) -> int32:
-__coro_coro coro(const Holder& h);
+__coro_coro coro(Holder& h);
 // def main() -> None:
 void main();
 
@@ -136,10 +136,10 @@ struct Reader {
 
     // def __init__(self, o: Optional[Cell]) -> None:
     Reader() = default;
-    explicit Reader(const Cell* o);
+    explicit Reader(Cell* o);
 
     // def read(self, h: Holder) -> int32:
-    int32_t read(const Holder& h) const;
+    int32_t read(Holder& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -152,14 +152,14 @@ inline std::ostream& operator<<(std::ostream& os, const Reader& obj) {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& h;
+    Holder& h;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_coro(const Holder& h)
+    __coro_coro(Holder& h)
         : __state(S_INITIAL),
           __cancel_pending(false),
           h(h) {}
@@ -242,7 +242,7 @@ inline Holder::Holder(int32_t n) : c(Cell(n)) {}
 //     self.v = 0
 //     if o is not None:
 //         self.v = -o  # tpyc: ok
-inline Reader::Reader(const Cell* o) : v(0) {
+inline Reader::Reader(Cell* o) : v(0) {
     if ((o != nullptr)) {
         this->v = -((*o));
     }
@@ -251,7 +251,7 @@ inline Reader::Reader(const Cell* o) : v(0) {
 // # method -- a record field operand.
 // def read(self, h: Holder) -> int32:
 //     return ~h.c  # tpyc: ok
-inline int32_t Reader::read(const Holder& h) const {
+inline int32_t Reader::read(Holder& h) {
     return ~(h.c);
 }
 void __tpy_init();

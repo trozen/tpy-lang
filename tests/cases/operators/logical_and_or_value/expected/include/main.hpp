@@ -109,7 +109,7 @@ struct LiteralLhs {
     explicit LiteralLhs(int32_t v);
 
     // def pick(self) -> int32:
-    int32_t pick() const;
+    int32_t pick();
     static constexpr std::string_view __tpy_class_name__ = "__main__.LiteralLhs";
 };
 
@@ -168,7 +168,7 @@ inline LiteralLhs::LiteralLhs(int32_t v) : v(v) {}
 // def pick(self) -> int32:
 //     # method: literal LHS against a field
 //     return 0 or self.v  # tpyc: ok
-inline int32_t LiteralLhs::pick() const {
+inline int32_t LiteralLhs::pick() {
     return (0 ? 0 : this->v);
 }
 void __tpy_init();

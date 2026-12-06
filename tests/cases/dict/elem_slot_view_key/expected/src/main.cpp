@@ -6,19 +6,19 @@ namespace tpyapp::main {
 
 // def read_param(d: dict[str, list[int32]], k: str) -> int32:
 //     return d[k][0]  # tpyc: ok -- `k` is a std::string_view param
-int32_t read_param(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d, std::string_view k) {
+int32_t read_param(::tpy::ordered_map<std::string, std::vector<int32_t>>& d, std::string_view k) {
     return ::tpy::__getitem__(::tpy::__getitem__(d, k), 0);
 }
 
 // def get_param(d: dict[str, list[int32]], k: str) -> bool:
 //     return d.get(k) is not None  # tpyc: ok -- the same view key at .get
-bool get_param(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d, std::string_view k) {
+bool get_param(::tpy::ordered_map<std::string, std::vector<int32_t>>& d, std::string_view k) {
     return (::tpy::dict_get(d, k) != nullptr);
 }
 
 // def has_param(d: dict[str, list[int32]], k: str) -> bool:
 //     return k in d  # tpyc: ok -- and at the membership read
-bool has_param(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d, std::string_view k) {
+bool has_param(::tpy::ordered_map<std::string, std::vector<int32_t>>& d, std::string_view k) {
     return (d.contains(k));
 }
 
@@ -48,7 +48,7 @@ int32_t pop_literal(::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
 //     if k in d:
 //         return d[k]
 //     return -1
-int32_t empty_key(const ::tpy::ordered_map<std::string, int32_t>& d, std::string_view k) {
+int32_t empty_key(::tpy::ordered_map<std::string, int32_t>& d, std::string_view k) {
     if ((d.contains(k))) {
         return ::tpy::__getitem__(d, k);
     }
@@ -57,13 +57,13 @@ int32_t empty_key(const ::tpy::ordered_map<std::string, int32_t>& d, std::string
 
 // def read_bytes_param(d: dict[bytes, int32], k: bytes) -> int32:
 //     return d[k]  # tpyc: ok -- a std::span key probes the table directly
-int32_t read_bytes_param(const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d, ::tpy::BytesView k) {
+int32_t read_bytes_param(::tpy::ordered_map<::tpy::Bytes, int32_t>& d, ::tpy::BytesView k) {
     return ::tpy::__getitem__(d, k);
 }
 
 // def get_bytes_param(d: dict[bytes, int32], k: bytes) -> bool:
 //     return d.get(k) is not None  # tpyc: ok
-bool get_bytes_param(const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d, ::tpy::BytesView k) {
+bool get_bytes_param(::tpy::ordered_map<::tpy::Bytes, int32_t>& d, ::tpy::BytesView k) {
     return (::tpy::dict_get(d, k).has_value());
 }
 

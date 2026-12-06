@@ -10,7 +10,7 @@ namespace tpyapp::part_ternary {
 //     for x in xs:
 //         return x
 //     return None
-std::optional<int32_t> first_c(const std::vector<int32_t>& xs) {
+std::optional<int32_t> first_c(std::vector<int32_t>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -116,17 +116,17 @@ __coro_drive_apick drive_apick(::tpyapp::fixtures::C& c) {
 //     z = o if c else None  # a concrete optional local arm  # tpyc: ok
 //     w = first_c(xs) if c else first_c([7])  # two call arms  # tpyc: ok
 //     print("tern conc", y, z, w)
-void concrete(const std::vector<int32_t>& xs, bool c) {
+void concrete(std::vector<int32_t>& xs, bool c) {
     std::optional<int32_t> y = ((c) ? (std::optional<int32_t>(::tpyapp::part_ternary::first_c(xs))) : (std::optional<int32_t>(std::nullopt)));
     std::optional<int32_t> o = ::tpyapp::part_ternary::first_c(xs);
     std::optional<int32_t> z = ((c) ? (std::optional<int32_t>(o)) : (std::optional<int32_t>(std::nullopt)));
-    std::optional<int32_t> w = ((c) ? (std::optional<int32_t>(::tpyapp::part_ternary::first_c(xs))) : (std::optional<int32_t>(::tpyapp::part_ternary::first_c({7}))));
+    std::optional<int32_t> w = ((c) ? (std::optional<int32_t>(::tpyapp::part_ternary::first_c(xs))) : (std::optional<int32_t>(::tpyapp::part_ternary::first_c(::tpy::as_mut_lvalue(std::vector<int32_t>{7})))));
     std::cout << "tern conc" << " " << ::tpy::print_optional_val(y) << " " << ::tpy::print_optional_val(z) << " " << ::tpy::print_optional_val(w) << "\n" << ::tpy::check_signals;
 }
 
 // def ret_c(xs: list[int32], c: bool) -> int32 | None:
 //     return first_c(xs) if c else None  # tpyc: ok
-std::optional<int32_t> ret_c(const std::vector<int32_t>& xs, bool c) {
+std::optional<int32_t> ret_c(std::vector<int32_t>& xs, bool c) {
     return ((c) ? (std::optional<int32_t>(::tpyapp::part_ternary::first_c(xs))) : (std::optional<int32_t>(std::nullopt)));
 }
 
@@ -324,9 +324,9 @@ void main() {
         rv->n = ::tpy::add_check<int32_t>(rv->n, 1);
     }
     std::cout << "tern alias" << " " << c.n << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_ternary::concrete({10}, true);
-    ::tpyapp::part_ternary::concrete({10}, false);
-    std::cout << "tern ret" << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_c({10}, true)) << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_c({10}, false)) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_ternary::concrete(::tpy::as_mut_lvalue(std::vector<int32_t>{10}), true);
+    ::tpyapp::part_ternary::concrete(::tpy::as_mut_lvalue(std::vector<int32_t>{10}), false);
+    std::cout << "tern ret" << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_c(::tpy::as_mut_lvalue(std::vector<int32_t>{10}), true)) << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_c(::tpy::as_mut_lvalue(std::vector<int32_t>{10}), false)) << "\n" << ::tpy::check_signals;
     std::cout << "tern ret s" << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_s(3, true)) << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_s(4, false)) << " " << ::tpy::print_optional_val(::tpyapp::part_ternary::ret_s(0, true)) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_ternary::at_int(::tpy::as_mut_lvalue(std::vector<int32_t>{10}), true);
     ::tpyapp::part_ternary::at_int(::tpy::as_mut_lvalue(std::vector<int32_t>{10}), false);

@@ -30,7 +30,7 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::positive(::tpy::BigInt(-3)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AssertionError& __exc_e) {
+        } catch (::tpy::AssertionError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -38,7 +38,7 @@ void main() {
         try {
             int32_t x = 0;
             ::tpy::raise_assertion_error("x is falsy");
-        } catch (const ::tpy::AssertionError& __exc_e_2) {
+        } catch (::tpy::AssertionError& __exc_e_2) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }

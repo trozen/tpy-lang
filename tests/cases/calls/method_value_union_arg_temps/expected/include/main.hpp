@@ -13,11 +13,11 @@ struct Child;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use(a: A, k: int32, f: float64) -> int32:
-int32_t use(const A& a, int32_t k, double f);
+int32_t use(A& a, int32_t k, double f);
 // def use_inherited(c: Child, k: int32) -> int32:
-int32_t use_inherited(const Child& c, int32_t k);
+int32_t use_inherited(Child& c, int32_t k);
 // def use_lit(a: A) -> int32:
-int32_t use_lit(const A& a);
+int32_t use_lit(A& a);
 // def main() -> None:
 void main();
 
@@ -33,13 +33,13 @@ struct A {
     explicit A(int32_t x);
 
     // def tag(self, v: int32 | float64) -> int32:
-    int32_t tag(const ::tpy::Union<double, int32_t>& v) const;
+    int32_t tag(const ::tpy::Union<double, int32_t>& v);
 
     // def helper(self) -> int32:
-    int32_t helper() const;
+    int32_t helper();
 
     // def outer(self) -> int32:
-    int32_t outer() const;
+    int32_t outer();
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -76,7 +76,7 @@ inline A::A(int32_t x)
 //     if isinstance(v, float64):
 //         return self.x
 //     return self.x + v
-inline int32_t A::tag(const ::tpy::Union<double, int32_t>& v) const {
+inline int32_t A::tag(const ::tpy::Union<double, int32_t>& v) {
     if (std::holds_alternative<double>(v)) {
         const auto& __v = std::get<double>(v);
         return this->x;
@@ -87,14 +87,14 @@ inline int32_t A::tag(const ::tpy::Union<double, int32_t>& v) const {
 
 // def helper(self) -> int32:
 //     return self.x + 1
-inline int32_t A::helper() const {
+inline int32_t A::helper() {
     return (::tpy::add_check<int32_t>(this->x, 1));
 }
 
 // def outer(self) -> int32:
 //     # The self receiver renders through the arrow.
 //     return self.helper()
-inline int32_t A::outer() const {
+inline int32_t A::outer() {
     return this->helper();
 }
 

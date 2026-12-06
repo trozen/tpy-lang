@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def mk(r: Rec) -> Own[Rec]:
 //     return Rec(r.n * 10)
-Rec mk(const Rec& r) {
+Rec mk(Rec& r) {
     return Rec((::tpy::mul_check<int32_t>(r.n, 10)));
 }
 
@@ -45,7 +45,7 @@ Rec mk(const Rec& r) {
 //     print("temp_scalar_via_borrow", [v.n for v in vs])
 void main() {
     std::array<Rec, 3> rs = {Rec(2), Rec(1), Rec(3)};
-    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> const Inner& { return r.inner; });
+    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Inner& { return r.inner; });
     std::cout << "free" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;
@@ -53,14 +53,14 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& y = *__beg_0;
+            auto&& y = *__beg_0;
             __result.push_back(y.n);
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     Rec& a = ::tpy::__getitem__(rs, 0);
     Rec& b = ::tpy::__getitem__(rs, 1);
-    std::cout << "free_min" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& r) -> const Inner& { return r.inner; })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free_min" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](Rec& r) -> Inner& { return r.inner; })).n << "\n" << ::tpy::check_signals;
     Team().ranked();
     {
         auto __src_1 = ::tpy::builtin_map<Inner>([](Rec& r) -> Inner& { return r.inner; }, rs);
@@ -79,7 +79,7 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& r = *__beg_3;
+            auto&& r = *__beg_3;
             __result.push_back(r.inner.v);
         }
         std::move(__result);
@@ -96,7 +96,7 @@ void main() {
         }
     }
     std::cout << "map_arg_rooted" << " " << h.inner.v << "\n" << ::tpy::check_signals;
-    std::vector<Rec> zs = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> Inner { return Inner(::tpy::neg_check<int32_t>(r.n)); });
+    std::vector<Rec> zs = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Inner { return Inner(::tpy::neg_check<int32_t>(r.n)); });
     std::cout << "fresh_key" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_6 = zs;
@@ -104,12 +104,12 @@ void main() {
         auto __beg_6 = __obj_6.begin();
         auto __end_6 = __obj_6.end();
         for (; __beg_6 != __end_6; ++__beg_6) {
-            const auto& z = *__beg_6;
+            auto&& z = *__beg_6;
             __result.push_back(z.n);
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::vector<Rec> ws = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> int32_t { return ::tpyapp::main::mk(r).n; });
+    std::vector<Rec> ws = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> int32_t { return ::tpyapp::main::mk(r).n; });
     std::cout << "temp_scalar_field" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_7 = ws;
@@ -117,12 +117,12 @@ void main() {
         auto __beg_7 = __obj_7.begin();
         auto __end_7 = __obj_7.end();
         for (; __beg_7 != __end_7; ++__beg_7) {
-            const auto& w = *__beg_7;
+            auto&& w = *__beg_7;
             __result.push_back(w.n);
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::vector<Rec> vs = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(std::move(rs), [](const Rec& r) -> int32_t { return ::tpy::neg_check<int32_t>(::tpyapp::main::mk(r).get_inner().v); });
+    std::vector<Rec> vs = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(std::move(rs), [](Rec& r) -> int32_t { return ::tpy::neg_check<int32_t>(::tpyapp::main::mk(r).get_inner().v); });
     std::cout << "temp_scalar_via_borrow" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_8 = vs;
@@ -130,7 +130,7 @@ void main() {
         auto __beg_8 = __obj_8.begin();
         auto __end_8 = __obj_8.end();
         for (; __beg_8 != __end_8; ++__beg_8) {
-            const auto& v = *__beg_8;
+            auto&& v = *__beg_8;
             __result.push_back(v.n);
         }
         std::move(__result);

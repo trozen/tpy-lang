@@ -54,7 +54,7 @@ struct Picker {
     Picker() = default;
 
     // def choose(self, d: Dog) -> Dog | Cat:
-    ::tpy::Union<Cat*, Dog*> choose(Dog& d) const;
+    ::tpy::Union<Cat*, Dog*> choose(Dog& d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -74,7 +74,7 @@ inline Cat::Cat(std::string_view n) : name(n) {}
 
 // def choose(self, d: Dog) -> Dog | Cat:
 //     return d
-inline ::tpy::Union<Cat*, Dog*> Picker::choose(Dog& d) const {
+inline ::tpy::Union<Cat*, Dog*> Picker::choose(Dog& d) {
     return &(d);
 }
 void __tpy_init();

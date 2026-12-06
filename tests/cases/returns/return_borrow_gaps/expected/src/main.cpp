@@ -81,7 +81,7 @@ void test_for_call_iterable_warns() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         items.push_back(Point(9, 9));
         break;
     }
@@ -102,7 +102,7 @@ void test_for_call_iterable_readonly_ok() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.x));
     }
     std::cout << total << "\n" << ::tpy::check_signals;

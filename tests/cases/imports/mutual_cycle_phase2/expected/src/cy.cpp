@@ -7,13 +7,13 @@ namespace tpyapp::cy {
 
 // def count(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t count(const std::vector<int32_t>& xs) {
+int32_t count(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
 // def back(xs: list[int32]) -> int32:
 //     return cz.one() + count(xs)
-int32_t back(const std::vector<int32_t>& xs) {
+int32_t back(std::vector<int32_t>& xs) {
     return (::tpy::add_check<int32_t>(::tpyapp::cz::one(), ::tpyapp::cy::count(xs)));
 }
 

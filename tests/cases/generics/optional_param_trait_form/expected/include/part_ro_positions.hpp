@@ -31,7 +31,7 @@ struct RoProbe {
     explicit RoProbe(::tpy::opt_val_or_cptr_t<T> x);
 
     // def probe(self, x: readonly[T] | None) -> bool:
-    bool probe(::tpy::opt_val_or_cptr_t<T> x) const;
+    bool probe(::tpy::opt_val_or_cptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_positions.RoProbe";
 };
 
@@ -52,7 +52,7 @@ struct OptRoProbe {
     explicit OptRoProbe(::tpy::opt_val_or_cptr_t<T> x);
 
     // def probe(self, x: Optional[readonly[T]]) -> bool:
-    bool probe(::tpy::opt_val_or_cptr_t<T> x) const;
+    bool probe(::tpy::opt_val_or_cptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_positions.OptRoProbe";
 };
 
@@ -73,7 +73,7 @@ struct SendRoProbe {
     explicit SendRoProbe(::tpy::opt_val_or_cptr_t<T> x);
 
     // def probe(self, x: Send[readonly[T]] | None) -> bool:
-    bool probe(::tpy::opt_val_or_cptr_t<T> x) const;
+    bool probe(::tpy::opt_val_or_cptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_positions.SendRoProbe";
 };
 
@@ -93,7 +93,7 @@ inline RoProbe<T>::RoProbe(::tpy::opt_val_or_cptr_t<T> x) : has((::tpy::opt_has_
 //     print("ro_method", x)  # tpyc: ok
 //     return x is not None
 template<typename T>
-inline bool RoProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) const {
+inline bool RoProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "ro_method" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
     return (::tpy::opt_has_value(x));
 }
@@ -107,7 +107,7 @@ inline OptRoProbe<T>::OptRoProbe(::tpy::opt_val_or_cptr_t<T> x) : has((::tpy::op
 //     print("opt_ro_method", x)  # tpyc: ok
 //     return x is not None
 template<typename T>
-inline bool OptRoProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) const {
+inline bool OptRoProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "opt_ro_method" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
     return (::tpy::opt_has_value(x));
 }
@@ -121,7 +121,7 @@ inline SendRoProbe<T>::SendRoProbe(::tpy::opt_val_or_cptr_t<T> x) : has((::tpy::
 //     print("send_ro_method", x)  # tpyc: ok
 //     return x is not None
 template<typename T>
-inline bool SendRoProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) const {
+inline bool SendRoProbe<T>::probe(::tpy::opt_val_or_cptr_t<T> x) {
     std::cout << "send_ro_method" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
     return (::tpy::opt_has_value(x));
 }

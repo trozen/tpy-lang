@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     return get_value
 std::function<int32_t()> make_getter() {
     Config cfg = Config(42);
-    auto get_value = [cfg]() -> int32_t {
+    auto get_value = [cfg]() mutable -> int32_t {
         return cfg.value;
     };
     cfg.value = 999;
@@ -37,7 +37,7 @@ std::function<int32_t()> make_getter() {
 //     return size
 std::function<int32_t()> make_sibling_reader() {
     std::vector<int32_t> data = {1, 2};
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     auto grow = [&data]() {
@@ -65,7 +65,7 @@ std::function<int32_t()> make_before_sibling() {
         data.push_back(5);
         std::cout << "before:" << " " << ::tpy::__len__(data) << "\n" << ::tpy::check_signals;
     };
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     grow();
@@ -87,7 +87,7 @@ std::function<int32_t()> make_before_sibling() {
 std::function<int32_t()> make_if_arm_sibling() {
     std::vector<int32_t> data = {6};
     bool flag = true;
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     if (true) {
@@ -116,10 +116,10 @@ std::function<int32_t()> make_lambda_reader() {
     std::vector<int32_t> data = {8};
     data.push_back(9);
     data.push_back(10);
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
-    std::function<int32_t()> read = [data]() -> int32_t { return ::tpy::__len__(data); };
+    std::function<int32_t()> read = [data]() mutable -> int32_t { return ::tpy::__len__(data); };
     std::cout << "lambda:" << " " << read() << "\n" << ::tpy::check_signals;
     return size;
 }
@@ -143,7 +143,7 @@ std::function<int32_t()> make_transitive_sibling() {
         data.push_back(16);
         std::cout << "transitive:" << " " << ::tpy::__len__(data) << "\n" << ::tpy::check_signals;
     };
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     auto caller = [&reader]() {
@@ -173,7 +173,7 @@ std::function<int32_t()> make_transitive_sibling() {
 std::function<int32_t()> make_two_arms_same_name() {
     std::vector<int32_t> data = {17};
     bool flag = false;
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     if (false) {
@@ -203,7 +203,7 @@ std::function<int32_t()> make_named_not_called() {
     std::vector<int32_t> data = {19};
     data.push_back(20);
     std::cout << "named_not_called:" << " " << ::tpy::__len__(data) << "\n" << ::tpy::check_signals;
-    auto size = [data]() -> int32_t {
+    auto size = [data]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     auto never_called = [&data]() -> int32_t {
@@ -225,7 +225,7 @@ std::function<int32_t()> make_named_not_called() {
 std::function<int32_t()> make_lambda_param_shadow() {
     std::vector<int32_t> data = {21};
     data.push_back(22);
-    auto size = [data = std::move(data)]() -> int32_t {
+    auto size = [data = std::move(data)]() mutable -> int32_t {
         return ::tpy::__len__(data);
     };
     std::function<int32_t(int32_t)> step = [](int32_t data) -> int32_t { return (::tpy::add_check<int32_t>(data, 1)); };

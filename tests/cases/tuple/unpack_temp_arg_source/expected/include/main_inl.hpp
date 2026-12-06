@@ -15,14 +15,14 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen::__next__() 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        auto __tup_1 = ::tpyapp::main::f(M());
+        auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
         a = std::move(std::get<0>(__tup_1));
         b = std::move(std::get<1>(__tup_1));
         __state = S_RESUME_0;
         return a;
     }
     case S_RESUME_0: {  // after: yield a
-        auto __tup_2 = ::tpyapp::main::send(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<std::string, std::string>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("hi", 2)))});
+        auto __tup_2 = ::tpyapp::main::send(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("hi", 2)))});
         c = std::move(std::get<0>(__tup_2));
         d = std::move(std::get<1>(__tup_2));
         __state = S_RESUME_1;

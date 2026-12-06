@@ -22,10 +22,10 @@ struct Container {
 
     // def __init__(self, val: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> val);
+    explicit Container(::tpy::param_val_or_ref_t<T> val);
 
     // def get_or_default(self, fallback: T = T()) -> T:
-    ::tpy::val_or_ref_t<T> get_or_default(::tpy::param_val_or_ref_t<T> fallback = T{}) const;
+    ::tpy::val_or_ref_t<T> get_or_default(::tpy::param_val_or_ref_t<T> fallback);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -39,12 +39,12 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
 // def __init__(self, val: T) -> None:
 //     self.val = copy(val)
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def get_or_default(self, fallback: T = T()) -> T:
 //     return fallback
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Container<T>::get_or_default(::tpy::param_val_or_ref_t<T> fallback) const {
+inline ::tpy::val_or_ref_t<T> Container<T>::get_or_default(::tpy::param_val_or_ref_t<T> fallback) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(fallback));
 }
 

@@ -53,11 +53,11 @@ int32_t ro_probe(const ::tpyapp::provider::Probe& p);
 // @dispatch
 // def select(x: Reader, v: int32) -> int32:
 template<Reader T_x>
-int32_t select__Reader__int32(const T_x& x, int32_t v);
+int32_t select__Reader__int32(T_x&& x, int32_t v);
 // @dispatch
 // def select(x: Tagged, v: float) -> int32:
 template<Tagged T_x>
-int32_t select__Tagged__float(const T_x& x, double v);
+int32_t select__Tagged__float(T_x&& x, double v);
 // @dispatch
 // def select_bound[T: Reader](x: T, v: int32) -> int32:
 template<Reader T>
@@ -65,7 +65,7 @@ int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t v);
 // @dispatch
 // def select_bound(x: Tagged, v: float) -> int32:
 template<Tagged T_x>
-int32_t select_bound__Tagged__float(const T_x& x, double v);
+int32_t select_bound__Tagged__float(T_x&& x, double v);
 // @dispatch
 // def tie_pick[U: Tagged](x: U, y: int32 = 0) -> int32:
 template<Tagged U>
@@ -159,10 +159,10 @@ struct Plain {
     explicit Plain(int32_t n);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -255,13 +255,13 @@ inline Plain::Plain(int32_t n) : n(n) {}
 
 // def read(self) -> int32:
 //     return self.n
-inline int32_t Plain::read() const {
+inline int32_t Plain::read() {
     return this->n;
 }
 
 // def tag(self) -> int32:
 //     return self.n
-inline int32_t Plain::tag() const {
+inline int32_t Plain::tag() {
     return this->n;
 }
 
@@ -285,14 +285,14 @@ int32_t apply(__F0&& f, int32_t x) {
 // def select(x: Reader, v: int32) -> int32:
 //     return 1
 template<Reader T_x>
-int32_t select__Reader__int32(const T_x& x, int32_t v) {
+int32_t select__Reader__int32(T_x&& x, int32_t v) {
     return 1;
 }
 // @dispatch
 // def select(x: Tagged, v: float) -> int32:
 //     return 2
 template<Tagged T_x>
-int32_t select__Tagged__float(const T_x& x, double v) {
+int32_t select__Tagged__float(T_x&& x, double v) {
     return 2;
 }
 // # Bound selection: the generic Reader variant takes a declared Gauge.
@@ -307,7 +307,7 @@ int32_t select_bound__T__int32(::tpy::param_val_or_ref_t<T> x, int32_t v) {
 // def select_bound(x: Tagged, v: float) -> int32:
 //     return 2
 template<Tagged T_x>
-int32_t select_bound__Tagged__float(const T_x& x, double v) {
+int32_t select_bound__Tagged__float(T_x&& x, double v) {
     return 2;
 }
 // # Plain does not meet Reader by declaration: only the Tagged variant matches.

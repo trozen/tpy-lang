@@ -53,7 +53,7 @@ void main() {
                 __ctx_3.__exit__({}, nullptr, {});
                 throw;
             }
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << (::tpy::str_concat("propagated RE: ", std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -77,19 +77,19 @@ void main() {
 //         print("BASE: " + str(exc_val))
 //         return False  # propagate
 //     return False
-bool Suppress::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+bool Suppress::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val == nullptr)) {
         return false;
     }
-    if (const ::tpy::FileNotFoundError* __exc_val_ptr = dynamic_cast<const ::tpy::FileNotFoundError*>(exc_val); (__exc_val_ptr != nullptr)) {
+    if (::tpy::FileNotFoundError* __exc_val_ptr = dynamic_cast<::tpy::FileNotFoundError*>(exc_val); (__exc_val_ptr != nullptr)) {
         std::cout << (::tpy::str_concat("FNFE: ", std::string(::tpy::__str__((*__exc_val_ptr))))) << "\n" << ::tpy::check_signals;
         return true;
     }
-    if (const ::tpy::OSError* __exc_val_ptr = dynamic_cast<const ::tpy::OSError*>(exc_val); (__exc_val_ptr != nullptr)) {
+    if (::tpy::OSError* __exc_val_ptr = dynamic_cast<::tpy::OSError*>(exc_val); (__exc_val_ptr != nullptr)) {
         std::cout << (::tpy::str_concat("OS: ", std::string(::tpy::__str__((*__exc_val_ptr))))) << "\n" << ::tpy::check_signals;
         return true;
     }
-    if (::tpy::isinstance_any_of<const ::tpy::BaseException>(exc_val)) {
+    if (::tpy::isinstance_any_of<::tpy::BaseException>(exc_val)) {
         std::cout << (::tpy::str_concat("BASE: ", std::string(::tpy::__str__((*exc_val))))) << "\n" << ::tpy::check_signals;
         return false;
     }

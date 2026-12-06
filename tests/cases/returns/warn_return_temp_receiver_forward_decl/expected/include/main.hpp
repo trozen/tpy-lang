@@ -21,13 +21,13 @@ struct Wrapper {
     Wrapper() = default;
 
     // def build(self, n: int32) -> Own['Point']:
-    Point build(int32_t n) const;
+    Point build(int32_t n);
 
     // def build_copy(self, n: int32) -> Own['Point']:
-    Point build_copy(int32_t n) const;
+    Point build_copy(int32_t n);
 
     // def collect(self, n: int32, xs: list['Point']) -> None:
-    void collect(int32_t n, std::vector<Point>& xs) const;
+    void collect(int32_t n, std::vector<Point>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -59,20 +59,20 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // def build(self, n: int32) -> Own['Point']:
 //     # Own RETURN slot, forward-declared callee.
 //     return Point(n).updated()  # tpyc: warning(/copies Point into owned storage/)
-inline Point Wrapper::build(int32_t n) const {
+inline Point Wrapper::build(int32_t n) {
     return Point(Point(n).updated());
 }
 
 // def build_copy(self, n: int32) -> Own['Point']:
 //     return copy(Point(n).updated())  # tpyc: ok
-inline Point Wrapper::build_copy(int32_t n) const {
+inline Point Wrapper::build_copy(int32_t n) {
     return Point(Point(n).updated());
 }
 
 // def collect(self, n: int32, xs: list['Point']) -> None:
 //     # Element slot, same forward-declared callee.
 //     xs.append(Point(n).updated())  # tpyc: warning(/copies Point into owned storage/)
-inline void Wrapper::collect(int32_t n, std::vector<Point>& xs) const {
+inline void Wrapper::collect(int32_t n, std::vector<Point>& xs) {
     Point __tmp_1 = Point(n).updated();
     xs.push_back(std::move(__tmp_1));
 }

@@ -32,7 +32,7 @@ struct Runner {
     Runner() = default;
 
     template <typename T>
-    __coro_Runner_with_timeout<T> with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout) const;
+    __coro_Runner_with_timeout<T> with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -47,8 +47,8 @@ template <typename T>
 struct __coro_Runner_with_timeout {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Runner& __self;
-    std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro;
+    Runner& __self;
+    std::unique_ptr<::tpystd::coro::Cancellable<T>> coro;
     double timeout;
     std::optional<::tpystd::asyncio::__coro_wait_for<::tpy::unowned_t<T>>> __sub_0;
 
@@ -58,7 +58,7 @@ struct __coro_Runner_with_timeout {
         S_DONE = 2,
     };
 
-    __coro_Runner_with_timeout(const Runner& __self, std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>&& coro_, double timeout_)
+    __coro_Runner_with_timeout(Runner& __self, std::unique_ptr<::tpystd::coro::Cancellable<T>>&& coro_, double timeout_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -100,7 +100,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Runner_with_timeout<T> Runner::with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, double timeout) const {
+inline __coro_Runner_with_timeout<T> Runner::with_timeout(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, double timeout) {
     return __coro_Runner_with_timeout<T>(*this, std::move(coro), timeout);
 }
 

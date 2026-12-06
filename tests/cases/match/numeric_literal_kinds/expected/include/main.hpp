@@ -43,7 +43,7 @@ std::string or_overlap_int(int32_t v, bool flag);
 // def or_overlap_folded(v: int32, flag: bool) -> str:
 std::string or_overlap_folded(int32_t v, bool flag);
 // def gen(vals: list[float]) -> Iterator[str]:
-__gen_gen gen(const std::vector<double>& vals);
+__gen_gen gen(std::vector<double>& vals);
 // def in_with(v: int32) -> str:
 std::string in_with(int32_t v);
 // @error_return(Missing)
@@ -100,7 +100,7 @@ struct Probe {
     explicit Probe(std::string_view tag);
 
     // def describe(self, p: P) -> str:
-    std::string describe(const P& p) const;
+    std::string describe(P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Probe";
 };
 
@@ -118,7 +118,7 @@ struct Scope {
     Scope& __enter__();
 
     // def __exit__(self, exc_type, exc_value, tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_value, std::monostate tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -130,7 +130,7 @@ inline std::ostream& operator<<(std::ostream& os, const Scope& obj) {
 // def gen(vals: list[float]) -> Iterator[str]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<double>& vals;
+    std::vector<double>& vals;
     double v;
     using __for_src_0_t = decltype((vals));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -145,7 +145,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
         S_DONE = 5,
     };
 
-    __gen_gen(const std::vector<double>& vals)
+    __gen_gen(std::vector<double>& vals)
         : __state(S_INITIAL),
           vals(vals) {}
 
@@ -181,7 +181,7 @@ inline Probe::Probe(std::string_view tag) : tag(tag) {}
 //             return self.tag + "-b"
 //         case _:
 //             return self.tag + "-none"
-inline std::string Probe::describe(const P& p) const {
+inline std::string Probe::describe(P& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.f == 1) {
         return (::tpy::str_concat(this->tag, "-f"));
@@ -203,7 +203,7 @@ inline Scope& Scope::__enter__() {
 
 // def __exit__(self, exc_type, exc_value, tb) -> bool:
 //     return False
-inline bool Scope::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_value, std::monostate tb) const {
+inline bool Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_value, std::monostate tb) {
     return false;
 }
 void __tpy_init();

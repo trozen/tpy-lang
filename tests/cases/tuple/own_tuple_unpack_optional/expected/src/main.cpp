@@ -14,7 +14,7 @@ std::tuple<std::optional<P>, int32_t> pair() {
 //     if p is None:
 //         return int32(-1)
 //     return p.x
-int32_t borrow(const P* p) {
+int32_t borrow(P* p) {
     if ((p == nullptr)) {
         return -1;
     }

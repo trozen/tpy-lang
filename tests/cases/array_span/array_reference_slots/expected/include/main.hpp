@@ -33,10 +33,10 @@ struct Grid {
     Grid();
 
     // def same_cells(self, other: Grid) -> bool:
-    bool same_cells(const Grid& other) const;
+    bool same_cells(Grid& other);
 
     // def spare_total(self) -> int32:
-    int32_t spare_total() const;
+    int32_t spare_total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
@@ -55,7 +55,7 @@ inline Grid::Grid()
 
 // def same_cells(self, other: Grid) -> bool:
 //     return self.cells == other.cells      # the Array FIELD read as an operand
-inline bool Grid::same_cells(const Grid& other) const {
+inline bool Grid::same_cells(Grid& other) {
     return (this->cells == other.cells);
 }
 
@@ -65,7 +65,7 @@ inline bool Grid::same_cells(const Grid& other) const {
 //         for x in self.spare:              # for-each over a narrowed Array field
 //             n += x
 //     return n
-inline int32_t Grid::spare_total() const {
+inline int32_t Grid::spare_total() {
     int32_t n = 0;
     if ((this->spare.has_value())) {
         auto& __obj_0 = (*this->spare);

@@ -22,7 +22,7 @@ std::function<std::vector<std::string>()> MOD;
 //     # The slice is a view of `s`; the result slot owns its string.
 //     return lambda: s[0:2]  # tpyc: ok
 std::function<std::string()> later(std::string_view s) {
-    return [s]() -> std::string { return std::string(::tpy::str_slice(s, ::tpy::BasicSlice{0, 2})); };
+    return [s]() mutable -> std::string { return std::string(::tpy::str_slice(s, ::tpy::BasicSlice{0, 2})); };
 }
 
 
@@ -111,8 +111,8 @@ void free() {
 //     ident: Callable[[str], str] = lambda n: n  # tpyc: ok
 //     print("shadow", s, o, n, pick("x", "y"), first("p", "q"), ident("i"))
 void shadowing(std::string_view s, std::string o, std::optional<std::string_view> n, bool c) {
-    std::function<std::string(std::string_view, std::string_view)> pick = [c](std::string_view s, std::string_view t) -> std::string { return std::string(((c) ? (s) : (t))); };
-    std::function<std::string(std::string_view, std::string_view)> first = [c](std::string_view o, std::string_view t) -> std::string { return std::string(((c) ? (o) : (t))); };
+    std::function<std::string(std::string_view, std::string_view)> pick = [c](std::string_view s, std::string_view t) mutable -> std::string { return std::string(((c) ? (s) : (t))); };
+    std::function<std::string(std::string_view, std::string_view)> first = [c](std::string_view o, std::string_view t) mutable -> std::string { return std::string(((c) ? (o) : (t))); };
     std::function<std::string(std::string_view)> ident = [](std::string_view n) -> std::string { return std::string(n); };
     std::cout << "shadow" << " " << s << " " << o << " " << ::tpy::print_optional_val(n) << " " << pick("x", "y") << " " << first("p", "q") << " " << ident("i") << "\n" << ::tpy::check_signals;
 }

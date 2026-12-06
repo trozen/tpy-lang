@@ -12,23 +12,23 @@ namespace tpyapp::main {
 //     n = N({3: 4, 7: 8})
 //     print(n.inner())
 void main() {
-    H h = H(::tpy::ordered_map<int32_t, int32_t>({{1, 2}, {5, 6}}));
+    H h = H(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{1, 2}, {5, 6}})));
     int32_t a = std::get<0>(h.t);
     int32_t b = std::get<1>(h.t);
     std::cout << a << " " << b << "\n" << ::tpy::check_signals;
-    N n = N(::tpy::ordered_map<int32_t, int32_t>({{3, 4}, {7, 8}}));
+    N n = N(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{3, 4}, {7, 8}})));
     std::cout << n.inner() << "\n" << ::tpy::check_signals;
 }
 
 
 // self.t = (sum(k for k in d), 1)
-__genexpr___init___1_frame __genexpr___init___1(const ::tpy::ordered_map<int32_t, int32_t>& __src) {
+__genexpr___init___1_frame __genexpr___init___1(::tpy::ordered_map<int32_t, int32_t>& __src) {
     return __genexpr___init___1_frame(__src);
 }
 
 
 // self.t = (1, (sum(k for k in d), "a"))
-__genexpr___init___2_frame __genexpr___init___2(const ::tpy::ordered_map<int32_t, int32_t>& __src) {
+__genexpr___init___2_frame __genexpr___init___2(::tpy::ordered_map<int32_t, int32_t>& __src) {
     return __genexpr___init___2_frame(__src);
 }
 

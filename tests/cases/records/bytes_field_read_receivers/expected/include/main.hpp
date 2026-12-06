@@ -33,13 +33,13 @@ void zap(Inner& i);
 // def zap_deep(x: Outer) -> None:
 void zap_deep(Outer& x);
 // def peek(x: Outer) -> int32:
-int32_t peek(const Outer& x);
+int32_t peek(Outer& x);
 // def peek_ro(x: readonly[Outer]) -> int32:
 int32_t peek_ro(const Outer& x);
 // def peek_ro_one(i: readonly[Inner]) -> int32:
 int32_t peek_ro_one(const Inner& i);
 // def sec_callee(one: Inner, o: Outer, o2: Outer, o3: Outer) -> None:
-void sec_callee(Inner& one, Outer& o, const Outer& o2, const Outer& o3);
+void sec_callee(Inner& one, Outer& o, Outer& o2, Outer& o3);
 // def sec_one_hop(i: Inner) -> None:
 void sec_one_hop(Inner& i);
 // def zapg() -> None:
@@ -57,15 +57,15 @@ void sec_onehop_alias_rev(Inner& i);
 // def sec_onehop_method(i: Inner) -> None:
 void sec_onehop_method(Inner& i);
 // def sec_hidden_call(h: Hidden) -> None:
-void sec_hidden_call(const Hidden& h);
+void sec_hidden_call(Hidden& h);
 // def sec_readonly_root(o: readonly[Outer]) -> None:
 void sec_readonly_root(const Outer& o);
 // def sec_gen(o: Outer) -> Iterator[int32]:
-__gen_sec_gen sec_gen(const Outer& o);
+__gen_sec_gen sec_gen(Outer& o);
 // def sec_blocks(o: Outer) -> None:
-void sec_blocks(const Outer& o);
+void sec_blocks(Outer& o);
 // def sec_comp(rows: list[Outer]) -> None:
-void sec_comp(const std::vector<Outer>& rows);
+void sec_comp(std::vector<Outer>& rows);
 // def main() -> None:
 void main();
 
@@ -158,7 +158,7 @@ struct Runner {
     explicit Runner(Outer&& o);
 
     // def run(self) -> bytes:
-    ::tpy::Bytes run() const;
+    ::tpy::Bytes run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -174,7 +174,7 @@ struct Snap {
 
     // def __init__(self, o: Outer) -> None:
     Snap() = default;
-    explicit Snap(const Outer& o);
+    explicit Snap(Outer& o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Snap";
 };
 
@@ -195,7 +195,7 @@ struct Gate {
     Gate& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -207,7 +207,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gate& obj) {
 // def sec_gen(o: Outer) -> Iterator[int32]:
 struct __gen_sec_gen : public ::tpy::next_iter_mixin<__gen_sec_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Outer& o;
+    Outer& o;
     ::tpy::Bytes tg;
 
     enum : int32_t {
@@ -216,7 +216,7 @@ struct __gen_sec_gen : public ::tpy::next_iter_mixin<__gen_sec_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_sec_gen(const Outer& o)
+    __gen_sec_gen(Outer& o)
         : __state(S_INITIAL),
           o(o) {}
 
@@ -279,7 +279,7 @@ inline Runner::Runner(Outer&& o) : o(std::move(o)) {}
 //     tg = self.o.inner.tag  # tpyc: ok
 //     print("method", tg, self.o.mid.inner.tag == b"t2")
 //     return self.o.inner.tag  # tpyc: ok
-inline ::tpy::Bytes Runner::run() const {
+inline ::tpy::Bytes Runner::run() {
     ::tpy::Bytes tg = this->o.inner.tag;
     std::cout << "method" << " " << ::tpy::BytesPrinter(tg) << " " << ::tpy::print_bool((this->o.mid.inner.tag == ::tpy::bytes_literal("t2", 2))) << "\n" << ::tpy::check_signals;
     return this->o.inner.tag;
@@ -289,7 +289,7 @@ inline ::tpy::Bytes Runner::run() const {
 //     tg = o.inner.tag  # tpyc: ok
 //     self.n = take(tg)
 //     print("ctor", tg, o.mid.inner.tag)
-inline Snap::Snap(const Outer& o) {
+inline Snap::Snap(Outer& o) {
     ::tpy::Bytes tg = o.inner.tag;
     this->n = ::tpyapp::main::take(tg);
     std::cout << "ctor" << " " << ::tpy::BytesPrinter(tg) << " " << ::tpy::BytesPrinter(o.mid.inner.tag) << "\n" << ::tpy::check_signals;
@@ -307,7 +307,7 @@ inline Gate& Gate::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.hits += 1
-inline void Gate::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void Gate::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->hits = ::tpy::add_check<int32_t>(this->hits, 1);
 }
 void __tpy_init();

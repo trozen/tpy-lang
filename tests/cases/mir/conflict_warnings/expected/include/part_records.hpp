@@ -77,7 +77,7 @@ struct NamedLine {
 
     // def __init__(self, a: Named) -> None:
     NamedLine() = default;
-    explicit NamedLine(const Named& a);
+    explicit NamedLine(Named& a);
     static constexpr std::string_view __tpy_class_name__ = "part_records.NamedLine";
 };
 
@@ -128,7 +128,7 @@ inline Named::Named(int32_t x, std::string_view n)
 
 // def __init__(self, a: Named) -> None:
 //     self.a = a
-inline NamedLine::NamedLine(const Named& a) : a(a) {}
+inline NamedLine::NamedLine(Named& a) : a(a) {}
 
 // def __init__(self) -> None:
 //     self.items = [P(1)]

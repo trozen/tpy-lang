@@ -52,7 +52,7 @@ std::string dsink__int32__int32(int32_t s, int32_t k) {
 
 // def vsink(*xs: str, k: int32 = 5) -> str:
 //     return f"{xs[0]} {xs[1]} {k}"
-std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
+std::string vsink(::tpy::varargs<std::string> xs, int32_t k) {
     return std::format("{} {} {}", ::tpy::__getitem__(xs, 0), ::tpy::__getitem__(xs, 1), k);
 }
 
@@ -459,7 +459,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
             __sub_40.reset();
             __state = S_JOIN_20;
             continue;
-        } catch (const Err& __exc_e1) {
+        } catch (Err& __exc_e1) {
             __sub_40.reset();
             std::cout << "raise-def" << " " << std::string(::tpy::__str__(__exc_e1)) << " " << __exc_e1.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_22;
@@ -477,7 +477,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
             __sub_41.reset();
             __state = S_JOIN_20;
             continue;
-        } catch (const Err& __exc_e1) {
+        } catch (Err& __exc_e1) {
             __sub_41.reset();
             std::cout << "raise-def" << " " << std::string(::tpy::__str__(__exc_e1)) << " " << __exc_e1.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_22;
@@ -495,7 +495,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
             __sub_42.reset();
             __state = S_JOIN_21;
             continue;
-        } catch (const Err& __exc_e2) {
+        } catch (Err& __exc_e2) {
             __sub_42.reset();
             std::cout << "raise-kw" << " " << std::string(::tpy::__str__(__exc_e2)) << " " << __exc_e2.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_24;
@@ -513,7 +513,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
             __sub_43.reset();
             __state = S_JOIN_21;
             continue;
-        } catch (const Err& __exc_e2) {
+        } catch (Err& __exc_e2) {
             __sub_43.reset();
             std::cout << "raise-kw" << " " << std::string(::tpy::__str__(__exc_e2)) << " " << __exc_e2.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_24;
@@ -602,8 +602,8 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
         }
     }
     case S_JOIN_6: {
-        std::array<const std::string, 2> __tmp_1{__await_ternary_6, "z"};
-        r7 = ::tpyapp::main::vsink(::tpy::varargs<const std::string>(__tmp_1), 5);
+        std::array<std::string, 2> __tmp_1{__await_ternary_6, "z"};
+        r7 = ::tpyapp::main::vsink(::tpy::varargs<std::string>(__tmp_1), 5);
         std::cout << "varargs-def" << " " << r7 << "\n" << ::tpy::check_signals;
         if (c) {
             __sub_14.emplace("y");
@@ -616,8 +616,8 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
         }
     }
     case S_JOIN_7: {
-        std::array<const std::string, 2> __tmp_2{__await_ternary_7, "z"};
-        r8 = ::tpyapp::main::vsink(::tpy::varargs<const std::string>(__tmp_2), 7);
+        std::array<std::string, 2> __tmp_2{__await_ternary_7, "z"};
+        r8 = ::tpyapp::main::vsink(::tpy::varargs<std::string>(__tmp_2), 7);
         std::cout << "varargs-kw" << " " << r8 << "\n" << ::tpy::check_signals;
         mm.emplace(M());
         if (c) {
@@ -782,7 +782,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
     case S_JOIN_20: {
         try {
             throw Err(__await_ternary_20);
-        } catch (const Err& __exc_e1) {
+        } catch (Err& __exc_e1) {
             std::cout << "raise-def" << " " << std::string(::tpy::__str__(__exc_e1)) << " " << __exc_e1.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_22;
             continue;
@@ -793,7 +793,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
     case S_JOIN_21: {
         try {
             throw Err(__await_ternary_21, 7);
-        } catch (const Err& __exc_e2) {
+        } catch (Err& __exc_e2) {
             std::cout << "raise-kw" << " " << std::string(::tpy::__str__(__exc_e2)) << " " << __exc_e2.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_24;
             continue;
@@ -812,7 +812,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
                 __state = S_RESUME_41;
                 continue;
             }
-        } catch (const Err& __exc_e1) {
+        } catch (Err& __exc_e1) {
             std::cout << "raise-def" << " " << std::string(::tpy::__str__(__exc_e1)) << " " << __exc_e1.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_22;
             continue;
@@ -836,7 +836,7 @@ std::string vsink(::tpy::varargs<const std::string> xs, int32_t k) {
                 __state = S_RESUME_43;
                 continue;
             }
-        } catch (const Err& __exc_e2) {
+        } catch (Err& __exc_e2) {
             std::cout << "raise-kw" << " " << std::string(::tpy::__str__(__exc_e2)) << " " << __exc_e2.code << "\n" << ::tpy::check_signals;
             __state = S_JOIN_24;
             continue;

@@ -39,7 +39,7 @@ struct Probe {
     Probe() = default;
 
     // def posix(self) -> bool:
-    bool posix() const;
+    bool posix();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Probe";
 };
 
@@ -96,7 +96,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
 // def posix(self) -> bool:
 //     # method
 //     return sys.platform != "win32"  # tpyc: ok
-inline bool Probe::posix() const {
+inline bool Probe::posix() {
     return (::tpy::sys_platform != "win32");
 }
 void __tpy_init();

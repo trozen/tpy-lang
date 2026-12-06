@@ -25,15 +25,15 @@ int32_t literal_mixed(Box& b);
 // def literal_mixed_optional(p: Box | None) -> int32:
 int32_t literal_mixed_optional(Box* p);
 // def const_alias(xs: list[tuple[Box, int32]]) -> int32:
-int32_t const_alias(const std::vector<std::tuple<Box, int32_t>>& xs);
+int32_t const_alias(std::vector<std::tuple<Box, int32_t>>& xs);
 // def readonly_optional_unpack(p: readonly[tuple[Box | None, int32]]) -> int32:
 int32_t readonly_optional_unpack(const std::tuple<const Box*, int32_t>& p);
 // def literal_mixed_ternary(b: Box, flag: bool) -> int32:
 int32_t literal_mixed_ternary(Box& b, bool flag);
 // def shadowed_in_comprehension(b: Box, rows: list[tuple[int32, int32, Box]]) -> int32:
-int32_t shadowed_in_comprehension(Box& b, const std::vector<std::tuple<int32_t, int32_t, Box>>& rows);
+int32_t shadowed_in_comprehension(Box& b, std::vector<std::tuple<int32_t, int32_t, Box>>& rows);
 // def param_alias(pair: tuple[Box, int32]) -> int32:
-int32_t param_alias(const std::tuple<const Box*, int32_t>& pair);
+int32_t param_alias(const std::tuple<Box*, int32_t>& pair);
 // def nested_shadow(rows: list[tuple[Box, int32]], b: Box) -> int32:
 int32_t nested_shadow(std::vector<std::tuple<Box, int32_t>>& rows, Box& b);
 // def call_local(b: Box) -> None:
@@ -96,7 +96,7 @@ struct H {
 
     // def __init__(self, b: Box) -> None:
     H() = default;
-    explicit H(const Box& b);
+    explicit H(Box& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -134,7 +134,7 @@ inline Counter::Counter(int32_t n) : n(n) {}
 
 // def __init__(self, b: Box) -> None:
 //     self.t = (b, 1)  # tpyc: warning(/copies Box into field/)
-inline H::H(const Box& b) : t(std::tuple<Box, int32_t>{Box(b), 1}) {}
+inline H::H(Box& b) : t(std::tuple<Box, int32_t>{Box(b), 1}) {}
 
 // def __init__(self) -> None:
 //     self.total = 0

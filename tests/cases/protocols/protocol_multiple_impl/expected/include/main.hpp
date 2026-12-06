@@ -45,10 +45,10 @@ struct Box {
     std::string __str__() const;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -73,13 +73,13 @@ inline std::string Box::__str__() const {
 
 // def describe(self) -> str:
 //     return "A rectangular box"
-inline std::string Box::describe() const {
+inline std::string Box::describe() {
     return "A rectangular box";
 }
 
 // def size(self) -> int32:
 //     return self.width * self.height
-inline int32_t Box::size() const {
+inline int32_t Box::size() {
     return (::tpy::mul_check<int32_t>(this->width, this->height));
 }
 void __tpy_init();

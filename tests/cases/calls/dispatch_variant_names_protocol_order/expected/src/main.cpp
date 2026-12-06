@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // @dispatch
 // def describe(x: Dog) -> str:
 //     return "dog " + x.name()
-std::string describe__Dog(const Dog& x) {
+std::string describe__Dog(Dog& x) {
     return (::tpy::str_concat("dog ", x.name()));
 }
 

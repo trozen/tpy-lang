@@ -39,7 +39,7 @@ struct Box {
     explicit Box(int32_t value);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -71,7 +71,7 @@ struct Holder {
 
     // def __init__(self, item: U) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<U> item);
+    explicit Holder(::tpy::param_val_or_ref_t<U> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -271,7 +271,7 @@ inline Box::Box(int32_t value) : value(value) {}
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Box::get() const {
+inline int32_t Box::get() {
     return this->value;
 }
 
@@ -322,7 +322,7 @@ inline NamedMid::NamedMid(int32_t n) : TaggedBox((::tpy::add_check<int32_t>(n, 2
 //     # The copy is unobservable here: every caller passes a fresh literal.
 //     self.item = item  # tpyc: warning(/may copy U into field/)
 template<typename U>
-inline Holder<U>::Holder(::tpy::param_val_or_cref_t<U> item) : item(::tpy::param_consume<U>(item)) {}
+inline Holder<U>::Holder(::tpy::param_val_or_ref_t<U> item) : item(::tpy::param_consume<U>(item)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

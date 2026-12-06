@@ -31,7 +31,7 @@ struct Node {
     explicit Node(int32_t v);
 
     // def doubled(self) -> int32:
-    int32_t doubled() const;
+    int32_t doubled();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Node";
 };
 
@@ -62,7 +62,7 @@ inline Node::Node(int32_t v) : val(v) {}
 
 // def doubled(self) -> int32:
 //     return self.val * 2
-inline int32_t Node::doubled() const {
+inline int32_t Node::doubled() {
     return (::tpy::mul_check<int32_t>(this->val, 2));
 }
 

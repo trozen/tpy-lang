@@ -38,18 +38,18 @@ void fresh() {
 //     # (its second pair runs `b.__gt__(u)`,
 //     # BUGS.md#union-left-operand-reflected-compare)
 //     print("operands-chain-union", b < u < b)  # tpyc: ok
-void named(::tpy::Union<const Base*, const Mid*> u) {
+void named(::tpy::Union<Base*, Mid*> u) {
     Acc a = Acc();
     Mid mid = Mid(2);
     std::cout << "operands-mid" << " " << ((a) - (::tpy::Union<const Base*, const Mid*>{&(mid)})) << "\n" << ::tpy::check_signals;
     Leaf leaf = Leaf(3);
     a = (a) + (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(leaf))});
-    a = (a) + (u);
+    a = (a) + (::tpy::union_convert<::tpy::Union<const ::tpyapp::part_operands::Base*, const ::tpyapp::part_operands::Mid*>, ::tpy::uc::pass_all>(u));
     std::cout << "operands-aug" << " " << a.total << "\n" << ::tpy::check_signals;
     Base b = Base(1);
     Leaf leaf2 = Leaf(7);
     std::cout << "operands-chain" << " " << ::tpy::print_bool((((b) < (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(leaf))})) && ((leaf) < (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(leaf2))})))) << "\n" << ::tpy::check_signals;
-    std::cout << "operands-chain-union" << " " << ::tpy::print_bool((((b) < (u)) && ((b) > (u)))) << "\n" << ::tpy::check_signals;
+    std::cout << "operands-chain-union" << " " << ::tpy::print_bool((((b) < (::tpy::union_convert<::tpy::Union<const ::tpyapp::part_operands::Base*, const ::tpyapp::part_operands::Mid*>, ::tpy::uc::pass_all>(u))) && ((b) > (::tpy::union_convert<::tpy::Union<const ::tpyapp::part_operands::Base*, const ::tpyapp::part_operands::Mid*>, ::tpy::uc::pass_all>(u))))) << "\n" << ::tpy::check_signals;
 }
 
 // def reflected_aug() -> None:
@@ -103,7 +103,7 @@ void reflected_aug_subclass() {
 //     reflected_aug_subclass()
 void main() {
     ::tpyapp::part_operands::fresh();
-    ::tpyapp::part_operands::named(::tpy::Union<const Base*, const Mid*>{&(::tpy::as_mut_lvalue(Mid(20)))});
+    ::tpyapp::part_operands::named(::tpy::Union<Base*, Mid*>{&(::tpy::as_mut_lvalue(Mid(20)))});
     ::tpyapp::part_operands::reflected_aug();
     ::tpyapp::part_operands::reflected_aug_ptr();
     ::tpyapp::part_operands::reflected_aug_subclass();

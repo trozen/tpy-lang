@@ -156,7 +156,7 @@ __coro_enter_each enter_each(std::vector<Gate>& gates) {
 
 
 // async def iterate_each(sources: list[Source]) -> int32:
-__coro_iterate_each iterate_each(const std::vector<Source>& sources) {
+__coro_iterate_each iterate_each(std::vector<Source>& sources) {
     return __coro_iterate_each(sources);
 }
 

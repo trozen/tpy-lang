@@ -32,10 +32,10 @@ struct V3 {
     V3& operator=(V3&&) = default;
 
     // def add(self, v: "V3") -> Own["V3"]:
-    V3 add(const V3& v) const;
+    V3 add(V3& v);
 
     // def muls(self, s: float) -> Own["V3"]:
-    V3 muls(double s) const;
+    V3 muls(double s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V3";
 };
 
@@ -51,13 +51,13 @@ inline V3::V3(double x_) : x(x_) {}
 
 // def add(self, v: "V3") -> Own["V3"]:
 //     return V3(self.x + v.x)
-inline V3 V3::add(const V3& v) const {
+inline V3 V3::add(V3& v) {
     return V3(((this->x) + (v.x)));
 }
 
 // def muls(self, s: float) -> Own["V3"]:
 //     return V3(self.x * s)
-inline V3 V3::muls(double s) const {
+inline V3 V3::muls(double s) {
     return V3(((this->x) * (s)));
 }
 void __tpy_init();

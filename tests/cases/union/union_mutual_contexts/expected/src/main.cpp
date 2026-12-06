@@ -12,13 +12,13 @@ namespace tpyapp::main {
 //         return "(" + describe_expr(e.left.get()) + "+" + describe_expr(e.right.get()) + ")"
 //     else:
 //         return "?"
-std::string describe_expr(const Expr& e) {
+std::string describe_expr(Expr& e) {
     if (std::holds_alternative<Lit>(e.value)) {
-        const auto& __e = std::get<Lit>(e.value);
+        auto& __e = std::get<Lit>(e.value);
         return std::string(::tpy::__str__(__e.value));
     } else {
         if (true) {
-            const auto& __e = std::get<BinOp>(e.value);
+            auto& __e = std::get<BinOp>(e.value);
             return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("(", ::tpyapp::main::describe_expr(__e.left.get()))), "+")), ::tpyapp::main::describe_expr(__e.right.get()))), ")"));
         }
     }
@@ -32,15 +32,15 @@ std::string describe_expr(const Expr& e) {
 //         return str(v)
 //     else:
 //         return v
-std::string show_value(const Value& v) {
+std::string show_value(Value& v) {
     if (std::holds_alternative<Neg>(v.value)) {
-        const auto& __v = std::get<Neg>(v.value);
+        auto& __v = std::get<Neg>(v.value);
         return (::tpy::str_concat("-", ::tpyapp::main::show_value(__v.inner.get())));
     } else if (std::holds_alternative<::tpy::BigInt>(v.value)) {
-        const auto& __v = std::get<::tpy::BigInt>(v.value);
+        auto& __v = std::get<::tpy::BigInt>(v.value);
         return std::string(::tpy::__str__(__v));
     } else {
-        const auto& __v = std::get<std::string>(v.value);
+        auto& __v = std::get<std::string>(v.value);
         return __v;
     }
 }
@@ -60,14 +60,14 @@ std::string show_value(const Value& v) {
 //     print(show_value(n))
 //     print(show_value(7))
 void main() {
-    std::cout << ::tpyapp::main::describe_expr(Expr(Lit(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_expr(::tpy::as_mut_lvalue(Expr(Lit(::tpy::BigInt(1))))) << "\n" << ::tpy::check_signals;
     BinOp e = BinOp(::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(2))), ::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(3))));
-    std::cout << ::tpyapp::main::describe_expr(Expr(std::move(e))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_expr(::tpy::as_mut_lvalue(Expr(std::move(e)))) << "\n" << ::tpy::check_signals;
     Tree t = std::vector<Tree>{::tpy::BigInt(1), std::vector<Tree>{::tpy::BigInt(2), ::tpy::BigInt(3)}};
     std::cout << ::tpy::__str__(t) << "\n" << ::tpy::check_signals;
     Neg n = Neg(::tpystd::tplib::box::Box<Value>(42));
-    std::cout << ::tpyapp::main::show_value(Value(std::move(n))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::show_value(Value(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show_value(::tpy::as_mut_lvalue(Value(std::move(n)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show_value(::tpy::as_mut_lvalue(Value(Value(::tpy::BigInt(7))))) << "\n" << ::tpy::check_signals;
 }
 
 // # Mutual + self-referencing recursive unions in the same module,

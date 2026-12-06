@@ -12,7 +12,7 @@ struct Wrapper;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def borrow_through_method(w: Wrapper) -> StrView:
-std::string_view borrow_through_method(const Wrapper& w);
+std::string_view borrow_through_method(Wrapper& w);
 // def main() -> None:
 void main();
 
@@ -26,7 +26,7 @@ struct Wrapper {
     explicit Wrapper(std::string_view s);
 
     // def get_view(self) -> StrView:
-    std::string_view get_view() const;
+    std::string_view get_view();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -42,7 +42,7 @@ inline Wrapper::Wrapper(std::string_view s) : s(s) {}
 
 // def get_view(self) -> StrView:
 //     return self.s
-inline std::string_view Wrapper::get_view() const {
+inline std::string_view Wrapper::get_view() {
     return this->s;
 }
 void __tpy_init();

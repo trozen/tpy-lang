@@ -48,7 +48,7 @@ void main() {
     if ((u.p.has_value())) {
         std::cout << "built" << " " << (*u.p).x << "\n" << ::tpy::check_signals;
     }
-    ::tpyapp::fixtures::Pair pr = ::tpyapp::fixtures::Pair([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const ::tpyapp::fixtures::P*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, ::tpyapp::fixtures::P>{1, ::tpyapp::fixtures::P(1)}));
+    ::tpyapp::fixtures::Pair pr = ::tpyapp::fixtures::Pair([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, ::tpyapp::fixtures::P*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, ::tpyapp::fixtures::P>{1, ::tpyapp::fixtures::P(1)}));
     std::cout << "pair" << " " << std::get<1>(pr.t).x << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Num m = ::tpyapp::fixtures::Num(std::nullopt);
     if ((!m.k.has_value())) {

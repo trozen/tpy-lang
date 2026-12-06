@@ -12,7 +12,7 @@ struct T;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def consume(p: tuple[T | None, T | None]) -> None:
-void consume(const std::tuple<const T*, const T*>& p);
+void consume(const std::tuple<T*, T*>& p);
 // def main() -> None:
 void main();
 

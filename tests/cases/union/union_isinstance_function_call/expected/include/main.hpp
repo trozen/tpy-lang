@@ -13,9 +13,9 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def greet_dog(d: Dog) -> None:
-void greet_dog(const Dog& d);
+void greet_dog(Dog& d);
 // def greet_cat(c: Cat) -> None:
-void greet_cat(const Cat& c);
+void greet_cat(Cat& c);
 // def main() -> None:
 void main();
 

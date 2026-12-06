@@ -12,7 +12,7 @@ void on_init(Module& mod) {
 
 // def on_announce(mod: Module):
 //     print(mod.describe())
-void on_announce(const Module& mod) {
+void on_announce(Module& mod) {
     std::cout << mod.describe() << "\n" << ::tpy::check_signals;
 }
 

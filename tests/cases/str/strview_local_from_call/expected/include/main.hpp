@@ -24,7 +24,7 @@ std::string_view conditional_rebind(std::string_view a, std::string_view b, bool
 // def ternary_params(a: str, b: str, flag: bool) -> StrView:
 std::string_view ternary_params(std::string_view a, std::string_view b, bool flag);
 // def loop_iter(items: list[str], default: str) -> StrView:
-std::string_view loop_iter(const std::vector<std::string>& items, std::string_view default_);
+std::string_view loop_iter(std::vector<std::string>& items, std::string_view default_);
 // def main() -> None:
 void main();
 

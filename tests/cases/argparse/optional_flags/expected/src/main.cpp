@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //     print(args.name)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"--count", "5", "--name", "alice"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--count", "5", "--name", "alice"}));
     std::cout << args.count << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(args.scale) << "\n" << ::tpy::check_signals;
     std::cout << args.name << "\n" << ::tpy::check_signals;
@@ -29,7 +29,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["--count", "5", "--name", "alice"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     ::tpy::BigInt count = ::tpy::BigInt(1);
     double scale = 1.5;
     std::string name = "world";

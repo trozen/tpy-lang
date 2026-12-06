@@ -19,14 +19,14 @@ void setbuf(Buf& b, int32_t k) {
 // # free function: a callee reading a parameter's stored loan
 // def size(t: Tok) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return len(t.s)
-int32_t size(const Tok& t) {
+int32_t size(Tok& t) {
     return ::tpy::__len__(t.s);
 }
 
 // # free function: a view read through a borrowed record parameter; the result lends it
 // def first(t: Tok) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     return t.s
-std::string_view first(const Tok& t) {
+std::string_view first(Tok& t) {
     return t.s;
 }
 
@@ -120,7 +120,7 @@ void sibling_copy(R& p) {
 //     if flag:
 //         b.buf = mk(3)
 //     print("aliased_params", v)
-void aliased_params(const R& a, R& b, bool flag) {
+void aliased_params(R& a, R& b, bool flag) {
     std::string_view v = a.s;
     if (flag) {
         b.buf = ::tpyapp::main::mk(3);
@@ -209,7 +209,7 @@ void callee_replaces(int32_t k, bool flag) {
 //     if flag:
 //         b.buf = mk(2)
 //     return t.s
-std::string_view late_read(const Tok& t, Buf& b, bool flag) {
+std::string_view late_read(Tok& t, Buf& b, bool flag) {
     if (flag) {
         b.buf = ::tpyapp::main::mk(2);
     }
@@ -222,8 +222,8 @@ std::string_view late_read(const Tok& t, Buf& b, bool flag) {
 //     if flag:
 //         b.buf = mk(2)
 //     return u.s
-std::string_view alias_late(const Tok& t, Buf& b, bool flag) {
-    const Tok& u = t;
+std::string_view alias_late(Tok& t, Buf& b, bool flag) {
+    Tok& u = t;
     if (flag) {
         b.buf = ::tpyapp::main::mk(2);
     }
@@ -322,7 +322,7 @@ int32_t in_list(std::string_view name) {
 //     if t is not None:
 //         return t.n
 //     return 0
-int32_t maybe(const Tok* t) {
+int32_t maybe(Tok* t) {
     if ((t != nullptr)) {
         return t->n;
     }
@@ -342,16 +342,16 @@ int32_t paired(Tok& t) {
 // def deferred(name: str, flag: bool) -> int32:  # tpyc: mir(covered)
 //     return size(Tok(name, 1)) if flag else 0
 int32_t deferred(std::string_view name, bool flag) {
-    return ((flag) ? (::tpyapp::main::size(Tok(name, 1))) : (0));
+    return ((flag) ? (::tpyapp::main::size(::tpy::as_mut_lvalue(Tok(name, 1)))) : (0));
 }
 
 // # free function: a select's conditional record storage stores a's loan where it is engaged
 // def selected(owner: Tok, a: str, flag: bool) -> int32:  # tpyc: mir(certified)
 //     saved = owner if flag else Tok(a, 2)
 //     return saved.n
-int32_t selected(const Tok& owner, std::string_view a, bool flag) {
+int32_t selected(Tok& owner, std::string_view a, bool flag) {
     std::optional<Tok> __select_slot_1;
-    const Tok& saved = ((flag) ? (owner) : (__select_slot_1.emplace(Tok(a, 2))));
+    Tok& saved = ((flag) ? (owner) : (__select_slot_1.emplace(Tok(a, 2))));
     return saved.n;
 }
 
@@ -484,7 +484,7 @@ void main() {
     ::tpyapp::main::loop_alias(t, b, 2, false);
     std::cout << "pick_late" << " " << ::tpyapp::main::pick_late(t, ::tpy::as_mut_lvalue(Tok("q", 2)), b, false) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::detached_view(8, false);
-    std::cout << "first" << " " << ::tpyapp::main::first(Tok("zzz", 1)) << "\n" << ::tpy::check_signals;
+    std::cout << "first" << " " << ::tpyapp::main::first(::tpy::as_mut_lvalue(Tok("zzz", 1))) << "\n" << ::tpy::check_signals;
     std::cout << "size" << " " << ::tpyapp::main::size(t) << "\n" << ::tpy::check_signals;
     std::cout << "literal_member" << " " << ::tpyapp::main::literal_member() << "\n" << ::tpy::check_signals;
     std::string_view s = "rt";

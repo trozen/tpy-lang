@@ -12,9 +12,9 @@ struct Acc;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def total(a: Acc, b: Acc) -> int32:
-int32_t total(const Acc& a, const Acc& b);
+int32_t total(Acc& a, Acc& b);
 // def same(a: Acc, b: Acc) -> bool:
-bool same(const Acc& a, const Acc& b);
+bool same(Acc& a, Acc& b);
 // def main() -> None:
 void main();
 

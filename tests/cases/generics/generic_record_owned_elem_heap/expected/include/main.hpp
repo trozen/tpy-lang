@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def heap_sort[T: Comparable](src: list[T]) -> Own[list[T]]:
 template<::tpystd::tpy::Comparable T>
-std::vector<::tpy::storage_t<T>> heap_sort(const std::vector<::tpy::storage_t<T>>& src);
+std::vector<::tpy::storage_t<T>> heap_sort(std::vector<::tpy::storage_t<T>>& src);
 // def main() -> None:
 void main();
 
@@ -31,9 +31,9 @@ struct Entry {
     explicit Entry(::tpy::own_param_t<T> val, const ::tpy::BigInt& idx);
 
     // def __lt__(self, other: "Entry[T]") -> bool:
-    bool __lt__(const Entry<::tpy::class_arg_t<T>>& other) const;
+    bool __lt__(const Entry<T>& other) const;
 
-    friend decltype(auto) operator<(const Entry& lhs, const Entry<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<(const Entry& lhs, const Entry<T>& other) {
         return lhs.__lt__(other);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Entry";
@@ -57,7 +57,7 @@ inline Entry<T>::Entry(::tpy::own_param_t<T> val, const ::tpy::BigInt& idx)
 // def __lt__(self, other: "Entry[T]") -> bool:
 //     return self.val < other.val
 template<::tpystd::tpy::Comparable T>
-inline bool Entry<T>::__lt__(const Entry<::tpy::class_arg_t<T>>& other) const {
+inline bool Entry<T>::__lt__(const Entry<T>& other) const {
     return (this->val < other.val);
 }
 
@@ -74,16 +74,16 @@ inline bool Entry<T>::__lt__(const Entry<::tpy::class_arg_t<T>>& other) const {
 //         out.append(copy(top.val))
 //     return out
 template<::tpystd::tpy::Comparable T>
-std::vector<::tpy::storage_t<T>> heap_sort(const std::vector<::tpy::storage_t<T>>& src) {
-    std::vector<Entry<::tpy::class_arg_t<T>>> heap = std::vector<Entry<::tpy::class_arg_t<T>>>{};
+std::vector<::tpy::storage_t<T>> heap_sort(std::vector<::tpy::storage_t<T>>& src) {
+    std::vector<Entry<T>> heap = std::vector<Entry<T>>{};
     int32_t i = 0;
     while ((i < ::tpy::__len__(src))) {
-        ::tpystd::heapq::heappush<Entry<::tpy::class_arg_t<T>>>(heap, Entry<::tpy::class_arg_t<T>>(::tpy::storage_t<T>(src[static_cast<std::size_t>(i)]), ::tpy::BigInt(i)));
+        ::tpystd::heapq::heappush<Entry<T>>(heap, Entry<T>(::tpy::storage_t<T>(src[static_cast<std::size_t>(i)]), ::tpy::BigInt(i)));
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
     while ((::tpy::__len__(heap) > 0)) {
-        Entry<::tpy::class_arg_t<T>> top = ::tpystd::heapq::heappop<Entry<::tpy::class_arg_t<T>>>(heap);
+        Entry<T> top = ::tpystd::heapq::heappop<Entry<T>>(heap);
         out.push_back(::tpy::storage_t<T>(top.val));
     }
     return out;

@@ -21,7 +21,7 @@ struct Widget {
     explicit Widget(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "widgets.Widget";
 };
 
@@ -37,7 +37,7 @@ inline Widget::Widget(int32_t v) : value(v) {}
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Widget::get() const {
+inline int32_t Widget::get() {
     return this->value;
 }
 void __tpy_init();

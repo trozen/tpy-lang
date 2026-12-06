@@ -38,7 +38,7 @@ struct Reader {
     explicit Reader(std::string_view tag);
 
     // def count(self, n: int32) -> int32:
-    int32_t count(int32_t n) const;
+    int32_t count(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -56,7 +56,7 @@ inline Reader::Reader(std::string_view tag) : tag(tag) {}
 // def count(self, n: int32) -> int32:
 //     r = range(n)
 //     return len(list(r))  # tpyc: ok
-inline int32_t Reader::count(int32_t n) const {
+inline int32_t Reader::count(int32_t n) {
     ::tpy::Range<int32_t> r = ::tpy::Range<int32_t>(n);
     return ::tpy::__len__(::tpy::construct<std::vector<int32_t>>(r));
 }

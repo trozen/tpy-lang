@@ -43,7 +43,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& k = *__beg_0;
+            auto&& k = *__beg_0;
             __result.push_back(std::string(::tpy::__str__(k)));
         }
         std::move(__result);
@@ -55,7 +55,7 @@ void main() {
     sq.scale__int32(3);
     std::cout << "dynamic:" << " " << ::tpyapp::main::total_area(::tpy::as_mut_lvalue(::tpy::RefAdapter<Shape, Sq>{sq})) << "\n" << ::tpy::check_signals;
     Adder a = Adder(10);
-    std::cout << "callable:" << " " << ::tpyapp::main::apply([a](int32_t x) -> int32_t { return a.__call____int32(x); }) << " " << a.__call____int32(1) << " " << a.__call____str("xyz") << "\n" << ::tpy::check_signals;
+    std::cout << "callable:" << " " << ::tpyapp::main::apply([a](int32_t x) mutable -> int32_t { return a.__call____int32(x); }) << " " << a.__call____int32(1) << " " << a.__call____str("xyz") << "\n" << ::tpy::check_signals;
 }
 
 // main()

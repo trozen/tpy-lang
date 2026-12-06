@@ -29,7 +29,7 @@ struct Holder {
     // def __init__(self) -> None:
     Holder();
 
-    __gen_Holder___iter__ __iter__() const;
+    __gen_Holder___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Holder___iter__ : public ::tpy::next_iter_mixin<__gen_Holder___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
+    Holder& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.items));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -55,7 +55,7 @@ struct __gen_Holder___iter__ : public ::tpy::next_iter_mixin<__gen_Holder___iter
         S_DONE = 4,
     };
 
-    __gen_Holder___iter__(const Holder& __self)
+    __gen_Holder___iter__(Holder& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -67,7 +67,7 @@ struct __gen_Holder___iter__ : public ::tpy::next_iter_mixin<__gen_Holder___iter
     }
 };
 
-inline __gen_Holder___iter__ Holder::__iter__() const {
+inline __gen_Holder___iter__ Holder::__iter__() {
     return __gen_Holder___iter__(*this);
 }
 

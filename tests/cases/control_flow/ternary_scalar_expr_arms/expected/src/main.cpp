@@ -38,8 +38,8 @@ int32_t maybe_call(int32_t k, bool c) {
 
 // def tag(u: A | B) -> str:
 //     return "a" if isinstance(u, A) else "b"    # tpyc: ok -- a str result
-std::string tag(::tpy::Union<const A*, const B*> u) {
-    return std::string(((std::holds_alternative<const A*>(u)) ? (std::string_view("a")) : (std::string_view("b"))));
+std::string tag(::tpy::Union<A*, B*> u) {
+    return std::string(((std::holds_alternative<A*>(u)) ? (std::string_view("a")) : (std::string_view("b"))));
 }
 
 // def main() -> None:
@@ -49,7 +49,7 @@ std::string tag(::tpy::Union<const A*, const B*> u) {
 void main() {
     std::cout << ::tpyapp::main::maybe_sum(1, true) << " " << ::tpyapp::main::maybe_sum(1, false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::maybe_call(3, true) << " " << ::tpyapp::main::maybe_call(3, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::tag(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(1)))}) << " " << ::tpyapp::main::tag(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(2)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::tag(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(1)))}) << " " << ::tpyapp::main::tag(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(2)))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

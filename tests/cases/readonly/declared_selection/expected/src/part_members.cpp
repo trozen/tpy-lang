@@ -14,10 +14,10 @@ namespace tpyapp::part_members {
 //     print("members inherited declared", select(SealedSub(), 3))  # tpyc: ok
 void main() {
     Picker p = Picker();
-    std::cout << "members method" << " " << p.pick__Tagged__float(::tpyapp::provider::Gauge(3), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "members method declared" << " " << p.pick__Reader__int32(::tpyapp::provider::Sealed(3), 3) << "\n" << ::tpy::check_signals;
-    std::cout << "members inherited" << " " << ::tpyapp::part_members::select__Tagged__float(Sub(), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "members inherited declared" << " " << ::tpyapp::part_members::select__Reader__int32(SealedSub(), 3) << "\n" << ::tpy::check_signals;
+    std::cout << "members method" << " " << p.pick__Tagged__float(::tpy::as_mut_lvalue(::tpyapp::provider::Gauge(3)), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "members method declared" << " " << p.pick__Reader__int32(::tpy::as_mut_lvalue(::tpyapp::provider::Sealed(3)), 3) << "\n" << ::tpy::check_signals;
+    std::cout << "members inherited" << " " << ::tpyapp::part_members::select__Tagged__float(::tpy::as_mut_lvalue(Sub()), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "members inherited declared" << " " << ::tpyapp::part_members::select__Reader__int32(::tpy::as_mut_lvalue(SealedSub()), 3) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import Reader, Tagged

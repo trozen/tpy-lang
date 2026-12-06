@@ -16,7 +16,7 @@ V make_int();
 // def make_dict() -> Own[V]:
 V make_dict();
 // def kind(v: V) -> str:
-std::string kind(const V& v);
+std::string kind(V& v);
 
 struct V {
     using variant_type = ::tpy::Union<std::monostate, bool, ::tpy::ordered_map<std::string, V>, ::tpy::BigInt, std::vector<V>, std::string>;

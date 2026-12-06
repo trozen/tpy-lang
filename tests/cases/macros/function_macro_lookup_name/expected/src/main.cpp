@@ -46,7 +46,7 @@ namespace tpyapp::main {
 // def check(gate: Gate, lamp: Lamp) -> bool:
 //     armed = "true"
 //     return armed and gate.flag and lamp.lit
-bool check(const Gate& gate, const ::tpyapp::lampmod::Lamp& lamp) {
+bool check(Gate& gate, ::tpyapp::lampmod::Lamp& lamp) {
     bool armed = true;
     return (gate.flag && lamp.lit);
 }
@@ -55,8 +55,8 @@ bool check(const Gate& gate, const ::tpyapp::lampmod::Lamp& lamp) {
 //     print(1 if check(Gate(True), Lamp(True)) else 0)
 //     print(1 if check(Gate(True), Lamp(False)) else 0)
 void main() {
-    std::cout << ((::tpyapp::main::check(Gate(true), ::tpyapp::lampmod::Lamp(true))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
-    std::cout << ((::tpyapp::main::check(Gate(true), ::tpyapp::lampmod::Lamp(false))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpyapp::main::check(::tpy::as_mut_lvalue(Gate(true)), ::tpy::as_mut_lvalue(::tpyapp::lampmod::Lamp(true)))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpyapp::main::check(::tpy::as_mut_lvalue(Gate(true)), ::tpy::as_mut_lvalue(::tpyapp::lampmod::Lamp(false)))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
 }
 
 // # A @function_macro resolves module-visible names (local record, imported

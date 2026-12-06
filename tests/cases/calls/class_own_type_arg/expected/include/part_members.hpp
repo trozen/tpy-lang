@@ -45,18 +45,18 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // def take(self, x: Own[T]) -> Own[T]:
-    ::tpy::own_return_t<T> take(::tpy::own_param_t<T> x) const;
+    ::tpy::own_return_t<T> take(::tpy::own_param_t<T> x);
 
     // @staticmethod
     // def make(v: T) -> Own[Cell[T]]:
-    static Cell<::tpy::class_arg_t<T>> make(::tpy::param_val_or_ref_t<T> v);
+    static Cell<T> make(::tpy::param_val_or_ref_t<T> v);
 
     // @classmethod
     // def build(cls, v: T) -> Own[Cell[T]]:
-    static Cell<::tpy::class_arg_t<T>> build(::tpy::param_val_or_ref_t<T> v);
+    static Cell<T> build(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Cell";
 };
 
@@ -94,9 +94,9 @@ struct Gen {
 
     // def __init__(self, f: Callable[[], T]) -> None:
     Gen() = default;
-    explicit Gen(std::function<::tpy::val_or_ref_t<T>()> f);
+    explicit Gen(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
-    __gen_Gen_gen<T> gen() const;
+    __gen_Gen_gen<T> gen();
     static constexpr std::string_view __tpy_class_name__ = "part_members.Gen";
 };
 
@@ -114,7 +114,7 @@ struct Ro {
 
     // def __init__(self, v: T) -> None:
     Ro() = default;
-    explicit Ro(::tpy::param_val_or_cref_t<T> v);
+    explicit Ro(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Ro";
 };
 
@@ -136,7 +136,7 @@ struct Tagger {
 
     // def tag[U](self, u: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> tag(::tpy::param_val_or_ref_t<U> u) const;
+    ::tpy::val_or_ref_t<U> tag(::tpy::param_val_or_ref_t<U> u);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Tagger";
 };
 
@@ -170,7 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const Strs<T>& obj) {
 template <typename T>
 struct __gen_Gen_gen : public ::tpy::next_iter_mixin<__gen_Gen_gen<T>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
-    const Gen<T>& __self;
+    Gen<T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -179,7 +179,7 @@ struct __gen_Gen_gen : public ::tpy::next_iter_mixin<__gen_Gen_gen<T>, ::tpy::yi
         S_DONE = 3,
     };
 
-    __gen_Gen_gen(const Gen<T>& __self)
+    __gen_Gen_gen(Gen<T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -218,7 +218,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Gen_gen<T>::__
 
 
 template <typename T>
-inline __gen_Gen_gen<T> Gen<T>::gen() const {
+inline __gen_Gen_gen<T> Gen<T>::gen() {
     return __gen_Gen_gen<T>(*this);
 }
 
@@ -226,13 +226,13 @@ inline __gen_Gen_gen<T> Gen<T>::gen() const {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def take(self, x: Own[T]) -> Own[T]:
 //     # `Own[T]` at `T = Own[P]` is `Own[P]`: the value moves through
 //     return x
 template<typename T>
-inline ::tpy::own_return_t<T> Cell<T>::take(::tpy::own_param_t<T> x) const {
+inline ::tpy::own_return_t<T> Cell<T>::take(::tpy::own_param_t<T> x) {
     return x;
 }
 
@@ -240,16 +240,16 @@ inline ::tpy::own_return_t<T> Cell<T>::take(::tpy::own_param_t<T> x) const {
 // def make(v: T) -> Own[Cell[T]]:
 //     return Cell[T](v)
 template<typename T>
-inline Cell<::tpy::class_arg_t<T>> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
-    return Cell<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v));
+inline Cell<T> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
+    return Cell<T>(::tpy::param_pass_last<T>(v));
 }
 
 // @classmethod
 // def build(cls, v: T) -> Own[Cell[T]]:
 //     return Cell[T](v)
 template<typename T>
-inline Cell<::tpy::class_arg_t<T>> Cell<T>::build(::tpy::param_val_or_ref_t<T> v) {
-    return Cell<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v));
+inline Cell<T> Cell<T>::build(::tpy::param_val_or_ref_t<T> v) {
+    return Cell<T>(::tpy::param_pass_last<T>(v));
 }
 
 // def __init__(self) -> None:
@@ -267,12 +267,12 @@ inline void Bag<T>::push(::tpy::own_param_t<T> x) {
 // def __init__(self, f: Callable[[], T]) -> None:
 //     self.f = f
 template<typename T>
-inline Gen<T>::Gen(std::function<::tpy::val_or_ref_t<T>()> f) : f(f) {}
+inline Gen<T>::Gen(const std::function<::tpy::val_or_ref_t<T>()>& f) : f(f) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Ro<T>::Ro(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Ro<T>::Ro(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
@@ -284,7 +284,7 @@ inline Tagger<T>::Tagger(::tpy::own_param_t<T> v) : v(std::move(v)) {}
 //     return u
 template<typename T>
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Tagger<T>::tag(::tpy::param_val_or_ref_t<U> u) const {
+inline ::tpy::val_or_ref_t<U> Tagger<T>::tag(::tpy::param_val_or_ref_t<U> u) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(u));
 }
 

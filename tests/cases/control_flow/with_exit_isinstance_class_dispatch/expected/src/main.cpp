@@ -68,7 +68,7 @@ void main() {
                 __ctx_3.__exit__({}, nullptr, {});
                 throw;
             }
-        } catch (const ::tpy::IndexError& __exc_e) {
+        } catch (::tpy::IndexError& __exc_e) {
             std::cout << (::tpy::str_concat("propagated: ", std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -85,15 +85,15 @@ void main() {
 //         print("suppressed family: " + str(exc_val))
 //         return True
 //     return False
-bool SuppressVE::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+bool SuppressVE::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val == nullptr)) {
         return false;
     }
-    if (const ::tpy::ValueError* __exc_val_ptr = dynamic_cast<const ::tpy::ValueError*>(exc_val); (__exc_val_ptr != nullptr)) {
+    if (::tpy::ValueError* __exc_val_ptr = dynamic_cast<::tpy::ValueError*>(exc_val); (__exc_val_ptr != nullptr)) {
         std::cout << (::tpy::str_concat("suppressed VE: ", std::string(::tpy::__str__((*__exc_val_ptr))))) << "\n" << ::tpy::check_signals;
         return true;
     }
-    if (::tpy::isinstance_any_of<const ::tpy::OSError, const ::tpy::RuntimeError>(exc_val)) {
+    if (::tpy::isinstance_any_of<::tpy::OSError, ::tpy::RuntimeError>(exc_val)) {
         std::cout << (::tpy::str_concat("suppressed family: ", std::string(::tpy::__str__((*exc_val))))) << "\n" << ::tpy::check_signals;
         return true;
     }

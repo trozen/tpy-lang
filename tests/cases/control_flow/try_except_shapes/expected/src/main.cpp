@@ -48,7 +48,7 @@ namespace tpyapp::main {
         } catch (const ::tpy::ValueError&) {
             std::cout << "value" << "\n" << ::tpy::check_signals;
             return ::tpy::BigInt(-1);
-        } catch (const AppError& __exc_e) {
+        } catch (AppError& __exc_e) {
             std::cout << "app" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
             return ::tpy::BigInt(-2);
         } catch (const ::tpy::RuntimeError&) {
@@ -221,7 +221,7 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::raising_finally(::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
-        } catch (const AppError& __exc_e) {
+        } catch (AppError& __exc_e) {
             std::cout << "fin-raise" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }

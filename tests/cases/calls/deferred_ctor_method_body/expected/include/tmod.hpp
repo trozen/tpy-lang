@@ -21,7 +21,7 @@ struct TUser {
     TUser() = default;
 
     // def count(self) -> int32:
-    int32_t count() const;
+    int32_t count();
     static constexpr std::string_view __tpy_class_name__ = "tmod.TUser";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const TUser& obj) {
 //     b = T()  # tpyc: ok
 //     b.put(1)
 //     return len(b.items)
-inline int32_t TUser::count() const {
+inline int32_t TUser::count() {
     ::tpyapp::bags::Bag<int32_t> b = ::tpyapp::bags::Bag<int32_t>();
     b.put(1);
     return ::tpy::__len__(b.items);

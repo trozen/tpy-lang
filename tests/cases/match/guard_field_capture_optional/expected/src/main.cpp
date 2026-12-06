@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             print("big", n)
 //         case Point(x=n):
 //             print("small", n)
-void f(const Point* p) {
+void f(Point* p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1 == nullptr) {
         std::cout << "none" << "\n" << ::tpy::check_signals;

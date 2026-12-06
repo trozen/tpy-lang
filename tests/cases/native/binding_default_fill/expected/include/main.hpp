@@ -82,7 +82,7 @@ struct S {
     S();
 
     // def step(self, x: int32 = 3) -> int32:
-    int32_t step(int32_t x = 3) const;
+    int32_t step(int32_t x = 3);
     static constexpr std::string_view __tpy_class_name__ = "__main__.S";
 };
 
@@ -100,7 +100,7 @@ struct User {
     User();
 
     // def run(self, q: Q) -> None:
-    void run(::nb::Q& q) const;
+    void run(::nb::Q& q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.User";
 };
 
@@ -111,9 +111,9 @@ inline std::ostream& operator<<(std::ostream& os, const User& obj) {
 
 // class GBox2[V](GBox1[V]):
 template<typename V>
-struct GBox2 : GBox1<::tpy::class_arg_t<V>> {
+struct GBox2 : GBox1<V> {
 
-    using GBox1<::tpy::class_arg_t<V>>::GBox1;
+    using GBox1<V>::GBox1;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox2";
 };
 
@@ -180,7 +180,7 @@ inline S::S() {
 
 // def step(self, x: int32 = 3) -> int32:
 //     return x
-inline int32_t S::step(int32_t x) const {
+inline int32_t S::step(int32_t x) {
     return x;
 }
 
@@ -193,7 +193,7 @@ inline User::User() : v(::nb::cppdef(3, 5)) {}
 //     # Position: method body.
 //     q.add(E.A)  # tpyc: ok
 //     print("pos-method", q.last_p(), q.last_n(), cppdef(2))
-inline void User::run(::nb::Q& q) const {
+inline void User::run(::nb::Q& q) {
     q.emplace_back(::nb::E::A, MAXP, 0);
     std::cout << "pos-method" << " " << q.last_p() << " " << q.last_n() << " " << ::nb::cppdef(2, 5) << "\n" << ::tpy::check_signals;
 }

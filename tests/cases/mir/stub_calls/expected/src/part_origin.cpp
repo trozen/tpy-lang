@@ -134,7 +134,7 @@ void same_s_view(H& h, std::string_view a) {
 // def get_dangle(h: H, d: dict[str, str], k: str, fb: str) -> None:
 //     set_v(h, d.get(k, fb))  # tpyc: warning(/the temporary 'd.get\(k, fb\)' lives only until the end of this statement, and 'h.v' may still view it/)
 //     print("get_dangle", h.v)
-void get_dangle(H& h, const ::tpy::ordered_map<std::string, std::string>& d, std::string_view k, std::string_view fb) {
+void get_dangle(H& h, ::tpy::ordered_map<std::string, std::string>& d, std::string_view k, std::string_view fb) {
     ::tpyapp::part_origin::set_v(h, ::tpy::dict_get_default(d, k, fb));
     std::cout << "get_dangle" << " " << h.v << "\n" << ::tpy::check_signals;
 }

@@ -37,7 +37,7 @@ struct Limits {
     Limits() = default;
 
     // def scaled(self, x: int32 = LIMIT) -> int32:  # tpyc: ok
-    int32_t scaled(int32_t x = ::tpyapp::part_class::Limits::LIMIT) const;
+    int32_t scaled(int32_t x = ::tpyapp::part_class::Limits::LIMIT);
     static constexpr std::string_view __tpy_class_name__ = "part_class.Limits";
 };
 
@@ -158,7 +158,7 @@ inline std::ostream& operator<<(std::ostream& os, const Narrow& obj) {
 // # A method default naming a deduced class constant.
 // def scaled(self, x: int32 = LIMIT) -> int32:  # tpyc: ok
 //     return x * 2
-inline int32_t Limits::scaled(int32_t x) const {
+inline int32_t Limits::scaled(int32_t x) {
     return (::tpy::mul_check<int32_t>(x, 2));
 }
 

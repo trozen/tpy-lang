@@ -45,10 +45,10 @@ struct __enum_Shade {
 
 
     // def flip(self) -> Self:
-    Shade flip() const;
+    Shade flip();
 
     // def weight(self) -> int32:
-    int32_t weight() const;
+    int32_t weight();
 
     // @property
     // def heavy(self) -> bool:
@@ -56,7 +56,7 @@ struct __enum_Shade {
 
     // def tag[T](self, x: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> tag(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> tag(::tpy::param_val_or_ref_t<T> x);
 
     // @staticmethod
     // def ident[T](x: T) -> T:
@@ -81,13 +81,13 @@ inline std::ostream& operator<<(std::ostream& os, const __enum_Shade& obj) {
 
 // def flip(self) -> Self:
 //     return Shade.Dark if self == Shade.Light else Shade.Light
-inline Shade __enum_Shade::flip() const {
+inline Shade __enum_Shade::flip() {
     return (((self == Shade::Light)) ? (Shade::Dark) : (Shade::Light));
 }
 
 // def weight(self) -> int32:
 //     return self.value * 10
-inline int32_t __enum_Shade::weight() const {
+inline int32_t __enum_Shade::weight() {
     return (::tpy::mul_check<int32_t>(static_cast<int32_t>(self), 10));
 }
 
@@ -116,7 +116,7 @@ inline Shade __enum_Shade::darkest() {
 // def tag[T](self, x: T) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> __enum_Shade::tag(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> __enum_Shade::tag(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 

@@ -20,7 +20,7 @@ void fill(::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
 void add_one(::tpy::ordered_set<::tpy::BigInt>& s, const ::tpy::BigInt& v);
 // @export
 // def read_only(s: set[int]) -> int:  # tpyc: ok
-::tpy::BigInt read_only(const ::tpy::ordered_set<::tpy::BigInt>& s);
+::tpy::BigInt read_only(::tpy::ordered_set<::tpy::BigInt>& s);
 
 void __tpy_init();
 } // namespace tpyapp::main

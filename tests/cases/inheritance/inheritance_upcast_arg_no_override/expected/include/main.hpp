@@ -13,7 +13,7 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def name_of(a: Animal) -> str:
-std::string name_of(const Animal& a);
+std::string name_of(Animal& a);
 // def main() -> None:
 void main();
 
@@ -27,7 +27,7 @@ struct Animal {
     explicit Animal(std::string_view name);
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -46,7 +46,7 @@ struct Dog : Animal {
     explicit Dog(std::string_view name, std::string_view breed);
 
     // def bark(self) -> str:  # new method, not an override
-    std::string bark() const;
+    std::string bark();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -62,7 +62,7 @@ inline Animal::Animal(std::string_view name) : name(name) {}
 
 // def describe(self) -> str:
 //     return self.name
-inline std::string Animal::describe() const {
+inline std::string Animal::describe() {
     return this->name;
 }
 
@@ -76,7 +76,7 @@ inline Dog::Dog(std::string_view name, std::string_view breed)
 
 // def bark(self) -> str:  # new method, not an override
 //     return "Woof!"
-inline std::string Dog::bark() const {
+inline std::string Dog::bark() {
     return "Woof!";
 }
 void __tpy_init();

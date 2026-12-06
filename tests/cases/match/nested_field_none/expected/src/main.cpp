@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return "empty inner"
 //         case _:
 //             return "full inner"
-std::string describe(const Outer& o) {
+std::string describe(Outer& o) {
     auto& __match_subject_1 = o;
     if (!__match_subject_1.inner.child.has_value()) {
         return "empty inner";
@@ -24,8 +24,8 @@ std::string describe(const Outer& o) {
 //     print(describe(Outer(Inner(None))))
 //     print(describe(Outer(Inner("hi"))))
 void main() {
-    std::cout << ::tpyapp::main::describe(Outer(Inner(std::nullopt))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Outer(Inner("hi"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Outer(::tpy::as_mut_lvalue(Inner(std::nullopt))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Outer(::tpy::as_mut_lvalue(Inner("hi"))))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

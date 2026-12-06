@@ -28,13 +28,13 @@ struct Item {
     explicit Item(std::string_view name, std::string_view desc, std::string_view label);
 
     // def get_name(self) -> str:
-    std::string get_name() const;
+    std::string get_name();
 
     // def get_desc(self) -> StrView:
-    std::string_view get_desc() const;
+    std::string_view get_desc();
 
     // def get_label(self) -> String:
-    ::tpy::String get_label() const;
+    ::tpy::String get_label();
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -59,21 +59,21 @@ inline Item::Item(std::string_view name, std::string_view desc, std::string_view
 // # Warning: -> str copies the field
 // def get_name(self) -> str:
 //     return self.name  # tpyc: warning(/returns a copy of str field/)
-inline std::string Item::get_name() const {
+inline std::string Item::get_name() {
     return this->name;
 }
 
 // # No warning: -> StrView is zero-copy
 // def get_desc(self) -> StrView:
 //     return self.desc
-inline std::string_view Item::get_desc() const {
+inline std::string_view Item::get_desc() {
     return this->desc;
 }
 
 // # No warning: -> String is explicit owned
 // def get_label(self) -> String:
 //     return self.label
-inline ::tpy::String Item::get_label() const {
+inline ::tpy::String Item::get_label() {
     return this->label;
 }
 

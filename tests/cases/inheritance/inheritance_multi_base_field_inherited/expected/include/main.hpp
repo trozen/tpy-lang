@@ -64,7 +64,7 @@ struct Leaf : Middle, Other {
     Leaf();
 
     // def as_pair(self) -> str:
-    std::string as_pair() const;
+    std::string as_pair();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Leaf";
 };
 
@@ -86,7 +86,7 @@ inline Leaf::Leaf()
 
 // def as_pair(self) -> str:
 //     return Other.token + "/" + str(Middle.token)
-inline std::string Leaf::as_pair() const {
+inline std::string Leaf::as_pair() {
     return (::tpy::str_concat((::tpy::str_concat(this->Other::token, "/")), std::string(::tpy::__str__(this->Middle::token))));
 }
 void __tpy_init();

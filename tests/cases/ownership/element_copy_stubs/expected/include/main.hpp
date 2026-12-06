@@ -35,7 +35,7 @@ extern std::vector<A>* GY;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first(xs: list[A]) -> int32:
-int32_t first(const std::vector<A>& xs);
+int32_t first(std::vector<A>& xs);
 // def mk() -> Own[list[A]]:
 std::vector<A> mk();
 // def lists() -> None:
@@ -44,7 +44,7 @@ void lists();
 void dicts();
 // def gc[T](xs: list[T]) -> Own[list[T]]:
 template<typename T>
-std::vector<::tpy::storage_t<T>> gc(const std::vector<::tpy::storage_t<T>>& xs);
+std::vector<::tpy::storage_t<T>> gc(std::vector<::tpy::storage_t<T>>& xs);
 // def generic() -> None:
 void generic();
 // def hooks() -> None:
@@ -166,7 +166,7 @@ inline C C::__copy__() const {
 //     # A generic body copies whatever T is, silently.
 //     return xs.copy()  # tpyc: ok
 template<typename T>
-std::vector<::tpy::storage_t<T>> gc(const std::vector<::tpy::storage_t<T>>& xs) {
+std::vector<::tpy::storage_t<T>> gc(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::list_copy(xs);
 }
 

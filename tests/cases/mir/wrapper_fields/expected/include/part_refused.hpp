@@ -21,7 +21,7 @@ int32_t dict_literal();
 // def local() -> int32:  # tpyc: mir(uncovered /missing or invalid layout fact/)
 int32_t local();
 // def loop_variable(xs: list[tuple[int32, str]]) -> int32:  # tpyc: mir(uncovered /wrapper loop variable needs local payload/)
-int32_t loop_variable(const std::vector<std::tuple<int32_t, std::string>>& xs);
+int32_t loop_variable(std::vector<std::tuple<int32_t, std::string>>& xs);
 // def append(xs: list[tuple[int32, str]]) -> None:  # tpyc: mir(uncovered /stub parameter is not a readonly leaf/)
 void append(std::vector<std::tuple<int32_t, std::string>>& xs);
 // def pop(xs: list[tuple[int32, str]]) -> None:  # tpyc: mir(uncovered /unsupported expression type/)
@@ -29,13 +29,13 @@ void pop(std::vector<std::tuple<int32_t, std::string>>& xs);
 // def sort(xs: list[tuple[int32, int32]]) -> None:  # tpyc: mir(uncovered /stub protocol argument is not a builtin leaf/)
 void sort(std::vector<std::tuple<int32_t, int32_t>>& xs);
 // def tuple_key(d: dict[tuple[int32, int32], int32]) -> int32:  # tpyc: mir(uncovered /unsupported owned-leaf expression type/)
-int32_t tuple_key(const ::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d);
+int32_t tuple_key(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d);
 // def set_member(xs: set[tuple[int32, int32]]) -> bool:  # tpyc: mir(uncovered /unsupported expression/)
-bool set_member(const ::tpy::ordered_set<std::tuple<int32_t, int32_t>>& xs);
+bool set_member(::tpy::ordered_set<std::tuple<int32_t, int32_t>>& xs);
 // def tuple_keys(d: dict[tuple[int32, int32], int32]) -> int32:  # tpyc: mir(uncovered /wrapper loop variable needs local payload/)
-int32_t tuple_keys(const ::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d);
+int32_t tuple_keys(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d);
 // def ro_read(r: RO) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t ro_read(const RO& r);
+int32_t ro_read(RO& r);
 // def ro_elements(xs: list[RO]) -> None:  # tpyc: mir(uncovered /unsupported native container element/)
 void ro_elements(std::vector<RO>& xs);
 // def main() -> None:
@@ -64,7 +64,7 @@ struct Loaned {
 
     // def __init__(self, t: Tok) -> None:  # tpyc: mir(uncovered /record member holds a borrow/)
     Loaned() = default;
-    explicit Loaned(const Tok& t);
+    explicit Loaned(Tok& t);
     static constexpr std::string_view __tpy_class_name__ = "part_refused.Loaned";
 };
 
@@ -114,7 +114,7 @@ inline Tok::Tok(std::string_view s) : s(s) {}
 // # "one mechanism per value kind")
 // def __init__(self, t: Tok) -> None:  # tpyc: mir(uncovered /record member holds a borrow/)
 //     self.pair = (t, 1)  # tpyc: warning(/copies Tok into field \(tuple element 0\)/)
-inline Loaned::Loaned(const Tok& t) : pair(std::tuple<Tok, int32_t>{Tok(t), 1}) {}
+inline Loaned::Loaned(Tok& t) : pair(std::tuple<Tok, int32_t>{Tok(t), 1}) {}
 
 // # a wrapper or container inside a wrapper member
 // def __init__(self) -> None:  # tpyc: mir(uncovered /unsupported record fields/)

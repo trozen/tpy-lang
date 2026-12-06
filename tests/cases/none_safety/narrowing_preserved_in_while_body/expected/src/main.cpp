@@ -59,7 +59,7 @@ int32_t multiple_optionals(std::optional<int32_t> a, std::optional<int32_t> b, i
 //                 total = total + x + y  # tpyc: ok
 //             i = i + 1
 //     return total
-int32_t outer_if_inner_while_narrowing(std::optional<int32_t> x, const std::vector<std::optional<int32_t>>& items) {
+int32_t outer_if_inner_while_narrowing(std::optional<int32_t> x, std::vector<std::optional<int32_t>>& items) {
     int32_t total = 0;
     if ((x.has_value())) {
         int32_t i = 0;
@@ -80,7 +80,7 @@ int32_t outer_if_inner_while_narrowing(std::optional<int32_t> x, const std::vect
 //         for item in items:
 //             total = total + item + x  # tpyc: ok
 //     return total
-int32_t for_loop_variant(std::optional<int32_t> x, const std::vector<int32_t>& items) {
+int32_t for_loop_variant(std::optional<int32_t> x, std::vector<int32_t>& items) {
     int32_t total = 0;
     if ((x.has_value())) {
         auto& __obj_0 = items;

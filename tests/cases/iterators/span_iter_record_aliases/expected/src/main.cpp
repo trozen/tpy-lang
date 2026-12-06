@@ -46,7 +46,7 @@ int32_t total(const ::tpystd::tplib::array_list::ArrayList<A, 4>& al) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        auto&& x = ::tpy::unwrap_ref(*__r_1);
         s = ::tpy::add_check<int32_t>(s, x.n);
     }
     return s;

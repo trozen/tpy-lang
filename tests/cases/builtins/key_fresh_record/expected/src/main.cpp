@@ -12,19 +12,19 @@ std::vector<Rec>* g_cls{};
 
 // def make_key(r: Rec) -> Own[Key]:
 //     return Key(r)
-Key make_key(const Rec& r) {
+Key make_key(Rec& r) {
     return Key(r);
 }
 
 // def helper(r: Rec) -> int32:
 //     return r.n * 2
-int32_t helper(const Rec& r) {
+int32_t helper(Rec& r) {
     return (::tpy::mul_check<int32_t>(r.n, 2));
 }
 
 // def ns(rs: list[Rec]) -> Own[list[int32]]:
 //     return [r.n for r in rs]
-std::vector<int32_t> ns(const std::vector<Rec>& rs) {
+std::vector<int32_t> ns(std::vector<Rec>& rs) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = rs;
@@ -32,7 +32,7 @@ std::vector<int32_t> ns(const std::vector<Rec>& rs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(r.n);
         }
         std::move(__result);
@@ -69,30 +69,30 @@ void free(std::vector<Rec>& rs) {
     Rec& a = ::tpy::__getitem__(rs, 0);
     Rec& b = ::tpy::__getitem__(rs, 1);
     Rec& c = ::tpy::__getitem__(rs, 2);
-    std::cout << "free sorted_lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> Key { return Key(r); }))) << "\n" << ::tpy::check_signals;
-    std::cout << "free sorted_cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }))) << "\n" << ::tpy::check_signals;
-    std::cout << "free sorted_own" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> Key { return ::tpyapp::main::make_key(r); }))) << "\n" << ::tpy::check_signals;
-    std::cout << "free min_lam" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& r) -> Key { return Key(r); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free min_cls" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free max_lam" << " " << ::tpy::assert_lent(::tpy::max_key(a, b, [](const Rec& r) -> Key { return Key(r); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free max_cls" << " " << ::tpy::assert_lent(::tpy::max_key(a, b, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free min3_lam" << " " << ::tpy::assert_lent(::tpy::min3_key(a, b, c, [](const Rec& r) -> Key { return Key(r); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free min3_cls" << " " << ::tpy::assert_lent(::tpy::min3_key(a, b, c, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free max3_own" << " " << ::tpy::assert_lent(::tpy::max3_key(a, b, c, [](const Rec& r) -> Key { return ::tpyapp::main::make_key(r); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free max3_cls" << " " << ::tpy::assert_lent(::tpy::max3_key(a, b, c, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free sorted_id" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> const Rec& { return r; }))) << "\n" << ::tpy::check_signals;
+    std::cout << "free sorted_lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Key { return Key(r); })))) << "\n" << ::tpy::check_signals;
+    std::cout << "free sorted_cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })))) << "\n" << ::tpy::check_signals;
+    std::cout << "free sorted_own" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Key { return ::tpyapp::main::make_key(r); })))) << "\n" << ::tpy::check_signals;
+    std::cout << "free min_lam" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](Rec& r) -> Key { return Key(r); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free min_cls" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free max_lam" << " " << ::tpy::assert_lent(::tpy::max_key(a, b, [](Rec& r) -> Key { return Key(r); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free max_cls" << " " << ::tpy::assert_lent(::tpy::max_key(a, b, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free min3_lam" << " " << ::tpy::assert_lent(::tpy::min3_key(a, b, c, [](Rec& r) -> Key { return Key(r); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free min3_cls" << " " << ::tpy::assert_lent(::tpy::min3_key(a, b, c, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free max3_own" << " " << ::tpy::assert_lent(::tpy::max3_key(a, b, c, [](Rec& r) -> Key { return ::tpyapp::main::make_key(r); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free max3_cls" << " " << ::tpy::assert_lent(::tpy::max3_key(a, b, c, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free sorted_id" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Rec& { return r; })))) << "\n" << ::tpy::check_signals;
     {
-        auto&& __tmp_1 = ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& r) -> const Rec& { return r; }));
+        auto&& __tmp_1 = ::tpy::assert_lent(::tpy::min_key(a, b, [](Rec& r) -> Rec& { return r; }));
         __tmp_1.n = ::tpy::add_check<int32_t>(__tmp_1.n, 10);
     }
     std::cout << "free min_id" << " " << a.n << " " << b.n << "\n" << ::tpy::check_signals;
-    std::cout << "free min_method" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& r) -> int32_t { return r.score(); })).n << "\n" << ::tpy::check_signals;
-    std::cout << "free max_helper" << " " << ::tpy::assert_lent(::tpy::max_key(a, b, [](const Rec& r) -> int32_t { return ::tpyapp::main::helper(r); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free min_method" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](Rec& r) -> int32_t { return r.score(); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "free max_helper" << " " << ::tpy::assert_lent(::tpy::max_key(a, b, [](Rec& r) -> int32_t { return ::tpyapp::main::helper(r); })).n << "\n" << ::tpy::check_signals;
 }
 
 
 // def gen(rs: list[Rec]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<Rec>& rs) {
+__gen_gen gen(std::vector<Rec>& rs) {
     return __gen_gen(rs);
 }
 
@@ -111,9 +111,9 @@ __gen_gen gen(const std::vector<Rec>& rs) {
         __state = S_DONE;  // until a yield sets where to resume
         a = &(::tpy::__getitem__(rs, 0));
         b = &(::tpy::__getitem__(rs, 1));
-        s.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }));
-        t.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> Key { return Key(r); }));
-        m = &(::tpy::assert_lent(::tpy::min_key((*a), (*b), [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })));
+        s.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }));
+        t.emplace(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Key { return Key(r); }));
+        m = &(::tpy::assert_lent(::tpy::min_key((*a), (*b), [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })));
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpy::__getitem__((*s), 0).n, 100)), (::tpy::mul_check<int32_t>(::tpy::__getitem__((*t), 1).n, 10)))), m->n));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -133,7 +133,7 @@ __coro_co co(std::vector<Rec>& rs) {
 //     # comprehension: the key lambda inside the element expression
 //     print("comp lam", [sorted(rs, key=lambda r: Key(r))[0].n for rs in rss])  # tpyc: warning(/copies Rec elements/)
 //     print("comp cls", [sorted(rs, key=Key)[0].n for rs in rss])  # tpyc: warning(/copies Rec elements/)
-void comp(const std::vector<std::vector<Rec>>& rss) {
+void comp(std::vector<std::vector<Rec>>& rss) {
     std::cout << "comp lam" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = rss;
@@ -141,8 +141,8 @@ void comp(const std::vector<std::vector<Rec>>& rss) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& rs = *__beg_0;
-            __result.push_back(::tpy::__getitem__(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& r) -> Key { return Key(r); }), 0).n);
+            auto&& rs = *__beg_0;
+            __result.push_back(::tpy::__getitem__(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& r) -> Key { return Key(r); }), 0).n);
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
@@ -153,8 +153,8 @@ void comp(const std::vector<std::vector<Rec>>& rss) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& rs = *__beg_1;
-            __result.push_back(::tpy::__getitem__(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }), 0).n);
+            auto&& rs = *__beg_1;
+            __result.push_back(::tpy::__getitem__(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }), 0).n);
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
@@ -174,7 +174,7 @@ void main() {
     std::cout << "gen" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         {
-            std::vector<Rec> __tmp_1 = {Rec(1), Rec(3), Rec(2)};
+            std::vector<Rec> __tmp_1 = std::vector<Rec>{Rec(1), Rec(3), Rec(2)};
             auto __obj_0 = ::tpyapp::main::gen(__tmp_1);
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
@@ -187,7 +187,7 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
     std::vector<Rec> __tmp_2 = std::vector<Rec>{Rec(1), Rec(3), Rec(2)};
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::co(__tmp_2))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::comp({{Rec(1), Rec(3)}, {Rec(5), Rec(4)}});
+    ::tpyapp::main::comp(::tpy::as_mut_lvalue(std::vector<std::vector<Rec>>{{Rec(1), Rec(3)}, {Rec(5), Rec(4)}}));
     std::cout << "module lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns((*g_lam))) << "\n" << ::tpy::check_signals;
     std::cout << "module cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns((*g_cls))) << "\n" << ::tpy::check_signals;
 }
@@ -208,9 +208,9 @@ void __tpy_init() {
     ::tpystd::asyncio::__tpy_init();
     static std::vector<Rec> __global_slot_1 = {Rec(1), Rec(3), Rec(2)};
     g_rs = &__global_slot_1;
-    static std::vector<Rec> __global_slot_2 = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>((*g_rs), [](const Rec& r) -> Key { return Key(r); });
+    static std::vector<Rec> __global_slot_2 = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>((*g_rs), [](Rec& r) -> Key { return Key(r); });
     g_lam = &__global_slot_2;
-    static std::vector<Rec> __global_slot_3 = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>((*g_rs), [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); });
+    static std::vector<Rec> __global_slot_3 = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>((*g_rs), [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); });
     g_cls = &__global_slot_3;
     ::tpyapp::main::main();
 }

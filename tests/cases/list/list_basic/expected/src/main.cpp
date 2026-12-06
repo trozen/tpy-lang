@@ -14,7 +14,7 @@ std::vector<int32_t>* chars{};
 //         total += nums[i]
 //         i += 1
 //     return total
-int32_t sum_list(const std::vector<int32_t>& nums) {
+int32_t sum_list(std::vector<int32_t>& nums) {
     int32_t total = 0;
     int32_t i = 0;
     while ((i < ::tpy::__len__(nums))) {

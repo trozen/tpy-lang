@@ -18,10 +18,10 @@ struct __genexpr_small_1_frame;
 
 // def mapped(f: Fn[[int32], int32], xs: list[int32]) -> Iterator[int32]:
 template <typename F_f>
-__gen_mapped<F_f> mapped(F_f&& f, const std::vector<int32_t>& xs);
+__gen_mapped<F_f> mapped(F_f&& f, std::vector<int32_t>& xs);
 // return sum(x * self.total for x in xs)  # tpyc: ok
 template <typename F_self>
-__genexpr_small_1_frame<F_self> __genexpr_small_1(const std::vector<int32_t>& __src, F_self&& self);
+__genexpr_small_1_frame<F_self> __genexpr_small_1(std::vector<int32_t>& __src, F_self&& self);
 
 // class Holder:
 struct Holder {
@@ -33,7 +33,7 @@ struct Holder {
     explicit Holder(int32_t n);
 
     // def small(self, xs: list[int32]) -> int32:
-    int32_t small(const std::vector<int32_t>& xs) const;
+    int32_t small(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "holder.Holder";
 };
 
@@ -47,7 +47,7 @@ template <typename F_f>
 struct __gen_mapped : public ::tpy::next_iter_mixin<__gen_mapped<F_f>, int32_t> {
     ::tpy::frame_state __state;
     F_f f;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -60,7 +60,7 @@ struct __gen_mapped : public ::tpy::next_iter_mixin<__gen_mapped<F_f>, int32_t> 
         S_DONE = 3,
     };
 
-    __gen_mapped(F_f&& f_, const std::vector<int32_t>& xs)
+    __gen_mapped(F_f&& f_, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
           xs(xs) {}
@@ -104,7 +104,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_mapped<F_f>::__next__() {
 
 // def mapped(f: Fn[[int32], int32], xs: list[int32]) -> Iterator[int32]:
 template <typename F_f>
-__gen_mapped<F_f> mapped(F_f&& f, const std::vector<int32_t>& xs) {
+__gen_mapped<F_f> mapped(F_f&& f, std::vector<int32_t>& xs) {
     return __gen_mapped<F_f>(std::forward<F_f>(f), xs);
 }
 
@@ -112,7 +112,7 @@ __gen_mapped<F_f> mapped(F_f&& f, const std::vector<int32_t>& xs) {
 template <typename F_self>
 struct __genexpr_small_1_frame : public ::tpy::next_iter_mixin<__genexpr_small_1_frame<F_self>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_self self;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -126,7 +126,7 @@ struct __genexpr_small_1_frame : public ::tpy::next_iter_mixin<__genexpr_small_1
         S_DONE = 3,
     };
 
-    __genexpr_small_1_frame(const std::vector<int32_t>& __src, F_self&& self_)
+    __genexpr_small_1_frame(std::vector<int32_t>& __src, F_self&& self_)
         : __state(S_INITIAL),
           __src(__src),
           self(std::forward<F_self>(self_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -152,7 +152,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_small_1_frame<F_self>::__
 
 // return sum(x * self.total for x in xs)  # tpyc: ok
 template <typename F_self>
-__genexpr_small_1_frame<F_self> __genexpr_small_1(const std::vector<int32_t>& __src, F_self&& self) {
+__genexpr_small_1_frame<F_self> __genexpr_small_1(std::vector<int32_t>& __src, F_self&& self) {
     return __genexpr_small_1_frame<F_self>(__src, std::forward<F_self>(self));
 }
 
@@ -164,7 +164,7 @@ inline Holder::Holder(int32_t n) : total(n) {}
 // def small(self, xs: list[int32]) -> int32:
 //     # a header-inline method: the importer's .cpp creates this frame.
 //     return sum(x * self.total for x in xs)  # tpyc: ok
-inline int32_t Holder::small(const std::vector<int32_t>& xs) const {
+inline int32_t Holder::small(std::vector<int32_t>& xs) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::holder::__genexpr_small_1(xs, (*this)));
 }
 void __tpy_init();

@@ -30,7 +30,7 @@ struct Sink {
     int32_t write(std::string_view text);
 
     // def flush(self) -> None:
-    void flush() const;
+    void flush();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -45,10 +45,10 @@ struct Closed {
     Closed() = default;
 
     // def write(self, text: str) -> int32:
-    int32_t write(std::string_view text) const;
+    int32_t write(std::string_view text);
 
     // def flush(self) -> None:
-    void flush() const;
+    void flush();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Closed";
 };
 
@@ -63,10 +63,10 @@ struct NoFlush {
     NoFlush() = default;
 
     // def write(self, text: str) -> int32:
-    int32_t write(std::string_view text) const;
+    int32_t write(std::string_view text);
 
     // def flush(self) -> None:
-    void flush() const;
+    void flush();
     static constexpr std::string_view __tpy_class_name__ = "__main__.NoFlush";
 };
 
@@ -90,29 +90,29 @@ inline int32_t Sink::write(std::string_view text) {
 
 // def flush(self) -> None:
 //     pass
-inline void Sink::flush() const {
+inline void Sink::flush() {
 }
 
 // def write(self, text: str) -> int32:
 //     raise ValueError("closed")
-inline int32_t Closed::write(std::string_view text) const {
+inline int32_t Closed::write(std::string_view text) {
     throw ::tpy::ValueError("closed");
 }
 
 // def flush(self) -> None:
 //     pass
-inline void Closed::flush() const {
+inline void Closed::flush() {
 }
 
 // def write(self, text: str) -> int32:
 //     return len(text)
-inline int32_t NoFlush::write(std::string_view text) const {
+inline int32_t NoFlush::write(std::string_view text) {
     return ::tpy::__len__(text);
 }
 
 // def flush(self) -> None:
 //     raise ValueError("no flush")
-inline void NoFlush::flush() const {
+inline void NoFlush::flush() {
     throw ::tpy::ValueError("no flush");
 }
 void __tpy_init();

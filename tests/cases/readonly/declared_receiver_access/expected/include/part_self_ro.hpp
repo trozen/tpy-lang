@@ -45,12 +45,12 @@ void local(const Src& s, std::vector<int32_t>& out);
 // def imported(m: readonly[Meter], out: list[int32]) -> None:
 void imported(const ::tpyapp::provider::Meter& m, std::vector<int32_t>& out);
 // def stubs(s: readonly[Src], out: list[int32]) -> int32:
-int32_t stubs(const Src& s, const std::vector<int32_t>& out);
+int32_t stubs(const Src& s, std::vector<int32_t>& out);
 // def total(prefix: Sized, *xs: Point) -> int32:
 template<::tpystd::typing::Sized T_prefix>
-int32_t total(const T_prefix& prefix, ::tpy::varargs<const Point> xs);
+int32_t total(T_prefix&& prefix, ::tpy::varargs<Point> xs);
 // def dyn_total(m: Measure, *xs: Point) -> int32:
-int32_t dyn_total(const Measure& m, ::tpy::varargs<const Point> xs);
+int32_t dyn_total(Measure& m, ::tpy::varargs<Point> xs);
 // def fill_ro(b: readonly[Bag], out: list[int32]) -> None:
 void fill_ro(const Bag& b, std::vector<int32_t>& out);
 // def step_ro(b: readonly[Box]) -> int32:
@@ -72,13 +72,13 @@ struct Src {
 
     // @overload
     // def put(self: readonly[Self], out: list[int32]) -> int32: ...
-    int32_t put__list_int32(const std::vector<int32_t>& out) const;
-    int32_t put(const std::vector<int32_t>& out) const;
+    int32_t put__list_int32(std::vector<int32_t>& out) const;
+    int32_t put(std::vector<int32_t>& out) const;
 
     // @overload
     // def put(self: readonly[Self], out: list[str]) -> int32: ...
-    int32_t put__list_str(const std::vector<std::string>& out) const;
-    int32_t put(const std::vector<std::string>& out) const;
+    int32_t put__list_str(std::vector<std::string>& out) const;
+    int32_t put(std::vector<std::string>& out) const;
 
     // @pure
     // def peek(self: readonly[Self], xs: list[int32]) -> int32:
@@ -135,7 +135,7 @@ struct Adder {
 
     // def total(self, prefix: Sized, *xs: Point) -> int32:
     template<::tpystd::typing::Sized T_prefix>
-    int32_t total(const T_prefix& prefix, ::tpy::varargs<const Point> xs) const;
+    int32_t total(T_prefix&& prefix, ::tpy::varargs<Point> xs);
     static constexpr std::string_view __tpy_class_name__ = "part_self_ro.Adder";
 };
 
@@ -224,21 +224,21 @@ inline void Src::fill(std::vector<int32_t>& out) const {
 // # Each stub declares its variant's receiver.
 // @overload
 // def put(self: readonly[Self], out: list[int32]) -> int32: ...
-inline int32_t Src::put__list_int32(const std::vector<int32_t>& out) const {
+inline int32_t Src::put__list_int32(std::vector<int32_t>& out) const {
     return ::tpy::__len__(out);
 }
 
-inline int32_t Src::put(const std::vector<int32_t>& out) const {
+inline int32_t Src::put(std::vector<int32_t>& out) const {
     return this->put__list_int32(out);
 }
 
 // @overload
 // def put(self: readonly[Self], out: list[str]) -> int32: ...
-inline int32_t Src::put__list_str(const std::vector<std::string>& out) const {
+inline int32_t Src::put__list_str(std::vector<std::string>& out) const {
     return ::tpy::__len__(out);
 }
 
-inline int32_t Src::put(const std::vector<std::string>& out) const {
+inline int32_t Src::put(std::vector<std::string>& out) const {
     return this->put__list_str(out);
 }
 
@@ -315,7 +315,7 @@ inline int32_t Box::step(std::string_view x) {
 // def total(self, prefix: Sized, *xs: Point) -> int32:
 //     return int32(len(prefix)) + xs[0].n  # tpyc: ok
 template<::tpystd::typing::Sized T_prefix>
-inline int32_t Adder::total(const T_prefix& prefix, ::tpy::varargs<const Point> xs) const {
+inline int32_t Adder::total(T_prefix&& prefix, ::tpy::varargs<Point> xs) {
     return (::tpy::add_check<int32_t>(::tpy::__len__(prefix), ::tpy::__getitem__(xs, 0).n));
 }
 
@@ -323,7 +323,7 @@ inline int32_t Adder::total(const T_prefix& prefix, ::tpy::varargs<const Point> 
 // def total(prefix: Sized, *xs: Point) -> int32:
 //     return int32(len(prefix)) + xs[0].n  # tpyc: ok
 template<::tpystd::typing::Sized T_prefix>
-int32_t total(const T_prefix& prefix, ::tpy::varargs<const Point> xs) {
+int32_t total(T_prefix&& prefix, ::tpy::varargs<Point> xs) {
     return (::tpy::add_check<int32_t>(::tpy::__len__(prefix), ::tpy::__getitem__(xs, 0).n));
 }
 

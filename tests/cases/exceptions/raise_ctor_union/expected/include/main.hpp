@@ -55,7 +55,7 @@ struct UErr : ::tpy::Exception {
 
     // def __init__(self, p: A | B) -> None:
     UErr() = default;
-    explicit UErr(::tpy::Union<const A*, const B*> p);
+    explicit UErr(::tpy::Union<A*, B*> p);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<UErr>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -80,7 +80,7 @@ inline B::B(const ::tpy::BigInt& y) : y(y) {}
 // def __init__(self, p: A | B) -> None:
 //     super().__init__("u")
 //     self.payload = p
-inline UErr::UErr(::tpy::Union<const A*, const B*> p)
+inline UErr::UErr(::tpy::Union<A*, B*> p)
     : ::tpy::Exception("u"),
       payload(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p)) {}
 void __tpy_init();

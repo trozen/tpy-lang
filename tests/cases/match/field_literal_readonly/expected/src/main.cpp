@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             return "bye:" + v
 //         case _:
 //             return "other"
-std::string describe(const R& r) {
+std::string describe(R& r) {
     auto& __match_subject_1 = r;
     if (__match_subject_1.s == "hi") {
         return "hi";
@@ -31,9 +31,9 @@ std::string describe(const R& r) {
 //     print(describe(R("bye")))
 //     print(describe(R("yo")))
 void main() {
-    std::cout << ::tpyapp::main::describe(R("hi")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(R("bye")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(R("yo")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(R("hi"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(R("bye"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(R("yo"))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

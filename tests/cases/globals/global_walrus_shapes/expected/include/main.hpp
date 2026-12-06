@@ -30,7 +30,7 @@ struct Widget {
     Widget() = default;
 
     // def retitle(self, t: str) -> int:
-    ::tpy::BigInt retitle(std::string_view t) const;
+    ::tpy::BigInt retitle(std::string_view t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Widget";
 };
 
@@ -44,7 +44,7 @@ inline std::ostream& operator<<(std::ostream& os, const Widget& obj) {
 //     # A method writes the global through the same route a free function does.
 //     global title
 //     return len(title := t)
-inline ::tpy::BigInt Widget::retitle(std::string_view t) const {
+inline ::tpy::BigInt Widget::retitle(std::string_view t) {
     return ::tpy::BigInt(::tpy::__len__((title = t)));
 }
 void __tpy_init();

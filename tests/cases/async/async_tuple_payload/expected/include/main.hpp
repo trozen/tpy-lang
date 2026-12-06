@@ -55,7 +55,7 @@ __coro_mk_fn mk_fn(std::function<int32_t(int32_t)> c);
 // def dbl(x: int32) -> int32:
 int32_t dbl(int32_t x);
 // async def own_pair(b: Box) -> tuple[int32, Own[Box]]:
-__coro_own_pair own_pair(const Box& b);
+__coro_own_pair own_pair(Box& b);
 // async def fin_inline(b: Box) -> tuple[int32, Box]:
 __coro_fin_inline fin_inline(Box& b);
 // async def fin_suspend[T](x: T) -> tuple[T, int32]:
@@ -114,7 +114,7 @@ struct Holder {
     __coro_Holder_get get();
 
     template <typename T>
-    __coro_Holder_wrap<T> wrap(::tpy::param_val_or_ref_t<T> x) const;
+    __coro_Holder_wrap<T> wrap(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -153,7 +153,7 @@ struct Ctx {
 
     __coro_Ctx___aenter__ __aenter__();
 
-    __coro_Ctx___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Ctx___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -197,7 +197,7 @@ template <typename T>
 struct __coro_Holder_wrap {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& __self;
+    Holder& __self;
     ::tpy::val_or_ref_t<T> x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -207,7 +207,7 @@ struct __coro_Holder_wrap {
         S_DONE = 2,
     };
 
-    __coro_Holder_wrap(const Holder& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __coro_Holder_wrap(Holder& __self, ::tpy::param_val_or_ref_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -250,7 +250,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Holder_wrap<T> Holder::wrap(::tpy::param_val_or_ref_t<T> x) const {
+inline __coro_Holder_wrap<T> Holder::wrap(::tpy::param_val_or_ref_t<T> x) {
     return __coro_Holder_wrap<T>(*this, ::tpy::param_pass_last<T>(x));
 }
 
@@ -318,7 +318,7 @@ inline __coro_Ctx___aenter__ Ctx::__aenter__() {
 struct __coro_Ctx___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Ctx& __self;
+    Ctx& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -328,7 +328,7 @@ struct __coro_Ctx___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_Ctx___aexit__(const Ctx& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Ctx___aexit__(Ctx& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -344,7 +344,7 @@ struct __coro_Ctx___aexit__ {
     }
 };
 
-inline __coro_Ctx___aexit__ Ctx::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Ctx___aexit__ Ctx::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Ctx___aexit__(*this, et, ev, tb);
 }
 
@@ -464,7 +464,7 @@ struct __coro_mk_fn {
 struct __coro_own_pair {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Box& b;
+    Box& b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -473,7 +473,7 @@ struct __coro_own_pair {
         S_DONE = 2,
     };
 
-    __coro_own_pair(const Box& b)
+    __coro_own_pair(Box& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b) {}

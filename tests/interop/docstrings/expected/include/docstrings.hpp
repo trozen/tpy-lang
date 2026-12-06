@@ -92,7 +92,7 @@ struct Counter {
 
     void incr(int64_t by);
 
-    int64_t undocumented_method() const;
+    int64_t undocumented_method();
 
     int64_t doubled() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
@@ -109,7 +109,7 @@ struct Base {
     Base() = default;
     explicit Base(int64_t n);
 
-    int64_t described() const;
+    int64_t described();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -137,7 +137,7 @@ inline void Counter::incr(int64_t by) {
     this->value = ::tpy::add_check<int64_t>(this->value, by);
 }
 
-inline int64_t Counter::undocumented_method() const {
+inline int64_t Counter::undocumented_method() {
     return this->value;
 }
 
@@ -147,7 +147,7 @@ inline int64_t Counter::doubled() const {
 
 inline Base::Base(int64_t n) : n(n) {}
 
-inline int64_t Base::described() const {
+inline int64_t Base::described() {
     return this->n;
 }
 void __tpy_init();

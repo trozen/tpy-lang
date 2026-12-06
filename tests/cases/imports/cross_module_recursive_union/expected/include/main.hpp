@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 using ::tpyapp::pkg_v::V;
 
 // def is_null(v: V) -> bool:
-bool is_null(const ::tpyapp::pkg_v::V& v);
+bool is_null(::tpyapp::pkg_v::V& v);
 // def wrap(v: V) -> V:
 ::tpyapp::pkg_v::V& wrap(::tpyapp::pkg_v::V& v);
 // def main() -> None:

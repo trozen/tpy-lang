@@ -159,10 +159,10 @@ struct Guard {
     explicit Guard(int32_t tag);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -195,7 +195,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -260,13 +260,13 @@ inline Guard::Guard(int32_t tag) : tag(tag) {}
 
 // def __enter__(self) -> int32:
 //     return self.tag
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return this->tag;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -295,7 +295,7 @@ inline Holder::Holder() {
 //     s = {3}  # tpyc: type(set[int64])
 //     s.add(wide())  # tpyc: ok
 //     print("method:", d, sorted(s))
-inline void Holder::run() const {
+inline void Holder::run() {
     ::tpy::ordered_map<std::string, int64_t> d = ::tpy::ordered_map<std::string, int64_t>({{"a", 1}});
     ::tpy::__setitem__(d, "b", ::tpyapp::main::wide());
     ::tpy::ordered_set<int64_t> s = ::tpy::ordered_set<int64_t>({3});

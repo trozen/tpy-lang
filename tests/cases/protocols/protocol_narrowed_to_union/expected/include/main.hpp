@@ -16,7 +16,7 @@ int32_t total(T_items&& items);
 // def maybe_total(items: Spannable[int32] | Iterable[int32] | None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, int32_t> || ::tpystd::tpy::Spannable<T_items, int32_t>)
-int32_t maybe_total(const T_items* items);
+int32_t maybe_total(T_items* items);
 // def main() -> None:
 void main();
 
@@ -65,7 +65,7 @@ int32_t total(T_items&& items) {
 //     return -1
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, int32_t> || ::tpystd::tpy::Spannable<T_items, int32_t>)
-int32_t maybe_total(const T_items* items) {
+int32_t maybe_total(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         return ::tpyapp::main::total((*items));
     }

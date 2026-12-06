@@ -15,13 +15,13 @@ inline constexpr std::string_view __name__ = "part_value_chains";
 // def make() -> Own[list[int32]]:
 std::vector<int32_t> make();
 // def owned_chain(a: list[int32], b: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> owned_chain(const std::vector<int32_t>& a, const std::vector<int32_t>& b);
+std::vector<int32_t> owned_chain(std::vector<int32_t>& a, std::vector<int32_t>& b);
 // def literal_last(xs: list[int32], ys: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> literal_last(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+std::vector<int32_t> literal_last(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def literal_first(xs: list[int32], ys: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> literal_first(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+std::vector<int32_t> literal_first(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def record_chain(a: C, b: C) -> Own[C]:
-C record_chain(const C& a, const C& b);
+C record_chain(C& a, C& b);
 // def main() -> None:
 void main();
 
@@ -55,7 +55,7 @@ struct Holder {
     Holder();
 
     // def set_it(self, a: list[int32], b: list[int32]) -> None:
-    void set_it(const std::vector<int32_t>& a, const std::vector<int32_t>& b);
+    void set_it(std::vector<int32_t>& a, std::vector<int32_t>& b);
     static constexpr std::string_view __tpy_class_name__ = "part_value_chains.Holder";
 };
 
@@ -86,7 +86,7 @@ inline Holder::Holder() : xs(std::vector<int32_t>{}) {}
 //     # a chain stored into a field, which copies a selected caller's list
 //     # (the warning)
 //     self.xs = a or b or [9]  # tpyc: warning(/copies list\[int32\] into field/)
-inline void Holder::set_it(const std::vector<int32_t>& a, const std::vector<int32_t>& b) {
+inline void Holder::set_it(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
     this->xs = (::tpy::truthy(__tmp_1) ? __tmp_1 : std::vector<int32_t>{9});
 }

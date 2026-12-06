@@ -54,11 +54,11 @@ struct SpB;
 inline constexpr std::string_view __name__ = "part_dispatch";
 
 // def animal_name(a: Animal) -> str:
-std::string animal_name(const Animal& a);
+std::string animal_name(Animal& a);
 // def pet_name(p: Pet) -> str:
-std::string pet_name(const Pet& p);
+std::string pet_name(Pet& p);
 // def dict_size(m: dict[str, int32]) -> int32:
-int32_t dict_size(const ::tpy::ordered_map<std::string, int32_t>& m);
+int32_t dict_size(::tpy::ordered_map<std::string, int32_t>& m);
 // def dispatch() -> None:
 void dispatch();
 // def dispatch_sites() -> None:
@@ -80,7 +80,7 @@ struct Animal {
     explicit Animal(std::string_view name);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Animal";
 };
 
@@ -143,10 +143,10 @@ struct Shelter {
 
     // def __init__(self, a: Animal) -> None:
     Shelter() = default;
-    explicit Shelter(const Animal& a);
+    explicit Shelter(Animal& a);
 
     // def admit(self, a: Animal) -> str:
-    std::string admit(const Animal& a) const;
+    std::string admit(Animal& a);
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Shelter";
 };
 
@@ -178,7 +178,7 @@ struct Dog : Animal {
     explicit Dog(std::string_view name);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Dog";
 };
 
@@ -195,7 +195,7 @@ struct Quiet : Animal {
     explicit Quiet(std::string_view name);
 
     // def nap(self) -> str:
-    std::string nap() const;
+    std::string nap();
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch.Quiet";
 };
 
@@ -278,7 +278,7 @@ inline Animal::Animal(std::string_view name) : name(name) {}
 
 // def speak(self) -> str:
 //     return "..."
-inline std::string Animal::speak() const {
+inline std::string Animal::speak() {
     return "...";
 }
 
@@ -309,11 +309,11 @@ inline int32_t Counter::operator[](std::string_view k) const {
 
 // def __init__(self, a: Animal) -> None:
 //     self.name = a.name
-inline Shelter::Shelter(const Animal& a) : name(a.name) {}
+inline Shelter::Shelter(Animal& a) : name(a.name) {}
 
 // def admit(self, a: Animal) -> str:
 //     return a.name
-inline std::string Shelter::admit(const Animal& a) const {
+inline std::string Shelter::admit(Animal& a) {
     return a.name;
 }
 
@@ -329,7 +329,7 @@ inline Dog::Dog(std::string_view name) : Animal(name) {}
 
 // def speak(self) -> str:
 //     return "woof"
-inline std::string Dog::speak() const {
+inline std::string Dog::speak() {
     return "woof";
 }
 
@@ -339,7 +339,7 @@ inline Quiet::Quiet(std::string_view name) : Animal(name) {}
 
 // def nap(self) -> str:
 //     return "zz"
-inline std::string Quiet::nap() const {
+inline std::string Quiet::nap() {
     return "zz";
 }
 

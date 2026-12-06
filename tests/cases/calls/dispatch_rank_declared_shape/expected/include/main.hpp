@@ -87,7 +87,7 @@ std::string mx__list_int32__int32(std::vector<int32_t>& x, int32_t y);
 // @dispatch
 // def mx[T](x: list[T], y: T) -> str:
 template<typename T>
-std::string mx__list_T__T(const std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y);
+std::string mx__list_T__T(std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y);
 // @dispatch
 // def gr(x: Named) -> str:
 template<Named T_x>
@@ -153,7 +153,7 @@ int32_t apply__list_Rec__Callable_Rec_int32(std::vector<Rec>& xs, const std::fun
 // @dispatch
 // def apply[T](xs: list[Rec], f: Callable[[Rec], T]) -> int32:
 template<typename T>
-int32_t apply__list_Rec__Callable_Rec_T(const std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f);
+int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f);
 // def proto_vs_t() -> None:
 void proto_vs_t();
 // def base_vs_t() -> None:
@@ -223,33 +223,33 @@ template<Named T_x>
 std::string cbf__Named__float32(T_x&& x, float y);
 // @dispatch
 // def cpp(x: Animal, p: Ptr[Animal]) -> str:
-std::string cpp__Animal__Ptr_Animal(const Animal& x, Animal* p);
+std::string cpp__Animal__Ptr_Animal(Animal& x, Animal* p);
 // @dispatch
 // def cpp(x: Named, p: Ptr[Animal]) -> str:
 template<Named T_x>
-std::string cpp__Named__Ptr_Animal(const T_x& x, Animal* p);
+std::string cpp__Named__Ptr_Animal(T_x&& x, Animal* p);
 // def cb_via(d: Dog, n: int8) -> str:
 std::string cb_via(Dog& d, int8_t n);
 // @dispatch
 // def cew(xs: Iterable[int32], n: int64) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string cew__Iterable_int32__int64(const T_xs& xs, int64_t n);
+std::string cew__Iterable_int32__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def cew(xs: Iterable[int64], n: int64) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string cew__Iterable_int64__int64(const T_xs& xs, int64_t n);
+std::string cew__Iterable_int64__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def ceg[T: AnyFixedInt](xs: Iterable[T], n: int64) -> str:
 template<::tpy::AnyFixedInt T, ::tpystd::typing::Iterable<T> T_xs>
-std::string ceg__Iterable_T__int64(const T_xs& xs, int64_t n);
+std::string ceg__Iterable_T__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def ceg(xs: Iterable[int32], n: int64) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string ceg__Iterable_int32__int64(const T_xs& xs, int64_t n);
+std::string ceg__Iterable_int32__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def cgt[T](x: Iterable[T], n: int64) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string cgt__Iterable_T__int64(const T_x& x, int64_t n);
+std::string cgt__Iterable_T__int64(T_x&& x, int64_t n);
 // @dispatch
 // def cgt[T](x: T, n: int64) -> str:
 template<typename T>
@@ -296,7 +296,7 @@ std::string csg__list_T__int64(std::vector<::tpy::storage_t<T>>& x, int64_t n);
 // @dispatch
 // def csg[T](x: Iterable[T], n: int64) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string csg__Iterable_T__int64(const T_x& x, int64_t n);
+std::string csg__Iterable_T__int64(T_x&& x, int64_t n);
 // @dispatch
 // def cst[T](x: list[T], n: int64) -> str:
 template<typename T>
@@ -334,16 +334,16 @@ std::string cgl__Dog__int(Dog& x, const ::tpy::BigInt& n);
 std::string cgl__Animal__int_None(Animal& x, std::optional<::tpy::BigInt> n);
 // @dispatch
 // def ctie(x: Animal, y: Dog, z: int64) -> str:
-std::string ctie__Animal__Dog__int64(const Animal& x, Dog& y, int64_t z);
+std::string ctie__Animal__Dog__int64(Animal& x, Dog& y, int64_t z);
 // @dispatch
 // def ctie(x: Dog, y: Animal, z: int64) -> str:
-std::string ctie__Dog__Animal__int64(const Dog& x, Animal& y, int64_t z);
+std::string ctie__Dog__Animal__int64(Dog& x, Animal& y, int64_t z);
 // @dispatch
 // def ccw(xs: list[int64], n: int64, trigger: int64) -> str:
-std::string ccw__list_int64__int64__int64(const std::vector<int64_t>& xs, int64_t n, int64_t trigger);
+std::string ccw__list_int64__int64__int64(std::vector<int64_t>& xs, int64_t n, int64_t trigger);
 // @dispatch
 // def ccw(xs: list[int32], n: float, trigger: int64) -> str:
-std::string ccw__list_int32__float__int64(const std::vector<int32_t>& xs, double n, int64_t trigger);
+std::string ccw__list_int32__float__int64(std::vector<int32_t>& xs, double n, int64_t trigger);
 // @dispatch
 // def cfn(g: Callable[[int32], int32], x: Animal, n: int64) -> str:
 std::string cfn__Callable_int32_int32__Animal__int64(const std::function<int32_t(int32_t)>& g, Animal& x, int64_t n);
@@ -360,10 +360,10 @@ template<typename T>
 std::string cfb__Callable_int32_int32__T__int64(const std::function<int32_t(int32_t)>& g, ::tpy::param_val_or_ref_t<T> x, int64_t n);
 // @dispatch
 // def cli(x: Animal, y: Animal, v: int64, n: int64) -> str:
-std::string cli__Animal__Animal__int64__int64(const Animal& x, Animal& y, int64_t v, int64_t n);
+std::string cli__Animal__Animal__int64__int64(Animal& x, Animal& y, int64_t v, int64_t n);
 // @dispatch
 // def cli(x: Dog, y: Dog, v: int, n: int64) -> str:
-std::string cli__Dog__Dog__int__int64(const Dog& x, Dog& y, const ::tpy::BigInt& v, int64_t n);
+std::string cli__Dog__Dog__int__int64(Dog& x, Dog& y, const ::tpy::BigInt& v, int64_t n);
 // @dispatch
 // def clr(x: float, n: int64) -> str:
 std::string clr__float__int64(double x, int64_t n);
@@ -455,13 +455,13 @@ struct Keeper {
 
     // @dispatch
     // def f(self, x: Dog) -> str:
-    std::string f__Dog(Dog& x) const;
-    std::string f(Dog& x) const;
+    std::string f__Dog(Dog& x);
+    std::string f(Dog& x);
 
     // @dispatch
     // def f(self, x: Animal) -> str:
-    std::string f__Animal(Animal& x) const;
-    std::string f(Animal& x) const;
+    std::string f__Animal(Animal& x);
+    std::string f(Animal& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
@@ -573,13 +573,13 @@ struct Walker {
 
     // @dispatch
     // def go(self, x: int64) -> str:
-    std::string go__int64(int64_t x) const;
-    std::string go(int64_t x) const;
+    std::string go__int64(int64_t x);
+    std::string go(int64_t x);
 
     // @dispatch
     // def go(self, x: int) -> str:
-    std::string go__int(const ::tpy::BigInt& x) const;
-    std::string go(const ::tpy::BigInt& x) const;
+    std::string go__int(const ::tpy::BigInt& x);
+    std::string go(const ::tpy::BigInt& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -684,12 +684,12 @@ inline Keeper::Keeper() {
 // def f(self, x: Dog) -> str:
 //     x.hits += 10
 //     return "dog"
-inline std::string Keeper::f__Dog(Dog& x) const {
+inline std::string Keeper::f__Dog(Dog& x) {
     x.hits = ::tpy::add_check<int32_t>(x.hits, 10);
     return "dog";
 }
 
-inline std::string Keeper::f(Dog& x) const {
+inline std::string Keeper::f(Dog& x) {
     return this->f__Dog(x);
 }
 
@@ -697,12 +697,12 @@ inline std::string Keeper::f(Dog& x) const {
 // def f(self, x: Animal) -> str:
 //     x.hits += 1
 //     return "animal"
-inline std::string Keeper::f__Animal(Animal& x) const {
+inline std::string Keeper::f__Animal(Animal& x) {
     x.hits = ::tpy::add_check<int32_t>(x.hits, 1);
     return "animal";
 }
 
-inline std::string Keeper::f(Animal& x) const {
+inline std::string Keeper::f(Animal& x) {
     return this->f__Animal(x);
 }
 
@@ -771,22 +771,22 @@ inline Walker::Walker() {
 // @dispatch
 // def go(self, x: int64) -> str:
 //     return "int64"
-inline std::string Walker::go__int64(int64_t x) const {
+inline std::string Walker::go__int64(int64_t x) {
     return "int64";
 }
 
-inline std::string Walker::go(int64_t x) const {
+inline std::string Walker::go(int64_t x) {
     return this->go__int64(x);
 }
 
 // @dispatch
 // def go(self, x: int) -> str:
 //     return "int"
-inline std::string Walker::go__int(const ::tpy::BigInt& x) const {
+inline std::string Walker::go__int(const ::tpy::BigInt& x) {
     return "int";
 }
 
-inline std::string Walker::go(const ::tpy::BigInt& x) const {
+inline std::string Walker::go(const ::tpy::BigInt& x) {
     return this->go__int(x);
 }
 
@@ -883,7 +883,7 @@ std::string ec__T(::tpy::param_val_or_ref_t<T> x) {
 // def mx[T](x: list[T], y: T) -> str:
 //     return "shape+bare"
 template<typename T>
-std::string mx__list_T__T(const std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y) {
+std::string mx__list_T__T(std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y) {
     return "shape+bare";
 }
 // @dispatch
@@ -934,7 +934,7 @@ std::string pi__T(::tpy::param_val_or_ref_t<T> x) {
 // def apply[T](xs: list[Rec], f: Callable[[Rec], T]) -> int32:
 //     return len(xs)
 template<typename T>
-int32_t apply__list_Rec__Callable_Rec_T(const std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f) {
+int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f) {
     return ::tpy::__len__(xs);
 }
 // @dispatch
@@ -967,7 +967,7 @@ std::string cbf__Named__float32(T_x&& x, float y) {
 //     p.hits += 10
 //     return "proto"
 template<Named T_x>
-std::string cpp__Named__Ptr_Animal(const T_x& x, Animal* p) {
+std::string cpp__Named__Ptr_Animal(T_x&& x, Animal* p) {
     ::tpy::none_attr(p, "hits").hits = ::tpy::add_check<int32_t>(::tpy::none_attr(p, "hits").hits, 10);
     return "proto";
 }
@@ -975,35 +975,35 @@ std::string cpp__Named__Ptr_Animal(const T_x& x, Animal* p) {
 // def cew(xs: Iterable[int32], n: int64) -> str:
 //     return "i32"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string cew__Iterable_int32__int64(const T_xs& xs, int64_t n) {
+std::string cew__Iterable_int32__int64(T_xs&& xs, int64_t n) {
     return "i32";
 }
 // @dispatch
 // def cew(xs: Iterable[int64], n: int64) -> str:
 //     return "i64"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string cew__Iterable_int64__int64(const T_xs& xs, int64_t n) {
+std::string cew__Iterable_int64__int64(T_xs&& xs, int64_t n) {
     return "i64";
 }
 // @dispatch
 // def ceg[T: AnyFixedInt](xs: Iterable[T], n: int64) -> str:
 //     return "generic"
 template<::tpy::AnyFixedInt T, ::tpystd::typing::Iterable<T> T_xs>
-std::string ceg__Iterable_T__int64(const T_xs& xs, int64_t n) {
+std::string ceg__Iterable_T__int64(T_xs&& xs, int64_t n) {
     return "generic";
 }
 // @dispatch
 // def ceg(xs: Iterable[int32], n: int64) -> str:
 //     return "i32"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string ceg__Iterable_int32__int64(const T_xs& xs, int64_t n) {
+std::string ceg__Iterable_int32__int64(T_xs&& xs, int64_t n) {
     return "i32";
 }
 // @dispatch
 // def cgt[T](x: Iterable[T], n: int64) -> str:
 //     return "genproto"
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string cgt__Iterable_T__int64(const T_x& x, int64_t n) {
+std::string cgt__Iterable_T__int64(T_x&& x, int64_t n) {
     return "genproto";
 }
 // @dispatch
@@ -1049,7 +1049,7 @@ std::string csg__list_T__int64(std::vector<::tpy::storage_t<T>>& x, int64_t n) {
 // def csg[T](x: Iterable[T], n: int64) -> str:
 //     return "genproto"
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string csg__Iterable_T__int64(const T_x& x, int64_t n) {
+std::string csg__Iterable_T__int64(T_x&& x, int64_t n) {
     return "genproto";
 }
 // @dispatch

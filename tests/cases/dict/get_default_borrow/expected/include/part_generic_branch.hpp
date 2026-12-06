@@ -14,11 +14,11 @@ inline constexpr std::string_view __name__ = "part_generic_branch";
 // def generic_both[V](d: dict[str, V | None], k: str, fk: str,
 //                     read: Callable[[V], int32]) -> int32:
 template<typename V>
-int32_t generic_both(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
+int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read);
 // def read_int(v: int32) -> int32:
 int32_t read_int(int32_t v);
 // def read_p(p: P) -> int32:
-int32_t read_p(const P& p);
+int32_t read_p(P& p);
 // def main() -> None:
 void main();
 
@@ -54,8 +54,8 @@ inline P::P(int32_t n) : n(n) {}
 //         return -1
 //     return read(m)
 template<typename V>
-int32_t generic_both(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+int32_t generic_both(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk, const std::function<int32_t(::tpy::param_val_or_ref_t<V>)>& read) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_2;
     ::tpy::opt_val_or_ptr_t<V> m{};

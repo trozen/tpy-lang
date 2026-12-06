@@ -12,7 +12,7 @@ Left::Left(::hubns::Hub* hub) : hub(hub) {}
 
 // def run(self) -> int32:
 //     return self.hub.read_note(Note())
-int32_t Left::run() const {
+int32_t Left::run() {
     return ::tpy::none_attr(this->hub, "read_note").read_note(::tpy::as_mut_lvalue(::hubns::Note()));
 }
 // # Section through_native: two regular modules in a cycle through a native one.

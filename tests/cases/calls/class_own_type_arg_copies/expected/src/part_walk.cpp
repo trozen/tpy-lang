@@ -12,7 +12,7 @@ namespace tpyapp::part_walk {
 
 // def by_ptr(o: ByPtr[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get' \(fixtures.py:25\)/)
 //     return 1
-int32_t by_ptr(const ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
+int32_t by_ptr(ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
     return 1;
 }
 
@@ -21,7 +21,7 @@ int32_t by_ptr(const ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
 //     g = b.get()
 //     g.n = 20
 //     print("walk-fn", b.v.n, g.n)
-void by_fn(const ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
+void by_fn(ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
     ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>> b = o.f();
     ::tpyapp::fixtures::P g = b.get();
     g.n = 20;
@@ -31,32 +31,32 @@ void by_fn(const ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
 // # the alias's body names `Box[Own[P]]` once its instance is minted
 // def by_alias(t: Tree[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get' \(fixtures.py:25\)/)
 //     return 1
-int32_t by_alias(const Tree<::tpy::own_arg<::tpyapp::fixtures::P>>& t) {
+int32_t by_alias(Tree<::tpy::own_arg<::tpyapp::fixtures::P>>& t) {
     return 1;
 }
 
 // # a field rotating the arguments reaches `Rot[Own[P], ...]` five levels down
 // def by_rotation(o: Rot[int32, int32, int32, int32, Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Rot.get' \(part_walk.py:46\)/)
 //     return 1
-int32_t by_rotation(const Rot<int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
+int32_t by_rotation(Rot<int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
     return 1;
 }
 
 // def by_rotation_plain(o: Rot[int32, int32, int32, int32, P]) -> int32:  # tpyc: ok
 //     return 2
-int32_t by_rotation_plain(const Rot<int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o) {
+int32_t by_rotation_plain(Rot<int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o) {
     return 2;
 }
 
 // def by_permutation(o: Perm[int32, int32, int32, int32, int32, Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Perm.get' \(part_walk.py:59\)/)
 //     return 1
-int32_t by_permutation(const Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
+int32_t by_permutation(Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o) {
     return 1;
 }
 
 // def by_permutation_plain(o: Perm[int32, int32, int32, int32, int32, P]) -> int32:  # tpyc: ok
 //     return 2
-int32_t by_permutation_plain(const Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o) {
+int32_t by_permutation_plain(Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o) {
     return 2;
 }
 
@@ -72,7 +72,7 @@ int32_t by_permutation_plain(const Perm<int32_t, int32_t, int32_t, int32_t, int3
 //     m.n = 30
 //     print("walk-node-plain", n.v.n)
 void recursive() {
-    Node<::tpyapp::fixtures::P> n = Node<::tpyapp::fixtures::P>(::tpyapp::fixtures::P(3));
+    Node<::tpyapp::fixtures::P> n = Node<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(3)));
     n.kids.push_back(Node<::tpy::own_arg<::tpyapp::fixtures::P>>(::tpyapp::fixtures::P(4)));
     ::tpyapp::fixtures::P k = ::tpy::__getitem__(n.kids, 0).get();
     k.n = 40;
@@ -108,9 +108,9 @@ void genexpr_u() {
 //     signature()
 //     genexpr_u()
 void main() {
-    std::cout << "walk-ptr" << " " << ::tpyapp::part_walk::by_ptr(ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>()) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_walk::by_fn(ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>(mkbox));
-    std::cout << "walk-rot" << " " << ::tpyapp::part_walk::by_rotation(Rot<int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>(1)) << " " << ::tpyapp::part_walk::by_rotation_plain(Rot<int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>(2)) << "\n" << ::tpy::check_signals;
+    std::cout << "walk-ptr" << " " << ::tpyapp::part_walk::by_ptr(::tpy::as_mut_lvalue(ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>())) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_walk::by_fn(::tpy::as_mut_lvalue(ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>(mkbox)));
+    std::cout << "walk-rot" << " " << ::tpyapp::part_walk::by_rotation(::tpy::as_mut_lvalue(Rot<int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>(1))) << " " << ::tpyapp::part_walk::by_rotation_plain(::tpy::as_mut_lvalue(Rot<int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>(2))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_walk::recursive();
     ::tpyapp::part_walk::signature();
     ::tpyapp::part_walk::genexpr_u();

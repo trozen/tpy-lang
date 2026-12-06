@@ -29,7 +29,7 @@ void temp_list_ro(const C& c, std::vector<C>& ys) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        t.emplace(::tpystd::asyncio::create_task<const C>(::tpy::make_adapter<::tpystd::coro::Cancellable<C>>(::tpyapp::part_ro_storage::dup<const C>(a))));
+        t.emplace(::tpystd::asyncio::create_task<C>(::tpy::make_adapter<::tpystd::coro::Cancellable<C>>(::tpyapp::part_ro_storage::dup<const C>(a))));
         __sub_0 = &((*t));
         __state = S_RESUME_0;
         continue;
@@ -96,7 +96,7 @@ void ro_capture(const C& c, std::vector<C>& ys) {
 //     clobber(ys)
 //     print("ro class returned", h.v.s)
 void ro_returned(const C& c, std::vector<C>& ys) {
-    Hold<C> h = ::tpyapp::part_ro_storage::hold<const C>(c);
+    Hold<const C> h = ::tpyapp::part_ro_storage::hold<const C>(c);
     ::tpyapp::part_ro_storage::clobber(ys);
     std::cout << "ro class returned" << " " << h.v.s << "\n" << ::tpy::check_signals;
 }

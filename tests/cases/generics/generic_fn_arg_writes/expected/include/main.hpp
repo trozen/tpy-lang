@@ -74,7 +74,7 @@ template<typename T, typename __F0>
   }
 void via_local(std::vector<::tpy::storage_t<T>>& xs, __F0&& f);
 // def combine(a: R, b: R) -> Own[R]:
-R combine(const R& a, R& b);
+R combine(R& a, R& b);
 // def bump(r: R) -> None:
 void bump(R& r);
 // def mk() -> Own[list[R]]:
@@ -126,20 +126,20 @@ struct Runner {
 
     // def __init__(self, cb: Callable[[T], None]) -> None:
     Runner() = default;
-    explicit Runner(std::function<void(::tpy::param_val_or_ref_t<T>)> cb);
+    explicit Runner(const std::function<void(::tpy::param_val_or_ref_t<T>)>& cb);
 
     // def run(self, f: Fn[[T], None], xs: list[T]) -> None:
     template<typename __F0>
       requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
           __fn(static_cast<decltype(__a0)&&>(__a0));
       }
-    void run(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) const;
+    void run(__F0&& f, std::vector<::tpy::storage_t<T>>& xs);
 
     // def invoke(self, x: T) -> None:
-    void invoke(::tpy::param_val_or_ref_t<T> x) const;
+    void invoke(::tpy::param_val_or_ref_t<T> x);
 
     // def invoke_at(self, x: T) -> None:
-    void invoke_at(::tpy::param_val_or_ref_t<T> x) const;
+    void invoke_at(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -228,7 +228,7 @@ inline P::P(int32_t x) : x(x) {}
 //     self.cb = cb
 //     self.cbs = [cb]
 template<typename T>
-inline Runner<T>::Runner(std::function<void(::tpy::param_val_or_ref_t<T>)> cb)
+inline Runner<T>::Runner(const std::function<void(::tpy::param_val_or_ref_t<T>)>& cb)
     : cb(cb),
       cbs(std::vector<std::function<void(::tpy::param_val_or_ref_t<T>)>>{cb}) {}
 
@@ -239,21 +239,21 @@ template<typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-inline void Runner<T>::run(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) const {
+inline void Runner<T>::run(__F0&& f, std::vector<::tpy::storage_t<T>>& xs) {
     f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
 }
 
 // def invoke(self, x: T) -> None:
 //     self.cb(x)
 template<typename T>
-inline void Runner<T>::invoke(::tpy::param_val_or_ref_t<T> x) const {
+inline void Runner<T>::invoke(::tpy::param_val_or_ref_t<T> x) {
     (*this).cb(::tpy::param_pass_last<T>(x));
 }
 
 // def invoke_at(self, x: T) -> None:
 //     self.cbs[0](x)
 template<typename T>
-inline void Runner<T>::invoke_at(::tpy::param_val_or_ref_t<T> x) const {
+inline void Runner<T>::invoke_at(::tpy::param_val_or_ref_t<T> x) {
     (::tpy::__getitem__(this->cbs, 0))(::tpy::param_pass_last<T>(x));
 }
 
@@ -313,7 +313,7 @@ void on_values(__F0&& f, ::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& k = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<K>, decltype((*__beg_0))&&> k = *__beg_0;
         f(::tpy::param_pass<V>(::tpy::__getitem__(d, k)));
     }
 }

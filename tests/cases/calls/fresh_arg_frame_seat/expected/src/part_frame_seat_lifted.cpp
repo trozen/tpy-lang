@@ -33,7 +33,7 @@ namespace tpyapp::part_frame_seat_lifted {
 
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s) {
+__coro_view view(Src& s) {
     return __coro_view(s);
 }
 

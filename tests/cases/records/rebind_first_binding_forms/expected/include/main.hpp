@@ -124,7 +124,7 @@ void owning_property_kinds(::tpy::ordered_map<std::string, int32_t>& d1, ::tpy::
 // def owning_property_kinds_call() -> None:
 void owning_property_kinds_call();
 // def declaration_rows(o: P) -> None:
-void declaration_rows(const P& o);
+void declaration_rows(P& o);
 // def mke(i: int32) -> tuple[Own[Ce], int32]:
 std::tuple<Ce, int32_t> mke(int32_t i);
 // def mkl(i: int32) -> tuple[Own[Cl], int32]:
@@ -175,7 +175,7 @@ struct Holder {
     Holder();
 
     // def method(self) -> None:
-    void method() const;
+    void method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -246,7 +246,7 @@ struct LentCtx {
     P& __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.LentCtx";
 };
 
@@ -393,7 +393,7 @@ struct CeCtx {
     Ce& __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CeCtx";
 };
 
@@ -414,7 +414,7 @@ struct ClCtx {
     Cl& __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ClCtx";
 };
 
@@ -559,7 +559,7 @@ inline P& LentCtx::__enter__() {
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void LentCtx::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void LentCtx::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 
 // def __init__(self) -> None:
@@ -682,7 +682,7 @@ inline Ce& CeCtx::__enter__() {
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void CeCtx::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void CeCtx::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 
 // def __init__(self) -> None:
@@ -697,7 +697,7 @@ inline Cl& ClCtx::__enter__() {
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void ClCtx::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void ClCtx::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

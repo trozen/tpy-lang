@@ -13,7 +13,7 @@ inline constexpr std::string_view __name__ = "part_twin";
 // def via_bumper(b: Bumper, n: Node) -> None:
 void via_bumper(::Bumper& b, ::Node& n);
 // def via_peek(b: Bumper, n: Node) -> int32:
-int32_t via_peek(const ::Bumper& b, const ::Node& n);
+int32_t via_peek(::Bumper& b, ::Node& n);
 // def main() -> None:
 void main();
 

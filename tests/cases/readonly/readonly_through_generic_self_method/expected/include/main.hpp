@@ -23,14 +23,14 @@ struct Holder {
 
     // def __init__(self, val: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> val);
+    explicit Holder(::tpy::param_val_or_ref_t<T> val);
 
     // def identity[U](self, key: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> identity(::tpy::param_val_or_ref_t<U> key) const;
+    ::tpy::val_or_ref_t<U> identity(::tpy::param_val_or_ref_t<U> key);
 
     // def lookup(self, x: int32) -> int32:
-    int32_t lookup(int32_t x) const;
+    int32_t lookup(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -42,14 +42,14 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 
 // class SubHolder[T](Holder[T]):
 template<typename T>
-struct SubHolder : Holder<::tpy::class_arg_t<T>> {
+struct SubHolder : Holder<T> {
 
     // def __init__(self, val: T) -> None:
     SubHolder() = default;
     explicit SubHolder(::tpy::param_val_or_ref_t<T> val);
 
     // def super_lookup(self, x: int32) -> int32:
-    int32_t super_lookup(int32_t x) const;
+    int32_t super_lookup(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SubHolder";
 };
 
@@ -63,33 +63,33 @@ inline std::ostream& operator<<(std::ostream& os, const SubHolder<T>& obj) {
 // def __init__(self, val: T) -> None:
 //     self.val = val
 template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def identity[U](self, key: U) -> U:
 //     return key
 template<typename T>
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Holder<T>::identity(::tpy::param_val_or_ref_t<U> key) const {
+inline ::tpy::val_or_ref_t<U> Holder<T>::identity(::tpy::param_val_or_ref_t<U> key) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(key));
 }
 
 // def lookup(self, x: int32) -> int32:
 //     return self.identity(x)
 template<typename T>
-inline int32_t Holder<T>::lookup(int32_t x) const {
+inline int32_t Holder<T>::lookup(int32_t x) {
     return this->identity<int32_t>(x);
 }
 
 // def __init__(self, val: T) -> None:
 //     super().__init__(val)
 template<typename T>
-inline SubHolder<T>::SubHolder(::tpy::param_val_or_ref_t<T> val) : Holder<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(val)) {}
+inline SubHolder<T>::SubHolder(::tpy::param_val_or_ref_t<T> val) : Holder<T>(::tpy::param_pass_last<T>(val)) {}
 
 // def super_lookup(self, x: int32) -> int32:
 //     return super().identity(x)
 template<typename T>
-inline int32_t SubHolder<T>::super_lookup(int32_t x) const {
-    return this->Holder<::tpy::class_arg_t<T>>::template identity<int32_t>(x);
+inline int32_t SubHolder<T>::super_lookup(int32_t x) {
+    return this->Holder<T>::template identity<int32_t>(x);
 }
 
 void __tpy_init();

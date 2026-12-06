@@ -134,7 +134,7 @@ void yield_sections() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& got = ::tpy::unwrap_ref(*__r_1);
+            auto&& got = ::tpy::unwrap_ref(*__r_1);
             std::cout << "yield_iadd" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
         }
     }
@@ -144,7 +144,7 @@ void yield_sections() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& cells = ::tpy::unwrap_ref(*__r_3);
+            auto&& cells = ::tpy::unwrap_ref(*__r_3);
             std::cout << "yield_branch" << " " << ::tpy::__len__(cells) << " " << ::tpy::__getitem__(cells, 0).n << "\n" << ::tpy::check_signals;
         }
     }
@@ -154,7 +154,7 @@ void yield_sections() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& recs = ::tpy::unwrap_ref(*__r_5);
+            auto&& recs = ::tpy::unwrap_ref(*__r_5);
             std::cout << "yield_records" << " " << ::tpy::ListPrinter(({
                 std::vector<int32_t> __result;
                 auto& __obj_6 = recs;
@@ -162,7 +162,7 @@ void yield_sections() {
                 auto __beg_6 = __obj_6.begin();
                 auto __end_6 = __obj_6.end();
                 for (; __beg_6 != __end_6; ++__beg_6) {
-                    const auto& b = *__beg_6;
+                    auto&& b = *__beg_6;
                     __result.push_back(b.k);
                 }
                 std::move(__result);
@@ -215,7 +215,7 @@ void iterable_operands() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(x.k);
         }
         std::move(__result);
@@ -272,7 +272,7 @@ void operand_record() {
 //     print("operand_list_literal", a.n)
 void operand_list_literal() {
     Acc a = Acc(10);
-    a.__isub__({1, 2, 3});
+    a.__isub__(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     std::cout << "operand_list_literal" << " " << a.n << "\n" << ::tpy::check_signals;
 }
 
@@ -397,7 +397,7 @@ void main() {
     ::tpyapp::main::operand_rebound(false);
     ::tpyapp::main::operand_narrowed(true);
     ::tpyapp::main::operand_narrowed(false);
-    Holder().add(Bump(4));
+    Holder().add(::tpy::as_mut_lvalue(Bump(4)));
     {
         Bump __tmp_1 = Bump(2);
         auto __src_0 = ::tpyapp::main::operand_gen(__tmp_1);

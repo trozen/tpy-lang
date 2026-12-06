@@ -11,7 +11,7 @@ namespace tpyapp::part_plan_reads_owning {
 
 
 // def gen_method(g: G, n: int32) -> Iterator[char]:
-__gen_gen_method gen_method(const G& g, int32_t n) {
+__gen_gen_method gen_method(G& g, int32_t n) {
     return __gen_gen_method(g, n);
 }
 
@@ -59,7 +59,7 @@ __gen_gen_generic gen_generic(int32_t n) {
 
 
 // async def co_method(g: G, s: str) -> int32:
-__coro_co_method co_method(const G& g, std::string_view s) {
+__coro_co_method co_method(G& g, std::string_view s) {
     return __coro_co_method(g, s);
 }
 
@@ -90,7 +90,7 @@ __coro_co_method co_method(const G& g, std::string_view s) {
 
 
 // async def show(s: Summary) -> int32:
-__coro_show show(const Summary& s) {
+__coro_show show(Summary& s) {
     return __coro_show(s);
 }
 
@@ -155,13 +155,13 @@ __coro_eager_ctor eager_ctor() {
 
 
 // async def keeper_total(k: Keeper) -> int32:
-__coro_keeper_total keeper_total(const Keeper& k) {
+__coro_keeper_total keeper_total(Keeper& k) {
     return __coro_keeper_total(k);
 }
 
 
 // def keeper_each(k: Keeper) -> Iterator[int32]:
-__gen_keeper_each keeper_each(const Keeper& k) {
+__gen_keeper_each keeper_each(Keeper& k) {
     return __gen_keeper_each(k);
 }
 
@@ -174,7 +174,7 @@ __gen_keeper_each keeper_each(const Keeper& k) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        t.emplace(::tpystd::asyncio::create_task<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_owning::keeper_total(__head_arg_0.emplace(Keeper({1, 2, 3}))))));
+        t.emplace(::tpystd::asyncio::create_task<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_owning::keeper_total(__head_arg_0.emplace(Keeper(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})))))));
         __sub_0 = &((*t));
         __state = S_RESUME_0;
         continue;
@@ -237,8 +237,7 @@ std::expected<std::string, ::tpy::StopIteration> __gen_flat_gen::__next__() {
         }
         t = 0;
         {
-            auto __tmp_2 = ::tpy::bytes_literal_owned("abc", 3);
-            auto __src_2 = ::tpyapp::part_plan_reads_owning::eachb(__tmp_2);
+            auto __src_2 = ::tpyapp::part_plan_reads_owning::eachb(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("abc", 3)));
             auto&& __itr_2 = ::tpy::__iter__(__src_2);
             for (;;) {
                 auto __r_3 = __itr_2.__next__();
@@ -249,8 +248,8 @@ std::expected<std::string, ::tpy::StopIteration> __gen_flat_gen::__next__() {
         }
         if ((n > 0)) {
             {
-                auto __tmp_3 = std::format("m{}", n);
-                auto __src_4 = g.each(__tmp_3);
+                auto __tmp_2 = std::format("m{}", n);
+                auto __src_4 = g.each(__tmp_2);
                 auto&& __itr_4 = ::tpy::__iter__(__src_4);
                 for (;;) {
                     auto __r_5 = __itr_4.__next__();
@@ -261,8 +260,8 @@ std::expected<std::string, ::tpy::StopIteration> __gen_flat_gen::__next__() {
             }
         }
         {
-            auto __tmp_4 = std::format("ab{}", n);
-            auto __src_6 = ::tpyapp::part_plan_reads_holders::count(__tmp_4);
+            auto __tmp_3 = std::format("ab{}", n);
+            auto __src_6 = ::tpyapp::part_plan_reads_holders::count(__tmp_3);
             auto&& __itr_6 = ::tpy::__iter__(__src_6);
             for (;;) {
                 auto __r_7 = __itr_6.__next__();
@@ -285,7 +284,7 @@ std::expected<std::string, ::tpy::StopIteration> __gen_flat_gen::__next__() {
 
 
 // def flat_gen(g: G, n: int32) -> Iterator[str]:
-__gen_flat_gen flat_gen(const G& g, int32_t n) {
+__gen_flat_gen flat_gen(G& g, int32_t n) {
     return __gen_flat_gen(g, n);
 }
 
@@ -316,7 +315,7 @@ __gen_stmt_gen stmt_gen(std::string_view k, int32_t n) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        auto __tmp_1 = std::format("q{}", n);
+        std::string __tmp_1 = std::format("q{}", n);
         auto __tmp_2 = ::tpyapp::part_plan_reads_owning::each(__tmp_1);
         a = ::tpyapp::part_plan_reads_owning::drain(__tmp_2);
         t = 0;
@@ -485,7 +484,7 @@ __coro_returned_await returned_await(int32_t n) {
 
 
 // async def awaited_select(g: G, n: int32) -> str:
-__coro_awaited_select awaited_select(const G& g, int32_t n) {
+__coro_awaited_select awaited_select(G& g, int32_t n) {
     return __coro_awaited_select(g, n);
 }
 
@@ -635,7 +634,7 @@ __coro_awaited_select_param awaited_select_param(std::string_view s, int32_t n) 
     switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        auto __tmp_1 = std::format("ab{}", n);
+        std::string __tmp_1 = std::format("ab{}", n);
         auto __tmp_2 = ::tpyapp::part_plan_reads_owning::each(__tmp_1);
         ::tpy::__setitem__(out, "one", Result(s, ::tpyapp::part_plan_reads_owning::drain(__tmp_2)));
         __state = S_DONE;

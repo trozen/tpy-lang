@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     print("proto", proto(extra, [3, 4]))
 void main() {
     std::array<int32_t, 2> extra = {1, 2};
-    std::cout << "proto" << " " << ::tpyapp::main::proto(extra, {3, 4}) << "\n" << ::tpy::check_signals;
+    std::cout << "proto" << " " << ::tpyapp::main::proto(extra, ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4})) << "\n" << ::tpy::check_signals;
 }
 
 // # the genexpr reads neither `it` nor any local: its frame is no template.
@@ -24,7 +24,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_proto_1_frame::__next__()
 
 
 // t = sum(x * 2 for x in xs)  # tpyc: ok
-__genexpr_proto_1_frame __genexpr_proto_1(const std::vector<int32_t>& __src) {
+__genexpr_proto_1_frame __genexpr_proto_1(std::vector<int32_t>& __src) {
     return __genexpr_proto_1_frame(__src);
 }
 

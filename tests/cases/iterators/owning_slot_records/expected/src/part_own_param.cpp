@@ -172,7 +172,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& r = *__beg_1;
+            auto&& r = *__beg_1;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -187,7 +187,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& r = *__beg_2;
+            auto&& r = *__beg_2;
             __result.push_back(r.v);
         }
         std::move(__result);

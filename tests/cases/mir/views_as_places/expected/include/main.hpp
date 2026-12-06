@@ -60,9 +60,9 @@ int32_t span_param(std::span<int32_t> xs);
 // def returns_global_view() -> StrView:  # tpyc: mir(covered) mir_summary(opaque /^view result origin outside the parameters$/)
 std::string_view returns_global_view();
 // def read_len(r: Rec) -> int:  # tpyc: mir(covered)
-::tpy::BigInt read_len(const Rec& r);
+::tpy::BigInt read_len(Rec& r);
 // def read_copy(r: Rec) -> str:  # tpyc: mir(covered)
-std::string read_copy(const Rec& r);
+std::string read_copy(Rec& r);
 // def write_field(r: Rec, s: str) -> None:  # tpyc: mir(covered)
 void write_field(Rec& r, std::string_view s);
 // def append_field(r: Rec, s: str) -> None:  # tpyc: mir(covered)
@@ -70,7 +70,7 @@ void append_field(Rec& r, std::string_view s);
 // def write_then_reuse(r: Rec, s: str) -> int:  # tpyc: mir(conflict /alias_obligation/)
 ::tpy::BigInt write_then_reuse(Rec& r, std::string_view s);
 // def field_view(r: Rec) -> int:  # tpyc: mir(covered)
-::tpy::BigInt field_view(const Rec& r);
+::tpy::BigInt field_view(Rec& r);
 // def rename(r: Rec, s: str) -> None:  # tpyc: mir(covered) mir_summary(known)
 void rename(Rec& r, std::string_view s);
 // def forwarded_write(r: Rec, s: str) -> None:  # tpyc: mir(covered)
@@ -80,11 +80,11 @@ void forwarded_write(Rec& r, std::string_view s);
 // def forwarded_then_reuse(r: Rec, s: str) -> int:  # tpyc: mir(conflict /alias_obligation/)
 ::tpy::BigInt forwarded_then_reuse(Rec& r, std::string_view s);
 // def sibling(r: Rec) -> int:  # tpyc: mir(covered)
-::tpy::BigInt sibling(const Rec& r);
+::tpy::BigInt sibling(Rec& r);
 // def local_record(s: str) -> int:  # tpyc: mir(covered)
 ::tpy::BigInt local_record(std::string_view s);
 // def method_view(r: Rec) -> int:  # tpyc: mir(covered)
-::tpy::BigInt method_view(const Rec& r);
+::tpy::BigInt method_view(Rec& r);
 // def ctor_from_view(s: str) -> int:  # tpyc: mir(covered)
 ::tpy::BigInt ctor_from_view(std::string_view s);
 // def ctor_from_string(x: String) -> int:  # tpyc: mir(covered)
@@ -108,10 +108,10 @@ struct Rec {
     explicit Rec(std::string_view name, int32_t n);
 
     // def name_len(self) -> int:  # tpyc: mir(covered)
-    ::tpy::BigInt name_len() const;
+    ::tpy::BigInt name_len();
 
     // def name_view(self) -> StrView:  # tpyc: mir(covered)
-    std::string_view name_view() const;
+    std::string_view name_view();
 
     // def rename_m(self, s: str) -> None:  # tpyc: mir(covered)
     void rename_m(std::string_view s);
@@ -151,14 +151,14 @@ inline Rec::Rec(std::string_view name, int32_t n)
 // # method: a str field read is a borrow of the field place
 // def name_len(self) -> int:  # tpyc: mir(covered)
 //     return len(self.name)
-inline ::tpy::BigInt Rec::name_len() const {
+inline ::tpy::BigInt Rec::name_len() {
     return ::tpy::BigInt(::tpy::__len__(this->name));
 }
 
 // # method: a view of a field returned -- the origin is the field, param0.name
 // def name_view(self) -> StrView:  # tpyc: mir(covered)
 //     return self.name
-inline std::string_view Rec::name_view() const {
+inline std::string_view Rec::name_view() {
     return this->name;
 }
 

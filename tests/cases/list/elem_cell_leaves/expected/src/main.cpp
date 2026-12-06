@@ -168,7 +168,7 @@ void comp_pos() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& r = *__beg_1;
+            auto&& r = *__beg_1;
             __result.push_back(::tpy::__len__(r));
         }
         std::move(__result);
@@ -350,7 +350,7 @@ void loop_pos() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& row = *__beg_1;
+        auto&& row = *__beg_1;
         std::cout << "loop:" << " " << ::tpy::ListPrinter(row) << "\n" << ::tpy::check_signals;
     }
 }

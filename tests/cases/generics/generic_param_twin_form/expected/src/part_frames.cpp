@@ -98,7 +98,7 @@ void main() {
     ::tpyapp::fixtures::V hv = ::tpyapp::fixtures::V("hv");
     std::cout << "init V" << " " << Hold<::tpyapp::fixtures::V>(hv).v.s << " " << hv.s << "\n" << ::tpy::check_signals;
     std::cout << "init str" << " " << Hold<std::string>("hs").v << "\n" << ::tpy::check_signals;
-    std::cout << "init class" << " " << Hold<::tpyapp::fixtures::C>(::tpyapp::fixtures::C(1)).v.n << "\n" << ::tpy::check_signals;
+    std::cout << "init class" << " " << Hold<::tpyapp::fixtures::C>(::tpy::as_mut_lvalue(::tpyapp::fixtures::C(1))).v.n << "\n" << ::tpy::check_signals;
     ::tpy::BigInt big = ::tpy::BigInt::from_str("100000000000000000000");
     std::cout << "rebind int" << " " << ::tpyapp::part_frames::rebind<::tpy::BigInt>(big, ::tpy::BigInt(3)) << " " << big << "\n" << ::tpy::check_signals;
     ::tpyapp::part_frames::view<::tpyapp::fixtures::V>(::tpyapp::fixtures::V("viewed"), eat);

@@ -34,10 +34,10 @@ struct SimpleCalc {
     explicit SimpleCalc(int32_t b);
 
     // def add(self, x: int32) -> int32:
-    int32_t add(int32_t x) const;
+    int32_t add(int32_t x);
 
     // def multiply(self, x: int32, y: int32) -> int32:
-    int32_t multiply(int32_t x, int32_t y) const;
+    int32_t multiply(int32_t x, int32_t y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SimpleCalc";
 };
 
@@ -53,13 +53,13 @@ inline SimpleCalc::SimpleCalc(int32_t b) : base(b) {}
 
 // def add(self, x: int32) -> int32:
 //     return self.base + x
-inline int32_t SimpleCalc::add(int32_t x) const {
+inline int32_t SimpleCalc::add(int32_t x) {
     return (::tpy::add_check<int32_t>(this->base, x));
 }
 
 // def multiply(self, x: int32, y: int32) -> int32:
 //     return x * y
-inline int32_t SimpleCalc::multiply(int32_t x, int32_t y) const {
+inline int32_t SimpleCalc::multiply(int32_t x, int32_t y) {
     return (::tpy::mul_check<int32_t>(x, y));
 }
 // def use_calc(c: Calculator) -> None:

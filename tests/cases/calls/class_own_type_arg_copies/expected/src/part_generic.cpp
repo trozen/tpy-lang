@@ -103,7 +103,7 @@ void protocol_arg() {
     ::tpy::__getitem__(b.items, 0).n = 20;
     q.n = 40;
     std::cout << "proto-items" << " " << ::tpy::__getitem__(b.items, 0).n << " " << ::tpy::__getitem__(b.items, 1).n << " " << q.n << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::Box<::tpyapp::fixtures::P> c = ::tpyapp::fixtures::Box<::tpyapp::fixtures::P>(::tpyapp::fixtures::P(5));
+    ::tpyapp::fixtures::Box<::tpyapp::fixtures::P> c = ::tpyapp::fixtures::Box<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(5)));
     std::cout << "proto-feed-plain" << " " << ::tpyapp::part_generic::feed_twice<::tpyapp::fixtures::P>(c, q) << "\n" << ::tpy::check_signals;
 }
 

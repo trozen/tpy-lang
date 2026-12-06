@@ -54,14 +54,14 @@ int32_t ro_values(const ::tpy::ordered_map<int32_t, int32_t>& d);
 // def ro_items(d: readonly[dict[int32, int32]]) -> int32:
 int32_t ro_items(const ::tpy::ordered_map<int32_t, int32_t>& d);
 // def framegen(xs: list[int32]) -> Iterator[int32]:
-__gen_framegen framegen(const std::vector<int32_t>& xs);
+__gen_framegen framegen(std::vector<int32_t>& xs);
 // async def aio(xs: list[int32]) -> int32:
-__coro_aio aio(const std::vector<int32_t>& xs);
+__coro_aio aio(std::vector<int32_t>& xs);
 // @error_return(Err)
 // def fallible(d: dict[int32, int32]) -> int32:
-std::expected<int32_t, Err> fallible(const ::tpy::ordered_map<int32_t, int32_t>& d);
+std::expected<int32_t, Err> fallible(::tpy::ordered_map<int32_t, int32_t>& d);
 // def by_match(n: int32, xs: list[int32]) -> int32:
-int32_t by_match(int32_t n, const std::vector<int32_t>& xs);
+int32_t by_match(int32_t n, std::vector<int32_t>& xs);
 // def big(v: int32) -> bool:
 bool big(int32_t v);
 // def triple(v: int32) -> int32:
@@ -72,7 +72,7 @@ int32_t drain(T_it&& it);
 // def byte_sum(data: bytes) -> int32:
 int32_t byte_sum(::tpy::BytesView data);
 // def closure_pos(d: dict[int32, int32], k: int32) -> int32:
-int32_t closure_pos(const ::tpy::ordered_map<int32_t, int32_t>& d, int32_t k);
+int32_t closure_pos(::tpy::ordered_map<int32_t, int32_t>& d, int32_t k);
 // def bump_values(d: dict[int32, Cnt]) -> int32:
 int32_t bump_values(::tpy::ordered_map<int32_t, Cnt>& d);
 // def main() -> None:
@@ -88,7 +88,7 @@ __genexpr_keys_sum_4_frame<T___src> __genexpr_keys_sum_4(T___src&& __src);
 template <typename F_make>
 __genexpr_keys_sum_4_frame<std::invoke_result_t<F_make>> __genexpr_keys_sum_4(std::in_place_t, F_make&& make);
 // yield sum(x for x in xs)  # tpyc: ok
-__genexpr_framegen_7_frame __genexpr_framegen_7(const std::vector<int32_t>& __src);
+__genexpr_framegen_7_frame __genexpr_framegen_7(std::vector<int32_t>& __src);
 // yield sum(a + b for a, b in zip(xs, xs))  # tpyc: ok
 template <::tpystd::typing::Iterable<std::tuple<int32_t, int32_t>> T___src>
 __genexpr_framegen_8_frame<T___src> __genexpr_framegen_8(T___src&& __src);
@@ -164,7 +164,7 @@ struct Tally {
     explicit Tally(::tpy::ordered_map<int32_t, int32_t>&& d);
 
     // def keys_sum(self) -> int32:
-    int32_t keys_sum() const;
+    int32_t keys_sum();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
@@ -179,10 +179,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -195,7 +195,7 @@ inline std::ostream& operator<<(std::ostream& os, const Guard& obj) {
 struct __coro_aio {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -204,7 +204,7 @@ struct __coro_aio {
         S_DONE = 2,
     };
 
-    __coro_aio(const std::vector<int32_t>& xs)
+    __coro_aio(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -313,7 +313,7 @@ struct __gen_four : public ::tpy::next_iter_mixin<__gen_four, int32_t> {
 // def framegen(xs: list[int32]) -> Iterator[int32]:
 struct __gen_framegen : public ::tpy::next_iter_mixin<__gen_framegen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -323,7 +323,7 @@ struct __gen_framegen : public ::tpy::next_iter_mixin<__gen_framegen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_framegen(const std::vector<int32_t>& xs)
+    __gen_framegen(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -474,7 +474,7 @@ __genexpr_keys_sum_4_frame<std::invoke_result_t<F_make>> __genexpr_keys_sum_4(st
 // yield sum(x for x in xs)  # tpyc: ok
 struct __genexpr_framegen_7_frame : public ::tpy::next_iter_mixin<__genexpr_framegen_7_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -487,7 +487,7 @@ struct __genexpr_framegen_7_frame : public ::tpy::next_iter_mixin<__genexpr_fram
         S_DONE = 3,
     };
 
-    __genexpr_framegen_7_frame(const std::vector<int32_t>& __src)
+    __genexpr_framegen_7_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -737,19 +737,19 @@ inline Tally::Tally(::tpy::ordered_map<int32_t, int32_t>&& d)
 // def keys_sum(self) -> int32:
 //     # method: a dict-view source off the `self.d` field receiver.
 //     return sum(k for k in self.d.keys())  # tpyc: ok
-inline int32_t Tally::keys_sum() const {
+inline int32_t Tally::keys_sum() {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_keys_sum_4(std::in_place, [&]() { return ::tpy::dict_keys(this->d); }));
 }
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 // def drain(it: Iterator[int32]) -> int32:
 //     # structural Iterator[T] protocol param, fed an rvalue-source genexpr.

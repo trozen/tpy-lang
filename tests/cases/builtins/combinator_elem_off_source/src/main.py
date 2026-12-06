@@ -238,7 +238,7 @@ def comp_shapes() -> None:
     show("comp_zip_filter", ns)
 
 
-# method: a const-inferred receiver's field lends const, a mutating one mutable
+# method: an undeclared receiver's field lends mutable, read or written
 class Bag:
     cells: list[Cell]
 
@@ -255,8 +255,8 @@ class Bag:
         for i, c in enumerate(self.cells):  # tpyc: ok
             c.bump(i + 5)
 
-    # comprehension over a FIELD under a const-inferred receiver: the field
-    # arrives const and the combinator lends const
+    # comprehension over a FIELD under an undeclared receiver that only reads:
+    # the field arrives mutable and the combinator lends mutable
     def comp_total(self, ws: list[int32]) -> int32:
         return sum([c.v * w for c, w in zip(self.cells, ws)])  # tpyc: ok
 

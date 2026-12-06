@@ -19,10 +19,10 @@ struct C {
     C();
 
     // def add(self, s: str) -> None:
-    void add(std::string_view s) const;
+    void add(std::string_view s);
 
     // def count(self) -> int:
-    ::tpy::BigInt count() const;
+    ::tpy::BigInt count();
     static constexpr std::string_view __tpy_class_name__ = "cls_c.C";
 };
 
@@ -39,13 +39,13 @@ inline C::C() {
 
 // def add(self, s: str) -> None:
 //     names.append(s)
-inline void C::add(std::string_view s) const {
+inline void C::add(std::string_view s) {
     names->push_back(std::string(s));
 }
 
 // def count(self) -> int:
 //     return len(names)
-inline ::tpy::BigInt C::count() const {
+inline ::tpy::BigInt C::count() {
     return ::tpy::BigInt(::tpy::__len__((*names)));
 }
 void __tpy_init();

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def greet(a: Animal) -> None:
 //     print(a.name)
-void greet(const Animal& a) {
+void greet(Animal& a) {
     std::cout << a.name << "\n" << ::tpy::check_signals;
 }
 
@@ -28,7 +28,7 @@ void main() {
     Animal a = Dog("Buddy", "Poodle");
     std::cout << a.name << "\n" << ::tpy::check_signals;
     ::tpyapp::main::greet(d);
-    ::tpyapp::main::greet(Dog("Max", "Beagle"));
+    ::tpyapp::main::greet(::tpy::as_mut_lvalue(Dog("Max", "Beagle")));
     Puppy p = Puppy("Tiny", "Corgi", ::tpy::BigInt(8));
     ::tpyapp::main::greet(p);
     Animal a2 = std::move(p);

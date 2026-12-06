@@ -1,7 +1,7 @@
 __tpy__ = {"mod": "native",
            "cpp_namespace": "tpystd::builtins"}
 from .._typing import Self, Iterator, Iterable
-from .._bootstrap._decorators import readonly, pure, Own, dispatch
+from .._bootstrap._decorators import readonly, pure, Own, auto_readonly, dispatch
 from .._core._types import int32, Equatable, NativeIterable
 from .._bootstrap._extern import native, cpp_template, builtin_type
 
@@ -21,11 +21,13 @@ class set[T](Iterable[T], NativeIterable[T]):
     @cpp_template("::tpy::set_construct<{T}>({0})")
     def __init__(self, iterable: Iterable[Own[T]], /) -> None: ...
 
+    # A mutable set lends its elements mutably, as CPython does; a readonly
+    # one lends them readonly.
     @dispatch
     @native("tpy::__iter__", function=True)
     @pure
-    @readonly
-    def __iter__(self) -> Iterator[T]: ...
+    @auto_readonly
+    def __iter__(self) -> Iterator[auto_readonly[T]]: ...
 
     @dispatch
     @native("tpy::own_iter", function=True)

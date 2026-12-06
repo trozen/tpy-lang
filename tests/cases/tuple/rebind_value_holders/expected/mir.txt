@@ -1,0 +1,4 @@
+main::__tpy_init: uncovered (module initialization)
+main::tuple_loop@7:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::union_loop@15:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+main::main@22:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

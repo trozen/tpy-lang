@@ -29,7 +29,7 @@ int32_t reseat_direct(::tpyapp::fixtures::H& h);
 // def refill_direct(h: H) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t refill_direct(::tpyapp::fixtures::H& h);
 // def copy_in(h: H, src: H) -> int32:  # tpyc: mir(conflict /replacement/)
-int32_t copy_in(::tpyapp::fixtures::H& h, const ::tpyapp::fixtures::H& src);
+int32_t copy_in(::tpyapp::fixtures::H& h, ::tpyapp::fixtures::H& src);
 // def copy_known(h: H, src: H) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t copy_known(::tpyapp::fixtures::H& h, ::tpyapp::fixtures::H& src);
 // def copy_known_twice(h: H, h2: H, src: H) -> int32:  # tpyc: mir(conflict /replacement/)
@@ -49,7 +49,7 @@ int32_t w_empty_refill(::tpyapp::fixtures::H& h);
 // def narrowed_then_loop(h: H) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t narrowed_then_loop(::tpyapp::fixtures::H& h);
 // def holding(a: H, b: H) -> int32:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-int32_t holding(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
+int32_t holding(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
 // def holding_same(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t holding_same(::tpyapp::fixtures::H& h);
 // def element_copy(ps: list[P]) -> int32:  # tpyc: mir(conflict /replacement/)

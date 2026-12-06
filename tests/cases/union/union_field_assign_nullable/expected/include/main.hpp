@@ -57,7 +57,7 @@ struct Shelter {
 
     // def __init__(self, pet: Dog | Cat | None) -> None:
     Shelter() = default;
-    explicit Shelter(::tpy::Union<std::monostate, const Cat*, const Dog*> pet);
+    explicit Shelter(::tpy::Union<std::monostate, Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelter";
 };
 
@@ -77,6 +77,6 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def __init__(self, pet: Dog | Cat | None) -> None:
 //     self.pet = pet  # tpyc: warning(/copies/)
-inline Shelter::Shelter(::tpy::Union<std::monostate, const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(pet)) {}
+inline Shelter::Shelter(::tpy::Union<std::monostate, Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(pet)) {}
 void __tpy_init();
 } // namespace tpyapp::main

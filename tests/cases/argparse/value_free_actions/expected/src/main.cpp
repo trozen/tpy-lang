@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //     print(args.c)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"--verbose", "-c", "-c", "-c"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--verbose", "-c", "-c", "-c"}));
     std::cout << ::tpy::print_bool(args.verbose) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(args.no_cache) << "\n" << ::tpy::check_signals;
     std::cout << args.c << "\n" << ::tpy::check_signals;
@@ -29,7 +29,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["--verbose", "-c", "-c", "-c"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     bool verbose = false;
     bool no_cache = true;
     int32_t c = 0;

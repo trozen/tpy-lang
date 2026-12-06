@@ -21,9 +21,9 @@ struct Neg;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe_expr(e: Expr) -> str:
-std::string describe_expr(const Expr& e);
+std::string describe_expr(Expr& e);
 // def show_value(v: Value) -> str:
-std::string show_value(const Value& v);
+std::string show_value(Value& v);
 // def main() -> None:
 void main();
 

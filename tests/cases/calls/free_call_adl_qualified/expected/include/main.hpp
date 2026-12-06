@@ -26,11 +26,11 @@ int32_t invoke(const std::function<int32_t(int32_t)>& f, int32_t v);
 // def apply(f: Callable[[int32], int32], v: int32) -> int32:
 int32_t apply(const std::function<int32_t(int32_t)>& f, int32_t v);
 // def find(xs: list[int32], want: int32) -> int32:
-int32_t find(const std::vector<int32_t>& xs, int32_t want);
+int32_t find(std::vector<int32_t>& xs, int32_t want);
 // def count(xs: list[int32], want: int32) -> int32:
-int32_t count(const std::vector<int32_t>& xs, int32_t want);
+int32_t count(std::vector<int32_t>& xs, int32_t want);
 // def as_span(xs: list[int32]) -> int32:
-int32_t as_span(const std::vector<int32_t>& xs);
+int32_t as_span(std::vector<int32_t>& xs);
 // def push(xs: list[int32], v: int32) -> None:
 void push(std::vector<int32_t>& xs, int32_t v);
 // def gen(n: int32) -> Iterator[int32]:
@@ -64,7 +64,7 @@ struct Scaler {
     explicit Scaler(int32_t factor);
 
     // def scaled(self, x: int32) -> int32:
-    int32_t scaled(int32_t x) const;
+    int32_t scaled(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scaler";
 };
 
@@ -188,7 +188,7 @@ inline Scaler::Scaler(int32_t factor) : factor(factor) {}
 //     # method body (emitted inline in the header): a free call from inside a
 //     # record member still names the module namespace, not the record's
 //     return double(x) * self.factor  # tpyc: ok
-inline int32_t Scaler::scaled(int32_t x) const {
+inline int32_t Scaler::scaled(int32_t x) {
     return (::tpy::mul_check<int32_t>(::tpyapp::main::double_(x), this->factor));
 }
 // def pick[T](a: T, b: T) -> T:

@@ -48,19 +48,19 @@ __gen_walk walk(Bag<int32_t>& b) {
 
 // def same(x: EqA | EqB, y: EqA | EqB) -> bool:
 //     return x == y  # tpyc: ok
-bool same(::tpy::Union<const EqA*, const EqB*> x, ::tpy::Union<const EqA*, const EqB*> y) {
+bool same(::tpy::Union<EqA*, EqB*> x, ::tpy::Union<EqA*, EqB*> y) {
     return (x == y);
 }
 
 // def differ(x: EqA | EqB, y: EqA | EqB) -> bool:
 //     return x != y
-bool differ(::tpy::Union<const EqA*, const EqB*> x, ::tpy::Union<const EqA*, const EqB*> y) {
+bool differ(::tpy::Union<EqA*, EqB*> x, ::tpy::Union<EqA*, EqB*> y) {
     return (x != y);
 }
 
 // def takes(i: Outer.In, bonus: int32 = Outer.BONUS) -> int32:
 //     return i.k + bonus
-int32_t takes(const Outer::In& i, int32_t bonus) {
+int32_t takes(Outer::In& i, int32_t bonus) {
     return (::tpy::add_check<int32_t>(i.k, bonus));
 }
 
@@ -89,21 +89,21 @@ __gen_count_to count_to(int32_t n) {
 //             n += count_leaves(c)
 //         return n
 //     return 1
-int32_t count_leaves(const Tree& t) {
+int32_t count_leaves(Tree& t) {
     if (std::holds_alternative<std::vector<Tree>>(t.value)) {
-        const auto& __t = std::get<std::vector<Tree>>(t.value);
+        auto& __t = std::get<std::vector<Tree>>(t.value);
         int32_t n = 0;
         auto& __src_0 = __t;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_1);
+            auto&& c = ::tpy::unwrap_ref(*__r_1);
             n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::count_leaves(c));
         }
         return n;
     }
-    const auto& __t = std::get<int32_t>(t.value);
+    auto& __t = std::get<int32_t>(t.value);
     return 1;
 }
 
@@ -111,7 +111,7 @@ int32_t count_leaves(const Tree& t) {
 //     c = copy(r)
 //     c.tag = c.tag + "!"
 //     print("e copy", c.tag, c.n)
-void section_e_copy(const Res<int32_t>& r) {
+void section_e_copy(Res<int32_t>& r) {
     Res<int32_t> c = Res<int32_t>(r);
     c.tag = (::tpy::str_concat(c.tag, "!"));
     std::cout << "e copy" << " " << c.tag << " " << c.n << "\n" << ::tpy::check_signals;
@@ -286,14 +286,14 @@ void main() {
     std::cout << "o" << " " << total << " " << ::tpy::__len__(st.items) << "\n" << ::tpy::check_signals;
     EqA ea = EqA(1);
     EqB eb = EqB(1);
-    std::cout << "p" << " " << ::tpy::print_bool(::tpyapp::main::same(::tpy::Union<const EqA*, const EqB*>{&(ea)}, ::tpy::Union<const EqA*, const EqB*>{&(eb)})) << " " << ::tpy::print_bool(::tpyapp::main::same(::tpy::Union<const EqA*, const EqB*>{&(eb)}, ::tpy::Union<const EqA*, const EqB*>{&(ea)})) << " " << ::tpy::print_bool(::tpyapp::main::differ(::tpy::Union<const EqA*, const EqB*>{&(eb)}, ::tpy::Union<const EqA*, const EqB*>{&(ea)})) << "\n" << ::tpy::check_signals;
+    std::cout << "p" << " " << ::tpy::print_bool(::tpyapp::main::same(::tpy::Union<EqA*, EqB*>{&(ea)}, ::tpy::Union<EqA*, EqB*>{&(eb)})) << " " << ::tpy::print_bool(::tpyapp::main::same(::tpy::Union<EqA*, EqB*>{&(eb)}, ::tpy::Union<EqA*, EqB*>{&(ea)})) << " " << ::tpy::print_bool(::tpyapp::main::differ(::tpy::Union<EqA*, EqB*>{&(eb)}, ::tpy::Union<EqA*, EqB*>{&(ea)})) << "\n" << ::tpy::check_signals;
     eb.m = 2;
-    std::cout << "p" << " " << ::tpy::print_bool(::tpyapp::main::same(::tpy::Union<const EqA*, const EqB*>{&(eb)}, ::tpy::Union<const EqA*, const EqB*>{&(ea)})) << " " << ::tpy::print_bool(::tpyapp::main::differ(::tpy::Union<const EqA*, const EqB*>{&(eb)}, ::tpy::Union<const EqA*, const EqB*>{&(ea)})) << "\n" << ::tpy::check_signals;
+    std::cout << "p" << " " << ::tpy::print_bool(::tpyapp::main::same(::tpy::Union<EqA*, EqB*>{&(eb)}, ::tpy::Union<EqA*, EqB*>{&(ea)})) << " " << ::tpy::print_bool(::tpyapp::main::differ(::tpy::Union<EqA*, EqB*>{&(eb)}, ::tpy::Union<EqA*, EqB*>{&(ea)})) << "\n" << ::tpy::check_signals;
     SelfStub s1 = SelfStub(1);
     SelfStub s2 = SelfStub(2);
     int32_t first_q = s1.f(s2);
     s2.k = 5;
-    std::cout << "q" << " " << first_q << " " << s1.f(s2) << " " << SelfImpl(3).f(SelfImpl(4)) << " " << __enum_Hue{Hue::RED}.f(Hue::RED) << "\n" << ::tpy::check_signals;
+    std::cout << "q" << " " << first_q << " " << s1.f(s2) << " " << SelfImpl(3).f(::tpy::as_mut_lvalue(SelfImpl(4))) << " " << __enum_Hue{Hue::RED}.f(Hue::RED) << "\n" << ::tpy::check_signals;
 }
 
 // from enum import Enum

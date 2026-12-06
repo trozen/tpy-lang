@@ -10,12 +10,12 @@ namespace tpyapp::main {
 //     if isinstance(u, bytearray):  # tpyc: ok
 //         return 10 + len(u)
 //     return 20 + len(u)
-int32_t bytes_or_bytearray(::tpy::Union<const ::tpy::ByteArray*, const ::tpy::Bytes*> u) {
-    if (std::holds_alternative<const ::tpy::ByteArray*>(u)) {
-        auto& __u = *std::get<const ::tpy::ByteArray*>(u);
+int32_t bytes_or_bytearray(::tpy::Union<::tpy::ByteArray*, ::tpy::Bytes*> u) {
+    if (std::holds_alternative<::tpy::ByteArray*>(u)) {
+        auto& __u = *std::get<::tpy::ByteArray*>(u);
         return (::tpy::add_check<int32_t>(10, ::tpy::__len__(__u)));
     }
-    auto& __u = *std::get<const ::tpy::Bytes*>(u);
+    auto& __u = *std::get<::tpy::Bytes*>(u);
     return (::tpy::add_check<int32_t>(20, ::tpy::__len__(__u)));
 }
 
@@ -32,12 +32,12 @@ int32_t str_or_string_slot(const ::tpy::Union<::tpy::String, std::string>& u) {
 //     if isinstance(u, bytes):  # tpyc: ok
 //         return 50 + len(u)
 //     return 60 + len(u)
-int32_t list_or_bytes(::tpy::Union<const ::tpy::Bytes*, const std::vector<uint8_t>*> u) {
-    if (std::holds_alternative<const ::tpy::Bytes*>(u)) {
-        auto& __u = *std::get<const ::tpy::Bytes*>(u);
+int32_t list_or_bytes(::tpy::Union<::tpy::Bytes*, std::vector<uint8_t>*> u) {
+    if (std::holds_alternative<::tpy::Bytes*>(u)) {
+        auto& __u = *std::get<::tpy::Bytes*>(u);
         return (::tpy::add_check<int32_t>(50, ::tpy::__len__(__u)));
     }
-    auto& __u = *std::get<const std::vector<uint8_t>*>(u);
+    auto& __u = *std::get<std::vector<uint8_t>*>(u);
     return (::tpy::add_check<int32_t>(60, ::tpy::__len__(__u)));
 }
 
@@ -68,7 +68,7 @@ int32_t span_or_bytesview(const ::tpy::Union<::tpy::BytesView, std::span<const u
 //     print("union", list_or_bytes(xs), list_or_bytes(b"ijk"))
 void main() {
     std::vector<uint8_t> xs = {1, 2};
-    std::cout << "union" << " " << ::tpyapp::main::list_or_bytes(::tpy::Union<const ::tpy::Bytes*, const std::vector<uint8_t>*>{&(xs)}) << " " << ::tpyapp::main::list_or_bytes(::tpy::Union<const ::tpy::Bytes*, const std::vector<uint8_t>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("ijk", 3)))}) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpyapp::main::list_or_bytes(::tpy::Union<::tpy::Bytes*, std::vector<uint8_t>*>{&(xs)}) << " " << ::tpyapp::main::list_or_bytes(::tpy::Union<::tpy::Bytes*, std::vector<uint8_t>*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("ijk", 3)))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

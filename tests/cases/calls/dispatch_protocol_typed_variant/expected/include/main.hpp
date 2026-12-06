@@ -31,7 +31,7 @@ struct Dog {
     Dog();
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
 
     // def rename(self, n: str) -> None:
     void rename(std::string_view n);
@@ -52,7 +52,7 @@ struct Cat {
     Cat();
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
 
     // def rename(self, n: str) -> None:
     void rename(std::string_view n);
@@ -72,15 +72,15 @@ struct Clinic {
 
     // @dispatch
     // def m(self, x: Dog) -> int32:
-    int32_t m__Dog(Dog& x) const;
-    int32_t m(Dog& x) const;
+    int32_t m__Dog(Dog& x);
+    int32_t m(Dog& x);
 
     // @dispatch
     // def m(self, x: Named) -> int32:
     template<Named T_x>
-    int32_t m__Named(T_x&& x) const;
+    int32_t m__Named(T_x&& x);
     template<Named T_x>
-    int32_t m(T_x&& x) const;
+    int32_t m(T_x&& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Clinic";
 };
 
@@ -96,7 +96,7 @@ inline Dog::Dog() : n("dog") {}
 
 // def name(self) -> StrView:
 //     return self.n
-inline std::string_view Dog::name() const {
+inline std::string_view Dog::name() {
     return this->n;
 }
 
@@ -112,7 +112,7 @@ inline Cat::Cat() : n("cat") {}
 
 // def name(self) -> StrView:
 //     return self.n
-inline std::string_view Cat::name() const {
+inline std::string_view Cat::name() {
     return this->n;
 }
 
@@ -131,12 +131,12 @@ inline Clinic::Clinic() {
 // def m(self, x: Dog) -> int32:
 //     x.rename("seen dog")
 //     return 1
-inline int32_t Clinic::m__Dog(Dog& x) const {
+inline int32_t Clinic::m__Dog(Dog& x) {
     x.rename("seen dog");
     return 1;
 }
 
-inline int32_t Clinic::m(Dog& x) const {
+inline int32_t Clinic::m(Dog& x) {
     return this->m__Dog(x);
 }
 
@@ -144,12 +144,12 @@ inline int32_t Clinic::m(Dog& x) const {
 // def m(self, x: Named) -> int32:
 //     return 20 + len(x.name())
 template<Named T_x>
-inline int32_t Clinic::m__Named(T_x&& x) const {
+inline int32_t Clinic::m__Named(T_x&& x) {
     return (::tpy::add_check<int32_t>(20, ::tpy::__len__(x.name())));
 }
 
 template<Named T_x>
-inline int32_t Clinic::m(T_x&& x) const {
+inline int32_t Clinic::m(T_x&& x) {
     return this->m__Named(x);
 }
 

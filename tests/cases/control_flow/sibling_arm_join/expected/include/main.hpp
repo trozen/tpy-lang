@@ -33,9 +33,9 @@ void none_if(bool c);
 // def widen_existing(c: bool, big: int64) -> None:
 void widen_existing(bool c, int64_t big);
 // def capture_types(a: Cat | Dog) -> None:
-void capture_types(::tpy::Union<const Cat*, const Dog*> a);
+void capture_types(::tpy::Union<Cat*, Dog*> a);
 // def capture_or_stmt(a: Cat | Dog) -> None:
-void capture_or_stmt(::tpy::Union<const Cat*, const Dog*> a);
+void capture_or_stmt(::tpy::Union<Cat*, Dog*> a);
 // def gen_arms(k: int32, big: int64) -> Iterator[int64]:
 __gen_gen_arms gen_arms(int32_t k, int64_t big);
 // async def async_arms(k: int32, big: int64) -> int64:

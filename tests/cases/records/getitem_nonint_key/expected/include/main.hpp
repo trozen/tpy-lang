@@ -12,7 +12,7 @@ struct Scores;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def lookup(s: Scores, key: str) -> int32:
-int32_t lookup(const Scores& s, std::string_view key);
+int32_t lookup(Scores& s, std::string_view key);
 // def main() -> None:
 void main();
 

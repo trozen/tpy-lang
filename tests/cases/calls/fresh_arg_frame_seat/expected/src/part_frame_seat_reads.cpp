@@ -9,7 +9,7 @@ namespace tpyapp::part_frame_seat_reads {
 
 
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s) {
+__gen_gen gen(Src& s) {
     return __gen_gen(s);
 }
 
@@ -40,7 +40,7 @@ __gen_gen gen(const Src& s) {
 
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s) {
+__coro_view view(Src& s) {
     return __coro_view(s);
 }
 

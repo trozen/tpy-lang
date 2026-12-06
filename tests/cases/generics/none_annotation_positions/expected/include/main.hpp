@@ -44,7 +44,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -74,7 +74,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     print("exit")
-inline void Guard::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     std::cout << "exit" << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

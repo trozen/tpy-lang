@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     if a is not None:
 //         return copy(a)  # tpyc: ok
 //     return A(0)
-A copy_narrowed(const A* a) {
+A copy_narrowed(A* a) {
     if ((a != nullptr)) {
         return A((*a));
     }
@@ -35,7 +35,7 @@ std::function<int32_t(int32_t)> own_callable() {
 //     f: Callable[[int32], int32] = lambda i: i + n
 //     return f  # tpyc: ok
 std::function<int32_t(int32_t)> own_closure(int32_t n) {
-    std::function<int32_t(int32_t)> f = [n](int32_t i) -> int32_t { return (::tpy::add_check<int32_t>(i, n)); };
+    std::function<int32_t(int32_t)> f = [n](int32_t i) mutable -> int32_t { return (::tpy::add_check<int32_t>(i, n)); };
     return f;
 }
 
@@ -45,7 +45,7 @@ std::function<int32_t(int32_t)> own_closure(int32_t n) {
 //         return i * n
 //     return g  # tpyc: ok
 std::function<int32_t(int32_t)> own_nested_def(int32_t n) {
-    auto g = [n](int32_t i) -> int32_t {
+    auto g = [n](int32_t i) mutable -> int32_t {
         return (::tpy::mul_check<int32_t>(i, n));
     };
     return g;
@@ -236,7 +236,7 @@ Inner& narrowed_member(::tpy::Union<A*, Inner*> u, Inner& d) {
 //     if isinstance(u, Inner):
 //         return u  # tpyc: ok
 //     return d
-const Inner& ro_narrowed_member(::tpy::Union<const A*, const Inner*> u, const Inner& d) {
+const Inner& ro_narrowed_member(::tpy::Union<const A*, const Inner*> u, Inner& d) {
     if (std::holds_alternative<const Inner*>(u)) {
         auto& __u = *std::get<const Inner*>(u);
         return __u;
@@ -251,14 +251,14 @@ const Inner& ro_narrowed_member(::tpy::Union<const A*, const Inner*> u, const In
 // # section prints only the returned object).
 // def own_elem(xs: list[Own[A]]) -> Own[A]:
 //     return xs[0]  # tpyc: warning(/copies A into owned storage/)
-A own_elem(const std::vector<A>& xs) {
+A own_elem(std::vector<A>& xs) {
     return A(::tpy::__getitem__(xs, 0));
 }
 
 // # own_dict_elem: the same at a dict's element.
 // def own_dict_elem(d: dict[str, Own[A]]) -> Own[A]:
 //     return d["k"]  # tpyc: warning(/copies A into owned storage/)
-A own_dict_elem(const ::tpy::ordered_map<std::string, A>& d) {
+A own_dict_elem(::tpy::ordered_map<std::string, A>& d) {
     return A(::tpy::__getitem__(d, "k"));
 }
 
@@ -302,7 +302,7 @@ std::tuple<A, int32_t> own_tuple_storage_name() {
 // def own_tuple_borrowed_local(h: TP) -> Own[tuple[A, A]]:
 //     p = h.pair
 //     return p  # tpyc: warning(/copies A into owned storage \(tuple element 0\)/)
-std::tuple<A, A> own_tuple_borrowed_local(const TP& h) {
+std::tuple<A, A> own_tuple_borrowed_local(TP& h) {
     auto&& p = h.pair;
     return p;
 }
@@ -310,7 +310,7 @@ std::tuple<A, A> own_tuple_borrowed_local(const TP& h) {
 // # tuple_elem_read: an element of a list of tuples at a value tuple result.
 // def tuple_elem_read(xs: list[tuple[int64, int32]]) -> tuple[int64, int32]:
 //     return xs[1]  # tpyc: ok
-std::tuple<int64_t, int32_t> tuple_elem_read(const std::vector<std::tuple<int64_t, int32_t>>& xs) {
+std::tuple<int64_t, int32_t> tuple_elem_read(std::vector<std::tuple<int64_t, int32_t>>& xs) {
     return ::tpy::__getitem__(xs, 1);
 }
 
@@ -535,7 +535,7 @@ int32_t captured_own_list(std::vector<int32_t>&& x) {
 //     print("captured_own_list_lambda", len(a), len(b), len(x))
 //     return len(a)
 int32_t captured_own_list_lambda(std::vector<int32_t>&& x) {
-    std::function<std::vector<int32_t>()> f = [x]() -> std::vector<int32_t> { return x; };
+    std::function<std::vector<int32_t>()> f = [x]() mutable -> std::vector<int32_t> { return x; };
     std::vector<int32_t> a = f();
     std::vector<int32_t> b = f();
     std::cout << "captured_own_list_lambda" << " " << ::tpy::__len__(a) << " " << ::tpy::__len__(b) << " " << ::tpy::__len__(x) << "\n" << ::tpy::check_signals;
@@ -571,7 +571,7 @@ std::unique_ptr<Shape> dyn_struct_local() {
 // # warning every owning slot gives (the section prints only the result).
 // def dyn_borrowed(s: Sq) -> Own[Shape]:
 //     return s  # tpyc: warning(/copies Sq into owned storage/)
-std::unique_ptr<Shape> dyn_borrowed(const Sq& s) {
+std::unique_ptr<Shape> dyn_borrowed(Sq& s) {
     return ::tpy::make_adapter<Shape>(s);
 }
 
@@ -583,7 +583,7 @@ std::unique_ptr<Shape> dyn_borrowed(const Sq& s) {
 //             return "list" + str(len(j))
 //         case _:
 //             return "other"
-std::string json_text(const Json& j) {
+std::string json_text(Json& j) {
     auto& __match_subject_1 = j;
     switch (__match_subject_1.value.index()) {
     case 4: {
@@ -864,16 +864,16 @@ void main() {
     ::tpyapp::main::param_named_self(a).x = 16;
     std::cout << "param_named_self" << " " << a.x << "\n" << ::tpy::check_signals;
     bool flag = false;
-    std::cout << "lambda_select" << " " << ::tpyapp::main::through([&flag](const A& q) -> A { return ((flag) ? (A(0)) : (A(1))); }, ::tpy::as_mut_lvalue(A(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda_select" << " " << ::tpyapp::main::through([&flag](A& q) -> A { return ((flag) ? (A(0)) : (A(1))); }, ::tpy::as_mut_lvalue(A(2))) << "\n" << ::tpy::check_signals;
     std::array<N, 2> nodes = {N("pear"), N("apple")};
     std::cout << "sorted_key" << " " << ::tpy::ListPrinter(({
         std::vector<std::string> __result;
-        auto __obj_0 = ::tpy::builtin_sorted_key<::tpy::storage_t<N>>(std::move(nodes), [](const N& n) -> std::string { return n.name; });
+        auto __obj_0 = ::tpy::builtin_sorted_key<::tpy::storage_t<N>>(std::move(nodes), [](N& n) -> std::string { return n.name; });
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& n = *__beg_0;
+            auto&& n = *__beg_0;
             __result.push_back(n.name);
         }
         std::move(__result);
@@ -881,7 +881,7 @@ void main() {
     ::tpy::Any n0 = ::tpyapp::main::none_any(false);
     ::tpy::Any n1 = ::tpyapp::main::none_any(true);
     std::cout << "none_any" << " " << ::tpy::print_bool((n0.value.has_value() && n0.value.type() == typeid(std::monostate))) << " " << ::tpy::print_bool((n1.value.has_value() && n1.value.type() == typeid(std::monostate))) << "\n" << ::tpy::check_signals;
-    std::cout << "wrapper_local" << " " << ::tpyapp::main::json_text(::tpyapp::main::wrapper_local(0)) << " " << ::tpyapp::main::json_text(::tpyapp::main::wrapper_local(1)) << "\n" << ::tpy::check_signals;
+    std::cout << "wrapper_local" << " " << ::tpyapp::main::json_text(::tpy::as_mut_lvalue(Json(::tpyapp::main::wrapper_local(0)))) << " " << ::tpyapp::main::json_text(::tpy::as_mut_lvalue(Json(::tpyapp::main::wrapper_local(1)))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<int32_t, std::string> u1 = ::tpyapp::main::union_view("ab");
     ::tpy::Union<int32_t, std::string> u2 = ::tpyapp::main::union_opt_view("cd");
     if ((std::holds_alternative<std::string>(u1) && std::holds_alternative<std::string>(u2))) {
@@ -971,7 +971,7 @@ void main() {
     auto&& t3 = std::move(std::get<0>(__tup_3));
     int32_t t4 = std::get<1>(__tup_3);
     std::cout << "own_tuple_storage_name" << " " << t3.x << " " << t4 << "\n" << ::tpy::check_signals;
-    auto __tup_4 = ::tpyapp::main::own_tuple_borrowed_local(TP());
+    auto __tup_4 = ::tpyapp::main::own_tuple_borrowed_local(::tpy::as_mut_lvalue(TP()));
     auto&& t5 = std::move(std::get<0>(__tup_4));
     auto&& t6 = std::move(std::get<1>(__tup_4));
     t5.x = 9;
@@ -1010,7 +1010,7 @@ void main() {
     std::unique_ptr<Shape> ds = ::tpyapp::main::dyn_struct_local();
     ds->bump();
     std::cout << "dyn_struct_local" << " " << ds->get() << "\n" << ::tpy::check_signals;
-    std::unique_ptr<Shape> db = ::tpyapp::main::dyn_borrowed(Sq(7));
+    std::unique_ptr<Shape> db = ::tpyapp::main::dyn_borrowed(::tpy::as_mut_lvalue(Sq(7)));
     db->bump();
     std::cout << "dyn_borrowed" << " " << db->get() << "\n" << ::tpy::check_signals;
     H h = H();
@@ -1047,7 +1047,7 @@ void main() {
     auto&& gpb = std::move(std::get<1>(__tup_10));
     gpa.x = ::tpy::add_check<int32_t>(gpa.x, 10);
     std::cout << "gen_tuple_pair" << " " << gpa.x << " " << gpb.x << "\n" << ::tpy::check_signals;
-    auto __tup_11 = ::tpyapp::main::gen_tuple_loop<A>({std::tuple<A, int32_t>{A(3), 1}, std::tuple<A, int32_t>{A(4), 2}}, [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(5), 0}));
+    auto __tup_11 = ::tpyapp::main::gen_tuple_loop<A>(::tpy::as_mut_lvalue(std::vector<std::tuple<A, int32_t>>{std::tuple<A, int32_t>{A(3), 1}, std::tuple<A, int32_t>{A(4), 2}}), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(5), 0}));
     auto&& gla = std::move(std::get<0>(__tup_11));
     int32_t gln = std::get<1>(__tup_11);
     gla.x = ::tpy::add_check<int32_t>(gla.x, 10);

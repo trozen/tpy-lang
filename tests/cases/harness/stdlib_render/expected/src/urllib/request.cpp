@@ -13,7 +13,7 @@ namespace tpystd::urllib::request {
 //     # verification when None, against the vendored Mozilla roots + the system
 //     # CA bundle); pass a context with load_verify_locations for custom CAs.
 //     return _urlopen(url, data, timeout, context, None)
-::tpystd::http::client::HTTPResponse urlopen(std::string_view url, std::optional<::tpy::BytesView> data, std::optional<double> timeout, const ::tpystd::ssl::SSLContext* context) {
+::tpystd::http::client::HTTPResponse urlopen(std::string_view url, std::optional<::tpy::BytesView> data, std::optional<double> timeout, ::tpystd::ssl::SSLContext* context) {
     return ::tpystd::urllib::request::_urlopen(url, data, timeout, context, std::nullopt);
 }
 
@@ -69,7 +69,7 @@ namespace tpystd::urllib::request {
 //         conn = Box(HTTPConnection(host, port, timeout))
 //     conn.request(method, target, data, None)
 //     return conn.getresponse()
-::tpystd::http::client::HTTPResponse _urlopen(std::string_view url, std::optional<::tpy::BytesView> data, std::optional<double> timeout, const ::tpystd::ssl::SSLContext* context, std::optional<::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>> injected) {
+::tpystd::http::client::HTTPResponse _urlopen(std::string_view url, std::optional<::tpy::BytesView> data, std::optional<double> timeout, ::tpystd::ssl::SSLContext* context, std::optional<::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>> injected) {
     ::tpystd::urllib::parse::SplitResult parts = ::tpystd::urllib::parse::urlsplit(url);
     std::string scheme = parts.scheme;
     if (((scheme != "http") && (scheme != "https"))) {

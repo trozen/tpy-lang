@@ -21,7 +21,7 @@ part_generic_fresh.py:26: warning: may copy V | None into local 'm' if not a val
 part_generic_fresh.py:49: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
 part_generic_fresh.py:77: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
 part_generic_fresh.py:89: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:92: warning: lambda at line 92 may keep its own copy of 'm'; changes made after it is created may not be seen
+part_generic_fresh.py:92: warning: lambda at line 92 may keep its own copy of 'm': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_generic_fresh.py:99: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
 part_generic_fresh.py:107: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
 part_generic_fresh.py:110: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit

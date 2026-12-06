@@ -45,7 +45,7 @@ namespace tpyapp::part_protocols {
 // def lit(x: Lit) -> bool:
 //     # the protocol's own __bool__ is the truth the erased value carries
 //     return bool(x)  # tpyc: ok
-bool lit(const Lit& x) {
+bool lit(Lit& x) {
     return ::tpy::__bool__(x);
 }
 
@@ -58,7 +58,7 @@ std::string ro_not(const std::vector<int32_t>& xs, const ::tpy::ordered_map<std:
 // def trees(ts: list[Tree]) -> str:
 //     # each element of a recursive union is its active member's truth
 //     return f"{all(ts)} {any(ts)}"
-std::string trees(const std::vector<Tree>& ts) {
+std::string trees(std::vector<Tree>& ts) {
     return std::format("{} {}", ::tpy::bool_to_str(::tpy::builtin_all(ts)), ::tpy::bool_to_str(::tpy::builtin_any(ts)));
 }
 
@@ -76,7 +76,7 @@ std::tuple<bool, int32_t> sized_concat(std::string_view x, std::string_view y) {
 //     # a user protocol requiring only __bool__ takes them as Truthy does
 //     print("proto user", user_param(None), user_param(Num.ONE), user_bound(Num.ZERO), user_bound(None))  # tpyc: ok
 void truthy_types() {
-    std::cout << "proto isinstance" << " " << ::tpy::print_bool(::tpyapp::part_protocols::sized_truthy(std::string_view("a"))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::sized_truthy(std::array<int32_t, 1>{1})) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(std::monostate{}))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(Num::ZERO))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(::tpyapp::fixtures::Mode::ON))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(::tpyapp::fixtures::Color::RED))) << "\n" << ::tpy::check_signals;
+    std::cout << "proto isinstance" << " " << ::tpy::print_bool(::tpyapp::part_protocols::sized_truthy(std::string_view("a"))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::sized_truthy(::tpy::as_mut_lvalue(std::array<int32_t, 1>{1}))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(std::monostate{}))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(Num::ZERO))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(::tpyapp::fixtures::Mode::ON))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::eq_truthy(auto(::tpyapp::fixtures::Color::RED))) << "\n" << ::tpy::check_signals;
     std::cout << "proto bound" << " " << ::tpy::print_bool(::tpyapp::part_protocols::needs<Num>(Num::ONE)) << " " << ::tpy::print_bool(::tpyapp::part_protocols::needs<std::monostate>(std::monostate{})) << " " << ::tpy::print_bool(::tpyapp::part_protocols::needs<::tpyapp::fixtures::Mode>(::tpyapp::fixtures::Mode::OFF)) << "\n" << ::tpy::check_signals;
     std::cout << "proto user" << " " << ::tpy::print_bool(::tpyapp::part_protocols::user_param(auto(std::monostate{}))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::user_param(auto(Num::ONE))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::user_bound<Num>(Num::ZERO)) << " " << ::tpy::print_bool(::tpyapp::part_protocols::user_bound<std::monostate>(std::monostate{})) << "\n" << ::tpy::check_signals;
 }
@@ -98,14 +98,14 @@ void truthy_types() {
 //     em = Empty()
 //     print("proto union truth", proto_union(nl), proto_union(em))
 void protocols() {
-    std::cout << "proto dynamic" << " " << ::tpy::print_bool(::tpyapp::part_protocols::lit(::tpy::Adapter<Lit, Lamp>{Lamp(true)})) << " " << ::tpy::print_bool(::tpyapp::part_protocols::lit(::tpy::Adapter<Lit, Lamp>{Lamp(false)})) << "\n" << ::tpy::check_signals;
+    std::cout << "proto dynamic" << " " << ::tpy::print_bool(::tpyapp::part_protocols::lit(::tpy::as_mut_lvalue(::tpy::Adapter<Lit, Lamp>{Lamp(true)}))) << " " << ::tpy::print_bool(::tpyapp::part_protocols::lit(::tpy::as_mut_lvalue(::tpy::Adapter<Lit, Lamp>{Lamp(false)}))) << "\n" << ::tpy::check_signals;
     std::cout << "proto readonly not" << " " << ::tpyapp::part_protocols::ro_not(std::vector<int32_t>{}, ::tpy::ordered_map<std::string, int32_t>({{"a", 1}}), ::tpyapp::fixtures::Flag(false)) << "\n" << ::tpy::check_signals;
-    std::cout << "proto not admits" << " " << ::tpyapp::part_protocols::not_admits(Both(), std::tuple<int32_t, int32_t>{1, 2}, &::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(false))) << " " << ::tpyapp::part_protocols::not_admits(std::array<int32_t, 1>{1}, std::tuple<int32_t, int32_t>{0, 0}, nullptr) << " " << ::tpyapp::part_protocols::not_admits(std::string_view(""), std::tuple<int32_t, int32_t>{3, 4}, &::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(true))) << "\n" << ::tpy::check_signals;
+    std::cout << "proto not admits" << " " << ::tpyapp::part_protocols::not_admits(::tpy::as_mut_lvalue(Both()), std::tuple<int32_t, int32_t>{1, 2}, &::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(false))) << " " << ::tpyapp::part_protocols::not_admits(::tpy::as_mut_lvalue(std::array<int32_t, 1>{1}), std::tuple<int32_t, int32_t>{0, 0}, nullptr) << " " << ::tpyapp::part_protocols::not_admits(std::string_view(""), std::tuple<int32_t, int32_t>{3, 4}, &::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(true))) << "\n" << ::tpy::check_signals;
     std::vector<Tree> zero = {0, 1};
     std::vector<Tree> mixed = {1, std::vector<Tree>{0}};
     std::cout << "proto tree" << " " << ::tpyapp::part_protocols::trees(zero) << " " << ::tpyapp::part_protocols::trees(mixed) << "\n" << ::tpy::check_signals;
-    std::cout << "proto send" << " " << ::tpyapp::part_protocols::sendable(Lamp(true)) << " " << ::tpyapp::part_protocols::sendable(auto(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "proto sized" << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_test(Both())) << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_test(std::array<int32_t, 1>{1})) << "\n" << ::tpy::check_signals;
+    std::cout << "proto send" << " " << ::tpyapp::part_protocols::sendable(::tpy::as_mut_lvalue(Lamp(true))) << " " << ::tpyapp::part_protocols::sendable(auto(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "proto sized" << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_test(::tpy::as_mut_lvalue(Both()))) << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_test(::tpy::as_mut_lvalue(std::array<int32_t, 1>{1}))) << "\n" << ::tpy::check_signals;
     std::string_view s = "abc";
     std::cout << "proto sized str" << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_test(std::string_view(""))) << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_test(s)) << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_concat("a", "b")) << " " << ::tpy::TuplePrinter(::tpyapp::part_protocols::sized_concat("", "")) << "\n" << ::tpy::check_signals;
     NoLen nl = NoLen();

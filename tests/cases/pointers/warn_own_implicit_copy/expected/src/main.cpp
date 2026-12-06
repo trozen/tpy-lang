@@ -12,7 +12,7 @@ int32_t take_point(Point&& p) {
 
 // def use_point(p: Point) -> None:
 //     print(p.x)
-void use_point(const Point& p) {
+void use_point(Point& p) {
     std::cout << p.x << "\n" << ::tpy::check_signals;
 }
 

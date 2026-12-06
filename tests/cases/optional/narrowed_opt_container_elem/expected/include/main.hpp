@@ -128,10 +128,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -241,13 +241,13 @@ inline Node::Node(int32_t n)
 
 // def __enter__(self) -> int32:
 //     return 7
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return 7;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:

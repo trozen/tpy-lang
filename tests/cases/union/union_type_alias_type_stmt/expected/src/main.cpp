@@ -9,14 +9,14 @@ namespace tpyapp::main {
 //         return "dog"
 //     assert isinstance(p, Cat)
 //     return "cat"
-std::string describe(::tpy::Union<const Cat*, const Dog*> p) {
-    if (std::holds_alternative<const Dog*>(p)) {
-        auto& __p = *std::get<const Dog*>(p);
+std::string describe(::tpy::Union<Cat*, Dog*> p) {
+    if (std::holds_alternative<Dog*>(p)) {
+        auto& __p = *std::get<Dog*>(p);
         return "dog";
     }
-    auto& __p = *std::get<const Cat*>(p);
+    auto& __p = *std::get<Cat*>(p);
     if (!(true)) ::tpy::raise_assertion_error();
-    auto& __p_2 = *std::get<const Cat*>(p);
+    auto& __p_2 = *std::get<Cat*>(p);
     return "cat";
 }
 
@@ -30,8 +30,8 @@ void main() {
     ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat(5);
     ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     shared = r.clone()  # tpyc: type(/readonly\[Counter\]/)
 //     return shared.get().n
 int32_t observe(const ::tpystd::tplib::rc::Rc<Counter>& r) {
-    ::tpystd::tplib::rc::Rc<Counter> shared = r.clone();
+    ::tpystd::tplib::rc::Rc<const Counter> shared = r.clone();
     return shared.get().n;
 }
 
@@ -20,9 +20,9 @@ int32_t observe(const ::tpystd::tplib::rc::Rc<Counter>& r) {
 //         return -1
 //     return a2.get().n
 int32_t via_readonly_weak(const ::tpystd::tplib::rc::Weak<Counter>& w) {
-    ::tpystd::tplib::rc::Weak<Counter> w2 = w.clone();
-    std::optional<::tpystd::tplib::rc::Rc<Counter>> a2 = w2.upgrade();
-    std::optional<::tpystd::tplib::rc::Rc<Counter>> b2 = w.upgrade();
+    ::tpystd::tplib::rc::Weak<const Counter> w2 = w.clone();
+    std::optional<::tpystd::tplib::rc::Rc<const Counter>> a2 = w2.upgrade();
+    std::optional<::tpystd::tplib::rc::Rc<const Counter>> b2 = w.upgrade();
     if (((!a2.has_value()) || (!b2.has_value()))) {
         return -1;
     }
@@ -34,8 +34,8 @@ int32_t via_readonly_weak(const ::tpystd::tplib::rc::Weak<Counter>& w) {
 //     up = w.upgrade()
 //     return up.get().n if up is not None else -1
 int32_t downgrade_readonly(const ::tpystd::tplib::rc::Rc<Counter>& r) {
-    ::tpystd::tplib::rc::Weak<Counter> w = r.downgrade();
-    std::optional<::tpystd::tplib::rc::Rc<Counter>> up = w.upgrade();
+    ::tpystd::tplib::rc::Weak<const Counter> w = r.downgrade();
+    std::optional<::tpystd::tplib::rc::Rc<const Counter>> up = w.upgrade();
     return (((up.has_value())) ? ((*up).get().n) : (-1));
 }
 

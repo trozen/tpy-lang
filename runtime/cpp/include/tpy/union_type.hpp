@@ -117,6 +117,77 @@ struct Union : std::variant<Ts...> {
 
 namespace detail {
 
+template<class T> struct drop_pointee_const { using type = T; };
+template<class T> struct drop_pointee_const<const T*> { using type = T*; };
+
+// Two alternatives that are one alternative but for a const pointee.
+template<class X, class Y>
+concept same_but_pointee_const =
+    std::same_as<typename drop_pointee_const<X>::type,
+                 typename drop_pointee_const<Y>::type>;
+
+// The read borrow and the mutable borrow of one union (`Union<const A*,
+// const B*>` against `Union<A*, B*>`): the same pointees, compared -- for
+// equality and ordering alike -- as the union's own operators compare them.
+template<class UA, class UB> struct borrow_forms_of_one : std::false_type {};
+template<class... Ts, class... Us>
+    requires (sizeof...(Ts) == sizeof...(Us))
+struct borrow_forms_of_one<Union<Ts...>, Union<Us...>>
+    : std::bool_constant<!std::is_same_v<Union<Ts...>, Union<Us...>>
+                         && (same_but_pointee_const<Ts, Us> && ...)> {};
+
+}  // namespace detail
+
+template<class UA, class UB>
+    requires detail::borrow_forms_of_one<UA, UB>::value
+bool operator==(const UA& a, const UB& b) {
+    return detail::union_compare<detail::UnionOp::Eq>(
+        static_cast<const typename UA::base_variant&>(a),
+        static_cast<const typename UB::base_variant&>(b));
+}
+
+template<class UA, class UB>
+    requires detail::borrow_forms_of_one<UA, UB>::value
+bool operator!=(const UA& a, const UB& b) {
+    return detail::union_compare<detail::UnionOp::Ne>(
+        static_cast<const typename UA::base_variant&>(a),
+        static_cast<const typename UB::base_variant&>(b));
+}
+
+template<class UA, class UB>
+    requires detail::borrow_forms_of_one<UA, UB>::value
+bool operator<(const UA& a, const UB& b) {
+    return detail::union_compare<detail::UnionOp::Lt>(
+        static_cast<const typename UA::base_variant&>(a),
+        static_cast<const typename UB::base_variant&>(b));
+}
+
+template<class UA, class UB>
+    requires detail::borrow_forms_of_one<UA, UB>::value
+bool operator<=(const UA& a, const UB& b) {
+    return detail::union_compare<detail::UnionOp::Le>(
+        static_cast<const typename UA::base_variant&>(a),
+        static_cast<const typename UB::base_variant&>(b));
+}
+
+template<class UA, class UB>
+    requires detail::borrow_forms_of_one<UA, UB>::value
+bool operator>(const UA& a, const UB& b) {
+    return detail::union_compare<detail::UnionOp::Gt>(
+        static_cast<const typename UA::base_variant&>(a),
+        static_cast<const typename UB::base_variant&>(b));
+}
+
+template<class UA, class UB>
+    requires detail::borrow_forms_of_one<UA, UB>::value
+bool operator>=(const UA& a, const UB& b) {
+    return detail::union_compare<detail::UnionOp::Ge>(
+        static_cast<const typename UA::base_variant&>(a),
+        static_cast<const typename UB::base_variant&>(b));
+}
+
+namespace detail {
+
 // The invariants generated code relies on, pinned as in-header static_asserts
 // over the base-taking constructors -- compiled by every generated TU, so a
 // regression shows up at the next build rather than at some use site.
@@ -170,6 +241,10 @@ struct union_borrow_pins {
     // mutable form, which is the whole point of the const being on the
     // pointees.
     static_assert(!std::is_convertible_v<Union<const A*, const B*>, PU>);
+    // ... but the two borrow forms of one union compare, either way round.
+    static_assert(requires (const Union<const A*, const B*>& r, const PU& m) {
+        { r == m } -> std::same_as<bool>; { m != r } -> std::same_as<bool>; });
+    static_assert(!borrow_forms_of_one<PU, Union<B*, A*>>::value);
 };
 
 // The BUFFER alternatives. `bytes` / `String` are their own C++ classes

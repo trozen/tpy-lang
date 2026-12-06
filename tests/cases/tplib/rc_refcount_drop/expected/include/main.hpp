@@ -16,7 +16,7 @@ struct State;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use(r: Rc[State]) -> None:
-void use(const ::tpystd::tplib::rc::Rc<State>& r);
+void use(::tpystd::tplib::rc::Rc<State>& r);
 // def single_owner() -> None:
 void single_owner();
 // def shared_via_clone() -> None:

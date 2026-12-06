@@ -121,7 +121,7 @@ namespace {
 // return sum(x * 2 for x in xs)
 struct __genexpr_total_3_frame : public ::tpy::next_iter_mixin<__genexpr_total_3_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -134,7 +134,7 @@ struct __genexpr_total_3_frame : public ::tpy::next_iter_mixin<__genexpr_total_3
         S_DONE = 3,
     };
 
-    __genexpr_total_3_frame(const std::vector<int32_t>& __src)
+    __genexpr_total_3_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -156,7 +156,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_total_3_frame::__next__()
 }
 
 // return sum(x * 2 for x in xs)
-__genexpr_total_3_frame __genexpr_total_3(const std::vector<int32_t>& __src) {
+__genexpr_total_3_frame __genexpr_total_3(std::vector<int32_t>& __src) {
     return __genexpr_total_3_frame(__src);
 }
 
@@ -165,7 +165,7 @@ __genexpr_total_3_frame __genexpr_total_3(const std::vector<int32_t>& __src) {
 // # genexpr_param_list: over the caller's list: its cursor is open across each pull
 // def total(xs: list[int32]) -> int32:
 //     return sum(x * 2 for x in xs)
-int32_t total(const std::vector<int32_t>& xs) {
+int32_t total(std::vector<int32_t>& xs) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::part_genexpr::__genexpr_total_3(xs));
 }
 
@@ -323,7 +323,7 @@ int32_t table(int32_t n) {
 void main() {
     std::cout << "genexpr_range:" << " " << ::tpyapp::part_genexpr::squares(4) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr_bytes:" << " " << ::tpyapp::part_genexpr::byte_sum(::tpy::bytes_literal("abc", 3)) << "\n" << ::tpy::check_signals;
-    std::cout << "genexpr_param_list:" << " " << ::tpyapp::part_genexpr::total({1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "genexpr_param_list:" << " " << ::tpyapp::part_genexpr::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr_filter:" << " " << ::tpyapp::part_genexpr::evens(6) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr_two_clauses:" << " " << ::tpyapp::part_genexpr::table(3) << "\n" << ::tpy::check_signals;
 }

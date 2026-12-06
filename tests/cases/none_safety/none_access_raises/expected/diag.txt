@@ -15,7 +15,7 @@ main.py:258: warning: Potential None access on optional value; generated code ad
 main.py:264: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
 main.py:270: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
 main.py:283: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
-main.py:253: warning: lambda at line 253 may keep its own copy of 'p'; changes made after it is created may not be seen
+main.py:253: warning: lambda at line 253 may keep its own copy of 'p': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 main.py:298: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
 main.py:303: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
 main.py:307: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.

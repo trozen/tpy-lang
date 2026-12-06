@@ -19,8 +19,8 @@ class Base:
 
 
 class Factory(Base):
-    # Mutates its ARGUMENT but not self, so auto-const inference marks it
-    # readonly -- the flag a caller must not read as "mutates nothing".
+    # Mutates its ARGUMENT but not self, so the write fact records its receiver
+    # unwritten -- which a caller must not read as "mutates nothing".
     def touch(self, r: Rec) -> None:
         r.v += 1
 

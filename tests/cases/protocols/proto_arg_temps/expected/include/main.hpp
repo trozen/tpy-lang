@@ -110,32 +110,32 @@ inline constexpr std::string_view __name__ = "__main__";
 // def via_proto(tag: str, sk: Sink, pv: list[int32],
 //               opt: Optional[list[int32]]) -> None:
 template<Sink T_sk>
-void via_proto(std::string_view tag, T_sk&& sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt);
+void via_proto(std::string_view tag, T_sk&& sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
 // def via_dyn(tag: str, sk: DSink, pv: list[int32],
 //             opt: Optional[list[int32]]) -> None:
-void via_dyn(std::string_view tag, DSink& sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt);
+void via_dyn(std::string_view tag, DSink& sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
 // def via_bound[T: Sink](tag: str, sk: T, pv: list[int32],
 //                        opt: Optional[list[int32]]) -> None:
 template<Sink T>
-void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt);
+void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
 // def via_own(tag: str, sk: Own[DSink], pv: list[int32],
 //             opt: Optional[list[int32]]) -> Own[DSink]:
-std::unique_ptr<DSink> via_own(std::string_view tag, std::unique_ptr<DSink> sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt);
+std::unique_ptr<DSink> via_own(std::string_view tag, std::unique_ptr<DSink> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt);
 // def via_opt(sk: Opt) -> None:
 template<Opt T_sk>
 void via_opt(T_sk&& sk);
 // def via_generic(sink: GSink[str], xs: list[str]) -> None:
 template<GSink<std::string> T_sink>
-void via_generic(T_sink&& sink, const std::vector<std::string>& xs);
+void via_generic(T_sink&& sink, std::vector<std::string>& xs);
 // def via_dyn_param(sk: Taker) -> None:
 void via_dyn_param(Taker& sk);
 // def via_opt_dyn(o: Optional[DSink], xs: list[str]) -> None:
-void via_opt_dyn(DSink* o, const std::vector<std::string>& xs);
+void via_opt_dyn(DSink* o, std::vector<std::string>& xs);
 // def take_free(p: Pinger) -> int32:
 template<Pinger T_p>
 int32_t take_free(T_p&& p);
 // def via_elem(r: ElemReader, d: dict[str, Elem]) -> None:
-void via_elem(const ElemReader& r, ::tpy::ordered_map<std::string, Elem>& d);
+void via_elem(ElemReader& r, ::tpy::ordered_map<std::string, Elem>& d);
 // def main() -> None:
 void main();
 
@@ -225,10 +225,10 @@ struct OptImpl {
     OptImpl();
 
     // def take_ol(self, p: Optional[list[int32]]) -> int32:
-    int32_t take_ol(std::vector<int32_t>* p) const;
+    int32_t take_ol(std::vector<int32_t>* p);
 
     // def take_oi(self, p: Optional[int32]) -> int32:
-    int32_t take_oi(std::optional<int32_t> p) const;
+    int32_t take_oi(std::optional<int32_t> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptImpl";
 };
 
@@ -317,7 +317,7 @@ struct ElemReader {
 
     // def take(self, p: Pinger) -> int32:
     template<Pinger T_p>
-    int32_t take(T_p&& p) const;
+    int32_t take(T_p&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ElemReader";
 };
 
@@ -458,7 +458,7 @@ inline OptImpl::OptImpl() {
 //         return -1
 //     p.append(9)
 //     return len(p)
-inline int32_t OptImpl::take_ol(std::vector<int32_t>* p) const {
+inline int32_t OptImpl::take_ol(std::vector<int32_t>* p) {
     if ((p == nullptr)) {
         return -1;
     }
@@ -470,7 +470,7 @@ inline int32_t OptImpl::take_ol(std::vector<int32_t>* p) const {
 //     if p is None:
 //         return -1
 //     return p
-inline int32_t OptImpl::take_oi(std::optional<int32_t> p) const {
+inline int32_t OptImpl::take_oi(std::optional<int32_t> p) {
     if ((!p.has_value())) {
         return -1;
     }
@@ -532,7 +532,7 @@ inline void Bag<T>::put(::tpy::own_param_t<T> v) {
 // def take(self, p: Pinger) -> int32:
 //     return p.ping()
 template<Pinger T_p>
-inline int32_t ElemReader::take(T_p&& p) const {
+inline int32_t ElemReader::take(T_p&& p) {
     return p.ping();
 }
 
@@ -556,7 +556,7 @@ inline int32_t ElemReader::take(T_p&& p) const {
 //     print(tag, "union subscript", sk.take_union(xs[1]))  # tpyc: ok
 //     print(tag, "union ctor", sk.take_ru(R(6)))  # tpyc: ok
 template<Sink T_sk>
-void via_proto(std::string_view tag, T_sk&& sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt) {
+void via_proto(std::string_view tag, T_sk&& sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt) {
     R r0 = R(1);
     R __tmp_1 = r0;
     std::cout << tag << " " << "rec_own local" << " " << sk.take_rec(std::move(__tmp_1)) << " " << r0.x << "\n" << ::tpy::check_signals;
@@ -564,7 +564,7 @@ void via_proto(std::string_view tag, T_sk&& sk, const std::vector<int32_t>& pv, 
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r1 = *__beg_0;
+        auto&& r1 = *__beg_0;
         R __tmp_2 = r1;
         std::cout << tag << " " << "rec_own loop" << " " << sk.take_rec(std::move(__tmp_2)) << " " << r1.x << "\n" << ::tpy::check_signals;
     }
@@ -606,7 +606,7 @@ void via_proto(std::string_view tag, T_sk&& sk, const std::vector<int32_t>& pv, 
 //     print(tag, "union subscript", sk.take_union(xs[1]))  # tpyc: ok
 //     print(tag, "union ctor", sk.take_ru(R(6)))  # tpyc: ok
 template<Sink T>
-void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, const std::vector<int32_t>& pv, const std::vector<int32_t>* opt) {
+void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, std::vector<int32_t>& pv, std::vector<int32_t>* opt) {
     R r0 = R(1);
     R __tmp_1 = r0;
     std::cout << tag << " " << "rec_own local" << " " << sk.take_rec(std::move(__tmp_1)) << " " << r0.x << "\n" << ::tpy::check_signals;
@@ -614,7 +614,7 @@ void via_bound(std::string_view tag, ::tpy::param_val_or_ref_t<T> sk, const std:
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r1 = *__beg_0;
+        auto&& r1 = *__beg_0;
         R __tmp_2 = r1;
         std::cout << tag << " " << "rec_own loop" << " " << sk.take_rec(std::move(__tmp_2)) << " " << r1.x << "\n" << ::tpy::check_signals;
     }
@@ -655,7 +655,7 @@ void via_opt(T_sk&& sk) {
 //     sink.put(s)  # tpyc: ok
 //     print("generic own_str", s)
 template<GSink<std::string> T_sink>
-void via_generic(T_sink&& sink, const std::vector<std::string>& xs) {
+void via_generic(T_sink&& sink, std::vector<std::string>& xs) {
     ::tpy::String s = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "x"));
     std::string __tmp_1{s};
     sink.put(std::move(__tmp_1));

@@ -25,7 +25,7 @@ struct Right {
     explicit Right(::hubns::Hub* hub);
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "right.Right";
 };
 

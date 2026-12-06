@@ -165,7 +165,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, et: None, ev: BaseException | None, tb: None) -> bool:
-    bool __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    bool __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -353,7 +353,7 @@ inline CM& CM::__enter__() {
 //     if ev is not None:
 //         print("generatorexit-abandoned", repr(str(ev)))
 //     return False
-inline bool CM::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline bool CM::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     if ((ev != nullptr)) {
         std::cout << "generatorexit-abandoned" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__((*ev))))) << "\n" << ::tpy::check_signals;
     }

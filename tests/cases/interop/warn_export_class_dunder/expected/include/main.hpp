@@ -22,9 +22,9 @@ struct C {
     explicit C(int64_t a);
 
     // def __call__(self) -> int64:  # tpyc: warning(/'__call__' is not exposed to CPython/)
-    int64_t __call__() const;
+    int64_t __call__();
 
-    int64_t operator()() const;
+    int64_t operator()();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -40,11 +40,11 @@ inline C::C(int64_t a) : a(a) {}
 
 // def __call__(self) -> int64:  # tpyc: warning(/'__call__' is not exposed to CPython/)
 //     return self.a
-inline int64_t C::__call__() const {
+inline int64_t C::__call__() {
     return this->a;
 }
 
-inline int64_t C::operator()() const {
+inline int64_t C::operator()() {
     return __call__();
 }
 void __tpy_init();

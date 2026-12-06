@@ -254,7 +254,7 @@ struct socket {
     socket& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "socket.socket";
 };
 
@@ -645,7 +645,7 @@ inline socket& socket::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void socket::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void socket::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 void __tpy_init();

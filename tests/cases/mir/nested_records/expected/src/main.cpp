@@ -7,14 +7,14 @@ namespace tpyapp::main {
 // # free function: reads through members of a borrowed parameter
 // def read_path(ln: Line) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return ln.a.x + ln.b.x
-int32_t read_path(const Line& ln) {
+int32_t read_path(Line& ln) {
     return (::tpy::add_check<int32_t>(ln.a.x, ln.b.x));
 }
 
 // # free function: reads two members deep
 // def read_deep(f: Frame) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return f.line.a.x + f.depth
-int32_t read_deep(const Frame& f) {
+int32_t read_deep(Frame& f) {
     return (::tpy::add_check<int32_t>(f.line.a.x, f.depth));
 }
 
@@ -61,8 +61,8 @@ bool replace_live(Line& ln) {
 //     held = left.a
 //     right.a = Point(9, "new")  # tpyc: mir_write(right.a)
 //     return held.x > 0
-bool alias_external(const Line& left, Line& right) {
-    const Point& held = left.a;
+bool alias_external(Line& left, Line& right) {
+    Point& held = left.a;
     right.a = Point(9, "new");
     return (held.x > 0);
 }
@@ -74,7 +74,7 @@ bool alias_external(const Line& left, Line& right) {
 //     return held.x > 0
 bool replace_ancestor(Frame& f) {
     const Point& held = f.line.first();
-    f.line = Line(Point(1, "a"), Point(2, "b"), 0);
+    f.line = Line(::tpy::as_mut_lvalue(Point(1, "a")), Point(2, "b"), 0);
     return (held.x > 0);
 }
 
@@ -130,8 +130,8 @@ int32_t scalar_call_is_not_replacement(Line& ln) {
 //     held = ln.a
 //     independent = copy(ln.a)
 //     return held.x + independent.x
-int32_t copy_does_not_replace_source(const Line& ln) {
-    const Point& held = ln.a;
+int32_t copy_does_not_replace_source(Line& ln) {
+    Point& held = ln.a;
     Point independent = Point(ln.a);
     return (::tpy::add_check<int32_t>(held.x, independent.x));
 }
@@ -197,7 +197,7 @@ int32_t build_frame(int32_t x) {
 //     ln.swap()
 //     return ln.a.x + ln.b.x + ln.tag
 int32_t owned_local_path() {
-    Line ln = Line(Point(1, "a"), Point(2, "b"), 3);
+    Line ln = Line(::tpy::as_mut_lvalue(Point(1, "a")), Point(2, "b"), 3);
     ln.a.x = 10;
     ln.reset(4);
     ln.bump();
@@ -270,7 +270,7 @@ bool adopt_live() {
 //     t = (Line(Point(x, "a"), Point(2, "b"), 3), 4)  # the member built in a temporary, then moved
 //     return t[0].a.x + t[0].b.x + t[1]
 int32_t tuple_member(int32_t x) {
-    auto t = std::tuple<Line, int32_t>{Line(Point(x, "a"), Point(2, "b"), 3), 4};
+    auto t = std::tuple<Line, int32_t>{Line(::tpy::as_mut_lvalue(Point(x, "a")), Point(2, "b"), 3), 4};
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(std::get<0>(t).a.x, std::get<0>(t).b.x)), std::get<1>(t)));
 }
 
@@ -312,7 +312,7 @@ int32_t tuple_member(int32_t x) {
 //     print("defaults", d.name, d.label, d.p is None)
 //     print("tuple_member", tuple_member(1))
 void main() {
-    Line ln = Line(Point(1, "a"), Point(2, "b"), 3);
+    Line ln = Line(::tpy::as_mut_lvalue(Point(1, "a")), Point(2, "b"), 3);
     std::cout << "read_path" << " " << ::tpyapp::main::read_path(ln) << "\n" << ::tpy::check_signals;
     std::cout << "member_result" << " " << ::tpyapp::main::member_result(ln) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::write_scalar(ln);
@@ -322,7 +322,7 @@ void main() {
     std::cout << "mutate_through_member" << " " << ::tpyapp::main::mutate_through_member(ln) << " " << ln.a.x << "\n" << ::tpy::check_signals;
     std::cout << "replace_live" << " " << ::tpy::print_bool(::tpyapp::main::replace_live(ln)) << " " << ln.a.x << "\n" << ::tpy::check_signals;
     std::cout << "reset_live" << " " << ::tpy::print_bool(::tpyapp::main::reset_live(ln)) << " " << ln.a.x << "\n" << ::tpy::check_signals;
-    Line other = Line(Point(5, "e"), Point(6, "f"), 0);
+    Line other = Line(::tpy::as_mut_lvalue(Point(5, "e")), Point(6, "f"), 0);
     std::cout << "alias_external" << " " << ::tpy::print_bool(::tpyapp::main::alias_external(ln, other)) << " " << other.a.x << "\n" << ::tpy::check_signals;
     std::cout << "sibling_survives" << " " << ::tpyapp::main::sibling_survives(ln) << "\n" << ::tpy::check_signals;
     std::cout << "scalar_call_is_not_replacement" << " " << ::tpyapp::main::scalar_call_is_not_replacement(ln) << " " << ln.a.x << "\n" << ::tpy::check_signals;

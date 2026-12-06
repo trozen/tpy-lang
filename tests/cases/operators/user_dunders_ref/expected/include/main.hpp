@@ -13,13 +13,13 @@ struct Segment;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def add_params(a: Vec, b: Vec) -> Own[Vec]:
-Vec add_params(const Vec& a, const Vec& b);
+Vec add_params(Vec& a, Vec& b);
 // def scale_param(v: Vec, s: float) -> Own[Vec]:
-Vec scale_param(const Vec& v, double s);
+Vec scale_param(Vec& v, double s);
 // def negate_param(v: Vec) -> Own[Vec]:
-Vec negate_param(const Vec& v);
+Vec negate_param(Vec& v);
 // def compare_params(a: Vec, b: Vec) -> bool:
-bool compare_params(const Vec& a, const Vec& b);
+bool compare_params(Vec& a, Vec& b);
 // def test_field_ops() -> None:
 void test_field_ops();
 // def test_param_ops() -> None:
@@ -29,7 +29,7 @@ void test_chained();
 // def test_binop_assign() -> None:
 void test_binop_assign();
 // def test_iadd_ref(delta: Vec) -> None:
-void test_iadd_ref(const Vec& delta);
+void test_iadd_ref(Vec& delta);
 // def main() -> None:
 void main();
 
@@ -60,7 +60,7 @@ struct Vec {
     bool __eq__(const Vec& other) const;
 
     // def __iadd__(self, other: Vec) -> Vec:
-    Vec& __iadd__(const Vec& other);
+    Vec& __iadd__(Vec& other);
 
     friend Vec operator+(const Vec& lhs, const Vec& other) {
         return lhs.__add__(other);
@@ -98,13 +98,13 @@ struct Segment {
 
     // def __init__(self, start: Vec, end: Vec) -> None:
     Segment() = default;
-    explicit Segment(const Vec& start, const Vec& end);
+    explicit Segment(Vec& start, Vec& end);
 
     // def diff(self) -> Own[Vec]:
-    Vec diff() const;
+    Vec diff();
 
     // def midpoint(self) -> Own[Vec]:
-    Vec midpoint() const;
+    Vec midpoint();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Segment";
 };
 
@@ -155,7 +155,7 @@ inline bool Vec::__eq__(const Vec& other) const {
 //     self.x += other.x
 //     self.y += other.y
 //     return self
-inline Vec& Vec::__iadd__(const Vec& other) {
+inline Vec& Vec::__iadd__(Vec& other) {
     this->x = (this->x) + (other.x);
     this->y = (this->y) + (other.y);
     return (*this);
@@ -164,21 +164,21 @@ inline Vec& Vec::__iadd__(const Vec& other) {
 // def __init__(self, start: Vec, end: Vec) -> None:
 //     self.start = start
 //     self.end = end
-inline Segment::Segment(const Vec& start, const Vec& end)
+inline Segment::Segment(Vec& start, Vec& end)
     : start(start),
       end(end) {}
 
 // def diff(self) -> Own[Vec]:
 //     # Ref[Vec] - Ref[Vec] via field access
 //     return self.end - self.start
-inline Vec Segment::diff() const {
+inline Vec Segment::diff() {
     return ((this->end) - (this->start));
 }
 
 // def midpoint(self) -> Own[Vec]:
 //     # (Ref[Vec] + Ref[Vec]) * float
 //     return (self.start + self.end) * 0.5
-inline Vec Segment::midpoint() const {
+inline Vec Segment::midpoint() {
     return ((((this->start) + (this->end))) * (0.5));
 }
 void __tpy_init();

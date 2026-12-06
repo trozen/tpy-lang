@@ -51,33 +51,33 @@ struct Twice;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(u: A | H) -> int32:
-int32_t show(::tpy::Union<const A*, const ::Handle*> u);
+int32_t show(::tpy::Union<A*, ::Handle*> u);
 // def bump(u: A | H) -> None:
 void bump(::tpy::Union<A*, ::Handle*> u);
 // def show_amp(u: A | Amp) -> int32:
-int32_t show_amp(::tpy::Union<const A*, const ::Amp*> u);
+int32_t show_amp(::tpy::Union<A*, ::Amp*> u);
 // def append_pinned(xs: list[A | P], t: A | P) -> None:
-void append_pinned(std::vector<::tpy::Union<A, ::PinnedValue>>& xs, ::tpy::Union<const A*, const ::PinnedValue*> t);
+void append_pinned(std::vector<::tpy::Union<A, ::PinnedValue>>& xs, ::tpy::Union<A*, ::PinnedValue*> t);
 // def append_stuck(xs: list[A | S], t: A | S) -> None:
-void append_stuck(std::vector<::tpy::Union<A, ::Stuck>>& xs, ::tpy::Union<const A*, const ::Stuck*> t);
+void append_stuck(std::vector<::tpy::Union<A, ::Stuck>>& xs, ::tpy::Union<A*, ::Stuck*> t);
 // def append_all_stuck(xs: list[S | L], t: S | L) -> None:
-void append_all_stuck(std::vector<::tpy::Union<::Latch, ::Stuck>>& xs, ::tpy::Union<const ::Latch*, const ::Stuck*> t);
+void append_all_stuck(std::vector<::tpy::Union<::Latch, ::Stuck>>& xs, ::tpy::Union<::Latch*, ::Stuck*> t);
 // def twice_n(u: Twice | P) -> int32:
-int32_t twice_n(::tpy::Union<const ::PinnedValue*, const Twice*> u);
+int32_t twice_n(::tpy::Union<::PinnedValue*, Twice*> u);
 // def append_twice(xs: list[Twice | P], t: Twice | P) -> None:
-void append_twice(std::vector<::tpy::Union<::PinnedValue, Twice>>& xs, ::tpy::Union<const ::PinnedValue*, const Twice*> t);
+void append_twice(std::vector<::tpy::Union<::PinnedValue, Twice>>& xs, ::tpy::Union<::PinnedValue*, Twice*> t);
 // def append_twice_scalar(xs: list[Twice], t: Twice) -> None:
-void append_twice_scalar(std::vector<Twice>& xs, const Twice& t);
+void append_twice_scalar(std::vector<Twice>& xs, Twice& t);
 // def lit_stuck(t: A | S) -> Own[list[A | S]]:
-std::vector<::tpy::Union<A, ::Stuck>> lit_stuck(::tpy::Union<const A*, const ::Stuck*> t);
+std::vector<::tpy::Union<A, ::Stuck>> lit_stuck(::tpy::Union<A*, ::Stuck*> t);
 // def ret_tally(t: A | Tally) -> Own[A | Tally]:
-::tpy::Union<A, ::Tally> ret_tally(::tpy::Union<const A*, const ::Tally*> t);
+::tpy::Union<A, ::Tally> ret_tally(::tpy::Union<A*, ::Tally*> t);
 // def ret_tally_scalar(t: Tally) -> Own[Tally]:
 ::Tally ret_tally_scalar(::Tally t);
 // def tally_of(u: A | Tally) -> int32:
-int32_t tally_of(::tpy::Union<const A*, const ::Tally*> u);
+int32_t tally_of(::tpy::Union<A*, ::Tally*> u);
 // def show_item(u: A | Item) -> int32:
-int32_t show_item(::tpy::Union<const A*, const ::sdk::Item*> u);
+int32_t show_item(::tpy::Union<A*, ::sdk::Item*> u);
 // def main() -> None:
 void main();
 

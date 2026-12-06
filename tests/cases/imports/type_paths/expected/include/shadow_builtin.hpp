@@ -13,9 +13,9 @@ using ::tpyapp::mx::TimeoutError;
 inline constexpr std::string_view __name__ = "shadow_builtin";
 
 // def classify(e: Exception) -> str:
-std::string classify(const ::tpy::Exception& e);
+std::string classify(::tpy::Exception& e);
 // def matched(e: Exception) -> str:
-std::string matched(const ::tpy::Exception& e);
+std::string matched(::tpy::Exception& e);
 // def run() -> None:
 void run();
 

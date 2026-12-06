@@ -26,10 +26,10 @@ struct Box {
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<T> value);
 
     // def get(self) -> T:
-    ::tpy::storage_t<T> get() const;
+    ::tpy::storage_t<T> get();
 
     // def set(self, value: T) -> None:
     void set(::tpy::param_val_or_ref_t<T> value);
@@ -52,13 +52,13 @@ struct Ring {
 
     // def __init__(self, fill: T) -> None:
     Ring() = default;
-    explicit Ring(::tpy::param_val_or_cref_t<T> fill);
+    explicit Ring(::tpy::param_val_or_ref_t<T> fill);
 
     // def put(self, v: T) -> None:
     void put(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self, i: int32) -> T:
-    ::tpy::storage_t<T> get(int32_t i) const;
+    ::tpy::storage_t<T> get(int32_t i);
 
     // def pop(self) -> T:
     ::tpy::storage_t<T> pop();
@@ -75,12 +75,12 @@ inline std::ostream& operator<<(std::ostream& os, const Ring<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self.value = value  # tpyc: ok
 template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value
 template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Box<T>::get() const {
+inline ::tpy::storage_t<T> Box<T>::get() {
     ::tpy::fresh_return<T>();
     return this->value;
 }
@@ -96,7 +96,7 @@ inline void Box<T>::set(::tpy::param_val_or_ref_t<T> value) {
 //     self.data = [fill, fill, fill, fill]
 //     self.size = 0
 template<::tpy::ValueType T>
-inline Ring<T>::Ring(::tpy::param_val_or_cref_t<T> fill)
+inline Ring<T>::Ring(::tpy::param_val_or_ref_t<T> fill)
     : data(std::array<::tpy::storage_t<T>, 4>{::tpy::param_to_storage<T>(fill), ::tpy::param_to_storage<T>(fill), ::tpy::param_to_storage<T>(fill), ::tpy::param_to_storage<T>(fill)}),
       size(0) {}
 
@@ -112,7 +112,7 @@ inline void Ring<T>::put(::tpy::param_val_or_ref_t<T> v) {
 // def get(self, i: int32) -> T:
 //     return self.data[i]
 template<::tpy::ValueType T>
-inline ::tpy::storage_t<T> Ring<T>::get(int32_t i) const {
+inline ::tpy::storage_t<T> Ring<T>::get(int32_t i) {
     return ::tpy::__getitem__(this->data, i);
 }
 

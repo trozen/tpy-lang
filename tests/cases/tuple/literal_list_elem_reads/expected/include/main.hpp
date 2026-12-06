@@ -20,7 +20,7 @@ struct __coro_co_reads;
 struct __gen_gen_reads;
 
 // def total(t: tuple[int32, Box]) -> int32:
-int32_t total(const std::tuple<int32_t, const Box*>& t);
+int32_t total(const std::tuple<int32_t, Box*>& t);
 // def bump(t: tuple[int32, Box]) -> None:
 void bump(const std::tuple<int32_t, Box*>& t);
 // def unpack_value() -> None:
@@ -181,7 +181,7 @@ inline void Reader::read() {
     int32_t a = std::get<0>(__tup_1);
     Box& b = std::get<1>(__tup_1);
     b.v = 1;
-    this->n = (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)))));
+    this->n = (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)))));
     std::cout << "method.read" << " " << this->n << " " << std::get<1>(::tpy::__getitem__(xs, 0)).v << "\n" << ::tpy::check_signals;
 }
 
@@ -197,7 +197,7 @@ inline Built::Built() {
     int32_t a = std::get<0>(__tup_1);
     Box& b = std::get<1>(__tup_1);
     b.v = 3;
-    this->n = (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)))));
+    this->n = (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)))));
 }
 void __tpy_init();
 } // namespace tpyapp::main

@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "part_finally";
 struct __gen_gen_opt;
 
 // def show(tag: str, r: FBase | int32) -> None:
-void show(std::string_view tag, ::tpy::Union<const FBase*, const int32_t*> r);
+void show(std::string_view tag, ::tpy::Union<FBase*, int32_t*> r);
 // def subclass() -> Own[FBase | int32]:
 ::tpy::Union<FBase, int32_t> subclass();
 // def same_type() -> Own[FBase | int32]:
@@ -62,7 +62,7 @@ struct FBase {
 
     // def __init__(self, src: "FSub") -> None:
     FBase() = default;
-    explicit FBase(const FSub& src);
+    explicit FBase(FSub& src);
     static constexpr std::string_view __tpy_class_name__ = "part_finally.FBase";
 };
 
@@ -110,7 +110,7 @@ struct __gen_gen_opt : public ::tpy::next_iter_mixin<__gen_gen_opt, std::optiona
 // # would pick this, not the slicing upcast CPython's alias is.
 // def __init__(self, src: "FSub") -> None:
 //     self.n = src.n + 1000
-inline FBase::FBase(const FSub& src) : n((::tpy::add_check<int32_t>(src.n, 1000))) {}
+inline FBase::FBase(FSub& src) : n((::tpy::add_check<int32_t>(src.n, 1000))) {}
 
 // # Skips FBase.__init__, which would build from a subclass object.
 // def __init__(self, n: int32) -> None:  # tpyc: warning(/does not call 'super/)

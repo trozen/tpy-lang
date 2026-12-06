@@ -22,11 +22,11 @@ int32_t pair(int32_t a, int32_t b);
 // def take(ys: Own[list[int32]]) -> Own[list[int32]]:
 std::vector<int32_t> take(std::vector<int32_t>&& ys);
 // def count(ys: list[int32]) -> int32:
-int32_t count(const std::vector<int32_t>& ys);
+int32_t count(std::vector<int32_t>& ys);
 // def order_comp(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t order_comp(std::vector<int32_t>& xs, bool big);
 // def order_read(xs: list[int32]) -> int32:  # tpyc: mir(covered)
-int32_t order_read(const std::vector<int32_t>& xs);
+int32_t order_read(std::vector<int32_t>& xs);
 // def order_call(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t order_call(std::vector<int32_t>& xs, bool big);
 // def via_pick(xs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
@@ -34,7 +34,7 @@ int32_t via_pick(std::vector<int32_t>& xs, bool big);
 // def via_pick_for(xs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t via_pick_for(std::vector<int32_t>& xs, bool big);
 // def nested_places(xs: list[int32], ys: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
-int32_t nested_places(std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool big);
+int32_t nested_places(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool big);
 // def own_argument(xs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t own_argument(std::vector<int32_t>& xs, bool big);
 // def borrowed_argument(xs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
@@ -48,9 +48,9 @@ int32_t record_element(std::vector<int32_t>& xs, bool big);
 // def bound_sibling(xss: list[list[int32]], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t bound_sibling(std::vector<std::vector<int32_t>>& xss, bool big);
 // def comp_len(xs: list[int32]) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t comp_len(const std::vector<int32_t>& xs);
+int32_t comp_len(std::vector<int32_t>& xs);
 // def append_len(xs: list[int32]) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t append_len(const std::vector<int32_t>& xs);
+int32_t append_len(std::vector<int32_t>& xs);
 // def calls_comp(xs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t calls_comp(std::vector<int32_t>& xs, bool big);
 // def calls_append(xs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)

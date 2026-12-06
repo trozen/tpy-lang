@@ -40,7 +40,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_with::__next__() {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& c = *__beg_0;
+                    auto&& c = *__beg_0;
                     __result.push_back(c.n);
                 }
                 std::move(__result);
@@ -110,7 +110,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_with::__next__() {
 
 
 // def gen_with(m: Mgr, cells: list[Cell]) -> Iterator[int]:
-__gen_gen_with gen_with(Mgr& m, const std::vector<Cell>& cells) {
+__gen_gen_with gen_with(Mgr& m, std::vector<Cell>& cells) {
     return __gen_gen_with(m, cells);
 }
 
@@ -154,7 +154,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_match::__next__() {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& c = *__beg_0;
+                auto&& c = *__beg_0;
                 __result.push_back(c.n);
             }
             std::move(__result);
@@ -175,7 +175,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_match::__next__() {
 
 
 // def gen_match(s: Cell | int, cells: list[Cell]) -> Iterator[int]:
-__gen_gen_match gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s, const std::vector<Cell>& cells) {
+__gen_gen_match gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s, std::vector<Cell>& cells) {
     return __gen_gen_match(s, cells);
 }
 
@@ -207,7 +207,7 @@ __gen_gen_match gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s, const std::vect
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& c = *__beg_0;
+                auto&& c = *__beg_0;
                 __result.push_back(((c.n) * (::tpy::BigInt(2))));
             }
             std::move(__result);
@@ -224,7 +224,7 @@ __gen_gen_match gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s, const std::vect
 
 
 // async def async_local(cells: list[Cell]) -> int:
-__coro_async_local async_local(const std::vector<Cell>& cells) {
+__coro_async_local async_local(std::vector<Cell>& cells) {
     return __coro_async_local(cells);
 }
 
@@ -257,12 +257,12 @@ __coro_async_local async_local(const std::vector<Cell>& cells) {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& cs = *__beg_0;
+                auto&& cs = *__beg_0;
                 auto& __obj_1 = cs;
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& c = *__beg_1;
+                    auto&& c = *__beg_1;
                     __result.push_back(c.n);
                 }
             }

@@ -39,7 +39,7 @@ struct G {
     int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -167,7 +167,7 @@ inline int32_t G::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.depth -= 1
-inline void G::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void G::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->depth = ::tpy::sub_check<int32_t>(this->depth, 1);
 }
 

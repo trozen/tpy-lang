@@ -30,7 +30,7 @@ struct Stack {
     ::tpy::val_or_ref_t<T> pop();
 
     // def is_empty(self) -> bool:
-    bool is_empty() const;
+    bool is_empty();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stack";
 };
 
@@ -64,7 +64,7 @@ inline ::tpy::val_or_ref_t<T> Stack<T>::pop() {
 // def is_empty(self) -> bool:
 //     return len(self.items) == 0
 template<typename T>
-inline bool Stack<T>::is_empty() const {
+inline bool Stack<T>::is_empty() {
     return (::tpy::__len__(this->items) == 0);
 }
 

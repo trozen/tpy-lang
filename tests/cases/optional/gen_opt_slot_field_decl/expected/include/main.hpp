@@ -85,7 +85,7 @@ struct Runner {
     Runner() = default;
     explicit Runner(int32_t n);
 
-    __gen_Runner_walk walk() const;
+    __gen_Runner_walk walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -307,7 +307,7 @@ struct __gen_gen_loop : public ::tpy::next_iter_mixin<__gen_gen_loop, std::strin
 // def walk(self) -> Iterator[str]:
 struct __gen_Runner_walk : public ::tpy::next_iter_mixin<__gen_Runner_walk, std::string> {
     ::tpy::frame_state __state;
-    const Runner& __self;
+    Runner& __self;
     Point* p = nullptr;
     std::optional<Point> __ptr_slot_f0;
 
@@ -318,7 +318,7 @@ struct __gen_Runner_walk : public ::tpy::next_iter_mixin<__gen_Runner_walk, std:
         S_DONE = 3,
     };
 
-    __gen_Runner_walk(const Runner& __self)
+    __gen_Runner_walk(Runner& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -330,7 +330,7 @@ struct __gen_Runner_walk : public ::tpy::next_iter_mixin<__gen_Runner_walk, std:
     }
 };
 
-inline __gen_Runner_walk Runner::walk() const {
+inline __gen_Runner_walk Runner::walk() {
     return __gen_Runner_walk(*this);
 }
 

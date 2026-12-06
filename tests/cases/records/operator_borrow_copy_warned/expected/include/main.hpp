@@ -14,11 +14,11 @@ struct H;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def neg(h: H) -> Own[A | None]:
-std::optional<A> neg(const H& h);
+std::optional<A> neg(H& h);
 // def pos(h: H) -> Own[A | B]:
-::tpy::Union<A, B> pos(const H& h);
+::tpy::Union<A, B> pos(H& h);
 // def inv(h: H) -> Own[A]:
-A inv(const H& h);
+A inv(H& h);
 // def main() -> None:
 void main();
 

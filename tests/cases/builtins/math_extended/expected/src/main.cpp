@@ -61,8 +61,8 @@ void main() {
     std::cout << ::tpy::print_bool((::tpystd::math::e > 2.71)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((::tpystd::math::e < 2.72)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((::tpystd::math::inf > 1e+308)) << "\n" << ::tpy::check_signals;
-    std::array<const double, 2> __tmp_1{3.0, 4.0};
-    double h = ::tpystd::math::hypot(::tpy::varargs<const double>(__tmp_1));
+    std::array<double, 2> __tmp_1{3.0, 4.0};
+    double h = ::tpystd::math::hypot(::tpy::varargs<double>(__tmp_1));
     std::cout << ::tpy::print_bool((h > 4.99)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((h < 5.01)) << "\n" << ::tpy::check_signals;
     double r = ::tpystd::math::radians(180.0);

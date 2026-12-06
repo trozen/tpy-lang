@@ -35,11 +35,11 @@ struct Holder {
     // def __init__(self):
     Holder();
 
-    __gen_Holder_direct direct() const;
+    __gen_Holder_direct direct();
 
-    __gen_Holder_via_alias via_alias() const;
+    __gen_Holder_via_alias via_alias();
 
-    __gen_Holder_simple_alias simple_alias() const;
+    __gen_Holder_simple_alias simple_alias();
 
     __gen_Holder_live_alias live_alias();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
@@ -111,7 +111,7 @@ struct __gen_alias_param : public ::tpy::next_iter_mixin<__gen_alias_param, int3
 // def direct(self) -> Iterator[int32]:
 struct __gen_Holder_direct : public ::tpy::next_iter_mixin<__gen_Holder_direct, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
+    Holder& __self;
     int32_t x;
     using __for_src_0_t = decltype(((*__self.lst)));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -125,7 +125,7 @@ struct __gen_Holder_direct : public ::tpy::next_iter_mixin<__gen_Holder_direct, 
         S_DONE = 4,
     };
 
-    __gen_Holder_direct(const Holder& __self)
+    __gen_Holder_direct(Holder& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -137,15 +137,15 @@ struct __gen_Holder_direct : public ::tpy::next_iter_mixin<__gen_Holder_direct, 
     }
 };
 
-inline __gen_Holder_direct Holder::direct() const {
+inline __gen_Holder_direct Holder::direct() {
     return __gen_Holder_direct(*this);
 }
 
 // def via_alias(self) -> Iterator[int32]:
 struct __gen_Holder_via_alias : public ::tpy::next_iter_mixin<__gen_Holder_via_alias, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
-    const std::vector<int32_t>* h = nullptr;
+    Holder& __self;
+    std::vector<int32_t>* h = nullptr;
     int32_t x;
     using __for_src_0_t = decltype(((*h)));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -159,7 +159,7 @@ struct __gen_Holder_via_alias : public ::tpy::next_iter_mixin<__gen_Holder_via_a
         S_DONE = 4,
     };
 
-    __gen_Holder_via_alias(const Holder& __self)
+    __gen_Holder_via_alias(Holder& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -171,15 +171,15 @@ struct __gen_Holder_via_alias : public ::tpy::next_iter_mixin<__gen_Holder_via_a
     }
 };
 
-inline __gen_Holder_via_alias Holder::via_alias() const {
+inline __gen_Holder_via_alias Holder::via_alias() {
     return __gen_Holder_via_alias(*this);
 }
 
 // def simple_alias(self) -> Iterator[int32]:
 struct __gen_Holder_simple_alias : public ::tpy::next_iter_mixin<__gen_Holder_simple_alias, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
-    const std::vector<int32_t>* a = nullptr;
+    Holder& __self;
+    std::vector<int32_t>* a = nullptr;
     int32_t x;
     using __for_src_0_t = decltype(((*a)));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -192,7 +192,7 @@ struct __gen_Holder_simple_alias : public ::tpy::next_iter_mixin<__gen_Holder_si
         S_DONE = 3,
     };
 
-    __gen_Holder_simple_alias(const Holder& __self)
+    __gen_Holder_simple_alias(Holder& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -204,7 +204,7 @@ struct __gen_Holder_simple_alias : public ::tpy::next_iter_mixin<__gen_Holder_si
     }
 };
 
-inline __gen_Holder_simple_alias Holder::simple_alias() const {
+inline __gen_Holder_simple_alias Holder::simple_alias() {
     return __gen_Holder_simple_alias(*this);
 }
 

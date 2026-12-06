@@ -84,7 +84,7 @@ struct K {
 
     // def opt[T, H](self, x: T, c: Callable[[T], H] | None) -> H:
     template<typename T, typename H>
-    ::tpy::val_or_ref_t<H> opt(::tpy::param_val_or_ref_t<T> x, std::optional<std::function<::tpy::val_or_ref_t<H>(::tpy::param_val_or_ref_t<T>)>> c) const;
+    ::tpy::val_or_ref_t<H> opt(::tpy::param_val_or_ref_t<T> x, std::optional<std::function<::tpy::val_or_ref_t<H>(::tpy::param_val_or_ref_t<T>)>> c);
     static constexpr std::string_view __tpy_class_name__ = "part_slots.K";
 };
 
@@ -236,7 +236,7 @@ inline Pinned::~Pinned() {
 //     assert c is not None
 //     return c(x)
 template<typename T, typename H>
-inline ::tpy::val_or_ref_t<H> K::opt(::tpy::param_val_or_ref_t<T> x, std::optional<std::function<::tpy::val_or_ref_t<H>(::tpy::param_val_or_ref_t<T>)>> c) const {
+inline ::tpy::val_or_ref_t<H> K::opt(::tpy::param_val_or_ref_t<T> x, std::optional<std::function<::tpy::val_or_ref_t<H>(::tpy::param_val_or_ref_t<T>)>> c) {
     if (!((c.has_value()))) ::tpy::raise_assertion_error();
     return c.value()(::tpy::param_pass_last<T>(x));
 }

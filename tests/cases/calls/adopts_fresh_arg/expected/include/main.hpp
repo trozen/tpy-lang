@@ -22,11 +22,11 @@ std::vector<P> mk();
 // def mkp(v: int32) -> Own[P]:
 P mkp(int32_t v);
 // def double(p: P) -> int32:
-int32_t double_(const P& p);
+int32_t double_(P& p);
 // def positive(p: P) -> bool:
-bool positive(const P& p);
+bool positive(P& p);
 // def save(box: Box, p: P) -> int32:
-int32_t save(Box& box, const P& p);
+int32_t save(Box& box, P& p);
 // def mk_set() -> Own[set[int32]]:
 ::tpy::ordered_set<int32_t> mk_set();
 // def mkd() -> Own[dict[str, int32]]:
@@ -112,7 +112,7 @@ struct Noisy {
     explicit Noisy(int32_t n);
 
     // def __iter__(self) -> Own[Cur]:
-    Cur __iter__() const;
+    Cur __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Noisy";
 };
 
@@ -223,7 +223,7 @@ inline Noisy::Noisy(int32_t n) : n(n) {}
 // def __iter__(self) -> Own[Cur]:
 //     print("Noisy.__iter__")
 //     return Cur(self.n)
-inline Cur Noisy::__iter__() const {
+inline Cur Noisy::__iter__() {
     std::cout << "Noisy.__iter__" << "\n" << ::tpy::check_signals;
     return Cur(this->n);
 }

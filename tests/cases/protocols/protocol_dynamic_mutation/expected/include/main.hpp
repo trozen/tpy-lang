@@ -71,7 +71,7 @@ struct Tally {
     void increment();
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
@@ -130,7 +130,7 @@ inline void Tally::increment() {
 
 // def value(self) -> int32:
 //     return self.count
-inline int32_t Tally::value() const {
+inline int32_t Tally::value() {
     return this->count;
 }
 void __tpy_init();

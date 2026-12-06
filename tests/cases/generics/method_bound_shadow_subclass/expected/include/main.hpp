@@ -31,7 +31,7 @@ struct Bag {
     void add(::tpy::param_val_or_ref_t<T> value);
 
     // def contains[T: Equatable](self, value: T) -> bool:
-    bool contains(::tpy::param_val_or_cref_t<T> value) const
+    bool contains(::tpy::param_val_or_ref_t<T> value)
       requires ::tpystd::tpy::Equatable<T>;
 
     // def biggest[T: Comparable](self) -> T:
@@ -60,9 +60,9 @@ inline std::ostream& operator<<(std::ostream& os, const IntBag& obj) {
 
 // class WideBag[U](Bag[U, 8]):
 template<typename U>
-struct WideBag : Bag<::tpy::class_arg_t<U>, 8> {
+struct WideBag : Bag<U, 8> {
 
-    using Bag<::tpy::class_arg_t<U>, 8>::Bag;
+    using Bag<U, 8>::Bag;
     static constexpr std::string_view __tpy_class_name__ = "__main__.WideBag";
 };
 
@@ -117,13 +117,13 @@ inline void Bag<T, N>::add(::tpy::param_val_or_ref_t<T> value) {
 //             return True
 //     return False
 template<typename T, std::size_t N>
-inline bool Bag<T, N>::contains(::tpy::param_val_or_cref_t<T> value) const
+inline bool Bag<T, N>::contains(::tpy::param_val_or_ref_t<T> value)
   requires ::tpystd::tpy::Equatable<T> {
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& it = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
         if (::tpy::eq(it, value)) {
             return true;
         }

@@ -35,7 +35,7 @@ std::string dsink__int32__int32(int32_t s, int32_t k = 6);
 template<typename T>
 ::tpy::val_or_ref_t<T> gsink(::tpy::param_val_or_ref_t<T> x, int32_t k = 5);
 // def vsink(*xs: str, k: int32 = 5) -> str:
-std::string vsink(::tpy::varargs<const std::string> xs, int32_t k = 5);
+std::string vsink(::tpy::varargs<std::string> xs, int32_t k = 5);
 // async def go(c: bool) -> None:
 __coro_go go(bool c);
 // def tsink(t: tuple[int32, int32], k: int32 = 5) -> str:
@@ -50,22 +50,22 @@ struct M {
     M();
 
     // def m(self, s: str, k: int32 = 5) -> str:
-    std::string m(std::string_view s, int32_t k = 5) const;
+    std::string m(std::string_view s, int32_t k = 5);
 
     // @dispatch
     // def o(self, s: str, k: int32 = 5) -> str:
-    std::string o__str__int32(std::string_view s, int32_t k = 5) const;
-    std::string o(std::string_view s, int32_t k = 5) const;
+    std::string o__str__int32(std::string_view s, int32_t k = 5);
+    std::string o(std::string_view s, int32_t k = 5);
 
     // @dispatch
     // def o(self, s: int32, k: int32 = 6) -> str:
-    std::string o__int32__int32(int32_t s, int32_t k = 6) const;
-    std::string o(int32_t s, int32_t k = 6) const;
+    std::string o__int32__int32(int32_t s, int32_t k = 6);
+    std::string o(int32_t s, int32_t k = 6);
 
     // def __call__(self, s: str, k: int32 = 5) -> str:
-    std::string __call__(std::string_view s, int32_t k = 5) const;
+    std::string __call__(std::string_view s, int32_t k = 5);
 
-    std::string operator()(std::string_view s, int32_t k) const;
+    std::string operator()(std::string_view s, int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -381,39 +381,39 @@ inline M::M() {
 
 // def m(self, s: str, k: int32 = 5) -> str:
 //     return f"{s} {k}"
-inline std::string M::m(std::string_view s, int32_t k) const {
+inline std::string M::m(std::string_view s, int32_t k) {
     return std::format("{} {}", s, k);
 }
 
 // @dispatch
 // def o(self, s: str, k: int32 = 5) -> str:
 //     return f"str {s} {k}"
-inline std::string M::o__str__int32(std::string_view s, int32_t k) const {
+inline std::string M::o__str__int32(std::string_view s, int32_t k) {
     return std::format("str {} {}", s, k);
 }
 
-inline std::string M::o(std::string_view s, int32_t k) const {
+inline std::string M::o(std::string_view s, int32_t k) {
     return this->o__str__int32(s, k);
 }
 
 // @dispatch
 // def o(self, s: int32, k: int32 = 6) -> str:
 //     return f"int {s} {k}"
-inline std::string M::o__int32__int32(int32_t s, int32_t k) const {
+inline std::string M::o__int32__int32(int32_t s, int32_t k) {
     return std::format("int {} {}", s, k);
 }
 
-inline std::string M::o(int32_t s, int32_t k) const {
+inline std::string M::o(int32_t s, int32_t k) {
     return this->o__int32__int32(s, k);
 }
 
 // def __call__(self, s: str, k: int32 = 5) -> str:
 //     return f"{s} {k}"
-inline std::string M::__call__(std::string_view s, int32_t k) const {
+inline std::string M::__call__(std::string_view s, int32_t k) {
     return std::format("{} {}", s, k);
 }
 
-inline std::string M::operator()(std::string_view s, int32_t k) const {
+inline std::string M::operator()(std::string_view s, int32_t k) {
     return __call__(s, k);
 }
 

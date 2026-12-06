@@ -373,19 +373,11 @@ def test_field_chain_binding_borrows_the_nested_member() -> None:
     # BUGS.md#chain-subscript-hop-bind-unloaned.
     ("def sample(outer: Outer) -> int32:\n    pair = (outer,)\n"
      "    saved = pair[0].inner\n    return saved.value\n"),
-    # A `@property` hop has no const verdict through the getter:
-    # BUGS.md#chain-property-hop-bind-const.
-    ("class Viewed:\n    deep: Deep\n"
-     "    def __init__(self, value: int32):\n        self.deep = Deep(value)\n"
-     "    @property\n    def outer(self) -> Outer:\n"
-     "        return self.deep.outer\n"
-     "def sample(v: Viewed) -> int32:\n    saved = v.outer.inner\n"
-     "    return saved.value\n"),
     # A `Ptr` hop: its pointee is no member of the root.
     ("from tpy import Ptr\n"
      "def sample(p: Ptr[Deep]) -> int32:\n    saved = p.outer.inner\n"
      "    return saved.value\n"),
-], ids=["subscript", "property", "ptr"])
+], ids=["subscript", "ptr"])
 def test_non_stored_field_hop_chain_binding_stays_refused(body: str) -> None:
     # The address-keeping chain takes marker-clean stored-field hops only.
     _, reasons = _strict_reject(SOURCE + body)

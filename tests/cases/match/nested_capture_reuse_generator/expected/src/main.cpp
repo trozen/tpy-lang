@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def counts(a: Cat, b: Cat) -> Iterator[int]:
-__gen_counts counts(const Cat& a, const Cat& b) {
+__gen_counts counts(Cat& a, Cat& b) {
     return __gen_counts(a, b);
 }
 

@@ -12,9 +12,9 @@ namespace tpyapp::cb {
 inline constexpr std::string_view __name__ = "cb";
 
 // def count(xs: list[int32]) -> int32:
-int32_t count(const std::vector<int32_t>& xs);
+int32_t count(std::vector<int32_t>& xs);
 // def back(xs: list[int32]) -> int32:
-int32_t back(const std::vector<int32_t>& xs);
+int32_t back(std::vector<int32_t>& xs);
 
 void __tpy_init();
 } // namespace tpyapp::cb

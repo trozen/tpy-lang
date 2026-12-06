@@ -40,11 +40,11 @@ void free_function(Sq& q) {
 //     t: Shape = q  # tpyc: ok
 //     m.s += 1
 //     print("inferred_const", s.area(), t.area())
-void inferred_const(const Sq& q, Sq& m) {
-    ::tpy::RefAdapter<Area, const Sq> __slot_1{q};
-    const Area* s = &__slot_1;
-    ::tpy::RefAdapter<Shape, const Sq> __slot_2{q};
-    const Shape* t = &__slot_2;
+void inferred_const(Sq& q, Sq& m) {
+    ::tpy::RefAdapter<Area, Sq> __slot_1{q};
+    Area* s = &__slot_1;
+    ::tpy::RefAdapter<Shape, Sq> __slot_2{q};
+    Shape* t = &__slot_2;
     m.s = ::tpy::add_check<int32_t>(m.s, 1);
     std::cout << "inferred_const" << " " << s->area() << " " << t->area() << "\n" << ::tpy::check_signals;
 }
@@ -118,11 +118,11 @@ void nocopy_source(Pinned& n) {
 //     s = d  # tpyc: ok
 //     s.grow()
 //     print("inheritance", s.area(), d.s)
-void inheritance(Dog& d, const Dog& c) {
+void inheritance(Dog& d, Dog& c) {
     std::optional<Dog> __slot_1;
     Shape* s = &d;
     s->grow();
-    const Shape* k = &c;
+    Shape* k = &c;
     std::cout << "inheritance" << " " << s->area() << " " << d.s << " " << k->area() << "\n" << ::tpy::check_signals;
     __slot_1.emplace(Dog(5));
     s = &*__slot_1;
@@ -161,7 +161,7 @@ void value_type() {
 //     t: Shape = make_sq(7)  # tpyc: ok
 //     t.grow()
 //     print("rvalues", s.area(), q.s, t.area())
-void rvalues(const Sq& q) {
+void rvalues(Sq& q) {
     ::tpy::Adapter<Shape, Sq> __slot_1{Sq(q.s)};
     Shape* s = &__slot_1;
     s->grow();
@@ -213,7 +213,7 @@ std::expected<int32_t, Bad> error_return_body(Sq& q) {
 void closure(Sq& q) {
     ::tpy::RefAdapter<Shape, Sq> __slot_1{q};
     Shape* s = &__slot_1;
-    std::function<int32_t()> f = [s]() -> int32_t { return s->area(); };
+    std::function<int32_t()> f = [s]() mutable -> int32_t { return s->area(); };
     q.grow();
     std::cout << "closure" << " " << f() << " " << q.s << "\n" << ::tpy::check_signals;
 }
@@ -445,7 +445,7 @@ void block_escape(Sq& q, bool c) {
 
 // def look(s: Shape) -> int32:
 //     return s.area()
-int32_t look(const Shape& s) {
+int32_t look(Shape& s) {
     return s.area();
 }
 
@@ -460,16 +460,16 @@ int32_t look_ro(const Shape& s) {
 // def const_args(q: Sq, r: readonly[Sq], m: Sq) -> None:
 //     m.s += 1
 //     print("const_args", look(q), look_ro(r), m.s)  # tpyc: ok
-void const_args(const Sq& q, const Sq& r, Sq& m) {
+void const_args(Sq& q, const Sq& r, Sq& m) {
     m.s = ::tpy::add_check<int32_t>(m.s, 1);
-    std::cout << "const_args" << " " << ::tpyapp::main::look(::tpy::RefAdapter<Shape, const Sq>{q}) << " " << ::tpyapp::main::look_ro(::tpy::RefAdapter<Shape, const Sq>{r}) << " " << m.s << "\n" << ::tpy::check_signals;
+    std::cout << "const_args" << " " << ::tpyapp::main::look(::tpy::as_mut_lvalue(::tpy::RefAdapter<Shape, Sq>{q})) << " " << ::tpyapp::main::look_ro(::tpy::RefAdapter<Shape, const Sq>{r}) << " " << m.s << "\n" << ::tpy::check_signals;
 }
 
 // def opt_look(s: Shape | None) -> int32:
 //     if s is None:
 //         return 0
 //     return s.area()
-int32_t opt_look(const Shape* s) {
+int32_t opt_look(Shape* s) {
     if ((s == nullptr)) {
         return 0;
     }
@@ -692,9 +692,9 @@ void main() {
     ::tpyapp::main::readonly_param(y, y);
     ::tpyapp::main::pointer_sources(&::tpy::as_mut_lvalue(Sq(3)));
     ::tpyapp::main::nocopy_source(::tpy::as_mut_lvalue(Pinned(2)));
-    ::tpyapp::main::inheritance(::tpy::as_mut_lvalue(Dog(2)), Dog(4));
+    ::tpyapp::main::inheritance(::tpy::as_mut_lvalue(Dog(2)), ::tpy::as_mut_lvalue(Dog(4)));
     ::tpyapp::main::value_type();
-    ::tpyapp::main::rvalues(Sq(2));
+    ::tpyapp::main::rvalues(::tpy::as_mut_lvalue(Sq(2)));
     ::tpyapp::main::protocol_source(::tpy::as_mut_lvalue(::tpy::Adapter<Shape, Sq>{Sq(4)}));
     User u = User(::tpy::as_mut_lvalue(Sq(2)));
     u.method(::tpy::as_mut_lvalue(Sq(3)));

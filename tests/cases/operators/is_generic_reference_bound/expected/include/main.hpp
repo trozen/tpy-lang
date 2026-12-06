@@ -19,7 +19,7 @@ template<::tpy::ReferenceType T>
 bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
 // def differ[T: ReferenceType](a: T, b: T | None) -> bool:
 template<::tpy::ReferenceType T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_cptr_t<T> b);
+bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_ptr_t<T> b);
 // def same_ptr[T: ReferenceType](p: Ptr[T], q: Ptr[T]) -> bool:
 template<::tpy::ReferenceType T>
 bool same_ptr(::tpy::storage_t<T>* p, ::tpy::storage_t<T>* q);
@@ -60,7 +60,7 @@ bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
 // def differ[T: ReferenceType](a: T, b: T | None) -> bool:
 //     return a is not b  # tpyc: ok
 template<::tpy::ReferenceType T>
-bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_cptr_t<T> b) {
+bool differ(::tpy::param_val_or_ref_t<T> a, ::tpy::opt_val_or_ptr_t<T> b) {
     return (!::tpy::same_object_checked(&(a), b));
 }
 // # free function: two `Ptr[T]` operands

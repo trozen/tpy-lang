@@ -118,10 +118,10 @@ struct Plain {
     Plain();
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -137,10 +137,10 @@ struct Swallow {
     Swallow();
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, et, ev, tb) -> bool:
-    bool __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    bool __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Swallow";
 };
 
@@ -162,7 +162,7 @@ struct Res {
     Res& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -256,12 +256,12 @@ inline Plain::Plain() {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Plain::__enter__() const {
+inline void Plain::__enter__() {
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Plain::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Plain::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -271,12 +271,12 @@ inline Swallow::Swallow() {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Swallow::__enter__() const {
+inline void Swallow::__enter__() {
 }
 
 // def __exit__(self, et, ev, tb) -> bool:
 //     return True
-inline bool Swallow::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline bool Swallow::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     return true;
 }
 
@@ -292,7 +292,7 @@ inline Res& Res::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.n[0] = -1
-inline void Res::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Res::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     ::tpy::__setitem__(this->n, 0, -1);
 }
 void __tpy_init();

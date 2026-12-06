@@ -28,19 +28,26 @@ void free_fn(int32_t n) {
 //     def nested(n: int32) -> None:
 //         print("nested", n + k)
 //     take(nested)
+//     part_sync_reads.main()
+//     part_sync_shadow.main()
 void main() {
     ::tpyapp::main::take([](int32_t n) { std::cout << "lam" << " " << n << "\n" << ::tpy::check_signals; });
     int32_t k = 10;
-    ::tpyapp::main::take([k](int32_t n) { std::cout << "cap" << " " << (::tpy::add_check<int32_t>(n, k)) << "\n" << ::tpy::check_signals; });
+    ::tpyapp::main::take([k](int32_t n) mutable { std::cout << "cap" << " " << (::tpy::add_check<int32_t>(n, k)) << "\n" << ::tpy::check_signals; });
     ::tpyapp::main::take(free_fn);
     std::array<int32_t, 2> xs = {1, 2};
-    ::tpyapp::main::take([xs](int32_t n) { std::cout << "list" << " " << (::tpy::add_check<int32_t>(n, ::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals; });
-    auto nested = [k](int32_t n) {
+    ::tpyapp::main::take([xs](int32_t n) mutable { std::cout << "list" << " " << (::tpy::add_check<int32_t>(n, ::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals; });
+    auto nested = [k](int32_t n) mutable {
         std::cout << "nested" << " " << (::tpy::add_check<int32_t>(n, k)) << "\n" << ::tpy::check_signals;
     };
     ::tpyapp::main::take(nested);
+    ::tpyapp::part_sync_reads::main();
+    ::tpyapp::part_sync_shadow::main();
 }
 
+// import part_sync_reads
+// import part_sync_shadow
+//
 // main()
 void __tpy_init() {
     static bool initialized = false;

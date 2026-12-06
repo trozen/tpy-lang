@@ -12,15 +12,15 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_matrix;
 
 // def matrix(rows: list[int32], cols: list[int32]) -> Iterator[int32]:
-__gen_matrix matrix(const std::vector<int32_t>& rows, const std::vector<int32_t>& cols);
+__gen_matrix matrix(std::vector<int32_t>& rows, std::vector<int32_t>& cols);
 // def main():
 void main();
 
 // def matrix(rows: list[int32], cols: list[int32]) -> Iterator[int32]:
 struct __gen_matrix : public ::tpy::next_iter_mixin<__gen_matrix, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& rows;
-    const std::vector<int32_t>& cols;
+    std::vector<int32_t>& rows;
+    std::vector<int32_t>& cols;
     int32_t c;
     int32_t r;
     using __for_src_0_t = decltype((rows));
@@ -39,7 +39,7 @@ struct __gen_matrix : public ::tpy::next_iter_mixin<__gen_matrix, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_matrix(const std::vector<int32_t>& rows, const std::vector<int32_t>& cols)
+    __gen_matrix(std::vector<int32_t>& rows, std::vector<int32_t>& cols)
         : __state(S_INITIAL),
           rows(rows),
           cols(cols) {}

@@ -14,7 +14,7 @@ std::vector<int32_t> take(int32_t i, std::vector<int32_t>&& x) {
 
 // def keep(x: list[int32]) -> bool:
 //     return True
-bool keep(const std::vector<int32_t>& x) {
+bool keep(std::vector<int32_t>& x) {
     return true;
 }
 

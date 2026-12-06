@@ -32,7 +32,7 @@ void loop_select(bool c);
 // def comprehension() -> None:
 void comprehension();
 // def union_copy(src: P) -> None:
-void union_copy(const P& src);
+void union_copy(P& src);
 // def main() -> None:
 void main();
 
@@ -45,7 +45,7 @@ struct Runner {
     Runner();
 
     // def ctor(self) -> None:
-    void ctor() const;
+    void ctor();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -97,7 +97,7 @@ inline Runner::Runner() : k(5) {}
 //     w = z
 //     z = A(self.k)  # tpyc: ok
 //     print("method", show(z), show(w))
-inline void Runner::ctor() const {
+inline void Runner::ctor() {
     std::optional<::tpyapp::fixtures::A> __slot_1 = ::tpyapp::fixtures::make_opt(3);
     ::tpyapp::fixtures::A* z = ::tpy::optional_to_ptr(__slot_1);
     ::tpyapp::fixtures::A* w = z;

@@ -19,15 +19,15 @@ struct __gen_heads_twin;
 // def bump(x: Base | int32) -> int32:
 int32_t bump(::tpy::Union<Base*, int32_t*> x);
 // def peek(x: Base | int32) -> int32:
-int32_t peek(::tpy::Union<const Base*, const int32_t*> x);
+int32_t peek(::tpy::Union<Base*, int32_t*> x);
 // def heads(x: Base | int32) -> Iterator[int32]:
-__gen_heads heads(::tpy::Union<const Base*, const int32_t*> x);
+__gen_heads heads(::tpy::Union<Base*, int32_t*> x);
 // def bump_twin(x: Base) -> int32:
 int32_t bump_twin(Base& x);
 // def peek_twin(x: Base) -> int32:
-int32_t peek_twin(const Base& x);
+int32_t peek_twin(Base& x);
 // def heads_twin(x: Base) -> Iterator[int32]:
-__gen_heads_twin heads_twin(const Base& x);
+__gen_heads_twin heads_twin(Base& x);
 // def gs(x: int | str) -> str:
 std::string gs(const ::tpy::Union<::tpy::BigInt, std::string>& x);
 // def vo(x: int32 | str | None) -> int32:
@@ -76,7 +76,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_params.CM";
 };
 
@@ -102,7 +102,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sub& obj) {
 // def heads(x: Base | int32) -> Iterator[int32]:
 struct __gen_heads : public ::tpy::next_iter_mixin<__gen_heads, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Base*, const int32_t*> x;
+    ::tpy::Union<Base*, int32_t*> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -110,7 +110,7 @@ struct __gen_heads : public ::tpy::next_iter_mixin<__gen_heads, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_heads(::tpy::Union<const Base*, const int32_t*> x_)
+    __gen_heads(::tpy::Union<Base*, int32_t*> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -125,7 +125,7 @@ struct __gen_heads : public ::tpy::next_iter_mixin<__gen_heads, int32_t> {
 // def heads_twin(x: Base) -> Iterator[int32]:
 struct __gen_heads_twin : public ::tpy::next_iter_mixin<__gen_heads_twin, int32_t> {
     ::tpy::frame_state __state;
-    const Base& x;
+    Base& x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -133,7 +133,7 @@ struct __gen_heads_twin : public ::tpy::next_iter_mixin<__gen_heads_twin, int32_
         S_DONE = 2,
     };
 
-    __gen_heads_twin(const Base& x)
+    __gen_heads_twin(Base& x)
         : __state(S_INITIAL),
           x(x) {}
 
@@ -162,7 +162,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, n: int32) -> None:

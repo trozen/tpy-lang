@@ -125,7 +125,7 @@ void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tu
 // def s_residue[T](x: tuple[T, int32], a: T, b: Own[T],
 //                  xs: list[tuple[T, int32]], flag: bool) -> int32:
 template<typename T>
-int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag);
+int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag);
 // def s_move_last[T](x: tuple[T, int32], c: Own[T], f: Fn[[T], None]) -> None:
 template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
@@ -286,14 +286,14 @@ struct K {
 
     // def __init__(self, x: tuple[T, int32]) -> None:
     K() = default;
-    explicit K(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& x);
+    explicit K(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x);
 
     // def g(self, x: tuple[T, int32], f: Fn[[T], None]) -> None:
     template<typename __F0>
       requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
           __fn(static_cast<decltype(__a0)&&>(__a0));
       }
-    void g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) const;
+    void g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -310,7 +310,7 @@ struct V {
     V() = default;
 
     // def g(self, x: tuple[T, int32]) -> int32:
-    int32_t g(const std::tuple<::tpy::storage_t<T>, int32_t>& x) const;
+    int32_t g(const std::tuple<::tpy::storage_t<T>, int32_t>& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V";
 };
 
@@ -340,7 +340,7 @@ inline N::N(int32_t v) : v(v) {}
 //     print("ctor", y[0] == x[0])
 //     self.n = y[1]
 template<typename T>
-inline K<T>::K(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& x) {
+inline K<T>::K(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
     auto y = x;
     std::cout << "ctor" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     this->n = std::get<1>(y);
@@ -355,7 +355,7 @@ template<typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       __fn(static_cast<decltype(__a0)&&>(__a0));
   }
-inline void K<T>::g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) const {
+inline void K<T>::g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
     auto y = x;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
     std::cout << "method" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << this->n << "\n" << ::tpy::check_signals;
@@ -365,7 +365,7 @@ inline void K<T>::g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&&
 //     y = x  # tpyc: ok
 //     return y[1]
 template<::tpy::ValueType T>
-inline int32_t V<T>::g(const std::tuple<::tpy::storage_t<T>, int32_t>& x) const {
+inline int32_t V<T>::g(const std::tuple<::tpy::storage_t<T>, int32_t>& x) {
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     return std::get<1>(y);
 }
@@ -498,7 +498,7 @@ std::function<void()> s_escape(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>
     auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
     std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
     std::tuple<::tpy::storage_t<T>, int32_t> u = p;
-    auto h = [f, u, y]() {
+    auto h = [f, u, y]() mutable {
         f(::tpy::tuple_elem_ref(std::get<0>(y)));
         f(::tpy::tuple_elem_ref(std::get<0>(u)));
     };
@@ -520,7 +520,7 @@ std::function<int32_t()> s_escape_lam(const std::tuple<::tpy::val_or_ptr_t<T>, i
     ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
     auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
     std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
-    return [f, y]() -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); };
+    return [f, y]() mutable -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); };
 }
 // def s_escape_lam_store[T](x: tuple[T, int32], b: Own[T], flag: bool,
 //                           f: Fn[[T], int32],
@@ -538,7 +538,7 @@ void s_escape_lam_store(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::
     ::tpy::storage_t<T> o = ::tpyapp::main::mko<::tpy::unowned_t<T>>(std::move(b));
     auto p = ::tpyapp::main::mk<::tpy::unowned_t<T>>(o);
     std::tuple<::tpy::storage_t<T>, int32_t> y = ((flag) ? (p) : (x));
-    out.push_back([f, y]() -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); });
+    out.push_back([f, y]() mutable -> int32_t { return f(::tpy::tuple_elem_ref(std::get<0>(y))); });
 }
 // # @error_return body
 // @error_return(Neg)
@@ -669,7 +669,7 @@ void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tu
 //     v = y if flag else x  # tpyc: ok
 //     return n + u[1] + v[1]
 template<typename T>
-int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag) {
+int32_t s_residue(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, ::tpy::param_val_or_ref_t<T> a, ::tpy::own_param_t<T> b, std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, bool flag) {
     std::tuple<::tpy::storage_t<T>, int32_t> w = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(b));
     std::tuple<::tpy::storage_t<T>, int32_t> y = x;
     int32_t n = std::get<1>(y);

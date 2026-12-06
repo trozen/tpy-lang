@@ -1,0 +1,1 @@
+part_shapes.py:157: warning: Passing borrowed container 'xs' to non-readonly parameter 'xs' (function may invalidate references)

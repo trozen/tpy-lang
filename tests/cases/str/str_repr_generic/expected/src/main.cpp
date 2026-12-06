@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //     print(f"val = {wp}")
 //     print(f"debug: {wp!r}")
 void main() {
-    Wrapper<Pair> wp = Wrapper<Pair>(Pair(1, 2));
+    Wrapper<Pair> wp = Wrapper<Pair>(::tpy::as_mut_lvalue(Pair(1, 2)));
     std::cout << std::string(::tpy::__str__(wp)) << "\n" << ::tpy::check_signals;
     std::cout << std::string(::tpy::repr_of(wp)) << "\n" << ::tpy::check_signals;
     std::cout << wp << "\n" << ::tpy::check_signals;

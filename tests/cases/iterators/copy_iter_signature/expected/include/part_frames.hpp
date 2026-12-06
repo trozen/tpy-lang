@@ -32,19 +32,19 @@ struct __coro_coro_sum;
 // def gen_cells(cells: list[Cell]) -> Iterator[int32]:
 __gen_gen_cells gen_cells(std::vector<::tpyapp::fixtures::Cell>& cells);
 // def gen_pairs(qs: list[tuple[Cell, int32]]) -> Iterator[int32]:
-__gen_gen_pairs gen_pairs(const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs);
+__gen_gen_pairs gen_pairs(std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs);
 // def gen_strs(qs: list[tuple[str, int32]]) -> Iterator[str]:
-__gen_gen_strs gen_strs(const std::vector<std::tuple<std::string, int32_t>>& qs);
+__gen_gen_strs gen_strs(std::vector<std::tuple<std::string, int32_t>>& qs);
 // def gen_bytes(qs: list[tuple[bytes, int32]]) -> Iterator[bytes]:
-__gen_gen_bytes gen_bytes(const std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs);
+__gen_gen_bytes gen_bytes(std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs);
 // def gen_str_loop(ss: list[str]) -> Iterator[int32]:
-__gen_gen_str_loop gen_str_loop(const std::vector<std::string>& ss);
+__gen_gen_str_loop gen_str_loop(std::vector<std::string>& ss);
 // def gen_bytes_loop(bs: list[bytes]) -> Iterator[int32]:
-__gen_gen_bytes_loop gen_bytes_loop(const std::vector<::tpy::Bytes>& bs);
+__gen_gen_bytes_loop gen_bytes_loop(std::vector<::tpy::Bytes>& bs);
 // async def coro_str_loop(ss: list[str]) -> int32:
-__coro_coro_str_loop coro_str_loop(const std::vector<std::string>& ss);
+__coro_coro_str_loop coro_str_loop(std::vector<std::string>& ss);
 // async def coro_pairs(qs: list[tuple[Cell, int32]]) -> int32:
-__coro_coro_pairs coro_pairs(const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs);
+__coro_coro_pairs coro_pairs(std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs);
 // async def coro_sum(cells: list[Cell]) -> int32:
 __coro_coro_sum coro_sum(std::vector<::tpyapp::fixtures::Cell>& cells);
 // def main() -> None:
@@ -59,7 +59,7 @@ struct Holder {
     Holder();
 
     // def copies(self) -> Own[list[Cell]]:
-    std::vector<::tpyapp::fixtures::Cell> copies() const;
+    std::vector<::tpyapp::fixtures::Cell> copies();
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Holder";
 };
 
@@ -72,7 +72,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 struct __coro_coro_str_loop {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::string>& ss;
+    std::vector<std::string>& ss;
     int32_t n;
     std::string s;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::copy_iter(ss)))>;
@@ -88,7 +88,7 @@ struct __coro_coro_str_loop {
         S_DONE = 4,
     };
 
-    __coro_coro_str_loop(const std::vector<std::string>& ss)
+    __coro_coro_str_loop(std::vector<std::string>& ss)
         : __state(S_INITIAL),
           __cancel_pending(false),
           ss(ss) {}
@@ -120,7 +120,7 @@ struct __coro_coro_str_loop {
 struct __coro_coro_pairs {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs;
+    std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs;
     int32_t t;
     ::tpy::frame_slot<::tpyapp::fixtures::Cell> c;
     int32_t j;
@@ -137,7 +137,7 @@ struct __coro_coro_pairs {
         S_DONE = 3,
     };
 
-    __coro_coro_pairs(const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs)
+    __coro_coro_pairs(std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           qs(qs) {}
@@ -213,7 +213,7 @@ struct __gen_gen_cells : public ::tpy::next_iter_mixin<__gen_gen_cells, int32_t>
 // def gen_pairs(qs: list[tuple[Cell, int32]]) -> Iterator[int32]:
 struct __gen_gen_pairs : public ::tpy::next_iter_mixin<__gen_gen_pairs, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs;
+    std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs;
     ::tpy::frame_slot<std::tuple<::tpyapp::fixtures::Cell, int32_t>> __for_tup_0;
     ::tpy::frame_slot<::tpyapp::fixtures::Cell> c;
     int32_t j;
@@ -229,7 +229,7 @@ struct __gen_gen_pairs : public ::tpy::next_iter_mixin<__gen_gen_pairs, int32_t>
         S_DONE = 4,
     };
 
-    __gen_gen_pairs(const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs)
+    __gen_gen_pairs(std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs)
         : __state(S_INITIAL),
           qs(qs) {}
 
@@ -244,7 +244,7 @@ struct __gen_gen_pairs : public ::tpy::next_iter_mixin<__gen_gen_pairs, int32_t>
 // def gen_strs(qs: list[tuple[str, int32]]) -> Iterator[str]:
 struct __gen_gen_strs : public ::tpy::next_iter_mixin<__gen_gen_strs, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<std::string, int32_t>>& qs;
+    std::vector<std::tuple<std::string, int32_t>>& qs;
     std::tuple<std::string, int32_t> __for_tup_1;
     std::string s;
     int32_t j;
@@ -259,7 +259,7 @@ struct __gen_gen_strs : public ::tpy::next_iter_mixin<__gen_gen_strs, std::strin
         S_DONE = 3,
     };
 
-    __gen_gen_strs(const std::vector<std::tuple<std::string, int32_t>>& qs)
+    __gen_gen_strs(std::vector<std::tuple<std::string, int32_t>>& qs)
         : __state(S_INITIAL),
           qs(qs) {}
 
@@ -274,7 +274,7 @@ struct __gen_gen_strs : public ::tpy::next_iter_mixin<__gen_gen_strs, std::strin
 // def gen_bytes(qs: list[tuple[bytes, int32]]) -> Iterator[bytes]:
 struct __gen_gen_bytes : public ::tpy::next_iter_mixin<__gen_gen_bytes, ::tpy::Bytes> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs;
+    std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs;
     std::tuple<::tpy::Bytes, int32_t> __for_tup_2;
     ::tpy::Bytes b;
     int32_t j;
@@ -289,7 +289,7 @@ struct __gen_gen_bytes : public ::tpy::next_iter_mixin<__gen_gen_bytes, ::tpy::B
         S_DONE = 3,
     };
 
-    __gen_gen_bytes(const std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs)
+    __gen_gen_bytes(std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs)
         : __state(S_INITIAL),
           qs(qs) {}
 
@@ -304,7 +304,7 @@ struct __gen_gen_bytes : public ::tpy::next_iter_mixin<__gen_gen_bytes, ::tpy::B
 // def gen_str_loop(ss: list[str]) -> Iterator[int32]:
 struct __gen_gen_str_loop : public ::tpy::next_iter_mixin<__gen_gen_str_loop, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& ss;
+    std::vector<std::string>& ss;
     std::string s;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::copy_iter(ss)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -317,7 +317,7 @@ struct __gen_gen_str_loop : public ::tpy::next_iter_mixin<__gen_gen_str_loop, in
         S_DONE = 3,
     };
 
-    __gen_gen_str_loop(const std::vector<std::string>& ss)
+    __gen_gen_str_loop(std::vector<std::string>& ss)
         : __state(S_INITIAL),
           ss(ss) {}
 
@@ -332,7 +332,7 @@ struct __gen_gen_str_loop : public ::tpy::next_iter_mixin<__gen_gen_str_loop, in
 // def gen_bytes_loop(bs: list[bytes]) -> Iterator[int32]:
 struct __gen_gen_bytes_loop : public ::tpy::next_iter_mixin<__gen_gen_bytes_loop, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::Bytes>& bs;
+    std::vector<::tpy::Bytes>& bs;
     ::tpy::Bytes b;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::copy_iter(bs)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -345,7 +345,7 @@ struct __gen_gen_bytes_loop : public ::tpy::next_iter_mixin<__gen_gen_bytes_loop
         S_DONE = 3,
     };
 
-    __gen_gen_bytes_loop(const std::vector<::tpy::Bytes>& bs)
+    __gen_gen_bytes_loop(std::vector<::tpy::Bytes>& bs)
         : __state(S_INITIAL),
           bs(bs) {}
 
@@ -365,7 +365,7 @@ inline Holder::Holder() : cells(std::vector<::tpyapp::fixtures::Cell>{::tpyapp::
 // def copies(self) -> Own[list[Cell]]:
 //     # method: copy_iter over a field
 //     return take(copy_iter(self.cells))  # tpyc: ok
-inline std::vector<::tpyapp::fixtures::Cell> Holder::copies() const {
+inline std::vector<::tpyapp::fixtures::Cell> Holder::copies() {
     return ::tpyapp::fixtures::take(::tpy::copy_iter(this->cells));
 }
 void __tpy_init();

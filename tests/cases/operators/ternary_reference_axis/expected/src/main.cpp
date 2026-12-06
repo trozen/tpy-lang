@@ -59,7 +59,7 @@ void pick_record(bool c, Tag& a, Tag& b) {
 //     # The same lvalue ternary as a SUBSCRIPT RECEIVER: the element read
 //     # aliases the chosen buffer.
 //     return (a if c else b)[0]  # tpyc: ok
-int32_t read_through(bool c, const ::tpy::ByteArray& a, const ::tpy::ByteArray& b) {
+int32_t read_through(bool c, ::tpy::ByteArray& a, ::tpy::ByteArray& b) {
     return static_cast<int32_t>(::tpy::bytes_getitem(((c) ? (a) : (b)), 0));
 }
 

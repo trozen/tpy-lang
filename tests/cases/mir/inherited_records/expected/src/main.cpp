@@ -133,7 +133,7 @@ int32_t use_dog(Dog& d) {
 // # free function: a two-base record
 // def use_ab(ab: AB) -> int32:  # tpyc: mir(covered)
 //     return ab.total()
-int32_t use_ab(const AB& ab) {
+int32_t use_ab(AB& ab) {
     return ab.total();
 }
 
@@ -246,7 +246,7 @@ void main() {
     std::cout << "deep" << " " << ::tpyapp::main::use_deep(d) << "\n" << ::tpy::check_signals;
     std::cout << "dog" << " " << ::tpyapp::main::use_dog(::tpy::as_mut_lvalue(Dog(4))) << " " << ::tpyapp::main::make_dog() << "\n" << ::tpy::check_signals;
     std::cout << "elements" << " " << ::tpyapp::main::elements(::tpy::as_mut_lvalue(std::vector<Dog>{Dog(1), Dog(2)})) << "\n" << ::tpy::check_signals;
-    std::cout << "ab" << " " << ::tpyapp::main::use_ab(AB(1, 2)) << "\n" << ::tpy::check_signals;
+    std::cout << "ab" << " " << ::tpyapp::main::use_ab(::tpy::as_mut_lvalue(AB(1, 2))) << "\n" << ::tpy::check_signals;
     VSub v = VSub();
     ::tpyapp::main::call_virtual(v);
     std::cout << "virtual" << " " << v.size << "\n" << ::tpy::check_signals;

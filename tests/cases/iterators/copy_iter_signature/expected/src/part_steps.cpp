@@ -7,7 +7,7 @@ namespace tpyapp::part_steps {
 
 
 // def cell_pairs(cs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
-__gen_cell_pairs cell_pairs(const std::vector<::tpyapp::fixtures::Cell>& cs) {
+__gen_cell_pairs cell_pairs(std::vector<::tpyapp::fixtures::Cell>& cs) {
     return __gen_cell_pairs(cs);
 }
 
@@ -62,7 +62,7 @@ void named_generator() {
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& k = *__beg_4;
+            auto&& k = *__beg_4;
             __result.push_back(k.v);
         }
         std::move(__result);
@@ -71,7 +71,7 @@ void named_generator() {
 
 
 // def labels(ss: list[str]) -> Iterator[Own[tuple[str, int32]]]:
-__gen_labels labels(const std::vector<std::string>& ss) {
+__gen_labels labels(std::vector<std::string>& ss) {
     return __gen_labels(ss);
 }
 
@@ -117,7 +117,7 @@ void whole_tuple() {
 
 
 // def twin_cells(cs: list[Cell]) -> Iterator[tuple[Own[Cell], Own[Cell]]]:
-__gen_twin_cells twin_cells(const std::vector<::tpyapp::fixtures::Cell>& cs) {
+__gen_twin_cells twin_cells(std::vector<::tpyapp::fixtures::Cell>& cs) {
     return __gen_twin_cells(cs);
 }
 

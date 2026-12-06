@@ -102,7 +102,7 @@ void generic_eq() {
 //     print(nested.count(sub))  # tpyc: warning(/'EqL' passed as 'list.int32.': calls through parameter 'value' of list.count/)
 //     # Python asks the subclass's reflected `__eq__` first; TPy runs list's
 //     print(plain == sub)  # tpyc: warning(/calls through parameter 'other' of list.__eq__/)
-void native_callees(const std::vector<Pt>& xs, ::tpy::ordered_set<Pt>& s, const ::tpy::ordered_map<Pt, int32_t>& m, const std::vector<std::vector<int32_t>>& nested, const std::vector<int32_t>& plain) {
+void native_callees(std::vector<Pt>& xs, ::tpy::ordered_set<Pt>& s, ::tpy::ordered_map<Pt, int32_t>& m, std::vector<std::vector<int32_t>>& nested, std::vector<int32_t>& plain) {
     NoPt n = NoPt(1);
     std::cout << ::tpy::list_count(xs, n) << "\n" << ::tpy::check_signals;
     s.erase(n);

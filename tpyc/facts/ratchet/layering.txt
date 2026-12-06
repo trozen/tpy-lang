@@ -112,7 +112,6 @@ thir/lower/predicates -> codegen_cpp/context [top] enum_cpp_name,escape_cpp_name
 thir/lower/predicates -> codegen_cpp/emit_prims [top] *
 thir/lower/predicates -> codegen_cpp/forms [top] reads_storage_form_optional
 thir/lower/predicates -> codegen_cpp/numeric_literals [top] target_less_int_literal_type
-thir/lower/predicates -> codegen_cpp/param_const [top] decide_param_const
 thir/lower/predicates -> codegen_cpp/protocols [top] dyn_slot_cpp,dynamic_base_name
 thir/lower/predicates -> codegen_cpp/types [top] resolve_pending_container,resolve_tuple_pending,resolve_view_storage
 thir/lower/resumable -> codegen_cpp [pkg] <package>
@@ -128,8 +127,6 @@ thir/lower/statements -> codegen_cpp/type_resolution [top] resolve_stmt_recorded
 thir/lower/statements -> codegen_cpp/types [top] resolve_pending_container,resolve_tuple_pending
 thir/nodes -> codegen_cpp [pkg] <package>
 thir/nodes -> codegen_cpp/forms [tc] LocalBinding
-thir/param_contract -> codegen_cpp [pkg] <package>
-thir/param_contract -> codegen_cpp/param_const [top] decide_param_const
 thir/reject -> codegen_cpp [pkg] <package>
 thir/reject -> codegen_cpp/context [func] ThirRejectError
 thir/reject -> codegen_cpp/context [tc] ThirRejectError

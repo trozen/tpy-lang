@@ -51,7 +51,7 @@ struct H {
 
     // def __init__(self, b: Box | None) -> None:
     H() = default;
-    explicit H(const Box* b);
+    explicit H(Box* b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -152,6 +152,6 @@ inline Box::Box(const ::tpy::BigInt& v) : val(v) {}
 
 // def __init__(self, b: Box | None) -> None:
 //     self.opt = b
-inline H::H(const Box* b) : opt(::tpy::ptr_to_optional(b)) {}
+inline H::H(Box* b) : opt(::tpy::ptr_to_optional(b)) {}
 void __tpy_init();
 } // namespace tpyapp::main

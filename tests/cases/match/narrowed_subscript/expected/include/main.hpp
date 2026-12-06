@@ -25,11 +25,11 @@ struct __coro_async_read;
 // def string_reads(x: str | int32, index: int) -> None:
 void string_reads(const ::tpy::Union<int32_t, std::string>& x, const ::tpy::BigInt& index);
 // def bytes_reads(x: bytes | Indexed, index: int) -> None:
-void bytes_reads(::tpy::Union<const Indexed*, const ::tpy::Bytes*> x, const ::tpy::BigInt& index);
+void bytes_reads(::tpy::Union<Indexed*, ::tpy::Bytes*> x, const ::tpy::BigInt& index);
 // def bytes_value_union(x: bytes | int32) -> None:
 void bytes_value_union(const ::tpy::Union<::tpy::Bytes, int32_t>& x);
 // def bytearray_reads(x: bytearray | int32, index: int) -> None:
-void bytearray_reads(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x, const ::tpy::BigInt& index);
+void bytearray_reads(::tpy::Union<::tpy::ByteArray*, int32_t*> x, const ::tpy::BigInt& index);
 // def capture_reads(x: str | int32, allowed: bool) -> None:
 void capture_reads(const ::tpy::Union<int32_t, std::string>& x, bool allowed);
 // def generic_read[T](marker: T) -> None:
@@ -38,13 +38,13 @@ void generic_read(::tpy::param_val_or_ref_t<T> marker);
 // def monomorphic_read(marker: int32) -> None:
 void monomorphic_read(int32_t marker);
 // def tuple_reads(x: bytearray | int32) -> None:
-void tuple_reads(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x);
+void tuple_reads(::tpy::Union<::tpy::ByteArray*, int32_t*> x);
 // def generate(x: bytearray | int32) -> Iterator[int32]:
-__gen_generate generate(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x);
+__gen_generate generate(::tpy::Union<::tpy::ByteArray*, int32_t*> x);
 // async def async_read(x: bytearray | int32) -> int32:
-__coro_async_read async_read(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x);
+__coro_async_read async_read(::tpy::Union<::tpy::ByteArray*, int32_t*> x);
 // def comprehension(x: bytearray | int32) -> None:
-void comprehension(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x);
+void comprehension(::tpy::Union<::tpy::ByteArray*, int32_t*> x);
 // def union_text(choose_text: bool) -> str | int32:
 ::tpy::Union<int32_t, std::string> union_text(bool choose_text);
 // def closure(choose_text: bool) -> None:
@@ -53,15 +53,15 @@ void closure(bool choose_text);
 void cleanup_reads(const ::tpy::Union<int32_t, std::string>& x);
 // @error_return(Err)
 // def error_read(x: bytearray | int32) -> int32:
-std::expected<int32_t, Err> error_read(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x);
+std::expected<int32_t, Err> error_read(::tpy::Union<::tpy::ByteArray*, int32_t*> x);
 // def conditional_reads(x: str | int32, counter: Counter) -> None:
 void conditional_reads(const ::tpy::Union<int32_t, std::string>& x, Counter& counter);
 // def list_read(x: list[int32] | int32) -> None:
-void list_read(::tpy::Union<const int32_t*, const std::vector<int32_t>*> x);
+void list_read(::tpy::Union<int32_t*, std::vector<int32_t>*> x);
 // def dict_read(x: dict[int32, int32] | int32) -> None:
-void dict_read(::tpy::Union<const ::tpy::ordered_map<int32_t, int32_t>*, const int32_t*> x);
+void dict_read(::tpy::Union<::tpy::ordered_map<int32_t, int32_t>*, int32_t*> x);
 // def record_read(x: Indexed | int32) -> None:
-void record_read(::tpy::Union<const Indexed*, const int32_t*> x);
+void record_read(::tpy::Union<Indexed*, int32_t*> x);
 // def make_buffer() -> Own[bytearray | int32]:
 ::tpy::Union<::tpy::ByteArray, int32_t> make_buffer();
 // def make_list() -> Own[list[int32] | int32]:
@@ -96,7 +96,7 @@ struct Reader {
     explicit Reader(const ::tpy::Union<int32_t, std::string>& x);
 
     // def read(self, x: str | int32) -> str:
-    std::string read(const ::tpy::Union<int32_t, std::string>& x) const;
+    std::string read(const ::tpy::Union<int32_t, std::string>& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -114,7 +114,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -157,7 +157,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 struct __coro_async_read {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x;
+    ::tpy::Union<::tpy::ByteArray*, int32_t*> x;
     uint8_t first;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -167,7 +167,7 @@ struct __coro_async_read {
         S_DONE = 2,
     };
 
-    __coro_async_read(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x_)
+    __coro_async_read(::tpy::Union<::tpy::ByteArray*, int32_t*> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           x(x_) {}
@@ -183,7 +183,7 @@ struct __coro_async_read {
 // def generate(x: bytearray | int32) -> Iterator[int32]:
 struct __gen_generate : public ::tpy::next_iter_mixin<__gen_generate, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x;
+    ::tpy::Union<::tpy::ByteArray*, int32_t*> x;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -194,7 +194,7 @@ struct __gen_generate : public ::tpy::next_iter_mixin<__gen_generate, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_generate(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x_)
+    __gen_generate(::tpy::Union<::tpy::ByteArray*, int32_t*> x_)
         : __state(S_INITIAL),
           x(x_) {}
 
@@ -246,7 +246,7 @@ inline Reader::Reader(const ::tpy::Union<int32_t, std::string>& x) : value("") {
 //             return str(x[-1])  # tpyc: ok
 //         case _:
 //             return ""
-inline std::string Reader::read(const ::tpy::Union<int32_t, std::string>& x) const {
+inline std::string Reader::read(const ::tpy::Union<int32_t, std::string>& x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -268,7 +268,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

@@ -64,14 +64,14 @@ void select_sections(bool read);
 // def chain(h: Holder, read: bool) -> int32:
 int32_t chain(Holder& h, bool read);
 // def items(xs: list[int32]) -> Iterator[int32]:
-__gen_items items(const std::vector<int32_t>& xs);
+__gen_items items(std::vector<int32_t>& xs);
 // def first(g: Iterator[int32]) -> int32:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 int32_t first(T_g&& g);
 // def walrus_rows(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_walrus_rows walrus_rows(const std::vector<std::vector<int32_t>>& rows);
+__gen_walrus_rows walrus_rows(std::vector<std::vector<int32_t>>& rows);
 // def view_of(h: Named) -> StrView:
-std::string_view view_of(const Named& h);
+std::string_view view_of(Named& h);
 // def callable_view(f: Callable[[Named], StrView], read: bool) -> int32:
 int32_t callable_view(const std::function<std::string_view(Named&)>& f, bool read);
 // def tag_first(t: tuple[str, Tagged]) -> Tagged:
@@ -117,7 +117,7 @@ struct Inner {
     void bump();
 
     // def peek(self) -> int32:
-    int32_t peek() const;
+    int32_t peek();
 
     // def me(self) -> "Inner":
     Inner& me();
@@ -143,7 +143,7 @@ struct Holder {
     Inner& get();
 
     // def pick(self, x: Inner, y: Inner, c: bool) -> Inner:
-    Inner& pick(Inner& x, Inner& y, bool c) const;
+    Inner& pick(Inner& x, Inner& y, bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -287,10 +287,10 @@ struct Picker {
     Picker() = default;
 
     // def pick(self, b: Box) -> Box:
-    Box& pick(Box& b) const;
+    Box& pick(Box& b);
 
     // def select_meth(self, a: Box, b: Box, c: bool) -> Box:
-    Box& select_meth(Box& a, Box& b, bool c) const;
+    Box& select_meth(Box& a, Box& b, bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -336,7 +336,7 @@ struct ShelfUser {
     ShelfUser() = default;
 
     // def run(self, sh: "Shelf") -> None:
-    void run(Shelf& sh) const;
+    void run(Shelf& sh);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ShelfUser";
 };
 
@@ -352,13 +352,13 @@ struct Shelf {
 
     // @overload
     // def get(self, bs: list[Box]) -> Box: ...
-    Box& get__list_Box(std::vector<Box>& bs) const;
-    Box& get(std::vector<Box>& bs) const;
+    Box& get__list_Box(std::vector<Box>& bs);
+    Box& get(std::vector<Box>& bs);
 
     // @overload
     // def get(self, bs: list[Box], i: int32) -> Box: ...
-    Box& get__list_Box__int32(std::vector<Box>& bs, int32_t i) const;
-    Box& get(std::vector<Box>& bs, int32_t i) const;
+    Box& get__list_Box__int32(std::vector<Box>& bs, int32_t i);
+    Box& get(std::vector<Box>& bs, int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
@@ -455,7 +455,7 @@ inline __coro_Outer_lend_async Outer::lend_async() {
 // def items(xs: list[int32]) -> Iterator[int32]:
 struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -468,7 +468,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_items(const std::vector<int32_t>& xs)
+    __gen_items(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -483,9 +483,9 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 // def walrus_rows(rows: list[list[int32]]) -> Iterator[int32]:
 struct __gen_walrus_rows : public ::tpy::next_iter_mixin<__gen_walrus_rows, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     int32_t i;
-    const std::vector<int32_t>* r = nullptr;
+    std::vector<int32_t>* r = nullptr;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
     ::tpy::frame_slot<__gen_items> g;
@@ -497,7 +497,7 @@ struct __gen_walrus_rows : public ::tpy::next_iter_mixin<__gen_walrus_rows, int3
         S_DONE = 3,
     };
 
-    __gen_walrus_rows(const std::vector<std::vector<int32_t>>& rows)
+    __gen_walrus_rows(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -550,7 +550,7 @@ inline void Inner::bump() {
 
 // def peek(self) -> int32:
 //     return self.n
-inline int32_t Inner::peek() const {
+inline int32_t Inner::peek() {
     return this->n;
 }
 
@@ -575,7 +575,7 @@ inline Inner& Holder::get() {
 
 // def pick(self, x: Inner, y: Inner, c: bool) -> Inner:
 //     return x if c else y
-inline Inner& Holder::pick(Inner& x, Inner& y, bool c) const {
+inline Inner& Holder::pick(Inner& x, Inner& y, bool c) {
     return ((c) ? (x) : (y));
 }
 
@@ -671,14 +671,14 @@ inline Box::Box(int32_t n) : n(n) {}
 
 // def pick(self, b: Box) -> Box:
 //     return b
-inline Box& Picker::pick(Box& b) const {
+inline Box& Picker::pick(Box& b) {
     return b;
 }
 
 // # select: method
 // def select_meth(self, a: Box, b: Box, c: bool) -> Box:
 //     return self.pick(a) if c else b
-inline Box& Picker::select_meth(Box& a, Box& b, bool c) const {
+inline Box& Picker::select_meth(Box& a, Box& b, bool c) {
     return ((c) ? (this->pick(a)) : (b));
 }
 
@@ -699,7 +699,7 @@ inline Tagged::Tagged(std::string_view s) : s(s) {}
 //     # Mutated after the boundary: `b` still reaches the list's element.
 //     b.n += 10
 //     print("overload method", b.n, len(kept))
-inline void ShelfUser::run(Shelf& sh) const {
+inline void ShelfUser::run(Shelf& sh) {
     std::vector<Box> bs = {Box(1), Box(2)};
     Box& b = sh.get__list_Box(bs);
     std::vector<Box> __tmp_1 = bs;
@@ -710,22 +710,22 @@ inline void ShelfUser::run(Shelf& sh) const {
 
 // @overload
 // def get(self, bs: list[Box]) -> Box: ...
-inline Box& Shelf::get__list_Box(std::vector<Box>& bs) const {
+inline Box& Shelf::get__list_Box(std::vector<Box>& bs) {
     int32_t i = 0;
     return ::tpy::__getitem__(bs, i);
 }
 
-inline Box& Shelf::get(std::vector<Box>& bs) const {
+inline Box& Shelf::get(std::vector<Box>& bs) {
     return this->get__list_Box(bs);
 }
 
 // @overload
 // def get(self, bs: list[Box], i: int32) -> Box: ...
-inline Box& Shelf::get__list_Box__int32(std::vector<Box>& bs, int32_t i) const {
+inline Box& Shelf::get__list_Box__int32(std::vector<Box>& bs, int32_t i) {
     return ::tpy::__getitem__(bs, i);
 }
 
-inline Box& Shelf::get(std::vector<Box>& bs, int32_t i) const {
+inline Box& Shelf::get(std::vector<Box>& bs, int32_t i) {
     return this->get__list_Box__int32(bs, i);
 }
 

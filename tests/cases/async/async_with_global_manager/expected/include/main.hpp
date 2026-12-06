@@ -33,7 +33,7 @@ struct Counter {
 
     __coro_Counter___aenter__ __aenter__();
 
-    __coro_Counter___aexit__ __aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    __coro_Counter___aexit__ __aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -75,7 +75,7 @@ inline __coro_Counter___aenter__ Counter::__aenter__() {
 struct __coro_Counter___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Counter& __self;
+    Counter& __self;
     std::monostate exc_type;
     std::monostate exc_val;
     std::monostate exc_tb;
@@ -85,7 +85,7 @@ struct __coro_Counter___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_Counter___aexit__(const Counter& __self, std::monostate exc_type_, std::monostate exc_val_, std::monostate exc_tb_)
+    __coro_Counter___aexit__(Counter& __self, std::monostate exc_type_, std::monostate exc_val_, std::monostate exc_tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -101,7 +101,7 @@ struct __coro_Counter___aexit__ {
     }
 };
 
-inline __coro_Counter___aexit__ Counter::__aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline __coro_Counter___aexit__ Counter::__aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     return __coro_Counter___aexit__(*this, exc_type, exc_val, exc_tb);
 }
 

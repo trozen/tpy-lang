@@ -7,13 +7,13 @@ namespace tpyapp::part_bind_values {
 
 
 // def fresh_strs(ss: list[str]) -> Iterator[Own[str]]:
-__gen_fresh_strs fresh_strs(const std::vector<std::string>& ss) {
+__gen_fresh_strs fresh_strs(std::vector<std::string>& ss) {
     return __gen_fresh_strs(ss);
 }
 
 
 // def fresh_bytes(bs: list[bytes]) -> Iterator[Own[bytes]]:
-__gen_fresh_bytes fresh_bytes(const std::vector<::tpy::Bytes>& bs) {
+__gen_fresh_bytes fresh_bytes(std::vector<::tpy::Bytes>& bs) {
     return __gen_fresh_bytes(bs);
 }
 

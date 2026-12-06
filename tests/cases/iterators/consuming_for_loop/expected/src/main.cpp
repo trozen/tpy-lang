@@ -60,7 +60,7 @@ void test_borrowing_default() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         total = ::tpy::add_check<int32_t>(total, x.val);
     }
     std::cout << total << "\n" << ::tpy::check_signals;

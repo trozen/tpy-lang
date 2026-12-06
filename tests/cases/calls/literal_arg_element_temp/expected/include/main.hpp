@@ -27,13 +27,13 @@ struct __gen_gen;
 // def first() -> int:
 ::tpy::BigInt first();
 // def opt(e: V3 | None = None) -> int:
-::tpy::BigInt opt(const V3* e = nullptr);
+::tpy::BigInt opt(V3* e = nullptr);
 // def own_ints(xs: Own[list[int]]) -> int:
 ::tpy::BigInt own_ints(std::vector<::tpy::BigInt>&& xs);
 // def own_set(xs: Own[set[int]]) -> Own[set[int]]:
 ::tpy::ordered_set<::tpy::BigInt> own_set(::tpy::ordered_set<::tpy::BigInt>&& xs);
 // def uni(e: V3 | int32) -> int:
-::tpy::BigInt uni(::tpy::Union<const V3*, const int32_t*> e);
+::tpy::BigInt uni(::tpy::Union<V3*, int32_t*> e);
 // def take_i(n: int) -> int:
 ::tpy::BigInt take_i(const ::tpy::BigInt& n);
 // def take_open_own[T](xs: Own[T]) -> Own[T]:
@@ -56,7 +56,7 @@ struct V3 {
     explicit V3(double x);
 
     // def opt_m(self, e: "V3 | None" = None) -> int:
-    ::tpy::BigInt opt_m(const V3* e = nullptr) const;
+    ::tpy::BigInt opt_m(V3* e = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V3";
 };
 
@@ -72,7 +72,7 @@ struct Material {
 
     // def __init__(self, color: V3, emission: V3 | None = None) -> None:
     Material() = default;
-    explicit Material(const V3& color, const V3* emission = nullptr);
+    explicit Material(V3& color, V3* emission = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Material";
 };
 
@@ -187,13 +187,13 @@ inline V3::V3(double x) : x(x) {}
 
 // def opt_m(self, e: "V3 | None" = None) -> int:
 //     return 0 if e is None else int(e.x)
-inline ::tpy::BigInt V3::opt_m(const V3* e) const {
+inline ::tpy::BigInt V3::opt_m(V3* e) {
     return (((e == nullptr)) ? (::tpy::BigInt(0)) : (::tpy::BigInt::from_float(e->x)));
 }
 
 // def __init__(self, color: V3, emission: V3 | None = None) -> None:
 //     self.emission = V3(0.0) if emission is None else copy(emission)
-inline Material::Material(const V3& color, const V3* emission) : emission((((emission == nullptr)) ? (V3(0.0)) : (V3((*emission))))) {}
+inline Material::Material(V3& color, V3* emission) : emission((((emission == nullptr)) ? (V3(0.0)) : (V3((*emission))))) {}
 
 // def __init__(self, material: Own[Box[Material]]) -> None:
 //     self.material = material

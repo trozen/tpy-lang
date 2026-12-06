@@ -6,34 +6,34 @@ namespace tpyapp::main {
 
 // def store_opt(xs: list[A | None], p: A | None) -> None:
 //     xs[0] = p
-void store_opt(std::vector<std::optional<A>>& xs, const A* p) {
+void store_opt(std::vector<std::optional<A>>& xs, A* p) {
     ::tpy::__setitem__(xs, 0, ::tpy::ptr_to_optional(p));
 }
 
 // def store_union(xs: list[A | B], p: A | B) -> None:
 //     xs[0] = p
-void store_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<const A*, const B*> p) {
+void store_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<A*, B*> p) {
     ::tpy::__setitem__(xs, 0, ::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p));
 }
 
 // def append_union(xs: list[A | B], p: A | B) -> None:
 //     xs.append(p)
-void append_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<const A*, const B*> p) {
+void append_union(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<A*, B*> p) {
     xs.push_back(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(p));
 }
 
 // def store_dict(d: dict[str, A | None], p: A | None) -> None:
 //     d["k"] = p           # dict subscript-assign shares the element-store path
-void store_dict(::tpy::ordered_map<std::string, std::optional<A>>& d, const A* p) {
+void store_dict(::tpy::ordered_map<std::string, std::optional<A>>& d, A* p) {
     ::tpy::__setitem__(d, "k", ::tpy::ptr_to_optional(p));
 }
 
 // def store_narrowed(xs: list[A | B], p: A | B) -> None:  # tpyc: mir_summary(known)
 //     if isinstance(p, A):
 //         xs[0] = p        # p is narrowed to a concrete A, not a variant -- the
-void store_narrowed(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<const A*, const B*> p) {
-    if (std::holds_alternative<const A*>(p)) {
-        auto& __p = *std::get<const A*>(p);
+void store_narrowed(std::vector<::tpy::Union<A, B>>& xs, ::tpy::Union<A*, B*> p) {
+    if (std::holds_alternative<A*>(p)) {
+        auto& __p = *std::get<A*>(p);
         ::tpy::__setitem__(xs, 0, __p);
     }
 }
@@ -70,13 +70,13 @@ void main() {
     A* head = ::tpy::optional_to_ptr(::tpy::__getitem__(opt, 0));
     std::cout << (((head != nullptr)) ? (head->x) : (::tpy::BigInt(-1))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, B>> u = {A(::tpy::BigInt(1)), B(::tpy::BigInt(2))};
-    ::tpyapp::main::store_union(u, ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(9))))});
+    ::tpyapp::main::store_union(u, ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(9))))});
     ::tpy::Union<A*, B*> e0 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(u, 0));
     if (std::holds_alternative<B*>(e0)) {
         auto& __e0 = *std::get<B*>(e0);
         std::cout << __e0.y << "\n" << ::tpy::check_signals;
     }
-    ::tpyapp::main::append_union(u, ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(7))))});
+    ::tpyapp::main::append_union(u, ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(7))))});
     ::tpy::Union<A*, B*> e2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(u, 2));
     if (std::holds_alternative<A*>(e2)) {
         auto& __e2 = *std::get<A*>(e2);
@@ -87,7 +87,7 @@ void main() {
     A* dv = ::tpy::optional_to_ptr(::tpy::__getitem__(d, "k"));
     std::cout << (((dv != nullptr)) ? (dv->x) : (::tpy::BigInt(-1))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, B>> nx = {B(::tpy::BigInt(0)), B(::tpy::BigInt(0))};
-    ::tpyapp::main::store_narrowed(nx, ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(13))))});
+    ::tpyapp::main::store_narrowed(nx, ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(13))))});
     ::tpy::Union<A*, B*> e3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(::tpy::__getitem__(nx, 0));
     if (std::holds_alternative<A*>(e3)) {
         auto& __e3 = *std::get<A*>(e3);

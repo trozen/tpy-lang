@@ -29,7 +29,7 @@ inline constexpr std::string_view __name__ = "part_receiver";
 
 // def measure(x: Sized) -> int32:
 template<::tpystd::typing::Sized T_x>
-int32_t measure(const T_x& x);
+int32_t measure(T_x&& x);
 // def via(r: Reader, ri: IntReader, k: int32) -> None:
 template<::tpyapp::part_receiver::Reader T_r, ::tpyapp::part_receiver::IntReader T_ri>
 void via(T_r&& r, T_ri&& ri, int32_t k);
@@ -51,7 +51,7 @@ struct R {
 
     // def read(self, xs: Iterable[Acc]) -> int32:
     template<::tpystd::typing::Iterable<::tpyapp::fixtures::Acc> T_xs>
-    int32_t read(T_xs&& xs) const;
+    int32_t read(T_xs&& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_receiver.R";
 };
 
@@ -69,11 +69,11 @@ struct RI {
     RI();
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
 
     // def read_ints(self, xs: Iterable[int32]) -> int32:
     template<::tpystd::typing::Iterable<int32_t> T_xs>
-    int32_t read_ints(T_xs&& xs) const;
+    int32_t read_ints(T_xs&& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_receiver.RI";
 };
 
@@ -91,7 +91,7 @@ inline auto R::__iter__() {
 
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.held)
-inline auto RI::__iter__() const {
+inline auto RI::__iter__() {
     return ::tpy::__iter__(this->held);
 }
 
@@ -110,7 +110,7 @@ inline RI::RI() : held(std::vector<int32_t>{0}) {}
 //         s += a.get()
 //     return s
 template<::tpystd::typing::Iterable<::tpyapp::fixtures::Acc> T_xs>
-inline int32_t R::read(T_xs&& xs) const {
+inline int32_t R::read(T_xs&& xs) {
     int32_t s = 0;
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -130,7 +130,7 @@ inline int32_t R::read(T_xs&& xs) const {
 //         s += x
 //     return s
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-inline int32_t RI::read_ints(T_xs&& xs) const {
+inline int32_t RI::read_ints(T_xs&& xs) {
     int32_t s = 0;
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -146,7 +146,7 @@ inline int32_t RI::read_ints(T_xs&& xs) const {
 // def measure(x: Sized) -> int32:
 //     return len(x)
 template<::tpystd::typing::Sized T_x>
-int32_t measure(const T_x& x) {
+int32_t measure(T_x&& x) {
     return ::tpy::__len__(x);
 }
 // def via(r: Reader, ri: IntReader, k: int32) -> None:
@@ -156,9 +156,8 @@ int32_t measure(const T_x& x) {
 //     print("recv comp", ri.read_ints([i for i in range(k)]))  # tpyc: ok
 template<::tpyapp::part_receiver::Reader T_r, ::tpyapp::part_receiver::IntReader T_ri>
 void via(T_r&& r, T_ri&& ri, int32_t k) {
-    auto __tmp_1 = std::array<::tpyapp::fixtures::Acc, 2>{::tpyapp::fixtures::Acc(3), ::tpyapp::fixtures::Acc(k)};
-    std::cout << "recv literal" << " " << r.read(__tmp_1) << "\n" << ::tpy::check_signals;
-    auto __tmp_2 = ({
+    std::cout << "recv literal" << " " << r.read(::tpy::as_mut_lvalue(std::array<::tpyapp::fixtures::Acc, 2>{::tpyapp::fixtures::Acc(3), ::tpyapp::fixtures::Acc(k)})) << "\n" << ::tpy::check_signals;
+    auto __tmp_1 = ({
         std::vector<int32_t> __result;
         int32_t __stop_0 = k;
         if (__stop_0 > 0) __result.reserve(static_cast<size_t>(__stop_0));
@@ -167,7 +166,7 @@ void via(T_r&& r, T_ri&& ri, int32_t k) {
         }
         std::move(__result);
     });
-    std::cout << "recv comp" << " " << ri.read_ints(__tmp_2) << "\n" << ::tpy::check_signals;
+    std::cout << "recv comp" << " " << ri.read_ints(__tmp_1) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

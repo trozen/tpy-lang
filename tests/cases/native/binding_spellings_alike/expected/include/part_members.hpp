@@ -138,7 +138,7 @@ struct Parent {
 
     // def __init__(self, data: T) -> None:
     Parent() = default;
-    explicit Parent(::tpy::param_val_or_cref_t<T> data);
+    explicit Parent(::tpy::param_val_or_ref_t<T> data);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Parent";
 };
 
@@ -162,7 +162,7 @@ struct OW {
 
     // def __init__(self, s: T) -> None:
     OW() = default;
-    explicit OW(::tpy::param_val_or_cref_t<T> s);
+    explicit OW(::tpy::param_val_or_ref_t<T> s);
     static constexpr std::string_view __tpy_class_name__ = "part_members.OW";
 };
 
@@ -237,12 +237,12 @@ inline W::W(std::span<int32_t> s) : s(s) {}
 // def __init__(self, data: T) -> None:
 //     self.data = data
 template<::tpy::ValueType T>
-inline Parent<T>::Parent(::tpy::param_val_or_cref_t<T> data) : data(::tpy::param_consume<T>(data)) {}
+inline Parent<T>::Parent(::tpy::param_val_or_ref_t<T> data) : data(::tpy::param_consume<T>(data)) {}
 
 // def __init__(self, s: T) -> None:
 //     self.s = s
 template<::tpy::ValueType T>
-inline OW<T>::OW(::tpy::param_val_or_cref_t<T> s) : s(::tpy::param_consume<T>(s)) {}
+inline OW<T>::OW(::tpy::param_val_or_ref_t<T> s) : s(::tpy::param_consume<T>(s)) {}
 
 // def __init__(self, item: Own[T]) -> None:
 //     self.item = item

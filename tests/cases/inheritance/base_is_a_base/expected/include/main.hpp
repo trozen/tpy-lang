@@ -58,7 +58,7 @@ void builtin();
 // def isinst() -> None:
 void isinst();
 // def desc(m: dict[str, int32]) -> bool:
-bool desc(const ::tpy::ordered_map<std::string, int32_t>& m);
+bool desc(::tpy::ordered_map<std::string, int32_t>& m);
 // def matching() -> None:
 void matching();
 // def opt_len(m: Base[str, int32] | None) -> int32:
@@ -149,7 +149,7 @@ inline std::ostream& operator<<(std::ostream& os, const GDict<K, V>& obj) {
 
 // class GSub[K: Hashable, V](Base[K, V]):
 template<::tpystd::tpy::Hashable K, typename V>
-struct GSub : Base<::tpy::class_arg_t<K>, ::tpy::class_arg_t<V>> {
+struct GSub : Base<K, V> {
 
     // def __init__(self) -> None:
     GSub();
@@ -332,7 +332,7 @@ inline bool GDict<K, V>::put(::tpy::param_val_or_ref_t<K> k, ::tpy::param_val_or
 // def __init__(self) -> None:
 //     super().__init__()
 template<::tpystd::tpy::Hashable K, typename V>
-inline GSub<K, V>::GSub() : Base<::tpy::class_arg_t<K>, ::tpy::class_arg_t<V>>() {}
+inline GSub<K, V>::GSub() : Base<K, V>() {}
 
 // def put(self, k: K, v: V) -> None:
 //     self[k] = v  # tpyc: warning(/may copy V/)

@@ -31,7 +31,7 @@ struct Pair {
       requires ::tpystd::tpy::Comparable<T>;
 
     // def with_default[T: Default](self) -> T:
-    ::tpy::val_or_ref_t<T> with_default() const
+    ::tpy::val_or_ref_t<T> with_default()
       requires ::tpy::Default<T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
@@ -67,7 +67,7 @@ inline ::tpy::val_or_ref_t<T> Pair<T>::min_val()
 // def with_default[T: Default](self) -> T:
 //     return make_default()
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Pair<T>::with_default() const
+inline ::tpy::val_or_ref_t<T> Pair<T>::with_default()
   requires ::tpy::Default<T> {
     ::tpy::fresh_return<T>();
     return ::tpy::storage_t<::tpy::unowned_t<T>>{};

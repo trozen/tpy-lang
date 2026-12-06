@@ -124,22 +124,22 @@ struct Impl {
     Impl();
 
     // def bump(self, r: Rec) -> int32:
-    int32_t bump(Rec& r) const;
+    int32_t bump(Rec& r);
 
     // def grow(self, xs: list[int32]) -> int32:
-    int32_t grow(std::vector<int32_t>& xs) const;
+    int32_t grow(std::vector<int32_t>& xs);
 
     // def total(self, xs: readonly[list[int32]]) -> int32:
-    int32_t total(const std::vector<int32_t>& xs) const;
+    int32_t total(const std::vector<int32_t>& xs);
 
     // def opt_bump(self, r: Optional[Rec]) -> int32:
-    int32_t opt_bump(Rec* r) const;
+    int32_t opt_bump(Rec* r);
 
     // def uni_bump(self, u: Rec | Other) -> int32:
-    int32_t uni_bump(::tpy::Union<Other*, Rec*> u) const;
+    int32_t uni_bump(::tpy::Union<Other*, Rec*> u);
 
     // def label(self, s: str, k: int32) -> int32:
-    int32_t label(std::string_view s, int32_t k) const;
+    int32_t label(std::string_view s, int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Impl";
 };
 
@@ -155,13 +155,13 @@ struct DynImpl {
     DynImpl();
 
     // def bump(self, r: Rec) -> int32:
-    int32_t bump(Rec& r) const;
+    int32_t bump(Rec& r);
 
     // def pick(self, h: Holder) -> Rec:
-    Rec& pick(Holder& h) const;
+    Rec& pick(Holder& h);
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.DynImpl";
 };
 
@@ -233,7 +233,7 @@ inline Impl::Impl() {
 // def bump(self, r: Rec) -> int32:
 //     r.n += 1
 //     return r.n
-inline int32_t Impl::bump(Rec& r) const {
+inline int32_t Impl::bump(Rec& r) {
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     return r.n;
 }
@@ -241,14 +241,14 @@ inline int32_t Impl::bump(Rec& r) const {
 // def grow(self, xs: list[int32]) -> int32:
 //     xs.append(9)
 //     return int32(len(xs))
-inline int32_t Impl::grow(std::vector<int32_t>& xs) const {
+inline int32_t Impl::grow(std::vector<int32_t>& xs) {
     xs.push_back(9);
     return ::tpy::__len__(xs);
 }
 
 // def total(self, xs: readonly[list[int32]]) -> int32:
 //     return int32(len(xs))
-inline int32_t Impl::total(const std::vector<int32_t>& xs) const {
+inline int32_t Impl::total(const std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -257,7 +257,7 @@ inline int32_t Impl::total(const std::vector<int32_t>& xs) const {
 //         return -1
 //     r.n += 10
 //     return r.n
-inline int32_t Impl::opt_bump(Rec* r) const {
+inline int32_t Impl::opt_bump(Rec* r) {
     if ((r == nullptr)) {
         return -1;
     }
@@ -271,7 +271,7 @@ inline int32_t Impl::opt_bump(Rec* r) const {
 //         return u.n
 //     u.tag += 100
 //     return u.tag
-inline int32_t Impl::uni_bump(::tpy::Union<Other*, Rec*> u) const {
+inline int32_t Impl::uni_bump(::tpy::Union<Other*, Rec*> u) {
     if (std::holds_alternative<Rec*>(u)) {
         auto& __u = *std::get<Rec*>(u);
         __u.n = ::tpy::add_check<int32_t>(__u.n, 100);
@@ -284,7 +284,7 @@ inline int32_t Impl::uni_bump(::tpy::Union<Other*, Rec*> u) const {
 
 // def label(self, s: str, k: int32) -> int32:
 //     return int32(len(s)) + k
-inline int32_t Impl::label(std::string_view s, int32_t k) const {
+inline int32_t Impl::label(std::string_view s, int32_t k) {
     return (::tpy::add_check<int32_t>(::tpy::__len__(s), k));
 }
 
@@ -296,20 +296,20 @@ inline DynImpl::DynImpl() {
 // def bump(self, r: Rec) -> int32:
 //     r.n += 1
 //     return r.n
-inline int32_t DynImpl::bump(Rec& r) const {
+inline int32_t DynImpl::bump(Rec& r) {
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     return r.n;
 }
 
 // def pick(self, h: Holder) -> Rec:
 //     return h.m
-inline Rec& DynImpl::pick(Holder& h) const {
+inline Rec& DynImpl::pick(Holder& h) {
     return h.m;
 }
 
 // def tag(self) -> int32:
 //     return 7
-inline int32_t DynImpl::tag() const {
+inline int32_t DynImpl::tag() {
     return 7;
 }
 

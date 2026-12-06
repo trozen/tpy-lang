@@ -12,9 +12,9 @@ struct Config;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def start(**kwargs: Unpack[Config]) -> None:
-void start(const Config& kwargs);
+void start(Config& kwargs);
 // def start_safe(**kwargs: Unpack[Config]) -> None:
-void start_safe(const Config& kwargs);
+void start_safe(Config& kwargs);
 // def main() -> None:
 void main();
 

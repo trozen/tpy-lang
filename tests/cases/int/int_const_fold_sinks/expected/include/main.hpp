@@ -97,7 +97,7 @@ struct Counter {
     Counter();
 
     // def bump(self, k: int) -> int:
-    ::tpy::BigInt bump(const ::tpy::BigInt& k) const;
+    ::tpy::BigInt bump(const ::tpy::BigInt& k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -152,7 +152,7 @@ inline Counter::Counter() {
 
 // def bump(self, k: int) -> int:
 //     return k
-inline ::tpy::BigInt Counter::bump(const ::tpy::BigInt& k) const {
+inline ::tpy::BigInt Counter::bump(const ::tpy::BigInt& k) {
     return k;
 }
 

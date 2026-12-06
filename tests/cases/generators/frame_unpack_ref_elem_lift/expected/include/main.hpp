@@ -48,15 +48,15 @@ __gen_gen_local gen_local();
 // def gen_try(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
 __gen_gen_try gen_try(std::vector<std::tuple<int32_t, Box>>& pairs);
 // def gen_value(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_gen_value gen_value(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+__gen_gen_value gen_value(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def borrow_pair(h: Holder) -> tuple[int32, Box]:
 std::tuple<int32_t, Box*> borrow_pair(Holder& h);
 // def gen_call(h: Holder) -> Iterator[int32]:
 __gen_gen_call gen_call(Holder& h);
 // def gen_readonly(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
-__gen_gen_readonly gen_readonly(const std::vector<std::tuple<int32_t, Box>>& pairs);
+__gen_gen_readonly gen_readonly(std::vector<std::tuple<int32_t, Box>>& pairs);
 // def gen_pack(*hs: Holder) -> Iterator[int32]:
-__gen_gen_pack gen_pack(::tpy::varargs<const Holder> hs);
+__gen_gen_pack gen_pack(::tpy::varargs<Holder> hs);
 // def gen_pack_bump(*hs: Holder) -> Iterator[int32]:
 __gen_gen_pack_bump gen_pack_bump(::tpy::varargs<Holder> hs);
 // def gen_ptr_ro(p: Ptr[readonly[Grid]]) -> Iterator[int32]:
@@ -105,7 +105,7 @@ struct Holder {
 
     // def __init__(self, b: Box) -> None:
     Holder() = default;
-    explicit Holder(const Box& b);
+    explicit Holder(Box& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -121,7 +121,7 @@ struct Keeper {
 
     // def __init__(self, b: Box) -> None:
     Keeper() = default;
-    explicit Keeper(const Box& b);
+    explicit Keeper(Box& b);
 
     __gen_Keeper_gen_ro gen_ro() const;
 
@@ -141,7 +141,7 @@ struct Grid {
 
     // def __init__(self, b: Box) -> None:
     Grid() = default;
-    explicit Grid(const Box& b);
+    explicit Grid(Box& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
@@ -384,7 +384,7 @@ struct __gen_gen_try : public ::tpy::next_iter_mixin<__gen_gen_try, int32_t> {
 // def gen_value(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
 struct __gen_gen_value : public ::tpy::next_iter_mixin<__gen_gen_value, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, int32_t>>& pairs;
+    std::vector<std::tuple<int32_t, int32_t>>& pairs;
     int32_t a;
     int32_t b;
 
@@ -395,7 +395,7 @@ struct __gen_gen_value : public ::tpy::next_iter_mixin<__gen_gen_value, int32_t>
         S_DONE = 3,
     };
 
-    __gen_gen_value(const std::vector<std::tuple<int32_t, int32_t>>& pairs)
+    __gen_gen_value(std::vector<std::tuple<int32_t, int32_t>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 
@@ -436,9 +436,9 @@ struct __gen_gen_call : public ::tpy::next_iter_mixin<__gen_gen_call, int32_t> {
 // def gen_readonly(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
 struct __gen_gen_readonly : public ::tpy::next_iter_mixin<__gen_gen_readonly, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, Box>>& pairs;
+    std::vector<std::tuple<int32_t, Box>>& pairs;
     int32_t a;
-    const Box* b = nullptr;
+    Box* b = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -447,7 +447,7 @@ struct __gen_gen_readonly : public ::tpy::next_iter_mixin<__gen_gen_readonly, in
         S_DONE = 3,
     };
 
-    __gen_gen_readonly(const std::vector<std::tuple<int32_t, Box>>& pairs)
+    __gen_gen_readonly(std::vector<std::tuple<int32_t, Box>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 
@@ -462,9 +462,9 @@ struct __gen_gen_readonly : public ::tpy::next_iter_mixin<__gen_gen_readonly, in
 // def gen_pack(*hs: Holder) -> Iterator[int32]:
 struct __gen_gen_pack : public ::tpy::next_iter_mixin<__gen_gen_pack, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const Holder> hs;
+    ::tpy::varargs<Holder> hs;
     int32_t a;
-    const Box* b = nullptr;
+    Box* b = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -473,7 +473,7 @@ struct __gen_gen_pack : public ::tpy::next_iter_mixin<__gen_gen_pack, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_pack(::tpy::varargs<const Holder> hs_)
+    __gen_gen_pack(::tpy::varargs<Holder> hs_)
         : __state(S_INITIAL),
           hs(std::move(hs_)) {}
 
@@ -752,14 +752,14 @@ inline Box::Box(int32_t n) : n(n) {}
 // def __init__(self, b: Box) -> None:
 //     # the field owns its element; the generator then aliases THAT Box
 //     self.pair = (1, b)  # tpyc: warning(/copies Box into field/)
-inline Holder::Holder(const Box& b) : pair(std::tuple<int32_t, Box>{1, Box(b)}) {}
+inline Holder::Holder(Box& b) : pair(std::tuple<int32_t, Box>{1, Box(b)}) {}
 
 // def __init__(self, b: Box) -> None:
 //     self.h = Holder(b)
-inline Keeper::Keeper(const Box& b) : h(Holder(b)) {}
+inline Keeper::Keeper(Box& b) : h(Holder(b)) {}
 
 // def __init__(self, b: Box) -> None:
 //     self.rows = [Holder(b)]
-inline Grid::Grid(const Box& b) : rows(std::vector<Holder>{Holder(b)}) {}
+inline Grid::Grid(Box& b) : rows(std::vector<Holder>{Holder(b)}) {}
 void __tpy_init();
 } // namespace tpyapp::main

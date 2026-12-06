@@ -6,14 +6,14 @@ namespace tpyapp::main {
 
 // def ok(b: Box[int32]) -> bool:
 //     return b.val > 0
-bool ok(const Box<int32_t>& b) {
+bool ok(Box<int32_t>& b) {
     return (b.val > 0);
 }
 
 // def f(xs: list[int32]) -> int32:
 //     ys = [x for x in xs if ok(wrap(1))]
 //     return len(ys)
-int32_t f(const std::vector<int32_t>& xs) {
+int32_t f(std::vector<int32_t>& xs) {
     std::vector<int32_t> ys = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -22,7 +22,7 @@ int32_t f(const std::vector<int32_t>& xs) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             int32_t x = *__beg_0;
-            if (::tpyapp::main::ok(::tpyapp::main::wrap<int32_t>(1))) {
+            if (::tpyapp::main::ok(::tpy::as_mut_lvalue(::tpyapp::main::wrap<int32_t>(1)))) {
                 __result.push_back(x);
             }
         }
@@ -34,7 +34,7 @@ int32_t f(const std::vector<int32_t>& xs) {
 // def main() -> None:
 //     print(f([1, 2, 3]))
 void main() {
-    std::cout << ::tpyapp::main::f({1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

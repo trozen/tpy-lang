@@ -230,7 +230,7 @@ void Popen::_await_exit(double deadline) {
 //             self._await_exit(_interrupt.deadline_after(0.25))
 //         else:
 //             self.wait()
-void Popen::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+void Popen::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((this->stdout.has_value())) {
         (*this->stdout).close();
     }
@@ -243,14 +243,14 @@ void Popen::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_va
                 (*this->stdin).close();
             }
         } catch (...) {
-            if (const ::tpy::KeyboardInterrupt* __exc_val_ptr = dynamic_cast<const ::tpy::KeyboardInterrupt*>(exc_val); (__exc_val_ptr != nullptr)) {
+            if (::tpy::KeyboardInterrupt* __exc_val_ptr = dynamic_cast<::tpy::KeyboardInterrupt*>(exc_val); (__exc_val_ptr != nullptr)) {
                 this->_await_exit(::tpystd::_interrupt::deadline_after(0.25));
             } else {
                 this->wait();
             }
             throw;
         }
-        if (const ::tpy::KeyboardInterrupt* __exc_val_ptr = dynamic_cast<const ::tpy::KeyboardInterrupt*>(exc_val); (__exc_val_ptr != nullptr)) {
+        if (::tpy::KeyboardInterrupt* __exc_val_ptr = dynamic_cast<::tpy::KeyboardInterrupt*>(exc_val); (__exc_val_ptr != nullptr)) {
             this->_await_exit(::tpystd::_interrupt::deadline_after(0.25));
         } else {
             this->wait();

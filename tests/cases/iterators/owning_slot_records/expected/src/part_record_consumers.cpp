@@ -77,7 +77,7 @@ void builtins() {
     std::vector<::tpyapp::part_records::R> got = ::tpy::construct<std::vector<::tpyapp::part_records::R>>(std::move(o));
     ::tpy::__getitem__(got, 0).v = 50;
     std::cout << "record consumers list dead" << " " << ::tpy::ListPrinter(got) << "\n" << ::tpy::check_signals;
-    std::cout << "record consumers sorted fresh" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<::tpyapp::part_records::R>>(::tpyapp::part_records::Only(), [](const ::tpyapp::part_records::R& r) -> int32_t { return ::tpy::neg_check<int32_t>(r.v); })) << "\n" << ::tpy::check_signals;
+    std::cout << "record consumers sorted fresh" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted_key<::tpy::storage_t<::tpyapp::part_records::R>>(::tpyapp::part_records::Only(), [](::tpyapp::part_records::R& r) -> int32_t { return ::tpy::neg_check<int32_t>(r.v); })) << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::part_records::R> out = std::vector<::tpyapp::part_records::R>{};
     ::tpy::list_extend(out, ::tpyapp::part_records::Bag());
     std::cout << "record consumers extend fresh" << " " << ::tpy::ListPrinter(out) << "\n" << ::tpy::check_signals;

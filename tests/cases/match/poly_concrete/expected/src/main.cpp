@@ -12,16 +12,16 @@ namespace tpyapp::main {
 //             return "snake legs=" + str(a.legs)
 //         case Animal():
 //             return "animal legs=" + str(a.legs)
-std::string classify(const Animal& a) {
+std::string classify(Animal& a) {
     auto& __match_subject_1 = a;
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         return "dog";
-    } else if (const Snake* __mpoly_1 = dynamic_cast<const Snake*>(&__match_subject_1)) {
-        const Snake& __case_1 = *__mpoly_1;
+    } else if (Snake* __mpoly_1 = dynamic_cast<Snake*>(&__match_subject_1)) {
+        Snake& __case_1 = *__mpoly_1;
         return (::tpy::str_concat("snake legs=", std::string(::tpy::__str__(__case_1.legs))));
-    } else if (const Animal* __mpoly_2 = dynamic_cast<const Animal*>(&__match_subject_1)) {
-        const Animal& __case_2 = *__mpoly_2;
+    } else if (Animal* __mpoly_2 = dynamic_cast<Animal*>(&__match_subject_1)) {
+        Animal& __case_2 = *__mpoly_2;
         return (::tpy::str_concat("animal legs=", std::string(::tpy::__str__(__case_2.legs))));
     }
     ::std::unreachable();
@@ -32,9 +32,9 @@ std::string classify(const Animal& a) {
 //     print(classify(Snake()))
 //     print(classify(Animal(6)))
 void main() {
-    std::cout << ::tpyapp::main::classify(Dog()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(Snake()) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(Animal(::tpy::BigInt(6))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(Dog())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(Snake())) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(::tpy::as_mut_lvalue(Animal(::tpy::BigInt(6)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

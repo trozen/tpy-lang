@@ -34,11 +34,11 @@ inline constexpr int32_t HTTPS_PORT = 443;
 // def urlopen(url: str, data: bytes | None = None,
 //             timeout: float | None = None,
 //             context: ssl.SSLContext | None = None) -> Own[HTTPResponse]:
-::tpystd::http::client::HTTPResponse urlopen(std::string_view url, std::optional<::tpy::BytesView> data = std::nullopt, std::optional<double> timeout = std::nullopt, const ::tpystd::ssl::SSLContext* context = nullptr);
+::tpystd::http::client::HTTPResponse urlopen(std::string_view url, std::optional<::tpy::BytesView> data = std::nullopt, std::optional<double> timeout = std::nullopt, ::tpystd::ssl::SSLContext* context = nullptr);
 // def _urlopen(url: str, data: bytes | None, timeout: float | None,
 //              context: ssl.SSLContext | None,
 //              injected: Own[Box[_Connection]] | None) -> Own[HTTPResponse]:
-::tpystd::http::client::HTTPResponse _urlopen(std::string_view url, std::optional<::tpy::BytesView> data, std::optional<double> timeout, const ::tpystd::ssl::SSLContext* context, std::optional<::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>> injected);
+::tpystd::http::client::HTTPResponse _urlopen(std::string_view url, std::optional<::tpy::BytesView> data, std::optional<double> timeout, ::tpystd::ssl::SSLContext* context, std::optional<::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>> injected);
 
 // class URLError(OSError):
 struct URLError : ::tpy::OSError {

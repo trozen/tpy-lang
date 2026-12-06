@@ -48,7 +48,7 @@ int32_t fixed_base();
 // def shell_temp(k: int32, flag: bool) -> None:  # tpyc: mir(conflict /scope_end/)
 void shell_temp(int32_t k, bool flag);
 // def nested_read(o: Holder) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-std::string_view nested_read(const Holder& o);
+std::string_view nested_read(Holder& o);
 // def member_param_local(o: Holder, k: int32) -> None:  # tpyc: mir(conflict /store_escape/)
 void member_param_local(Holder& o, int32_t k);
 // def member_own_local(o: Own[Holder], k: int32) -> int32:  # tpyc: mir(conflict /store_escape/) warning(/never consumed/)
@@ -73,7 +73,7 @@ struct Holder {
 
     // def __init__(self, inner: R) -> None:
     Holder() = default;
-    explicit Holder(const ::tpyapp::fixtures::R& inner);
+    explicit Holder(::tpyapp::fixtures::R& inner);
 
     // def swap(self, s: str) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
     void swap(std::string_view s);
@@ -126,7 +126,7 @@ struct Items {
 
     // def __init__(self, items: list[str], s: StrView) -> None:
     Items() = default;
-    explicit Items(const std::vector<std::string>& items, std::string_view s);
+    explicit Items(std::vector<std::string>& items, std::string_view s);
 
     // def setv(self, v: StrView) -> None:
     void setv(std::string_view v);
@@ -170,7 +170,7 @@ inline std::ostream& operator<<(std::ostream& os, const Fixed& obj) {
 
 // def __init__(self, inner: R) -> None:
 //     self.inner = copy(inner)
-inline Holder::Holder(const ::tpyapp::fixtures::R& inner) : inner(inner) {}
+inline Holder::Holder(::tpyapp::fixtures::R& inner) : inner(inner) {}
 
 // # method: a whole member replaced through self stores s's loan in the caller's object (a transfer);
 // # s viewing the replaced member is a precondition the body publishes, checked at callers MIR analyzes, as member_param's
@@ -192,7 +192,7 @@ inline Shell::Shell(std::string_view s) : inner(::tpyapp::fixtures::Tok(s, 1)) {
 // def __init__(self, items: list[str], s: StrView) -> None:
 //     self.items = copy(items)
 //     self.s = s
-inline Items::Items(const std::vector<std::string>& items, std::string_view s)
+inline Items::Items(std::vector<std::string>& items, std::string_view s)
     : items(items),
       s(s) {}
 

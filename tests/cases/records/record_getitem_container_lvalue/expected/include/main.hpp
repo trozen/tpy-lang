@@ -36,9 +36,9 @@ int32_t ro_reader(const Rows& r);
 // def ro_records(lst: readonly[ArrayList[Pt, 4]]) -> int32:
 int32_t ro_records(const ::tpystd::tplib::array_list::ArrayList<Pt, 4>& lst);
 // def walk(b: Box[list[int32]]) -> Iterator[int32]:
-__gen_walk walk(const Box<std::vector<int32_t>>& b);
+__gen_walk walk(Box<std::vector<int32_t>>& b);
 // def with_closure(r: Rows) -> int32:
-int32_t with_closure(const Rows& r);
+int32_t with_closure(Rows& r);
 // def main() -> None:
 void main();
 
@@ -52,7 +52,7 @@ struct DefaultDict {
 
     // def __init__(self, factory: Callable[[], Own[V]]) -> None:
     DefaultDict() = default;
-    explicit DefaultDict(std::function<::tpy::storage_t<V>()> factory);
+    explicit DefaultDict(const std::function<::tpy::storage_t<V>()>& factory);
 
     // @readonly(False)
     // def __getitem__(self, key: K) -> V:
@@ -184,7 +184,7 @@ struct Grouper {
     void add(int32_t i, int32_t v);
 
     // def size(self, i: int32) -> int32:
-    int32_t size(int32_t i) const;
+    int32_t size(int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grouper";
 };
 
@@ -216,7 +216,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 // def walk(b: Box[list[int32]]) -> Iterator[int32]:
 struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Box<std::vector<int32_t>>& b;
+    Box<std::vector<int32_t>>& b;
     int32_t v;
     using __for_src_0_t = decltype((b[0]));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -229,7 +229,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk(const Box<std::vector<int32_t>>& b)
+    __gen_walk(Box<std::vector<int32_t>>& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -307,7 +307,7 @@ inline void Grouper::add(int32_t i, int32_t v) {
 
 // def size(self, i: int32) -> int32:
 //     return len(self.rows[i])  # tpyc: ok
-inline int32_t Grouper::size(int32_t i) const {
+inline int32_t Grouper::size(int32_t i) {
     return ::tpy::__len__(this->rows[i]);
 }
 
@@ -315,7 +315,7 @@ inline int32_t Grouper::size(int32_t i) const {
 //     self.factory = factory
 //     self._data = {}
 template<::tpystd::tpy::Hashable K, typename V>
-inline DefaultDict<K, V>::DefaultDict(std::function<::tpy::storage_t<V>()> factory)
+inline DefaultDict<K, V>::DefaultDict(const std::function<::tpy::storage_t<V>()>& factory)
     : factory(factory),
       _data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
 

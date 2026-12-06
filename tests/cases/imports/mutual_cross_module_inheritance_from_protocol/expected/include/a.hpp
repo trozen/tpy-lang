@@ -20,7 +20,7 @@ struct Counter {
     Counter();
 
     // def hello(self) -> str:
-    std::string hello() const;
+    std::string hello();
     static constexpr std::string_view __tpy_class_name__ = "a.Counter";
 };
 

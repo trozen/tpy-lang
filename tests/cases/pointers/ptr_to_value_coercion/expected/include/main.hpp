@@ -12,9 +12,9 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def print_point(p: Point) -> None:
-void print_point(const Point& p);
+void print_point(Point& p);
 // def get_sum(p: Point) -> int32:
-int32_t get_sum(const Point& p);
+int32_t get_sum(Point& p);
 // def modify_point(p: Point) -> None:
 void modify_point(Point& p);
 // def deref_and_return(ptr: Ptr[Point]) -> Point:

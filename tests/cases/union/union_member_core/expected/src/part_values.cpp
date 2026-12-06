@@ -71,7 +71,7 @@ VBase g_v{};
 //     return 0
 ::tpy::Union<VBase, int32_t> ret_own_narrowed(::tpy::Union<VBase, std::string> u) {
     if (std::holds_alternative<VBase>(u)) {
-        const auto& __u = std::get<VBase>(u);
+        auto& __u = std::get<VBase>(u);
         return static_cast<const VBase&>(__u);
     }
     return 0;

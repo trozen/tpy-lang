@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_g;
 
 // def g(v: A | B) -> Iterator[bool]:
-__gen_g g(::tpy::Union<const A*, const B*> v);
+__gen_g g(::tpy::Union<A*, B*> v);
 // def main() -> None:
 void main();
 
@@ -73,7 +73,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // def g(v: A | B) -> Iterator[bool]:
 struct __gen_g : public ::tpy::next_iter_mixin<__gen_g, bool> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const A*, const B*> v;
+    ::tpy::Union<A*, B*> v;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -81,7 +81,7 @@ struct __gen_g : public ::tpy::next_iter_mixin<__gen_g, bool> {
         S_DONE = 2,
     };
 
-    __gen_g(::tpy::Union<const A*, const B*> v_)
+    __gen_g(::tpy::Union<A*, B*> v_)
         : __state(S_INITIAL),
           v(v_) {}
 

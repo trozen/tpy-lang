@@ -37,19 +37,19 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_walk;
 
 // def key_of(p: P) -> int32:
-int32_t key_of(const P& p);
+int32_t key_of(P& p);
 // def walk(ps: list[P]) -> Iterator[P]:
 __gen_walk walk(std::vector<P>& ps);
 // def own_twin(ps: list[P]) -> None:
-void own_twin(const std::vector<P>& ps);
+void own_twin(std::vector<P>& ps);
 // def own_stmt(ps: list[P]) -> None:
-void own_stmt(const std::vector<P>& ps);
+void own_stmt(std::vector<P>& ps);
 // def bump_twin(ps: list[P]) -> None:
 void bump_twin(std::vector<P>& ps);
 // def bump_stmt(ps: list[P]) -> None:
 void bump_stmt(std::vector<P>& ps);
 // def gen_stmt(ys: list[int32]) -> None:
-void gen_stmt(const std::vector<int32_t>& ys);
+void gen_stmt(std::vector<int32_t>& ys);
 // def gen_written_stmt() -> None:
 void gen_written_stmt();
 // def main() -> None:

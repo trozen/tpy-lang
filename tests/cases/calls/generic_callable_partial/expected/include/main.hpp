@@ -20,7 +20,7 @@ template<typename H>
 ::tpy::val_or_ref_t<H> g(const std::function<::tpy::val_or_ref_t<H>(int32_t)>& c);
 // def first_len[H](d: dict[H, list[int32]]) -> int:
 template<typename H>
-::tpy::BigInt first_len(const ::tpy::ordered_map<::tpy::storage_t<H>, std::vector<int32_t>>& d);
+::tpy::BigInt first_len(::tpy::ordered_map<::tpy::storage_t<H>, std::vector<int32_t>>& d);
 // def sent[H](c: Send[Callable[[int32], H]]) -> H:
 template<typename H>
 ::tpy::val_or_ref_t<H> sent(const std::function<::tpy::val_or_ref_t<H>(int32_t)>& c);
@@ -34,7 +34,7 @@ template<typename H>
 template<typename H>
 int32_t paired(const std::function<std::tuple<::tpy::storage_t<H>, std::function<int32_t(int32_t)>>(int32_t)>& f);
 // def selects(c: bool, d0: dict[str, list[int32]]) -> None:
-void selects(bool c, const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d0);
+void selects(bool c, ::tpy::ordered_map<std::string, std::vector<int32_t>>& d0);
 // def main() -> None:
 void main();
 
@@ -45,7 +45,7 @@ struct K {
 
     // def m[H](self, c: Callable[[int32], H]) -> H:
     template<typename H>
-    ::tpy::val_or_ref_t<H> m(std::function<::tpy::val_or_ref_t<H>(int32_t)> c) const;
+    ::tpy::val_or_ref_t<H> m(const std::function<::tpy::val_or_ref_t<H>(int32_t)>& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -62,7 +62,7 @@ struct Holder {
 
     // def __init__(self, c: Callable[[int32], H]) -> None:
     Holder() = default;
-    explicit Holder(std::function<::tpy::val_or_ref_t<H>(int32_t)> c);
+    explicit Holder(const std::function<::tpy::val_or_ref_t<H>(int32_t)>& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -76,7 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<H>& obj) {
 // def m[H](self, c: Callable[[int32], H]) -> H:
 //     return c(3)
 template<typename H>
-inline ::tpy::val_or_ref_t<H> K::m(std::function<::tpy::val_or_ref_t<H>(int32_t)> c) const {
+inline ::tpy::val_or_ref_t<H> K::m(const std::function<::tpy::val_or_ref_t<H>(int32_t)>& c) {
     ::tpy::fresh_return<H>();
     return c(3);
 }
@@ -86,7 +86,7 @@ inline ::tpy::val_or_ref_t<H> K::m(std::function<::tpy::val_or_ref_t<H>(int32_t)
 //     # instantiates the same warning.
 //     self.v = c(4)  # tpyc: warning(/may copy H/)
 template<typename H>
-inline Holder<H>::Holder(std::function<::tpy::val_or_ref_t<H>(int32_t)> c) : v(c(4)) {}
+inline Holder<H>::Holder(const std::function<::tpy::val_or_ref_t<H>(int32_t)>& c) : v(c(4)) {}
 
 // def g[H](c: Callable[[int32], H]) -> H:
 //     return c(2)
@@ -98,7 +98,7 @@ template<typename H>
 // def first_len[H](d: dict[H, list[int32]]) -> int:
 //     return len(d)
 template<typename H>
-::tpy::BigInt first_len(const ::tpy::ordered_map<::tpy::storage_t<H>, std::vector<int32_t>>& d) {
+::tpy::BigInt first_len(::tpy::ordered_map<::tpy::storage_t<H>, std::vector<int32_t>>& d) {
     return ::tpy::BigInt(::tpy::__len__(d));
 }
 // # A marker over the callable slot constrains the conversion only.

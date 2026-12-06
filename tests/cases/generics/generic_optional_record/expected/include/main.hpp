@@ -13,7 +13,7 @@ template<typename T> struct Container;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def accept_opt(p: Point | None) -> None:
-void accept_opt(const Point* p);
+void accept_opt(Point* p);
 // def main() -> None:
 void main();
 
@@ -29,7 +29,7 @@ struct Point {
     explicit Point(const ::tpy::BigInt& x, const ::tpy::BigInt& y);
 
     // def sum(self) -> int:
-    ::tpy::BigInt sum() const;
+    ::tpy::BigInt sum();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -71,7 +71,7 @@ inline Point::Point(const ::tpy::BigInt& x, const ::tpy::BigInt& y)
 
 // def sum(self) -> int:
 //     return self.x + self.y
-inline ::tpy::BigInt Point::sum() const {
+inline ::tpy::BigInt Point::sum() {
     return ((this->x) + (this->y));
 }
 

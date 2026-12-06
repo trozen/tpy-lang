@@ -152,10 +152,10 @@ struct Holder {
     explicit Holder(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
 
     // def describe(self, tz: Fixed | Zone | None = None) -> str:
-    std::string describe(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {}) const;
+    std::string describe(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
 
     // def opt(self, tz: Fixed | None = None) -> str:
-    std::string opt(std::optional<Fixed> tz = std::nullopt) const;
+    std::string opt(std::optional<Fixed> tz = std::nullopt);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -231,7 +231,7 @@ inline Holder::Holder(const ::tpy::Union<std::monostate, Fixed, Zone>& tz) {
 //     if isinstance(tz, Fixed):
 //         return "fixed:" + str(tz.off)
 //     return "zone:" + str(tz.zid)
-inline std::string Holder::describe(const ::tpy::Union<std::monostate, Fixed, Zone>& tz) const {
+inline std::string Holder::describe(const ::tpy::Union<std::monostate, Fixed, Zone>& tz) {
     if ((std::holds_alternative<std::monostate>(tz))) {
         return "none";
     }
@@ -247,7 +247,7 @@ inline std::string Holder::describe(const ::tpy::Union<std::monostate, Fixed, Zo
 //     if tz is None:
 //         return "none"
 //     return "fixed:" + str(tz.off)
-inline std::string Holder::opt(std::optional<Fixed> tz) const {
+inline std::string Holder::opt(std::optional<Fixed> tz) {
     if ((!tz.has_value())) {
         return "none";
     }

@@ -14,9 +14,9 @@ inline constexpr std::string_view __name__ = "part_positions";
 struct __gen_gen;
 
 // def comp(d: dict[str, int32]) -> Own[list[int32]]:  # tpyc: mir(covered)
-std::vector<int32_t> comp(const ::tpy::ordered_map<std::string, int32_t>& d);
+std::vector<int32_t> comp(::tpy::ordered_map<std::string, int32_t>& d);
 // def gen(d: dict[int32, float32]) -> Iterator[float32]:  # tpyc: mir(covered)
-__gen_gen gen(const ::tpy::ordered_map<int32_t, float>& d);
+__gen_gen gen(::tpy::ordered_map<int32_t, float>& d);
 // def main() -> None:
 void main();
 
@@ -29,7 +29,7 @@ struct Holder {
 
     // def __init__(self, d: dict[str, int32], e: dict[int32, float32]) -> None:  # tpyc: mir(covered)
     Holder() = default;
-    explicit Holder(const ::tpy::ordered_map<std::string, int32_t>& d, const ::tpy::ordered_map<int32_t, float>& e);
+    explicit Holder(::tpy::ordered_map<std::string, int32_t>& d, ::tpy::ordered_map<int32_t, float>& e);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Holder";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def gen(d: dict[int32, float32]) -> Iterator[float32]:  # tpyc: mir(covered)
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, float> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<int32_t, float>& d;
+    ::tpy::ordered_map<int32_t, float>& d;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -49,7 +49,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, float> {
         S_DONE = 2,
     };
 
-    __gen_gen(const ::tpy::ordered_map<int32_t, float>& d)
+    __gen_gen(::tpy::ordered_map<int32_t, float>& d)
         : __state(S_INITIAL),
           d(d) {}
 
@@ -65,7 +65,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, float> {
 // def __init__(self, d: dict[str, int32], e: dict[int32, float32]) -> None:  # tpyc: mir(covered)
 //     self.n = d.get("k", 0)  # subject: member-init, str pin
 //     self.f = e.get(1, 0.5)  # subject: member-init, float32 pin
-inline Holder::Holder(const ::tpy::ordered_map<std::string, int32_t>& d, const ::tpy::ordered_map<int32_t, float>& e)
+inline Holder::Holder(::tpy::ordered_map<std::string, int32_t>& d, ::tpy::ordered_map<int32_t, float>& e)
     : n(::tpy::dict_get_default(d, std::string_view("k"), 0)),
       f(::tpy::dict_get_default(e, 1, static_cast<float>(0.5))) {}
 void __tpy_init();

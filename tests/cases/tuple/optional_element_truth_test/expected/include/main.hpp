@@ -12,7 +12,7 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def f(t: tuple[Box | None, int32]) -> None:
-void f(const std::tuple<const Box*, int32_t>& t);
+void f(const std::tuple<Box*, int32_t>& t);
 // def main() -> None:
 void main();
 

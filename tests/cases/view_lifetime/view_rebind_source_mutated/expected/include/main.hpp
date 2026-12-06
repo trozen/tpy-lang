@@ -13,22 +13,22 @@ extern std::string PAD;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def straight_line(xs: list[str], ys: list[str]) -> None:
-void straight_line(const std::vector<std::string>& xs, std::vector<std::string>& ys);
+void straight_line(std::vector<std::string>& xs, std::vector<std::string>& ys);
 // def literal_then_element(ys: list[str]) -> None:
 void literal_then_element(std::vector<std::string>& ys);
 // def compound_source(c: bool, xs: list[str], ys: list[str],
 //                     zs: list[str]) -> None:
-void compound_source(bool c, const std::vector<std::string>& xs, const std::vector<std::string>& ys, std::vector<std::string>& zs);
+void compound_source(bool c, std::vector<std::string>& xs, std::vector<std::string>& ys, std::vector<std::string>& zs);
 // def if_arms(k: int32, xs: list[str], ys: list[str]) -> None:
-void if_arms(int32_t k, const std::vector<std::string>& xs, std::vector<std::string>& ys);
+void if_arms(int32_t k, std::vector<std::string>& xs, std::vector<std::string>& ys);
 // def match_arms(k: int32, xs: list[str], ys: list[str]) -> None:
-void match_arms(int32_t k, const std::vector<std::string>& xs, std::vector<std::string>& ys);
+void match_arms(int32_t k, std::vector<std::string>& xs, std::vector<std::string>& ys);
 // def try_handler(k: int32, xs: list[str]) -> None:
 void try_handler(int32_t k, std::vector<std::string>& xs);
 // def bytes_face(xs: list[bytes], ys: list[bytes]) -> None:
-void bytes_face(const std::vector<::tpy::Bytes>& xs, std::vector<::tpy::Bytes>& ys);
+void bytes_face(std::vector<::tpy::Bytes>& xs, std::vector<::tpy::Bytes>& ys);
 // def no_mutation(xs: list[str], ys: list[str]) -> None:
-void no_mutation(const std::vector<std::string>& xs, const std::vector<std::string>& ys);
+void no_mutation(std::vector<std::string>& xs, std::vector<std::string>& ys);
 // def main() -> None:
 void main();
 

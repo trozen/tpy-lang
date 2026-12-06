@@ -10,11 +10,11 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def dump_pairs(xs: list[tuple[int, int]]) -> None:
-void dump_pairs(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs);
+void dump_pairs(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs);
 // def dump_items(d: dict[int, int]) -> None:
-void dump_items(const ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d);
+void dump_items(::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d);
 // def sum_first(xs: list[tuple[int, int]]) -> int:
-::tpy::BigInt sum_first(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs);
+::tpy::BigInt sum_first(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs);
 // def main() -> None:
 void main();
 

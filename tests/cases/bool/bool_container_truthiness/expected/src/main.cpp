@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         print("list truthy")
 //     if not empty:
 //         print("list falsy")
-void check_list(const std::vector<::tpy::BigInt>& items, const std::vector<::tpy::BigInt>& empty) {
+void check_list(std::vector<::tpy::BigInt>& items, std::vector<::tpy::BigInt>& empty) {
     if (::tpy::truthy(items)) {
         std::cout << "list truthy" << "\n" << ::tpy::check_signals;
     }
@@ -36,7 +36,7 @@ void check_str(std::string_view s, std::string_view e) {
 // def check_and_or(items: list[int], empty: list[int]) -> None:
 //     if items and not empty:
 //         print("and/or works")
-void check_and_or(const std::vector<::tpy::BigInt>& items, const std::vector<::tpy::BigInt>& empty) {
+void check_and_or(std::vector<::tpy::BigInt>& items, std::vector<::tpy::BigInt>& empty) {
     if ((::tpy::truthy(items) && (!(::tpy::truthy(empty))))) {
         std::cout << "and/or works" << "\n" << ::tpy::check_signals;
     }
@@ -47,9 +47,9 @@ void check_and_or(const std::vector<::tpy::BigInt>& items, const std::vector<::t
 //     check_str("hello", "")
 //     check_and_or([1], [])
 void main() {
-    ::tpyapp::main::check_list({1, 2, 3}, std::vector<::tpy::BigInt>{});
+    ::tpyapp::main::check_list(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{}));
     ::tpyapp::main::check_str("hello", "");
-    ::tpyapp::main::check_and_or({1}, std::vector<::tpy::BigInt>{});
+    ::tpyapp::main::check_and_or(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{}));
 }
 
 // main()

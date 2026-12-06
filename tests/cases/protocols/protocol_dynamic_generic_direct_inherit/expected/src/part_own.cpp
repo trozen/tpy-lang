@@ -6,7 +6,7 @@ namespace tpyapp::part_own {
 
 // def use(m: Maker[Own[Sq]]) -> None:
 //     print("own wrap use")
-void use(const Maker<Sq>& m) {
+void use(Maker<Sq>& m) {
     std::cout << "own wrap use" << "\n" << ::tpy::check_signals;
 }
 

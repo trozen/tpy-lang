@@ -40,7 +40,7 @@ struct Box {
     Box() = default;
 
     // def make(self) -> None:
-    void make() const;
+    void make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -56,9 +56,9 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 //     print(f())
 //     k = 2
 //     print(k)
-inline void Box::make() const {
+inline void Box::make() {
     int32_t k = 1;
-    std::function<::tpy::BigInt()> f = ::tpyapp::main::hold([k]() -> ::tpy::BigInt { return ::tpy::BigInt(k); });
+    std::function<::tpy::BigInt()> f = ::tpyapp::main::hold([k]() mutable -> ::tpy::BigInt { return ::tpy::BigInt(k); });
     std::cout << f() << "\n" << ::tpy::check_signals;
     k = 2;
     std::cout << k << "\n" << ::tpy::check_signals;

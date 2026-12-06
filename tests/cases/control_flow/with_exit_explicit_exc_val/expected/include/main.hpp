@@ -20,7 +20,7 @@ struct Tracker {
     Tracker() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(
     //     self,
@@ -28,7 +28,7 @@ struct Tracker {
     //     exc_val: Optional[BaseException],
     //     exc_tb: None,
     // ) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tracker";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tracker& obj) {
 // def __enter__(self) -> int:
 //     print("enter")
 //     return 7
-inline ::tpy::BigInt Tracker::__enter__() const {
+inline ::tpy::BigInt Tracker::__enter__() {
     std::cout << "enter" << "\n" << ::tpy::check_signals;
     return ::tpy::BigInt(7);
 }
@@ -56,7 +56,7 @@ inline ::tpy::BigInt Tracker::__enter__() const {
 //         print("clean exit")
 //     else:
 //         print(f"exception exit: {str(exc_val)}")
-inline void Tracker::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Tracker::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val == nullptr)) {
         std::cout << "clean exit" << "\n" << ::tpy::check_signals;
     } else {

@@ -89,7 +89,7 @@ void loop_body_binding();
 // def block_bind(c: bool) -> None:
 void block_bind(bool c);
 // def iter_list(xs: list[int32]) -> Iterator[int32]:
-__gen_iter_list iter_list(const std::vector<int32_t>& xs);
+__gen_iter_list iter_list(std::vector<int32_t>& xs);
 // def try_body() -> None:
 void try_body();
 // def with_body() -> None:
@@ -123,15 +123,15 @@ void loop_closes_each();
 // def with_first_bound() -> None:
 void with_first_bound();
 // def branch_first_bound(xs: list[int32], c: bool) -> None:
-void branch_first_bound(const std::vector<int32_t>& xs, bool c);
+void branch_first_bound(std::vector<int32_t>& xs, bool c);
 // def branch_alias(xs: list[int32], c: bool) -> None:
-void branch_alias(const std::vector<int32_t>& xs, bool c);
+void branch_alias(std::vector<int32_t>& xs, bool c);
 // def make_list() -> Own[list[int32]]:
 std::vector<int32_t> make_list();
 // def outer_lift() -> Iterator[int32]:
 __gen_outer_lift outer_lift();
 // def reading_fin(xs: list[str]) -> Iterator[str]:
-__gen_reading_fin reading_fin(const std::vector<std::string>& xs);
+__gen_reading_fin reading_fin(std::vector<std::string>& xs);
 // def frame_order(c: bool) -> Iterator[str]:
 __gen_frame_order frame_order(bool c);
 // def first_str(g: Iterator[str]) -> str:
@@ -153,20 +153,20 @@ void last_use_unpack();
 // def last_use_try() -> None:
 void last_use_try();
 // def loop_over_param(xs: list[int32]) -> Iterator[int32]:
-__gen_loop_over_param loop_over_param(const std::vector<int32_t>& xs);
+__gen_loop_over_param loop_over_param(std::vector<int32_t>& xs);
 // async def consume(it: Iterator[int32]) -> int32:
 template <::tpystd::typing::Iterator<int32_t> T_it>
 __coro_consume<T_it> consume(T_it&& it);
 // async def await_then_new_name() -> int32:
 __coro_await_then_new_name await_then_new_name();
 // def ternary_bound(xs: list[int32], ys: list[int32], c: bool) -> Iterator[int32]:
-__gen_ternary_bound ternary_bound(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool c);
+__gen_ternary_bound ternary_bound(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c);
 // async def ternary_bound_async(xs: list[int32], ys: list[int32], c: bool) -> int32:
-__coro_ternary_bound_async ternary_bound_async(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool c);
+__coro_ternary_bound_async ternary_bound_async(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c);
 // def loop_var_over_list(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_loop_var_over_list loop_var_over_list(const std::vector<std::vector<int32_t>>& rows);
+__gen_loop_var_over_list loop_var_over_list(std::vector<std::vector<int32_t>>& rows);
 // def walrus_bound(xs: list[int32]) -> Iterator[int32]:
-__gen_walrus_bound walrus_bound(const std::vector<int32_t>& xs);
+__gen_walrus_bound walrus_bound(std::vector<int32_t>& xs);
 // def from_getter(s: Getter) -> Iterator[int32]:
 __gen_from_getter from_getter(Getter& s);
 // def relay_getter(s: Getter) -> Iterator[int32]:
@@ -185,7 +185,7 @@ struct Src {
     Src() = default;
     explicit Src(int32_t n);
 
-    __gen_Src_items items() const;
+    __gen_Src_items items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Src";
 };
 
@@ -205,10 +205,10 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
 
     // def last_use(self) -> int32:
-    int32_t last_use() const;
+    int32_t last_use();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -264,7 +264,7 @@ struct Val {
     explicit Val(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Val";
 };
 
@@ -539,7 +539,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
 // def iter_list(xs: list[int32]) -> Iterator[int32]:
 struct __gen_iter_list : public ::tpy::next_iter_mixin<__gen_iter_list, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -552,7 +552,7 @@ struct __gen_iter_list : public ::tpy::next_iter_mixin<__gen_iter_list, int32_t>
         S_DONE = 3,
     };
 
-    __gen_iter_list(const std::vector<int32_t>& xs)
+    __gen_iter_list(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -568,8 +568,8 @@ struct __gen_iter_list : public ::tpy::next_iter_mixin<__gen_iter_list, int32_t>
 struct __coro_ternary_bound_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
-    const std::vector<int32_t>& ys;
+    std::vector<int32_t>& xs;
+    std::vector<int32_t>& ys;
     bool c;
     int32_t t;
     int32_t v;
@@ -585,7 +585,7 @@ struct __coro_ternary_bound_async {
         S_DONE = 3,
     };
 
-    __coro_ternary_bound_async(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool c_)
+    __coro_ternary_bound_async(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -692,7 +692,7 @@ struct __gen_outer_lift : public ::tpy::next_iter_mixin<__gen_outer_lift, int32_
 // def reading_fin(xs: list[str]) -> Iterator[str]:
 struct __gen_reading_fin : public ::tpy::next_iter_mixin<__gen_reading_fin, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& xs;
+    std::vector<std::string>& xs;
     std::string x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -707,7 +707,7 @@ struct __gen_reading_fin : public ::tpy::next_iter_mixin<__gen_reading_fin, std:
         S_DONE = 5,
     };
 
-    __gen_reading_fin(const std::vector<std::string>& xs)
+    __gen_reading_fin(std::vector<std::string>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -831,7 +831,7 @@ __gen_relay<T_src> relay(T_src&& src) {
 // def loop_over_param(xs: list[int32]) -> Iterator[int32]:
 struct __gen_loop_over_param : public ::tpy::next_iter_mixin<__gen_loop_over_param, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t v;
     ::tpy::frame_slot<__gen_iter_list> g;
     using __for_src_0_t = decltype(((*g)));
@@ -844,7 +844,7 @@ struct __gen_loop_over_param : public ::tpy::next_iter_mixin<__gen_loop_over_par
         S_DONE = 3,
     };
 
-    __gen_loop_over_param(const std::vector<int32_t>& xs)
+    __gen_loop_over_param(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -859,8 +859,8 @@ struct __gen_loop_over_param : public ::tpy::next_iter_mixin<__gen_loop_over_par
 // def ternary_bound(xs: list[int32], ys: list[int32], c: bool) -> Iterator[int32]:
 struct __gen_ternary_bound : public ::tpy::next_iter_mixin<__gen_ternary_bound, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
-    const std::vector<int32_t>& ys;
+    std::vector<int32_t>& xs;
+    std::vector<int32_t>& ys;
     bool c;
     int32_t v;
     ::tpy::frame_slot<__gen_iter_list> g;
@@ -874,7 +874,7 @@ struct __gen_ternary_bound : public ::tpy::next_iter_mixin<__gen_ternary_bound, 
         S_DONE = 3,
     };
 
-    __gen_ternary_bound(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys, bool c_)
+    __gen_ternary_bound(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c_)
         : __state(S_INITIAL),
           xs(xs),
           ys(ys),
@@ -891,7 +891,7 @@ struct __gen_ternary_bound : public ::tpy::next_iter_mixin<__gen_ternary_bound, 
 // def loop_var_over_list(rows: list[list[int32]]) -> Iterator[int32]:
 struct __gen_loop_var_over_list : public ::tpy::next_iter_mixin<__gen_loop_var_over_list, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -905,7 +905,7 @@ struct __gen_loop_var_over_list : public ::tpy::next_iter_mixin<__gen_loop_var_o
         S_DONE = 3,
     };
 
-    __gen_loop_var_over_list(const std::vector<std::vector<int32_t>>& rows)
+    __gen_loop_var_over_list(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -920,7 +920,7 @@ struct __gen_loop_var_over_list : public ::tpy::next_iter_mixin<__gen_loop_var_o
 // def walrus_bound(xs: list[int32]) -> Iterator[int32]:
 struct __gen_walrus_bound : public ::tpy::next_iter_mixin<__gen_walrus_bound, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     ::tpy::frame_slot<__gen_iter_list> g;
 
     enum : int32_t {
@@ -930,7 +930,7 @@ struct __gen_walrus_bound : public ::tpy::next_iter_mixin<__gen_walrus_bound, in
         S_DONE = 3,
     };
 
-    __gen_walrus_bound(const std::vector<int32_t>& xs)
+    __gen_walrus_bound(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -994,7 +994,7 @@ struct __gen_relay_getter : public ::tpy::next_iter_mixin<__gen_relay_getter, in
 // def items(self) -> Iterator[int32]:
 struct __gen_Src_items : public ::tpy::next_iter_mixin<__gen_Src_items, int32_t> {
     ::tpy::frame_state __state;
-    const Src& __self;
+    Src& __self;
     int32_t i;
 
     enum : int32_t {
@@ -1004,7 +1004,7 @@ struct __gen_Src_items : public ::tpy::next_iter_mixin<__gen_Src_items, int32_t>
         S_DONE = 3,
     };
 
-    __gen_Src_items(const Src& __self)
+    __gen_Src_items(Src& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1016,7 +1016,7 @@ struct __gen_Src_items : public ::tpy::next_iter_mixin<__gen_Src_items, int32_t>
     }
 };
 
-inline __gen_Src_items Src::items() const {
+inline __gen_Src_items Src::items() {
     return __gen_Src_items(*this);
 }
 
@@ -1096,7 +1096,7 @@ inline Holder::Holder() {
 //     g = counter(100)
 //     h = g  # tpyc: ok
 //     print("method", first(g), first(h), first(g))
-inline void Holder::run() const {
+inline void Holder::run() {
     __gen_counter g = ::tpyapp::main::counter(100);
     __gen_counter& h = g;
     std::cout << "method" << " " << ::tpyapp::main::first(g) << " " << ::tpyapp::main::first(h) << " " << ::tpyapp::main::first(g) << "\n" << ::tpy::check_signals;
@@ -1108,7 +1108,7 @@ inline void Holder::run() const {
 //     # Method: the last use of a started generator aliases it.
 //     g = h  # tpyc: ok
 //     return first(g)
-inline int32_t Holder::last_use() const {
+inline int32_t Holder::last_use() {
     __gen_counter h = ::tpyapp::main::counter(30);
     ::tpyapp::main::first(h);
     __gen_counter& g = h;
@@ -1121,7 +1121,7 @@ inline Val::Val(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t Val::get() const {
+inline int32_t Val::get() {
     return this->v;
 }
 
@@ -1151,7 +1151,7 @@ inline int32_t Bag<T>::count() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& v = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> v = ::tpy::unwrap_ref(*__r_1);
         n = ::tpy::add_check<int32_t>(n, 1);
     }
     return n;

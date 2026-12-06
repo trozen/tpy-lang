@@ -24,13 +24,13 @@ int32_t self_named_nested(bool big);
 // def other_named_source(big: bool) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t other_named_source(bool big);
 // def other_container(xs: list[int32], ys: list[int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t other_container(const std::vector<int32_t>& xs, std::vector<int32_t>& ys);
+int32_t other_container(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def other_container_for(xs: list[int32], ys: list[int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t other_container_for(const std::vector<int32_t>& xs, std::vector<int32_t>& ys);
+int32_t other_container_for(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def param_shadow(xs: list[int32], xss: list[list[int32]], big: bool) -> int32:  # tpyc: mir(covered)
-int32_t param_shadow(const std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big);
+int32_t param_shadow(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big);
 // def param_shadow_for(xs: list[int32], xss: list[list[int32]], big: bool) -> int32:  # tpyc: mir(covered)
-int32_t param_shadow_for(const std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big);
+int32_t param_shadow_for(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big);
 // def range_bound(xs: list[int32]) -> int32:  # tpyc: mir(uncovered /unsupported range bound/)
 int32_t range_bound(std::vector<int32_t>& xs);
 // def range_bound_for(xs: list[int32]) -> int32:  # tpyc: mir(uncovered /unsupported range bound/)
@@ -40,7 +40,7 @@ int32_t after_comp(std::vector<int32_t>& xs);
 // def range_source(xs: list[int32]) -> int32:  # tpyc: mir(covered)
 int32_t range_source(std::vector<int32_t>& xs);
 // def read_only(xs: list[int32]) -> int32:  # tpyc: mir(uncovered /unsupported expression/)
-int32_t read_only(const std::vector<int32_t>& xs);
+int32_t read_only(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 

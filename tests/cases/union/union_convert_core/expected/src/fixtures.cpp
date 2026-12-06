@@ -8,12 +8,12 @@ namespace tpyapp::fixtures {
 //     if isinstance(u, Node):
 //         return u.v
 //     return u
-int32_t show(::tpy::Union<const Node*, const int32_t*> u) {
-    if (std::holds_alternative<const Node*>(u)) {
-        auto& __u = *std::get<const Node*>(u);
+int32_t show(::tpy::Union<Node*, int32_t*> u) {
+    if (std::holds_alternative<Node*>(u)) {
+        auto& __u = *std::get<Node*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
@@ -31,7 +31,7 @@ void bump(::tpy::Union<Node*, int32_t*> u) {
 //     # Writes through a second alias first: a copied `u` would not see it.
 //     w.v += 10
 //     return show(u)
-int32_t peek(::tpy::Union<const Node*, const int32_t*> u, Node& w) {
+int32_t peek(::tpy::Union<Node*, int32_t*> u, Node& w) {
     w.v = ::tpy::add_check<int32_t>(w.v, 10);
     return ::tpyapp::fixtures::show(u);
 }
@@ -40,12 +40,12 @@ int32_t peek(::tpy::Union<const Node*, const int32_t*> u, Node& w) {
 //     if isinstance(u, Node):
 //         return u.v
 //     return u.v
-int32_t val(::tpy::Union<const Leaf*, const Node*> u) {
-    if (std::holds_alternative<const Node*>(u)) {
-        auto& __u = *std::get<const Node*>(u);
+int32_t val(::tpy::Union<Leaf*, Node*> u) {
+    if (std::holds_alternative<Node*>(u)) {
+        auto& __u = *std::get<Node*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const Leaf*>(u);
+    auto& __u = *std::get<Leaf*>(u);
     return __u.v;
 }
 

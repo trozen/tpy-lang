@@ -53,7 +53,7 @@ struct MyRange {
     explicit MyRange(int32_t start, int32_t limit);
 
     // def __iter__(self) -> Own[RangeIter]:
-    RangeIter __iter__() const;
+    RangeIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyRange";
 };
 
@@ -94,7 +94,7 @@ inline MyRange::MyRange(int32_t start, int32_t limit)
 
 // def __iter__(self) -> Own[RangeIter]:
 //     return RangeIter(self.start, self.limit)
-inline RangeIter MyRange::__iter__() const {
+inline RangeIter MyRange::__iter__() {
     return RangeIter(this->start, this->limit);
 }
 // def sum_all[T: Iterable[int32]](items: T) -> int32:

@@ -54,13 +54,13 @@ struct Plain {
 
     // @overload
     // def f(self, x: int32) -> int32: ...
-    int32_t f__int32(int32_t x) const;
-    int32_t f(int32_t x) const;
+    int32_t f__int32(int32_t x);
+    int32_t f(int32_t x);
 
     // @overload
     // def f(self, x: str) -> int32: ...
-    int32_t f__str(std::string_view x) const;
-    int32_t f(std::string_view x) const;
+    int32_t f__str(std::string_view x);
+    int32_t f(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Plain";
 };
 
@@ -96,13 +96,13 @@ struct Merger {
 
     // @overload
     // def merge(self, x: cyc_b.Val) -> int32: ...  # tpyc: ok
-    int32_t merge__Val(::tpyapp::cyc_b::Val x) const;
-    int32_t merge(::tpyapp::cyc_b::Val x) const;
+    int32_t merge__Val(::tpyapp::cyc_b::Val x);
+    int32_t merge(::tpyapp::cyc_b::Val x);
 
     // @overload
     // def merge(self, x: int32) -> int32: ...
-    int32_t merge__int32(int32_t x) const;
-    int32_t merge(int32_t x) const;
+    int32_t merge__int32(int32_t x);
+    int32_t merge(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Merger";
 };
 
@@ -135,7 +135,7 @@ struct BagUser {
     BagUser() = default;
 
     // def total(self, b: Bag) -> int32:
-    int32_t total(Bag& b) const;
+    int32_t total(Bag& b);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.BagUser";
 };
 
@@ -154,7 +154,7 @@ struct Item {
     explicit Item(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Item";
 };
 
@@ -170,13 +170,13 @@ struct Maker {
 
     // @overload
     // def make(self, x: cyc_b.Val) -> Own[Item]: ...  # tpyc: ok
-    Item make__Val(::tpyapp::cyc_b::Val x) const;
-    Item make(::tpyapp::cyc_b::Val x) const;
+    Item make__Val(::tpyapp::cyc_b::Val x);
+    Item make(::tpyapp::cyc_b::Val x);
 
     // @overload
     // def make(self, x: int32) -> Own[Item]: ...
-    Item make__int32(int32_t x) const;
-    Item make(int32_t x) const;
+    Item make__int32(int32_t x);
+    Item make(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Maker";
 };
 
@@ -195,20 +195,20 @@ struct Split {
 
     // @overload
     // def __iter__(self, x: int32) -> Iterator[int32]: ...
-    auto __iter____int32(int32_t x) const {
+    auto __iter____int32(int32_t x) {
         if (false) {
         }
         return ::tpy::__iter__(this->items);
     }
 
-    auto __iter__(int32_t x) const {
+    auto __iter__(int32_t x) {
         return this->__iter____int32(x);
     }
 
     // @overload
     // def __iter__(self, x: cyc_b.Val) -> int32: ...  # tpyc: ok
-    int32_t __iter____Val(::tpyapp::cyc_b::Val x) const;
-    int32_t __iter__(::tpyapp::cyc_b::Val x) const;
+    int32_t __iter____Val(::tpyapp::cyc_b::Val x);
+    int32_t __iter__(::tpyapp::cyc_b::Val x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Split";
 };
 
@@ -230,7 +230,7 @@ struct Adder {
     int32_t __getitem__(::tpyapp::cyc_b::Val x) const;
 
     // def __call__(self, x: cyc_b.Val) -> int32:  # tpyc: ok
-    int32_t __call__(::tpyapp::cyc_b::Val x) const;
+    int32_t __call__(::tpyapp::cyc_b::Val x);
 
     // def __deref__(self) -> cyc_b.Val:  # tpyc: ok
     ::tpyapp::cyc_b::Val __deref__();
@@ -261,7 +261,7 @@ struct Adder {
 
     auto operator*() const -> decltype(__deref__());
 
-    int32_t operator()(::tpyapp::cyc_b::Val x) const;
+    int32_t operator()(::tpyapp::cyc_b::Val x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Adder";
 };
 
@@ -352,15 +352,15 @@ struct Disp {
 
     // @dispatch
     // def g(self, x: cyc_b.Val) -> int32:  # tpyc: ok
-    int32_t g__Val(::tpyapp::cyc_b::Val x) const;
-    int32_t g(::tpyapp::cyc_b::Val x) const;
+    int32_t g__Val(::tpyapp::cyc_b::Val x);
+    int32_t g(::tpyapp::cyc_b::Val x);
 
     // @dispatch
     // def g(self, x: Iterable[int32]) -> int32:
     template<::tpystd::typing::Iterable<int32_t> T_x>
-    int32_t g__Iterable_int32(T_x&& x) const;
+    int32_t g__Iterable_int32(T_x&& x);
     template<::tpystd::typing::Iterable<int32_t> T_x>
-    int32_t g(T_x&& x) const;
+    int32_t g(T_x&& x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Disp";
 };
 
@@ -380,27 +380,27 @@ struct Opt {
 
     // @dispatch
     // def __call__(self, x: int32) -> int32:
-    int32_t __call____int32(int32_t x) const;
-    int32_t __call__(int32_t x) const;
+    int32_t __call____int32(int32_t x);
+    int32_t __call__(int32_t x);
 
     // @dispatch
     // def __call__(self, x: cyc_b.Val | None) -> int32:  # tpyc: ok
-    int32_t __call____Val_None(std::optional<::tpyapp::cyc_b::Val> x) const;
-    int32_t __call__(std::optional<::tpyapp::cyc_b::Val> x) const;
+    int32_t __call____Val_None(std::optional<::tpyapp::cyc_b::Val> x);
+    int32_t __call__(std::optional<::tpyapp::cyc_b::Val> x);
 
     // @dispatch
     // def f(self, x: int32) -> int32:
-    int32_t f__int32(int32_t x) const;
-    int32_t f(int32_t x) const;
+    int32_t f__int32(int32_t x);
+    int32_t f(int32_t x);
 
     // @dispatch
     // def f(self, x: cyc_b.Val | None) -> int32:  # tpyc: ok
-    int32_t f__Val_None(std::optional<::tpyapp::cyc_b::Val> x) const;
-    int32_t f(std::optional<::tpyapp::cyc_b::Val> x) const;
+    int32_t f__Val_None(std::optional<::tpyapp::cyc_b::Val> x);
+    int32_t f(std::optional<::tpyapp::cyc_b::Val> x);
 
-    int32_t operator()(int32_t x) const;
+    int32_t operator()(int32_t x);
 
-    int32_t operator()(std::optional<::tpyapp::cyc_b::Val> x) const;
+    int32_t operator()(std::optional<::tpyapp::cyc_b::Val> x);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Opt";
 };
 
@@ -417,16 +417,16 @@ struct Box {
     // @overload
     // def f(self, x: Iterable[int32]) -> int32: ...
     template<::tpystd::typing::Iterable<int32_t> T_x>
-    int32_t f__Iterable_int32(T_x&& x) const;
+    int32_t f__Iterable_int32(T_x&& x);
     template<::tpystd::typing::Iterable<int32_t> T_x>
-    int32_t f(T_x&& x) const;
+    int32_t f(T_x&& x);
 
     // @overload
     // def f(self, x: Iterable[int32], y: int32) -> int32: ...
     template<::tpystd::typing::Iterable<int32_t> T_x>
-    int32_t f__Iterable_int32__int32(T_x&& x, int32_t y) const;
+    int32_t f__Iterable_int32__int32(T_x&& x, int32_t y);
     template<::tpystd::typing::Iterable<int32_t> T_x>
-    int32_t f(T_x&& x, int32_t y) const;
+    int32_t f(T_x&& x, int32_t y);
     static constexpr std::string_view __tpy_class_name__ = "cyc_a.Box";
 };
 
@@ -443,7 +443,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 //         n += v
 //     return n
 template<::tpystd::typing::Iterable<int32_t> T_x>
-inline int32_t Disp::g__Iterable_int32(T_x&& x) const {
+inline int32_t Disp::g__Iterable_int32(T_x&& x) {
     int32_t n = this->k;
     auto& __src_0 = x;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -457,14 +457,14 @@ inline int32_t Disp::g__Iterable_int32(T_x&& x) const {
 }
 
 template<::tpystd::typing::Iterable<int32_t> T_x>
-inline int32_t Disp::g(T_x&& x) const {
+inline int32_t Disp::g(T_x&& x) {
     return this->g__Iterable_int32(x);
 }
 
 // @overload
 // def f(self, x: Iterable[int32]) -> int32: ...
 template<::tpystd::typing::Iterable<int32_t> T_x>
-inline int32_t Box::f__Iterable_int32(T_x&& x) const {
+inline int32_t Box::f__Iterable_int32(T_x&& x) {
     int32_t y = 0;
     int32_t t = y;
     auto& __src_0 = x;
@@ -479,14 +479,14 @@ inline int32_t Box::f__Iterable_int32(T_x&& x) const {
 }
 
 template<::tpystd::typing::Iterable<int32_t> T_x>
-inline int32_t Box::f(T_x&& x) const {
+inline int32_t Box::f(T_x&& x) {
     return this->f__Iterable_int32(x);
 }
 
 // @overload
 // def f(self, x: Iterable[int32], y: int32) -> int32: ...
 template<::tpystd::typing::Iterable<int32_t> T_x>
-inline int32_t Box::f__Iterable_int32__int32(T_x&& x, int32_t y) const {
+inline int32_t Box::f__Iterable_int32__int32(T_x&& x, int32_t y) {
     int32_t t = y;
     auto& __src_0 = x;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -500,7 +500,7 @@ inline int32_t Box::f__Iterable_int32__int32(T_x&& x, int32_t y) const {
 }
 
 template<::tpystd::typing::Iterable<int32_t> T_x>
-inline int32_t Box::f(T_x&& x, int32_t y) const {
+inline int32_t Box::f(T_x&& x, int32_t y) {
     return this->f__Iterable_int32__int32(x, y);
 }
 

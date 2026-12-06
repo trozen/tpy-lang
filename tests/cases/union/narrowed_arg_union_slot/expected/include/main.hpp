@@ -67,39 +67,39 @@ int32_t inline_(::tpy::Union<A*, B*> v);
 // def walrus(v: A | B) -> int32:
 int32_t walrus(::tpy::Union<A*, B*> v);
 // def readonly_slot(v: A | B) -> int32:
-int32_t readonly_slot(::tpy::Union<const A*, const B*> v);
+int32_t readonly_slot(::tpy::Union<A*, B*> v);
 // def loop_var(xs: list[A | B]) -> int32:
-int32_t loop_var(const std::vector<::tpy::Union<A, B>>& xs);
+int32_t loop_var(std::vector<::tpy::Union<A, B>>& xs);
 // def ctor_slot(v: A | B) -> int32:
 int32_t ctor_slot(::tpy::Union<A*, B*> v);
 // def str_member(v: A | str) -> int32:
-int32_t str_member(::tpy::Union<const A*, const std::string*> v);
+int32_t str_member(::tpy::Union<A*, std::string*> v);
 // def str_total(u: A | str) -> int32:
-int32_t str_total(::tpy::Union<const A*, const std::string*> u);
+int32_t str_total(::tpy::Union<A*, std::string*> u);
 // def total(u: A | B) -> int32:
-int32_t total(::tpy::Union<const A*, const B*> u);
+int32_t total(::tpy::Union<A*, B*> u);
 // def const_member(a: A) -> int32:
-int32_t const_member(const A& a);
+int32_t const_member(A& a);
 // def ctor_call_arg(a: A) -> int32:
-int32_t ctor_call_arg(const A& a);
+int32_t ctor_call_arg(A& a);
 // def own_forward(u: Own[A | B]) -> int32:  # tpyc: warning(/never consumed/)
 int32_t own_forward(::tpy::Union<A, B>&& u);
 // def loop_const(xs: list[A | B]) -> int32:
-int32_t loop_const(const std::vector<::tpy::Union<A, B>>& xs);
+int32_t loop_const(std::vector<::tpy::Union<A, B>>& xs);
 // def gen_total(v: A | B) -> Iterator[int32]:
-__gen_gen_total gen_total(::tpy::Union<const A*, const B*> v);
+__gen_gen_total gen_total(::tpy::Union<A*, B*> v);
 // async def async_total(v: A | B) -> int32:
-__coro_async_total async_total(::tpy::Union<const A*, const B*> v);
+__coro_async_total async_total(::tpy::Union<A*, B*> v);
 // def loop_method(xs: list[A | B], r: Reader) -> int32:
-int32_t loop_method(const std::vector<::tpy::Union<A, B>>& xs, const Reader& r);
+int32_t loop_method(std::vector<::tpy::Union<A, B>>& xs, Reader& r);
 // def closure_narrow(u: A | B) -> int32:
-int32_t closure_narrow(::tpy::Union<const A*, const B*> u);
+int32_t closure_narrow(::tpy::Union<A*, B*> u);
 // def closure_forward(u: A | B) -> int32:
-int32_t closure_forward(::tpy::Union<const A*, const B*> u);
+int32_t closure_forward(::tpy::Union<A*, B*> u);
 // def wrap_then_mutate(u: A | B) -> int32:
 int32_t wrap_then_mutate(::tpy::Union<A*, B*> u);
 // def forward_union(u: A | B) -> int32:
-int32_t forward_union(::tpy::Union<const A*, const B*> u);
+int32_t forward_union(::tpy::Union<A*, B*> u);
 // def pick_isinstance(v: A | B) -> A | B:
 ::tpy::Union<A*, B*> pick_isinstance(::tpy::Union<A*, B*> v);
 // def pick_match(v: A | B) -> A | B:
@@ -113,7 +113,7 @@ int32_t vu_total(const ::tpy::Union<double, int32_t>& u);
 // def vu_peek(u: readonly[int32 | float64]) -> int32:
 int32_t vu_peek(const ::tpy::Union<double, int32_t>& u);
 // def value_union_method(v: int32 | float64, box: VuBox) -> int32:
-int32_t value_union_method(const ::tpy::Union<double, int32_t>& v, const VuBox& box);
+int32_t value_union_method(const ::tpy::Union<double, int32_t>& v, VuBox& box);
 // def value_union_ctor(v: int32 | float64) -> int32:
 int32_t value_union_ctor(const ::tpy::Union<double, int32_t>& v);
 // def value_union_comp(v: int32 | float64) -> int32:
@@ -204,7 +204,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -242,7 +242,7 @@ struct Reader {
     explicit Reader(int32_t base);
 
     // def read(self, v: A | B) -> int32:
-    int32_t read(::tpy::Union<const A*, const B*> v) const;
+    int32_t read(::tpy::Union<A*, B*> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -258,7 +258,7 @@ struct Tally {
 
     // def __init__(self, u: A | B) -> None:
     Tally() = default;
-    explicit Tally(::tpy::Union<const A*, const B*> u);
+    explicit Tally(::tpy::Union<A*, B*> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
@@ -277,7 +277,7 @@ struct VuBox {
     explicit VuBox(int32_t base);
 
     // def go(self, u: int32 | float64) -> int32:
-    int32_t go(const ::tpy::Union<double, int32_t>& u) const;
+    int32_t go(const ::tpy::Union<double, int32_t>& u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.VuBox";
 };
 
@@ -380,7 +380,7 @@ struct __coro_async_match {
 struct __coro_async_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const A*, const B*> v;
+    ::tpy::Union<A*, B*> v;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -389,7 +389,7 @@ struct __coro_async_total {
         S_DONE = 2,
     };
 
-    __coro_async_total(::tpy::Union<const A*, const B*> v_)
+    __coro_async_total(::tpy::Union<A*, B*> v_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           v(v_) {}
@@ -490,7 +490,7 @@ struct __gen_gen_match : public ::tpy::next_iter_mixin<__gen_gen_match, int32_t>
 // def gen_total(v: A | B) -> Iterator[int32]:
 struct __gen_gen_total : public ::tpy::next_iter_mixin<__gen_gen_total, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const A*, const B*> v;
+    ::tpy::Union<A*, B*> v;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -499,7 +499,7 @@ struct __gen_gen_total : public ::tpy::next_iter_mixin<__gen_gen_total, int32_t>
         S_DONE = 3,
     };
 
-    __gen_gen_total(::tpy::Union<const A*, const B*> v_)
+    __gen_gen_total(::tpy::Union<A*, B*> v_)
         : __state(S_INITIAL),
           v(v_) {}
 
@@ -541,7 +541,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, v: A | B) -> None:
@@ -585,19 +585,19 @@ inline Reader::Reader(int32_t base) : base(base) {}
 //     if isinstance(v, A):
 //         return self.base + total(v)  # tpyc: ok
 //     return -1
-inline int32_t Reader::read(::tpy::Union<const A*, const B*> v) const {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
-        return (::tpy::add_check<int32_t>(this->base, ::tpyapp::main::total(::tpy::Union<const A*, const B*>{&(__v)})));
+inline int32_t Reader::read(::tpy::Union<A*, B*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
+        return (::tpy::add_check<int32_t>(this->base, ::tpyapp::main::total(::tpy::Union<A*, B*>{&(__v)})));
     }
-    auto& __v = *std::get<const B*>(v);
+    auto& __v = *std::get<B*>(v);
     return -1;
 }
 
 // # constructor parameter, forwarded to a second deep-const slot
 // def __init__(self, u: A | B) -> None:
 //     self.k = total(u)  # tpyc: ok
-inline Tally::Tally(::tpy::Union<const A*, const B*> u) : k(::tpyapp::main::total(u)) {}
+inline Tally::Tally(::tpy::Union<A*, B*> u) : k(::tpyapp::main::total(u)) {}
 
 // def __init__(self, base: int32) -> None:
 //     self.base = base
@@ -607,7 +607,7 @@ inline VuBox::VuBox(int32_t base) : base(base) {}
 //     if isinstance(u, int32):
 //         return self.base + u
 //     return -2
-inline int32_t VuBox::go(const ::tpy::Union<double, int32_t>& u) const {
+inline int32_t VuBox::go(const ::tpy::Union<double, int32_t>& u) {
     if (std::holds_alternative<int32_t>(u)) {
         const auto& __u = std::get<int32_t>(u);
         return (::tpy::add_check<int32_t>(this->base, __u));

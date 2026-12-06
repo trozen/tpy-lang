@@ -11,15 +11,15 @@ namespace tpyapp::main {
 //         return "int"
 //     else:
 //         return "dog"
-std::string describe(::tpy::Union<std::monostate, const Dog*, const int32_t*> v) {
+std::string describe(::tpy::Union<std::monostate, Dog*, int32_t*> v) {
     if ((std::holds_alternative<std::monostate>(v))) {
         return "nothing";
     }
-    if (std::holds_alternative<const int32_t*>(v)) {
-        auto& __v = *std::get<const int32_t*>(v);
+    if (std::holds_alternative<int32_t*>(v)) {
+        auto& __v = *std::get<int32_t*>(v);
         return "int";
     } else {
-        auto& __v = *std::get<const Dog*>(v);
+        auto& __v = *std::get<Dog*>(v);
         return "dog";
     }
 }
@@ -32,13 +32,13 @@ std::string describe(::tpy::Union<std::monostate, const Dog*, const int32_t*> v)
 //             print("got dog")
 //     else:
 //         print("got none")
-void process(::tpy::Union<std::monostate, const Dog*, const int32_t*> v) {
+void process(::tpy::Union<std::monostate, Dog*, int32_t*> v) {
     if ((!std::holds_alternative<std::monostate>(v))) {
-        if (std::holds_alternative<const int32_t*>(v)) {
-            auto& __v = *std::get<const int32_t*>(v);
+        if (std::holds_alternative<int32_t*>(v)) {
+            auto& __v = *std::get<int32_t*>(v);
             std::cout << "got int" << "\n" << ::tpy::check_signals;
         } else {
-            auto& __v = *std::get<const Dog*>(v);
+            auto& __v = *std::get<Dog*>(v);
             std::cout << "got dog" << "\n" << ::tpy::check_signals;
         }
     } else {
@@ -62,12 +62,12 @@ void main() {
     ::tpy::Union<::std::monostate, ::tpyapp::main::Dog, ::std::int32_t> __slot_2 = Dog("Rex");
     ::tpy::Union<std::monostate, Dog*, int32_t*> b = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Dog*, ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_2);
     ::tpy::Union<std::monostate, Dog*, int32_t*> c = std::monostate{};
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Dog*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Dog*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(b)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Dog*, const ::std::int32_t*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(c)) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::process(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(1))});
-    ::tpyapp::main::process(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))});
-    ::tpyapp::main::process(::tpy::Union<std::monostate, const Dog*, const int32_t*>{std::monostate{}});
+    std::cout << ::tpyapp::main::describe(a) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(b) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::process(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(1))});
+    ::tpyapp::main::process(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))});
+    ::tpyapp::main::process(::tpy::Union<std::monostate, Dog*, int32_t*>{std::monostate{}});
 }
 
 // main()

@@ -12,7 +12,7 @@ namespace tpyapp::main {
 void fill(Slots& s) {
     Data z = Data(5);
     s.__setitem__(0, z);
-    s.__setitem__(1, Data(9));
+    s.__setitem__(1, ::tpy::as_mut_lvalue(Data(9)));
     std::cout << z.value << "\n" << ::tpy::check_signals;
 }
 

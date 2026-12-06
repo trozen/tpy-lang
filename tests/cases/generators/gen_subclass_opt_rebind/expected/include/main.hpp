@@ -29,7 +29,7 @@ struct Animal {
     Animal();
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -96,7 +96,7 @@ inline Animal::Animal() : kind("animal") {}
 
 // def name(self) -> str:
 //     return self.kind
-inline std::string Animal::name() const {
+inline std::string Animal::name() {
     return this->kind;
 }
 

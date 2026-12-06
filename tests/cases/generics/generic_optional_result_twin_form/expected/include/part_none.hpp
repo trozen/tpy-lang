@@ -85,7 +85,7 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> some_for(::tpy::param_val_or_ref_t<T> x);
 // def kept[T](x: T, o: T | None) -> bool:
 template<typename T>
-bool kept(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o);
+bool kept(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
 // def ro_value_some[T](x: readonly[T]) -> None:
 template<typename T>
 void ro_value_some(::tpy::param_val_or_cref_t<T> x);
@@ -127,14 +127,14 @@ struct Taker {
 
     // def __init__(self, x: T, o: T | None) -> None:
     Taker() = default;
-    explicit Taker(::tpy::param_val_or_cref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o);
+    explicit Taker(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
 
     // def take(self, o: T | None) -> bool:
-    bool take(::tpy::opt_val_or_cptr_t<T> o) const;
+    bool take(::tpy::opt_val_or_ptr_t<T> o);
 
-    __gen_Taker_gen<T> gen(::tpy::opt_val_or_ptr_t<T> o) const;
+    __gen_Taker_gen<T> gen(::tpy::opt_val_or_ptr_t<T> o);
 
-    __coro_Taker_coro<T> coro(::tpy::opt_val_or_ptr_t<T> o) const;
+    __coro_Taker_coro<T> coro(::tpy::opt_val_or_ptr_t<T> o);
     static constexpr std::string_view __tpy_class_name__ = "part_none.Taker";
 };
 
@@ -152,16 +152,16 @@ struct Picker {
 
     // def pick[U](self, u: U, o: U | None) -> bool:
     template<typename U>
-    bool pick(::tpy::param_val_or_cref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o) const;
+    bool pick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o);
 
     // @staticmethod
     // def spick[U](u: U, o: U | None) -> bool:
     template<typename U>
-    static bool spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o);
+    static bool spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o);
 
     // def emit[U](self, u: U) -> None:
     template<typename U>
-    void emit(::tpy::param_val_or_cref_t<U> u) const;
+    void emit(::tpy::param_val_or_ref_t<U> u);
 
     // @staticmethod
     // def semit[U](u: U) -> None:
@@ -169,11 +169,11 @@ struct Picker {
     static void semit(::tpy::param_val_or_ref_t<U> u);
 
     template <typename U>
-    __coro_Picker_acoro<U> acoro(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) const;
+    __coro_Picker_acoro<U> acoro(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o);
 
     // def empty[U](self, u: U) -> U | None:
     template<typename U>
-    ::tpy::opt_val_or_ptr_t<U> empty(::tpy::param_val_or_cref_t<U> u) const;
+    ::tpy::opt_val_or_ptr_t<U> empty(::tpy::param_val_or_ref_t<U> u);
     static constexpr std::string_view __tpy_class_name__ = "part_none.Picker";
 };
 
@@ -191,12 +191,12 @@ struct Two {
 
     // def pick[U](self, u: U, o: U | None) -> bool:
     template<typename U>
-    bool pick(::tpy::param_val_or_cref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o) const;
+    bool pick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o);
 
     // @staticmethod
     // def spick[U](u: U, o: U | None) -> bool:
     template<typename U>
-    static bool spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o);
+    static bool spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o);
     static constexpr std::string_view __tpy_class_name__ = "part_none.Two";
 };
 
@@ -214,7 +214,7 @@ struct ValBox {
 
     // def __init__(self, v: U) -> None:
     ValBox() = default;
-    explicit ValBox(::tpy::param_val_or_cref_t<U> v);
+    explicit ValBox(::tpy::param_val_or_ref_t<U> v);
     static constexpr std::string_view __tpy_class_name__ = "part_none.ValBox";
 };
 
@@ -238,7 +238,7 @@ struct Keep {
 
     // def __init__(self, v: T | None) -> None:
     Keep() = default;
-    explicit Keep(::tpy::opt_val_or_cptr_t<T> v);
+    explicit Keep(::tpy::opt_val_or_ptr_t<T> v);
 
     // def get(self) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> get();
@@ -256,7 +256,7 @@ template <typename T>
 struct __coro_Taker_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Taker<T>& __self;
+    Taker<T>& __self;
     ::tpy::opt_val_or_ptr_t<T> o;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -266,7 +266,7 @@ struct __coro_Taker_coro {
         S_DONE = 2,
     };
 
-    __coro_Taker_coro(const Taker<T>& __self, ::tpy::opt_val_or_ptr_t<T> o_)
+    __coro_Taker_coro(Taker<T>& __self, ::tpy::opt_val_or_ptr_t<T> o_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -308,7 +308,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Taker_coro<T> Taker<T>::coro(::tpy::opt_val_or_ptr_t<T> o) const {
+inline __coro_Taker_coro<T> Taker<T>::coro(::tpy::opt_val_or_ptr_t<T> o) {
     return __coro_Taker_coro<T>(*this, o);
 }
 
@@ -317,7 +317,7 @@ template <typename U>
 struct __coro_Picker_acoro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Picker& __self;
+    Picker& __self;
     ::tpy::val_or_ref_t<U> u;
     ::tpy::opt_val_or_ptr_t<U> o;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -328,7 +328,7 @@ struct __coro_Picker_acoro {
         S_DONE = 2,
     };
 
-    __coro_Picker_acoro(const Picker& __self, ::tpy::param_val_or_ref_t<U> u_, ::tpy::opt_val_or_ptr_t<U> o_)
+    __coro_Picker_acoro(Picker& __self, ::tpy::param_val_or_ref_t<U> u_, ::tpy::opt_val_or_ptr_t<U> o_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -371,7 +371,7 @@ template <typename U>
 
 
 template <typename U>
-inline __coro_Picker_acoro<U> Picker::acoro(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) const {
+inline __coro_Picker_acoro<U> Picker::acoro(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) {
     return __coro_Picker_acoro<U>(*this, ::tpy::param_pass_last<U>(u), o);
 }
 
@@ -442,7 +442,7 @@ struct __coro_open_none_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     ::tpy::val_or_ref_t<T> x;
-    ::tpy::frame_slot<Taker<::tpy::class_arg_t<T>>> t;
+    ::tpy::frame_slot<Taker<T>> t;
     bool __await_lift_0;
     bool __await_lift_1;
     bool __await_lift_2;
@@ -450,7 +450,7 @@ struct __coro_open_none_async {
     ::tpy::frame_slot<Picker> __head_arg_0;
     std::optional<__coro_coro_none<::tpy::unowned_t<T>>> c;
     std::optional<__coro_coro_none<::tpy::unowned_t<T>>> __sub_0;
-    std::optional<__coro_Taker_coro<::tpy::class_arg_t<T>>> __sub_1;
+    std::optional<__coro_Taker_coro<T>> __sub_1;
     std::optional<__coro_Picker_acoro<::tpy::unowned_t<T>>> __sub_3;
 
     enum : int32_t {
@@ -487,7 +487,7 @@ template <typename T>
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        t.emplace(Taker<::tpy::class_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<T>{}));
+        t.emplace(Taker<T>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<T>{}));
         __sub_0.emplace(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{});
         __state = S_RESUME_0;
         continue;
@@ -749,7 +749,7 @@ __gen_gen_none<T> gen_none(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr
 template <typename T>
 struct __gen_Taker_gen : public ::tpy::next_iter_mixin<__gen_Taker_gen<T>, bool> {
     ::tpy::frame_state __state;
-    const Taker<T>& __self;
+    Taker<T>& __self;
     ::tpy::opt_val_or_ptr_t<T> o;
 
     enum : int32_t {
@@ -758,7 +758,7 @@ struct __gen_Taker_gen : public ::tpy::next_iter_mixin<__gen_Taker_gen<T>, bool>
         S_DONE = 2,
     };
 
-    __gen_Taker_gen(const Taker<T>& __self, ::tpy::opt_val_or_ptr_t<T> o_)
+    __gen_Taker_gen(Taker<T>& __self, ::tpy::opt_val_or_ptr_t<T> o_)
         : __state(S_INITIAL),
           __self(__self),
           o(o_) {}
@@ -792,7 +792,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_Taker_gen<T>::__next__() {
 
 
 template <typename T>
-inline __gen_Taker_gen<T> Taker<T>::gen(::tpy::opt_val_or_ptr_t<T> o) const {
+inline __gen_Taker_gen<T> Taker<T>::gen(::tpy::opt_val_or_ptr_t<T> o) {
     return __gen_Taker_gen<T>(*this, o);
 }
 
@@ -805,19 +805,19 @@ inline Picker::Picker() {
 // def __init__(self, x: T, o: T | None) -> None:
 //     self.seen = o is None
 template<typename T>
-inline Taker<T>::Taker(::tpy::param_val_or_cref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o) : seen((!::tpy::opt_has_value(o))) {}
+inline Taker<T>::Taker(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) : seen((!::tpy::opt_has_value(o))) {}
 
 // def take(self, o: T | None) -> bool:
 //     return o is None
 template<typename T>
-inline bool Taker<T>::take(::tpy::opt_val_or_cptr_t<T> o) const {
+inline bool Taker<T>::take(::tpy::opt_val_or_ptr_t<T> o) {
     return (!::tpy::opt_has_value(o));
 }
 
 // def pick[U](self, u: U, o: U | None) -> bool:
 //     return o is None
 template<typename U>
-inline bool Picker::pick(::tpy::param_val_or_cref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o) const {
+inline bool Picker::pick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) {
     return (!::tpy::opt_has_value(o));
 }
 
@@ -825,14 +825,14 @@ inline bool Picker::pick(::tpy::param_val_or_cref_t<U> u, ::tpy::opt_val_or_cptr
 // def spick[U](u: U, o: U | None) -> bool:
 //     return o is None
 template<typename U>
-inline bool Picker::spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o) {
+inline bool Picker::spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) {
     return (!::tpy::opt_has_value(o));
 }
 
 // def emit[U](self, u: U) -> None:
 //     print("none emit", u)
 template<typename U>
-inline void Picker::emit(::tpy::param_val_or_cref_t<U> u) const {
+inline void Picker::emit(::tpy::param_val_or_ref_t<U> u) {
     std::cout << "none emit" << " " << ::tpy::ValuePrinter(u) << "\n" << ::tpy::check_signals;
 }
 
@@ -847,7 +847,7 @@ inline void Picker::semit(::tpy::param_val_or_ref_t<U> u) {
 // def empty[U](self, u: U) -> U | None:
 //     return None
 template<typename U>
-inline ::tpy::opt_val_or_ptr_t<U> Picker::empty(::tpy::param_val_or_cref_t<U> u) const {
+inline ::tpy::opt_val_or_ptr_t<U> Picker::empty(::tpy::param_val_or_ref_t<U> u) {
     return ::tpy::opt_val_or_ptr_t<U>{};
 }
 
@@ -861,7 +861,7 @@ inline Two<T>::Two() {
 //     return o is None
 template<typename T>
 template<typename U>
-inline bool Two<T>::pick(::tpy::param_val_or_cref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o) const {
+inline bool Two<T>::pick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) {
     return (!::tpy::opt_has_value(o));
 }
 
@@ -870,21 +870,21 @@ inline bool Two<T>::pick(::tpy::param_val_or_cref_t<U> u, ::tpy::opt_val_or_cptr
 //     return o is None
 template<typename T>
 template<typename U>
-inline bool Two<T>::spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_cptr_t<U> o) {
+inline bool Two<T>::spick(::tpy::param_val_or_ref_t<U> u, ::tpy::opt_val_or_ptr_t<U> o) {
     return (!::tpy::opt_has_value(o));
 }
 
 // def __init__(self, v: U) -> None:
 //     self.v = v
 template<::tpy::ValueType U>
-inline ValBox<U>::ValBox(::tpy::param_val_or_cref_t<U> v) : v(::tpy::param_consume<U>(v)) {}
+inline ValBox<U>::ValBox(::tpy::param_val_or_ref_t<U> v) : v(::tpy::param_consume<U>(v)) {}
 
 // def __init__(self, v: T | None) -> None:
 //     # the field stores its own copy at a value `T`, warned as for every
 //     # generic `T | None` field store
 //     self.v = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline Keep<T>::Keep(::tpy::opt_val_or_cptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline Keep<T>::Keep(::tpy::opt_val_or_ptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def get(self) -> T | None:
 //     return self.v
@@ -929,10 +929,10 @@ bool take_ro_send(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o)
 //           fixtures.mod_take(x, None), fixtures.ModStat.take(x, None))
 template<typename T>
 void open_none(::tpy::param_val_or_ref_t<T> x) {
-    Taker<::tpy::class_arg_t<T>> t = Taker<::tpy::class_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<T>{});
-    std::cout << "none open" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(t.take(::tpy::opt_val_or_cptr_t<T>{})) << " " << ::tpy::print_bool(t.seen) << " " << ::tpy::print_bool(Picker().pick<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_none::gen_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{}))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(t.gen(::tpy::opt_val_or_ptr_t<T>{}))) << "\n" << ::tpy::check_signals;
+    Taker<T> t = Taker<T>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<T>{});
+    std::cout << "none open" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(t.take(::tpy::opt_val_or_ptr_t<T>{})) << " " << ::tpy::print_bool(t.seen) << " " << ::tpy::print_bool(Picker().pick<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_none::gen_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{}))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(t.gen(::tpy::opt_val_or_ptr_t<T>{}))) << "\n" << ::tpy::check_signals;
     std::cout << "none open markers" << " " << ::tpy::print_bool(::tpyapp::part_none::take_send_ro<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::part_none::take_sync_ro<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::part_none::take_ro_send<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << "\n" << ::tpy::check_signals;
-    std::cout << "none open static" << " " << ::tpy::print_bool(Picker::spick<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::mod_take<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::ModStat::take<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "none open static" << " " << ::tpy::print_bool(Picker::spick<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::mod_take<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::ModStat::take<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{})) << "\n" << ::tpy::check_signals;
 }
 // def open_valbox[U: ValueType](u: U) -> None:
 //     # a payload open in the caller through a value type: the trait at
@@ -940,7 +940,7 @@ void open_none(::tpy::param_val_or_ref_t<T> x) {
 //     print("none valbox", take_none(ValBox[U](u), None))  # tpyc: ok
 template<::tpy::ValueType U>
 void open_valbox(::tpy::param_val_or_ref_t<U> u) {
-    std::cout << "none valbox" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<ValBox<::tpy::class_arg_t<U>>>(ValBox<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(u)), ::tpy::opt_val_or_cptr_t<ValBox<::tpy::class_arg_t<U>>>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "none valbox" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<ValBox<U>>(ValBox<U>(::tpy::param_pass_last<U>(u)), ::tpy::opt_val_or_ptr_t<ValBox<U>>{})) << "\n" << ::tpy::check_signals;
 }
 // def nested_none[T](xs: list[T], x: T) -> None:
 //     # a method's own `U` bound to a type holding `T` (`list[T]`): None is
@@ -949,7 +949,7 @@ void open_valbox(::tpy::param_val_or_ref_t<U> u) {
 //           Picker().pick(xs, None), list(gen_none(xs, None)))  # tpyc: ok
 template<typename T>
 void nested_none(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x) {
-    std::cout << "none nested" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<std::vector<::tpy::storage_t<T>>>(xs, ::tpy::opt_val_or_cptr_t<std::vector<::tpy::storage_t<T>>>{})) << " " << ::tpy::print_bool(Picker().pick<std::vector<::tpy::storage_t<T>>>(xs, ::tpy::opt_val_or_cptr_t<std::vector<::tpy::storage_t<T>>>{})) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_none::gen_none<std::vector<::tpy::storage_t<T>>>(xs, ::tpy::opt_val_or_ptr_t<std::vector<::tpy::storage_t<T>>>{}))) << "\n" << ::tpy::check_signals;
+    std::cout << "none nested" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<std::vector<::tpy::storage_t<T>>>(xs, ::tpy::opt_val_or_ptr_t<std::vector<::tpy::storage_t<T>>>{})) << " " << ::tpy::print_bool(Picker().pick<std::vector<::tpy::storage_t<T>>>(xs, ::tpy::opt_val_or_ptr_t<std::vector<::tpy::storage_t<T>>>{})) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_none::gen_none<std::vector<::tpy::storage_t<T>>>(xs, ::tpy::opt_val_or_ptr_t<std::vector<::tpy::storage_t<T>>>{}))) << "\n" << ::tpy::check_signals;
 }
 // def ro_none[T](x: readonly[T]) -> None:
 //     # a `readonly[T]` argument instantiates the plain call at the twin's
@@ -960,7 +960,7 @@ void nested_none(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t
 //           list(gen_none(x, None)))
 template<typename T>
 void ro_none(::tpy::param_val_or_cref_t<T> x) {
-    std::cout << "none ro" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(Picker().pick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_none::gen_none<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{}))) << "\n" << ::tpy::check_signals;
+    std::cout << "none ro" << " " << ::tpy::print_bool(::tpyapp::part_frame::take_none<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(Picker().pick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_none::gen_none<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{}))) << "\n" << ::tpy::check_signals;
 }
 // def ro_value_none[T](x: readonly[T]) -> None:
 //     # a `T | None` VALUE holding None at a `readonly[T]` argument's slot:
@@ -984,8 +984,8 @@ template<typename T>
 // def kept[T](x: T, o: T | None) -> bool:
 //     return Keep[T](o).get() is None
 template<typename T>
-bool kept(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o) {
-    return (!::tpy::opt_has_value(Keep<::tpy::class_arg_t<T>>(o).get()));
+bool kept(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
+    return (!::tpy::opt_has_value(Keep<T>(o).get()));
 }
 // def ro_value_some[T](x: readonly[T]) -> None:
 //     # a `T | None` built from the `readonly[T]` value itself, passed on
@@ -1004,7 +1004,7 @@ void ro_value_some(::tpy::param_val_or_cref_t<T> x) {
 template<typename T>
 void ro_value_kept(::tpy::param_val_or_cref_t<T> x) {
     ::tpy::opt_val_or_cptr_t<T> q = ::tpyapp::part_none::some_for<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x));
-    std::cout << "none ro kept" << " " << ::tpy::print_bool(::tpyapp::part_none::kept<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), q)) << " " << ::tpy::print_bool(::tpyapp::part_none::kept<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "none ro kept" << " " << ::tpy::print_bool(::tpyapp::part_none::kept<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), q)) << " " << ::tpy::print_bool(::tpyapp::part_none::kept<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << "\n" << ::tpy::check_signals;
 }
 // def ro_forward[T](x: T) -> None:
 //     # a `readonly` argument forwarded through another generic: the slot is
@@ -1034,7 +1034,7 @@ template<typename T>
 void ro_emit(::tpy::param_val_or_cref_t<T> x) {
     Picker().emit<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x));
     Picker::semit<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x));
-    std::cout << "none ro static" << " " << ::tpy::print_bool(Picker::spick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::mod_take<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::ModStat::take<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "none ro static" << " " << ::tpy::print_bool(Picker::spick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::mod_take<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::ModStat::take<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << "\n" << ::tpy::check_signals;
 }
 // def ro_member_class[T](x: readonly[T]) -> None:
 //     # a `readonly[T]` through a generic method and a static method, at a
@@ -1043,7 +1043,7 @@ void ro_emit(::tpy::param_val_or_cref_t<T> x) {
 //           Picker.spick(x, None), fixtures.ModStat.take(x, None))
 template<typename T>
 void ro_member_class(::tpy::param_val_or_cref_t<T> x) {
-    std::cout << "none ro member" << " " << ::tpy::print_bool(Picker().pick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(Picker::spick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::ModStat::take<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_cptr_t<::tpy::readonly_arg_t<T>>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "none ro member" << " " << ::tpy::print_bool(Picker().pick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(Picker::spick<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << " " << ::tpy::print_bool(::tpyapp::fixtures::ModStat::take<::tpy::readonly_arg_t<T>>(::tpy::param_pass<T>(x), ::tpy::opt_val_or_ptr_t<::tpy::readonly_arg_t<T>>{})) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init();

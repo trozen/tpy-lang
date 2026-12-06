@@ -23,10 +23,10 @@ struct Outer {
     Outer() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -41,10 +41,10 @@ struct Inner {
     Inner() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inner";
 };
 
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inner& obj) {
 // def __enter__(self) -> int:
 //     print("outer enter")
 //     return 10
-inline ::tpy::BigInt Outer::__enter__() const {
+inline ::tpy::BigInt Outer::__enter__() {
     std::cout << "outer enter" << "\n" << ::tpy::check_signals;
     return ::tpy::BigInt(10);
 }
@@ -67,7 +67,7 @@ inline ::tpy::BigInt Outer::__enter__() const {
 //         print("outer exit (normal)")
 //     else:
 //         print(f"outer exit (exc: {str(exc_val)})")
-inline void Outer::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Outer::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val == nullptr)) {
         std::cout << "outer exit (normal)" << "\n" << ::tpy::check_signals;
     } else {
@@ -78,7 +78,7 @@ inline void Outer::__exit__(std::monostate exc_type, const ::tpy::BaseException*
 // def __enter__(self) -> int:
 //     print("inner enter")
 //     return 20
-inline ::tpy::BigInt Inner::__enter__() const {
+inline ::tpy::BigInt Inner::__enter__() {
     std::cout << "inner enter" << "\n" << ::tpy::check_signals;
     return ::tpy::BigInt(20);
 }
@@ -89,7 +89,7 @@ inline ::tpy::BigInt Inner::__enter__() const {
 //         return True
 //     print("inner exit (normal)")
 //     return False
-inline bool Inner::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Inner::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val != nullptr)) {
         std::cout << std::format("inner suppressing: {}", std::string(::tpy::__str__((*exc_val)))) << "\n" << ::tpy::check_signals;
         return true;

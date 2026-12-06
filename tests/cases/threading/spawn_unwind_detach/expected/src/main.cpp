@@ -72,28 +72,28 @@ void main() {
     {
         try {
             ::tpyapp::main::leaves_handle();
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << (::tpy::str_concat("free: caught ", std::string(::tpy::__str__(__exc_e)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             Owner().fail();
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << (::tpy::str_concat("method: caught ", std::string(::tpy::__str__(__exc_e_2)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::fails_with_cleanup();
-        } catch (const ::tpy::ValueError& __exc_e_3) {
+        } catch (::tpy::ValueError& __exc_e_3) {
             std::cout << (::tpy::str_concat("del: caught ", std::string(::tpy::__str__(__exc_e_3)))) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::consume_and_raise();
-        } catch (const ::tpy::ValueError& __exc_e_4) {
+        } catch (::tpy::ValueError& __exc_e_4) {
             std::cout << (::tpy::str_concat("generator: caught ", std::string(::tpy::__str__(__exc_e_4)))) << "\n" << ::tpy::check_signals;
         }
     }

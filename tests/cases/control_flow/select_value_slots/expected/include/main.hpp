@@ -36,7 +36,7 @@ void reassigned(bool c, bool d, std::vector<std::string>& log);
 // def hoisted(c: bool, d: bool) -> None:
 void hoisted(bool c, bool d);
 // def give(a: C, c: bool, log: list[str]) -> Own[C]:
-C give(const C& a, bool c, std::vector<std::string>& log);
+C give(C& a, bool c, std::vector<std::string>& log);
 // def give_list(c: bool) -> Own[list[int32]]:
 std::vector<int32_t> give_list(bool c);
 // def own_return(c: bool, log: list[str]) -> None:
@@ -44,7 +44,7 @@ void own_return(bool c, std::vector<std::string>& log);
 // def or_local(log: list[str]) -> None:
 void or_local(std::vector<std::string>& log);
 // def give_or_name(a: C) -> Own[C]:
-C give_or_name(const C& a);
+C give_or_name(C& a);
 // def give_or_fresh(log: list[str]) -> Own[C]:
 C give_or_fresh(std::vector<std::string>& log);
 // def give_or_list() -> Own[list[int32]]:
@@ -54,7 +54,7 @@ void or_return(std::vector<std::string>& log);
 // def member_init(c: bool, log: list[str]) -> None:
 void member_init(bool c, std::vector<std::string>& log);
 // def give_chain(a: C, b: C) -> Own[C]:
-C give_chain(const C& a, const C& b);
+C give_chain(C& a, C& b);
 // def or_chain() -> None:
 void or_chain();
 // def own_arg(c: bool, d: bool, log: list[str]) -> None:

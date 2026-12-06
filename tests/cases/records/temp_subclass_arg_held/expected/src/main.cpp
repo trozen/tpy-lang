@@ -28,7 +28,7 @@ Chrome make() {
 
 
 // def gen(t: Tracer) -> Iterator[str]:
-__gen_gen gen(const Tracer& t) {
+__gen_gen gen(Tracer& t) {
     return __gen_gen(t);
 }
 
@@ -60,7 +60,7 @@ __gen_gen gen(const Tracer& t) {
 
 
 // async def coro(t: Tracer) -> str:
-__coro_coro coro(const Tracer& t) {
+__coro_coro coro(Tracer& t) {
     return __coro_coro(t);
 }
 
@@ -99,19 +99,19 @@ std::string union_free(::tpy::Union<Mat*, Other*> m) {
 
 // def proto_free(s: Surface) -> str:
 //     return s.tag()
-std::string proto_free(const Surface& s) {
+std::string proto_free(Surface& s) {
     return s.tag();
 }
 
 // def peek_free(m: Mat) -> str:
 //     return m.tag()
-std::string peek_free(const Mat& m) {
+std::string peek_free(Mat& m) {
     return m.tag();
 }
 
 // def box_free(b: Box[Mat]) -> str:
 //     return b.get().tag()
-std::string box_free(const ::tpystd::tplib::box::Box<Mat>& b) {
+std::string box_free(::tpystd::tplib::box::Box<Mat>& b) {
     return b.get().tag();
 }
 
@@ -208,11 +208,11 @@ void main() {
     std::cout << "static" << " " << Tracer::st(::tpy::as_mut_lvalue(Chrome())) << "\n" << ::tpy::check_signals;
     std::cout << "optional" << " " << ::tpyapp::main::opt_free(&::tpy::as_mut_lvalue(Chrome())) << "\n" << ::tpy::check_signals;
     std::cout << "union" << " " << ::tpyapp::main::union_free(::tpy::Union<Mat*, Other*>{&(static_cast<Mat&>(::tpy::as_mut_lvalue(Chrome())))}) << "\n" << ::tpy::check_signals;
-    std::cout << "protocol" << " " << ::tpyapp::main::proto_free(Chrome{Chrome()}) << "\n" << ::tpy::check_signals;
+    std::cout << "protocol" << " " << ::tpyapp::main::proto_free(::tpy::as_mut_lvalue(Chrome{Chrome()})) << "\n" << ::tpy::check_signals;
     std::cout << "readonly" << " " << t.ro(Chrome()) << "\n" << ::tpy::check_signals;
-    std::cout << "const_method" << " " << t.peek(Chrome()) << "\n" << ::tpy::check_signals;
-    std::cout << "const_free" << " " << ::tpyapp::main::peek_free(Chrome()) << "\n" << ::tpy::check_signals;
-    std::cout << "box" << " " << ::tpyapp::main::box_free(::tpystd::tplib::box::Box<Mat>(::tpystd::tplib::box::Box<Chrome>(Chrome()))) << "\n" << ::tpy::check_signals;
+    std::cout << "const_method" << " " << t.peek(::tpy::as_mut_lvalue(Chrome())) << "\n" << ::tpy::check_signals;
+    std::cout << "const_free" << " " << ::tpyapp::main::peek_free(::tpy::as_mut_lvalue(Chrome())) << "\n" << ::tpy::check_signals;
+    std::cout << "box" << " " << ::tpyapp::main::box_free(::tpy::as_mut_lvalue(::tpystd::tplib::box::Box<Mat>(::tpystd::tplib::box::Box<Chrome>(Chrome())))) << "\n" << ::tpy::check_signals;
 }
 
 

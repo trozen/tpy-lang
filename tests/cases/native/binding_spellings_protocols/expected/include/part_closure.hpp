@@ -28,9 +28,9 @@ int32_t flat(T_p&& p);
 template<::tpyapp::part_closure::Peeks T_p>
 int32_t nested(T_p&& p);
 // def call_flat(r: ReadPeek) -> int32:
-int32_t call_flat(const ReadPeek& r);
+int32_t call_flat(ReadPeek& r);
 // def call_nested(r: ReadPeek) -> int32:
-int32_t call_nested(const ReadPeek& r);
+int32_t call_nested(ReadPeek& r);
 // def captured_param(xs: list[int32]) -> int32:
 int32_t captured_param(std::vector<int32_t>& xs);
 // def captured_loop() -> int32:

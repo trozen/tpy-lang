@@ -197,7 +197,7 @@ std::string_view static_recv() {
 // def static_recv_call() -> StrView:
 //     return defs.read(defs.C())  # tpyc: ok
 std::string_view static_recv_call() {
-    return ::tpyapp::defs::read(::tpyapp::defs::C());
+    return ::tpyapp::defs::read(::tpy::as_mut_lvalue(::tpyapp::defs::C()));
 }
 
 // # A Final class constant read off a temporary receiver is the class's

@@ -14,7 +14,7 @@ using ::tpyapp::figures::Tri;
 inline constexpr std::string_view __name__ = "part_b";
 
 // def describe(s: MyFig) -> str:
-std::string describe(::tpy::Union<const ::tpyapp::figures::Square*, const ::tpyapp::figures::Tri*> s);
+std::string describe(::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> s);
 // def grow(s: MyFig) -> None:
 void grow(::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> s);
 // def main() -> None:

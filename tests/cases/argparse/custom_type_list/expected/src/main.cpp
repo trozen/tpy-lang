@@ -26,7 +26,7 @@ namespace tpyapp::main {
 //         for t in paths:
 //             print(t)
 void main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"--include", "core", "--include", "extra", "--paths", "a", "b", "c"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--include", "core", "--include", "extra", "--paths", "a", "b", "c"}));
     std::vector<Tag>* include = ::tpy::optional_to_ptr(args.include);
     if ((include != nullptr)) {
         auto& __src_0 = (*include);
@@ -34,7 +34,7 @@ void main() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& t = ::tpy::unwrap_ref(*__r_1);
+            auto&& t = ::tpy::unwrap_ref(*__r_1);
             std::cout << t << "\n" << ::tpy::check_signals;
         }
     }
@@ -46,7 +46,7 @@ void main() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& t = ::tpy::unwrap_ref(*__r_3);
+            auto&& t = ::tpy::unwrap_ref(*__r_3);
             std::cout << t << "\n" << ::tpy::check_signals;
         }
     }
@@ -63,7 +63,7 @@ void __tpy_builder_argparse_help_1() {
 // args = parser.parse_args(
 //     ["--include", "core", "--include", "extra",
 //      "--paths", "a", "b", "c"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::vector<Tag>* include = nullptr;
     std::vector<Tag> __tpy_argparse_acc_include = std::vector<Tag>{};
     bool __tpy_argparse_seen_include = false;

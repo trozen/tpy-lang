@@ -12,7 +12,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def big() -> int:
 ::tpy::BigInt big();
 // def main(d: dict[int, str]) -> None:
-void main(const ::tpy::ordered_map<::tpy::BigInt, std::string>& d);
+void main(::tpy::ordered_map<::tpy::BigInt, std::string>& d);
 
 void __tpy_init();
 } // namespace tpyapp::main

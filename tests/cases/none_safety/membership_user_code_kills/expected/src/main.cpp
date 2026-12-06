@@ -11,7 +11,7 @@ std::optional<int32_t> G;
 //             pass
 //         v = G + 1  # tpyc: warning(/Potential None access/)
 //         print("protocol", v)
-void protocol(const Needle& c, const ProtoBag& b) {
+void protocol(Needle& c, ProtoBag& b) {
     if ((G.has_value())) {
         if ((!(b.__contains__(c)))) {
         }
@@ -25,7 +25,7 @@ void protocol(const Needle& c, const ProtoBag& b) {
 //         if c in b:
 //             v = G + 1  # tpyc: warning(/Potential None access/)
 //             print("readonly protocol", v)
-void readonly_protocol(const Needle& c, const RoProtoBag& b) {
+void readonly_protocol(Needle& c, RoProtoBag& b) {
     if ((G.has_value())) {
         if (b.__contains__(c)) {
             int32_t v = (::tpy::add_check<int32_t>(::tpy::none_operand(G, "+", "int"), 1));
@@ -39,7 +39,7 @@ void readonly_protocol(const Needle& c, const RoProtoBag& b) {
 //         hit = c in b  # the test as a value, not a condition
 //         v = G + 1  # tpyc: warning(/Potential None access/)
 //         print("concrete", hit, v)
-void concrete(const Needle& c, const NeedleBag& b) {
+void concrete(Needle& c, NeedleBag& b) {
     if ((G.has_value())) {
         bool hit = b.__contains__(c);
         int32_t v = (::tpy::add_check<int32_t>(::tpy::none_operand(G, "+", "int"), 1));
@@ -51,7 +51,7 @@ void concrete(const Needle& c, const NeedleBag& b) {
 //     if G is not None and c in b:
 //         v = G + 1  # tpyc: warning(/Potential None access/)
 //         print("undecorated", v)
-void undecorated(const Needle& c, const PlainBag& b) {
+void undecorated(Needle& c, PlainBag& b) {
     if (((G.has_value()) && b.__contains__(c))) {
         int32_t v = (::tpy::add_check<int32_t>(::tpy::none_operand(G, "+", "int"), 1));
         std::cout << "undecorated" << " " << v << "\n" << ::tpy::check_signals;
@@ -66,7 +66,7 @@ void undecorated(const Needle& c, const PlainBag& b) {
 //         if c in xs:
 //             v = G + 1  # tpyc: ok
 //             print("element eq", v)
-void element_eq(const Needle& c, const std::vector<Needle>& xs) {
+void element_eq(Needle& c, std::vector<Needle>& xs) {
     if ((G.has_value())) {
         if (::tpy::seq_contains(xs, c)) {
             int32_t v = (::tpy::add_check<int32_t>((*G), 1));
@@ -88,7 +88,7 @@ void element_eq(const Needle& c, const std::vector<Needle>& xs) {
 //         hit = b"a" in [b"a"] or hit
 //         hit = k in "abc" or hit
 //         print("everyday", hit, x + 1)  # tpyc: ok
-void everyday(std::optional<int32_t> x, int32_t n, std::string_view k, const ::tpy::ordered_map<std::string, Needle>& d, const std::vector<int32_t>& xs, const std::tuple<int32_t, int32_t>& t, const std::vector<std::tuple<int32_t, int32_t>>& ts) {
+void everyday(std::optional<int32_t> x, int32_t n, std::string_view k, ::tpy::ordered_map<std::string, Needle>& d, std::vector<int32_t>& xs, const std::tuple<int32_t, int32_t>& t, std::vector<std::tuple<int32_t, int32_t>>& ts) {
     if ((x.has_value())) {
         bool hit = (d.contains(k));
         hit = (::tpy::seq_contains(xs, n) || hit);
@@ -125,20 +125,20 @@ void main() {
         {
             try {
                 if ((i == 0)) {
-                    ::tpyapp::main::protocol(c, ProtoBag());
+                    ::tpyapp::main::protocol(c, ::tpy::as_mut_lvalue(ProtoBag()));
                 } else if ((i == 1)) {
-                    ::tpyapp::main::readonly_protocol(c, RoProtoBag());
+                    ::tpyapp::main::readonly_protocol(c, ::tpy::as_mut_lvalue(RoProtoBag()));
                 } else if ((i == 2)) {
-                    ::tpyapp::main::concrete(c, NeedleBag());
+                    ::tpyapp::main::concrete(c, ::tpy::as_mut_lvalue(NeedleBag()));
                 } else {
-                    ::tpyapp::main::undecorated(c, PlainBag());
+                    ::tpyapp::main::undecorated(c, ::tpy::as_mut_lvalue(PlainBag()));
                 }
             } catch (const ::tpy::TypeError&) {
                 std::cout << "section" << " " << i << " " << "raised" << "\n" << ::tpy::check_signals;
             }
         }
     }
-    ::tpyapp::main::everyday(1, 1, "a", ::tpy::ordered_map<std::string, Needle>({{"a", Needle()}}), {1}, std::tuple<int32_t, int32_t>{1, 2}, {std::tuple<int32_t, int32_t>{1, 2}});
+    ::tpyapp::main::everyday(1, 1, "a", ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Needle>({{"a", Needle()}})), ::tpy::as_mut_lvalue(std::vector<int32_t>{1}), std::tuple<int32_t, int32_t>{1, 2}, ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}}));
 }
 
 // G: int32 | None = 5

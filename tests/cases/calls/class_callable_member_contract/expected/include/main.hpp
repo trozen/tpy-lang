@@ -42,10 +42,10 @@ struct Lazy {
 
     // def __init__(self, f: Callable[[], T]) -> None:
     Lazy() = default;
-    explicit Lazy(std::function<::tpy::val_or_ref_t<T>()> f);
+    explicit Lazy(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
     // def make(self) -> T:
-    ::tpy::val_or_ref_t<T> make() const;
+    ::tpy::val_or_ref_t<T> make();
 
     // @staticmethod
     // def call_now(f: Callable[[], T]) -> T:
@@ -69,7 +69,7 @@ struct DefaultMap {
 
     // def __init__(self, factory: Callable[[], Own[V]]) -> None:
     DefaultMap() = default;
-    explicit DefaultMap(std::function<::tpy::storage_t<V>()> factory);
+    explicit DefaultMap(const std::function<::tpy::storage_t<V>()>& factory);
 
     // def get(self, k: K) -> V:
     ::tpy::val_or_ref_t<V> get(::tpy::param_val_or_ref_t<K> k);
@@ -90,10 +90,10 @@ struct Map1 {
 
     // def __init__(self, g: Callable[[T], T]) -> None:
     Map1() = default;
-    explicit Map1(std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)> g);
+    explicit Map1(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& g);
 
     // def apply(self, x: T) -> T:
-    ::tpy::val_or_ref_t<T> apply(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> apply(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Map1";
 };
 
@@ -111,9 +111,9 @@ struct Gen {
 
     // def __init__(self, f: Callable[[], T]) -> None:
     Gen() = default;
-    explicit Gen(std::function<::tpy::val_or_ref_t<T>()> f);
+    explicit Gen(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
-    __gen_Gen_run<T> run() const;
+    __gen_Gen_run<T> run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
@@ -127,7 +127,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gen<T>& obj) {
 template <typename T>
 struct __gen_Gen_run : public ::tpy::next_iter_mixin<__gen_Gen_run<T>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
-    const Gen<T>& __self;
+    Gen<T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -135,7 +135,7 @@ struct __gen_Gen_run : public ::tpy::next_iter_mixin<__gen_Gen_run<T>, ::tpy::yi
         S_DONE = 2,
     };
 
-    __gen_Gen_run(const Gen<T>& __self)
+    __gen_Gen_run(Gen<T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -168,7 +168,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Gen_run<T>::__
 
 
 template <typename T>
-inline __gen_Gen_run<T> Gen<T>::run() const {
+inline __gen_Gen_run<T> Gen<T>::run() {
     return __gen_Gen_run<T>(*this);
 }
 
@@ -176,12 +176,12 @@ inline __gen_Gen_run<T> Gen<T>::run() const {
 // def __init__(self, f: Callable[[], T]) -> None:
 //     self.f = f
 template<typename T>
-inline Lazy<T>::Lazy(std::function<::tpy::val_or_ref_t<T>()> f) : f(f) {}
+inline Lazy<T>::Lazy(const std::function<::tpy::val_or_ref_t<T>()>& f) : f(f) {}
 
 // def make(self) -> T:
 //     return self.f()  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Lazy<T>::make() const {
+inline ::tpy::val_or_ref_t<T> Lazy<T>::make() {
     return (*this).f();
 }
 
@@ -197,7 +197,7 @@ inline ::tpy::val_or_ref_t<T> Lazy<T>::call_now(const std::function<::tpy::val_o
 //     self.factory = factory
 //     self.data = {}
 template<typename K, typename V>
-inline DefaultMap<K, V>::DefaultMap(std::function<::tpy::storage_t<V>()> factory)
+inline DefaultMap<K, V>::DefaultMap(const std::function<::tpy::storage_t<V>()>& factory)
     : factory(factory),
       data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
 
@@ -216,19 +216,19 @@ inline ::tpy::val_or_ref_t<V> DefaultMap<K, V>::get(::tpy::param_val_or_ref_t<K>
 // def __init__(self, g: Callable[[T], T]) -> None:
 //     self.g = g
 template<typename T>
-inline Map1<T>::Map1(std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)> g) : g(g) {}
+inline Map1<T>::Map1(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& g) : g(g) {}
 
 // def apply(self, x: T) -> T:
 //     return self.g(x)  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Map1<T>::apply(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> Map1<T>::apply(::tpy::param_val_or_ref_t<T> x) {
     return (*this).g(::tpy::param_pass_last<T>(x));
 }
 
 // def __init__(self, f: Callable[[], T]) -> None:
 //     self.f = f
 template<typename T>
-inline Gen<T>::Gen(std::function<::tpy::val_or_ref_t<T>()> f) : f(f) {}
+inline Gen<T>::Gen(const std::function<::tpy::val_or_ref_t<T>()>& f) : f(f) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

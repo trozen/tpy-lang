@@ -173,8 +173,7 @@ of any later wrapper replacement. Parameter/element replacement, tuple returns,
 unpacking, nested/owned elements and wrappers remain uncovered. Existing frontend
 gates still exclude standalone local-tuple captures, reseated captures and
 record-tuple parameter copies into later-reseated locals. An auto copy of a
-readonly (declared or inferred) tuple parameter carries its readonly payload and
-is covered.
+declared-readonly tuple parameter carries its readonly payload and is covered.
 Optional scalar leaves and nullable borrowed plain records
 have explicit absent/present construction, whole-value copies, presence tests
 and typed payload projections. THIR records the selected payload layout and
@@ -545,7 +544,7 @@ members (native ones included) and
 points the user at `Ptr[T]` as the workaround.
 
 A body's analysis facts (the Phase 1 mutation and return-borrow sets,
-frame materials, the inferred receiver const-ness) live on the
+frame materials, the receiver write fact) live on the
 `FunctionInfo` registered from that body, which names it in
 `FunctionInfo.body`: each `@dispatch` variant (a `typing.overload`
 stub's copy of the implementation among them), each clone of an
@@ -568,9 +567,10 @@ peers included. The facts live on the ROOT FunctionInfo: a call site's
 view of it (a substituted generic, a filled-in `cpp_template`, a
 synthetic constructor -- `canonical_fi` set) holds none of its own and
 reads the root's, so a fact a body or Phase 2 settles later reaches
-every view. An edge gate must never read `emits_const` -- a RECEIVER
-fact that also arrives late (the inferred C++ const; acceptance reads
-`declared_readonly`) -- as "the callee mutates nothing"; a
+every view. An edge gate must never read `receiver_unwritten` -- a
+RECEIVER fact that also arrives late (the write fact `infer_method_const`
+sets; acceptance reads `declared_readonly`, and the C++ `const`
+`emits_const` follows the declaration) -- as "the callee mutates nothing"; a
 callee answers "writes no argument" by declaration (`@readonly` /
 `@pure`) only when it has no analyzed facts at all
 (`typesys.declares_no_writes`: a `native` / builtin stub, a protocol
@@ -637,16 +637,17 @@ be live, composed by AND along a chain). Its one reader is
 `storage_climb`'s member arm on a write climb; a borrow or returned
 reference climb ignores it and crosses every member but a handle field.
 
-Const inference reads recorded return-borrow roots through
-`typesys.recorded_return_borrow_sources`. Receiver inference retains its
-inherently-const-view exception. Const-method parameter emission reads the
-finalized `mutated_params` whole, the same input `const_borrow_params` is
-built from: a readonly return marks no write on the root it borrows
-(`SemanticContext.escape_marks`), so there is nothing to subtract, and
-a parameter the body writes stays mutable even when it is also returned. An
-INFERRED-const method whose mutable return borrows a parameter keeps that
-parameter in the mutated set, so the parameter stays mutable and the borrow
-keeps its declared type. A DECLARED borrow (`result=` "borrow" / "element") is a mutable use
+C++ `const` on a parameter or receiver follows the declaration only
+(`typesys.declared_param_consts`, materialized as `const_borrow_params` by
+`codegen_cpp/param_const.py`; `emits_const`); the body never decides it.
+What the body decides is the write fact sema's effect questions read: the
+finalized `mutated_params`, and for a method the receiver fact
+`receiver_unwritten` (`mutation_propagation.infer_method_const`), which keeps
+its inherently-const-view exception for a method whose return lends
+`self`'s storage. A readonly return marks no write on the root it borrows
+(`SemanticContext.escape_marks`), and a parameter the body writes stays
+written even when it is also returned. A method whose mutable return borrows
+a parameter keeps that parameter in the mutated set. A DECLARED borrow (`result=` "borrow" / "element") is a mutable use
 instead: a call whose result is a mutable reference into its operands marks
 every lending operand mutated at the call
 (`CallAnalyzer._mark_borrow_result_operands_written`), as an argument at an

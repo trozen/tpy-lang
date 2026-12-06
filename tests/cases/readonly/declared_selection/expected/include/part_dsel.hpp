@@ -33,7 +33,7 @@ template<::tpyapp::part_dsel::Reader T>
 int32_t score__T(::tpy::param_val_or_ref_t<T> x);
 // @dispatch
 // def score(x: Gauge) -> int32:
-int32_t score__Gauge(const Gauge& x);
+int32_t score__Gauge(Gauge& x);
 // @dispatch
 // def score(x: int32) -> int32:
 int32_t score__int32(int32_t x);
@@ -57,7 +57,7 @@ template<::tpyapp::part_dsel::Reader T>
 int32_t score_dial__T(::tpy::param_val_or_ref_t<T> x);
 // @dispatch
 // def score_dial(x: Dial) -> int32:
-int32_t score_dial__Dial(const ::tpyapp::provider::Dial& x);
+int32_t score_dial__Dial(::tpyapp::provider::Dial& x);
 // @dispatch
 // def score_dial(x: int32) -> int32:
 int32_t score_dial__int32(int32_t x);
@@ -95,11 +95,11 @@ int32_t pick__Fn_Gauge_int32__int32(__F0&& f, int32_t v);
 // @dispatch
 // def choose(x: Tagged, n: float) -> int32:
 template<::tpyapp::part_dsel::Tagged T_x>
-int32_t choose__Tagged__float(const T_x& x, double n);
+int32_t choose__Tagged__float(T_x&& x, double n);
 // @dispatch
 // def choose(x: Reader, n: int32) -> int32:
 template<::tpyapp::part_dsel::Reader T_x>
-int32_t choose__Reader__int32(const T_x& x, int32_t n);
+int32_t choose__Reader__int32(T_x&& x, int32_t n);
 // @dispatch
 // def outer(f: Fn[[int32], int32], v: int32) -> int32:
 template<typename __F0>
@@ -141,7 +141,7 @@ struct Gauge {
     explicit Gauge(int32_t n);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "part_dsel.Gauge";
 };
 
@@ -173,7 +173,7 @@ inline Gauge::Gauge(int32_t n) : n(n) {}
 
 // def read(self) -> int32:
 //     return self.n
-inline int32_t Gauge::read() const {
+inline int32_t Gauge::read() {
     return this->n;
 }
 
@@ -272,14 +272,14 @@ int32_t pick__Fn_Gauge_int32__int32(__F0&& f, int32_t v) {
 // def choose(x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::part_dsel::Tagged T_x>
-int32_t choose__Tagged__float(const T_x& x, double n) {
+int32_t choose__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 // @dispatch
 // def choose(x: Reader, n: int32) -> int32:
 //     return 1
 template<::tpyapp::part_dsel::Reader T_x>
-int32_t choose__Reader__int32(const T_x& x, int32_t n) {
+int32_t choose__Reader__int32(T_x&& x, int32_t n) {
     return 1;
 }
 // @dispatch

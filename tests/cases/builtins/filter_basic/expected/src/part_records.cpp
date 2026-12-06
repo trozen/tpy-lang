@@ -8,7 +8,7 @@ namespace tpyapp::part_records {
 
 // def reads(b: B) -> bool:
 //     return b.v
-bool reads(const B& b) {
+bool reads(B& b) {
     return b.v;
 }
 
@@ -20,17 +20,17 @@ bool apply(const std::function<bool(B&)>& f, B& b) {
 
 // def over_param(xs: list[B]) -> None:
 //     # list() of a filter copies each kept element out (the warnings below)
-//     # The lambda reads its element only: it takes the const list's element.
+//     # The lambda reads its element only: it takes the list's mutable element.
 //     print("filter", len(list(filter(lambda v: v.__bool__(), xs))))  # tpyc: warning(/copies B elements/)
 //     print("map", any(map(lambda v: v.__bool__(), xs)))
 //     print("call", len(list(filter(lambda v: reads(v), xs))))  # tpyc: warning(/copies B elements/)
 //     # A nested lambda reading the outer one's parameter.
 //     print("nested", len(list(filter(lambda v: any(map(lambda w: w.v == v.v, xs)), xs))))  # tpyc: warning(/copies B elements/)
-void over_param(const std::vector<B>& xs) {
-    std::cout << "filter" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](const B& v) -> bool { return v.__bool__(); }, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "map" << " " << ::tpy::print_bool(::tpy::builtin_any(::tpy::builtin_map<bool>([](const B& v) -> bool { return v.__bool__(); }, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "call" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](const B& v) -> bool { return ::tpyapp::part_records::reads(v); }, xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "nested" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([&xs](const B& v) -> bool { return ::tpy::builtin_any(::tpy::builtin_map<bool>([&v](const B& w) -> bool { return (w.v == v.v); }, xs)); }, xs))) << "\n" << ::tpy::check_signals;
+void over_param(std::vector<B>& xs) {
+    std::cout << "filter" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](B& v) -> bool { return v.__bool__(); }, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "map" << " " << ::tpy::print_bool(::tpy::builtin_any(::tpy::builtin_map<bool>([](B& v) -> bool { return v.__bool__(); }, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "call" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](B& v) -> bool { return ::tpyapp::part_records::reads(v); }, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "nested" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([&xs](B& v) -> bool { return ::tpy::builtin_any(::tpy::builtin_map<bool>([&v](B& w) -> bool { return (w.v == v.v); }, xs)); }, xs))) << "\n" << ::tpy::check_signals;
 }
 
 // async def in_async(xs: list[B]) -> int32:
@@ -43,7 +43,7 @@ void over_param(const std::vector<B>& xs) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_DONE;
-        int32_t __tpy_async_ret = ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](const B& v) -> bool { return v.__bool__(); }, xs)));
+        int32_t __tpy_async_ret = ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](B& v) -> bool { return v.__bool__(); }, xs)));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -53,7 +53,7 @@ void over_param(const std::vector<B>& xs) {
 
 
 // async def in_async(xs: list[B]) -> int32:
-__coro_in_async in_async(const std::vector<B>& xs) {
+__coro_in_async in_async(std::vector<B>& xs) {
     return __coro_in_async(xs);
 }
 
@@ -67,7 +67,7 @@ __coro_in_async in_async(const std::vector<B>& xs) {
 void writes_through() {
     std::array<B, 2> xs = {B(false), B(true)};
     std::cout << "bump" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([](B& v) -> bool { return (v.bump() > 0); }, xs))) << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
-    std::cout << "nested bump" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([&xs](B& v) -> bool { return ::tpy::builtin_any(::tpy::builtin_map<bool>([&v](const B& w) -> bool { return (v.bump() > 5); }, xs)); }, xs))) << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
+    std::cout << "nested bump" << " " << ::tpy::__len__(::tpy::construct<std::vector<B>>(::tpy::builtin_filter([&xs](B& v) -> bool { return ::tpy::builtin_any(::tpy::builtin_map<bool>([&v](B& w) -> bool { return (v.bump() > 5); }, xs)); }, xs))) << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -82,11 +82,11 @@ void main() {
     ::tpyapp::part_records::over_param(xs);
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_records::in_async(xs))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_records::writes_through();
-    std::cout << "callable" << " " << ::tpy::print_bool(::tpyapp::part_records::apply([](const B& v) -> bool { return v.v; }, ::tpy::__getitem__(xs, 1))) << " " << ::tpy::print_bool(::tpyapp::part_records::apply([](B& v) -> bool { return (v.bump() > 0); }, ::tpy::__getitem__(xs, 1))) << " " << ::tpy::__getitem__(xs, 1).n << "\n" << ::tpy::check_signals;
+    std::cout << "callable" << " " << ::tpy::print_bool(::tpyapp::part_records::apply([](B& v) -> bool { return v.v; }, ::tpy::__getitem__(xs, 1))) << " " << ::tpy::print_bool(::tpyapp::part_records::apply([](B& v) -> bool { return (v.bump() > 0); }, ::tpy::__getitem__(xs, 1))) << " " << ::tpy::__getitem__(xs, 1).n << "\n" << ::tpy::check_signals;
 }
 
-// # A lambda's parameter over record elements: it binds const when nothing
-// # writes through it, so a const-inferred list parameter feeds it.
+// # A lambda's parameter over record elements of a list parameter not declared
+// # readonly binds the mutable element (`B&`), whether it reads or writes it.
 // import asyncio
 void __tpy_init() {
     static bool initialized = false;

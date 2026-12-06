@@ -19,28 +19,28 @@ struct __gen_gen_found;
 struct __coro_async_holds;
 
 // def reflexive(tags: list[Tag], t: Tag) -> bool:
-bool reflexive(const std::vector<Tag>& tags, const Tag& t);
+bool reflexive(std::vector<Tag>& tags, Tag& t);
 // def holds(pts: list[Pt], p: Pt) -> bool:
-bool holds(const std::vector<Pt>& pts, const Pt& p);
+bool holds(std::vector<Pt>& pts, Pt& p);
 // def lacks(pts: list[Pt], p: Pt) -> bool:
-bool lacks(const std::vector<Pt>& pts, const Pt& p);
+bool lacks(std::vector<Pt>& pts, Pt& p);
 // def equal_not_identical(tags: list[Tag]) -> bool:
-bool equal_not_identical(const std::vector<Tag>& tags);
+bool equal_not_identical(std::vector<Tag>& tags);
 // def in_fstring(bag: Bag, t: Tag) -> str:
-std::string in_fstring(const Bag& bag, const Tag& t);
+std::string in_fstring(Bag& bag, Tag& t);
 // def in_slice(pts: list[Pt], p: Pt) -> bool:
-bool in_slice(const std::vector<Pt>& pts, const Pt& p);
+bool in_slice(std::vector<Pt>& pts, Pt& p);
 // def gen_found(pts: list[Pt], probes: list[Pt]) -> Iterator[bool]:
-__gen_gen_found gen_found(const std::vector<Pt>& pts, const std::vector<Pt>& probes);
+__gen_gen_found gen_found(std::vector<Pt>& pts, std::vector<Pt>& probes);
 // async def async_holds(pts: list[Pt], p: Pt) -> bool:
-__coro_async_holds async_holds(const std::vector<Pt>& pts, const Pt& p);
+__coro_async_holds async_holds(std::vector<Pt>& pts, Pt& p);
 // def via_closure(tags: list[Tag], t: Tag) -> bool:
-bool via_closure(const std::vector<Tag>& tags, const Tag& t);
+bool via_closure(std::vector<Tag>& tags, Tag& t);
 // def has[T: Equatable](xs: list[T], x: readonly[T]) -> bool:
 template<::tpystd::tpy::Equatable T>
-bool has(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> x);
+bool has(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> x);
 // def comp_flags(tags: list[Tag], probes: list[Tag]) -> Own[list[bool]]:
-std::vector<bool> comp_flags(const std::vector<Tag>& tags, const std::vector<Tag>& probes);
+std::vector<bool> comp_flags(std::vector<Tag>& tags, std::vector<Tag>& probes);
 // def main() -> None:
 void main();
 
@@ -99,7 +99,7 @@ struct Bag {
     Bag();
 
     // def has(self, t: Tag) -> bool:
-    bool has(const Tag& t) const;
+    bool has(Tag& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -112,15 +112,15 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 struct __coro_async_holds {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<Pt>& pts;
-    const Pt& p;
+    std::vector<Pt>& pts;
+    Pt& p;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_async_holds(const std::vector<Pt>& pts, const Pt& p)
+    __coro_async_holds(std::vector<Pt>& pts, Pt& p)
         : __state(S_INITIAL),
           __cancel_pending(false),
           pts(pts),
@@ -137,8 +137,8 @@ struct __coro_async_holds {
 // def gen_found(pts: list[Pt], probes: list[Pt]) -> Iterator[bool]:
 struct __gen_gen_found : public ::tpy::next_iter_mixin<__gen_gen_found, bool> {
     ::tpy::frame_state __state;
-    const std::vector<Pt>& pts;
-    const std::vector<Pt>& probes;
+    std::vector<Pt>& pts;
+    std::vector<Pt>& probes;
     using __for_src_0_t = decltype((probes));
     ::tpy::begin_elem_t<__for_src_0_t>* q = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -151,7 +151,7 @@ struct __gen_gen_found : public ::tpy::next_iter_mixin<__gen_gen_found, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen_found(const std::vector<Pt>& pts, const std::vector<Pt>& probes)
+    __gen_gen_found(std::vector<Pt>& pts, std::vector<Pt>& probes)
         : __state(S_INITIAL),
           pts(pts),
           probes(probes) {}
@@ -192,7 +192,7 @@ inline Bag::Bag() : tags(std::vector<Tag>{Tag(1), Tag(2)}) {}
 // # method: the same membership test inside a record method body.
 // def has(self, t: Tag) -> bool:
 //     return t in self.tags  # tpyc: ok
-inline bool Bag::has(const Tag& t) const {
+inline bool Bag::has(Tag& t) {
     return ::tpy::seq_contains(this->tags, t);
 }
 // # generic body: an OPEN-T needle. The same helper renders here, so the
@@ -203,7 +203,7 @@ inline bool Bag::has(const Tag& t) const {
 // def has[T: Equatable](xs: list[T], x: readonly[T]) -> bool:
 //     return x in xs  # tpyc: ok
 template<::tpystd::tpy::Equatable T>
-bool has(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> x) {
+bool has(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> x) {
     return ::tpy::seq_contains(xs, x);
 }
 

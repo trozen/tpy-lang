@@ -38,7 +38,7 @@ int32_t apply(const std::function<int32_t(int32_t)>& f, int32_t v) {
 //         if xs[i] == want:
 //             return i
 //     return -1
-int32_t find(const std::vector<int32_t>& xs, int32_t want) {
+int32_t find(std::vector<int32_t>& xs, int32_t want) {
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
         if ((xs[static_cast<std::size_t>(i)] == want)) {
@@ -56,7 +56,7 @@ int32_t find(const std::vector<int32_t>& xs, int32_t want) {
 //         if x == want:
 //             n += 1
 //     return n
-int32_t count(const std::vector<int32_t>& xs, int32_t want) {
+int32_t count(std::vector<int32_t>& xs, int32_t want) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -74,7 +74,7 @@ int32_t count(const std::vector<int32_t>& xs, int32_t want) {
 // # the list argument makes ::tpy:: associated the same way `std` is.
 // def as_span(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t as_span(const std::vector<int32_t>& xs) {
+int32_t as_span(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 

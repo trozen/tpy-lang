@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     x = 0.5
 //     x = m.run(r, lambda q: q + 0.5)  # tpyc: ok
 //     print(x, r.v)
-void rebind(const M& m) {
+void rebind(M& m) {
     Rec r = Rec(1);
     double x = 0.5;
     x = m.run__Rec__Callable_float_float(r, [](double q) -> double { return ((q) + (0.5)); });
@@ -22,7 +22,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    ::tpyapp::main::rebind(M());
+    ::tpyapp::main::rebind(::tpy::as_mut_lvalue(M()));
 }
 
 } // namespace tpyapp::main

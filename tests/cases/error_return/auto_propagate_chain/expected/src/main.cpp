@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         if items[i] == target:
 //             return i
 //     raise NotFound
-std::expected<int32_t, NotFound> lookup(const std::vector<int32_t>& items, int32_t target) {
+std::expected<int32_t, NotFound> lookup(std::vector<int32_t>& items, int32_t target) {
     int32_t __stop_0 = ::tpy::__len__(items);
     for (int32_t i = 0; i < __stop_0; ++i) {
         if ((items[static_cast<std::size_t>(i)] == target)) {
@@ -25,7 +25,7 @@ std::expected<int32_t, NotFound> lookup(const std::vector<int32_t>& items, int32
 //     ia = lookup(items, a)
 //     ib = lookup(items, b)
 //     return ia + ib
-std::expected<int32_t, NotFound> lookup_twice(const std::vector<int32_t>& items, int32_t a, int32_t b) {
+std::expected<int32_t, NotFound> lookup_twice(std::vector<int32_t>& items, int32_t a, int32_t b) {
     int32_t ia;
     {
         auto __try_tmp_1 = ::tpyapp::main::lookup(items, a);
@@ -48,7 +48,7 @@ std::expected<int32_t, NotFound> lookup_twice(const std::vector<int32_t>& items,
 //         idx = lookup_twice(items, t, t)
 //         total += idx
 //     return total
-std::expected<int32_t, NotFound> lookup_sum(const std::vector<int32_t>& items, const std::vector<int32_t>& targets) {
+std::expected<int32_t, NotFound> lookup_sum(std::vector<int32_t>& items, std::vector<int32_t>& targets) {
     int32_t total = 0;
     auto& __obj_0 = targets;
     auto __beg_0 = __obj_0.begin();
@@ -89,7 +89,7 @@ void main() {
     int32_t v;
     {
         {
-            auto __try_tmp_5 = ::tpyapp::main::lookup_sum(items, {10, 20});
+            auto __try_tmp_5 = ::tpyapp::main::lookup_sum(items, ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}));
             if (!__try_tmp_5.has_value()) goto __except_4;
             v = ::tpy::unwrap_ref_move(*__try_tmp_5);
         }
@@ -106,7 +106,7 @@ void main() {
     int32_t v2;
     {
         {
-            auto __try_tmp_7 = ::tpyapp::main::lookup_sum(items, {10, 99});
+            auto __try_tmp_7 = ::tpyapp::main::lookup_sum(items, ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 99}));
             if (!__try_tmp_7.has_value()) goto __except_6;
             v2 = ::tpy::unwrap_ref_move(*__try_tmp_7);
         }

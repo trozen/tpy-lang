@@ -30,7 +30,7 @@ void as_shadow(bool c) {
     {
         try {
             ::tpyapp::part_scoping::risky(c);
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "as handler" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -54,14 +54,14 @@ void as_twice(bool c) {
     {
         try {
             ::tpyapp::part_scoping::risky(c);
-        } catch (const ::tpy::ValueError& __exc_err) {
+        } catch (::tpy::ValueError& __exc_err) {
             std::cout << "as first" << " " << __exc_err << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::part_scoping::risky((!(c)));
-        } catch (const ::tpy::ValueError& __exc_err_2) {
+        } catch (::tpy::ValueError& __exc_err_2) {
             std::cout << "as second" << " " << __exc_err_2 << "\n" << ::tpy::check_signals;
         }
     }

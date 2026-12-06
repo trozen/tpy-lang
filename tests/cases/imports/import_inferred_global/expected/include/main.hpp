@@ -53,7 +53,7 @@ struct Sizer {
     explicit Sizer(int32_t factor);
 
     // def scaled(self) -> int32:
-    int32_t scaled() const;
+    int32_t scaled();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sizer";
 };
 
@@ -95,7 +95,7 @@ inline Sizer::Sizer(int32_t factor) : factor(factor) {}
 // def scaled(self) -> int32:
 //     # method
 //     return WIDTH * self.factor  # tpyc: ok
-inline int32_t Sizer::scaled() const {
+inline int32_t Sizer::scaled() {
     return (::tpy::mul_check<int32_t>(::tpyapp::consts::WIDTH, this->factor));
 }
 void __tpy_init();

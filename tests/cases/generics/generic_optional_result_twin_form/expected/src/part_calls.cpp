@@ -105,7 +105,7 @@ void main() {
 // def mk() -> Own[H[C]]:
 //     return H[C](C(12))
 H<::tpyapp::fixtures::C> mk() {
-    return H<::tpyapp::fixtures::C>(::tpyapp::fixtures::C(12));
+    return H<::tpyapp::fixtures::C>(::tpy::as_mut_lvalue(::tpyapp::fixtures::C(12)));
 }
 
 // def fresh() -> None:
@@ -156,7 +156,7 @@ void dict_get() {
 //     # a holder whose `get` returns the trait meets a protocol's `T | None`
 //     print("lend proto", accept(H[C](C(1)), C(2)), accept(H[int32](3), 4))  # tpyc: ok
 void protocol_param() {
-    std::cout << "lend proto" << " " << ::tpy::print_bool(::tpyapp::part_calls::accept<::tpyapp::fixtures::C>(H<::tpyapp::fixtures::C>(::tpyapp::fixtures::C(1)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::C(2)))) << " " << ::tpy::print_bool(::tpyapp::part_calls::accept<int32_t>(H<int32_t>(3), 4)) << "\n" << ::tpy::check_signals;
+    std::cout << "lend proto" << " " << ::tpy::print_bool(::tpyapp::part_calls::accept<::tpyapp::fixtures::C>(::tpy::as_mut_lvalue(H<::tpyapp::fixtures::C>(::tpy::as_mut_lvalue(::tpyapp::fixtures::C(1)))), ::tpy::as_mut_lvalue(::tpyapp::fixtures::C(2)))) << " " << ::tpy::print_bool(::tpyapp::part_calls::accept<int32_t>(::tpy::as_mut_lvalue(H<int32_t>(3)), 4)) << "\n" << ::tpy::check_signals;
 }
 
 // def main_lend() -> None:

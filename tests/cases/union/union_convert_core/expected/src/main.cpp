@@ -11,12 +11,12 @@ std::vector<::tpy::Union<Spot, int32_t>>* spots{};
 //     if isinstance(u, Spot):
 //         return u.v
 //     return u
-int32_t spot(::tpy::Union<const Spot*, const int32_t*> u) {
-    if (std::holds_alternative<const Spot*>(u)) {
-        auto& __u = *std::get<const Spot*>(u);
+int32_t spot(::tpy::Union<Spot*, int32_t*> u) {
+    if (std::holds_alternative<Spot*>(u)) {
+        auto& __u = *std::get<Spot*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
@@ -38,8 +38,8 @@ int32_t spot(::tpy::Union<const Spot*, const int32_t*> u) {
 // def field_val(h: Holder) -> int32:
 //     x = h.u
 //     return show(x)
-int32_t field_val(const ::tpyapp::fixtures::Holder& h) {
-    ::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*> x = ::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
+int32_t field_val(::tpyapp::fixtures::Holder& h) {
+    ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> x = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     return ::tpyapp::fixtures::show(x);
 }
 
@@ -48,7 +48,7 @@ int32_t field_val(const ::tpyapp::fixtures::Holder& h) {
 //     return peek(u, n)  # mutable borrow param passed read-only
 int32_t param_ro(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u, ::tpyapp::fixtures::Node& n) {
     ::tpyapp::fixtures::bump(u);
-    return ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u), n);
+    return ::tpyapp::fixtures::peek(u, n);
 }
 
 // def main() -> None:
@@ -87,20 +87,20 @@ int32_t param_ro(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u, ::tpyapp::
 //     part_nomove.main()
 void main() {
     ::tpyapp::fixtures::Node n = ::tpyapp::fixtures::Node(1);
-    ::tpyapp::fixtures::Holder h = ::tpyapp::fixtures::Holder(::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*>{&(n)});
+    ::tpyapp::fixtures::Holder h = ::tpyapp::fixtures::Holder(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(n)});
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> hn = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     if (std::holds_alternative<::tpyapp::fixtures::Node*>(hn)) {
         auto& __hn = *std::get<::tpyapp::fixtures::Node*>(hn);
         ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
         ::tpyapp::fixtures::bump(a);
         std::cout << "field_local" << " " << ::tpyapp::main::field_val(h) << "\n" << ::tpy::check_signals;
-        std::cout << "local_ro" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(a), __hn) << "\n" << ::tpy::check_signals;
+        std::cout << "local_ro" << " " << ::tpyapp::fixtures::peek(a, __hn) << "\n" << ::tpy::check_signals;
         std::cout << "param_ro" << " " << ::tpyapp::main::param_ro(a, __hn) << "\n" << ::tpy::check_signals;
         ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> b = ::tpyapp::main::first(h);
         ::tpyapp::fixtures::bump(b);
         std::cout << "ret_borrow" << " " << ::tpyapp::main::field_val(h) << "\n" << ::tpy::check_signals;
     }
-    std::cout << "ret_owned" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::main::make(4)))) << "\n" << ::tpy::check_signals;
+    std::cout << "ret_owned" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::main::make(4)))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpyapp::fixtures::Node(7);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpyapp::fixtures::bump(r);
@@ -108,9 +108,9 @@ void main() {
     __slot_2.emplace(::tpyapp::fixtures::Node(20));
     r = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(*__slot_2);
     ::tpyapp::fixtures::bump(r);
-    std::cout << "reseat" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(r)) << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::Holder h2 = ::tpyapp::fixtures::Holder(::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(3)))});
-    h2.set(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(r));
+    std::cout << "reseat" << " " << ::tpyapp::fixtures::show(r) << "\n" << ::tpy::check_signals;
+    ::tpyapp::fixtures::Holder h2 = ::tpyapp::fixtures::Holder(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(3)))});
+    h2.set(r);
     std::cout << "field_write" << " " << ::tpyapp::main::field_val(h2) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_scopes::main();
     ::tpyapp::part_elements::main();
@@ -146,7 +146,7 @@ void __tpy_init() {
         std::vector<int32_t> __result;
         if (1 > 0) __result.reserve(static_cast<size_t>(1));
         for (int32_t Spot = 0; Spot < 1; ++Spot) {
-            __result.push_back(::tpyapp::main::spot(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Spot*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__((*spots), 0))));
+            __result.push_back(::tpyapp::main::spot(::tpy::union_convert<::tpy::Union<::tpyapp::main::Spot*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__((*spots), 0))));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;

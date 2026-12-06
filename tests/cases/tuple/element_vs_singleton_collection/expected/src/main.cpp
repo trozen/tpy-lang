@@ -15,7 +15,7 @@ std::tuple<Box*, Box*> make_borrow(Box& b) {
 //     xs.append(b)  # tpyc: warning(/copies Box into owned storage/)
 //     xs[0].n = 21
 //     return b.n
-int32_t singleton_append(const Box& b) {
+int32_t singleton_append(Box& b) {
     std::vector<Box> xs = std::vector<Box>{};
     Box __tmp_1 = b;
     xs.push_back(std::move(__tmp_1));
@@ -40,7 +40,7 @@ int32_t tuple_append(Box& b) {
 //     d[1] = b  # tpyc: warning(/copies Box into container/)
 //     d[1].n = 23
 //     return b.n
-int32_t singleton_dict(const Box& b) {
+int32_t singleton_dict(Box& b) {
     ::tpy::ordered_map<int32_t, Box> d = ::tpy::ordered_map<int32_t, Box>();
     ::tpy::__setitem__(d, 1, b);
     ::tpy::__getitem__(d, 1).n = 23;
@@ -64,8 +64,8 @@ int32_t tuple_dict(Box& b) {
 //     print(singleton_append(Box(2)), tuple_append(Box(2)))
 //     print(singleton_dict(Box(2)), tuple_dict(Box(2)))
 void main() {
-    std::cout << ::tpyapp::main::singleton_append(Box(2)) << " " << ::tpyapp::main::tuple_append(::tpy::as_mut_lvalue(Box(2))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::singleton_dict(Box(2)) << " " << ::tpyapp::main::tuple_dict(::tpy::as_mut_lvalue(Box(2))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::singleton_append(::tpy::as_mut_lvalue(Box(2))) << " " << ::tpyapp::main::tuple_append(::tpy::as_mut_lvalue(Box(2))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::singleton_dict(::tpy::as_mut_lvalue(Box(2))) << " " << ::tpyapp::main::tuple_dict(::tpy::as_mut_lvalue(Box(2))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

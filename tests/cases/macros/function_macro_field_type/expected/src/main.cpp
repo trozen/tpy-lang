@@ -8,7 +8,7 @@ namespace tpyapp::main {
 // def check(gate: Gate) -> bool:
 //     armed = "true"
 //     return armed and gate.flag
-bool check(const Gate& gate) {
+bool check(Gate& gate) {
     bool armed = true;
     return gate.flag;
 }
@@ -17,8 +17,8 @@ bool check(const Gate& gate) {
 //     print(1 if check(Gate(True)) else 0)
 //     print(1 if check(Gate(False)) else 0)
 void main() {
-    std::cout << ((::tpyapp::main::check(Gate(true))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
-    std::cout << ((::tpyapp::main::check(Gate(false))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpyapp::main::check(::tpy::as_mut_lvalue(Gate(true)))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << ((::tpyapp::main::check(::tpy::as_mut_lvalue(Gate(false)))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
 }
 
 // from fieldmod import field_typed_locals

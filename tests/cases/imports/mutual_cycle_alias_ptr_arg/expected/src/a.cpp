@@ -12,7 +12,7 @@ Bag::Bag() : value(5) {}
 
 // def count(self) -> int32:
 //     return 5
-int32_t Bag::count() const {
+int32_t Bag::count() {
     return 5;
 }
 // import b

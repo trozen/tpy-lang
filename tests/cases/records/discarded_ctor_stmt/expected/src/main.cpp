@@ -123,7 +123,7 @@ void free_fn(bool flag) {
     (void)(Cell<int32_t>(k));
     (void)(Point(k));
     std::cout << "call-arg:" << "\n" << ::tpy::check_signals;
-    (void)(Wrap(::tpyapp::main::mk()));
+    (void)(Wrap(::tpy::as_mut_lvalue(::tpyapp::main::mk())));
     std::cout << "nested-block:" << "\n" << ::tpy::check_signals;
     if (flag) {
         (void)(Tick(k));

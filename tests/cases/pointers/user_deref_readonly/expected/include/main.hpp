@@ -51,7 +51,7 @@ struct Ref {
 
     // def __init__(self, target: Point) -> None:
     Ref() = default;
-    explicit Ref(const Point& target);
+    explicit Ref(Point& target);
 
     // @auto_readonly
     // def __deref__(self) -> auto_readonly[Point]:
@@ -95,7 +95,7 @@ inline void Point::set_x(int32_t v) {
 
 // def __init__(self, target: Point) -> None:
 //     self._target = copy(target)
-inline Ref::Ref(const Point& target) : _target(target) {}
+inline Ref::Ref(Point& target) : _target(target) {}
 
 // @auto_readonly
 // def __deref__(self) -> auto_readonly[Point]:

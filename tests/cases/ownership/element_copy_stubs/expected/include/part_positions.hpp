@@ -15,9 +15,9 @@ inline constexpr std::string_view __name__ = "part_positions";
 struct __gen_gen;
 
 // def count(xs: list[B]) -> int32:
-int32_t count(const std::vector<B>& xs);
+int32_t count(std::vector<B>& xs);
 // def gen(xs: list[B]) -> Iterator[Own[list[B]]]:
-__gen_gen gen(const std::vector<B>& xs);
+__gen_gen gen(std::vector<B>& xs);
 // def main() -> None:
 void main();
 
@@ -46,7 +46,7 @@ struct Holder {
     Holder();
 
     // def snapshot(self) -> Own[list[B]]:
-    std::vector<B> snapshot() const;
+    std::vector<B> snapshot();
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Holder";
 };
 
@@ -58,7 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def gen(xs: list[B]) -> Iterator[Own[list[B]]]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::vector<B>> {
     ::tpy::frame_state __state;
-    const std::vector<B>& xs;
+    std::vector<B>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -66,7 +66,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::vector<B>> {
         S_DONE = 2,
     };
 
-    __gen_gen(const std::vector<B>& xs)
+    __gen_gen(std::vector<B>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -90,7 +90,7 @@ inline Holder::Holder() : items(std::vector<B>{B(1), B(2)}) {}
 // def snapshot(self) -> Own[list[B]]:
 //     # method: a field receiver
 //     return self.items.copy()  # tpyc: ok
-inline std::vector<B> Holder::snapshot() const {
+inline std::vector<B> Holder::snapshot() {
     return ::tpy::list_copy(this->items);
 }
 void __tpy_init();

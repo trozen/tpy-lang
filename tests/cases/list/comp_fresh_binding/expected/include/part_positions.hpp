@@ -27,28 +27,28 @@ struct __coro_consumed_coro;
 struct __gen_P_gen;
 
 // def gen_body(v: int32, xs: list[int32]) -> Iterator[int32]:
-__gen_gen_body gen_body(int32_t v, const std::vector<int32_t>& xs);
+__gen_gen_body gen_body(int32_t v, std::vector<int32_t>& xs);
 // async def async_body(v: int32, xs: list[int32]) -> int32:
-__coro_async_body async_body(int32_t v, const std::vector<int32_t>& xs);
+__coro_async_body async_body(int32_t v, std::vector<int32_t>& xs);
 // async def work() -> int32:
 __coro_work work();
 // async def unread(xs: list[int32]) -> int32:
-__coro_unread unread(const std::vector<int32_t>& xs);
+__coro_unread unread(std::vector<int32_t>& xs);
 // async def consumed_coro(xs: list[int32]) -> int32:
-__coro_consumed_coro consumed_coro(const std::vector<int32_t>& xs);
+__coro_consumed_coro consumed_coro(std::vector<int32_t>& xs);
 // def ptr_self_shadow(h: Hold) -> None:
 void ptr_self_shadow(Hold& h);
 // def stepped(v: int | str, ys: list[int32]) -> None:
-void stepped(const ::tpy::Union<::tpy::BigInt, std::string>& v, const std::vector<int32_t>& ys);
+void stepped(const ::tpy::Union<::tpy::BigInt, std::string>& v, std::vector<int32_t>& ys);
 // def with_try(xs: list[int32]) -> None:
-void with_try(const std::vector<int32_t>& xs);
+void with_try(std::vector<int32_t>& xs);
 // def matched(t: P, xs: list[int32]) -> None:
-void matched(const P& t, const std::vector<int32_t>& xs);
+void matched(P& t, std::vector<int32_t>& xs);
 // @error_return(Neg)
 // def er(v: int32, xs: list[int32]) -> int32:
-std::expected<int32_t, Neg> er(int32_t v, const std::vector<int32_t>& xs);
+std::expected<int32_t, Neg> er(int32_t v, std::vector<int32_t>& xs);
 // def lambdas(ps: list[P]) -> None:
-void lambdas(const std::vector<P>& ps);
+void lambdas(std::vector<P>& ps);
 // def free_lam_self(ps: list[P]) -> int32:
 int32_t free_lam_self(std::vector<P>& ps);
 // def call0(f: Fn[[], int32]) -> int32:
@@ -64,7 +64,7 @@ template<typename __F0>
   }
 int32_t call1(__F0&& f, int32_t v);
 // def lam_writes_capture(xs: list[int32], ys: list[int32]) -> None:
-void lam_writes_capture(std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+void lam_writes_capture(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def main() -> None:
 void main();
 
@@ -78,27 +78,27 @@ struct P {
     explicit P(int32_t x);
 
     // def tot(self, ps: list["P"]) -> int32:
-    int32_t tot(const std::vector<P>& ps);
+    int32_t tot(std::vector<P>& ps);
 
-    __gen_P_gen gen(const std::vector<P>& ps);
+    __gen_P_gen gen(std::vector<P>& ps);
 
     // def arr_self(self, arr: Array["P", 2]) -> int32:
-    int32_t arr_self(const std::array<P, 2>& arr);
+    int32_t arr_self(std::array<P, 2>& arr);
 
     // def bump(self) -> int32:
     int32_t bump();
 
     // def bump_all(self, ps: list["P"]) -> int32:
-    int32_t bump_all(std::vector<P>& ps) const;
+    int32_t bump_all(std::vector<P>& ps);
 
     // def pop_all(self, rows: list[list[int32]]) -> int32:
-    int32_t pop_all(std::vector<std::vector<int32_t>>& rows) const;
+    int32_t pop_all(std::vector<std::vector<int32_t>>& rows);
 
     // def lam_self(self, ps: list["P"]) -> int32:
-    int32_t lam_self(const std::vector<P>& ps) const;
+    int32_t lam_self(std::vector<P>& ps);
 
     // def lam_param_self(self, other: "P") -> int32:
-    int32_t lam_param_self(P& other) const;
+    int32_t lam_param_self(P& other);
 
     // def lam_alias_recv(self) -> int32:
     int32_t lam_alias_recv();
@@ -153,10 +153,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Ctx";
 };
 
@@ -177,7 +177,7 @@ struct Hold {
     std::vector<int32_t>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Hold";
 };
 
@@ -203,7 +203,7 @@ struct __coro_async_body {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     int32_t v;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -212,7 +212,7 @@ struct __coro_async_body {
         S_DONE = 2,
     };
 
-    __coro_async_body(int32_t v_, const std::vector<int32_t>& xs)
+    __coro_async_body(int32_t v_, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           v(std::move(v_)),
@@ -252,7 +252,7 @@ struct __coro_work {
 struct __coro_unread {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<__coro_work> c;
 
     enum : int32_t {
@@ -260,7 +260,7 @@ struct __coro_unread {
         S_DONE = 1,
     };
 
-    __coro_unread(const std::vector<int32_t>& xs)
+    __coro_unread(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -277,7 +277,7 @@ struct __coro_unread {
 struct __coro_consumed_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t r;
     int32_t __await_lift_0;
     std::optional<__coro_work> c;
@@ -288,7 +288,7 @@ struct __coro_consumed_coro {
         S_DONE = 2,
     };
 
-    __coro_consumed_coro(const std::vector<int32_t>& xs)
+    __coro_consumed_coro(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -305,7 +305,7 @@ struct __coro_consumed_coro {
 struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
     ::tpy::frame_state __state;
     int32_t v;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -314,7 +314,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_body(int32_t v_, const std::vector<int32_t>& xs)
+    __gen_gen_body(int32_t v_, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           v(std::move(v_)),
           xs(xs) {}
@@ -331,7 +331,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
 struct __gen_P_gen : public ::tpy::next_iter_mixin<__gen_P_gen, int32_t> {
     ::tpy::frame_state __state;
     P& __self;
-    const std::vector<P>& ps;
+    std::vector<P>& ps;
     ::tpy::frame_slot<std::vector<int32_t>> r;
 
     enum : int32_t {
@@ -341,7 +341,7 @@ struct __gen_P_gen : public ::tpy::next_iter_mixin<__gen_P_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_P_gen(P& __self, const std::vector<P>& ps)
+    __gen_P_gen(P& __self, std::vector<P>& ps)
         : __state(S_INITIAL),
           __self(__self),
           ps(ps) {}
@@ -354,7 +354,7 @@ struct __gen_P_gen : public ::tpy::next_iter_mixin<__gen_P_gen, int32_t> {
     }
 };
 
-inline __gen_P_gen P::gen(const std::vector<P>& ps) {
+inline __gen_P_gen P::gen(std::vector<P>& ps) {
     return __gen_P_gen(*this, ps);
 }
 
@@ -368,7 +368,7 @@ inline P::P(int32_t x) : x(x) {}
 //     s = [self.x for self in ps]  # tpyc: ok
 //     self.x += 1
 //     return self.x + s[0] + s[1]
-inline int32_t P::tot(const std::vector<P>& ps) {
+inline int32_t P::tot(std::vector<P>& ps) {
     std::vector<int32_t> s = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ps;
@@ -376,7 +376,7 @@ inline int32_t P::tot(const std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& self = *__beg_0;
+            auto&& self = *__beg_0;
             __result.push_back(self.x);
         }
         std::move(__result);
@@ -390,11 +390,11 @@ inline int32_t P::tot(const std::vector<P>& ps) {
 //     a = [self.x for self in arr]  # tpyc: ok
 //     self.x += 1
 //     return a[0] + a[1] + self.x
-inline int32_t P::arr_self(const std::array<P, 2>& arr) {
+inline int32_t P::arr_self(std::array<P, 2>& arr) {
     std::array<int32_t, 2> a = ({
         auto& __obj_0 = arr;
         ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
-            const auto& self = __obj_0[__i_0];
+            auto&& self = __obj_0[__i_0];
             return self.x;
         });
     });
@@ -415,7 +415,7 @@ inline int32_t P::bump() {
 //     # written, as the renamed twin's.
 //     r = [self.bump() for self in ps]  # tpyc: ok
 //     return r[0] + self.x
-inline int32_t P::bump_all(std::vector<P>& ps) const {
+inline int32_t P::bump_all(std::vector<P>& ps) {
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ps;
@@ -434,7 +434,7 @@ inline int32_t P::bump_all(std::vector<P>& ps) const {
 // def pop_all(self, rows: list[list[int32]]) -> int32:
 //     r = [self.pop() for self in rows]  # tpyc: ok
 //     return r[0] + self.x
-inline int32_t P::pop_all(std::vector<std::vector<int32_t>>& rows) const {
+inline int32_t P::pop_all(std::vector<std::vector<int32_t>>& rows) {
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = rows;
@@ -459,7 +459,7 @@ inline int32_t P::pop_all(std::vector<std::vector<int32_t>>& rows) const {
 //     fs: list[Callable[[], int32]] = [lambda: self.x for self in ps]  # tpyc: warning(/copies the object 'self'/) warning(/bound again on each iteration/)
 //     # The last closure reads the last element under either binding rule.
 //     return fs[-1]() + self.x
-inline int32_t P::lam_self(const std::vector<P>& ps) const {
+inline int32_t P::lam_self(std::vector<P>& ps) {
     std::vector<std::function<int32_t()>> fs = ({
         std::vector<std::function<int32_t()>> __result;
         auto& __obj_0 = ps;
@@ -467,8 +467,8 @@ inline int32_t P::lam_self(const std::vector<P>& ps) const {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& self = *__beg_0;
-            __result.push_back([self]() -> int32_t { return self.x; });
+            auto&& self = *__beg_0;
+            __result.push_back([self]() mutable -> int32_t { return self.x; });
         }
         std::move(__result);
     });
@@ -479,7 +479,7 @@ inline int32_t P::lam_self(const std::vector<P>& ps) const {
 //     # A lambda parameter named `self` is no write through the receiver.
 //     f: Callable[["P"], int32] = lambda self: self.bump()  # tpyc: ok
 //     return f(other) + self.x
-inline int32_t P::lam_param_self(P& other) const {
+inline int32_t P::lam_param_self(P& other) {
     std::function<int32_t(P&)> f = [](P& self) -> int32_t { return self.bump(); };
     return (::tpy::add_check<int32_t>(f(other), this->x));
 }
@@ -560,13 +560,13 @@ inline C::C(std::vector<int32_t>& xs) : xs(({
 
 // def __enter__(self) -> int32:
 //     return 4
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 4;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -581,7 +581,7 @@ inline std::vector<int32_t>& Hold::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Hold::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Hold::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 // def call0(f: Fn[[], int32]) -> int32:
 //     return f()

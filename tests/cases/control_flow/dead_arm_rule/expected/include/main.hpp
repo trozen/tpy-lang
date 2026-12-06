@@ -80,41 +80,41 @@ bool probe(std::string_view tag);
 // def mk(tag: str) -> Own[Dog]:
 Dog mk(std::string_view tag);
 // def if_arm(a: Animal) -> str:
-std::string if_arm(const Animal& a);
+std::string if_arm(Animal& a);
 // def elif_arm(x: Literal["a"]) -> int32:
 int32_t elif_arm(std::string_view x);
 // def ternary(a: Dog) -> str:
-std::string ternary(const Dog& a);
+std::string ternary(Dog& a);
 // def and_or(a: Dog) -> bool:
-bool and_or(const Dog& a);
+bool and_or(Dog& a);
 // def while_arm(a: Dog) -> str:
-std::string while_arm(const Dog& a);
+std::string while_arm(Dog& a);
 // def assert_arm(a: Dog) -> str:  # tpyc: mir(covered)
-std::string assert_arm(const Dog& a);
+std::string assert_arm(Dog& a);
 // def comprehension(xs: list[Dog]) -> int32:
-int32_t comprehension(const std::vector<Dog>& xs);
+int32_t comprehension(std::vector<Dog>& xs);
 // def match_arm(a: Dog | Cat) -> str:
-std::string match_arm(::tpy::Union<const Cat*, const Dog*> a);
+std::string match_arm(::tpy::Union<Cat*, Dog*> a);
 // def match_record(a: Animal) -> str:
-std::string match_record(const Animal& a);
+std::string match_record(Animal& a);
 // def match_optional(d: Dog | None) -> str:
-std::string match_optional(const Dog* d);
+std::string match_optional(Dog* d);
 // def match_literal(x: Literal["a", "b"]) -> str:
 std::string match_literal(std::string_view x);
 // def after_terminating(a: Dog) -> str:
-std::string after_terminating(const Dog& a);
+std::string after_terminating(Dog& a);
 // def bound_in_arm(a: Dog) -> str:
-std::string bound_in_arm(const Dog& a);
+std::string bound_in_arm(Dog& a);
 // def loop_rebind() -> str:
 std::string loop_rebind();
 // def try_finally(a: Dog) -> str:
-std::string try_finally(const Dog& a);
+std::string try_finally(Dog& a);
 // def gen(a: Dog) -> Iterator[int32]:
-__gen_gen gen(const Dog& a);
+__gen_gen gen(Dog& a);
 // async def coro(a: Dog) -> str:
-__coro_coro coro(const Dog& a);
+__coro_coro coro(Dog& a);
 // def mutate_dead(a: Dog, xs: list[int32]) -> int32:
-int32_t mutate_dead(const Dog& a, const std::vector<int32_t>& xs);
+int32_t mutate_dead(Dog& a, std::vector<int32_t>& xs);
 // def impure(tag: str) -> str:
 std::string impure(std::string_view tag);
 // @error_return(Fault)
@@ -123,7 +123,7 @@ std::expected<std::string, Fault> impure_checked(std::string_view tag);
 // async def impure_await(tag: str) -> str:
 __coro_impure_await impure_await(std::string_view tag);
 // def non_member(v: Dog | Cat) -> str:
-std::string non_member(::tpy::Union<const Cat*, const Dog*> v);
+std::string non_member(::tpy::Union<Cat*, Dog*> v);
 // def ternary_types() -> str:
 std::string ternary_types();
 // def literal_truth(x: Literal[True]) -> str:
@@ -141,15 +141,15 @@ std::string local_none();
 // def none_closure() -> str:
 std::string none_closure();
 // def none_loop(xs: list[str]) -> str:
-std::string none_loop(const std::vector<std::string>& xs);
+std::string none_loop(std::vector<std::string>& xs);
 // def never_none(a: Dog) -> str:
-std::string never_none(const Dog& a);
+std::string never_none(Dog& a);
 // def multi(a: Bat) -> str:
-std::string multi(const Bat& a);
+std::string multi(Bat& a);
 // def neg(x: int32) -> int32:
 int32_t neg(int32_t x);
 // def range_loop(xs: list[int32]) -> str:
-std::string range_loop(const std::vector<int32_t>& xs);
+std::string range_loop(std::vector<int32_t>& xs);
 // def range_walrus() -> str:
 std::string range_walrus();
 // def comp_shadow() -> int32:
@@ -165,15 +165,15 @@ std::string second_write(bool k);
 // def ptr_range() -> int32:
 int32_t ptr_range();
 // def user_bool(t: Truth) -> str:
-std::string user_bool(const Truth& t);
+std::string user_bool(Truth& t);
 // def user_eq(x: AnyEq) -> str:
-std::string user_eq(const AnyEq& x);
+std::string user_eq(AnyEq& x);
 // def value_compare(mode: Literal["rb"], m: Literal["r", "w"]) -> str:
 std::string value_compare(std::string_view mode, std::string_view m);
 // def guard_impure(x: bool) -> str:
 std::string guard_impure(bool x);
 // def match_covered(d: Dog | None) -> str:
-std::string match_covered(const Dog* d);
+std::string match_covered(Dog* d);
 // def match_none(x: None) -> str:
 std::string match_none(std::monostate x);
 // def nothing() -> None:
@@ -181,19 +181,19 @@ void nothing();
 // def match_none_call() -> str:
 std::string match_none_call();
 // def keyword_pattern(a: Dog | Cat) -> str:
-std::string keyword_pattern(::tpy::Union<const Cat*, const Dog*> a);
+std::string keyword_pattern(::tpy::Union<Cat*, Dog*> a);
 // def loop_rebind_narrowed() -> str:
 std::string loop_rebind_narrowed();
 // def comp_ternary(xs: list[Dog]) -> str:
-std::string comp_ternary(const std::vector<Dog>& xs);
+std::string comp_ternary(std::vector<Dog>& xs);
 // def closure(a: Dog) -> str:
-std::string closure(const Dog& a);
+std::string closure(Dog& a);
 // def with_body(a: Dog) -> str:
-std::string with_body(const Dog& a);
+std::string with_body(Dog& a);
 // def literal_zero(x: Literal[0]) -> str:
 std::string literal_zero(int32_t x);
 // def not_none(a: Dog) -> str:
-std::string not_none(const Dog& a);
+std::string not_none(Dog& a);
 // def take_list(x: Own[list[int32]]) -> int32:  # tpyc: warning(/never consumed/)
 int32_t take_list(std::vector<int32_t>&& x);
 // def take_dog(d: Own[Dog]) -> str:  # tpyc: warning(/never consumed/)
@@ -216,21 +216,21 @@ void push(T_p&& p);
 // def protocol_arg() -> str:
 std::string protocol_arg();
 // def kept_and(t: Gate, u: Gate) -> str:
-std::string kept_and(const Gate& t, const Gate& u);
+std::string kept_and(Gate& t, Gate& u);
 // def kept_ternary(t: Gate, u: Gate, k: bool) -> str:
-std::string kept_ternary(const Gate& t, const Gate& u, bool k);
+std::string kept_ternary(Gate& t, Gate& u, bool k);
 // def kept_or(t: Gate, u: Gate) -> str:
-std::string kept_or(const Gate& t, const Gate& u);
+std::string kept_or(Gate& t, Gate& u);
 // def kept_while(t: Gate, u: Gate) -> str:
-std::string kept_while(const Gate& t, const Gate& u);
+std::string kept_while(Gate& t, Gate& u);
 // def kept_not(t: Gate, u: Gate) -> str:
-std::string kept_not(const Gate& t, const Gate& u);
+std::string kept_not(Gate& t, Gate& u);
 // def kept_len(p: Pouch) -> str:
-std::string kept_len(const Pouch& p);
+std::string kept_len(Pouch& p);
 // def nested_decided() -> str:
 std::string nested_decided();
 // def kw_sink(**kw: Unpack[Opt]) -> str:
-std::string kw_sink(const Opt& kw);
+std::string kw_sink(Opt& kw);
 // @dispatch
 // def over(xs: list[int32]) -> str:
 std::string over__list_int32(std::vector<int32_t>& xs);
@@ -248,7 +248,7 @@ std::string coverage(std::string_view x);
 // def false_and() -> str:
 std::string false_and();
 // def call_and_none(a: Dog) -> str:
-std::string call_and_none(const Dog& a);
+std::string call_and_none(Dog& a);
 // def nums(tag: str) -> Own[list[int32]]:
 std::vector<int32_t> nums(std::string_view tag);
 // def builtin_truth() -> str:
@@ -290,33 +290,33 @@ std::string match_none_empty(std::monostate x);
 // def own_read_after() -> str:
 std::string own_read_after();
 // def elif_impure(k: bool, a: Dog) -> str:
-std::string elif_impure(bool k, const Dog& a);
+std::string elif_impure(bool k, Dog& a);
 // def false_head_chain(k: int32, a: Dog) -> str:
-std::string false_head_chain(int32_t k, const Dog& a);
+std::string false_head_chain(int32_t k, Dog& a);
 // def count(tag: str) -> int32:
 int32_t count(std::string_view tag);
 // def walrus_live() -> int32:
 int32_t walrus_live();
 // def comp_impure(xs: list[str]) -> int32:
-int32_t comp_impure(const std::vector<std::string>& xs);
+int32_t comp_impure(std::vector<std::string>& xs);
 // def tick(n: int32) -> bool:
 bool tick(int32_t n);
 // def while_impure(n: int32) -> int32:  # tpyc: mir(covered)
 int32_t while_impure(int32_t n);
 // def while_true_return(t: Gate) -> str:
-std::string while_true_return(const Gate& t);
+std::string while_true_return(Gate& t);
 // def while_true_call() -> int32:
 int32_t while_true_call();
 // def while_true_passes() -> int32:
 int32_t while_true_passes();
 // def gen_impure(a: Dog) -> Iterator[int32]:
-__gen_gen_impure gen_impure(const Dog& a);
+__gen_gen_impure gen_impure(Dog& a);
 // async def coro_impure(a: Dog) -> str:
-__coro_coro_impure coro_impure(const Dog& a);
+__coro_coro_impure coro_impure(Dog& a);
 // def while_dead_local(a: Dog) -> str:
-std::string while_dead_local(const Dog& a);
+std::string while_dead_local(Dog& a);
 // def dead_capture_after(a: Dog) -> str:
-std::string dead_capture_after(const Dog& a);
+std::string dead_capture_after(Dog& a);
 // def guard_capture(n: int32) -> str:
 std::string guard_capture(int32_t n);
 // def guard_true(n: int32) -> str:
@@ -330,13 +330,13 @@ std::string dead_nonlocal_decl();
 // def inner_scope_nonlocal() -> str:
 std::string inner_scope_nonlocal();
 // def dead_match_global(a: Dog) -> str:
-std::string dead_match_global(const Dog& a);
+std::string dead_match_global(Dog& a);
 // def match_no_arm(a: Dog) -> str:
-std::string match_no_arm(const Dog& a);
+std::string match_no_arm(Dog& a);
 // def no_arm_checked(o: Tag | None) -> str:
-std::string no_arm_checked(const Tag* o);
+std::string no_arm_checked(Tag* o);
 // def fold_checked(o: Tag | None) -> str:
-std::string fold_checked(const Tag* o);
+std::string fold_checked(Tag* o);
 // def del_after() -> str:
 std::string del_after();
 // def del_rebind() -> str:
@@ -348,7 +348,7 @@ std::string finally_arm();
 // def take_str(s: Own[str]) -> int32:
 int32_t take_str(std::string s);
 // def capture_rebind(a: Animal, s: str) -> str:
-std::string capture_rebind(const Animal& a, std::string_view s);
+std::string capture_rebind(Animal& a, std::string_view s);
 // def ternary_arm_value(k: bool, y: str) -> str:
 std::string ternary_arm_value(bool k, std::string_view y);
 // def none_effect() -> None:
@@ -399,7 +399,7 @@ int32_t walrus_stmt();
 // def none_tail(x: None) -> str:
 std::string none_tail(std::monostate x);
 // def none_field(h: NoneHolder, k: bool) -> str:
-std::string none_field(const NoneHolder& h, bool k);
+std::string none_field(NoneHolder& h, bool k);
 // def guard_dead_chain(x: int) -> str:
 std::string guard_dead_chain(const ::tpy::BigInt& x);
 // def guard_dead_union(x: int | str) -> str:
@@ -533,7 +533,7 @@ struct Ctor {
 
     // def __init__(self, a: Dog) -> None:
     Ctor() = default;
-    explicit Ctor(const Dog& a);
+    explicit Ctor(Dog& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctor";
 };
 
@@ -551,7 +551,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, kind: None, value: None, tb: None) -> None:
-    void __exit__(std::monostate kind, std::monostate value, std::monostate tb) const;
+    void __exit__(std::monostate kind, std::monostate value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -700,7 +700,7 @@ struct Dog : Animal {
     using Animal::Animal;
 
     // def bark(self) -> str:
-    std::string bark() const;
+    std::string bark();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -716,10 +716,10 @@ struct Kennel {
 
     // def __init__(self, d: Dog) -> None:
     Kennel() = default;
-    explicit Kennel(const Dog& d);
+    explicit Kennel(Dog& d);
 
     // def label(self) -> str:
-    std::string label() const;
+    std::string label();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Kennel";
 };
 
@@ -737,10 +737,10 @@ struct Holder {
     Holder();
 
     // def field_none(self) -> str:
-    std::string field_none() const;
+    std::string field_none();
 
     // def field_ternary(self) -> str:
-    std::string field_ternary() const;
+    std::string field_ternary();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -790,7 +790,7 @@ struct __coro_fetch {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Dog& a;
+    Dog& a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -799,7 +799,7 @@ struct __coro_coro {
         S_DONE = 2,
     };
 
-    __coro_coro(const Dog& a)
+    __coro_coro(Dog& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a) {}
@@ -916,7 +916,7 @@ struct __coro_coro_dead_only {
 struct __coro_coro_impure {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Dog& a;
+    Dog& a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -925,7 +925,7 @@ struct __coro_coro_impure {
         S_DONE = 2,
     };
 
-    __coro_coro_impure(const Dog& a)
+    __coro_coro_impure(Dog& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a) {}
@@ -1093,7 +1093,7 @@ struct __coro_none_await_in_if {
 // def gen(a: Dog) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Dog& a;
+    Dog& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1101,7 +1101,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_gen(const Dog& a)
+    __gen_gen(Dog& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -1158,7 +1158,7 @@ struct __gen_gen_dead_only : public ::tpy::next_iter_mixin<__gen_gen_dead_only, 
 // def gen_impure(a: Dog) -> Iterator[int32]:
 struct __gen_gen_impure : public ::tpy::next_iter_mixin<__gen_gen_impure, int32_t> {
     ::tpy::frame_state __state;
-    const Dog& a;
+    Dog& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1166,7 +1166,7 @@ struct __gen_gen_impure : public ::tpy::next_iter_mixin<__gen_gen_impure, int32_
         S_DONE = 2,
     };
 
-    __gen_gen_impure(const Dog& a)
+    __gen_gen_impure(Dog& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -1245,7 +1245,7 @@ inline bool AnyEq::__eq__(int32_t other) const {
 //     if isinstance(a, Cat):
 //         self.v = a.lives  # tpyc: ok
 //     self.v = 1
-inline Ctor::Ctor(const Dog& a) {
+inline Ctor::Ctor(Dog& a) {
     if (false) {
     }
     this->v = 1;
@@ -1259,7 +1259,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, kind: None, value: None, tb: None) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, std::monostate value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, std::monostate value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -1337,7 +1337,7 @@ inline Ray::Ray()
 
 // def bark(self) -> str:
 //     return "woof"
-inline std::string Dog::bark() const {
+inline std::string Dog::bark() {
     return "woof";
 }
 
@@ -1345,14 +1345,14 @@ inline std::string Dog::bark() const {
 //     # A borrowed parameter stored into a field is copied (CPython
 //     # aliases), so the copy is warned.
 //     self.d = d  # tpyc: warning(/copies Dog into field/)
-inline Kennel::Kennel(const Dog& d) : d(d) {}
+inline Kennel::Kennel(Dog& d) : d(d) {}
 
 // # method: decided on a field subject.
 // def label(self) -> str:
 //     if isinstance(self.d, Cat):
 //         return str(self.d.lives)
 //     return self.d.name
-inline std::string Kennel::label() const {
+inline std::string Kennel::label() {
     if (false) {
     }
     return this->d.name;
@@ -1368,7 +1368,7 @@ inline Holder::Holder() : x(Dog("h")) {}
 //     if self.x is None:  # tpyc: ok
 //         return self.x.lives
 //     return "some"
-inline std::string Holder::field_none() const {
+inline std::string Holder::field_none() {
     if (false) {
     }
     return "some";
@@ -1379,7 +1379,7 @@ inline std::string Holder::field_none() const {
 // def field_ternary(self) -> str:
 //     v = 1 if isinstance(self.x, Cat) else "live"  # tpyc: ok
 //     return v
-inline std::string Holder::field_ternary() const {
+inline std::string Holder::field_ternary() {
     std::string_view v = "live";
     return std::string(v);
 }

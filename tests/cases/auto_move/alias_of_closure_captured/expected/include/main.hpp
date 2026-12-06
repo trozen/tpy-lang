@@ -48,7 +48,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -75,7 +75,7 @@ inline Holder::Holder() : n(0) {}
 //     xs = ys  # tpyc: ok
 //     xs.append(9)
 //     return peek()
-inline int32_t Holder::run() const {
+inline int32_t Holder::run() {
     std::vector<int32_t> ys = ::tpyapp::main::mk();
     auto peek = [this, &ys]() -> int32_t {
         return (::tpy::add_check<int32_t>(::tpy::__len__(ys), this->n));

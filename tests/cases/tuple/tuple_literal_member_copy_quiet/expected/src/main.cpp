@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def yield_copy(c: C) -> Iterator[tuple[int32, Own[C]]]:
-__gen_yield_copy yield_copy(const C& c) {
+__gen_yield_copy yield_copy(C& c) {
     return __gen_yield_copy(c);
 }
 
@@ -38,7 +38,7 @@ __gen_yield_values yield_values() {
 // # argument: a fresh Own element and a borrowed plain element.
 // def take(t: tuple[Own[C], C]) -> int32:
 //     return t[0].v + t[1].v
-int32_t take(std::tuple<C, const C*>&& t) {
+int32_t take(std::tuple<C, C*>&& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t).v, std::get<1>(t)->v));
 }
 
@@ -47,7 +47,7 @@ int32_t take(std::tuple<C, const C*>&& t) {
 //     print("arg_quiet", take((C(1), b)))  # tpyc: ok
 void arg_quiet() {
     C b = C(2);
-    std::cout << "arg_quiet" << " " << ::tpyapp::main::take(std::tuple<C, const C*>{C(1), &(b)}) << "\n" << ::tpy::check_signals;
+    std::cout << "arg_quiet" << " " << ::tpyapp::main::take(std::tuple<C, C*>{C(1), &(b)}) << "\n" << ::tpy::check_signals;
 }
 
 // def setitem_quiet(c: C) -> None:
@@ -68,17 +68,17 @@ void setitem_quiet(C& c) {
     C last = C(9);
     ::tpy::__setitem__(d, 2, std::tuple<std::optional<C>, int32_t>{std::move(last), 3});
     c.v = 99;
-    ::tpyapp::main::show("setitem_copy", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
-    ::tpyapp::main::show("setitem_fresh", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 1)));
-    ::tpyapp::main::show("setitem_last_use", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 2)));
+    ::tpyapp::main::show("setitem_copy", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
+    ::tpyapp::main::show("setitem_fresh", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 1)));
+    ::tpyapp::main::show("setitem_last_use", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 2)));
 }
 
 // def show(tag: str, p: tuple[C | None, int32]) -> None:
 //     a, k = p
 //     if a is not None:
 //         print(tag, a.v, k)
-void show(std::string_view tag, const std::tuple<const C*, int32_t>& p) {
-    const C* a = std::get<0>(p);
+void show(std::string_view tag, const std::tuple<C*, int32_t>& p) {
+    C* a = std::get<0>(p);
     int32_t k = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << tag << " " << a->v << " " << k << "\n" << ::tpy::check_signals;
@@ -200,7 +200,7 @@ void main() {
         for (;;) {
             auto __r_9 = __itr_8.__next__();
             if (!__r_9.has_value()) break;
-            const auto& vt = ::tpy::unwrap_ref(*__r_9);
+            auto&& vt = ::tpy::unwrap_ref(*__r_9);
             std::cout << "yield_values" << " " << std::get<1>(std::get<1>(vt)) << "\n" << ::tpy::check_signals;
         }
     }

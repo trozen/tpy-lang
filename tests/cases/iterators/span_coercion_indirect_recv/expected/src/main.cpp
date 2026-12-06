@@ -25,7 +25,7 @@ int32_t total(std::span<const int32_t> sp) {
 //     if b is not None:
 //         return total(b)         # tpyc: ok -- a narrowed pointer name derefs
 //     return -1
-int32_t opt_total(const Buf* b) {
+int32_t opt_total(Buf* b) {
     if ((b != nullptr)) {
         return ::tpyapp::main::total((*b).__span__());
     }
@@ -34,7 +34,7 @@ int32_t opt_total(const Buf* b) {
 
 // def plain_total(b: Buf) -> int32:
 //     return total(b)             # tpyc: ok -- a record name calls directly
-int32_t plain_total(const Buf& b) {
+int32_t plain_total(Buf& b) {
     return ::tpyapp::main::total(b.__span__());
 }
 

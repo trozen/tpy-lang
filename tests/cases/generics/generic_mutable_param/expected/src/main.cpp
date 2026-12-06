@@ -32,7 +32,7 @@ void main() {
     Box<int32_t> box_int = Box<int32_t>(42);
     box_int.set(99);
     std::cout << box_int.get() << "\n" << ::tpy::check_signals;
-    Box<std::vector<int32_t>> box_list = Box<std::vector<int32_t>>({1, 2, 3});
+    Box<std::vector<int32_t>> box_list = Box<std::vector<int32_t>>(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     box_list.set(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5, 6}));
     auto& __obj_0 = box_list.get();
     auto __beg_0 = __obj_0.begin();

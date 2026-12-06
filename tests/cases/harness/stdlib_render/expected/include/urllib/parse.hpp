@@ -45,7 +45,7 @@ std::string unquote(std::string_view s);
 // def unquote_plus(s: str) -> str:
 std::string unquote_plus(std::string_view s);
 // def urlencode(query: dict[str, str]) -> str:
-std::string urlencode(const ::tpy::ordered_map<std::string, std::string>& query);
+std::string urlencode(::tpy::ordered_map<std::string, std::string>& query);
 // def parse_qsl(qs: str, keep_blank_values: bool = False) -> Own[list[tuple[str, str]]]:
 std::vector<std::tuple<std::string, std::string>> parse_qsl(std::string_view qs, bool keep_blank_values = false);
 // def _netloc_hostinfo(netloc: str) -> str:
@@ -85,7 +85,7 @@ std::string urljoin(std::string_view base, std::string_view url);
 // def url_split_path_only(path: str) -> Own[list[str]]:
 std::vector<std::string> url_split_path_only(std::string_view path);
 // def _drop_inner_empties(segments: list[str]) -> Own[list[str]]:
-std::vector<std::string> _drop_inner_empties(const std::vector<std::string>& segments);
+std::vector<std::string> _drop_inner_empties(std::vector<std::string>& segments);
 
 // class SplitResult:
 struct SplitResult {

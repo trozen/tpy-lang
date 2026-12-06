@@ -18,7 +18,7 @@ std::tuple<A, A*> mixed(A& a) {
 
 // def fresh(a: A) -> tuple[Own[A], int32]:
 //     return (A(a.x + 20), 1)
-std::tuple<A, int32_t> fresh(const A& a) {
+std::tuple<A, int32_t> fresh(A& a) {
     return std::tuple<A, int32_t>{A((::tpy::add_check<int32_t>(a.x, 20))), 1};
 }
 
@@ -85,7 +85,7 @@ int32_t select_owned(bool c, A& a) {
 //     e = take_elem(fresh(a))  # tpyc: ok
 //     e.x += 1
 //     return e.x
-int32_t owning_call(const A& a) {
+int32_t owning_call(A& a) {
     A e = ::tpyapp::main::take_elem(::tpyapp::main::fresh(a));
     e.x = ::tpy::add_check<int32_t>(e.x, 1);
     return e.x;
@@ -142,7 +142,7 @@ std::vector<std::tuple<A, A>> keep_both(std::tuple<A, A>&& q) {
 //     ys: list[tuple[A, A]] = []
 //     ys.append(p)  # tpyc: warning(/copies A into owned storage \(tuple element 1\)/)
 //     return ys
-std::vector<std::tuple<A, A>> append_param(std::tuple<A, const A*>&& p) {
+std::vector<std::tuple<A, A>> append_param(std::tuple<A, A*>&& p) {
     std::vector<std::tuple<A, A>> ys = std::vector<std::tuple<A, A>>{};
     ys.push_back(std::tuple<A, A>{std::move(std::get<0>(p)), (*std::get<1>(p))});
     return ys;
@@ -151,7 +151,7 @@ std::vector<std::tuple<A, A>> append_param(std::tuple<A, const A*>&& p) {
 // # free function: likewise forwarded whole to an `Own`-element argument
 // def forward_param(p: tuple[Own[A], A]) -> Own[list[tuple[A, A]]]:
 //     return keep_both(p)  # tpyc: warning(/copies A into owned storage \(tuple element 1\)/)
-std::vector<std::tuple<A, A>> forward_param(std::tuple<A, const A*>&& p) {
+std::vector<std::tuple<A, A>> forward_param(std::tuple<A, A*>&& p) {
     return ::tpyapp::main::keep_both(std::tuple<A, A>{std::move(std::get<0>(p)), (*std::get<1>(p))});
 }
 
@@ -201,12 +201,12 @@ void main() {
     std::get<0>(h.bp).x = ::tpy::add_check<int32_t>(std::get<0>(h.bp).x, 1);
     std::cout << "from_mixed" << " " << std::get<0>(h.bp).x << " " << std::get<1>(h.bp).x << "\n" << ::tpy::check_signals;
     std::cout << "from_mixed_live" << " " << h.from_mixed_live(b) << " " << std::get<0>(h.bp).x << "\n" << ::tpy::check_signals;
-    std::vector<std::tuple<A, A>> zs = ::tpyapp::main::append_param(std::tuple<A, const A*>{A(3), &(b)});
+    std::vector<std::tuple<A, A>> zs = ::tpyapp::main::append_param(std::tuple<A, A*>{A(3), &(b)});
     std::cout << "append_param" << " " << std::get<0>(::tpy::__getitem__(zs, 0)).x << " " << std::get<1>(::tpy::__getitem__(zs, 0)).x << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<A, A>> vs = ::tpyapp::main::append_mixed_local(b);
     std::get<0>(::tpy::__getitem__(vs, 0)).x = ::tpy::add_check<int32_t>(std::get<0>(::tpy::__getitem__(vs, 0)).x, 1);
     std::cout << "append_mixed_local" << " " << std::get<0>(::tpy::__getitem__(vs, 0)).x << " " << std::get<1>(::tpy::__getitem__(vs, 0)).x << "\n" << ::tpy::check_signals;
-    std::vector<std::tuple<A, A>> ws = ::tpyapp::main::forward_param(std::tuple<A, const A*>{A(4), &(b)});
+    std::vector<std::tuple<A, A>> ws = ::tpyapp::main::forward_param(std::tuple<A, A*>{A(4), &(b)});
     std::cout << "forward_param" << " " << std::get<0>(::tpy::__getitem__(ws, 0)).x << " " << std::get<1>(::tpy::__getitem__(ws, 0)).x << "\n" << ::tpy::check_signals;
     A a = A(1);
     std::cout << "alias" << " " << ::tpyapp::main::alias_param(std::tuple<A, int32_t>{A(1), 1}) << "\n" << ::tpy::check_signals;

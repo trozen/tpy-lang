@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //         print("verbose mode")
 //     print(host)
 //     print(port)
-void connect(const Config& kwargs) {
+void connect(Config& kwargs) {
     std::string host = kwargs.host.value_or(std::string("localhost"));
     int32_t port = kwargs.port.value_or(3000);
     if (kwargs.verbose.has_value()) {
@@ -32,7 +32,7 @@ void connect(const Config& kwargs) {
 //     # not in
 //     if "port" not in kwargs:
 //         print("no port")
-void show_config(const Config& kwargs) {
+void show_config(Config& kwargs) {
     std::optional<std::string> h = kwargs.host;
     if ((h.has_value())) {
         std::cout << ::tpy::print_optional_val(h) << "\n" << ::tpy::check_signals;
@@ -50,10 +50,10 @@ void show_config(const Config& kwargs) {
 //     show_config(host="myhost")
 //     show_config()
 void main() {
-    ::tpyapp::main::connect(Config("example.com", 8080, true));
-    ::tpyapp::main::connect(Config(std::nullopt, std::nullopt, std::nullopt));
-    ::tpyapp::main::show_config(Config("myhost", std::nullopt, std::nullopt));
-    ::tpyapp::main::show_config(Config(std::nullopt, std::nullopt, std::nullopt));
+    ::tpyapp::main::connect(::tpy::as_mut_lvalue(Config("example.com", 8080, true)));
+    ::tpyapp::main::connect(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt, std::nullopt)));
+    ::tpyapp::main::show_config(::tpy::as_mut_lvalue(Config("myhost", std::nullopt, std::nullopt)));
+    ::tpyapp::main::show_config(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt, std::nullopt)));
 }
 
 // main()

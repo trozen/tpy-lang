@@ -8,7 +8,7 @@ namespace tpyapp::part_generic {
 //     c = {"a": 1}
 //     print("generic", generic(c, "a", 0), generic(c, "z", 7),
 //           generic(d, "zz", fb).n)
-void generic_use(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
+void generic_use(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
     ::tpy::ordered_map<std::string, int32_t> c = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}});
     std::cout << "generic" << " " << ::tpyapp::part_generic::generic<std::string, int32_t>(c, "a", 0) << " " << ::tpyapp::part_generic::generic<std::string, int32_t>(c, "z", 7) << " " << ::tpyapp::part_generic::generic<std::string, ::tpyapp::fixtures::P>(d, "zz", fb).n << "\n" << ::tpy::check_signals;
 }
@@ -21,7 +21,7 @@ int32_t read_int(int32_t v) {
 
 // def read_p(p: P) -> int32:
 //     return p.n
-int32_t read_p(const ::tpyapp::fixtures::P& p) {
+int32_t read_p(::tpyapp::fixtures::P& p) {
     return p.n;
 }
 

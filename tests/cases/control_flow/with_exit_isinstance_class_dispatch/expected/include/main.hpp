@@ -20,10 +20,10 @@ struct SuppressVE {
     SuppressVE() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SuppressVE";
 };
 
@@ -35,7 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const SuppressVE& obj) {
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt SuppressVE::__enter__() const {
+inline ::tpy::BigInt SuppressVE::__enter__() {
     return ::tpy::BigInt(1);
 }
 void __tpy_init();

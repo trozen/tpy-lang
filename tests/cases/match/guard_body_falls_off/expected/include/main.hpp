@@ -82,7 +82,7 @@ struct K {
     explicit K(int32_t n);
 
     // def method(self, c: bool) -> None:
-    void method(bool c) const;
+    void method(bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -187,7 +187,7 @@ inline K::K(int32_t n) : n(n) {}
 //             print("method: guard")
 //         case _:
 //             print("method: default")
-inline void K::method(bool c) const {
+inline void K::method(bool c) {
     auto& __match_subject_1 = this->n;
     switch (__match_subject_1) {
     case 3: {

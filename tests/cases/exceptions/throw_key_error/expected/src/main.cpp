@@ -20,7 +20,7 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::force_miss("missing") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::KeyError& __exc_e) {
+        } catch (::tpy::KeyError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

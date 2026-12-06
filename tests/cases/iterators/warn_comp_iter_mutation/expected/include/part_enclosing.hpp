@@ -13,7 +13,7 @@ using ::tpyapp::fixtures::grow_rows;
 inline constexpr std::string_view __name__ = "part_enclosing";
 
 // def in_for_body(xs: list[int32], zs: list[int32], big: bool) -> int32:  # tpyc: mir(conflict /replacement/)
-int32_t in_for_body(std::vector<int32_t>& xs, const std::vector<int32_t>& zs, bool big);
+int32_t in_for_body(std::vector<int32_t>& xs, std::vector<int32_t>& zs, bool big);
 // def enclosing_element_loan(xss: list[list[int32]], big: bool) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t enclosing_element_loan(std::vector<std::vector<int32_t>>& xss, bool big);
 // def enclosing_sibling(xss: list[list[int32]], big: bool) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)

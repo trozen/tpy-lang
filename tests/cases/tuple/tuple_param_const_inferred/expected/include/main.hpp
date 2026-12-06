@@ -12,7 +12,7 @@ struct T;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(p: tuple[T, T]) -> None:  # tpyc: ok
-void show(const std::tuple<const T*, const T*>& p);
+void show(const std::tuple<T*, T*>& p);
 // def bump(p: tuple[T, T]) -> None:  # tpyc: ok
 void bump(const std::tuple<T*, T*>& p);
 // def main() -> None:

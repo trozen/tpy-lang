@@ -13,45 +13,45 @@ extern int32_t G;
 inline constexpr std::string_view __name__ = "part_facts";
 
 // def ranged(xs: list[int32], idx: list[int32]) -> None:
-void ranged(const std::vector<int32_t>& xs, const std::vector<int32_t>& idx);
+void ranged(std::vector<int32_t>& xs, std::vector<int32_t>& idx);
 // def len_bounded(xs: list[int32], rows: list[list[int32]]) -> None:
-void len_bounded(const std::vector<int32_t>& xs, const std::vector<std::vector<int32_t>>& rows);
+void len_bounded(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& rows);
 // def none_elem(v: Optional[int], opts: list[Optional[int]]) -> None:
-void none_elem(std::optional<::tpy::BigInt> v, const std::vector<std::optional<::tpy::BigInt>>& opts);
+void none_elem(std::optional<::tpy::BigInt> v, std::vector<std::optional<::tpy::BigInt>>& opts);
 // def div(d: int32, ds: list[int32]) -> None:
-void div(int32_t d, const std::vector<int32_t>& ds);
+void div(int32_t d, std::vector<int32_t>& ds);
 // def field_fact(ns: list[N]) -> None:
-void field_fact(const std::vector<N>& ns);
+void field_fact(std::vector<N>& ns);
 // def use(f: Callable[[N], bool], p: N) -> bool:
 bool use(const std::function<bool(N&)>& f, N& p);
 // def lambda_in_comp(rows: list[list[N]]) -> None:
 void lambda_in_comp(std::vector<std::vector<N>>& rows);
 // def lam_param_mut(x: list[int32], rows: list[list[int32]]) -> int32:
-int32_t lam_param_mut(const std::vector<int32_t>& x, std::vector<std::vector<int32_t>>& rows);
+int32_t lam_param_mut(std::vector<int32_t>& x, std::vector<std::vector<int32_t>>& rows);
 // def nested_kill(rows: list[list[N]], ks: list[list[int32]]) -> None:
-void nested_kill(const std::vector<std::vector<N>>& rows, const std::vector<std::vector<int32_t>>& ks);
+void nested_kill(std::vector<std::vector<N>>& rows, std::vector<std::vector<int32_t>>& ks);
 // def tick() -> bool:
 bool tick();
 // def closure_path(ns: list[N]) -> None:
-void closure_path(const std::vector<N>& ns);
+void closure_path(std::vector<N>& ns);
 // def set_dict_facts(v: Optional[int32], xs: list[int32],
 //                    idx: list[int32]) -> None:
-void set_dict_facts(std::optional<int32_t> v, const std::vector<int32_t>& xs, const std::vector<int32_t>& idx);
+void set_dict_facts(std::optional<int32_t> v, std::vector<int32_t>& xs, std::vector<int32_t>& idx);
 // def array_facts(xs: list[int32], idx: Array[int32, 2],
 //                 pairs: Array[tuple[int32, int32], 2]) -> None:
-void array_facts(const std::vector<int32_t>& xs, const std::array<int32_t, 2>& idx, const std::array<std::tuple<int32_t, int32_t>, 2>& pairs);
+void array_facts(std::vector<int32_t>& xs, std::array<int32_t, 2>& idx, std::array<std::tuple<int32_t, int32_t>, 2>& pairs);
 // def real_kill(xs: list[int]) -> None:
-void real_kill(const std::vector<::tpy::BigInt>& xs);
+void real_kill(std::vector<::tpy::BigInt>& xs);
 // def walrus(xs: list[int32]) -> None:
-void walrus(const std::vector<int32_t>& xs);
+void walrus(std::vector<int32_t>& xs);
 // def lambda_param(xs: list[int32]) -> None:
-void lambda_param(const std::vector<int32_t>& xs);
+void lambda_param(std::vector<int32_t>& xs);
 // def two_clauses(ps: list[N], qs: list[list[N]]) -> None:
-void two_clauses(const std::vector<N>& ps, const std::vector<std::vector<N>>& qs);
+void two_clauses(std::vector<N>& ps, std::vector<std::vector<N>>& qs);
 // def global_hidden(xs: list[int32]) -> None:
-void global_hidden(const std::vector<int32_t>& xs);
+void global_hidden(std::vector<int32_t>& xs);
 // def nonlocal_hidden(xs: list[int32]) -> None:
-void nonlocal_hidden(const std::vector<int32_t>& xs);
+void nonlocal_hidden(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -65,7 +65,7 @@ struct N {
     explicit N(std::optional<std::string_view> v);
 
     // def ready(self) -> bool:
-    bool ready() const;
+    bool ready();
 
     // def clear_v(self) -> bool:
     bool clear_v();
@@ -84,7 +84,7 @@ inline N::N(std::optional<std::string_view> v) : v(v ? std::make_optional(std::s
 
 // def ready(self) -> bool:
 //     return True
-inline bool N::ready() const {
+inline bool N::ready() {
     return true;
 }
 

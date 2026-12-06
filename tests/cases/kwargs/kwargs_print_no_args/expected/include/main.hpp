@@ -39,7 +39,7 @@ struct Emitter {
     explicit Emitter(std::string_view tag);
 
     // def emit(self) -> None:
-    void emit() const;
+    void emit();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Emitter";
 };
 
@@ -102,7 +102,7 @@ inline Emitter::Emitter(std::string_view tag) : tag(tag) {}
 //     print(end="")  # tpyc: ok
 //     print(self.tag, end="")
 //     print(end="|\n")  # tpyc: ok
-inline void Emitter::emit() const {
+inline void Emitter::emit() {
     std::cout << ::tpy::check_signals;
     std::cout << this->tag << ::tpy::check_signals;
     std::cout << "|\n" << ::tpy::check_signals;

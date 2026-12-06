@@ -82,40 +82,40 @@ inline constexpr std::string_view __name__ = "part_protocols";
 
 // def sized_truthy(x: Sized) -> bool:
 template<::tpystd::typing::Sized T_x>
-bool sized_truthy(const T_x& x);
+bool sized_truthy(T_x&& x);
 // def eq_truthy(x: Equatable) -> bool:
 template<::tpystd::tpy::Equatable T_x>
-bool eq_truthy(const T_x& x);
+bool eq_truthy(T_x&& x);
 // def needs[T: Truthy](x: T) -> bool:
 template<::tpystd::tpy::Truthy T>
 bool needs(::tpy::param_val_or_ref_t<T> x);
 // def user_param(x: UserTruthy) -> bool:
 template<::tpyapp::part_protocols::UserTruthy T_x>
-bool user_param(const T_x& x);
+bool user_param(T_x&& x);
 // def user_bound[T: UserTruthy](x: T) -> bool:
 template<::tpyapp::part_protocols::UserTruthy T>
 bool user_bound(::tpy::param_val_or_ref_t<T> x);
 // def lit(x: Lit) -> bool:
-bool lit(const Lit& x);
+bool lit(Lit& x);
 // def ro_not(xs: readonly[list[int32]], d: readonly[dict[str, int32]], f: readonly[Flag]) -> str:
 std::string ro_not(const std::vector<int32_t>& xs, const ::tpy::ordered_map<std::string, int32_t>& d, const ::tpyapp::fixtures::Flag& f);
 // def not_admits(x: Sized, t: tuple[int32, int32], o: readonly[Flag | None]) -> str:
 template<::tpystd::typing::Sized T_x>
-std::string not_admits(const T_x& x, const std::tuple<int32_t, int32_t>& t, const ::tpyapp::fixtures::Flag* o);
+std::string not_admits(T_x&& x, const std::tuple<int32_t, int32_t>& t, const ::tpyapp::fixtures::Flag* o);
 // def trees(ts: list[Tree]) -> str:
-std::string trees(const std::vector<Tree>& ts);
+std::string trees(std::vector<Tree>& ts);
 // def sized_test(x: Sized) -> tuple[bool, int32]:
 template<::tpystd::typing::Sized T_x>
-std::tuple<bool, int32_t> sized_test(const T_x& x);
+std::tuple<bool, int32_t> sized_test(T_x&& x);
 // def sized_concat(x: str, y: str) -> tuple[bool, int32]:
 std::tuple<bool, int32_t> sized_concat(std::string_view x, std::string_view y);
 // def proto_union(x: RoBool | RoLen) -> int32:
 template<typename T_x>
   requires (::tpyapp::part_protocols::RoBool<T_x> || ::tpyapp::part_protocols::RoLen<T_x>)
-int32_t proto_union(const T_x& x);
+int32_t proto_union(T_x&& x);
 // def sendable(x: Send) -> int32:
 template<typename T_x>
-int32_t sendable(const T_x& x);
+int32_t sendable(T_x&& x);
 // def truthy_types() -> None:
 void truthy_types();
 // def protocols() -> None:
@@ -293,7 +293,7 @@ inline size_t Empty::size() const {
 //         return True
 //     return False
 template<::tpystd::typing::Sized T_x>
-bool sized_truthy(const T_x& x) {
+bool sized_truthy(T_x&& x) {
     if constexpr (::tpystd::tpy::Truthy<std::remove_cvref_t<T_x>>) {
         return true;
     }
@@ -304,7 +304,7 @@ bool sized_truthy(const T_x& x) {
 //         return True
 //     return False
 template<::tpystd::tpy::Equatable T_x>
-bool eq_truthy(const T_x& x) {
+bool eq_truthy(T_x&& x) {
     if constexpr (::tpystd::tpy::Truthy<std::remove_cvref_t<T_x>>) {
         return true;
     }
@@ -319,7 +319,7 @@ bool needs(::tpy::param_val_or_ref_t<T> x) {
 // def user_param(x: UserTruthy) -> bool:
 //     return x.__bool__()
 template<::tpyapp::part_protocols::UserTruthy T_x>
-bool user_param(const T_x& x) {
+bool user_param(T_x&& x) {
     return ::tpy::__bool__(x);
 }
 // def user_bound[T: UserTruthy](x: T) -> bool:
@@ -333,7 +333,7 @@ bool user_bound(::tpy::param_val_or_ref_t<T> x) {
 //     # value (its conformer's test), a tuple, a readonly Optional
 //     return f"{not x} {not t} {not o}"  # tpyc: ok
 template<::tpystd::typing::Sized T_x>
-std::string not_admits(const T_x& x, const std::tuple<int32_t, int32_t>& t, const ::tpyapp::fixtures::Flag* o) {
+std::string not_admits(T_x&& x, const std::tuple<int32_t, int32_t>& t, const ::tpyapp::fixtures::Flag* o) {
     return std::format("{} {} {}", ::tpy::bool_to_str((!(::tpy::truthy(x)))), ::tpy::bool_to_str((!(::tpy::truthy(t)))), ::tpy::bool_to_str((!(((o != nullptr) && o->__bool__())))));
 }
 // def sized_test(x: Sized) -> tuple[bool, int32]:
@@ -341,7 +341,7 @@ std::string not_admits(const T_x& x, const std::tuple<int32_t, int32_t>& t, cons
 //     r = 1 if x else 0  # tpyc: ok
 //     return bool(x), r  # tpyc: ok
 template<::tpystd::typing::Sized T_x>
-std::tuple<bool, int32_t> sized_test(const T_x& x) {
+std::tuple<bool, int32_t> sized_test(T_x&& x) {
     int32_t r = ((::tpy::truthy(x)) ? (1) : (0));
     return std::tuple<bool, int32_t>{::tpy::truthy(x), r};
 }
@@ -352,7 +352,7 @@ std::tuple<bool, int32_t> sized_test(const T_x& x) {
 //     return 0
 template<typename T_x>
   requires (::tpyapp::part_protocols::RoBool<T_x> || ::tpyapp::part_protocols::RoLen<T_x>)
-int32_t proto_union(const T_x& x) {
+int32_t proto_union(T_x&& x) {
     if (::tpy::truthy(x)) {
         return 1;
     }
@@ -362,7 +362,7 @@ int32_t proto_union(const T_x& x) {
 //     # a Send bound is checked by sema; it constrains no C++ template
 //     return 1
 template<typename T_x>
-int32_t sendable(const T_x& x) {
+int32_t sendable(T_x&& x) {
     return 1;
 }
 

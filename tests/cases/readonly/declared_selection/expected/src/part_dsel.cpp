@@ -7,7 +7,7 @@ namespace tpyapp::part_dsel {
 // @dispatch
 // def score(x: Gauge) -> int32:
 //     return 10
-int32_t score__Gauge(const Gauge& x) {
+int32_t score__Gauge(Gauge& x) {
     return 10;
 }
 
@@ -21,7 +21,7 @@ int32_t score__int32(int32_t x) {
 // @dispatch
 // def score_dial(x: Dial) -> int32:
 //     return 10
-int32_t score_dial__Dial(const ::tpyapp::provider::Dial& x) {
+int32_t score_dial__Dial(::tpyapp::provider::Dial& x) {
     return 10;
 }
 

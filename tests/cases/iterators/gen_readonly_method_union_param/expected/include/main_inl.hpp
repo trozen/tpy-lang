@@ -19,12 +19,12 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_Zoo_codes::__nex
         return __self.tag;
     }
     case S_RESUME_0: {  // after: yield self.tag
-        if (std::holds_alternative<const Dog*>(a)) {
-            auto& __a = *std::get<const Dog*>(a);
+        if (std::holds_alternative<Dog*>(a)) {
+            auto& __a = *std::get<Dog*>(a);
             __state = S_RESUME_1;
             return ::tpy::BigInt(1);
         } else {
-            auto& __a = *std::get<const Cat*>(a);
+            auto& __a = *std::get<Cat*>(a);
             __state = S_RESUME_2;
             return ::tpy::BigInt(2);
         }

@@ -112,7 +112,7 @@ template <typename T>
 __coro_ro_async<T> ro_async(::tpy::param_val_or_cref_t<T> x);
 // def take_none[T](x: T, o: T | None) -> bool:
 template<typename T>
-bool take_none(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o);
+bool take_none(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
 // def relay[T](x: T) -> bool:
 template<typename T>
 bool relay(::tpy::param_val_or_ref_t<T> x);
@@ -141,7 +141,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_frame.Ctx";
 };
 
@@ -157,10 +157,10 @@ struct Maker {
     Maker() = default;
 
     // def empty(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> empty() const;
+    ::tpy::opt_val_or_ptr_t<T> empty();
 
     // def take(self, o: T | None) -> bool:
-    bool take(::tpy::opt_val_or_cptr_t<T> o) const;
+    bool take(::tpy::opt_val_or_ptr_t<T> o);
     static constexpr std::string_view __tpy_class_name__ = "part_frame.Maker";
 };
 
@@ -999,21 +999,21 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     print("with exit")
-inline void Ctx::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Ctx::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     std::cout << "with exit" << "\n" << ::tpy::check_signals;
 }
 
 // def empty(self) -> T | None:
 //     return None  # a zero-argument result at an explicit T
 template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Maker<T>::empty() const {
+inline ::tpy::opt_val_or_ptr_t<T> Maker<T>::empty() {
     return ::tpy::opt_val_or_ptr_t<T>{};
 }
 
 // def take(self, o: T | None) -> bool:
 //     return o is None
 template<typename T>
-inline bool Maker<T>::take(::tpy::opt_val_or_cptr_t<T> o) const {
+inline bool Maker<T>::take(::tpy::opt_val_or_ptr_t<T> o) {
     return (!::tpy::opt_has_value(o));
 }
 
@@ -1151,14 +1151,14 @@ bool ro_branch(const std::vector<::tpy::storage_t<T>>& xs, bool keep) {
 // def take_none[T](x: T, o: T | None) -> bool:
 //     return o is None
 template<typename T>
-bool take_none(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o) {
+bool take_none(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
     return (!::tpy::opt_has_value(o));
 }
 // def relay[T](x: T) -> bool:
 //     return take_none(x, None)  # None at a trait parameter, T from x  # tpyc: ok
 template<typename T>
 bool relay(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_frame::take_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>{});
+    return ::tpyapp::part_frame::take_none<::tpy::unowned_t<T>>(x, ::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>{});
 }
 // def ro_default[T](tag: T, x: readonly[T | None] = None) -> bool:
 //     return x is None

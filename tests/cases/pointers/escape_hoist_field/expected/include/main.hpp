@@ -38,7 +38,7 @@ struct Outer {
 
     // def __init__(self, inner: Inner):
     Outer() = default;
-    explicit Outer(const Inner& inner);
+    explicit Outer(Inner& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -54,6 +54,6 @@ inline Inner::Inner(int32_t value) : value(value) {}
 
 // def __init__(self, inner: Inner):
 //     self.inner = inner  # tpyc: warning(/copies Inner into field/)
-inline Outer::Outer(const Inner& inner) : inner(inner) {}
+inline Outer::Outer(Inner& inner) : inner(inner) {}
 void __tpy_init();
 } // namespace tpyapp::main

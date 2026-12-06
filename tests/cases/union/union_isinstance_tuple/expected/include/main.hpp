@@ -14,17 +14,17 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def basic(v: A | B | C) -> str:
-std::string basic(::tpy::Union<const A*, const B*, const C*> v);
+std::string basic(::tpy::Union<A*, B*, C*> v);
 // def negate(v: A | B | C) -> int:
-::tpy::BigInt negate(::tpy::Union<const A*, const B*, const C*> v);
+::tpy::BigInt negate(::tpy::Union<A*, B*, C*> v);
 // def and_rhs(v: A | B | C, flag: bool) -> str:
-std::string and_rhs(::tpy::Union<const A*, const B*, const C*> v, bool flag);
+std::string and_rhs(::tpy::Union<A*, B*, C*> v, bool flag);
 // def or_lhs(v: A | B | C, flag: bool) -> str:
-std::string or_lhs(::tpy::Union<const A*, const B*, const C*> v, bool flag);
+std::string or_lhs(::tpy::Union<A*, B*, C*> v, bool flag);
 // def single_member_tuple(v: A | B | C) -> str:
-std::string single_member_tuple(::tpy::Union<const A*, const B*, const C*> v);
+std::string single_member_tuple(::tpy::Union<A*, B*, C*> v);
 // def match_guard(v: A | B | C) -> str:
-std::string match_guard(::tpy::Union<const A*, const B*, const C*> v);
+std::string match_guard(::tpy::Union<A*, B*, C*> v);
 // def main() -> None:
 void main();
 

@@ -47,9 +47,9 @@ int32_t generic(DefaultDict<std::string, std::vector<int32_t>>& g, std::string_v
 // def generic_alias(g: DefaultDict[str, list[int32]]) -> None:
 void generic_alias(DefaultDict<std::string, std::vector<int32_t>>& g);
 // def comprehension(r: PtRows, idx: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> comprehension(PtRows& r, const std::vector<int32_t>& idx);
+std::vector<int32_t> comprehension(PtRows& r, std::vector<int32_t>& idx);
 // def walk(c: Counts, keys: list[str]) -> Iterator[int32]:
-__gen_walk walk(Counts& c, const std::vector<std::string>& keys);
+__gen_walk walk(Counts& c, std::vector<std::string>& keys);
 // def closure(c: Counts, k: str) -> int32:
 int32_t closure(Counts& c, std::string_view k);
 // def loop_receiver(cs: list[Counts], k: str) -> int32:
@@ -78,7 +78,7 @@ int32_t match_arm(Counts& c, std::string_view k);
 // def guarded(c: Counts, k: str) -> int32:
 int32_t guarded(Counts& c, std::string_view k);
 // def plain_reader(p: Plain) -> int32:
-int32_t plain_reader(const Plain& p);
+int32_t plain_reader(Plain& p);
 // def main() -> None:
 void main();
 
@@ -120,7 +120,7 @@ struct DefaultDict {
 
     // def __init__(self, factory: Callable[[], Own[V]]) -> None:
     DefaultDict() = default;
-    explicit DefaultDict(std::function<::tpy::storage_t<V>()> factory);
+    explicit DefaultDict(const std::function<::tpy::storage_t<V>()>& factory);
 
     // @readonly(False)
     // def __getitem__(self, key: K) -> V:
@@ -363,7 +363,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 
 // class KeyGen[U](KeyBase[U]):
 template<typename U>
-struct KeyGen : KeyBase<::tpy::class_arg_t<U>> {
+struct KeyGen : KeyBase<U> {
 
     // def __init__(self) -> None:
     KeyGen();
@@ -421,7 +421,7 @@ struct __coro_async_read {
 struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
     ::tpy::frame_state __state;
     Counts& c;
-    const std::vector<std::string>& keys;
+    std::vector<std::string>& keys;
     std::string k;
     using __for_src_0_t = decltype((keys));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -434,7 +434,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk(Counts& c, const std::vector<std::string>& keys)
+    __gen_walk(Counts& c, std::vector<std::string>& keys)
         : __state(S_INITIAL),
           c(c),
           keys(keys) {}
@@ -691,7 +691,7 @@ inline KeyMono::KeyMono() : KeyBase<int64_t>() {}
 //     self.factory = factory
 //     self.data = {}
 template<::tpystd::tpy::Hashable K, typename V>
-inline DefaultDict<K, V>::DefaultDict(std::function<::tpy::storage_t<V>()> factory)
+inline DefaultDict<K, V>::DefaultDict(const std::function<::tpy::storage_t<V>()>& factory)
     : factory(factory),
       data(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>()) {}
 
@@ -762,7 +762,7 @@ inline int32_t KeyBase<T>::operator[](int32_t i) {
 // def __init__(self) -> None:
 //     super().__init__()
 template<typename U>
-inline KeyGen<U>::KeyGen() : KeyBase<::tpy::class_arg_t<U>>() {}
+inline KeyGen<U>::KeyGen() : KeyBase<U>() {}
 
 // def protocol_param(p: Lookup, i: int32) -> int32:
 //     # Protocol param whose `__getitem__` is declared mutating.

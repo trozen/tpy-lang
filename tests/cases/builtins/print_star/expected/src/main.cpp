@@ -125,7 +125,7 @@ void loop_body() {
 
 
 // def gen_body(xs: list[int]) -> Iterator[int]:
-__gen_gen_body gen_body(const std::vector<::tpy::BigInt>& xs) {
+__gen_gen_body gen_body(std::vector<::tpy::BigInt>& xs) {
     return __gen_gen_body(xs);
 }
 
@@ -137,10 +137,10 @@ __gen_gen_body gen_body(const std::vector<::tpy::BigInt>& xs) {
 //     print("gen.yield", lengths)
 void main() {
     ::tpyapp::main::free_function();
-    std::array<const ::tpy::BigInt, 2> __tmp_1{::tpy::BigInt(7), ::tpy::BigInt(8)};
-    Shelf().show(::tpy::varargs<const ::tpy::BigInt>(__tmp_1));
+    std::array<::tpy::BigInt, 2> __tmp_1{::tpy::BigInt(7), ::tpy::BigInt(8)};
+    Shelf().show(::tpy::varargs<::tpy::BigInt>(__tmp_1));
     ::tpyapp::main::loop_body();
-    std::vector<::tpy::BigInt> __tmp_2 = {5, 6};
+    std::vector<::tpy::BigInt> __tmp_2 = std::vector<::tpy::BigInt>{5, 6};
     std::vector<::tpy::BigInt> lengths = ::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_body(__tmp_2));
     std::cout << "gen.yield" << " " << ::tpy::ListPrinter(lengths) << "\n" << ::tpy::check_signals;
 }

@@ -65,7 +65,7 @@ Dog mk(std::string_view tag) {
 //     if isinstance(a, Dog):  # tpyc: warning(/descendant type 'Dog' on 'Animal' folds to False/)
 //         return a.bark()  # tpyc: ok
 //     return "other"
-std::string if_arm(const Animal& a) {
+std::string if_arm(Animal& a) {
     if (false) {
     }
     return "other";
@@ -89,7 +89,7 @@ int32_t elif_arm(std::string_view x) {
 // def ternary(a: Dog) -> str:
 //     w = "hello" if isinstance(a, Dog) else 42
 //     return w
-std::string ternary(const Dog& a) {
+std::string ternary(Dog& a) {
     std::string_view w = "hello";
     return std::string(w);
 }
@@ -97,7 +97,7 @@ std::string ternary(const Dog& a) {
 // # and / or: the right operand is dead.
 // def and_or(a: Dog) -> bool:
 //     return isinstance(a, Cat) and a.lives > 3  # tpyc: ok
-bool and_or(const Dog& a) {
+bool and_or(Dog& a) {
     return false;
 }
 
@@ -109,7 +109,7 @@ bool and_or(const Dog& a) {
 //     else:
 //         out += "-else"
 //     return out
-std::string while_arm(const Dog& a) {
+std::string while_arm(Dog& a) {
     std::string out = "w";
     while (false) {
     }
@@ -124,14 +124,14 @@ std::string while_arm(const Dog& a) {
 // def assert_arm(a: Dog) -> str:  # tpyc: mir(covered)
 //     assert isinstance(a, Dog), a.lives
 //     return "asserted"
-std::string assert_arm(const Dog& a) {
+std::string assert_arm(Dog& a) {
     return "asserted";
 }
 
 // # comprehension if: the filter is decided True and goes.
 // def comprehension(xs: list[Dog]) -> int32:
 //     return len([x.name for x in xs if isinstance(x, Dog)])
-int32_t comprehension(const std::vector<Dog>& xs) {
+int32_t comprehension(std::vector<Dog>& xs) {
     return ::tpy::__len__(({
         std::vector<std::string> __result;
         auto& __obj_0 = xs;
@@ -139,7 +139,7 @@ int32_t comprehension(const std::vector<Dog>& xs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(x.name);
         }
         std::move(__result);
@@ -155,7 +155,7 @@ int32_t comprehension(const std::vector<Dog>& xs) {
 //             return "dog"
 //         case Cat():
 //             return "cat"
-std::string match_arm(::tpy::Union<const Cat*, const Dog*> a) {
+std::string match_arm(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -187,7 +187,7 @@ std::string match_arm(::tpy::Union<const Cat*, const Dog*> a) {
 //             return "animal"
 //         case Bird():
 //             return str(a.wings)
-std::string match_record(const Animal& a) {
+std::string match_record(Animal& a) {
     auto& __match_subject_1 = a;
     {
         return "animal";
@@ -204,7 +204,7 @@ std::string match_record(const Animal& a) {
 //             return str(d.lives)
 //         case _:
 //             return "dog"
-std::string match_optional(const Dog* d) {
+std::string match_optional(Dog* d) {
     auto& __match_subject_1 = d;
     if (__match_subject_1 == nullptr) {
         return "none";
@@ -241,7 +241,7 @@ std::string match_literal(std::string_view x) {
 //     if isinstance(a, Dog):
 //         return a.name
 //     return a.lives
-std::string after_terminating(const Dog& a) {
+std::string after_terminating(Dog& a) {
     if (true) {
         return a.name;
     }
@@ -252,7 +252,7 @@ std::string after_terminating(const Dog& a) {
 //     if isinstance(a, Dog):
 //         label = a.name + "!"
 //     return label
-std::string bound_in_arm(const Dog& a) {
+std::string bound_in_arm(Dog& a) {
     ::tpy::String label;
     if (true) {
         label = (::tpy::str_concat(a.name, "!"));
@@ -299,7 +299,7 @@ std::string loop_rebind() {
 //             out += a.lives
 //         out += "f"
 //     return out
-std::string try_finally(const Dog& a) {
+std::string try_finally(Dog& a) {
     std::string out = "";
     {
         try {
@@ -321,7 +321,7 @@ std::string try_finally(const Dog& a) {
 
 
 // def gen(a: Dog) -> Iterator[int32]:
-__gen_gen gen(const Dog& a) {
+__gen_gen gen(Dog& a) {
     return __gen_gen(a);
 }
 
@@ -357,7 +357,7 @@ __gen_gen gen(const Dog& a) {
 
 
 // async def coro(a: Dog) -> str:
-__coro_coro coro(const Dog& a) {
+__coro_coro coro(Dog& a) {
     return __coro_coro(a);
 }
 
@@ -366,7 +366,7 @@ __coro_coro coro(const Dog& a) {
 //     if isinstance(a, Cat):
 //         xs.append(a.lives)
 //     return len(xs)
-int32_t mutate_dead(const Dog& a, const std::vector<int32_t>& xs) {
+int32_t mutate_dead(Dog& a, std::vector<int32_t>& xs) {
     if (false) {
     }
     return ::tpy::__len__(xs);
@@ -435,7 +435,7 @@ __coro_impure_await impure_await(std::string_view tag) {
 //     if isinstance(v, (Bird, Bat)):
 //         return "bb"
 //     return "member"
-std::string non_member(::tpy::Union<const Cat*, const Dog*> v) {
+std::string non_member(::tpy::Union<Cat*, Dog*> v) {
     if (false) {
     }
     if (false) {
@@ -573,7 +573,7 @@ std::string none_closure() {
 //     if last is None:
 //         return "empty"
 //     return last
-std::string none_loop(const std::vector<std::string>& xs) {
+std::string none_loop(std::vector<std::string>& xs) {
     std::optional<std::string> last = std::nullopt;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -595,7 +595,7 @@ std::string none_loop(const std::vector<std::string>& xs) {
 //     if a is None:
 //         return a.lives
 //     return "some"
-std::string never_none(const Dog& a) {
+std::string never_none(Dog& a) {
     if (false) {
     }
     return "some";
@@ -606,7 +606,7 @@ std::string never_none(const Dog& a) {
 //     if isinstance(a, Bird):  # tpyc: warning(/'Griffin' derives both/)
 //         return "bird"
 //     return "bat"
-std::string multi(const Bat& a) {
+std::string multi(Bat& a) {
     if (false) {
     }
     return "bat";
@@ -626,7 +626,7 @@ int32_t neg(int32_t x) {
 //     if t < 0:  # tpyc: ok
 //         return "negative"
 //     return "non-negative"
-std::string range_loop(const std::vector<int32_t>& xs) {
+std::string range_loop(std::vector<int32_t>& xs) {
     int32_t t = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -763,7 +763,7 @@ int32_t ptr_range() {
 //     if t or True:
 //         return "or"
 //     return "unreached"
-std::string user_bool(const Truth& t) {
+std::string user_bool(Truth& t) {
     (void)((t.__bool__() && false));
     (void)((t.__bool__() || true));
     {
@@ -776,7 +776,7 @@ std::string user_bool(const Truth& t) {
 //     if x == 1 and x == 2:  # tpyc: ok
 //         return "live"
 //     return "dead"
-std::string user_eq(const AnyEq& x) {
+std::string user_eq(AnyEq& x) {
     if ((((x) == (1)) && ((x) == (2)))) {
         return "live";
     }
@@ -826,7 +826,7 @@ std::string guard_impure(bool x) {
 //             return "dog"
 //         case _:
 //             return d.lives  # tpyc: ok
-std::string match_covered(const Dog* d) {
+std::string match_covered(Dog* d) {
     auto& __match_subject_1 = d;
     if (__match_subject_1 == nullptr) {
         return "none";
@@ -884,7 +884,7 @@ std::string match_none_call() {
 //             return a.wings  # tpyc: ok
 //         case _:
 //             return "kw"
-std::string keyword_pattern(::tpy::Union<const Cat*, const Dog*> a) {
+std::string keyword_pattern(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     default: {
@@ -936,7 +936,7 @@ std::string loop_rebind_narrowed() {
 // # a decided ternary in a comprehension element.
 // def comp_ternary(xs: list[Dog]) -> str:
 //     return " ".join([x.name if isinstance(x, Dog) else x.lives for x in xs])  # tpyc: ok
-std::string comp_ternary(const std::vector<Dog>& xs) {
+std::string comp_ternary(std::vector<Dog>& xs) {
     return ::tpy::str_join(" ", ({
         std::vector<std::string> __result;
         auto& __obj_0 = xs;
@@ -944,7 +944,7 @@ std::string comp_ternary(const std::vector<Dog>& xs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(x.name);
         }
         std::move(__result);
@@ -959,7 +959,7 @@ std::string comp_ternary(const std::vector<Dog>& xs) {
 //         return "inner"
 //     f: Callable[[], str] = lambda: "lam" if isinstance(a, Dog) else a.lives  # tpyc: ok
 //     return inner() + " " + f()
-std::string closure(const Dog& a) {
+std::string closure(Dog& a) {
     auto inner = []() -> std::string {
         if (false) {
         }
@@ -975,7 +975,7 @@ std::string closure(const Dog& a) {
 //         if isinstance(a, Cat):
 //             return a.lives  # tpyc: ok
 //         return "with"
-std::string with_body(const Dog& a) {
+std::string with_body(Dog& a) {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     bool __fin_ran_2 = false;
@@ -1009,7 +1009,7 @@ std::string literal_zero(int32_t x) {
 //     if a is not None:
 //         return "some"
 //     return a.lives  # tpyc: ok
-std::string not_none(const Dog& a) {
+std::string not_none(Dog& a) {
     if (true) {
         return "some";
     }
@@ -1177,7 +1177,7 @@ std::string protocol_arg() {
 //     if (t and u) and False:  # tpyc: ok
 //         return a_name_that_is_missing
 //     return "F"
-std::string kept_and(const Gate& t, const Gate& u) {
+std::string kept_and(Gate& t, Gate& u) {
     (void)(((t.__bool__() && u.__bool__()) && false));
     return "F";
 }
@@ -1186,7 +1186,7 @@ std::string kept_and(const Gate& t, const Gate& u) {
 //     if (t if k else u) and False:  # tpyc: ok
 //         return a_name_that_is_missing
 //     return "F"
-std::string kept_ternary(const Gate& t, const Gate& u, bool k) {
+std::string kept_ternary(Gate& t, Gate& u, bool k) {
     (void)((((k) ? (t.__bool__()) : (u.__bool__())) && false));
     return "F";
 }
@@ -1195,7 +1195,7 @@ std::string kept_ternary(const Gate& t, const Gate& u, bool k) {
 //     if (t or u) or True:  # tpyc: ok
 //         return "T"
 //     return a_name_that_is_missing
-std::string kept_or(const Gate& t, const Gate& u) {
+std::string kept_or(Gate& t, Gate& u) {
     (void)(((t.__bool__() || u.__bool__()) || true));
     {
         return "T";
@@ -1206,7 +1206,7 @@ std::string kept_or(const Gate& t, const Gate& u) {
 //     while (t or u) and False:  # tpyc: ok
 //         return a_name_that_is_missing
 //     return "W"
-std::string kept_while(const Gate& t, const Gate& u) {
+std::string kept_while(Gate& t, Gate& u) {
     while (((t.__bool__() || u.__bool__()) && false)) {
     }
     return "W";
@@ -1217,7 +1217,7 @@ std::string kept_while(const Gate& t, const Gate& u) {
 //         return a_name_that_is_missing
 //     assert (t or u) or True  # tpyc: ok
 //     return "N"
-std::string kept_not(const Gate& t, const Gate& u) {
+std::string kept_not(Gate& t, Gate& u) {
     (void)(((!((t.__bool__() && u.__bool__()))) && false));
     if (!(((t.__bool__() || u.__bool__()) || true))) ::tpy::raise_assertion_error();
     return "N";
@@ -1228,7 +1228,7 @@ std::string kept_not(const Gate& t, const Gate& u) {
 //     if p and False:  # tpyc: ok
 //         return a_name_that_is_missing
 //     return "L"
-std::string kept_len(const Pouch& p) {
+std::string kept_len(Pouch& p) {
     (void)((::tpy::len_truth(p.__len__()) && false));
     return "L";
 }
@@ -1257,7 +1257,7 @@ std::string nested_decided() {
 
 // def kw_sink(**kw: Unpack[Opt]) -> str:
 //     return str(kw["n"])
-std::string kw_sink(const Opt& kw) {
+std::string kw_sink(Opt& kw) {
     return std::string(::tpy::__str__(kw.n));
 }
 
@@ -1300,7 +1300,7 @@ std::string builtin_ctor() {
 //     return kw_sink(n=7 if k else 10**30)  # tpyc: ok
 std::string typed_dict() {
     bool k = true;
-    return ::tpyapp::main::kw_sink(Opt(7));
+    return ::tpyapp::main::kw_sink(::tpy::as_mut_lvalue(Opt(7)));
 }
 
 // # overloaded callee: the variant receives the live list itself.
@@ -1345,7 +1345,7 @@ std::string false_and() {
 //     if probe("ping") and a is None:  # tpyc: ok
 //         return a.lives
 //     return "pinged"
-std::string call_and_none(const Dog& a) {
+std::string call_and_none(Dog& a) {
     (void)((::tpyapp::main::probe("ping") && false));
     return "pinged";
 }
@@ -1456,7 +1456,7 @@ std::string lambda_walrus_global() {
 //     return str(cb()) + " " + str(bump())
 std::string closure_local() {
     int32_t shadowed = 3;
-    std::function<int32_t()> cb = [shadowed]() -> int32_t { return shadowed; };
+    std::function<int32_t()> cb = [shadowed]() mutable -> int32_t { return shadowed; };
     auto bump = [&shadowed]() -> int32_t {
         return (::tpy::add_check<int32_t>(shadowed, 1));
     };
@@ -1606,7 +1606,7 @@ std::string own_read_after() {
 //     elif probe("e") and a is None:  # tpyc: ok
 //         return a.lives
 //     return "after"
-std::string elif_impure(bool k, const Dog& a) {
+std::string elif_impure(bool k, Dog& a) {
     if (k) {
         return "head";
     } else {
@@ -1624,7 +1624,7 @@ std::string elif_impure(bool k, const Dog& a) {
 //     elif k > 0:
 //         return "small"
 //     return "none"
-std::string false_head_chain(int32_t k, const Dog& a) {
+std::string false_head_chain(int32_t k, Dog& a) {
     if (false) {
     } else if ((k > 1)) {
         return "big";
@@ -1657,7 +1657,7 @@ int32_t walrus_live() {
 // # a comprehension filter decided True whose call runs: every `mk` runs.
 // def comp_impure(xs: list[str]) -> int32:
 //     return len([x for x in xs if isinstance(mk(x), Dog)])  # tpyc: ok
-int32_t comp_impure(const std::vector<std::string>& xs) {
+int32_t comp_impure(std::vector<std::string>& xs) {
     return ::tpy::__len__(({
         std::vector<std::string> __result;
         auto& __obj_0 = xs;
@@ -1703,7 +1703,7 @@ int32_t while_impure(int32_t n) {
 // def while_true_return(t: Gate) -> str:
 //     while t or True:  # tpyc: ok
 //         return "W"
-std::string while_true_return(const Gate& t) {
+std::string while_true_return(Gate& t) {
     while (true) {
         (void)((t.__bool__() || true));
         return "W";
@@ -1745,7 +1745,7 @@ int32_t while_true_passes() {
 
 
 // def gen_impure(a: Dog) -> Iterator[int32]:
-__gen_gen_impure gen_impure(const Dog& a) {
+__gen_gen_impure gen_impure(Dog& a) {
     return __gen_gen_impure(a);
 }
 
@@ -1779,7 +1779,7 @@ __gen_gen_impure gen_impure(const Dog& a) {
 
 
 // async def coro_impure(a: Dog) -> str:
-__coro_coro_impure coro_impure(const Dog& a) {
+__coro_coro_impure coro_impure(Dog& a) {
     return __coro_coro_impure(a);
 }
 
@@ -1789,7 +1789,7 @@ __coro_coro_impure coro_impure(const Dog& a) {
 //         spare = a.lives
 //     spare = "s"
 //     return spare
-std::string while_dead_local(const Dog& a) {
+std::string while_dead_local(Dog& a) {
     while (false) {
     }
     std::string_view spare = "s";
@@ -1805,7 +1805,7 @@ std::string while_dead_local(const Dog& a) {
 //             pass
 //     w = "rebound"
 //     return w
-std::string dead_capture_after(const Dog& a) {
+std::string dead_capture_after(Dog& a) {
     auto& __match_subject_1 = a;
     {
     }
@@ -1949,7 +1949,7 @@ std::string inner_scope_nonlocal() {
 //             pass
 //     shadowed = 9  # tpyc: ok
 //     return str(shadowed)
-std::string dead_match_global(const Dog& a) {
+std::string dead_match_global(Dog& a) {
     auto& __match_subject_1 = a;
     {
     }
@@ -1967,7 +1967,7 @@ std::string dead_match_global(const Dog& a) {
 //         case Cat():
 //             return "cat"
 //     return "none"
-std::string match_no_arm(const Dog& a) {
+std::string match_no_arm(Dog& a) {
     ::tpyapp::main::mk("no_arm");
     return "none";
 }
@@ -1979,7 +1979,7 @@ std::string match_no_arm(const Dog& a) {
 //         case 7 if False:
 //             return "x"
 //     return "after"
-std::string no_arm_checked(const Tag* o) {
+std::string no_arm_checked(Tag* o) {
     (void)(::tpy::none_attr(o, "n").n);
     return "after";
 }
@@ -1990,7 +1990,7 @@ std::string no_arm_checked(const Tag* o) {
 //     if isinstance(o.pet, Cat):  # tpyc: warning(/Potential None access/)
 //         return "x"
 //     return "after"
-std::string fold_checked(const Tag* o) {
+std::string fold_checked(Tag* o) {
     (void)(({ (void)(::tpy::none_attr(o, "pet").pet); false; }));
     return "after";
 }
@@ -2107,7 +2107,7 @@ int32_t take_str(std::string s) {
 //         case Animal(name=x):
 //             out = out + " " + x
 //     return out
-std::string capture_rebind(const Animal& a, std::string_view s) {
+std::string capture_rebind(Animal& a, std::string_view s) {
     ::tpy::String x = (::tpy::str_concat(s, "!"));
     std::string out = std::string(::tpy::__str__(::tpyapp::main::take_str(std::move(x))));
     auto& __match_subject_1 = a;
@@ -2632,7 +2632,7 @@ std::string none_tail(std::monostate x) {
 //             return "fnone"
 //         case _:
 //             return "other"
-std::string none_field(const NoneHolder& h, bool k) {
+std::string none_field(NoneHolder& h, bool k) {
     {
         if (k) {
             return "fnone";
@@ -3011,28 +3011,28 @@ std::string guard_dead_str(std::string_view s) {
 //     # kin.py warns on its tests: a Ray would take the arms in CPython.
 //     print("mi", mi_isinstance(Fin()), mi_pattern(Fin()), mi_union(Fin()))
 void main() {
-    std::cout << "if" << " " << ::tpyapp::main::if_arm(Animal("d")) << "\n" << ::tpy::check_signals;
+    std::cout << "if" << " " << ::tpyapp::main::if_arm(::tpy::as_mut_lvalue(Animal("d"))) << "\n" << ::tpy::check_signals;
     std::cout << "elif" << " " << ::tpyapp::main::elif_arm("a") << "\n" << ::tpy::check_signals;
-    std::cout << "ternary" << " " << ::tpyapp::main::ternary(Dog("t")) << "\n" << ::tpy::check_signals;
-    std::cout << "and_or" << " " << ::tpy::print_bool(::tpyapp::main::and_or(Dog("x"))) << "\n" << ::tpy::check_signals;
-    std::cout << "while" << " " << ::tpyapp::main::while_arm(Dog("w")) << "\n" << ::tpy::check_signals;
-    std::cout << "assert" << " " << ::tpyapp::main::assert_arm(Dog("a")) << "\n" << ::tpy::check_signals;
-    std::cout << "comprehension" << " " << ::tpyapp::main::comprehension({Dog("c"), Dog("e")}) << "\n" << ::tpy::check_signals;
-    std::cout << "match" << " " << ::tpyapp::main::match_arm(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("m")))}) << " " << ::tpyapp::main::match_arm(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat()))}) << "\n" << ::tpy::check_signals;
-    std::cout << "match_record" << " " << ::tpyapp::main::match_record(Animal("m")) << "\n" << ::tpy::check_signals;
+    std::cout << "ternary" << " " << ::tpyapp::main::ternary(::tpy::as_mut_lvalue(Dog("t"))) << "\n" << ::tpy::check_signals;
+    std::cout << "and_or" << " " << ::tpy::print_bool(::tpyapp::main::and_or(::tpy::as_mut_lvalue(Dog("x")))) << "\n" << ::tpy::check_signals;
+    std::cout << "while" << " " << ::tpyapp::main::while_arm(::tpy::as_mut_lvalue(Dog("w"))) << "\n" << ::tpy::check_signals;
+    std::cout << "assert" << " " << ::tpyapp::main::assert_arm(::tpy::as_mut_lvalue(Dog("a"))) << "\n" << ::tpy::check_signals;
+    std::cout << "comprehension" << " " << ::tpyapp::main::comprehension(::tpy::as_mut_lvalue(std::vector<Dog>{Dog("c"), Dog("e")})) << "\n" << ::tpy::check_signals;
+    std::cout << "match" << " " << ::tpyapp::main::match_arm(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("m")))}) << " " << ::tpyapp::main::match_arm(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat()))}) << "\n" << ::tpy::check_signals;
+    std::cout << "match_record" << " " << ::tpyapp::main::match_record(::tpy::as_mut_lvalue(Animal("m"))) << "\n" << ::tpy::check_signals;
     std::cout << "match_optional" << " " << ::tpyapp::main::match_optional(nullptr) << " " << ::tpyapp::main::match_optional(&::tpy::as_mut_lvalue(Dog("o"))) << "\n" << ::tpy::check_signals;
     std::cout << "match_literal" << " " << ::tpyapp::main::match_literal("a") << " " << ::tpyapp::main::match_literal("b") << "\n" << ::tpy::check_signals;
-    std::cout << "after" << " " << ::tpyapp::main::after_terminating(Dog("r")) << "\n" << ::tpy::check_signals;
-    std::cout << "bound" << " " << ::tpyapp::main::bound_in_arm(Dog("b")) << "\n" << ::tpy::check_signals;
+    std::cout << "after" << " " << ::tpyapp::main::after_terminating(::tpy::as_mut_lvalue(Dog("r"))) << "\n" << ::tpy::check_signals;
+    std::cout << "bound" << " " << ::tpyapp::main::bound_in_arm(::tpy::as_mut_lvalue(Dog("b"))) << "\n" << ::tpy::check_signals;
     std::cout << "loop" << " " << ::tpyapp::main::loop_rebind() << "\n" << ::tpy::check_signals;
-    std::cout << "try" << " " << ::tpyapp::main::try_finally(Dog("y")) << "\n" << ::tpy::check_signals;
+    std::cout << "try" << " " << ::tpyapp::main::try_finally(::tpy::as_mut_lvalue(Dog("y"))) << "\n" << ::tpy::check_signals;
     Dog __tmp_1 = Dog("g");
     std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen(__tmp_1))) << "\n" << ::tpy::check_signals;
     Dog __tmp_2 = Dog("z");
     std::cout << "async" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro(__tmp_2))) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << Kennel(Dog("k")).label() << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << Kennel(::tpy::as_mut_lvalue(Dog("k"))).label() << "\n" << ::tpy::check_signals;
     std::vector<int32_t> xs = {1, 2};
-    int32_t n = ::tpyapp::main::mutate_dead(Dog("q"), xs);
+    int32_t n = ::tpyapp::main::mutate_dead(::tpy::as_mut_lvalue(Dog("q")), xs);
     xs.push_back(3);
     std::cout << "mutate" << " " << n << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     std::cout << "impure" << " " << ::tpyapp::main::impure("i") << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
@@ -3045,17 +3045,17 @@ void main() {
         __after_try_4:;
     }
     std::cout << "impure_await" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::impure_await("w"))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
-    std::cout << "non_member" << " " << ::tpyapp::main::non_member(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("v")))}) << "\n" << ::tpy::check_signals;
+    std::cout << "non_member" << " " << ::tpyapp::main::non_member(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("v")))}) << "\n" << ::tpy::check_signals;
     std::cout << "ternary_types" << " " << ::tpyapp::main::ternary_types() << "\n" << ::tpy::check_signals;
     std::cout << "literal_truth" << " " << ::tpyapp::main::literal_truth(true) << "\n" << ::tpy::check_signals;
     std::cout << "while_literal" << " " << ::tpyapp::main::while_literal("r") << " " << ::tpyapp::main::while_literal("w") << "\n" << ::tpy::check_signals;
     std::cout << "match_membership" << " " << ::tpyapp::main::match_membership("w") << " " << ::tpyapp::main::match_membership("a") << "\n" << ::tpy::check_signals;
     std::cout << "literal" << " " << ::tpyapp::main::literal_true(1) << "\n" << ::tpy::check_signals;
     std::cout << "local" << " " << ::tpyapp::main::local_constant() << "\n" << ::tpy::check_signals;
-    std::cout << "local none" << " " << ::tpyapp::main::local_none() << " " << ::tpyapp::main::none_closure() << " " << ::tpyapp::main::none_loop({"a", "b"}) << "\n" << ::tpy::check_signals;
-    std::cout << "none" << " " << ::tpyapp::main::never_none(Dog("n")) << "\n" << ::tpy::check_signals;
-    std::cout << "multi" << " " << ::tpyapp::main::multi(Bat()) << "\n" << ::tpy::check_signals;
-    std::cout << "range_loop" << " " << ::tpyapp::main::range_loop({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "local none" << " " << ::tpyapp::main::local_none() << " " << ::tpyapp::main::none_closure() << " " << ::tpyapp::main::none_loop(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b"})) << "\n" << ::tpy::check_signals;
+    std::cout << "none" << " " << ::tpyapp::main::never_none(::tpy::as_mut_lvalue(Dog("n"))) << "\n" << ::tpy::check_signals;
+    std::cout << "multi" << " " << ::tpyapp::main::multi(::tpy::as_mut_lvalue(Bat())) << "\n" << ::tpy::check_signals;
+    std::cout << "range_loop" << " " << ::tpyapp::main::range_loop(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::cout << "range_walrus" << " " << ::tpyapp::main::range_walrus() << "\n" << ::tpy::check_signals;
     std::cout << "comp_shadow" << " " << ::tpyapp::main::comp_shadow() << "\n" << ::tpy::check_signals;
     std::cout << "nested_local" << " " << ::tpyapp::main::nested_local() << "\n" << ::tpy::check_signals;
@@ -3063,8 +3063,8 @@ void main() {
     std::cout << "second" << " " << ::tpyapp::main::second_write(true) << "\n" << ::tpy::check_signals;
     std::cout << "ptr_range" << " " << ::tpyapp::main::ptr_range() << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "user_bool" << " " << ::tpyapp::main::user_bool(Truth("b")) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
-    std::cout << "user_eq" << " " << ::tpyapp::main::user_eq(AnyEq()) << "\n" << ::tpy::check_signals;
+    std::cout << "user_bool" << " " << ::tpyapp::main::user_bool(::tpy::as_mut_lvalue(Truth("b"))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "user_eq" << " " << ::tpyapp::main::user_eq(::tpy::as_mut_lvalue(AnyEq())) << "\n" << ::tpy::check_signals;
     std::cout << "value" << " " << ::tpyapp::main::value_compare("rb", "w") << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "guard_impure" << " " << ::tpyapp::main::guard_impure(true) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
@@ -3072,31 +3072,31 @@ void main() {
     std::cout << "match_none" << " " << ::tpyapp::main::match_none(std::monostate{}) << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "match_none_call" << " " << ::tpyapp::main::match_none_call() << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
-    std::cout << "keyword" << " " << ::tpyapp::main::keyword_pattern(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat()))}) << "\n" << ::tpy::check_signals;
+    std::cout << "keyword" << " " << ::tpyapp::main::keyword_pattern(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat()))}) << "\n" << ::tpy::check_signals;
     std::cout << "loop_narrowed" << " " << ::tpyapp::main::loop_rebind_narrowed() << "\n" << ::tpy::check_signals;
-    std::cout << "comp_ternary" << " " << ::tpyapp::main::comp_ternary({Dog("p"), Dog("q")}) << "\n" << ::tpy::check_signals;
-    std::cout << "ctor" << " " << Ctor(Dog("c")).v << "\n" << ::tpy::check_signals;
-    std::cout << "closure" << " " << ::tpyapp::main::closure(Dog("z")) << "\n" << ::tpy::check_signals;
-    std::cout << "with" << " " << ::tpyapp::main::with_body(Dog("w")) << "\n" << ::tpy::check_signals;
+    std::cout << "comp_ternary" << " " << ::tpyapp::main::comp_ternary(::tpy::as_mut_lvalue(std::vector<Dog>{Dog("p"), Dog("q")})) << "\n" << ::tpy::check_signals;
+    std::cout << "ctor" << " " << Ctor(::tpy::as_mut_lvalue(Dog("c"))).v << "\n" << ::tpy::check_signals;
+    std::cout << "closure" << " " << ::tpyapp::main::closure(::tpy::as_mut_lvalue(Dog("z"))) << "\n" << ::tpy::check_signals;
+    std::cout << "with" << " " << ::tpyapp::main::with_body(::tpy::as_mut_lvalue(Dog("w"))) << "\n" << ::tpy::check_signals;
     std::cout << "literal_zero" << " " << ::tpyapp::main::literal_zero(0) << "\n" << ::tpy::check_signals;
-    std::cout << "not_none" << " " << ::tpyapp::main::not_none(Dog("s")) << "\n" << ::tpy::check_signals;
+    std::cout << "not_none" << " " << ::tpyapp::main::not_none(::tpy::as_mut_lvalue(Dog("s"))) << "\n" << ::tpy::check_signals;
     std::cout << "own_arg" << " " << ::tpyapp::main::own_arg() << "\n" << ::tpy::check_signals;
     std::cout << "alias_binding" << " " << ::tpyapp::main::alias_binding() << "\n" << ::tpy::check_signals;
     std::cout << "frame_arg" << " " << ::tpyapp::main::frame_arg() << "\n" << ::tpy::check_signals;
     std::cout << "async_frame_arg" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::async_frame_arg())) << "\n" << ::tpy::check_signals;
     std::cout << "protocol_arg" << " " << ::tpyapp::main::protocol_arg() << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "kept_and" << " " << ::tpyapp::main::kept_and(Gate("a1", true), Gate("a2", true)) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "kept_and" << " " << ::tpyapp::main::kept_and(::tpy::as_mut_lvalue(Gate("a1", true)), ::tpy::as_mut_lvalue(Gate("a2", true))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "kept_ternary" << " " << ::tpyapp::main::kept_ternary(Gate("t1", true), Gate("t2", true), true) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "kept_ternary" << " " << ::tpyapp::main::kept_ternary(::tpy::as_mut_lvalue(Gate("t1", true)), ::tpy::as_mut_lvalue(Gate("t2", true)), true) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "kept_or" << " " << ::tpyapp::main::kept_or(Gate("o1", false), Gate("o2", false)) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "kept_or" << " " << ::tpyapp::main::kept_or(::tpy::as_mut_lvalue(Gate("o1", false)), ::tpy::as_mut_lvalue(Gate("o2", false))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "kept_while" << " " << ::tpyapp::main::kept_while(Gate("w1", false), Gate("w2", false)) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "kept_while" << " " << ::tpyapp::main::kept_while(::tpy::as_mut_lvalue(Gate("w1", false)), ::tpy::as_mut_lvalue(Gate("w2", false))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "kept_not" << " " << ::tpyapp::main::kept_not(Gate("n1", true), Gate("n2", false)) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "kept_not" << " " << ::tpyapp::main::kept_not(::tpy::as_mut_lvalue(Gate("n1", true)), ::tpy::as_mut_lvalue(Gate("n2", false))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "kept_len" << " " << ::tpyapp::main::kept_len(Pouch()) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "kept_len" << " " << ::tpyapp::main::kept_len(::tpy::as_mut_lvalue(Pouch())) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     std::cout << "nested_decided" << " " << ::tpyapp::main::nested_decided() << "\n" << ::tpy::check_signals;
     std::cout << "builtin_ctor" << " " << ::tpyapp::main::builtin_ctor() << "\n" << ::tpy::check_signals;
     std::cout << "typed_dict" << " " << ::tpyapp::main::typed_dict() << "\n" << ::tpy::check_signals;
@@ -3106,7 +3106,7 @@ void main() {
     std::cout << "coverage" << " " << ::tpyapp::main::coverage("b") << "\n" << ::tpy::check_signals;
     std::cout << "false_and" << " " << ::tpyapp::main::false_and() << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "call_and_none" << " " << ::tpyapp::main::call_and_none(Dog("p")) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "call_and_none" << " " << ::tpyapp::main::call_and_none(::tpy::as_mut_lvalue(Dog("p"))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "builtin_truth" << " " << ::tpyapp::main::builtin_truth() << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
@@ -3126,15 +3126,15 @@ void main() {
     calls->clear();
     std::cout << "non_member_call" << " " << ::tpyapp::main::non_member_call() << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "elif_impure" << " " << ::tpyapp::main::elif_impure(false, Dog("e")) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
-    std::cout << "false_head_chain" << " " << ::tpyapp::main::false_head_chain(2, Dog("f")) << " " << ::tpyapp::main::false_head_chain(1, Dog("f")) << " " << ::tpyapp::main::false_head_chain(0, Dog("f")) << "\n" << ::tpy::check_signals;
+    std::cout << "elif_impure" << " " << ::tpyapp::main::elif_impure(false, ::tpy::as_mut_lvalue(Dog("e"))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "false_head_chain" << " " << ::tpyapp::main::false_head_chain(2, ::tpy::as_mut_lvalue(Dog("f"))) << " " << ::tpyapp::main::false_head_chain(1, ::tpy::as_mut_lvalue(Dog("f"))) << " " << ::tpyapp::main::false_head_chain(0, ::tpy::as_mut_lvalue(Dog("f"))) << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "walrus_live" << " " << ::tpyapp::main::walrus_live() << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "comp_impure" << " " << ::tpyapp::main::comp_impure({"c1", "c2"}) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "comp_impure" << " " << ::tpyapp::main::comp_impure(::tpy::as_mut_lvalue(std::vector<std::string>{"c1", "c2"})) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     std::cout << "while_impure" << " " << ::tpyapp::main::while_impure(1) << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "while_true_return" << " " << ::tpyapp::main::while_true_return(Gate("wr", false)) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "while_true_return" << " " << ::tpyapp::main::while_true_return(::tpy::as_mut_lvalue(Gate("wr", false))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "while_true_call" << " " << ::tpyapp::main::while_true_call() << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
@@ -3145,8 +3145,8 @@ void main() {
     calls->clear();
     Dog __tmp_4 = Dog("c");
     std::cout << "coro_impure" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_impure(__tmp_4))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
-    std::cout << "while_dead_local" << " " << ::tpyapp::main::while_dead_local(Dog("w")) << "\n" << ::tpy::check_signals;
-    std::cout << "dead_capture_after" << " " << ::tpyapp::main::dead_capture_after(Dog("d")) << "\n" << ::tpy::check_signals;
+    std::cout << "while_dead_local" << " " << ::tpyapp::main::while_dead_local(::tpy::as_mut_lvalue(Dog("w"))) << "\n" << ::tpy::check_signals;
+    std::cout << "dead_capture_after" << " " << ::tpyapp::main::dead_capture_after(::tpy::as_mut_lvalue(Dog("d"))) << "\n" << ::tpy::check_signals;
     std::cout << "guard_capture" << " " << ::tpyapp::main::guard_capture(5) << "\n" << ::tpy::check_signals;
     std::cout << "guard_true" << " " << ::tpyapp::main::guard_true(6) << "\n" << ::tpy::check_signals;
     std::cout << "arm_local" << " " << ::tpyapp::main::arm_local() << "\n" << ::tpy::check_signals;
@@ -3154,10 +3154,10 @@ void main() {
     std::cout << "dead_global_decl" << " " << ::tpyapp::main::dead_global_decl() << " " << shadowed << "\n" << ::tpy::check_signals;
     std::cout << "dead_nonlocal_decl" << " " << ::tpyapp::main::dead_nonlocal_decl() << "\n" << ::tpy::check_signals;
     std::cout << "inner_scope_nonlocal" << " " << ::tpyapp::main::inner_scope_nonlocal() << "\n" << ::tpy::check_signals;
-    std::cout << "dead_match_global" << " " << ::tpyapp::main::dead_match_global(Dog("m")) << " " << shadowed << "\n" << ::tpy::check_signals;
+    std::cout << "dead_match_global" << " " << ::tpyapp::main::dead_match_global(::tpy::as_mut_lvalue(Dog("m"))) << " " << shadowed << "\n" << ::tpy::check_signals;
     std::cout << "decl_ctor" << " " << DeclCtor(11).n << " " << shadowed << "\n" << ::tpy::check_signals;
     calls->clear();
-    std::cout << "match_no_arm" << " " << ::tpyapp::main::match_no_arm(Dog("n")) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
+    std::cout << "match_no_arm" << " " << ::tpyapp::main::match_no_arm(::tpy::as_mut_lvalue(Dog("n"))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     std::string r;
     {
         try {
@@ -3179,7 +3179,7 @@ void main() {
     std::cout << "del_rebind" << " " << ::tpyapp::main::del_rebind() << "\n" << ::tpy::check_signals;
     std::cout << "del_cond_walrus" << " " << ::tpyapp::main::del_cond_walrus(false) << " " << ::tpyapp::main::del_cond_walrus(true) << "\n" << ::tpy::check_signals;
     std::cout << "finally_arm" << " " << ::tpyapp::main::finally_arm() << "\n" << ::tpy::check_signals;
-    std::cout << "capture_rebind" << " " << ::tpyapp::main::capture_rebind(Animal("q"), "ab") << "\n" << ::tpy::check_signals;
+    std::cout << "capture_rebind" << " " << ::tpyapp::main::capture_rebind(::tpy::as_mut_lvalue(Animal("q")), "ab") << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "none_call_once" << " " << ::tpyapp::main::none_call_once() << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     std::cout << "none_then_dead" << " " << ::tpyapp::main::none_then_dead(std::monostate{}) << "\n" << ::tpy::check_signals;
@@ -3234,7 +3234,7 @@ void main() {
     std::cout << "none_await_in_if" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::none_await_in_if(true))) << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::none_await_in_if(false))) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     std::cout << "walrus" << " " << ::tpyapp::main::walrus_subject() << " " << ::tpyapp::main::walrus_stmt() << "\n" << ::tpy::check_signals;
     std::cout << "none_tail" << " " << ::tpyapp::main::none_tail(std::monostate{}) << "\n" << ::tpy::check_signals;
-    std::cout << "none_field" << " " << ::tpyapp::main::none_field(NoneHolder(), true) << " " << ::tpyapp::main::none_field(NoneHolder(), false) << "\n" << ::tpy::check_signals;
+    std::cout << "none_field" << " " << ::tpyapp::main::none_field(::tpy::as_mut_lvalue(NoneHolder()), true) << " " << ::tpyapp::main::none_field(::tpy::as_mut_lvalue(NoneHolder()), false) << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "guard_dead_chain" << " " << ::tpyapp::main::guard_dead_chain(::tpy::BigInt(1)) << " " << ::tpyapp::main::guard_dead_chain(::tpy::BigInt(2)) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
@@ -3243,7 +3243,7 @@ void main() {
     std::cout << "guard_dead_switch" << " " << ::tpyapp::main::guard_dead_switch(1, true) << " " << ::tpyapp::main::guard_dead_switch(1, false) << " " << ::tpyapp::main::guard_dead_switch(2, false) << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
     calls->clear();
     std::cout << "guard_dead_str" << " " << ::tpyapp::main::guard_dead_str("a") << " " << ::tpyapp::main::guard_dead_str("eeeee") << " " << ::tpyapp::main::guard_dead_str("z") << " " << ::tpy::ListPrinter((*calls)) << "\n" << ::tpy::check_signals;
-    std::cout << "mi" << " " << ::tpyapp::kin::mi_isinstance(::tpyapp::kin::Fin()) << " " << ::tpyapp::kin::mi_pattern(::tpyapp::kin::Fin()) << " " << ::tpyapp::kin::mi_union(::tpy::Union<const ::tpyapp::kin::Fin*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::kin::Fin()))}) << "\n" << ::tpy::check_signals;
+    std::cout << "mi" << " " << ::tpyapp::kin::mi_isinstance(::tpy::as_mut_lvalue(::tpyapp::kin::Fin())) << " " << ::tpyapp::kin::mi_pattern(::tpy::as_mut_lvalue(::tpyapp::kin::Fin())) << " " << ::tpyapp::kin::mi_union(::tpy::Union<::tpyapp::kin::Fin*, int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::kin::Fin()))}) << "\n" << ::tpy::check_signals;
 }
 
 // # A test whose value sema proves leaves the arm it rules out unanalyzed and

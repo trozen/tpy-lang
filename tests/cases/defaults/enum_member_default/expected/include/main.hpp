@@ -48,7 +48,7 @@ struct Painter {
     Painter() = default;
 
     // def paint(self, c: Color = Color.BLUE) -> Color:
-    Color paint(Color c = Color::BLUE) const;
+    Color paint(Color c = Color::BLUE);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Painter";
 };
 
@@ -60,7 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const Painter& obj) {
 
 // def paint(self, c: Color = Color.BLUE) -> Color:
 //     return c
-inline Color Painter::paint(Color c) const {
+inline Color Painter::paint(Color c) {
     return c;
 }
 void __tpy_init();

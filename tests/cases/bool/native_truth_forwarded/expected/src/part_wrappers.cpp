@@ -7,15 +7,15 @@ namespace tpyapp::part_wrappers {
 // def opt(o: Bag | None) -> None:
 //     # an Optional of the binding: engaged AND its own truth
 //     print("optional:", bool(o), "if" if o else "else", not o)  # tpyc: ok
-void opt(const ::Bag* o) {
+void opt(::Bag* o) {
     std::cout << "optional:" << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(o->size()))) << " " << ((((o != nullptr) && ::tpy::len_truth(o->size()))) ? (std::string_view("if")) : (std::string_view("else"))) << " " << ::tpy::print_bool((!(((o != nullptr) && ::tpy::len_truth(o->size()))))) << "\n" << ::tpy::check_signals;
 }
 
 // def union(u: Flag | int32) -> None:
 //     # a union's active member
 //     print("union:", bool(u))  # tpyc: ok
-void union_(::tpy::Union<const ::Flag*, const int32_t*> u) {
-    std::cout << "union:" << " " << ::tpy::print_bool(((std::holds_alternative<const ::Flag*>(u)) ? (static_cast<bool>((*std::get<const ::Flag*>(u)).is_on())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << "\n" << ::tpy::check_signals;
+void union_(::tpy::Union<::Flag*, int32_t*> u) {
+    std::cout << "union:" << " " << ::tpy::print_bool(((std::holds_alternative<::Flag*>(u)) ? (static_cast<bool>((*std::get<::Flag*>(u)).is_on())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << "\n" << ::tpy::check_signals;
 }
 
 // def ptr(p: Ptr[Bag]) -> None:
@@ -28,7 +28,7 @@ void ptr(::Bag* p) {
 // def sub(s: SubBag, t: OtherSub) -> None:
 //     # a TPy class deriving the binding inherits its __len__
 //     print("subclass:", bool(s), "if" if s else "else", bool(t), not t)  # tpyc: ok
-void sub(const ::tpyapp::fixtures::SubBag& s, const OtherSub& t) {
+void sub(::tpyapp::fixtures::SubBag& s, OtherSub& t) {
     std::cout << "subclass:" << " " << ::tpy::print_bool(::tpy::len_truth(s.size())) << " " << ((::tpy::len_truth(s.size())) ? (std::string_view("if")) : (std::string_view("else"))) << " " << ::tpy::print_bool(::tpy::len_truth(t.size())) << " " << ::tpy::print_bool((!(::tpy::len_truth(t.size())))) << "\n" << ::tpy::check_signals;
 }
 
@@ -39,7 +39,7 @@ void sub(const ::tpyapp::fixtures::SubBag& s, const OtherSub& t) {
 //         n += 1
 //     print("filter(None):", n)  # tpyc: ok
 //     print("any / all:", any(bags), all(bags), any(flags), all(flags))  # tpyc: ok
-void elements(const std::vector<::Bag>& bags, const std::vector<::Flag>& flags) {
+void elements(std::vector<::Bag>& bags, std::vector<::Flag>& flags) {
     int32_t n = 0;
     {
         auto __src_0 = (static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(bags));
@@ -47,7 +47,7 @@ void elements(const std::vector<::Bag>& bags, const std::vector<::Flag>& flags) 
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }
@@ -60,7 +60,7 @@ void elements(const std::vector<::Bag>& bags, const std::vector<::Flag>& flags) 
 //     a: Any = copy(b)
 //     h: Any = copy(g)
 //     print("Any:", bool(a), "if" if h else "else")  # tpyc: ok
-void boxed(const ::Bag& b, const ::Flag& g) {
+void boxed(::Bag& b, ::Flag& g) {
     ::tpy::Any a = ::tpy::make_any(b, [](const ::Bag& __truth_13) -> bool { return ::tpy::len_truth(__truth_13.size()); });
     ::tpy::Any h = ::tpy::make_any(g, [](const ::Flag& __truth_14) -> bool { return static_cast<bool>(__truth_14.is_on()); });
     std::cout << "Any:" << " " << ::tpy::print_bool(::tpy::truthy(a)) << " " << ((::tpy::truthy(h)) ? (std::string_view("if")) : (std::string_view("else"))) << "\n" << ::tpy::check_signals;
@@ -97,20 +97,20 @@ void main() {
     ::tpyapp::part_wrappers::opt(nullptr);
     ::Flag off = ::Flag(false);
     ::Flag on = ::Flag(true);
-    ::tpyapp::part_wrappers::union_(::tpy::Union<const ::Flag*, const int32_t*>{&(off)});
-    ::tpyapp::part_wrappers::union_(::tpy::Union<const ::Flag*, const int32_t*>{&(on)});
+    ::tpyapp::part_wrappers::union_(::tpy::Union<::Flag*, int32_t*>{&(off)});
+    ::tpyapp::part_wrappers::union_(::tpy::Union<::Flag*, int32_t*>{&(on)});
     int32_t zero = 0;
-    ::tpyapp::part_wrappers::union_(::tpy::Union<const ::Flag*, const int32_t*>{&(zero)});
+    ::tpyapp::part_wrappers::union_(::tpy::Union<::Flag*, int32_t*>{&(zero)});
     ::tpyapp::part_wrappers::ptr(&empty);
     ::tpyapp::part_wrappers::ptr(&full);
     ::tpyapp::part_wrappers::ptr(nullptr);
-    ::tpyapp::part_wrappers::sub(::tpyapp::fixtures::SubBag(), OtherSub());
+    ::tpyapp::part_wrappers::sub(::tpy::as_mut_lvalue(::tpyapp::fixtures::SubBag()), ::tpy::as_mut_lvalue(OtherSub()));
     std::vector<::Bag> bags = std::vector<::Bag>{};
     bags.push_back(::Bag());
     bags.push_back(::tpyapp::fixtures::full_bag());
     std::vector<::Flag> flags = {::Flag(false), ::Flag(true)};
     ::tpyapp::part_wrappers::elements(bags, flags);
-    std::cout << "map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::Flag& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_on()); }, flags))) << "\n" << ::tpy::check_signals;
+    std::cout << "map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::Flag& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_on()); }, flags))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_wrappers::boxed(empty, off);
 }
 

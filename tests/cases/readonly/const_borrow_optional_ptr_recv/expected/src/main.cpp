@@ -4,16 +4,16 @@
 namespace tpyapp::main {
 
 
-// def read_ref(h: H | None) -> int:      # h inferred const H*; REF_ALIAS off narrowed h
+// def read_ref(h: H | None) -> int:      # h is H* (not declared readonly); REF_ALIAS off narrowed h
 //     if h is None:
 //         return -1
 //     g = h.g
 //     return g.v
-::tpy::BigInt read_ref(const H* h) {
+::tpy::BigInt read_ref(H* h) {
     if ((h == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    const A& g = h->g;
+    A& g = h->g;
     return g.v;
 }
 
@@ -24,11 +24,11 @@ namespace tpyapp::main {
 //     if q is not None:
 //         return q.v
 //     return -1
-::tpy::BigInt read_opt(const H* h) {
+::tpy::BigInt read_opt(H* h) {
     if ((h == nullptr)) {
         return ::tpy::BigInt(-1);
     }
-    const A* q = ::tpy::optional_to_ptr(h->f);
+    A* q = ::tpy::optional_to_ptr(h->f);
     if ((q != nullptr)) {
         return q->v;
     }

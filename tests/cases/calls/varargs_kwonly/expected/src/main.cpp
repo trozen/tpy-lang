@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //             result += sep
 //         result += str(args[i])
 //     return result
-std::string f(::tpy::varargs<const int32_t> args, std::string_view sep) {
+std::string f(::tpy::varargs<int32_t> args, std::string_view sep) {
     std::string result = "";
     int32_t __stop_0 = ::tpy::__len__(args);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -28,11 +28,11 @@ std::string f(::tpy::varargs<const int32_t> args, std::string_view sep) {
 //     print(f(1, 2, 3, sep=" + "))
 //     print(f())
 void main() {
-    std::array<const int32_t, 3> __tmp_1{1, 2, 3};
-    std::cout << ::tpyapp::main::f(::tpy::varargs<const int32_t>(__tmp_1), ", ") << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 3> __tmp_2{1, 2, 3};
-    std::cout << ::tpyapp::main::f(::tpy::varargs<const int32_t>(__tmp_2), " + ") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::f(::tpy::varargs<const int32_t>(), ", ") << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 3> __tmp_1{1, 2, 3};
+    std::cout << ::tpyapp::main::f(::tpy::varargs<int32_t>(__tmp_1), ", ") << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 3> __tmp_2{1, 2, 3};
+    std::cout << ::tpyapp::main::f(::tpy::varargs<int32_t>(__tmp_2), " + ") << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::varargs<int32_t>(), ", ") << "\n" << ::tpy::check_signals;
 }
 
 // main()

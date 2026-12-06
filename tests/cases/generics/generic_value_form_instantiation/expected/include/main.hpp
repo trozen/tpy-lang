@@ -50,7 +50,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> echo(::tpy::param_val_or_ref_t<T> v);
 // def has_item[T](xs: list[T], v: T) -> bool:
 template<typename T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def hold[T](x: T) -> Iterator[T]:
 template <typename T>
 __gen_hold<T> hold(::tpy::param_val_or_ref_t<T> x);
@@ -78,7 +78,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -246,7 +246,7 @@ __gen_hold<T> hold(::tpy::param_val_or_ref_t<T> x) {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
@@ -279,12 +279,12 @@ template<typename T>
 //             return True
 //     return False
 template<typename T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }

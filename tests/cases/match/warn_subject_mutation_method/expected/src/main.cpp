@@ -37,7 +37,7 @@ void mutating(Holder& h) {
 //             print(len(lst), n)
 //         case Cat(age=a):
 //             print("cat-ro", a)
-void readonly_ok(const Holder& h) {
+void readonly_ok(Holder& h) {
     auto& __match_subject_1 = h.pet;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -61,7 +61,7 @@ void readonly_ok(const Holder& h) {
 //     readonly_ok(Holder())
 void main() {
     ::tpyapp::main::mutating(::tpy::as_mut_lvalue(Holder()));
-    ::tpyapp::main::readonly_ok(Holder());
+    ::tpyapp::main::readonly_ok(::tpy::as_mut_lvalue(Holder()));
 }
 
 // main()

@@ -14,7 +14,7 @@ struct Other;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(u: WithScalar | WithStr | Other) -> None:
-void show(::tpy::Union<const Other*, const WithScalar*, const WithStr*> u);
+void show(::tpy::Union<Other*, WithScalar*, WithStr*> u);
 // def main() -> None:
 void main();
 

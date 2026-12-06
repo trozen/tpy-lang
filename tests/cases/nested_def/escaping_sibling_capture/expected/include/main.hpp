@@ -44,7 +44,7 @@ std::tuple<::tpy::BigInt, std::function<::tpy::BigInt()>> e_tuple();
 // def e_passed(out: list[Callable[[], int]]) -> None:
 void e_passed(std::vector<std::function<::tpy::BigInt()>>& out);
 // def p_ref_param(xs: list[int]) -> Callable[[], int]:
-std::function<::tpy::BigInt()> p_ref_param(const std::vector<::tpy::BigInt>& xs);
+std::function<::tpy::BigInt()> p_ref_param(std::vector<::tpy::BigInt>& xs);
 // def make_easing(x1: float, y1: float, x2: float,
 //                 y2: float) -> Callable[[float], float]:
 std::function<double(double)> make_easing(double x1, double y1, double x2, double y2);
@@ -123,7 +123,7 @@ struct Hold {
 
     // def __init__(self, f: Callable[[], int]) -> None:
     Hold() = default;
-    explicit Hold(std::function<::tpy::BigInt()> f);
+    explicit Hold(const std::function<::tpy::BigInt()>& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Hold";
 };
 
@@ -142,7 +142,7 @@ struct C {
     explicit C(const ::tpy::BigInt& v);
 
     // def p_method(self) -> Callable[[], int]:
-    std::function<::tpy::BigInt()> p_method() const;
+    std::function<::tpy::BigInt()> p_method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -162,7 +162,7 @@ inline Holder::Holder() : fs(std::vector<std::function<::tpy::BigInt()>>{}) {}
 
 // def __init__(self, f: Callable[[], int]) -> None:
 //     self.f = f
-inline Hold::Hold(std::function<::tpy::BigInt()> f) : f(f) {}
+inline Hold::Hold(const std::function<::tpy::BigInt()>& f) : f(f) {}
 
 // def __init__(self, v: int) -> None:
 //     self.v = v
@@ -179,12 +179,12 @@ inline C::C(const ::tpy::BigInt& v) : v(v) {}
 //     def esc() -> int:
 //         return h()
 //     return esc
-inline std::function<::tpy::BigInt()> C::p_method() const {
+inline std::function<::tpy::BigInt()> C::p_method() {
     int32_t k = 3;
-    auto h = [k, this]() -> ::tpy::BigInt {
+    auto h = [k, this]() mutable -> ::tpy::BigInt {
         return ((((this->v) * (::tpy::BigInt(10)))) + (::tpy::BigInt(k)));
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     return esc;

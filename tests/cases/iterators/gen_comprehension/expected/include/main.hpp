@@ -59,7 +59,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(int32_t base);
 
-    __gen_Counter_around around() const;
+    __gen_Counter_around around();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -261,7 +261,7 @@ struct __gen_make_nodes : public ::tpy::next_iter_mixin<__gen_make_nodes, Node> 
 // def around(self) -> Iterator[int32]:
 struct __gen_Counter_around : public ::tpy::next_iter_mixin<__gen_Counter_around, int32_t> {
     ::tpy::frame_state __state;
-    const Counter& __self;
+    Counter& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -271,7 +271,7 @@ struct __gen_Counter_around : public ::tpy::next_iter_mixin<__gen_Counter_around
         S_DONE = 4,
     };
 
-    __gen_Counter_around(const Counter& __self)
+    __gen_Counter_around(Counter& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -283,7 +283,7 @@ struct __gen_Counter_around : public ::tpy::next_iter_mixin<__gen_Counter_around
     }
 };
 
-inline __gen_Counter_around Counter::around() const {
+inline __gen_Counter_around Counter::around() {
     return __gen_Counter_around(*this);
 }
 

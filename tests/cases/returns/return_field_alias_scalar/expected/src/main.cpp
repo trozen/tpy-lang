@@ -18,7 +18,7 @@ Box& ret(Holder& h) {
 //     b.val = 99
 //     print(h.box.val)
 void main() {
-    Holder h = Holder(Box(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)));
     Box& b = ::tpyapp::main::ret(h);
     b.val = 99;
     std::cout << h.box.val << "\n" << ::tpy::check_signals;

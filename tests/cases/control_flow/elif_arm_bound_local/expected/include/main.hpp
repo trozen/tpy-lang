@@ -90,7 +90,7 @@ struct Holder {
     Holder() = default;
 
     // def show(self, k: int32) -> None:
-    void show(int32_t k) const;
+    void show(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -170,7 +170,7 @@ inline Node::Node(int32_t v) : v(v) {}
 //     else:
 //         r = "other"  # tpyc: ok
 //         print("method " + r)
-inline void Holder::show(int32_t k) const {
+inline void Holder::show(int32_t k) {
     if ((k == 1)) {
         std::cout << "method one" << "\n" << ::tpy::check_signals;
     } else if ((k == 2)) {

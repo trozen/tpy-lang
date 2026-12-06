@@ -53,10 +53,10 @@ struct C {
 
     // def pick[T](self, xs: list[T]) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> pick(std::vector<::tpy::storage_t<T>>& xs) const;
+    ::tpy::val_or_ref_t<T> pick(std::vector<::tpy::storage_t<T>>& xs);
 
     // def body(self) -> float:
-    double body() const;
+    double body();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -136,14 +136,14 @@ inline C::C() : base(0.5) {}
 // def body(self) -> float:
 //     # method: a generic call inside a method body
 //     return first_of([1.5, 2.5]) + self.base  # tpyc: ok
-inline double C::body() const {
+inline double C::body() {
     return ((::tpyapp::main::first_of<double>(::tpy::as_mut_lvalue(std::vector<double>{1.5, 2.5}))) + (this->base));
 }
 
 // def pick[T](self, xs: list[T]) -> T:
 //     return xs[0]
 template<typename T>
-inline ::tpy::val_or_ref_t<T> C::pick(std::vector<::tpy::storage_t<T>>& xs) const {
+inline ::tpy::val_or_ref_t<T> C::pick(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 

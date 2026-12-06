@@ -204,7 +204,7 @@ __genexpr_main_4_frame __genexpr_main_4(int32_t __r0) {
 // print(" ".join(w.upper() for w in words))
 struct __genexpr_main_5_frame : public ::tpy::next_iter_mixin<__genexpr_main_5_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& __src;
+    std::vector<std::string>& __src;
     std::string w;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -217,7 +217,7 @@ struct __genexpr_main_5_frame : public ::tpy::next_iter_mixin<__genexpr_main_5_f
         S_DONE = 3,
     };
 
-    __genexpr_main_5_frame(const std::vector<std::string>& __src)
+    __genexpr_main_5_frame(std::vector<std::string>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -239,7 +239,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_5_frame::__next_
 }
 
 // print(" ".join(w.upper() for w in words))
-__genexpr_main_5_frame __genexpr_main_5(const std::vector<std::string>& __src) {
+__genexpr_main_5_frame __genexpr_main_5(std::vector<std::string>& __src) {
     return __genexpr_main_5_frame(__src);
 }
 

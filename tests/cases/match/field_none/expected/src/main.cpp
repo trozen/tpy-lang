@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return "uni-none"
 //         case _:
 //             return "both-set"
-std::string describe(const W& w) {
+std::string describe(W& w) {
     auto& __match_subject_1 = w;
     if (!__match_subject_1.opt.has_value()) {
         return "opt-none";
@@ -29,9 +29,9 @@ std::string describe(const W& w) {
 //     print(describe(W("x", None)))
 //     print(describe(W("x", 1)))
 void main() {
-    std::cout << ::tpyapp::main::describe(W(std::nullopt, ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(W("x", ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>(std::monostate{}))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(W("x", ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>(::tpy::BigInt(1)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(W(std::nullopt, ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>(::tpy::BigInt(1))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(W("x", ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>(std::monostate{})))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(W("x", ::tpy::Union<std::monostate, ::tpy::BigInt, std::string>(::tpy::BigInt(1))))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

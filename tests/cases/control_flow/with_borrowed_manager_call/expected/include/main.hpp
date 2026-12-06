@@ -47,7 +47,7 @@ struct Guard {
     int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb);
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -74,7 +74,7 @@ struct NcGuard {
     int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb);
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.NcGuard";
 };
 
@@ -121,7 +121,7 @@ struct Host {
     explicit Host(B& b);
 
     // def run(self, b: B) -> None:
-    void run(B& b) const;
+    void run(B& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Host";
 };
 
@@ -194,7 +194,7 @@ inline int32_t Guard::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     self.n += 10
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     this->n = ::tpy::add_check<int32_t>(this->n, 10);
 }
 
@@ -212,7 +212,7 @@ inline int32_t NcGuard::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     self.n += 10
-inline void NcGuard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) {
+inline void NcGuard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     this->n = ::tpy::add_check<int32_t>(this->n, 10);
 }
 
@@ -263,7 +263,7 @@ inline Host::Host(B& b) {
 //     with b.guard_m() as q:  # tpyc: ok
 //         print("method", q)
 //     print("method after", b._guard.n)
-inline void Host::run(B& b) const {
+inline void Host::run(B& b) {
     auto& __ctx_2 = b.guard_m();
     auto q = __ctx_2.__enter__();
     try {

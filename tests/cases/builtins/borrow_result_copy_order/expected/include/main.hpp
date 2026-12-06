@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_walk;
 
 // def key_of(p: P) -> int:
-::tpy::BigInt key_of(const P& p);
+::tpy::BigInt key_of(P& p);
 // def walk(ps: list[P]) -> Iterator[P]:
 __gen_walk walk(std::vector<P>& ps);
 // def bump_ret(p: P) -> int:

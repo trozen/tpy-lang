@@ -41,13 +41,13 @@ struct T {
 
     // @dispatch
     // def take(self, k: int32) -> str:
-    std::string take__int32(int32_t k) const;
-    std::string take(int32_t k) const;
+    std::string take__int32(int32_t k);
+    std::string take(int32_t k);
 
     // @dispatch
     // def take(self, k: str) -> str:
-    std::string take__str(std::string_view k) const;
-    std::string take(std::string_view k) const;
+    std::string take__str(std::string_view k);
+    std::string take(std::string_view k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.T";
 };
 
@@ -94,22 +94,22 @@ inline T::T() {
 // @dispatch
 // def take(self, k: int32) -> str:
 //     return "int"
-inline std::string T::take__int32(int32_t k) const {
+inline std::string T::take__int32(int32_t k) {
     return "int";
 }
 
-inline std::string T::take(int32_t k) const {
+inline std::string T::take(int32_t k) {
     return this->take__int32(k);
 }
 
 // @dispatch
 // def take(self, k: str) -> str:
 //     return "str"
-inline std::string T::take__str(std::string_view k) const {
+inline std::string T::take__str(std::string_view k) {
     return "str";
 }
 
-inline std::string T::take(std::string_view k) const {
+inline std::string T::take(std::string_view k) {
     return this->take__str(k);
 }
 

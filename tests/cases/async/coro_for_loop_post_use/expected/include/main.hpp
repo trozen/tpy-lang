@@ -42,7 +42,7 @@ struct Container {
 
     Container() = default;
 
-    __coro_Container_last_n last_n() const;
+    __coro_Container_last_n last_n();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -55,7 +55,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container& obj) {
 struct __coro_Container_last_n {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Container& __self;
+    Container& __self;
     ::tpy::frame_slot<std::array<Item, 2>> items;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -65,7 +65,7 @@ struct __coro_Container_last_n {
         S_DONE = 2,
     };
 
-    __coro_Container_last_n(const Container& __self)
+    __coro_Container_last_n(Container& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -78,7 +78,7 @@ struct __coro_Container_last_n {
     }
 };
 
-inline __coro_Container_last_n Container::last_n() const {
+inline __coro_Container_last_n Container::last_n() {
     return __coro_Container_last_n(*this);
 }
 

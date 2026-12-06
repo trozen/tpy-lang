@@ -28,7 +28,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def magnitude(self) -> int32:
-    int32_t magnitude() const;
+    int32_t magnitude();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -49,7 +49,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def magnitude(self) -> int32:
 //     return self.x  # simplified
-inline int32_t Point::magnitude() const {
+inline int32_t Point::magnitude() {
     return this->x;
 }
 void __tpy_init();

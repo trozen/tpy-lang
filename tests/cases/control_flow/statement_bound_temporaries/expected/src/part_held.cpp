@@ -58,7 +58,7 @@ std::string captured(std::string_view __param_s, std::string_view t, bool guard)
 //     d_r = ((d[1] or d[2]) or d[3]) if flag else 0  # tpyc: ok
 //     t_r = ((t[0] or t[1]) or t[2]) if flag else 0  # tpyc: ok
 //     return b_r + d_r + t_r
-int32_t subscripts(::tpy::BytesView a, const ::tpy::ordered_map<int32_t, int32_t>& d, const std::tuple<int32_t, int32_t, int32_t>& t, bool flag) {
+int32_t subscripts(::tpy::BytesView a, ::tpy::ordered_map<int32_t, int32_t>& d, const std::tuple<int32_t, int32_t, int32_t>& t, bool flag) {
     TPY_SLOT_TYPE(__tmp_1_d, ::tpy::bytes_getitem(a, 0));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
     TPY_SLOT_TYPE(__tmp_2_d, ((*__tmp_1) ? (*__tmp_1) : ::tpy::bytes_getitem(a, 1)));
@@ -162,7 +162,7 @@ __gen_gen_len gen_len(::tpy::BytesView s, ::tpy::BytesView t, bool guard) {
 //     n = -1
 //     w_r = ((n := counted(3) + 1) or 2) if g else 0  # tpyc: ok
 //     print("held-walrus", w_r, n, calls[0])
-void guards(bool g, const ::tpy::ordered_map<std::string, int32_t>& d) {
+void guards(bool g, ::tpy::ordered_map<std::string, int32_t>& d) {
     ::tpy::__setitem__((*calls), 0, 0);
     TPY_SLOT_TYPE(__tmp_1_d, ::tpyapp::part_held::counted(0));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
@@ -313,7 +313,7 @@ void main() {
     std::cout << "held-member" << " " << ::tpy::print_bool(member_taken) << " " << ::tpy::print_bool(member_skipped) << "\n" << ::tpy::check_signals;
     std::cout << "held-rebound" << " " << ::tpyapp::part_held::rebound("one", "two", true) << " " << ::tpyapp::part_held::rebound("one", "", false) << "\n" << ::tpy::check_signals;
     std::cout << "held-captured" << " " << ::tpyapp::part_held::captured("one", "two", true) << " " << ::tpyapp::part_held::captured("one", "two", false) << "\n" << ::tpy::check_signals;
-    std::cout << "held-subscripts" << " " << ::tpyapp::part_held::subscripts(::tpy::bytes_literal("\000\x05\t", 3), ::tpy::ordered_map<int32_t, int32_t>({{1, 0}, {2, 7}, {3, 9}}), std::tuple<int32_t, int32_t, int32_t>{0, 4, 8}, true) << " " << ::tpyapp::part_held::subscripts(::tpy::bytes_literal("\000\x05\t", 3), ::tpy::ordered_map<int32_t, int32_t>(), std::tuple<int32_t, int32_t, int32_t>{0, 4, 8}, false) << "\n" << ::tpy::check_signals;
+    std::cout << "held-subscripts" << " " << ::tpyapp::part_held::subscripts(::tpy::bytes_literal("\000\x05\t", 3), ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{1, 0}, {2, 7}, {3, 9}})), std::tuple<int32_t, int32_t, int32_t>{0, 4, 8}, true) << " " << ::tpyapp::part_held::subscripts(::tpy::bytes_literal("\000\x05\t", 3), ::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>()), std::tuple<int32_t, int32_t, int32_t>{0, 4, 8}, false) << "\n" << ::tpy::check_signals;
     std::cout << "held-widen-64" << " " << ::tpyapp::part_held::widen(1, 2, 3, true, true) << " " << ::tpyapp::part_held::widen(0, 2, 3, true, true) << " " << ::tpyapp::part_held::widen(1, 2, 3, false, false) << "\n" << ::tpy::check_signals;
     std::cout << "held-widen" << " " << ::tpy::BigInt::from_float(::tpyapp::part_held::widen_float(1, 2.0, 3.0, true, true)) << " " << ::tpy::print_float(::tpyapp::part_held::widen_float(0, 2.0, 3.0, true, true)) << " " << ::tpy::print_float(::tpyapp::part_held::widen_float(1, 2.0, 3.0, false, false)) << "\n" << ::tpy::check_signals;
     std::cout << "held-widen-big" << " " << ::tpyapp::part_held::widen_big(1, ::tpy::BigInt(2), ::tpy::BigInt(3), true, true) << " " << ::tpyapp::part_held::widen_big(0, ::tpy::BigInt(2), ::tpy::BigInt(3), true, true) << " " << ::tpyapp::part_held::widen_big(1, ::tpy::BigInt(2), ::tpy::BigInt(3), false, false) << "\n" << ::tpy::check_signals;
@@ -361,8 +361,8 @@ void main() {
             std::cout << "held-gen-len" << " " << k << "\n" << ::tpy::check_signals;
         }
     }
-    ::tpyapp::part_held::guards(false, ::tpy::ordered_map<std::string, int32_t>());
-    ::tpyapp::part_held::guards(true, ::tpy::ordered_map<std::string, int32_t>({{"k", 0}}));
+    ::tpyapp::part_held::guards(false, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>()));
+    ::tpyapp::part_held::guards(true, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", 0}})));
     std::cout << "held-template" << " " << ::tpyapp::part_held::templated<int32_t>(0, 5, true) << " " << ::tpyapp::part_held::templated<int32_t>(0, 5, false) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_held::constants("t", ::tpy::BigInt(3), true);
     ::tpyapp::part_held::constants("t", ::tpy::BigInt(3), false);

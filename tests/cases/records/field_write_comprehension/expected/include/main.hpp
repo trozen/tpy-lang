@@ -65,7 +65,7 @@ struct Grid {
 
     // def __init__(self, raw: list[int32]) -> None:
     Grid() = default;
-    explicit Grid(const std::vector<int32_t>& raw);
+    explicit Grid(std::vector<int32_t>& raw);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
@@ -150,7 +150,7 @@ inline void Pic::fill(int32_t w, int32_t h) {
 //     self.data = [[0 for k in range(height)] for j in range(width)]  # tpyc: ok
 //     for j in range(width):
 //         self.data[j][0] = j + 1
-inline Grid::Grid(const std::vector<int32_t>& raw) {
+inline Grid::Grid(std::vector<int32_t>& raw) {
     int32_t width = ::tpy::__getitem__(raw, 0);
     int32_t height = ::tpy::__getitem__(raw, 1);
     this->width = width;

@@ -25,13 +25,13 @@ C make() {
 
 
 // def one(a: A) -> Iterator[int]:
-__gen_one one(const A& a) {
+__gen_one one(A& a) {
     return __gen_one(a);
 }
 
 
 // def pair(p: tuple[A, A]) -> Iterator[int]:
-__gen_pair pair(std::tuple<const A*, const A*> p) {
+__gen_pair pair(std::tuple<A*, A*> p) {
     return __gen_pair(p);
 }
 
@@ -71,8 +71,8 @@ void select_operand() {
 //     # warning names: a Python closure would see later changes to it.
 //     f: Callable[[bool], int32] = lambda c: (a if c else make()).get()  # tpyc: warning(/copies the object 'a' refers to/)
 //     print("ternary slot", f(True), f(False))
-void ternary_slot(const C& a) {
-    std::function<int32_t(bool)> f = [a](bool c) -> int32_t { std::optional<C> __select_slot_1; return ((c) ? (a) : (__select_slot_1.emplace(::tpyapp::main::make()))).get(); };
+void ternary_slot(C& a) {
+    std::function<int32_t(bool)> f = [a](bool c) mutable -> int32_t { std::optional<C> __select_slot_1; return ((c) ? (a) : (__select_slot_1.emplace(::tpyapp::main::make()))).get(); };
     std::cout << "ternary slot" << " " << f(true) << " " << f(false) << "\n" << ::tpy::check_signals;
 }
 
@@ -83,7 +83,7 @@ void ternary_slot(const C& a) {
 //     print("frame tuple element", ap(lambda q: sum(pair((A(q), A(0))))))  # tpyc: ok
 void frame_args() {
     std::cout << "frame arg" << " " << ::tpyapp::main::ap([](const ::tpy::BigInt& q) -> ::tpy::BigInt { A __tmp_1 = A(q); return ::tpy::builtin_sum_bigint(::tpyapp::main::one(__tmp_1)); }) << "\n" << ::tpy::check_signals;
-    std::cout << "frame tuple element" << " " << ::tpyapp::main::ap([](const ::tpy::BigInt& q) -> ::tpy::BigInt { A __tmp_2 = A(q); A __tmp_3 = A(::tpy::BigInt(0)); return ::tpy::builtin_sum_bigint(::tpyapp::main::pair(std::tuple<const A*, const A*>{&(__tmp_2), &(__tmp_3)})); }) << "\n" << ::tpy::check_signals;
+    std::cout << "frame tuple element" << " " << ::tpyapp::main::ap([](const ::tpy::BigInt& q) -> ::tpy::BigInt { A __tmp_2 = A(q); A __tmp_3 = A(::tpy::BigInt(0)); return ::tpy::builtin_sum_bigint(::tpyapp::main::pair(std::tuple<A*, A*>{&(__tmp_2), &(__tmp_3)})); }) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -92,7 +92,7 @@ void frame_args() {
 //     frame_args()
 void main() {
     ::tpyapp::main::select_operand();
-    ::tpyapp::main::ternary_slot(C(1));
+    ::tpyapp::main::ternary_slot(::tpy::as_mut_lvalue(C(1)));
     ::tpyapp::main::frame_args();
 }
 

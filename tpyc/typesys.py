@@ -1425,13 +1425,11 @@ def unowned(t: 'TpyType') -> 'TpyType':
 class ArgPos(Enum):
     """Where a type argument is spelled (`type_arg_cpp`)."""
     # A function template's argument or a form trait's (`f<T>`,
-    # `param_val_or_ref_t<T>`): the twin's spelling, `const C` at
-    # `T := readonly[C]`.
+    # `param_val_or_ref_t<T>`), and an argument of a class, recursive alias
+    # or `@dynamic` protocol TPy emits: the twin's spelling, `const C` at
+    # `T := readonly[C]` (`Hold[readonly[C]]` is `Hold<const C>`), `Own[X]`
+    # keeping its tag.
     FUNCTION = "function"
-    # An argument of a class, recursive alias or `@dynamic` protocol TPy
-    # emits, or a type a `@cpp_template` names: the twin's
-    # `Hold[readonly[C]]` is `Hold<C>`, `Own[X]` keeps its tag.
-    CLASS = "class"
     # A value constructed or held: the owned `C`.
     STORAGE = "storage"
     # A reference, pointer, view or expected payload: keeps the const.
@@ -1447,13 +1445,13 @@ def type_arg_cpp(arg: 'TpyType', pos: ArgPos,
     borrowed one is `X`. An open `T` (`T := readonly[C]` is `const C`) and
     a `readonly[C]` take the form of the position."""
     if isinstance(arg, OwnType):
-        if pos in (ArgPos.FUNCTION, ArgPos.CLASS) and not arg.is_plain():
+        if pos is ArgPos.FUNCTION and not arg.is_plain():
             inner = unwrap_readonly(arg.wrapped)
             if isinstance(inner, TypeParamRef):
                 # The open parameter's storage form (`to_cpp`).
                 return f"::tpy::own_arg<{inner.to_cpp()}>"
             return f"::tpy::own_arg<{render(arg.wrapped)}>"
-        if pos is ArgPos.FUNCTION or pos is ArgPos.CLASS:
+        if pos is ArgPos.FUNCTION:
             return render(arg.wrapped)
         return type_arg_cpp(arg.wrapped, pos, render)
     if isinstance(arg, TypeParamRef):
@@ -1463,18 +1461,11 @@ def type_arg_cpp(arg: 'TpyType', pos: ArgPos,
             return arg.to_cpp_tag()
         if pos is ArgPos.BORROW:
             return f"::tpy::unowned_t<{arg.name}>"
-        if pos is ArgPos.CLASS and not isinstance(arg, UnownedParam):
-            # `own_arg<X>` stays part of the class's identity.
-            return f"::tpy::class_arg_t<{arg.name}>"
         return arg.to_cpp()
     if isinstance(arg, ReadonlyType) and (
             pos is ArgPos.BORROW or arg.stored_form_differs()):
         # A borrow keeps the const of a value type too (`span<const int>`).
         inner = unwrap_readonly(arg.wrapped)
-        if pos is ArgPos.CLASS:
-            # The const goes, at an open `readonly[T]` as at `readonly[C]`.
-            return (type_arg_cpp(inner, pos, render)
-                    if isinstance(inner, TypeParamRef) else render(inner))
         if pos is ArgPos.STORAGE:
             return type_arg_cpp(inner, pos, render)
         if isinstance(inner, TypeParamRef):
@@ -1600,9 +1591,9 @@ def template_type_arg_cpp(arg: object, *, identity: bool, storage: bool,
     form at a declared borrowing view (`spells_readonly_arg_const`); any
     other open `T` its FUNCTION form, a `readonly[X]` at a borrowing view
     its BORROW form."""
-    if ((class_arg and isinstance(arg, TypeParamRef))
+    if ((class_arg and isinstance(arg, (TypeParamRef, ReadonlyType)))
             or (identity and isinstance(arg, OwnType))):
-        return type_arg_cpp(arg, ArgPos.CLASS, render)
+        return type_arg_cpp(arg, ArgPos.FUNCTION, render)
     # `Send[T]` / `Sync[T]` hold `T`'s own C++: a marker, no form of its own.
     held = unwrap_send_sync(arg) if isinstance(arg, TpyType) else arg
     if storage and isinstance(held, TypeParamRef):
@@ -2060,6 +2051,10 @@ def _substitute_structural(typ: TpyType, subst: dict[str, TpyType | int]) -> Tpy
     # Keeps every inner readonly: a handle's referent stays const storage.
     if isinstance(typ, TypeParamRef):
         return typ.substituted(subst[typ.name]) if typ.name in subst else typ
+    collapsed = _collapse_readonly_arg(
+        typ, lambda t: _substitute_structural(t, subst))
+    if collapsed is not None:
+        return collapsed
     # NominalType.type_args can hold raw ints (Array[T, N]); map_inner_types
     # only walks TpyType entries, so mixed args need direct handling to
     # preserve the int slots.
@@ -2133,8 +2128,28 @@ def _substitute(typ: TpyType, subst: dict[str, TpyType],
         return self_type
     if isinstance(typ, TypeParamRef):
         return typ.substituted(subst[typ.name]) if typ.name in subst else typ
+    collapsed = _collapse_readonly_arg(
+        typ, lambda t: _substitute(t, subst, self_type, rebuild))
+    if collapsed is not None:
+        return collapsed
     step = rebuild if rebuild is not None else substitute_inner_types
     return step(typ, lambda t: _substitute(t, subst, self_type, rebuild))
+
+
+def _collapse_readonly_arg(typ: TpyType,
+                           sub: 'Callable[[TpyType], TpyType]'
+                           ) -> 'TpyType | None':
+    """`readonly[T]` / `Own[T]` where `T := readonly[X]` is substituted:
+    `readonly[X]`, and `Own[X]` -- a value owned is its owner's to write.
+    None for any other type. Only an open `T` collapses: a spelled
+    `Own[readonly[X]]` keeps its readonly."""
+    if not (isinstance(typ, (ReadonlyType, OwnType))
+            and isinstance(typ.wrapped, TypeParamRef)):
+        return None
+    inner = sub(typ.wrapped)
+    if not isinstance(inner, ReadonlyType):
+        return None
+    return inner if isinstance(typ, ReadonlyType) else OwnType(inner.wrapped)
 
 
 def _function_arg_const_qualified(typ: TpyType, pos: ArgPos) -> bool:
@@ -2774,15 +2789,24 @@ def unwrap_own(typ: 'TpyType') -> 'TpyType':
 def unwrap_value_own(typ: 'TpyType') -> 'TpyType':
     """`typ` without an `Own[...]` around a value type, on which it
     transfers nothing; around a reference type (or a type parameter not
-    known to be a value type) `Own` selects the owned form, so it stays."""
-    if isinstance(typ, OwnType) and typ.wrapped.is_value_type():
-        return typ.wrapped
+    known to be a value type) `Own` selects the owned form, so it stays.
+    Peeled to a fixpoint: an alias of `Own[int32]` under `Own` nests one
+    value `Own` in another."""
+    while isinstance(typ, OwnType) and typ.wrapped.is_value_type():
+        typ = typ.wrapped
     return typ
 
 
 def without_own(t: 'TpyType') -> 'TpyType':
     """`t` with every `Own` marker dropped at every depth."""
     return unwrap_own(t).map_inner_types(without_own)
+
+
+def without_value_own(t: 'TpyType') -> 'TpyType':
+    """`t` with every `Own` around a value type dropped at every depth: it
+    transfers nothing, so `Iterable[Own[int32]]` reads `Iterable[int32]`
+    and `Own[int32] | None` reads `int32 | None`."""
+    return unwrap_value_own(t).map_inner_types(without_value_own)
 
 
 def type_contains_own(typ: 'TpyType', _under_optional: bool = False,
@@ -6199,9 +6223,9 @@ class RecursiveAliasInstanceType(TpyType):
                 or shadowed_local_cpp_name(self.qname) or self._short())
         if self.type_args:
             # The alias is a template TPy emits: its arguments take the
-            # CLASS form, `Own[X]` part of what it instantiates.
+            # FUNCTION form, `Own[X]` part of what it instantiates.
             rendered = ", ".join(
-                type_arg_cpp(a, ArgPos.CLASS, lambda t: t.to_cpp())
+                type_arg_cpp(a, ArgPos.FUNCTION, lambda t: t.to_cpp())
                 if isinstance(a, TpyType) else str(a)
                 for a in self.type_args
             )
@@ -7073,15 +7097,14 @@ def span_is_readonly(t: 'TpyType') -> bool:
 
 
 def view_is_inherently_const(t: 'TpyType') -> bool:
-    """Distinguish views that auto-const inference can safely return.
+    """Distinguish views a method can return from self's storage and still
+    leave its receiver unwritten (`const_inferable`).
 
-    Mutable Span[T] / SpanIter[T] would silently degrade to their readonly
-    counterpart under const inference -- a real return-type change behind
-    the user's back. StrView, BytesView, Span[readonly[T]], and
-    SpanIter[readonly[T]] are inherently const, so const-ifying their
-    enclosing method is a no-op on the declared return type; so is an
-    `Iterator` handle over a VALUE element (`Iterator[str]`), whose steps
-    are copies whatever the receiver's const-ness.
+    A mutable Span[T] / SpanIter[T] hands the caller write access to self.
+    StrView, BytesView, Span[readonly[T]], and SpanIter[readonly[T]] are
+    inherently const, so they grant none; neither does an `Iterator` handle
+    over a VALUE element (`Iterator[str]`), whose steps are copies whatever
+    the receiver's const-ness.
     """
     from tpyc.type_def_registry import is_str_view_type, is_bytes_view_type, is_span_iter
     if is_str_view_type(t) or is_bytes_view_type(t):
@@ -7150,31 +7173,32 @@ def varargs_is_readonly(t: 'TpyType') -> bool:
     return is_varargs(t) and isinstance(t.type_args[0], ReadonlyType)
 
 
-def _pack_const(inferred: bool, pack: 'TpyType | None') -> bool:
+def _pack_const(whole_readonly: bool, pack: 'TpyType | None') -> bool:
     return isinstance(pack, TpyType) and (
-        inferred or varargs_is_readonly(unwrap_ref_type(pack)))
+        whole_readonly or varargs_is_readonly(unwrap_ref_type(pack)))
 
 
 def pack_emits_const(fi: 'FunctionInfo | None', slot: 'TpyType | None') -> bool:
     """Whether a call's `*args` pack at `slot` is emitted `varargs<const T>`:
-    the callee's pack declared readonly or inferred unwritten
-    (`pack_inferred_const`), else (no FunctionInfo) the declared slot."""
+    the callee's pack declared readonly, or the callee declared
+    whole-readonly (`declares_whole_readonly`), else (no FunctionInfo) the
+    declared slot."""
     if fi is not None:
         va = next((p for p in fi.params if p.is_variadic), None)
-        return va is not None and _pack_const(fi.pack_inferred_const, va.type)
+        return va is not None and _pack_const(fi.declares_whole_readonly, va.type)
     return _pack_const(False, slot)
 
 
 def vararg_pack_is_const(name: str, func: 'TpyFunction') -> bool:
     """Whether `name` is body `func`'s `*args` pack and its ELEMENTS are
-    const: emitted `varargs<const T>` (`pack_emits_const` of the body). A
-    pack's const-ness is not in `const_borrow_params`; a consumer asking a
+    const: emitted `varargs<const T>` (`pack_emits_const` of the body,
+    whose pack a whole-readonly declaration made readonly at body analysis).
+    A pack's const-ness is not in `const_borrow_params`; a consumer asking a
     parameter's own const verdict alone spells a mutable borrow out of a
     const element."""
     if func.vararg_name is None or name != func.vararg_name:
         return False
-    return _pack_const(func.pack_inferred_const,
-                       next((t for n, t in func.params if n == name), None))
+    return _pack_const(False, next((t for n, t in func.params if n == name), None))
 
 
 def varargs_as_const(t: 'TpyType') -> 'NominalType':
@@ -8472,6 +8496,20 @@ def contains_reference_type(typ: TpyType, *,
                for inner in typ.inner_types())
 
 
+def holds_reference_object(typ: TpyType) -> bool:
+    """Whether a name of `typ` that refers to its object -- a parameter, a
+    loop variable -- holds a reference object, itself, as a union member or
+    as a tuple element: rebinding such a name would replace that object
+    where CPython rebinds the name, so it is refused. An `Own[...]` name
+    owns what it holds, so a rebind replaces nothing anyone else sees. The
+    one predicate of the assignment, the parameter set and the for-head
+    rebind."""
+    bare = unwrap_readonly(unwrap_ref_type(typ))
+    if isinstance(bare, OwnType):
+        return False
+    return contains_reference_type(bare, held_only=True)
+
+
 def lands_in_view_member(slot: 'TpyType', value_type: 'TpyType | None') -> bool:
     """For a union slot holding a view, whether a value of `value_type`
     lands in a view member: a view, or a str / bytes value the view member
@@ -8829,7 +8867,8 @@ DefaultSlot = tuple[TpyType, Any]
 
 
 def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
-                         is_member: bool, emits_defaults: bool) -> bool:
+                         is_member: bool, emits_defaults: bool, *,
+                         initializes: bool) -> bool:
     """Whether parameter `i`'s default can be a C++ default argument.
 
     `slots`: (param_type, default_expr) in signature order. THE rule -- codegen
@@ -8850,8 +8889,18 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     A default reading storage of an import-cycle peer of the declaring module
     has no spelling either: that header sees the peer only through its
     forward declarations (`Compiler.cycle_peer_defaults`).
+
+    A `T()` default of a callable that does not initialize a type
+    (`initializes`) is filled too: the omitted argument is the construction
+    a caller writes, lent, seated or moved as that argument is at the
+    instantiation. A constructor keeps it, since it consumes the value into
+    its storage and keeps its class default-constructible.
     """
     if slots[i][1] is None or not emits_defaults:
+        return False
+    # A slot may hold a non-expression marker (an empty `*args`).
+    if not initializes and any(getattr(d, "constructs_type_param", False)
+                               for _t, d in slots[i:]):
         return False
     if not is_member and any(d is not None and default_needs_call_site_fill(t)
                              for t, d in slots):
@@ -8864,12 +8913,14 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
 
 
 def any_default_suppressed(slots: Iterable[DefaultSlot],
-                           is_member: bool, emits_defaults: bool) -> bool:
+                           is_member: bool, emits_defaults: bool, *,
+                           initializes: bool) -> bool:
     """True when some default is not emittable, so every call must supply the
     omitted arguments explicitly. The exact complement of `default_emittable_at`."""
     slots = list(slots)
     return any(d is not None
-               and not default_emittable_at(slots, i, is_member, emits_defaults)
+               and not default_emittable_at(slots, i, is_member, emits_defaults,
+                                            initializes=initializes)
                for i, (_t, d) in enumerate(slots))
 
 
@@ -10005,7 +10056,7 @@ class FunctionInfo:
     # Only a unique ordinary source declaration; overloads/redefinitions stay absent.
     declaration: TpyFunction | None = field(default=None, repr=False, compare=False)
     # The source body whose analysis facts (mutated params, return borrows,
-    # readonly inference, ...) this FunctionInfo carries -- set for every
+    # the receiver write fact, ...) this FunctionInfo carries -- set for every
     # registered def, each `@dispatch` variant and each clone of a method
     # pair alike. Found back through `body_function_info` /
     # `body_method_info`, never by name.
@@ -10109,17 +10160,18 @@ class FunctionInfo:
     # Self-mutation inference (Phase 1 + Phase 2, methods only)
     # None = not yet analyzed; True/False = Phase 1 direct fact; finalized by Phase 2.
     direct_self_mutated: Optional[bool] = None
-    # The C++ member is emitted const: declared readonly, or proven by the
-    # Phase-2 const inference (`infer_method_const`). An emission fact --
-    # acceptance never reads it. Read through `root` (`emits_const`).
+    # The C++ member is emitted const: declared readonly (or a `ValueType`'s
+    # member), never inferred from the body. An emission fact -- acceptance
+    # never reads it. Read through `root` (`emits_const`).
     _emits_const: bool = field(default=False, compare=False)
-    # The `*args` pack is proven unwritten by the Phase-2 body inference
-    # (`_sync_inferred_vararg_readonly`). An emission fact like
-    # `_emits_const`: `params` keeps the declared pack, which acceptance reads.
-    _pack_inferred_const: bool = field(default=False, compare=False)
-    # The emitted C++ member stays non-const even when inference proves the
-    # method readonly (a `@readonly(False)` opt-out, a `@dynamic` protocol
-    # override), set before Phase 2: a const receiver cannot call it.
+    # A call leaves the receiver unwritten: declared readonly, or proven by
+    # the Phase-2 inference (`infer_method_const`). The write record's
+    # answer, which sema's effect readers take; `_emits_const` is the C++
+    # spelling. Read through `root` (`receiver_unwritten`).
+    _receiver_unwritten: bool = field(default=False, compare=False)
+    # A call needs a mutable receiver even when Phase 2 proves the body
+    # writes nothing of self (a `@readonly(False)` opt-out, a `@dynamic`
+    # protocol override); set before Phase 2.
     const_withheld: bool = False
     # Parameters the method's @dynamic protocol slot declares writable: a
     # call of the member dispatches through the slot, so it may write them
@@ -10134,9 +10186,8 @@ class FunctionInfo:
     # evolve through Phase 1 + Phase 2), never a stale snapshot.
     # compare/repr=False to keep dataclass equality and reprs unaffected.
     canonical_fi: Optional['FunctionInfo'] = field(default=None, compare=False, repr=False)
-    # Auto-const inference must skip the mutable clone of an @auto_readonly
-    # pair: flipping it to emits_const would merge it with the const
-    # sibling and break overload resolution.
+    # The receiver write fact skips the mutable clone of an @auto_readonly
+    # pair (`const_inferable`): the const sibling is the readonly half.
     is_auto_readonly_mutable_clone: bool = False
     # The components of the declared result whose access follows the
     # receiver (`auto_readonly_components`; RESULT_ROOT for the whole result):
@@ -10213,9 +10264,9 @@ class FunctionInfo:
     # `originating_module` stays None for it.
     declaring_module: str | None = field(default=None, compare=False)
     # Codegen ABI facts: param indices whose emitted spelling and inner
-    # surface should be const, computed by `param_const.populate_const_borrow_params`
-    # AFTER Phase-2 mutation propagation finalizes mutated_params /
-    # addr_escapes_params. None = not yet computed (consumers fall back to
+    # surface should be const, the declaration's verdict materialized by
+    # `param_const.populate_const_borrow_params` after Phase 2. None = not
+    # yet computed (consumers fall back to
     # mutable spellings). Distinguished from sema facts (mutated_params,
     # return_borrows_from): these never feed back into mutation analysis.
     # Populated on the RAW fi only; the public accessor below forwards
@@ -10336,11 +10387,12 @@ class FunctionInfo:
     native_name = _root_fact("native_name", None)
     native_function = _root_fact("native_function", False)
     emits_const = _root_fact("emits_const")
-    pack_inferred_const = _root_fact("pack_inferred_const")
+    receiver_unwritten = _root_fact("receiver_unwritten")
 
     def __post_init__(self) -> None:
         if self.declared_readonly:
             self._emits_const = True
+            self._receiver_unwritten = True
 
     @property
     def callable_return_type(self) -> Optional[TpyType]:
@@ -10450,12 +10502,11 @@ class FunctionInfo:
         return self.native_name
 
     @property
-    def emitted_const(self) -> bool:
-        """Whether the C++ member is `const`, so a readonly receiver may call
-        it: declared or inferred readonly, and not kept non-const
+    def receiver_kept_unwritten(self) -> bool:
+        """`receiver_unwritten`, unless the method is withheld
         (`const_withheld`: a `@readonly(False)` opt-out, a `@dynamic`
-        override)."""
-        return self.emits_const and not self.root.const_withheld
+        override), so a call still needs a mutable receiver."""
+        return self.receiver_unwritten and not self.root.const_withheld
 
     @property
     def declares_whole_readonly(self) -> bool:
@@ -10484,6 +10535,12 @@ class FunctionInfo:
         (`param_readonly_as_declared`): a receiver-only declaration then
         promises what `@readonly` would."""
         return all(param_readonly_as_declared(p.type) for p in self.params)
+
+    @property
+    def whole_unwritten(self) -> bool:
+        """`receiver_unwritten` for the whole callable: every parameter is
+        unwritten with the receiver, not the receiver alone."""
+        return self.receiver_unwritten and not self.root.auto_readonly_params_resolved
 
     @property
     def emits_whole_const(self) -> bool:
@@ -10515,7 +10572,8 @@ class FunctionInfo:
                     if p.default_expr is default), None)
         return idx is not None and default_emittable_at(
             [(p.type, p.default_expr) for p in self.params], idx,
-            self.is_method, self.emits_cpp_defaults)
+            self.is_method, self.emits_cpp_defaults,
+            initializes=self.initializes_type)
 
     @property
     def materializes_defaults(self) -> bool:
@@ -10526,7 +10584,8 @@ class FunctionInfo:
         """
         return any_default_suppressed(
             ((p.type, p.default_expr) for p in self.params),
-            self.is_method, self.emits_cpp_defaults)
+            self.is_method, self.emits_cpp_defaults,
+            initializes=self.initializes_type)
 
     @property
     def min_args(self) -> int:
@@ -10618,7 +10677,18 @@ def declared_param_consts(types: 'tuple[TpyType, ...]', *, is_pure: bool,
     on a method as on a free function, as it does on the TPy twin
     (docs/READONLY_DESIGN.md "@readonly decorator")."""
     whole = is_pure or is_readonly
-    return tuple(whole or isinstance(unwrap_ref_type(t), ReadonlyType) for t in types)
+    return tuple(whole or declares_readonly_param(t) for t in types)
+
+
+def declares_readonly_param(t: 'TpyType') -> bool:
+    """Whether parameter type `t` is declared `readonly[...]` at the level
+    the type mapping renders the parameter's own const: under a `Send` /
+    `Sync` bound (`Send[readonly[T]]`) or an Optional's payload as at the
+    top."""
+    bare = unwrap_send_sync(unwrap_ref_type(t))
+    if isinstance(bare, OptionalType):
+        bare = unwrap_send_sync(unwrap_ref_type(bare.inner))
+    return isinstance(bare, ReadonlyType)
 
 
 def whole_readonly_declared(declared_readonly: bool, receiver_only: bool,
@@ -10660,7 +10730,7 @@ def declares_no_writes(fi: 'FunctionInfo', *,
     a signature with no def behind it (a protocol method's call info). A
     callee with recorded mutation facts -- a bodied one, or a stub carrying
     its implementation's -- answers through them instead: a bodied
-    callee's `emits_const` speaks for its receiver only, and so does a
+    callee's `receiver_unwritten` speaks for its receiver only, and so does a
     receiver-only declaration (`auto_readonly_params_resolved`), whose
     parameters keep their own `readonly[...]`.
 
@@ -10673,7 +10743,7 @@ def declares_no_writes(fi: 'FunctionInfo', *,
     bodyless = (is_bodyless_declaration(fi) if symbol_bindings_only
                 else is_declaration_only(fi))
     return ((root.special_handling or signature_only(fi) or bodyless)
-            and (fi.emits_whole_const or fi.is_pure or root.is_pure)
+            and (fi.whole_unwritten or fi.is_pure or root.is_pure)
             and root.direct_mutated_params is None)
 
 
@@ -11026,6 +11096,23 @@ def receiver_lends_handle(fi: FunctionInfo | None) -> bool:
     return False
 
 
+def readonly_receiver_may_run(fi: FunctionInfo, *,
+                              handle_climbs: bool = False) -> bool:
+    """Whether a readonly receiver may run `fi`, by its declaration alone:
+    declared readonly (any cause), `@pure`, or the mutable clone of an
+    `@auto_readonly` pair (a readonly receiver runs its const half), and
+    lending no writable handle into the receiver (`handle_climbs` as for
+    `call_mutates_receiver`). The inferred C++ const never admits a call: it
+    is an optimization, and it differs between one module and several. A
+    static or class method takes no receiver: nothing to declare."""
+    root = fi.root
+    if root.is_staticmethod or root.is_classmethod:
+        return True
+    if receiver_lends_handle(fi) and not handle_climbs:
+        return False
+    return fi.declares_readonly_receiver or fi.is_auto_readonly_mutable_clone
+
+
 def result_follows_receiver_root(fi: FunctionInfo | None) -> bool:
     """Whether the callee declares its whole result's access as its
     receiver's (an `@auto_readonly` pair's `auto_readonly[T]`, a property
@@ -11095,7 +11182,7 @@ class ResolvedUnaryop:
 # clobbering the mutable clone. Keep the two sets in sync if either is
 # updated.
 IMPLICIT_READONLY_METHODS = frozenset({
-    "__bool__", "__len__", "__getitem__", "__contains__", "__str__", "__repr__", "__hash__", "__eq__", "__ne__",
+    "__bool__", "__len__", "__index__", "__getitem__", "__contains__", "__str__", "__repr__", "__hash__", "__eq__", "__ne__",
     "__lt__", "__le__", "__gt__", "__ge__",
     "__add__", "__sub__", "__mul__", "__truediv__", "__floordiv__", "__mod__", "__pow__",
     "__and__", "__or__", "__xor__", "__lshift__", "__rshift__",
@@ -11157,10 +11244,11 @@ class MethodSignature:
     param_defaults: list = field(default_factory=list)  # list[TpyExpr | None]
     num_posonly_params: int = 0  # leading params before a '/' separator (self excluded)
     keyword_only_start: int | None = None  # index into params where keyword-only begins
-    # The annotation spelled on `self`: a readonly one, resolved, is kept
-    # from `resolve_refs` until registration refuses it, at its location.
+    # The annotation spelled on `self`: a readonly or `Own` one, resolved,
+    # is kept from `resolve_refs` for registration to refuse.
     self_annotation: 'TpyType | TypeRefNode | None' = None
-    self_annotation_loc: 'SourceLocation | None' = None
+    # The requirement's `def`, where a refusal of it points.
+    loc: 'SourceLocation | None' = None
 
     def param_infos(self, subst: 'Callable[[TpyType], TpyType] | None' = None,
                     ) -> list[ParamInfo]:

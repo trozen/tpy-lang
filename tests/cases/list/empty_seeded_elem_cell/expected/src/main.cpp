@@ -380,7 +380,7 @@ void loop_pos() {
 //     xs += src  # tpyc: ok
 //     src.append(22)
 //     print("extend_cell:", xs, src)
-void extend_pos(const std::vector<int64_t>& typed) {
+void extend_pos(std::vector<int64_t>& typed) {
     std::vector<int64_t> vs = std::vector<int64_t>{};
     ::tpy::list_extend(vs, std::array<int64_t, 2>{1, 2});
     ::tpy::list_extend(vs, std::array<int64_t, 1>{3});
@@ -636,7 +636,7 @@ void main() {
     ::tpyapp::main::alias_seed_through_alias();
     ::tpyapp::main::alias_seed_through_first();
     ::tpyapp::main::loop_pos();
-    ::tpyapp::main::extend_pos({20, 21});
+    ::tpyapp::main::extend_pos(::tpy::as_mut_lvalue(std::vector<int64_t>{20, 21}));
     ::tpyapp::main::rebind_pos();
     ::tpyapp::main::ctor_pos();
     ::tpyapp::main::setitem_pos();

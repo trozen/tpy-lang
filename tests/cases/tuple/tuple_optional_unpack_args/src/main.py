@@ -2,7 +2,7 @@
 # (`a, b = p` off a `tuple[T | None, T | None]` param, where each target
 # binds a nullable pointer local): a NARROWED target into a plain-record
 # param and an UN-narrowed target into a `T | None` param, from both a
-# const-inferred source (read-only body) and a mutable one. The callees
+# read-only source and a mutating one. The callees
 # mutate through the borrow and main observes it, so a silent copy at
 # either boundary would change the printed output.
 from tpy import int32, readonly
@@ -29,8 +29,8 @@ def bump_opt(t: T | None) -> None:
 
 
 def read_first(p: tuple[T | None, T | None]) -> int32:  # tpyc: ok
-    # Read-only body -- slots stay const, so the targets bind `const T*`
-    # and the narrowed one passes into a readonly param.
+    # Read-only body -- the targets bind `T*` (the param is not declared
+    # readonly) and the narrowed one passes into a readonly param.
     a, _ = p
     if a is not None:
         return peek(a)

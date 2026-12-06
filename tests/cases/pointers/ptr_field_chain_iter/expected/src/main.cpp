@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def head_floor(subsectors: list[Ptr[SubSector]]) -> int32:
 //     # Two Ptr hops under a subscript: the whole chain is one read.
 //     return subsectors[0].segs[0].sector_front.floor_h  # tpyc: ok
-int32_t head_floor(const std::vector<SubSector*>& subsectors) {
+int32_t head_floor(std::vector<SubSector*>& subsectors) {
     return ::tpy::none_attr(::tpy::none_attr(::tpy::__getitem__(::tpy::none_attr(::tpy::__getitem__(subsectors, 0), "segs").segs, 0), "sector_front").sector_front, "floor_h").floor_h;
 }
 
@@ -27,7 +27,7 @@ int32_t via_local(SubSector* ss) {
 //         for seg in subsector.segs:  # tpyc: ok
 //             acc += seg.sector_front.floor_h
 //     return acc
-int32_t total(const std::vector<SubSector*>& subsectors) {
+int32_t total(std::vector<SubSector*>& subsectors) {
     int32_t acc = 0;
     auto& __obj_0 = subsectors;
     auto __beg_0 = __obj_0.begin();
@@ -50,7 +50,7 @@ int32_t total(const std::vector<SubSector*>& subsectors) {
 //         for seg in subsector.segs:
 //             # The chain is an lvalue: the write lands on the pointee.
 //             seg.sector_front.floor_h += 1  # tpyc: ok
-void raise_floors(const std::vector<SubSector*>& subsectors) {
+void raise_floors(std::vector<SubSector*>& subsectors) {
     auto& __obj_0 = subsectors;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

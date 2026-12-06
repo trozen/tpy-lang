@@ -136,7 +136,7 @@ std::string ret_param(std::string_view m) {
 
 // def ret_field(h: Holder) -> Literal["r", "rb"]:  # tpyc: ok
 //     return h.mode
-std::string ret_field(const Holder& h) {
+std::string ret_field(Holder& h) {
     return h.mode;
 }
 

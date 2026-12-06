@@ -31,9 +31,9 @@ inline constexpr std::string_view __name__ = "part_positions";
 
 // def check(item: Other) -> bool:
 template<::tpyapp::part_positions::Other T_item>
-bool check(const T_item& item);
+bool check(T_item&& item);
 // def held_value(h: Held) -> int32:
-int32_t held_value(const Held& h);
+int32_t held_value(Held& h);
 // def main() -> None:
 void main();
 
@@ -44,7 +44,7 @@ struct R {
 
 
     // def n(self) -> int32:
-    int32_t n() const;
+    int32_t n();
     static constexpr std::string_view __tpy_class_name__ = "part_positions.R";
 };
 
@@ -149,7 +149,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 
 // def n(self) -> int32:
 //     return 2
-inline int32_t R::n() const {
+inline int32_t R::n() {
     return 2;
 }
 
@@ -178,7 +178,7 @@ inline NonDef::~NonDef() {
 //         return True
 //     return False
 template<::tpyapp::part_positions::Other T_item>
-bool check(const T_item& item) {
+bool check(T_item&& item) {
     if constexpr (::tpyapp::part_positions::HasR<std::remove_cvref_t<T_item>>) {
         return true;
     }

@@ -16,7 +16,7 @@ namespace tpyapp::main {
 //     if xs:
 //         return 1
 //     return 0
-::tpy::BigInt narrowed_list(const std::vector<std::string>* xs) {
+::tpy::BigInt narrowed_list(std::vector<std::string>* xs) {
     if ((xs == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -32,7 +32,7 @@ namespace tpyapp::main {
 //     if d:
 //         return 1
 //     return 0
-::tpy::BigInt narrowed_dict(const ::tpy::ordered_map<std::string, std::string>* d) {
+::tpy::BigInt narrowed_dict(::tpy::ordered_map<std::string, std::string>* d) {
     if ((d == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -48,7 +48,7 @@ namespace tpyapp::main {
 //     if s:
 //         return 1
 //     return 0
-::tpy::BigInt narrowed_set(const ::tpy::ordered_set<std::string>* s) {
+::tpy::BigInt narrowed_set(::tpy::ordered_set<std::string>* s) {
     if ((s == nullptr)) {
         return ::tpy::BigInt(-1);
     }

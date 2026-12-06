@@ -200,8 +200,8 @@ class MutexGuard[T](Deref[T]):
     # `Own[T]`, not `T`: this writes into the lock's owned storage, so a borrowed
     # reference payload would be copied where CPython aliases the passed object.
     # Moving in consumes the source, so the two models are indistinguishable.
-    # It writes only through `_payload`, so readonly inference would make it
-    # callable on a readonly guard, which hands out a readonly payload.
+    # It writes only through `_payload`, no write of the guard: the opt-out
+    # keeps it off a readonly guard, whose payload is readonly.
     @readonly(False)
     def set(self, value: Own[T]) -> None:
         _require_locked(self._locked)
@@ -322,8 +322,8 @@ class WriteGuard[T](Deref[T]):
     # `Own[T]`, not `T`: this writes into the lock's owned storage, so a borrowed
     # reference payload would be copied where CPython aliases the passed object.
     # Moving in consumes the source, so the two models are indistinguishable.
-    # It writes only through `_payload`, so readonly inference would make it
-    # callable on a readonly guard, which hands out a readonly payload.
+    # It writes only through `_payload`, no write of the guard: the opt-out
+    # keeps it off a readonly guard, whose payload is readonly.
     @readonly(False)
     def set(self, value: Own[T]) -> None:
         _require_locked(self._locked)

@@ -14,7 +14,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def flagged(o: Optional[Box], flag: bool) -> str:
-std::string flagged(const Box* o, bool flag);
+std::string flagged(Box* o, bool flag);
 // def bump(o: Optional[Box], flag: bool) -> None:
 void bump(Box* o, bool flag);
 // def value_inner(o: Optional[Point]) -> str:
@@ -70,7 +70,7 @@ struct Holder {
     explicit Holder(Box&& item);
 
     // def describe(self, flag: bool) -> str:
-    std::string describe(bool flag) const;
+    std::string describe(bool flag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -98,7 +98,7 @@ inline Holder::Holder(Box&& item) : item(std::move(item)) {}
 //             return "one-flag"
 //         case Box():
 //             return "box"
-inline std::string Holder::describe(bool flag) const {
+inline std::string Holder::describe(bool flag) {
     auto& __match_subject_1 = this->item;
     if (__match_subject_1.val == 1) {
         if (flag) {

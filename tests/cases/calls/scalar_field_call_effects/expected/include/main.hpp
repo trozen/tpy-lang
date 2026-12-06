@@ -21,7 +21,7 @@ void selected(Cell& left, Cell& right, bool flag);
 // def both(left: Cell, right: Cell):
 void both(Cell& left, Cell& right);
 // def observe(writer: Cell, reader: Cell) -> int32:
-int32_t observe(Cell& writer, const Cell& reader);
+int32_t observe(Cell& writer, Cell& reader);
 // def lazy(flag: bool, cell: Cell, other: Cell) -> int32:
 int32_t lazy(bool flag, Cell& cell, Cell& other);
 // def main():

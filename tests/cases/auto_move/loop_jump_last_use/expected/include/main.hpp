@@ -79,7 +79,7 @@ void with_target_break();
 // def nested_break() -> None:
 void nested_break();
 // def zero_trip_for(xs: list[int32]) -> None:
-void zero_trip_for(const std::vector<int32_t>& xs);
+void zero_trip_for(std::vector<int32_t>& xs);
 // def zero_trip_while(n: int32) -> None:
 void zero_trip_while(int32_t n);
 // def while_true_rebind() -> None:
@@ -145,10 +145,10 @@ struct Guard {
     Guard();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -164,10 +164,10 @@ struct Suppress {
     Suppress();
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, et, ev, tb) -> bool:
-    bool __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    bool __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Suppress";
 };
 
@@ -189,7 +189,7 @@ struct Res {
     Res& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -207,7 +207,7 @@ struct Runner {
     Runner();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -291,13 +291,13 @@ inline Guard::Guard() : n(0) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.n += 1
-inline void Guard::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Guard::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->n = ::tpy::add_check<int32_t>(this->n, 1);
 }
 
@@ -308,12 +308,12 @@ inline Suppress::Suppress() {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Suppress::__enter__() const {
+inline void Suppress::__enter__() {
 }
 
 // def __exit__(self, et, ev, tb) -> bool:
 //     return True
-inline bool Suppress::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline bool Suppress::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     return true;
 }
 
@@ -329,7 +329,7 @@ inline Res& Res::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.n[0] = -1
-inline void Res::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Res::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     ::tpy::__setitem__(this->n, 0, -1);
 }
 
@@ -359,7 +359,7 @@ inline Runner::Runner() {
 //             take(p)  # tpyc: warning(/copies P into owned storage/)
 //             break
 //     print("method_break", len(p.xs), self.n)
-inline void Runner::run() const {
+inline void Runner::run() {
     P p = P(1);
     for (int32_t i = 0; i < 3; ++i) {
         if ((i == 1)) {

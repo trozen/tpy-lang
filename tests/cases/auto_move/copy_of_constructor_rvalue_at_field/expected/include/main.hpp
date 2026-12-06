@@ -42,7 +42,7 @@ struct Holder {
 
     // def __init__(self, p: Point) -> None:
     Holder() = default;
-    explicit Holder(const Point& p);
+    explicit Holder(Point& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -61,6 +61,6 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, p: Point) -> None:
 //     self.p = copy(p)
-inline Holder::Holder(const Point& p) : p(p) {}
+inline Holder::Holder(Point& p) : p(p) {}
 void __tpy_init();
 } // namespace tpyapp::main

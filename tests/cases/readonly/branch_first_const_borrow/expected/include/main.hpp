@@ -75,7 +75,7 @@ struct Reader {
     explicit Reader(int32_t x);
 
     // def read(self, c: bool) -> int32:
-    int32_t read(bool c) const;
+    int32_t read(bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -117,7 +117,7 @@ inline Reader::Reader(int32_t x) : reg(Reg(x)) {}
 //     else:
 //         v = self.reg.view()
 //     return v.x
-inline int32_t Reader::read(bool c) const {
+inline int32_t Reader::read(bool c) {
     const Point* v;
     if (c) {
         v = &(this->reg.view());

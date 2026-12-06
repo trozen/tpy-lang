@@ -31,7 +31,7 @@ int32_t sum_owned(T_xs&& xs);
 template<::tpystd::typing::Iterator<::tpyapp::fixtures::Cell> T_xs>
 int32_t fwd(T_xs&& xs);
 // def str_lens(ss: list[str]) -> int32:
-int32_t str_lens(const std::vector<std::string>& ss);
+int32_t str_lens(std::vector<std::string>& ss);
 // def own_str_lens(source: Iterable[Own[str]]) -> int32:
 template<::tpystd::typing::Iterable<std::string> T_source>
 int32_t own_str_lens(T_source&& source);
@@ -39,7 +39,7 @@ int32_t own_str_lens(T_source&& source);
 std::vector<::tpyapp::fixtures::Cell> ro_copies(const std::vector<::tpyapp::fixtures::Cell>& cells);
 // def h[T](xs: list[T]) -> Own[list[T]]:
 template<typename T>
-std::vector<::tpy::storage_t<T>> h(const std::vector<::tpy::storage_t<T>>& xs);
+std::vector<::tpy::storage_t<T>> h(std::vector<::tpy::storage_t<T>>& xs);
 // def main() -> None:
 void main();
 
@@ -111,7 +111,7 @@ int32_t own_str_lens(T_source&& source) {
 //     # a generic element: the copy is whatever T's copy is
 //     return list(copy_iter(xs))  # tpyc: ok
 template<typename T>
-std::vector<::tpy::storage_t<T>> h(const std::vector<::tpy::storage_t<T>>& xs) {
+std::vector<::tpy::storage_t<T>> h(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::construct<std::vector<::tpy::storage_t<T>>>(::tpy::copy_iter(xs));
 }
 

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     g.boxes[0].v = 9
 //     print(g.boxes[0].v)
 void main() {
-    Grid g = Grid({7});
+    Grid g = Grid(::tpy::as_mut_lvalue(std::vector<int32_t>{7}));
     std::cout << g.n << " " << ::tpy::__getitem__(g.cells, 0) << " " << ::tpy::__getitem__(g.cells, 1) << "\n" << ::tpy::check_signals;
     ::tpy::__getitem__(g.boxes, 0).v = 9;
     std::cout << ::tpy::__getitem__(g.boxes, 0).v << "\n" << ::tpy::check_signals;

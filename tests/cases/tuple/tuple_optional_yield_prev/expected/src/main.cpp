@@ -22,9 +22,9 @@ __gen_gen gen(std::vector<P>& items) {
 //     else:
 //         print("b=none")
 //     print("---")
-void show(const std::tuple<const P*, const P*>& p) {
-    const P* a = std::get<0>(p);
-    const P* b = std::get<1>(p);
+void show(const std::tuple<P*, P*>& p) {
+    P* a = std::get<0>(p);
+    P* b = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {

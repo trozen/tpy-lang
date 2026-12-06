@@ -33,7 +33,7 @@ void free_fn(int32_t k) {
             __result.push_back((::tpy::mul_check<int32_t>(i, 2)));
         }
         std::move(__result);
-    }))) << " " << ::tpyapp::fixtures::total_l(({
+    }))) << " " << ::tpyapp::fixtures::total_l(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         int32_t __stop_1 = k;
         if (__stop_1 > 0) __result.reserve(static_cast<size_t>(__stop_1));
@@ -41,9 +41,9 @@ void free_fn(int32_t k) {
             __result.push_back((::tpy::mul_check<int32_t>(i, 2)));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << "free literal" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(std::array<int32_t, 3>{1, 2, 3})) << " " << ::tpyapp::fixtures::total_l({1, 2, 3}) << "\n" << ::tpy::check_signals;
-    std::cout << "free record" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(4))) << " " << ::tpyapp::fixtures::total_b(::tpyapp::fixtures::Bag(4)) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << "free literal" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(std::array<int32_t, 3>{1, 2, 3})) << " " << ::tpyapp::fixtures::total_l(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << "free record" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(4))) << " " << ::tpyapp::fixtures::total_b(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(4))) << "\n" << ::tpy::check_signals;
     std::cout << "free proto" << " " << ::tpyapp::fixtures::bump_twice(::tpy::as_mut_lvalue(::tpyapp::fixtures::Acc(k))) << " " << ::tpyapp::fixtures::bump_twice_c(::tpy::as_mut_lvalue(::tpyapp::fixtures::Acc(k))) << "\n" << ::tpy::check_signals;
     std::cout << "free cond comp" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue((((k > 2)) ? (({
         std::vector<int32_t> __result;

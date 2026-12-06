@@ -26,7 +26,7 @@ struct Label {
     Label() = default;
 
     // def text(self, s: str) -> StrView:
-    std::string_view text(std::string_view s) const;
+    std::string_view text(std::string_view s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Label";
 };
 
@@ -38,7 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Label& obj) {
 
 // def text(self, s: str) -> StrView:
 //     return "method"
-inline std::string_view Label::text(std::string_view s) const {
+inline std::string_view Label::text(std::string_view s) {
     return "method";
 }
 void __tpy_init();

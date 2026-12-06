@@ -106,12 +106,12 @@ namespace tpyapp::main {
 //         print(p.x)
 //     p = Point(9)
 //     return p.x
-::tpy::BigInt loop_var_rebind(const std::vector<Point>& points) {
+::tpy::BigInt loop_var_rebind(std::vector<Point>& points) {
     auto& __obj_0 = points;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         std::cout << p.x << "\n" << ::tpy::check_signals;
     }
     Point __slot_1 = Point(::tpy::BigInt(9));
@@ -132,7 +132,7 @@ void main() {
     std::cout << ::tpyapp::main::in_match_arm(::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::in_match_arm(::tpy::BigInt(2)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::in_try_body() << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::loop_var_rebind({Point(::tpy::BigInt(1)), Point(::tpy::BigInt(2))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::loop_var_rebind(::tpy::as_mut_lvalue(std::vector<Point>{Point(::tpy::BigInt(1)), Point(::tpy::BigInt(2))})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

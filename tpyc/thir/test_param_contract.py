@@ -51,7 +51,7 @@ class Sq:
 def eat(a: Own[A]) -> int32:
     return a.v
 
-def first(a: A, b: A) -> A:
+def first(a: A, b: readonly[A]) -> A:
     return a
 
 def count(a: A) -> Iterator[int32]:
@@ -187,7 +187,7 @@ def test_protocol_parameter_adapts(registry) -> None:
 
 
 def test_const_verdict_and_stub_passing(registry) -> None:
-    # `first` reads parameter 1 only: sema's verdict makes it a const borrow.
+    # `first` declares parameter 1 readonly: the verdict makes it a const borrow.
     first = _fn(registry, "first")
     assert param_contract(first, 1, first.params[1].type).const
     # A free stub publishes nothing of its own: the contract derives its
@@ -197,7 +197,7 @@ def test_const_verdict_and_stub_passing(registry) -> None:
 
 
 def test_published_passing_wins(registry, analyzer) -> None:
-    # `first`'s definition publishes `const A&` for the parameter it only reads.
+    # `first`'s definition publishes `const A&` for its readonly parameter.
     fi = _fn(registry, "first")
     sig = resolved_callee(fi, analyzer).signature
     assert published_passing(sig, 1) is ParamPassing.CONST_REF
@@ -208,13 +208,13 @@ def test_published_passing_wins(registry, analyzer) -> None:
 
 
 def test_published_const_ref_is_const(registry, analyzer) -> None:
-    # An explicit `@readonly` free function renders `const A& b`; sema's
-    # verdict leaves `b` out (it is bound to a local), so only the published
-    # passing says const -- and the signature is what the callee renders.
+    # An explicit `@readonly` free function renders `const A& b`: the
+    # stored verdict, the published passing and the contract all read the
+    # declaration, though the body binds `b` to a local.
     fi = _fn(registry, "maybe_read")
     sig = resolved_callee(fi, analyzer).signature
     assert sig.passings[0] is ParamPassing.CONST_REF
-    assert not param_const(fi, 0)
+    assert param_const(fi, 0)
     assert param_contract(fi, 0, fi.params[0].type, signature=sig).const
 
 

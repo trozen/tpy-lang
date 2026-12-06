@@ -32,13 +32,13 @@ struct TwinM {
 
     // @dispatch
     // def g(self, s: str) -> int32:
-    int32_t g__str(std::string_view s) const;
-    int32_t g(std::string_view s) const;
+    int32_t g__str(std::string_view s);
+    int32_t g(std::string_view s);
 
     // @dispatch
     // def g(self, n: bool) -> int32:
-    int32_t g__bool(bool n) const;
-    int32_t g(bool n) const;
+    int32_t g__bool(bool n);
+    int32_t g(bool n);
     static constexpr std::string_view __tpy_class_name__ = "part_pins.TwinM";
 };
 
@@ -55,22 +55,22 @@ inline TwinM::TwinM() : k(0) {}
 // @dispatch
 // def g(self, s: str) -> int32:
 //     return 1
-inline int32_t TwinM::g__str(std::string_view s) const {
+inline int32_t TwinM::g__str(std::string_view s) {
     return 1;
 }
 
-inline int32_t TwinM::g(std::string_view s) const {
+inline int32_t TwinM::g(std::string_view s) {
     return this->g__str(s);
 }
 
 // @dispatch
 // def g(self, n: bool) -> int32:
 //     return 2
-inline int32_t TwinM::g__bool(bool n) const {
+inline int32_t TwinM::g__bool(bool n) {
     return 2;
 }
 
-inline int32_t TwinM::g(bool n) const {
+inline int32_t TwinM::g(bool n) {
     return this->g__bool(n);
 }
 void __tpy_init();

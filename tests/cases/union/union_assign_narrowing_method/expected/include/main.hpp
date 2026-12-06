@@ -25,7 +25,7 @@ struct Circle {
     explicit Circle(double radius);
 
     // def area(self) -> float:
-    double area() const;
+    double area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Circle";
 };
 
@@ -46,7 +46,7 @@ struct Rect {
     explicit Rect(double width, double height);
 
     // def area(self) -> float:
-    double area() const;
+    double area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rect";
 };
 
@@ -62,7 +62,7 @@ inline Circle::Circle(double radius) : radius(radius) {}
 
 // def area(self) -> float:
 //     return 3.14 * self.radius * self.radius
-inline double Circle::area() const {
+inline double Circle::area() {
     return ((((3.14) * (this->radius))) * (this->radius));
 }
 
@@ -75,7 +75,7 @@ inline Rect::Rect(double width, double height)
 
 // def area(self) -> float:
 //     return self.width * self.height
-inline double Rect::area() const {
+inline double Rect::area() {
     return ((this->width) * (this->height));
 }
 void __tpy_init();

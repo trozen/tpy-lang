@@ -13,10 +13,10 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_seq(s: Sequence[int32]) -> int32:
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t sum_seq(const T_s& s);
+int32_t sum_seq(T_s&& s);
 // def first(s: Sequence[int32]) -> int32:
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t first(const T_s& s);
+int32_t first(T_s&& s);
 // def main() -> None:
 void main();
 
@@ -27,7 +27,7 @@ struct IntWrapper {
 
     // def __init__(self, items: list[int32]) -> None:
     IntWrapper() = default;
-    explicit IntWrapper(const std::vector<int32_t>& items);
+    explicit IntWrapper(std::vector<int32_t>& items);
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -49,7 +49,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntWrapper& obj) {
 
 // def __init__(self, items: list[int32]) -> None:
 //     self.data = items
-inline IntWrapper::IntWrapper(const std::vector<int32_t>& items) : data(items) {}
+inline IntWrapper::IntWrapper(std::vector<int32_t>& items) : data(items) {}
 
 // def __len__(self) -> int32:
 //     return len(self.data)
@@ -80,7 +80,7 @@ inline size_t IntWrapper::size() const {
 //         i += 1
 //     return total
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t sum_seq(const T_s& s) {
+int32_t sum_seq(T_s&& s) {
     int32_t total = 0;
     int32_t i = 0;
     while ((i < ::tpy::__len__(s))) {
@@ -92,7 +92,7 @@ int32_t sum_seq(const T_s& s) {
 // def first(s: Sequence[int32]) -> int32:
 //     return s[0]
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t first(const T_s& s) {
+int32_t first(T_s&& s) {
     return ::tpy::__getitem__(s, 0);
 }
 

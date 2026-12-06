@@ -30,7 +30,7 @@ void operand_out_of_range(int32_t big);
 // def method() -> None:
 void method();
 // def wrapped_sums(xs: list[uint8]) -> Iterator[uint8]:
-__gen_wrapped_sums wrapped_sums(const std::vector<uint8_t>& xs);
+__gen_wrapped_sums wrapped_sums(std::vector<uint8_t>& xs);
 // def generator() -> None:
 void generator();
 // def comprehension() -> None:
@@ -61,7 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const Hasher& obj) {
 // def wrapped_sums(xs: list[uint8]) -> Iterator[uint8]:
 struct __gen_wrapped_sums : public ::tpy::next_iter_mixin<__gen_wrapped_sums, uint8_t> {
     ::tpy::frame_state __state;
-    const std::vector<uint8_t>& xs;
+    std::vector<uint8_t>& xs;
     uint8_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -74,7 +74,7 @@ struct __gen_wrapped_sums : public ::tpy::next_iter_mixin<__gen_wrapped_sums, ui
         S_DONE = 3,
     };
 
-    __gen_wrapped_sums(const std::vector<uint8_t>& xs)
+    __gen_wrapped_sums(std::vector<uint8_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

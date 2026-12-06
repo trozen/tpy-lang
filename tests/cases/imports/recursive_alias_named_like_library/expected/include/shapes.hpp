@@ -12,7 +12,7 @@ struct JsonValue;
 inline constexpr std::string_view __name__ = "shapes";
 
 // def total(v: JsonValue) -> int:
-::tpy::BigInt total(const JsonValue& v);
+::tpy::BigInt total(JsonValue& v);
 // def total_of_nested() -> int:
 ::tpy::BigInt total_of_nested();
 

@@ -9,7 +9,7 @@ namespace tpyapp::part_frame_seat_owned_params {
 
 
 // def gen_str(s: Src) -> Iterator[str]:
-__gen_gen_str gen_str(const Src& s) {
+__gen_gen_str gen_str(Src& s) {
     return __gen_gen_str(s);
 }
 
@@ -53,7 +53,7 @@ __gen_gen_twins gen_twins(Src& s) {
 // # borrowed one, and the warning says it is never consumed.
 // def use_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
 //     return p[0].n + p[1].n
-int32_t use_mixed(std::tuple<Src, const Src*>&& p) {
+int32_t use_mixed(std::tuple<Src, Src*>&& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p)->n));
 }
 
@@ -84,7 +84,7 @@ int32_t use_mixed(std::tuple<Src, const Src*>&& p) {
 
 
 // async def co_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
-__coro_co_mixed co_mixed(std::tuple<Src, const Src*> p) {
+__coro_co_mixed co_mixed(std::tuple<Src, Src*> p) {
     return __coro_co_mixed(std::move(p));
 }
 
@@ -249,9 +249,9 @@ __coro_drain drain(std::vector<::tpystd::asyncio::_executor::Task<std::string>>&
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& __for_tup_0 = *__beg_1;
+                    auto&& __for_tup_0 = *__beg_1;
                     std::string k = std::get<0>(__for_tup_0);
-                    const auto& s = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_0)));
+                    auto& s = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_0)));
                     __result.push_back(::tpystd::asyncio::create_task<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frame_seat_owned_params::co_s(k))));
                 }
             }
@@ -265,9 +265,9 @@ __coro_drain drain(std::vector<::tpystd::asyncio::_executor::Task<std::string>>&
             for (;;) {
                 auto __r_3 = __itr_2.__next__();
                 if (!__r_3.has_value()) break;
-                const auto& __for_tup_1 = ::tpy::unwrap_ref(*__r_3);
+                auto&& __for_tup_1 = ::tpy::unwrap_ref(*__r_3);
                 std::string k = std::get<0>(__for_tup_1);
-                const auto& s = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_1)));
+                auto& s = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_1)));
                 (*ts).push_back(::tpystd::asyncio::create_task<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frame_seat_owned_params::co_s(k))));
             }
         }
@@ -290,7 +290,7 @@ __coro_drain drain(std::vector<::tpystd::asyncio::_executor::Task<std::string>>&
             for (;;) {
                 auto __r_6 = __itr_5.__next__();
                 if (!__r_6.has_value()) break;
-                const auto& x = ::tpy::unwrap_ref(*__r_6);
+                auto&& x = ::tpy::unwrap_ref(*__r_6);
                 (*ts).push_back(::tpystd::asyncio::create_task<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frame_seat_owned_params::co_s(x.text))));
             }
         }
@@ -303,8 +303,8 @@ __coro_drain drain(std::vector<::tpystd::asyncio::_executor::Task<std::string>>&
             for (;;) {
                 auto __r_8 = __itr_7.__next__();
                 if (!__r_8.has_value()) break;
-                const auto& __for_tup_2 = ::tpy::unwrap_ref(*__r_8);
-                const auto& r = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<0>(__for_tup_2)));
+                auto&& __for_tup_2 = ::tpy::unwrap_ref(*__r_8);
+                auto& r = ::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<0>(__for_tup_2)));
                 std::string v = std::get<1>(__for_tup_2);
                 (*ts).push_back(::tpystd::asyncio::create_task<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frame_seat_owned_params::co_s(v))));
             }
@@ -381,7 +381,7 @@ __coro_tasks tasks() {
                 auto __r_2 = __itr_1.__next__();
                 if (!__r_2.has_value()) break;
                 std::string s = ::tpy::unwrap_ref(*__r_2);
-                (*fns).push_back([s]() -> std::string { return s; });
+                (*fns).push_back([s]() mutable -> std::string { return s; });
             }
         }
         ::tpy::list_extend((*fns), ({
@@ -393,7 +393,7 @@ __coro_tasks tasks() {
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
                     const std::string& w = *__beg_3;
-                    __result.push_back([w]() -> std::string { return w; });
+                    __result.push_back([w]() mutable -> std::string { return w; });
                 }
             }
             std::move(__result);
@@ -476,8 +476,8 @@ __coro_captures captures() {
             return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
         }
         i = ((*__for_i_0))++;
-        total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_frame_seat_owned_params::use_mixed([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Src, const Src*>{std::move(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<Src, Src>{Src(i), Src((::tpy::add_check<int32_t>(i, 1)))})));
-        __sub_0.emplace(std::tuple<Src, const Src*>{Src((::tpy::mul_check<int32_t>(i, 10))), &(__head_arg_0.emplace(Src((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(i, 10)), 1)))))});
+        total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_frame_seat_owned_params::use_mixed([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Src, Src*>{std::move(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<Src, Src>{Src(i), Src((::tpy::add_check<int32_t>(i, 1)))})));
+        __sub_0.emplace(std::tuple<Src, Src*>{Src((::tpy::mul_check<int32_t>(i, 10))), &(__head_arg_0.emplace(Src((::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(i, 10)), 1)))))});
         __state = S_RESUME_0;
         continue;
     }
@@ -492,7 +492,7 @@ __coro_captures captures() {
                 for (;;) {
                     auto __r_1 = __itr_0.__next__();
                     if (!__r_1.has_value()) break;
-                    const auto& x = ::tpy::unwrap_ref(*__r_1);
+                    auto&& x = ::tpy::unwrap_ref(*__r_1);
                     total = ::tpy::add_check<int32_t>(total, helper(x.n));
                 }
             }

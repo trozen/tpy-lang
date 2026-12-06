@@ -32,7 +32,7 @@ struct Seed {
     explicit Seed(::tpy::own_param_t<T> x);
 
     // def grow(self, k: int32) -> int32:
-    int32_t grow(int32_t k) const;
+    int32_t grow(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Seed";
 };
 
@@ -48,7 +48,7 @@ struct Eater {
     Eater() = default;
 
     // def eat(self, s: Seed[int32]) -> int32:
-    int32_t eat(const Seed<int32_t>& s) const;
+    int32_t eat(Seed<int32_t>& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Eater";
 };
 
@@ -129,9 +129,9 @@ struct __gen_count_to;
 // def walk(b: Bag[int32]) -> Iterator[int32]:
 __gen_walk walk(Bag<int32_t>& b);
 // def same(x: EqA | EqB, y: EqA | EqB) -> bool:
-bool same(::tpy::Union<const EqA*, const EqB*> x, ::tpy::Union<const EqA*, const EqB*> y);
+bool same(::tpy::Union<EqA*, EqB*> x, ::tpy::Union<EqA*, EqB*> y);
 // def differ(x: EqA | EqB, y: EqA | EqB) -> bool:
-bool differ(::tpy::Union<const EqA*, const EqB*> x, ::tpy::Union<const EqA*, const EqB*> y);
+bool differ(::tpy::Union<EqA*, EqB*> x, ::tpy::Union<EqA*, EqB*> y);
 // def note(s: str) -> None:
 void note(std::string_view s);
 // def tenfold(k: int32) -> int32:
@@ -139,9 +139,9 @@ int32_t tenfold(int32_t k);
 // def count_to(n: int32) -> Iterator[int32]:
 __gen_count_to count_to(int32_t n);
 // def count_leaves(t: Tree) -> int32:
-int32_t count_leaves(const Tree& t);
+int32_t count_leaves(Tree& t);
 // def section_e_copy(r: Res[int32]) -> None:
-void section_e_copy(const Res<int32_t>& r);
+void section_e_copy(Res<int32_t>& r);
 // def section_e() -> None:
 void section_e();
 // def main() -> None:
@@ -158,7 +158,7 @@ struct Gen {
     explicit Gen(::tpy::own_param_t<T> x);
 
     // def m(self) -> int32:
-    int32_t m() const;
+    int32_t m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
@@ -179,10 +179,10 @@ struct Maker {
     explicit Maker(int32_t step);
 
     // def make(self, v: int32) -> Own[Later]:
-    Later make(int32_t v) const;
+    Later make(int32_t v);
 
     // def bump(self, l: Later) -> None:
-    void bump(Later& l) const;
+    void bump(Later& l);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -202,11 +202,11 @@ struct Plain {
 
     // def m[U](self, x: U) -> Own[Later]:
     template<typename U>
-    Later m(::tpy::param_val_or_cref_t<U> x) const;
+    Later m(::tpy::param_val_or_ref_t<U> x);
 
     // def p(self, h: HasN) -> Own[Later]:
     template<HasN T_h>
-    Later p(T_h&& h) const;
+    Later p(T_h&& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -222,13 +222,13 @@ struct Ov {
 
     // @overload
     // def f(self, x: int32) -> int32: ...
-    int32_t f__int32(int32_t x) const;
-    int32_t f(int32_t x) const;
+    int32_t f__int32(int32_t x);
+    int32_t f(int32_t x);
 
     // @overload
     // def f(self, x: str) -> int32: ...
-    int32_t f__str(std::string_view x) const;
-    int32_t f(std::string_view x) const;
+    int32_t f__str(std::string_view x);
+    int32_t f(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ov";
 };
 
@@ -260,7 +260,7 @@ struct Res {
     ~Res();
 
     // def __copy__(self) -> Own[Res[T]]:
-    Res<::tpy::class_arg_t<T>> __copy__() const;
+    Res<T> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -282,7 +282,7 @@ struct Pair {
 
     // def with_[U](self, u: U) -> Own[Later]:
     template<typename U>
-    Later with_(::tpy::param_val_or_cref_t<U> u) const;
+    Later with_(::tpy::param_val_or_ref_t<U> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -326,10 +326,10 @@ struct Walker {
     explicit Walker(::tpy::own_param_t<T> x);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
 
     // def leaves(self) -> str:
-    std::string leaves() const;
+    std::string leaves();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -402,7 +402,7 @@ struct Summer {
     Summer() = default;
 
     // def total(self, c: Counts) -> int32:
-    int32_t total(const Counts& c) const;
+    int32_t total(Counts& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -421,18 +421,18 @@ struct Counts {
 
     // @overload
     // def __iter__(self) -> Iterator[int32]: ...
-    auto __iter____noargs() const {
+    auto __iter____noargs() {
         int32_t mode = 0;
         return ::tpy::__iter__(this->items);
     }
 
-    auto __iter__() const {
+    auto __iter__() {
         return this->__iter____noargs();
     }
 
     // @overload
     // def __iter__(self, mode: Literal[1]) -> Iterator[int32]: ...
-    auto __iter____lit_1(int32_t mode) const {
+    auto __iter____lit_1(int32_t mode) {
         return ::tpy::__iter__(this->items);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counts";
@@ -457,7 +457,7 @@ struct Mixed {
 
     // @overload
     // def __iter__(self, mode: Literal[True]) -> Iterator[int32]: ...
-    auto __iter____lit_True(bool mode) const {
+    auto __iter____lit_True(bool mode) {
         if (true) {
             return ::tpy::__iter__(this->items);
         }
@@ -465,7 +465,7 @@ struct Mixed {
 
     // @overload
     // def __iter__(self, mode: Literal[False]) -> int32: ...
-    int32_t __iter____lit_False(bool mode) const;
+    int32_t __iter____lit_False(bool mode);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mixed";
 };
 
@@ -542,7 +542,7 @@ struct Applier {
       requires requires(__F0& __fn, int32_t __a0) {
           { __fn(__a0) } -> std::convertible_to<int32_t>;
       }
-    Later apply(__F0&& f, int32_t x) const;
+    Later apply(__F0&& f, int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Applier";
 };
 
@@ -651,7 +651,7 @@ struct SelfStub {
 
     // @overload
     // def f(self, x: Self) -> int32: ...
-    int32_t f(const SelfStub& x) const;
+    int32_t f(SelfStub& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SelfStub";
 };
 
@@ -671,7 +671,7 @@ struct SelfImpl {
 
     // @overload
     // def f(self, x: SelfImpl) -> int32: ...
-    int32_t f(const SelfImpl& x) const;
+    int32_t f(SelfImpl& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SelfImpl";
 };
 
@@ -687,7 +687,7 @@ struct __enum_Hue {
 
     // @overload
     // def f(self, x: Self) -> int32: ...
-    int32_t f(Hue x) const;
+    int32_t f(Hue x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.__enum_Hue";
 };
 
@@ -743,7 +743,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::In& obj) {
 }
 
 // def takes(i: Outer.In, bonus: int32 = Outer.BONUS) -> int32:
-int32_t takes(const Outer::In& i, int32_t bonus = ::tpyapp::main::Outer::BONUS);
+int32_t takes(Outer::In& i, int32_t bonus = ::tpyapp::main::Outer::BONUS);
 
 // class Five:
 struct Five {
@@ -751,7 +751,7 @@ struct Five {
     Five() = default;
 
     // def n(self) -> int32:
-    int32_t n() const;
+    int32_t n();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Five";
 };
 
@@ -844,25 +844,25 @@ inline Plain::Plain() : base(100) {}
 
 // @overload
 // def f(self, x: int32) -> int32: ...
-inline int32_t Ov::f__int32(int32_t x) const {
+inline int32_t Ov::f__int32(int32_t x) {
     if (false) {
     }
-    return ::tpyapp::main::takes(Outer::In(x));
+    return ::tpyapp::main::takes(::tpy::as_mut_lvalue(Outer::In(x)));
 }
 
-inline int32_t Ov::f(int32_t x) const {
+inline int32_t Ov::f(int32_t x) {
     return this->f__int32(x);
 }
 
 // @overload
 // def f(self, x: str) -> int32: ...
-inline int32_t Ov::f__str(std::string_view x) const {
+inline int32_t Ov::f__str(std::string_view x) {
     if (true) {
-        return ::tpyapp::main::takes(Outer::In(::tpy::__len__(x)));
+        return ::tpyapp::main::takes(::tpy::as_mut_lvalue(Outer::In(::tpy::__len__(x))));
     }
 }
 
-inline int32_t Ov::f(std::string_view x) const {
+inline int32_t Ov::f(std::string_view x) {
     return this->f__str(x);
 }
 
@@ -875,7 +875,7 @@ inline UsesHolder::UsesHolder() : h(Holder<Bag<int32_t>>(Bag<int32_t>(3, 4))) {}
 //     for v in c:  # tpyc: ok
 //         n += v
 //     return n
-inline int32_t Summer::total(const Counts& c) const {
+inline int32_t Summer::total(Counts& c) {
     int32_t n = 0;
     auto& __src_0 = c;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -898,7 +898,7 @@ inline Slot::Slot(int32_t n) : n(n) {}
 
 // def eat(self, s: Seed[int32]) -> int32:
 //     return s.grow(s.x)
-inline int32_t Eater::eat(const Seed<int32_t>& s) const {
+inline int32_t Eater::eat(Seed<int32_t>& s) {
     return s.grow(s.x);
 }
 
@@ -960,7 +960,7 @@ inline SelfStub::SelfStub(int32_t k) : k(k) {}
 
 // @overload
 // def f(self, x: Self) -> int32: ...
-inline int32_t SelfStub::f(const SelfStub& x) const {
+inline int32_t SelfStub::f(SelfStub& x) {
     return (::tpy::add_check<int32_t>(this->k, x.k));
 }
 
@@ -970,13 +970,13 @@ inline SelfImpl::SelfImpl(int32_t k) : k(k) {}
 
 // @overload
 // def f(self, x: SelfImpl) -> int32: ...
-inline int32_t SelfImpl::f(const SelfImpl& x) const {
+inline int32_t SelfImpl::f(SelfImpl& x) {
     return (::tpy::mul_check<int32_t>(this->k, x.k));
 }
 
 // @overload
 // def f(self, x: Self) -> int32: ...
-inline int32_t __enum_Hue::f(Hue x) const {
+inline int32_t __enum_Hue::f(Hue x) {
     return 9;
 }
 
@@ -990,7 +990,7 @@ inline Outer::In::In(int32_t k) : k(k) {}
 
 // def n(self) -> int32:
 //     return 5
-inline int32_t Five::n() const {
+inline int32_t Five::n() {
     return 5;
 }
 
@@ -1005,7 +1005,7 @@ inline Gen<T>::Gen(::tpy::own_param_t<T> x) : x(std::move(x)) {}
 //     i.k = 10
 //     return first + takes(i)
 template<typename T>
-inline int32_t Gen<T>::m() const {
+inline int32_t Gen<T>::m() {
     Outer::In i = Outer::In(3);
     int32_t first = ::tpyapp::main::takes(i);
     i.k = 10;
@@ -1020,28 +1020,28 @@ inline Maker<T>::Maker(int32_t step) : step(step) {}
 // def make(self, v: int32) -> Own[Later]:
 //     return Later(v)  # tpyc: ok
 template<typename T>
-inline Later Maker<T>::make(int32_t v) const {
+inline Later Maker<T>::make(int32_t v) {
     return Later(v);
 }
 
 // def bump(self, l: Later) -> None:
 //     l.v += self.step
 template<typename T>
-inline void Maker<T>::bump(Later& l) const {
+inline void Maker<T>::bump(Later& l) {
     l.v = ::tpy::add_check<int32_t>(l.v, this->step);
 }
 
 // def m[U](self, x: U) -> Own[Later]:
 //     return Later(self.base)  # tpyc: ok
 template<typename U>
-inline Later Plain::m(::tpy::param_val_or_cref_t<U> x) const {
+inline Later Plain::m(::tpy::param_val_or_ref_t<U> x) {
     return Later(this->base);
 }
 
 // def p(self, h: HasN) -> Own[Later]:
 //     return Later(h.n())  # tpyc: ok
 template<HasN T_h>
-inline Later Plain::p(T_h&& h) const {
+inline Later Plain::p(T_h&& h) {
     return Later(h.n());
 }
 
@@ -1092,9 +1092,9 @@ inline Res<T>::~Res() {
 //     x = copy(self.x)
 //     return Res(x, self.tag + "+copy")
 template<typename T>
-inline Res<::tpy::class_arg_t<T>> Res<T>::__copy__() const {
+inline Res<T> Res<T>::__copy__() const {
     ::tpy::storage_t<T> x = ::tpy::storage_t<T>(this->x);
-    return Res<::tpy::class_arg_t<T>>(std::move(x), (::tpy::str_concat(this->tag, "+copy")));
+    return Res<T>(std::move(x), (::tpy::str_concat(this->tag, "+copy")));
 }
 
 // def __init__(self, x: Own[T]) -> None:
@@ -1106,7 +1106,7 @@ inline Pair<T>::Pair(::tpy::own_param_t<T> x) : x(std::move(x)) {}
 //     return Later(7)  # tpyc: ok
 template<typename T>
 template<typename U>
-inline Later Pair<T>::with_(::tpy::param_val_or_cref_t<U> u) const {
+inline Later Pair<T>::with_(::tpy::param_val_or_ref_t<U> u) {
     return Later(7);
 }
 
@@ -1138,7 +1138,7 @@ inline Walker<T>::Walker(::tpy::own_param_t<T> x) : x(std::move(x)) {}
 //         t += v
 //     return t
 template<typename T>
-inline int32_t Walker<T>::total() const {
+inline int32_t Walker<T>::total() {
     int32_t t = 0;
     {
         auto __src_0 = ::tpyapp::main::count_to(4);
@@ -1160,7 +1160,7 @@ inline int32_t Walker<T>::total() const {
 //         tree.append(4)
 //     return f"{before} {count_leaves(tree)}"
 template<typename T>
-inline std::string Walker<T>::leaves() const {
+inline std::string Walker<T>::leaves() {
     Tree tree = std::vector<Tree>{1, std::vector<Tree>{2, 3}};
     int32_t before = ::tpyapp::main::count_leaves(tree);
     if (std::holds_alternative<std::vector<Tree>>(tree.value)) {
@@ -1191,7 +1191,7 @@ inline Mixed<T>::Mixed(::tpy::own_param_t<T> x)
 // @overload
 // def __iter__(self, mode: Literal[False]) -> int32: ...
 template<typename T>
-inline int32_t Mixed<T>::__iter____lit_False(bool mode) const {
+inline int32_t Mixed<T>::__iter____lit_False(bool mode) {
     if (false) {
     }
     return Later(7).v;
@@ -1232,7 +1232,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-inline Later Applier::apply(__F0&& f, int32_t x) const {
+inline Later Applier::apply(__F0&& f, int32_t x) {
     return Later(f(x));
 }
 
@@ -1246,7 +1246,7 @@ inline Seed<T>::Seed(::tpy::own_param_t<T> x) : x(std::move(x)) {}
 //     l.v += 1
 //     return l.v
 template<typename T>
-inline int32_t Seed<T>::grow(int32_t k) const {
+inline int32_t Seed<T>::grow(int32_t k) {
     Later l = Later(::tpyapp::main::tenfold(k));
     l.v = ::tpy::add_check<int32_t>(l.v, 1);
     return l.v;

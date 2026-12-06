@@ -17,7 +17,7 @@ std::optional<A> make_opt(int32_t n);
 // def pick(h: Holder) -> A | None:
 A* pick(Holder& h);
 // def show(x: A | None) -> int32:
-int32_t show(const A* x);
+int32_t show(A* x);
 
 // @nocopy
 // class A:

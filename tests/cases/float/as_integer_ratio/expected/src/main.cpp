@@ -49,7 +49,7 @@ void main() {
     {
         try {
             ::tpy::float_as_integer_ratio(inf);
-        } catch (const ::tpy::OverflowError& __exc_e) {
+        } catch (::tpy::OverflowError& __exc_e) {
             std::cout << "overflow:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -57,7 +57,7 @@ void main() {
     {
         try {
             ::tpy::float_as_integer_ratio(nan);
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "value:" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }

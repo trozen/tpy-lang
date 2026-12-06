@@ -7,7 +7,7 @@ namespace tpyapp::part_base {
 // def mixed(t: Pair[int32, Own[P]]) -> int32:  # tpyc: ok
 //     # `A` reaches the class, `B` only a list, whose elements it owns anyway
 //     return 1
-int32_t mixed(const Pair<int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& t) {
+int32_t mixed(Pair<int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& t) {
     return 1;
 }
 

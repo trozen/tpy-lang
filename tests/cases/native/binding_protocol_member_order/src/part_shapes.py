@@ -1,9 +1,9 @@
 # Member order at other protocol shapes, through a @cpp_template that
 # reports whether its argument is const (1) or mutable (2): a protocol whose
-# member returns the protocol itself at its own arguments reads (1 1), and
-# so does a diamond (two members reaching one protocol) and a binding over
-# `Iterable` (whose iterator's `__iter__` returns the iterator), in both
-# member orders where there are two.
+# member returns the protocol itself, a diamond (two members reaching one
+# protocol) and a binding over `Iterable` (whose iterator's `__iter__`
+# returns the iterator) all read mutable (2 2), in both member orders where
+# there are two: the parameter does not declare readonly.
 from typing import Iterable, Protocol
 from tpy import Own, int32, readonly
 from tpy.extern import cpp_template
@@ -144,6 +144,21 @@ def fwd_iterable(xs: list[int32]) -> int32:
     return iter_reader(xs)  # tpyc: ok
 
 
+def append_zero(xs: list[int32]) -> int32:
+    xs.append(0)
+    return len(xs)
+
+
+def observe(xs: list[int32]) -> None:
+    for v in xs:
+        # The reading forwarder leaves the list it is handed unwritten, so
+        # the loop may pass it; a writing one is warned.
+        fwd_iterable(xs)  # tpyc: ok
+        n = append_zero(xs)  # tpyc: warning(/Passing borrowed container 'xs'/)
+        print("iterable observed:", v, n)
+        break
+
+
 def main() -> None:
     # a protocol reaching itself at its own arguments
     print("cycle:", fwd_cyc_ab(Cyc()), fwd_cyc_ba(Cyc()))
@@ -151,3 +166,4 @@ def main() -> None:
     print("iterable:", fwd_iterable([1, 2]))
     # a diamond
     print("diamond:", fwd_dia_ab(Top()), fwd_dia_ba(Top()))
+    observe([5, 6])

@@ -38,9 +38,9 @@ struct Pair;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def opts(**kw: Unpack[Opts]) -> int32:
-int32_t opts(const Opts& kw);
+int32_t opts(Opts& kw);
 // def pair(**kw: Unpack[Pair]) -> None:
-void pair(const Pair& kw);
+void pair(Pair& kw);
 // def main(E: int32) -> None:
 void main(int32_t E);
 

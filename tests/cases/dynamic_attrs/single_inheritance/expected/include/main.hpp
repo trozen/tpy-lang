@@ -22,10 +22,10 @@ struct Parent {
 
     // def __init__(self, store: dict[str, str]) -> None:
     Parent() = default;
-    explicit Parent(const ::tpy::ordered_map<std::string, std::string>& store);
+    explicit Parent(::tpy::ordered_map<std::string, std::string>& store);
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parent";
 };
 
@@ -39,7 +39,7 @@ struct Child : Parent {
 
     // def __init__(self, store: dict[str, str]) -> None:
     Child() = default;
-    explicit Child(const ::tpy::ordered_map<std::string, std::string>& store);
+    explicit Child(::tpy::ordered_map<std::string, std::string>& store);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -51,16 +51,16 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 
 // def __init__(self, store: dict[str, str]) -> None:
 //     self._store = store
-inline Parent::Parent(const ::tpy::ordered_map<std::string, std::string>& store) : _store(store) {}
+inline Parent::Parent(::tpy::ordered_map<std::string, std::string>& store) : _store(store) {}
 
 // def __getattr__(self, name: str) -> str:
 //     return self._store[name]
-inline std::string Parent::__getattr__(std::string_view name) const {
+inline std::string Parent::__getattr__(std::string_view name) {
     return ::tpy::__getitem__(this->_store, name);
 }
 
 // def __init__(self, store: dict[str, str]) -> None:
 //     super().__init__(store)
-inline Child::Child(const ::tpy::ordered_map<std::string, std::string>& store) : Parent(store) {}
+inline Child::Child(::tpy::ordered_map<std::string, std::string>& store) : Parent(store) {}
 void __tpy_init();
 } // namespace tpyapp::main

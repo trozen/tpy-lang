@@ -18,9 +18,9 @@ struct __gen_first_value;
 // def run() -> Iterator[int]:
 __gen_run run();
 // def first_value(t: Push | Emit) -> Iterator[int]:
-__gen_first_value first_value(::tpy::Union<const Emit*, const Push*> t);
+__gen_first_value first_value(::tpy::Union<Emit*, Push*> t);
 // def plain(t: Push | Emit) -> int:
-::tpy::BigInt plain(::tpy::Union<const Emit*, const Push*> t);
+::tpy::BigInt plain(::tpy::Union<Emit*, Push*> t);
 // def main() -> None:
 void main();
 
@@ -86,7 +86,7 @@ struct __gen_run : public ::tpy::next_iter_mixin<__gen_run, ::tpy::BigInt> {
 // def first_value(t: Push | Emit) -> Iterator[int]:
 struct __gen_first_value : public ::tpy::next_iter_mixin<__gen_first_value, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Emit*, const Push*> t;
+    ::tpy::Union<Emit*, Push*> t;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -94,7 +94,7 @@ struct __gen_first_value : public ::tpy::next_iter_mixin<__gen_first_value, ::tp
         S_DONE = 2,
     };
 
-    __gen_first_value(::tpy::Union<const Emit*, const Push*> t_)
+    __gen_first_value(::tpy::Union<Emit*, Push*> t_)
         : __state(S_INITIAL),
           t(t_) {}
 

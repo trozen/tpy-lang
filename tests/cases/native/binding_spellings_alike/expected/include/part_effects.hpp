@@ -57,14 +57,14 @@ int32_t summed(T_it&& it);
 template<::tpystd::typing::Iterator<int32_t> T_it>
 void fwd_list(T_it&& it, std::vector<int32_t>& ys);
 // def lst(xs: list[int32], ys: list[int32]) -> None:
-void lst(const std::vector<int32_t>& xs, std::vector<int32_t>& ys);
+void lst(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def fwd_ba(it: Iterator[uint8], b: bytearray) -> None:
 template<::tpystd::typing::Iterator<uint8_t> T_it>
 void fwd_ba(T_it&& it, ::tpy::ByteArray& b);
 // def fwd_counter_ext(c: Countdown, ys: list[int32]) -> None:
 void fwd_counter_ext(Countdown& c, std::vector<int32_t>& ys);
 // def lst_ba(xs: list[int32], b: bytearray) -> None:
-void lst_ba(const std::vector<int32_t>& xs, ::tpy::ByteArray& b);
+void lst_ba(std::vector<int32_t>& xs, ::tpy::ByteArray& b);
 // def writes() -> None:
 void writes();
 

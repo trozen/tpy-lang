@@ -32,10 +32,10 @@ int64_t combine(int64_t a, int64_t b = 10, int64_t c = 20);
 int64_t partial(int64_t a, int64_t b = 10, int64_t c = 30, int64_t d = 40);
 // def total[T](*xs: T, k: int64 = 5) -> int64:
 template<typename T>
-int64_t total(::tpy::varargs<const ::tpy::unowned_t<T>> xs, int64_t k = 5);
+int64_t total(::tpy::varargs<T> xs, int64_t k = 5);
 // def total2[T](*xs: T, k: str = "") -> str:
 template<typename T>
-std::string total2(::tpy::varargs<const ::tpy::unowned_t<T>> xs, std::string_view k = "");
+std::string total2(::tpy::varargs<T> xs, std::string_view k = "");
 // def g(a: int64, *, k: int64 = 5) -> int64:
 int64_t g(int64_t a, int64_t k = 5);
 // @dispatch
@@ -59,7 +59,7 @@ template<typename U, typename __F0>
   }
 ::tpy::val_or_ref_t<U> apply__Fn_str_U__str(__F0&& f, std::string_view x);
 // def kw_sum(**kw: Unpack[Opts]) -> int64:
-int64_t kw_sum(const Opts& kw);
+int64_t kw_sum(Opts& kw);
 // def kw_infer[T](x: T, *, k: T = 1) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> kw_infer(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k = 1);
@@ -68,7 +68,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> kw_only(::tpy::param_val_or_ref_t<T> k);
 // def kw_after_args[T](*xs: T, k: T) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<const ::tpy::unowned_t<T>> xs, ::tpy::param_val_or_ref_t<T> k);
+::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<T> xs, ::tpy::param_val_or_ref_t<T> k);
 // def opt[T](x: T, *, k: T | None = None) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> opt(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
@@ -94,7 +94,7 @@ template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
   }
-::tpy::val_or_ref_t<T> apply_opt(::tpy::opt_val_or_cptr_t<T> maybe, ::tpy::param_val_or_ref_t<T> value, __F0&& fn);
+::tpy::val_or_ref_t<T> apply_opt(::tpy::opt_val_or_ptr_t<T> maybe, ::tpy::param_val_or_ref_t<T> value, __F0&& fn);
 // def none_arm_and_trials() -> None:
 void none_arm_and_trials();
 // @dispatch
@@ -114,7 +114,7 @@ int64_t h(int64_t x, int64_t k = 5);
 int64_t ht(const std::tuple<int64_t, int64_t>& t);
 // @dispatch
 // def outer_seq(x: list[int64]) -> int64:
-int64_t outer_seq__list_int64(const std::vector<int64_t>& x);
+int64_t outer_seq__list_int64(std::vector<int64_t>& x);
 // @dispatch
 // def outer_seq(x: str) -> int64:
 int64_t outer_seq__str(std::string_view x);
@@ -123,7 +123,7 @@ int64_t neg(int64_t v);
 // def builtin_keywords() -> None:
 void builtin_keywords();
 // def td_x(o: Opts) -> int64:
-int64_t td_x(const Opts& o);
+int64_t td_x(Opts& o);
 // def callee_reentry() -> None:
 void callee_reentry();
 // def walrus_reentry(c: bool) -> None:
@@ -145,7 +145,7 @@ struct Bag {
     Bag();
 
     // def put(self, v: T, *, n: int64 = 2) -> None:
-    void put(::tpy::param_val_or_cref_t<T> v, int64_t n = 2) const;
+    void put(::tpy::param_val_or_ref_t<T> v, int64_t n = 2);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -162,7 +162,7 @@ struct Gen {
 
     // def pick[T](self, x: T, y: int64 = 7) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, int64_t y = 7) const;
+    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, int64_t y = 7);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
@@ -190,7 +190,7 @@ struct M {
     M() = default;
 
     // def m(self, a: int64 = 0, **kw: Unpack[Opts]) -> int64:
-    int64_t m(int64_t a, const Opts& kw) const;
+    int64_t m(int64_t a, Opts& kw);
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -205,7 +205,7 @@ struct Base {
     Base() = default;
 
     // def m(self, x: int64, *, k: int64 = 4) -> int64:
-    int64_t m(int64_t x, int64_t k = 4) const;
+    int64_t m(int64_t x, int64_t k = 4);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -222,7 +222,7 @@ struct Opt {
     Opt();
 
     // def f(self, x: int64 | None = 0, *, k: int64 = 2) -> None:
-    void f(std::optional<int64_t> x = 0, int64_t k = 2) const;
+    void f(std::optional<int64_t> x = 0, int64_t k = 2);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Opt";
 };
 
@@ -239,7 +239,7 @@ struct KwPick {
 
     // def pick[T](self, x: T, *, k: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_cref_t<T> x, ::tpy::param_val_or_ref_t<T> k) const;
+    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.KwPick";
 };
 
@@ -255,7 +255,7 @@ struct OptPick {
 
     // def pick[T](self, x: T, *, k: T | None = None) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> k = {}) const;
+    ::tpy::val_or_ref_t<T> pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptPick";
 };
 
@@ -272,7 +272,7 @@ struct OptBox {
 
     // def __init__(self, x: T, *, k: T | None = None) -> None:
     OptBox() = default;
-    explicit OptBox(::tpy::param_val_or_cref_t<T> x, ::tpy::opt_val_or_cptr_t<T> k = {});
+    explicit OptBox(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptBox";
 };
 
@@ -288,9 +288,9 @@ struct Scaler {
     Scaler() = default;
 
     // def __call__(self, a: int64, *, k: int64 = 5) -> int64:
-    int64_t __call__(int64_t a, int64_t k = 5) const;
+    int64_t __call__(int64_t a, int64_t k = 5);
 
-    int64_t operator()(int64_t a, int64_t k) const;
+    int64_t operator()(int64_t a, int64_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scaler";
 };
 
@@ -329,7 +329,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Inner& obj) {
 
 // @dispatch
 // def describe(x: Outer.Inner) -> int64:
-int64_t describe__Outer_Inner(const Outer::Inner& x);
+int64_t describe__Outer_Inner(Outer::Inner& x);
 
 // class Coded(Exception):
 struct Coded : ::tpy::Exception {
@@ -357,7 +357,7 @@ struct Calc {
     Calc() = default;
 
     // def scale(self, f: float | None = None) -> float:
-    double scale(std::optional<double> f = std::nullopt) const;
+    double scale(std::optional<double> f = std::nullopt);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Calc";
 };
 
@@ -374,13 +374,13 @@ struct Disp {
 
     // @dispatch
     // def m(self, x: int64, k: int64) -> int64:
-    int64_t m__int64__int64(int64_t x, int64_t k) const;
-    int64_t m(int64_t x, int64_t k) const;
+    int64_t m__int64__int64(int64_t x, int64_t k);
+    int64_t m(int64_t x, int64_t k);
 
     // @dispatch
     // def m(self, x: str, k: int64) -> int64:
-    int64_t m__str__int64(std::string_view x, int64_t k) const;
-    int64_t m(std::string_view x, int64_t k) const;
+    int64_t m__str__int64(std::string_view x, int64_t k);
+    int64_t m(std::string_view x, int64_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Disp";
 };
 
@@ -395,7 +395,7 @@ struct Child : Base {
     Child() = default;
 
     // def run(self) -> int64:
-    int64_t run() const;
+    int64_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -407,23 +407,23 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 
 // def m(self, a: int64 = 0, **kw: Unpack[Opts]) -> int64:
 //     return a * 10 + kw["x"]
-inline int64_t M::m(int64_t a, const Opts& kw) const {
+inline int64_t M::m(int64_t a, Opts& kw) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(a, 10)), kw.x));
 }
 
 // def m(self, x: int64, *, k: int64 = 4) -> int64:
 //     return x * 10 + k
-inline int64_t Base::m(int64_t x, int64_t k) const {
+inline int64_t Base::m(int64_t x, int64_t k) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(x, 10)), k));
 }
 
 // def __call__(self, a: int64, *, k: int64 = 5) -> int64:
 //     return a * 10 + k
-inline int64_t Scaler::__call__(int64_t a, int64_t k) const {
+inline int64_t Scaler::__call__(int64_t a, int64_t k) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(a, 10)), k));
 }
 
-inline int64_t Scaler::operator()(int64_t a, int64_t k) const {
+inline int64_t Scaler::operator()(int64_t a, int64_t k) {
     return __call__(a, k);
 }
 
@@ -440,7 +440,7 @@ inline Coded::Coded(std::string_view msg, int64_t code)
 
 // def scale(self, f: float | None = None) -> float:
 //     return f if f is not None else 0.0
-inline double Calc::scale(std::optional<double> f) const {
+inline double Calc::scale(std::optional<double> f) {
     return (((f.has_value())) ? ((*f)) : (0.0));
 }
 
@@ -452,28 +452,28 @@ inline Disp::Disp() {
 // @dispatch
 // def m(self, x: int64, k: int64) -> int64:
 //     return x * 10 + k
-inline int64_t Disp::m__int64__int64(int64_t x, int64_t k) const {
+inline int64_t Disp::m__int64__int64(int64_t x, int64_t k) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(x, 10)), k));
 }
 
-inline int64_t Disp::m(int64_t x, int64_t k) const {
+inline int64_t Disp::m(int64_t x, int64_t k) {
     return this->m__int64__int64(x, k);
 }
 
 // @dispatch
 // def m(self, x: str, k: int64) -> int64:
 //     return k
-inline int64_t Disp::m__str__int64(std::string_view x, int64_t k) const {
+inline int64_t Disp::m__str__int64(std::string_view x, int64_t k) {
     return k;
 }
 
-inline int64_t Disp::m(std::string_view x, int64_t k) const {
+inline int64_t Disp::m(std::string_view x, int64_t k) {
     return this->m__str__int64(x, k);
 }
 
 // def run(self) -> int64:
 //     return outer(Base.m(self, 3, k=1))  # tpyc: ok
-inline int64_t Child::run() const {
+inline int64_t Child::run() {
     return ::tpyapp::main::outer__int64(this->Base::m(3, 1));
 }
 
@@ -486,14 +486,14 @@ inline Bag<T>::Bag() {
 // def put(self, v: T, *, n: int64 = 2) -> None:
 //     print("pending", v, n)
 template<typename T>
-inline void Bag<T>::put(::tpy::param_val_or_cref_t<T> v, int64_t n) const {
+inline void Bag<T>::put(::tpy::param_val_or_ref_t<T> v, int64_t n) {
     std::cout << "pending" << " " << ::tpy::ValuePrinter(v) << " " << n << "\n" << ::tpy::check_signals;
 }
 
 // def pick[T](self, x: T, y: int64 = 7) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Gen::pick(::tpy::param_val_or_ref_t<T> x, int64_t y) const {
+inline ::tpy::val_or_ref_t<T> Gen::pick(::tpy::param_val_or_ref_t<T> x, int64_t y) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 
@@ -506,40 +506,40 @@ inline Opt<T>::Opt() {
 // def f(self, x: int64 | None = 0, *, k: int64 = 2) -> None:
 //     print("method-optional-default", x, k)
 template<typename T>
-inline void Opt<T>::f(std::optional<int64_t> x, int64_t k) const {
+inline void Opt<T>::f(std::optional<int64_t> x, int64_t k) {
     std::cout << "method-optional-default" << " " << ::tpy::print_optional_val(x) << " " << k << "\n" << ::tpy::check_signals;
 }
 
 // def pick[T](self, x: T, *, k: T) -> T:
 //     return k
 template<typename T>
-inline ::tpy::val_or_ref_t<T> KwPick::pick(::tpy::param_val_or_cref_t<T> x, ::tpy::param_val_or_ref_t<T> k) const {
+inline ::tpy::val_or_ref_t<T> KwPick::pick(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> k) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
 }
 
 // def pick[T](self, x: T, *, k: T | None = None) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> OptPick::pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> k) const {
+inline ::tpy::val_or_ref_t<T> OptPick::pick(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 
 // def __init__(self, x: T, *, k: T | None = None) -> None:
 //     self.x = x
 template<typename T>
-inline OptBox<T>::OptBox(::tpy::param_val_or_cref_t<T> x, ::tpy::opt_val_or_cptr_t<T> k) : x(::tpy::param_consume<T>(x)) {}
+inline OptBox<T>::OptBox(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> k) : x(::tpy::param_consume<T>(x)) {}
 
 // # generic *args: the keyword-only parameter after the pack is no element.
 // def total[T](*xs: T, k: int64 = 5) -> int64:
 //     return len(xs) * 100 + k
 template<typename T>
-int64_t total(::tpy::varargs<const ::tpy::unowned_t<T>> xs, int64_t k) {
+int64_t total(::tpy::varargs<T> xs, int64_t k) {
     return (::tpy::add_check<int64_t>(static_cast<int64_t>((::tpy::mul_check<int32_t>(::tpy::__len__(xs), 100))), k));
 }
 // def total2[T](*xs: T, k: str = "") -> str:
 //     return str(len(xs)) + k
 template<typename T>
-std::string total2(::tpy::varargs<const ::tpy::unowned_t<T>> xs, std::string_view k) {
+std::string total2(::tpy::varargs<T> xs, std::string_view k) {
     return (::tpy::str_concat(std::string(::tpy::__str__(::tpy::__len__(xs))), k));
 }
 // @dispatch
@@ -579,7 +579,7 @@ template<typename T>
 // def kw_after_args[T](*xs: T, k: T) -> T:
 //     return k
 template<typename T>
-::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<const ::tpy::unowned_t<T>> xs, ::tpy::param_val_or_ref_t<T> k) {
+::tpy::val_or_ref_t<T> kw_after_args(::tpy::varargs<T> xs, ::tpy::param_val_or_ref_t<T> k) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(k));
 }
 // # A `None` at a `T | None` parameter fills its None arm: no evidence for `T`
@@ -635,7 +635,7 @@ template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
   }
-::tpy::val_or_ref_t<T> apply_opt(::tpy::opt_val_or_cptr_t<T> maybe, ::tpy::param_val_or_ref_t<T> value, __F0&& fn) {
+::tpy::val_or_ref_t<T> apply_opt(::tpy::opt_val_or_ptr_t<T> maybe, ::tpy::param_val_or_ref_t<T> value, __F0&& fn) {
     return fn(::tpy::param_pass_last<T>(value));
 }
 

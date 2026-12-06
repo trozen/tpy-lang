@@ -78,7 +78,7 @@ uint8_t ret8(int32_t x);
 // def shout(x: int32) -> int32:
 int32_t shout(int32_t x);
 // def getv(b: Base) -> int32:
-int32_t getv(const Base& b);
+int32_t getv(Base& b);
 // def ask(s: readonly[Speaker]) -> int32:
 int32_t ask(const Speaker& s);
 // def pet_speak(p: readonly[Pet]) -> int32:
@@ -107,7 +107,7 @@ int64_t own_wide(int64_t x);
 // def same(x: int32) -> int32:
 int32_t same(int32_t x);
 // def getp(p: P) -> int32:
-int32_t getp(const P& p);
+int32_t getp(P& p);
 // def maybe_cb(f: Callable[[P], int32] | None) -> int32:
 int32_t maybe_cb(std::optional<std::function<int32_t(P&)>> f);
 // def maybe64(x: int64 | None) -> int64:
@@ -181,13 +181,13 @@ template<typename __F0>
   requires requires(__F0& __fn, const Dog& __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-int32_t call_dog(__F0&& f, const Dog& d);
+int32_t call_dog(__F0&& f, Dog& d);
 // def call_puppy(f: Fn[[readonly[Puppy]], int32], p: Puppy) -> int32:
 template<typename __F0>
   requires requires(__F0& __fn, const Puppy& __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-int32_t call_puppy(__F0&& f, const Puppy& p);
+int32_t call_puppy(__F0&& f, Puppy& p);
 // def call_str(f: Fn[[str], int32], s: str) -> int32:
 template<typename __F0>
   requires requires(__F0& __fn, std::string_view __a0) {
@@ -239,7 +239,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int64_t>;
   }
-int64_t best(const std::vector<int32_t>& xs, __F0&& key);
+int64_t best(std::vector<int32_t>& xs, __F0&& key);
 // @dispatch
 // def ap(f: Fn[[int32], int64]) -> int64:
 template<typename __F0>
@@ -269,7 +269,7 @@ P* ptr_of(P& p);
 // def call_ptr(f: Callable[[P], Ptr[P]], p: P) -> None:
 void call_ptr(const std::function<P*(P&)>& f, P& p);
 // def new_p(h: Hp) -> Own[P]:
-P new_p(const Hp& h);
+P new_p(Hp& h);
 // @dispatch
 // def via(f: Callable[[Hp], Own[P]], h: Hp) -> str:
 std::string via__Callable_Hp_Own_P__Hp(const std::function<P(Hp&)>& f, Hp& h);
@@ -280,7 +280,7 @@ template<typename __F0>
       { __fn(__a0) } -> std::convertible_to<P&>;
       requires std::is_lvalue_reference_v<decltype(__fn(__a0))>;
   }
-std::string via__Fn_SubHp_P__Hp(__F0&& f, const Hp& h);
+std::string via__Fn_SubHp_P__Hp(__F0&& f, Hp& h);
 // async def double(n: int32) -> int32:
 __coro_double_ double_(int32_t n);
 // async def run_fn(f: Fn[[int32], Own[Cancellable[int32]]]) -> int32:
@@ -371,9 +371,9 @@ struct Wide {
     Wide() = default;
 
     // def __call__(self, x: int64) -> int64:
-    int64_t __call__(int64_t x) const;
+    int64_t __call__(int64_t x);
 
-    int64_t operator()(int64_t x) const;
+    int64_t operator()(int64_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wide";
 };
 
@@ -433,17 +433,17 @@ struct Runner {
 
     // def __init__(self, f: Callable[[int32], int64]) -> None:
     Runner() = default;
-    explicit Runner(std::function<int64_t(int32_t)> f);
+    explicit Runner(const std::function<int64_t(int32_t)>& f);
 
     // def run(self, s: int32) -> int64:
-    int64_t run(int32_t s) const;
+    int64_t run(int32_t s);
 
     // def apply(self, f: Fn[[int32], int64], s: int32) -> int64:
     template<typename __F0>
       requires requires(__F0& __fn, int32_t __a0) {
           { __fn(__a0) } -> std::convertible_to<int64_t>;
       }
-    int64_t apply(__F0&& f, int32_t s) const;
+    int64_t apply(__F0&& f, int32_t s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -677,11 +677,11 @@ inline int32_t Pet::speak() const {
 
 // def __call__(self, x: int64) -> int64:
 //     return x * 3
-inline int64_t Wide::__call__(int64_t x) const {
+inline int64_t Wide::__call__(int64_t x) {
     return (::tpy::mul_check<int64_t>(x, 3));
 }
 
-inline int64_t Wide::operator()(int64_t x) const {
+inline int64_t Wide::operator()(int64_t x) {
     return __call__(x);
 }
 
@@ -717,11 +717,11 @@ inline int64_t Scale::operator()(int32_t x) const {
 
 // def __init__(self, f: Callable[[int32], int64]) -> None:
 //     self.f = f
-inline Runner::Runner(std::function<int64_t(int32_t)> f) : f(f) {}
+inline Runner::Runner(const std::function<int64_t(int32_t)>& f) : f(f) {}
 
 // def run(self, s: int32) -> int64:
 //     return self.f(s)
-inline int64_t Runner::run(int32_t s) const {
+inline int64_t Runner::run(int32_t s) {
     return (*this).f(s);
 }
 
@@ -765,7 +765,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int64_t>;
   }
-inline int64_t Runner::apply(__F0&& f, int32_t s) const {
+inline int64_t Runner::apply(__F0&& f, int32_t s) {
     return f(s);
 }
 
@@ -877,7 +877,7 @@ template<typename __F0>
   requires requires(__F0& __fn, const Dog& __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-int32_t call_dog(__F0&& f, const Dog& d) {
+int32_t call_dog(__F0&& f, Dog& d) {
     return f(d);
 }
 // def call_puppy(f: Fn[[readonly[Puppy]], int32], p: Puppy) -> int32:
@@ -886,7 +886,7 @@ template<typename __F0>
   requires requires(__F0& __fn, const Puppy& __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-int32_t call_puppy(__F0&& f, const Puppy& p) {
+int32_t call_puppy(__F0&& f, Puppy& p) {
     return f(p);
 }
 // def call_str(f: Fn[[str], int32], s: str) -> int32:
@@ -943,7 +943,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int64_t>;
   }
-int64_t best(const std::vector<int32_t>& xs, __F0&& key) {
+int64_t best(std::vector<int32_t>& xs, __F0&& key) {
     int64_t top = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -984,7 +984,7 @@ template<typename __F0>
       { __fn(__a0) } -> std::convertible_to<P&>;
       requires std::is_lvalue_reference_v<decltype(__fn(__a0))>;
   }
-std::string via__Fn_SubHp_P__Hp(__F0&& f, const Hp& h) {
+std::string via__Fn_SubHp_P__Hp(__F0&& f, Hp& h) {
     return "fn";
 }
 

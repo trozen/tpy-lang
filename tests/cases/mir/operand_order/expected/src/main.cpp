@@ -14,7 +14,7 @@ std::string word(Rec& h) {
 
 // def tag(h: Rec) -> str:
 //     return "y" * h.n
-std::string tag(const Rec& h) {
+std::string tag(Rec& h) {
     return (::tpy::str_repeat("y", h.n));
 }
 
@@ -28,7 +28,7 @@ int32_t bump(Rec& h) {
 
 // def peek(h: Rec) -> int32:
 //     return h.n
-int32_t peek(const Rec& h) {
+int32_t peek(Rec& h) {
     return h.n;
 }
 
@@ -41,7 +41,7 @@ int32_t slice_writing(Rec& h) {
 
 // def slice_pure(h: Rec) -> int32:  # tpyc: mir(covered)
 //     return len(h.s[peek(h):])
-int32_t slice_pure(const Rec& h) {
+int32_t slice_pure(Rec& h) {
     return ::tpy::__len__(::tpy::str_slice(h.s, ::tpy::BasicSlice{::tpyapp::main::peek(h), std::nullopt}));
 }
 
@@ -55,7 +55,7 @@ std::vector<int32_t>& lst(Rec& h, std::vector<int32_t>& xs) {
 
 // def view(h: Rec, xs: list[int32]) -> list[int32]:
 //     return xs
-std::vector<int32_t>& view(const Rec& h, std::vector<int32_t>& xs) {
+std::vector<int32_t>& view(Rec& h, std::vector<int32_t>& xs) {
     return xs;
 }
 
@@ -68,7 +68,7 @@ int32_t call_place_writing(Rec& h, std::vector<int32_t>& xs) {
 
 // def call_place_pure(h: Rec, xs: list[int32]) -> int32:  # tpyc: mir(covered)
 //     return view(h, xs)[h.n]
-int32_t call_place_pure(const Rec& h, std::vector<int32_t>& xs) {
+int32_t call_place_pure(Rec& h, std::vector<int32_t>& xs) {
     return ::tpy::__getitem__(::tpyapp::main::view(h, xs), h.n);
 }
 
@@ -77,18 +77,18 @@ int32_t call_place_pure(const Rec& h, std::vector<int32_t>& xs) {
 // def select_writing(h: Rec, q: PW, flag: bool) -> int32:  # tpyc: mir(uncovered /named temporary needs stable scalar operands/)
 //     r = PW(h) if flag else q
 //     return r.x
-int32_t select_writing(Rec& h, const PW& q, bool flag) {
+int32_t select_writing(Rec& h, PW& q, bool flag) {
     std::optional<PW> __select_slot_1;
-    const PW& r = ((flag) ? (__select_slot_1.emplace(PW(h))) : (q));
+    PW& r = ((flag) ? (__select_slot_1.emplace(PW(h))) : (q));
     return r.x;
 }
 
 // def select_pure(h: Rec, q: PP, flag: bool) -> int32:  # tpyc: mir(covered)
 //     r = PP(h) if flag else q
 //     return r.x
-int32_t select_pure(const Rec& h, const PP& q, bool flag) {
+int32_t select_pure(Rec& h, PP& q, bool flag) {
     std::optional<PP> __select_slot_1;
-    const PP& r = ((flag) ? (__select_slot_1.emplace(PP(h))) : (q));
+    PP& r = ((flag) ? (__select_slot_1.emplace(PP(h))) : (q));
     return r.x;
 }
 
@@ -110,7 +110,7 @@ void main() {
     std::cout << "slice:" << " " << ::tpyapp::main::slice_writing(h) << " " << ::tpyapp::main::slice_pure(h) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> xs = {5, 5, 5, 5, 5, 5};
     std::cout << "call_place:" << " " << ::tpyapp::main::call_place_writing(h, xs) << " " << ::tpyapp::main::call_place_pure(h, xs) << "\n" << ::tpy::check_signals;
-    std::cout << "select:" << " " << ::tpyapp::main::select_writing(h, PW(h), true) << " " << ::tpyapp::main::select_pure(h, PP(h), true) << "\n" << ::tpy::check_signals;
+    std::cout << "select:" << " " << ::tpyapp::main::select_writing(h, ::tpy::as_mut_lvalue(PW(h)), true) << " " << ::tpyapp::main::select_pure(h, ::tpy::as_mut_lvalue(PP(h)), true) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -31,11 +31,11 @@ bool mut_in(::Node& n, ::MutBag& b);
 // def mut_call(n: Node, b: MutBag) -> bool:
 bool mut_call(::Node& n, ::MutBag& b);
 // def bump_in(t: Ticker, b: BumpBag) -> bool:
-bool bump_in(Ticker& t, const ::BumpBag& b);
+bool bump_in(Ticker& t, ::BumpBag& b);
 // def ro_in(n: Node, b: RoBag) -> bool:
-bool ro_in(const ::Node& n, const ::RoBag& b);
+bool ro_in(::Node& n, ::RoBag& b);
 // def ro_twin_in(n: Node, b: RoTwin) -> bool:
-bool ro_twin_in(const ::Node& n, const RoTwin& b);
+bool ro_twin_in(::Node& n, RoTwin& b);
 // def needle_writes() -> None:
 void needle_writes();
 // def main() -> None:

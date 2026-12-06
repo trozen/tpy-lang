@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return -1
 //     xs.append(7)
 //     return xs[0] + len(xs)
-::tpy::BigInt f(const Point& p) {
+::tpy::BigInt f(Point& p) {
     std::optional<std::vector<int32_t>> xs;
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 0) {
@@ -31,7 +31,7 @@ namespace tpyapp::main {
 //         case _:
 //             xs = [3]
 //     return xs[0] + len(xs)
-::tpy::BigInt g(const Point& p) {
+::tpy::BigInt g(Point& p) {
     std::optional<std::vector<int32_t>> __slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
     std::vector<int32_t>* xs;
@@ -50,10 +50,10 @@ namespace tpyapp::main {
 //     print(g(Point(0, 5)))
 //     print(g(Point(4, 5)))
 void main() {
-    std::cout << ::tpyapp::main::f(Point(::tpy::BigInt(0), ::tpy::BigInt(5))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::f(Point(::tpy::BigInt(4), ::tpy::BigInt(5))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::g(Point(::tpy::BigInt(0), ::tpy::BigInt(5))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::g(Point(::tpy::BigInt(4), ::tpy::BigInt(5))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Point(::tpy::BigInt(0), ::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Point(::tpy::BigInt(4), ::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::g(::tpy::as_mut_lvalue(Point(::tpy::BigInt(0), ::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::g(::tpy::as_mut_lvalue(Point(::tpy::BigInt(4), ::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

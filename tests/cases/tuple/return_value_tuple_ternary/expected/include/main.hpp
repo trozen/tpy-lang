@@ -33,7 +33,7 @@ struct Pair {
     explicit Pair(int32_t base);
 
     // def pick(self, f: bool) -> tuple[int32, str]:
-    std::tuple<int32_t, std::string> pick(bool f) const;
+    std::tuple<int32_t, std::string> pick(bool f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -80,7 +80,7 @@ inline Pair::Pair(int32_t base) : base(base) {}
 //     t = (self.base, "m")
 //     u = (self.base + 1, "n")
 //     return t if f else u  # tpyc: ok
-inline std::tuple<int32_t, std::string> Pair::pick(bool f) const {
+inline std::tuple<int32_t, std::string> Pair::pick(bool f) {
     std::tuple<int32_t, std::string> t = std::tuple<int32_t, std::string>{this->base, "m"};
     std::tuple<int32_t, std::string> u = std::tuple<int32_t, std::string>{(::tpy::add_check<int32_t>(this->base, 1)), "n"};
     return ((f) ? (t) : (u));

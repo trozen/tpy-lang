@@ -57,9 +57,9 @@ struct Box {
 
     // def __init__(self, p: Dog | Cat) -> None:
     Box() = default;
-    explicit Box(::tpy::Union<const Cat*, const Dog*> p);
+    explicit Box(::tpy::Union<Cat*, Dog*> p);
 
-    __gen_Box_describe describe() const;
+    __gen_Box_describe describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -71,7 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // def describe(self) -> Iterator[str]:
 struct __gen_Box_describe : public ::tpy::next_iter_mixin<__gen_Box_describe, std::string> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     std::string n;
     ::tpy::frame_slot<Cat> c;
 
@@ -85,7 +85,7 @@ struct __gen_Box_describe : public ::tpy::next_iter_mixin<__gen_Box_describe, st
         S_DONE = 6,
     };
 
-    __gen_Box_describe(const Box& __self)
+    __gen_Box_describe(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -97,7 +97,7 @@ struct __gen_Box_describe : public ::tpy::next_iter_mixin<__gen_Box_describe, st
     }
 };
 
-inline __gen_Box_describe Box::describe() const {
+inline __gen_Box_describe Box::describe() {
     return __gen_Box_describe(*this);
 }
 
@@ -112,6 +112,6 @@ inline Cat::Cat(const ::tpy::BigInt& lives) : lives(lives) {}
 
 // def __init__(self, p: Dog | Cat) -> None:
 //     self.payload = p
-inline Box::Box(::tpy::Union<const Cat*, const Dog*> p) : payload(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(p)) {}
+inline Box::Box(::tpy::Union<Cat*, Dog*> p) : payload(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(p)) {}
 void __tpy_init();
 } // namespace tpyapp::main

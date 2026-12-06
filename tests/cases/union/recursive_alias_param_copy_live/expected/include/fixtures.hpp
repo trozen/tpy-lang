@@ -22,7 +22,7 @@ int32_t gbump(GTree<A>& t);
 
 template<typename T>
 struct GTree {
-    using variant_type = ::tpy::Union<C<::tpy::class_arg_t<T>>, std::vector<GTree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<C<T>, std::vector<GTree<T>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;
@@ -86,7 +86,7 @@ struct M {
     M();
 
     // def bump(self, t: Tree) -> int32:
-    int32_t bump(Tree& t) const;
+    int32_t bump(Tree& t);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.M";
 };
 
@@ -129,7 +129,7 @@ inline M::M() : k(0) {}
 
 // def bump(self, t: Tree) -> int32:
 //     return bump(t)
-inline int32_t M::bump(Tree& t) const {
+inline int32_t M::bump(Tree& t) {
     return ::tpyapp::fixtures::bump(t);
 }
 

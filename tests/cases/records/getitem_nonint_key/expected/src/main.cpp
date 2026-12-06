@@ -9,7 +9,7 @@ namespace tpyapp::main {
 // # convert. A string literal converts to either form, so this guards the fix.
 // def lookup(s: Scores, key: str) -> int32:
 //     return s[key]
-int32_t lookup(const Scores& s, std::string_view key) {
+int32_t lookup(Scores& s, std::string_view key) {
     return s[key];
 }
 

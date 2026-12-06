@@ -51,7 +51,7 @@ struct Pair {
 
     // def __init__(self, first: T, second: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second);
+    explicit Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -79,7 +79,7 @@ inline Vec2::Vec2(int32_t x, int32_t y)
 //     self.first = first
 //     self.second = second
 template<::tpy::ValueType T>
-inline Pair<T>::Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second)
+inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second)
     : first(::tpy::param_consume<T>(first)),
       second(::tpy::param_consume<T>(second)) {}
 

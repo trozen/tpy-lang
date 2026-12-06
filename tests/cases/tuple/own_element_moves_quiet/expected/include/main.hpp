@@ -35,7 +35,7 @@ std::tuple<P, P> copy_return(P& p);
 // def copy_nested_member(p: P) -> Own[list[tuple[tuple[P, P], int32]]]:
 std::vector<std::tuple<std::tuple<P, P>, int32_t>> copy_nested_member(P& p);
 // def copy_param(t: tuple[P, P]) -> Own[list[tuple[P, P]]]:
-std::vector<std::tuple<P, P>> copy_param(const std::tuple<const P*, const P*>& t);
+std::vector<std::tuple<P, P>> copy_param(const std::tuple<P*, P*>& t);
 // def values_into_list(n: int32) -> Own[list[tuple[int32, int32]]]:
 std::vector<std::tuple<int32_t, int32_t>> values_into_list(int32_t n);
 // def main() -> None:

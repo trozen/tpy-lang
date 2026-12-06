@@ -52,7 +52,7 @@ struct Builder {
     explicit Builder(int32_t seed);
 
     // def build(self) -> Own[Inner]:
-    Inner build() const;
+    Inner build();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Builder";
 };
 
@@ -78,7 +78,7 @@ inline Builder::Builder(int32_t seed) : seed(seed) {}
 
 // def build(self) -> Own[Inner]:
 //     return Inner(self.seed)
-inline Inner Builder::build() const {
+inline Inner Builder::build() {
     return Inner(this->seed);
 }
 void __tpy_init();

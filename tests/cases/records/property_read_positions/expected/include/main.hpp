@@ -93,7 +93,7 @@ struct Guard {
     int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -175,7 +175,7 @@ struct Sinker {
     Sinker() = default;
 
     // def take(self, r: Rec) -> None:
-    void take(Rec& r) const;
+    void take(Rec& r);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sinker";
 };
 
@@ -248,7 +248,7 @@ inline int32_t Guard::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -326,7 +326,7 @@ inline Holder::Holder(Bag& b) {
 // # method argument: the same boundary one receiver over
 // def take(self, r: Rec) -> None:
 //     r.x += 1
-inline void Sinker::take(Rec& r) const {
+inline void Sinker::take(Rec& r) {
     r.x = ::tpy::add_check<int32_t>(r.x, 1);
 }
 void __tpy_init();

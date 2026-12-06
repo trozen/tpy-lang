@@ -14,11 +14,11 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_rec(a: A) -> int32:
-int32_t read_rec(const A& a);
+int32_t read_rec(A& a);
 // def mutate_rec(a: A) -> None:
 void mutate_rec(A& a);
 // def pass_both(a: A, b: A) -> int32:
-int32_t pass_both(const A& a, A& b);
+int32_t pass_both(A& a, A& b);
 // def through_pointer(h: Holder, flag: bool) -> int32:
 int32_t through_pointer(Holder& h, bool flag);
 // def through_narrowing(v: A | B) -> int32:

@@ -6,31 +6,31 @@ namespace tpyapp::main {
 
 // def cat(a: list[int32], b: list[int32]) -> Own[list[int32]]:
 //     return a + b  # the concat is a fresh list, not an alias of either operand
-std::vector<int32_t> cat(const std::vector<int32_t>& a, const std::vector<int32_t>& b) {
+std::vector<int32_t> cat(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     return (::tpy::list_concat(a, b));
 }
 
 // def uni(a: set[int32], b: set[int32]) -> Own[set[int32]]:
 //     return a | b
-::tpy::ordered_set<int32_t> uni(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set<int32_t>& b) {
+::tpy::ordered_set<int32_t> uni(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
     return (::tpy::set_union(a, b));
 }
 
 // def inter(a: set[int32], b: set[int32]) -> Own[set[int32]]:
 //     return a & b
-::tpy::ordered_set<int32_t> inter(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set<int32_t>& b) {
+::tpy::ordered_set<int32_t> inter(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
     return (::tpy::set_intersection(a, b));
 }
 
 // def diff(a: set[int32], b: set[int32]) -> Own[set[int32]]:
 //     return a - b
-::tpy::ordered_set<int32_t> diff(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set<int32_t>& b) {
+::tpy::ordered_set<int32_t> diff(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
     return (::tpy::set_difference(a, b));
 }
 
 // def sym(a: set[int32], b: set[int32]) -> Own[set[int32]]:
 //     return a ^ b
-::tpy::ordered_set<int32_t> sym(const ::tpy::ordered_set<int32_t>& a, const ::tpy::ordered_set<int32_t>& b) {
+::tpy::ordered_set<int32_t> sym(::tpy::ordered_set<int32_t>& a, ::tpy::ordered_set<int32_t>& b) {
     return (::tpy::set_symmetric_difference(a, b));
 }
 

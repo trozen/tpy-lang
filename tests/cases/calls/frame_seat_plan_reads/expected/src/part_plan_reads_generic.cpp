@@ -17,7 +17,7 @@ int32_t poke(std::vector<int32_t>& v) {
 
 
 // def gsrc(s: Src) -> Iterator[int32]:
-__gen_gsrc gsrc(const Src& s) {
+__gen_gsrc gsrc(Src& s) {
     return __gen_gsrc(s);
 }
 
@@ -97,7 +97,7 @@ __coro_open_mono_co open_mono_co() {
 
 
 // async def co_n(s: Src) -> int32:
-__coro_co_n co_n(const Src& s) {
+__coro_co_n co_n(Src& s) {
     return __coro_co_n(s);
 }
 
@@ -113,7 +113,7 @@ __coro_co_n co_n(const Src& s) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         s.emplace(Src(42));
-        t.emplace(::tpystd::asyncio::create_task<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::co_n(::tpyapp::part_plan_reads_generic::pick_second(Src(1), (*s))))));
+        t.emplace(::tpystd::asyncio::create_task<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::co_n(::tpyapp::part_plan_reads_generic::pick_second(::tpy::as_mut_lvalue(Src(1)), (*s))))));
         (*s).n = 43;
         __sub_0 = &((*t));
         __state = S_RESUME_0;
@@ -146,7 +146,7 @@ std::vector<Src> get_list() {
 
 
 // def gen_src(s: Src) -> Iterator[int32]:
-__gen_gen_src gen_src(const Src& s) {
+__gen_gen_src gen_src(Src& s) {
     return __gen_gen_src(s);
 }
 
@@ -331,13 +331,13 @@ int32_t first_lent() {
 //     print("generic first lent", first_lent())
 void main() {
     std::vector<int32_t> xs = {1, 2};
-    std::cout << "generic open plain" << " " << ::tpyapp::part_plan_reads_generic::open_plain<Src>(::tpy::as_mut_lvalue(Src(10)), [](const Src& s) -> int32_t { return s.n; }) << " " << ::tpyapp::part_plan_reads_generic::open_plain<int32_t>(5, [](int32_t n) -> int32_t { return n; }) << " " << ::tpyapp::part_plan_reads_generic::open_plain<std::vector<int32_t>>(xs, [](std::vector<int32_t>& v) -> int32_t { return ::tpyapp::part_plan_reads_generic::poke(v); }) << "\n" << ::tpy::check_signals;
+    std::cout << "generic open plain" << " " << ::tpyapp::part_plan_reads_generic::open_plain<Src>(::tpy::as_mut_lvalue(Src(10)), [](Src& s) -> int32_t { return s.n; }) << " " << ::tpyapp::part_plan_reads_generic::open_plain<int32_t>(5, [](int32_t n) -> int32_t { return n; }) << " " << ::tpyapp::part_plan_reads_generic::open_plain<std::vector<int32_t>>(xs, [](std::vector<int32_t>& v) -> int32_t { return ::tpyapp::part_plan_reads_generic::poke(v); }) << "\n" << ::tpy::check_signals;
     std::cout << "generic open plain after" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     Src __tmp_1 = Src(1);
-    std::cout << "generic open gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_generic::open_gen<Src>(__tmp_1, [](const Src& s) -> int32_t { return s.n; }))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_generic::open_gen<int32_t>(7, [](int32_t n) -> int32_t { return n; }))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_generic::open_gen<std::vector<int32_t>>(xs, [](std::vector<int32_t>& v) -> int32_t { return ::tpyapp::part_plan_reads_generic::poke(v); }))) << "\n" << ::tpy::check_signals;
+    std::cout << "generic open gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_generic::open_gen<Src>(__tmp_1, [](Src& s) -> int32_t { return s.n; }))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_generic::open_gen<int32_t>(7, [](int32_t n) -> int32_t { return n; }))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_generic::open_gen<std::vector<int32_t>>(xs, [](std::vector<int32_t>& v) -> int32_t { return ::tpyapp::part_plan_reads_generic::poke(v); }))) << "\n" << ::tpy::check_signals;
     std::cout << "generic open gen after" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     Src __tmp_2 = Src(2);
-    std::cout << "generic open co" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_co<Src>(__tmp_2, [](const Src& s) -> int32_t { return s.n; }))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_co<int32_t>(8, [](int32_t n) -> int32_t { return n; }))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_co<std::vector<int32_t>>(xs, [](std::vector<int32_t>& v) -> int32_t { return ::tpyapp::part_plan_reads_generic::poke(v); }))) << "\n" << ::tpy::check_signals;
+    std::cout << "generic open co" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_co<Src>(__tmp_2, [](Src& s) -> int32_t { return s.n; }))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_co<int32_t>(8, [](int32_t n) -> int32_t { return n; }))) << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_co<std::vector<int32_t>>(xs, [](std::vector<int32_t>& v) -> int32_t { return ::tpyapp::part_plan_reads_generic::poke(v); }))) << "\n" << ::tpy::check_signals;
     std::cout << "generic open co after" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     xs.push_back(3);
     std::cout << "generic open mono co" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_generic::open_mono_co())) << "\n" << ::tpy::check_signals;

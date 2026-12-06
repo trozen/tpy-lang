@@ -62,7 +62,7 @@ int32_t _hex_val(int32_t c);
 // def _build_request(method: str, url: str, body: bytes | None,
 //                    headers: dict[str, str] | None,
 //                    host: str, port: int32, default_port: int32) -> bytes:
-::tpy::Bytes _build_request(std::string_view method, std::string_view url, std::optional<::tpy::BytesView> body, const ::tpy::ordered_map<std::string, std::string>* headers, std::string_view host, int32_t port, int32_t default_port);
+::tpy::Bytes _build_request(std::string_view method, std::string_view url, std::optional<::tpy::BytesView> body, ::tpy::ordered_map<std::string, std::string>* headers, std::string_view host, int32_t port, int32_t default_port);
 
 // class HTTPException(Exception):
 struct HTTPException : ::tpy::Exception {
@@ -160,7 +160,7 @@ struct HTTPResponse {
     HTTPResponse& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "http.client.HTTPResponse";
 };
 
@@ -231,7 +231,7 @@ struct HTTPSConnection : _Connection {
     //              timeout: float | None = None,
     //              context: ssl.SSLContext | None = None) -> None:
     HTTPSConnection() = default;
-    explicit HTTPSConnection(std::string_view host, int32_t port = ::tpystd::http::client::HTTPS_PORT, std::optional<double> timeout = std::nullopt, const ::tpystd::ssl::SSLContext* context = nullptr);
+    explicit HTTPSConnection(std::string_view host, int32_t port = ::tpystd::http::client::HTTPS_PORT, std::optional<double> timeout = std::nullopt, ::tpystd::ssl::SSLContext* context = nullptr);
     // non-copyable (field '_tls')
     HTTPSConnection(const HTTPSConnection&) = delete;
     HTTPSConnection& operator=(const HTTPSConnection&) = delete;
@@ -404,7 +404,7 @@ inline std::vector<std::tuple<std::string, std::string>> HTTPResponse::getheader
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& kv = *__beg_0;
+        auto&& kv = *__beg_0;
         out.push_back(std::tuple<std::string, std::string>{std::get<0>(kv), std::get<1>(kv)});
     }
     return out;
@@ -426,7 +426,7 @@ inline HTTPResponse& HTTPResponse::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.close()
-inline void HTTPResponse::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void HTTPResponse::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->close();
 }
 
@@ -512,7 +512,7 @@ inline void HTTPConnection::close() {
 //                      else ssl.create_default_context())
 //     self._tls = None
 //     self._method = ""
-inline HTTPSConnection::HTTPSConnection(std::string_view host, int32_t port, std::optional<double> timeout, const ::tpystd::ssl::SSLContext* context)
+inline HTTPSConnection::HTTPSConnection(std::string_view host, int32_t port, std::optional<double> timeout, ::tpystd::ssl::SSLContext* context)
     : host(host),
       port(port),
       timeout(timeout),

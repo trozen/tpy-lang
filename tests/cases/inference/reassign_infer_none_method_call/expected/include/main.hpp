@@ -23,7 +23,7 @@ struct Box {
     explicit Box(int32_t value);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -39,7 +39,7 @@ inline Box::Box(int32_t value) : value(value) {}
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Box::get() const {
+inline int32_t Box::get() {
     return this->value;
 }
 void __tpy_init();

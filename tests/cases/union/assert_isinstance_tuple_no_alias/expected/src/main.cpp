@@ -9,15 +9,15 @@ namespace tpyapp::main {
 //     # the subject stays the variant.
 //     assert isinstance(v, (Alpha, Beta))
 //     return 0
-int32_t probe(::tpy::Union<const Alpha*, const Beta*, const Gamma*> v) {
-    if (!(::tpy::holds_any<const Alpha*, const Beta*>(v))) ::tpy::raise_assertion_error();
+int32_t probe(::tpy::Union<Alpha*, Beta*, Gamma*> v) {
+    if (!(::tpy::holds_any<Alpha*, Beta*>(v))) ::tpy::raise_assertion_error();
     return 0;
 }
 
 // def main() -> None:
 //     print(probe(Alpha(1)))
 void main() {
-    std::cout << ::tpyapp::main::probe(::tpy::Union<const Alpha*, const Beta*, const Gamma*>{&(::tpy::as_mut_lvalue(Alpha(1)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::probe(::tpy::Union<Alpha*, Beta*, Gamma*>{&(::tpy::as_mut_lvalue(Alpha(1)))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

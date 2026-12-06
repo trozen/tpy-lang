@@ -29,7 +29,9 @@ class Ratio:
 
 
 class Shadow(Flag):
-    # its own `is_on`, the C++ name `Flag.__bool__` is bound to
+    # its own `is_on`, the C++ name `Flag.__bool__` is bound to; declared
+    # readonly so a box's const truth test can call it
+    @readonly
     def is_on(self) -> bool:
         return True
 

@@ -61,7 +61,7 @@ struct Counter {
     explicit Counter(int32_t val);
 
     // def add(self, a: int32) -> int32:
-    int32_t add(int32_t a) const;
+    int32_t add(int32_t a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -86,7 +86,7 @@ inline Counter::Counter(int32_t val) : val(val) {}
 // def add(self, a: int32) -> int32:
 //     # 'a' param shadows global 'a' above - should NOT deref
 //     return self.val + a
-inline int32_t Counter::add(int32_t a) const {
+inline int32_t Counter::add(int32_t a) {
     return (::tpy::add_check<int32_t>(this->val, a));
 }
 void __tpy_init();

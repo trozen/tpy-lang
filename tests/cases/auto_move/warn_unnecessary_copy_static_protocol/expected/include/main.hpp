@@ -49,7 +49,7 @@ struct MyHolder {
     MyHolder() = default;
 
     // def store(self, p: Own[Point]) -> None:
-    void store(Point&& p) const;
+    void store(Point&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyHolder";
 };
 
@@ -77,7 +77,7 @@ inline std::ostream& operator<<(std::ostream& os, const Factory& obj) {
 
 // def store(self, p: Own[Point]) -> None:
 //     print(p.x)
-inline void MyHolder::store(Point&& p) const {
+inline void MyHolder::store(Point&& p) {
     std::cout << p.x << "\n" << ::tpy::check_signals;
 }
 

@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def make_adder[W: Adds](sink: W) -> Own[Adder[W]]:
 template<Adds W>
-Adder<::tpy::class_arg_t<W>> make_adder(::tpy::param_val_or_ref_t<W> sink);
+Adder<W> make_adder(::tpy::param_val_or_ref_t<W> sink);
 // def main() -> None:
 void main();
 
@@ -53,7 +53,7 @@ struct Adder {
     explicit Adder(::tpy::param_val_or_ref_t<W> sink);
 
     // def push(self, n: int32) -> None:
-    void push(int32_t n) const;
+    void push(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Adder";
 };
 
@@ -82,7 +82,7 @@ inline Adder<W>::Adder(::tpy::param_val_or_ref_t<W> sink) : _sink(&sink) {}
 // def push(self, n: int32) -> None:
 //     self._sink.add(n)
 template<Adds W>
-inline void Adder<W>::push(int32_t n) const {
+inline void Adder<W>::push(int32_t n) {
     ::tpy::none_attr(this->_sink, "add").add(n);
 }
 
@@ -91,10 +91,10 @@ inline void Adder<W>::push(int32_t n) const {
 //     p.add(0)
 //     return Adder(sink)
 template<Adds W>
-Adder<::tpy::class_arg_t<W>> make_adder(::tpy::param_val_or_ref_t<W> sink) {
+Adder<W> make_adder(::tpy::param_val_or_ref_t<W> sink) {
     ::tpy::storage_t<W>* p = &sink;
     p->add(0);
-    return Adder<::tpy::class_arg_t<W>>(::tpy::param_pass_last<W>(sink));
+    return Adder<W>(::tpy::param_pass_last<W>(sink));
 }
 
 void __tpy_init();

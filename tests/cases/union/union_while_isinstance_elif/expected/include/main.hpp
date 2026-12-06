@@ -14,7 +14,7 @@ struct Triangle;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(s: Circle | Rect | Triangle) -> None:
-void describe(::tpy::Union<const Circle*, const Rect*, const Triangle*> s);
+void describe(::tpy::Union<Circle*, Rect*, Triangle*> s);
 // def main() -> None:
 void main();
 

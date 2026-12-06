@@ -7,13 +7,13 @@ namespace tpyapp::part_bind_int_rec {
 
 
 // def fresh_ints(xs: list[int]) -> Iterator[Own[int]]:
-__gen_fresh_ints fresh_ints(const std::vector<::tpy::BigInt>& xs) {
+__gen_fresh_ints fresh_ints(std::vector<::tpy::BigInt>& xs) {
     return __gen_fresh_ints(xs);
 }
 
 
 // def fresh_cells(cs: list[Cell]) -> Iterator[Own[Cell]]:
-__gen_fresh_cells fresh_cells(const std::vector<::tpyapp::fixtures::Cell>& cs) {
+__gen_fresh_cells fresh_cells(std::vector<::tpyapp::fixtures::Cell>& cs) {
     return __gen_fresh_cells(cs);
 }
 
@@ -254,7 +254,7 @@ void cells() {
         auto __beg_12 = __obj_12.begin();
         auto __end_12 = __obj_12.end();
         for (; __beg_12 != __end_12; ++__beg_12) {
-            const auto& k = *__beg_12;
+            auto&& k = *__beg_12;
             __result.push_back(k.v);
         }
         std::move(__result);
@@ -319,7 +319,7 @@ void cells_nested() {
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& k = *__beg_4;
+            auto&& k = *__beg_4;
             __result.push_back(k.v);
         }
         std::move(__result);

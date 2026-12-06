@@ -48,10 +48,10 @@ struct Holder {
     Item& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -106,12 +106,12 @@ inline Item& Holder::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Holder::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Holder::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def total(self) -> int32:
 //     return self.item.n
-inline int32_t Holder::total() const {
+inline int32_t Holder::total() {
     return this->item.n;
 }
 void __tpy_init();

@@ -13,10 +13,10 @@ namespace tpyapp::main {
 //     print(c.count)
 //     print(c.combined_len(w))
 void main() {
-    Words w = Words({"hello", "world", "!"});
+    Words w = Words(::tpy::as_mut_lvalue(std::vector<std::string>{"hello", "world", "!"}));
     Container c = Container(w);
     std::cout << c.count << "\n" << ::tpy::check_signals;
-    Numbers n = Numbers({10, 20});
+    Numbers n = Numbers(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{10, 20}));
     c.update(n);
     std::cout << c.count << "\n" << ::tpy::check_signals;
     std::cout << c.combined_len(w) << "\n" << ::tpy::check_signals;

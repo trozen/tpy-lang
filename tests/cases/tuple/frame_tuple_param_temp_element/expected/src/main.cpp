@@ -16,7 +16,7 @@ __gen_pair pair(std::tuple<A*, A*> p) {
 
 
 // def pairn(p: tuple[int, A]) -> Iterator[int]:
-__gen_pairn pairn(std::tuple<::tpy::BigInt, const A*> p) {
+__gen_pairn pairn(std::tuple<::tpy::BigInt, A*> p) {
     return __gen_pairn(p);
 }
 
@@ -382,7 +382,7 @@ void invalidated_element() {
 void owned_element() {
     std::vector<int32_t> ns = {1, 2};
     A r = A(::tpy::BigInt(5));
-    __gen_pairn it = ::tpyapp::main::pairn(std::tuple<::tpy::BigInt, const A*>{::tpy::__getitem__(ns, 0), &(r)});
+    __gen_pairn it = ::tpyapp::main::pairn(std::tuple<::tpy::BigInt, A*>{::tpy::__getitem__(ns, 0), &(r)});
     ns.push_back(3);
     std::cout << "owned" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(it)) << " " << ::tpy::__len__(ns) << "\n" << ::tpy::check_signals;
 }
@@ -500,7 +500,7 @@ __coro_abump abump(std::tuple<A*, ::tpy::BigInt> p) {
 //     # a mutating METHOD callee
 //     k.bump((a, 1))  # tpyc: ok
 //     return a.v
-::tpy::BigInt meth_callee(const K& k, A& a) {
+::tpy::BigInt meth_callee(K& k, A& a) {
     k.bump(std::tuple<A*, ::tpy::BigInt>{&(a), ::tpy::BigInt(1)});
     return a.v;
 }
@@ -543,7 +543,7 @@ __coro_async_callee async_callee(A& a) {
 //     print("callee async", asyncio.run(async_callee(a)), a.v)
 void callee_kinds() {
     A a = A(::tpy::BigInt(0));
-    std::cout << "callee method" << " " << ::tpyapp::main::meth_callee(K(), a) << " " << a.v << "\n" << ::tpy::check_signals;
+    std::cout << "callee method" << " " << ::tpyapp::main::meth_callee(::tpy::as_mut_lvalue(K()), a) << " " << a.v << "\n" << ::tpy::check_signals;
     std::cout << "callee async" << " " << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::async_callee(a))) << " " << a.v << "\n" << ::tpy::check_signals;
 }
 
@@ -569,7 +569,7 @@ void bump_ro(const std::tuple<A*, const B*>& p) {
 // def ro_outer(a: A, b: B) -> None:
 //     # a readonly element grants no write: `b` stays a const borrow
 //     bump_ro((a, b))  # tpyc: ok
-void ro_outer(A& a, const B& b) {
+void ro_outer(A& a, B& b) {
     ::tpyapp::main::bump_ro(std::tuple<A*, const B*>{&(a), &(b)});
 }
 
@@ -577,7 +577,7 @@ void ro_outer(A& a, const B& b) {
 //     # a Ptr element is a copied pointer VALUE: the write reaches the pointee,
 //     # never `ps`, which stays a const borrow
 //     bump((ps[0], 1000))  # tpyc: ok
-void ptr_elem(const std::vector<A*>& ps) {
+void ptr_elem(std::vector<A*>& ps) {
     ::tpyapp::main::bump(std::tuple<A*, ::tpy::BigInt>{::tpy::__getitem__(ps, 0), ::tpy::BigInt(1000)});
 }
 
@@ -611,7 +611,7 @@ void element_write_grant() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         ::tpyapp::main::ro_outer(a, b);
     }
     a.v = (a.v) + (::tpy::BigInt(100));

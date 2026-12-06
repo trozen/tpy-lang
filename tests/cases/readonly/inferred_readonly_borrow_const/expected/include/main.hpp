@@ -87,10 +87,10 @@ struct Outer {
     Outer();
 
     // def read_sub(self) -> int32:
-    int32_t read_sub() const;
+    int32_t read_sub();
 
     // def read_named(self) -> int32:
-    int32_t read_named() const;
+    int32_t read_named();
 
     // def bump(self) -> None:
     void bump();
@@ -192,8 +192,8 @@ inline Outer::Outer() : store(Store()) {}
 //     if p is not None:
 //         return p.v
 //     return -1
-inline int32_t Outer::read_sub() const {
-    const Cell* p = this->store[5];
+inline int32_t Outer::read_sub() {
+    Cell* p = this->store[5];
     if ((p != nullptr)) {
         return p->v;
     }
@@ -208,8 +208,8 @@ inline int32_t Outer::read_sub() const {
 //     if p is not None:
 //         return p.v
 //     return -1
-inline int32_t Outer::read_named() const {
-    const Cell* p = this->store.get(5);
+inline int32_t Outer::read_named() {
+    Cell* p = this->store.get(5);
     if ((p != nullptr)) {
         return p->v;
     }

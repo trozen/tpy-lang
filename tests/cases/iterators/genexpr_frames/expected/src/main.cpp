@@ -26,7 +26,7 @@ int32_t dbl(int32_t v) {
 
 // def score(n: Node) -> int32:
 //     return n.v * 2
-int32_t score(const Node& n) {
+int32_t score(Node& n) {
     return (::tpy::mul_check<int32_t>(n.v, 2));
 }
 
@@ -111,7 +111,7 @@ namespace {
 template <typename F_acc>
 struct __genexpr_note_all_10_frame : public ::tpy::next_iter_mixin<__genexpr_note_all_10_frame<F_acc>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Node>& __src;
+    std::vector<Node>& __src;
     F_acc acc;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* n = nullptr;
@@ -125,7 +125,7 @@ struct __genexpr_note_all_10_frame : public ::tpy::next_iter_mixin<__genexpr_not
         S_DONE = 3,
     };
 
-    __genexpr_note_all_10_frame(const std::vector<Node>& __src, F_acc&& acc_)
+    __genexpr_note_all_10_frame(std::vector<Node>& __src, F_acc&& acc_)
         : __state(S_INITIAL),
           __src(__src),
           acc(std::forward<F_acc>(acc_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -151,7 +151,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_note_all_10_frame<F_acc>:
 
 // return sum(note(acc, n.v) for n in nodes)  # tpyc: ok
 template <typename F_acc>
-__genexpr_note_all_10_frame<F_acc> __genexpr_note_all_10(const std::vector<Node>& __src, F_acc&& acc) {
+__genexpr_note_all_10_frame<F_acc> __genexpr_note_all_10(std::vector<Node>& __src, F_acc&& acc) {
     return __genexpr_note_all_10_frame<F_acc>(__src, std::forward<F_acc>(acc));
 }
 
@@ -160,7 +160,7 @@ __genexpr_note_all_10_frame<F_acc> __genexpr_note_all_10(const std::vector<Node>
 // def note_all(nodes: list[Node], acc: list[int32]) -> int32:
 //     # a captured param mutated through a callee.
 //     return sum(note(acc, n.v) for n in nodes)  # tpyc: ok
-int32_t note_all(const std::vector<Node>& nodes, std::vector<int32_t>& acc) {
+int32_t note_all(std::vector<Node>& nodes, std::vector<int32_t>& acc) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_note_all_10(nodes, acc));
 }
 
@@ -234,7 +234,7 @@ namespace {
 template <typename F_k>
 struct __genexpr_narrowed_13_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_13_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -248,7 +248,7 @@ struct __genexpr_narrowed_13_frame : public ::tpy::next_iter_mixin<__genexpr_nar
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_13_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_13_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -275,7 +275,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_13_frame<F_k>::_
 
 // return sum(x * k for x in xs)  # tpyc: ok
 template <typename F_k>
-__genexpr_narrowed_13_frame<F_k> __genexpr_narrowed_13(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_13_frame<F_k> __genexpr_narrowed_13(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_13_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -287,7 +287,7 @@ __genexpr_narrowed_13_frame<F_k> __genexpr_narrowed_13(const std::vector<int32_t
 //     # a consumer that pulls to the end inside one expression: nothing can
 //     # rebind `k` between two pulls, so its narrowing holds in the body.
 //     return sum(x * k for x in xs)  # tpyc: ok
-int32_t narrowed(const std::vector<int32_t>& xs, std::optional<int32_t> k) {
+int32_t narrowed(std::vector<int32_t>& xs, std::optional<int32_t> k) {
     if ((!k.has_value())) {
         return 0;
     }
@@ -300,7 +300,7 @@ namespace {
 template <typename F_k>
 struct __genexpr_narrowed_for_head_14_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_for_head_14_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -314,7 +314,7 @@ struct __genexpr_narrowed_for_head_14_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_for_head_14_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_for_head_14_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -340,7 +340,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_for_head_14_fram
 
 // for v in (x * k for x in xs):  # tpyc: ok
 template <typename F_k>
-__genexpr_narrowed_for_head_14_frame<F_k> __genexpr_narrowed_for_head_14(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_for_head_14_frame<F_k> __genexpr_narrowed_for_head_14(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_for_head_14_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -352,7 +352,7 @@ __genexpr_narrowed_for_head_14_frame<F_k> __genexpr_narrowed_for_head_14(const s
 //     # a `for` head whose body leaves `k` alone: the narrowing holds, no warning.
 //     for v in (x * k for x in xs):  # tpyc: ok
 //         print("narrowed_for_head", v)
-void narrowed_for_head(const std::vector<int32_t>& xs, std::optional<int32_t> k) {
+void narrowed_for_head(std::vector<int32_t>& xs, std::optional<int32_t> k) {
     if ((!k.has_value())) {
         return;
     }
@@ -374,7 +374,7 @@ namespace {
 template <typename F_k>
 struct __genexpr_narrowed_closure_written_15_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_closure_written_15_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -388,7 +388,7 @@ struct __genexpr_narrowed_closure_written_15_frame : public ::tpy::next_iter_mix
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_closure_written_15_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_closure_written_15_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -414,7 +414,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_closure_written_
 
 // t = sum(x * k for x in xs)  # tpyc: warning(/Potential None access/)
 template <typename F_k>
-__genexpr_narrowed_closure_written_15_frame<F_k> __genexpr_narrowed_closure_written_15(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_closure_written_15_frame<F_k> __genexpr_narrowed_closure_written_15(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_closure_written_15_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -422,7 +422,7 @@ __genexpr_narrowed_closure_written_15_frame<F_k> __genexpr_narrowed_closure_writ
 template <typename F_k>
 struct __genexpr_narrowed_closure_written_16_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_closure_written_16_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -436,7 +436,7 @@ struct __genexpr_narrowed_closure_written_16_frame : public ::tpy::next_iter_mix
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_closure_written_16_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_closure_written_16_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -461,7 +461,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_closure_written_
 
 // return t + sum(x * k for x in xs)  # tpyc: warning(/Potential None access/)
 template <typename F_k>
-__genexpr_narrowed_closure_written_16_frame<F_k> __genexpr_narrowed_closure_written_16(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_closure_written_16_frame<F_k> __genexpr_narrowed_closure_written_16(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_closure_written_16_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -479,7 +479,7 @@ __genexpr_narrowed_closure_written_16_frame<F_k> __genexpr_narrowed_closure_writ
 //     t = sum(x * k for x in xs)  # tpyc: warning(/Potential None access/)
 //     reset()
 //     return t + sum(x * k for x in xs)  # tpyc: warning(/Potential None access/)
-int32_t narrowed_closure_written(const std::vector<int32_t>& xs, std::optional<int32_t> k) {
+int32_t narrowed_closure_written(std::vector<int32_t>& xs, std::optional<int32_t> k) {
     if ((!k.has_value())) {
         return 0;
     }
@@ -497,7 +497,7 @@ namespace {
 template <typename F_k>
 struct __genexpr_narrowed_loop_closure_17_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_loop_closure_17_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -511,7 +511,7 @@ struct __genexpr_narrowed_loop_closure_17_frame : public ::tpy::next_iter_mixin<
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_loop_closure_17_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_loop_closure_17_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -537,7 +537,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_loop_closure_17_
 
 // for v in (x * k for x in xs):  # tpyc: warning(/Potential None access/)
 template <typename F_k>
-__genexpr_narrowed_loop_closure_17_frame<F_k> __genexpr_narrowed_loop_closure_17(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_loop_closure_17_frame<F_k> __genexpr_narrowed_loop_closure_17(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_loop_closure_17_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -555,7 +555,7 @@ __genexpr_narrowed_loop_closure_17_frame<F_k> __genexpr_narrowed_loop_closure_17
 //         t += v
 //         bump()
 //     return t
-int32_t narrowed_loop_closure(const std::vector<int32_t>& xs, std::optional<int32_t> k) {
+int32_t narrowed_loop_closure(std::vector<int32_t>& xs, std::optional<int32_t> k) {
     if ((!k.has_value())) {
         return 0;
     }
@@ -583,7 +583,7 @@ namespace {
 template <typename F_k>
 struct __genexpr_narrowed_kept_18_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_kept_18_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -597,7 +597,7 @@ struct __genexpr_narrowed_kept_18_frame : public ::tpy::next_iter_mixin<__genexp
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_kept_18_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_kept_18_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -624,7 +624,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_kept_18_frame<F_
 
 // g = relay(x * k for x in xs)  # tpyc: ok
 template <typename F_k>
-__genexpr_narrowed_kept_18_frame<F_k> __genexpr_narrowed_kept_18(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_kept_18_frame<F_k> __genexpr_narrowed_kept_18(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_kept_18_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -640,7 +640,7 @@ __genexpr_narrowed_kept_18_frame<F_k> __genexpr_narrowed_kept_18(const std::vect
 //         print("narrowed_kept", v)
 //     k = None
 //     print("narrowed_kept", k)
-void narrowed_kept(const std::vector<int32_t>& xs, std::optional<int32_t> k) {
+void narrowed_kept(std::vector<int32_t>& xs, std::optional<int32_t> k) {
     if ((!k.has_value())) {
         return;
     }
@@ -663,8 +663,8 @@ namespace {
 // return sum(q.v for q in opts if q is not None)  # tpyc: ok
 struct __genexpr_count_set_19_frame : public ::tpy::next_iter_mixin<__genexpr_count_set_19_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::optional<Node>>& __src;
-    const Node* q = nullptr;
+    std::vector<std::optional<Node>>& __src;
+    Node* q = nullptr;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
@@ -677,7 +677,7 @@ struct __genexpr_count_set_19_frame : public ::tpy::next_iter_mixin<__genexpr_co
         S_DONE = 4,
     };
 
-    __genexpr_count_set_19_frame(const std::vector<std::optional<Node>>& __src)
+    __genexpr_count_set_19_frame(std::vector<std::optional<Node>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -703,7 +703,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_count_set_19_frame::__nex
 }
 
 // return sum(q.v for q in opts if q is not None)  # tpyc: ok
-__genexpr_count_set_19_frame __genexpr_count_set_19(const std::vector<std::optional<Node>>& __src) {
+__genexpr_count_set_19_frame __genexpr_count_set_19(std::vector<std::optional<Node>>& __src) {
     return __genexpr_count_set_19_frame(__src);
 }
 
@@ -713,7 +713,7 @@ __genexpr_count_set_19_frame __genexpr_count_set_19(const std::vector<std::optio
 //     # a read-only pass over Optional elements: the source param stays const,
 //     # and so does the nullable pointer the loop var is.
 //     return sum(q.v for q in opts if q is not None)  # tpyc: ok
-int32_t count_set(const std::vector<std::optional<Node>>& opts) {
+int32_t count_set(std::vector<std::optional<Node>>& opts) {
     return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_count_set_19(opts));
 }
 
@@ -786,7 +786,7 @@ namespace {
 template <typename F_k>
 struct __genexpr_narrowed_rebound_21_frame : public ::tpy::next_iter_mixin<__genexpr_narrowed_rebound_21_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -800,7 +800,7 @@ struct __genexpr_narrowed_rebound_21_frame : public ::tpy::next_iter_mixin<__gen
         S_DONE = 3,
     };
 
-    __genexpr_narrowed_rebound_21_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_narrowed_rebound_21_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -827,7 +827,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_narrowed_rebound_21_frame
 
 // for v in (x * k for x in xs):  # tpyc: warning(/Potential None access/)
 template <typename F_k>
-__genexpr_narrowed_rebound_21_frame<F_k> __genexpr_narrowed_rebound_21(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_narrowed_rebound_21_frame<F_k> __genexpr_narrowed_rebound_21(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_narrowed_rebound_21_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
@@ -841,7 +841,7 @@ __genexpr_narrowed_rebound_21_frame<F_k> __genexpr_narrowed_rebound_21(const std
 //     for v in (x * k for x in xs):  # tpyc: warning(/Potential None access/)
 //         print("narrowed_rebound", v)
 //         k = v
-void narrowed_rebound(const std::vector<int32_t>& xs, std::optional<int32_t> k) {
+void narrowed_rebound(std::vector<int32_t>& xs, std::optional<int32_t> k) {
     if ((!k.has_value())) {
         return;
     }
@@ -908,7 +908,7 @@ __gen_walk walk(int32_t n) {
 
 
 // async def aio(xs: list[int32]) -> int32:
-__coro_aio aio(const std::vector<int32_t>& xs) {
+__coro_aio aio(std::vector<int32_t>& xs) {
     return __coro_aio(xs);
 }
 
@@ -918,7 +918,7 @@ namespace {
 template <typename F_n>
 struct __genexpr_by_match_25_frame : public ::tpy::next_iter_mixin<__genexpr_by_match_25_frame<F_n>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_n n;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -933,7 +933,7 @@ struct __genexpr_by_match_25_frame : public ::tpy::next_iter_mixin<__genexpr_by_
         S_DONE = 4,
     };
 
-    __genexpr_by_match_25_frame(const std::vector<int32_t>& __src, F_n&& n_)
+    __genexpr_by_match_25_frame(std::vector<int32_t>& __src, F_n&& n_)
         : __state(S_INITIAL),
           __src(__src),
           n(std::forward<F_n>(n_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -960,7 +960,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_by_match_25_frame<F_n>::_
 
 // return sum(x for x in xs if x > n)  # tpyc: ok
 template <typename F_n>
-__genexpr_by_match_25_frame<F_n> __genexpr_by_match_25(const std::vector<int32_t>& __src, F_n&& n) {
+__genexpr_by_match_25_frame<F_n> __genexpr_by_match_25(std::vector<int32_t>& __src, F_n&& n) {
     return __genexpr_by_match_25_frame<F_n>(__src, std::forward<F_n>(n));
 }
 
@@ -968,7 +968,7 @@ __genexpr_by_match_25_frame<F_n> __genexpr_by_match_25(const std::vector<int32_t
 template <typename F_n>
 struct __genexpr_by_match_26_frame : public ::tpy::next_iter_mixin<__genexpr_by_match_26_frame<F_n>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_n n;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -982,7 +982,7 @@ struct __genexpr_by_match_26_frame : public ::tpy::next_iter_mixin<__genexpr_by_
         S_DONE = 3,
     };
 
-    __genexpr_by_match_26_frame(const std::vector<int32_t>& __src, F_n&& n_)
+    __genexpr_by_match_26_frame(std::vector<int32_t>& __src, F_n&& n_)
         : __state(S_INITIAL),
           __src(__src),
           n(std::forward<F_n>(n_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1007,7 +1007,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_by_match_26_frame<F_n>::_
 
 // return sum(x * n for x in xs)
 template <typename F_n>
-__genexpr_by_match_26_frame<F_n> __genexpr_by_match_26(const std::vector<int32_t>& __src, F_n&& n) {
+__genexpr_by_match_26_frame<F_n> __genexpr_by_match_26(std::vector<int32_t>& __src, F_n&& n) {
     return __genexpr_by_match_26_frame<F_n>(__src, std::forward<F_n>(n));
 }
 
@@ -1022,7 +1022,7 @@ __genexpr_by_match_26_frame<F_n> __genexpr_by_match_26(const std::vector<int32_t
 //                 return sum(x * n for x in xs)
 //     finally:
 //         print("by_match finally")
-int32_t by_match(int32_t n, const std::vector<int32_t>& xs) {
+int32_t by_match(int32_t n, std::vector<int32_t>& xs) {
     {
         bool __fin_ran_1 = false;
         try {
@@ -1270,7 +1270,7 @@ __genexpr_main_29_frame<std::invoke_result_t<F_make>> __genexpr_main_29(std::in_
 // if xs and any(x > 2 for x in xs):
 struct __genexpr_main_30_frame : public ::tpy::next_iter_mixin<__genexpr_main_30_frame, bool> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1283,7 +1283,7 @@ struct __genexpr_main_30_frame : public ::tpy::next_iter_mixin<__genexpr_main_30
         S_DONE = 3,
     };
 
-    __genexpr_main_30_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_30_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1305,7 +1305,7 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_main_30_frame::__next__() {
 }
 
 // if xs and any(x > 2 for x in xs):
-__genexpr_main_30_frame __genexpr_main_30(const std::vector<int32_t>& __src) {
+__genexpr_main_30_frame __genexpr_main_30(std::vector<int32_t>& __src) {
     return __genexpr_main_30_frame(__src);
 }
 
@@ -1313,7 +1313,7 @@ __genexpr_main_30_frame __genexpr_main_30(const std::vector<int32_t>& __src) {
 template <typename F_n>
 struct __genexpr_main_31_frame : public ::tpy::next_iter_mixin<__genexpr_main_31_frame<F_n>, bool> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_n n;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -1327,7 +1327,7 @@ struct __genexpr_main_31_frame : public ::tpy::next_iter_mixin<__genexpr_main_31
         S_DONE = 3,
     };
 
-    __genexpr_main_31_frame(const std::vector<int32_t>& __src, F_n&& n_)
+    __genexpr_main_31_frame(std::vector<int32_t>& __src, F_n&& n_)
         : __state(S_INITIAL),
           __src(__src),
           n(std::forward<F_n>(n_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1352,14 +1352,14 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_main_31_frame<F_n>::__next__
 
 // while any(x > n for x in xs):
 template <typename F_n>
-__genexpr_main_31_frame<F_n> __genexpr_main_31(const std::vector<int32_t>& __src, F_n&& n) {
+__genexpr_main_31_frame<F_n> __genexpr_main_31(std::vector<int32_t>& __src, F_n&& n) {
     return __genexpr_main_31_frame<F_n>(__src, std::forward<F_n>(n));
 }
 
 // print("comp_element", [sum(x * 2 for x in r) for r in rows])
 struct __genexpr_main_32_frame : public ::tpy::next_iter_mixin<__genexpr_main_32_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 2>& __src;
+    std::array<int32_t, 2>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1372,7 +1372,7 @@ struct __genexpr_main_32_frame : public ::tpy::next_iter_mixin<__genexpr_main_32
         S_DONE = 3,
     };
 
-    __genexpr_main_32_frame(const std::array<int32_t, 2>& __src)
+    __genexpr_main_32_frame(std::array<int32_t, 2>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1394,7 +1394,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_32_frame::__next__()
 }
 
 // print("comp_element", [sum(x * 2 for x in r) for r in rows])
-__genexpr_main_32_frame __genexpr_main_32(const std::array<int32_t, 2>& __src) {
+__genexpr_main_32_frame __genexpr_main_32(std::array<int32_t, 2>& __src) {
     return __genexpr_main_32_frame(__src);
 }
 
@@ -1402,7 +1402,7 @@ __genexpr_main_32_frame __genexpr_main_32(const std::array<int32_t, 2>& __src) {
 template <typename F_k, typename F_q>
 struct __genexpr_main_33_frame : public ::tpy::next_iter_mixin<__genexpr_main_33_frame<F_k, F_q>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     F_q q;
     int32_t x;
@@ -1417,7 +1417,7 @@ struct __genexpr_main_33_frame : public ::tpy::next_iter_mixin<__genexpr_main_33
         S_DONE = 3,
     };
 
-    __genexpr_main_33_frame(const std::vector<int32_t>& __src, F_k&& k_, F_q&& q_)
+    __genexpr_main_33_frame(std::vector<int32_t>& __src, F_k&& k_, F_q&& q_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)),
@@ -1443,7 +1443,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_33_frame<F_k, F_q>::
 
 // print("lambda", apply(lambda q: sum(x * k + q for x in xs), 1))
 template <typename F_k, typename F_q>
-__genexpr_main_33_frame<F_k, F_q> __genexpr_main_33(const std::vector<int32_t>& __src, F_k&& k, F_q&& q) {
+__genexpr_main_33_frame<F_k, F_q> __genexpr_main_33(std::vector<int32_t>& __src, F_k&& k, F_q&& q) {
     return __genexpr_main_33_frame<F_k, F_q>(__src, std::forward<F_k>(k), std::forward<F_q>(q));
 }
 
@@ -1590,7 +1590,7 @@ __genexpr_own_grid_35_frame<std::invoke_result_t<F_make>> __genexpr_own_grid_35(
 // for v in (x * 2 for x in xs if x != 2):  # tpyc: ok
 struct __genexpr_main_36_frame : public ::tpy::next_iter_mixin<__genexpr_main_36_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1604,7 +1604,7 @@ struct __genexpr_main_36_frame : public ::tpy::next_iter_mixin<__genexpr_main_36
         S_DONE = 4,
     };
 
-    __genexpr_main_36_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_36_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1629,14 +1629,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_36_frame::__next__()
 }
 
 // for v in (x * 2 for x in xs if x != 2):  # tpyc: ok
-__genexpr_main_36_frame __genexpr_main_36(const std::vector<int32_t>& __src) {
+__genexpr_main_36_frame __genexpr_main_36(std::vector<int32_t>& __src) {
     return __genexpr_main_36_frame(__src);
 }
 
 // print("iterable_param", total(x * 2 for x in xs))
 struct __genexpr_main_37_frame : public ::tpy::next_iter_mixin<__genexpr_main_37_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1649,7 +1649,7 @@ struct __genexpr_main_37_frame : public ::tpy::next_iter_mixin<__genexpr_main_37
         S_DONE = 3,
     };
 
-    __genexpr_main_37_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_37_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1671,14 +1671,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_37_frame::__next__()
 }
 
 // print("iterable_param", total(x * 2 for x in xs))
-__genexpr_main_37_frame __genexpr_main_37(const std::vector<int32_t>& __src) {
+__genexpr_main_37_frame __genexpr_main_37(std::vector<int32_t>& __src) {
     return __genexpr_main_37_frame(__src);
 }
 
 // print("generator_param", list(relay(x * 2 for x in xs)))
 struct __genexpr_main_38_frame : public ::tpy::next_iter_mixin<__genexpr_main_38_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1691,7 +1691,7 @@ struct __genexpr_main_38_frame : public ::tpy::next_iter_mixin<__genexpr_main_38
         S_DONE = 3,
     };
 
-    __genexpr_main_38_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_38_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1713,14 +1713,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_38_frame::__next__()
 }
 
 // print("generator_param", list(relay(x * 2 for x in xs)))
-__genexpr_main_38_frame __genexpr_main_38(const std::vector<int32_t>& __src) {
+__genexpr_main_38_frame __genexpr_main_38(std::vector<int32_t>& __src) {
     return __genexpr_main_38_frame(__src);
 }
 
 // for i, v in enumerate(x * 2 for x in xs):
 struct __genexpr_main_39_frame : public ::tpy::next_iter_mixin<__genexpr_main_39_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1733,7 +1733,7 @@ struct __genexpr_main_39_frame : public ::tpy::next_iter_mixin<__genexpr_main_39
         S_DONE = 3,
     };
 
-    __genexpr_main_39_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_39_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1755,14 +1755,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_39_frame::__next__()
 }
 
 // for i, v in enumerate(x * 2 for x in xs):
-__genexpr_main_39_frame __genexpr_main_39(const std::vector<int32_t>& __src) {
+__genexpr_main_39_frame __genexpr_main_39(std::vector<int32_t>& __src) {
     return __genexpr_main_39_frame(__src);
 }
 
 // for a, b in zip((x * 2 for x in xs), (y + 1 for y in ys)):
 struct __genexpr_main_40_frame : public ::tpy::next_iter_mixin<__genexpr_main_40_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1775,7 +1775,7 @@ struct __genexpr_main_40_frame : public ::tpy::next_iter_mixin<__genexpr_main_40
         S_DONE = 3,
     };
 
-    __genexpr_main_40_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_40_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1797,14 +1797,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_40_frame::__next__()
 }
 
 // for a, b in zip((x * 2 for x in xs), (y + 1 for y in ys)):
-__genexpr_main_40_frame __genexpr_main_40(const std::vector<int32_t>& __src) {
+__genexpr_main_40_frame __genexpr_main_40(std::vector<int32_t>& __src) {
     return __genexpr_main_40_frame(__src);
 }
 
 // for a, b in zip((x * 2 for x in xs), (y + 1 for y in ys)):
 struct __genexpr_main_41_frame : public ::tpy::next_iter_mixin<__genexpr_main_41_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t y;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1817,7 +1817,7 @@ struct __genexpr_main_41_frame : public ::tpy::next_iter_mixin<__genexpr_main_41
         S_DONE = 3,
     };
 
-    __genexpr_main_41_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_41_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1839,14 +1839,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_41_frame::__next__()
 }
 
 // for a, b in zip((x * 2 for x in xs), (y + 1 for y in ys)):
-__genexpr_main_41_frame __genexpr_main_41(const std::array<int32_t, 3>& __src) {
+__genexpr_main_41_frame __genexpr_main_41(std::array<int32_t, 3>& __src) {
     return __genexpr_main_41_frame(__src);
 }
 
 // print("map_over", list(map(dbl, (x + 1 for x in xs))))
 struct __genexpr_main_42_frame : public ::tpy::next_iter_mixin<__genexpr_main_42_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1859,7 +1859,7 @@ struct __genexpr_main_42_frame : public ::tpy::next_iter_mixin<__genexpr_main_42
         S_DONE = 3,
     };
 
-    __genexpr_main_42_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_42_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1881,14 +1881,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_42_frame::__next__()
 }
 
 // print("map_over", list(map(dbl, (x + 1 for x in xs))))
-__genexpr_main_42_frame __genexpr_main_42(const std::vector<int32_t>& __src) {
+__genexpr_main_42_frame __genexpr_main_42(std::vector<int32_t>& __src) {
     return __genexpr_main_42_frame(__src);
 }
 
 // print("str_join", ",".join(str(x) for x in xs))
 struct __genexpr_main_43_frame : public ::tpy::next_iter_mixin<__genexpr_main_43_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1901,7 +1901,7 @@ struct __genexpr_main_43_frame : public ::tpy::next_iter_mixin<__genexpr_main_43
         S_DONE = 3,
     };
 
-    __genexpr_main_43_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_43_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1923,7 +1923,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_main_43_frame::__next
 }
 
 // print("str_join", ",".join(str(x) for x in xs))
-__genexpr_main_43_frame __genexpr_main_43(const std::vector<int32_t>& __src) {
+__genexpr_main_43_frame __genexpr_main_43(std::vector<int32_t>& __src) {
     return __genexpr_main_43_frame(__src);
 }
 
@@ -1998,7 +1998,7 @@ __genexpr_main_44_frame<std::invoke_result_t<F_make>> __genexpr_main_44(std::in_
 template <typename F_m>
 struct __genexpr_main_45_frame : public ::tpy::next_iter_mixin<__genexpr_main_45_frame<F_m>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_m m;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -2012,7 +2012,7 @@ struct __genexpr_main_45_frame : public ::tpy::next_iter_mixin<__genexpr_main_45
         S_DONE = 3,
     };
 
-    __genexpr_main_45_frame(const std::vector<int32_t>& __src, F_m&& m_)
+    __genexpr_main_45_frame(std::vector<int32_t>& __src, F_m&& m_)
         : __state(S_INITIAL),
           __src(__src),
           m(std::forward<F_m>(m_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -2037,7 +2037,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_45_frame<F_m>::__nex
 
 // for v in (x * m for x in xs):  # tpyc: ok
 template <typename F_m>
-__genexpr_main_45_frame<F_m> __genexpr_main_45(const std::vector<int32_t>& __src, F_m&& m) {
+__genexpr_main_45_frame<F_m> __genexpr_main_45(std::vector<int32_t>& __src, F_m&& m) {
     return __genexpr_main_45_frame<F_m>(__src, std::forward<F_m>(m));
 }
 
@@ -2045,7 +2045,7 @@ __genexpr_main_45_frame<F_m> __genexpr_main_45(const std::vector<int32_t>& __src
 template <typename F_seen>
 struct __genexpr_main_46_frame : public ::tpy::next_iter_mixin<__genexpr_main_46_frame<F_seen>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_seen seen;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -2059,7 +2059,7 @@ struct __genexpr_main_46_frame : public ::tpy::next_iter_mixin<__genexpr_main_46
         S_DONE = 3,
     };
 
-    __genexpr_main_46_frame(const std::vector<int32_t>& __src, F_seen&& seen_)
+    __genexpr_main_46_frame(std::vector<int32_t>& __src, F_seen&& seen_)
         : __state(S_INITIAL),
           __src(__src),
           seen(std::forward<F_seen>(seen_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -2084,7 +2084,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_46_frame<F_seen>::__
 
 // for v in (x + len(seen) for x in xs):
 template <typename F_seen>
-__genexpr_main_46_frame<F_seen> __genexpr_main_46(const std::vector<int32_t>& __src, F_seen&& seen) {
+__genexpr_main_46_frame<F_seen> __genexpr_main_46(std::vector<int32_t>& __src, F_seen&& seen) {
     return __genexpr_main_46_frame<F_seen>(__src, std::forward<F_seen>(seen));
 }
 
@@ -2092,7 +2092,7 @@ __genexpr_main_46_frame<F_seen> __genexpr_main_46(const std::vector<int32_t>& __
 template <typename F_i>
 struct __genexpr_main_47_frame : public ::tpy::next_iter_mixin<__genexpr_main_47_frame<F_i>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_i i;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -2106,7 +2106,7 @@ struct __genexpr_main_47_frame : public ::tpy::next_iter_mixin<__genexpr_main_47
         S_DONE = 3,
     };
 
-    __genexpr_main_47_frame(const std::vector<int32_t>& __src, F_i&& i_)
+    __genexpr_main_47_frame(std::vector<int32_t>& __src, F_i&& i_)
         : __state(S_INITIAL),
           __src(__src),
           i(std::forward<F_i>(i_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -2131,14 +2131,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_47_frame<F_i>::__nex
 
 // t += sum(x * i for x in xs)
 template <typename F_i>
-__genexpr_main_47_frame<F_i> __genexpr_main_47(const std::vector<int32_t>& __src, F_i&& i) {
+__genexpr_main_47_frame<F_i> __genexpr_main_47(std::vector<int32_t>& __src, F_i&& i) {
     return __genexpr_main_47_frame<F_i>(__src, std::forward<F_i>(i));
 }
 
 // print("walrus", sum(y for x in xs if (y := x * 2) > 2))
 struct __genexpr_main_48_frame : public ::tpy::next_iter_mixin<__genexpr_main_48_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     int32_t y;
     using __for_src_0_t = decltype((__src));
@@ -2153,7 +2153,7 @@ struct __genexpr_main_48_frame : public ::tpy::next_iter_mixin<__genexpr_main_48
         S_DONE = 4,
     };
 
-    __genexpr_main_48_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_48_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2177,7 +2177,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_48_frame::__next__()
 }
 
 // print("walrus", sum(y for x in xs if (y := x * 2) > 2))
-__genexpr_main_48_frame __genexpr_main_48(const std::vector<int32_t>& __src) {
+__genexpr_main_48_frame __genexpr_main_48(std::vector<int32_t>& __src) {
     return __genexpr_main_48_frame(__src);
 }
 
@@ -2185,7 +2185,7 @@ __genexpr_main_48_frame __genexpr_main_48(const std::vector<int32_t>& __src) {
 template <typename F_m2>
 struct __genexpr_main_49_frame : public ::tpy::next_iter_mixin<__genexpr_main_49_frame<F_m2>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_m2 m2;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -2199,7 +2199,7 @@ struct __genexpr_main_49_frame : public ::tpy::next_iter_mixin<__genexpr_main_49
         S_DONE = 3,
     };
 
-    __genexpr_main_49_frame(const std::vector<int32_t>& __src, F_m2&& m2_)
+    __genexpr_main_49_frame(std::vector<int32_t>& __src, F_m2&& m2_)
         : __state(S_INITIAL),
           __src(__src),
           m2(std::forward<F_m2>(m2_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -2224,7 +2224,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_49_frame<F_m2>::__ne
 
 // kept_gen = relay(x * m2 for x in xs)  # tpyc: ok
 template <typename F_m2>
-__genexpr_main_49_frame<F_m2> __genexpr_main_49(const std::vector<int32_t>& __src, F_m2&& m2) {
+__genexpr_main_49_frame<F_m2> __genexpr_main_49(std::vector<int32_t>& __src, F_m2&& m2) {
     return __genexpr_main_49_frame<F_m2>(__src, std::forward<F_m2>(m2));
 }
 
@@ -2298,7 +2298,7 @@ __genexpr_main_50_frame<std::invoke_result_t<F_make>> __genexpr_main_50(std::in_
 // print("field", sum(x for x in acc.items))
 struct __genexpr_main_51_frame : public ::tpy::next_iter_mixin<__genexpr_main_51_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2311,7 +2311,7 @@ struct __genexpr_main_51_frame : public ::tpy::next_iter_mixin<__genexpr_main_51
         S_DONE = 3,
     };
 
-    __genexpr_main_51_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_51_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2333,14 +2333,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_51_frame::__next__()
 }
 
 // print("field", sum(x for x in acc.items))
-__genexpr_main_51_frame __genexpr_main_51(const std::vector<int32_t>& __src) {
+__genexpr_main_51_frame __genexpr_main_51(std::vector<int32_t>& __src) {
     return __genexpr_main_51_frame(__src);
 }
 
 // print("set", sum(x for x in s), "dict", sum(a * b for a, b in d.items()))
 struct __genexpr_main_52_frame : public ::tpy::next_iter_mixin<__genexpr_main_52_frame, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_set<int32_t>& __src;
+    ::tpy::ordered_set<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2353,7 +2353,7 @@ struct __genexpr_main_52_frame : public ::tpy::next_iter_mixin<__genexpr_main_52
         S_DONE = 3,
     };
 
-    __genexpr_main_52_frame(const ::tpy::ordered_set<int32_t>& __src)
+    __genexpr_main_52_frame(::tpy::ordered_set<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2375,7 +2375,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_52_frame::__next__()
 }
 
 // print("set", sum(x for x in s), "dict", sum(a * b for a, b in d.items()))
-__genexpr_main_52_frame __genexpr_main_52(const ::tpy::ordered_set<int32_t>& __src) {
+__genexpr_main_52_frame __genexpr_main_52(::tpy::ordered_set<int32_t>& __src) {
     return __genexpr_main_52_frame(__src);
 }
 
@@ -2558,7 +2558,7 @@ __genexpr_main_55_frame __genexpr_main_55(int32_t __r0, int32_t __r1, int32_t __
 // print("nested_literal", sum(len(r) for r in grid), sum(sum(y for y in r) for r in grid))  # tpyc: ok
 struct __genexpr_main_56_frame : public ::tpy::next_iter_mixin<__genexpr_main_56_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<std::vector<int32_t>, 2>& __src;
+    std::array<std::vector<int32_t>, 2>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2571,7 +2571,7 @@ struct __genexpr_main_56_frame : public ::tpy::next_iter_mixin<__genexpr_main_56
         S_DONE = 3,
     };
 
-    __genexpr_main_56_frame(const std::array<std::vector<int32_t>, 2>& __src)
+    __genexpr_main_56_frame(std::array<std::vector<int32_t>, 2>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2593,14 +2593,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_56_frame::__next__()
 }
 
 // print("nested_literal", sum(len(r) for r in grid), sum(sum(y for y in r) for r in grid))  # tpyc: ok
-__genexpr_main_56_frame __genexpr_main_56(const std::array<std::vector<int32_t>, 2>& __src) {
+__genexpr_main_56_frame __genexpr_main_56(std::array<std::vector<int32_t>, 2>& __src) {
     return __genexpr_main_56_frame(__src);
 }
 
 // print("nested_literal", sum(len(r) for r in grid), sum(sum(y for y in r) for r in grid))  # tpyc: ok
 struct __genexpr___genexpr_main_57_58_frame : public ::tpy::next_iter_mixin<__genexpr___genexpr_main_57_58_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t y;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2613,7 +2613,7 @@ struct __genexpr___genexpr_main_57_58_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 3,
     };
 
-    __genexpr___genexpr_main_57_58_frame(const std::vector<int32_t>& __src)
+    __genexpr___genexpr_main_57_58_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2635,14 +2635,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr___genexpr_main_57_58_fram
 }
 
 // print("nested_literal", sum(len(r) for r in grid), sum(sum(y for y in r) for r in grid))  # tpyc: ok
-__genexpr___genexpr_main_57_58_frame __genexpr___genexpr_main_57_58(const std::vector<int32_t>& __src) {
+__genexpr___genexpr_main_57_58_frame __genexpr___genexpr_main_57_58(std::vector<int32_t>& __src) {
     return __genexpr___genexpr_main_57_58_frame(__src);
 }
 
 // print("nested_literal", sum(len(r) for r in grid), sum(sum(y for y in r) for r in grid))  # tpyc: ok
 struct __genexpr_main_57_frame : public ::tpy::next_iter_mixin<__genexpr_main_57_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<std::vector<int32_t>, 2>& __src;
+    std::array<std::vector<int32_t>, 2>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2655,7 +2655,7 @@ struct __genexpr_main_57_frame : public ::tpy::next_iter_mixin<__genexpr_main_57
         S_DONE = 3,
     };
 
-    __genexpr_main_57_frame(const std::array<std::vector<int32_t>, 2>& __src)
+    __genexpr_main_57_frame(std::array<std::vector<int32_t>, 2>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2677,7 +2677,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_57_frame::__next__()
 }
 
 // print("nested_literal", sum(len(r) for r in grid), sum(sum(y for y in r) for r in grid))  # tpyc: ok
-__genexpr_main_57_frame __genexpr_main_57(const std::array<std::vector<int32_t>, 2>& __src) {
+__genexpr_main_57_frame __genexpr_main_57(std::array<std::vector<int32_t>, 2>& __src) {
     return __genexpr_main_57_frame(__src);
 }
 
@@ -2803,7 +2803,7 @@ __genexpr_main_60_frame<std::invoke_result_t<F_make>> __genexpr_main_60(std::in_
 // print("tuple_elem", list((x, x * x) for x in xs))
 struct __genexpr_main_61_frame : public ::tpy::next_iter_mixin<__genexpr_main_61_frame, std::tuple<int32_t, int32_t>> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2816,7 +2816,7 @@ struct __genexpr_main_61_frame : public ::tpy::next_iter_mixin<__genexpr_main_61
         S_DONE = 3,
     };
 
-    __genexpr_main_61_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_61_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2838,14 +2838,14 @@ std::expected<std::tuple<int32_t, int32_t>, ::tpy::StopIteration> __genexpr_main
 }
 
 // print("tuple_elem", list((x, x * x) for x in xs))
-__genexpr_main_61_frame __genexpr_main_61(const std::vector<int32_t>& __src) {
+__genexpr_main_61_frame __genexpr_main_61(std::vector<int32_t>& __src) {
     return __genexpr_main_61_frame(__src);
 }
 
 // print(sum(chk(x) for x in xs))
 struct __genexpr_main_62_frame : public ::tpy::next_iter_mixin<__genexpr_main_62_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2858,7 +2858,7 @@ struct __genexpr_main_62_frame : public ::tpy::next_iter_mixin<__genexpr_main_62
         S_DONE = 3,
     };
 
-    __genexpr_main_62_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_62_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -2880,7 +2880,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_62_frame::__next__()
 }
 
 // print(sum(chk(x) for x in xs))
-__genexpr_main_62_frame __genexpr_main_62(const std::vector<int32_t>& __src) {
+__genexpr_main_62_frame __genexpr_main_62(std::vector<int32_t>& __src) {
     return __genexpr_main_62_frame(__src);
 }
 
@@ -2924,8 +2924,8 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_63_frame::__next__()
     }
     while ((*__for_i_0) < (*__for_stop_0)) {
         i = ((*__for_i_0))++;
-        if ((::tpyapp::main::score(Node(i)) > 0)) {
-            return ::tpyapp::main::score(Node(i));
+        if ((::tpyapp::main::score(::tpy::as_mut_lvalue(Node(i))) > 0)) {
+            return ::tpyapp::main::score(::tpy::as_mut_lvalue(Node(i)));
         }
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
@@ -3910,7 +3910,7 @@ __genexpr_main_78_frame<std::invoke_result_t<F_make>> __genexpr_main_78(std::in_
 template <typename F_cur>
 struct __genexpr_main_79_frame : public ::tpy::next_iter_mixin<__genexpr_main_79_frame<F_cur>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_cur cur;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -3924,7 +3924,7 @@ struct __genexpr_main_79_frame : public ::tpy::next_iter_mixin<__genexpr_main_79
         S_DONE = 3,
     };
 
-    __genexpr_main_79_frame(const std::vector<int32_t>& __src, F_cur&& cur_)
+    __genexpr_main_79_frame(std::vector<int32_t>& __src, F_cur&& cur_)
         : __state(S_INITIAL),
           __src(__src),
           cur(std::forward<F_cur>(cur_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -3949,7 +3949,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_79_frame<F_cur>::__n
 
 // before = sum(x + cur.v for x in xs)
 template <typename F_cur>
-__genexpr_main_79_frame<F_cur> __genexpr_main_79(const std::vector<int32_t>& __src, F_cur&& cur) {
+__genexpr_main_79_frame<F_cur> __genexpr_main_79(std::vector<int32_t>& __src, F_cur&& cur) {
     return __genexpr_main_79_frame<F_cur>(__src, std::forward<F_cur>(cur));
 }
 
@@ -3957,7 +3957,7 @@ __genexpr_main_79_frame<F_cur> __genexpr_main_79(const std::vector<int32_t>& __s
 template <typename F_cur>
 struct __genexpr_main_80_frame : public ::tpy::next_iter_mixin<__genexpr_main_80_frame<F_cur>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_cur cur;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -3971,7 +3971,7 @@ struct __genexpr_main_80_frame : public ::tpy::next_iter_mixin<__genexpr_main_80
         S_DONE = 3,
     };
 
-    __genexpr_main_80_frame(const std::vector<int32_t>& __src, F_cur&& cur_)
+    __genexpr_main_80_frame(std::vector<int32_t>& __src, F_cur&& cur_)
         : __state(S_INITIAL),
           __src(__src),
           cur(std::forward<F_cur>(cur_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -3996,7 +3996,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_80_frame<F_cur>::__n
 
 // print("capture_reseated", before, sum(x + cur.v for x in xs), kept.v)
 template <typename F_cur>
-__genexpr_main_80_frame<F_cur> __genexpr_main_80(const std::vector<int32_t>& __src, F_cur&& cur) {
+__genexpr_main_80_frame<F_cur> __genexpr_main_80(std::vector<int32_t>& __src, F_cur&& cur) {
     return __genexpr_main_80_frame<F_cur>(__src, std::forward<F_cur>(cur));
 }
 
@@ -4258,7 +4258,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_32(r)));
         }
         std::move(__result);
@@ -4346,7 +4346,7 @@ void main() {
     }
     std::cout << "enclosing_loop_var" << " " << t << "\n" << ::tpy::check_signals;
     std::cout << "walrus" << " " << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_48(xs)) << "\n" << ::tpy::check_signals;
-    std::cout << "generic" << " " << ::tpy::print_bool(::tpyapp::main::first_big<int32_t>(xs, 2)) << " " << ::tpy::print_bool(::tpyapp::main::first_big<double>({1.5, 2.5}, 3.0)) << "\n" << ::tpy::check_signals;
+    std::cout << "generic" << " " << ::tpy::print_bool(::tpyapp::main::first_big<int32_t>(xs, 2)) << " " << ::tpy::print_bool(::tpyapp::main::first_big<double>(::tpy::as_mut_lvalue(std::vector<double>{1.5, 2.5}), 3.0)) << "\n" << ::tpy::check_signals;
     std::cout << "narrowed" << " " << ::tpyapp::main::narrowed(xs, 2) << " " << ::tpyapp::main::narrowed(xs, std::nullopt) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::narrowed_rebound(xs, 2);
     Acc acc = Acc(xs);
@@ -4397,7 +4397,7 @@ void main() {
     {
         try {
             std::cout << ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_main_62(xs)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "raises" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -4509,7 +4509,7 @@ void main() {
 
 
 // self.t = sum(x * 2 for x in xs)  # tpyc: ok
-__genexpr___init___3_frame __genexpr___init___3(const std::vector<int32_t>& __src) {
+__genexpr___init___3_frame __genexpr___init___3(std::vector<int32_t>& __src) {
     return __genexpr___init___3_frame(__src);
 }
 
@@ -4519,7 +4519,7 @@ namespace {
 template <typename F_rate>
 struct __genexpr___init___6_frame : public ::tpy::next_iter_mixin<__genexpr___init___6_frame<F_rate>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_rate rate;
     int32_t r;
     using __for_src_0_t = decltype((__src));
@@ -4533,7 +4533,7 @@ struct __genexpr___init___6_frame : public ::tpy::next_iter_mixin<__genexpr___in
         S_DONE = 3,
     };
 
-    __genexpr___init___6_frame(const std::vector<int32_t>& __src, F_rate&& rate_)
+    __genexpr___init___6_frame(std::vector<int32_t>& __src, F_rate&& rate_)
         : __state(S_INITIAL),
           __src(__src),
           rate(std::forward<F_rate>(rate_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -4558,7 +4558,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr___init___6_frame<F_rate>:
 
 // self.total = sum(r * rate for r in rows)  # tpyc: ok
 template <typename F_rate>
-__genexpr___init___6_frame<F_rate> __genexpr___init___6(const std::vector<int32_t>& __src, F_rate&& rate) {
+__genexpr___init___6_frame<F_rate> __genexpr___init___6(std::vector<int32_t>& __src, F_rate&& rate) {
     return __genexpr___init___6_frame<F_rate>(__src, std::forward<F_rate>(rate));
 }
 
@@ -4566,7 +4566,7 @@ __genexpr___init___6_frame<F_rate> __genexpr___init___6(const std::vector<int32_
 template <typename F_floor, typename F_self>
 struct __genexpr_audit_7_frame : public ::tpy::next_iter_mixin<__genexpr_audit_7_frame<F_floor, F_self>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_floor floor;
     F_self self;
     int32_t r;
@@ -4582,7 +4582,7 @@ struct __genexpr_audit_7_frame : public ::tpy::next_iter_mixin<__genexpr_audit_7
         S_DONE = 4,
     };
 
-    __genexpr_audit_7_frame(const std::vector<int32_t>& __src, F_floor&& floor_, F_self&& self_)
+    __genexpr_audit_7_frame(std::vector<int32_t>& __src, F_floor&& floor_, F_self&& self_)
         : __state(S_INITIAL),
           __src(__src),
           floor(std::forward<F_floor>(floor_)),
@@ -4610,7 +4610,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_audit_7_frame<F_floor, F_
 
 // return sum(r * self.rate for r in self.rows if r >= floor)  # tpyc: ok
 template <typename F_floor, typename F_self>
-__genexpr_audit_7_frame<F_floor, F_self> __genexpr_audit_7(const std::vector<int32_t>& __src, F_floor&& floor, F_self&& self) {
+__genexpr_audit_7_frame<F_floor, F_self> __genexpr_audit_7(std::vector<int32_t>& __src, F_floor&& floor, F_self&& self) {
     return __genexpr_audit_7_frame<F_floor, F_self>(__src, std::forward<F_floor>(floor), std::forward<F_self>(self));
 }
 
@@ -4631,7 +4631,7 @@ __genexpr_audit_7_frame<F_floor, F_self> __genexpr_audit_7(const std::vector<int
 //         if r > self.hi:
 //             self.hi = r
 //     self.total = sum(r * rate for r in rows)  # tpyc: ok
-Ledger::Ledger(const std::vector<int32_t>& rows, int32_t rate)
+Ledger::Ledger(std::vector<int32_t>& rows, int32_t rate)
     : rows(({
     std::vector<int32_t> __result;
     auto& __obj_0 = rows;
@@ -4674,7 +4674,7 @@ Ledger::Ledger(const std::vector<int32_t>& rows, int32_t rate)
 //             dropped += 1
 //     print("  audit kept", kept, "dropped", dropped)
 //     return sum(r * self.rate for r in self.rows if r >= floor)  # tpyc: ok
-int32_t Ledger::audit(int32_t floor) const {
+int32_t Ledger::audit(int32_t floor) {
     int32_t kept = 0;
     int32_t dropped = 0;
     auto& __obj_0 = this->rows;
@@ -4697,7 +4697,7 @@ namespace {
 template <typename F_floor, typename F_self>
 struct __genexpr_weigh_8_frame : public ::tpy::next_iter_mixin<__genexpr_weigh_8_frame<F_floor, F_self>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_floor floor;
     F_self self;
     int32_t i;
@@ -4713,7 +4713,7 @@ struct __genexpr_weigh_8_frame : public ::tpy::next_iter_mixin<__genexpr_weigh_8
         S_DONE = 4,
     };
 
-    __genexpr_weigh_8_frame(const std::vector<int32_t>& __src, F_floor&& floor_, F_self&& self_)
+    __genexpr_weigh_8_frame(std::vector<int32_t>& __src, F_floor&& floor_, F_self&& self_)
         : __state(S_INITIAL),
           __src(__src),
           floor(std::forward<F_floor>(floor_)),
@@ -4741,7 +4741,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_weigh_8_frame<F_floor, F_
 
 // return sum(i * self.scale for i in self.items if i >= floor)  # tpyc: ok
 template <typename F_floor, typename F_self>
-__genexpr_weigh_8_frame<F_floor, F_self> __genexpr_weigh_8(const std::vector<int32_t>& __src, F_floor&& floor, F_self&& self) {
+__genexpr_weigh_8_frame<F_floor, F_self> __genexpr_weigh_8(std::vector<int32_t>& __src, F_floor&& floor, F_self&& self) {
     return __genexpr_weigh_8_frame<F_floor, F_self>(__src, std::forward<F_floor>(floor), std::forward<F_self>(self));
 }
 
@@ -4760,7 +4760,7 @@ __genexpr_weigh_8_frame<F_floor, F_self> __genexpr_weigh_8(const std::vector<int
 //             light += 1
 //     print("  weigh heavy", heavy, "light", light)
 //     return sum(i * self.scale for i in self.items if i >= floor)  # tpyc: ok
-int32_t Shelf::Box::weigh(int32_t floor) const {
+int32_t Shelf::Box::weigh(int32_t floor) {
     int32_t light = 0;
     int32_t heavy = 0;
     auto& __obj_0 = this->items;
@@ -4853,7 +4853,7 @@ __genexpr_module_1_frame<std::invoke_result_t<F_make>> __genexpr_module_1(std::i
 // print("module_nested_literal", sum(len(r) for r in ggrid))  # tpyc: ok
 struct __genexpr_module_2_frame : public ::tpy::next_iter_mixin<__genexpr_module_2_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& __src;
+    std::vector<std::vector<int32_t>>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -4866,7 +4866,7 @@ struct __genexpr_module_2_frame : public ::tpy::next_iter_mixin<__genexpr_module
         S_DONE = 3,
     };
 
-    __genexpr_module_2_frame(const std::vector<std::vector<int32_t>>& __src)
+    __genexpr_module_2_frame(std::vector<std::vector<int32_t>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -4888,7 +4888,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_module_2_frame::__next__(
 }
 
 // print("module_nested_literal", sum(len(r) for r in ggrid))  # tpyc: ok
-__genexpr_module_2_frame __genexpr_module_2(const std::vector<std::vector<int32_t>>& __src) {
+__genexpr_module_2_frame __genexpr_module_2(std::vector<std::vector<int32_t>>& __src) {
     return __genexpr_module_2_frame(__src);
 }
 

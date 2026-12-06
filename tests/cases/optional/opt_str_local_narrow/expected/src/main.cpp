@@ -16,7 +16,7 @@ namespace tpyapp::main {
 //         return "<none>"
 //     chosen: str = acc
 //     return chosen
-std::string pick_str(const std::vector<std::string>& argv) {
+std::string pick_str(std::vector<std::string>& argv) {
     std::optional<std::string> acc = std::nullopt;
     auto& __obj_0 = argv;
     auto __beg_0 = __obj_0.begin();
@@ -60,8 +60,8 @@ std::string pick_str(const std::vector<std::string>& argv) {
 //     print(pick_str(["x", "y"]))
 //     print(pick_bytes(1))
 void main() {
-    std::cout << ::tpyapp::main::pick_str({"a", "cmd", "b"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick_str({"x", "y"}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick_str(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "cmd", "b"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick_str(::tpy::as_mut_lvalue(std::vector<std::string>{"x", "y"})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::pick_bytes(::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
 }
 

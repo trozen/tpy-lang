@@ -42,9 +42,9 @@ template <typename F_seen>
 struct __genexpr_async_body_8_frame;
 
 // def gen_body(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_body gen_body(const std::vector<int32_t>& xs);
+__gen_gen_body gen_body(std::vector<int32_t>& xs);
 // async def async_body(xs: list[int32]) -> int32:
-__coro_async_body async_body(const std::vector<int32_t>& xs);
+__coro_async_body async_body(std::vector<int32_t>& xs);
 // def function() -> None:
 void function();
 // def nested(n: int32) -> None:
@@ -52,16 +52,16 @@ void nested(int32_t n);
 // def listcomp_in_genexpr() -> None:
 void listcomp_in_genexpr();
 // def uses_global(xs: list[int]) -> None:
-void uses_global(const std::vector<::tpy::BigInt>& xs);
+void uses_global(std::vector<::tpy::BigInt>& xs);
 // def nonlocal_def() -> None:
 void nonlocal_def();
 // def relay(it: Iterable[int32]) -> Iterator[int32]:
 template <::tpystd::typing::Iterable<int32_t> T_it>
 __gen_relay<T_it> relay(T_it&& it);
 // def kept(xs: list[int32]) -> None:
-void kept(const std::vector<int32_t>& xs);
+void kept(std::vector<int32_t>& xs);
 // def lazy(xs: list[int32]) -> None:
-void lazy(const std::vector<int32_t>& xs);
+void lazy(std::vector<int32_t>& xs);
 // def match_arm(v: int32) -> None:
 void match_arm(int32_t v);
 // def try_finally() -> None:
@@ -73,7 +73,7 @@ void param_target(int32_t last);
 // def optional_target() -> None:
 void optional_target();
 // def str_target(words: list[str], blobs: list[bytes]) -> None:
-void str_target(const std::vector<std::string>& words, const std::vector<::tpy::Bytes>& blobs);
+void str_target(std::vector<std::string>& words, std::vector<::tpy::Bytes>& blobs);
 // def reset() -> int32:
 int32_t reset();
 // def pull_kills() -> None:
@@ -97,20 +97,20 @@ void genexpr_in_listcomp();
 // def nested_def_own() -> None:
 void nested_def_own();
 // def zip_pull(xs: list[int32]) -> None:
-void zip_pull(const std::vector<int32_t>& xs);
+void zip_pull(std::vector<int32_t>& xs);
 // def ternary_genexpr(flag: bool) -> None:
 void ternary_genexpr(bool flag);
 // def array_list_pull() -> None:
 void array_list_pull();
 // total = sum(x for x in xs if (top := x) > 1)  # tpyc: ok
 template <typename F_top>
-__genexpr_run_6_frame<F_top> __genexpr_run_6(const std::vector<int32_t>& __src, F_top&& top);
+__genexpr_run_6_frame<F_top> __genexpr_run_6(std::vector<int32_t>& __src, F_top&& top);
 // yield sum(x for x in xs if (seen := x) > 0)  # tpyc: ok
 template <typename F_seen>
-__genexpr_gen_body_7_frame<F_seen> __genexpr_gen_body_7(const std::vector<int32_t>& __src, F_seen&& seen);
+__genexpr_gen_body_7_frame<F_seen> __genexpr_gen_body_7(std::vector<int32_t>& __src, F_seen&& seen);
 // s = sum(x for x in xs if (seen := x) > 0)  # tpyc: ok
 template <typename F_seen>
-__genexpr_async_body_8_frame<F_seen> __genexpr_async_body_8(const std::vector<int32_t>& __src, F_seen&& seen);
+__genexpr_async_body_8_frame<F_seen> __genexpr_async_body_8(std::vector<int32_t>& __src, F_seen&& seen);
 
 // class Acc:
 struct Acc {
@@ -118,7 +118,7 @@ struct Acc {
     Acc() = default;
 
     // def run(self, xs: list[int32]) -> int32:
-    int32_t run(const std::vector<int32_t>& xs) const;
+    int32_t run(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Acc";
 };
 
@@ -136,7 +136,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -177,7 +177,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 struct __coro_async_body {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t seen;
     int32_t s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -188,7 +188,7 @@ struct __coro_async_body {
         S_DONE = 2,
     };
 
-    __coro_async_body(const std::vector<int32_t>& xs)
+    __coro_async_body(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -204,7 +204,7 @@ struct __coro_async_body {
 // def gen_body(xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t seen;
 
     enum : int32_t {
@@ -214,7 +214,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_body(const std::vector<int32_t>& xs)
+    __gen_gen_body(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -314,7 +314,7 @@ struct __gen_produce : public ::tpy::next_iter_mixin<__gen_produce, int32_t> {
 template <typename F_top>
 struct __genexpr_run_6_frame : public ::tpy::next_iter_mixin<__genexpr_run_6_frame<F_top>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_top top;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -329,7 +329,7 @@ struct __genexpr_run_6_frame : public ::tpy::next_iter_mixin<__genexpr_run_6_fra
         S_DONE = 4,
     };
 
-    __genexpr_run_6_frame(const std::vector<int32_t>& __src, F_top&& top_)
+    __genexpr_run_6_frame(std::vector<int32_t>& __src, F_top&& top_)
         : __state(S_INITIAL),
           __src(__src),
           top(std::forward<F_top>(top_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -356,7 +356,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_run_6_frame<F_top>::__nex
 
 // total = sum(x for x in xs if (top := x) > 1)  # tpyc: ok
 template <typename F_top>
-__genexpr_run_6_frame<F_top> __genexpr_run_6(const std::vector<int32_t>& __src, F_top&& top) {
+__genexpr_run_6_frame<F_top> __genexpr_run_6(std::vector<int32_t>& __src, F_top&& top) {
     return __genexpr_run_6_frame<F_top>(__src, std::forward<F_top>(top));
 }
 
@@ -364,7 +364,7 @@ __genexpr_run_6_frame<F_top> __genexpr_run_6(const std::vector<int32_t>& __src, 
 template <typename F_seen>
 struct __genexpr_gen_body_7_frame : public ::tpy::next_iter_mixin<__genexpr_gen_body_7_frame<F_seen>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_seen seen;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -379,7 +379,7 @@ struct __genexpr_gen_body_7_frame : public ::tpy::next_iter_mixin<__genexpr_gen_
         S_DONE = 4,
     };
 
-    __genexpr_gen_body_7_frame(const std::vector<int32_t>& __src, F_seen&& seen_)
+    __genexpr_gen_body_7_frame(std::vector<int32_t>& __src, F_seen&& seen_)
         : __state(S_INITIAL),
           __src(__src),
           seen(std::forward<F_seen>(seen_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -406,7 +406,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_gen_body_7_frame<F_seen>:
 
 // yield sum(x for x in xs if (seen := x) > 0)  # tpyc: ok
 template <typename F_seen>
-__genexpr_gen_body_7_frame<F_seen> __genexpr_gen_body_7(const std::vector<int32_t>& __src, F_seen&& seen) {
+__genexpr_gen_body_7_frame<F_seen> __genexpr_gen_body_7(std::vector<int32_t>& __src, F_seen&& seen) {
     return __genexpr_gen_body_7_frame<F_seen>(__src, std::forward<F_seen>(seen));
 }
 
@@ -414,7 +414,7 @@ __genexpr_gen_body_7_frame<F_seen> __genexpr_gen_body_7(const std::vector<int32_
 template <typename F_seen>
 struct __genexpr_async_body_8_frame : public ::tpy::next_iter_mixin<__genexpr_async_body_8_frame<F_seen>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_seen seen;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -429,7 +429,7 @@ struct __genexpr_async_body_8_frame : public ::tpy::next_iter_mixin<__genexpr_as
         S_DONE = 4,
     };
 
-    __genexpr_async_body_8_frame(const std::vector<int32_t>& __src, F_seen&& seen_)
+    __genexpr_async_body_8_frame(std::vector<int32_t>& __src, F_seen&& seen_)
         : __state(S_INITIAL),
           __src(__src),
           seen(std::forward<F_seen>(seen_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -456,7 +456,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_async_body_8_frame<F_seen
 
 // s = sum(x for x in xs if (seen := x) > 0)  # tpyc: ok
 template <typename F_seen>
-__genexpr_async_body_8_frame<F_seen> __genexpr_async_body_8(const std::vector<int32_t>& __src, F_seen&& seen) {
+__genexpr_async_body_8_frame<F_seen> __genexpr_async_body_8(std::vector<int32_t>& __src, F_seen&& seen) {
     return __genexpr_async_body_8_frame<F_seen>(__src, std::forward<F_seen>(seen));
 }
 
@@ -466,7 +466,7 @@ __genexpr_async_body_8_frame<F_seen> __genexpr_async_body_8(const std::vector<in
 //     top = 0
 //     total = sum(x for x in xs if (top := x) > 1)  # tpyc: ok
 //     return total * 100 + top
-inline int32_t Acc::run(const std::vector<int32_t>& xs) const {
+inline int32_t Acc::run(std::vector<int32_t>& xs) {
     int32_t top = 0;
     int32_t total = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_run_6(xs, top));
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(total, 100)), top));
@@ -480,7 +480,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

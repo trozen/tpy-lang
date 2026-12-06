@@ -45,10 +45,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Ctx";
 };
 
@@ -147,13 +147,13 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -168,7 +168,7 @@ inline Bag::Bag() : items(std::vector<int32_t>{1}) {}
 //     return f
 inline std::function<int32_t()> Bag::reader() {
     std::vector<int32_t> xs = {::tpy::__len__(this->items)};
-    std::function<int32_t()> f = [xs]() -> int32_t { return ::tpy::__len__(xs); };
+    std::function<int32_t()> f = [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
     xs.push_back(2);
     return f;
 }
@@ -181,7 +181,7 @@ inline std::function<int32_t()> Bag::reader() {
 //     return f
 inline std::function<int32_t()> Bag::reader() const {
     std::vector<int32_t> xs = {::tpy::__len__(this->items)};
-    std::function<int32_t()> f = [xs]() -> int32_t { return ::tpy::__len__(xs); };
+    std::function<int32_t()> f = [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
     xs.push_back(2);
     return f;
 }

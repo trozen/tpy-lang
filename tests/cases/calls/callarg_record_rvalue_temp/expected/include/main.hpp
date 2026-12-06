@@ -12,7 +12,7 @@ struct A;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take_rec(r: A) -> int32:
-int32_t take_rec(const A& r);
+int32_t take_rec(A& r);
 // def mutate_rec(r: A) -> None:
 void mutate_rec(A& r);
 // def use_ret() -> int32:

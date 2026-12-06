@@ -14,7 +14,7 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def ns(ps: list[P]) -> Own[list[int32]]:
-std::vector<int32_t> ns(const std::vector<P>& ps);
+std::vector<int32_t> ns(std::vector<P>& ps);
 // def loop(ps: list[P]) -> None:
 void loop(std::vector<P>& ps);
 // def comp(ps: list[P]) -> Own[list[int32]]:

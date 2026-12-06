@@ -39,7 +39,7 @@ std::tuple<::tpy::BigInt, ::tpy::BigInt> _take_num(std::string_view data, const 
 std::tuple<::tpy::BigInt, ::tpy::BigInt> _take_exact_num(std::string_view data, const ::tpy::BigInt& p, const ::tpy::BigInt& ln);
 // def _match_name(data: str, p: int, names: list[str],
 //                 start: int) -> tuple[int, int]:
-std::tuple<::tpy::BigInt, ::tpy::BigInt> _match_name(std::string_view data, const ::tpy::BigInt& p, const std::vector<std::string>& names, const ::tpy::BigInt& start);
+std::tuple<::tpy::BigInt, ::tpy::BigInt> _match_name(std::string_view data, const ::tpy::BigInt& p, std::vector<std::string>& names, const ::tpy::BigInt& start);
 // def _parse_fail(data: str, fmt: str) -> None:
 void _parse_fail(std::string_view data, std::string_view fmt);
 // def _parse_zoffset(data: str, p: int, st: _ParseState, fmt: str) -> int:

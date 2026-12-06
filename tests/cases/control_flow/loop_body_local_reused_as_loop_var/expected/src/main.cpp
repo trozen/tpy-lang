@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     for n in xs:  # tpyc: ok
 //         print("for_body in", n)
 //     print("for_body after", n)
-void for_body(const std::vector<int32_t>& xs) {
+void for_body(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -38,7 +38,7 @@ void for_body(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("while_body in", n)
 //     print("while_body after", n)
-void while_body(const std::vector<int32_t>& xs) {
+void while_body(std::vector<int32_t>& xs) {
     int32_t i = 0;
     int32_t n;
     while ((i < 2)) {
@@ -65,7 +65,7 @@ void while_body(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("if_in_body in", n)
 //     print("if_in_body after", n)
-void if_in_body(const std::vector<int32_t>& xs) {
+void if_in_body(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         if ((a > 1)) {
@@ -93,7 +93,7 @@ void if_in_body(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("loop_else in", n)
 //     print("loop_else after", n)
-void loop_else(const std::vector<int32_t>& xs) {
+void loop_else(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
     }
@@ -119,7 +119,7 @@ void loop_else(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("nested_loops in", n)
 //     print("nested_loops after", n)
-void nested_loops(const std::vector<int32_t>& xs) {
+void nested_loops(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         for (int32_t b = 1; b < 2; ++b) {
@@ -144,7 +144,7 @@ void nested_loops(const std::vector<int32_t>& xs) {
 //         for n in xs:  # tpyc: ok
 //             print("inside_if in", n)
 //         print("inside_if after", n)
-void inside_if(const std::vector<int32_t>& xs) {
+void inside_if(std::vector<int32_t>& xs) {
     if ((::tpy::__len__(xs) < 100)) {
         int32_t n;
         for (int32_t a = 1; a < 3; ++a) {
@@ -169,7 +169,7 @@ void inside_if(const std::vector<int32_t>& xs) {
 //         for n in xs:  # tpyc: ok
 //             print("head_in_if in", n)
 //     print("head_in_if after", n)
-void head_in_if(const std::vector<int32_t>& xs) {
+void head_in_if(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -195,7 +195,7 @@ void head_in_if(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("two_heads in2", n)
 //     print("two_heads after", n)
-void two_heads(const std::vector<int32_t>& xs) {
+void two_heads(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -225,7 +225,7 @@ void two_heads(const std::vector<int32_t>& xs) {
 //     for n in ys:  # tpyc: ok
 //         print("bigint_elem in", n)
 //     print("bigint_elem after", n)
-void bigint_elem(const std::vector<int32_t>& xs) {
+void bigint_elem(std::vector<int32_t>& xs) {
     std::vector<::tpy::BigInt> ys = ({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;
@@ -262,7 +262,7 @@ void bigint_elem(const std::vector<int32_t>& xs) {
 //     for n in ys:  # tpyc: ok
 //         print("optional_elem in", n)
 //     print("optional_elem after", n)
-void optional_elem(const std::vector<int32_t>& xs) {
+void optional_elem(std::vector<int32_t>& xs) {
     std::vector<std::optional<int32_t>> ys = std::vector<std::optional<int32_t>>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -314,19 +314,19 @@ void nested_def(std::vector<int32_t>& xs) {
 
 
 // def gen(xs: list[int32]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<int32_t>& xs) {
+__gen_gen gen(std::vector<int32_t>& xs) {
     return __gen_gen(xs);
 }
 
 
 // def gen_two_siblings(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_two_siblings gen_two_siblings(const std::vector<int32_t>& xs) {
+__gen_gen_two_siblings gen_two_siblings(std::vector<int32_t>& xs) {
     return __gen_gen_two_siblings(xs);
 }
 
 
 // def gen_unpack_body(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_unpack_body gen_unpack_body(const std::vector<int32_t>& xs) {
+__gen_gen_unpack_body gen_unpack_body(std::vector<int32_t>& xs) {
     return __gen_gen_unpack_body(xs);
 }
 
@@ -381,7 +381,7 @@ __gen_gen_unpack_body gen_unpack_body(const std::vector<int32_t>& xs) {
 
 
 // async def async_body(xs: list[int32]) -> int32:
-__coro_async_body async_body(const std::vector<int32_t>& xs) {
+__coro_async_body async_body(std::vector<int32_t>& xs) {
     return __coro_async_body(xs);
 }
 
@@ -441,7 +441,7 @@ __coro_async_body async_body(const std::vector<int32_t>& xs) {
 
 
 // async def async_two_siblings(xs: list[int32]) -> int32:
-__coro_async_two_siblings async_two_siblings(const std::vector<int32_t>& xs) {
+__coro_async_two_siblings async_two_siblings(std::vector<int32_t>& xs) {
     return __coro_async_two_siblings(xs);
 }
 
@@ -454,7 +454,7 @@ __coro_async_two_siblings async_two_siblings(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("two_siblings in", n)
 //     print("two_siblings after", n)
-void two_siblings(const std::vector<int32_t>& xs) {
+void two_siblings(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -481,7 +481,7 @@ void two_siblings(const std::vector<int32_t>& xs) {
 //         print("no_read_after body", n)
 //     for n in ys:  # tpyc: ok
 //         print("no_read_after in", n)
-void no_read_after(const std::vector<int32_t>& xs) {
+void no_read_after(std::vector<int32_t>& xs) {
     std::vector<::tpy::BigInt> ys = ({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;
@@ -515,7 +515,7 @@ void no_read_after(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("read_between in", n)
 //     print("read_between after", n)
-void read_between(const std::vector<int32_t>& xs) {
+void read_between(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -539,7 +539,7 @@ void read_between(const std::vector<int32_t>& xs) {
 //         print("else_read in", n)
 //     else:
 //         print("else_read else", n)
-void else_read(const std::vector<int32_t>& xs) {
+void else_read(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -568,7 +568,7 @@ void else_read(const std::vector<int32_t>& xs) {
 //         for n in xs:  # tpyc: ok
 //             print("finally_head in", n)
 //     print("finally_head after", n)
-void finally_head(const std::vector<int32_t>& xs) {
+void finally_head(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));
@@ -608,7 +608,7 @@ void finally_head(const std::vector<int32_t>& xs) {
 //         p[0].v += 100
 //     for c in cells:
 //         print("ref_tuple_no_read_after cell", c[0].v, c[1])
-void ref_tuple_no_read_after(const std::vector<int32_t>& xs) {
+void ref_tuple_no_read_after(std::vector<int32_t>& xs) {
     std::vector<std::tuple<Cell, int32_t>> cells = ({
         std::vector<std::tuple<Cell, int32_t>> __result;
         auto& __obj_0 = xs;
@@ -649,7 +649,7 @@ void ref_tuple_no_read_after(const std::vector<int32_t>& xs) {
 //         print("str_no_read_after body", s)
 //     for s in names:  # tpyc: ok
 //         print("str_no_read_after in", s)
-void str_no_read_after(const std::vector<int32_t>& xs) {
+void str_no_read_after(std::vector<int32_t>& xs) {
     std::vector<std::string> names = ({
         std::vector<std::string> __result;
         auto& __obj_0 = xs;
@@ -684,7 +684,7 @@ void str_no_read_after(const std::vector<int32_t>& xs) {
 //     for n in xs:  # tpyc: ok
 //         print("bind_between in", n)
 //     print("bind_between after", n)
-void bind_between(const std::vector<int32_t>& xs) {
+void bind_between(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::mul_check<int32_t>(a, 10));

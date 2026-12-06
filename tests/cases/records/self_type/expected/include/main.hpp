@@ -35,7 +35,7 @@ struct Builder {
     Builder& set_value(int32_t value);
 
     // def with_offset(self, other: Self) -> int32:
-    int32_t with_offset(const Builder& other) const;
+    int32_t with_offset(Builder& other);
 
     // @auto_readonly
     // def find_match(self, target: int32) -> Optional[Self]:
@@ -65,7 +65,7 @@ struct Stack {
     explicit Stack(std::string_view label);
 
     // def push(self, item: T) -> Self:
-    Stack<::tpy::class_arg_t<T>>& push(::tpy::param_val_or_ref_t<T> item);
+    Stack<T>& push(::tpy::param_val_or_ref_t<T> item);
 
     // @readonly
     // def describe(self) -> str:
@@ -105,7 +105,7 @@ inline Builder& Builder::set_value(int32_t value) {
 
 // def with_offset(self, other: Self) -> int32:
 //     return self.value + other.value
-inline int32_t Builder::with_offset(const Builder& other) const {
+inline int32_t Builder::with_offset(Builder& other) {
     return (::tpy::add_check<int32_t>(this->value, other.value));
 }
 
@@ -145,7 +145,7 @@ inline Stack<T>::Stack(std::string_view label)
 //     self.items.append(item)
 //     return self
 template<typename T>
-inline Stack<::tpy::class_arg_t<T>>& Stack<T>::push(::tpy::param_val_or_ref_t<T> item) {
+inline Stack<T>& Stack<T>::push(::tpy::param_val_or_ref_t<T> item) {
     this->items.push_back(::tpy::param_consume<T>(item));
     return (*this);
 }

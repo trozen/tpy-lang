@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //     print(args.tag)
 //     print(args.count)
 void absent_case() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(std::vector<std::string>{});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     std::cout << ::tpy::ListPrinter(args.tag) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::ListPrinter(args.count) << "\n" << ::tpy::check_signals;
 }
@@ -25,7 +25,7 @@ void absent_case() {
 //     print(args.tag)
 //     print(args.count)
 void present_case() {
-    __tpy_builder_argparse_args_2 args = ::tpyapp::main::__tpy_builder_argparse_parse_2({"--tag", "gamma", "--count", "10", "20"});
+    __tpy_builder_argparse_args_2 args = ::tpyapp::main::__tpy_builder_argparse_parse_2(::tpy::as_mut_lvalue(std::vector<std::string>{"--tag", "gamma", "--count", "10", "20"}));
     std::cout << ::tpy::ListPrinter(args.tag) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::ListPrinter(args.count) << "\n" << ::tpy::check_signals;
 }
@@ -47,7 +47,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args([])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::vector<std::string> tag = {"alpha", "beta"};
     std::vector<::tpy::BigInt> __slot_1 = {1, 2, 3};
     std::vector<::tpy::BigInt>* count = &__slot_1;
@@ -97,7 +97,7 @@ void __tpy_builder_argparse_help_2() {
 }
 
 // args = parser.parse_args(["--tag", "gamma", "--count", "10", "20"])
-__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::string>& argv) {
     std::vector<std::string> tag = {"alpha", "beta"};
     std::vector<::tpy::BigInt> __slot_1 = {1, 2, 3};
     std::vector<::tpy::BigInt>* count = &__slot_1;

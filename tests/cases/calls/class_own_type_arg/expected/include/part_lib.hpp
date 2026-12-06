@@ -58,10 +58,10 @@ struct Lazy {
 
     // def __init__(self, f: Callable[[], T]) -> None:
     Lazy() = default;
-    explicit Lazy(std::function<::tpy::val_or_ref_t<T>()> f);
+    explicit Lazy(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
     // def make(self) -> T:
-    ::tpy::val_or_ref_t<T> make() const;
+    ::tpy::val_or_ref_t<T> make();
     static constexpr std::string_view __tpy_class_name__ = "part_lib.Lazy";
 };
 
@@ -114,12 +114,12 @@ namespace tpyapp::part_lib {
 // def __init__(self, f: Callable[[], T]) -> None:
 //     self.f = f
 template<typename T>
-inline Lazy<T>::Lazy(std::function<::tpy::val_or_ref_t<T>()> f) : f(f) {}
+inline Lazy<T>::Lazy(const std::function<::tpy::val_or_ref_t<T>()>& f) : f(f) {}
 
 // def make(self) -> T:
 //     return self.f()
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Lazy<T>::make() const {
+inline ::tpy::val_or_ref_t<T> Lazy<T>::make() {
     return (*this).f();
 }
 

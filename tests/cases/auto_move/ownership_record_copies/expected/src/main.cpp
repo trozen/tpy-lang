@@ -321,7 +321,7 @@ std::tuple<std::tuple<A, int32_t>, A> nested_return(A& p) {
 //     print("captured peek", peek())
 //     # a closure still reads `t`: the return copies it
 //     return t  # tpyc: warning(/copies tuple\[A, int32\] into owned storage/)
-std::tuple<A, int32_t> captured(const H& h) {
+std::tuple<A, int32_t> captured(H& h) {
     auto t = std::tuple<A, int32_t>{A(3), 2};
     auto peek = [&t]() -> int32_t {
         return ::tpy::__len__(std::get<0>(t).items);
@@ -333,8 +333,8 @@ std::tuple<A, int32_t> captured(const H& h) {
 // def chained(h: H, a: A) -> None:
 //     # a chained store copies into each field
 //     h.p = h.q = a  # tpyc: warning(/copies A into field/)
-void chained(H& h, const A& a) {
-    const A& __ma_0 = a;
+void chained(H& h, A& a) {
+    A& __ma_0 = a;
     h.p = __ma_0;
     h.q = __ma_0;
 }
@@ -353,14 +353,14 @@ A lam_value(A& a) {
 //     # an `Own` lambda result takes the existing operand of an `or` by copy
 //     return through(lambda q: q or A(0), b)  # tpyc: warning(/copies A into owned storage/)
 A lam_or(A& b) {
-    return ::tpyapp::main::through([](const A& q) -> A { return A((true ? q : A(0))); }, b);
+    return ::tpyapp::main::through([](A& q) -> A { return A((true ? q : A(0))); }, b);
 }
 
 // def lam_select(b: A, flag: bool) -> Own[A]:
 //     # ... and the existing arm of a select
 //     return through(lambda q: q if flag else A(0), b)  # tpyc: warning(/copies A into owned storage/)
 A lam_select(A& b, bool flag) {
-    return ::tpyapp::main::through([&flag](const A& q) -> A { return A(((flag) ? (q) : (A(0)))); }, b);
+    return ::tpyapp::main::through([&flag](A& q) -> A { return A(((flag) ? (q) : (A(0)))); }, b);
 }
 
 // def lam_pointer_local(xs: list[A], c: bool) -> Callable[[], Own[A]]:
@@ -371,7 +371,7 @@ A lam_select(A& b, bool flag) {
 std::function<A()> lam_pointer_local(std::vector<A>& xs, bool c) {
     A* q = ((c) ? (&(::tpy::__getitem__(xs, 0))) : (nullptr));
     if (!((q != nullptr))) ::tpy::raise_assertion_error();
-    return [q]() -> A { return A((*q)); };
+    return [q]() mutable -> A { return A((*q)); };
 }
 
 // def mixed_literal(b: A) -> None:
@@ -440,7 +440,7 @@ int32_t key() {
 
 // def count_list(xs: list[A]) -> int32:
 //     return len(xs)
-int32_t count_list(const std::vector<A>& xs) {
+int32_t count_list(std::vector<A>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -448,15 +448,15 @@ int32_t count_list(const std::vector<A>& xs) {
 //     # a call argument keeps the brace-init: two copies
 //     # (BUGS.md#list-literal-owned-elem-initializer-copy)
 //     return count_list([a])  # tpyc: warning(/copies A into owned storage/)
-int32_t lift_arg(const A& a) {
-    return ::tpyapp::main::count_list({a});
+int32_t lift_arg(A& a) {
+    return ::tpyapp::main::count_list(::tpy::as_mut_lvalue(std::vector<A>{a}));
 }
 
 // def lift_any(xs: list[int32]) -> Any:
 //     # a store into `Any` keeps the brace-init too
 //     v: Any = [xs]  # tpyc: warning(/copies list\[int32\] into owned storage/)
 //     return v
-::tpy::Any lift_any(const std::vector<int32_t>& xs) {
+::tpy::Any lift_any(std::vector<int32_t>& xs) {
     ::tpy::Any v = ::tpy::make_any(std::vector<std::vector<int32_t>>{xs});
     return v;
 }
@@ -475,7 +475,7 @@ Wrap mk_w(int32_t n) {
 
 // def fresh_w(ho: Holder) -> Own[Wrap]:
 //     return Wrap(A(ho.w.a.items[0]))
-Wrap fresh_w(const Holder& ho) {
+Wrap fresh_w(Holder& ho) {
     return Wrap(A(::tpy::__getitem__(ho.w.a.items, 0)));
 }
 
@@ -675,7 +675,7 @@ void main() {
     b.items.push_back(9);
     std::cout << "chained" << " " << ::tpy::__len__(h.p.items) << " " << ::tpy::__len__(h.q.items) << " " << ::tpy::__len__(b.items) << "\n" << ::tpy::check_signals;
     A d = A(5);
-    h.put(std::tuple<A, const A*>{A(6), &(d)});
+    h.put(std::tuple<A, A*>{A(6), &(d)});
     d.items.push_back(9);
     A& u0 = std::get<0>(h.t);
     A& u1 = std::get<1>(h.t);

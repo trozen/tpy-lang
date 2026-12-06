@@ -69,7 +69,7 @@ int32_t total(T_source&& source);
 template<::tpystd::typing::Iterable<Rows*> T_source>
 void take_ptrs(T_source&& source);
 // def keep(x: list[int32]) -> bool:
-bool keep(const std::vector<int32_t>& x);
+bool keep(std::vector<int32_t>& x);
 // def fresh_toks() -> Iterator[Own[Tok]]:
 __gen_fresh_toks fresh_toks();
 // def bump_toks(tag: str, source: Iterable[Own[Tok]]) -> None:
@@ -91,7 +91,7 @@ struct View {
 
     View() = default;
 
-    __gen_View___iter__ __iter__() const;
+    __gen_View___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.View";
 };
 
@@ -105,7 +105,7 @@ struct Ints {
 
     Ints() = default;
 
-    __gen_Ints___iter__ __iter__() const;
+    __gen_Ints___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ints";
 };
 
@@ -185,7 +185,7 @@ struct OwnSeparate {
     OwnSeparate() = default;
 
     // def __iter__(self) -> Own[OwnIt]:
-    OwnIt __iter__() const;
+    OwnIt __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.OwnSeparate";
 };
 
@@ -218,7 +218,7 @@ struct PtrView {
     PtrView() = default;
     explicit PtrView(Rows* p);
 
-    __gen_PtrView___iter__ __iter__() const;
+    __gen_PtrView___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PtrView";
 };
 
@@ -276,7 +276,7 @@ struct Driver {
     Driver() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Driver";
 };
 
@@ -598,7 +598,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
 // def __iter__(self) -> Iterator[list[int32]]:
 struct __gen_View___iter__ : public ::tpy::next_iter_mixin<__gen_View___iter__, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const View& __self;
+    View& __self;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -611,7 +611,7 @@ struct __gen_View___iter__ : public ::tpy::next_iter_mixin<__gen_View___iter__, 
         S_DONE = 3,
     };
 
-    __gen_View___iter__(const View& __self)
+    __gen_View___iter__(View& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -623,14 +623,14 @@ struct __gen_View___iter__ : public ::tpy::next_iter_mixin<__gen_View___iter__, 
     }
 };
 
-inline __gen_View___iter__ View::__iter__() const {
+inline __gen_View___iter__ View::__iter__() {
     return __gen_View___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Ints___iter__ : public ::tpy::next_iter_mixin<__gen_Ints___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Ints& __self;
+    Ints& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -639,7 +639,7 @@ struct __gen_Ints___iter__ : public ::tpy::next_iter_mixin<__gen_Ints___iter__, 
         S_DONE = 3,
     };
 
-    __gen_Ints___iter__(const Ints& __self)
+    __gen_Ints___iter__(Ints& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -651,7 +651,7 @@ struct __gen_Ints___iter__ : public ::tpy::next_iter_mixin<__gen_Ints___iter__, 
     }
 };
 
-inline __gen_Ints___iter__ Ints::__iter__() const {
+inline __gen_Ints___iter__ Ints::__iter__() {
     return __gen_Ints___iter__(*this);
 }
 
@@ -779,7 +779,7 @@ inline __gen_Bag_drain<T> Bag<T>::drain() {
 // def __iter__(self) -> Iterator[Ptr[Rows]]:
 struct __gen_PtrView___iter__ : public ::tpy::next_iter_mixin<__gen_PtrView___iter__, Rows*> {
     ::tpy::frame_state __state;
-    const PtrView& __self;
+    PtrView& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -787,7 +787,7 @@ struct __gen_PtrView___iter__ : public ::tpy::next_iter_mixin<__gen_PtrView___it
         S_DONE = 2,
     };
 
-    __gen_PtrView___iter__(const PtrView& __self)
+    __gen_PtrView___iter__(PtrView& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -799,7 +799,7 @@ struct __gen_PtrView___iter__ : public ::tpy::next_iter_mixin<__gen_PtrView___it
     }
 };
 
-inline __gen_PtrView___iter__ PtrView::__iter__() const {
+inline __gen_PtrView___iter__ PtrView::__iter__() {
     return __gen_PtrView___iter__(*this);
 }
 
@@ -846,7 +846,7 @@ inline std::expected<std::vector<int32_t>, ::tpy::StopIteration> OwnIt::__next__
 
 // def __iter__(self) -> Own[OwnIt]:
 //     return OwnIt()
-inline OwnIt OwnSeparate::__iter__() const {
+inline OwnIt OwnSeparate::__iter__() {
     return OwnIt();
 }
 
@@ -890,7 +890,7 @@ inline std::expected<Tok, ::tpy::StopIteration> TokCursor::__next__() {
 //     bump("method copy_iter", copy_iter(View()))  # tpyc: ok
 //     bump("method Own generator", fresh())  # tpyc: ok
 //     print("method G", G)
-inline void Driver::run() const {
+inline void Driver::run() {
     View __tmp_1 = View();
     ::tpyapp::main::bump("method copy_iter", ::tpy::copy_iter(__tmp_1));
     ::tpyapp::main::bump("method Own generator", ::tpyapp::main::fresh());

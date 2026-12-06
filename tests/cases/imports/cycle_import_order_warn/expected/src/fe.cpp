@@ -21,7 +21,7 @@ void main() {
 
 // def f(self) -> int:
 //     return 4
-::tpy::BigInt C2::f() const {
+::tpy::BigInt C2::f() {
     return ::tpy::BigInt(4);
 }
 // import ea

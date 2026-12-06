@@ -30,7 +30,7 @@ struct Gauge {
     int32_t read() const;
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
 
     // def bump(self) -> None:
     void bump();
@@ -121,7 +121,7 @@ struct PlainBag {
     std::span<const Cell> __span__() const;
 
     // def __iter__(self) -> SpanIter[readonly[Cell]]:
-    ::tpy::SpanIter<const Cell> __iter__() const;
+    ::tpy::SpanIter<const Cell> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "provider.PlainBag";
 };
 
@@ -147,8 +147,8 @@ struct Probe {
 
     // @overload
     // def read(self, v: str) -> int32: ...
-    int32_t read__str(std::string_view v) const;
-    int32_t read(std::string_view v) const;
+    int32_t read__str(std::string_view v);
+    int32_t read(std::string_view v);
     static constexpr std::string_view __tpy_class_name__ = "provider.Probe";
 };
 
@@ -171,7 +171,7 @@ inline int32_t Gauge::read() const {
 
 // def tag(self) -> int32:
 //     return self.n
-inline int32_t Gauge::tag() const {
+inline int32_t Gauge::tag() {
     return this->n;
 }
 
@@ -227,7 +227,7 @@ inline std::span<const Cell> PlainBag::__span__() const {
 // # Const only by inference: a result taken out of it is a copy.
 // def __iter__(self) -> SpanIter[readonly[Cell]]:
 //     return SpanIter(self.__span__())
-inline ::tpy::SpanIter<const Cell> PlainBag::__iter__() const {
+inline ::tpy::SpanIter<const Cell> PlainBag::__iter__() {
     return ::tpy::SpanIter<const Cell>(this->__span__());
 }
 
@@ -249,11 +249,11 @@ inline int32_t Probe::read(int32_t v) const {
 
 // @overload
 // def read(self, v: str) -> int32: ...
-inline int32_t Probe::read__str(std::string_view v) const {
+inline int32_t Probe::read__str(std::string_view v) {
     return this->n;
 }
 
-inline int32_t Probe::read(std::string_view v) const {
+inline int32_t Probe::read(std::string_view v) {
     return this->read__str(v);
 }
 void __tpy_init();

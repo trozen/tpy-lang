@@ -16,7 +16,7 @@ int32_t peek(const P* p);
 // def from_readonly(items: readonly[list[P | None]]) -> None:
 void from_readonly(const std::vector<std::optional<P>>& items);
 // def from_inferred(items: list[P | None]) -> None:
-void from_inferred(const std::vector<std::optional<P>>& items);
+void from_inferred(std::vector<std::optional<P>>& items);
 // def from_local() -> None:
 void from_local();
 // def main() -> None:

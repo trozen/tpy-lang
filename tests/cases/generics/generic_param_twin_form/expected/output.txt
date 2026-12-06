@@ -87,6 +87,7 @@ qualified send call class 4 4
 qualified sync class 2
 qualified readonly 7 True
 qualified readonly value 5 rs
+qualified readonly marker bound 17 18 19 17
 qualified async readonly 7 True
 qualified async send cs
 qualified async send class 12 True

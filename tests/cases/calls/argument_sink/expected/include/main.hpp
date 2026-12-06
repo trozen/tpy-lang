@@ -195,7 +195,7 @@ template<typename T>
 int32_t take_dict(::tpy::param_val_or_ref_t<T> w, ::tpy::ordered_map<std::string, int32_t>& d);
 // @dispatch
 // def tot3(d: dict[str, float]) -> float:
-double tot3__dict_str_float(const ::tpy::ordered_map<std::string, double>& d);
+double tot3__dict_str_float(::tpy::ordered_map<std::string, double>& d);
 // @dispatch
 // def tot3(s: str) -> str:
 std::string tot3__str(std::string_view s);
@@ -204,7 +204,7 @@ int32_t first_byte(::tpy::ByteArray&& b);
 // def take_own_a(o: Own[A]) -> Own[A]:
 A take_own_a(A&& o);
 // def use_union(u: A | UB) -> int32:
-int32_t use_union(::tpy::Union<const A*, const UB*> u);
+int32_t use_union(::tpy::Union<A*, UB*> u);
 // def reference_args(c: bool) -> None:
 void reference_args(bool c);
 // def poke_gen[U](o: U | None, f: Callable[[U], None]) -> bool:
@@ -232,9 +232,9 @@ bool is_str_vu(const ::tpy::Union<int32_t, std::string>& v);
 Dog mk_dog();
 // def wrap_crate[T](v: Own[T] | None) -> Own[Crate[T]] | None:
 template<typename T>
-std::optional<Crate<::tpy::class_arg_t<T>>> wrap_crate(std::optional<::tpy::storage_t<T>> v);
+std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v);
 // def has_crate(c: Crate[int32] | None) -> bool:
-bool has_crate(const Crate<int32_t>* c);
+bool has_crate(Crate<int32_t>* c);
 // def pointer_args() -> None:
 void pointer_args();
 // def make_ints(n: int32) -> Own[list[int32]]:
@@ -259,7 +259,7 @@ void scalar_order();
 int32_t use_ab(::tpy::Union<A*, UB*> x);
 // def some[T](x: T | None) -> bool:
 template<typename T>
-bool some(::tpy::opt_val_or_cptr_t<T> x);
+bool some(::tpy::opt_val_or_ptr_t<T> x);
 // def wrap[T](xs: list[T]) -> bool:
 template<typename T>
 bool wrap(std::vector<::tpy::storage_t<T>>& xs);
@@ -287,7 +287,7 @@ int32_t measure_dyn(DynShape& s);
 // def apply_fn(f: Callable[[A], int32], a: A) -> int32:
 int32_t apply_fn(const std::function<int32_t(A&)>& f, A& a);
 // def check(a: A | None) -> int32:
-int32_t check(const A* a);
+int32_t check(A* a);
 // def flag_f(a: A) -> bool:
 bool flag_f(A& a);
 // def flag_below(a: A, lim: int32) -> bool:
@@ -309,7 +309,7 @@ void positions();
 // def once() -> None:
 void once();
 // def tree_v(t: RTree) -> int32:
-int32_t tree_v(const RTree& t);
+int32_t tree_v(RTree& t);
 // def method_slot_args() -> None:
 void method_slot_args();
 // def aug_key() -> None:
@@ -355,7 +355,7 @@ struct E {
     E() = default;
 
     // def take(self, x: Own[str]) -> int32:
-    int32_t take(std::string x) const;
+    int32_t take(std::string x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.E";
 };
 
@@ -443,7 +443,7 @@ struct Inner {
 
     // def __init__(self, v: T) -> None:
     Inner() = default;
-    explicit Inner(::tpy::param_val_or_cref_t<T> v);
+    explicit Inner(::tpy::param_val_or_ref_t<T> v);
 
     // def put(self, value: T) -> None:
     void put(::tpy::param_val_or_ref_t<T> value);
@@ -460,7 +460,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inner<T>& obj) {
 template<typename T>
 struct Outer {
     // _in: Inner[T]
-    Inner<::tpy::class_arg_t<T>> _in;
+    Inner<T> _in;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
@@ -538,7 +538,7 @@ struct Bag {
     void push(::tpy::own_param_t<T> x);
 
     // def echo(self, src: list[T], i: int32) -> None:
-    void echo(const std::vector<::tpy::storage_t<T>>& src, int32_t i);
+    void echo(std::vector<::tpy::storage_t<T>>& src, int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -555,7 +555,7 @@ struct CBox {
     CBox() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.CBox";
 };
 
@@ -627,7 +627,7 @@ struct VH {
     VH();
 
     // def m(self, v: Vec | None = None) -> int32:
-    int32_t m(std::optional<Vec> v = std::nullopt) const;
+    int32_t m(std::optional<Vec> v = std::nullopt);
     static constexpr std::string_view __tpy_class_name__ = "__main__.VH";
 };
 
@@ -646,10 +646,10 @@ struct V3 {
     explicit V3(double x_);
 
     // def muls(self, s: float) -> Own["V3"]:
-    V3 muls(double s) const;
+    V3 muls(double s);
 
     // def absorb(self, v: "V3") -> float:
-    double absorb(V3& v) const;
+    double absorb(V3& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V3";
 };
 
@@ -664,10 +664,10 @@ struct Soak {
     Soak() = default;
 
     // def soak(self, row: list[float]) -> int32:
-    int32_t soak(std::vector<double>& row) const;
+    int32_t soak(std::vector<double>& row);
 
     // def fill(self, xs: list[int32]) -> int32:
-    int32_t fill(std::vector<int32_t>& xs) const;
+    int32_t fill(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Soak";
 };
 
@@ -910,7 +910,7 @@ struct RK {
     explicit RK(int32_t n);
 
     // def bump(self, a: A) -> int32:
-    int32_t bump(A& a) const;
+    int32_t bump(A& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.RK";
 };
 
@@ -929,10 +929,10 @@ struct PtrSink {
     explicit PtrSink(A* o, ::tpy::Union<A*, UB*> u);
 
     // def opt(self, o: A | None) -> int32:
-    int32_t opt(A* o) const;
+    int32_t opt(A* o);
 
     // def uni(self, u: A | UB) -> int32:
-    int32_t uni(::tpy::Union<A*, UB*> u) const;
+    int32_t uni(::tpy::Union<A*, UB*> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PtrSink";
 };
 
@@ -963,7 +963,7 @@ struct PetProbe {
     PetProbe() = default;
 
     // def probe(self, p: Pet | None) -> int32:
-    int32_t probe(const Pet* p) const;
+    int32_t probe(Pet* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PetProbe";
 };
 
@@ -1031,7 +1031,7 @@ struct BufBase {
 
     // def __init__(self, b: bytearray) -> None:
     BufBase() = default;
-    explicit BufBase(const ::tpy::ByteArray& b);
+    explicit BufBase(::tpy::ByteArray& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.BufBase";
 };
 
@@ -1047,7 +1047,7 @@ struct WSink {
     WSink();
 
     // def keep(self, a: A) -> None:
-    void keep(A& a) const;
+    void keep(A& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.WSink";
 };
 
@@ -1132,7 +1132,7 @@ struct Tally {
     int32_t __getitem__(const A& k) const;
 
     // def __setitem__(self, k: A, v: int32) -> None:
-    void __setitem__(const A& k, int32_t v);
+    void __setitem__(A& k, int32_t v);
 
     int32_t operator[](const A& k) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
@@ -1167,9 +1167,9 @@ struct Inc {
     Inc() = default;
 
     // def __call__(self, n: int32) -> int32:
-    int32_t __call__(int32_t n) const;
+    int32_t __call__(int32_t n);
 
-    int32_t operator()(int32_t n) const;
+    int32_t operator()(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Inc";
 };
 
@@ -1184,7 +1184,7 @@ struct ApplyS {
     ApplyS() = default;
 
     // def apply(self, f: Callable[[int32], int32]) -> int32:
-    int32_t apply(std::function<int32_t(int32_t)> f) const;
+    int32_t apply(const std::function<int32_t(int32_t)>& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ApplyS";
 };
 
@@ -1199,7 +1199,7 @@ struct TreeSink {
     TreeSink() = default;
 
     // def take(self, t: RTree) -> int32:
-    int32_t take(const RTree& t) const;
+    int32_t take(RTree& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.TreeSink";
 };
 
@@ -1430,7 +1430,7 @@ inline H::H(A&& a) : a(std::move(a)) {}
 
 // def take(self, x: Own[str]) -> int32:
 //     return len(x)
-inline int32_t E::take(std::string x) const {
+inline int32_t E::take(std::string x) {
     return ::tpy::__len__(x);
 }
 
@@ -1500,7 +1500,7 @@ inline VH::VH() {
 //     if v is None:
 //         return -1
 //     return v.n
-inline int32_t VH::m(std::optional<Vec> v) const {
+inline int32_t VH::m(std::optional<Vec> v) {
     if ((!v.has_value())) {
         return -1;
     }
@@ -1513,14 +1513,14 @@ inline V3::V3(double x_) : x(x_) {}
 
 // def muls(self, s: float) -> Own["V3"]:
 //     return V3(self.x * s)
-inline V3 V3::muls(double s) const {
+inline V3 V3::muls(double s) {
     return V3(((this->x) * (s)));
 }
 
 // def absorb(self, v: "V3") -> float:
 //     v.x += 1.0
 //     return v.x
-inline double V3::absorb(V3& v) const {
+inline double V3::absorb(V3& v) {
     v.x = (v.x) + (1.0);
     return v.x;
 }
@@ -1528,7 +1528,7 @@ inline double V3::absorb(V3& v) const {
 // def soak(self, row: list[float]) -> int32:
 //     row.append(1.0)
 //     return len(row)
-inline int32_t Soak::soak(std::vector<double>& row) const {
+inline int32_t Soak::soak(std::vector<double>& row) {
     row.push_back(1.0);
     return ::tpy::__len__(row);
 }
@@ -1536,7 +1536,7 @@ inline int32_t Soak::soak(std::vector<double>& row) const {
 // def fill(self, xs: list[int32]) -> int32:
 //     xs.append(9)
 //     return len(xs)
-inline int32_t Soak::fill(std::vector<int32_t>& xs) const {
+inline int32_t Soak::fill(std::vector<int32_t>& xs) {
     xs.push_back(9);
     return ::tpy::__len__(xs);
 }
@@ -1653,7 +1653,7 @@ inline RK::RK(int32_t n) : n(n) {}
 // def bump(self, a: A) -> int32:
 //     a.v += 100
 //     return self.n + a.v
-inline int32_t RK::bump(A& a) const {
+inline int32_t RK::bump(A& a) {
     a.v = ::tpy::add_check<int32_t>(a.v, 100);
     return (::tpy::add_check<int32_t>(this->n, a.v));
 }
@@ -1667,13 +1667,13 @@ inline PtrSink::PtrSink(A* o, ::tpy::Union<A*, UB*> u) : n(::tpyapp::main::opt_b
 
 // def opt(self, o: A | None) -> int32:
 //     return opt_bump(o)
-inline int32_t PtrSink::opt(A* o) const {
+inline int32_t PtrSink::opt(A* o) {
     return ::tpyapp::main::opt_bump(o);
 }
 
 // def uni(self, u: A | UB) -> int32:
 //     return uni_bump(u)
-inline int32_t PtrSink::uni(::tpy::Union<A*, UB*> u) const {
+inline int32_t PtrSink::uni(::tpy::Union<A*, UB*> u) {
     return ::tpyapp::main::uni_bump(u);
 }
 
@@ -1683,7 +1683,7 @@ inline Pet::Pet(int32_t n) : n(n) {}
 
 // def probe(self, p: Pet | None) -> int32:
 //     return -1 if p is None else p.n
-inline int32_t PetProbe::probe(const Pet* p) const {
+inline int32_t PetProbe::probe(Pet* p) {
     return (((p == nullptr)) ? (-1) : (p->n));
 }
 
@@ -1699,7 +1699,7 @@ inline TaggedError::TaggedError(int32_t n) : ::tpy::Exception(std::format("tag{:
 
 // def __init__(self, b: bytearray) -> None:
 //     self.buf = b  # tpyc: warning(/copies bytearray into field/)
-inline BufBase::BufBase(const ::tpy::ByteArray& b) : buf(b) {}
+inline BufBase::BufBase(::tpy::ByteArray& b) : buf(b) {}
 
 // def __init__(self) -> None:
 //     pass
@@ -1708,7 +1708,7 @@ inline WSink::WSink() {
 
 // def keep(self, a: A) -> None:
 //     a.v += 100
-inline void WSink::keep(A& a) const {
+inline void WSink::keep(A& a) {
     a.v = ::tpy::add_check<int32_t>(a.v, 100);
 }
 
@@ -1779,7 +1779,7 @@ inline int32_t Tally::__getitem__(const A& k) const {
 // def __setitem__(self, k: A, v: int32) -> None:
 //     self.last = k.v
 //     self.n = v
-inline void Tally::__setitem__(const A& k, int32_t v) {
+inline void Tally::__setitem__(A& k, int32_t v) {
     this->last = k.v;
     this->n = v;
 }
@@ -1800,23 +1800,23 @@ inline H& GetH::geth() {
 
 // def __call__(self, n: int32) -> int32:
 //     return n + 1
-inline int32_t Inc::__call__(int32_t n) const {
+inline int32_t Inc::__call__(int32_t n) {
     return (::tpy::add_check<int32_t>(n, 1));
 }
 
-inline int32_t Inc::operator()(int32_t n) const {
+inline int32_t Inc::operator()(int32_t n) {
     return __call__(n);
 }
 
 // def apply(self, f: Callable[[int32], int32]) -> int32:
 //     return f(2)
-inline int32_t ApplyS::apply(std::function<int32_t(int32_t)> f) const {
+inline int32_t ApplyS::apply(const std::function<int32_t(int32_t)>& f) {
     return f(2);
 }
 
 // def take(self, t: RTree) -> int32:
 //     return tree_v(t)
-inline int32_t TreeSink::take(const RTree& t) const {
+inline int32_t TreeSink::take(RTree& t) {
     return ::tpyapp::main::tree_v(t);
 }
 
@@ -1874,7 +1874,7 @@ inline FreshViewChild::FreshViewChild(int32_t n) : Viewer(::tpy::as_span(::tpyap
 //     # base_init_fresh_const_ref: a fresh bytearray at a parameter the
 //     # base only reads binds for the initializer
 //     super().__init__(bytearray(b"xy"))  # tpyc: ok
-inline FreshBufChild::FreshBufChild() : BufBase(::tpy::ByteArray(::tpy::bytes_literal("xy", 2))) {}
+inline FreshBufChild::FreshBufChild() : BufBase(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("xy", 2)))) {}
 
 // def __init__(self, first: Own[T]) -> None:
 //     self.first = first
@@ -1884,7 +1884,7 @@ inline Keep<T>::Keep(::tpy::own_param_t<T> first) : first(std::move(first)) {}
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field if not a value type/)
 template<typename T>
-inline Inner<T>::Inner(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Inner<T>::Inner(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def put(self, value: T) -> None:
 //     self.v = value  # tpyc: warning(/may copy T into field if not a value type/)
@@ -1896,7 +1896,7 @@ inline void Inner<T>::put(::tpy::param_val_or_ref_t<T> value) {
 // def __init__(self, v: T) -> None:
 //     self._in = Inner[T](v)
 template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v))) {}
+inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : _in(Inner<T>(::tpy::param_pass_last<T>(v))) {}
 
 // def put_own(self, value: Own[T]) -> None:  # tpyc: warning(/param 'value' is never consumed/)
 //     # own_tparam_fwd: an `Own[T]` parameter at a bare `T` method slot
@@ -1922,7 +1922,7 @@ inline void Bag<T>::push(::tpy::own_param_t<T> x) {
 //     # own_elem: an element read at a record method's `Own[T]` slot
 //     self.push(src[i])  # tpyc: warning(/may copy T into owned storage if not a value type/)
 template<typename T>
-inline void Bag<T>::echo(const std::vector<::tpy::storage_t<T>>& src, int32_t i) {
+inline void Bag<T>::echo(std::vector<::tpy::storage_t<T>>& src, int32_t i) {
     ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(src, i);
     this->push(std::move(__tmp_1));
 }
@@ -1931,7 +1931,7 @@ inline void Bag<T>::echo(const std::vector<::tpy::storage_t<T>>& src, int32_t i)
 //     # const_generic: an integer constant generic at the winning `T` slot
 //     print("const_generic", g(N))  # tpyc: ok
 template<std::size_t N>
-inline void CBox<N>::run() const {
+inline void CBox<N>::run() {
     std::cout << "const_generic" << " " << ::tpyapp::main::g__T<int32_t>(::tpy::int_cast_check<int32_t>(N)) << "\n" << ::tpy::check_signals;
 }
 
@@ -1977,16 +1977,16 @@ bool poke_gen(::tpy::opt_val_or_ptr_t<U> o, const std::function<void(::tpy::para
 //         return Crate(v)
 //     return None
 template<typename T>
-std::optional<Crate<::tpy::class_arg_t<T>>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
+std::optional<Crate<T>> wrap_crate(std::optional<::tpy::storage_t<T>> v) {
     if ((v.has_value())) {
-        return Crate<::tpy::storage_t<T>>(std::move((*v)));
+        return Crate<::tpy::unowned_t<T>>(std::move((*v)));
     }
     return std::nullopt;
 }
 // def some[T](x: T | None) -> bool:
 //     return x is not None
 template<typename T>
-bool some(::tpy::opt_val_or_cptr_t<T> x) {
+bool some(::tpy::opt_val_or_ptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def wrap[T](xs: list[T]) -> bool:
@@ -1995,7 +1995,7 @@ bool some(::tpy::opt_val_or_cptr_t<T> x) {
 //     return some(xs[0])  # tpyc: ok
 template<typename T>
 bool wrap(std::vector<::tpy::storage_t<T>>& xs) {
-    return ::tpyapp::main::some<::tpy::unowned_t<T>>(::tpy::to_val_or_ptr<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>>(::tpy::__getitem__(xs, 0)));
+    return ::tpyapp::main::some<::tpy::unowned_t<T>>(::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::__getitem__(xs, 0)));
 }
 // def measure(s: Shape) -> int32:
 //     return s.area()

@@ -12,7 +12,7 @@ Boosted::Boosted(int32_t v) : val(v) {}
 
 // def boost(self) -> int32:
 //     return self.val + use_pkg()
-int32_t Boosted::boost() const {
+int32_t Boosted::boost() {
     return (::tpy::add_check<int32_t>(this->val, ::tpyapp::pkg::user::use_pkg()));
 }
 // from pkg import use_pkg

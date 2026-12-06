@@ -11,7 +11,7 @@ namespace tpyapp::part_fields {
 //             return k
 //         case _:
 //             return 0
-int32_t matched(::tpy::Union<const ::tpyapp::fixtures::Box<::tpy::own_arg<Q>>*, const int32_t*> u) {
+int32_t matched(::tpy::Union<::tpyapp::fixtures::Box<::tpy::own_arg<Q>>*, int32_t*> u) {
     auto& __match_subject_1 = u;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -68,7 +68,7 @@ void main() {
     Kid k = Kid(Q(3));
     k.bump();
     std::cout << "kid" << " " << k.v.n << "\n" << ::tpy::check_signals;
-    std::cout << "match" << " " << ::tpyapp::part_fields::matched(::tpy::Union<const ::tpyapp::fixtures::Box<::tpy::own_arg<Q>>*, const int32_t*>{&(b)}) << "\n" << ::tpy::check_signals;
+    std::cout << "match" << " " << ::tpyapp::part_fields::matched(::tpy::Union<::tpyapp::fixtures::Box<::tpy::own_arg<Q>>*, int32_t*>{&(b)}) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import Box

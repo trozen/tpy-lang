@@ -57,7 +57,7 @@ std::string h8(int8_t x) {
 // @dispatch
 // def fl(xs: list[int64]) -> str:
 //     return f"list {xs[0] + 3000000000}"
-std::string fl__list_int64(const std::vector<int64_t>& xs) {
+std::string fl__list_int64(std::vector<int64_t>& xs) {
     return std::format("list {}", (::tpy::add_check<int64_t>(::tpy::__getitem__(xs, 0), static_cast<int64_t>(3000000000))));
 }
 
@@ -197,10 +197,10 @@ void steps() {
     std::cout << "loser-first:" << " " << ::tpyapp::main::w8__int64(((c) ? (300) : (1))) << "\n" << ::tpy::check_signals;
     std::cout << "select-mixed-sign:" << " " << ::tpyapp::main::wu__int64(((c) ? (200) : (-1))) << " " << ::tpyapp::main::wu__int64(((c) ? (-1) : (200))) << "\n" << ::tpy::check_signals;
     std::cout << "select-declared:" << " " << ::tpyapp::main::h8(((c) ? (1) : (2))) << "\n" << ::tpy::check_signals;
-    std::cout << "two-slots:" << " " << ::tpyapp::main::fl__list_int64({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "two-slots:" << " " << ::tpyapp::main::fl__list_int64(::tpy::as_mut_lvalue(std::vector<int64_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::vector<int64_t> xs = {1, 2};
     std::cout << "pending-cells:" << " " << ::tpyapp::main::fl__list_int64(xs) << "\n" << ::tpy::check_signals;
-    std::cout << "comp-lambda:" << " " << ::tpyapp::main::show<int32_t>(({
+    std::cout << "comp-lambda:" << " " << ::tpyapp::main::show<int32_t>(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         auto __obj_0 = {1, 2};
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -208,10 +208,10 @@ void steps() {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             int32_t y = *__beg_0;
-            __result.push_back(::tpyapp::main::apply_to<int32_t>([y](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, y)); }, 0));
+            __result.push_back(::tpyapp::main::apply_to<int32_t>([y](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, y)); }, 0));
         }
         std::move(__result);
-    }), 0) << "\n" << ::tpy::check_signals;
+    })), 0) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr:" << " " << ::tpy::print_float(::tpyapp::main::twice__float(::tpy::builtin_sum_float(::tpyapp::main::__genexpr_steps_1(std::in_place, [&]() { return std::array<::tpy::BigInt, 2>{n, ::tpy::BigInt(2)}; })))) << "\n" << ::tpy::check_signals;
 }
 
@@ -241,7 +241,7 @@ void carriers() {
 //     print("escape:", apply(inc), apply(inc))  # tpyc: ok
 void escapes() {
     int32_t k = 10;
-    auto inc = [k](int32_t x) -> int32_t {
+    auto inc = [k](int32_t x) mutable -> int32_t {
         return (::tpy::add_check<int32_t>(x, k));
     };
     std::cout << "escape:" << " " << ::tpyapp::main::apply__Callable_int32_int32(inc) << " " << ::tpyapp::main::apply__Callable_int32_int32(inc) << "\n" << ::tpy::check_signals;

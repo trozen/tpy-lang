@@ -19,7 +19,7 @@ void main() {
     {
         try {
             throw ::tpyapp::ea::Err(::tpy::BigInt(9));
-        } catch (const ::tpyapp::ea::Err& __exc_e) {
+        } catch (::tpyapp::ea::Err& __exc_e) {
             std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }

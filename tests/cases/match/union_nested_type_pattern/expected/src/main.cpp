@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //             return "string: " + v
 //         case Box(value=int32() as n):
 //             return "number: " + str(n)
-std::string unwrap(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x) {
+std::string unwrap(::tpy::Union<Box<int32_t>*, Box<std::string>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -35,7 +35,7 @@ std::string unwrap(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x)
 //             return "is string"
 //         case Box(value=int32()):
 //             return "is number"
-std::string describe(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x) {
+std::string describe(::tpy::Union<Box<int32_t>*, Box<std::string>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -56,7 +56,7 @@ std::string describe(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> 
 //             return f + " / " + s
 //         case Pair(first=int32() as n, second=s):
 //             return str(n) + " / " + s
-std::string mixed(::tpy::Union<const Pair<int32_t>*, const Pair<std::string>*> x) {
+std::string mixed(::tpy::Union<Pair<int32_t>*, Pair<std::string>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -93,16 +93,16 @@ void main() {
     ::tpy::Union<Box<int32_t>*, Box<std::string>*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>*, ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>> __slot_2 = Box<int32_t>(42);
     ::tpy::Union<Box<int32_t>*, Box<std::string>*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>*, ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::ref_all>(__slot_2);
-    std::cout << ::tpyapp::main::unwrap(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::unwrap(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::unwrap(a) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::unwrap(b) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(a) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(b) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Pair<::std::int32_t>, ::tpyapp::main::Pair<::std::string>> __slot_3 = Pair<std::string>("abc", "xyz");
     ::tpy::Union<Pair<int32_t>*, Pair<std::string>*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Pair<::std::int32_t>*, ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<::tpyapp::main::Pair<::std::int32_t>, ::tpyapp::main::Pair<::std::string>> __slot_4 = Pair<int32_t>(99, "end");
     ::tpy::Union<Pair<int32_t>*, Pair<std::string>*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Pair<::std::int32_t>*, ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::ref_all>(__slot_4);
-    std::cout << ::tpyapp::main::mixed(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Pair<::std::int32_t>*, const ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::mixed(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Pair<::std::int32_t>*, const ::tpyapp::main::Pair<::std::string>*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::mixed(c) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::mixed(d) << "\n" << ::tpy::check_signals;
 }
 
 // main()

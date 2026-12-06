@@ -16,7 +16,7 @@ std::vector<R> mk() {
 // def gen_param(xs: list[R]) -> Own[list[int32]]:
 //     # A borrowed parameter is lent, not handed over.
 //     return list(gen(xs))  # tpyc: warning(/copies R elements/)
-std::vector<int32_t> gen_param(const std::vector<R>& xs) {
+std::vector<int32_t> gen_param(std::vector<R>& xs) {
     return ::tpy::construct<std::vector<int32_t>>(::tpyapp::part_handover::gen(xs));
 }
 
@@ -46,14 +46,14 @@ std::vector<int32_t> gen_param(const std::vector<R>& xs) {
 
 
 // async def aparam(xs: list[R]) -> int32:
-__coro_aparam aparam(const std::vector<R>& xs) {
+__coro_aparam aparam(std::vector<R>& xs) {
     return __coro_aparam(xs);
 }
 
 // def take_param(xs: list[R]) -> int32:
 //     # Only lent to the owning slot: the parameter is never written.
 //     return take(xs)  # tpyc: warning(/copies R elements/)
-int32_t take_param(const std::vector<R>& xs) {
+int32_t take_param(std::vector<R>& xs) {
     return ::tpyapp::part_handover::take(xs);
 }
 

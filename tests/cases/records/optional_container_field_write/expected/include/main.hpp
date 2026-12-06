@@ -49,10 +49,10 @@ struct Slot {
     void take_boxes(std::vector<::tpystd::tplib::box::Box<int32_t>>&& v);
 
     // def copy_in(self, v: bytearray) -> None:
-    void copy_in(const ::tpy::ByteArray& v);
+    void copy_in(::tpy::ByteArray& v);
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
 
     // def grow(self) -> None:
     void grow();
@@ -94,7 +94,7 @@ inline void Slot::take_boxes(std::vector<::tpystd::tplib::box::Box<int32_t>>&& v
 
 // def copy_in(self, v: bytearray) -> None:
 //     self.b = v  # tpyc: warning(/copies bytearray into field/)
-inline void Slot::copy_in(const ::tpy::ByteArray& v) {
+inline void Slot::copy_in(::tpy::ByteArray& v) {
     this->b = v;
 }
 
@@ -102,7 +102,7 @@ inline void Slot::copy_in(const ::tpy::ByteArray& v) {
 //     if self.b is None:
 //         return -1
 //     return len(self.b)
-inline int32_t Slot::size() const {
+inline int32_t Slot::size() {
     if ((!this->b.has_value())) {
         return -1;
     }

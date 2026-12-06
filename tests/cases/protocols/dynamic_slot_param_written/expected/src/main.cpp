@@ -45,14 +45,14 @@ double tilt_of(Mat& m, Ray& ray) {
 // def peek_of(m: Mat, ray: Ray) -> float:
 //     # inverse: a readonly[...] slot parameter keeps the caller's const
 //     return m.peek(ray)  # tpyc: ok
-double peek_of(Mat& m, const Ray& ray) {
+double peek_of(Mat& m, Ray& ray) {
     return m.peek(ray);
 }
 
 // def plain_of(p: Plain, ray: Ray) -> float:
 //     # inverse: a method filling no slot keeps its body's verdict
 //     return p.bounce(ray)  # tpyc: ok
-double plain_of(const Plain& p, const Ray& ray) {
+double plain_of(Plain& p, Ray& ray) {
     return p.bounce(ray);
 }
 
@@ -103,7 +103,7 @@ void main() {
     std::cout << "optional" << " " << ::tpy::print_float(::tpyapp::main::maybe_of(::tpy::as_mut_lvalue(Mat(1.0)), &(r))) << " " << ::tpy::print_float(::tpyapp::main::maybe_of(::tpy::as_mut_lvalue(Mat(1.0)), nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << "parent_protocol" << " " << ::tpy::print_float(::tpyapp::main::tilt_of(::tpy::as_mut_lvalue(Mat(1.0)), r)) << "\n" << ::tpy::check_signals;
     std::cout << "readonly_slot" << " " << ::tpy::print_float(::tpyapp::main::peek_of(::tpy::as_mut_lvalue(Mat(1.0)), r)) << "\n" << ::tpy::check_signals;
-    std::cout << "plain" << " " << ::tpy::print_float(::tpyapp::main::plain_of(Plain(), r)) << "\n" << ::tpy::check_signals;
+    std::cout << "plain" << " " << ::tpy::print_float(::tpyapp::main::plain_of(::tpy::as_mut_lvalue(Plain()), r)) << "\n" << ::tpy::check_signals;
     Tracer t = Tracer();
     std::cout << "method" << " " << ::tpy::print_float(t.run(::tpy::as_mut_lvalue(Chrome(1.0)))) << " " << ::tpy::print_float(t.ray.d) << "\n" << ::tpy::check_signals;
     {

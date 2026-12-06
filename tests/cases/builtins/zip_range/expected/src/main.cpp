@@ -22,7 +22,7 @@ void main() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
+            auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_0);
             std::string_view name = std::get<1>(__for_tup_0);
             std::cout << i << " " << name << "\n" << ::tpy::check_signals;

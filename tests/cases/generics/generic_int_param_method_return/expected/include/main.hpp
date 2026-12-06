@@ -22,13 +22,13 @@ struct Grid {
 
     // def __init__(self, value: T) -> None:
     Grid() = default;
-    explicit Grid(::tpy::param_val_or_cref_t<T> value);
+    explicit Grid(::tpy::param_val_or_ref_t<T> value);
 
     // def copy(self) -> Own[Grid[T, N]]:
-    Grid<::tpy::class_arg_t<T>, N> copy();
+    Grid<T, N> copy();
 
     // def with_value(self, value: T) -> Own[Grid[T, N]]:
-    Grid<::tpy::class_arg_t<T>, N> with_value(::tpy::param_val_or_ref_t<T> value) const;
+    Grid<T, N> with_value(::tpy::param_val_or_ref_t<T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
@@ -42,20 +42,20 @@ inline std::ostream& operator<<(std::ostream& os, const Grid<T, N>& obj) {
 // def __init__(self, value: T) -> None:
 //     self._value = value
 template<typename T, std::size_t N>
-inline Grid<T, N>::Grid(::tpy::param_val_or_cref_t<T> value) : _value(::tpy::param_consume<T>(value)) {}
+inline Grid<T, N>::Grid(::tpy::param_val_or_ref_t<T> value) : _value(::tpy::param_consume<T>(value)) {}
 
 // def copy(self) -> Own[Grid[T, N]]:
 //     return Grid[T, N](self._value)
 template<typename T, std::size_t N>
-inline Grid<::tpy::class_arg_t<T>, N> Grid<T, N>::copy() {
-    return Grid<::tpy::class_arg_t<T>, N>(::tpy::param_pass<T>(this->_value));
+inline Grid<T, N> Grid<T, N>::copy() {
+    return Grid<T, N>(::tpy::param_pass<T>(this->_value));
 }
 
 // def with_value(self, value: T) -> Own[Grid[T, N]]:
 //     return Grid[T, N](value)
 template<typename T, std::size_t N>
-inline Grid<::tpy::class_arg_t<T>, N> Grid<T, N>::with_value(::tpy::param_val_or_ref_t<T> value) const {
-    return Grid<::tpy::class_arg_t<T>, N>(::tpy::param_pass_last<T>(value));
+inline Grid<T, N> Grid<T, N>::with_value(::tpy::param_val_or_ref_t<T> value) {
+    return Grid<T, N>(::tpy::param_pass_last<T>(value));
 }
 
 void __tpy_init();

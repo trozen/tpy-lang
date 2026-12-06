@@ -151,7 +151,7 @@ void printing() {
 
 
 // def gen_keys(d: DSub) -> Iterator[str]:
-__gen_gen_keys gen_keys(const ::tpyapp::fixtures::DSub& d) {
+__gen_gen_keys gen_keys(::tpyapp::fixtures::DSub& d) {
     return __gen_gen_keys(d);
 }
 
@@ -207,7 +207,7 @@ void positions() {
 
 // def log(e: Exception) -> str:
 //     return "logged"
-std::string log(const ::tpy::Exception& e) {
+std::string log(::tpy::Exception& e) {
     return "logged";
 }
 
@@ -225,14 +225,14 @@ void exceptions() {
     {
         try {
             throw ::tpy::ValueError("bad");
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "exc" << " " << ::tpyapp::part_containers::log(__exc_e) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw AppError("app");
-        } catch (const AppError& __exc_e_2) {
+        } catch (AppError& __exc_e_2) {
             std::cout << "exc" << " " << ::tpyapp::part_containers::log(__exc_e_2) << "\n" << ::tpy::check_signals;
         }
     }

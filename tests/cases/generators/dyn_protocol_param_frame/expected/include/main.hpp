@@ -143,7 +143,7 @@ struct Holder {
     Holder() = default;
     explicit Holder(int32_t tag);
 
-    __gen_Holder_walk walk(Src& s) const;
+    __gen_Holder_walk walk(Src& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -334,7 +334,7 @@ struct __gen_own_gen : public ::tpy::next_iter_mixin<__gen_own_gen, int32_t> {
 // def walk(self, s: Src) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
+    Holder& __self;
     Src& s;
 
     enum : int32_t {
@@ -344,7 +344,7 @@ struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk, int3
         S_DONE = 3,
     };
 
-    __gen_Holder_walk(const Holder& __self, Src& s)
+    __gen_Holder_walk(Holder& __self, Src& s)
         : __state(S_INITIAL),
           __self(__self),
           s(s) {}
@@ -357,7 +357,7 @@ struct __gen_Holder_walk : public ::tpy::next_iter_mixin<__gen_Holder_walk, int3
     }
 };
 
-inline __gen_Holder_walk Holder::walk(Src& s) const {
+inline __gen_Holder_walk Holder::walk(Src& s) {
     return __gen_Holder_walk(*this, s);
 }
 

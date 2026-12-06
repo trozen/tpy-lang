@@ -26,7 +26,7 @@ struct Named {
     explicit Named(std::string_view name);
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Named";
 };
 
@@ -77,7 +77,7 @@ inline Named::Named(std::string_view name) : name(name) {}
 
 // def describe(self) -> str:
 //     return self.name
-inline std::string Named::describe() const {
+inline std::string Named::describe() {
     return this->name;
 }
 

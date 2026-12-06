@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "a";
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>*, int32_t, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>*, int32_t, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -47,7 +47,7 @@ struct Bag {
     Bag();
 
     // def count(self) -> int32:
-    int32_t count() const;
+    int32_t count();
     static constexpr std::string_view __tpy_class_name__ = "a.Bag";
 };
 

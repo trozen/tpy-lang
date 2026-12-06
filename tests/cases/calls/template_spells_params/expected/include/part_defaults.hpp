@@ -53,13 +53,13 @@ struct C {
 
     // @overload
     // def m(self, a: int32 | str = 1, b: str = "x") -> int32: ...
-    int32_t m__int32_str__str(const ::tpy::Union<int32_t, std::string>& a, std::string_view b) const;
-    int32_t m(const ::tpy::Union<int32_t, std::string>& a, std::string_view b) const;
+    int32_t m__int32_str__str(const ::tpy::Union<int32_t, std::string>& a, std::string_view b);
+    int32_t m(const ::tpy::Union<int32_t, std::string>& a, std::string_view b);
 
     // @overload
     // def m(self, a: int32 = 1, b: int32 = 2) -> int32: ...
-    int32_t m__int32__int32(int32_t a = 1, int32_t b = 2) const;
-    int32_t m(int32_t a = 1, int32_t b = 2) const;
+    int32_t m__int32__int32(int32_t a = 1, int32_t b = 2);
+    int32_t m(int32_t a = 1, int32_t b = 2);
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.C";
 };
 
@@ -76,13 +76,13 @@ struct D {
 
     // @overload
     // def g(self, a: str = "x", b: int64 | str = 2) -> int64: ...
-    int64_t g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2)) const;
-    int64_t g(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2)) const;
+    int64_t g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
+    int64_t g(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
 
     // @overload
     // def g(self, a: int32 = 7, b: int64 | str = 2) -> int64: ...
-    int64_t g__int32__int64_str(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2)) const;
-    int64_t g(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2)) const;
+    int64_t g__int32__int64_str(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
+    int64_t g(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.D";
 };
 
@@ -98,7 +98,7 @@ struct Named {
     Named();
 
     // def named(self, *, early: int64 | str = K, required: int32, late: int64 | str = K) -> int64:  # tpyc: ok
-    int64_t named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late = static_cast<int64_t>(::tpyapp::part_defaults::K)) const;
+    int64_t named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late = static_cast<int64_t>(::tpyapp::part_defaults::K));
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.Named";
 };
 
@@ -137,21 +137,21 @@ inline C::C() {
 
 // @overload
 // def m(self, a: int32 | str = 1, b: str = "x") -> int32: ...
-inline int32_t C::m__int32_str__str(const ::tpy::Union<int32_t, std::string>& a, std::string_view b) const {
+inline int32_t C::m__int32_str__str(const ::tpy::Union<int32_t, std::string>& a, std::string_view b) {
     return 2;
 }
 
-inline int32_t C::m(const ::tpy::Union<int32_t, std::string>& a, std::string_view b) const {
+inline int32_t C::m(const ::tpy::Union<int32_t, std::string>& a, std::string_view b) {
     return this->m__int32_str__str(a, b);
 }
 
 // @overload
 // def m(self, a: int32 = 1, b: int32 = 2) -> int32: ...
-inline int32_t C::m__int32__int32(int32_t a, int32_t b) const {
+inline int32_t C::m__int32__int32(int32_t a, int32_t b) {
     return 2;
 }
 
-inline int32_t C::m(int32_t a, int32_t b) const {
+inline int32_t C::m(int32_t a, int32_t b) {
     return this->m__int32__int32(a, b);
 }
 
@@ -164,7 +164,7 @@ inline D::D() {
 // # default still rendered.
 // @overload
 // def g(self, a: str = "x", b: int64 | str = 2) -> int64: ...
-inline int64_t D::g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b) const {
+inline int64_t D::g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b) {
     if (std::holds_alternative<std::string>(b)) {
         const auto& __b = std::get<std::string>(b);
         return 0;
@@ -173,13 +173,13 @@ inline int64_t D::g__str__int64_str(std::string_view a, const ::tpy::Union<int64
     return __b;
 }
 
-inline int64_t D::g(std::string_view a, const ::tpy::Union<int64_t, std::string>& b) const {
+inline int64_t D::g(std::string_view a, const ::tpy::Union<int64_t, std::string>& b) {
     return this->g__str__int64_str(a, b);
 }
 
 // @overload
 // def g(self, a: int32 = 7, b: int64 | str = 2) -> int64: ...
-inline int64_t D::g__int32__int64_str(int32_t a, const ::tpy::Union<int64_t, std::string>& b) const {
+inline int64_t D::g__int32__int64_str(int32_t a, const ::tpy::Union<int64_t, std::string>& b) {
     if (std::holds_alternative<std::string>(b)) {
         const auto& __b = std::get<std::string>(b);
         return 0;
@@ -188,7 +188,7 @@ inline int64_t D::g__int32__int64_str(int32_t a, const ::tpy::Union<int64_t, std
     return __b;
 }
 
-inline int64_t D::g(int32_t a, const ::tpy::Union<int64_t, std::string>& b) const {
+inline int64_t D::g(int32_t a, const ::tpy::Union<int64_t, std::string>& b) {
     return this->g__int32__int64_str(a, b);
 }
 
@@ -204,7 +204,7 @@ inline Named::Named() {
 //     if isinstance(late, str):
 //         return 0
 //     return early + late + required
-inline int64_t Named::named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late) const {
+inline int64_t Named::named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late) {
     if (std::holds_alternative<std::string>(early)) {
         const auto& __early = std::get<std::string>(early);
         return 0;

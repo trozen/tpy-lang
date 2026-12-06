@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "fixtures";
 // def ident(p: P) -> P:
 P& ident(P& p);
 // def mk(p: P) -> Own[P]:
-P mk(const P& p);
+P mk(P& p);
 // def make_cb() -> Callable[[P], P]:
 std::function<P&(P&)> make_cb();
 // def via(f: Fn[[P], P], x: P) -> None:
@@ -106,9 +106,9 @@ struct Echo {
     Echo();
 
     // def __call__(self, x: P) -> P:
-    P& __call__(P& x) const;
+    P& __call__(P& x);
 
-    P& operator()(P& x) const;
+    P& operator()(P& x);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Echo";
 };
 
@@ -144,7 +144,7 @@ struct Holder {
 
     // def __init__(self, cb: Callable[[P], P]) -> None:
     Holder() = default;
-    explicit Holder(std::function<P&(P&)> cb);
+    explicit Holder(const std::function<P&(P&)>& cb);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Holder";
 };
 
@@ -205,11 +205,11 @@ inline Echo::Echo() {
 
 // def __call__(self, x: P) -> P:
 //     return x
-inline P& Echo::__call__(P& x) const {
+inline P& Echo::__call__(P& x) {
     return x;
 }
 
-inline P& Echo::operator()(P& x) const {
+inline P& Echo::operator()(P& x) {
     return __call__(x);
 }
 
@@ -229,7 +229,7 @@ inline P& Lender::operator()() {
 
 // def __init__(self, cb: Callable[[P], P]) -> None:
 //     self.cb = cb
-inline Holder::Holder(std::function<P&(P&)> cb) : cb(cb) {}
+inline Holder::Holder(const std::function<P&(P&)>& cb) : cb(cb) {}
 
 // def __init__(self, a: int32, b: int32) -> None:
 //     self.a = a

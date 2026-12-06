@@ -26,7 +26,7 @@ struct Maker {
     Maker() = default;
 
     // def make(self, n: int32) -> Own[list[int32]]:
-    std::vector<int32_t> make(int32_t n) const;
+    std::vector<int32_t> make(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Maker& obj) {
 //     for i in range(n):
 //         out.append(i)
 //     return out
-inline std::vector<int32_t> Maker::make(int32_t n) const {
+inline std::vector<int32_t> Maker::make(int32_t n) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     int32_t __stop_0 = n;
     for (int32_t i = 0; i < __stop_0; ++i) {

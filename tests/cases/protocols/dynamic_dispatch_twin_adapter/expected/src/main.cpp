@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def read(g: Gauge) -> int32:
 //     # The @readonly slot: the @readonly variant, which leaves n alone.
 //     return g.peek()  # tpyc: ok
-int32_t read(const Gauge& g) {
+int32_t read(Gauge& g) {
     return g.peek();
 }
 
@@ -27,7 +27,7 @@ int32_t step(Gauge& g) {
 //     print("owned:", read(g), step(g), read(g))
 void main() {
     Needle n = Needle();
-    std::cout << "ref:" << " " << ::tpyapp::main::read(::tpy::RefAdapter<Gauge, Needle>{n}) << " " << ::tpyapp::main::step(::tpy::as_mut_lvalue(::tpy::RefAdapter<Gauge, Needle>{n})) << " " << ::tpyapp::main::read(::tpy::RefAdapter<Gauge, Needle>{n}) << " " << n.n << "\n" << ::tpy::check_signals;
+    std::cout << "ref:" << " " << ::tpyapp::main::read(::tpy::as_mut_lvalue(::tpy::RefAdapter<Gauge, Needle>{n})) << " " << ::tpyapp::main::step(::tpy::as_mut_lvalue(::tpy::RefAdapter<Gauge, Needle>{n})) << " " << ::tpyapp::main::read(::tpy::as_mut_lvalue(::tpy::RefAdapter<Gauge, Needle>{n})) << " " << n.n << "\n" << ::tpy::check_signals;
     ::tpy::Adapter<Gauge, Needle> __slot_1{Needle()};
     Gauge* g = &__slot_1;
     std::cout << "owned:" << " " << ::tpyapp::main::read((*g)) << " " << ::tpyapp::main::step((*g)) << " " << ::tpyapp::main::read((*g)) << "\n" << ::tpy::check_signals;

@@ -53,7 +53,7 @@ struct Dual {
     std::span<const int32_t> __span__() const;
 
     // def __iter__(self) -> Own[MyIter]:
-    MyIter __iter__() const;
+    MyIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dual";
 };
 
@@ -102,7 +102,7 @@ inline std::span<const int32_t> Dual::__span__() const {
 
 // def __iter__(self) -> Own[MyIter]:
 //     return MyIter(int32(3))
-inline MyIter Dual::__iter__() const {
+inline MyIter Dual::__iter__() {
     return MyIter(3);
 }
 void __tpy_init();

@@ -39,7 +39,7 @@ struct Base {
     Base();
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -58,7 +58,7 @@ struct Holder {
     explicit Holder(int32_t seed);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -137,7 +137,7 @@ inline Base::Base() : n(1) {}
 
 // def tag(self) -> int32:
 //     return self.n
-inline int32_t Base::tag() const {
+inline int32_t Base::tag() {
     return this->n;
 }
 
@@ -151,7 +151,7 @@ inline Holder::Holder(int32_t seed) : seed(seed) {}
 //     if b is None:
 //         return -1
 //     return b.tag() + self.seed
-inline int32_t Holder::read() const {
+inline int32_t Holder::read() {
     Base __slot_1 = Child();
     Base* b = &__slot_1;
     if ((b == nullptr)) {

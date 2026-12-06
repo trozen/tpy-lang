@@ -22,7 +22,7 @@ struct Bag {
 
     // def __init__(self, items: list[int]) -> None:
     Bag() = default;
-    explicit Bag(const std::vector<::tpy::BigInt>& items);
+    explicit Bag(std::vector<::tpy::BigInt>& items);
 
     // def push(self, v: int) -> None:
     void push(const ::tpy::BigInt& v);
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const BErr& obj) {
 
 // def __init__(self, items: list[int]) -> None:
 //     self.items = items
-inline Bag::Bag(const std::vector<::tpy::BigInt>& items) : items(items) {}
+inline Bag::Bag(std::vector<::tpy::BigInt>& items) : items(items) {}
 
 // def push(self, v: int) -> None:
 //     self.items.append(v)

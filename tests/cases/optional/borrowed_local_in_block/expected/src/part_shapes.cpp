@@ -129,7 +129,7 @@ void readonly_receiver(const std::vector<::tpyapp::fixtures::M>& ms) {
 //         t = h.get()  # tpyc: ok
 //         if t is not None:
 //             print("readonly_method_loop", i, t.n)
-void readonly_method_loop(const Holder& h) {
+void readonly_method_loop(Holder& h) {
     for (int32_t i = 0; i < 2; ++i) {
         const ::tpyapp::fixtures::Rec* t = h.get();
         if ((t != nullptr)) {
@@ -194,7 +194,7 @@ void main() {
     ::tpyapp::part_shapes::dict_get(::tpy::BigInt(1));
     ::tpyapp::part_shapes::container(::tpy::as_mut_lvalue(Lists()), ::tpy::BigInt(1));
     ::tpyapp::part_shapes::readonly_receiver({::tpyapp::fixtures::M(::tpy::BigInt(16)), ::tpyapp::fixtures::M(::tpy::BigInt(17))});
-    ::tpyapp::part_shapes::readonly_method_loop(Holder());
+    ::tpyapp::part_shapes::readonly_method_loop(::tpy::as_mut_lvalue(Holder()));
     ::tpyapp::part_shapes::callable_value(make_rec);
 }
 

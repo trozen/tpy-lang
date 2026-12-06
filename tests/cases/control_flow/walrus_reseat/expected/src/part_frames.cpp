@@ -133,7 +133,7 @@ __gen_gen_cond gen_cond(::tpyapp::fixtures::Ring& r) {
 
 
 // async def get(a: A) -> int32:
-__coro_get get(const ::tpyapp::fixtures::A& a) {
+__coro_get get(::tpyapp::fixtures::A& a) {
     return __coro_get(a);
 }
 

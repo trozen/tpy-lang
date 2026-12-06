@@ -26,10 +26,10 @@ struct Animal {
     explicit Animal(std::string_view name, int32_t age);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -48,7 +48,7 @@ struct Dog : Animal {
     explicit Dog(std::string_view name, int32_t age, std::string_view breed);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -67,13 +67,13 @@ inline Animal::Animal(std::string_view name, int32_t age)
 
 // def speak(self) -> str:
 //     return "..."
-inline std::string Animal::speak() const {
+inline std::string Animal::speak() {
     return "...";
 }
 
 // def describe(self) -> str:
 //     return self.name
-inline std::string Animal::describe() const {
+inline std::string Animal::describe() {
     return this->name;
 }
 
@@ -86,7 +86,7 @@ inline Dog::Dog(std::string_view name, int32_t age, std::string_view breed)
 
 // def speak(self) -> str:
 //     return "Woof!"
-inline std::string Dog::speak() const {
+inline std::string Dog::speak() {
     return "Woof!";
 }
 void __tpy_init();

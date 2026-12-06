@@ -42,7 +42,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "bags.Cell";
 };
 
@@ -80,7 +80,7 @@ struct Mat {
 
     // def __init__(self, a: Array[T, N]) -> None:
     Mat() = default;
-    explicit Mat(const std::array<::tpy::storage_t<T>, N>& a);
+    explicit Mat(std::array<::tpy::storage_t<T>, N>& a);
     static constexpr std::string_view __tpy_class_name__ = "bags.Mat";
 };
 
@@ -106,7 +106,7 @@ inline void Bag<T>::put(::tpy::param_val_or_ref_t<T> v) {
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self) -> None:
 //     self.keys = set()
@@ -123,7 +123,7 @@ inline void Keyed<T>::put(::tpy::param_val_or_ref_t<T> k) {
 // def __init__(self, a: Array[T, N]) -> None:
 //     self.a = copy(a)
 template<typename T, std::size_t N>
-inline Mat<T, N>::Mat(const std::array<::tpy::storage_t<T>, N>& a) : a(a) {}
+inline Mat<T, N>::Mat(std::array<::tpy::storage_t<T>, N>& a) : a(a) {}
 
 void __tpy_init();
 } // namespace tpyapp::bags

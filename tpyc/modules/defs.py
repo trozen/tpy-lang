@@ -91,6 +91,9 @@ COMPARE_TO_REFLECTED_METHOD = {
     "==": "__eq__", "!=": "__ne__",
 }
 
+# The six comparison dunders: readonly as a whole, receiver and argument.
+COMPARISON_DUNDERS = frozenset(COMPARE_TO_REFLECTED_METHOD.values())
+
 AUGOP_TO_IMETHOD = {
     "+": "__iadd__", "-": "__isub__", "*": "__imul__",
     "div": "__itruediv__", "//": "__ifloordiv__", "%": "__imod__",

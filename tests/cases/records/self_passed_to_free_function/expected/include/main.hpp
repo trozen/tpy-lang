@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def on_init(mod: Module):
 void on_init(Module& mod);
 // def on_announce(mod: Module):
-void on_announce(const Module& mod);
+void on_announce(Module& mod);
 // @readonly
 // def get_description(mod: Module) -> str:
 std::string get_description(const Module& mod);
@@ -45,16 +45,16 @@ struct Module {
     void init();
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
 
     // def name_upper(self) -> str:
-    std::string name_upper() const;
+    std::string name_upper();
 
     // def reinit(self):
     void reinit();
 
     // def announce(self):
-    void announce() const;
+    void announce();
 
     // def add_item(self, val: int32):
     void add_item(int32_t val);
@@ -94,7 +94,7 @@ inline void Module::init() {
 // # Passes self to readonly free function -- SHOULD be const
 // def describe(self) -> str:
 //     return get_description(self)
-inline std::string Module::describe() const {
+inline std::string Module::describe() {
     return ::tpyapp::main::get_description((*this));
 }
 
@@ -102,7 +102,7 @@ inline std::string Module::describe() const {
 // # (field access, not self mutation)
 // def name_upper(self) -> str:
 //     return to_upper(self._name)
-inline std::string Module::name_upper() const {
+inline std::string Module::name_upper() {
     return ::tpyapp::main::to_upper(this->_name);
 }
 
@@ -118,7 +118,7 @@ inline void Module::reinit() {
 // # it -- SHOULD be const
 // def announce(self):
 //     on_announce(self)
-inline void Module::announce() const {
+inline void Module::announce() {
     ::tpyapp::main::on_announce((*this));
 }
 

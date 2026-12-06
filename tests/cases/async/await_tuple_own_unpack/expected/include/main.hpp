@@ -65,7 +65,7 @@ struct _OwnPair {
     _OwnPair& operator=(_OwnPair&&) = default;
 
     // def cancel(self) -> None:
-    void cancel() const;
+    void cancel();
 
     // def __poll__(self, w: Waker) -> Own[Poll[tuple[Own[Counter], int32]]]:
     ::tpystd::tpy::Poll<std::tuple<Counter, int32_t>> __poll__(::tpystd::coro::Waker w);
@@ -89,10 +89,10 @@ struct _ValPair {
     _ValPair& operator=(_ValPair&&) = default;
 
     // def cancel(self) -> None:
-    void cancel() const;
+    void cancel();
 
     // def __poll__(self, w: Waker) -> Own[Poll[tuple[int32, int32]]]:
-    ::tpystd::tpy::Poll<std::tuple<int32_t, int32_t>> __poll__(::tpystd::coro::Waker w) const;
+    ::tpystd::tpy::Poll<std::tuple<int32_t, int32_t>> __poll__(::tpystd::coro::Waker w);
     static constexpr std::string_view __tpy_class_name__ = "__main__._ValPair";
 };
 
@@ -113,10 +113,10 @@ struct _RefPair {
     _RefPair& operator=(_RefPair&&) = default;
 
     // def cancel(self) -> None:
-    void cancel() const;
+    void cancel();
 
     // def __poll__(self, w: Waker) -> Own[Poll[tuple[list[int32], int32]]]:
-    ::tpystd::tpy::Poll<std::tuple<std::vector<int32_t>, int32_t>> __poll__(::tpystd::coro::Waker w) const;
+    ::tpystd::tpy::Poll<std::tuple<std::vector<int32_t>, int32_t>> __poll__(::tpystd::coro::Waker w);
     static constexpr std::string_view __tpy_class_name__ = "__main__._RefPair";
 };
 
@@ -186,7 +186,7 @@ inline _OwnPair::_OwnPair() : _polls(0) {}
 
 // def cancel(self) -> None:
 //     pass
-inline void _OwnPair::cancel() const {
+inline void _OwnPair::cancel() {
 }
 
 // def __poll__(self, w: Waker) -> Own[Poll[tuple[Own[Counter], int32]]]:
@@ -199,26 +199,26 @@ inline ::tpystd::tpy::Poll<std::tuple<Counter, int32_t>> _OwnPair::__poll__(::tp
 
 // def cancel(self) -> None:
 //     pass
-inline void _ValPair::cancel() const {
+inline void _ValPair::cancel() {
 }
 
 // def __poll__(self, w: Waker) -> Own[Poll[tuple[int32, int32]]]:
 //     # Explicit int32: poll_ready[T]'s arg isn't target-typed by the return,
 //     # so bare literals stay IntLiteral and mismatch tuple[int32, int32].
 //     return poll_ready((int32(1), int32(2)))
-inline ::tpystd::tpy::Poll<std::tuple<int32_t, int32_t>> _ValPair::__poll__(::tpystd::coro::Waker w) const {
+inline ::tpystd::tpy::Poll<std::tuple<int32_t, int32_t>> _ValPair::__poll__(::tpystd::coro::Waker w) {
     return ::tpystd::coro::poll_ready<std::tuple<int32_t, int32_t>>(std::tuple<int32_t, int32_t>{1, 2});
 }
 
 // def cancel(self) -> None:
 //     pass
-inline void _RefPair::cancel() const {
+inline void _RefPair::cancel() {
 }
 
 // def __poll__(self, w: Waker) -> Own[Poll[tuple[list[int32], int32]]]:
 //     xs: list[int32] = [10, 20]
 //     return poll_ready((xs, int32(2)))
-inline ::tpystd::tpy::Poll<std::tuple<std::vector<int32_t>, int32_t>> _RefPair::__poll__(::tpystd::coro::Waker w) const {
+inline ::tpystd::tpy::Poll<std::tuple<std::vector<int32_t>, int32_t>> _RefPair::__poll__(::tpystd::coro::Waker w) {
     std::vector<int32_t> xs = {10, 20};
     return ::tpystd::coro::poll_ready<std::tuple<std::vector<int32_t>, int32_t>>(std::tuple<std::vector<int32_t>, int32_t>{std::move(xs), 2});
 }

@@ -32,7 +32,7 @@ struct Base {
     ~Base();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -93,7 +93,7 @@ inline Base::~Base() {
 
 // def get(self) -> int32:
 //     return self._ptr
-inline int32_t Base::get() const {
+inline int32_t Base::get() {
     return ::tpy::deref_check(this->_ptr);
 }
 

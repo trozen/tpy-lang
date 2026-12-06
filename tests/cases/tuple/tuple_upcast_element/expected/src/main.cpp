@@ -7,14 +7,14 @@ namespace tpyapp::main {
 // def widen(t: tuple[Sub, int32]) -> Own[tuple[Base, int32]]:
 //     # owning result: the lent Sub element copies into the Base element
 //     return t  # tpyc: warning(/upcast narrows/) warning(/copies Base into owned storage \(tuple element 0\)/)
-std::tuple<Base, int32_t> widen(const std::tuple<const Sub*, int32_t>& t) {
+std::tuple<Base, int32_t> widen(const std::tuple<Sub*, int32_t>& t) {
     return std::tuple<Base, int32_t>{static_cast<const Base&>((*std::get<0>(t))), std::get<1>(t)};
 }
 
 // def widen_opt(t: tuple[Sub, int32]) -> Own[tuple[Optional[Base], int32]]:
 //     # owning result: the Sub element copies into the Optional[Base] payload
 //     return t  # tpyc: warning(/upcast narrows/) warning(/copies Base \| None into owned storage \(tuple element 0\)/)
-std::tuple<std::optional<Base>, int32_t> widen_opt(const std::tuple<const Sub*, int32_t>& t) {
+std::tuple<std::optional<Base>, int32_t> widen_opt(const std::tuple<Sub*, int32_t>& t) {
     return std::tuple<std::optional<Base>, int32_t>{static_cast<const Base&>((*std::get<0>(t))), std::get<1>(t)};
 }
 
@@ -36,7 +36,7 @@ std::optional<Base> ret_opt_moved() {
 
 // def show(o: Optional[Base]) -> int32:
 //     return o.v if o is not None else -1
-int32_t show(const Base* o) {
+int32_t show(Base* o) {
     return (((o != nullptr)) ? (o->v) : (-1));
 }
 
@@ -80,9 +80,9 @@ void main() {
     s.v = 8;
     h.put(s);
     std::cout << "put" << " " << h.b.v << " " << ::tpyapp::main::show(::tpy::optional_to_ptr(h.o)) << " " << std::get<0>(h.t).v << "\n" << ::tpy::check_signals;
-    auto w = ::tpyapp::main::widen([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Sub*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Sub, int32_t>{Sub(9), 0}));
+    auto w = ::tpyapp::main::widen([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Sub*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Sub, int32_t>{Sub(9), 0}));
     std::cout << "widen" << " " << std::get<0>(w).v << "\n" << ::tpy::check_signals;
-    auto wo = ::tpyapp::main::widen_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Sub*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Sub, int32_t>{Sub(6), 0}));
+    auto wo = ::tpyapp::main::widen_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Sub*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Sub, int32_t>{Sub(6), 0}));
     Base* o = ::tpy::optional_to_ptr(std::get<0>(wo));
     int32_t n = std::get<1>(wo);
     std::cout << "widen_opt" << " " << ::tpyapp::main::show(o) << " " << n << "\n" << ::tpy::check_signals;

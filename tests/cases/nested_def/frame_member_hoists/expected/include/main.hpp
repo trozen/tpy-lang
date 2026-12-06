@@ -103,7 +103,7 @@ struct RCM {
     Rec& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.RCM";
 };
 
@@ -122,7 +122,7 @@ struct Sq {
     explicit Sq(int32_t s);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sq";
 };
 
@@ -141,7 +141,7 @@ struct Tri {
     explicit Tri(int32_t b);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tri";
 };
 
@@ -158,7 +158,7 @@ struct Holder {
     // def __init__(self) -> None:
     Holder();
 
-    __gen_Holder_gen gen() const;
+    __gen_Holder_gen gen();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -306,7 +306,7 @@ struct __gen_gen_rebind_alias : public ::tpy::next_iter_mixin<__gen_gen_rebind_a
 // def gen(self) -> Iterator[int32]:
 struct __gen_Holder_gen : public ::tpy::next_iter_mixin<__gen_Holder_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& __self;
+    Holder& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -314,7 +314,7 @@ struct __gen_Holder_gen : public ::tpy::next_iter_mixin<__gen_Holder_gen, int32_
         S_DONE = 2,
     };
 
-    __gen_Holder_gen(const Holder& __self)
+    __gen_Holder_gen(Holder& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -327,7 +327,7 @@ struct __gen_Holder_gen : public ::tpy::next_iter_mixin<__gen_Holder_gen, int32_
     }
 };
 
-inline __gen_Holder_gen Holder::gen() const {
+inline __gen_Holder_gen Holder::gen() {
     return __gen_Holder_gen(*this);
 }
 
@@ -352,7 +352,7 @@ inline Rec& RCM::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void RCM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void RCM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, s: int32) -> None:
@@ -361,7 +361,7 @@ inline Sq::Sq(int32_t s) : s(s) {}
 
 // def area(self) -> int32:
 //     return self.s * self.s
-inline int32_t Sq::area() const {
+inline int32_t Sq::area() {
     return (::tpy::mul_check<int32_t>(this->s, this->s));
 }
 
@@ -371,7 +371,7 @@ inline Tri::Tri(int32_t b) : b(b) {}
 
 // def area(self) -> int32:
 //     return self.b * 2
-inline int32_t Tri::area() const {
+inline int32_t Tri::area() {
     return (::tpy::mul_check<int32_t>(this->b, 2));
 }
 

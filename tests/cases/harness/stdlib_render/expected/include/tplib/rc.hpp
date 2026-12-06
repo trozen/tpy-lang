@@ -129,23 +129,23 @@ struct Rc {
     // @staticmethod
     // def new[U: T](value: Own[U]) -> Own[Rc[T]]:
     template<typename U>
-    static Rc<::tpy::class_arg_t<T>> new_(::tpy::own_param_t<U> value);
+    static Rc<T> new_(::tpy::own_param_t<U> value);
 
     // @auto_readonly
     // def clone(self) -> Own[Rc[auto_readonly[T]]]:
-    Rc<::tpy::class_arg_t<T>> clone();
+    Rc<T> clone();
 
     // @auto_readonly
     // def clone(self) -> Own[Rc[auto_readonly[T]]]:
-    Rc<::tpy::storage_t<T>> clone() const;
+    Rc<::tpy::readonly_arg_t<T>> clone() const;
 
     // @auto_readonly
     // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::class_arg_t<T>> downgrade();
+    Weak<T> downgrade();
 
     // @auto_readonly
     // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::storage_t<T>> downgrade() const;
+    Weak<::tpy::readonly_arg_t<T>> downgrade() const;
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -154,46 +154,46 @@ struct Rc {
     std::string __repr__() const;
 
     // def __eq__[T: Equatable](self, other: Rc[T]) -> bool:
-    bool __eq__(const Rc<::tpy::class_arg_t<T>>& other) const
+    bool __eq__(const Rc<T>& other) const
       requires ::tpystd::tpy::Equatable<T>;
 
     // def __lt__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __lt__(const Rc<::tpy::class_arg_t<T>>& other) const
+    bool __lt__(const Rc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __le__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __le__(const Rc<::tpy::class_arg_t<T>>& other) const
+    bool __le__(const Rc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __gt__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __gt__(const Rc<::tpy::class_arg_t<T>>& other) const
+    bool __gt__(const Rc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __ge__[T: Comparable](self, other: Rc[T]) -> bool:
-    bool __ge__(const Rc<::tpy::class_arg_t<T>>& other) const
+    bool __ge__(const Rc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __hash__[T: Hashable](self) -> uint64:
     uint64_t __hash__() const
       requires ::tpystd::tpy::Hashable<T>;
 
-    friend decltype(auto) operator==(const Rc& lhs, const Rc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator==(const Rc& lhs, const Rc<T>& other) {
         return lhs.__eq__(other);
     }
 
-    friend decltype(auto) operator<(const Rc& lhs, const Rc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<(const Rc& lhs, const Rc<T>& other) {
         return lhs.__lt__(other);
     }
 
-    friend decltype(auto) operator<=(const Rc& lhs, const Rc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<=(const Rc& lhs, const Rc<T>& other) {
         return lhs.__le__(other);
     }
 
-    friend decltype(auto) operator>(const Rc& lhs, const Rc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator>(const Rc& lhs, const Rc<T>& other) {
         return lhs.__gt__(other);
     }
 
-    friend decltype(auto) operator>=(const Rc& lhs, const Rc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator>=(const Rc& lhs, const Rc<T>& other) {
         return lhs.__ge__(other);
     }
 
@@ -232,19 +232,19 @@ struct Weak {
 
     // @auto_readonly
     // def upgrade(self) -> Own[Rc[auto_readonly[T]]] | None:
-    std::optional<Rc<::tpy::class_arg_t<T>>> upgrade();
+    std::optional<Rc<T>> upgrade();
 
     // @auto_readonly
     // def upgrade(self) -> Own[Rc[auto_readonly[T]]] | None:
-    std::optional<Rc<::tpy::storage_t<T>>> upgrade() const;
+    std::optional<Rc<::tpy::readonly_arg_t<T>>> upgrade() const;
 
     // @auto_readonly
     // def clone(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::class_arg_t<T>> clone();
+    Weak<T> clone();
 
     // @auto_readonly
     // def clone(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::storage_t<T>> clone() const;
+    Weak<::tpy::readonly_arg_t<T>> clone() const;
     static constexpr std::string_view __tpy_class_name__ = "tplib.rc.Weak";
 };
 
@@ -443,10 +443,10 @@ inline ::tpy::val_or_cref_t<T> Rc<T>::get() const {
 //     return Rc[T](cell, cell.storage.ptr())
 template<typename T>
 template<typename U>
-inline Rc<::tpy::class_arg_t<T>> Rc<T>::new_(::tpy::own_param_t<U> value) {
-    _RcCell<::tpy::class_arg_t<U>>* cell = ::tpy::heap_take(_RcCell<::tpy::class_arg_t<U>>());
+inline Rc<T> Rc<T>::new_(::tpy::own_param_t<U> value) {
+    _RcCell<U>* cell = ::tpy::heap_take(_RcCell<U>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
-    return Rc<::tpy::class_arg_t<T>>(cell, cell->storage.ptr());
+    return Rc<T>(cell, cell->storage.ptr());
 }
 
 // # clone/downgrade are auto_readonly: a mutable handle yields a mutable
@@ -462,9 +462,9 @@ inline Rc<::tpy::class_arg_t<T>> Rc<T>::new_(::tpy::own_param_t<U> value) {
 //     self._cell.incr_strong()
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Rc<::tpy::class_arg_t<T>> Rc<T>::clone() {
+inline Rc<T> Rc<T>::clone() {
     ::tpy::none_attr(this->_cell, "incr_strong").incr_strong();
-    return Rc<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Rc<T>(this->_cell, this->_payload);
 }
 
 // # clone/downgrade are auto_readonly: a mutable handle yields a mutable
@@ -480,9 +480,9 @@ inline Rc<::tpy::class_arg_t<T>> Rc<T>::clone() {
 //     self._cell.incr_strong()
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Rc<::tpy::storage_t<T>> Rc<T>::clone() const {
+inline Rc<::tpy::readonly_arg_t<T>> Rc<T>::clone() const {
     ::tpy::none_attr(this->_cell, "incr_strong").incr_strong();
-    return Rc<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Rc<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -490,9 +490,9 @@ inline Rc<::tpy::storage_t<T>> Rc<T>::clone() const {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::class_arg_t<T>> Rc<T>::downgrade() {
+inline Weak<T> Rc<T>::downgrade() {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Weak<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -500,9 +500,9 @@ inline Weak<::tpy::class_arg_t<T>> Rc<T>::downgrade() {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::storage_t<T>> Rc<T>::downgrade() const {
+inline Weak<::tpy::readonly_arg_t<T>> Rc<T>::downgrade() const {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Weak<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 // # Equality and ordering delegate to T (content, matching Rust's
@@ -525,7 +525,7 @@ inline std::string Rc<T>::__repr__() const {
 // def __eq__[T: Equatable](self, other: Rc[T]) -> bool:
 //     return self.get() == other.get()
 template<typename T>
-inline bool Rc<T>::__eq__(const Rc<::tpy::class_arg_t<T>>& other) const
+inline bool Rc<T>::__eq__(const Rc<T>& other) const
   requires ::tpystd::tpy::Equatable<T> {
     return ::tpy::eq(this->get(), other.get());
 }
@@ -533,7 +533,7 @@ inline bool Rc<T>::__eq__(const Rc<::tpy::class_arg_t<T>>& other) const
 // def __lt__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return self.get() < other.get()
 template<typename T>
-inline bool Rc<T>::__lt__(const Rc<::tpy::class_arg_t<T>>& other) const
+inline bool Rc<T>::__lt__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (this->get() < other.get());
 }
@@ -541,7 +541,7 @@ inline bool Rc<T>::__lt__(const Rc<::tpy::class_arg_t<T>>& other) const
 // def __le__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return not other.get() < self.get()
 template<typename T>
-inline bool Rc<T>::__le__(const Rc<::tpy::class_arg_t<T>>& other) const
+inline bool Rc<T>::__le__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (!((other.get() < this->get())));
 }
@@ -549,7 +549,7 @@ inline bool Rc<T>::__le__(const Rc<::tpy::class_arg_t<T>>& other) const
 // def __gt__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return other.get() < self.get()
 template<typename T>
-inline bool Rc<T>::__gt__(const Rc<::tpy::class_arg_t<T>>& other) const
+inline bool Rc<T>::__gt__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (other.get() < this->get());
 }
@@ -557,7 +557,7 @@ inline bool Rc<T>::__gt__(const Rc<::tpy::class_arg_t<T>>& other) const
 // def __ge__[T: Comparable](self, other: Rc[T]) -> bool:
 //     return not self.get() < other.get()
 template<typename T>
-inline bool Rc<T>::__ge__(const Rc<::tpy::class_arg_t<T>>& other) const
+inline bool Rc<T>::__ge__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (!((this->get() < other.get())));
 }
@@ -625,11 +625,11 @@ inline Weak<T>::~Weak() {
 //         return None
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline std::optional<Rc<::tpy::class_arg_t<T>>> Weak<T>::upgrade() {
+inline std::optional<Rc<T>> Weak<T>::upgrade() {
     if ((!(::tpy::none_attr(this->_cell, "try_incr_strong").try_incr_strong()))) {
         return std::nullopt;
     }
-    return Rc<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Rc<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -641,11 +641,11 @@ inline std::optional<Rc<::tpy::class_arg_t<T>>> Weak<T>::upgrade() {
 //         return None
 //     return Rc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline std::optional<Rc<::tpy::storage_t<T>>> Weak<T>::upgrade() const {
+inline std::optional<Rc<::tpy::readonly_arg_t<T>>> Weak<T>::upgrade() const {
     if ((!(::tpy::none_attr(this->_cell, "try_incr_strong").try_incr_strong()))) {
         return std::nullopt;
     }
-    return Rc<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Rc<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -653,9 +653,9 @@ inline std::optional<Rc<::tpy::storage_t<T>>> Weak<T>::upgrade() const {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::class_arg_t<T>> Weak<T>::clone() {
+inline Weak<T> Weak<T>::clone() {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Weak<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -663,9 +663,9 @@ inline Weak<::tpy::class_arg_t<T>> Weak<T>::clone() {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::storage_t<T>> Weak<T>::clone() const {
+inline Weak<::tpy::readonly_arg_t<T>> Weak<T>::clone() const {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Weak<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 void __tpy_init();

@@ -60,7 +60,7 @@ void main() {
         {
             try {
                 f->read(-1);
-            } catch (const ::tpy::OSError& __exc_e) {
+            } catch (::tpy::OSError& __exc_e) {
                 std::cout << "read on write-only:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
             }
         }
@@ -80,7 +80,7 @@ void main() {
         {
             try {
                 f->write("xyz");
-            } catch (const ::tpy::OSError& __exc_e_2) {
+            } catch (::tpy::OSError& __exc_e_2) {
                 std::cout << "write on read-only:" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
             }
         }
@@ -100,7 +100,7 @@ void main() {
         {
             try {
                 f->readline();
-            } catch (const ::tpy::OSError& __exc_e_3) {
+            } catch (::tpy::OSError& __exc_e_3) {
                 std::cout << "readline on write-only:" << " " << std::string(::tpy::__str__(__exc_e_3)) << "\n" << ::tpy::check_signals;
             }
         }

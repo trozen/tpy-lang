@@ -38,7 +38,7 @@ struct MyErr : ::tpy::Exception {
 
     // def __init__(self, n: Node | None) -> None:
     MyErr() = default;
-    explicit MyErr(const Node* n);
+    explicit MyErr(Node* n);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<MyErr>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -59,7 +59,7 @@ inline Node::Node(const ::tpy::BigInt& v) : v(v) {}
 // def __init__(self, n: Node | None) -> None:
 //     super().__init__("boom")
 //     self.node = n
-inline MyErr::MyErr(const Node* n)
+inline MyErr::MyErr(Node* n)
     : ::tpy::Exception("boom"),
       node(::tpy::ptr_to_optional(n)) {}
 void __tpy_init();

@@ -153,7 +153,7 @@ void in_loop() {
             for (;;) {
                 auto __r_2 = __itr_1.__next__();
                 if (!__r_2.has_value()) break;
-                const auto& r = ::tpy::unwrap_ref(*__r_2);
+                auto&& r = ::tpy::unwrap_ref(*__r_2);
                 __result.push_back(r);
             }
             std::move(__result);
@@ -167,7 +167,7 @@ namespace {
 // print("comp_lent dict keys", sorted(k.v for k in by_r))
 struct __genexpr_keys_only_1_frame : public ::tpy::next_iter_mixin<__genexpr_keys_only_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<R, int32_t>& __src;
+    ::tpy::ordered_map<R, int32_t>& __src;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* k = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -180,7 +180,7 @@ struct __genexpr_keys_only_1_frame : public ::tpy::next_iter_mixin<__genexpr_key
         S_DONE = 3,
     };
 
-    __genexpr_keys_only_1_frame(const ::tpy::ordered_map<R, int32_t>& __src)
+    __genexpr_keys_only_1_frame(::tpy::ordered_map<R, int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -202,7 +202,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_keys_only_1_frame::__next
 }
 
 // print("comp_lent dict keys", sorted(k.v for k in by_r))
-__genexpr_keys_only_1_frame __genexpr_keys_only_1(const ::tpy::ordered_map<R, int32_t>& __src) {
+__genexpr_keys_only_1_frame __genexpr_keys_only_1(::tpy::ordered_map<R, int32_t>& __src) {
     return __genexpr_keys_only_1_frame(__src);
 }
 

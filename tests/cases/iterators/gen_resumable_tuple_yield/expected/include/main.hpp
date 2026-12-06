@@ -16,7 +16,7 @@ struct __gen_pairs;
 // def pairs(items: list[P]) -> Iterator[tuple[P | None, P | None]]:
 __gen_pairs pairs(std::vector<P>& items);
 // def show(pair: tuple[P | None, P | None]) -> None:
-void show(const std::tuple<const P*, const P*>& pair);
+void show(const std::tuple<P*, P*>& pair);
 // def main() -> None:
 void main();
 

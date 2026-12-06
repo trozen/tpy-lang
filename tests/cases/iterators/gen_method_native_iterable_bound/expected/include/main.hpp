@@ -25,9 +25,9 @@ struct Wrap {
 
     // def __init__(self, items: T) -> None:
     Wrap() = default;
-    explicit Wrap(::tpy::param_val_or_cref_t<T> items);
+    explicit Wrap(::tpy::param_val_or_ref_t<T> items);
 
-    __gen_Wrap_summary<T> summary() const;
+    __gen_Wrap_summary<T> summary();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wrap<T>& obj) {
 template <::tpy::NativeIterable<int32_t> T>
 struct __gen_Wrap_summary : public ::tpy::next_iter_mixin<__gen_Wrap_summary<T>, int32_t> {
     ::tpy::frame_state __state;
-    const Wrap<T>& __self;
+    Wrap<T>& __self;
     int32_t total;
     int32_t count;
     int32_t x;
@@ -53,7 +53,7 @@ struct __gen_Wrap_summary : public ::tpy::next_iter_mixin<__gen_Wrap_summary<T>,
         S_DONE = 3,
     };
 
-    __gen_Wrap_summary(const Wrap<T>& __self)
+    __gen_Wrap_summary(Wrap<T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -106,7 +106,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_Wrap_summary<T>::__next__() {
 
 
 template <::tpy::NativeIterable<int32_t> T>
-inline __gen_Wrap_summary<T> Wrap<T>::summary() const {
+inline __gen_Wrap_summary<T> Wrap<T>::summary() {
     return __gen_Wrap_summary<T>(*this);
 }
 
@@ -114,7 +114,7 @@ inline __gen_Wrap_summary<T> Wrap<T>::summary() const {
 // def __init__(self, items: T) -> None:
 //     self.items = items
 template<::tpy::NativeIterable<int32_t> T>
-inline Wrap<T>::Wrap(::tpy::param_val_or_cref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
+inline Wrap<T>::Wrap(::tpy::param_val_or_ref_t<T> items) : items(::tpy::param_consume<T>(items)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

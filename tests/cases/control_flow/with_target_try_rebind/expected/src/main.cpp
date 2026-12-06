@@ -51,7 +51,7 @@ int32_t probe(bool flag) {
     {
         try {
             result = view->n;
-        } catch (const ::tpy::ValueError& __exc_view) {
+        } catch (::tpy::ValueError& __exc_view) {
             result = -1;
         }
     }

@@ -233,14 +233,14 @@ std::string_view returns_global_view() {
 // # free function: a field read through a borrowed record parameter
 // def read_len(r: Rec) -> int:  # tpyc: mir(covered)
 //     return len(r.name)
-::tpy::BigInt read_len(const Rec& r) {
+::tpy::BigInt read_len(Rec& r) {
     return ::tpy::BigInt(::tpy::__len__(r.name));
 }
 
 // # free function: a field read at an owned sink copies
 // def read_copy(r: Rec) -> str:  # tpyc: mir(covered)
 //     return r.name
-std::string read_copy(const Rec& r) {
+std::string read_copy(Rec& r) {
     return r.name;
 }
 
@@ -274,7 +274,7 @@ void append_field(Rec& r, std::string_view s) {
 // def field_view(r: Rec) -> int:  # tpyc: mir(covered)
 //     v: StrView = r.name  # tpyc: mir_borrowed(v) mir_borrows(v, r.name)
 //     return len(v)
-::tpy::BigInt field_view(const Rec& r) {
+::tpy::BigInt field_view(Rec& r) {
     std::string_view v = r.name;
     return ::tpy::BigInt(::tpy::__len__(v));
 }
@@ -317,7 +317,7 @@ void forwarded_write(Rec& r, std::string_view s) {
 // # free function: a sibling scalar field write does not touch the str field's loan
 // def sibling(r: Rec) -> int:  # tpyc: mir(covered)
 //     return len(r.name) + r.n
-::tpy::BigInt sibling(const Rec& r) {
+::tpy::BigInt sibling(Rec& r) {
     return ::tpy::BigInt((::tpy::add_check<int32_t>(::tpy::__len__(r.name), r.n)));
 }
 
@@ -336,7 +336,7 @@ void forwarded_write(Rec& r, std::string_view s) {
 // def method_view(r: Rec) -> int:  # tpyc: mir(covered)
 //     v = r.name_view()
 //     return len(v)
-::tpy::BigInt method_view(const Rec& r) {
+::tpy::BigInt method_view(Rec& r) {
     std::string v = std::string(r.name_view());
     return ::tpy::BigInt(::tpy::__len__(v));
 }
@@ -462,7 +462,7 @@ void main() {
     std::cout << "sibling:" << " " << ::tpyapp::main::sibling(r) << "\n" << ::tpy::check_signals;
     std::cout << "local_record:" << " " << ::tpyapp::main::local_record("lr") << "\n" << ::tpy::check_signals;
     std::cout << "forwarded_then_reuse:" << " " << ::tpyapp::main::forwarded_then_reuse(::tpy::as_mut_lvalue(Rec("ft", 2)), "ftr") << "\n" << ::tpy::check_signals;
-    std::cout << "method_view:" << " " << ::tpyapp::main::method_view(Rec("mv", 3)) << "\n" << ::tpy::check_signals;
+    std::cout << "method_view:" << " " << ::tpyapp::main::method_view(::tpy::as_mut_lvalue(Rec("mv", 3))) << "\n" << ::tpy::check_signals;
     std::cout << "ctor_from_view:" << " " << ::tpyapp::main::ctor_from_view("abc") << " " << "ctor_from_string:" << " " << ::tpyapp::main::ctor_from_string(::tpy::String("xyz")) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::method_write(r, "mw");
     std::cout << "method_write:" << " " << ::tpyapp::main::read_copy(r) << "\n" << ::tpy::check_signals;

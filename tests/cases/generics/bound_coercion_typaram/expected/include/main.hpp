@@ -27,7 +27,7 @@ struct Holder {
     // @staticmethod
     // def make[U: T](p: Ptr[U]) -> Own[Holder[T]]:
     template<typename U>
-    static Holder<::tpy::class_arg_t<T>> make(::tpy::storage_t<U>* p);
+    static Holder<T> make(::tpy::storage_t<U>* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -48,8 +48,8 @@ inline Holder<T>::Holder(::tpy::storage_t<T>* p) : _p(p) {}
 //     return Holder[T](p)  # tpyc: ok
 template<typename T>
 template<typename U>
-inline Holder<::tpy::class_arg_t<T>> Holder<T>::make(::tpy::storage_t<U>* p) {
-    return Holder<::tpy::class_arg_t<T>>(p);
+inline Holder<T> Holder<T>::make(::tpy::storage_t<U>* p) {
+    return Holder<T>(p);
 }
 
 void __tpy_init();

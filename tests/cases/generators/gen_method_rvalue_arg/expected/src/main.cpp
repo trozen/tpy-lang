@@ -26,7 +26,7 @@ namespace tpyapp::main {
 //     print(got[0], got[1])
 void main() {
     Lim lim = Lim();
-    std::vector<int32_t> __tmp_1 = {5, 6, 7};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{5, 6, 7};
     std::cout << ::tpy::builtin_sum<int32_t>(lim.first(__tmp_1, 2)) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> __tmp_2 = {1, 2};
     std::cout << ::tpy::builtin_sum<int32_t>(lim.ro_pair(__tmp_2)) << "\n" << ::tpy::check_signals;
@@ -34,7 +34,7 @@ void main() {
     std::cout << ::tpy::builtin_sum<int32_t>(lim.rec_val(__tmp_3)) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> __tmp_4 = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}, {"b", 2}});
     std::cout << ::tpy::builtin_sum<int32_t>(lim.dvals(__tmp_4)) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_5 = {10, 20, 30};
+    std::vector<int32_t> __tmp_5 = std::vector<int32_t>{10, 20, 30};
     __gen_Lim_first g = lim.first(__tmp_5, 3);
     int32_t total = 0;
     auto& __src_0 = g;

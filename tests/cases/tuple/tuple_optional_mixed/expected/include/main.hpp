@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def f(a: T, b: T) -> tuple[T | None, int32, T | None]:
 std::tuple<T*, int32_t, T*> f(T& a, T& b);
 // def show(p: tuple[T | None, int32, T | None]) -> None:
-void show(const std::tuple<const T*, int32_t, const T*>& p);
+void show(const std::tuple<T*, int32_t, T*>& p);
 // def main() -> None:
 void main();
 

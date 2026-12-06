@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def gen(xs: list[int32]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<int32_t>& xs) {
+__gen_gen gen(std::vector<int32_t>& xs) {
     return __gen_gen(xs);
 }
 

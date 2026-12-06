@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Handler& obj) {
 //         return x + n
 //     self.callback = add_offset
 inline Handler::Handler(int32_t n) {
-    auto add_offset = [n](int32_t x) -> int32_t {
+    auto add_offset = [n](int32_t x) mutable -> int32_t {
         return (::tpy::add_check<int32_t>(x, n));
     };
     this->callback = add_offset;

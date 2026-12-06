@@ -94,11 +94,11 @@ void block_binders();
 // def walrus_local() -> None:
 void walrus_local();
 // def gen(rs: list[Holder]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<Holder>& rs);
+__gen_gen gen(std::vector<Holder>& rs);
 // def reads_only() -> None:
 void reads_only();
 // def narrowed(o: Holder | None) -> None:
-void narrowed(const Holder* o);
+void narrowed(Holder* o);
 // def gen_frame_field() -> Iterator[int32]:
 __gen_gen_frame_field gen_frame_field();
 // def loop_var_vs_enclosing_local() -> None:
@@ -128,7 +128,7 @@ struct Holder {
     explicit Holder(int32_t v);
 
     // def other_v(self, other: "Holder") -> int32:
-    int32_t other_v(Holder& other) const;
+    int32_t other_v(Holder& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -143,10 +143,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -161,7 +161,7 @@ struct K {
     K() = default;
 
     // def m(self) -> None:
-    void m() const;
+    void m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -176,7 +176,7 @@ struct __enum_Tone {
 
 
     // def bump(self) -> int:
-    ::tpy::BigInt bump() const;
+    ::tpy::BigInt bump();
     static constexpr std::string_view __tpy_class_name__ = "__main__.__enum_Tone";
 };
 
@@ -215,7 +215,7 @@ struct __coro_async_host {
 // def gen(rs: list[Holder]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Holder>& rs;
+    std::vector<Holder>& rs;
     int32_t step;
     ::tpy::frame_slot<std::vector<Holder>> out;
     using __for_src_0_t = decltype(((*out)));
@@ -231,7 +231,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen(const std::vector<Holder>& rs)
+    __gen_gen(std::vector<Holder>& rs)
         : __state(S_INITIAL),
           rs(rs) {}
 
@@ -281,20 +281,20 @@ inline Holder::Holder(int32_t v) : v(v) {}
 //     # a lambda param named `self` is the lambda's own, not the receiver
 //     get: Callable[[Holder], int32] = lambda self: self.v  # tpyc: ok
 //     return get(other)
-inline int32_t Holder::other_v(Holder& other) const {
-    std::function<int32_t(Holder&)> get = [](const Holder& self) -> int32_t { return self.v; };
+inline int32_t Holder::other_v(Holder& other) {
+    std::function<int32_t(Holder&)> get = [](Holder& self) -> int32_t { return self.v; };
     return get(other);
 }
 
 // def __enter__(self) -> int32:
 //     return 42
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 42;
 }
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
 }
 
 // def m(self) -> None:
@@ -309,7 +309,7 @@ inline void Ctx::__exit__(std::monostate exc_type, std::monostate exc_val, std::
 //
 //     inner()
 //     print("method ident:", ident(4), label)
-inline void K::m() const {
+inline void K::m() {
     auto inner = []() {
         double label = 2.5;
         std::cout << "method:" << " " << ::tpy::print_float(label) << "\n" << ::tpy::check_signals;
@@ -331,7 +331,7 @@ inline void K::m() const {
 //     n = grow(xs)
 //     # the outer `self` is still the member; xs saw the append
 //     return n * 100 + len(xs) * 10 + self.value
-inline ::tpy::BigInt __enum_Tone::bump() const {
+inline ::tpy::BigInt __enum_Tone::bump() {
     auto grow = [](std::vector<::tpy::BigInt>& self) -> ::tpy::BigInt {
         self.push_back(5);
         return ::tpy::BigInt(::tpy::__len__(self));

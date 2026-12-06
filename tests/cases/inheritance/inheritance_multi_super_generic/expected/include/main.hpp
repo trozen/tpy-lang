@@ -24,7 +24,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -40,7 +40,7 @@ struct Logger {
     Logger() = default;
 
     // def log(self, msg: str) -> None:
-    void log(std::string_view msg) const;
+    void log(std::string_view msg);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Logger";
 };
 
@@ -66,7 +66,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 
 // def log(self, msg: str) -> None:
 //     print("[log] " + msg)
-inline void Logger::log(std::string_view msg) const {
+inline void Logger::log(std::string_view msg) {
     std::cout << (::tpy::str_concat("[log] ", msg)) << "\n" << ::tpy::check_signals;
 }
 
@@ -79,7 +79,7 @@ inline IntBox::IntBox(int32_t v)
 // def __init__(self, v: T) -> None:
 //     self.val = v
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

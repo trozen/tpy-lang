@@ -44,7 +44,9 @@ def range_hoist(n: int32) -> int32:
 
 
 def test_loop_binding_capabilities(functions) -> None:
-    for name, binding in (("mutable", LoopBinding.REFERENCE), ("const", LoopBinding.CONST_REFERENCE),
+    # A record element binds `auto&&` over a readonly source too: the const
+    # follows the source's type instead of being spelled on the variable.
+    for name, binding in (("mutable", LoopBinding.REFERENCE), ("const", LoopBinding.REFERENCE),
                           ("scalar", LoopBinding.ASSIGN)):
         loop = next(st for st in functions[name].body if isinstance(st, THIRForEach))
         assert loop.binding.loop_binding is binding

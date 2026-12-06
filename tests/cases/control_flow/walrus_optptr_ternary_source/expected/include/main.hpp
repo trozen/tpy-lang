@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_walk;
 
 // def value_of(n: Node | None) -> int32:
-int32_t value_of(const Node* n);
+int32_t value_of(Node* n);
 // def pick(c: bool) -> int32:
 int32_t pick(bool c);
 // def walk(nodes: list[Node], flag: bool) -> Iterator[int32]:

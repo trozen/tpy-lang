@@ -40,13 +40,13 @@ struct OverBase {
 
     // @overload
     // def f(self, x: int32) -> int32: ...
-    int32_t f__int32(int32_t x) const;
-    int32_t f(int32_t x) const;
+    int32_t f__int32(int32_t x);
+    int32_t f(int32_t x);
 
     // @overload
     // def f(self, x: str) -> int32: ...
-    int32_t f__str(std::string_view x) const;
-    int32_t f(std::string_view x) const;
+    int32_t f__str(std::string_view x);
+    int32_t f(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OverBase";
 };
 
@@ -77,7 +77,7 @@ struct OverSub : OverBase {
     OverSub() = default;
 
     // def g(self, x: int32) -> int32:
-    int32_t g(int32_t x) const;
+    int32_t g(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OverSub";
 };
 
@@ -107,25 +107,25 @@ inline Root::Root() : r(0) {}
 
 // @overload
 // def f(self, x: int32) -> int32: ...
-inline int32_t OverBase::f__int32(int32_t x) const {
+inline int32_t OverBase::f__int32(int32_t x) {
     if (false) {
     }
     return x;
 }
 
-inline int32_t OverBase::f(int32_t x) const {
+inline int32_t OverBase::f(int32_t x) {
     return this->f__int32(x);
 }
 
 // @overload
 // def f(self, x: str) -> int32: ...
-inline int32_t OverBase::f__str(std::string_view x) const {
+inline int32_t OverBase::f__str(std::string_view x) {
     if (true) {
         return 0;
     }
 }
 
-inline int32_t OverBase::f(std::string_view x) const {
+inline int32_t OverBase::f(std::string_view x) {
     return this->f__str(x);
 }
 
@@ -138,7 +138,7 @@ inline Mid::Mid(int32_t x)
 
 // def g(self, x: int32) -> int32:
 //     return 999
-inline int32_t OverSub::g(int32_t x) const {
+inline int32_t OverSub::g(int32_t x) {
     return 999;
 }
 

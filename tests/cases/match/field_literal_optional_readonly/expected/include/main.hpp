@@ -12,7 +12,7 @@ struct R;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(r: R) -> str:
-std::string describe(const R& r);
+std::string describe(R& r);
 // def main() -> None:
 void main();
 

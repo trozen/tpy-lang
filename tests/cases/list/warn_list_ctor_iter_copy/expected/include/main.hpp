@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def identity(p: Point) -> Point:
 Point& identity(Point& p);
 // def clone_point(p: Point) -> Own[Point]:
-Point clone_point(const Point& p);
+Point clone_point(Point& p);
 // def double(x: int32) -> int32:
 int32_t double_(int32_t x);
 // def main() -> None:

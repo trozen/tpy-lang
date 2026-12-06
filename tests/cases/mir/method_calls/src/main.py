@@ -434,7 +434,7 @@ def result_receiver(g: Gauge) -> int32:  # tpyc: mir(covered)
 
 
 # kept refusal: a constructor temporary as the receiver
-def temp_receiver(k: int32) -> int32:  # tpyc: mir(uncovered /^call receiver access disagrees with its binding$/)
+def temp_receiver(k: int32) -> int32:  # tpyc: mir(covered)
     return Gauge(k).read()
 
 

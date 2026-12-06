@@ -91,7 +91,7 @@ struct Ops {
       requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
           { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
       }
-    ::tpy::val_or_ref_t<T> via(__F0&& f, ::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> via(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_bind.Ops";
 };
 
@@ -239,7 +239,7 @@ template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
   }
-inline ::tpy::val_or_ref_t<T> Ops::via(__F0&& f, ::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> Ops::via(__F0&& f, ::tpy::param_val_or_ref_t<T> x) {
     std::optional<::tpy::storage_t<T>> __slot_1;
     ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, f(::tpy::param_pass_last<T>(x)));
     std::optional<::tpy::storage_t<T>> __slot_2;

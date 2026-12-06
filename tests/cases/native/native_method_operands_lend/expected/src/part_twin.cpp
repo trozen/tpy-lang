@@ -16,7 +16,7 @@ void via_bumper(::Bumper& b, ::Node& n) {
 // def via_peek(b: Bumper, n: Node) -> int32:
 //     # readonly method: receiver and argument are readonly, so both are const
 //     return b.peek(n)  # tpyc: ok
-int32_t via_peek(const ::Bumper& b, const ::Node& n) {
+int32_t via_peek(::Bumper& b, ::Node& n) {
     return b.peek(n);
 }
 

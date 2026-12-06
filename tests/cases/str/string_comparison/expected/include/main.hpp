@@ -22,7 +22,7 @@ void test_comparison_in_function();
 // def test_comparison_with_literals() -> None:
 void test_comparison_with_literals();
 // def find_string(items: list[str], target: str) -> int32:
-int32_t find_string(const std::vector<std::string>& items, std::string_view target);
+int32_t find_string(std::vector<std::string>& items, std::string_view target);
 // def test_comparison_in_loop() -> None:
 void test_comparison_in_loop();
 

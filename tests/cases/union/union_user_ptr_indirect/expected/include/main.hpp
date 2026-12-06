@@ -17,7 +17,7 @@ struct BinOp;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(e: Expr) -> str:
-std::string describe(const Expr& e);
+std::string describe(Expr& e);
 // def main() -> None:
 void main();
 

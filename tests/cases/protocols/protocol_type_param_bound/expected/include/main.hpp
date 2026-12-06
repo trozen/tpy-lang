@@ -132,7 +132,7 @@ concept __OwnPeek_Concept__ = requires(::tpy::storage_t<T>& t) {
 };
 
 template<typename U>
-struct OwnPeek : Peek<::tpy::class_arg_t<U>> {
+struct OwnPeek : Peek<U> {
     virtual ~OwnPeek() = default;
 };
 
@@ -212,24 +212,24 @@ int32_t at_param(T_p&& p);
 // def at_optional(p: Sized[int32] | None) -> int32:  # tpyc: ok
 template<typename T_p = std::nullptr_t>
   requires (std::same_as<T_p, std::nullptr_t> || Sized<T_p, int32_t>)
-int32_t at_optional(const T_p* p);
+int32_t at_optional(T_p* p);
 // def at_return(n: int32) -> Own[Box[int32]]:  # tpyc: ok
 Box<int32_t> at_return(int32_t n);
 // def positions() -> None:
 void positions();
 // def forward[U: ValueType](p: Sized[U], b: Box[U]) -> int32:  # tpyc: ok
 template<::tpy::ValueType U, Sized<U> T_p>
-int32_t forward(T_p&& p, const Box<::tpy::class_arg_t<U>>& b);
+int32_t forward(T_p&& p, Box<U>& b);
 // def sibling[U: ValueType, V: Sized[U]](v: V) -> int32:  # tpyc: ok
 template<::tpy::ValueType U, Sized<U> V>
 int32_t sibling(::tpy::param_val_or_ref_t<V> v);
 // def chain[T: ValueType, U: T](x: T, b: Box[U]) -> int32:  # tpyc: ok
 template<::tpy::ValueType T, typename U>
-int32_t chain(::tpy::param_val_or_ref_t<T> x, const Box<::tpy::class_arg_t<U>>& b);
+int32_t chain(::tpy::param_val_or_ref_t<T> x, Box<U>& b);
 // @overload
 // def first[T: ValueType](b: Box[T]) -> int32: ...
 template<::tpy::ValueType T>
-int32_t first__Box_T(const Box<::tpy::class_arg_t<T>>& b);
+int32_t first__Box_T(Box<T>& b);
 // @overload
 // def first(b: str) -> int32: ...
 int32_t first__str(std::string_view b);
@@ -258,7 +258,7 @@ int32_t take_none(Taker<int32_t>& p);
 void optional_t();
 // def show_slot[T: ValueType](s: Slot[T]) -> None:
 template<::tpy::ValueType T>
-void show_slot(Slot<::tpy::class_arg_t<T>> s);
+void show_slot(Slot<T> s);
 // def slots() -> None:
 void slots();
 // def forward_ref() -> None:
@@ -274,7 +274,7 @@ __coro_bounded_async<T> bounded_async(::tpy::param_val_or_ref_t<T> x);
 // def nested() -> int32:
 int32_t nested();
 // async def boxed_async(b: Box[int32]) -> int32:  # tpyc: ok
-__coro_boxed_async boxed_async(const Box<int32_t>& b);
+__coro_boxed_async boxed_async(Box<int32_t>& b);
 // def cycle(c: bnd_cyc_q.Counted[int32]) -> int32:
 template<::tpyapp::bnd_cyc_q::Counted<int32_t> T_c>
 int32_t cycle(T_c&& c);
@@ -289,7 +289,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -309,13 +309,13 @@ struct Bag {
     explicit Bag(int32_t n);
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
 
     // def count(self) -> int32:
-    int32_t count() const;
+    int32_t count();
 
     // def item(self) -> int32:
-    int32_t item() const;
+    int32_t item();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -344,15 +344,15 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 template<::tpy::ValueType U>
 struct Keeps {
     // b: Box[U]  # tpyc: ok
-    Box<::tpy::class_arg_t<U>> b;
+    Box<U> b;
 
     // def __init__(self, b: Own[Box[U]]) -> None:
     Keeps() = default;
-    explicit Keeps(Box<::tpy::class_arg_t<U>>&& b);
+    explicit Keeps(Box<U>&& b);
 
     // def measure[V: ValueType](self, p: Sized[V]) -> int32:  # tpyc: ok
     template<::tpy::ValueType V, Sized<V> T_p>
-    int32_t measure(T_p&& p) const;
+    int32_t measure(T_p&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeps";
 };
 
@@ -370,7 +370,7 @@ struct Outer {
 
     // def use[U: Sized[T]](self, x: U) -> int32:  # tpyc: ok
     template<Sized<T> U>
-    int32_t use(::tpy::param_val_or_ref_t<U> x) const;
+    int32_t use(::tpy::param_val_or_ref_t<U> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -390,10 +390,10 @@ struct Score {
     explicit Score(int32_t v);
 
     // def compare(self, other: 'Score') -> int32:
-    int32_t compare(const Score& other) const;
+    int32_t compare(Score& other);
 
     // def rank(self) -> int32:
-    int32_t rank() const;
+    int32_t rank();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Score";
 };
 
@@ -453,7 +453,7 @@ struct TakeImpl {
     TakeImpl() = default;
 
     // def take(self, x: int32 | None) -> int32:
-    int32_t take(std::optional<int32_t> x) const;
+    int32_t take(std::optional<int32_t> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.TakeImpl";
 };
 
@@ -470,10 +470,10 @@ struct Slot {
 
     // def __init__(self, x: T | None) -> None:
     Slot() = default;
-    explicit Slot(::tpy::opt_val_or_cptr_t<T> x);
+    explicit Slot(::tpy::opt_val_or_ptr_t<T> x);
 
     // def show_other(self, s: 'Slot[T]') -> None:
-    void show_other(Slot<::tpy::class_arg_t<T>> s) const;
+    void show_other(Slot<T> s) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";
 };
 
@@ -515,9 +515,9 @@ struct Gen {
 
     // def __init__(self, v: T) -> None:
     Gen() = default;
-    explicit Gen(::tpy::param_val_or_cref_t<T> v);
+    explicit Gen(::tpy::param_val_or_ref_t<T> v);
 
-    __gen_Gen_each<T> each(::tpy::param_val_or_ref_t<T> x) const;
+    __gen_Gen_each<T> each(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gen";
 };
 
@@ -553,13 +553,13 @@ struct Shadow {
 
     // def __init__(self, v: T) -> None:
     Shadow() = default;
-    explicit Shadow(::tpy::param_val_or_cref_t<T> v);
+    explicit Shadow(::tpy::param_val_or_ref_t<T> v);
 
     // def take[T](self, b: Box[T]) -> T:  # tpyc: ok
-    ::tpy::val_or_ref_t<T> take(Box<::tpy::class_arg_t<T>>& b) const;
+    ::tpy::val_or_ref_t<T> take(Box<T>& b);
 
     // def same[T: Equatable](self, b: Box[T], e: EqBox[T]) -> bool:  # tpyc: ok
-    bool same(const Box<::tpy::class_arg_t<T>>& b, const EqBox<::tpy::class_arg_t<T>>& e) const
+    bool same(Box<T>& b, EqBox<T>& e)
       requires ::tpystd::tpy::Equatable<T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shadow";
 };
@@ -572,9 +572,9 @@ inline std::ostream& operator<<(std::ostream& os, const Shadow<T>& obj) {
 
 // class SubBox[U: ValueType](Box[U]):  # tpyc: ok
 template<::tpy::ValueType U>
-struct SubBox : Box<::tpy::class_arg_t<U>> {
+struct SubBox : Box<U> {
 
-    using Box<::tpy::class_arg_t<U>>::Box;
+    using Box<U>::Box;
     static constexpr std::string_view __tpy_class_name__ = "__main__.SubBox";
 };
 
@@ -750,14 +750,14 @@ __coro_bounded_async<T> bounded_async(::tpy::param_val_or_ref_t<T> x) {
 struct __coro_boxed_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Box<int32_t>& b;
+    Box<int32_t>& b;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_boxed_async(const Box<int32_t>& b)
+    __coro_boxed_async(Box<int32_t>& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b) {}
@@ -850,7 +850,7 @@ __gen_bounded_gen<T> bounded_gen(::tpy::param_val_or_ref_t<T> x) {
 template <::tpy::ValueType T>
 struct __gen_Gen_each : public ::tpy::next_iter_mixin<__gen_Gen_each<T>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
-    const Gen<T>& __self;
+    Gen<T>& __self;
     ::tpy::storage_t<T> x;
 
     enum : int32_t {
@@ -859,7 +859,7 @@ struct __gen_Gen_each : public ::tpy::next_iter_mixin<__gen_Gen_each<T>, ::tpy::
         S_DONE = 2,
     };
 
-    __gen_Gen_each(const Gen<T>& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __gen_Gen_each(Gen<T>& __self, ::tpy::param_val_or_ref_t<T> x_)
         : __state(S_INITIAL),
           __self(__self),
           x(::tpy::param_handoff<T>(x_)) {}
@@ -893,7 +893,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Gen_each<T>::_
 
 
 template <::tpy::ValueType T>
-inline __gen_Gen_each<T> Gen<T>::each(::tpy::param_val_or_ref_t<T> x) const {
+inline __gen_Gen_each<T> Gen<T>::each(::tpy::param_val_or_ref_t<T> x) {
     return __gen_Gen_each<T>(*this, ::tpy::param_pass_last<T>(x));
 }
 
@@ -904,19 +904,19 @@ inline Bag::Bag(int32_t n) : n(n) {}
 
 // def size(self) -> int32:
 //     return self.n
-inline int32_t Bag::size() const {
+inline int32_t Bag::size() {
     return this->n;
 }
 
 // def count(self) -> int32:
 //     return self.n * 10
-inline int32_t Bag::count() const {
+inline int32_t Bag::count() {
     return (::tpy::mul_check<int32_t>(this->n, 10));
 }
 
 // def item(self) -> int32:
 //     return self.n + 1
-inline int32_t Bag::item() const {
+inline int32_t Bag::item() {
     return (::tpy::add_check<int32_t>(this->n, 1));
 }
 
@@ -930,13 +930,13 @@ inline Score::Score(int32_t v) : v(v) {}
 
 // def compare(self, other: 'Score') -> int32:
 //     return self.v - other.v
-inline int32_t Score::compare(const Score& other) const {
+inline int32_t Score::compare(Score& other) {
     return (::tpy::sub_check<int32_t>(this->v, other.v));
 }
 
 // def rank(self) -> int32:
 //     return self.v
-inline int32_t Score::rank() const {
+inline int32_t Score::rank() {
     return this->v;
 }
 
@@ -984,7 +984,7 @@ inline int32_t Ticker::f() {
 //     if x is None:
 //         return 5
 //     return x
-inline int32_t TakeImpl::take(std::optional<int32_t> x) const {
+inline int32_t TakeImpl::take(std::optional<int32_t> x) {
     if ((!x.has_value())) {
         return 5;
     }
@@ -994,18 +994,18 @@ inline int32_t TakeImpl::take(std::optional<int32_t> x) const {
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, b: Own[Box[U]]) -> None:
 //     self.b = b
 template<::tpy::ValueType U>
-inline Keeps<U>::Keeps(Box<::tpy::class_arg_t<U>>&& b) : b(std::move(b)) {}
+inline Keeps<U>::Keeps(Box<U>&& b) : b(std::move(b)) {}
 
 // def measure[V: ValueType](self, p: Sized[V]) -> int32:  # tpyc: ok
 //     return p.size()
 template<::tpy::ValueType U>
 template<::tpy::ValueType V, Sized<V> T_p>
-inline int32_t Keeps<U>::measure(T_p&& p) const {
+inline int32_t Keeps<U>::measure(T_p&& p) {
     return p.size();
 }
 
@@ -1013,20 +1013,20 @@ inline int32_t Keeps<U>::measure(T_p&& p) const {
 //     return x.size()
 template<::tpy::ValueType T>
 template<Sized<T> U>
-inline int32_t Outer<T>::use(::tpy::param_val_or_ref_t<U> x) const {
+inline int32_t Outer<T>::use(::tpy::param_val_or_ref_t<U> x) {
     return x.size();
 }
 
 // def __init__(self, x: T | None) -> None:
 //     self.x = x
 template<::tpy::ValueType T>
-inline Slot<T>::Slot(::tpy::opt_val_or_cptr_t<T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(x)) {}
+inline Slot<T>::Slot(::tpy::opt_val_or_ptr_t<T> x) : x(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(x)) {}
 
 // def show_other(self, s: 'Slot[T]') -> None:
 //     if s.x is not None:
 //         print("slot method", s.x)  # the narrowed field prints
 template<::tpy::ValueType T>
-inline void Slot<T>::show_other(Slot<::tpy::class_arg_t<T>> s) const {
+inline void Slot<T>::show_other(Slot<T> s) const {
     if ((s.x.has_value())) {
         std::cout << "slot method" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
     }
@@ -1040,7 +1040,7 @@ inline Early<T>::Early(::tpy::own_param_t<T> t) : t(std::move(t)) {}
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<::tpy::ValueType T>
-inline Gen<T>::Gen(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Gen<T>::Gen(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
@@ -1050,19 +1050,19 @@ inline EqBox<T>::EqBox(::tpy::own_param_t<T> v) : v(std::move(v)) {}
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<::tpy::ValueType T>
-inline Shadow<T>::Shadow(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Shadow<T>::Shadow(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def take[T](self, b: Box[T]) -> T:  # tpyc: ok
 //     return b.v
 template<::tpy::ValueType T>
-inline ::tpy::val_or_ref_t<T> Shadow<T>::take(Box<::tpy::class_arg_t<T>>& b) const {
+inline ::tpy::val_or_ref_t<T> Shadow<T>::take(Box<T>& b) {
     return b.v;
 }
 
 // def same[T: Equatable](self, b: Box[T], e: EqBox[T]) -> bool:  # tpyc: ok
 //     return self.v == b.v and b.v == e.v
 template<::tpy::ValueType T>
-inline bool Shadow<T>::same(const Box<::tpy::class_arg_t<T>>& b, const EqBox<::tpy::class_arg_t<T>>& e) const
+inline bool Shadow<T>::same(Box<T>& b, EqBox<T>& e)
   requires ::tpystd::tpy::Equatable<T> {
     return (::tpy::eq(this->v, b.v) && ::tpy::eq(b.v, e.v));
 }
@@ -1079,7 +1079,7 @@ int32_t at_param(T_p&& p) {
 //     return 0
 template<typename T_p>
   requires (std::same_as<T_p, std::nullptr_t> || Sized<T_p, int32_t>)
-int32_t at_optional(const T_p* p) {
+int32_t at_optional(T_p* p) {
     return 0;
 }
 // # forwarding: a bounded U passes its bound on to P[U] and Box[U] -- in a
@@ -1087,7 +1087,7 @@ int32_t at_optional(const T_p* p) {
 // def forward[U: ValueType](p: Sized[U], b: Box[U]) -> int32:  # tpyc: ok
 //     return p.size()
 template<::tpy::ValueType U, Sized<U> T_p>
-int32_t forward(T_p&& p, const Box<::tpy::class_arg_t<U>>& b) {
+int32_t forward(T_p&& p, Box<U>& b) {
     return p.size();
 }
 // def sibling[U: ValueType, V: Sized[U]](v: V) -> int32:  # tpyc: ok
@@ -1100,14 +1100,14 @@ int32_t sibling(::tpy::param_val_or_ref_t<V> v) {
 // def chain[T: ValueType, U: T](x: T, b: Box[U]) -> int32:  # tpyc: ok
 //     return 7
 template<::tpy::ValueType T, typename U>
-int32_t chain(::tpy::param_val_or_ref_t<T> x, const Box<::tpy::class_arg_t<U>>& b) {
+int32_t chain(::tpy::param_val_or_ref_t<T> x, Box<U>& b) {
     return 7;
 }
 // # an overload implementation passing its bounded T into Box[T]
 // @overload
 // def first[T: ValueType](b: Box[T]) -> int32: ...
 template<::tpy::ValueType T>
-int32_t first__Box_T(const Box<::tpy::class_arg_t<T>>& b) {
+int32_t first__Box_T(Box<T>& b) {
     if (false) {
     }
     return 1;
@@ -1134,7 +1134,7 @@ int32_t sub_top(T_r&& r) {
 //     if s.x is not None:
 //         print("slot function", s.x)  # the narrowed field prints
 template<::tpy::ValueType T>
-void show_slot(Slot<::tpy::class_arg_t<T>> s) {
+void show_slot(Slot<T> s) {
     if ((s.x.has_value())) {
         std::cout << "slot function" << " " << ::tpy::print_optional_val<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(s.x) << "\n" << ::tpy::check_signals;
     }

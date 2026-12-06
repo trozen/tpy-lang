@@ -14,9 +14,9 @@ namespace tpyapp::main {
 //         print(b.x)
 //     else:
 //         print("none")
-void show(const std::tuple<const P*, const P*>& p) {
-    const P* a = std::get<0>(p);
-    const P* b = std::get<1>(p);
+void show(const std::tuple<P*, P*>& p) {
+    P* a = std::get<0>(p);
+    P* b = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {
@@ -55,12 +55,12 @@ void main() {
     ::tpy::__setitem__(d, 0, std::tuple<std::optional<P>, std::optional<P>>{P(a), std::move(b)});
     ::tpy::__setitem__(d, 1, std::tuple<std::optional<P>, std::optional<P>>{std::move(a), std::nullopt});
     ::tpy::__setitem__(d, 2, std::tuple<std::optional<P>, std::optional<P>>{std::nullopt, std::nullopt});
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const P*, const P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d, 0)));
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const P*, const P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d, 1)));
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const P*, const P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d, 2)));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<P*, P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d, 0)));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<P*, P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d, 1)));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<P*, P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d, 2)));
     ::tpy::ordered_map<int32_t, std::tuple<std::optional<P>, std::optional<P>>> d2 = ::tpy::ordered_map<int32_t, std::tuple<std::optional<P>, std::optional<P>>>();
     ::tpy::__setitem__(d2, 0, ::tpy::__getitem__(d, 0));
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const P*, const P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d2, 0)));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<P*, P*>{::tpy::optional_to_ptr(std::get<0>(__t)), ::tpy::optional_to_ptr(std::get<1>(__t))}; }(::tpy::__getitem__(d2, 0)));
 }
 
 // main()

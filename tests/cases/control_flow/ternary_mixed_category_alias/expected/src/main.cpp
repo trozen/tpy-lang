@@ -38,14 +38,14 @@ std::vector<int32_t> take_list(std::vector<int32_t>&& xs) {
 // def give_or(a: C) -> Own[C]:
 //     # Own return of an and/or select: the chosen `a` is copied, and warned.
 //     return a or C(2)  # tpyc: warning(/copies C into owned storage/)
-C give_or(const C& a) {
+C give_or(C& a) {
     return C((a.__bool__() ? a : C(2)));
 }
 
 // def give(a: C, c: bool, log: list[str]) -> Own[C]:
 //     # Own return: the chosen `a` is copied into the returned value.
 //     return a if c else make(log)  # tpyc: warning(/copies C into owned storage/)
-C give(const C& a, bool c, std::vector<std::string>& log) {
+C give(C& a, bool c, std::vector<std::string>& log) {
     return C(((c) ? (a) : (::tpyapp::main::make(log))));
 }
 
@@ -57,9 +57,9 @@ C give(const C& a, bool c, std::vector<std::string>& log) {
 //     print("ctor_init", c, k.f.n, kn.f.n, ke.f.n, len(log))
 void ctor_init(bool c) {
     std::vector<std::string> log = std::vector<std::string>{};
-    Keep k = Keep(C(1), c, log);
-    KeepNames kn = KeepNames(C(1), C(2), c);
-    KeepElem ke = KeepElem({C(3)}, c);
+    Keep k = Keep(::tpy::as_mut_lvalue(C(1)), c, log);
+    KeepNames kn = KeepNames(::tpy::as_mut_lvalue(C(1)), ::tpy::as_mut_lvalue(C(2)), c);
+    KeepElem ke = KeepElem(::tpy::as_mut_lvalue(std::vector<C>{C(3)}), c);
     std::cout << "ctor_init" << " " << ::tpy::print_bool(c) << " " << k.f.n << " " << kn.f.n << " " << ke.f.n << " " << ::tpy::__len__(log) << "\n" << ::tpy::check_signals;
 }
 
@@ -313,7 +313,7 @@ void branch_positions(C& a, int32_t k) {
 //     while (a or C(0)).n + k < 4:  # tpyc: ok
 //         k += 1
 //     print("or_pos", a.n, x.n, k)
-void or_positions(const C& a) {
+void or_positions(C& a) {
     C x = C((a.__bool__() ? a : C(2)));
     x.bump();
     int32_t k = 0;
@@ -344,7 +344,7 @@ void or_positions(const C& a) {
 
 
 // async def async_own_sel(a: C, c: bool) -> Own[C]:
-__coro_async_own_sel async_own_sel(const C& a, bool c) {
+__coro_async_own_sel async_own_sel(C& a, bool c) {
     return __coro_async_own_sel(a, c);
 }
 
@@ -529,7 +529,7 @@ std::function<int32_t()> escaping_aliases(std::vector<int32_t>& a, std::vector<s
     std::vector<int32_t>& z = ::tpyapp::main::first_list(xs);
     std::optional<std::vector<int32_t>> __select_slot_1;
     std::vector<int32_t>& w = (::tpy::truthy(a) ? a : __select_slot_1.emplace(std::vector<int32_t>{5}));
-    auto inner = [w, y, z]() -> int32_t {
+    auto inner = [w, y, z]() mutable -> int32_t {
         return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::__len__(y), ::tpy::__len__(z))), ::tpy::__len__(w)));
     };
     return inner;
@@ -544,10 +544,10 @@ std::function<int32_t()> escaping_aliases(std::vector<int32_t>& a, std::vector<s
 //     def inner() -> int32:  # tpyc: warning(/copies local 'x', which aliases storage/)
 //         return len(x)
 //     return inner
-std::function<int32_t()> escaping_closure(const std::vector<int32_t>& a, bool c) {
+std::function<int32_t()> escaping_closure(std::vector<int32_t>& a, bool c) {
     std::optional<std::vector<int32_t>> __select_slot_1;
-    const std::vector<int32_t>& x = ((c) ? (a) : (__select_slot_1.emplace(std::vector<int32_t>{5, 5})));
-    auto inner = [x]() -> int32_t {
+    std::vector<int32_t>& x = ((c) ? (a) : (__select_slot_1.emplace(std::vector<int32_t>{5, 5})));
+    auto inner = [x]() mutable -> int32_t {
         return ::tpy::__len__(x);
     };
     return inner;

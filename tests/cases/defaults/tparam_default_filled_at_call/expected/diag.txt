@@ -1,0 +1,14 @@
+part_bindings.py:48: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:50: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:50: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:52: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:57: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:57: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:58: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:60: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:60: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_bindings.py:60: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+part_frames.py:44: warning: T() default-construction syntax is not supported in CPython; use make_default() from tpy instead
+main.py:37: warning: may copy T into field if not a value type; use copy() to make this explicit
+main.py:18: warning: Own[T] param 'c' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:52: warning: Result borrows from the default argument 'c'; the default argument is a temporary destroyed at end-of-statement

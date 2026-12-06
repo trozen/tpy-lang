@@ -90,7 +90,7 @@ int32_t both(std::string_view s, const ::tpy::BigInt& a, const ::tpy::BigInt& b)
 // def dict_get_value(d: dict[str, int32], k: str) -> int32:  # tpyc: mir(covered)
 //     v = d.get(k, 5)
 //     return d.get("a", 0) + v
-int32_t dict_get_value(const ::tpy::ordered_map<std::string, int32_t>& d, std::string_view k) {
+int32_t dict_get_value(::tpy::ordered_map<std::string, int32_t>& d, std::string_view k) {
     int32_t v = ::tpy::dict_get_default(d, k, 5);
     return (::tpy::add_check<int32_t>(::tpy::dict_get_default(d, std::string_view("a"), 0), v));
 }
@@ -98,7 +98,7 @@ int32_t dict_get_value(const ::tpy::ordered_map<std::string, int32_t>& d, std::s
 // # free function: `len` on a record dispatches the record's own __len__
 // def record_len(r: Rec) -> int32:  # tpyc: mir(uncovered /^stub protocol argument is not a builtin leaf$/)
 //     return len(r)
-int32_t record_len(const Rec& r) {
+int32_t record_len(Rec& r) {
     return ::tpy::__len__(r);
 }
 
@@ -140,7 +140,7 @@ void append_while_iterating() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         if ((p.x > 100)) {
             items.push_back(Point(3, p.y));
         }
@@ -272,8 +272,8 @@ void main() {
     std::cout << "overloads:" << " " << ::tpy::print_bool(::tpyapp::main::overloads(::tpy::BigInt(3), ::tpy::BigInt(5), 1, 2)) << "\n" << ::tpy::check_signals;
     std::cout << "twice:" << " " << std::format("{:.6f}", ::tpyapp::main::twice(100.0)) << "\n" << ::tpy::check_signals;
     std::cout << "both:" << " " << ::tpyapp::main::both("hi", ::tpy::BigInt(12), ::tpy::BigInt(40)) << "\n" << ::tpy::check_signals;
-    std::cout << "dict_get_value:" << " " << ::tpyapp::main::dict_get_value(::tpy::ordered_map<std::string, int32_t>({{"a", 1}}), "z") << "\n" << ::tpy::check_signals;
-    std::cout << "record_len:" << " " << ::tpyapp::main::record_len(Rec(4)) << "\n" << ::tpy::check_signals;
+    std::cout << "dict_get_value:" << " " << ::tpyapp::main::dict_get_value(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 1}})), "z") << "\n" << ::tpy::check_signals;
+    std::cout << "record_len:" << " " << ::tpyapp::main::record_len(::tpy::as_mut_lvalue(Rec(4))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::builtin_ctors(5, ::tpy::bytes_literal("ab", 2), "x");
     ::tpyapp::main::append_while_iterating();
     Box r = Box(::tpy::BigInt(1), ::tpy::bytes_literal("xy", 2));

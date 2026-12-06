@@ -38,14 +38,14 @@ void comp_method() {
 // def literal_param(p: R) -> None:
 //     ps = [p]  # tpyc: warning(/copies R into owned storage/)
 //     print("literal_param", ps[0].n)
-void literal_param(const R& p) {
+void literal_param(R& p) {
     std::array<R, 1> ps = {p};
     std::cout << "literal_param" << " " << ::tpy::__getitem__(ps, 0).n << "\n" << ::tpy::check_signals;
 }
 
 
 // def gen_params(a: R, b: R) -> Iterator[int32]:
-__gen_gen_params gen_params(const R& a, const R& b) {
+__gen_gen_params gen_params(R& a, R& b) {
     return __gen_gen_params(a, b);
 }
 
@@ -79,7 +79,7 @@ void empty_seeded(::tpy::ordered_map<std::string, R>& src) {
 void main() {
     ::tpyapp::main::comp_method();
     ::tpyapp::main::empty_seeded(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, R>({{"a", R(2)}})));
-    ::tpyapp::main::literal_param(R(3));
+    ::tpyapp::main::literal_param(::tpy::as_mut_lvalue(R(3)));
     {
         R __tmp_1 = R(4);
         R __tmp_2 = R(5);

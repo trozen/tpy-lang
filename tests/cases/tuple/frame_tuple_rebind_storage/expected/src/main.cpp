@@ -1124,7 +1124,7 @@ std::tuple<Box*, int32_t> pick_box(Box& b) {
 
 
 // async def box_value(b: Box) -> int32:
-__coro_box_value box_value(const Box& b) {
+__coro_box_value box_value(Box& b) {
     return __coro_box_value(b);
 }
 
@@ -1424,7 +1424,7 @@ __coro_co_setter_retain co_setter_retain(bool c) {
 void main() {
     Box v = Box(50);
     Box w = Box(60);
-    H h = H(Box(70), Box(80));
+    H h = H(::tpy::as_mut_lvalue(Box(70)), ::tpy::as_mut_lvalue(Box(80)));
     {
         auto __src_0 = ::tpyapp::main::gen_alias_after_rebinds(v);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

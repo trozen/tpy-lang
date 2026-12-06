@@ -24,7 +24,7 @@ __gen_bumped_bytes bumped_bytes(::tpy::BytesView d);
 // def stepped(n: int32) -> Iterator[int32]:  # tpyc: mir(uncovered /range step across a suspension/)
 __gen_stepped stepped(int32_t n);
 // def sums(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
-__gen_sums sums(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+__gen_sums sums(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def owned() -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
 __gen_owned owned();
 // def limits() -> Iterator[int32]:  # tpyc: mir(uncovered /container source needs a place/)
@@ -108,7 +108,7 @@ struct __gen_stepped : public ::tpy::next_iter_mixin<__gen_stepped, int32_t> {
 // def sums(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
 struct __gen_sums : public ::tpy::next_iter_mixin<__gen_sums, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, int32_t>>& pairs;
+    std::vector<std::tuple<int32_t, int32_t>>& pairs;
     std::tuple<int32_t, int32_t> __for_tup_0;
     int32_t a;
     int32_t b;
@@ -123,7 +123,7 @@ struct __gen_sums : public ::tpy::next_iter_mixin<__gen_sums, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_sums(const std::vector<std::tuple<int32_t, int32_t>>& pairs)
+    __gen_sums(std::vector<std::tuple<int32_t, int32_t>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 

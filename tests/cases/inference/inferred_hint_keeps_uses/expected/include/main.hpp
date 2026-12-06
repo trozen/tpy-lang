@@ -29,13 +29,13 @@ template<typename T>
 std::vector<::tpy::storage_t<T>> empty_list(int32_t n);
 // @dispatch
 // def tot3(d: dict[str, float]) -> float:
-double tot3__dict_str_float(const ::tpy::ordered_map<std::string, double>& d);
+double tot3__dict_str_float(::tpy::ordered_map<std::string, double>& d);
 // @dispatch
 // def tot3(s: str) -> str:
 std::string tot3__str(std::string_view s);
 // @dispatch
 // def tots(s: set[float]) -> float:
-double tots__set_float(const ::tpy::ordered_set<double>& s);
+double tots__set_float(::tpy::ordered_set<double>& s);
 // @dispatch
 // def tots(s: str) -> str:
 std::string tots__str(std::string_view s);
@@ -50,13 +50,13 @@ template<typename T>
 ::tpy::val_or_ref_t<T> call0(const std::function<::tpy::val_or_ref_t<T>()>& f);
 // @dispatch
 // def usebag(b: Bag[float]) -> float:
-double usebag__Bag_float(const Bag<double>& b);
+double usebag__Bag_float(Bag<double>& b);
 // @dispatch
 // def usebag(s: str) -> str:
 std::string usebag__str(std::string_view s);
 // @dispatch
 // def ub(b: Bag2[float]) -> float:
-double ub__Bag2_float(const Bag2<double>& b);
+double ub__Bag2_float(Bag2<double>& b);
 // @dispatch
 // def ub(s: str) -> str:
 std::string ub__str(std::string_view s);
@@ -65,7 +65,7 @@ template<typename T>
 std::vector<::tpy::storage_t<T>> peek(Rec& r, std::vector<::tpy::storage_t<T>>&& xs);
 // @dispatch
 // def f32d(d: dict[str, float32]) -> float32:
-float f32d__dict_str_float32(const ::tpy::ordered_map<std::string, float>& d);
+float f32d__dict_str_float32(::tpy::ordered_map<std::string, float>& d);
 // @dispatch
 // def f32d(s: str) -> str:
 std::string f32d__str(std::string_view s);
@@ -85,7 +85,7 @@ double twice__float(double v);
 std::string twice__str(std::string_view v);
 // @dispatch
 // def tot2(xs: list[float]) -> float:
-double tot2__list_float(const std::vector<double>& xs);
+double tot2__list_float(std::vector<double>& xs);
 // @dispatch
 // def tot2(s: str) -> str:
 std::string tot2__str(std::string_view s);
@@ -107,7 +107,7 @@ template<typename T>
 // def ret_float(a: int32, c: bool) -> float:
 double ret_float(int32_t a, bool c);
 // def declared_slots(ints: list[int32], a: int32) -> None:
-void declared_slots(const std::vector<int32_t>& ints, int32_t a);
+void declared_slots(std::vector<int32_t>& ints, int32_t a);
 // def nonlocal_slot(a: int32) -> None:
 void nonlocal_slot(int32_t a);
 // def nested_declared(xs: list[float], a: int32) -> None:
@@ -121,7 +121,7 @@ void generic_t(std::vector<double>& xs);
 // def nested_empty(xss: list[list[float]]) -> None:
 void nested_empty(std::vector<std::vector<double>>& xss);
 // def float_values(xs: list[float], fs: list[float]) -> None:
-void float_values(std::vector<double>& xs, const std::vector<double>& fs);
+void float_values(std::vector<double>& xs, std::vector<double>& fs);
 // def int_hint_round(v: float) -> None:
 void int_hint_round(double v);
 // def generic_method(xs: list[float]) -> None:
@@ -129,9 +129,9 @@ void generic_method(std::vector<double>& xs);
 // def global_slot(a: int32) -> None:
 void global_slot(int32_t a);
 // def gen_body(fs: list[float]) -> Iterator[float]:
-__gen_gen_body gen_body(const std::vector<double>& fs);
+__gen_gen_body gen_body(std::vector<double>& fs);
 // async def async_body(fs: list[float]) -> float:
-__coro_async_body async_body(const std::vector<double>& fs);
+__coro_async_body async_body(std::vector<double>& fs);
 // def structural(a: int32, c: bool, h: Callable[[], Own[list[float]]]) -> None:
 void structural(int32_t a, bool c, const std::function<std::vector<double>()>& h);
 // def int_width(c: bool, v: float, n: int32) -> None:
@@ -141,7 +141,7 @@ void overload_args_pick(int32_t n);
 // def overload_fills() -> None:
 void overload_fills();
 // def pack(*xs: int) -> Own[list[int]]:
-std::vector<::tpy::BigInt> pack(::tpy::varargs<const ::tpy::BigInt> xs);
+std::vector<::tpy::BigInt> pack(::tpy::varargs<::tpy::BigInt> xs);
 // def main() -> None:
 void main();
 
@@ -152,7 +152,7 @@ struct Maker {
 
     // def make_list[T](self, n: int32) -> Own[list[T]]:
     template<typename T>
-    std::vector<::tpy::storage_t<T>> make_list(int32_t n) const;
+    std::vector<::tpy::storage_t<T>> make_list(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -214,7 +214,7 @@ struct Holder {
     Holder() = default;
 
     // def rebind(self, xs: list[float], fs: list[float]) -> None:
-    void rebind(std::vector<double>& xs, const std::vector<double>& fs) const;
+    void rebind(std::vector<double>& xs, std::vector<double>& fs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -232,7 +232,7 @@ struct PackUser {
     PackUser();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PackUser";
 };
 
@@ -245,7 +245,7 @@ inline std::ostream& operator<<(std::ostream& os, const PackUser& obj) {
 struct __coro_async_body {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<double>& fs;
+    std::vector<double>& fs;
     ::tpy::ordered_map<std::string, float>* e = nullptr;
     std::optional<::tpy::ordered_map<std::string, float>> __ptr_slot_f0;
     std::optional<::tpy::ordered_map<std::string, float>> __ptr_slot_f1;
@@ -255,7 +255,7 @@ struct __coro_async_body {
         S_DONE = 1,
     };
 
-    __coro_async_body(const std::vector<double>& fs)
+    __coro_async_body(std::vector<double>& fs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           fs(fs) {}
@@ -271,7 +271,7 @@ struct __coro_async_body {
 // def gen_body(fs: list[float]) -> Iterator[float]:
 struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, double> {
     ::tpy::frame_state __state;
-    const std::vector<double>& fs;
+    std::vector<double>& fs;
     ::tpy::ordered_map<std::string, float>* e = nullptr;
     std::optional<::tpy::ordered_map<std::string, float>> __ptr_slot_f0;
     std::optional<::tpy::ordered_map<std::string, float>> __ptr_slot_f1;
@@ -282,7 +282,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, double> {
         S_DONE = 2,
     };
 
-    __gen_gen_body(const std::vector<double>& fs)
+    __gen_gen_body(std::vector<double>& fs)
         : __state(S_INITIAL),
           fs(fs) {}
 
@@ -304,7 +304,7 @@ inline Rec::Rec(int32_t v) : v(v) {}
 //     # Method body: the float comprehension rebind.
 //     ys = [f + 1.0 for f in fs]  # tpyc: ok
 //     print("method", ys)
-inline void Holder::rebind(std::vector<double>& xs, const std::vector<double>& fs) const {
+inline void Holder::rebind(std::vector<double>& xs, std::vector<double>& fs) {
     std::vector<double>* ys = &(xs);
     std::optional<std::vector<double>> __slot_1;
     ys = &*(__slot_1 = ({
@@ -331,10 +331,10 @@ inline PackUser::PackUser() : xs(std::vector<::tpy::BigInt>{1, 2}) {}
 //     # A varargs call as the argument of an overloaded builtin (len).
 //     kn = len(pack(1, 2, 3))  # tpyc: ok
 //     print("pack_arg", kn)
-inline void PackUser::run() const {
+inline void PackUser::run() {
     int32_t kn = ::tpy::__len__(this->xs);
-    std::array<const ::tpy::BigInt, 3> __tmp_1{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)};
-    kn = ::tpy::__len__(::tpyapp::main::pack(::tpy::varargs<const ::tpy::BigInt>(__tmp_1)));
+    std::array<::tpy::BigInt, 3> __tmp_1{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)};
+    kn = ::tpy::__len__(::tpyapp::main::pack(::tpy::varargs<::tpy::BigInt>(__tmp_1)));
     std::cout << "pack_arg" << " " << kn << "\n" << ::tpy::check_signals;
 }
 
@@ -342,7 +342,7 @@ inline void PackUser::run() const {
 //     out: list[T] = []
 //     return out
 template<typename T>
-inline std::vector<::tpy::storage_t<T>> Maker::make_list(int32_t n) const {
+inline std::vector<::tpy::storage_t<T>> Maker::make_list(int32_t n) {
     std::vector<::tpy::storage_t<T>> out = std::vector<::tpy::storage_t<T>>{};
     return out;
 }

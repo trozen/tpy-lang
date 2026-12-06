@@ -49,7 +49,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_RESUME_1:  // after: yield 0
     case S_JOIN_0: {
         xs.emplace(std::vector<int32_t>{1, 2, 3});
-        ::tpy::list_set_slice((*xs), ::tpy::BasicSlice{(::tpy::sub_check<int32_t>(::tpyapp::main::skip([&k = k]() -> int32_t { std::array<const int32_t, 2> __tmp_2{k, ::tpyapp::main::side("gen slice")}; return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_2)); }), 13)), std::nullopt}, std::vector<int32_t>{9});
+        ::tpy::list_set_slice((*xs), ::tpy::BasicSlice{(::tpy::sub_check<int32_t>(::tpyapp::main::skip([&k = k]() -> int32_t { std::array<int32_t, 2> __tmp_2{k, ::tpyapp::main::side("gen slice")}; return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_2)); }), 13)), std::nullopt}, std::vector<int32_t>{9});
         __state = S_RESUME_2;
         return ::tpy::__len__((*xs));
     }

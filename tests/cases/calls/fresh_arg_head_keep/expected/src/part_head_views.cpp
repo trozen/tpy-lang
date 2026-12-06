@@ -45,13 +45,13 @@ std::vector<int32_t>& pick(std::vector<int32_t>& xs) {
 
 // def total(xs: list[int32]) -> int32:
 //     return sum(xs)
-int32_t total(const std::vector<int32_t>& xs) {
+int32_t total(std::vector<int32_t>& xs) {
     return ::tpy::builtin_sum<int32_t>(xs);
 }
 
 // def first(xs: list[int32]) -> int32:
 //     return xs[0]
-int32_t first(const std::vector<int32_t>& xs) {
+int32_t first(std::vector<int32_t>& xs) {
     return ::tpy::__getitem__(xs, 0);
 }
 
@@ -200,7 +200,7 @@ int32_t side(int32_t n) {
 
 // def pair(a: int32, xs: list[int32]) -> int32:
 //     return a + sum(xs)
-int32_t pair(int32_t a, const std::vector<int32_t>& xs) {
+int32_t pair(int32_t a, std::vector<int32_t>& xs) {
     return (::tpy::add_check<int32_t>(a, ::tpy::builtin_sum<int32_t>(xs)));
 }
 
@@ -211,7 +211,7 @@ int32_t pair(int32_t a, const std::vector<int32_t>& xs) {
 //     # observe it)
 //     print("comp order", pair(side(5), [x for x in walk(Src(6))]))  # tpyc: ok
 void order() {
-    std::cout << "comp order" << " " << ::tpyapp::part_head_views::pair(::tpyapp::part_head_views::side(5), ({
+    std::cout << "comp order" << " " << ::tpyapp::part_head_views::pair(::tpyapp::part_head_views::side(5), ::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         {
             Src __tmp_1 = Src(6);
@@ -225,7 +225,7 @@ void order() {
             }
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
 }
 
 // async def agen() -> int32:

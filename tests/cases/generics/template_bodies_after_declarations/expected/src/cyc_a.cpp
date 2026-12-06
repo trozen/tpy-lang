@@ -130,25 +130,25 @@ std::string use_passing() {
 
 // @overload
 // def f(self, x: int32) -> int32: ...
-int32_t Plain::f__int32(int32_t x) const {
+int32_t Plain::f__int32(int32_t x) {
     if (false) {
     }
     return ::tpyapp::cyc_b::twice(x);
 }
 
-int32_t Plain::f(int32_t x) const {
+int32_t Plain::f(int32_t x) {
     return this->f__int32(x);
 }
 
 // @overload
 // def f(self, x: str) -> int32: ...
-int32_t Plain::f__str(std::string_view x) const {
+int32_t Plain::f__str(std::string_view x) {
     if (true) {
         return ::tpyapp::cyc_b::twice(::tpy::__len__(x));
     }
 }
 
-int32_t Plain::f(std::string_view x) const {
+int32_t Plain::f(std::string_view x) {
     return this->f__str(x);
 }
 
@@ -162,25 +162,25 @@ Merger::Merger(int32_t base) : base(base) {}
 
 // @overload
 // def merge(self, x: cyc_b.Val) -> int32: ...  # tpyc: ok
-int32_t Merger::merge__Val(::tpyapp::cyc_b::Val x) const {
+int32_t Merger::merge__Val(::tpyapp::cyc_b::Val x) {
     if (true) {
         return (::tpy::add_check<int32_t>(this->base, x.payload));
     }
 }
 
-int32_t Merger::merge(::tpyapp::cyc_b::Val x) const {
+int32_t Merger::merge(::tpyapp::cyc_b::Val x) {
     return this->merge__Val(std::move(x));
 }
 
 // @overload
 // def merge(self, x: int32) -> int32: ...
-int32_t Merger::merge__int32(int32_t x) const {
+int32_t Merger::merge__int32(int32_t x) {
     if (false) {
     }
     return (::tpy::add_check<int32_t>(this->base, x));
 }
 
-int32_t Merger::merge(int32_t x) const {
+int32_t Merger::merge(int32_t x) {
     return this->merge__int32(x);
 }
 
@@ -201,7 +201,7 @@ auto Bag::__iter__() {
 //     for v in b:
 //         t += v
 //     return t
-int32_t BagUser::total(Bag& b) const {
+int32_t BagUser::total(Bag& b) {
     int32_t t = 0;
     auto& __src_0 = b;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -220,31 +220,31 @@ Item::Item(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-int32_t Item::get() const {
+int32_t Item::get() {
     return this->n;
 }
 
 // @overload
 // def make(self, x: cyc_b.Val) -> Own[Item]: ...  # tpyc: ok
-Item Maker::make__Val(::tpyapp::cyc_b::Val x) const {
+Item Maker::make__Val(::tpyapp::cyc_b::Val x) {
     if (true) {
         return Item(x.payload);
     }
 }
 
-Item Maker::make(::tpyapp::cyc_b::Val x) const {
+Item Maker::make(::tpyapp::cyc_b::Val x) {
     return this->make__Val(std::move(x));
 }
 
 // @overload
 // def make(self, x: int32) -> Own[Item]: ...
-Item Maker::make__int32(int32_t x) const {
+Item Maker::make__int32(int32_t x) {
     if (false) {
     }
     return Item(x);
 }
 
-Item Maker::make(int32_t x) const {
+Item Maker::make(int32_t x) {
     return this->make__int32(x);
 }
 namespace {
@@ -253,7 +253,7 @@ namespace {
 template <typename F_x>
 struct __genexpr___iter___1_frame : public ::tpy::next_iter_mixin<__genexpr___iter___1_frame<F_x>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_x x;
     int32_t v;
     using __for_src_0_t = decltype((__src));
@@ -267,7 +267,7 @@ struct __genexpr___iter___1_frame : public ::tpy::next_iter_mixin<__genexpr___it
         S_DONE = 3,
     };
 
-    __genexpr___iter___1_frame(const std::vector<int32_t>& __src, F_x&& x_)
+    __genexpr___iter___1_frame(std::vector<int32_t>& __src, F_x&& x_)
         : __state(S_INITIAL),
           __src(__src),
           x(std::forward<F_x>(x_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -292,7 +292,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr___iter___1_frame<F_x>::__
 
 // return sum(x.payload + v for v in self.items)
 template <typename F_x>
-__genexpr___iter___1_frame<F_x> __genexpr___iter___1(const std::vector<int32_t>& __src, F_x&& x) {
+__genexpr___iter___1_frame<F_x> __genexpr___iter___1(std::vector<int32_t>& __src, F_x&& x) {
     return __genexpr___iter___1_frame<F_x>(__src, std::forward<F_x>(x));
 }
 
@@ -305,13 +305,13 @@ Split::Split() : items(std::vector<int32_t>{2, 3}) {}
 
 // @overload
 // def __iter__(self, x: cyc_b.Val) -> int32: ...  # tpyc: ok
-int32_t Split::__iter____Val(::tpyapp::cyc_b::Val x) const {
+int32_t Split::__iter____Val(::tpyapp::cyc_b::Val x) {
     if (true) {
         return ::tpy::builtin_sum<int32_t>(::tpyapp::cyc_a::__genexpr___iter___1(this->items, x));
     }
 }
 
-int32_t Split::__iter__(::tpyapp::cyc_b::Val x) const {
+int32_t Split::__iter__(::tpyapp::cyc_b::Val x) {
     return this->__iter____Val(std::move(x));
 }
 
@@ -327,7 +327,7 @@ int32_t Adder::__getitem__(::tpyapp::cyc_b::Val x) const {
 
 // def __call__(self, x: cyc_b.Val) -> int32:  # tpyc: ok
 //     return self.k * 1000 + x.payload
-int32_t Adder::__call__(::tpyapp::cyc_b::Val x) const {
+int32_t Adder::__call__(::tpyapp::cyc_b::Val x) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(this->k, 1000)), x.payload));
 }
 
@@ -373,7 +373,7 @@ auto Adder::operator*() const -> decltype(__deref__()) {
     return __deref__();
 }
 
-int32_t Adder::operator()(::tpyapp::cyc_b::Val x) const {
+int32_t Adder::operator()(::tpyapp::cyc_b::Val x) {
     return __call__(std::move(x));
 }
 
@@ -446,11 +446,11 @@ Disp::Disp(int32_t k) : k(k) {}
 // @dispatch
 // def g(self, x: cyc_b.Val) -> int32:  # tpyc: ok
 //     return x.payload + self.k
-int32_t Disp::g__Val(::tpyapp::cyc_b::Val x) const {
+int32_t Disp::g__Val(::tpyapp::cyc_b::Val x) {
     return (::tpy::add_check<int32_t>(x.payload, this->k));
 }
 
-int32_t Disp::g(::tpyapp::cyc_b::Val x) const {
+int32_t Disp::g(::tpyapp::cyc_b::Val x) {
     return this->g__Val(std::move(x));
 }
 
@@ -461,11 +461,11 @@ Opt::Opt(int32_t k) : k(k) {}
 // @dispatch
 // def __call__(self, x: int32) -> int32:
 //     return x * self.k
-int32_t Opt::__call____int32(int32_t x) const {
+int32_t Opt::__call____int32(int32_t x) {
     return (::tpy::mul_check<int32_t>(x, this->k));
 }
 
-int32_t Opt::__call__(int32_t x) const {
+int32_t Opt::__call__(int32_t x) {
     return this->__call____int32(x);
 }
 
@@ -474,25 +474,25 @@ int32_t Opt::__call__(int32_t x) const {
 //     if x is None:
 //         return 0
 //     return x.payload
-int32_t Opt::__call____Val_None(std::optional<::tpyapp::cyc_b::Val> x) const {
+int32_t Opt::__call____Val_None(std::optional<::tpyapp::cyc_b::Val> x) {
     if ((!x.has_value())) {
         return 0;
     }
     return (*x).payload;
 }
 
-int32_t Opt::__call__(std::optional<::tpyapp::cyc_b::Val> x) const {
+int32_t Opt::__call__(std::optional<::tpyapp::cyc_b::Val> x) {
     return this->__call____Val_None(std::move(x));
 }
 
 // @dispatch
 // def f(self, x: int32) -> int32:
 //     return x * 10 + self.k
-int32_t Opt::f__int32(int32_t x) const {
+int32_t Opt::f__int32(int32_t x) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), this->k));
 }
 
-int32_t Opt::f(int32_t x) const {
+int32_t Opt::f(int32_t x) {
     return this->f__int32(x);
 }
 
@@ -501,22 +501,22 @@ int32_t Opt::f(int32_t x) const {
 //     if x is None:
 //         return -1
 //     return x.payload
-int32_t Opt::f__Val_None(std::optional<::tpyapp::cyc_b::Val> x) const {
+int32_t Opt::f__Val_None(std::optional<::tpyapp::cyc_b::Val> x) {
     if ((!x.has_value())) {
         return -1;
     }
     return (*x).payload;
 }
 
-int32_t Opt::f(std::optional<::tpyapp::cyc_b::Val> x) const {
+int32_t Opt::f(std::optional<::tpyapp::cyc_b::Val> x) {
     return this->f__Val_None(std::move(x));
 }
 
-int32_t Opt::operator()(int32_t x) const {
+int32_t Opt::operator()(int32_t x) {
     return __call__(x);
 }
 
-int32_t Opt::operator()(std::optional<::tpyapp::cyc_b::Val> x) const {
+int32_t Opt::operator()(std::optional<::tpyapp::cyc_b::Val> x) {
     return __call__(std::move(x));
 }
 // import cyc_b

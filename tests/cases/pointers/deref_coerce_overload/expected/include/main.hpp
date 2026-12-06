@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def describe(x: int32) -> None:
 void describe(int32_t x);
 // def describe(p: Point) -> None:
-void describe(const Point& p);
+void describe(Point& p);
 // def test() -> None:
 void test();
 

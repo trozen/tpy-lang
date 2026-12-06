@@ -100,7 +100,7 @@ std::string_view view(std::string_view x = ::tpyapp::defs::S, int32_t n = 0);
 // def gen(s: StrView = S, tail: int32 = 0) -> Iterator[StrView]:
 __gen_gen gen(std::string_view s = ::tpyapp::defs::S, int32_t tail = 0);
 // def read(c: C) -> StrView:
-std::string_view read(const C& c);
+std::string_view read(C& c);
 
 // class C:
 struct C {
@@ -117,7 +117,7 @@ struct C {
     explicit C(int32_t a = ::tpyapp::defs::C::K, int32_t b = 0);
 
     // def m(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t m(int32_t x = ::tpyapp::defs::C::K, int32_t y = 0) const;
+    int32_t m(int32_t x = ::tpyapp::defs::C::K, int32_t y = 0);
 
     // @classmethod
     // def cm(cls, x: int32 = X, y: int32 = 0) -> int32:
@@ -146,7 +146,7 @@ struct Late {
     Late();
 
     // def m(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t m(int32_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int32_t m(int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.Late";
 };
 
@@ -190,10 +190,10 @@ struct LateDotted {
     LateDotted();
 
     // def m(self, x: int32 = Holder.K, y: int32 = 0) -> int32:
-    int32_t m(int32_t x = ::tpyapp::defs::Holder::K, int32_t y = 0) const;
+    int32_t m(int32_t x = ::tpyapp::defs::Holder::K, int32_t y = 0);
 
     // def e(self, k: E = E.B, y: int32 = 0) -> int32:
-    int32_t e(::tpyapp::defs::E k = ::tpyapp::defs::E::B, int32_t y = 0) const;
+    int32_t e(::tpyapp::defs::E k = ::tpyapp::defs::E::B, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.LateDotted";
 };
 
@@ -251,7 +251,7 @@ struct LateCtor {
     LateCtor();
 
     // def m(self, x: int64 = int64(K), y: int32 = 0) -> int64:
-    int64_t m(int64_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int64_t m(int64_t x = ::tpyapp::defs::K, int32_t y = 0);
 
     // @staticmethod
     // def int64(v: int32) -> int64:
@@ -323,7 +323,7 @@ struct W {
     W();
 
     // def m(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t m(int32_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int32_t m(int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.W";
 };
 
@@ -341,7 +341,7 @@ struct LateField {
     LateField();
 
     // def m(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t m(int32_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int32_t m(int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.LateField";
 };
 
@@ -400,7 +400,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "defs.Box";
 };
 
@@ -441,7 +441,7 @@ struct G {
     G();
 
     // def g(self, v: T, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t g(::tpy::param_val_or_cref_t<T> v, int32_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int32_t g(::tpy::param_val_or_ref_t<T> v, int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.G";
 };
 
@@ -458,7 +458,7 @@ struct Stepper {
     Stepper();
 
     // def step(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t step(int32_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int32_t step(int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.Stepper";
 };
 
@@ -473,7 +473,7 @@ struct Derived : C {
     using C::C;
 
     // def m2(self, x: int32 = K, y: int32 = 0) -> int32:
-    int32_t m2(int32_t x = ::tpyapp::defs::K, int32_t y = 0) const;
+    int32_t m2(int32_t x = ::tpyapp::defs::K, int32_t y = 0);
     static constexpr std::string_view __tpy_class_name__ = "defs.Derived";
 };
 
@@ -536,7 +536,7 @@ inline C::C(int32_t a, int32_t b) : n((::tpy::add_check<int32_t>((::tpy::mul_che
 
 // def m(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t C::m(int32_t x, int32_t y) const {
+inline int32_t C::m(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
@@ -562,7 +562,7 @@ inline Late::Late() {
 // # The module's K (7): the class body binds its own K only after the def.
 // def m(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t Late::m(int32_t x, int32_t y) const {
+inline int32_t Late::m(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
@@ -575,14 +575,14 @@ inline LateDotted::LateDotted() {
 // # after the def.
 // def m(self, x: int32 = Holder.K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t LateDotted::m(int32_t x, int32_t y) const {
+inline int32_t LateDotted::m(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
 // # The module's enum E (B = 2), for the same reason.
 // def e(self, k: E = E.B, y: int32 = 0) -> int32:
 //     return k.value * 10 + y
-inline int32_t LateDotted::e(::tpyapp::defs::E k, int32_t y) const {
+inline int32_t LateDotted::e(::tpyapp::defs::E k, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(static_cast<int32_t>(k), 10)), y));
 }
 
@@ -605,7 +605,7 @@ inline LateCtor::LateCtor() {
 // # def.
 // def m(self, x: int64 = int64(K), y: int32 = 0) -> int64:
 //     return x * 10 + y
-inline int64_t LateCtor::m(int64_t x, int32_t y) const {
+inline int64_t LateCtor::m(int64_t x, int32_t y) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(x, 10)), static_cast<int64_t>(y)));
 }
 
@@ -647,7 +647,7 @@ inline W::W() : K(1000) {}
 // # the class body, and the C++ default argument must not read the field.
 // def m(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t W::m(int32_t x, int32_t y) const {
+inline int32_t W::m(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
@@ -660,7 +660,7 @@ inline LateField::LateField() {
 // # def.
 // def m(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t LateField::m(int32_t x, int32_t y) const {
+inline int32_t LateField::m(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
@@ -693,7 +693,7 @@ inline Stepper::Stepper() {
 
 // def step(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t Stepper::step(int32_t x, int32_t y) const {
+inline int32_t Stepper::step(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
@@ -701,14 +701,14 @@ inline int32_t Stepper::step(int32_t x, int32_t y) const {
 // # so C's K (17) is not this default's.
 // def m2(self, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
-inline int32_t Derived::m2(int32_t x, int32_t y) const {
+inline int32_t Derived::m2(int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 
 // def __init__(self, v: T) -> None:
 //     pass
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) {
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) {
 }
 
 // def __init__(self) -> None:
@@ -720,7 +720,7 @@ inline G<T>::G() {
 // def g(self, v: T, x: int32 = K, y: int32 = 0) -> int32:
 //     return x * 10 + y
 template<typename T>
-inline int32_t G<T>::g(::tpy::param_val_or_cref_t<T> v, int32_t x, int32_t y) const {
+inline int32_t G<T>::g(::tpy::param_val_or_ref_t<T> v, int32_t x, int32_t y) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), y));
 }
 

@@ -14,9 +14,9 @@ struct C;
 inline constexpr std::string_view __name__ = "part_unions";
 
 // def narrowed(x: A | B | None) -> str:
-std::string narrowed(::tpy::Union<std::monostate, const A*, const B*> x);
+std::string narrowed(::tpy::Union<std::monostate, A*, B*> x);
 // def boxed_param(u: A | B) -> bool:
-bool boxed_param(::tpy::Union<const A*, const B*> u);
+bool boxed_param(::tpy::Union<A*, B*> u);
 // def boxed_local(f: bool) -> bool:
 bool boxed_local(bool f);
 // def boxed_own(u: Own[A | C]) -> Own[A | C]:
@@ -24,11 +24,11 @@ bool boxed_local(bool f);
 // def mk_own(f: bool) -> Own[A | C]:
 ::tpy::Union<A, C> mk_own(bool f);
 // def narrowed_sub(x: A | Ptr[C] | int32) -> bool:
-bool narrowed_sub(::tpy::Union<const A*, const C**, const int32_t*> x);
+bool narrowed_sub(::tpy::Union<A*, C**, int32_t*> x);
 // def scalar_member() -> int32:
 int32_t scalar_member();
 // def boxed_tuple(xs: list[A | tuple[int32, int32]]) -> Own[list[int32]]:
-std::vector<int32_t> boxed_tuple(const std::vector<::tpy::Union<A, std::tuple<int32_t, int32_t>>>& xs);
+std::vector<int32_t> boxed_tuple(std::vector<::tpy::Union<A, std::tuple<int32_t, int32_t>>>& xs);
 // def main() -> None:
 void main();
 

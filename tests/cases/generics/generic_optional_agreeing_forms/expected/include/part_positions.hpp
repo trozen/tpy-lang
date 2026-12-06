@@ -20,7 +20,7 @@ template<typename T>
 bool outer(::tpy::param_val_or_ref_t<T> x);
 // def show_opt[T](o: T | None) -> bool:
 template<typename T>
-bool show_opt(::tpy::opt_val_or_cptr_t<T> o);
+bool show_opt(::tpy::opt_val_or_ptr_t<T> o);
 // def gen_walrus[T](x: T, o: T | None = None) -> Iterator[bool]:
 template <typename T>
 __gen_gen_walrus<T> gen_walrus(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o = {});
@@ -155,7 +155,7 @@ bool outer(::tpy::param_val_or_ref_t<T> x) {
 // def show_opt[T](o: T | None) -> bool:
 //     return o is not None
 template<typename T>
-bool show_opt(::tpy::opt_val_or_cptr_t<T> o) {
+bool show_opt(::tpy::opt_val_or_ptr_t<T> o) {
     return (::tpy::opt_has_value(o));
 }
 

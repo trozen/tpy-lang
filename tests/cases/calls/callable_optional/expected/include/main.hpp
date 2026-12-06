@@ -38,7 +38,7 @@ struct Emitter {
     void set_handler(const std::function<void(std::string_view)>& cb);
 
     // def emit(self, msg: str) -> None:
-    void emit(std::string_view msg) const;
+    void emit(std::string_view msg);
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -91,7 +91,7 @@ inline void Emitter::set_handler(const std::function<void(std::string_view)>& cb
 // def emit(self, msg: str) -> None:
 //     if self.on_event is not None:
 //         self.on_event(msg)
-inline void Emitter::emit(std::string_view msg) const {
+inline void Emitter::emit(std::string_view msg) {
     if ((this->on_event.has_value())) {
         (*(*this).on_event)(msg);
     }

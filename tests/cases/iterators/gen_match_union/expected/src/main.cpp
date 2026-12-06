@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     for s in b2.describe():
 //         print(s)
 void main() {
-    Box b = Box(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("rex")))});
+    Box b = Box(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("rex")))});
     {
         auto __src_0 = b.describe();
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -26,7 +26,7 @@ void main() {
         }
     }
     std::cout << "--" << "\n" << ::tpy::check_signals;
-    Box b2 = Box(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(9))))});
+    Box b2 = Box(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(9))))});
     {
         auto __src_2 = b2.describe();
         auto&& __itr_2 = ::tpy::__iter__(__src_2);

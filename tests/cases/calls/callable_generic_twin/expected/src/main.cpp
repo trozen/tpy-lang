@@ -58,7 +58,7 @@ void main() {
     ::tpyapp::fixtures::P r2 = ::tpyapp::main::app<::tpyapp::fixtures::P, ::tpy::own_arg<::tpyapp::fixtures::P>>(::tpyapp::fixtures::mk, q);
     r2.n = ::tpy::add_check<int32_t>(r2.n, 10);
     std::cout << "app-own" << " " << q.n << " " << r2.n << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::P r3 = ::tpyapp::main::app<::tpyapp::fixtures::P, ::tpy::own_arg<::tpyapp::fixtures::P>>([](const ::tpyapp::fixtures::P& x) -> ::tpyapp::fixtures::P { return ::tpyapp::fixtures::P((::tpy::mul_check<int32_t>(x.n, 3))); }, q);
+    ::tpyapp::fixtures::P r3 = ::tpyapp::main::app<::tpyapp::fixtures::P, ::tpy::own_arg<::tpyapp::fixtures::P>>([](::tpyapp::fixtures::P& x) -> ::tpyapp::fixtures::P { return ::tpyapp::fixtures::P((::tpy::mul_check<int32_t>(x.n, 3))); }, q);
     r3.n = ::tpy::add_check<int32_t>(r3.n, 1);
     std::cout << "app-lambda" << " " << q.n << " " << r3.n << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::P b = ::tpyapp::fixtures::P(5);

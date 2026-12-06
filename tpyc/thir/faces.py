@@ -130,8 +130,10 @@ THIR_FACES: frozenset[str] = frozenset({
     "coerce.into_dyn_handle",       # a bound coroutine handle erased into
                                     # `make_adapter<Base>(std::move(*(c)))`
     "arg.inline_lend",              # a fresh arg bound inline for a `T&` / pointer
+    "operator.operand_lent",        # a fresh operand lent at a mutable `self` / param
+    "argtemp.ru_wrapper_lent",      # a fresh wrapper lent at a mutable wrapper param
     "arg.dyn_adapter_inline",       # a @dynamic slot's adapter built inline
-    "arg.protocol_inline",          # a fresh arg at a const structural slot
+    "arg.protocol_inline",          # a fresh arg bound inline at a structural slot
     "arg.head_kept",                # a compound head's fresh arg, kept for it
     "arg.head_kept_frame",          # ... on the frame, across a suspension
     "arg.head_root_enclosed",       # ... in the enclosing scope, for a name read after

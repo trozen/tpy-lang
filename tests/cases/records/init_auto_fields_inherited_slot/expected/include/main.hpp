@@ -25,7 +25,7 @@ struct Base {
     explicit Base(int32_t x);
 
     // def get_x(self) -> int32:
-    int32_t get_x() const;
+    int32_t get_x();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -55,7 +55,7 @@ inline Base::Base(int32_t x) : x(x) {}
 
 // def get_x(self) -> int32:
 //     return self.x
-inline int32_t Base::get_x() const {
+inline int32_t Base::get_x() {
     return this->x;
 }
 

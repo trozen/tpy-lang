@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 std::string fmt__int(const ::tpy::BigInt& value);
 // @overload
 // def fmt(value: int, tag: Tag) -> str: ...  # tpyc: ok
-std::string fmt__int__Tag(const ::tpy::BigInt& value, const Tag& tag);
+std::string fmt__int__Tag(const ::tpy::BigInt& value, Tag& tag);
 // def main() -> None:
 void main();
 

@@ -70,11 +70,11 @@ __gen_gen_body gen_body(::tpy::Union<Cat*, Counter*> a);
 // async def async_body(a: Counter | Cat) -> int32:
 __coro_async_body async_body(::tpy::Union<Cat*, Counter*> a);
 // def read_only(a: Counter | Cat) -> int32:
-int32_t read_only(::tpy::Union<const Cat*, const Counter*> a);
+int32_t read_only(::tpy::Union<Cat*, Counter*> a);
 // def clone_of(c: Counter) -> Own[Counter]:
-Counter clone_of(const Counter& c);
+Counter clone_of(Counter& c);
 // def rvalue_subject(c: Counter) -> int32:
-int32_t rvalue_subject(const Counter& c);
+int32_t rvalue_subject(Counter& c);
 // def scalar_capture(n: int32) -> int32:
 int32_t scalar_capture(int32_t n);
 // def local_subject() -> int32:
@@ -147,7 +147,7 @@ struct Bag {
     void bump();
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -169,7 +169,7 @@ struct Owner {
     void touch(Bag& other);
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owner";
 };
 
@@ -241,7 +241,7 @@ struct UnionHolder {
     void bump(int32_t v);
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.UnionHolder";
 };
 
@@ -375,7 +375,7 @@ inline void Bag::bump() {
 
 // def value(self) -> int32:
 //     return self.c.n
-inline int32_t Bag::value() const {
+inline int32_t Bag::value() {
     return this->c.n;
 }
 
@@ -410,7 +410,7 @@ inline void Owner::touch(Bag& other) {
 
 // def value(self) -> int32:
 //     return self.mine.c.n
-inline int32_t Owner::value() const {
+inline int32_t Owner::value() {
     return this->mine.c.n;
 }
 
@@ -471,7 +471,7 @@ inline void UnionHolder::bump(int32_t v) {
 //             return c.n
 //         case Cat() as k:
 //             return k.hunger
-inline int32_t UnionHolder::value() const {
+inline int32_t UnionHolder::value() {
     auto& __match_subject_1 = this->payload;
     switch (__match_subject_1.index()) {
     case 1: {

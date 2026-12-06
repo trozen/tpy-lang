@@ -22,7 +22,7 @@ struct Speaker {
     Speaker() = default;
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Speaker";
 };
 
@@ -37,7 +37,7 @@ struct Greeter {
     Greeter() = default;
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Greeter";
 };
 
@@ -52,7 +52,7 @@ struct Child : Speaker, Greeter {
     Child() = default;
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -64,19 +64,19 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 
 // def greet(self) -> str:
 //     return "Speaker.greet"
-inline std::string Speaker::greet() const {
+inline std::string Speaker::greet() {
     return "Speaker.greet";
 }
 
 // def greet(self) -> str:
 //     return "Greeter.greet"
-inline std::string Greeter::greet() const {
+inline std::string Greeter::greet() {
     return "Greeter.greet";
 }
 
 // def greet(self) -> str:
 //     return super().greet() + " / child"
-inline std::string Child::greet() const {
+inline std::string Child::greet() {
     return (::tpy::str_concat(this->Speaker::greet(), " / child"));
 }
 void __tpy_init();

@@ -31,7 +31,7 @@ __gen_gen gen() {
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()), ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk()))));
+        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())), ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk()))));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -55,7 +55,7 @@ std::expected<int32_t, Neg> checked(int32_t k) {
     if ((k < 0)) {
         return ::tpy::make_unexpected(Neg{});
     }
-    return (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()), k));
+    return (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())), k));
 }
 
 // def apply(f: Callable[[int32], int32], n: int32) -> int32:
@@ -99,16 +99,16 @@ void positions(int32_t k) {
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
         for (int32_t i = 0; i < 2; ++i) {
             if ((::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(std::vector<int32_t>{i})) > 1)) {
-                __result.push_back((::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()), i)));
+                __result.push_back((::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())), i)));
             }
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::cout << "lambda" << " " << ::tpyapp::part_positions::apply([](int32_t n) -> int32_t { return (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()), ::tpyapp::fixtures::bump(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(n))))); }, 1) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda" << " " << ::tpyapp::part_positions::apply([](int32_t n) -> int32_t { return (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())), ::tpyapp::fixtures::bump(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(n))))); }, 1) << "\n" << ::tpy::check_signals;
     auto __ctx_1 = Ctx();
     auto c = __ctx_1.__enter__();
     try {
-        std::cout << "with" << " " << (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpyapp::fixtures::mk()), c)) << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << "\n" << ::tpy::check_signals;
+        std::cout << "with" << " " << (::tpy::add_check<int32_t>(::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())), c)) << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << "\n" << ::tpy::check_signals;
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
         __ctx_1.__exit__({}, &__exc_1, {});
@@ -121,7 +121,7 @@ void positions(int32_t k) {
     __ctx_1.__exit__({}, nullptr, {});
     {
         try {
-            std::cout << "try" << " " << ::tpyapp::fixtures::total({k, k}) << "\n" << ::tpy::check_signals;
+            std::cout << "try" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(std::vector<int32_t>{k, k})) << "\n" << ::tpy::check_signals;
         } catch (...) {
             std::cout << "finally" << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) << "\n" << ::tpy::check_signals;
             throw;
@@ -145,7 +145,7 @@ void positions(int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 2: {
-        if ((::tpyapp::fixtures::total(::tpyapp::fixtures::mk()) > 5)) {
+        if ((::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk())) > 5)) {
             std::cout << "match" << " " << ::tpyapp::fixtures::grow(::tpy::as_mut_lvalue(std::vector<int32_t>{k})) << "\n" << ::tpy::check_signals;
         } else {
             goto __match_default_2;

@@ -96,7 +96,7 @@ struct Holder {
     explicit Holder(int32_t seed);
 
     // def fill(self, n: int32) -> None:
-    void fill(int32_t n) const;
+    void fill(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -248,7 +248,7 @@ inline Holder::Holder(int32_t seed) {
 //     a = P(n)
 //     ps.append(a)  # tpyc: ok
 //     print("method", ps[0].n)
-inline void Holder::fill(int32_t n) const {
+inline void Holder::fill(int32_t n) {
     std::vector<P*> ps = std::vector<P*>{};
     P a = P(n);
     ps.push_back(&a);

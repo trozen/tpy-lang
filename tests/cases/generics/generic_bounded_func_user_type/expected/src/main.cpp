@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     result = get_length(c)
 //     print(result)
 void main() {
-    MyContainer c = MyContainer({1, 2, 3, 4, 5});
+    MyContainer c = MyContainer(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3, 4, 5}));
     int32_t result = ::tpyapp::main::get_length<MyContainer>(c);
     std::cout << result << "\n" << ::tpy::check_signals;
 }

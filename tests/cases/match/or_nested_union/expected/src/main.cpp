@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         case (Dog() | Cat()) | Bird():
 //             return "known"
 //     return "other"
-std::string known(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
+std::string known(::tpy::Union<Bird*, Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 2:
@@ -65,7 +65,7 @@ int32_t tag(::tpy::Union<Bird*, Cat*, Dog*> a, std::string_view t) {
 //         case (Dog(tags=ts) | Cat(tags=ts)) | Bird(tags=ts):
 //             return ",".join(ts)
 //     return ""
-std::string read(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
+std::string read(::tpy::Union<Bird*, Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 2: {
@@ -102,17 +102,17 @@ std::string read(::tpy::Union<const Bird*, const Cat*, const Dog*> a) {
 void main() {
     ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog(std::vector<std::string>{"x"});
     ::tpy::Union<Bird*, Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
-    std::cout << ::tpyapp::main::known(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::known(d) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::tag(d, "y") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read(d) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat(std::vector<std::string>{"p"});
     ::tpy::Union<Bird*, Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     std::cout << ::tpyapp::main::tag(c, "q") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read(c) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Bird(std::vector<std::string>{"m"});
     ::tpy::Union<Bird*, Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     std::cout << ::tpyapp::main::tag(b, "n") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read(b) << "\n" << ::tpy::check_signals;
 }
 
 // # Parenthesized (nested) or-pattern groups on a union subject: the group is

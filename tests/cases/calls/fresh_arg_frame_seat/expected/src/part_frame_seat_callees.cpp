@@ -34,7 +34,7 @@ namespace tpyapp::part_frame_seat_callees {
 
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s) {
+__coro_view view(Src& s) {
     return __coro_view(s);
 }
 
@@ -71,7 +71,7 @@ void count(std::vector<int32_t>& acc, std::string_view s) {
 
 
 // async def wrap(s: Src) -> Own[W]:
-__coro_wrap wrap(const Src& s) {
+__coro_wrap wrap(Src& s) {
     return __coro_wrap(s);
 }
 
@@ -102,13 +102,13 @@ __coro_wrap wrap(const Src& s) {
 
 
 // async def total(s: Src) -> int32:
-__coro_total total(const Src& s) {
+__coro_total total(Src& s) {
     return __coro_total(s);
 }
 
 
 // def tasks(s: Src) -> Iterator[Own[Task[int32]]]:
-__gen_tasks tasks(const Src& s) {
+__gen_tasks tasks(Src& s) {
     return __gen_tasks(s);
 }
 
@@ -145,7 +145,7 @@ __coro_co_n co_n(int32_t n) {
 
 
 // def tasks_n(s: Src) -> Iterator[Own[Task[int32]]]:
-__gen_tasks_n tasks_n(const Src& s) {
+__gen_tasks_n tasks_n(Src& s) {
     return __gen_tasks_n(s);
 }
 

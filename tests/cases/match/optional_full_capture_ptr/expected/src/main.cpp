@@ -38,7 +38,7 @@ int32_t free_fn(Cat* o) {
 //             return -1
 //         case v:
 //             return v.lives  # tpyc: warning(/Potential None access/)
-int32_t unproven(const Cat* o) {
+int32_t unproven(Cat* o) {
     auto& __match_subject_1 = o;
     if (__match_subject_1 != nullptr && (*__match_subject_1).lives == 1) {
         return -1;

@@ -70,7 +70,7 @@ Holder make_holder(int32_t n) {
 
 
 // async def acount(xs: list[int32]) -> int32:
-__coro_acount acount(const std::vector<int32_t>& xs) {
+__coro_acount acount(std::vector<int32_t>& xs) {
     return __coro_acount(xs);
 }
 
@@ -81,7 +81,7 @@ __coro_acount acount(const std::vector<int32_t>& xs) {
 //     if n == 0:
 //         raise Failed()
 //     return n
-std::expected<int32_t, Failed> checked(const std::vector<int32_t>& xs) {
+std::expected<int32_t, Failed> checked(std::vector<int32_t>& xs) {
     Quiet __tmp_1 = Quiet(2);
     int32_t n = ::tpy::__len__(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_zip(__tmp_1, xs)));
     if ((n == 0)) {
@@ -97,7 +97,7 @@ std::expected<int32_t, Failed> checked(const std::vector<int32_t>& xs) {
 //             return len(list(zip(Quiet(2), xs)))  # tpyc: ok
 //         case _:
 //             return 0
-int32_t by_match(int32_t k, const std::vector<int32_t>& xs) {
+int32_t by_match(int32_t k, std::vector<int32_t>& xs) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -125,7 +125,7 @@ bool odd(int32_t v) {
 
 
 // def pairs(xs: list[int32]) -> Iterator[int32]:
-__gen_pairs pairs(const std::vector<int32_t>& xs) {
+__gen_pairs pairs(std::vector<int32_t>& xs) {
     return __gen_pairs(xs);
 }
 

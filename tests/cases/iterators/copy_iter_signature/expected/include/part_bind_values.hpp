@@ -16,9 +16,9 @@ struct __gen_fresh_bytes;
 struct __gen_gen_marked;
 
 // def fresh_strs(ss: list[str]) -> Iterator[Own[str]]:
-__gen_fresh_strs fresh_strs(const std::vector<std::string>& ss);
+__gen_fresh_strs fresh_strs(std::vector<std::string>& ss);
 // def fresh_bytes(bs: list[bytes]) -> Iterator[Own[bytes]]:
-__gen_fresh_bytes fresh_bytes(const std::vector<::tpy::Bytes>& bs);
+__gen_fresh_bytes fresh_bytes(std::vector<::tpy::Bytes>& bs);
 // def strs() -> None:
 void strs();
 // def strs_nested() -> None:
@@ -55,7 +55,7 @@ inline std::ostream& operator<<(std::ostream& os, const Joiner& obj) {
 // def fresh_strs(ss: list[str]) -> Iterator[Own[str]]:
 struct __gen_fresh_strs : public ::tpy::next_iter_mixin<__gen_fresh_strs, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& ss;
+    std::vector<std::string>& ss;
     std::string s;
     using __for_src_0_t = decltype((ss));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -68,7 +68,7 @@ struct __gen_fresh_strs : public ::tpy::next_iter_mixin<__gen_fresh_strs, std::s
         S_DONE = 3,
     };
 
-    __gen_fresh_strs(const std::vector<std::string>& ss)
+    __gen_fresh_strs(std::vector<std::string>& ss)
         : __state(S_INITIAL),
           ss(ss) {}
 
@@ -83,7 +83,7 @@ struct __gen_fresh_strs : public ::tpy::next_iter_mixin<__gen_fresh_strs, std::s
 // def fresh_bytes(bs: list[bytes]) -> Iterator[Own[bytes]]:
 struct __gen_fresh_bytes : public ::tpy::next_iter_mixin<__gen_fresh_bytes, ::tpy::Bytes> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::Bytes>& bs;
+    std::vector<::tpy::Bytes>& bs;
     ::tpy::Bytes b;
     using __for_src_0_t = decltype((bs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -96,7 +96,7 @@ struct __gen_fresh_bytes : public ::tpy::next_iter_mixin<__gen_fresh_bytes, ::tp
         S_DONE = 3,
     };
 
-    __gen_fresh_bytes(const std::vector<::tpy::Bytes>& bs)
+    __gen_fresh_bytes(std::vector<::tpy::Bytes>& bs)
         : __state(S_INITIAL),
           bs(bs) {}
 

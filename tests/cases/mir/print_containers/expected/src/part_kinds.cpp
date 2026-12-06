@@ -8,7 +8,7 @@ namespace tpyapp::part_kinds {
 // def kinds(s: set[int32], a: Array[int32, 3], xs: list[int32]) -> None:  # tpyc: mir(covered)
 //     sp: Span[readonly[int32]] = xs[0:2]
 //     print("kinds:", s, a, sp)  # tpyc: ok
-void kinds(const ::tpy::ordered_set<int32_t>& s, const std::array<int32_t, 3>& a, const std::vector<int32_t>& xs) {
+void kinds(::tpy::ordered_set<int32_t>& s, std::array<int32_t, 3>& a, std::vector<int32_t>& xs) {
     std::span<const int32_t> sp = ::tpy::list_slice(xs, ::tpy::BasicSlice{0, 2});
     std::cout << "kinds:" << " " << ::tpy::SetPrinter(s) << " " << ::tpy::ListPrinter(a) << " " << ::tpy::ListPrinter(sp) << "\n" << ::tpy::check_signals;
 }
@@ -30,14 +30,14 @@ void span_hazard(std::vector<int32_t>& xs, bool big) {
 // # formatted: `str(xs)` and `xs.__repr__()` over plain values stay analyzed
 // def formatted(xs: list[int32]) -> None:  # tpyc: mir(covered)
 //     print("formatted:", str(xs), xs.__repr__())  # tpyc: ok
-void formatted(const std::vector<int32_t>& xs) {
+void formatted(std::vector<int32_t>& xs) {
     std::cout << "formatted:" << " " << std::string(::tpy::__str__(xs)) << " " << ::tpy::__repr__(xs) << "\n" << ::tpy::check_signals;
 }
 
 // # repr_plain: `repr(xs)` over plain values stays analyzed
 // def repr_plain(xs: list[int32]) -> None:  # tpyc: mir(covered)
 //     print("repr_plain:", repr(xs))  # tpyc: ok
-void repr_plain(const std::vector<int32_t>& xs) {
+void repr_plain(std::vector<int32_t>& xs) {
     std::cout << "repr_plain:" << " " << std::string(::tpy::repr_of(xs)) << "\n" << ::tpy::check_signals;
 }
 
@@ -49,10 +49,10 @@ void repr_plain(const std::vector<int32_t>& xs) {
 //     repr_plain([3, 4])
 void main() {
     std::array<int32_t, 3> a = std::array<int32_t, 3>({1, 2, 3});
-    ::tpyapp::part_kinds::kinds(::tpy::ordered_set<int32_t>({5}), a, {1, 2, 3});
+    ::tpyapp::part_kinds::kinds(::tpy::as_mut_lvalue(::tpy::ordered_set<int32_t>({5})), a, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     ::tpyapp::part_kinds::span_hazard(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}), false);
-    ::tpyapp::part_kinds::formatted({1, 2});
-    ::tpyapp::part_kinds::repr_plain({3, 4});
+    ::tpyapp::part_kinds::formatted(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::part_kinds::repr_plain(::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4}));
 }
 
 // from fixtures import grow

@@ -33,7 +33,7 @@ struct Needle;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read(g: Gauge) -> int32:
-int32_t read(const Gauge& g);
+int32_t read(Gauge& g);
 // def step(g: Gauge) -> int32:
 int32_t step(Gauge& g);
 // def main() -> None:

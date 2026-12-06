@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //             return "none"
 //         case _:
 //             return "other"
-std::string opt_chain(const Outer* o) {
+std::string opt_chain(Outer* o) {
     auto& __match_subject_1 = o;
     if (__match_subject_1 != nullptr && (*__match_subject_1).inner.v == 1) {
         return "one";
@@ -32,10 +32,10 @@ std::string opt_chain(const Outer* o) {
 //             return "x-dog"
 //         case _:
 //             return "other"
-std::string poly(const Pet& p) {
+std::string poly(Pet& p) {
     auto& __match_subject_1 = p;
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         if (__case_0.collar.tag == "x") {
             return "x-dog";
         }
@@ -53,7 +53,7 @@ std::string poly(const Pet& p) {
 //             return "one"
 //         case _:
 //             return "other"
-std::string record(const Outer& o) {
+std::string record(Outer& o) {
     auto& __match_subject_1 = o;
     if (__match_subject_1.inner.v == 1) {
         return "one";
@@ -65,7 +65,7 @@ std::string record(const Outer& o) {
 
 
 // def steps(o: Outer) -> Iterator[int32]:
-__gen_steps steps(const Outer& o) {
+__gen_steps steps(Outer& o) {
     return __gen_steps(o);
 }
 
@@ -82,8 +82,8 @@ __gen_steps steps(const Outer& o) {
 //         print("gen_other:", v)
 void main() {
     std::cout << "opt_chain:" << " " << ::tpyapp::main::opt_chain(&::tpy::as_mut_lvalue(Outer(Inner(1)))) << " " << ::tpyapp::main::opt_chain(nullptr) << " " << ::tpyapp::main::opt_chain(&::tpy::as_mut_lvalue(Outer(Inner(7)))) << "\n" << ::tpy::check_signals;
-    std::cout << "poly:" << " " << ::tpyapp::main::poly(Dog{Dog(Collar("x"))}) << " " << ::tpyapp::main::poly(Dog{Dog(Collar("y"))}) << " " << ::tpyapp::main::poly(Cat{Cat()}) << "\n" << ::tpy::check_signals;
-    std::cout << "record:" << " " << ::tpyapp::main::record(Outer(Inner(1))) << " " << ::tpyapp::main::record(Outer(Inner(7))) << "\n" << ::tpy::check_signals;
+    std::cout << "poly:" << " " << ::tpyapp::main::poly(::tpy::as_mut_lvalue(Dog{Dog(Collar("x"))})) << " " << ::tpyapp::main::poly(::tpy::as_mut_lvalue(Dog{Dog(Collar("y"))})) << " " << ::tpyapp::main::poly(::tpy::as_mut_lvalue(Cat{Cat()})) << "\n" << ::tpy::check_signals;
+    std::cout << "record:" << " " << ::tpyapp::main::record(::tpy::as_mut_lvalue(Outer(Inner(1)))) << " " << ::tpyapp::main::record(::tpy::as_mut_lvalue(Outer(Inner(7)))) << "\n" << ::tpy::check_signals;
     std::cout << "method:" << " " << Kennel(Outer(Inner(1))).label() << " " << Kennel(Outer(Inner(7))).label() << "\n" << ::tpy::check_signals;
     {
         Outer __tmp_1 = Outer(Inner(1));

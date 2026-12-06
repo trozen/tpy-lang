@@ -44,7 +44,7 @@ int64_t take_set(::tpy::ordered_set<int64_t>& o);
 template<typename T>
 int64_t take_any(::tpy::param_val_or_ref_t<T> o);
 // def gen(o: list[int64]) -> Iterator[int64]:
-__gen_gen gen(const std::vector<int64_t>& o);
+__gen_gen gen(std::vector<int64_t>& o);
 // def free_call(flag: bool) -> int64:
 int64_t free_call(bool flag);
 // def user_ctor() -> int64:
@@ -56,7 +56,7 @@ int64_t free_type_param(bool flag);
 // def free_generator(flag: bool) -> int64:
 int64_t free_generator(bool flag);
 // def method_generator(bx: Bx, flag: bool) -> int64:
-int64_t method_generator(const Bx& bx, bool flag);
+int64_t method_generator(Bx& bx, bool flag);
 // def protocol_union(flag: bool) -> int64:
 int64_t protocol_union(bool flag);
 // def narrow_int(flag: bool) -> bool:
@@ -153,7 +153,7 @@ struct Bx {
     // def __init__(self) -> None:
     Bx();
 
-    __gen_Bx_gen gen(const std::vector<int64_t>& o) const;
+    __gen_Bx_gen gen(std::vector<int64_t>& o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bx";
 };
 
@@ -165,7 +165,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bx& obj) {
 // def gen(o: list[int64]) -> Iterator[int64]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int64_t> {
     ::tpy::frame_state __state;
-    const std::vector<int64_t>& o;
+    std::vector<int64_t>& o;
     int64_t x;
     using __for_src_0_t = decltype((o));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -178,7 +178,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int64_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const std::vector<int64_t>& o)
+    __gen_gen(std::vector<int64_t>& o)
         : __state(S_INITIAL),
           o(o) {}
 
@@ -193,8 +193,8 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int64_t> {
 // def gen(self, o: list[int64]) -> Iterator[int64]:
 struct __gen_Bx_gen : public ::tpy::next_iter_mixin<__gen_Bx_gen, int64_t> {
     ::tpy::frame_state __state;
-    const Bx& __self;
-    const std::vector<int64_t>& o;
+    Bx& __self;
+    std::vector<int64_t>& o;
     int64_t x;
     using __for_src_0_t = decltype((o));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -207,7 +207,7 @@ struct __gen_Bx_gen : public ::tpy::next_iter_mixin<__gen_Bx_gen, int64_t> {
         S_DONE = 3,
     };
 
-    __gen_Bx_gen(const Bx& __self, const std::vector<int64_t>& o)
+    __gen_Bx_gen(Bx& __self, std::vector<int64_t>& o)
         : __state(S_INITIAL),
           __self(__self),
           o(o) {}
@@ -220,7 +220,7 @@ struct __gen_Bx_gen : public ::tpy::next_iter_mixin<__gen_Bx_gen, int64_t> {
     }
 };
 
-inline __gen_Bx_gen Bx::gen(const std::vector<int64_t>& o) const {
+inline __gen_Bx_gen Bx::gen(std::vector<int64_t>& o) {
     return __gen_Bx_gen(*this, o);
 }
 

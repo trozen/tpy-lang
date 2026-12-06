@@ -53,9 +53,9 @@ namespace tpyapp::part_unions {
 //     # stored union elements, the callee's test of each element
 //     print("union any", any(us), all(us), len(list(filter(None, us))))  # tpyc: warning(/copies A \| E elements/)
 //     print("union elem", 1 if us[0] else 0, bool(us[1]))  # tpyc: ok
-void elements(const std::vector<::tpy::Union<A, E>>& us) {
+void elements(std::vector<::tpy::Union<A, E>>& us) {
     std::cout << "union any" << " " << ::tpy::print_bool(::tpy::builtin_any(us)) << " " << ::tpy::print_bool(::tpy::builtin_all(us)) << " " << ::tpy::__len__(::tpy::construct<std::vector<::tpy::Union<A, E>>>((static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(us)))) << "\n" << ::tpy::check_signals;
-    std::cout << "union elem" << " " << ((([](::tpy::Union<const A*, const E*> __truth_1) -> bool { return ((std::holds_alternative<const A*>(__truth_1)) ? ((*std::get<const A*>(__truth_1)).__bool__()) : (::tpy::len_truth((*std::get<const E*>(__truth_1)).__len__()))); })(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_unions::A*, const ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 0)))) ? (1) : (0)) << " " << ::tpy::print_bool(([](::tpy::Union<const A*, const E*> __truth_4) -> bool { return ((std::holds_alternative<const A*>(__truth_4)) ? ((*std::get<const A*>(__truth_4)).__bool__()) : (::tpy::len_truth((*std::get<const E*>(__truth_4)).__len__()))); })(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_unions::A*, const ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 1)))) << "\n" << ::tpy::check_signals;
+    std::cout << "union elem" << " " << ((([](::tpy::Union<A*, E*> __truth_1) -> bool { return ((std::holds_alternative<A*>(__truth_1)) ? ((*std::get<A*>(__truth_1)).__bool__()) : (::tpy::len_truth((*std::get<E*>(__truth_1)).__len__()))); })(::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 0)))) ? (1) : (0)) << " " << ::tpy::print_bool(([](::tpy::Union<A*, E*> __truth_4) -> bool { return ((std::holds_alternative<A*>(__truth_4)) ? ((*std::get<A*>(__truth_4)).__bool__()) : (::tpy::len_truth((*std::get<E*>(__truth_4)).__len__()))); })(::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 1)))) << "\n" << ::tpy::check_signals;
 }
 
 // def readonly_param(u: readonly[E | Box[int32]]) -> bool:
@@ -68,22 +68,22 @@ bool readonly_param(::tpy::Union<const Box<int32_t>*, const E*> u) {
 // def members(c: Color | A, g: Box[int32] | Box[str], o: A | E | None) -> None:
 //     # an enum member, one generic class at two instantiations, a None member
 //     print("union kinds", bool(c), bool(g), bool(o))  # tpyc: ok
-void members(::tpy::Union<const A*, const Color*> c, ::tpy::Union<const Box<int32_t>*, const Box<std::string>*> g, ::tpy::Union<std::monostate, const A*, const E*> o) {
-    std::cout << "union kinds" << " " << ::tpy::print_bool(((std::holds_alternative<const A*>(c)) ? ((*std::get<const A*>(c)).__bool__()) : ((static_cast<void>((*std::get<const Color*>(c))), true)))) << " " << ::tpy::print_bool(((std::holds_alternative<const Box<int32_t>*>(g)) ? ((*std::get<const Box<int32_t>*>(g)).__bool__()) : ((*std::get<const Box<std::string>*>(g)).__bool__()))) << " " << ::tpy::print_bool(((std::holds_alternative<std::monostate>(o)) ? (false) : (((std::holds_alternative<const A*>(o)) ? ((*std::get<const A*>(o)).__bool__()) : (::tpy::len_truth((*std::get<const E*>(o)).__len__())))))) << "\n" << ::tpy::check_signals;
+void members(::tpy::Union<A*, Color*> c, ::tpy::Union<Box<int32_t>*, Box<std::string>*> g, ::tpy::Union<std::monostate, A*, E*> o) {
+    std::cout << "union kinds" << " " << ::tpy::print_bool(((std::holds_alternative<A*>(c)) ? ((*std::get<A*>(c)).__bool__()) : ((static_cast<void>((*std::get<Color*>(c))), true)))) << " " << ::tpy::print_bool(((std::holds_alternative<Box<int32_t>*>(g)) ? ((*std::get<Box<int32_t>*>(g)).__bool__()) : ((*std::get<Box<std::string>*>(g)).__bool__()))) << " " << ::tpy::print_bool(((std::holds_alternative<std::monostate>(o)) ? (false) : (((std::holds_alternative<A*>(o)) ? ((*std::get<A*>(o)).__bool__()) : (::tpy::len_truth((*std::get<E*>(o)).__len__())))))) << "\n" << ::tpy::check_signals;
 }
 
 // def recursive(ts: list[Tree]) -> None:
 //     # a recursive union's member tests
 //     print("union recursive", any(ts), bool(ts[0]))  # tpyc: ok
-void recursive(const std::vector<Tree>& ts) {
-    std::cout << "union recursive" << " " << ::tpy::print_bool(::tpy::builtin_any(ts)) << " " << ::tpy::print_bool(([](const Tree& __truth_20) -> bool { return ((std::holds_alternative<A>(__truth_20.value)) ? (std::get<A>(__truth_20.value).__bool__()) : (::tpy::truthy(std::get<std::vector<Tree>>(__truth_20.value)))); })(::tpy::__getitem__(ts, 0))) << "\n" << ::tpy::check_signals;
+void recursive(std::vector<Tree>& ts) {
+    std::cout << "union recursive" << " " << ::tpy::print_bool(::tpy::builtin_any(ts)) << " " << ::tpy::print_bool(([](Tree& __truth_20) -> bool { return ((std::holds_alternative<A>(__truth_20.value)) ? (std::get<A>(__truth_20.value).__bool__()) : (::tpy::truthy(std::get<std::vector<Tree>>(__truth_20.value)))); })(::tpy::__getitem__(ts, 0))) << "\n" << ::tpy::check_signals;
 }
 
 // def with_char(u: A | char) -> bool:
 //     # a char member is a one-character str: true
 //     return bool(u)  # tpyc: ok
-bool with_char(::tpy::Union<const A*, const char*> u) {
-    return ((std::holds_alternative<const A*>(u)) ? ((*std::get<const A*>(u)).__bool__()) : (static_cast<bool>((*std::get<const char*>(u)))));
+bool with_char(::tpy::Union<A*, char*> u) {
+    return ((std::holds_alternative<A*>(u)) ? ((*std::get<A*>(u)).__bool__()) : (static_cast<bool>((*std::get<char*>(u)))));
 }
 
 // def main() -> None:
@@ -98,13 +98,13 @@ bool with_char(::tpy::Union<const A*, const char*> u) {
 //     ts: list[Tree] = [A(False), [A(True)]]
 //     recursive(ts)
 void main() {
-    std::cout << "union char" << " " << ::tpy::print_bool(::tpyapp::part_unions::with_char(::tpy::Union<const A*, const char*>{&(::tpy::as_mut_lvalue(::tpy::char_from_str(std::string_view("x"))))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::with_char(::tpy::Union<const A*, const char*>{&(::tpy::as_mut_lvalue(A(false)))})) << "\n" << ::tpy::check_signals;
+    std::cout << "union char" << " " << ::tpy::print_bool(::tpyapp::part_unions::with_char(::tpy::Union<A*, char*>{&(::tpy::as_mut_lvalue(::tpy::char_from_str(std::string_view("x"))))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::with_char(::tpy::Union<A*, char*>{&(::tpy::as_mut_lvalue(A(false)))})) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, E>> us = {A(false), E(2)};
     ::tpyapp::part_unions::elements(us);
-    std::cout << "union call" << " " << ((([](::tpy::Union<const A*, const E*> __truth_29) -> bool { return ((std::holds_alternative<const A*>(__truth_29)) ? ((*std::get<const A*>(__truth_29)).__bool__()) : (::tpy::len_truth((*std::get<const E*>(__truth_29)).__len__()))); })(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_unions::A*, const ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_unions::mk(true))))) ? (1) : (0)) << " " << ::tpy::print_bool(([](::tpy::Union<const A*, const E*> __truth_32) -> bool { return ((std::holds_alternative<const A*>(__truth_32)) ? ((*std::get<const A*>(__truth_32)).__bool__()) : (::tpy::len_truth((*std::get<const E*>(__truth_32)).__len__()))); })(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_unions::A*, const ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_unions::mk(false))))) << "\n" << ::tpy::check_signals;
+    std::cout << "union call" << " " << ((([](::tpy::Union<A*, E*> __truth_29) -> bool { return ((std::holds_alternative<A*>(__truth_29)) ? ((*std::get<A*>(__truth_29)).__bool__()) : (::tpy::len_truth((*std::get<E*>(__truth_29)).__len__()))); })(::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_unions::mk(true))))) ? (1) : (0)) << " " << ::tpy::print_bool(([](::tpy::Union<A*, E*> __truth_32) -> bool { return ((std::holds_alternative<A*>(__truth_32)) ? ((*std::get<A*>(__truth_32)).__bool__()) : (::tpy::len_truth((*std::get<E*>(__truth_32)).__len__()))); })(::tpy::union_convert<::tpy::Union<::tpyapp::part_unions::A*, ::tpyapp::part_unions::E*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_unions::mk(false))))) << "\n" << ::tpy::check_signals;
     std::cout << "union readonly" << " " << ::tpy::print_bool(::tpyapp::part_unions::readonly_param(::tpy::Union<const Box<int32_t>*, const E*>{&(::tpy::as_mut_lvalue(E(0)))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::readonly_param(::tpy::Union<const Box<int32_t>*, const E*>{&(::tpy::as_mut_lvalue(Box<int32_t>(1, true)))})) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_unions::members(::tpy::Union<const A*, const Color*>{&(::tpy::as_mut_lvalue(Color::RED))}, ::tpy::Union<const Box<int32_t>*, const Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<std::string>("s", false)))}, ::tpy::Union<std::monostate, const A*, const E*>{std::monostate{}});
-    ::tpyapp::part_unions::members(::tpy::Union<const A*, const Color*>{&(::tpy::as_mut_lvalue(A(false)))}, ::tpy::Union<const Box<int32_t>*, const Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<int32_t>(1, true)))}, ::tpy::Union<std::monostate, const A*, const E*>{&(::tpy::as_mut_lvalue(E(3)))});
+    ::tpyapp::part_unions::members(::tpy::Union<A*, Color*>{&(::tpy::as_mut_lvalue(Color::RED))}, ::tpy::Union<Box<int32_t>*, Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<std::string>("s", false)))}, ::tpy::Union<std::monostate, A*, E*>{std::monostate{}});
+    ::tpyapp::part_unions::members(::tpy::Union<A*, Color*>{&(::tpy::as_mut_lvalue(A(false)))}, ::tpy::Union<Box<int32_t>*, Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<int32_t>(1, true)))}, ::tpy::Union<std::monostate, A*, E*>{&(::tpy::as_mut_lvalue(E(3)))});
     std::vector<Tree> ts = {A(false), std::vector<Tree>{A(true)}};
     ::tpyapp::part_unions::recursive(ts);
 }

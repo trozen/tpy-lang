@@ -69,25 +69,25 @@ __gen_eachb<T_xs> eachb(T_xs&& xs);
 template<::tpystd::typing::Iterator<char> T_it>
 int32_t drain(T_it&& it);
 // def gen_method(g: G, n: int32) -> Iterator[char]:
-__gen_gen_method gen_method(const G& g, int32_t n);
+__gen_gen_method gen_method(G& g, int32_t n);
 // def gen_generic(n: int32) -> Iterator[char]:
 __gen_gen_generic gen_generic(int32_t n);
 // async def co_method(g: G, s: str) -> int32:
-__coro_co_method co_method(const G& g, std::string_view s);
+__coro_co_method co_method(G& g, std::string_view s);
 // async def show(s: Summary) -> int32:
-__coro_show show(const Summary& s);
+__coro_show show(Summary& s);
 // async def eager_ctor() -> int32:
 __coro_eager_ctor eager_ctor();
 // async def keeper_total(k: Keeper) -> int32:
-__coro_keeper_total keeper_total(const Keeper& k);
+__coro_keeper_total keeper_total(Keeper& k);
 // def keeper_each(k: Keeper) -> Iterator[int32]:
-__gen_keeper_each keeper_each(const Keeper& k);
+__gen_keeper_each keeper_each(Keeper& k);
 // async def keeper_task() -> int32:
 __coro_keeper_task keeper_task();
 // def keeper_gen() -> Iterator[int32]:
 __gen_keeper_gen keeper_gen();
 // def flat_gen(g: G, n: int32) -> Iterator[str]:
-__gen_flat_gen flat_gen(const G& g, int32_t n);
+__gen_flat_gen flat_gen(G& g, int32_t n);
 // def stmt_gen(k: str, n: int32) -> Iterator[int32]:
 __gen_stmt_gen stmt_gen(std::string_view k, int32_t n);
 // async def stmt_co(n: int32) -> int32:
@@ -100,7 +100,7 @@ __coro_stored_task stored_task(int32_t n);
 // async def returned_await(n: int32) -> str:
 __coro_returned_await returned_await(int32_t n);
 // async def awaited_select(g: G, n: int32) -> str:
-__coro_awaited_select awaited_select(const G& g, int32_t n);
+__coro_awaited_select awaited_select(G& g, int32_t n);
 // async def awaited_select_local(n: int32) -> str:
 __coro_awaited_select_local awaited_select_local(int32_t n);
 // async def awaited_select_ret(n: int32) -> str:
@@ -126,13 +126,13 @@ struct G {
     G();
 
     template <::tpystd::typing::Iterable<char> T_xs>
-    __gen_G_each<T_xs> each(T_xs&& xs) const;
+    __gen_G_each<T_xs> each(T_xs&& xs);
 
     template <::tpystd::typing::Iterable<char> T_xs>
-    __coro_G_count<T_xs> count(T_xs&& xs) const;
+    __coro_G_count<T_xs> count(T_xs&& xs);
 
     template <::tpystd::typing::Iterable<uint8_t> T_xs>
-    __coro_G_octets<T_xs> octets(T_xs&& xs) const;
+    __coro_G_octets<T_xs> octets(T_xs&& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_owning.G";
 };
 
@@ -167,7 +167,7 @@ struct Keeper {
 
     // def __init__(self, xs: list[int32]) -> None:
     Keeper() = default;
-    explicit Keeper(const std::vector<int32_t>& xs);
+    explicit Keeper(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_owning.Keeper";
 };
 
@@ -215,7 +215,7 @@ template <::tpystd::typing::Iterable<char> T_xs>
 struct __coro_G_count {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const G& __self;
+    G& __self;
     T_xs xs;
     int32_t n;
     char c;
@@ -227,7 +227,7 @@ struct __coro_G_count {
         S_DONE = 2,
     };
 
-    __coro_G_count(const G& __self, T_xs&& xs_)
+    __coro_G_count(G& __self, T_xs&& xs_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -281,7 +281,7 @@ template <::tpystd::typing::Iterable<char> T_xs>
 
 
 template <::tpystd::typing::Iterable<char> T_xs>
-inline __coro_G_count<T_xs> G::count(T_xs&& xs) const {
+inline __coro_G_count<T_xs> G::count(T_xs&& xs) {
     return __coro_G_count<T_xs>(*this, std::forward<T_xs>(xs));
 }
 
@@ -290,7 +290,7 @@ template <::tpystd::typing::Iterable<uint8_t> T_xs>
 struct __coro_G_octets {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const G& __self;
+    G& __self;
     T_xs xs;
     int32_t n;
     uint8_t x;
@@ -302,7 +302,7 @@ struct __coro_G_octets {
         S_DONE = 2,
     };
 
-    __coro_G_octets(const G& __self, T_xs&& xs_)
+    __coro_G_octets(G& __self, T_xs&& xs_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -356,7 +356,7 @@ template <::tpystd::typing::Iterable<uint8_t> T_xs>
 
 
 template <::tpystd::typing::Iterable<uint8_t> T_xs>
-inline __coro_G_octets<T_xs> G::octets(T_xs&& xs) const {
+inline __coro_G_octets<T_xs> G::octets(T_xs&& xs) {
     return __coro_G_octets<T_xs>(*this, std::forward<T_xs>(xs));
 }
 
@@ -364,7 +364,7 @@ inline __coro_G_octets<T_xs> G::octets(T_xs&& xs) const {
 struct __coro_co_method {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const G& g;
+    G& g;
     std::string s;
     int32_t a;
     int32_t b;
@@ -379,7 +379,7 @@ struct __coro_co_method {
         S_DONE = 3,
     };
 
-    __coro_co_method(const G& g, std::string_view s_)
+    __coro_co_method(G& g, std::string_view s_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           g(g),
@@ -397,7 +397,7 @@ struct __coro_co_method {
 struct __coro_show {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Summary& s;
+    Summary& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -406,7 +406,7 @@ struct __coro_show {
         S_DONE = 2,
     };
 
-    __coro_show(const Summary& s)
+    __coro_show(Summary& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -450,7 +450,7 @@ struct __coro_eager_ctor {
 struct __coro_keeper_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Keeper& k;
+    Keeper& k;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -459,7 +459,7 @@ struct __coro_keeper_total {
         S_DONE = 2,
     };
 
-    __coro_keeper_total(const Keeper& k)
+    __coro_keeper_total(Keeper& k)
         : __state(S_INITIAL),
           __cancel_pending(false),
           k(k) {}
@@ -668,7 +668,7 @@ struct __coro_returned_await {
 struct __coro_awaited_select {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const G& g;
+    G& g;
     int32_t n;
     std::string a;
     int32_t b;
@@ -687,7 +687,7 @@ struct __coro_awaited_select {
         S_DONE = 4,
     };
 
-    __coro_awaited_select(const G& g, int32_t n_)
+    __coro_awaited_select(G& g, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           g(g),
@@ -1053,7 +1053,7 @@ struct __gen_gen_generic : public ::tpy::next_iter_mixin<__gen_gen_generic, char
 // def keeper_each(k: Keeper) -> Iterator[int32]:
 struct __gen_keeper_each : public ::tpy::next_iter_mixin<__gen_keeper_each, int32_t> {
     ::tpy::frame_state __state;
-    const Keeper& k;
+    Keeper& k;
     int32_t x;
     using __for_src_0_t = decltype((k.src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1066,7 +1066,7 @@ struct __gen_keeper_each : public ::tpy::next_iter_mixin<__gen_keeper_each, int3
         S_DONE = 3,
     };
 
-    __gen_keeper_each(const Keeper& k)
+    __gen_keeper_each(Keeper& k)
         : __state(S_INITIAL),
           k(k) {}
 
@@ -1108,7 +1108,7 @@ struct __gen_keeper_gen : public ::tpy::next_iter_mixin<__gen_keeper_gen, int32_
 // def flat_gen(g: G, n: int32) -> Iterator[str]:
 struct __gen_flat_gen : public ::tpy::next_iter_mixin<__gen_flat_gen, std::string> {
     ::tpy::frame_state __state;
-    const G& g;
+    G& g;
     int32_t n;
     std::string out;
     int32_t t;
@@ -1122,7 +1122,7 @@ struct __gen_flat_gen : public ::tpy::next_iter_mixin<__gen_flat_gen, std::strin
         S_DONE = 2,
     };
 
-    __gen_flat_gen(const G& g, int32_t n_)
+    __gen_flat_gen(G& g, int32_t n_)
         : __state(S_INITIAL),
           g(g),
           n(std::move(n_)) {}
@@ -1271,7 +1271,7 @@ struct __gen_relay : public ::tpy::next_iter_mixin<__gen_relay, ::tpy::val_or_re
 template <::tpystd::typing::Iterable<char> T_xs>
 struct __gen_G_each : public ::tpy::next_iter_mixin<__gen_G_each<T_xs>, char> {
     ::tpy::frame_state __state;
-    const G& __self;
+    G& __self;
     T_xs xs;
     char c;
     using __for_src_0_t = decltype((xs));
@@ -1286,7 +1286,7 @@ struct __gen_G_each : public ::tpy::next_iter_mixin<__gen_G_each<T_xs>, char> {
         S_DONE = 3,
     };
 
-    __gen_G_each(const G& __self, T_xs&& xs_)
+    __gen_G_each(G& __self, T_xs&& xs_)
         : __state(S_INITIAL),
           __self(__self),
           xs(std::forward<T_xs>(xs_)) {}
@@ -1329,14 +1329,14 @@ std::expected<char, ::tpy::StopIteration> __gen_G_each<T_xs>::__next__() {
 
 
 template <::tpystd::typing::Iterable<char> T_xs>
-inline __gen_G_each<T_xs> G::each(T_xs&& xs) const {
+inline __gen_G_each<T_xs> G::each(T_xs&& xs) {
     return __gen_G_each<T_xs>(*this, std::forward<T_xs>(xs));
 }
 
 // def gen_method(g: G, n: int32) -> Iterator[char]:
 struct __gen_gen_method : public ::tpy::next_iter_mixin<__gen_gen_method, char> {
     ::tpy::frame_state __state;
-    const G& g;
+    G& g;
     int32_t n;
     char c;
     using __for_src_0_t = ::tpy::for_source_t<decltype((g.each(std::declval<std::string&>())))>;
@@ -1351,7 +1351,7 @@ struct __gen_gen_method : public ::tpy::next_iter_mixin<__gen_gen_method, char> 
         S_DONE = 3,
     };
 
-    __gen_gen_method(const G& g, int32_t n_)
+    __gen_gen_method(G& g, int32_t n_)
         : __state(S_INITIAL),
           g(g),
           n(std::move(n_)) {}
@@ -1373,7 +1373,7 @@ inline G::G() : k(0) {}
 //     # the constructor copies its `list` argument into the field, so the
 //     # task and the generator below keep the Keeper, not the literal
 //     self.src = xs  # tpyc: warning(/copies list/)
-inline Keeper::Keeper(const std::vector<int32_t>& xs) : src(xs) {}
+inline Keeper::Keeper(std::vector<int32_t>& xs) : src(xs) {}
 
 // def __init__(self, label: StrView, size: int32) -> None:
 //     self.label = label

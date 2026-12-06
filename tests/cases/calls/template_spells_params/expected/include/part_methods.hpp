@@ -36,7 +36,7 @@ struct Picker {
 
     // @dispatch
     // def pick(self, v: str) -> int32:
-    int32_t pick(std::string_view v) const;
+    int32_t pick(std::string_view v);
     static constexpr std::string_view __tpy_class_name__ = "part_methods.Picker";
 };
 
@@ -71,7 +71,7 @@ inline Picker::Picker() {
 // @dispatch
 // def pick(self, v: str) -> int32:
 //     return 0
-inline int32_t Picker::pick(std::string_view v) const {
+inline int32_t Picker::pick(std::string_view v) {
     return 0;
 }
 

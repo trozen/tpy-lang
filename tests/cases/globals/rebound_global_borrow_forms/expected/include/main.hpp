@@ -80,7 +80,7 @@ struct Registry {
     Registry();
 
     // def banner(self) -> StrView:
-    std::string_view banner() const;
+    std::string_view banner();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Registry";
 };
 
@@ -122,7 +122,7 @@ inline Registry::Registry() : tag(0) {}
 // # method: borrowing a global nothing rebinds stays a view return
 // def banner(self) -> StrView:
 //     return BANNER  # tpyc: ok
-inline std::string_view Registry::banner() const {
+inline std::string_view Registry::banner() {
     return BANNER;
 }
 void __tpy_init();

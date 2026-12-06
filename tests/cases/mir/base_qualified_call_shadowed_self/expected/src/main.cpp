@@ -8,8 +8,8 @@ namespace tpyapp::main {
 //     B().show([1, 2])
 //     M().lens([1, 2])
 void main() {
-    B().show({1, 2});
-    M().lens({1, 2});
+    B().show(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
+    M().lens(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
 }
 
 // main()

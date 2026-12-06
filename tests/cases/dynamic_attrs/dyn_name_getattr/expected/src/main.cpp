@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def lookup(h: Headers, name: str) -> str:
 //     return getattr(h, name)
-std::string lookup(const Headers& h, std::string_view name) {
+std::string lookup(Headers& h, std::string_view name) {
     return h.__getattr__(name);
 }
 
@@ -25,7 +25,7 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::lookup(h, "missing") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

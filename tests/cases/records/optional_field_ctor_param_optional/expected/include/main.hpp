@@ -46,7 +46,7 @@ struct Edge {
 
     // def __init__(self, p: Point | None):
     Edge() = default;
-    explicit Edge(const Point* p);
+    explicit Edge(Point* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Edge";
 };
 
@@ -65,6 +65,6 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, p: Point | None):
 //     self.target = copy(p)
-inline Edge::Edge(const Point* p) : target(::tpy::ptr_to_optional(p)) {}
+inline Edge::Edge(Point* p) : target(::tpy::ptr_to_optional(p)) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -13,9 +13,9 @@ struct V;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def record_arg(a: V, vs: list[V], c: bool) -> bool:
-bool record_arg(const V& a, std::vector<V>& vs, bool c);
+bool record_arg(V& a, std::vector<V>& vs, bool c);
 // def probe(t: Tag, s: str) -> bool:
-bool probe(const Tag& t, std::string_view s);
+bool probe(Tag& t, std::string_view s);
 // def main() -> None:
 void main();
 

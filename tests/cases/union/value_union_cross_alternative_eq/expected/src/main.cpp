@@ -295,7 +295,7 @@ bool u_readonly(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<doubl
 // # Containers: the standard operators reach the nested variant's own.
 // def list_eq(xs: list[int32 | float64], ys: list[int32 | float64]) -> bool:
 //     return xs == ys  # tpyc: ok
-bool list_eq(const std::vector<::tpy::Union<double, int32_t>>& xs, const std::vector<::tpy::Union<double, int32_t>>& ys) {
+bool list_eq(std::vector<::tpy::Union<double, int32_t>>& xs, std::vector<::tpy::Union<double, int32_t>>& ys) {
     return (xs == ys);
 }
 
@@ -310,32 +310,32 @@ void append_float(std::vector<::tpy::Union<double, int32_t>>& xs) {
 // def list_of_tuple_eq(xs: list[tuple[int32 | float64, int32]],
 //                      ys: list[tuple[int32 | float64, int32]]) -> bool:
 //     return xs == ys  # tpyc: ok
-bool list_of_tuple_eq(const std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& xs, const std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& ys) {
+bool list_of_tuple_eq(std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& xs, std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& ys) {
     return (xs == ys);
 }
 
 // def dict_eq(ds: dict[str, int32 | float64],
 //             es: dict[str, int32 | float64]) -> bool:
 //     return ds == es  # tpyc: ok
-bool dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& ds, const ::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& es) {
+bool dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& ds, ::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& es) {
     return (ds == es);
 }
 
 // def array_eq(a: Array[int32 | float64, 2], b: Array[int32 | float64, 2]) -> bool:
 //     return a == b  # tpyc: ok
-bool array_eq(const std::array<::tpy::Union<double, int32_t>, 2>& a, const std::array<::tpy::Union<double, int32_t>, 2>& b) {
+bool array_eq(std::array<::tpy::Union<double, int32_t>, 2>& a, std::array<::tpy::Union<double, int32_t>, 2>& b) {
     return (a == b);
 }
 
 // def tree_eq(a: Tree[int32 | float64], b: Tree[int32 | float64]) -> bool:
 //     return a == b  # tpyc: ok
-bool tree_eq(const Tree<::tpy::Union<double, int32_t>>& a, const Tree<::tpy::Union<double, int32_t>>& b) {
+bool tree_eq(Tree<::tpy::Union<double, int32_t>>& a, Tree<::tpy::Union<double, int32_t>>& b) {
     return (a == b);
 }
 
 // def v_list_eq(xs: list[V], ys: list[V]) -> bool:
 //     return xs == ys  # tpyc: ok
-bool v_list_eq(const std::vector<V>& xs, const std::vector<V>& ys) {
+bool v_list_eq(std::vector<V>& xs, std::vector<V>& ys) {
     return (xs == ys);
 }
 
@@ -347,7 +347,7 @@ void drop_last_v(std::vector<V>& xs) {
 
 // def shape_list_eq(xs: list[Shape], ys: list[Shape]) -> bool:
 //     return xs == ys  # tpyc: ok
-bool shape_list_eq(const std::vector<Shape>& xs, const std::vector<Shape>& ys) {
+bool shape_list_eq(std::vector<Shape>& xs, std::vector<Shape>& ys) {
     return (xs == ys);
 }
 
@@ -355,7 +355,7 @@ bool shape_list_eq(const std::vector<Shape>& xs, const std::vector<Shape>& ys) {
 // # so there is no post-boundary change to observe.
 // def shape_dict_eq(a: dict[str, Shape], b: dict[str, Shape]) -> bool:
 //     return a == b  # tpyc: ok
-bool shape_dict_eq(const ::tpy::ordered_map<std::string, Shape>& a, const ::tpy::ordered_map<std::string, Shape>& b) {
+bool shape_dict_eq(::tpy::ordered_map<std::string, Shape>& a, ::tpy::ordered_map<std::string, Shape>& b) {
     return (a == b);
 }
 
@@ -367,7 +367,7 @@ void clear_shapes(std::vector<Shape>& xs) {
 
 // def shape_tree_eq(xs: list[ShapeTree], ys: list[ShapeTree]) -> bool:
 //     return xs == ys  # tpyc: ok
-bool shape_tree_eq(const std::vector<ShapeTree>& xs, const std::vector<ShapeTree>& ys) {
+bool shape_tree_eq(std::vector<ShapeTree>& xs, std::vector<ShapeTree>& ys) {
     return (xs == ys);
 }
 

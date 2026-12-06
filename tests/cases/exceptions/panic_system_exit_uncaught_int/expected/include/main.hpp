@@ -21,7 +21,7 @@ struct Shutdown {
     Shutdown() = default;
 
     // def stop(self, code: int32) -> None:
-    void stop(int32_t code) const;
+    void stop(int32_t code);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shutdown";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shutdown& obj) {
 //         sys.exit(code)
 //     finally:
 //         print("stop: finally")
-inline void Shutdown::stop(int32_t code) const {
+inline void Shutdown::stop(int32_t code) {
     {
         try {
             ::tpystd::sys::exit__int32(code);

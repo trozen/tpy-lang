@@ -6,7 +6,7 @@ namespace tpyapp::animals {
 
 // @overload
 // def describe(animal: Dog) -> str: ...
-std::string describe__Dog(const Dog& animal) {
+std::string describe__Dog(Dog& animal) {
     if (true) {
         return (::tpy::str_concat("Dog: ", animal.name));
     }
@@ -14,7 +14,7 @@ std::string describe__Dog(const Dog& animal) {
 
 // @overload
 // def describe(animal: Cat) -> str: ...
-std::string describe__Cat(const Cat& animal) {
+std::string describe__Cat(Cat& animal) {
     if (false) {
     } else {
         return (::tpy::str_concat("Cat: ", std::string(::tpy::__str__(animal.lives))));

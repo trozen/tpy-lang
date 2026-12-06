@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     snap = s.snapshot  # tpyc: ok
 //     snap.append(2)
 //     print("free_fn:", len(snap), len(s._items))
-void use(const Snap& s) {
+void use(Snap& s) {
     std::vector<int32_t> snap = s.snapshot();
     snap.push_back(2);
     std::cout << "free_fn:" << " " << ::tpy::__len__(snap) << " " << ::tpy::__len__(s._items) << "\n" << ::tpy::check_signals;
@@ -21,7 +21,7 @@ void use(const Snap& s) {
 //     snap: list[int32] = s.snapshot  # tpyc: ok
 //     snap.append(3)
 //     print("annotated:", len(snap), len(s._items))
-void use_annotated(const Snap& s) {
+void use_annotated(Snap& s) {
     std::vector<int32_t> snap = s.snapshot();
     snap.push_back(3);
     std::cout << "annotated:" << " " << ::tpy::__len__(snap) << " " << ::tpy::__len__(s._items) << "\n" << ::tpy::check_signals;
@@ -29,7 +29,7 @@ void use_annotated(const Snap& s) {
 
 
 // def drain(s: Snap) -> Iterator[int32]:
-__gen_drain drain(const Snap& s) {
+__gen_drain drain(Snap& s) {
     return __gen_drain(s);
 }
 
@@ -43,7 +43,7 @@ __gen_drain drain(const Snap& s) {
 //         n += 1
 //         print("view_char:", c)
 //     print("view:", n)
-void use_view(const Holder& h) {
+void use_view(Holder& h) {
     std::string v = std::string(h.view());
     int32_t n = 0;
     auto& __obj_0 = v;
@@ -68,7 +68,7 @@ void use_view(const Holder& h) {
 //     print("owner:", len(s._items))
 void main() {
     Snap s = Snap();
-    ::tpyapp::main::use_view(Holder());
+    ::tpyapp::main::use_view(::tpy::as_mut_lvalue(Holder()));
     ::tpyapp::main::use(s);
     ::tpyapp::main::use_annotated(s);
     std::cout << "method:" << " " << s.widen() << " " << ::tpy::__len__(s._items) << "\n" << ::tpy::check_signals;

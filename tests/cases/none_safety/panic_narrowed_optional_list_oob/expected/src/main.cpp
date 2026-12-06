@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return
 //     print("before")
 //     print(lst[10])          # the subject: bounds check must fire
-void read_oob(const std::vector<int32_t>* lst) {
+void read_oob(std::vector<int32_t>* lst) {
     if ((lst == nullptr)) {
         return;
     }

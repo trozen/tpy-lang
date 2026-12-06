@@ -22,9 +22,9 @@ __gen_pairs pairs(std::vector<P>& items) {
 //     else:
 //         print("b=none")
 //     print("---")
-void show(const std::tuple<const P*, const P*>& pair) {
-    const P* a = std::get<0>(pair);
-    const P* b = std::get<1>(pair);
+void show(const std::tuple<P*, P*>& pair) {
+    P* a = std::get<0>(pair);
+    P* b = std::get<1>(pair);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {

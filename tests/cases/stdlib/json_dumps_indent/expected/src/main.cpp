@@ -49,7 +49,7 @@ void main() {
             std::cout << "---" << "\n" << ::tpy::check_signals;
             ::tpystd::json::JsonValue sk = ::tpystd::json::loads("{\"b\": 1, \"a\": 2, \"c\": 3}");
             std::cout << ::tpystd::json::dumps(sk, 2, true) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::json::JSONDecodeError& __exc_e) {
+        } catch (::tpystd::json::JSONDecodeError& __exc_e) {
             std::cout << "ERR:" << " " << __exc_e.msg << "\n" << ::tpy::check_signals;
         }
     }

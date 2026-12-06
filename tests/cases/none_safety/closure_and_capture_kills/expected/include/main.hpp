@@ -72,7 +72,7 @@ void closure_try_nocall();
 // def field_condition_other() -> None:
 void field_condition_other();
 // def receiver_len_other(xs: list[int]) -> None:
-void receiver_len_other(const std::vector<::tpy::BigInt>& xs);
+void receiver_len_other(std::vector<::tpy::BigInt>& xs);
 // async def async_body() -> None:
 __coro_async_body async_body();
 // def comprehension_cond() -> None:
@@ -159,7 +159,7 @@ struct Scope {
     Scope& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -277,7 +277,7 @@ inline Scope& Scope::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Scope::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Scope::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 // def call_fn(f: Fn[[], bool]) -> bool:
 //     return f()

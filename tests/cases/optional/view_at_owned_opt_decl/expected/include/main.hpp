@@ -74,7 +74,7 @@ struct Rec {
     explicit Rec(std::string_view name);
 
     // def label(self) -> str:
-    std::string label() const;
+    std::string label();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rec";
 };
 
@@ -95,7 +95,7 @@ struct Holder {
     explicit Holder(std::string_view name);
 
     // def tagged(self, s: str) -> int32:
-    int32_t tagged(std::string_view s) const;
+    int32_t tagged(std::string_view s);
 
     // def own_field(self) -> str:
     std::string own_field();
@@ -125,7 +125,7 @@ inline Rec::Rec(std::string_view name)
 
 // def label(self) -> str:
 //     return self.name + "!"
-inline std::string Rec::label() const {
+inline std::string Rec::label() {
     return (::tpy::str_concat(this->name, "!"));
 }
 
@@ -142,7 +142,7 @@ inline Holder::Holder(std::string_view name)
 //     if t is None:
 //         return -1
 //     return len(t) + len(self.rec.name)
-inline int32_t Holder::tagged(std::string_view s) const {
+inline int32_t Holder::tagged(std::string_view s) {
     std::optional<std::string> t = std::string(s);
     if ((!t.has_value())) {
         return -1;

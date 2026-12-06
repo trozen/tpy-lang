@@ -47,7 +47,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_Counter_items;
 
 // def sized(tag: str, xs: list[int32]) -> bool:
-bool sized(std::string_view tag, const std::vector<int32_t>& xs);
+bool sized(std::string_view tag, std::vector<int32_t>& xs);
 // def shaped(tag: str, b: Box[Shape]) -> bool:
 bool shaped(std::string_view tag, ::tpystd::tplib::box::Box<Shape>& b);
 // def anyslot[T](tag: str, v: T) -> bool:
@@ -55,15 +55,15 @@ template<typename T>
 bool anyslot(std::string_view tag, ::tpy::param_val_or_ref_t<T> v);
 // def listslot[T](tag: str, v: list[T]) -> bool:
 template<typename T>
-bool listslot(std::string_view tag, const std::vector<::tpy::storage_t<T>>& v);
+bool listslot(std::string_view tag, std::vector<::tpy::storage_t<T>>& v);
 // def show(tag: str, t: Value) -> int32:
-int32_t show(std::string_view tag, const Value& t);
+int32_t show(std::string_view tag, Value& t);
 // def leaf_count(tag: str, t: Tree[int32]) -> int32:
-int32_t leaf_count(std::string_view tag, const Tree<int32_t>& t);
+int32_t leaf_count(std::string_view tag, Tree<int32_t>& t);
 // def make_leaf() -> Own[Tree[int32]]:
 Tree<int32_t> make_leaf();
 // def held(tag: str, o: Outer) -> bool:
-bool held(std::string_view tag, const Outer& o);
+bool held(std::string_view tag, Outer& o);
 // def comprehension(src: list[int32], flag: bool) -> bool:
 bool comprehension(std::vector<int32_t>& src, bool flag);
 // def covariant(flag: bool) -> bool:
@@ -87,19 +87,19 @@ bool ctor_mut_rvalue(bool flag);
 // def gen_recv_temp(flag: bool) -> bool:
 bool gen_recv_temp(bool flag);
 // def shown(tag: str, p: Point) -> bool:
-bool shown(std::string_view tag, const Point& p);
+bool shown(std::string_view tag, Point& p);
 // def bump(r: Ref) -> bool:
 bool bump(Ref& r);
 // def deref_or_rhs(r: Ref, flag: bool) -> bool:
 bool deref_or_rhs(Ref& r, bool flag);
 // def deref_ternary(r: Ref, flag: bool) -> bool:
-bool deref_ternary(const Ref& r, bool flag);
+bool deref_ternary(Ref& r, bool flag);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -165,7 +165,7 @@ struct Sink {
     Sink();
 
     // def take(self, tag: str, xs: list[int32] | None) -> bool:
-    bool take(std::string_view tag, const std::vector<int32_t>* xs);
+    bool take(std::string_view tag, std::vector<int32_t>* xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -218,7 +218,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(int32_t n);
 
-    __gen_Counter_items items() const;
+    __gen_Counter_items items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -250,7 +250,7 @@ struct Ref {
 
     // def __init__(self, target: Point) -> None:
     Ref() = default;
-    explicit Ref(const Point& target);
+    explicit Ref(Point& target);
 
     // @auto_readonly
     // def __deref__(self) -> Point:
@@ -293,7 +293,7 @@ namespace tpyapp::main {
 // def items(self) -> Iterator[int32]:
 struct __gen_Counter_items : public ::tpy::next_iter_mixin<__gen_Counter_items, int32_t> {
     ::tpy::frame_state __state;
-    const Counter& __self;
+    Counter& __self;
     int32_t i;
 
     enum : int32_t {
@@ -303,7 +303,7 @@ struct __gen_Counter_items : public ::tpy::next_iter_mixin<__gen_Counter_items, 
         S_DONE = 3,
     };
 
-    __gen_Counter_items(const Counter& __self)
+    __gen_Counter_items(Counter& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -315,7 +315,7 @@ struct __gen_Counter_items : public ::tpy::next_iter_mixin<__gen_Counter_items, 
     }
 };
 
-inline __gen_Counter_items Counter::items() const {
+inline __gen_Counter_items Counter::items() {
     return __gen_Counter_items(*this);
 }
 
@@ -366,7 +366,7 @@ inline Sink::Sink() : seen(0) {}
 //         self.seen = len(xs)
 //     print(tag, self.seen)
 //     return True
-inline bool Sink::take(std::string_view tag, const std::vector<int32_t>* xs) {
+inline bool Sink::take(std::string_view tag, std::vector<int32_t>* xs) {
     if ((xs != nullptr)) {
         this->seen = ::tpy::__len__((*xs));
     }
@@ -408,7 +408,7 @@ inline Point::Point(int32_t x) : x(x) {}
 
 // def __init__(self, target: Point) -> None:
 //     self._target = target  # tpyc: warning(/copies Point into field/)
-inline Ref::Ref(const Point& target) : _target(target) {}
+inline Ref::Ref(Point& target) : _target(target) {}
 
 // @auto_readonly
 // def __deref__(self) -> Point:
@@ -443,7 +443,7 @@ bool anyslot(std::string_view tag, ::tpy::param_val_or_ref_t<T> v) {
 //     print(tag, len(v))
 //     return True
 template<typename T>
-bool listslot(std::string_view tag, const std::vector<::tpy::storage_t<T>>& v) {
+bool listslot(std::string_view tag, std::vector<::tpy::storage_t<T>>& v) {
     std::cout << tag << " " << ::tpy::__len__(v) << "\n" << ::tpy::check_signals;
     return true;
 }

@@ -20,7 +20,7 @@ struct __gen_g_view;
 // def g(p: int32 | None) -> Iterator[int32]:
 __gen_g g(std::optional<int32_t> p);
 // def g_loop(d: dict[str, int32 | None]) -> Iterator[int32]:
-__gen_g_loop g_loop(const ::tpy::ordered_map<std::string, std::optional<int32_t>>& d);
+__gen_g_loop g_loop(::tpy::ordered_map<std::string, std::optional<int32_t>>& d);
 // def g_whole(p: int32 | None) -> Iterator[int32 | None]:
 __gen_g_whole g_whole(std::optional<int32_t> p);
 // def g_frame_whole(p: int32 | None) -> Iterator[int32]:
@@ -62,7 +62,7 @@ struct __gen_g : public ::tpy::next_iter_mixin<__gen_g, int32_t> {
 // def g_loop(d: dict[str, int32 | None]) -> Iterator[int32]:
 struct __gen_g_loop : public ::tpy::next_iter_mixin<__gen_g_loop, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<std::string, std::optional<int32_t>>& d;
+    ::tpy::ordered_map<std::string, std::optional<int32_t>>& d;
     std::optional<int32_t> val;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_values(d)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -77,7 +77,7 @@ struct __gen_g_loop : public ::tpy::next_iter_mixin<__gen_g_loop, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_g_loop(const ::tpy::ordered_map<std::string, std::optional<int32_t>>& d)
+    __gen_g_loop(::tpy::ordered_map<std::string, std::optional<int32_t>>& d)
         : __state(S_INITIAL),
           d(d) {}
 

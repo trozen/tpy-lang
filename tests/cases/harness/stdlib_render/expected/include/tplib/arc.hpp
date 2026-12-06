@@ -134,23 +134,23 @@ struct Arc {
     // @staticmethod
     // def new[U: T](value: Own[U]) -> Own[Arc[T]]:
     template<typename U>
-    static Arc<::tpy::class_arg_t<T>> new_(::tpy::own_param_t<U> value);
+    static Arc<T> new_(::tpy::own_param_t<U> value);
 
     // @auto_readonly
     // def clone(self) -> Own[Arc[auto_readonly[T]]]:
-    Arc<::tpy::class_arg_t<T>> clone();
+    Arc<T> clone();
 
     // @auto_readonly
     // def clone(self) -> Own[Arc[auto_readonly[T]]]:
-    Arc<::tpy::storage_t<T>> clone() const;
+    Arc<::tpy::readonly_arg_t<T>> clone() const;
 
     // @auto_readonly
     // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::class_arg_t<T>> downgrade();
+    Weak<T> downgrade();
 
     // @auto_readonly
     // def downgrade(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::storage_t<T>> downgrade() const;
+    Weak<::tpy::readonly_arg_t<T>> downgrade() const;
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -159,46 +159,46 @@ struct Arc {
     std::string __repr__() const;
 
     // def __eq__[T: Equatable](self, other: Arc[T]) -> bool:
-    bool __eq__(const Arc<::tpy::class_arg_t<T>>& other) const
+    bool __eq__(const Arc<T>& other) const
       requires ::tpystd::tpy::Equatable<T>;
 
     // def __lt__[T: Comparable](self, other: Arc[T]) -> bool:
-    bool __lt__(const Arc<::tpy::class_arg_t<T>>& other) const
+    bool __lt__(const Arc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __le__[T: Comparable](self, other: Arc[T]) -> bool:
-    bool __le__(const Arc<::tpy::class_arg_t<T>>& other) const
+    bool __le__(const Arc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __gt__[T: Comparable](self, other: Arc[T]) -> bool:
-    bool __gt__(const Arc<::tpy::class_arg_t<T>>& other) const
+    bool __gt__(const Arc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __ge__[T: Comparable](self, other: Arc[T]) -> bool:
-    bool __ge__(const Arc<::tpy::class_arg_t<T>>& other) const
+    bool __ge__(const Arc<T>& other) const
       requires ::tpystd::tpy::Comparable<T>;
 
     // def __hash__[T: Hashable](self) -> uint64:
     uint64_t __hash__() const
       requires ::tpystd::tpy::Hashable<T>;
 
-    friend decltype(auto) operator==(const Arc& lhs, const Arc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator==(const Arc& lhs, const Arc<T>& other) {
         return lhs.__eq__(other);
     }
 
-    friend decltype(auto) operator<(const Arc& lhs, const Arc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<(const Arc& lhs, const Arc<T>& other) {
         return lhs.__lt__(other);
     }
 
-    friend decltype(auto) operator<=(const Arc& lhs, const Arc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator<=(const Arc& lhs, const Arc<T>& other) {
         return lhs.__le__(other);
     }
 
-    friend decltype(auto) operator>(const Arc& lhs, const Arc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator>(const Arc& lhs, const Arc<T>& other) {
         return lhs.__gt__(other);
     }
 
-    friend decltype(auto) operator>=(const Arc& lhs, const Arc<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator>=(const Arc& lhs, const Arc<T>& other) {
         return lhs.__ge__(other);
     }
 
@@ -239,19 +239,19 @@ struct Weak {
 
     // @auto_readonly
     // def upgrade(self) -> Own[Arc[auto_readonly[T]]] | None:
-    std::optional<Arc<::tpy::class_arg_t<T>>> upgrade();
+    std::optional<Arc<T>> upgrade();
 
     // @auto_readonly
     // def upgrade(self) -> Own[Arc[auto_readonly[T]]] | None:
-    std::optional<Arc<::tpy::storage_t<T>>> upgrade() const;
+    std::optional<Arc<::tpy::readonly_arg_t<T>>> upgrade() const;
 
     // @auto_readonly
     // def clone(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::class_arg_t<T>> clone();
+    Weak<T> clone();
 
     // @auto_readonly
     // def clone(self) -> Own[Weak[auto_readonly[T]]]:
-    Weak<::tpy::storage_t<T>> clone() const;
+    Weak<::tpy::readonly_arg_t<T>> clone() const;
     static constexpr std::string_view __tpy_class_name__ = "tplib.arc.Weak";
 };
 
@@ -466,10 +466,10 @@ inline ::tpy::val_or_cref_t<T> Arc<T>::get() const {
 //     return Arc[T](cell, cell.storage.ptr())
 template<typename T>
 template<typename U>
-inline Arc<::tpy::class_arg_t<T>> Arc<T>::new_(::tpy::own_param_t<U> value) {
-    _ArcCell<::tpy::class_arg_t<U>>* cell = ::tpy::heap_take(_ArcCell<::tpy::class_arg_t<U>>());
+inline Arc<T> Arc<T>::new_(::tpy::own_param_t<U> value) {
+    _ArcCell<U>* cell = ::tpy::heap_take(_ArcCell<U>());
     ::tpy::none_attr(cell, "storage").storage.construct(std::move(value));
-    return Arc<::tpy::class_arg_t<T>>(cell, cell->storage.ptr());
+    return Arc<T>(cell, cell->storage.ptr());
 }
 
 // @auto_readonly
@@ -477,9 +477,9 @@ inline Arc<::tpy::class_arg_t<T>> Arc<T>::new_(::tpy::own_param_t<U> value) {
 //     self._cell.incr_strong()
 //     return Arc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Arc<::tpy::class_arg_t<T>> Arc<T>::clone() {
+inline Arc<T> Arc<T>::clone() {
     ::tpy::none_attr(this->_cell, "incr_strong").incr_strong();
-    return Arc<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Arc<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -487,9 +487,9 @@ inline Arc<::tpy::class_arg_t<T>> Arc<T>::clone() {
 //     self._cell.incr_strong()
 //     return Arc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Arc<::tpy::storage_t<T>> Arc<T>::clone() const {
+inline Arc<::tpy::readonly_arg_t<T>> Arc<T>::clone() const {
     ::tpy::none_attr(this->_cell, "incr_strong").incr_strong();
-    return Arc<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Arc<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -497,9 +497,9 @@ inline Arc<::tpy::storage_t<T>> Arc<T>::clone() const {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::class_arg_t<T>> Arc<T>::downgrade() {
+inline Weak<T> Arc<T>::downgrade() {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Weak<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -507,9 +507,9 @@ inline Weak<::tpy::class_arg_t<T>> Arc<T>::downgrade() {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::storage_t<T>> Arc<T>::downgrade() const {
+inline Weak<::tpy::readonly_arg_t<T>> Arc<T>::downgrade() const {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Weak<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 // # Equality and ordering delegate to T (content, matching Rust's
@@ -532,7 +532,7 @@ inline std::string Arc<T>::__repr__() const {
 // def __eq__[T: Equatable](self, other: Arc[T]) -> bool:
 //     return self.get() == other.get()
 template<typename T>
-inline bool Arc<T>::__eq__(const Arc<::tpy::class_arg_t<T>>& other) const
+inline bool Arc<T>::__eq__(const Arc<T>& other) const
   requires ::tpystd::tpy::Equatable<T> {
     return ::tpy::eq(this->get(), other.get());
 }
@@ -540,7 +540,7 @@ inline bool Arc<T>::__eq__(const Arc<::tpy::class_arg_t<T>>& other) const
 // def __lt__[T: Comparable](self, other: Arc[T]) -> bool:
 //     return self.get() < other.get()
 template<typename T>
-inline bool Arc<T>::__lt__(const Arc<::tpy::class_arg_t<T>>& other) const
+inline bool Arc<T>::__lt__(const Arc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (this->get() < other.get());
 }
@@ -548,7 +548,7 @@ inline bool Arc<T>::__lt__(const Arc<::tpy::class_arg_t<T>>& other) const
 // def __le__[T: Comparable](self, other: Arc[T]) -> bool:
 //     return not other.get() < self.get()
 template<typename T>
-inline bool Arc<T>::__le__(const Arc<::tpy::class_arg_t<T>>& other) const
+inline bool Arc<T>::__le__(const Arc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (!((other.get() < this->get())));
 }
@@ -556,7 +556,7 @@ inline bool Arc<T>::__le__(const Arc<::tpy::class_arg_t<T>>& other) const
 // def __gt__[T: Comparable](self, other: Arc[T]) -> bool:
 //     return other.get() < self.get()
 template<typename T>
-inline bool Arc<T>::__gt__(const Arc<::tpy::class_arg_t<T>>& other) const
+inline bool Arc<T>::__gt__(const Arc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (other.get() < this->get());
 }
@@ -564,7 +564,7 @@ inline bool Arc<T>::__gt__(const Arc<::tpy::class_arg_t<T>>& other) const
 // def __ge__[T: Comparable](self, other: Arc[T]) -> bool:
 //     return not self.get() < other.get()
 template<typename T>
-inline bool Arc<T>::__ge__(const Arc<::tpy::class_arg_t<T>>& other) const
+inline bool Arc<T>::__ge__(const Arc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
     return (!((this->get() < other.get())));
 }
@@ -628,11 +628,11 @@ inline Weak<T>::~Weak() {
 //         return None
 //     return Arc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline std::optional<Arc<::tpy::class_arg_t<T>>> Weak<T>::upgrade() {
+inline std::optional<Arc<T>> Weak<T>::upgrade() {
     if ((!(::tpy::none_attr(this->_cell, "try_incr_strong").try_incr_strong()))) {
         return std::nullopt;
     }
-    return Arc<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Arc<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -641,11 +641,11 @@ inline std::optional<Arc<::tpy::class_arg_t<T>>> Weak<T>::upgrade() {
 //         return None
 //     return Arc[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline std::optional<Arc<::tpy::storage_t<T>>> Weak<T>::upgrade() const {
+inline std::optional<Arc<::tpy::readonly_arg_t<T>>> Weak<T>::upgrade() const {
     if ((!(::tpy::none_attr(this->_cell, "try_incr_strong").try_incr_strong()))) {
         return std::nullopt;
     }
-    return Arc<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Arc<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -653,9 +653,9 @@ inline std::optional<Arc<::tpy::storage_t<T>>> Weak<T>::upgrade() const {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::class_arg_t<T>> Weak<T>::clone() {
+inline Weak<T> Weak<T>::clone() {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::class_arg_t<T>>(this->_cell, this->_payload);
+    return Weak<T>(this->_cell, this->_payload);
 }
 
 // @auto_readonly
@@ -663,9 +663,9 @@ inline Weak<::tpy::class_arg_t<T>> Weak<T>::clone() {
 //     self._cell.incr_weak()
 //     return Weak[auto_readonly[T]](self._cell, self._payload)
 template<typename T>
-inline Weak<::tpy::storage_t<T>> Weak<T>::clone() const {
+inline Weak<::tpy::readonly_arg_t<T>> Weak<T>::clone() const {
     ::tpy::none_attr(this->_cell, "incr_weak").incr_weak();
-    return Weak<::tpy::storage_t<T>>(this->_cell, this->_payload);
+    return Weak<::tpy::readonly_arg_t<T>>(this->_cell, this->_payload);
 }
 
 void __tpy_init();

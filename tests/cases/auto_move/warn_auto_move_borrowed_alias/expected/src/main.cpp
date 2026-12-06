@@ -13,8 +13,8 @@ int32_t consume(Point&& p) {
 // def test(a: Point) -> int32:
 //     b = a  # lvalue init -> T& reference (Tier 2)
 //     return consume(b)  # tpyc: warning(/copies.*into owned storage/)
-int32_t test(const Point& a) {
-    const Point& b = a;
+int32_t test(Point& a) {
+    Point& b = a;
     Point __tmp_1 = b;
     return ::tpyapp::main::consume(std::move(__tmp_1));
 }

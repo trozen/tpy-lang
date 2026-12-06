@@ -177,10 +177,10 @@ struct CM {
     CM() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -199,7 +199,7 @@ struct Runner {
     explicit Runner(int32_t K);
 
     // def run(self, K: int32) -> int32:
-    int32_t run(int32_t K) const;
+    int32_t run(int32_t K);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -351,13 +351,13 @@ inline std::string SubRec::__repr__() const {
 
 // def __enter__(self) -> int32:
 //     return 1000
-inline int32_t CM::__enter__() const {
+inline int32_t CM::__enter__() {
     return 1000;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor position
@@ -369,7 +369,7 @@ inline Runner::Runner(int32_t K) : v(::tpyapp::defs::f(1, ::tpyapp::defs::K, 9))
 // # method position
 // def run(self, K: int32) -> int32:
 //     return f(1, c=9)  # tpyc: ok
-inline int32_t Runner::run(int32_t K) const {
+inline int32_t Runner::run(int32_t K) {
     return ::tpyapp::defs::f(1, ::tpyapp::defs::K, 9);
 }
 // # A protocol method's default, resolved where the protocol is written.
@@ -383,7 +383,7 @@ int32_t through_protocol(T_p&& p) {
 //     return defs.Box(v).F  # tpyc: ok
 template<typename T>
 std::string_view static_temp_generic(::tpy::param_val_or_ref_t<T> v) {
-    return ({ static_cast<void>(::tpyapp::defs::Box<::tpy::storage_t<T>>(v)); ::tpyapp::defs::Box<::tpy::storage_t<T>>::F; });
+    return ({ static_cast<void>(::tpyapp::defs::Box<::tpy::unowned_t<T>>(v)); ::tpyapp::defs::Box<::tpy::unowned_t<T>>::F; });
 }
 
 void __tpy_init();

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         case Other(z=w):
 //             return w
 //     return -1
-::tpy::BigInt pick(::tpy::Union<const Other*, const Point*> p) {
+::tpy::BigInt pick(::tpy::Union<Other*, Point*> p) {
     auto& __match_subject_1 = p;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -31,7 +31,7 @@ namespace tpyapp::main {
 
 // def use_foreign(p: Foreign) -> int:
 //     return p.x
-::tpy::BigInt use_foreign(const ::tpyapp::shapes::Point& p) {
+::tpy::BigInt use_foreign(::tpyapp::shapes::Point& p) {
     return p.x;
 }
 
@@ -40,9 +40,9 @@ namespace tpyapp::main {
 //     print(pick(Other(4)))
 //     print(use_foreign(Foreign(7)))
 void main() {
-    std::cout << ::tpyapp::main::pick(::tpy::Union<const Other*, const Point*>{&(::tpy::as_mut_lvalue(Point(::tpy::BigInt(9))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::Union<const Other*, const Point*>{&(::tpy::as_mut_lvalue(Other(::tpy::BigInt(4))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::use_foreign(::tpyapp::shapes::Point(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<Other*, Point*>{&(::tpy::as_mut_lvalue(Point(::tpy::BigInt(9))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<Other*, Point*>{&(::tpy::as_mut_lvalue(Other(::tpy::BigInt(4))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::use_foreign(::tpy::as_mut_lvalue(::tpyapp::shapes::Point(::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
 }
 
 // # A class pattern for a LOCAL record in a union must still match under a

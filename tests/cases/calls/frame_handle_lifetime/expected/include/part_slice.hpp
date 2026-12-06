@@ -53,7 +53,7 @@ __gen_span_gen span_gen(std::span<int32_t> s);
 // def slice_of_param(xs: list[int32]) -> None:
 void slice_of_param(std::vector<int32_t>& xs);
 // def each_pad(p: Pad) -> Iterator[str]:
-__gen_each_pad each_pad(const Pad& p);
+__gen_each_pad each_pad(Pad& p);
 // def method_steps() -> None:
 void method_steps();
 // def pass_view(s: StrView) -> StrView:
@@ -203,7 +203,7 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
         for (;;) {
             auto __r_2 = __itr_1.__next__();
             if (!__r_2.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_2);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_2)))&&> c = ::tpy::unwrap_ref(*__r_2);
             out += std::string(::tpy::__str__(c));
         }
         __state = S_DONE;
@@ -373,7 +373,7 @@ struct __gen_span_gen : public ::tpy::next_iter_mixin<__gen_span_gen, int32_t> {
 // def each_pad(p: Pad) -> Iterator[str]:
 struct __gen_each_pad : public ::tpy::next_iter_mixin<__gen_each_pad, std::string> {
     ::tpy::frame_state __state;
-    const Pad& p;
+    Pad& p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -381,7 +381,7 @@ struct __gen_each_pad : public ::tpy::next_iter_mixin<__gen_each_pad, std::strin
         S_DONE = 2,
     };
 
-    __gen_each_pad(const Pad& p)
+    __gen_each_pad(Pad& p)
         : __state(S_INITIAL),
           p(p) {}
 

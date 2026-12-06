@@ -101,7 +101,7 @@ __coro_not_async not_async(int32_t n) {
 
 
 // def not_for(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(incomplete /^suspension: loan of caller storage held across a suspension$/)
-__gen_not_for not_for(const std::vector<int32_t>& xs) {
+__gen_not_for not_for(std::vector<int32_t>& xs) {
     return __gen_not_for(xs);
 }
 
@@ -346,7 +346,7 @@ void main() {
         }
     }
     {
-        std::vector<int32_t> __tmp_1 = {7};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{7};
         auto __src_21 = ::tpyapp::main::not_for(__tmp_1);
         auto&& __itr_21 = ::tpy::__iter__(__src_21);
         for (;;) {

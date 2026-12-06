@@ -17,8 +17,8 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_Pet_describe::__ne
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (::tpy::isinstance_any_of<const Dog>(__self)) {
-            const Dog& __self_narrowed = *dynamic_cast<const Dog*>(&__self);
+        if (::tpy::isinstance_any_of<Dog>(__self)) {
+            Dog& __self_narrowed = *dynamic_cast<Dog*>(&__self);
             __state = S_RESUME_0;
             return "kind:dog";
         } else {
@@ -27,12 +27,12 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_Pet_describe::__ne
         }
     }
     case S_RESUME_0: {  // after: yield "kind:dog"
-        const Dog& __self_narrowed = *dynamic_cast<const Dog*>(&__self);
+        Dog& __self_narrowed = *dynamic_cast<Dog*>(&__self);
         __state = S_RESUME_1;
         return __self_narrowed.breed;
     }
     case S_RESUME_1: {  // after: yield self.breed
-        const Dog& __self_narrowed = *dynamic_cast<const Dog*>(&__self);
+        Dog& __self_narrowed = *dynamic_cast<Dog*>(&__self);
         __state = S_RESUME_2;
         return (::tpy::str_concat((::tpy::str_concat(__self_narrowed.breed, "/")), __self_narrowed.name));
     }

@@ -12,7 +12,7 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take(d: dict[str, int]) -> int:
-::tpy::BigInt take(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
+::tpy::BigInt take(::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
 // def make() -> Own[dict[str, int]]:
 ::tpy::ordered_map<std::string, ::tpy::BigInt> make();
 // def main() -> None:

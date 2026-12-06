@@ -35,7 +35,7 @@ namespace tpyapp::main {
 
 
 // async def total(s: Summer[list[int32]]) -> int32:
-__coro_total total(const Summer<std::vector<int32_t>>& s) {
+__coro_total total(Summer<std::vector<int32_t>>& s) {
     return __coro_total(s);
 }
 

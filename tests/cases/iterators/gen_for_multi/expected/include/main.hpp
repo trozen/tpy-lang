@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_multi;
 
 // def multi(items: list[int32], n: int32) -> Iterator[int32]:
-__gen_multi multi(const std::vector<int32_t>& items, int32_t n);
+__gen_multi multi(std::vector<int32_t>& items, int32_t n);
 // def main():
 void main();
 
 // def multi(items: list[int32], n: int32) -> Iterator[int32]:
 struct __gen_multi : public ::tpy::next_iter_mixin<__gen_multi, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& items;
+    std::vector<int32_t>& items;
     int32_t n;
     int32_t x;
     int32_t i;
@@ -41,7 +41,7 @@ struct __gen_multi : public ::tpy::next_iter_mixin<__gen_multi, int32_t> {
         S_DONE = 8,
     };
 
-    __gen_multi(const std::vector<int32_t>& items, int32_t n_)
+    __gen_multi(std::vector<int32_t>& items, int32_t n_)
         : __state(S_INITIAL),
           items(items),
           n(std::move(n_)) {}

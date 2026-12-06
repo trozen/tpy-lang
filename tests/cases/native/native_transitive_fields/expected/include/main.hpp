@@ -25,10 +25,10 @@ struct M {
     explicit M(::mylib::S* s);
 
     // def read(self) -> bool:
-    bool read() const;
+    bool read();
 
     // def write(self) -> None:
-    void write() const;
+    void write();
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -44,13 +44,13 @@ inline M::M(::mylib::S* s) : s(s) {}
 
 // def read(self) -> bool:
 //     return self.s.a.q.flag       # tpyc: ok
-inline bool M::read() const {
+inline bool M::read() {
     return ::tpy::none_attr(this->s, "a").a.q.flag;
 }
 
 // def write(self) -> None:
 //     self.s.a.q.flag = True       # tpyc: ok
-inline void M::write() const {
+inline void M::write() {
     ::tpy::none_attr(this->s, "a").a.q.flag = true;
 }
 void __tpy_init();

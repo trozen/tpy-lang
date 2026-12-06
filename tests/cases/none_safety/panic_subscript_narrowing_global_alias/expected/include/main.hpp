@@ -15,7 +15,7 @@ std::vector<std::optional<int32_t>> make_list();
 // def mut() -> None:
 void mut();
 // def f(items: list[int32 | None]) -> None:
-void f(const std::vector<std::optional<int32_t>>& items);
+void f(std::vector<std::optional<int32_t>>& items);
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -3,3 +3,15 @@ cap 11
 free 1
 list 2
 nested 11
+sync readonly slot 10
+sync no capture arg 8
+sync pure reader 8
+sync scalar lambda 10
+sync scalar def 10
+sync union compare True
+sync unary reader 2
+shadow lambda 1
+shadow def 1
+order lambda True
+order def True
+after 1 1

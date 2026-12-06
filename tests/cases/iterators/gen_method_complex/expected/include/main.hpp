@@ -29,11 +29,11 @@ struct Range {
     explicit Range(int32_t start, int32_t stop);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
 
-    __gen_Range___iter__ __iter__() const;
+    __gen_Range___iter__ __iter__();
 
-    __gen_Range_pairs pairs() const;
+    __gen_Range_pairs pairs();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Range";
 };
 
@@ -45,7 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const Range& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Range___iter__ : public ::tpy::next_iter_mixin<__gen_Range___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Range& __self;
+    Range& __self;
     int32_t i;
 
     enum : int32_t {
@@ -56,7 +56,7 @@ struct __gen_Range___iter__ : public ::tpy::next_iter_mixin<__gen_Range___iter__
         S_DONE = 4,
     };
 
-    __gen_Range___iter__(const Range& __self)
+    __gen_Range___iter__(Range& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -68,14 +68,14 @@ struct __gen_Range___iter__ : public ::tpy::next_iter_mixin<__gen_Range___iter__
     }
 };
 
-inline __gen_Range___iter__ Range::__iter__() const {
+inline __gen_Range___iter__ Range::__iter__() {
     return __gen_Range___iter__(*this);
 }
 
 // def pairs(self) -> Iterator[int32]:
 struct __gen_Range_pairs : public ::tpy::next_iter_mixin<__gen_Range_pairs, int32_t> {
     ::tpy::frame_state __state;
-    const Range& __self;
+    Range& __self;
     int32_t i;
 
     enum : int32_t {
@@ -86,7 +86,7 @@ struct __gen_Range_pairs : public ::tpy::next_iter_mixin<__gen_Range_pairs, int3
         S_DONE = 4,
     };
 
-    __gen_Range_pairs(const Range& __self)
+    __gen_Range_pairs(Range& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -98,7 +98,7 @@ struct __gen_Range_pairs : public ::tpy::next_iter_mixin<__gen_Range_pairs, int3
     }
 };
 
-inline __gen_Range_pairs Range::pairs() const {
+inline __gen_Range_pairs Range::pairs() {
     return __gen_Range_pairs(*this);
 }
 
@@ -112,7 +112,7 @@ inline Range::Range(int32_t start, int32_t stop)
 
 // def total(self) -> int32:
 //     return self.stop - self.start
-inline int32_t Range::total() const {
+inline int32_t Range::total() {
     return (::tpy::sub_check<int32_t>(this->stop, this->start));
 }
 void __tpy_init();

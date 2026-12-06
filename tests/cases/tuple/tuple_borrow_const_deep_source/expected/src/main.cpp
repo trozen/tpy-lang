@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def weight_of(t: tuple[int32, Box]) -> int32:
 //     return t[0]
-int32_t weight_of(const std::tuple<int32_t, const Box*>& t) {
+int32_t weight_of(const std::tuple<int32_t, Box*>& t) {
     return std::get<0>(t);
 }
 
@@ -35,7 +35,7 @@ int32_t first_weight(std::vector<std::tuple<int32_t, Box>>& rows, bool again) {
 //     print(first_weight(rows, False))
 //     print(first_weight(rows, True))
 void main() {
-    Holder h = Holder(Box(5), Box(6));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)), ::tpy::as_mut_lvalue(Box(6)));
     std::cout << h.get_weight("b") << "\n" << ::tpy::check_signals;
     std::cout << h.peek() << "\n" << ::tpy::check_signals;
     std::cout << h.arg_weight("b") << "\n" << ::tpy::check_signals;

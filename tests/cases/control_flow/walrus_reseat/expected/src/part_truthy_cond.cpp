@@ -55,7 +55,7 @@ void truthy(::tpyapp::fixtures::T& b, ::tpyapp::fixtures::T* ob) {
     }
     std::cout << "truthy" << " " << b.n << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::T* o = nullptr;
-    if (([](const ::tpyapp::fixtures::T* __truth_2) -> bool { return ((__truth_2 != nullptr) && __truth_2->__bool__()); })((o = ob, o))) {
+    if (([](::tpyapp::fixtures::T* __truth_2) -> bool { return ((__truth_2 != nullptr) && __truth_2->__bool__()); })((o = ob, o))) {
         o->n = ::tpy::add_check<int32_t>(o->n, 10);
     }
     std::cout << "truthy" << " " << (((ob != nullptr)) ? (ob->n) : (-1)) << "\n" << ::tpy::check_signals;

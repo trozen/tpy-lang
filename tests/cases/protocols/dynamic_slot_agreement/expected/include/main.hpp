@@ -522,11 +522,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def plain_trace(m: Flat, r: Ray) -> float:
 double plain_trace(Flat& m, Ray& r);
 // def inferred_trace(m: readonly[Convex], r: Ray) -> float:
-double inferred_trace(const Convex& m, const Ray& r);
+double inferred_trace(const Convex& m, Ray& r);
 // def static_parent_area(s: Square) -> int32:
 int32_t static_parent_area(Square& s);
 // def generic_parent_read(s: ReadSource) -> int32:
-int32_t generic_parent_read(const ReadSource& s);
+int32_t generic_parent_read(ReadSource& s);
 // def same_form_redecl_push(p: Pump, r: Ray) -> float:
 double same_form_redecl_push(Pump& p, Ray& r);
 // def via_pusher(p: Pusher, r: Ray) -> float:
@@ -708,7 +708,7 @@ struct Cart {
     Cart();
 
     // def push(self, ray: Ray) -> float:  # tpyc: ok
-    double push(Ray& ray) const;
+    double push(Ray& ray);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cart";
 };
 
@@ -772,7 +772,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sensor& obj) {
 
 // class Dial[T](Gauge[T]):
 template<typename T>
-struct Dial : Gauge<::tpy::class_arg_t<T>> {
+struct Dial : Gauge<T> {
     // n: int32
     int32_t n;
     // v: T
@@ -780,7 +780,7 @@ struct Dial : Gauge<::tpy::class_arg_t<T>> {
 
     // def __init__(self, v: T) -> None:
     Dial() = default;
-    explicit Dial(::tpy::param_val_or_cref_t<T> v);
+    explicit Dial(::tpy::param_val_or_ref_t<T> v);
 
     // def gauge(self) -> T:
     ::tpy::val_or_ref_t<T> gauge() override;
@@ -795,7 +795,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dial<T>& obj) {
 
 // class Cell[T: ValueType](Peek[T], OwnPeek[T]):
 template<::tpy::ValueType T>
-struct Cell : Peek<::tpy::class_arg_t<T>>, OwnPeek<::tpy::class_arg_t<T>> {
+struct Cell : Peek<T>, OwnPeek<T> {
     // x: T
     ::tpy::storage_t<T> x;
     // reads: int32
@@ -803,7 +803,7 @@ struct Cell : Peek<::tpy::class_arg_t<T>>, OwnPeek<::tpy::class_arg_t<T>> {
 
     // def __init__(self, x: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> x);
+    explicit Cell(::tpy::param_val_or_ref_t<T> x);
 
     // def peek(self) -> Own[T]:  # tpyc: ok
     ::tpy::own_return_t<T> peek() override;
@@ -974,7 +974,7 @@ struct Sign {
     Sign() = default;
 
     // def text(self) -> Own[str]:
-    std::string text() const;
+    std::string text();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sign";
 };
 
@@ -1571,7 +1571,7 @@ inline Cart::Cart() {
 // def push(self, ray: Ray) -> float:  # tpyc: ok
 //     ray.d += 1.0
 //     return ray.d
-inline double Cart::push(Ray& ray) const {
+inline double Cart::push(Ray& ray) {
     ray.d = (ray.d) + (1.0);
     return ray.d;
 }
@@ -1720,7 +1720,7 @@ inline std::string Banner::text() {
 
 // def text(self) -> Own[str]:
 //     return "s"
-inline std::string Sign::text() const {
+inline std::string Sign::text() {
     return "s";
 }
 
@@ -1764,7 +1764,7 @@ inline int32_t TickDial::gauge() {
 //     # An open T may be a reference type, which this store copies.
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Dial<T>::Dial(::tpy::param_val_or_cref_t<T> v)
+inline Dial<T>::Dial(::tpy::param_val_or_ref_t<T> v)
     : n(0),
       v(::tpy::param_consume<T>(v)) {}
 
@@ -1779,7 +1779,7 @@ inline ::tpy::val_or_ref_t<T> Dial<T>::gauge() {
 //     self.x = x
 //     self.reads = 0
 template<::tpy::ValueType T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> x)
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> x)
     : x(::tpy::param_consume<T>(x)),
       reads(0) {}
 

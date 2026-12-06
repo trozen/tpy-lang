@@ -14,13 +14,13 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def redundant_same(v: A | B) -> int:
-::tpy::BigInt redundant_same(::tpy::Union<const A*, const B*> v);
+::tpy::BigInt redundant_same(::tpy::Union<A*, B*> v);
 // def dead_other(v: A | B) -> int:
-::tpy::BigInt dead_other(::tpy::Union<const A*, const B*> v);
+::tpy::BigInt dead_other(::tpy::Union<A*, B*> v);
 // def assign_then_check() -> int:
 ::tpy::BigInt assign_then_check();
 // def elif_exhaustive(v: A | B | C) -> str:
-std::string elif_exhaustive(::tpy::Union<const A*, const B*, const C*> v);
+std::string elif_exhaustive(::tpy::Union<A*, B*, C*> v);
 // def main() -> None:
 void main();
 

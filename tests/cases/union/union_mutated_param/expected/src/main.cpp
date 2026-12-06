@@ -29,13 +29,13 @@ void rename(::tpy::Union<Cat*, Dog*> pet, std::string_view new_name) {
 //     elif isinstance(pet, Dog):
 //         return pet.name
 //     return ""
-std::string read_name(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Cat*>(pet)) {
-        auto& __pet = *std::get<const Cat*>(pet);
+std::string read_name(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Cat*>(pet)) {
+        auto& __pet = *std::get<Cat*>(pet);
         return __pet.name;
     } else {
         if (true) {
-            auto& __pet = *std::get<const Dog*>(pet);
+            auto& __pet = *std::get<Dog*>(pet);
             return __pet.name;
         }
     }
@@ -57,8 +57,8 @@ void test() {
     ::tpy::Union<Cat*, Dog*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpyapp::main::rename(c, "Fluffy");
     ::tpyapp::main::rename(d, "Buddy");
-    std::cout << ::tpyapp::main::read_name(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read_name(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_name(c) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_name(d) << "\n" << ::tpy::check_signals;
 }
 
 // test()

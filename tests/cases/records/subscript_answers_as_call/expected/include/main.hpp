@@ -73,7 +73,7 @@ struct __gen_gen;
 struct __coro_later;
 
 // def key_of(p: Val) -> int:
-::tpy::BigInt key_of(const Val& p);
+::tpy::BigInt key_of(Val& p);
 // def wrap(p: Val) -> Val:
 Val& wrap(Val& p);
 // def held_rec() -> Rec:
@@ -99,7 +99,7 @@ std::string_view strip_view(std::string_view s);
 // def spell(ks: Keys, s: str) -> str:
 std::string spell(Keys& ks, std::string_view s);
 // def none_written(names: list[str]) -> int32:
-int32_t none_written(const std::vector<std::string>& names);
+int32_t none_written(std::vector<std::string>& names);
 // def take(st: Own[Stock]) -> int32:
 int32_t take(Stock&& st);
 // def peek(tk: Token) -> int32:
@@ -137,9 +137,9 @@ std::expected<int32_t, Failed> checked(Table& t);
 // def checked_key(t: Table, ks: Keys) -> int32:
 std::expected<int32_t, Failed> checked_key(Table& t, Keys& ks);
 // def by_match(t: Table, k: str) -> int32:
-int32_t by_match(const Table& t, std::string_view k);
+int32_t by_match(Table& t, std::string_view k);
 // def closure(t: Table) -> int32:
-int32_t closure(const Table& t);
+int32_t closure(Table& t);
 // def main() -> None:
 void main();
 // def positions() -> None:
@@ -159,20 +159,20 @@ int32_t refill(::tpy::ordered_map<HKey, int32_t>& d);
 // def refill_big(d: dict[HKey, int]) -> int32:
 int32_t refill_big(::tpy::ordered_map<HKey, ::tpy::BigInt>& d);
 // def stock_size(st: Stock) -> int32:
-int32_t stock_size(const Stock& st);
+int32_t stock_size(Stock& st);
 // def ident[T](x: T) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
 // def ident_s(x: str) -> str:
 std::string ident_s(std::string_view x);
 // def own_key_param(ob: OwnGet, key: str) -> int32:
-int32_t own_key_param(const OwnGet& ob, std::string_view key);
+int32_t own_key_param(OwnGet& ob, std::string_view key);
 // def union_key(t: UTable, k: UA | UB) -> None:
 void union_key(UTable& t, ::tpy::Union<UA*, UB*> k);
 // def opt_key(t: Token | None) -> int32:
-int32_t opt_key(const Token* t);
+int32_t opt_key(Token* t);
 // def count_tokens(ts: list[Token]) -> int32:
-int32_t count_tokens(const std::vector<Token>& ts);
+int32_t count_tokens(std::vector<Token>& ts);
 // def rank(s: str) -> int:
 ::tpy::BigInt rank(std::string_view s);
 // def empty_label() -> str:
@@ -872,10 +872,10 @@ struct Scope {
     Scope() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -1058,7 +1058,7 @@ struct UTable {
     int32_t __getitem__(::tpy::Union<const UA*, const UB*> k) const;
 
     // def __setitem__(self, k: UA | UB, v: int32) -> None:
-    void __setitem__(::tpy::Union<const UA*, const UB*> k, int32_t v);
+    void __setitem__(::tpy::Union<UA*, UB*> k, int32_t v);
 
     int32_t operator[](::tpy::Union<const UA*, const UB*> k) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.UTable";
@@ -1842,13 +1842,13 @@ inline Seeded::Seeded() : t(Table()) {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Scope::__enter__() const {
+inline int32_t Scope::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Scope::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -1945,9 +1945,9 @@ inline int32_t UTable::__getitem__(::tpy::Union<const UA*, const UB*> k) const {
 // def __setitem__(self, k: UA | UB, v: int32) -> None:
 //     if isinstance(k, UA):
 //         self.v = v - k.n
-inline void UTable::__setitem__(::tpy::Union<const UA*, const UB*> k, int32_t v) {
-    if (std::holds_alternative<const UA*>(k)) {
-        auto& __k = *std::get<const UA*>(k);
+inline void UTable::__setitem__(::tpy::Union<UA*, UB*> k, int32_t v) {
+    if (std::holds_alternative<UA*>(k)) {
+        auto& __k = *std::get<UA*>(k);
         this->v = (::tpy::sub_check<int32_t>(v, __k.n));
     }
 }

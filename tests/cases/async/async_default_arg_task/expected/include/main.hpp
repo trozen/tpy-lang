@@ -91,7 +91,7 @@ struct Adder {
     Adder() = default;
     explicit Adder(int32_t base);
 
-    __coro_Adder_add add(int32_t a, int32_t b = 10) const;
+    __coro_Adder_add add(int32_t a, int32_t b = 10);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Adder";
 };
 
@@ -110,7 +110,7 @@ struct CM {
 
     __coro_CM___aenter__ __aenter__(int32_t bump = 5);
 
-    __coro_CM___aexit__ __aexit__(std::monostate exc_type, std::monostate exc, std::monostate tb) const;
+    __coro_CM___aexit__ __aexit__(std::monostate exc_type, std::monostate exc, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -129,7 +129,7 @@ struct CM2 {
     // def __init__(self) -> None:
     CM2();
 
-    __coro_CM2___aenter__ __aenter__() const;
+    __coro_CM2___aenter__ __aenter__();
 
     __coro_CM2___aexit__ __aexit__(std::monostate exc_type, std::monostate exc, std::monostate tb, int32_t extra = 9);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM2";
@@ -168,7 +168,7 @@ struct Counts {
     explicit Counts(int32_t start);
 
     // def __aiter__(self) -> Own[Counter]:
-    Counter __aiter__() const;
+    Counter __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counts";
 };
 
@@ -181,7 +181,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counts& obj) {
 struct __coro_Adder_add {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Adder& __self;
+    Adder& __self;
     int32_t a;
     int32_t b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -192,7 +192,7 @@ struct __coro_Adder_add {
         S_DONE = 2,
     };
 
-    __coro_Adder_add(const Adder& __self, int32_t a_, int32_t b_ = 10)
+    __coro_Adder_add(Adder& __self, int32_t a_, int32_t b_ = 10)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -207,7 +207,7 @@ struct __coro_Adder_add {
     }
 };
 
-inline __coro_Adder_add Adder::add(int32_t a, int32_t b) const {
+inline __coro_Adder_add Adder::add(int32_t a, int32_t b) {
     return __coro_Adder_add(*this, a, b);
 }
 
@@ -248,7 +248,7 @@ inline __coro_CM___aenter__ CM::__aenter__(int32_t bump) {
 struct __coro_CM___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const CM& __self;
+    CM& __self;
     std::monostate exc_type;
     std::monostate exc;
     std::monostate tb;
@@ -260,7 +260,7 @@ struct __coro_CM___aexit__ {
         S_DONE = 2,
     };
 
-    __coro_CM___aexit__(const CM& __self, std::monostate exc_type_, std::monostate exc_, std::monostate tb_)
+    __coro_CM___aexit__(CM& __self, std::monostate exc_type_, std::monostate exc_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -276,7 +276,7 @@ struct __coro_CM___aexit__ {
     }
 };
 
-inline __coro_CM___aexit__ CM::__aexit__(std::monostate exc_type, std::monostate exc, std::monostate tb) const {
+inline __coro_CM___aexit__ CM::__aexit__(std::monostate exc_type, std::monostate exc, std::monostate tb) {
     return __coro_CM___aexit__(*this, exc_type, exc, tb);
 }
 
@@ -284,7 +284,7 @@ inline __coro_CM___aexit__ CM::__aexit__(std::monostate exc_type, std::monostate
 struct __coro_CM2___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const CM2& __self;
+    CM2& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -293,7 +293,7 @@ struct __coro_CM2___aenter__ {
         S_DONE = 2,
     };
 
-    __coro_CM2___aenter__(const CM2& __self)
+    __coro_CM2___aenter__(CM2& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -306,7 +306,7 @@ struct __coro_CM2___aenter__ {
     }
 };
 
-inline __coro_CM2___aenter__ CM2::__aenter__() const {
+inline __coro_CM2___aenter__ CM2::__aenter__() {
     return __coro_CM2___aenter__(*this);
 }
 
@@ -466,7 +466,7 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _x = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _x = ::tpy::unwrap_ref(*__r_1);
             c = ::tpy::add_check<int32_t>(c, 1);
         }
         __state = S_DONE;
@@ -906,7 +906,7 @@ inline Counts::Counts(int32_t start) : start(start) {}
 
 // def __aiter__(self) -> Own[Counter]:
 //     return Counter(self.start)
-inline Counter Counts::__aiter__() const {
+inline Counter Counts::__aiter__() {
     return Counter(this->start);
 }
 void __tpy_init();

@@ -14,9 +14,9 @@ struct Bird;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(a: Dog | Cat | Bird) -> str:
-std::string describe(::tpy::Union<const Bird*, const Cat*, const Dog*> a);
+std::string describe(::tpy::Union<Bird*, Cat*, Dog*> a);
 // def with_default(a: Dog | Cat | Bird) -> str:
-std::string with_default(::tpy::Union<const Bird*, const Cat*, const Dog*> a);
+std::string with_default(::tpy::Union<Bird*, Cat*, Dog*> a);
 // def main() -> None:
 void main();
 

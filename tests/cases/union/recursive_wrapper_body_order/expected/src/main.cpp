@@ -57,7 +57,7 @@ void main() {
         }
     }
     std::cout << "deduced:" << " " << total << "\n" << ::tpy::check_signals;
-    std::cout << "later class:" << " " << Summer().total(Stream()) << "\n" << ::tpy::check_signals;
+    std::cout << "later class:" << " " << Summer().total(::tpy::as_mut_lvalue(Stream())) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_aliases::main();
     ::tpyapp::part_rebind::main();
 }

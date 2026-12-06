@@ -82,14 +82,14 @@ void main() {
     auto __beg_6 = __obj_6.begin();
     auto __end_6 = __obj_6.end();
     for (; __beg_6 != __end_6; ++__beg_6) {
-        const auto& pt = *__beg_6;
+        auto&& pt = *__beg_6;
         std::cout << pt << "\n" << ::tpy::check_signals;
     }
     auto& __obj_7 = pts2;
     auto __beg_7 = __obj_7.begin();
     auto __end_7 = __obj_7.end();
     for (; __beg_7 != __end_7; ++__beg_7) {
-        const auto& pt = *__beg_7;
+        auto&& pt = *__beg_7;
         std::cout << pt << "\n" << ::tpy::check_signals;
     }
 }

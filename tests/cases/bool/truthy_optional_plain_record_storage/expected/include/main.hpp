@@ -16,15 +16,15 @@ struct Reader;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def field_test(h: Holder) -> int32:
-int32_t field_test(const Holder& h);
+int32_t field_test(Holder& h);
 // def while_test(h: Holder) -> int32:
 int32_t while_test(Holder& h);
 // def chain_test(o: Outer) -> int32:
-int32_t chain_test(const Outer& o);
+int32_t chain_test(Outer& o);
 // def elem_test(xs: list[Node | None]) -> int32:
-int32_t elem_test(const std::vector<std::optional<Node>>& xs);
+int32_t elem_test(std::vector<std::optional<Node>>& xs);
 // def subscript_recv_test(hs: list[Scalar]) -> int32:
-int32_t subscript_recv_test(const std::vector<Scalar>& hs);
+int32_t subscript_recv_test(std::vector<Scalar>& hs);
 // def main() -> None:
 void main();
 
@@ -51,7 +51,7 @@ struct Holder {
 
     // def __init__(self, node: Node | None) -> None:
     Holder() = default;
-    explicit Holder(const Node* node);
+    explicit Holder(Node* node);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -67,7 +67,7 @@ struct Outer {
 
     // def __init__(self, inner: Holder) -> None:
     Outer() = default;
-    explicit Outer(const Holder& inner);
+    explicit Outer(Holder& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -99,10 +99,10 @@ struct Reader {
 
     // def __init__(self, slot: Node | None) -> None:
     Reader() = default;
-    explicit Reader(const Node* slot);
+    explicit Reader(Node* slot);
 
     // def has(self) -> int32:
-    int32_t has() const;
+    int32_t has();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -118,11 +118,11 @@ inline Node::Node(int32_t v) : v(v) {}
 
 // def __init__(self, node: Node | None) -> None:
 //     self.node = node
-inline Holder::Holder(const Node* node) : node(::tpy::ptr_to_optional(node)) {}
+inline Holder::Holder(Node* node) : node(::tpy::ptr_to_optional(node)) {}
 
 // def __init__(self, inner: Holder) -> None:
 //     self.inner = inner
-inline Outer::Outer(const Holder& inner) : inner(inner) {}
+inline Outer::Outer(Holder& inner) : inner(inner) {}
 
 // def __init__(self, opt: int32 | None) -> None:
 //     self.opt = opt
@@ -130,14 +130,14 @@ inline Scalar::Scalar(std::optional<int32_t> opt) : opt(opt) {}
 
 // def __init__(self, slot: Node | None) -> None:
 //     self.slot = slot
-inline Reader::Reader(const Node* slot) : slot(::tpy::ptr_to_optional(slot)) {}
+inline Reader::Reader(Node* slot) : slot(::tpy::ptr_to_optional(slot)) {}
 
 // # method: `self` as the field receiver.
 // def has(self) -> int32:
 //     if self.slot:  # tpyc: ok
 //         return 1
 //     return 0
-inline int32_t Reader::has() const {
+inline int32_t Reader::has() {
     if ((this->slot.has_value())) {
         return 1;
     }

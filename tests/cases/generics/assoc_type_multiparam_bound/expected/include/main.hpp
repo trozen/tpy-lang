@@ -43,10 +43,10 @@ struct IntStr {
     explicit IntStr(const ::tpy::BigInt& a, std::string_view b);
 
     // def first(self) -> int:
-    ::tpy::BigInt first() const;
+    ::tpy::BigInt first();
 
     // def second(self) -> str:
-    std::string second() const;
+    std::string second();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntStr";
 };
 
@@ -64,13 +64,13 @@ struct ListStr {
 
     // def __init__(self, xs: list[int], s: str):
     ListStr() = default;
-    explicit ListStr(const std::vector<::tpy::BigInt>& xs, std::string_view s);
+    explicit ListStr(std::vector<::tpy::BigInt>& xs, std::string_view s);
 
     // def first(self) -> list[int]:
     std::vector<::tpy::BigInt>& first();
 
     // def second(self) -> str:
-    std::string second() const;
+    std::string second();
     static constexpr std::string_view __tpy_class_name__ = "__main__.ListStr";
 };
 
@@ -89,20 +89,20 @@ inline IntStr::IntStr(const ::tpy::BigInt& a, std::string_view b)
 
 // def first(self) -> int:
 //     return self.a
-inline ::tpy::BigInt IntStr::first() const {
+inline ::tpy::BigInt IntStr::first() {
     return this->a;
 }
 
 // def second(self) -> str:
 //     return self.b
-inline std::string IntStr::second() const {
+inline std::string IntStr::second() {
     return this->b;
 }
 
 // def __init__(self, xs: list[int], s: str):
 //     self.xs = xs
 //     self.s = s
-inline ListStr::ListStr(const std::vector<::tpy::BigInt>& xs, std::string_view s)
+inline ListStr::ListStr(std::vector<::tpy::BigInt>& xs, std::string_view s)
     : xs(xs),
       s(s) {}
 
@@ -114,7 +114,7 @@ inline std::vector<::tpy::BigInt>& ListStr::first() {
 
 // def second(self) -> str:
 //     return self.s
-inline std::string ListStr::second() const {
+inline std::string ListStr::second() {
     return this->s;
 }
 // def take_first[K, V, T: Pair[K, V]](x: T) -> K:      # tpyc: ok

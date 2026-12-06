@@ -37,7 +37,7 @@ struct Rows {
     Rows& operator=(Rows&&) = default;
 
     // def run(self) -> Own[list[str]]:
-    std::vector<std::string> run() const;
+    std::vector<std::string> run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rows";
 };
 
@@ -86,7 +86,7 @@ struct Counter {
     Counter& operator=(Counter&&) = default;
 
     // def run(self) -> Own[Tally]:
-    Tally run() const;
+    Tally run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -111,7 +111,7 @@ struct Summer {
     Summer& operator=(Summer&&) = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -130,7 +130,7 @@ struct Driver {
     explicit Driver(std::string_view label);
 
     // def collect(self, n: int32) -> None:
-    void collect(int32_t n) const;
+    void collect(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Driver";
 };
 
@@ -149,7 +149,7 @@ inline Rows::Rows(int32_t n) : n(n) {}
 //     for i in range(self.n):
 //         out.append("r" + str(i))
 //     return out
-inline std::vector<std::string> Rows::run() const {
+inline std::vector<std::string> Rows::run() {
     std::vector<std::string> out = std::vector<std::string>{};
     int32_t __stop_0 = this->n;
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -176,7 +176,7 @@ inline Counter::Counter(int32_t n) : n(n) {}
 //         tags.append("t" + str(i))
 //         total += i
 //     return Tally(total, tags)
-inline Tally Counter::run() const {
+inline Tally Counter::run() {
     std::vector<std::string> tags = std::vector<std::string>{};
     int32_t total = 0;
     int32_t __stop_0 = this->n;
@@ -196,7 +196,7 @@ inline Summer::Summer(std::vector<int32_t>&& data) : data(std::move(data)) {}
 //     for v in self.data:
 //         total += v
 //     return total
-inline int32_t Summer::run() const {
+inline int32_t Summer::run() {
     int32_t total = 0;
     auto& __obj_0 = this->data;
     auto __beg_0 = __obj_0.begin();
@@ -217,7 +217,7 @@ inline Driver::Driver(std::string_view label) : label(label) {}
 //     got = h.join()  # tpyc: ok
 //     got.append(self.label)
 //     print("method:", " ".join(got))
-inline void Driver::collect(int32_t n) const {
+inline void Driver::collect(int32_t n) {
     ::tpystd::tpy::thread::JoinHandle<std::vector<std::string>> h = ::tpystd::tpy::thread::spawn<std::vector<std::string>, Rows>(Rows(n));
     std::vector<std::string> got = h.join();
     std::string __tmp_1{this->label};

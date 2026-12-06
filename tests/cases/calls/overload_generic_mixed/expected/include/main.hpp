@@ -12,7 +12,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // @overload
 // def pick[T: Comparable](xs: list[T]) -> int32: ...
 template<::tpystd::tpy::Comparable T>
-int32_t pick__list_T(const std::vector<::tpy::storage_t<T>>& xs);
+int32_t pick__list_T(std::vector<::tpy::storage_t<T>>& xs);
 // @overload
 // def pick(xs: str) -> int32: ...
 int32_t pick__str(std::string_view xs);
@@ -22,7 +22,7 @@ void main();
 // @overload
 // def pick[T: Comparable](xs: list[T]) -> int32: ...
 template<::tpystd::tpy::Comparable T>
-int32_t pick__list_T(const std::vector<::tpy::storage_t<T>>& xs) {
+int32_t pick__list_T(std::vector<::tpy::storage_t<T>>& xs) {
     if (false) {
     }
     int32_t n = 0;
@@ -30,7 +30,7 @@ int32_t pick__list_T(const std::vector<::tpy::storage_t<T>>& xs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& _ = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> _ = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, 1);
     }
     return n;

@@ -40,7 +40,7 @@ std::tuple<int32_t, Box*> pick(Holder& h) {
 //     print(t[0])
 //     print(h.pair[1].val)
 void main() {
-    Holder h = Holder(Box(7));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(7)));
     auto t = ::tpyapp::main::pick(h);
     std::get<1>(t)->val = 99;
     std::cout << std::get<0>(t) << "\n" << ::tpy::check_signals;

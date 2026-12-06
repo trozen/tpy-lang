@@ -8,12 +8,12 @@ namespace tpyapp::part_sinks {
 //     if isinstance(u, Dup):
 //         return u.v
 //     return u.v
-int32_t dup_v(::tpy::Union<const Dup*, const ::tpyapp::fixtures::Leaf*> u) {
-    if (std::holds_alternative<const Dup*>(u)) {
-        auto& __u = *std::get<const Dup*>(u);
+int32_t dup_v(::tpy::Union<Dup*, ::tpyapp::fixtures::Leaf*> u) {
+    if (std::holds_alternative<Dup*>(u)) {
+        auto& __u = *std::get<Dup*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const ::tpyapp::fixtures::Leaf*>(u);
+    auto& __u = *std::get<::tpyapp::fixtures::Leaf*>(u);
     return __u.v;
 }
 
@@ -39,12 +39,12 @@ void append_last(std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>>& x
 //     if isinstance(u, Bag):
 //         return len(u.items)
 //     return u
-int32_t bag_len(::tpy::Union<const Bag*, const int32_t*> u) {
-    if (std::holds_alternative<const Bag*>(u)) {
-        auto& __u = *std::get<const Bag*>(u);
+int32_t bag_len(::tpy::Union<Bag*, int32_t*> u) {
+    if (std::holds_alternative<Bag*>(u)) {
+        auto& __u = *std::get<Bag*>(u);
         return ::tpy::__len__(__u.items);
     }
-    auto& __u = *std::get<const int32_t*>(u);
+    auto& __u = *std::get<int32_t*>(u);
     return __u;
 }
 
@@ -71,13 +71,13 @@ void append_reuse(std::vector<::tpy::Union<Bag, int32_t>>& xs, int32_t k) {
         auto& __u = *std::get<Bag*>(u);
         __u.items.push_back(k);
     }
-    std::cout << "append_reuse" << " " << ::tpyapp::part_sinks::bag_len(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_sinks::Bag*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u)) << "\n" << ::tpy::check_signals;
+    std::cout << "append_reuse" << " " << ::tpyapp::part_sinks::bag_len(u) << "\n" << ::tpy::check_signals;
 }
 
 // def repeat_param(t: Node | Leaf) -> Own[list[Node | Leaf]]:
 //     # A borrowed parameter repeated: each slot copies what CPython aliases.
 //     return [t] * 2  # tpyc: warning(/copies .* into owned storage/)
-std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat_param(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*> t) {
+std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat_param(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> t) {
     return ::tpy::from_range<std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>>>(::tpy::repeat_range<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>>(2, {::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>, ::tpy::uc::deref_all>(t)}));
 }
 
@@ -87,7 +87,7 @@ std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> re
 //     # where CPython puts `a` itself in both (a filed silent divergence,
 //     # BUGS.md#list-repeat-reference-elem-copy, shared with the scalar twin).
 //     return [a] * 2  # the owned local converted into the element
-std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*> t) {
+std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> t) {
     ::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>, ::tpy::uc::deref_all>(t);
     ::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(__slot_1);
     return ::tpy::from_range<std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>>>(::tpy::repeat_range<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>>(2, {::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>, ::tpy::uc::deref_all>(a)}));
@@ -129,7 +129,7 @@ bool repeat_hook(int32_t k) {
         Dup __rep_1 = d;
         ::tpy::array_from_index<Dup, 2>([&](std::size_t) -> Dup { return __rep_1; });
     });
-    return ((::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_sinks::Dup*, const ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 0))) == ::tpy::__getitem__(ds, 0).v) && (::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_sinks::Dup*, const ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 1))) == ::tpy::__getitem__(ds, 1).v));
+    return ((::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 0))) == ::tpy::__getitem__(ds, 0).v) && (::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, 1))) == ::tpy::__getitem__(ds, 1).v));
 }
 
 // def repeat_hook_array(k: int32) -> bool:
@@ -150,7 +150,7 @@ bool repeat_hook_array(int32_t k) {
         Dup __rep_1 = d;
         ::tpy::array_from_index<Dup, 2>([&](std::size_t) -> Dup { return __rep_1; });
     });
-    return ((::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_sinks::Dup*, const ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(au, 0))) == ::tpy::__getitem__(ad, 0).v) && (::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_sinks::Dup*, const ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(au, 1))) == ::tpy::__getitem__(ad, 1).v));
+    return ((::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(au, 0))) == ::tpy::__getitem__(ad, 0).v) && (::tpyapp::part_sinks::dup_v(::tpy::union_convert<::tpy::Union<::tpyapp::part_sinks::Dup*, ::tpyapp::fixtures::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(au, 1))) == ::tpy::__getitem__(ad, 1).v));
 }
 
 // def copy_wide(u: Node | bytearray) -> None:
@@ -160,7 +160,7 @@ bool repeat_hook_array(int32_t k) {
 //         print("copy_wide", a.v)
 //     if isinstance(u, Node):
 //         print("copy_wide_orig", u.v)
-void copy_wide(::tpy::Union<const ::tpyapp::fixtures::Node*, const ::tpy::ByteArray*> u) {
+void copy_wide(::tpy::Union<::tpyapp::fixtures::Node*, ::tpy::ByteArray*> u) {
     ::tpy::Union<::tpyapp::fixtures::Node, ::tpy::ByteArray> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::tpy::ByteArray>, ::tpy::uc::deref_all>(u);
     ::tpy::Union<::tpyapp::fixtures::Node*, ::tpy::ByteArray*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::tpy::ByteArray*>, ::tpy::uc::ref_all>(__slot_1);
     if (std::holds_alternative<::tpyapp::fixtures::Node*>(a)) {
@@ -168,8 +168,8 @@ void copy_wide(::tpy::Union<const ::tpyapp::fixtures::Node*, const ::tpy::ByteAr
         __a.v = ::tpy::add_check<int32_t>(__a.v, 1);
         std::cout << "copy_wide" << " " << __a.v << "\n" << ::tpy::check_signals;
     }
-    if (std::holds_alternative<const ::tpyapp::fixtures::Node*>(u)) {
-        auto& __u = *std::get<const ::tpyapp::fixtures::Node*>(u);
+    if (std::holds_alternative<::tpyapp::fixtures::Node*>(u)) {
+        auto& __u = *std::get<::tpyapp::fixtures::Node*>(u);
         std::cout << "copy_wide_orig" << " " << __u.v << "\n" << ::tpy::check_signals;
     }
 }
@@ -189,14 +189,14 @@ void copy_wide(::tpy::Union<const ::tpyapp::fixtures::Node*, const ::tpy::ByteAr
 void main() {
     std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>> xs = std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>>{};
     ::tpyapp::part_sinks::append_last(xs, 8);
-    std::cout << "append_last" << " " << ::tpy::__len__(xs) << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> ys = ::tpyapp::part_sinks::repeat(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(3)))});
-    std::cout << "repeat" << " " << ::tpy::__len__(ys) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 1))) << "\n" << ::tpy::check_signals;
+    std::cout << "append_last" << " " << ::tpy::__len__(xs) << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
+    std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> ys = ::tpyapp::part_sinks::repeat(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(3)))});
+    std::cout << "repeat" << " " << ::tpy::__len__(ys) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 1))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<Bag, int32_t>> bs = std::vector<::tpy::Union<Bag, int32_t>>{};
     ::tpyapp::part_sinks::append_reuse(bs, 6);
-    std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> ps = ::tpyapp::part_sinks::repeat_param(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Leaf(2)))});
-    std::cout << "repeat_param" << " " << ::tpy::__len__(ps) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 0))) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 1))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_sinks::copy_wide(::tpy::Union<const ::tpyapp::fixtures::Node*, const ::tpy::ByteArray*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(5)))});
+    std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> ps = ::tpyapp::part_sinks::repeat_param(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Leaf(2)))});
+    std::cout << "repeat_param" << " " << ::tpy::__len__(ps) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 0))) << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 1))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_sinks::copy_wide(::tpy::Union<::tpyapp::fixtures::Node*, ::tpy::ByteArray*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(5)))});
     std::cout << "repeat_hook" << " " << ::tpy::print_bool(::tpyapp::part_sinks::repeat_hook(4)) << " " << ::tpy::print_bool(::tpyapp::part_sinks::repeat_hook_array(4)) << "\n" << ::tpy::check_signals;
 }
 

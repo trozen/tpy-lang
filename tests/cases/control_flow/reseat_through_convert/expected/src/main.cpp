@@ -413,7 +413,7 @@ int32_t warned_tuple_temp(LA& a) {
 
 // def key_of(p: V) -> int:
 //     return p.v
-::tpy::BigInt key_of(const V& p) {
+::tpy::BigInt key_of(V& p) {
     return p.v;
 }
 

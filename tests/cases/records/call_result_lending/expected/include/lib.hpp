@@ -44,7 +44,7 @@ struct Chooser {
     Chooser();
 
     // def pick(self, x: Cell) -> Cell:
-    Cell& pick(Cell& x) const;
+    Cell& pick(Cell& x);
     static constexpr std::string_view __tpy_class_name__ = "lib.Chooser";
 };
 
@@ -87,7 +87,7 @@ inline Chooser::Chooser() : k(0) {}
 // # Writes nothing of its own receiver: inferred readonly.
 // def pick(self, x: Cell) -> Cell:
 //     return x
-inline Cell& Chooser::pick(Cell& x) const {
+inline Cell& Chooser::pick(Cell& x) {
     return x;
 }
 

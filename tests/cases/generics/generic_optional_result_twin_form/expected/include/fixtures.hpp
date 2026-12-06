@@ -21,10 +21,10 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> nothing(::tpy::param_val_or_ref_t<T> x);
 // def show[T](tag: str, o: T | None) -> None:
 template<typename T>
-void show(std::string_view tag, ::tpy::opt_val_or_cptr_t<T> o);
+void show(std::string_view tag, ::tpy::opt_val_or_ptr_t<T> o);
 // def mod_take[T](x: T, o: T | None) -> bool:
 template<typename T>
-bool mod_take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o);
+bool mod_take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
 
 // class C:
 struct C {
@@ -72,7 +72,7 @@ struct ModStat {
     // @staticmethod
     // def take[T](x: T, o: T | None) -> bool:
     template<typename T>
-    static bool take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o);
+    static bool take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.ModStat";
 };
 
@@ -94,7 +94,7 @@ inline V::V(std::string_view s) : s(s) {}
 // def take[T](x: T, o: T | None) -> bool:
 //     return o is None
 template<typename T>
-inline bool ModStat::take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o) {
+inline bool ModStat::take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
     return (!::tpy::opt_has_value(o));
 }
 
@@ -116,7 +116,7 @@ template<typename T>
 //     else:
 //         print(tag, "some", o)
 template<typename T>
-void show(std::string_view tag, ::tpy::opt_val_or_cptr_t<T> o) {
+void show(std::string_view tag, ::tpy::opt_val_or_ptr_t<T> o) {
     if ((!::tpy::opt_has_value(o))) {
         std::cout << tag << " " << "none" << "\n" << ::tpy::check_signals;
     } else {
@@ -126,7 +126,7 @@ void show(std::string_view tag, ::tpy::opt_val_or_cptr_t<T> o) {
 // def mod_take[T](x: T, o: T | None) -> bool:
 //     return o is None
 template<typename T>
-bool mod_take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_cptr_t<T> o) {
+bool mod_take(::tpy::param_val_or_ref_t<T> x, ::tpy::opt_val_or_ptr_t<T> o) {
     return (!::tpy::opt_has_value(o));
 }
 

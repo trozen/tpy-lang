@@ -47,7 +47,7 @@ struct Source {
 
     Source() = default;
 
-    __gen_Source_gen gen(int32_t n) const;
+    __gen_Source_gen gen(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -59,7 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // def gen(self, n: int32) -> Iterator[int32]:
 struct __gen_Source_gen : public ::tpy::next_iter_mixin<__gen_Source_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
     int32_t n;
     int32_t i;
 
@@ -71,7 +71,7 @@ struct __gen_Source_gen : public ::tpy::next_iter_mixin<__gen_Source_gen, int32_
         S_DONE = 4,
     };
 
-    __gen_Source_gen(const Source& __self, int32_t n_)
+    __gen_Source_gen(Source& __self, int32_t n_)
         : __state(S_INITIAL),
           __self(__self),
           n(std::move(n_)) {}
@@ -84,7 +84,7 @@ struct __gen_Source_gen : public ::tpy::next_iter_mixin<__gen_Source_gen, int32_
     }
 };
 
-inline __gen_Source_gen Source::gen(int32_t n) const {
+inline __gen_Source_gen Source::gen(int32_t n) {
     return __gen_Source_gen(*this, n);
 }
 

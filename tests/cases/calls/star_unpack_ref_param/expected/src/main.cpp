@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //     for b in items:
 //         n += b.val
 //     return n
-int32_t take_mut(::tpy::varargs<const Box> items) {
+int32_t take_mut(::tpy::varargs<Box> items) {
     int32_t n = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, b.val);
     }
     return n;
@@ -32,7 +32,7 @@ int32_t take_ro(::tpy::varargs<const Box> items) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, b.val);
     }
     return n;
@@ -40,13 +40,13 @@ int32_t take_ro(::tpy::varargs<const Box> items) {
 
 // def via_mut(xs: list[Box]) -> int32:
 //     return take_mut(*xs)
-int32_t via_mut(const std::vector<Box>& xs) {
-    return ::tpyapp::main::take_mut(::tpy::varargs<const Box>(::tpy::as_span(xs)));
+int32_t via_mut(std::vector<Box>& xs) {
+    return ::tpyapp::main::take_mut(::tpy::varargs<Box>(::tpy::as_mut_span(xs)));
 }
 
 // def via_ro(xs: list[Box]) -> int32:
 //     return take_ro(*xs)
-int32_t via_ro(const std::vector<Box>& xs) {
+int32_t via_ro(std::vector<Box>& xs) {
     return ::tpyapp::main::take_ro(::tpy::varargs<const Box>(::tpy::as_span(xs)));
 }
 

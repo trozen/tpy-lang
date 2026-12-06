@@ -43,7 +43,7 @@ struct Holder {
 
     // def __init__(self, pair: tuple[Optional[Point], int32]) -> None:
     Holder() = default;
-    explicit Holder(const std::tuple<const Point*, int32_t>& pair);
+    explicit Holder(const std::tuple<Point*, int32_t>& pair);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -68,6 +68,6 @@ inline std::string Point::__repr__() const {
 
 // def __init__(self, pair: tuple[Optional[Point], int32]) -> None:
 //     self.pair = pair  # tpyc: warning(/copies/)
-inline Holder::Holder(const std::tuple<const Point*, int32_t>& pair) : pair(std::tuple<std::optional<Point>, int32_t>{::tpy::ptr_to_optional(std::get<0>(pair)), std::get<1>(pair)}) {}
+inline Holder::Holder(const std::tuple<Point*, int32_t>& pair) : pair(std::tuple<std::optional<Point>, int32_t>{::tpy::ptr_to_optional(std::get<0>(pair)), std::get<1>(pair)}) {}
 void __tpy_init();
 } // namespace tpyapp::main

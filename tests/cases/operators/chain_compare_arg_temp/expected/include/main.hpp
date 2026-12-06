@@ -13,13 +13,13 @@ struct Probe;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take(p: Probe | None) -> int32:
-int32_t take(const Probe* p);
+int32_t take(Probe* p);
 // def inline_chain(c: Counter, a: int32, b: int32) -> bool:
 bool inline_chain(Counter& c, int32_t a, int32_t b);
 // def stmtexpr_chain(c: Counter, a: int32, xs: list[int32]) -> bool:
-bool stmtexpr_chain(Counter& c, int32_t a, const std::vector<int32_t>& xs);
+bool stmtexpr_chain(Counter& c, int32_t a, std::vector<int32_t>& xs);
 // def stmtexpr_chain_long(c: Counter, a: int32, xs: list[int32]) -> bool:
-bool stmtexpr_chain_long(Counter& c, int32_t a, const std::vector<int32_t>& xs);
+bool stmtexpr_chain_long(Counter& c, int32_t a, std::vector<int32_t>& xs);
 // def first_pair_only(c: Counter, a: int32, b: int32) -> bool:
 bool first_pair_only(Counter& c, int32_t a, int32_t b);
 // def main() -> None:

@@ -12,19 +12,19 @@ inline constexpr std::string_view __name__ = "part_bindings";
 
 // def lamp_row(f: Lamp, t: Lamp, o: Lamp | None, u: Lamp | int32,
 //         p: Ptr[Lamp], xs: list[Lamp]) -> None:
-void lamp_row(const ::Lamp& f, const ::Lamp& t, const ::Lamp* o, ::tpy::Union<const ::Lamp*, const int32_t*> u, ::Lamp* p, const std::vector<::Lamp>& xs);
+void lamp_row(::Lamp& f, ::Lamp& t, ::Lamp* o, ::tpy::Union<::Lamp*, int32_t*> u, ::Lamp* p, std::vector<::Lamp>& xs);
 // def crate_row(f: Crate, t: Crate, o: Crate | None, u: Crate | int32,
 //         p: Ptr[Crate], xs: list[Crate]) -> None:
-void crate_row(const ::Crate& f, const ::Crate& t, const ::Crate* o, ::tpy::Union<const ::Crate*, const int32_t*> u, ::Crate* p, const std::vector<::Crate>& xs);
+void crate_row(::Crate& f, ::Crate& t, ::Crate* o, ::tpy::Union<::Crate*, int32_t*> u, ::Crate* p, std::vector<::Crate>& xs);
 // def shelf_row(f: Shelf, t: Shelf, o: Shelf | None, u: Shelf | int32,
 //         p: Ptr[Shelf], xs: list[Shelf]) -> None:
-void shelf_row(const ::shop::Shelf& f, const ::shop::Shelf& t, const ::shop::Shelf* o, ::tpy::Union<const ::shop::Shelf*, const int32_t*> u, ::shop::Shelf* p, const std::vector<::shop::Shelf>& xs);
+void shelf_row(::shop::Shelf& f, ::shop::Shelf& t, ::shop::Shelf* o, ::tpy::Union<::shop::Shelf*, int32_t*> u, ::shop::Shelf* p, std::vector<::shop::Shelf>& xs);
 // def dflt_row(f: Dflt, t: Dflt, o: Dflt | None, u: Dflt | int32,
 //         p: Ptr[Dflt], xs: list[Dflt]) -> None:
-void dflt_row(const ::Dflt& f, const ::Dflt& t, const ::Dflt* o, ::tpy::Union<const ::Dflt*, const int32_t*> u, ::Dflt* p, const std::vector<::Dflt>& xs);
+void dflt_row(::Dflt& f, ::Dflt& t, ::Dflt* o, ::tpy::Union<::Dflt*, int32_t*> u, ::Dflt* p, std::vector<::Dflt>& xs);
 // def chandle_row(f: CHandle, t: CHandle, o: CHandle | None, u: CHandle | int32,
 //         p: Ptr[CHandle], xs: list[CHandle]) -> None:
-void chandle_row(const ::CHandle& f, const ::CHandle& t, const ::CHandle* o, ::tpy::Union<const ::CHandle*, const int32_t*> u, ::CHandle* p, const std::vector<::CHandle>& xs);
+void chandle_row(::CHandle& f, ::CHandle& t, ::CHandle* o, ::tpy::Union<::CHandle*, int32_t*> u, ::CHandle* p, std::vector<::CHandle>& xs);
 // def undecorated_row() -> None:
 void undecorated_row();
 // def main() -> None:

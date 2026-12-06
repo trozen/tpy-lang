@@ -12,19 +12,19 @@ struct Doubler;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_list(lst: list[int32] | None) -> None:
-void read_list(const std::vector<int32_t>* lst);
+void read_list(std::vector<int32_t>* lst);
 // def aug_assign(lst: list[int32] | None) -> None:
 void aug_assign(std::vector<int32_t>* lst);
 // def read_dict(d: dict[int32, int32] | None) -> None:
-void read_dict(const ::tpy::ordered_map<int32_t, int32_t>* d);
+void read_dict(::tpy::ordered_map<int32_t, int32_t>* d);
 // def read_dict_readonly(d: readonly[dict[int32, int32]] | None) -> None:
 void read_dict_readonly(const ::tpy::ordered_map<int32_t, int32_t>* d);
 // def read_bytearray(b: bytearray | None) -> None:
-void read_bytearray(const ::tpy::ByteArray* b);
+void read_bytearray(::tpy::ByteArray* b);
 // def read_nested(rows: list[list[int32]] | None) -> None:
-void read_nested(const std::vector<std::vector<int32_t>>* rows);
+void read_nested(std::vector<std::vector<int32_t>>* rows);
 // def read_user_record(g: Doubler | None) -> None:
-void read_user_record(const Doubler* g);
+void read_user_record(Doubler* g);
 // def main() -> None:
 void main();
 

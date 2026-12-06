@@ -13,7 +13,7 @@ __gen_decl_inside_while decl_inside_while(int32_t n) {
 
 
 // def decl_inside_for(xs: list[int32]) -> Iterator[int32]:
-__gen_decl_inside_for decl_inside_for(const std::vector<int32_t>& xs) {
+__gen_decl_inside_for decl_inside_for(std::vector<int32_t>& xs) {
     return __gen_decl_inside_for(xs);
 }
 
@@ -101,7 +101,7 @@ void main() {
         }
     }
     {
-        std::vector<int32_t> __tmp_1 = {1, 2, 3};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
         auto __src_2 = ::tpyapp::main::decl_inside_for(__tmp_1);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {

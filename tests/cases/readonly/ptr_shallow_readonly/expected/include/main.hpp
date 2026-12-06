@@ -87,29 +87,29 @@ template <typename T>
 struct __coro_RBox_peek;
 
 // def peek_local(m: M) -> None:
-void peek_local(const M& m);
+void peek_local(M& m);
 // def peek_walrus(m: M) -> None:
-void peek_walrus(const M& m);
+void peek_walrus(M& m);
 // def peek_match(m: M, k: int32) -> None:
-void peek_match(const M& m, int32_t k);
+void peek_match(M& m, int32_t k);
 // def peek_closure(m: M) -> None:
-void peek_closure(const M& m);
+void peek_closure(M& m);
 // def peek_branch(m: M, other: M, c: bool) -> None:
-void peek_branch(const M& m, const M& other, bool c);
+void peek_branch(M& m, M& other, bool c);
 // def peek_ro(m: readonly[M]) -> None:
 void peek_ro(const M& m);
 // def va_local(*args: A) -> int32:
-int32_t va_local(::tpy::varargs<const A> args);
+int32_t va_local(::tpy::varargs<A> args);
 // def va_closure(*args: A) -> int32:
-int32_t va_closure(::tpy::varargs<const A> args);
+int32_t va_closure(::tpy::varargs<A> args);
 // def va_match(*args: A) -> int32:
-int32_t va_match(::tpy::varargs<const A> args);
+int32_t va_match(::tpy::varargs<A> args);
 // def va_unpack(*args: A) -> int32:
-int32_t va_unpack(::tpy::varargs<const A> args);
+int32_t va_unpack(::tpy::varargs<A> args);
 // def va_write(*args: A) -> None:
 void va_write(::tpy::varargs<A> args);
 // def value_sum(g: GV[int32]) -> int32:
-int32_t value_sum(const GV<int32_t>& g);
+int32_t value_sum(GV<int32_t>& g);
 // def value_methods(g: GV[int32]) -> int32:
 int32_t value_methods(GV<int32_t>& g);
 // def value_total(d: readonly[dict[int32, int32]]) -> int32:
@@ -124,7 +124,7 @@ int32_t value_dyn(DGetter<int32_t>& p);
 // def poke_ro(v: readonly[V]) -> None:
 void poke_ro(const V& v);
 // async def peek_n(b: RBox[A]) -> int32:
-__coro_peek_n peek_n(const RBox<A>& b);
+__coro_peek_n peek_n(RBox<A>& b);
 // def via_ro(m: readonly[M]) -> None:
 void via_ro(const M& m);
 // def use(m: M) -> None:
@@ -132,9 +132,9 @@ void use(M& m);
 // def bump_all(ps: readonly[list[Ptr[A]]]) -> None:
 void bump_all(const std::vector<A*>& ps);
 // def bump_list(ps: list[Ptr[A]]) -> None:
-void bump_list(const std::vector<A*>& ps);
+void bump_list(std::vector<A*>& ps);
 // def bump_or_zero(m: M) -> int32:
-int32_t bump_or_zero(const M& m);
+int32_t bump_or_zero(M& m);
 // def main() -> None:
 void main();
 
@@ -221,25 +221,25 @@ struct M {
     explicit M(A& a, Pair& p, Slot& s, std::span<int32_t> xs);
 
     // def tick(self) -> None:  # tpyc: ok
-    void tick() const;
+    void tick();
 
     // def tick_alias(self) -> None:
-    void tick_alias() const;
+    void tick_alias();
 
     // def through_places(self) -> None:
-    void through_places() const;
+    void through_places();
 
     // def poke_opt(self) -> None:
-    void poke_opt() const;
+    void poke_opt();
 
     // def poke(self) -> None:  # tpyc: ok
-    void poke() const;
+    void poke();
 
     // def tick_all(self) -> None:
-    void tick_all() const;
+    void tick_all();
 
     // def get(self) -> A:
-    A& get() const;
+    A& get();
 
     // def pick(self, k: int32) -> A:
     A& pick(int32_t k);
@@ -257,15 +257,15 @@ struct M {
     const A& own_pure() const;
 
     // def via_closure(self) -> None:
-    void via_closure() const;
+    void via_closure();
 
-    __gen_M_bump_each bump_each(int32_t k) const;
+    __gen_M_bump_each bump_each(int32_t k);
 
-    __coro_M_tick_async tick_async() const;
+    __coro_M_tick_async tick_async();
 
     // @error_return(Err)
     // def get_or_fail(self, ok: bool) -> A:
-    std::expected<::tpy::val_or_ref<A>, Err> get_or_fail(bool ok) const;
+    std::expected<::tpy::val_or_ref<A>, Err> get_or_fail(bool ok);
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -284,7 +284,7 @@ struct Fixed {
     explicit Fixed(A& a);
 
     // def poke(self) -> None:
-    void poke() const;
+    void poke();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fixed";
 };
 
@@ -320,7 +320,7 @@ struct PBox {
     explicit PBox(::tpy::storage_t<T>* p);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get() const;
+    ::tpy::val_or_ref_t<T> get();
 
     // @auto_readonly
     // def ga(self) -> auto_readonly[T]:
@@ -342,14 +342,14 @@ inline std::ostream& operator<<(std::ostream& os, const PBox<T>& obj) {
 template<typename T>
 struct PHold {
     // b: PBox[T]
-    PBox<::tpy::class_arg_t<T>> b;
+    PBox<T> b;
 
     // def __init__(self, p: Ptr[T]) -> None:
     PHold() = default;
     explicit PHold(::tpy::storage_t<T>* p);
 
     // def touch(self) -> int32:
-    int32_t touch() const;
+    int32_t touch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PHold";
 };
 
@@ -369,7 +369,7 @@ struct PHoldA {
     explicit PHoldA(A* p);
 
     // def touch(self) -> int32:
-    int32_t touch() const;
+    int32_t touch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PHoldA";
 };
 
@@ -474,7 +474,7 @@ struct Va {
     Va();
 
     // def first(self, *args: A) -> int32:
-    int32_t first(::tpy::varargs<const A> args = {}) const;
+    int32_t first(::tpy::varargs<A> args = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Va";
 };
 
@@ -491,7 +491,7 @@ struct GV {
 
     // def __init__(self, v: T) -> None:
     GV() = default;
-    explicit GV(::tpy::param_val_or_cref_t<T> v);
+    explicit GV(::tpy::param_val_or_ref_t<T> v);
 
     // def __add__(self, o: int32) -> T:
     ::tpy::val_or_cref_t<T> __add__(int32_t o) const;
@@ -527,7 +527,7 @@ struct IntSrc {
     explicit IntSrc(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntSrc";
 };
 
@@ -637,7 +637,7 @@ struct V {
     explicit V(std::span<int32_t> xs);
 
     // def poke(self) -> None:  # tpyc: ok
-    void poke() const;
+    void poke();
     static constexpr std::string_view __tpy_class_name__ = "__main__.V";
 };
 
@@ -686,10 +686,10 @@ struct UH {
     explicit UH(UPayload& p);
 
     // def bump_match(self) -> None:
-    void bump_match() const;
+    void bump_match();
 
     // def bump_local(self) -> None:
-    void bump_local() const;
+    void bump_local();
     static constexpr std::string_view __tpy_class_name__ = "__main__.UH";
 };
 
@@ -730,7 +730,7 @@ struct RBox {
 
     // def __init__(self, v: T) -> None:
     RBox() = default;
-    explicit RBox(::tpy::param_val_or_cref_t<T> v);
+    explicit RBox(::tpy::param_val_or_ref_t<T> v);
 
     __coro_RBox_peek<T> peek() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RBox";
@@ -765,14 +765,14 @@ namespace tpyapp::main {
 struct __coro_M_tick_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const M& __self;
+    M& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_M_tick_async(const M& __self)
+    __coro_M_tick_async(M& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -785,7 +785,7 @@ struct __coro_M_tick_async {
     }
 };
 
-inline __coro_M_tick_async M::tick_async() const {
+inline __coro_M_tick_async M::tick_async() {
     return __coro_M_tick_async(*this);
 }
 
@@ -921,7 +921,7 @@ struct __coro_value_await {
 struct __coro_peek_n {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const RBox<A>& b;
+    RBox<A>& b;
     const A* p = nullptr;
     std::optional<__coro_RBox_peek<A>> __sub_0;
 
@@ -931,7 +931,7 @@ struct __coro_peek_n {
         S_DONE = 2,
     };
 
-    __coro_peek_n(const RBox<A>& b)
+    __coro_peek_n(RBox<A>& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b) {}
@@ -947,7 +947,7 @@ struct __coro_peek_n {
 // def bump_each(self, k: int32) -> Iterator[int32]:
 struct __gen_M_bump_each : public ::tpy::next_iter_mixin<__gen_M_bump_each, int32_t> {
     ::tpy::frame_state __state;
-    const M& __self;
+    M& __self;
     int32_t k;
     int32_t _;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -960,7 +960,7 @@ struct __gen_M_bump_each : public ::tpy::next_iter_mixin<__gen_M_bump_each, int3
         S_DONE = 3,
     };
 
-    __gen_M_bump_each(const M& __self, int32_t k_)
+    __gen_M_bump_each(M& __self, int32_t k_)
         : __state(S_INITIAL),
           __self(__self),
           k(std::move(k_)) {}
@@ -973,7 +973,7 @@ struct __gen_M_bump_each : public ::tpy::next_iter_mixin<__gen_M_bump_each, int3
     }
 };
 
-inline __gen_M_bump_each M::bump_each(int32_t k) const {
+inline __gen_M_bump_each M::bump_each(int32_t k) {
     return __gen_M_bump_each(*this, k);
 }
 
@@ -1019,7 +1019,7 @@ inline M::M(A& a, Pair& p, Slot& s, std::span<int32_t> xs)
 // def tick(self) -> None:  # tpyc: ok
 //     self._a.bump()
 //     self._a.n += 10
-inline void M::tick() const {
+inline void M::tick() {
     ::tpy::none_attr(this->_a, "bump").bump();
     this->_a->n = ::tpy::add_check<int32_t>(this->_a->n, 10);
 }
@@ -1028,7 +1028,7 @@ inline void M::tick() const {
 // def tick_alias(self) -> None:
 //     a = self._a
 //     a.bump()
-inline void M::tick_alias() const {
+inline void M::tick_alias() {
     A* a = this->_a;
     ::tpy::none_attr(a, "bump").bump();
 }
@@ -1043,7 +1043,7 @@ inline void M::tick_alias() const {
 //     q = self._p
 //     for x in q.items:
 //         x.bump()
-inline void M::through_places() const {
+inline void M::through_places() {
     A& it = ::tpy::none_attr(this->_p, "first").first;
     it.bump();
     A& y = ::tpy::__getitem__(this->_p->items, 0);
@@ -1063,7 +1063,7 @@ inline void M::through_places() const {
 //     o = self._s.x
 //     if o is not None:
 //         o.bump()
-inline void M::poke_opt() const {
+inline void M::poke_opt() {
     A* o = ::tpy::optional_to_ptr(::tpy::none_attr(this->_s, "x").x);
     if ((o != nullptr)) {
         o->bump();
@@ -1073,7 +1073,7 @@ inline void M::poke_opt() const {
 // # span_field: writes only through the Span field -> const
 // def poke(self) -> None:  # tpyc: ok
 //     self.xs[0] += 1
-inline void M::poke() const {
+inline void M::poke() {
     ::tpy::__setitem__(this->xs, 0, ::tpy::add_check<int32_t>(::tpy::__getitem__(this->xs, 0), 1));
 }
 
@@ -1081,7 +1081,7 @@ inline void M::poke() const {
 // def tick_all(self) -> None:
 //     for p in self.ps:
 //         p.bump()
-inline void M::tick_all() const {
+inline void M::tick_all() {
     auto& __obj_0 = this->ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1095,7 +1095,7 @@ inline void M::tick_all() const {
 // def get(self) -> A:
 //     a = self._a
 //     return a
-inline A& M::get() const {
+inline A& M::get() {
     A* a = this->_a;
     return ::tpy::deref_check(a);
 }
@@ -1145,7 +1145,7 @@ inline const A& M::own_pure() const {
 //     def go() -> None:
 //         self._a.bump()
 //     go()
-inline void M::via_closure() const {
+inline void M::via_closure() {
     auto go = [this]() {
         ::tpy::none_attr(this->_a, "bump").bump();
     };
@@ -1159,7 +1159,7 @@ inline void M::via_closure() const {
 //         raise Err()
 //     a = self._a
 //     return a
-inline std::expected<::tpy::val_or_ref<A>, Err> M::get_or_fail(bool ok) const {
+inline std::expected<::tpy::val_or_ref<A>, Err> M::get_or_fail(bool ok) {
     if ((!(ok))) {
         return ::tpy::make_unexpected(Err{});
     }
@@ -1175,7 +1175,7 @@ inline Fixed::Fixed(A& a) : ro(&a) {}
 //     self.ro.n += 1
 //     p = self.ro
 //     p.bump()
-inline void Fixed::poke() const {
+inline void Fixed::poke() {
     ::tpy::none_attr(this->ro, "n").n = ::tpy::add_check<int32_t>(::tpy::none_attr(this->ro, "n").n, 1);
     A* p = this->ro;
     ::tpy::none_attr(p, "bump").bump();
@@ -1195,8 +1195,8 @@ inline PHoldA::PHoldA(A* p) : b(PBox<A>(p)) {}
 // def touch(self) -> int32:
 //     x = self.b.ga()  # tpyc: ok
 //     return x.n
-inline int32_t PHoldA::touch() const {
-    const A& x = this->b.ga();
+inline int32_t PHoldA::touch() {
+    A& x = this->b.ga();
     return x.n;
 }
 
@@ -1272,8 +1272,8 @@ inline Va::Va() : k(1) {}
 // def first(self, *args: A) -> int32:
 //     x = args[0]  # tpyc: ok
 //     return x.n + self.k
-inline int32_t Va::first(::tpy::varargs<const A> args) const {
-    const A& x = ::tpy::__getitem__(args, 0);
+inline int32_t Va::first(::tpy::varargs<A> args) {
+    A& x = ::tpy::__getitem__(args, 0);
     return (::tpy::add_check<int32_t>(x.n, this->k));
 }
 
@@ -1283,7 +1283,7 @@ inline IntSrc::IntSrc(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t IntSrc::get() const {
+inline int32_t IntSrc::get() {
     return this->n;
 }
 
@@ -1353,7 +1353,7 @@ inline V::V(std::span<int32_t> xs) : xs(xs) {}
 
 // def poke(self) -> None:  # tpyc: ok
 //     self.xs[0] += 1
-inline void V::poke() const {
+inline void V::poke() {
     ::tpy::__setitem__(this->xs, 0, ::tpy::add_check<int32_t>(::tpy::__getitem__(this->xs, 0), 1));
 }
 
@@ -1375,7 +1375,7 @@ inline UH::UH(UPayload& p) : p(&p) {}
 //             a.n += 10  # tpyc: ok
 //         case Leaf() as b:
 //             b.m += 1
-inline void UH::bump_match() const {
+inline void UH::bump_match() {
     auto& __match_subject_1 = ::tpy::none_attr(this->p, "u").u;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -1395,7 +1395,7 @@ inline void UH::bump_match() const {
 //     u = self.p.u
 //     if isinstance(u, A):
 //         u.n += 100  # tpyc: ok
-inline void UH::bump_local() const {
+inline void UH::bump_local() {
     ::tpy::Union<A*, Leaf*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::Leaf*>, ::tpy::uc::ref_all>(::tpy::none_attr(this->p, "u").u);
     if (std::holds_alternative<A*>(u)) {
         auto& __u = *std::get<A*>(u);
@@ -1425,7 +1425,7 @@ inline PBox<T>::PBox(::tpy::storage_t<T>* p) : p(p) {}
 //     q = self.p
 //     return q
 template<typename T>
-inline ::tpy::val_or_ref_t<T> PBox<T>::get() const {
+inline ::tpy::val_or_ref_t<T> PBox<T>::get() {
     ::tpy::storage_t<T>* q = this->p;
     return ::tpy::deref_check(q);
 }
@@ -1453,21 +1453,21 @@ inline ::tpy::val_or_cref_t<T> PBox<T>::ga() const {
 // def __init__(self, p: Ptr[T]) -> None:
 //     self.b = PBox[T](p)
 template<typename T>
-inline PHold<T>::PHold(::tpy::storage_t<T>* p) : b(PBox<::tpy::class_arg_t<T>>(p)) {}
+inline PHold<T>::PHold(::tpy::storage_t<T>* p) : b(PBox<T>(p)) {}
 
 // def touch(self) -> int32:
 //     x = self.b.ga()  # tpyc: ok
 //     return 1
 template<typename T>
-inline int32_t PHold<T>::touch() const {
-    ::tpy::val_or_cref_t<T> x = this->b.ga();
+inline int32_t PHold<T>::touch() {
+    ::tpy::val_or_ref_t<T> x = this->b.ga();
     return 1;
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
 template<typename T>
-inline GV<T>::GV(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline GV<T>::GV(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __add__(self, o: int32) -> T:
 //     return self.v
@@ -1494,7 +1494,7 @@ inline ::tpy::val_or_cref_t<T> GV<T>::rget() {
 // def __init__(self, v: T) -> None:
 //     self.val = copy(v)
 template<typename T>
-inline RBox<T>::RBox(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+inline RBox<T>::RBox(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
 
 // def value_proto(p: Getter[int32]) -> int32:
 //     x = p.get()

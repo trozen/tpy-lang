@@ -27,9 +27,9 @@ struct Base {
     Base() = default;
 
     // def __call__(self, x: int32) -> int32:
-    int32_t __call__(int32_t x) const;
+    int32_t __call__(int32_t x);
 
-    int32_t operator()(int32_t x) const;
+    int32_t operator()(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -53,11 +53,11 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 
 // def __call__(self, x: int32) -> int32:
 //     return x * 2
-inline int32_t Base::__call__(int32_t x) const {
+inline int32_t Base::__call__(int32_t x) {
     return (::tpy::mul_check<int32_t>(x, 2));
 }
 
-inline int32_t Base::operator()(int32_t x) const {
+inline int32_t Base::operator()(int32_t x) {
     return __call__(x);
 }
 // def apply(f: Fn[[int32], int32], x: int32) -> int32:

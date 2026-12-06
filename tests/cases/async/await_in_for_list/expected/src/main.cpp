@@ -71,14 +71,14 @@ __coro_value value(::tpy::BigInt n) {
 
 
 // async def total_of(xs: list[int]) -> int:
-__coro_total_of total_of(const std::vector<::tpy::BigInt>& xs) {
+__coro_total_of total_of(std::vector<::tpy::BigInt>& xs) {
     return __coro_total_of(xs);
 }
 
 // def main() -> None:
 //     print(asyncio.run(total_of([1, 2, 3])))
 void main() {
-    std::vector<::tpy::BigInt> __tmp_1 = {1, 2, 3};
+    std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{1, 2, 3};
     std::cout << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::total_of(__tmp_1))) << "\n" << ::tpy::check_signals;
 }
 

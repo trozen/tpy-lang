@@ -27,7 +27,7 @@ struct Container {
     void add(::tpy::param_val_or_ref_t<T> item);
 
     // def is_sorted[T: Comparable](self) -> bool:
-    bool is_sorted() const
+    bool is_sorted()
       requires ::tpystd::tpy::Comparable<T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
@@ -59,7 +59,7 @@ inline void Container<T>::add(::tpy::param_val_or_ref_t<T> item) {
 //         i = i + int32(1)
 //     return True
 template<typename T>
-inline bool Container<T>::is_sorted() const
+inline bool Container<T>::is_sorted()
   requires ::tpystd::tpy::Comparable<T> {
     int32_t i = 1;
     while ((i < ::tpy::__len__(this->items))) {

@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     print(lst[-1])          # negative index must normalize (was: garbage)
 //     i = -2
 //     print(lst[i])           # same via a variable index
-void read_list(const std::vector<int32_t>* lst) {
+void read_list(std::vector<int32_t>* lst) {
     if ((lst == nullptr)) {
         return;
     }
@@ -40,7 +40,7 @@ void aug_assign(std::vector<int32_t>* lst) {
 //     except KeyError:
 //         print("KeyError")
 //     print(len(d))           # guards the silent insert: stays 2
-void read_dict(const ::tpy::ordered_map<int32_t, int32_t>* d) {
+void read_dict(::tpy::ordered_map<int32_t, int32_t>* d) {
     if ((d == nullptr)) {
         return;
     }
@@ -70,7 +70,7 @@ void read_dict_readonly(const ::tpy::ordered_map<int32_t, int32_t>* d) {
 //     if b is None:
 //         return
 //     print(b[-1])            # bytearray shares the pointer-repr receiver shape
-void read_bytearray(const ::tpy::ByteArray* b) {
+void read_bytearray(::tpy::ByteArray* b) {
     if ((b == nullptr)) {
         return;
     }
@@ -81,7 +81,7 @@ void read_bytearray(const ::tpy::ByteArray* b) {
 //     if rows is None:
 //         return
 //     print(rows[-1][-1])     # the OUTER subscript is the narrowed one
-void read_nested(const std::vector<std::vector<int32_t>>* rows) {
+void read_nested(std::vector<std::vector<int32_t>>* rows) {
     if ((rows == nullptr)) {
         return;
     }
@@ -96,7 +96,7 @@ void read_nested(const std::vector<std::vector<int32_t>>* rows) {
 //         # to the record, so no gratuitous size_t cast (matches the non-Optional
 //         # sibling's render).
 //         print(g[i])
-void read_user_record(const Doubler* g) {
+void read_user_record(Doubler* g) {
     if ((g == nullptr)) {
         return;
     }

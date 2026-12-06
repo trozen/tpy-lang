@@ -22,8 +22,8 @@ void borrowed(Holder& h, bool swap) {
 // def unchanged(h: Holder) -> None:  # tpyc: mir(covered)
 //     v = h.items
 //     print("unchanged:", v)  # tpyc: ok
-void unchanged(const Holder& h) {
-    const std::vector<int32_t>& v = h.items;
+void unchanged(Holder& h) {
+    std::vector<int32_t>& v = h.items;
     std::cout << "unchanged:" << " " << ::tpy::ListPrinter(v) << "\n" << ::tpy::check_signals;
 }
 

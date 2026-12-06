@@ -9,8 +9,8 @@ namespace tpyapp::main {
 //     print(add_pair(Pair(10, 20)))
 //     print(make_pair_sum(100, 200))
 void main() {
-    std::cout << ::tpyapp::b::sum_pair(::tpyapp::a::Pair(3, 4)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::a::add_pair(::tpyapp::a::Pair(10, 20)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::b::sum_pair(::tpy::as_mut_lvalue(::tpyapp::a::Pair(3, 4))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::a::add_pair(::tpy::as_mut_lvalue(::tpyapp::a::Pair(10, 20))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::b::make_pair_sum(100, 200) << "\n" << ::tpy::check_signals;
 }
 

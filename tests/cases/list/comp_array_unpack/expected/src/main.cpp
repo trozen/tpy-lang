@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def double_all(xs: Array[int32, 4]) -> None:
 //     ys = [x * 2 for x in xs]  # tpyc: type(/Array\[int32, 4\]/)
 //     print(ys[0], ys[3])
-void double_all(const std::array<int32_t, 4>& xs) {
+void double_all(std::array<int32_t, 4>& xs) {
     std::array<int32_t, 4> ys = ({
         auto& __obj_0 = xs;
         ::tpy::array_from_index<int32_t, 4>([&](std::size_t __i_0) -> int32_t {
@@ -21,7 +21,7 @@ void double_all(const std::array<int32_t, 4>& xs) {
 // def pass_through(xs: Array[int32, 4]) -> None:
 //     same = [x for x in xs]  # tpyc: type(/Array\[int32, 4\]/)
 //     print(same[1], same[2])
-void pass_through(const std::array<int32_t, 4>& xs) {
+void pass_through(std::array<int32_t, 4>& xs) {
     std::array<int32_t, 4> same = ({
         auto& __obj_0 = xs;
         ::tpy::array_from_index<int32_t, 4>([&](std::size_t __i_0) -> int32_t {
@@ -35,7 +35,7 @@ void pass_through(const std::array<int32_t, 4>& xs) {
 // def sum_pairs(ps: Array[tuple[int32, int32], 3]) -> None:
 //     sums = [a + b for a, b in ps]  # tpyc: type(/Array\[int32, 3\]/)
 //     print(sums[0], sums[2])
-void sum_pairs(const std::array<std::tuple<int32_t, int32_t>, 3>& ps) {
+void sum_pairs(std::array<std::tuple<int32_t, int32_t>, 3>& ps) {
     std::array<int32_t, 3> sums = ({
         auto& __obj_0 = ps;
         ::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_0) -> int32_t {

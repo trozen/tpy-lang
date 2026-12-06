@@ -95,9 +95,9 @@ std::string wrap(std::string_view s);
 // def make() -> Own[Chrome]:
 Chrome make();
 // def gen(t: Tracer) -> Iterator[str]:
-__gen_gen gen(const Tracer& t);
+__gen_gen gen(Tracer& t);
 // async def coro(t: Tracer) -> str:
-__coro_coro coro(const Tracer& t);
+__coro_coro coro(Tracer& t);
 // def dyn_call(r: Runner) -> str:
 std::string dyn_call(Runner& r);
 // def s_call(r: SRunner) -> str:
@@ -110,11 +110,11 @@ std::string opt_free(Mat* m);
 // def union_free(m: Mat | Other) -> str:
 std::string union_free(::tpy::Union<Mat*, Other*> m);
 // def proto_free(s: Surface) -> str:
-std::string proto_free(const Surface& s);
+std::string proto_free(Surface& s);
 // def peek_free(m: Mat) -> str:
-std::string peek_free(const Mat& m);
+std::string peek_free(Mat& m);
 // def box_free(b: Box[Mat]) -> str:
-std::string box_free(const ::tpystd::tplib::box::Box<Mat>& b);
+std::string box_free(::tpystd::tplib::box::Box<Mat>& b);
 // def main() -> None:
 void main();
 
@@ -160,15 +160,15 @@ struct Tracer {
     Tracer();
 
     // def run(self, m: Mat) -> str:
-    std::string run(Mat& m) const;
+    std::string run(Mat& m);
 
-    __gen_Tracer_gen_m gen_m(Mat& m) const;
+    __gen_Tracer_gen_m gen_m(Mat& m);
 
     // def peek(self, m: Mat) -> str:
-    std::string peek(const Mat& m) const;
+    std::string peek(Mat& m);
 
     // def ro(self, m: readonly[Mat]) -> str:
-    std::string ro(const Mat& m) const;
+    std::string ro(const Mat& m);
 
     // @staticmethod
     // def st(m: Mat) -> str:
@@ -178,7 +178,7 @@ struct Tracer {
     Tracer& __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tracer";
 };
 
@@ -227,7 +227,7 @@ struct Reader {
     Reader();
 
     // def run(self, m: U) -> str:
-    std::string run(::tpy::param_val_or_ref_t<U> m) const;
+    std::string run(::tpy::param_val_or_ref_t<U> m);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -340,7 +340,7 @@ namespace tpyapp::main {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Tracer& t;
+    Tracer& t;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -349,7 +349,7 @@ struct __coro_coro {
         S_DONE = 2,
     };
 
-    __coro_coro(const Tracer& t)
+    __coro_coro(Tracer& t)
         : __state(S_INITIAL),
           __cancel_pending(false),
           t(t) {}
@@ -365,7 +365,7 @@ struct __coro_coro {
 // def gen_m(self, m: Mat) -> Iterator[str]:
 struct __gen_Tracer_gen_m : public ::tpy::next_iter_mixin<__gen_Tracer_gen_m, std::string> {
     ::tpy::frame_state __state;
-    const Tracer& __self;
+    Tracer& __self;
     Mat& m;
 
     enum : int32_t {
@@ -374,7 +374,7 @@ struct __gen_Tracer_gen_m : public ::tpy::next_iter_mixin<__gen_Tracer_gen_m, st
         S_DONE = 2,
     };
 
-    __gen_Tracer_gen_m(const Tracer& __self, Mat& m)
+    __gen_Tracer_gen_m(Tracer& __self, Mat& m)
         : __state(S_INITIAL),
           __self(__self),
           m(m) {}
@@ -387,14 +387,14 @@ struct __gen_Tracer_gen_m : public ::tpy::next_iter_mixin<__gen_Tracer_gen_m, st
     }
 };
 
-inline __gen_Tracer_gen_m Tracer::gen_m(Mat& m) const {
+inline __gen_Tracer_gen_m Tracer::gen_m(Mat& m) {
     return __gen_Tracer_gen_m(*this, m);
 }
 
 // def gen(t: Tracer) -> Iterator[str]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
     ::tpy::frame_state __state;
-    const Tracer& t;
+    Tracer& t;
     std::string s;
     using __for_src_0_t = ::tpy::for_source_t<decltype((t.gen_m(std::declval<Chrome&>())))>;
     ::tpy::frame_slot<Chrome> __head_arg_0;
@@ -409,7 +409,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string> {
         S_DONE = 4,
     };
 
-    __gen_gen(const Tracer& t)
+    __gen_gen(Tracer& t)
         : __state(S_INITIAL),
           t(t) {}
 
@@ -455,19 +455,19 @@ inline Tracer::Tracer() {
 
 // def run(self, m: Mat) -> str:
 //     return use(m)
-inline std::string Tracer::run(Mat& m) const {
+inline std::string Tracer::run(Mat& m) {
     return ::tpyapp::main::use(m);
 }
 
 // def peek(self, m: Mat) -> str:
 //     return m.tag()
-inline std::string Tracer::peek(const Mat& m) const {
+inline std::string Tracer::peek(Mat& m) {
     return m.tag();
 }
 
 // def ro(self, m: readonly[Mat]) -> str:
 //     return m.tag()
-inline std::string Tracer::ro(const Mat& m) const {
+inline std::string Tracer::ro(const Mat& m) {
     return m.tag();
 }
 
@@ -486,7 +486,7 @@ inline Tracer& Tracer::__enter__() {
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void Tracer::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void Tracer::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 
 // def __init__(self, m: Mat) -> None:
@@ -537,7 +537,7 @@ inline Reader<U>::Reader() {
 // def run(self, m: U) -> str:
 //     return m.hit()
 template<__Surface_Concept__ U>
-inline std::string Reader<U>::run(::tpy::param_val_or_ref_t<U> m) const {
+inline std::string Reader<U>::run(::tpy::param_val_or_ref_t<U> m) {
     return m.hit();
 }
 

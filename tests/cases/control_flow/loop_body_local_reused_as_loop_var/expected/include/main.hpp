@@ -22,53 +22,53 @@ struct __coro_async_body;
 struct __coro_async_two_siblings;
 
 // def for_body(xs: list[int32]) -> None:
-void for_body(const std::vector<int32_t>& xs);
+void for_body(std::vector<int32_t>& xs);
 // def while_body(xs: list[int32]) -> None:
-void while_body(const std::vector<int32_t>& xs);
+void while_body(std::vector<int32_t>& xs);
 // def if_in_body(xs: list[int32]) -> None:
-void if_in_body(const std::vector<int32_t>& xs);
+void if_in_body(std::vector<int32_t>& xs);
 // def loop_else(xs: list[int32]) -> None:
-void loop_else(const std::vector<int32_t>& xs);
+void loop_else(std::vector<int32_t>& xs);
 // def nested_loops(xs: list[int32]) -> None:
-void nested_loops(const std::vector<int32_t>& xs);
+void nested_loops(std::vector<int32_t>& xs);
 // def inside_if(xs: list[int32]) -> None:
-void inside_if(const std::vector<int32_t>& xs);
+void inside_if(std::vector<int32_t>& xs);
 // def head_in_if(xs: list[int32]) -> None:
-void head_in_if(const std::vector<int32_t>& xs);
+void head_in_if(std::vector<int32_t>& xs);
 // def two_heads(xs: list[int32]) -> None:
-void two_heads(const std::vector<int32_t>& xs);
+void two_heads(std::vector<int32_t>& xs);
 // def bigint_elem(xs: list[int32]) -> None:
-void bigint_elem(const std::vector<int32_t>& xs);
+void bigint_elem(std::vector<int32_t>& xs);
 // def optional_elem(xs: list[int32]) -> None:
-void optional_elem(const std::vector<int32_t>& xs);
+void optional_elem(std::vector<int32_t>& xs);
 // def nested_def(xs: list[int32]) -> None:
 void nested_def(std::vector<int32_t>& xs);
 // def gen(xs: list[int32]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<int32_t>& xs);
+__gen_gen gen(std::vector<int32_t>& xs);
 // def gen_two_siblings(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_two_siblings gen_two_siblings(const std::vector<int32_t>& xs);
+__gen_gen_two_siblings gen_two_siblings(std::vector<int32_t>& xs);
 // def gen_unpack_body(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_unpack_body gen_unpack_body(const std::vector<int32_t>& xs);
+__gen_gen_unpack_body gen_unpack_body(std::vector<int32_t>& xs);
 // async def async_body(xs: list[int32]) -> int32:
-__coro_async_body async_body(const std::vector<int32_t>& xs);
+__coro_async_body async_body(std::vector<int32_t>& xs);
 // async def async_two_siblings(xs: list[int32]) -> int32:
-__coro_async_two_siblings async_two_siblings(const std::vector<int32_t>& xs);
+__coro_async_two_siblings async_two_siblings(std::vector<int32_t>& xs);
 // def two_siblings(xs: list[int32]) -> None:
-void two_siblings(const std::vector<int32_t>& xs);
+void two_siblings(std::vector<int32_t>& xs);
 // def no_read_after(xs: list[int32]) -> None:
-void no_read_after(const std::vector<int32_t>& xs);
+void no_read_after(std::vector<int32_t>& xs);
 // def read_between(xs: list[int32]) -> None:
-void read_between(const std::vector<int32_t>& xs);
+void read_between(std::vector<int32_t>& xs);
 // def else_read(xs: list[int32]) -> None:
-void else_read(const std::vector<int32_t>& xs);
+void else_read(std::vector<int32_t>& xs);
 // def finally_head(xs: list[int32]) -> None:
-void finally_head(const std::vector<int32_t>& xs);
+void finally_head(std::vector<int32_t>& xs);
 // def ref_tuple_no_read_after(xs: list[int32]) -> None:
-void ref_tuple_no_read_after(const std::vector<int32_t>& xs);
+void ref_tuple_no_read_after(std::vector<int32_t>& xs);
 // def str_no_read_after(xs: list[int32]) -> None:
-void str_no_read_after(const std::vector<int32_t>& xs);
+void str_no_read_after(std::vector<int32_t>& xs);
 // def bind_between(xs: list[int32]) -> None:
-void bind_between(const std::vector<int32_t>& xs);
+void bind_between(std::vector<int32_t>& xs);
 // def sections(xs: list[int32]) -> None:
 void sections(std::vector<int32_t>& xs);
 // def main() -> None:
@@ -83,7 +83,7 @@ struct K {
     K();
 
     // def method(self, xs: list[int32]) -> None:
-    void method(const std::vector<int32_t>& xs) const;
+    void method(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -112,7 +112,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell& obj) {
 struct __coro_async_body {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t a;
     int32_t n;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -126,7 +126,7 @@ struct __coro_async_body {
         S_DONE = 3,
     };
 
-    __coro_async_body(const std::vector<int32_t>& xs)
+    __coro_async_body(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -143,7 +143,7 @@ struct __coro_async_body {
 struct __coro_async_two_siblings {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t a;
     int32_t n;
     int32_t b;
@@ -158,7 +158,7 @@ struct __coro_async_two_siblings {
         S_DONE = 3,
     };
 
-    __coro_async_two_siblings(const std::vector<int32_t>& xs)
+    __coro_async_two_siblings(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -174,7 +174,7 @@ struct __coro_async_two_siblings {
 // def gen(xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t a;
     int32_t n;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -188,7 +188,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen(const std::vector<int32_t>& xs)
+    __gen_gen(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -203,7 +203,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def gen_two_siblings(xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen_two_siblings : public ::tpy::next_iter_mixin<__gen_gen_two_siblings, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t a;
     int32_t n;
     int32_t b;
@@ -218,7 +218,7 @@ struct __gen_gen_two_siblings : public ::tpy::next_iter_mixin<__gen_gen_two_sibl
         S_DONE = 4,
     };
 
-    __gen_gen_two_siblings(const std::vector<int32_t>& xs)
+    __gen_gen_two_siblings(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -233,7 +233,7 @@ struct __gen_gen_two_siblings : public ::tpy::next_iter_mixin<__gen_gen_two_sibl
 // def gen_unpack_body(xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen_unpack_body : public ::tpy::next_iter_mixin<__gen_gen_unpack_body, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t a;
     int32_t __unpack_0_0;
     int32_t __unpack_0_1;
@@ -246,7 +246,7 @@ struct __gen_gen_unpack_body : public ::tpy::next_iter_mixin<__gen_gen_unpack_bo
         S_DONE = 2,
     };
 
-    __gen_gen_unpack_body(const std::vector<int32_t>& xs)
+    __gen_gen_unpack_body(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -270,7 +270,7 @@ inline K::K() : k(0) {}
 //     for n in xs:  # tpyc: ok
 //         print("method in", n)
 //     print("method after", n)
-inline void K::method(const std::vector<int32_t>& xs) const {
+inline void K::method(std::vector<int32_t>& xs) {
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
         n = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(a, 10)), this->k));

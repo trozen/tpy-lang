@@ -14,7 +14,7 @@ struct Item;
 inline constexpr std::string_view __name__ = "b";
 
 // def count_bag(bag: a.Bag) -> int32:
-int32_t count_bag(const ::tpyapp::a::Bag& bag);
+int32_t count_bag(::tpyapp::a::Bag& bag);
 
 // class Item:
 struct Item {

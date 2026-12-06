@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         h2.clear()
 //         print(h.opt.x)  # tpyc: warning(/Potential None access/)
 void main() {
-    Holder h = Holder(Point(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Point(5)));
     Holder& h2 = h;
     if ((h.opt.has_value())) {
         h2.clear();

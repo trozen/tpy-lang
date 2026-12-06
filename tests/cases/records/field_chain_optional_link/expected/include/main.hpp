@@ -13,7 +13,7 @@ struct Outer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def unproven(o: Outer) -> None:
-void unproven(const Outer& o);
+void unproven(Outer& o);
 // def proven(o: Outer) -> None:
 void proven(Outer& o);
 // def main() -> None:

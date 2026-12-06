@@ -53,7 +53,7 @@ Box rebind_scalar();
 // def rebind_own_param(b: Own[Box]) -> tuple[Own[Box], int32]:
 std::tuple<Box, int32_t> rebind_own_param(Box&& b);
 // def rebind_other(a: Box) -> tuple[Own[Box], int32]:
-std::tuple<Box, int32_t> rebind_other(const Box& a);
+std::tuple<Box, int32_t> rebind_other(Box& a);
 // def mk(k: int32) -> Own[Box]:
 Box mk(int32_t k);
 // def peek(p: Box) -> int32:
@@ -116,10 +116,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -179,7 +179,7 @@ struct Maker {
     Maker();
 
     // def make(self) -> tuple[Own[Box], int32]:
-    std::tuple<Box, int32_t> make() const;
+    std::tuple<Box, int32_t> make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -298,13 +298,13 @@ inline Box::Box(int32_t n) : n(n) {}
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 1;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -340,7 +340,7 @@ inline Maker::Maker() : k(3) {}
 //         return (b, self.k)  # tpyc: ok
 //     finally:
 //         b.n += 1
-inline std::tuple<Box, int32_t> Maker::make() const {
+inline std::tuple<Box, int32_t> Maker::make() {
     Box b = Box(1);
     {
         bool __fin_ran_1 = false;

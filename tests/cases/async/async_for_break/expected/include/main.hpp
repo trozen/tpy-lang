@@ -19,7 +19,7 @@ struct __coro_main;
 struct __coro_Counter___anext__;
 
 // async def first_above(c: Counts, threshold: int) -> int:
-__coro_first_above first_above(const Counts& c, ::tpy::BigInt threshold);
+__coro_first_above first_above(Counts& c, ::tpy::BigInt threshold);
 // async def main() -> None:
 __coro_main main();
 
@@ -46,7 +46,7 @@ struct Counts {
     Counts() = default;
 
     // def __aiter__(self) -> Own[Counter]:
-    Counter __aiter__() const;
+    Counter __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counts";
 };
 
@@ -87,7 +87,7 @@ inline __coro_Counter___anext__ Counter::__anext__() {
 struct __coro_first_above {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Counts& c;
+    Counts& c;
     ::tpy::BigInt threshold;
     ::tpy::BigInt result;
     ::tpy::BigInt x;
@@ -103,7 +103,7 @@ struct __coro_first_above {
         S_DONE = 5,
     };
 
-    __coro_first_above(const Counts& c, ::tpy::BigInt threshold_)
+    __coro_first_above(Counts& c, ::tpy::BigInt threshold_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c),
@@ -150,7 +150,7 @@ inline Counter::Counter() : n(::tpy::BigInt(0)) {}
 
 // def __aiter__(self) -> Own[Counter]:
 //     return Counter()
-inline Counter Counts::__aiter__() const {
+inline Counter Counts::__aiter__() {
     return Counter();
 }
 void __tpy_init();

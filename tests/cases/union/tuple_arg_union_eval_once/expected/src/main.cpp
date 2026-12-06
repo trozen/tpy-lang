@@ -14,13 +14,13 @@ Fixed mk(std::string_view tag, const ::tpy::BigInt& n) {
 
 // def take(pair: tuple[Box, int32]) -> int:
 //     return int(pair[0].v) + int(pair[1])
-::tpy::BigInt take(const std::tuple<const Box*, int32_t>& pair) {
+::tpy::BigInt take(const std::tuple<Box*, int32_t>& pair) {
     return ((::tpy::BigInt(static_cast<int64_t>(std::get<0>(pair)->v))) + (::tpy::BigInt(static_cast<int64_t>(std::get<1>(pair)))));
 }
 
 // def take2(pair: tuple[Box, Box]) -> int:
 //     return int(pair[0].v) + int(pair[1].v)
-::tpy::BigInt take2(const std::tuple<const Box*, const Box*>& pair) {
+::tpy::BigInt take2(const std::tuple<Box*, Box*>& pair) {
     return ((::tpy::BigInt(static_cast<int64_t>(std::get<0>(pair)->v))) + (::tpy::BigInt(static_cast<int64_t>(std::get<1>(pair)->v))));
 }
 
@@ -30,7 +30,7 @@ Fixed mk(std::string_view tag, const ::tpy::BigInt& n) {
 //     # is the CONSTRUCTION of the rvalue element into the Optional-borrow
 //     # slot, which exercises the fix's elem_target.inner unwrap arm.
 //     return int(pair[1])
-::tpy::BigInt take_opt(const std::tuple<const Box*, int32_t>& pair) {
+::tpy::BigInt take_opt(const std::tuple<Box*, int32_t>& pair) {
     return ::tpy::BigInt(static_cast<int64_t>(std::get<1>(pair)));
 }
 
@@ -45,10 +45,10 @@ Fixed mk(std::string_view tag, const ::tpy::BigInt& n) {
 //     # Zone arm through the same shape (no mk print): value flows correctly.
 //     print(take((Box(Zone(7)), 2)))
 void main() {
-    std::cout << ::tpyapp::main::take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("fixed", ::tpy::BigInt(3)))), 5})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::take2([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, const Box*>{&(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<Box, Box>{Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("a", ::tpy::BigInt(4)))), Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("b", ::tpy::BigInt(6))))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::take_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("opt", ::tpy::BigInt(8)))), 4})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(::tpy::Union<std::monostate, Fixed, Zone>(Zone(7))), 2})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("fixed", ::tpy::BigInt(3)))), 5})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take2([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, Box*>{&(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<Box, Box>{Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("a", ::tpy::BigInt(4)))), Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("b", ::tpy::BigInt(6))))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(::tpy::Union<std::monostate, Fixed, Zone>(::tpyapp::main::mk("opt", ::tpy::BigInt(8)))), 4})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Box, int32_t>{Box(::tpy::Union<std::monostate, Fixed, Zone>(Zone(7))), 2})) << "\n" << ::tpy::check_signals;
 }
 
 // # A tuple LITERAL element that is a value-union-param call, where the tuple

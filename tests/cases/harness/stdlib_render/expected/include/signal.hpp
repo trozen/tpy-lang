@@ -33,7 +33,7 @@ inline constexpr int32_t _KIND_DEFAULT_INT = 1;
 inline constexpr int32_t _KIND_USER = 2;
 
 // def default_int_handler(signum: int32, frame: FrameType | None) -> None:
-void default_int_handler(int32_t signum, const ::tpystd::types::FrameType* frame);
+void default_int_handler(int32_t signum, ::tpystd::types::FrameType* frame);
 // def signal(signalnum: int32,
 //            handler: Callable[[int32, FrameType | None], None]) -> None:
 void signal(int32_t signalnum, const std::function<void(int32_t, ::tpystd::types::FrameType*)>& handler);

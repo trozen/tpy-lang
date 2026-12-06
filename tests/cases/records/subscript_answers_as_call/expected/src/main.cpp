@@ -17,7 +17,7 @@ Keys* XK{};
 // def key_of(p: Val) -> int:
 //     print("borrow_call: key_of")
 //     return p.v
-::tpy::BigInt key_of(const Val& p) {
+::tpy::BigInt key_of(Val& p) {
     std::cout << "borrow_call: key_of" << "\n" << ::tpy::check_signals;
     return p.v;
 }
@@ -108,7 +108,7 @@ std::string spell(Keys& ks, std::string_view s) {
 
 // def none_written(names: list[str]) -> int32:
 //     return 1
-int32_t none_written(const std::vector<std::string>& names) {
+int32_t none_written(std::vector<std::string>& names) {
     return 1;
 }
 
@@ -425,7 +425,7 @@ std::expected<int32_t, Failed> checked_key(Table& t, Keys& ks) {
 //             return t[k]  # tpyc: ok
 //         case _:
 //             return t[1]
-int32_t by_match(const Table& t, std::string_view k) {
+int32_t by_match(Table& t, std::string_view k) {
     auto& __match_subject_1 = k;
     if (__match_subject_1 == "a") {
         return t.__getitem____str(k);
@@ -440,7 +440,7 @@ int32_t by_match(const Table& t, std::string_view k) {
 //         # closure
 //         return t[k]  # tpyc: ok
 //     return inner("a")
-int32_t closure(const Table& t) {
+int32_t closure(Table& t) {
     auto inner = [&t](std::string_view k) -> int32_t {
         return t.__getitem____str(k);
     };
@@ -1459,7 +1459,7 @@ int32_t refill_big(::tpy::ordered_map<HKey, ::tpy::BigInt>& d) {
 
 // def stock_size(st: Stock) -> int32:
 //     return len(st.vals)
-int32_t stock_size(const Stock& st) {
+int32_t stock_size(Stock& st) {
     return ::tpy::__len__(st.vals);
 }
 
@@ -1473,7 +1473,7 @@ std::string ident_s(std::string_view x) {
 //     # A `str` parameter key at an `Own[str]` getter arrives as the explicit
 //     # call's owned copy.
 //     return ob[key] + ob.__getitem__(key)  # tpyc: ok
-int32_t own_key_param(const OwnGet& ob, std::string_view key) {
+int32_t own_key_param(OwnGet& ob, std::string_view key) {
     return (::tpy::add_check<int32_t>(ob[std::string(key)], ob.__getitem__(std::string(key))));
 }
 
@@ -1489,7 +1489,7 @@ int32_t own_key_param(const OwnGet& ob, std::string_view key) {
 //     print("union_key_alias:", t[k], t.__getitem__(k))  # tpyc: ok
 void union_key(UTable& t, ::tpy::Union<UA*, UB*> k) {
     std::cout << "union_key_read:" << " " << t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)] << " " << t.__getitem__(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)) << "\n" << ::tpy::check_signals;
-    t.__setitem__(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k), ::tpy::add_check<int32_t>(t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)], 5));
+    t.__setitem__(k, ::tpy::add_check<int32_t>(t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)], 5));
     std::cout << "union_key_aug:" << " " << t.v << " " << t[::tpy::union_convert<::tpy::Union<const ::tpyapp::main::UA*, const ::tpyapp::main::UB*>, ::tpy::uc::pass_all>(k)] << "\n" << ::tpy::check_signals;
     if (std::holds_alternative<UA*>(k)) {
         auto& __k = *std::get<UA*>(k);
@@ -1502,7 +1502,7 @@ void union_key(UTable& t, ::tpy::Union<UA*, UB*> k) {
 //     if t is None:
 //         return 0
 //     return t.n
-int32_t opt_key(const Token* t) {
+int32_t opt_key(Token* t) {
     if ((t == nullptr)) {
         return 0;
     }
@@ -1511,7 +1511,7 @@ int32_t opt_key(const Token* t) {
 
 // def count_tokens(ts: list[Token]) -> int32:
 //     return len(ts)
-int32_t count_tokens(const std::vector<Token>& ts) {
+int32_t count_tokens(std::vector<Token>& ts) {
     return ::tpy::__len__(ts);
 }
 

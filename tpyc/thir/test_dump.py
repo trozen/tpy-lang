@@ -266,9 +266,10 @@ def test_dump_prints_the_carried_print_verdicts():
     # A resume case's re-extraction facts and the receiver are printed
     # with the frame.
     out = _dump(
-        "import asyncio\nfrom tpy import int32\n\n\n"
+        "import asyncio\nfrom tpy import int32, readonly\n\n\n"
         "class Box:\n"
         "    def __init__(self, n: int32) -> None:\n        self.n = n\n\n"
+        "    @readonly\n"
         "    async def get(self, v: int32 | str) -> int32:\n"
         "        if isinstance(v, int32):\n"
         "            await asyncio.sleep(0)\n"

@@ -356,11 +356,11 @@ DUNDER_TO_UNARY_OP = {method: op for op, method in UNARYOP_TO_METHOD.items()}
 
 class ShimKind(Enum):
     """A delegating function a record's C++ adds for a dunder."""
-    # Hidden friend `operator OP(const Rec& lhs, x)`.
+    # Hidden friend `operator OP([const] Rec& lhs, x)`.
     BINARY = auto()
-    # Hidden friend `operator OP(x, const Rec& rhs)` of a reflected dunder.
+    # Hidden friend `operator OP(x, [const] Rec& rhs)` of a reflected dunder.
     REFLECTED = auto()
-    # Hidden friend `operator OP(const Rec& operand)`.
+    # Hidden friend `operator OP([const] Rec& operand)`.
     UNARY = auto()
     # Members forwarding to their dunder.
     SUBSCRIPT = auto()

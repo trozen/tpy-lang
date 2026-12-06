@@ -9,11 +9,11 @@ namespace tpyapp::main {
 //         if isinstance(v, A):  # always true
 //             return v.x
 //     return -1
-::tpy::BigInt redundant_same(::tpy::Union<const A*, const B*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+::tpy::BigInt redundant_same(::tpy::Union<A*, B*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         if (true) {
-            auto& __v = *std::get<const A*>(v);
+            auto& __v = *std::get<A*>(v);
             return __v.x;
         }
     }
@@ -26,14 +26,14 @@ namespace tpyapp::main {
 //             return -1  # dead
 //         return v.x
 //     return -2
-::tpy::BigInt dead_other(::tpy::Union<const A*, const B*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+::tpy::BigInt dead_other(::tpy::Union<A*, B*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         if (false) {
         }
         return __v.x;
     }
-    auto& __v = *std::get<const B*>(v);
+    auto& __v = *std::get<B*>(v);
     return ::tpy::BigInt(-2);
 }
 
@@ -59,16 +59,16 @@ namespace tpyapp::main {
 //     elif isinstance(v, C):  # exhaustive tail, static-true
 //         return "c"
 //     return "unreachable"
-std::string elif_exhaustive(::tpy::Union<const A*, const B*, const C*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+std::string elif_exhaustive(::tpy::Union<A*, B*, C*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         return "a";
-    } else if (std::holds_alternative<const B*>(v)) {
-        auto& __v = *std::get<const B*>(v);
+    } else if (std::holds_alternative<B*>(v)) {
+        auto& __v = *std::get<B*>(v);
         return "b";
     } else {
         if (true) {
-            auto& __v = *std::get<const C*>(v);
+            auto& __v = *std::get<C*>(v);
             return "c";
         }
     }
@@ -88,14 +88,14 @@ std::string elif_exhaustive(::tpy::Union<const A*, const B*, const C*> v) {
 //     print(elif_exhaustive(B(2)))
 //     print(elif_exhaustive(C(3)))
 void main() {
-    std::cout << ::tpyapp::main::redundant_same(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::redundant_same(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::dead_other(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::dead_other(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(9))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::redundant_same(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::redundant_same(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::dead_other(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::dead_other(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(9))))}) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::assign_then_check() << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::elif_exhaustive(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::elif_exhaustive(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::elif_exhaustive(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::elif_exhaustive(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::elif_exhaustive(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::elif_exhaustive(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

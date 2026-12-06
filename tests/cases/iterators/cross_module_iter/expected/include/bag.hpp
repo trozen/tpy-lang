@@ -16,7 +16,7 @@ struct __gen_Bag___iter__;
 
 // def make_bag[T](items: Own[list[T]]) -> Own[Bag[T]]:
 template<typename T>
-Bag<::tpy::class_arg_t<T>> make_bag(std::vector<::tpy::storage_t<T>>&& items);
+Bag<T> make_bag(std::vector<::tpy::storage_t<T>>&& items);
 
 // @nocopy
 // class Bag[T]:
@@ -117,8 +117,8 @@ inline Bag<T>::Bag(std::vector<::tpy::storage_t<T>>&& items) : _items(std::move(
 // def make_bag[T](items: Own[list[T]]) -> Own[Bag[T]]:
 //     return Bag[T](items)
 template<typename T>
-Bag<::tpy::class_arg_t<T>> make_bag(std::vector<::tpy::storage_t<T>>&& items) {
-    return Bag<::tpy::class_arg_t<T>>(std::move(items));
+Bag<T> make_bag(std::vector<::tpy::storage_t<T>>&& items) {
+    return Bag<T>(std::move(items));
 }
 
 void __tpy_init();

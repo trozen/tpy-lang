@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             print("none")
 //         case Leaf():
 //             print(x.n)
-void show(const Leaf* x) {
+void show(Leaf* x) {
     auto& __match_subject_1 = x;
     if (__match_subject_1 == nullptr) {
         std::cout << "none" << "\n" << ::tpy::check_signals;
@@ -49,7 +49,7 @@ void bump_and_peek(Leaf* x) {
 //             return -1
 //         case Leaf() as v:
 //             return v.n
-int32_t label(const Leaf* x) {
+int32_t label(Leaf* x) {
     auto& __match_subject_1 = x;
     if (__match_subject_1 == nullptr) {
         return -1;
@@ -67,7 +67,7 @@ int32_t label(const Leaf* x) {
 //     match x:  # tpyc: warning(/non-exhaustive/)
 //         case Leaf():
 //             print(x.n)
-void peek(const Leaf* x) {
+void peek(Leaf* x) {
     auto& __match_subject_1 = x;
     if (__match_subject_1 != nullptr) {
         auto& __match_inner_1 = (*__match_subject_1);
@@ -84,8 +84,8 @@ void peek(const Leaf* x) {
 //             print("empty")
 //         case Leaf():
 //             print(q.n)
-void from_field(const Holder& h) {
-    const Leaf* q = ::tpy::optional_to_ptr(h.opt);
+void from_field(Holder& h) {
+    Leaf* q = ::tpy::optional_to_ptr(h.opt);
     auto& __match_subject_1 = q;
     if (__match_subject_1 == nullptr) {
         std::cout << "empty" << "\n" << ::tpy::check_signals;

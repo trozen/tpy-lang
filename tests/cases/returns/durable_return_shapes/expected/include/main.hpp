@@ -101,7 +101,7 @@ struct Picker {
     Picker() = default;
 
     // def pick(self, n: Node) -> Node:
-    Node& pick(Node& n) const;
+    Node& pick(Node& n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -123,7 +123,7 @@ struct Mgr {
     Node& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mgr";
 };
 
@@ -174,7 +174,7 @@ inline Node& Bag::first() {
 
 // def pick(self, n: Node) -> Node:
 //     return n
-inline Node& Picker::pick(Node& n) const {
+inline Node& Picker::pick(Node& n) {
     return n;
 }
 
@@ -190,7 +190,7 @@ inline Node& Mgr::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.item.v += 100  # a manager-side write the target must see
-inline void Mgr::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Mgr::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->item.v = (this->item.v) + (::tpy::BigInt(100));
 }
 

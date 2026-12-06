@@ -60,7 +60,7 @@ void bump_guarded(Cat& c, bool flag) {
 //         case Cat(lives=1) | _ as q:
 //             return q.lives
 //     return -1
-int32_t irrefutable_group(const Cat& c) {
+int32_t irrefutable_group(Cat& c) {
     auto& __match_subject_1 = c;
     {
         auto& q = __match_subject_1;
@@ -146,7 +146,7 @@ void main() {
     Cat d = Cat(5);
     ::tpyapp::main::bump_guarded(d, true);
     std::cout << "bump_guarded:" << " " << c.lives << " " << d.lives << "\n" << ::tpy::check_signals;
-    std::cout << "irrefutable_group:" << " " << ::tpyapp::main::irrefutable_group(Cat(1)) << " " << ::tpyapp::main::irrefutable_group(Cat(4)) << "\n" << ::tpy::check_signals;
+    std::cout << "irrefutable_group:" << " " << ::tpyapp::main::irrefutable_group(::tpy::as_mut_lvalue(Cat(1))) << " " << ::tpyapp::main::irrefutable_group(::tpy::as_mut_lvalue(Cat(4))) << "\n" << ::tpy::check_signals;
     std::cout << "scalar_inner:" << " " << ::tpyapp::main::scalar_inner(2) << " " << ::tpyapp::main::scalar_inner(std::nullopt) << " " << ::tpyapp::main::scalar_inner(9) << "\n" << ::tpy::check_signals;
     Cat e = Cat(2);
     ::tpyapp::main::opt_record(&(e));

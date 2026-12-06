@@ -8,7 +8,7 @@ namespace tpyapp::main {
 // # an annotation alone forms the class too
 // def count(b: Box[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get'/) warning(/'Box.push_v'/) warning(/'Box.__iter__'/)
 //     return len(b.items)
-int32_t count(const ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>& b) {
+int32_t count(::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>& b) {
     return ::tpy::__len__(b.items);
 }
 
@@ -36,7 +36,7 @@ void core() {
 //     g.n = 9
 //     print("plain", b.v.n)
 void plain() {
-    ::tpyapp::fixtures::Box<::tpyapp::fixtures::P> b = ::tpyapp::fixtures::Box<::tpyapp::fixtures::P>(::tpyapp::fixtures::P(2));
+    ::tpyapp::fixtures::Box<::tpyapp::fixtures::P> b = ::tpyapp::fixtures::Box<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(2)));
     ::tpyapp::fixtures::P& g = b.get();
     g.n = 9;
     std::cout << "plain" << " " << b.v.n << "\n" << ::tpy::check_signals;

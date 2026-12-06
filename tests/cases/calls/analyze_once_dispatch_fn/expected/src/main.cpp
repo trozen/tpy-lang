@@ -39,21 +39,21 @@ std::string f__str(std::string_view x) {
 // @dispatch
 // def f(x: list[int32]) -> str:
 //     return f"list {x[0]} {len(x)}"
-std::string f__list_int32(const std::vector<int32_t>& x) {
+std::string f__list_int32(std::vector<int32_t>& x) {
     return std::format("list {} {}", ::tpy::__getitem__(x, 0), ::tpy::__len__(x));
 }
 
 // @dispatch
 // def f(x: dict[str, int32]) -> str:
 //     return f"dict {x['k']}"
-std::string f__dict_str_int32(const ::tpy::ordered_map<std::string, int32_t>& x) {
+std::string f__dict_str_int32(::tpy::ordered_map<std::string, int32_t>& x) {
     return std::format("dict {}", ::tpy::__getitem__(x, "k"));
 }
 
 // @dispatch
 // def f(x: set[int32]) -> str:
 //     return f"set {len(x)}"
-std::string f__set_int32(const ::tpy::ordered_set<int32_t>& x) {
+std::string f__set_int32(::tpy::ordered_set<int32_t>& x) {
     return std::format("set {}", ::tpy::__len__(x));
 }
 
@@ -148,16 +148,16 @@ void carriers() {
     std::cout << "fstring:" << " " << ::tpyapp::main::f__str(std::format("{}", std::move(*b).take().v)) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_7;
     b = &*(__slot_7 = B(9));
-    std::cout << "list:" << " " << ::tpyapp::main::f__list_int32({std::move(*b).take().v}) << "\n" << ::tpy::check_signals;
+    std::cout << "list:" << " " << ::tpyapp::main::f__list_int32(::tpy::as_mut_lvalue(std::vector<int32_t>{std::move(*b).take().v})) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_8;
     b = &*(__slot_8 = B(10));
-    std::cout << "dict:" << " " << ::tpyapp::main::f__dict_str_int32(::tpy::ordered_map<std::string, int32_t>({{"k", std::move(*b).take().v}})) << "\n" << ::tpy::check_signals;
+    std::cout << "dict:" << " " << ::tpyapp::main::f__dict_str_int32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", std::move(*b).take().v}}))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_9;
     b = &*(__slot_9 = B(11));
-    std::cout << "set:" << " " << ::tpyapp::main::f__set_int32(::tpy::ordered_set<int32_t>({std::move(*b).take().v})) << "\n" << ::tpy::check_signals;
+    std::cout << "set:" << " " << ::tpyapp::main::f__set_int32(::tpy::as_mut_lvalue(::tpy::ordered_set<int32_t>({std::move(*b).take().v}))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_10;
     b = &*(__slot_10 = B(12));
-    std::cout << "comprehension:" << " " << ::tpyapp::main::f__list_int32(({
+    std::cout << "comprehension:" << " " << ::tpyapp::main::f__list_int32(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         auto __obj_0 = {std::move(*b).take().v};
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -168,7 +168,7 @@ void carriers() {
             __result.push_back(x);
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_11;
     b = &*(__slot_11 = B(13));
     std::cout << "tuple:" << " " << ::tpyapp::main::f__tuple_int32_str(std::tuple<int32_t, std::string>{std::move(*b).take().v, "s"}) << "\n" << ::tpy::check_signals;

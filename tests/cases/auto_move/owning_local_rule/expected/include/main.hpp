@@ -33,7 +33,7 @@ std::tuple<Box, Box*> make_mixed(int32_t n, Box& b);
 // def borrow(w: list[Box]) -> list[Box]:
 std::vector<Box>& borrow(std::vector<Box>& w);
 // def head(h: Pair) -> int32:
-int32_t head(const Pair& h);
+int32_t head(Pair& h);
 // def take_cell(c: Own[Cell]) -> int32:
 int32_t take_cell(Cell&& c);
 // def ret(w: Box, c: bool) -> Own[Box]:
@@ -85,9 +85,9 @@ Cell nested_receiver();
 // def unpacked(p: tuple[Box, int32], c: bool) -> Own[Box]:
 Box unpacked(const std::tuple<Box*, int32_t>& p, bool c);
 // def for_head(ps: list[tuple[Box, int32]]) -> Own[Box]:
-Box for_head(const std::vector<std::tuple<Box, int32_t>>& ps);
+Box for_head(std::vector<std::tuple<Box, int32_t>>& ps);
 // def ternary(w: Box, c: bool) -> Own[Box]:
-Box ternary(const Box& w, bool c);
+Box ternary(Box& w, bool c);
 // def opt_own(o: Own[Cell] | None) -> int32:
 int32_t opt_own(std::optional<Cell> o);
 // def tup_own(p: tuple[Own[Cell], int32]) -> int32:
@@ -97,15 +97,15 @@ int32_t ro_own(Cell&& o);
 // def explicit(w: Box, c: bool) -> Own[Box]:
 Box explicit_(Box& w, bool c);
 // def second_name(w: Cell) -> Own[Cell]:
-Cell second_name(const Cell& w);
+Cell second_name(Cell& w);
 // def ctor(w: Box, c: bool) -> Own[Holder]:
 Holder ctor(Box& w, bool c);
 // def nested(w: Box, c: bool) -> Own[Box]:
 Box nested(Box& w, bool c);
 // def gen(w: Box) -> Iterator[int32]:
-__gen_gen gen(const Box& w);
+__gen_gen gen(Box& w);
 // def matcher(w: Box | None) -> Own[Box]:
-Box matcher(const Box* w);
+Box matcher(Box* w);
 // def tried(w: Box, c: bool) -> Own[Box]:
 Box tried(Box& w, bool c);
 // @error_return(Fail)
@@ -129,7 +129,7 @@ __coro_async_recv async_recv(Box& w);
 // async def async_owning() -> Own[Cell]:
 __coro_async_owning async_owning();
 // def walrus(hd: Holder) -> Own[Box]:
-Box walrus(const Holder& hd);
+Box walrus(Holder& hd);
 // @overload
 // def ov(h: Pair, c: bool, tag: int32) -> Own[Box]: ...
 Box ov__Pair__bool__int32(Pair& h, bool c, int32_t tag);
@@ -137,7 +137,7 @@ Box ov__Pair__bool__int32(Pair& h, bool c, int32_t tag);
 // def ov(h: Pair, c: bool, tag: None) -> Own[Box]: ...
 Box ov__Pair__bool__None(Pair& h, bool c, std::monostate tag);
 // def own_param_unpack(o: Own[Box], hd: Holder, c: bool) -> Own[Box]:
-Box own_param_unpack(Box&& o, const Holder& hd, bool c);
+Box own_param_unpack(Box&& o, Holder& hd, bool c);
 // def opt_ret_fwd(w: Box, c: bool) -> Own[Box] | None:
 std::optional<Box> opt_ret_fwd(Box& w, bool c);
 // def opt_ret_back(ws: list[Box]) -> Own[Box] | None:
@@ -247,7 +247,7 @@ struct Ctx {
     Box& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -274,13 +274,13 @@ struct M {
     M() = default;
 
     // def ret(self, w: Box, c: bool) -> Own[Box]:
-    Box ret(Box& w, bool c) const;
+    Box ret(Box& w, bool c);
 
     // def own_arg(self, w: Box, c: bool) -> int32:
-    int32_t own_arg(Box& w, bool c) const;
+    int32_t own_arg(Box& w, bool c);
 
     // def receiver(self, w: Box, c: bool) -> Own[Box]:
-    Box receiver(Box& w, bool c) const;
+    Box receiver(Box& w, bool c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -303,7 +303,7 @@ struct Store {
     void put(std::vector<Box>& ws);
 
     // def t_head(self) -> int32:
-    int32_t t_head() const;
+    int32_t t_head();
 
     // def put_tuple(self, ws: list[Box]) -> None:
     void put_tuple(std::vector<Box>& ws);
@@ -365,7 +365,7 @@ struct __coro_async_owning {
 // def gen(w: Box) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Box& w;
+    Box& w;
     ::tpy::frame_slot<Box> b;
 
     enum : int32_t {
@@ -375,7 +375,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Box& w)
+    __gen_gen(Box& w)
         : __state(S_INITIAL),
           w(w) {}
 
@@ -434,7 +434,7 @@ inline Box& Ctx::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Ctx::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // # method: an `Own` return
@@ -443,7 +443,7 @@ inline void Ctx::__exit__(std::monostate a, const ::tpy::BaseException* b, std::
 //     if c:
 //         b = Box(1)
 //     return b  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
-inline Box M::ret(Box& w, bool c) const {
+inline Box M::ret(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
@@ -458,7 +458,7 @@ inline Box M::ret(Box& w, bool c) const {
 //     if c:
 //         b = Box(1)
 //     return take(b)  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
-inline int32_t M::own_arg(Box& w, bool c) const {
+inline int32_t M::own_arg(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
@@ -474,7 +474,7 @@ inline int32_t M::own_arg(Box& w, bool c) const {
 //     if c:
 //         b = Box(1)
 //     return b.finish()  # tpyc: warning(/copies Box into owned storage.*'b' is bound to existing storage/)
-inline Box M::receiver(Box& w, bool c) const {
+inline Box M::receiver(Box& w, bool c) {
     Box* b = &(w);
     std::optional<Box> __slot_1;
     if (c) {
@@ -493,8 +493,8 @@ inline Store::Store()
 // def t_head(self) -> int32:
 //     a, k = self.t
 //     return a.xs[0]
-inline int32_t Store::t_head() const {
-    const Box& a = std::get<0>(this->t);
+inline int32_t Store::t_head() {
+    Box& a = std::get<0>(this->t);
     int32_t k = std::get<1>(this->t);
     return ::tpy::__getitem__(a.xs, 0);
 }

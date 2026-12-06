@@ -53,7 +53,7 @@ struct SibHolder {
     SibHolder() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "part_sibling.SibHolder";
 };
 
@@ -86,7 +86,7 @@ inline std::ostream& operator<<(std::ostream& os, const SibBuilt& obj) {
 //         print("sib_method", k)
 //     f.n += 100
 //     print("sib_method", f.n)
-inline void SibHolder::run() const {
+inline void SibHolder::run() {
     std::optional<::tpyapp::fixtures::Flat> f;
     for (int32_t i = 0; i < 2; ++i) {
         f = ::tpyapp::fixtures::Flat(i);

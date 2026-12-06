@@ -658,7 +658,7 @@ void mutable_sources(Holder& h) {
 //     p = (w, v)  # tpyc: warning(/copies Box into owned storage \(tuple element 0\)/)
 //     p[0].n += 100
 //     print("name-element", p[0].n)
-void name_element(Box& v, const Box& w) {
+void name_element(Box& v, Box& w) {
     auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
     Box __slot_1 = std::move(std::get<0>(__tup_1));
     std::tuple<Box*, Box*> p{&__slot_1, std::get<1>(__tup_1)};
@@ -1237,7 +1237,7 @@ void except_binder(Box& v) {
     {
         try {
             throw Oops("");
-        } catch (const Oops& __exc_p) {
+        } catch (Oops& __exc_p) {
             std::cout << "except-binder caught" << "\n" << ::tpy::check_signals;
         }
     }
@@ -1274,7 +1274,7 @@ void except_binder_branches(bool c) {
     {
         try {
             throw Oops("");
-        } catch (const Oops& __exc_t) {
+        } catch (Oops& __exc_t) {
             std::cout << "except-binder caught" << "\n" << ::tpy::check_signals;
         }
     }
@@ -1332,7 +1332,7 @@ void field_place(HB& h, Box& v) {
 
 
 // def gen_values(b: Box) -> Iterator[int32]:
-__gen_gen_values gen_values(const Box& b) {
+__gen_gen_values gen_values(Box& b) {
     return __gen_gen_values(b);
 }
 
@@ -1876,7 +1876,7 @@ std::function<int32_t()> capture_copy(Box& v) {
     std::get<0>(p) = &*(__slot_2 = std::move(std::get<0>(__tup_2)));
     std::get<1>(p) = std::get<1>(__tup_2);
     Box p0 = Box((*std::get<0>(p)));
-    return [p0, v]() -> int32_t { return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(p0.n, 100)), v.n)); };
+    return [p0, v]() mutable -> int32_t { return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(p0.n, 100)), v.n)); };
 }
 
 // def lambda_comprehension(v: Box, xs: list[tuple[Box, Box]]) -> None:
@@ -1890,7 +1890,7 @@ std::function<int32_t()> capture_copy(Box& v) {
 //     fs: list[Callable[[], int32]] = [lambda: p[1].n for p in xs]  # tpyc: warning(/copies the object 'p'/) warning(/'p' is bound again on each iteration/)
 //     p[0].n += 100
 //     print("lambda-comprehension", fs[0](), p[0].n)
-void lambda_comprehension(Box& v, const std::vector<std::tuple<Box, Box>>& xs) {
+void lambda_comprehension(Box& v, std::vector<std::tuple<Box, Box>>& xs) {
     auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
     Box __slot_1 = std::move(std::get<0>(__tup_1));
     std::tuple<Box*, Box*> p{&__slot_1, std::get<1>(__tup_1)};
@@ -1906,7 +1906,7 @@ void lambda_comprehension(Box& v, const std::vector<std::tuple<Box, Box>>& xs) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& p = *__beg_0;
-            __result.push_back([p]() -> int32_t { return std::get<1>(p).n; });
+            __result.push_back([p]() mutable -> int32_t { return std::get<1>(p).n; });
         }
         std::move(__result);
     });
@@ -1916,7 +1916,7 @@ void lambda_comprehension(Box& v, const std::vector<std::tuple<Box, Box>>& xs) {
 
 
 // def walk(b: Bag) -> Iterator[int32]:
-__gen_walk walk(const Bag& b) {
+__gen_walk walk(Bag& b) {
     return __gen_walk(b);
 }
 
@@ -2444,7 +2444,7 @@ __coro_async_last_use_rebind async_last_use_rebind(std::tuple<Tok, Box*> q, Box&
 //         # loop-rebind: 'r' is bound outside the loop and read on every pass.
 //         q = r  # tpyc: warning(/copies tuple\[Own\[Box\], Box\] into owned storage; use copy\(\) to make this explicit/)
 //     print("loop-rebind", q[0].n, r[0].n)
-void loop_rebind(std::tuple<Box, const Box*>&& q, Box& v) {
+void loop_rebind(std::tuple<Box, Box*>&& q, Box& v) {
     auto r = ::tpyapp::main::make_mixed(7, v);
     for (int32_t i = 0; i < 2; ++i) {
         q = r;
@@ -3350,7 +3350,7 @@ void main() {
     ::tpyapp::main::try_finally(v);
     ::tpyapp::main::with_body(v);
     ::tpyapp::main::mutable_sources(::tpy::as_mut_lvalue(Holder(v)));
-    ::tpyapp::main::name_element(::tpy::as_mut_lvalue(Box(1)), Box(2));
+    ::tpyapp::main::name_element(::tpy::as_mut_lvalue(Box(1)), ::tpy::as_mut_lvalue(Box(2)));
     ::tpyapp::main::elem_arg(::tpy::as_mut_lvalue(Box(7)));
     ::tpyapp::main::take_pointer(::tpy::as_mut_lvalue(Box(13)));
     ::tpyapp::main::elem_reseat(::tpy::as_mut_lvalue(Box(1)), ::tpy::as_mut_lvalue(Box(2)));
@@ -3397,7 +3397,7 @@ void main() {
     ::tpyapp::main::genexpr_in_def(::tpy::as_mut_lvalue(Box(5)));
     std::function<int32_t()> cb = ::tpyapp::main::capture_copy(::tpy::as_mut_lvalue(Box(5)));
     std::cout << "capture-copy" << " " << cb() << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::lambda_comprehension(::tpy::as_mut_lvalue(Box(5)), {std::tuple<Box, Box>{Box(3), Box(4)}});
+    ::tpyapp::main::lambda_comprehension(::tpy::as_mut_lvalue(Box(5)), ::tpy::as_mut_lvalue(std::vector<std::tuple<Box, Box>>{std::tuple<Box, Box>{Box(3), Box(4)}}));
     ::tpyapp::main::walk_rebind(::tpy::as_mut_lvalue(Bag(0)));
     ::tpyapp::main::copy_carry(::tpy::as_mut_lvalue(Box(5)));
     ::tpyapp::main::loop_two_site(::tpy::as_mut_lvalue(Box(5)));

@@ -14,7 +14,7 @@ H mk() {
 
 
 // def walk(xs: list[int32]) -> Iterator[int32]:
-__gen_walk walk(const std::vector<int32_t>& xs) {
+__gen_walk walk(std::vector<int32_t>& xs) {
     return __gen_walk(xs);
 }
 

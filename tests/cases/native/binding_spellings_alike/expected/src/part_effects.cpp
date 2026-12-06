@@ -143,7 +143,7 @@ void walk(std::vector<::Cell>& xs) {
 // def lst(xs: list[int32], ys: list[int32]) -> None:
 //     # a list's iteration writes nothing: `xs` is const
 //     ys.extend(xs)  # tpyc: ok
-void lst(const std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
+void lst(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     ::tpy::list_extend(ys, xs);
 }
 
@@ -156,7 +156,7 @@ void fwd_counter_ext(Countdown& c, std::vector<int32_t>& ys) {
 
 // def lst_ba(xs: list[int32], b: bytearray) -> None:
 //     b.extend(xs)  # tpyc: ok
-void lst_ba(const std::vector<int32_t>& xs, ::tpy::ByteArray& b) {
+void lst_ba(std::vector<int32_t>& xs, ::tpy::ByteArray& b) {
     ::tpy::bytes_extend_int_iterable(b, xs);
 }
 

@@ -93,7 +93,7 @@ struct Gate {
     Gate& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -112,7 +112,7 @@ struct Holder {
     explicit Holder(::tpy::Union<Other*, Rec*> v);
 
     // def bump(self, v: Rec | Other) -> int32:
-    int32_t bump(::tpy::Union<Other*, Rec*> v) const;
+    int32_t bump(::tpy::Union<Other*, Rec*> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -145,7 +145,7 @@ inline Gate& Gate::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Gate::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Gate::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor: the match runs during __init__
@@ -192,7 +192,7 @@ __match_end_2:;
 //             return v.n
 //         case _:
 //             return 0
-inline int32_t Holder::bump(::tpy::Union<Other*, Rec*> v) const {
+inline int32_t Holder::bump(::tpy::Union<Other*, Rec*> v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 1: {

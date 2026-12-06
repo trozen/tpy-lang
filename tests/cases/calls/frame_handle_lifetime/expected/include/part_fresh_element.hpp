@@ -48,9 +48,9 @@ Rows make_rows(int32_t x);
 // def same(xs: list[int32]) -> list[int32]:
 std::vector<int32_t>& same(std::vector<int32_t>& xs);
 // def each(xs: list[int32]) -> Iterator[int32]:
-__gen_each each(const std::vector<int32_t>& xs);
+__gen_each each(std::vector<int32_t>& xs);
 // async def ro(o: Outer) -> int32:
-__coro_ro ro(const ::tpyapp::part_borrowed_element::Outer& o);
+__coro_ro ro(::tpyapp::part_borrowed_element::Outer& o);
 // def sync_head() -> None:
 void sync_head();
 // def gen_body() -> Iterator[int32]:
@@ -62,7 +62,7 @@ void cond_head(bool flag);
 // def cond_movable(flag: bool) -> None:
 void cond_movable(bool flag);
 // def tick(*xs: int32) -> int32:
-int32_t tick(::tpy::varargs<const int32_t> xs);
+int32_t tick(::tpy::varargs<int32_t> xs);
 // def mark(x: int32) -> int32:
 int32_t mark(int32_t x);
 // def cond_head_args(flag: bool) -> None:
@@ -203,7 +203,7 @@ inline std::ostream& operator<<(std::ostream& os, const Nested& obj) {
 struct __coro_ro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::tpyapp::part_borrowed_element::Outer& o;
+    ::tpyapp::part_borrowed_element::Outer& o;
     ::tpy::frame_slot<std::vector<std::vector<int32_t>>> junk;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -213,7 +213,7 @@ struct __coro_ro {
         S_DONE = 2,
     };
 
-    __coro_ro(const ::tpyapp::part_borrowed_element::Outer& o)
+    __coro_ro(::tpyapp::part_borrowed_element::Outer& o)
         : __state(S_INITIAL),
           __cancel_pending(false),
           o(o) {}
@@ -332,7 +332,7 @@ struct __coro_strs_heads {
 // def each(xs: list[int32]) -> Iterator[int32]:
 struct __gen_each : public ::tpy::next_iter_mixin<__gen_each, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -345,7 +345,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_each(const std::vector<int32_t>& xs)
+    __gen_each(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

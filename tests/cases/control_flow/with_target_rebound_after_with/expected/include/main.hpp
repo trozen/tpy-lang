@@ -28,10 +28,10 @@ struct Source {
     explicit Source(int32_t start);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -70,13 +70,13 @@ inline Source::Source(int32_t start) : n(start) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t Source::__enter__() const {
+inline int32_t Source::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Source::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Source::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

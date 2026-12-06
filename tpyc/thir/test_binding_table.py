@@ -16,6 +16,7 @@ import pytest
 
 from ..codegen_cpp.forms import LoopBinding
 from ..compilation_context import activate_compiler
+from ..diagnostics import SemanticError
 from ..parse.nodes import (TpyExprStmt, TpyForEach,
                            TpyFunction, TpyIf,
                            TpyLambda, TpyListComprehension, TpyMatch,
@@ -1255,11 +1256,12 @@ def pick(a: P, b: P) -> int:
 
 
 def test_an_open_t_call_local_carries_its_source_const() -> None:
-    # `self.b.ga()` follows a receiver `touch` reads const (inferred
-    # readonly), so the open-T local binds const; off a T-returning free
-    # call it does not.
+    # `self.b.ga()` follows its receiver's access: `touch` does not declare
+    # it readonly, so the open-T local binds mutable, as off a T-returning
+    # free call. (The declared-readonly form is refused today,
+    # BUGS.md#open-t-auto-readonly-local-readonly-receiver-refused.)
     source = '''
-from tpy import Ptr, auto_readonly
+from tpy import Ptr, auto_readonly, readonly
 
 
 class PBox[T]:
@@ -1299,7 +1301,7 @@ def pick[T](y: T) -> None:
                     if r.name == var and isinstance(r.site, TpyVarDecl))
     rec = decl("PHold.touch", "x")
     assert _shape(rec) == ("decl", F.VALUE, C.TPARAM_CALL)
-    assert rec.const
+    assert not rec.const
     rec = decl("pick", "b")
     assert _shape(rec) == ("decl", F.VALUE, C.TPARAM_CALL)
     assert not rec.const
@@ -1336,10 +1338,13 @@ def alias(p: tuple[Own[P], Own[P]]) -> int:
 
 
 def test_a_nested_match_pointer_hoist_off_const_subjects_is_const() -> None:
-    # Neither subject is written, so every source of the `q` both matches
+    # Both subjects are readonly, so every source of the `q` both matches
     # re-seat is const: one `const Inner*`, and `r = q` aliases const.
     func, table = _plan('''
-def both_const(h: Outer, g: Outer) -> int:
+from tpy import readonly
+
+
+def both_const(h: readonly[Outer], g: readonly[Outer]) -> int:
     match h:
         case Outer(p=q):
             match g:
@@ -1356,11 +1361,15 @@ def both_const(h: Outer, g: Outer) -> int:
 
 
 def test_a_nested_match_slot_off_a_const_and_a_mutable_subject_rejects() -> None:
-    # `h` is written, `g` only read: the shared `q` holds a mutable and a
-    # const source, rejected at the match binding the const one.
-    with pytest.raises(ThirUnsupported) as exc:
+    # `h` is written, `g` readonly: the shared `q` would hold a mutable and
+    # a const source. Const is declared, so the two captures differ in type
+    # and sema refuses the rebinding before a slot is planned.
+    with pytest.raises(SemanticError, match="match capture 'q'"):
         _plan('''
-def mixed(h: Outer, g: Outer) -> int:
+from tpy import readonly
+
+
+def mixed(h: Outer, g: readonly[Outer]) -> int:
     match h:
         case Outer(p=q):
             h.p.v = 5
@@ -1370,15 +1379,17 @@ def mixed(h: Outer, g: Outer) -> int:
             return q.v
     return -1
 ''', "mixed")
-    assert exc.value.reason == "stmt.match:decl.reseat_source"
-    assert exc.value.loc.line == _PRELUDE.count("\n") + 6
+
 
 
 def test_a_chain_of_const_aliases_is_const_to_its_end() -> None:
     # Each alias is hoisted by its own `try`, so each one's const comes
     # from the one before: the fixpoint closes the chain whatever its length.
     func, table = _plan('''
-def chain(t: tuple[P, int], other: P) -> int:
+from tpy import readonly
+
+
+def chain(t: readonly[tuple[P, int]], other: P) -> int:
     a, n = t
     try:
         d1 = a
@@ -1561,11 +1572,14 @@ def two(p: readonly[P], q: P, c: bool) -> int:
 
 def test_a_borrow_tuple_is_a_slot_const_when_every_source_is() -> None:
     # A borrow tuple's element pointers are one slot: the walrus binds only
-    # a field of the unwritten `h`, so its pointers are const; the rebound
+    # a field of the readonly `h`, so its pointers are const; the rebound
     # tuple's every binding marks its source's root written, so neither
     # source is const and the pointers are not.
     func, table = _plan('''
-def walrus(h: Holder) -> int:
+from tpy import readonly
+
+
+def walrus(h: readonly[Holder]) -> int:
     n = 0
     if (t := h.pair)[0].v > 0:
         n = t[1].v
@@ -1586,16 +1600,20 @@ def rebound(h: Holder, g: Holder, c: bool) -> int:
 
 
 def test_two_records_of_a_borrow_tuple_name_keep_their_own_const() -> None:
-    # The const is per record: the walrus's tuple holds only a const
-    # source, the loop variable of the same name is a fresh C++ variable
-    # bound per element, so it does not take the walrus's const.
+    # The const is per record: the loop variable is a fresh C++ variable
+    # bound per element, and the walrus after the loop declares a local of
+    # its own, holding only a const source -- it does not take the loop
+    # variable's mutable binding, nor the loop variable its const.
     func, table = _plan('''
-def two(h: Holder, ys: list[tuple[P, P]]) -> int:
+from tpy import readonly
+
+
+def two(h: readonly[Holder], ys: list[tuple[P, P]]) -> int:
     n = 0
+    for t in ys:
+        t[0].v += 1
     if (t := h.pair)[0].v > 0:
         n = t[1].v
-    for t in ys:
-        n += t[0].v
     return n
 ''', "two")
     walrus = next(r for r in _sites(table, "t") if r.site_kind == "walrus")
@@ -1800,7 +1818,10 @@ def test_the_one_hoist_ladder_answers_per_statement(func_name, facts,
 
 
 _STATEMENT_BINDS = '''
-def unpacks(t: tuple[P, int], u: tuple[P | None, int],
+from tpy import readonly
+
+
+def unpacks(t: readonly[tuple[P, int]], u: readonly[tuple[P | None, int]],
             w: tuple[int, int]) -> int:
     a, n = t
     b, m = u
@@ -1808,8 +1829,9 @@ def unpacks(t: tuple[P, int], u: tuple[P | None, int],
     return a.v + n + m + c + d + (b.v if b is not None else 0)
 
 
-def heads(ts: list[tuple[P | None, int]], ps: list[tuple[int, int]],
-          qs: list[tuple[P, int]]) -> int:
+def heads(ts: readonly[list[tuple[P | None, int]]],
+          ps: list[tuple[int, int]],
+          qs: readonly[list[tuple[P, int]]]) -> int:
     s: int = 0
     for b, m in ts:
         s += m + (b.v if b is not None else 0)
@@ -1845,7 +1867,7 @@ def withs(o: Outer) -> int:
     return p.v + r.v + c.v
 
 
-def captures(o: Outer, h: Outer) -> int:
+def captures(o: readonly[Outer], h: Outer) -> int:
     h.p.v = 1
     match o:
         case Outer(p=q):
@@ -1856,8 +1878,8 @@ def captures(o: Outer, h: Outer) -> int:
     return 0
 
 
-def comps(pairs: list[tuple[P, int]], opts: list[tuple[P | None, int]]
-          ) -> int:
+def comps(pairs: readonly[list[tuple[P, int]]],
+          opts: readonly[list[tuple[P | None, int]]]) -> int:
     xs = [a.v + n for a, n in pairs]
     ys = [k for b, k in opts if b is not None]
     return len(xs) + len(ys)
@@ -1865,7 +1887,7 @@ def comps(pairs: list[tuple[P, int]], opts: list[tuple[P | None, int]]
 
 
 @pytest.mark.parametrize("func_name, expected", [
-    # A record target aliases its element, const off an unmutated tuple;
+    # A record target aliases its element, const off a readonly tuple;
     # an Optional one is the element pointer, const the same way; value
     # elements copy (an expensive one is a `const T&`).
     ("unpacks", {"a": (("unpack", F.REFERENCE, None), True),
@@ -1883,7 +1905,7 @@ def comps(pairs: list[tuple[P, int]], opts: list[tuple[P | None, int]]
     ("withs", {"p": (("with", F.REFERENCE, None), False),
                "r": (("with", F.POINTER, None), False),
                "c": (("with", F.NONE, None), False)}),
-    # A capture aliases the field it matched, const off an unmutated
+    # A capture aliases the field it matched, const off a readonly
     # subject only.
     ("captures", {"q": (("match", F.REFERENCE, None), True),
                   "z": (("match", F.REFERENCE, None), False)}),
@@ -1909,7 +1931,7 @@ def test_each_statement_binding_is_the_kind_its_site_declares(
 _KIND_BINDS = '''
 from typing import Iterator, Optional
 
-from tpy import int32
+from tpy import int32, readonly
 
 type Tree[T] = T | list[Tree[T]]
 
@@ -1934,8 +1956,8 @@ def tree_pair(seed: Tree[int32]) -> tuple[Tree[int32], int32]:
     return (seed, 3)
 
 
-def walruses(o: Outer, h: Holder, c: bool, ps: list[tuple[P, P]],
-             xs: list[int]) -> int:
+def walruses(o: Outer, h: Holder, c: bool,
+             ps: readonly[list[tuple[P, P]]], xs: list[int]) -> int:
     s = 0
     if (a := o.p).v > 0:
         s += a.v
@@ -1987,11 +2009,11 @@ def binds(t: tuple[Own[P], int], u: tuple[P, int], w: tuple[Own[P | Q], int],
     return i + k + j + x + d + r + l
 
 
-def take(p: P | None) -> int:
+def take(p: readonly[P | None]) -> int:
     return p.v if p is not None else 0
 
 
-def captures(o: P | None, n: int32) -> int:
+def captures(o: readonly[P | None], n: int32) -> int:
     match o:
         case P(v=1):
             return 1
@@ -2007,7 +2029,7 @@ def captures(o: P | None, n: int32) -> int:
 @pytest.mark.parametrize("func_name, expected", [
     # A walrus's first binding: the borrow-only record's pointer, the
     # pointer-repr Optional's, the borrow tuple (const: its one source is
-    # an element of the unwritten `ps`),
+    # an element of the readonly `ps`),
     # the reassigned borrow tuple over its owning slot, the owned record's
     # deferred-init slot, the value-repr Optional, the plain value.
     ("walruses", {"a": (("walrus", F.POINTER, C.POINTER), False),
@@ -2222,9 +2244,9 @@ def test_a_loop_record_carries_the_binding_its_loop_emits() -> None:
     got = {n: (loop_rec(n).loop_binding, loop_rec(n).const_loop_var)
            for n in ("p", "q", "x", "r", "c", "h", "z")}
     assert got == {
-        # A record element a body writes through is the mutable reference,
-        # one it only reads the const one.
-        "p": (LB.REFERENCE, False), "q": (LB.CONST_REFERENCE, True),
+        # A record element is the reference whether the body writes through
+        # it or only reads it: const comes from a declaration, never the body.
+        "p": (LB.REFERENCE, False), "q": (LB.REFERENCE, False),
         # A value element is the loop's own copy, never const, whatever
         # its source (a readonly container included).
         "x": (LB.VALUE, False), "r": (LB.VALUE, False),
@@ -2293,20 +2315,22 @@ class R:
     def __init__(self) -> None:
         self.n = 0
 
+    @readonly
     def get(self) -> int:
         return self.n
 
     def bump(self) -> None:
         self.n += 1
 
+    @readonly
     def total(self) -> int:
         def inner() -> int:
             return self.n
         return inner()
 
 
-def params(p: P, m: P, u: P | Q, rp: Ptr[readonly[P]],
-           *rest: P) -> int:
+def params(p: readonly[P], m: P, u: readonly[P | Q], rp: Ptr[readonly[P]],
+           *rest: readonly[P]) -> int:
     m.v += 1
 
     def inner() -> int:
@@ -2325,12 +2349,12 @@ def test_a_parameter_record_carries_its_function_const_verdicts() -> None:
     got = {n: (root[n].const, root[n].deep_const)
            for n in ("p", "m", "u", "rp", "rest")}
     assert got == {
-        # Read only: const; written through: mutable.
+        # Declared readonly: const; written through: mutable.
         "p": (True, True), "m": (False, False),
-        # A union read only for its discriminant deep-consts its pointees.
+        # A readonly union deep-consts its pointees.
         "u": (True, True),
-        # A `Ptr[readonly[T]]` carries its const on the pointee, an
-        # unmutated pack on its elements.
+        # A `Ptr[readonly[T]]` carries its const on the pointee, a
+        # readonly pack on its elements.
         "rp": (False, True), "rest": (False, True)}
     # A nested def reads the enclosing parameter's own record, so the
     # verdict of the function that declares it.
@@ -2343,7 +2367,7 @@ def test_a_parameter_record_carries_its_function_const_verdicts() -> None:
     comp = next(s for s in table.scope_at
                 if isinstance(s, TpyListComprehension))
     assert table.scope_at[comp].lookup("p") is root["p"]
-    # The receiver of a read-only method is const, a mutating one's not.
+    # The receiver of a `@readonly` method is const, a mutating one's not.
     assert tables["R.get"].root.bindings["self"].const is True
     assert tables["R.bump"].root.bindings["self"].const is False
     # A nested def inside a read-only method reads the method's receiver
@@ -2415,6 +2439,8 @@ def test_an_imported_slot_global_is_no_module_slot(tmp_path) -> None:
 _FRAME_FACTS = _PRELUDE + '''
 from typing import Iterator
 
+from tpy import readonly
+
 
 class Bag:
     items: list[P]
@@ -2422,6 +2448,7 @@ class Bag:
     def __init__(self) -> None:
         self.items = [P(1)]
 
+    @readonly
     def walk(self, k: int) -> Iterator[int]:
         for it in self.items:
             yield it.v + k

@@ -34,7 +34,7 @@ void test_read_only_loop() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     std::cout << total << "\n" << ::tpy::check_signals;
@@ -138,12 +138,12 @@ void test_nested_loop_read() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         auto& __obj_1 = row;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& p = *__beg_1;
+            auto&& p = *__beg_1;
             total = (::tpy::add_check<int32_t>(total, p.value()));
         }
     }
@@ -199,7 +199,7 @@ int32_t read_param_subscript(const std::vector<std::vector<Point>>& rows, int32_
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     return total;
@@ -417,15 +417,15 @@ void bump_loop_var_root(std::vector<Shelf>& shelves) {
 //         sh = d.shelf  # tpyc: ok
 //         total = total + e.shelf.flat[0].x + sh.rows[0][0].x
 //     return total
-int32_t alias_read(const std::vector<Depot>& ds) {
+int32_t alias_read(std::vector<Depot>& ds) {
     int32_t total = 0;
     auto& __obj_0 = ds;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& d = *__beg_0;
-        const Depot& e = d;
-        const Shelf& sh = d.shelf;
+        auto&& d = *__beg_0;
+        Depot& e = d;
+        Shelf& sh = d.shelf;
         total = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(total, ::tpy::__getitem__(e.shelf.flat, 0).x)), ::tpy::__getitem__(::tpy::__getitem__(sh.rows, 0), 0).x));
     }
     return total;
@@ -475,7 +475,7 @@ int32_t read_ptr_root(Shelf* g) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     return total;
@@ -498,7 +498,7 @@ int32_t read_ro_chain(const Shelf& s) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     return total;
@@ -722,7 +722,7 @@ void test_pass_to_readonly_func() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = (::tpy::add_check<int32_t>(total, ::tpyapp::main::read_point(p)));
     }
     std::cout << total << "\n" << ::tpy::check_signals;
@@ -791,7 +791,7 @@ void test_sequential_loops_same_var() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& p = *__beg_1;
+        auto&& p = *__beg_1;
         total = (::tpy::add_check<int32_t>(total, p.value()));
     }
     std::cout << total << "\n" << ::tpy::check_signals;

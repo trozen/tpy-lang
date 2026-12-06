@@ -62,7 +62,7 @@ struct Holder {
 
     // def __init__(self, prefix: str, p: Point, q: Own[Point], copied: list[int32]):
     Holder() = default;
-    explicit Holder(std::string_view prefix, const Point& p, Point&& q, const std::vector<int32_t>& copied);
+    explicit Holder(std::string_view prefix, Point& p, Point&& q, std::vector<int32_t>& copied);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 

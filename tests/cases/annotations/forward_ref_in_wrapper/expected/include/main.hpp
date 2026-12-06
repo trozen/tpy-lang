@@ -12,7 +12,7 @@ struct Tree;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def total(t: "Tree") -> int32:
-int32_t total(const Tree& t);
+int32_t total(Tree& t);
 // def main() -> None:
 void main();
 

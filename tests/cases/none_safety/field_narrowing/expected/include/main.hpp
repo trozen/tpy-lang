@@ -12,7 +12,7 @@ struct Config;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show_port(cfg: Config) -> None:
-void show_port(const Config& cfg);
+void show_port(Config& cfg);
 // def main() -> None:
 void main();
 

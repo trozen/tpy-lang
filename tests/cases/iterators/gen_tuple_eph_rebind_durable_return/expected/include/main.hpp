@@ -44,7 +44,7 @@ struct Holder {
 
     // def __init__(self, b: Box) -> None:
     Holder() = default;
-    explicit Holder(const Box& b);
+    explicit Holder(Box& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -81,6 +81,6 @@ inline Box::Box(int32_t v) : val(v) {}
 
 // def __init__(self, b: Box) -> None:
 //     self.pair = (44, b)
-inline Holder::Holder(const Box& b) : pair(std::tuple<int32_t, Box>{44, Box(b)}) {}
+inline Holder::Holder(Box& b) : pair(std::tuple<int32_t, Box>{44, Box(b)}) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -31,7 +31,7 @@ template<typename __F0>
   requires requires(__F0& __fn) {
       { __fn() } -> std::convertible_to<int32_t>;
   }
-int32_t lam_then(__F0&& f, const B& b);
+int32_t lam_then(__F0&& f, B& b);
 // def bumped(b: B) -> int32:
 int32_t bumped(B& b);
 // def writes() -> None:
@@ -49,7 +49,7 @@ void clause_shadow(std::vector<int32_t>& xs);
 // def unions() -> Iterator[tuple[Own[UA | UB], int]]:
 __gen_unions unions();
 // def value(x: UA | UB) -> int32:
-int32_t value(::tpy::Union<const UA*, const UB*> x);
+int32_t value(::tpy::Union<UA*, UB*> x);
 // def union_reads() -> None:
 void union_reads();
 // def main() -> None:
@@ -243,7 +243,7 @@ template<typename __F0>
   requires requires(__F0& __fn) {
       { __fn() } -> std::convertible_to<int32_t>;
   }
-int32_t lam_then(__F0&& f, const B& b) {
+int32_t lam_then(__F0&& f, B& b) {
     f();
     return b.v;
 }

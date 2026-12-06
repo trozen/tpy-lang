@@ -12,7 +12,7 @@ A::A() {
 
 // def go(self) -> int32:
 //     return H().work()
-int32_t A::go() const {
+int32_t A::go() {
     return ::tpyapp::b::Helper().work();
 }
 // from b import Helper as H

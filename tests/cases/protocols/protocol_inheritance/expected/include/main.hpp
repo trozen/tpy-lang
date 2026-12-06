@@ -56,7 +56,7 @@ struct Message {
     explicit Message(std::string_view text);
 
     // def to_str(self) -> str:
-    std::string to_str() const;
+    std::string to_str();
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -78,7 +78,7 @@ struct Container {
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<T> value);
 
     // def describe(self) -> None:
     void describe();
@@ -98,7 +98,7 @@ inline Message::Message(std::string_view text) : text(text) {}
 
 // def to_str(self) -> str:
 //     return self.text
-inline std::string Message::to_str() const {
+inline std::string Message::to_str() {
     return this->text;
 }
 
@@ -117,7 +117,7 @@ inline size_t Message::size() const {
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<PrintableAndSized T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def describe(self) -> None:
 //     print(self.value.to_str())

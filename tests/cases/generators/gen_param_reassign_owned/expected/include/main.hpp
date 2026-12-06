@@ -37,7 +37,7 @@ struct Box {
     Box() = default;
     explicit Box(std::string_view tag);
 
-    __gen_Box_walk walk(std::string_view s, int32_t n) const;
+    __gen_Box_walk walk(std::string_view s, int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -165,7 +165,7 @@ struct __gen_gstr : public ::tpy::next_iter_mixin<__gen_gstr, std::string> {
 // def walk(self, s: str, n: int32) -> Iterator[str]:
 struct __gen_Box_walk : public ::tpy::next_iter_mixin<__gen_Box_walk, std::string> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     std::string s;
     int32_t n;
     int32_t i;
@@ -179,7 +179,7 @@ struct __gen_Box_walk : public ::tpy::next_iter_mixin<__gen_Box_walk, std::strin
         S_DONE = 3,
     };
 
-    __gen_Box_walk(const Box& __self, std::string_view s_, int32_t n_)
+    __gen_Box_walk(Box& __self, std::string_view s_, int32_t n_)
         : __state(S_INITIAL),
           __self(__self),
           s(std::string(s_)),
@@ -193,7 +193,7 @@ struct __gen_Box_walk : public ::tpy::next_iter_mixin<__gen_Box_walk, std::strin
     }
 };
 
-inline __gen_Box_walk Box::walk(std::string_view s, int32_t n) const {
+inline __gen_Box_walk Box::walk(std::string_view s, int32_t n) {
     return __gen_Box_walk(*this, s, n);
 }
 

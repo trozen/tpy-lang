@@ -38,7 +38,7 @@ struct Holder {
 
     // def __init__(self, p: Point):
     Holder() = default;
-    explicit Holder(const Point& p);
+    explicit Holder(Point& p);
 
     // def clear(self):
     void clear();
@@ -57,7 +57,7 @@ inline Point::Point(int32_t x) : x(x) {}
 
 // def __init__(self, p: Point):
 //     self.opt = p
-inline Holder::Holder(const Point& p) : opt(p) {}
+inline Holder::Holder(Point& p) : opt(p) {}
 
 // def clear(self):
 //     self.opt = None

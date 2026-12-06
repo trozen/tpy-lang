@@ -73,7 +73,7 @@ void string_reads(const ::tpy::Union<int32_t, std::string>& x, const ::tpy::BigI
 //             print("bytes-other")
 //     if isinstance(x, bytes):
 //         print("bytes-isinstance", x[0], x[-1], x[index])  # tpyc: ok
-void bytes_reads(::tpy::Union<const Indexed*, const ::tpy::Bytes*> x, const ::tpy::BigInt& index) {
+void bytes_reads(::tpy::Union<Indexed*, ::tpy::Bytes*> x, const ::tpy::BigInt& index) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -94,8 +94,8 @@ void bytes_reads(::tpy::Union<const Indexed*, const ::tpy::Bytes*> x, const ::tp
         break;
     }
     }
-    if (std::holds_alternative<const ::tpy::Bytes*>(x)) {
-        auto& __x = *std::get<const ::tpy::Bytes*>(x);
+    if (std::holds_alternative<::tpy::Bytes*>(x)) {
+        auto& __x = *std::get<::tpy::Bytes*>(x);
         std::cout << "bytes-isinstance" << " " << static_cast<int>(::tpy::bytes_getitem(__x, 0)) << " " << static_cast<int>(::tpy::bytes_getitem(__x, -1)) << " " << static_cast<int>(::tpy::bytes_getitem(__x, (index).to_fixed_check<int32_t>())) << "\n" << ::tpy::check_signals;
     }
 }
@@ -137,7 +137,7 @@ void bytes_value_union(const ::tpy::Union<::tpy::Bytes, int32_t>& x) {
 //             print(x[-10])  # tpyc: ok
 //         except IndexError:
 //             print("bytearray-isinstance-bounds")
-void bytearray_reads(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x, const ::tpy::BigInt& index) {
+void bytearray_reads(::tpy::Union<::tpy::ByteArray*, int32_t*> x, const ::tpy::BigInt& index) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -157,8 +157,8 @@ void bytearray_reads(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x, co
         break;
     }
     }
-    if (std::holds_alternative<const ::tpy::ByteArray*>(x)) {
-        auto& __x = *std::get<const ::tpy::ByteArray*>(x);
+    if (std::holds_alternative<::tpy::ByteArray*>(x)) {
+        auto& __x = *std::get<::tpy::ByteArray*>(x);
         std::cout << "bytearray-isinstance" << " " << static_cast<int>(::tpy::bytes_getitem(__x, 0)) << " " << static_cast<int>(::tpy::bytes_getitem(__x, -1)) << " " << static_cast<int>(::tpy::bytes_getitem(__x, (index).to_fixed_check<int32_t>())) << "\n" << ::tpy::check_signals;
         {
             try {
@@ -235,7 +235,7 @@ void monomorphic_read(int32_t marker) {
 //             print("tuple", x[0], one[0], two[0], two[1])
 //         case _:
 //             pass
-void tuple_reads(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x) {
+void tuple_reads(::tpy::Union<::tpy::ByteArray*, int32_t*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -253,7 +253,7 @@ void tuple_reads(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x) {
 
 
 // def generate(x: bytearray | int32) -> Iterator[int32]:
-__gen_generate generate(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x) {
+__gen_generate generate(::tpy::Union<::tpy::ByteArray*, int32_t*> x) {
     return __gen_generate(x);
 }
 
@@ -293,7 +293,7 @@ __gen_generate generate(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x)
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        auto& __x = *std::get<const ::tpy::ByteArray*>(x);
+        auto& __x = *std::get<::tpy::ByteArray*>(x);
         __state = S_DONE;
         int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(first, ::tpy::bytes_getitem(__x, -1)));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -305,7 +305,7 @@ __gen_generate generate(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x)
 
 
 // async def async_read(x: bytearray | int32) -> int32:
-__coro_async_read async_read(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x) {
+__coro_async_read async_read(::tpy::Union<::tpy::ByteArray*, int32_t*> x) {
     return __coro_async_read(x);
 }
 
@@ -317,7 +317,7 @@ __coro_async_read async_read(::tpy::Union<const ::tpy::ByteArray*, const int32_t
 //             print("comprehension", values)
 //         case _:
 //             pass
-void comprehension(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x) {
+void comprehension(::tpy::Union<::tpy::ByteArray*, int32_t*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -432,7 +432,7 @@ void cleanup_reads(const ::tpy::Union<int32_t, std::string>& x) {
 //             return x[1]  # tpyc: ok
 //         case _:
 //             raise Err
-std::expected<int32_t, Err> error_read(::tpy::Union<const ::tpy::ByteArray*, const int32_t*> x) {
+std::expected<int32_t, Err> error_read(::tpy::Union<::tpy::ByteArray*, int32_t*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -484,7 +484,7 @@ void conditional_reads(const ::tpy::Union<int32_t, std::string>& x, Counter& cou
 //                 print("list-bounds")
 //         case _:
 //             pass
-void list_read(::tpy::Union<const int32_t*, const std::vector<int32_t>*> x) {
+void list_read(::tpy::Union<int32_t*, std::vector<int32_t>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -515,7 +515,7 @@ void list_read(::tpy::Union<const int32_t*, const std::vector<int32_t>*> x) {
 //                 print("dict-missing")
 //         case _:
 //             pass
-void dict_read(::tpy::Union<const ::tpy::ordered_map<int32_t, int32_t>*, const int32_t*> x) {
+void dict_read(::tpy::Union<::tpy::ordered_map<int32_t, int32_t>*, int32_t*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -542,7 +542,7 @@ void dict_read(::tpy::Union<const ::tpy::ordered_map<int32_t, int32_t>*, const i
 //             print("record", x[0])  # tpyc: ok
 //         case _:
 //             pass
-void record_read(::tpy::Union<const Indexed*, const int32_t*> x) {
+void record_read(::tpy::Union<Indexed*, int32_t*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -611,19 +611,19 @@ void main() {
     ::tpy::Union<::tpy::ByteArray*, int32_t*> buffer = ::tpy::union_convert<::tpy::Union<::tpy::ByteArray*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::BigInt index = ::tpy::BigInt::from_str(std::string_view("1"));
     ::tpyapp::main::string_reads(text, index);
-    ::tpyapp::main::bytes_reads(::tpy::Union<const Indexed*, const ::tpy::Bytes*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("abc", 3)))}, index);
-    ::tpyapp::main::bytearray_reads(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer), index);
+    ::tpyapp::main::bytes_reads(::tpy::Union<Indexed*, ::tpy::Bytes*>{&(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("abc", 3)))}, index);
+    ::tpyapp::main::bytearray_reads(buffer, index);
     ::tpyapp::main::capture_reads(text, true);
     ::tpyapp::main::capture_reads(text, false);
     int32_t marker = 7;
     ::tpyapp::main::generic_read<int32_t>(marker);
     ::tpyapp::main::monomorphic_read(marker);
-    ::tpyapp::main::tuple_reads(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer));
+    ::tpyapp::main::tuple_reads(buffer);
     Reader reader = Reader(text);
     std::cout << "constructor" << " " << reader.value << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << reader.read(text) << "\n" << ::tpy::check_signals;
     {
-        auto __src_0 = ::tpyapp::main::generate(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer));
+        auto __src_0 = ::tpyapp::main::generate(buffer);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -632,12 +632,12 @@ void main() {
             std::cout << "generator" << " " << value << "\n" << ::tpy::check_signals;
         }
     }
-    std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_read(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer)))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::comprehension(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer));
+    std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_read(buffer))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::comprehension(buffer);
     ::tpyapp::main::closure(true);
     ::tpyapp::main::cleanup_reads(text);
     {
-        std::cout << "error-return" << " " << ({ auto __er_2 = ::tpyapp::main::error_read(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::int32_t*>, ::tpy::uc::pass_all>(buffer)); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); }) << "\n" << ::tpy::check_signals;
+        std::cout << "error-return" << " " << ({ auto __er_2 = ::tpyapp::main::error_read(buffer); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); }) << "\n" << ::tpy::check_signals;
         goto __after_try_1;
         // except Err:
         __except_1:;
@@ -649,9 +649,9 @@ void main() {
     ::tpy::Union<::std::int32_t, ::std::vector<::std::int32_t>> __slot_2 = ::tpyapp::main::make_list();
     ::tpy::Union<int32_t*, std::vector<int32_t>*> items = ::tpy::union_convert<::tpy::Union<::std::int32_t*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_2);
     Indexed indexed = Indexed();
-    ::tpyapp::main::list_read(::tpy::union_convert<::tpy::Union<const ::std::int32_t*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(items));
-    ::tpyapp::main::dict_read(::tpy::Union<const ::tpy::ordered_map<int32_t, int32_t>*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{0, 30}})))});
-    ::tpyapp::main::record_read(::tpy::Union<const Indexed*, const int32_t*>{&(indexed)});
+    ::tpyapp::main::list_read(items);
+    ::tpyapp::main::dict_read(::tpy::Union<::tpy::ordered_map<int32_t, int32_t>*, int32_t*>{&(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{0, 30}})))});
+    ::tpyapp::main::record_read(::tpy::Union<Indexed*, int32_t*>{&(indexed)});
 }
 
 // # Narrowed union provenance must preserve member-specific checked indexing.

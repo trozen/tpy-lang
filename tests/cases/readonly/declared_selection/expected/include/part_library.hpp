@@ -31,11 +31,11 @@ inline constexpr std::string_view __name__ = "part_library";
 // @dispatch
 // def pick(x: Fallback, n: float) -> int32:
 template<::tpyapp::part_library::Fallback T_x>
-int32_t pick__Fallback__float(const T_x& x, double n);
+int32_t pick__Fallback__float(T_x&& x, double n);
 // @dispatch
 // def pick(x: HasGetValue, n: int32) -> int32:
 template<::tpyapp::part_library::HasGetValue T_x>
-int32_t pick__HasGetValue__int32(const T_x& x, int32_t n);
+int32_t pick__HasGetValue__int32(T_x&& x, int32_t n);
 // @dispatch
 // def select(x: readonly[Tagged], n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_x>
@@ -43,7 +43,7 @@ int32_t select__readonly_Tagged__float(const T_x& x, double n);
 // @dispatch
 // def select(x: Reader, n: int32) -> int32:
 template<::tpyapp::fixtures::Reader T_x>
-int32_t select__Reader__int32(const T_x& x, int32_t n);
+int32_t select__Reader__int32(T_x&& x, int32_t n);
 // def run(x: readonly[Gauge]) -> None:
 void run(const ::tpyapp::provider::Gauge& x);
 // def main() -> None:
@@ -76,14 +76,14 @@ inline ::tpy::Bytes Buffer::getvalue() const {
 // def pick(x: Fallback, n: float) -> int32:
 //     return 2
 template<::tpyapp::part_library::Fallback T_x>
-int32_t pick__Fallback__float(const T_x& x, double n) {
+int32_t pick__Fallback__float(T_x&& x, double n) {
     return 2;
 }
 // @dispatch
 // def pick(x: HasGetValue, n: int32) -> int32:
 //     return 1
 template<::tpyapp::part_library::HasGetValue T_x>
-int32_t pick__HasGetValue__int32(const T_x& x, int32_t n) {
+int32_t pick__HasGetValue__int32(T_x&& x, int32_t n) {
     return 1;
 }
 // @dispatch
@@ -97,7 +97,7 @@ int32_t select__readonly_Tagged__float(const T_x& x, double n) {
 // def select(x: Reader, n: int32) -> int32:
 //     return 1
 template<::tpyapp::fixtures::Reader T_x>
-int32_t select__Reader__int32(const T_x& x, int32_t n) {
+int32_t select__Reader__int32(T_x&& x, int32_t n) {
     return 1;
 }
 

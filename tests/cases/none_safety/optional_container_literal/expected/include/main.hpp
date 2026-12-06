@@ -12,11 +12,11 @@ struct Bag;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take_list(lst: list[int] | None) -> None:
-void take_list(const std::vector<::tpy::BigInt>* lst);
+void take_list(std::vector<::tpy::BigInt>* lst);
 // def take_dict(d: dict[str, int32] | None) -> None:
-void take_dict(const ::tpy::ordered_map<std::string, int32_t>* d);
+void take_dict(::tpy::ordered_map<std::string, int32_t>* d);
 // def take_set(s: set[int32] | None) -> None:
-void take_set(const ::tpy::ordered_set<int32_t>* s);
+void take_set(::tpy::ordered_set<int32_t>* s);
 // def local_init() -> None:
 void local_init();
 // def main() -> None:

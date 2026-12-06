@@ -13,9 +13,9 @@ namespace tpyapp::main {
 //     if isinstance(u, A) and u:  # tpyc: ok
 //         return True
 //     return False
-bool union_and(::tpy::Union<const A*, const B*> u) {
-    if ((std::holds_alternative<const A*>(u) && (*std::get<const A*>(u)).__bool__())) {
-        auto& __u = *std::get<const A*>(u);
+bool union_and(::tpy::Union<A*, B*> u) {
+    if ((std::holds_alternative<A*>(u) && (*std::get<A*>(u)).__bool__())) {
+        auto& __u = *std::get<A*>(u);
         return true;
     }
     return false;
@@ -26,7 +26,7 @@ bool union_and(::tpy::Union<const A*, const B*> u) {
 //     if o is not None and o:  # tpyc: ok
 //         return True
 //     return False
-bool optional_and(const A* o) {
+bool optional_and(A* o) {
     if (((o != nullptr) && o->__bool__())) {
         return true;
     }
@@ -36,7 +36,7 @@ bool optional_and(const A* o) {
 // def optional_tested(o: A | None) -> tuple[bool, bool]:
 //     # `bool(...)` / a used `not` keep the narrowing an `if` keeps
 //     return bool(o is not None and o), not (o is not None and o)  # tpyc: ok
-std::tuple<bool, bool> optional_tested(const A* o) {
+std::tuple<bool, bool> optional_tested(A* o) {
     return std::tuple<bool, bool>{((o != nullptr) && o->__bool__()), (!(((o != nullptr) && o->__bool__())))};
 }
 
@@ -63,14 +63,14 @@ std::optional<A> mk(const ::tpy::BigInt& v) {
 //         print("rvalue and yes")
 void optional_rvalue() {
     for (int32_t i = 0; i < 3; ++i) {
-        if (([](const A* __truth_5) -> bool { return ((__truth_5 != nullptr) && __truth_5->__bool__()); })(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(std::optional<A>(::tpyapp::main::mk(::tpy::BigInt(i))))))) {
+        if (([](A* __truth_5) -> bool { return ((__truth_5 != nullptr) && __truth_5->__bool__()); })(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(std::optional<A>(::tpyapp::main::mk(::tpy::BigInt(i))))))) {
             std::cout << "rvalue" << " " << i << " " << "yes" << "\n" << ::tpy::check_signals;
         } else {
             std::cout << "rvalue" << " " << i << " " << "no" << "\n" << ::tpy::check_signals;
         }
     }
     bool f0 = true;
-    if (([](const A* __truth_6) -> bool { return ((__truth_6 != nullptr) && __truth_6->__bool__()); })(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(std::optional<A>(::tpyapp::main::mk(::tpy::BigInt(2))))))) {
+    if (([](A* __truth_6) -> bool { return ((__truth_6 != nullptr) && __truth_6->__bool__()); })(::tpy::optional_to_ptr(::tpy::as_mut_lvalue(std::optional<A>(::tpyapp::main::mk(::tpy::BigInt(2))))))) {
         std::cout << "rvalue and yes" << "\n" << ::tpy::check_signals;
     }
 }
@@ -96,9 +96,9 @@ void optional_rvalue() {
 //     part_builtin_tested.main()
 //     part_value_chains.main()
 void main() {
-    bool u1 = ::tpyapp::main::union_and(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(true)))});
-    bool u2 = ::tpyapp::main::union_and(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(false)))});
-    bool u3 = ::tpyapp::main::union_and(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(1))))});
+    bool u1 = ::tpyapp::main::union_and(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(true)))});
+    bool u2 = ::tpyapp::main::union_and(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(false)))});
+    bool u3 = ::tpyapp::main::union_and(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(1))))});
     std::cout << "union and" << " " << ::tpy::print_bool(u1) << " " << ::tpy::print_bool(u2) << " " << ::tpy::print_bool(u3) << "\n" << ::tpy::check_signals;
     bool o1 = ::tpyapp::main::optional_and(&::tpy::as_mut_lvalue(A(true)));
     bool o2 = ::tpyapp::main::optional_and(nullptr);

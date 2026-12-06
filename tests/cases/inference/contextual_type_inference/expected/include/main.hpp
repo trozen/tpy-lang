@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def make_box[T]() -> Own[Container[T]]:
 template<typename T>
-Container<::tpy::class_arg_t<T>> make_box();
+Container<T> make_box();
 // def identity[T](x: T) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> identity(::tpy::param_val_or_ref_t<T> x);
@@ -52,7 +52,7 @@ struct Pair {
 
     // def __init__(self, a: A) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<A> a);
+    explicit Pair(::tpy::param_val_or_ref_t<A> a);
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
@@ -76,7 +76,7 @@ inline std::string Container<T>::__repr__() const {
 // def __init__(self, a: A) -> None:
 //     self.first = a
 template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::param_val_or_cref_t<A> a) : first(::tpy::param_consume<A>(a)) {}
+inline Pair<A, B>::Pair(::tpy::param_val_or_ref_t<A> a) : first(::tpy::param_consume<A>(a)) {}
 
 // def __repr__(self) -> str:
 //     return f"Pair(first={self.first!r}, second={self.second!r})"
@@ -88,8 +88,8 @@ inline std::string Pair<A, B>::__repr__() const {
 // def make_box[T]() -> Own[Container[T]]:
 //     return Container[T]()
 template<typename T>
-Container<::tpy::class_arg_t<T>> make_box() {
-    return Container<::tpy::class_arg_t<T>>();
+Container<T> make_box() {
+    return Container<T>();
 }
 // def identity[T](x: T) -> T:
 //     return x

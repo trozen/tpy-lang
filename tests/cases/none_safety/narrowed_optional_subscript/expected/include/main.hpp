@@ -26,7 +26,7 @@ struct Wrapper {
     explicit Wrapper(std::optional<std::string_view> text);
 
     // def first_char(self) -> None:
-    void first_char() const;
+    void first_char();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -43,7 +43,7 @@ inline Wrapper::Wrapper(std::optional<std::string_view> text) : text(text ? std:
 // def first_char(self) -> None:
 //     if self.text is not None:
 //         print(self.text[0])
-inline void Wrapper::first_char() const {
+inline void Wrapper::first_char() {
     if ((this->text.has_value())) {
         std::cout << ::tpy::__getitem__((*this->text), 0) << "\n" << ::tpy::check_signals;
     }

@@ -108,10 +108,10 @@ struct __coro_frames_async;
 
 // def text(v: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string text(const T_v& v);
+std::string text(T_v&& v);
 // def rtext(v: Representable) -> str:
 template<::tpystd::tpy::Representable T_v>
-std::string rtext(const T_v& v);
+std::string rtext(T_v&& v);
 // def gtext[T: Stringable](v: T) -> str:
 template<::tpystd::tpy::Stringable T>
 std::string gtext(::tpy::param_val_or_ref_t<T> v);
@@ -123,17 +123,17 @@ template<Touchable T_c>
 int32_t replaced_read(T_c&& c, CellBox& b);
 // def text_after(v: Stringable, b: Box) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string text_after(const T_v& v, Box& b);
+std::string text_after(T_v&& v, Box& b);
 // def text_after_elem(v: Stringable, xs: list[int32]) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string text_after_elem(const T_v& v, std::vector<int32_t>& xs);
+std::string text_after_elem(T_v&& v, std::vector<int32_t>& xs);
 // def opt_text(v: Stringable, o: A | None) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string opt_text(const T_v& v, const A* o);
+std::string opt_text(T_v&& v, A* o);
 // @dispatch
 // def pick(v: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string pick__Stringable(const T_v& v);
+std::string pick__Stringable(T_v&& v);
 // @dispatch
 // def pick(v: int64) -> str:
 std::string pick__int64(int64_t v);
@@ -143,11 +143,11 @@ std::string pick2__int64(int64_t v);
 // @dispatch
 // def pick2(v: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string pick2__Stringable(const T_v& v);
+std::string pick2__Stringable(T_v&& v);
 // def free_fn(x: int32 | None, o: A | None, p: Ptr[A], u: int32 | str,
 //             t: tuple[A, int32], xs: list[int32], h: Holder, j: J,
 //             sv: StrView, s: String, c: char) -> None:
-void free_fn(std::optional<int32_t> x, const A* o, A* p, const ::tpy::Union<int32_t, std::string>& u, const std::tuple<const A*, int32_t>& t, const std::vector<int32_t>& xs, Holder& h, const J& j, std::string_view sv, const ::tpy::String& s, char c);
+void free_fn(std::optional<int32_t> x, A* o, A* p, const ::tpy::Union<int32_t, std::string>& u, const std::tuple<A*, int32_t>& t, std::vector<int32_t>& xs, Holder& h, J& j, std::string_view sv, const ::tpy::String& s, char c);
 // def mk(n: int32) -> Own[A | None]:
 std::optional<A> mk(int32_t n);
 // def gen(n: int32, x: int32 | None) -> Iterator[str]:
@@ -156,9 +156,9 @@ __gen_gen gen(int32_t n, std::optional<int32_t> x);
 __coro_coro coro(int32_t n, ::tpy::Union<int32_t, std::string> u);
 // @error_return(Missing)
 // def er(o: A | None, x: int32 | None) -> str:
-std::expected<std::string, Missing> er(const A* o, std::optional<int32_t> x);
+std::expected<std::string, Missing> er(A* o, std::optional<int32_t> x);
 // def positions(o: A | None, x: int32 | None, u: int32 | str) -> None:
-void positions(const A* o, std::optional<int32_t> x, const ::tpy::Union<int32_t, std::string>& u);
+void positions(A* o, std::optional<int32_t> x, const ::tpy::Union<int32_t, std::string>& u);
 // def mutation() -> None:
 void mutation();
 // def pointer_form() -> None:
@@ -167,13 +167,13 @@ void pointer_form();
 void overload_pick();
 // def ptr_after(v: Stringable, h: Sib, q: Ptr[A]) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string ptr_after(const T_v& v, Sib& h, A* q);
+std::string ptr_after(T_v&& v, Sib& h, A* q);
 // def enum_after(v: Representable, h: Sib) -> str:
 template<::tpystd::tpy::Representable T_v>
-std::string enum_after(const T_v& v, Sib& h);
+std::string enum_after(T_v&& v, Sib& h);
 // def opt_after(v: Stringable, h: Sib) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string opt_after(const T_v& v, Sib& h);
+std::string opt_after(T_v&& v, Sib& h);
 // def gen_text(v: Representable) -> Iterator[str]:
 template <::tpystd::tpy::Representable T_v>
 __gen_gen_text<T_v> gen_text(T_v&& v);
@@ -182,10 +182,10 @@ template <::tpystd::tpy::Representable T_v>
 __coro_coro_text<T_v> coro_text(T_v&& v);
 // def n_after(v: Representable, h: A) -> str:
 template<::tpystd::tpy::Representable T_v>
-std::string n_after(const T_v& v, A& h);
+std::string n_after(T_v&& v, A& h);
 // def grown_after(v: Stringable, xs: list[str]) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string grown_after(const T_v& v, std::vector<std::string>& xs);
+std::string grown_after(T_v&& v, std::vector<std::string>& xs);
 // def conditionals() -> None:
 void conditionals();
 // def mk_n() -> int32:
@@ -383,7 +383,7 @@ struct Shower {
     Shower();
 
     // def show(self, o: A | None, u: int32 | str) -> None:
-    void show(const A* o, const ::tpy::Union<int32_t, std::string>& u) const;
+    void show(A* o, const ::tpy::Union<int32_t, std::string>& u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shower";
 };
 
@@ -399,7 +399,7 @@ struct Built {
 
     // def __init__(self, o: A | None, u: int32 | str) -> None:
     Built() = default;
-    explicit Built(const A* o, const ::tpy::Union<int32_t, std::string>& u);
+    explicit Built(A* o, const ::tpy::Union<int32_t, std::string>& u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Built";
 };
 
@@ -988,14 +988,14 @@ inline Shower::Shower() {
 // def show(self, o: A | None, u: int32 | str) -> None:
 //     # method: parameters at native and user protocol slots
 //     print("method", str(o), repr(u), text(o), f"{o}")  # tpyc: ok
-inline void Shower::show(const A* o, const ::tpy::Union<int32_t, std::string>& u) const {
+inline void Shower::show(A* o, const ::tpy::Union<int32_t, std::string>& u) {
     std::cout << "method" << " " << std::string(::tpy::__str__(o)) << " " << std::string(::tpy::repr_of(u)) << " " << ::tpyapp::main::text(o) << " " << std::format("{}", ::tpy::__str__(o)) << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, o: A | None, u: int32 | str) -> None:
 //     # constructor
 //     self.label = str(o) + " " + repr(u) + " " + text(o)  # tpyc: ok
-inline Built::Built(const A* o, const ::tpy::Union<int32_t, std::string>& u) : label((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(o)), " ")), std::string(::tpy::repr_of(u)))), " ")), ::tpyapp::main::text(o)))) {}
+inline Built::Built(A* o, const ::tpy::Union<int32_t, std::string>& u) : label((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(o)), " ")), std::string(::tpy::repr_of(u)))), " ")), ::tpyapp::main::text(o)))) {}
 
 // def __init__(self, p: Ptr[A]) -> None:
 //     self.p = p
@@ -1012,13 +1012,13 @@ inline Sib::Sib(A* p)
 // def text(v: Stringable) -> str:
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string text(const T_v& v) {
+std::string text(T_v&& v) {
     return std::string(::tpy::__str__(v));
 }
 // def rtext(v: Representable) -> str:
 //     return repr(v)
 template<::tpystd::tpy::Representable T_v>
-std::string rtext(const T_v& v) {
+std::string rtext(T_v&& v) {
     return std::string(::tpy::repr_of(v));
 }
 // def gtext[T: Stringable](v: T) -> str:
@@ -1047,7 +1047,7 @@ int32_t replaced_read(T_c&& c, CellBox& b) {
 //     b.n = 9
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string text_after(const T_v& v, Box& b) {
+std::string text_after(T_v&& v, Box& b) {
     b.n = 9;
     return std::string(::tpy::__str__(v));
 }
@@ -1055,14 +1055,14 @@ std::string text_after(const T_v& v, Box& b) {
 //     xs[0] = 9
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string text_after_elem(const T_v& v, std::vector<int32_t>& xs) {
+std::string text_after_elem(T_v&& v, std::vector<int32_t>& xs) {
     ::tpy::__setitem__(xs, 0, 9);
     return std::string(::tpy::__str__(v));
 }
 // def opt_text(v: Stringable, o: A | None) -> str:
 //     return str(v) + "/" + str(o)
 template<::tpystd::tpy::Stringable T_v>
-std::string opt_text(const T_v& v, const A* o) {
+std::string opt_text(T_v&& v, A* o) {
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(v)), "/")), std::string(::tpy::__str__(o))));
 }
 // # The compiler's winner is declared first (the CPython dispatch stub runs the
@@ -1071,14 +1071,14 @@ std::string opt_text(const T_v& v, const A* o) {
 // def pick(v: Stringable) -> str:
 //     return "pick proto " + str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string pick__Stringable(const T_v& v) {
+std::string pick__Stringable(T_v&& v) {
     return (::tpy::str_concat("pick proto ", std::string(::tpy::__str__(v))));
 }
 // @dispatch
 // def pick2(v: Stringable) -> str:
 //     return "pick2 proto " + str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string pick2__Stringable(const T_v& v) {
+std::string pick2__Stringable(T_v&& v) {
     return (::tpy::str_concat("pick2 proto ", std::string(::tpy::__str__(v))));
 }
 // def ptr_after(v: Stringable, h: Sib, q: Ptr[A]) -> str:
@@ -1086,7 +1086,7 @@ std::string pick2__Stringable(const T_v& v) {
 //     h.p = q
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string ptr_after(const T_v& v, Sib& h, A* q) {
+std::string ptr_after(T_v&& v, Sib& h, A* q) {
     h.p = q;
     return std::string(::tpy::__str__(v));
 }
@@ -1094,7 +1094,7 @@ std::string ptr_after(const T_v& v, Sib& h, A* q) {
 //     h.c = Color.BLUE
 //     return repr(v)
 template<::tpystd::tpy::Representable T_v>
-std::string enum_after(const T_v& v, Sib& h) {
+std::string enum_after(T_v&& v, Sib& h) {
     h.c = Color::BLUE;
     return std::string(::tpy::repr_of(v));
 }
@@ -1102,7 +1102,7 @@ std::string enum_after(const T_v& v, Sib& h) {
 //     h.x = None
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string opt_after(const T_v& v, Sib& h) {
+std::string opt_after(T_v&& v, Sib& h) {
     h.x = std::nullopt;
     return std::string(::tpy::__str__(v));
 }
@@ -1110,7 +1110,7 @@ std::string opt_after(const T_v& v, Sib& h) {
 //     h.n = 9
 //     return repr(v)
 template<::tpystd::tpy::Representable T_v>
-std::string n_after(const T_v& v, A& h) {
+std::string n_after(T_v&& v, A& h) {
     h.n = 9;
     return std::string(::tpy::repr_of(v));
 }
@@ -1119,7 +1119,7 @@ std::string n_after(const T_v& v, A& h) {
 //         xs.append("x")
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string grown_after(const T_v& v, std::vector<std::string>& xs) {
+std::string grown_after(T_v&& v, std::vector<std::string>& xs) {
     for (int32_t _ = 0; _ < 1000; ++_) {
         xs.push_back("x");
     }

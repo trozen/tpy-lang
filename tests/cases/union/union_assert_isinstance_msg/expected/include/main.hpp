@@ -13,7 +13,7 @@ struct Rect;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_radius(s: Circle | Rect) -> int32:
-int32_t get_radius(::tpy::Union<const Circle*, const Rect*> s);
+int32_t get_radius(::tpy::Union<Circle*, Rect*> s);
 // def main() -> None:
 void main();
 

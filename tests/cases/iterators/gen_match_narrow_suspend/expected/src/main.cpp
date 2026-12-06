@@ -7,13 +7,13 @@ namespace tpyapp::main {
 
 
 // def voices(a: Dog | Cat) -> Iterator[str]:
-__gen_voices voices(::tpy::Union<const Cat*, const Dog*> a) {
+__gen_voices voices(::tpy::Union<Cat*, Dog*> a) {
     return __gen_voices(a);
 }
 
 
 // def capture(a: Dog | Cat) -> Iterator[str]:
-__gen_capture capture(::tpy::Union<const Cat*, const Dog*> a) {
+__gen_capture capture(::tpy::Union<Cat*, Dog*> a) {
     return __gen_capture(a);
 }
 
@@ -178,7 +178,7 @@ __gen_kill kill(::tpy::Union<::tpy::BigInt, std::string> a) {
 void main() {
     {
         Dog __tmp_1 = Dog();
-        auto __src_0 = ::tpyapp::main::voices(::tpy::Union<const Cat*, const Dog*>{&(__tmp_1)});
+        auto __src_0 = ::tpyapp::main::voices(::tpy::Union<Cat*, Dog*>{&(__tmp_1)});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -189,7 +189,7 @@ void main() {
     }
     {
         Cat __tmp_2 = Cat();
-        auto __src_2 = ::tpyapp::main::voices(::tpy::Union<const Cat*, const Dog*>{&(__tmp_2)});
+        auto __src_2 = ::tpyapp::main::voices(::tpy::Union<Cat*, Dog*>{&(__tmp_2)});
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -200,7 +200,7 @@ void main() {
     }
     {
         Dog __tmp_3 = Dog();
-        auto __src_4 = ::tpyapp::main::capture(::tpy::Union<const Cat*, const Dog*>{&(__tmp_3)});
+        auto __src_4 = ::tpyapp::main::capture(::tpy::Union<Cat*, Dog*>{&(__tmp_3)});
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
             auto __r_5 = __itr_4.__next__();

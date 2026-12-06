@@ -12,9 +12,9 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def opaque(b: Box) -> None:
-void opaque(const Box& b);
+void opaque(Box& b);
 // def use_after_call(b: Box) -> int32:
-int32_t use_after_call(const Box& b);
+int32_t use_after_call(Box& b);
 
 // class Box:
 struct Box {

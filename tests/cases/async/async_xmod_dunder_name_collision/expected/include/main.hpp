@@ -31,9 +31,9 @@ struct Gate {
 
     Gate() = default;
 
-    __coro_Gate___aenter__ __aenter__() const;
+    __coro_Gate___aenter__ __aenter__();
 
-    __coro_Gate___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Gate___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -64,7 +64,7 @@ struct Svc {
 
     Svc() = default;
 
-    __coro_Svc_fetch fetch() const;
+    __coro_Svc_fetch fetch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Svc";
 };
 
@@ -77,7 +77,7 @@ inline std::ostream& operator<<(std::ostream& os, const Svc& obj) {
 struct __coro_Gate___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
     int32_t v;
     ::tpy::frame_slot<::tpyapp::svc::Gate> __with_ctx_0;
     std::exception_ptr __finally_exc_0;
@@ -96,7 +96,7 @@ struct __coro_Gate___aenter__ {
         S_DONE = 6,
     };
 
-    __coro_Gate___aenter__(const Gate& __self)
+    __coro_Gate___aenter__(Gate& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -109,7 +109,7 @@ struct __coro_Gate___aenter__ {
     }
 };
 
-inline __coro_Gate___aenter__ Gate::__aenter__() const {
+inline __coro_Gate___aenter__ Gate::__aenter__() {
     return __coro_Gate___aenter__(*this);
 }
 
@@ -117,7 +117,7 @@ inline __coro_Gate___aenter__ Gate::__aenter__() const {
 struct __coro_Gate___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -129,7 +129,7 @@ struct __coro_Gate___aexit__ {
         S_DONE = 2,
     };
 
-    __coro_Gate___aexit__(const Gate& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Gate___aexit__(Gate& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -145,7 +145,7 @@ struct __coro_Gate___aexit__ {
     }
 };
 
-inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Gate___aexit__(*this, et, ev, tb);
 }
 
@@ -188,7 +188,7 @@ inline __coro_Ticker___anext__ Ticker::__anext__() {
 struct __coro_Svc_fetch {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Svc& __self;
+    Svc& __self;
     ::tpy::frame_slot<::tpyapp::svc::Svc> h;
     std::optional<::tpyapp::svc::__coro_Svc_fetch> __sub_0;
 
@@ -198,7 +198,7 @@ struct __coro_Svc_fetch {
         S_DONE = 2,
     };
 
-    __coro_Svc_fetch(const Svc& __self)
+    __coro_Svc_fetch(Svc& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -211,7 +211,7 @@ struct __coro_Svc_fetch {
     }
 };
 
-inline __coro_Svc_fetch Svc::fetch() const {
+inline __coro_Svc_fetch Svc::fetch() {
     return __coro_Svc_fetch(*this);
 }
 

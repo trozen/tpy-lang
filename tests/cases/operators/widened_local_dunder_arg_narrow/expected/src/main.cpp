@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //     print(b + p)         # __add__ argument slot
 //     p = widen()
 //     print(p)
-void forward(const Bag& b) {
+void forward(Bag& b) {
     ::tpy::BigInt p = ::tpy::BigInt(1);
     std::cout << ((b) + ((p).to_fixed_check<int32_t>())) << "\n" << ::tpy::check_signals;
     p = ::tpyapp::main::widen();
@@ -27,7 +27,7 @@ void forward(const Bag& b) {
 //     print(p + b)         # __radd__ argument slot (the operands swap)
 //     p = widen()
 //     print(p)
-void reflected(const Bag& b) {
+void reflected(Bag& b) {
     ::tpy::BigInt p = ::tpy::BigInt(1);
     std::cout << (((p).to_fixed_check<int32_t>()) + (b)) << "\n" << ::tpy::check_signals;
     p = ::tpyapp::main::widen();
@@ -39,7 +39,7 @@ void reflected(const Bag& b) {
 //     print(b + (p + 1))   # __add__ argument slot, over an operation on `p`
 //     p = widen()
 //     print(p)
-void composite(const Bag& b) {
+void composite(Bag& b) {
     ::tpy::BigInt p = ::tpy::BigInt(0);
     std::cout << ((b) + ((((p) + (::tpy::BigInt(1)))).to_fixed_check<int32_t>())) << "\n" << ::tpy::check_signals;
     p = ::tpyapp::main::widen();
@@ -51,9 +51,9 @@ void composite(const Bag& b) {
 //     composite(Bag())
 //     reflected(Bag())
 void main() {
-    ::tpyapp::main::forward(Bag());
-    ::tpyapp::main::composite(Bag());
-    ::tpyapp::main::reflected(Bag());
+    ::tpyapp::main::forward(::tpy::as_mut_lvalue(Bag()));
+    ::tpyapp::main::composite(::tpy::as_mut_lvalue(Bag()));
+    ::tpyapp::main::reflected(::tpy::as_mut_lvalue(Bag()));
 }
 
 // main()

@@ -55,7 +55,7 @@ struct Loud : Awaker {
     int32_t mark() override;
 
     // def shout(self) -> int32:
-    int32_t shout() const;
+    int32_t shout();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Loud";
 };
 
@@ -121,7 +121,7 @@ inline int32_t Loud::mark() {
 
 // def shout(self) -> int32:
 //     return self.base * 100
-inline int32_t Loud::shout() const {
+inline int32_t Loud::shout() {
     return (::tpy::mul_check<int32_t>(this->base, 100));
 }
 

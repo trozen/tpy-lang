@@ -69,26 +69,26 @@ struct K {
     K();
 
     // def rec(self, other: B) -> Rec:
-    Rec& rec(B& other) const;
+    Rec& rec(B& other);
 
     // def opt(self, other: B) -> Optional[Rec]:
-    Rec* opt(B& other) const;
+    Rec* opt(B& other);
 
     // def recs(self, other: B) -> list[Rec]:
-    std::vector<Rec>& recs(B& other) const;
+    std::vector<Rec>& recs(B& other);
 
     // def ints(self, other: B) -> list[int32]:
-    std::vector<int32_t>& ints(B& other) const;
+    std::vector<int32_t>& ints(B& other);
 
     // def whole(self, other: B) -> B:
-    B& whole(B& other) const;
+    B& whole(B& other);
 
     // def second(self, first: B, other: B) -> Rec:
-    Rec& second(B& first, B& other) const;
+    Rec& second(B& first, B& other);
 
     // def echo[U](self, v: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> echo(::tpy::param_val_or_ref_t<U> v) const;
+    ::tpy::val_or_ref_t<U> echo(::tpy::param_val_or_ref_t<U> v);
 
     // @readonly
     // def peek(self, other: B) -> readonly[Rec]:
@@ -109,10 +109,10 @@ struct G {
 
     // def __init__(self, tag: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_cref_t<T> tag);
+    explicit G(::tpy::param_val_or_ref_t<T> tag);
 
     // def rec(self, other: B) -> Rec:
-    Rec& rec(B& other) const;
+    Rec& rec(B& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -150,31 +150,31 @@ inline K::K() : n(0) {}
 
 // def rec(self, other: B) -> Rec:
 //     return other.m
-inline Rec& K::rec(B& other) const {
+inline Rec& K::rec(B& other) {
     return other.m;
 }
 
 // def opt(self, other: B) -> Optional[Rec]:
 //     return other.o
-inline Rec* K::opt(B& other) const {
+inline Rec* K::opt(B& other) {
     return ::tpy::optional_to_ptr(other.o);
 }
 
 // def recs(self, other: B) -> list[Rec]:
 //     return other.rs
-inline std::vector<Rec>& K::recs(B& other) const {
+inline std::vector<Rec>& K::recs(B& other) {
     return other.rs;
 }
 
 // def ints(self, other: B) -> list[int32]:
 //     return other.ns
-inline std::vector<int32_t>& K::ints(B& other) const {
+inline std::vector<int32_t>& K::ints(B& other) {
     return other.ns;
 }
 
 // def whole(self, other: B) -> B:
 //     return other
-inline B& K::whole(B& other) const {
+inline B& K::whole(B& other) {
     return other;
 }
 
@@ -182,7 +182,7 @@ inline B& K::whole(B& other) const {
 // def second(self, first: B, other: B) -> Rec:
 //     first.bump()
 //     return other.m
-inline Rec& K::second(B& first, B& other) const {
+inline Rec& K::second(B& first, B& other) {
     first.bump();
     return other.m;
 }
@@ -196,13 +196,13 @@ inline const Rec& K::peek(const B& other) const {
     return other.m;
 }
 
-// # the method's OWN type parameter: the inferred-const signature picks
+// # the method's OWN type parameter: the undeclared signature picks
 // # `val_or_ref_t<U>` / `param_val_or_ref_t<U>` over the const forms, which
 // # only a REFERENCE instantiation mutated through the result can tell apart
 // def echo[U](self, v: U) -> U:
 //     return v
 template<typename U>
-inline ::tpy::val_or_ref_t<U> K::echo(::tpy::param_val_or_ref_t<U> v) const {
+inline ::tpy::val_or_ref_t<U> K::echo(::tpy::param_val_or_ref_t<U> v) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(v));
 }
 
@@ -210,13 +210,13 @@ inline ::tpy::val_or_ref_t<U> K::echo(::tpy::param_val_or_ref_t<U> v) const {
 //     # the field owns its value, and a reference-typed T would be copied in
 //     self.tag = tag  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline G<T>::G(::tpy::param_val_or_cref_t<T> tag) : tag(::tpy::param_consume<T>(tag)) {}
+inline G<T>::G(::tpy::param_val_or_ref_t<T> tag) : tag(::tpy::param_consume<T>(tag)) {}
 
 // # method of a generic record
 // def rec(self, other: B) -> Rec:
 //     return other.m
 template<typename T>
-inline Rec& G<T>::rec(B& other) const {
+inline Rec& G<T>::rec(B& other) {
     return other.m;
 }
 

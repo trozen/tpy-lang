@@ -11,9 +11,9 @@ namespace tpyapp::part_unions {
 //             return "T"
 //         return "F"
 //     return "none"
-std::string narrowed(::tpy::Union<std::monostate, const A*, const B*> x) {
+std::string narrowed(::tpy::Union<std::monostate, A*, B*> x) {
     if ((!std::holds_alternative<std::monostate>(x))) {
-        if (((std::holds_alternative<const A*>(x)) ? ((*std::get<const A*>(x)).__bool__()) : (::tpy::len_truth((*std::get<const B*>(x)).__len__())))) {
+        if (((std::holds_alternative<A*>(x)) ? ((*std::get<A*>(x)).__bool__()) : (::tpy::len_truth((*std::get<B*>(x)).__len__())))) {
             return "T";
         }
         return "F";
@@ -25,7 +25,7 @@ std::string narrowed(::tpy::Union<std::monostate, const A*, const B*> x) {
 //     # a borrowed union boxed as it is held
 //     a: Any = u  # tpyc: ok
 //     return bool(a)
-bool boxed_param(::tpy::Union<const A*, const B*> u) {
+bool boxed_param(::tpy::Union<A*, B*> u) {
     ::tpy::Any a = ::tpy::make_any(u, [](::tpy::Union<const A*, const B*> __truth_4) -> bool { return ((std::holds_alternative<const A*>(__truth_4)) ? ((*std::get<const A*>(__truth_4)).__bool__()) : (::tpy::len_truth((*std::get<const B*>(__truth_4)).__len__()))); });
     return ::tpy::truthy(a);
 }
@@ -76,11 +76,11 @@ bool boxed_local(bool f) {
 //         return bool(x)  # tpyc: ok
 //     else:
 //         return False
-bool narrowed_sub(::tpy::Union<const A*, const C**, const int32_t*> x) {
-    if ((!(std::holds_alternative<const A*>(x)))) {
-        return ((std::holds_alternative<const C**>(x)) ? ((((*std::get<const C**>(x)) != nullptr) && (*std::get<const C**>(x))->__bool__())) : (static_cast<bool>((*std::get<const int32_t*>(x)))));
+bool narrowed_sub(::tpy::Union<A*, C**, int32_t*> x) {
+    if ((!(std::holds_alternative<A*>(x)))) {
+        return ((std::holds_alternative<C**>(x)) ? ((((*std::get<C**>(x)) != nullptr) && (*std::get<C**>(x))->__bool__())) : (static_cast<bool>((*std::get<int32_t*>(x)))));
     } else {
-        auto& __x = *std::get<const A*>(x);
+        auto& __x = *std::get<A*>(x);
         return false;
     }
 }
@@ -118,13 +118,13 @@ int32_t scalar_member() {
 //         a: Any = u  # tpyc: ok
 //         out.append(1 if a else 0)
 //     return out
-std::vector<int32_t> boxed_tuple(const std::vector<::tpy::Union<A, std::tuple<int32_t, int32_t>>>& xs) {
+std::vector<int32_t> boxed_tuple(std::vector<::tpy::Union<A, std::tuple<int32_t, int32_t>>>& xs) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& u = *__beg_0;
+        auto&& u = *__beg_0;
         ::tpy::Any a = ::tpy::make_any(u, [](const ::tpy::Union<A, std::tuple<int32_t, int32_t>>& __truth_22) -> bool { return ((std::holds_alternative<A>(__truth_22)) ? (std::get<A>(__truth_22).__bool__()) : (::tpy::truthy(std::get<std::tuple<int32_t, int32_t>>(__truth_22)))); });
         out.push_back(((::tpy::truthy(a)) ? (1) : (0)));
     }
@@ -147,8 +147,8 @@ std::vector<int32_t> boxed_tuple(const std::vector<::tpy::Union<A, std::tuple<in
 //     print("union narrowed sub", narrowed_sub(z), narrowed_sub(n),
 //           narrowed_sub(A(True)))
 void main() {
-    std::cout << "union narrowed" << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(A(true)))}) << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(A(false)))}) << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(B()))}) << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, const A*, const B*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
-    std::cout << "union boxed" << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_param(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(true)))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_param(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B()))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_local(true)) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_local(false)) << "\n" << ::tpy::check_signals;
+    std::cout << "union narrowed" << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(A(true)))}) << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(A(false)))}) << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(B()))}) << " " << ::tpyapp::part_unions::narrowed(::tpy::Union<std::monostate, A*, B*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << "union boxed" << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_param(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(true)))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_param(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B()))})) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_local(true)) << " " << ::tpy::print_bool(::tpyapp::part_unions::boxed_local(false)) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, std::tuple<int32_t, int32_t>>> xs = {A(false), A(true)};
     std::cout << "union boxed tuple" << " " << ::tpy::ListPrinter(::tpyapp::part_unions::boxed_tuple(xs)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::part_unions::A, ::tpyapp::part_unions::C> __slot_1 = ::tpyapp::part_unions::boxed_own(::tpyapp::part_unions::mk_own(true));
@@ -159,7 +159,7 @@ void main() {
     std::cout << "union scalar member" << " " << ::tpyapp::part_unions::scalar_member() << "\n" << ::tpy::check_signals;
     int32_t z = 0;
     int32_t n = 3;
-    std::cout << "union narrowed sub" << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<const A*, const C**, const int32_t*>{&(z)})) << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<const A*, const C**, const int32_t*>{&(n)})) << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<const A*, const C**, const int32_t*>{&(::tpy::as_mut_lvalue(A(true)))})) << "\n" << ::tpy::check_signals;
+    std::cout << "union narrowed sub" << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<A*, C**, int32_t*>{&(z)})) << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<A*, C**, int32_t*>{&(n)})) << " " << ::tpy::print_bool(::tpyapp::part_unions::narrowed_sub(::tpy::Union<A*, C**, int32_t*>{&(::tpy::as_mut_lvalue(A(true)))})) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

@@ -3342,14 +3342,19 @@ def _lambda_param_row(site, name, typ, inp: 'PlanInputs', visible):
     an Optional's is its `storage_opt` record, const as its formal."""
     lam = site.node
     i = lam.param_names.index(name)
-    f: dict = {}
+    # The formal's const, which its render reads too: nothing writes an
+    # expensive value through it (`const_loop_var`), or it is declared
+    # readonly.
+    const = bool((i < len(lam.param_sites)
+                  and lam.param_sites[i].const_loop_var)
+                 or isinstance(unwrap_ref_type(typ), ReadonlyType))
+    f: dict = {"const": const}
     form = F.NONE
     if (_p.fed_formal(lam, i, inp.analyzer, site.fed)
             and _p._foreach_storage_opt_elem(typ, inp.analyzer)):
         form = F.STORAGE_OPT
         f["storage_opt"] = True
-        f["const_storage_opt"] = (lam.readonly_params
-                                  or lam.param_sites[i].const_loop_var)
+        f["const_storage_opt"] = const
     elif lam.truth_callback:
         # A truth test's callback holds the tested value as a parameter of
         # its type does: a pointer-repr Optional's pointer, a union's
@@ -3360,8 +3365,6 @@ def _lambda_param_row(site, name, typ, inp: 'PlanInputs', visible):
             f["pointer"] = True
         ptr_union = not fed and union_borrow_form(_uw(typ)) is not None
         form = _seeded_form(f, ptr_union)
-        f["const"] = bool(lam.readonly_params or (
-            i < len(lam.param_sites) and lam.param_sites[i].const_loop_var))
     return BindingRepr(name=name, site=site.node, type=typ, form=form,
                        site_kind=site.kind, is_param=True, param_type=typ,
                        **f)

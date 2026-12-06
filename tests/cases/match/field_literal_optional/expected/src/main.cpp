@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //             return "seven" if v is not None else "unreachable"
 //         case _:
 //             return "other"
-std::string describe(const P& p) {
+std::string describe(P& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 3) {
         return "three";
@@ -36,10 +36,10 @@ std::string describe(const P& p) {
 //     print(describe(P(7, None)))
 //     print(describe(P(None, None)))
 void main() {
-    std::cout << ::tpyapp::main::describe(P(3, std::nullopt)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(P(4, "hi")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(P(7, std::nullopt)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(P(std::nullopt, std::nullopt)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(P(3, std::nullopt))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(P(4, "hi"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(P(7, std::nullopt))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(P(std::nullopt, std::nullopt))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -914,10 +914,9 @@ def test_a_follows_receiver_result_takes_the_receiver_access(program: _Program) 
 
 @pytest.mark.parametrize("name,receiver,readonly", [
     ("read_readonly", ParamPassing.CONST_REF, True),     # b: readonly[Bag]
-    # b: Bag, inferred const (no `readonly[...]`): C++ picks the const clone. A
-    # mutable local bound to the result would make `b` mutable, so the result
-    # is walked in place.
-    ("read_inferred", ParamPassing.CONST_REF, True),
+    # b: Bag, only read but not declared `readonly[...]`: const is never inferred,
+    # so `b` is lent mutably and the call takes the mutable clone.
+    ("read_inferred", ParamPassing.MUT_REF, False),
     ("write_through_me", ParamPassing.MUT_REF, False),   # d.n = 5 writes through the mutable clone's result
 ])
 def test_a_twin_result_is_bound_at_the_receiver_binding(program: _Program, name: str, receiver: ParamPassing,

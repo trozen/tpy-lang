@@ -39,7 +39,7 @@ void store_replace(::tpyapp::fixtures::Tok& t, std::string_view s, ::tpyapp::fix
 // def own_write_transfer(k: int32, flag: bool) -> None:  # tpyc: mir(uncovered /^constructor argument type$/)
 void own_write_transfer(int32_t k, bool flag);
 // def wrap_copy(t: Tok) -> int32:  # tpyc: mir(covered)
-int32_t wrap_copy(const ::tpyapp::fixtures::Tok& t);
+int32_t wrap_copy(::tpyapp::fixtures::Tok& t);
 // def wrap_copy_replaced(k: int32, flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void wrap_copy_replaced(int32_t k, bool flag);
 // def factory_copy(k: int32) -> int32:  # tpyc: mir(covered)

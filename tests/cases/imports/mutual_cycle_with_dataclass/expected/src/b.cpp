@@ -7,7 +7,7 @@ namespace tpyapp::b {
 
 // def sum_pair(p: Pair) -> int32:
 //     return p.x + p.y
-int32_t sum_pair(const ::tpyapp::a::Pair& p) {
+int32_t sum_pair(::tpyapp::a::Pair& p) {
     return (::tpy::add_check<int32_t>(p.x, p.y));
 }
 

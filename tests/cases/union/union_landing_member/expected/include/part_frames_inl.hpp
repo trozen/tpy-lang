@@ -14,12 +14,12 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_u::__next__(
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (std::holds_alternative<const ::tpyapp::part_records::Mid*>(u)) {
-            auto& __u = *std::get<const ::tpyapp::part_records::Mid*>(u);
+        if (std::holds_alternative<::tpyapp::part_records::Mid*>(u)) {
+            auto& __u = *std::get<::tpyapp::part_records::Mid*>(u);
             __state = S_RESUME_0;
             return ((__u.n) + (::tpy::BigInt(100)));
         } else {
-            auto& __u = *std::get<const ::tpyapp::part_records::Base*>(u);
+            auto& __u = *std::get<::tpyapp::part_records::Base*>(u);
             __state = S_RESUME_1;
             return __u.n;
         }

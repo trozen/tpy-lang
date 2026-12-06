@@ -16,7 +16,7 @@ extern std::vector<int32_t>* items;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def out_of_range(m: MyList) -> None:
-void out_of_range(const MyList& m);
+void out_of_range(MyList& m);
 // def store(m: MyList, k: int32) -> None:
 void store(MyList& m, int32_t k);
 

@@ -18,7 +18,7 @@ std::tuple<Box, Box> make_owned() {
 
 // def take_mixed(p: tuple[Own[Box], Box]) -> int32:
 //     return p[0].n + p[1].n
-int32_t take_mixed(std::tuple<Box, const Box*>&& p) {
+int32_t take_mixed(std::tuple<Box, Box*>&& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p)->n));
 }
 

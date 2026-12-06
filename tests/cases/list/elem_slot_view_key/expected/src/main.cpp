@@ -68,13 +68,13 @@ void remove_element_read(std::vector<std::string>& xs) {
 
 // def find(xs: list[str], k: str) -> int:
 //     return xs.index(k)  # tpyc: ok
-::tpy::BigInt find(const std::vector<std::string>& xs, std::string_view k) {
+::tpy::BigInt find(std::vector<std::string>& xs, std::string_view k) {
     return ::tpy::BigInt(::tpy::list_index(xs, k));
 }
 
 // def tally(xs: list[str], k: str) -> int:
 //     return xs.count(k)  # tpyc: ok
-::tpy::BigInt tally(const std::vector<std::string>& xs, std::string_view k) {
+::tpy::BigInt tally(std::vector<std::string>& xs, std::string_view k) {
     return ::tpy::BigInt(::tpy::list_count(xs, k));
 }
 

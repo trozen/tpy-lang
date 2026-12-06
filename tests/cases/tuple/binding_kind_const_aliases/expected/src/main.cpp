@@ -12,10 +12,10 @@ namespace tpyapp::main {
 //     if b is not None:
 //         return b.v + n
 //     return n
-::tpy::BigInt unpack_opt(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other) {
-    const Box* a = std::get<0>(t);
+::tpy::BigInt unpack_opt(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other) {
+    Box* a = std::get<0>(t);
     const ::tpy::BigInt& n = std::get<1>(t);
-    const Box* b = a;
+    Box* b = a;
     other.v = (other.v) + (::tpy::BigInt(10));
     if ((b != nullptr)) {
         return ((b->v) + (n));
@@ -32,16 +32,16 @@ namespace tpyapp::main {
 //         if b is not None:
 //             s += b.v + n
 //     return s
-::tpy::BigInt head_opt(const std::vector<std::tuple<std::optional<Box>, ::tpy::BigInt>>& ts) {
+::tpy::BigInt head_opt(std::vector<std::tuple<std::optional<Box>, ::tpy::BigInt>>& ts) {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = ts;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
-        const Box* a = ::tpy::optional_to_ptr(std::get<0>(__for_tup_0));
+        auto&& __for_tup_0 = *__beg_0;
+        Box* a = ::tpy::optional_to_ptr(std::get<0>(__for_tup_0));
         const auto& n = std::get<1>(__for_tup_0);
-        const Box* b = a;
+        Box* b = a;
         if ((b != nullptr)) {
             s = (s) + (((b->v) + (n)));
         }
@@ -55,10 +55,10 @@ namespace tpyapp::main {
 //     d = a  # tpyc: ok
 //     other.v += 10
 //     return d.v + n
-::tpy::BigInt unpack_ref(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other) {
-    const Box& a = (*std::get<0>(t));
+::tpy::BigInt unpack_ref(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other) {
+    Box& a = (*std::get<0>(t));
     const ::tpy::BigInt& n = std::get<1>(t);
-    const Box& d = a;
+    Box& d = a;
     other.v = (other.v) + (::tpy::BigInt(10));
     return ((d.v) + (n));
 }
@@ -71,11 +71,11 @@ namespace tpyapp::main {
 //             other.v += 10
 //             return r.v
 //     return -1
-::tpy::BigInt match_ref(const Holder& h, Box& other) {
+::tpy::BigInt match_ref(Holder& h, Box& other) {
     auto& __match_subject_1 = h;
     {
         auto& q = __match_subject_1.inner;
-        const Box& r = q;
+        Box& r = q;
         other.v = (other.v) + (::tpy::BigInt(10));
         return r.v;
     }
@@ -90,7 +90,7 @@ namespace tpyapp::main {
 //         other.v += 10
 //         t = x.v
 //     return t
-::tpy::BigInt with_alias(const RCtx& r, Box& other) {
+::tpy::BigInt with_alias(RCtx& r, Box& other) {
     ::tpy::BigInt t;
     const Box* x;
     auto& __ctx_3 = r;
@@ -181,17 +181,17 @@ namespace tpyapp::main {
 //         owner.bump()
 //         s += d.v
 //     return s
-::tpy::BigInt alias_head(const std::vector<std::tuple<Box, ::tpy::BigInt>>& ts, Pairs& owner) {
-    const std::vector<std::tuple<Box, ::tpy::BigInt>>& xs = ts;
+::tpy::BigInt alias_head(std::vector<std::tuple<Box, ::tpy::BigInt>>& ts, Pairs& owner) {
+    std::vector<std::tuple<Box, ::tpy::BigInt>>& xs = ts;
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_2 = *__beg_0;
-        const auto& a = std::get<0>(__for_tup_2);
+        auto&& __for_tup_2 = *__beg_0;
+        auto& a = std::get<0>(__for_tup_2);
         const auto& n = std::get<1>(__for_tup_2);
-        const Box& d = a;
+        Box& d = a;
         owner.bump();
         s = (s) + (d.v);
     }
@@ -229,10 +229,10 @@ namespace tpyapp::main {
 //     finally:
 //         n += 1
 //     return d.v + n
-::tpy::BigInt try_alias(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other) {
-    const Box& a = (*std::get<0>(t));
+::tpy::BigInt try_alias(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other) {
+    Box& a = (*std::get<0>(t));
     ::tpy::BigInt n = std::get<1>(t);
-    const Box* d;
+    Box* d;
     {
         try {
             d = &(a);
@@ -257,13 +257,13 @@ namespace tpyapp::main {
 //             if r is not None:
 //                 return r.v
 //             return 0
-::tpy::BigInt subject_alias(const Box* p, Box& other) {
+::tpy::BigInt subject_alias(Box* p, Box& other) {
     auto& __match_subject_1 = p;
     if (__match_subject_1 != nullptr && (*__match_subject_1).v == 0) {
         return ::tpy::BigInt(-1);
     } else {
         auto q = __match_subject_1;
-        const Box* r = q;
+        Box* r = q;
         other.v = (other.v) + (::tpy::BigInt(10));
         if ((r != nullptr)) {
             return r->v;
@@ -280,8 +280,8 @@ namespace tpyapp::main {
 //             pass
 //     other.v += 10
 //     return q.v
-::tpy::BigInt hoisted_capture(const Holder& h, Box& other) {
-    const Box* q;
+::tpy::BigInt hoisted_capture(Holder& h, Box& other) {
+    Box* q;
     auto& __match_subject_1 = h;
     {
         q = &(__match_subject_1.inner);
@@ -315,10 +315,10 @@ namespace tpyapp::main {
 //         n += 1
 //     other.v += 10
 //     return d5.v + n
-::tpy::BigInt alias_chain(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other) {
-    const Box& a = (*std::get<0>(t));
+::tpy::BigInt alias_chain(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other) {
+    Box& a = (*std::get<0>(t));
     ::tpy::BigInt n = std::get<1>(t);
-    const Box* d1;
+    Box* d1;
     {
         try {
             d1 = &(a);
@@ -328,7 +328,7 @@ namespace tpyapp::main {
         }
         n = (n) + (::tpy::BigInt(1));
     }
-    const Box* d2;
+    Box* d2;
     {
         try {
             d2 = d1;
@@ -338,7 +338,7 @@ namespace tpyapp::main {
         }
         n = (n) + (::tpy::BigInt(1));
     }
-    const Box* d3;
+    Box* d3;
     {
         try {
             d3 = d2;
@@ -348,7 +348,7 @@ namespace tpyapp::main {
         }
         n = (n) + (::tpy::BigInt(1));
     }
-    const Box* d4;
+    Box* d4;
     {
         try {
             d4 = d3;
@@ -358,7 +358,7 @@ namespace tpyapp::main {
         }
         n = (n) + (::tpy::BigInt(1));
     }
-    const Box* d5;
+    Box* d5;
     {
         try {
             d5 = d4;
@@ -435,7 +435,7 @@ namespace tpyapp::main {
 //         pass
 //     other.v += 10  # `other` is r2's box: w aliases it
 //     return s * 100 + w.v
-::tpy::BigInt with_targets(const RCtx& r, const RCtx& r2, Box& other) {
+::tpy::BigInt with_targets(RCtx& r, RCtx& r2, Box& other) {
     ::tpy::BigInt s;
     auto& __ctx_4 = r;
     const Box* w = &(__ctx_4.__enter__());
@@ -578,11 +578,11 @@ namespace tpyapp::main {
 //     print("with_targets_method:", WithMethod().targets(rc3, rc4, rc4.b))
 void main() {
     Box b = Box(::tpy::BigInt(1));
-    std::cout << "unpack_opt:" << " " << ::tpyapp::main::unpack_opt(std::tuple<const Box*, ::tpy::BigInt>{&(b), ::tpy::BigInt(2)}, b) << " " << ::tpyapp::main::unpack_opt(std::tuple<const Box*, ::tpy::BigInt>{nullptr, ::tpy::BigInt(5)}, b) << "\n" << ::tpy::check_signals;
-    std::cout << "head_opt:" << " " << ::tpyapp::main::head_opt({std::tuple<std::optional<Box>, ::tpy::BigInt>{Box(::tpy::BigInt(3)), ::tpy::BigInt(4)}, std::tuple<std::optional<Box>, ::tpy::BigInt>{std::nullopt, ::tpy::BigInt(5)}}) << "\n" << ::tpy::check_signals;
+    std::cout << "unpack_opt:" << " " << ::tpyapp::main::unpack_opt(std::tuple<Box*, ::tpy::BigInt>{&(b), ::tpy::BigInt(2)}, b) << " " << ::tpyapp::main::unpack_opt(std::tuple<Box*, ::tpy::BigInt>{nullptr, ::tpy::BigInt(5)}, b) << "\n" << ::tpy::check_signals;
+    std::cout << "head_opt:" << " " << ::tpyapp::main::head_opt(::tpy::as_mut_lvalue(std::vector<std::tuple<std::optional<Box>, ::tpy::BigInt>>{std::tuple<std::optional<Box>, ::tpy::BigInt>{Box(::tpy::BigInt(3)), ::tpy::BigInt(4)}, std::tuple<std::optional<Box>, ::tpy::BigInt>{std::nullopt, ::tpy::BigInt(5)}})) << "\n" << ::tpy::check_signals;
     Box __slot_1 = Box(::tpy::BigInt(7));
     Box* c = &__slot_1;
-    std::cout << "unpack_ref:" << " " << ::tpyapp::main::unpack_ref(std::tuple<const Box*, ::tpy::BigInt>{c, ::tpy::BigInt(1)}, (*c)) << "\n" << ::tpy::check_signals;
+    std::cout << "unpack_ref:" << " " << ::tpyapp::main::unpack_ref(std::tuple<Box*, ::tpy::BigInt>{c, ::tpy::BigInt(1)}, (*c)) << "\n" << ::tpy::check_signals;
     Holder __slot_2 = Holder(Box(::tpy::BigInt(4)));
     Holder* h = &__slot_2;
     std::cout << "match_ref:" << " " << ::tpyapp::main::match_ref((*h), h->inner) << "\n" << ::tpy::check_signals;
@@ -601,13 +601,13 @@ void main() {
     std::cout << "reseat:" << " " << ::tpyapp::main::reseat(std::tuple<const Box*, ::tpy::BigInt>{&(b1), ::tpy::BigInt(2)}, std::tuple<const Box*, ::tpy::BigInt>{b2, ::tpy::BigInt(1)}, (*b2)) << "\n" << ::tpy::check_signals;
     std::optional<Box> __slot_5;
     c = &*(__slot_5 = Box(::tpy::BigInt(1)));
-    std::cout << "try_alias:" << " " << ::tpyapp::main::try_alias(std::tuple<const Box*, ::tpy::BigInt>{c, ::tpy::BigInt(2)}, (*c)) << "\n" << ::tpy::check_signals;
+    std::cout << "try_alias:" << " " << ::tpyapp::main::try_alias(std::tuple<Box*, ::tpy::BigInt>{c, ::tpy::BigInt(2)}, (*c)) << "\n" << ::tpy::check_signals;
     Box e = Box(::tpy::BigInt(2));
     std::cout << "subject_alias:" << " " << ::tpyapp::main::subject_alias(&(e), e) << "\n" << ::tpy::check_signals;
     Holder h2 = Holder(Box(::tpy::BigInt(3)));
     std::cout << "hoisted_capture:" << " " << ::tpyapp::main::hoisted_capture(h2, h2.inner) << "\n" << ::tpy::check_signals;
     Box d = Box(::tpy::BigInt(1));
-    std::cout << "alias_chain:" << " " << ::tpyapp::main::alias_chain(std::tuple<const Box*, ::tpy::BigInt>{&(d), ::tpy::BigInt(2)}, d) << "\n" << ::tpy::check_signals;
+    std::cout << "alias_chain:" << " " << ::tpyapp::main::alias_chain(std::tuple<Box*, ::tpy::BigInt>{&(d), ::tpy::BigInt(2)}, d) << "\n" << ::tpy::check_signals;
     std::cout << "two_slots:" << " " << ::tpyapp::main::two_slots(Box(::tpy::BigInt(3)), true) << " " << ::tpyapp::main::two_slots(Box(::tpy::BigInt(3)), false) << "\n" << ::tpy::check_signals;
     std::cout << "later_slot_repointed:" << " " << ::tpyapp::main::later_slot_repointed(Box(::tpy::BigInt(3)), true) << " " << ::tpyapp::main::later_slot_repointed(Box(::tpy::BigInt(3)), false) << "\n" << ::tpy::check_signals;
     RCtx rc1 = RCtx(::tpy::BigInt(1));

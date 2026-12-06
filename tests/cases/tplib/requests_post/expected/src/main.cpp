@@ -23,7 +23,7 @@ namespace tpyapp::main {
 //     print(r.status_code, r.ok)
 //     print(b.recv(65536))
 //     b.close()
-void send(std::string_view method, std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpystd::json::JsonValue* body_json, std::optional<std::tuple<std::string, std::string>> auth) {
+void send(std::string_view method, std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpystd::json::JsonValue* body_json, std::optional<std::tuple<std::string, std::string>> auth) {
     auto __tup_1 = ::tpystd::socket::socketpair();
     auto&& a = std::move(std::get<0>(__tup_1));
     auto&& b = std::move(std::get<1>(__tup_1));

@@ -20,21 +20,21 @@ inline constexpr std::string_view __name__ = "part_sums";
 // def refill(h: S) -> None:  # tpyc: mir(covered) mir_summary(known)
 void refill(S& h);
 // def payload_len(h: S) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t payload_len(const S& h);
+int32_t payload_len(S& h);
 // def ro_read(h: readonly[S]) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t ro_read(const S& h);
 // def copies(a: S, b: S) -> None:  # tpyc: mir(covered) mir_summary(known)
-void copies(S& a, const S& b);
+void copies(S& a, S& b);
 // def from_param(h: S, k: int32 | None) -> None:  # tpyc: mir(covered) mir_summary(known)
 void from_param(S& h, std::optional<int32_t> k);
 // def presence(a: S, b: S) -> int32:  # tpyc: mir(uncovered /presence proof/)
-int32_t presence(const S& a, S& b);
+int32_t presence(S& a, S& b);
 // def empties_k(b: S) -> None:  # tpyc: mir(covered) mir_summary(known)
 void empties_k(S& b);
 // def presence_call(a: S, b: S) -> int32:  # tpyc: mir(uncovered /presence proof/)
-int32_t presence_call(const S& a, S& b);
+int32_t presence_call(S& a, S& b);
 // def presence_kept(a: S, b: S) -> int32:  # tpyc: mir(covered)
-int32_t presence_kept(const S& a, S& b);
+int32_t presence_kept(S& a, S& b);
 // def from_plain(h: F, s: str) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
 void from_plain(F& h, std::string_view s);
 // def union_from_plain(h: F) -> None:  # tpyc: mir(covered) mir_summary(known)
@@ -46,7 +46,7 @@ int32_t eat_union(const ::tpy::Union<bool, int32_t>& u, std::string_view s);
 // def order_union(h: T) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t order_union(::tpyapp::fixtures::T& h);
 // def order_union_pure(h: T, n: int32) -> int32:  # tpyc: mir(covered)
-int32_t order_union_pure(const ::tpyapp::fixtures::T& h, int32_t n);
+int32_t order_union_pure(::tpyapp::fixtures::T& h, int32_t n);
 // def main() -> None:
 void main();
 

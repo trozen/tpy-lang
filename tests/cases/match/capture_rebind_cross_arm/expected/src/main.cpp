@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         case Dog(lives=v):
 //             pass           # same name, same type, NOT rebound
 //     return v
-::tpy::BigInt score(::tpy::Union<const Cat*, const Dog*> a) {
+::tpy::BigInt score(::tpy::Union<Cat*, Dog*> a) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
@@ -34,8 +34,8 @@ namespace tpyapp::main {
 //     print(score(Cat(9)))   # 109
 //     print(score(Dog(7)))   # 7 -- the non-rebinding arm's value still flows out
 void main() {
-    std::cout << ::tpyapp::main::score(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(9))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::score(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(7))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::score(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(9))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::score(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(7))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

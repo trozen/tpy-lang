@@ -41,7 +41,7 @@ struct Bag {
 
     __gen_Bag___iter____own __iter__() &&;
 
-    __gen_Bag___iter__ __iter__() const &;
+    __gen_Bag___iter__ __iter__() &;
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch_order.Bag";
 };
 
@@ -83,7 +83,7 @@ struct Counter {
 
     // @dispatch
     // def size(self) -> int32:
-    int32_t size() const &;
+    int32_t size() &;
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch_order.Counter";
 };
 
@@ -106,7 +106,7 @@ struct Quoted {
 
     // @dispatch
     // def count(self) -> int32:
-    int32_t count() const &;
+    int32_t count() &;
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch_order.Quoted";
 };
 
@@ -129,7 +129,7 @@ struct Aliased {
 
     // @dispatch
     // def count(self) -> int32:
-    int32_t count() const &;
+    int32_t count() &;
 
     // @dispatch
     // def total(self: Own["typing.Self"]) -> int32:
@@ -137,7 +137,7 @@ struct Aliased {
 
     // @dispatch
     // def total(self) -> int32:
-    int32_t total() const &;
+    int32_t total() &;
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch_order.Aliased";
 };
 
@@ -159,8 +159,8 @@ struct Merger {
 
     // @dispatch
     // def merge(self, other: int32) -> int32:
-    int32_t merge__int32(int32_t other) const;
-    int32_t merge(int32_t other) const;
+    int32_t merge__int32(int32_t other);
+    int32_t merge(int32_t other);
 
     // @dispatch
     // def merge(self, other: Own[Self]) -> int32:
@@ -192,8 +192,8 @@ struct MergerFirst {
 
     // @dispatch
     // def merge(self, other: int32) -> int32:
-    int32_t merge__int32(int32_t other) const;
-    int32_t merge(int32_t other) const;
+    int32_t merge__int32(int32_t other);
+    int32_t merge(int32_t other);
 
     // @dispatch
     // def quoted(self, other: Own["Self"]) -> int32:
@@ -202,8 +202,8 @@ struct MergerFirst {
 
     // @dispatch
     // def quoted(self, other: int32) -> int32:
-    int32_t quoted__int32(int32_t other) const;
-    int32_t quoted(int32_t other) const;
+    int32_t quoted__int32(int32_t other);
+    int32_t quoted(int32_t other);
 
     // @dispatch
     // def aliased(self, other: Own[This]) -> int32:
@@ -212,18 +212,18 @@ struct MergerFirst {
 
     // @dispatch
     // def aliased(self, other: int32) -> int32:
-    int32_t aliased__int32(int32_t other) const;
-    int32_t aliased(int32_t other) const;
+    int32_t aliased__int32(int32_t other);
+    int32_t aliased(int32_t other);
 
     // @dispatch
     // def join(self, other: Self) -> int32:
-    int32_t join__MergerFirst(const MergerFirst& other) const;
-    int32_t join(const MergerFirst& other) const;
+    int32_t join__MergerFirst(MergerFirst& other);
+    int32_t join(MergerFirst& other);
 
     // @dispatch
     // def join(self, other: R) -> int32:
-    int32_t join__R(const ::tpyapp::part_records::R& other) const;
-    int32_t join(const ::tpyapp::part_records::R& other) const;
+    int32_t join__R(::tpyapp::part_records::R& other);
+    int32_t join(::tpyapp::part_records::R& other);
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch_order.MergerFirst";
 };
 
@@ -250,8 +250,8 @@ struct Maker {
     // @classmethod
     // @dispatch
     // def pick(cls, other: Self) -> int32:
-    static int32_t pick__Maker(const Maker& other);
-    static int32_t pick(const Maker& other);
+    static int32_t pick__Maker(Maker& other);
+    static int32_t pick(Maker& other);
     static constexpr std::string_view __tpy_class_name__ = "part_dispatch_order.Maker";
 };
 
@@ -305,7 +305,7 @@ inline __gen_Bag___iter____own Bag::__iter__() && {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t r;
     using __for_src_0_t = decltype((__self.items));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -318,7 +318,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(const Bag& __self)
+    __gen_Bag___iter__(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -330,7 +330,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
     }
 };
 
-inline __gen_Bag___iter__ Bag::__iter__() const & {
+inline __gen_Bag___iter__ Bag::__iter__() & {
     return __gen_Bag___iter__(*this);
 }
 
@@ -423,7 +423,7 @@ inline int32_t Counter::size() && {
 // @dispatch
 // def size(self) -> int32:
 //     return len(self.items)
-inline int32_t Counter::size() const & {
+inline int32_t Counter::size() & {
     return ::tpy::__len__(this->items);
 }
 
@@ -445,7 +445,7 @@ inline int32_t Quoted::count() && {
 // @dispatch
 // def count(self) -> int32:
 //     return len(self.items)
-inline int32_t Quoted::count() const & {
+inline int32_t Quoted::count() & {
     return ::tpy::__len__(this->items);
 }
 
@@ -467,7 +467,7 @@ inline int32_t Aliased::count() && {
 // @dispatch
 // def count(self) -> int32:
 //     return len(self.items)
-inline int32_t Aliased::count() const & {
+inline int32_t Aliased::count() & {
     return ::tpy::__len__(this->items);
 }
 
@@ -485,7 +485,7 @@ inline int32_t Aliased::total() && {
 // @dispatch
 // def total(self) -> int32:
 //     return len(self.items)
-inline int32_t Aliased::total() const & {
+inline int32_t Aliased::total() & {
     return ::tpy::__len__(this->items);
 }
 
@@ -499,11 +499,11 @@ inline Merger::Merger(int32_t n)
 // @dispatch
 // def merge(self, other: int32) -> int32:
 //     return self.n * other
-inline int32_t Merger::merge__int32(int32_t other) const {
+inline int32_t Merger::merge__int32(int32_t other) {
     return (::tpy::mul_check<int32_t>(this->n, other));
 }
 
-inline int32_t Merger::merge(int32_t other) const {
+inline int32_t Merger::merge(int32_t other) {
     return this->merge__int32(other);
 }
 
@@ -547,11 +547,11 @@ inline int32_t MergerFirst::merge(MergerFirst&& other) {
 // @dispatch
 // def merge(self, other: int32) -> int32:
 //     return self.n * other
-inline int32_t MergerFirst::merge__int32(int32_t other) const {
+inline int32_t MergerFirst::merge__int32(int32_t other) {
     return (::tpy::mul_check<int32_t>(this->n, other));
 }
 
-inline int32_t MergerFirst::merge(int32_t other) const {
+inline int32_t MergerFirst::merge(int32_t other) {
     return this->merge__int32(other);
 }
 
@@ -573,11 +573,11 @@ inline int32_t MergerFirst::quoted(MergerFirst&& other) {
 // @dispatch
 // def quoted(self, other: int32) -> int32:
 //     return self.n * other
-inline int32_t MergerFirst::quoted__int32(int32_t other) const {
+inline int32_t MergerFirst::quoted__int32(int32_t other) {
     return (::tpy::mul_check<int32_t>(this->n, other));
 }
 
-inline int32_t MergerFirst::quoted(int32_t other) const {
+inline int32_t MergerFirst::quoted(int32_t other) {
     return this->quoted__int32(other);
 }
 
@@ -599,33 +599,33 @@ inline int32_t MergerFirst::aliased(MergerFirst&& other) {
 // @dispatch
 // def aliased(self, other: int32) -> int32:
 //     return self.n * other
-inline int32_t MergerFirst::aliased__int32(int32_t other) const {
+inline int32_t MergerFirst::aliased__int32(int32_t other) {
     return (::tpy::mul_check<int32_t>(this->n, other));
 }
 
-inline int32_t MergerFirst::aliased(int32_t other) const {
+inline int32_t MergerFirst::aliased(int32_t other) {
     return this->aliased__int32(other);
 }
 
 // @dispatch
 // def join(self, other: Self) -> int32:
 //     return self.n - other.n
-inline int32_t MergerFirst::join__MergerFirst(const MergerFirst& other) const {
+inline int32_t MergerFirst::join__MergerFirst(MergerFirst& other) {
     return (::tpy::sub_check<int32_t>(this->n, other.n));
 }
 
-inline int32_t MergerFirst::join(const MergerFirst& other) const {
+inline int32_t MergerFirst::join(MergerFirst& other) {
     return this->join__MergerFirst(other);
 }
 
 // @dispatch
 // def join(self, other: R) -> int32:
 //     return self.n * other.v
-inline int32_t MergerFirst::join__R(const ::tpyapp::part_records::R& other) const {
+inline int32_t MergerFirst::join__R(::tpyapp::part_records::R& other) {
     return (::tpy::mul_check<int32_t>(this->n, other.v));
 }
 
-inline int32_t MergerFirst::join(const ::tpyapp::part_records::R& other) const {
+inline int32_t MergerFirst::join(::tpyapp::part_records::R& other) {
     return this->join__R(other);
 }
 
@@ -649,11 +649,11 @@ inline int32_t Maker::pick(int32_t other) {
 // @dispatch
 // def pick(cls, other: Self) -> int32:
 //     return 10
-inline int32_t Maker::pick__Maker(const Maker& other) {
+inline int32_t Maker::pick__Maker(Maker& other) {
     return 10;
 }
 
-inline int32_t Maker::pick(const Maker& other) {
+inline int32_t Maker::pick(Maker& other) {
     return Maker::pick__Maker(other);
 }
 void __tpy_init();

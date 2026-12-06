@@ -24,11 +24,11 @@ struct __coro_async_fn;
 // def free_fn(n: int64, k: int32, b: int32, a: int64, w: uint32, u8: uint8, k64: int64, k8: int8) -> None:
 void free_fn(int64_t n, int32_t k, int32_t b, int64_t a, uint32_t w, uint8_t u8, int64_t k64, int8_t k8);
 // def gen(x: uint64, ks: list[int8]) -> Iterator[uint64]:
-__gen_gen gen(uint64_t x, const std::vector<int8_t>& ks);
+__gen_gen gen(uint64_t x, std::vector<int8_t>& ks);
 // async def async_fn(x: int8, k: uint32) -> int8:
 __coro_async_fn async_fn(int8_t x, uint32_t k);
 // def comp(w: uint32, ks: list[int64]) -> Own[list[uint32]]:
-std::vector<uint32_t> comp(uint32_t w, const std::vector<int64_t>& ks);
+std::vector<uint32_t> comp(uint32_t w, std::vector<int64_t>& ks);
 // def closure(b: int32, k: int64) -> int32:
 int32_t closure(int32_t b, int64_t k);
 // def cm_body(n: int64, k: uint8) -> int64:
@@ -72,7 +72,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -133,7 +133,7 @@ struct __coro_async_fn {
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, uint64_t> {
     ::tpy::frame_state __state;
     uint64_t x;
-    const std::vector<int8_t>& ks;
+    std::vector<int8_t>& ks;
     int8_t k;
     using __for_src_0_t = decltype((ks));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -146,7 +146,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, uint64_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(uint64_t x_, const std::vector<int8_t>& ks)
+    __gen_gen(uint64_t x_, std::vector<int8_t>& ks)
         : __state(S_INITIAL),
           x(std::move(x_)),
           ks(ks) {}
@@ -168,7 +168,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor: uint32 << uint8

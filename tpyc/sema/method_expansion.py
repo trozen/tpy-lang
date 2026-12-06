@@ -58,6 +58,7 @@ from ..typesys import (
     strip_auto_readonly,
 )
 from ..diagnostics import SemanticError
+from ..modules.defs import COMPARISON_DUNDERS
 from .literal_utils import literal_member
 from ..identity_map import IdentityMap
 
@@ -121,6 +122,17 @@ def _expand_one(method: TpyFunction,
                 and _auto_readonly_marker(method) is None
                 and not method.is_property_getter):
             method.auto_readonly = False
+    if method.name in COMPARISON_DUNDERS:
+        # A comparison dunder is implicitly readonly as a whole, argument
+        # included: a spelled `self: readonly[Self]` does not narrow that
+        # to the receiver, and an `auto_readonly` spelling gets no mutable
+        # half -- one variant, readonly as the plain spelling is.
+        method.readonly_self = False
+        method.auto_readonly = False
+        method.has_auto_readonly_decorator = False
+        method.params = [(n, strip_auto_readonly(t)) for n, t in method.params]
+        if method.return_type is not None:
+            method.return_type = strip_auto_readonly(method.return_type)
     pair_spelled = _apply_implicit_auto_readonly(method)
     _apply_auto_readonly_decorator_wrapping(method)
     _detect_per_param_auto_readonly(method)

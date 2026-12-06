@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // @overload
 // def pick[T](x: T, y: T = T()) -> T: ...
 template<typename T>
-::tpy::val_or_ref_t<T> pick__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y = T{});
+::tpy::val_or_ref_t<T> pick__T__T(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y);
 // @overload
 // def pick[T](x: T, y: T, z: int32) -> T: ...
 template<typename T>
@@ -22,7 +22,7 @@ template<typename T>
 // @overload
 // def posonly[T](x: T, y: T = T(), z: int32 = 5, /) -> T: ...
 template<typename T>
-::tpy::val_or_ref_t<T> posonly__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y = T{}, int32_t z = 5);
+::tpy::val_or_ref_t<T> posonly__T__T__int32(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t<T> y, int32_t z = 5);
 // @overload
 // def posonly[T](x: T, y: T, z: str, /) -> T: ...
 template<typename T>
@@ -50,13 +50,13 @@ struct Bin {
 
     // @overload
     // def take(self, x: int32, y: T = T()) -> T: ...
-    ::tpy::val_or_ref_t<T> take__int32__T(int32_t x, ::tpy::param_val_or_ref_t<T> y = T{}) const;
-    ::tpy::val_or_ref_t<T> take(int32_t x, ::tpy::param_val_or_ref_t<T> y = T{}) const;
+    ::tpy::val_or_ref_t<T> take__int32__T(int32_t x, ::tpy::param_val_or_ref_t<T> y);
+    ::tpy::val_or_ref_t<T> take(int32_t x, ::tpy::param_val_or_ref_t<T> y);
 
     // @overload
     // def take(self, x: str, y: T = T()) -> T: ...
-    ::tpy::val_or_ref_t<T> take__str__T(std::string_view x, ::tpy::param_val_or_ref_t<T> y = T{}) const;
-    ::tpy::val_or_ref_t<T> take(std::string_view x, ::tpy::param_val_or_ref_t<T> y = T{}) const;
+    ::tpy::val_or_ref_t<T> take__str__T(std::string_view x, ::tpy::param_val_or_ref_t<T> y);
+    ::tpy::val_or_ref_t<T> take(std::string_view x, ::tpy::param_val_or_ref_t<T> y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bin";
 };
 
@@ -70,28 +70,28 @@ inline std::ostream& operator<<(std::ostream& os, const Bin<T>& obj) {
 // @overload
 // def take(self, x: int32, y: T = T()) -> T: ...
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take__int32__T(int32_t x, ::tpy::param_val_or_ref_t<T> y) const {
+inline ::tpy::val_or_ref_t<T> Bin<T>::take__int32__T(int32_t x, ::tpy::param_val_or_ref_t<T> y) {
     if (false) {
     }
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
 }
 
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take(int32_t x, ::tpy::param_val_or_ref_t<T> y) const {
+inline ::tpy::val_or_ref_t<T> Bin<T>::take(int32_t x, ::tpy::param_val_or_ref_t<T> y) {
     return this->take__int32__T(x, ::tpy::param_handoff<T>(y));
 }
 
 // @overload
 // def take(self, x: str, y: T = T()) -> T: ...
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take__str__T(std::string_view x, ::tpy::param_val_or_ref_t<T> y) const {
+inline ::tpy::val_or_ref_t<T> Bin<T>::take__str__T(std::string_view x, ::tpy::param_val_or_ref_t<T> y) {
     if (true) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(y));
     }
 }
 
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Bin<T>::take(std::string_view x, ::tpy::param_val_or_ref_t<T> y) const {
+inline ::tpy::val_or_ref_t<T> Bin<T>::take(std::string_view x, ::tpy::param_val_or_ref_t<T> y) {
     return this->take__str__T(x, ::tpy::param_handoff<T>(y));
 }
 

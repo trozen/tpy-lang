@@ -301,9 +301,11 @@ def _summary(program: _Program, name: str):
     ("own_str", MIRClass.OWNED_LEAF, True, False),
     # A view's loan is read only.
     ("view", MIRClass.VIEW, False, True),
-    ("record", MIRClass.RECORD, False, True),
+    # An undeclared lent record or container is a mutable loan, written or not: const is declared only.
+    ("record", MIRClass.RECORD, False, False),
+    ("readonly_record", MIRClass.RECORD, False, True),
     ("owned_record", MIRClass.RECORD, True, False),
-    ("container", MIRClass.CONTAINER, False, True),
+    ("container", MIRClass.CONTAINER, False, False),
     ("owned_container", MIRClass.CONTAINER, True, False),
     ("span", MIRClass.CONTAINER_VIEW, False, True),
     ("pair", MIRClass.TUPLE, False, False),
@@ -333,10 +335,13 @@ def test_each_class_binds_from_its_thir_param(active: _Program, name: str, cls: 
     ("span", ParamPassing.VALUE, MIRClass.CONTAINER_VIEW, False, True, False),
     # A region view passed by value is still a loan, mutable when its elements are.
     ("mut_span", ParamPassing.VALUE, MIRClass.CONTAINER_VIEW, False, False, False),
-    # A record or container by reference is a loan at its fact's access.
-    ("container", ParamPassing.CONST_REF, MIRClass.CONTAINER, False, True, False),
+    # A record or container by reference is a loan at its fact's access: CONST_REF only where
+    # declared `readonly[R]`, MUT_REF otherwise, whether or not the body writes it.
+    ("readonly_container", ParamPassing.CONST_REF, MIRClass.CONTAINER, False, True, False),
+    ("container", ParamPassing.MUT_REF, MIRClass.CONTAINER, False, False, False),
     ("fill", ParamPassing.MUT_REF, MIRClass.CONTAINER, False, False, False),
-    ("record", ParamPassing.CONST_REF, MIRClass.RECORD, False, True, False),
+    ("readonly_record", ParamPassing.CONST_REF, MIRClass.RECORD, False, True, False),
+    ("record", ParamPassing.MUT_REF, MIRClass.RECORD, False, False, False),
     ("bump", ParamPassing.MUT_REF, MIRClass.RECORD, False, False, False),
     # An object handed over is private owned storage.
     ("own_str", ParamPassing.VALUE, MIRClass.OWNED_LEAF, True, False, True),
@@ -708,9 +713,9 @@ def test_an_inline_record_member_differs_only_in_its_holding(active: _Program) -
 # --- the contract --------------------------------------------------------------------
 
 def test_the_contract_refuses_each_forged_value(active: _Program) -> None:
-    lent_str, view, pair, either, record, readonly_record, container, owned_record = (
+    lent_str, view, pair, either, record, readonly_record, readonly_container, owned_record = (
         _binding(active, n) for n in ("lent_str", "view", "pair", "either", "record", "readonly_record",
-                                      "container", "owned_record"))
+                                      "readonly_container", "owned_record"))
     cases = [
         # A lent owned leaf and a view only read; a tuple's and a union's own slot is never readonly.
         (reaccess(lent_str, False), "mutable loan of a readonly value"),
@@ -720,8 +725,10 @@ def test_the_contract_refuses_each_forged_value(active: _Program) -> None:
         # A `readonly[R]` loan is never mutable.
         (reaccess(readonly_record, False), "mutable loan of a readonly value"),
         # A record or container lent at CONST_REF is a loan, never held by value.
-        (replace(record, value=replace(record.value, holding=MIRHolding.VALUE)), "readonly owned storage"),
-        (replace(container, value=replace(container.value, holding=MIRHolding.VALUE)), "readonly owned storage"),
+        (replace(readonly_record, value=replace(readonly_record.value, holding=MIRHolding.VALUE)),
+         "readonly owned storage"),
+        (replace(readonly_container, value=replace(readonly_container.value, holding=MIRHolding.VALUE)),
+         "readonly owned storage"),
         # An object handed over is private to a function, a loan never is.
         (replace(owned_record, private_owned=False), _DIFFERS),
         (replace(record, private_owned=True), _DIFFERS),
@@ -811,14 +818,14 @@ def test_a_body_binds_each_parameter_at_the_type_its_callers_bind(active: _Progr
 
 
 def test_a_summary_refuses_a_body_binding_its_facts_do_not_derive(active: _Program) -> None:
-    # A payload made mutable in both the slot and its binding passes the
-    # contract (`P | None` may lend mutably); only THIR's published access
-    # tells the body read it.
+    # A payload made readonly in both the slot and its binding passes the
+    # contract (narrowing access is allowed); only THIR's published access
+    # (mutable: `P | None` is not declared readonly) tells the body lent it so.
     body = _body(active, "maybe_read")
     binding, = body.parameter_bindings
     payload = binding.value.payload
-    assert payload.readonly
-    forged = replace(binding, value=replace(binding.value, members=(None, replace(payload, readonly=False))))
+    assert not payload.readonly
+    forged = replace(binding, value=replace(binding.value, members=(None, replace(payload, readonly=True))))
     assert _contract(forged) is None
     slots = tuple(replace(s, shape=forged.value) if s.kind is MIRSlotKind.PARAMETER else s for s in body.slots)
     damaged = replace(body, slots=slots, parameter_bindings=(forged,))
@@ -941,8 +948,10 @@ def test_access_follows_its_named_source(active: _Program) -> None:
     # The binding never passes it so: `readonly[R]` is passed at CONST_REF only.
     assert parameter_binding(replace(declared, passing=ParamPassing.MUT_REF)) == (
         "call parameter passing differs from its type")
-    # An Optional record payload's access is the one THIR published: read-only where the body reads it.
-    assert _binding(active, "maybe_read").readonly and not _binding(active, "maybe_write").readonly
+    # An Optional record payload's access is the one THIR published: read-only only where declared
+    # (`readonly[P] | None`), never inferred from a body that only reads it.
+    assert _binding(active, "maybe").readonly
+    assert not _binding(active, "maybe_read").readonly and not _binding(active, "maybe_write").readonly
     assert _param(active, "maybe_read").passing is _param(active, "maybe_write").passing is ParamPassing.POINTER
     # A local bound const, bound over a readonly source (a loop variable
     # over a readonly container), or a payload alias, reads only.

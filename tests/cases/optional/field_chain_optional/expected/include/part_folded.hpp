@@ -22,9 +22,9 @@ inline constexpr std::string_view __name__ = "part_folded";
 struct __gen_Mid_g;
 
 // def two_link_none_test(t: Top) -> int32:
-int32_t two_link_none_test(const Top& t);
+int32_t two_link_none_test(Top& t);
 // def optional_intermediate(t: OptTop) -> int32:
-int32_t optional_intermediate(const OptTop& t);
+int32_t optional_intermediate(OptTop& t);
 // def walrus_alias(h: Holder) -> int32:
 int32_t walrus_alias(Holder& h);
 // def main() -> None:

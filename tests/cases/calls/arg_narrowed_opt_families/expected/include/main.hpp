@@ -43,7 +43,7 @@ struct Sink {
     explicit Sink(int32_t tag);
 
     // def absorb(self, xs: list[int32]) -> None:
-    void absorb(std::vector<int32_t>& xs) const;
+    void absorb(std::vector<int32_t>& xs);
 
     // @staticmethod
     // def collect(xs: list[int32]) -> None:
@@ -83,7 +83,7 @@ struct GR {
     explicit GR(::tpy::own_param_t<T> t);
 
     // def absorb(self, xs: list[int32]) -> None:
-    void absorb(std::vector<int32_t>& xs) const;
+    void absorb(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GR";
 };
 
@@ -100,7 +100,7 @@ inline Sink::Sink(int32_t tag) : tag(tag) {}
 
 // def absorb(self, xs: list[int32]) -> None:
 //     xs.append(2)
-inline void Sink::absorb(std::vector<int32_t>& xs) const {
+inline void Sink::absorb(std::vector<int32_t>& xs) {
     xs.push_back(2);
 }
 
@@ -127,7 +127,7 @@ inline GR<T>::GR(::tpy::own_param_t<T> t) : t(std::move(t)) {}
 // def absorb(self, xs: list[int32]) -> None:
 //     xs.append(7)
 template<typename T>
-inline void GR<T>::absorb(std::vector<int32_t>& xs) const {
+inline void GR<T>::absorb(std::vector<int32_t>& xs) {
     xs.push_back(7);
 }
 

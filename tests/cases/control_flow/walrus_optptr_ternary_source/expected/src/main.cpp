@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     if n is not None:
 //         return n.v
 //     return -9
-int32_t value_of(const Node* n) {
+int32_t value_of(Node* n) {
     if ((n != nullptr)) {
         return n->v;
     }

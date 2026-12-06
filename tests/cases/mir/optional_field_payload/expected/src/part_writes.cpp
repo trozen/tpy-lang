@@ -75,7 +75,7 @@ int32_t refill_direct(::tpyapp::fixtures::H& h) {
 //         h.o = src.o  # tpyc: warning(/may free the old value of 'h.o' or overwrite it in place/) warning(/Mutation of 'h.o' while borrowed/) warning(/copies P \| None into field/)
 //         return r.v
 //     return 0
-int32_t copy_in(::tpyapp::fixtures::H& h, const ::tpyapp::fixtures::H& src) {
+int32_t copy_in(::tpyapp::fixtures::H& h, ::tpyapp::fixtures::H& src) {
     if ((h.o.has_value())) {
         ::tpyapp::fixtures::P& r = (*h.o);
         h.o = src.o;
@@ -257,9 +257,9 @@ int32_t narrowed_then_loop(::tpyapp::fixtures::H& h) {
 //         b.o = None
 //         return r.v
 //     return 0
-int32_t holding(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
+int32_t holding(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     if ((a.o.has_value())) {
-        const ::tpyapp::fixtures::P& r = (*a.o);
+        ::tpyapp::fixtures::P& r = (*a.o);
         b.o = std::nullopt;
         return r.v;
     }
@@ -347,7 +347,7 @@ int32_t explicit_self_copy_optional(::tpyapp::fixtures::H& h) {
 //         r.v = 3
 //         print("writes seen", h.o.v)
 void main() {
-    std::cout << "writes holding" << " " << ::tpyapp::part_writes::holding(::tpyapp::fixtures::H(1), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "writes holding" << " " << ::tpyapp::part_writes::holding(::tpy::as_mut_lvalue(::tpyapp::fixtures::H(1)), ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(2))) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::H h = ::tpyapp::fixtures::H(1);
     if ((h.o.has_value())) {
         ::tpyapp::fixtures::P& r = (*h.o);

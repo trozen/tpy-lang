@@ -78,7 +78,7 @@ int32_t generic(T_x&& x);
 int32_t dynamic_area(Shape& s);
 // def stub_sized(xs: Iterable[int32]) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string stub_sized(const T_xs& xs);
+std::string stub_sized(T_xs&& xs);
 // def main() -> None:
 void main();
 
@@ -89,10 +89,10 @@ struct Dog {
     Dog();
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
 
     // def shout(self) -> str:
-    std::string shout() const;
+    std::string shout();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -108,7 +108,7 @@ struct Cat {
     Cat();
 
     // def walk(self) -> int32:
-    int32_t walk() const;
+    int32_t walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -127,7 +127,7 @@ struct Holder {
     explicit Holder(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -166,13 +166,13 @@ struct Checker {
     // def check(self, x: Speaker | Walker) -> str:
     template<typename T_x>
   requires (Speaker<T_x> || Walker<T_x>)
-    std::string check(T_x&& x) const;
+    std::string check(T_x&& x);
 
     // @auto_readonly
     // def pick(self, x: Speaker | Walker) -> Span[auto_readonly[int32]]:
     template<typename T_x>
   requires (Speaker<T_x> || Walker<T_x>)
-    std::span<int32_t> pick(const T_x& x);
+    std::span<int32_t> pick(T_x&& x);
 
     // @auto_readonly
     // def pick(self, x: Speaker | Walker) -> Span[auto_readonly[int32]]:
@@ -214,13 +214,13 @@ inline Dog::Dog() {
 
 // def speak(self) -> str:
 //     return "woof"
-inline std::string Dog::speak() const {
+inline std::string Dog::speak() {
     return "woof";
 }
 
 // def shout(self) -> str:
 //     return "WOOF"
-inline std::string Dog::shout() const {
+inline std::string Dog::shout() {
     return "WOOF";
 }
 
@@ -231,7 +231,7 @@ inline Cat::Cat() {
 
 // def walk(self) -> int32:
 //     return 4
-inline int32_t Cat::walk() const {
+inline int32_t Cat::walk() {
     return 4;
 }
 
@@ -241,7 +241,7 @@ inline Holder::Holder(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t Holder::get() const {
+inline int32_t Holder::get() {
     return this->v;
 }
 
@@ -266,7 +266,7 @@ inline Checker::Checker() : data(std::vector<int32_t>{7, 8}) {}
 //     return "walks"
 template<typename T_x>
   requires (Speaker<T_x> || Walker<T_x>)
-inline std::string Checker::check(T_x&& x) const {
+inline std::string Checker::check(T_x&& x) {
     if constexpr (Speaker<std::remove_cvref_t<T_x>>) {
         return x.speak();
     }
@@ -283,7 +283,7 @@ inline std::string Checker::check(T_x&& x) const {
 //     return self.data
 template<typename T_x>
   requires (Speaker<T_x> || Walker<T_x>)
-inline std::span<int32_t> Checker::pick(const T_x& x) {
+inline std::span<int32_t> Checker::pick(T_x&& x) {
     if constexpr (Speaker<std::remove_cvref_t<T_x>>) {
         return ::tpy::as_mut_span(this->data);
     }
@@ -360,7 +360,7 @@ int32_t generic(T_x&& x) {
 //         return "sized"
 //     return "unsized"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string stub_sized(const T_xs& xs) {
+std::string stub_sized(T_xs&& xs) {
     if constexpr (::tpystd::typing::Sized<std::remove_cvref_t<T_xs>>) {
         return "sized";
     }

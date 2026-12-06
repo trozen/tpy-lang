@@ -12,7 +12,7 @@ struct SH;
 inline constexpr std::string_view __name__ = "part_refused";
 
 // def str_payload(h: SH) -> int32:  # tpyc: mir(uncovered /borrow of an Optional field's payload/)
-int32_t str_payload(const SH& h);
+int32_t str_payload(SH& h);
 // def str_append(h: SH) -> None:  # tpyc: mir(uncovered /optional field payload write/)
 void str_append(SH& h);
 // def main() -> None:

@@ -99,7 +99,7 @@ void context_manager_and_close() {
         try {
             b2.write(::tpy::bytes_literal("y", 1));
             std::cout << "FAIL" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "got ValueError on write:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

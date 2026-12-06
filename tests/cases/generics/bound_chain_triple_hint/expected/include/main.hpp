@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def make[T, U: T, V: U](value: Own[V]) -> Own[Holder[T]]:
 template<typename T, typename U, typename V>
-Holder<::tpy::class_arg_t<T>> make(::tpy::own_param_t<V> value);
+Holder<T> make(::tpy::own_param_t<V> value);
 // def main() -> None:
 void main();
 
@@ -28,7 +28,7 @@ struct Leaf {
     explicit Leaf(std::string_view label);
 
     // def kind(self) -> str:
-    std::string kind() const;
+    std::string kind();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Leaf";
 };
 
@@ -55,7 +55,7 @@ struct Holder {
     ~Holder();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get() const;
+    ::tpy::val_or_ref_t<T> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -72,7 +72,7 @@ inline Leaf::Leaf(std::string_view label) : label(label) {}
 
 // def kind(self) -> str:
 //     return "Leaf:" + self.label
-inline std::string Leaf::kind() const {
+inline std::string Leaf::kind() {
     return (::tpy::str_concat("Leaf:", this->label));
 }
 
@@ -105,15 +105,15 @@ inline Holder<T>::~Holder() {
 // def get(self) -> T:
 //     return self._payload
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::get() const {
+inline ::tpy::val_or_ref_t<T> Holder<T>::get() {
     return ::tpy::deref_check(this->_payload);
 }
 
 // def make[T, U: T, V: U](value: Own[V]) -> Own[Holder[T]]:
 //     return Holder[T](unsafe_take(value))
 template<typename T, typename U, typename V>
-Holder<::tpy::class_arg_t<T>> make(::tpy::own_param_t<V> value) {
-    return Holder<::tpy::class_arg_t<T>>(::tpy::heap_take(std::move(value)));
+Holder<T> make(::tpy::own_param_t<V> value) {
+    return Holder<T>(::tpy::heap_take(std::move(value)));
 }
 
 void __tpy_init();

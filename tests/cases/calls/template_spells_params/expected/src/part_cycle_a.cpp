@@ -71,7 +71,7 @@ CA::CA() {
 // # The method face of `fa`.
 // def m(self, a: int32 | str = 1, b: part_cycle_b.EB = part_cycle_b.EB.B) -> int32:  # tpyc: ok
 //     return b.value + 2
-int32_t CA::m(const ::tpy::Union<int32_t, std::string>& a, ::tpyapp::part_cycle_b::EB b) const {
+int32_t CA::m(const ::tpy::Union<int32_t, std::string>& a, ::tpyapp::part_cycle_b::EB b) {
     return (::tpy::add_check<int32_t>(static_cast<int32_t>(b), 2));
 }
 // # A default read from an import-cycle peer is filled at every call, so the

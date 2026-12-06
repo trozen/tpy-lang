@@ -22,7 +22,7 @@ int32_t touch(Box* o) {
 
 // def peek(o: Box | None) -> int32:
 //     return -1 if o is None else o.n
-int32_t peek(const Box* o) {
+int32_t peek(Box* o) {
     return (((o == nullptr)) ? (-1) : (o->n));
 }
 
@@ -67,7 +67,7 @@ void bind_literal(Box& b) {
 //     if e is not None:
 //         e.n = 12
 //     print("bind param", b.n)
-void bind_param(const std::tuple<Box*, int32_t>& t, const Box& b) {
+void bind_param(const std::tuple<Box*, int32_t>& t, Box& b) {
     Box* e = std::get<0>(t);
     if ((e != nullptr)) {
         e->n = 12;
@@ -133,7 +133,7 @@ void bind_readonly(const std::tuple<const Box*, int32_t>& t) {
 // def test_param(t: tuple[Box | None, int32]) -> None:
 //     # is None: parameter element
 //     print("isnone param", t[0] is None, t[0] is not None)  # tpyc: ok
-void test_param(const std::tuple<const Box*, int32_t>& t) {
+void test_param(const std::tuple<Box*, int32_t>& t) {
     std::cout << "isnone param" << " " << ::tpy::print_bool((std::get<0>(t) == nullptr)) << " " << ::tpy::print_bool((std::get<0>(t) != nullptr)) << "\n" << ::tpy::check_signals;
 }
 
@@ -151,7 +151,7 @@ void test_literal() {
 // def test_field(h: H) -> None:
 //     # is None: field element (storage-held)
 //     print("isnone field", h.t[0] is None)  # tpyc: ok
-void test_field(const H& h) {
+void test_field(H& h) {
     std::cout << "isnone field" << " " << ::tpy::print_bool((!std::get<0>(h.t).has_value())) << "\n" << ::tpy::check_signals;
 }
 
@@ -160,7 +160,7 @@ void test_field(const H& h) {
 //     # (BUGS.md#tuple-optional-element-not-narrowed), so the read is checked
 //     if t[0] is not None:  # tpyc: ok
 //         print("isnone then read", t[0].n)  # tpyc: warning(/Potential None access/)
-void test_then_read(const std::tuple<const Box*, int32_t>& t) {
+void test_then_read(const std::tuple<Box*, int32_t>& t) {
     if ((std::get<0>(t) != nullptr)) {
         std::cout << "isnone then read" << " " << ::tpy::none_attr(std::get<0>(t), "n").n << "\n" << ::tpy::check_signals;
     }
@@ -171,7 +171,7 @@ void test_then_read(const std::tuple<const Box*, int32_t>& t) {
 //     # argument: parameter element
 //     touch(t[0])  # tpyc: ok
 //     print("arg param", b.n)
-void arg_param(const std::tuple<Box*, int32_t>& t, const Box& b) {
+void arg_param(const std::tuple<Box*, int32_t>& t, Box& b) {
     ::tpyapp::main::touch(std::get<0>(t));
     std::cout << "arg param" << " " << b.n << "\n" << ::tpy::check_signals;
 }
@@ -225,7 +225,7 @@ void rebind_elem(const std::tuple<Box*, Box*>& t) {
 //     if x is not None:
 //         x.n = 16
 //     print("ternary", b.n)
-void ternary(const std::tuple<Box*, int32_t>& t, bool c, const Box& b) {
+void ternary(const std::tuple<Box*, int32_t>& t, bool c, Box& b) {
     Box* x = ((c) ? (std::get<0>(t)) : (nullptr));
     if ((x != nullptr)) {
         x->n = 16;
@@ -242,7 +242,7 @@ void ternary(const std::tuple<Box*, int32_t>& t, bool c, const Box& b) {
 //         case _:
 //             pass
 //     print("match", b.n)
-void matched(const std::tuple<Box*, int32_t>& t, const Box& b) {
+void matched(const std::tuple<Box*, int32_t>& t, Box& b) {
     auto __match_subject_1 = std::get<0>(t);
     if (__match_subject_1 != nullptr) {
         auto& m = (*__match_subject_1);
@@ -393,7 +393,7 @@ __gen_rec_frame rec_frame(Box& b) {
 
 
 // def gen(t: tuple[Box | None, int32], b: Box) -> Iterator[int32]:
-__gen_gen gen(std::tuple<Box*, int32_t> t, const Box& b) {
+__gen_gen gen(std::tuple<Box*, int32_t> t, Box& b) {
     return __gen_gen(t, b);
 }
 
@@ -751,13 +751,13 @@ void pos_try(const std::tuple<Box*, int32_t>& t) {
 //     f: Callable[[], int32] = lambda: touch(t[0])  # tpyc: warning(/may keep its own copy of 't'/)
 //     print("lambda", f())
 void pos_lambda(const std::tuple<Box*, int32_t>& t) {
-    std::function<int32_t()> f = [t]() -> int32_t { return ::tpyapp::main::touch(std::get<0>(t)); };
+    std::function<int32_t()> f = [t]() mutable -> int32_t { return ::tpyapp::main::touch(std::get<0>(t)); };
     std::cout << "lambda" << " " << f() << "\n" << ::tpy::check_signals;
 }
 
 
 // def gen_param(p: tuple[Box | None, int32]) -> Iterator[int32]:
-__gen_gen_param gen_param(std::tuple<const Box*, int32_t> p) {
+__gen_gen_param gen_param(std::tuple<Box*, int32_t> p) {
     return __gen_gen_param(p);
 }
 
@@ -969,11 +969,11 @@ void main() {
     ::tpyapp::main::bind_none();
     ::tpyapp::main::bind_owned(3);
     ::tpyapp::main::bind_readonly(std::tuple<const Box*, int32_t>{&(b), 1});
-    ::tpyapp::main::test_param(std::tuple<const Box*, int32_t>{&(b), 1});
-    ::tpyapp::main::test_param(std::tuple<const Box*, int32_t>{nullptr, 1});
+    ::tpyapp::main::test_param(std::tuple<Box*, int32_t>{&(b), 1});
+    ::tpyapp::main::test_param(std::tuple<Box*, int32_t>{nullptr, 1});
     ::tpyapp::main::test_literal();
     ::tpyapp::main::test_field(h);
-    ::tpyapp::main::test_then_read(std::tuple<const Box*, int32_t>{&(b), 1});
+    ::tpyapp::main::test_then_read(std::tuple<Box*, int32_t>{&(b), 1});
     W().meth(std::tuple<Box*, int32_t>{&(b), 1}, b);
     {
         auto __src_0 = ::tpyapp::main::gen(std::tuple<Box*, int32_t>{&(b), 1}, b);
@@ -1026,7 +1026,7 @@ void main() {
     ::tpyapp::main::pos_try(std::tuple<Box*, int32_t>{&(b), 1});
     ::tpyapp::main::pos_lambda(std::tuple<Box*, int32_t>{&(b), 1});
     {
-        auto __src_4 = ::tpyapp::main::gen_param(std::tuple<const Box*, int32_t>{&(b), 1});
+        auto __src_4 = ::tpyapp::main::gen_param(std::tuple<Box*, int32_t>{&(b), 1});
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
             auto __r_5 = __itr_4.__next__();

@@ -8,10 +8,10 @@ namespace tpyapp::main {
 //     for i in range(len(lst)):
 //         pt = lst[i]  # binds the element itself (const Point&), never a copy
 //         print(pt.x, pt.y)
-void show(const ::tpystd::tplib::array_list::ArrayList<Point, 8>& lst) {
+void show(::tpystd::tplib::array_list::ArrayList<Point, 8>& lst) {
     int32_t __stop_0 = ::tpy::__len__(lst);
     for (int32_t i = 0; i < __stop_0; ++i) {
-        const Point& pt = lst.__getitem____int32(i);
+        Point& pt = lst.__getitem____int32(i);
         std::cout << pt.x << " " << pt.y << "\n" << ::tpy::check_signals;
     }
 }

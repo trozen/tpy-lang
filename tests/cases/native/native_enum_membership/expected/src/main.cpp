@@ -49,7 +49,7 @@ namespace tpyapp::main {
 // def has(b: Bag[Color]) -> None:
 //     # The needle is a @native enum member, the receiver a parameter.
 //     print(Color.Red in b, Color.Green in b)  # tpyc: ok
-void has(const ::Bag<::NColor>& b) {
+void has(::Bag<::NColor>& b) {
     std::cout << ::tpy::print_bool(::bag_has(b, ::NColor::Red)) << " " << ::tpy::print_bool(::bag_has(b, ::NColor::Green)) << "\n" << ::tpy::check_signals;
 }
 

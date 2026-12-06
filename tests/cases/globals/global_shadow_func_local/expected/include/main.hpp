@@ -44,7 +44,7 @@ struct Picker {
     explicit Picker(int32_t val);
 
     // def pick(self, cond: bool) -> None:
-    void pick(bool cond) const;
+    void pick(bool cond);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -71,7 +71,7 @@ inline Picker::Picker(int32_t val) : val(val) {}
 //     else:
 //         p = Point(0, 0)
 //     print(p.x, p.y)
-inline void Picker::pick(bool cond) const {
+inline void Picker::pick(bool cond) {
     std::optional<Point> __slot_1;
     std::optional<Point> __slot_2;
     Point* p;

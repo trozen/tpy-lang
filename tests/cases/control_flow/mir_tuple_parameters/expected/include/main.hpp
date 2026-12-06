@@ -15,13 +15,13 @@ inline constexpr std::string_view __name__ = "__main__";
 // def mixed(pair: tuple[int32, Cell]) -> int32:
 int32_t mixed(const std::tuple<int32_t, Cell*>& pair);
 // def singleton(pair: tuple[Cell], writer: Cell) -> int32:
-int32_t singleton(const std::tuple<const Cell*>& pair, Cell& writer);
+int32_t singleton(const std::tuple<Cell*>& pair, Cell& writer);
 // def readonly_capture(pair: readonly[tuple[Cell]], writer: Cell) -> int32:
 int32_t readonly_capture(const std::tuple<const Cell*>& pair, Cell& writer);
 // def mixed_access(pair: tuple[readonly[Cell], Cell]) -> int32:
 int32_t mixed_access(const std::tuple<const Cell*, Cell*>& pair);
 // def copies(pair: tuple[Cell, int32], writer: Cell) -> int32:
-int32_t copies(const std::tuple<const Cell*, int32_t>& pair, Cell& writer);
+int32_t copies(const std::tuple<Cell*, int32_t>& pair, Cell& writer);
 // def scalar_copies(pair: tuple[int32, bool]) -> int32:
 int32_t scalar_copies(const std::tuple<int32_t, bool>& pair);
 // def main():
@@ -37,7 +37,7 @@ struct Cell {
     explicit Cell(int32_t value);
 
     // def observe(self, pair: tuple[Cell]) -> int32:
-    int32_t observe(const std::tuple<Cell*>& pair) const;
+    int32_t observe(const std::tuple<Cell*>& pair);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -72,7 +72,7 @@ inline Cell::Cell(int32_t value) : value(value) {}
 //     saved = pair[0]  # tpyc: ok
 //     pair[0].value = 8
 //     return saved.value
-inline int32_t Cell::observe(const std::tuple<Cell*>& pair) const {
+inline int32_t Cell::observe(const std::tuple<Cell*>& pair) {
     Cell& saved = (*std::get<0>(pair));
     std::get<0>(pair)->value = 8;
     return saved.value;

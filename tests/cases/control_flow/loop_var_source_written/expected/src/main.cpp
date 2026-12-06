@@ -104,7 +104,7 @@ void for_unpack(std::vector<std::tuple<::tpy::BigInt, std::string>>& a) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         ::tpy::BigInt x = std::get<0>(__for_tup_0);
         std::string s = std::get<1>(__for_tup_0);
         ::tpy::__setitem__(a, 0, std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(50), LONG_B});
@@ -121,7 +121,7 @@ void dict_items(::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_1 = *__beg_0;
+        auto&& __for_tup_1 = *__beg_0;
         std::string k = std::get<0>(__for_tup_1);
         ::tpy::BigInt v = std::get<1>(__for_tup_1);
         ::tpy::__setitem__(d, "a", ::tpy::BigInt(50));
@@ -290,7 +290,7 @@ void reset_global() {
 //     for y in xs:
 //         reset_global()  # a no-arg callee writes the global iterated as xs
 //         print("via_global:", y)
-void walk(const std::vector<::tpy::BigInt>& xs) {
+void walk(std::vector<::tpy::BigInt>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -305,7 +305,7 @@ void walk(const std::vector<::tpy::BigInt>& xs) {
 //     for y in a:
 //         b[0] = 50  # b may be a: two(x, x)
 //         print("via_alias:", y)
-void two(const std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b) {
+void two(std::vector<::tpy::BigInt>& a, std::vector<::tpy::BigInt>& b) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -350,7 +350,7 @@ void nested_grid() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         auto& __obj_1 = row;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -367,7 +367,7 @@ void nested_grid() {
 //     for p in xs:  # tpyc: type(StrView)
 //         merged.append(p)  # inverse: a fresh local list cannot be the source
 //     print("keep_owned_target:", merged)
-void keep_owned_target(const std::vector<std::string>& xs) {
+void keep_owned_target(std::vector<std::string>& xs) {
     std::vector<std::string> merged = std::vector<std::string>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -388,7 +388,7 @@ void keep_owned_target(const std::vector<std::string>& xs) {
 //     for t in s:  # tpyc: type(StrView)
 //         n += len(t)
 //     print("keep_read_only:", total, n)
-void keep_read_only(const std::vector<::tpy::BigInt>& a, const std::vector<std::string>& s) {
+void keep_read_only(std::vector<::tpy::BigInt>& a, std::vector<std::string>& s) {
     ::tpy::BigInt total = ::tpy::BigInt(0);
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
@@ -414,7 +414,7 @@ void keep_read_only(const std::vector<::tpy::BigInt>& a, const std::vector<std::
 //         d["k"] = 5  # inverse: a dict[str, int] cannot hold the list
 //         other.append("x")  # inverse: a list[str] cannot hold the list
 //         print("keep_unrelated:", y)
-void keep_unrelated(const std::vector<::tpy::BigInt>& a, ::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector<std::string>& other) {
+void keep_unrelated(std::vector<::tpy::BigInt>& a, ::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector<std::string>& other) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -437,7 +437,7 @@ void keep_enumerate(std::vector<::tpy::BigInt>& a) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& __for_tup_2 = ::tpy::unwrap_ref(*__r_1);
+            auto&& __for_tup_2 = ::tpy::unwrap_ref(*__r_1);
             int32_t i = std::get<0>(__for_tup_2);
             const auto& y = std::get<1>(__for_tup_2);
             ::tpy::__setitem__(a, 0, ::tpy::BigInt(50));
@@ -563,7 +563,7 @@ __gen_comp_in_frame comp_in_frame(std::vector<::tpy::BigInt>& a) {
 //     for y in G2:
 //         found = k in ks  # `in` runs K.__eq__, which writes the source
 //         print("dunder_in:", y, found)
-void dunder_in(const std::vector<K>& ks, const K& k) {
+void dunder_in(std::vector<K>& ks, K& k) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -578,7 +578,7 @@ void dunder_in(const std::vector<K>& ks, const K& k) {
 //     for y in G2:
 //         same = k == k  # `==` runs K.__eq__
 //         print("dunder_eq:", y, same)
-void dunder_eq(const K& k) {
+void dunder_eq(K& k) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -593,7 +593,7 @@ void dunder_eq(const K& k) {
 //     for y in G2:
 //         text = f"{k}"  # the f-string runs K.__str__
 //         print("dunder_fstr:", y, text)
-void dunder_fstr(const K& k) {
+void dunder_fstr(K& k) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -608,7 +608,7 @@ void dunder_fstr(const K& k) {
 //     for y in G2:
 //         ordered = sorted(ks)  # sorted runs K.__lt__
 //         print("dunder_sorted:", y, len(ordered))
-void dunder_sorted(const std::vector<K>& ks) {
+void dunder_sorted(std::vector<K>& ks) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -623,7 +623,7 @@ void dunder_sorted(const std::vector<K>& ks) {
 //     # Array comprehension whose element runs an __eq__ writing the source
 //     arr: Array[int, 2] = [int(k == k) + y for y in b]
 //     print("eq_array_comp:", arr[0], arr[1])
-void eq_array_comp(const KA& k, const std::array<::tpy::BigInt, 2>& b) {
+void eq_array_comp(KA& k, std::array<::tpy::BigInt, 2>& b) {
     std::array<::tpy::BigInt, 2> arr = ({
         auto& __obj_0 = b;
         ::tpy::array_from_index<::tpy::BigInt, 2>([&](std::size_t __i_0) -> ::tpy::BigInt {
@@ -729,7 +729,7 @@ void add_nine(std::vector<::tpy::BigInt>& r) {
 //         if isinstance(item, str):  # inverse: a narrowing test runs no code
 //             n += 1
 //     return n
-::tpy::BigInt keep_isinstance(const std::vector<::tpy::Union<::tpy::BigInt, std::string>>& items) {
+::tpy::BigInt keep_isinstance(std::vector<::tpy::Union<::tpy::BigInt, std::string>>& items) {
     int32_t n = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
@@ -755,7 +755,7 @@ void add_nine(std::vector<::tpy::BigInt>& r) {
 //     for y in a:
 //         n = pure_len(a)  # inverse: a @pure callee writes nothing
 //         print("keep_pure:", y, n)
-void keep_pure(const std::vector<::tpy::BigInt>& a) {
+void keep_pure(std::vector<::tpy::BigInt>& a) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -772,7 +772,7 @@ void keep_pure(const std::vector<::tpy::BigInt>& a) {
 //         # right: the set holds its own copy of w
 //         s = {w}  # tpyc: warning(/copies W into owned storage/)
 //         print("hash_display:", y, len(s))
-void hash_display(const W& w) {
+void hash_display(W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -787,7 +787,7 @@ void hash_display(const W& w) {
 //     for y in G2:
 //         v = d.get(w, 0)  # a dict lookup hashes the key
 //         print("dict_key:", y, v)
-void dict_key(const ::tpy::ordered_map<W, ::tpy::BigInt>& d, const W& w) {
+void dict_key(::tpy::ordered_map<W, ::tpy::BigInt>& d, W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -802,7 +802,7 @@ void dict_key(const ::tpy::ordered_map<W, ::tpy::BigInt>& d, const W& w) {
 //     for y in G2:
 //         n = ws.count(w)  # list.count runs W.__eq__
 //         print("list_count:", y, n)
-void list_count(const std::vector<W>& ws, const W& w) {
+void list_count(std::vector<W>& ws, W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -817,7 +817,7 @@ void list_count(const std::vector<W>& ws, const W& w) {
 //     for y in G2:
 //         if w:  # a truth test runs W.__bool__
 //             print("truth_test:", y)
-void truth_test(const W& w) {
+void truth_test(W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -833,7 +833,7 @@ void truth_test(const W& w) {
 //     for y in G2:
 //         z = w + w  # `+` runs W.__add__
 //         print("binary_dunder:", y, z.n)
-void binary_dunder(const W& w) {
+void binary_dunder(W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -848,7 +848,7 @@ void binary_dunder(const W& w) {
 //     for y in G2:
 //         z = -w  # unary `-` runs W.__neg__
 //         print("unary_dunder:", y, z.n)
-void unary_dunder(const W& w) {
+void unary_dunder(W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -863,7 +863,7 @@ void unary_dunder(const W& w) {
 //     for y in G2:
 //         print("print_record: w", w)  # W.__str__ writes the element y reads
 //         print("print_record:", y)
-void print_record(const W& w) {
+void print_record(W& w) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -882,7 +882,7 @@ void print_record(const W& w) {
 //             case _:
 //                 pass
 //         print("match_guard:", y)
-void match_guard(const W& w, const W& other) {
+void match_guard(W& w, W& other) {
     auto& __obj_0 = (*G2);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1162,7 +1162,7 @@ void dict_comp(std::vector<::tpy::BigInt>& a) {
 //     for y in a:
 //         z = cast(int, y)  # inverse: a cast runs nothing
 //         print("keep_cast:", y, z)
-void keep_cast(const std::vector<::tpy::BigInt>& a) {
+void keep_cast(std::vector<::tpy::BigInt>& a) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1177,7 +1177,7 @@ void keep_cast(const std::vector<::tpy::BigInt>& a) {
 //     for y in G3:
 //         v = h.first  # a property getter writes the source
 //         print("via_getter:", y, v)
-void via_getter(const Peek& h) {
+void via_getter(Peek& h) {
     auto& __obj_0 = (*G3);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1209,7 +1209,7 @@ void via_getter(const Peek& h) {
 //     for t in s:  # tpyc: type(StrView)
 //         text = f"{t}"  # inverse: an f-string of a str view
 //         print("keep_inert_ops:", text)
-void keep_inert_ops(const std::vector<::tpy::BigInt>& a, const ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d, const std::vector<std::string>& s) {
+void keep_inert_ops(std::vector<::tpy::BigInt>& a, ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d, std::vector<std::string>& s) {
     ::tpy::BigInt n = ::tpy::BigInt(0);
     std::string text;
     auto& __obj_0 = a;
@@ -1318,7 +1318,7 @@ void post_loop_unpack() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_3 = *__beg_0;
+        auto&& __for_tup_3 = *__beg_0;
         n = std::get<0>(__for_tup_3);
         s = std::get<1>(__for_tup_3);
     }
@@ -1331,7 +1331,7 @@ void post_loop_unpack() {
 //         print(h)  # an Any holding a record: printing it runs its __repr__
 //         print("any_record:", y)
 //         break
-void any_record(const std::vector<std::string>& a, ::tpy::Any h) {
+void any_record(std::vector<std::string>& a, ::tpy::Any h) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1350,7 +1350,7 @@ void any_record(const std::vector<std::string>& a, ::tpy::Any h) {
 //         parts = [p for p in line.split(",") if p]
 //         n += len(parts)
 //     print("keep_comp_in_body:", n)
-void keep_comp_in_body(const std::vector<std::string>& lines) {
+void keep_comp_in_body(std::vector<std::string>& lines) {
     int32_t n = 0;
     auto& __obj_0 = lines;
     auto __beg_0 = __obj_0.begin();
@@ -1471,7 +1471,7 @@ __genexpr_comp_reads_copy_1_frame<F_s> __genexpr_comp_reads_copy_1(int32_t __r0,
 //         e = {s for _ in range(2)}
 //         g = list(s for _ in range(2))
 //         print("comp_reads_copy:", z, d, e, g)
-void comp_reads_copy(std::vector<std::string>& a, const std::vector<::tpy::BigInt>& n) {
+void comp_reads_copy(std::vector<std::string>& a, std::vector<::tpy::BigInt>& n) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1529,7 +1529,7 @@ void comp_str_local(std::vector<std::string>& a) {
 //     last = ""
 //     out = [(last := s) for s in ys]  # the walrus target settles to str
 //     print("comp_walrus_str:", last, len(out))
-void comp_walrus_str(const std::vector<std::string>& ys) {
+void comp_walrus_str(std::vector<std::string>& ys) {
     std::string last = "";
     std::vector<std::string> out = ({
         std::vector<std::string> __result;
@@ -1575,7 +1575,7 @@ void head_move(std::vector<std::tuple<std::string, std::string>>& xs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_4 = *__beg_0;
+        auto&& __for_tup_4 = *__beg_0;
         std::string a = std::get<0>(__for_tup_4);
         std::string b = std::get<1>(__for_tup_4);
         ::tpy::__setitem__(xs, 0, std::tuple<std::string, std::string>{LONG_B, b});
@@ -1590,7 +1590,7 @@ void head_move(std::vector<std::tuple<std::string, std::string>>& xs) {
 //     for s in G5:  # tpyc: type(str)
 //         n = len(r[0])  # runs Rows.__getitem__
 //         print("getitem_ref_writes:", s, n)
-void getitem_ref_writes(const Rows& r) {
+void getitem_ref_writes(Rows& r) {
     auto& __obj_0 = (*G5);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1744,9 +1744,9 @@ void main() {
     ::tpyapp::main::two(x, x);
     ::tpyapp::main::alias_target(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}));
     ::tpyapp::main::nested_grid();
-    ::tpyapp::main::keep_owned_target({LONG_A, "b"});
-    ::tpyapp::main::keep_read_only({1, 2}, {LONG_A, "b"});
-    ::tpyapp::main::keep_unrelated({1, 2}, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::BigInt>({{"k", ::tpy::BigInt(0)}})), ::tpy::as_mut_lvalue(std::vector<std::string>{"o"}));
+    ::tpyapp::main::keep_owned_target(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}));
+    ::tpyapp::main::keep_read_only(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}), ::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}));
+    ::tpyapp::main::keep_unrelated(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::BigInt>({{"k", ::tpy::BigInt(0)}})), ::tpy::as_mut_lvalue(std::vector<std::string>{"o"}));
     ::tpyapp::main::keep_enumerate(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     (void)(InCtor(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2})));
     ::tpyapp::main::in_closure(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
@@ -1770,14 +1770,14 @@ void main() {
     });
     std::cout << "comp_in_frame:" << " " << ::tpy::ListPrinter(framed) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::dunder_in({K(::tpy::BigInt(1)), K(::tpy::BigInt(2))}, K(::tpy::BigInt(3)));
+    ::tpyapp::main::dunder_in(::tpy::as_mut_lvalue(std::vector<K>{K(::tpy::BigInt(1)), K(::tpy::BigInt(2))}), ::tpy::as_mut_lvalue(K(::tpy::BigInt(3))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::dunder_eq(K(::tpy::BigInt(1)));
+    ::tpyapp::main::dunder_eq(::tpy::as_mut_lvalue(K(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::dunder_fstr(K(::tpy::BigInt(1)));
+    ::tpyapp::main::dunder_fstr(::tpy::as_mut_lvalue(K(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::dunder_sorted({K(::tpy::BigInt(2)), K(::tpy::BigInt(1))});
-    ::tpyapp::main::eq_array_comp(KA(), (*GB));
+    ::tpyapp::main::dunder_sorted(::tpy::as_mut_lvalue(std::vector<K>{K(::tpy::BigInt(2)), K(::tpy::BigInt(1))}));
+    ::tpyapp::main::eq_array_comp(::tpy::as_mut_lvalue(KA()), (*GB));
     ::tpyapp::main::via_setter(::tpy::as_mut_lvalue(Bag()));
     ::tpyapp::main::del_item(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     ::tpyapp::main::aug_item(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
@@ -1786,26 +1786,26 @@ void main() {
     std::vector<std::vector<::tpy::BigInt>> rows = {{1}, {2}};
     ::tpyapp::main::generic_touch<std::vector<::tpy::BigInt>>(rows, add_nine);
     std::cout << "generic_touch:" << " " << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
-    std::cout << "keep_isinstance:" << " " << ::tpyapp::main::keep_isinstance({::tpy::BigInt(1), static_cast<std::string>("q")}) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::keep_pure({1, 2});
+    std::cout << "keep_isinstance:" << " " << ::tpyapp::main::keep_isinstance(::tpy::as_mut_lvalue(std::vector<::tpy::Union<::tpy::BigInt, std::string>>{::tpy::BigInt(1), static_cast<std::string>("q")})) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::keep_pure(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     std::cout << "keep_generic_prod:" << " " << ::tpyapp::main::keep_generic_prod(::tpy::as_mut_lvalue(std::array<int32_t, 2>{2, 3}), ::tpy::BigInt(1)) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::hash_display(W(::tpy::BigInt(1)));
+    ::tpyapp::main::hash_display(::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::ordered_map<W, ::tpy::BigInt> keyed = ::tpy::ordered_map<W, ::tpy::BigInt>({{W(::tpy::BigInt(1)), ::tpy::BigInt(5)}});
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::dict_key(keyed, W(::tpy::BigInt(1)));
+    ::tpyapp::main::dict_key(keyed, ::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::list_count({W(::tpy::BigInt(1)), W(::tpy::BigInt(2))}, W(::tpy::BigInt(1)));
+    ::tpyapp::main::list_count(::tpy::as_mut_lvalue(std::vector<W>{W(::tpy::BigInt(1)), W(::tpy::BigInt(2))}), ::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::truth_test(W(::tpy::BigInt(1)));
+    ::tpyapp::main::truth_test(::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::binary_dunder(W(::tpy::BigInt(1)));
+    ::tpyapp::main::binary_dunder(::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::unary_dunder(W(::tpy::BigInt(1)));
+    ::tpyapp::main::unary_dunder(::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::print_record(W(::tpy::BigInt(1)));
+    ::tpyapp::main::print_record(::tpy::as_mut_lvalue(W(::tpy::BigInt(1))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
-    ::tpyapp::main::match_guard(W(::tpy::BigInt(1)), W(::tpy::BigInt(2)));
+    ::tpyapp::main::match_guard(::tpy::as_mut_lvalue(W(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(W(::tpy::BigInt(2))));
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
     ::tpyapp::main::user_iterable();
     ::tpy::__setitem__((*G2), 0, ::tpy::BigInt(1));
@@ -1835,22 +1835,22 @@ void main() {
     }
     ::tpyapp::main::comp_condition(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     ::tpyapp::main::dict_comp(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
-    ::tpyapp::main::keep_cast({1, 2});
-    ::tpyapp::main::via_getter(Peek());
-    ::tpyapp::main::keep_inert_ops({1, 2}, ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>({{::tpy::BigInt(1), ::tpy::BigInt(5)}}), {LONG_A, "b"});
+    ::tpyapp::main::keep_cast(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
+    ::tpyapp::main::via_getter(::tpy::as_mut_lvalue(Peek()));
+    ::tpyapp::main::keep_inert_ops(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}), ::tpy::as_mut_lvalue(::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>({{::tpy::BigInt(1), ::tpy::BigInt(5)}})), ::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}));
     ::tpyapp::main::post_loop_str();
     ::tpyapp::main::post_loop_bytes();
     ::tpyapp::main::post_loop_rebind();
     ::tpyapp::main::post_loop_unpack();
     ::tpyapp::main::any_record((*G4), ::tpy::make_any(Shown()));
-    ::tpyapp::main::keep_comp_in_body({"a,b", "c"});
+    ::tpyapp::main::keep_comp_in_body(::tpy::as_mut_lvalue(std::vector<std::string>{"a,b", "c"}));
     ::tpyapp::main::comp_in_body_writes(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}));
-    ::tpyapp::main::comp_reads_copy(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}), {1, 2});
+    ::tpyapp::main::comp_reads_copy(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     ::tpyapp::main::comp_str_local(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, "b"}));
-    ::tpyapp::main::comp_walrus_str({LONG_A, LONG_B});
+    ::tpyapp::main::comp_walrus_str(::tpy::as_mut_lvalue(std::vector<std::string>{LONG_A, LONG_B}));
     ::tpyapp::main::comp_own_arg(::tpy::as_mut_lvalue(Sink()));
     ::tpyapp::main::head_move(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, std::string>>{std::tuple<std::string, std::string>{LONG_A, "x"}, std::tuple<std::string, std::string>{"y", "z"}}));
-    ::tpyapp::main::getitem_ref_writes(Rows());
+    ::tpyapp::main::getitem_ref_writes(::tpy::as_mut_lvalue(Rows()));
 }
 
 // # A value-type loop variable copies its element when the loop may write the

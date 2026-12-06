@@ -46,7 +46,7 @@ struct Add {
         Cursor() = default;
 
         // def make(self, v: int32) -> Own[Expr]:
-        Expr make(int32_t v) const;
+        Expr make(int32_t v);
         static constexpr std::string_view __tpy_class_name__ = "__main__.Add.Cursor";
     };
 
@@ -60,10 +60,10 @@ struct Add {
     Expr& first();
 
     // def make(self, v: int32) -> Own[Expr]:
-    Expr make(int32_t v) const;
+    Expr make(int32_t v);
 
     // def take(self, e: Expr) -> int32:
-    int32_t take(const Expr& e) const;
+    int32_t take(Expr& e);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Add";
 };
 
@@ -83,7 +83,7 @@ struct Summer {
     Summer() = default;
 
     // def total(self, s: Stream) -> int32:
-    int32_t total(const Stream& s) const;
+    int32_t total(Stream& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -101,7 +101,7 @@ struct Stream {
     Stream();
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stream";
 };
 
@@ -132,7 +132,7 @@ inline std::ostream& operator<<(std::ostream& os, const Checked<T>& obj) {
 // # deduced return: the constraint `Checked[Stream]` below needs it defined
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.items)
-inline auto Stream::__iter__() const {
+inline auto Stream::__iter__() {
     return ::tpy::__iter__(this->items);
 }
 struct Expr {
@@ -188,7 +188,7 @@ inline Lit::Lit(int32_t v) : v(v) {}
 // # nested class: its method bodies take the same placement
 // def make(self, v: int32) -> Own[Expr]:
 //     return Lit(v)  # tpyc: ok
-inline Expr Add::Cursor::make(int32_t v) const {
+inline Expr Add::Cursor::make(int32_t v) {
     return Lit(v);
 }
 
@@ -207,7 +207,7 @@ inline Expr& Add::first() {
 // # method returning the wrapper by value
 // def make(self, v: int32) -> Own[Expr]:
 //     return Lit(v)  # tpyc: ok
-inline Expr Add::make(int32_t v) const {
+inline Expr Add::make(int32_t v) {
     return Lit(v);
 }
 
@@ -216,12 +216,12 @@ inline Expr Add::make(int32_t v) const {
 //     if isinstance(e, Lit):  # tpyc: ok
 //         return e.v
 //     return -1
-inline int32_t Add::take(const Expr& e) const {
+inline int32_t Add::take(Expr& e) {
     if (std::holds_alternative<Lit>(e.value)) {
-        const auto& __e = std::get<Lit>(e.value);
+        auto& __e = std::get<Lit>(e.value);
         return __e.v;
     }
-    const auto& __e = std::get<Add>(e.value);
+    auto& __e = std::get<Add>(e.value);
     return -1;
 }
 
@@ -232,7 +232,7 @@ inline int32_t Add::take(const Expr& e) const {
 //     for x in s:  # tpyc: ok
 //         n += x
 //     return n
-inline int32_t Summer::total(const Stream& s) const {
+inline int32_t Summer::total(Stream& s) {
     int32_t n = 0;
     auto& __src_0 = s;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

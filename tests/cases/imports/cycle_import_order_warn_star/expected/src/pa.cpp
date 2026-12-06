@@ -8,7 +8,7 @@ namespace tpyapp::pa {
 // def main() -> None:
 //     print("star:", pb.use(), pb.use2(F(7)))
 void main() {
-    std::cout << "star:" << " " << ::tpyapp::pb::use() << " " << ::tpyapp::pb::use2(F(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << "star:" << " " << ::tpyapp::pb::use() << " " << ::tpyapp::pb::use2(::tpy::as_mut_lvalue(F(::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
 }
 
 

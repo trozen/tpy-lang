@@ -36,42 +36,42 @@ struct __coro_async_function;
 // def merged(b: MergeBag, o: MergeBag) -> int32:
 int32_t merged(::nb::Bag& b, ::nb::Bag& o);
 // def via_ptr(p: Ptr[Root], h: Holder) -> int32:
-int32_t via_ptr(::nb::Root* p, const Holder& h);
+int32_t via_ptr(::nb::Root* p, Holder& h);
 // def via_proven(p: Ptr[Root]) -> int32:
 int32_t via_proven(::nb::Root* p);
 // def by_kind(b: KindBag, k: Kind) -> int32:
 int32_t by_kind(::nb::Bag& b, ::nb::Kind k);
 // def kind_keys(mb: readonly[MemberKindBag], tb: TemplateKindBag,
 //               fb: FunctionKindBag, k: Kind) -> int32:
-int32_t kind_keys(const ::nb::Bag& mb, const ::nb::Bag& tb, const ::nb::Bag& fb, ::nb::Kind k);
+int32_t kind_keys(const ::nb::Bag& mb, ::nb::Bag& tb, ::nb::Bag& fb, ::nb::Kind k);
 // def gen_kind(tb: TemplateKindBag, k: Kind) -> Iterator[int32]:
-__gen_gen_kind gen_kind(const ::nb::Bag& tb, ::nb::Kind k);
+__gen_gen_kind gen_kind(::nb::Bag& tb, ::nb::Kind k);
 // def free_member(b: MemberBag, k: int32) -> int32:
-int32_t free_member(const ::nb::Bag& b, int32_t k);
+int32_t free_member(::nb::Bag& b, int32_t k);
 // def free_template(b: TemplateBag, k: int32) -> int32:
-int32_t free_template(const ::nb::Bag& b, int32_t k);
+int32_t free_template(::nb::Bag& b, int32_t k);
 // def free_function(b: FunctionBag, k: int32) -> int32:
-int32_t free_function(const ::nb::Bag& b, int32_t k);
+int32_t free_function(::nb::Bag& b, int32_t k);
 // def free_elements(r: Ring[Cell], k: int32) -> int32:
-int32_t free_elements(const ::nb::Ring<Cell>& r, int32_t k);
+int32_t free_elements(::nb::Ring<Cell>& r, int32_t k);
 // def gen_member(b: MemberBag) -> Iterator[int32]:
-__gen_gen_member gen_member(const ::nb::Bag& b);
+__gen_gen_member gen_member(::nb::Bag& b);
 // def gen_template(b: TemplateBag) -> Iterator[int32]:
-__gen_gen_template gen_template(const ::nb::Bag& b);
+__gen_gen_template gen_template(::nb::Bag& b);
 // def gen_function(b: FunctionBag) -> Iterator[int32]:
-__gen_gen_function gen_function(const ::nb::Bag& b);
+__gen_gen_function gen_function(::nb::Bag& b);
 // async def async_member(b: MemberBag, k: int32) -> int32:
-__coro_async_member async_member(const ::nb::Bag& b, int32_t k);
+__coro_async_member async_member(::nb::Bag& b, int32_t k);
 // async def async_template(b: TemplateBag, k: int32) -> int32:
-__coro_async_template async_template(const ::nb::Bag& b, int32_t k);
+__coro_async_template async_template(::nb::Bag& b, int32_t k);
 // async def async_function(b: FunctionBag, k: int32) -> int32:
-__coro_async_function async_function(const ::nb::Bag& b, int32_t k);
+__coro_async_function async_function(::nb::Bag& b, int32_t k);
 // def comp_member(b: MemberBag) -> Own[list[int32]]:
-std::vector<int32_t> comp_member(const ::nb::Bag& b);
+std::vector<int32_t> comp_member(::nb::Bag& b);
 // def comp_template(b: TemplateBag) -> Own[list[int32]]:
-std::vector<int32_t> comp_template(const ::nb::Bag& b);
+std::vector<int32_t> comp_template(::nb::Bag& b);
 // def comp_function(b: FunctionBag) -> Own[list[int32]]:
-std::vector<int32_t> comp_function(const ::nb::Bag& b);
+std::vector<int32_t> comp_function(::nb::Bag& b);
 // def ret_member(b: MemberBag, k: int32) -> Item:
 ::nb::Item& ret_member(::nb::Bag& b, int32_t k);
 // def ret_template(b: TemplateBag, k: int32) -> Item:
@@ -91,10 +91,10 @@ struct Holder {
     explicit Holder(::nb::Root* root);
 
     // def top_n(self) -> int32:
-    int32_t top_n() const;
+    int32_t top_n();
 
     // def picked(self) -> int32:
-    int32_t picked() const;
+    int32_t picked();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -128,13 +128,13 @@ struct Reader {
     Reader();
 
     // def member(self, b: MemberBag, k: int32) -> int32:
-    int32_t member(const ::nb::Bag& b, int32_t k) const;
+    int32_t member(::nb::Bag& b, int32_t k);
 
     // def template(self, b: TemplateBag, k: int32) -> int32:
-    int32_t template_(const ::nb::Bag& b, int32_t k) const;
+    int32_t template_(::nb::Bag& b, int32_t k);
 
     // def function(self, b: FunctionBag, k: int32) -> int32:
-    int32_t function(const ::nb::Bag& b, int32_t k) const;
+    int32_t function(::nb::Bag& b, int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -147,7 +147,7 @@ inline std::ostream& operator<<(std::ostream& os, const Reader& obj) {
 struct __coro_async_member {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::nb::Bag& b;
+    ::nb::Bag& b;
     int32_t k;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -157,7 +157,7 @@ struct __coro_async_member {
         S_DONE = 2,
     };
 
-    __coro_async_member(const ::nb::Bag& b, int32_t k_)
+    __coro_async_member(::nb::Bag& b, int32_t k_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b),
@@ -175,7 +175,7 @@ struct __coro_async_member {
 struct __coro_async_template {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::nb::Bag& b;
+    ::nb::Bag& b;
     int32_t k;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -185,7 +185,7 @@ struct __coro_async_template {
         S_DONE = 2,
     };
 
-    __coro_async_template(const ::nb::Bag& b, int32_t k_)
+    __coro_async_template(::nb::Bag& b, int32_t k_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b),
@@ -203,7 +203,7 @@ struct __coro_async_template {
 struct __coro_async_function {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::nb::Bag& b;
+    ::nb::Bag& b;
     int32_t k;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -213,7 +213,7 @@ struct __coro_async_function {
         S_DONE = 2,
     };
 
-    __coro_async_function(const ::nb::Bag& b, int32_t k_)
+    __coro_async_function(::nb::Bag& b, int32_t k_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b),
@@ -230,7 +230,7 @@ struct __coro_async_function {
 // def gen_kind(tb: TemplateKindBag, k: Kind) -> Iterator[int32]:
 struct __gen_gen_kind : public ::tpy::next_iter_mixin<__gen_gen_kind, int32_t> {
     ::tpy::frame_state __state;
-    const ::nb::Bag& tb;
+    ::nb::Bag& tb;
     ::nb::Kind k;
 
     enum : int32_t {
@@ -239,7 +239,7 @@ struct __gen_gen_kind : public ::tpy::next_iter_mixin<__gen_gen_kind, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_gen_kind(const ::nb::Bag& tb, ::nb::Kind k_)
+    __gen_gen_kind(::nb::Bag& tb, ::nb::Kind k_)
         : __state(S_INITIAL),
           tb(tb),
           k(std::move(k_)) {}
@@ -255,7 +255,7 @@ struct __gen_gen_kind : public ::tpy::next_iter_mixin<__gen_gen_kind, int32_t> {
 // def gen_member(b: MemberBag) -> Iterator[int32]:
 struct __gen_gen_member : public ::tpy::next_iter_mixin<__gen_gen_member, int32_t> {
     ::tpy::frame_state __state;
-    const ::nb::Bag& b;
+    ::nb::Bag& b;
     int32_t k;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -267,7 +267,7 @@ struct __gen_gen_member : public ::tpy::next_iter_mixin<__gen_gen_member, int32_
         S_DONE = 3,
     };
 
-    __gen_gen_member(const ::nb::Bag& b)
+    __gen_gen_member(::nb::Bag& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -282,7 +282,7 @@ struct __gen_gen_member : public ::tpy::next_iter_mixin<__gen_gen_member, int32_
 // def gen_template(b: TemplateBag) -> Iterator[int32]:
 struct __gen_gen_template : public ::tpy::next_iter_mixin<__gen_gen_template, int32_t> {
     ::tpy::frame_state __state;
-    const ::nb::Bag& b;
+    ::nb::Bag& b;
     int32_t k;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -294,7 +294,7 @@ struct __gen_gen_template : public ::tpy::next_iter_mixin<__gen_gen_template, in
         S_DONE = 3,
     };
 
-    __gen_gen_template(const ::nb::Bag& b)
+    __gen_gen_template(::nb::Bag& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -309,7 +309,7 @@ struct __gen_gen_template : public ::tpy::next_iter_mixin<__gen_gen_template, in
 // def gen_function(b: FunctionBag) -> Iterator[int32]:
 struct __gen_gen_function : public ::tpy::next_iter_mixin<__gen_gen_function, int32_t> {
     ::tpy::frame_state __state;
-    const ::nb::Bag& b;
+    ::nb::Bag& b;
     int32_t k;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -321,7 +321,7 @@ struct __gen_gen_function : public ::tpy::next_iter_mixin<__gen_gen_function, in
         S_DONE = 3,
     };
 
-    __gen_gen_function(const ::nb::Bag& b)
+    __gen_gen_function(::nb::Bag& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -341,13 +341,13 @@ inline Holder::Holder(::nb::Root* root) : root(root) {}
 // # --- through a Ptr: method, a Ptr FIELD receiver
 // def top_n(self) -> int32:
 //     return self.root.Top.n  # tpyc: ok
-inline int32_t Holder::top_n() const {
+inline int32_t Holder::top_n() {
     return ::tpy::none_attr(this->root, "Top").top().n;
 }
 
 // def picked(self) -> int32:
 //     return self.root.pick(2)  # tpyc: ok
-inline int32_t Holder::picked() const {
+inline int32_t Holder::picked() {
     return ::tpy::none_attr(this->root, "pick").pick(2);
 }
 
@@ -361,19 +361,19 @@ inline Reader::Reader() : base(100) {}
 
 // def member(self, b: MemberBag, k: int32) -> int32:
 //     return self.base + b[k].n  # tpyc: ok
-inline int32_t Reader::member(const ::nb::Bag& b, int32_t k) const {
+inline int32_t Reader::member(::nb::Bag& b, int32_t k) {
     return (::tpy::add_check<int32_t>(this->base, b.at(k).n));
 }
 
 // def template(self, b: TemplateBag, k: int32) -> int32:
 //     return self.base + b[k].n  # tpyc: ok
-inline int32_t Reader::template_(const ::nb::Bag& b, int32_t k) const {
+inline int32_t Reader::template_(::nb::Bag& b, int32_t k) {
     return (::tpy::add_check<int32_t>(this->base, b.at(k).n));
 }
 
 // def function(self, b: FunctionBag, k: int32) -> int32:
 //     return self.base + b[k].n  # tpyc: ok
-inline int32_t Reader::function(const ::nb::Bag& b, int32_t k) const {
+inline int32_t Reader::function(::nb::Bag& b, int32_t k) {
     return (::tpy::add_check<int32_t>(this->base, ::nb::bag_get(b, k).n));
 }
 void __tpy_init();

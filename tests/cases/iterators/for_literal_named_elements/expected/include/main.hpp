@@ -12,7 +12,7 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def over_params(p1: Box, p2: Box) -> None:
-void over_params(const Box& p1, const Box& p2);
+void over_params(Box& p1, Box& p2);
 // def main() -> None:
 void main();
 

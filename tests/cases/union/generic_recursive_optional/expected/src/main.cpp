@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if t is None:
 //         return -1
 //     return leaf_count(t)
-::tpy::BigInt maybe_count(const ::tpyapp::treelib::Tree<::tpy::BigInt>* t) {
+::tpy::BigInt maybe_count(::tpyapp::treelib::Tree<::tpy::BigInt>* t) {
     if ((t == nullptr)) {
         return ::tpy::BigInt(-1);
     }

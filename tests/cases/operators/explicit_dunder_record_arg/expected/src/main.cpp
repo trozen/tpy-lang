@@ -6,13 +6,13 @@ namespace tpyapp::main {
 
 // def total(a: Acc, b: Acc) -> int32:
 //     return a.__add__(b)  # the record arg interpolates into the + template
-int32_t total(const Acc& a, const Acc& b) {
+int32_t total(Acc& a, Acc& b) {
     return (a) + (b);
 }
 
 // def same(a: Acc, b: Acc) -> bool:
 //     return a.__eq__(b)
-bool same(const Acc& a, const Acc& b) {
+bool same(Acc& a, Acc& b) {
     return (a) == (b);
 }
 
@@ -25,7 +25,7 @@ void main() {
     Acc x = Acc(1);
     Acc y = Acc(2);
     std::cout << ::tpyapp::main::total(x, y) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpyapp::main::same(x, y)) << " " << ::tpy::print_bool(::tpyapp::main::same(x, Acc(1))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::same(x, y)) << " " << ::tpy::print_bool(::tpyapp::main::same(x, ::tpy::as_mut_lvalue(Acc(1)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

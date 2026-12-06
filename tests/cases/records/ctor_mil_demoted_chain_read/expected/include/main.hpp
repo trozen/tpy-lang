@@ -42,7 +42,7 @@ struct Grid {
 
     // def __init__(self, xs: list[int32]) -> None:
     Grid() = default;
-    explicit Grid(const std::vector<int32_t>& xs);
+    explicit Grid(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grid";
 };
 
@@ -62,7 +62,7 @@ inline Cell::Cell(int32_t v) : v(v) {}
 //     # The subject: both read `self.n`, written by the body init above.
 //     self.cells = [self.n, int32(1)]  # tpyc: ok
 //     self.boxes = [Cell(self.n)]  # tpyc: ok
-inline Grid::Grid(const std::vector<int32_t>& xs) {
+inline Grid::Grid(std::vector<int32_t>& xs) {
     int32_t m = (::tpy::add_check<int32_t>(::tpy::__len__(xs), 1));
     this->n = m;
     this->cells = {this->n, 1};

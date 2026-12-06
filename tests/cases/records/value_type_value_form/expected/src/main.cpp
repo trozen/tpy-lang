@@ -282,7 +282,7 @@ __gen_days days(::tpystd::datetime::date d, int32_t n) {
 
 
 // def columns(xs: list[Coord]) -> Iterator[int32]:
-__gen_columns columns(const std::vector<Coord>& xs) {
+__gen_columns columns(std::vector<Coord>& xs) {
     return __gen_columns(xs);
 }
 
@@ -424,7 +424,7 @@ __coro_flip_later flip_later(int32_t n) {
         std::cout << "generator loop var" << " " << ::tpy::ListPrinter(({
             std::vector<int32_t> __result;
             {
-                std::vector<Coord> __tmp_1 = {Coord(1, 2), Coord(3, 4)};
+                std::vector<Coord> __tmp_1 = std::vector<Coord>{Coord(1, 2), Coord(3, 4)};
                 auto __obj_4 = ::tpyapp::main::columns(__tmp_1);
                 auto __beg_4 = __obj_4.begin();
                 auto __end_4 = __obj_4.end();
@@ -639,7 +639,7 @@ void dict_items() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         std::string k = std::get<0>(__for_tup_0);
         Coord v = std::get<1>(__for_tup_0);
         total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::use(v));

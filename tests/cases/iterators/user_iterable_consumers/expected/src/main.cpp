@@ -31,7 +31,7 @@ std::vector<int32_t> param_comp(RBag& rb) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& r = ::tpy::unwrap_ref(*__r_1);
+            auto&& r = ::tpy::unwrap_ref(*__r_1);
             __result.push_back((::tpy::mul_check<int32_t>(r.v, 10)));
         }
         std::move(__result);
@@ -106,7 +106,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_body::__next__() {
 
 
 // def gen_body(b: Bag) -> Iterator[int32]:
-__gen_gen_body gen_body(const Bag& b) {
+__gen_gen_body gen_body(Bag& b) {
     return __gen_gen_body(b);
 }
 
@@ -149,7 +149,7 @@ __gen_gen_body gen_body(const Bag& b) {
 
 
 // async def async_body(b: Bag) -> int32:
-__coro_async_body async_body(const Bag& b) {
+__coro_async_body async_body(Bag& b) {
     return __coro_async_body(b);
 }
 
@@ -409,7 +409,7 @@ void main() {
         for (;;) {
             auto __r_25 = __itr_24.__next__();
             if (!__r_25.has_value()) break;
-            const auto& r = ::tpy::unwrap_ref(*__r_25);
+            auto&& r = ::tpy::unwrap_ref(*__r_25);
             __result.push_back(r.v);
         }
         std::move(__result);

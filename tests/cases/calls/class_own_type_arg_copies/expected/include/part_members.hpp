@@ -44,7 +44,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // @property
     // def val(self) -> T:
@@ -71,11 +71,11 @@ struct Cell {
     // def first(self) -> auto_readonly[T]:
     ::tpy::val_or_cref_t<T> first() const;
 
-    __gen_Cell_each<T> each() const;
+    __gen_Cell_each<T> each();
 
     // @staticmethod
     // def make(v: T) -> Own[Cell[T]]:
-    static Cell<::tpy::class_arg_t<T>> make(::tpy::param_val_or_ref_t<T> v);
+    static Cell<T> make(::tpy::param_val_or_ref_t<T> v);
 
     ::tpy::val_or_cref_t<T> operator[](int32_t i) const;
 
@@ -109,7 +109,7 @@ inline std::ostream& operator<<(std::ostream& os, const Agg<T>& obj) {
 template<typename T>
 struct Nest {
     // a: Agg[T]
-    Agg<::tpy::class_arg_t<T>> a;
+    Agg<T> a;
 
     Nest() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_members.Nest";
@@ -129,7 +129,7 @@ struct Keep {
 
     // def __init__(self, x: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_cref_t<T> x);
+    explicit Keep(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Keep";
 };
 
@@ -143,7 +143,7 @@ inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
 template <typename T>
 struct __gen_Cell_each : public ::tpy::next_iter_mixin<__gen_Cell_each<T>, ::tpy::yield_slot_t<const T>> {
     ::tpy::frame_state __state;
-    const Cell<T>& __self;
+    Cell<T>& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -151,7 +151,7 @@ struct __gen_Cell_each : public ::tpy::next_iter_mixin<__gen_Cell_each<T>, ::tpy
         S_DONE = 2,
     };
 
-    __gen_Cell_each(const Cell<T>& __self)
+    __gen_Cell_each(Cell<T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -184,7 +184,7 @@ std::expected<::tpy::yield_slot_t<const T>, ::tpy::StopIteration> __gen_Cell_eac
 
 
 template <typename T>
-inline __gen_Cell_each<T> Cell<T>::each() const {
+inline __gen_Cell_each<T> Cell<T>::each() {
     return __gen_Cell_each<T>(*this);
 }
 
@@ -192,7 +192,7 @@ inline __gen_Cell_each<T> Cell<T>::each() const {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @property
 // def val(self) -> T:
@@ -251,8 +251,8 @@ inline ::tpy::val_or_cref_t<T> Cell<T>::first() const {
 // def make(v: T) -> Own[Cell[T]]:
 //     return Cell[T](v)
 template<typename T>
-inline Cell<::tpy::class_arg_t<T>> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
-    return Cell<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v));
+inline Cell<T> Cell<T>::make(::tpy::param_val_or_ref_t<T> v) {
+    return Cell<T>(::tpy::param_pass_last<T>(v));
 }
 
 template<typename T>
@@ -268,13 +268,13 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::operator[](int32_t i) {
 // def __init__(self, x: T) -> None:
 //     self.f = lambda: x  # tpyc: warning(/lambda at line 51 may keep its own copy of 'x'/)
 template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_cref_t<T> x) : f([x]() -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); }) {}
+inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> x) : f([x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); }) {}
 
 // def mkf[T](x: T) -> Callable[[], T]:
 //     return lambda: x  # tpyc: warning(/lambda at line 55 may keep its own copy of 'x'/)
 template<typename T>
 std::function<::tpy::val_or_ref_t<T>()> mkf(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); };
+    return [x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); };
 }
 
 void __tpy_init();

@@ -14,7 +14,7 @@ std::vector<int32_t>* items{};
 //         print(m[5])  # tpyc: ok
 //     except IndexError:
 //         print("out_of_range: IndexError")
-void out_of_range(const MyList& m) {
+void out_of_range(MyList& m) {
     {
         try {
             std::cout << ::tpy::__getitem__(m, 5) << "\n" << ::tpy::check_signals;

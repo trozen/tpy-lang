@@ -42,7 +42,7 @@ void folded() {
 //     print("hetero", r)
 //     n = not (x if f else y)
 //     print("hetero not", n)
-void hetero(bool f, const C& x, const E& y) {
+void hetero(bool f, C& x, E& y) {
     bool r = ((f) ? (x.__bool__()) : (::tpy::len_truth(y.__len__())));
     std::cout << "hetero" << " " << ::tpy::print_bool(r) << "\n" << ::tpy::check_signals;
     bool n = (!(((f) ? (x.__bool__()) : (::tpy::len_truth(y.__len__())))));
@@ -65,8 +65,8 @@ void consuming_in_call() {
 //     consuming_in_call()
 void main() {
     ::tpyapp::part_selects::folded();
-    ::tpyapp::part_selects::hetero(true, C(false), E());
-    ::tpyapp::part_selects::hetero(false, C(true), E());
+    ::tpyapp::part_selects::hetero(true, ::tpy::as_mut_lvalue(C(false)), ::tpy::as_mut_lvalue(E()));
+    ::tpyapp::part_selects::hetero(false, ::tpy::as_mut_lvalue(C(true)), ::tpy::as_mut_lvalue(E()));
     ::tpyapp::part_selects::consuming_in_call();
 }
 

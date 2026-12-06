@@ -12,7 +12,7 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first_x(d: Optional[list[P]]) -> int32:
-int32_t first_x(const std::vector<P>* d);
+int32_t first_x(std::vector<P>* d);
 // def main() -> None:
 void main();
 

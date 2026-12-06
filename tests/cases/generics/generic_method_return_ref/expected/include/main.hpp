@@ -23,7 +23,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def process[T: Mutable](box: Box[T]) -> None:
 template<Mutable T>
-void process(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>& box);
+void process(::tpystd::tplib::box::Box<T>& box);
 // def test() -> None:
 void test();
 
@@ -60,7 +60,7 @@ inline void Point::mutate() {
 //     item = box.get()  # tpyc: type(T)  -- val_or_ref_t<T>: Point& for records
 //     item.mutate()     # mutation through the reference
 template<Mutable T>
-void process(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>& box) {
+void process(::tpystd::tplib::box::Box<T>& box) {
     ::tpy::val_or_ref_t<T> item = box.get();
     item.mutate();
 }

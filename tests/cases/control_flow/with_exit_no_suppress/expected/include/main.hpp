@@ -20,10 +20,10 @@ struct Bouncer {
     Bouncer() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bouncer";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bouncer& obj) {
 // def __enter__(self) -> int:
 //     print("enter")
 //     return 1
-inline ::tpy::BigInt Bouncer::__enter__() const {
+inline ::tpy::BigInt Bouncer::__enter__() {
     std::cout << "enter" << "\n" << ::tpy::check_signals;
     return ::tpy::BigInt(1);
 }
@@ -47,7 +47,7 @@ inline ::tpy::BigInt Bouncer::__enter__() const {
 //     else:
 //         print("exit clean")
 //     return False
-inline bool Bouncer::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Bouncer::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val != nullptr)) {
         std::cout << std::format("exit saw: {}", std::string(::tpy::__str__((*exc_val)))) << "\n" << ::tpy::check_signals;
     } else {

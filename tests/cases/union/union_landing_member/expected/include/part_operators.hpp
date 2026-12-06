@@ -138,9 +138,9 @@ struct Call {
     Call();
 
     // def __call__(self, x: int32 | int64) -> bool:
-    bool __call__(const ::tpy::Union<int32_t, int64_t>& x) const;
+    bool __call__(const ::tpy::Union<int32_t, int64_t>& x);
 
-    bool operator()(const ::tpy::Union<int32_t, int64_t>& x) const;
+    bool operator()(const ::tpy::Union<int32_t, int64_t>& x);
     static constexpr std::string_view __tpy_class_name__ = "part_operators.Call";
 };
 
@@ -161,7 +161,7 @@ struct Store {
     int32_t __getitem__(int32_t key) const;
 
     // def __setitem__(self, key: int32, value: int64 | str) -> None:
-    void __setitem__(int32_t key, const ::tpy::Union<int64_t, std::string>& value) const;
+    void __setitem__(int32_t key, const ::tpy::Union<int64_t, std::string>& value);
 
     int32_t operator[](int32_t key) const;
     static constexpr std::string_view __tpy_class_name__ = "part_operators.Store";
@@ -262,7 +262,7 @@ struct Keyed {
     int32_t __getitem__(int32_t key) const;
 
     // def __setitem__(self, key: int32 | int64, value: int32) -> None:
-    void __setitem__(const ::tpy::Union<int32_t, int64_t>& key, int32_t value) const;
+    void __setitem__(const ::tpy::Union<int32_t, int64_t>& key, int32_t value);
 
     int32_t operator[](int32_t key) const;
     static constexpr std::string_view __tpy_class_name__ = "part_operators.Keyed";
@@ -424,11 +424,11 @@ inline Call::Call() {
 
 // def __call__(self, x: int32 | int64) -> bool:
 //     return isinstance(x, int64)
-inline bool Call::__call__(const ::tpy::Union<int32_t, int64_t>& x) const {
+inline bool Call::__call__(const ::tpy::Union<int32_t, int64_t>& x) {
     return std::holds_alternative<int64_t>(x);
 }
 
-inline bool Call::operator()(const ::tpy::Union<int32_t, int64_t>& x) const {
+inline bool Call::operator()(const ::tpy::Union<int32_t, int64_t>& x) {
     return __call__(x);
 }
 
@@ -444,7 +444,7 @@ inline int32_t Store::__getitem__(int32_t key) const {
 
 // def __setitem__(self, key: int32, value: int64 | str) -> None:
 //     print("operators-setitem", isinstance(value, str))
-inline void Store::__setitem__(int32_t key, const ::tpy::Union<int64_t, std::string>& value) const {
+inline void Store::__setitem__(int32_t key, const ::tpy::Union<int64_t, std::string>& value) {
     std::cout << "operators-setitem" << " " << ::tpy::print_bool(std::holds_alternative<std::string>(value)) << "\n" << ::tpy::check_signals;
 }
 
@@ -513,7 +513,7 @@ inline int32_t Keyed::__getitem__(int32_t key) const {
 
 // def __setitem__(self, key: int32 | int64, value: int32) -> None:
 //     print("operators-store-key", isinstance(key, int64))
-inline void Keyed::__setitem__(const ::tpy::Union<int32_t, int64_t>& key, int32_t value) const {
+inline void Keyed::__setitem__(const ::tpy::Union<int32_t, int64_t>& key, int32_t value) {
     std::cout << "operators-store-key" << " " << ::tpy::print_bool(std::holds_alternative<int64_t>(key)) << "\n" << ::tpy::check_signals;
 }
 

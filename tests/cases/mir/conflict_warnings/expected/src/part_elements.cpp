@@ -32,7 +32,7 @@ int32_t loop_var_overwrite(std::vector<::tpyapp::fixtures::P>& ps, int32_t j, bo
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         if (flag) {
             ::tpy::__setitem__(ps, j, ::tpyapp::fixtures::P(9));
         }
@@ -193,7 +193,7 @@ int32_t callee_loop(std::vector<::tpyapp::fixtures::P>& ps, bool flag) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         if (flag) {
             ::tpyapp::part_elements::clob(ps);
         }

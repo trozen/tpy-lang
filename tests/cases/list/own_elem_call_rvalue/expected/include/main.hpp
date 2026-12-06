@@ -29,7 +29,7 @@ struct Maker {
     explicit Maker(double k);
 
     // def create_vector(self) -> Own[list[float]]:
-    std::vector<double> create_vector() const;
+    std::vector<double> create_vector();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -45,7 +45,7 @@ inline Maker::Maker(double k) : k(k) {}
 
 // def create_vector(self) -> Own[list[float]]:
 //     return [self.k, self.k * 2.0]
-inline std::vector<double> Maker::create_vector() const {
+inline std::vector<double> Maker::create_vector() {
     return std::vector<double>{this->k, ((this->k) * (2.0))};
 }
 void __tpy_init();

@@ -20,7 +20,7 @@ void maybe(Point* p, bool flag);
 // def count_up(n: int32) -> Iterator[int32]:  # tpyc: frame_send(yes) frame_sync(yes)
 __gen_count_up count_up(int32_t n);
 // def at(xs: list[int32], i: int32) -> int32:
-int32_t at(const std::vector<int32_t>& xs, int32_t i);
+int32_t at(std::vector<int32_t>& xs, int32_t i);
 // def narrow(v: int32) -> int8:
 int8_t narrow(int32_t v);
 // def main() -> None:

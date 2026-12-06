@@ -1,0 +1,16 @@
+function 1 1
+own 1
+keyword 4
+generator 1 2
+generator loop [1, 2]
+constructor 1
+async 1 1
+method 1 1
+method generator 1 2
+open U nocopy 4 1
+value 0 (0, '')
+reference 1 1
+optional False False
+readonly 0
+methods (0, 0) False False
+class methods (0, 0) False False

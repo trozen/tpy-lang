@@ -13,7 +13,7 @@ struct Graph;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def relay(g: Graph, n: Node | None) -> None:
-void relay(Graph& g, const Node* n);
+void relay(Graph& g, Node* n);
 // def main() -> None:
 void main();
 
@@ -55,7 +55,7 @@ struct Graph {
     Graph& operator=(Graph&&) = default;
 
     // def link(self, n: Node | None) -> None:
-    void link(const Node* n);
+    void link(Node* n);
 
     // def stash(self, n: Own[Node]) -> None:
     void stash(Node&& n);
@@ -82,7 +82,7 @@ inline Graph::Graph()
 // def link(self, n: Node | None) -> None:
 //     if n is not None:
 //         self.total += n.v
-inline void Graph::link(const Node* n) {
+inline void Graph::link(Node* n) {
     if ((n != nullptr)) {
         this->total = ::tpy::add_check<int32_t>(this->total, n->v);
     }

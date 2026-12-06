@@ -38,7 +38,7 @@ struct Picker {
     Picker();
 
     // def pick(self, rows: list[Row]) -> Row:
-    Row& pick(std::vector<Row>& rows) const;
+    Row& pick(std::vector<Row>& rows);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -59,7 +59,7 @@ inline Picker::Picker() {
 
 // def pick(self, rows: list[Row]) -> Row:
 //     return rows[0]
-inline Row& Picker::pick(std::vector<Row>& rows) const {
+inline Row& Picker::pick(std::vector<Row>& rows) {
     return ::tpy::__getitem__(rows, 0);
 }
 void __tpy_init();

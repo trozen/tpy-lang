@@ -69,7 +69,7 @@ __gen_gen gen();
 // async def async_fn() -> int64:
 __coro_async_fn async_fn();
 // def comp(xs: list[int32]) -> Own[list[int64]]:
-std::vector<int64_t> comp(const std::vector<int32_t>& xs);
+std::vector<int64_t> comp(std::vector<int32_t>& xs);
 // def closure() -> int64:
 int64_t closure();
 // def cm_body() -> None:
@@ -86,7 +86,7 @@ void mixed_widths(int64_t a, int32_t b);
 // def slice_bound(xs: list[int32]) -> None:
 void slice_bound(std::vector<int32_t>& xs);
 // def accumulate(xs: list[int]) -> int:
-::tpy::BigInt accumulate(const std::vector<::tpy::BigInt>& xs);
+::tpy::BigInt accumulate(std::vector<::tpy::BigInt>& xs);
 // def derived() -> None:
 void derived();
 // def unsigned_store(b: uint8) -> None:
@@ -114,7 +114,7 @@ int32_t apply_one__Fn_int32_U__T(__F0&& f, ::tpy::param_val_or_ref_t<T> x);
 // def overload_trial() -> None:
 void overload_trial();
 // def uses(xs: list[int32], a: int32) -> int:
-::tpy::BigInt uses(const std::vector<int32_t>& xs, int32_t a);
+::tpy::BigInt uses(std::vector<int32_t>& xs, int32_t a);
 // def declared_aug() -> None:
 void declared_aug();
 // def float_literal(a16: int16, a32: int32, f32: float32) -> None:
@@ -138,11 +138,11 @@ void risky(bool fail);
 // def arm_try(fail: bool) -> None:
 void arm_try(bool fail);
 // def first_accum(data: list[int8]) -> None:
-void first_accum(const std::vector<int8_t>& data);
+void first_accum(std::vector<int8_t>& data);
 // def first_annotation() -> None:
 void first_annotation();
 // def first_unchanged(data: list[uint8]) -> None:
-void first_unchanged(const std::vector<uint8_t>& data);
+void first_unchanged(std::vector<uint8_t>& data);
 // def first_float_explicit(wide: float) -> None:
 void first_float_explicit(double wide);
 // def first_gen() -> Iterator[int32]:
@@ -150,7 +150,7 @@ __gen_first_gen first_gen();
 // async def first_async() -> int32:
 __coro_first_async first_async();
 // def first_comp(xs: list[int8]) -> None:
-void first_comp(const std::vector<int8_t>& xs);
+void first_comp(std::vector<int8_t>& xs);
 // def first_closure() -> None:
 void first_closure();
 // def first_with() -> None:
@@ -190,7 +190,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -208,10 +208,10 @@ struct Box {
     Box();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
 
     // def first_method(self) -> None:
-    void first_method() const;
+    void first_method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -226,7 +226,7 @@ struct ArmBox {
     ArmBox() = default;
 
     // def arm_method(self, c: bool, v: int64) -> None:
-    void arm_method(bool c, int64_t v) const;
+    void arm_method(bool c, int64_t v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ArmBox";
 };
 
@@ -395,7 +395,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # method: the same read-before-store shape
@@ -404,7 +404,7 @@ inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* e
 //     for _ in range(2):
 //         print("method", i + i)
 //         i = w64(3_000_000_000)
-inline void Box::run() const {
+inline void Box::run() {
     int64_t i = 1;
     for (int32_t _ = 0; _ < 2; ++_) {
         std::cout << "method" << " " << (::tpy::add_check<int64_t>(i, i)) << "\n" << ::tpy::check_signals;
@@ -418,7 +418,7 @@ inline void Box::run() const {
 //     y = x * 3
 //     x = int8(3)
 //     print("first_method", y, x)
-inline void Box::first_method() const {
+inline void Box::first_method() {
     int32_t x = 100;
     int32_t y = (::tpy::mul_check<int32_t>(x, 3));
     x = static_cast<int32_t>(3);
@@ -431,7 +431,7 @@ inline void Box::first_method() const {
 //     else:
 //         x = v  # tpyc: type(int64)
 //     print("arm_method", x * 1_000_000_000)
-inline void ArmBox::arm_method(bool c, int64_t v) const {
+inline void ArmBox::arm_method(bool c, int64_t v) {
     int64_t x;
     if (c) {
         x = 3;

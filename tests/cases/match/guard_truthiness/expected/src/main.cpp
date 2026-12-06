@@ -132,7 +132,7 @@ int32_t str_guard(int32_t k, std::string_view t) {
 //             return 10
 //         case _:
 //             return 20
-int32_t list_guard(int32_t k, const std::vector<int32_t>& xs) {
+int32_t list_guard(int32_t k, std::vector<int32_t>& xs) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -156,7 +156,7 @@ int32_t list_guard(int32_t k, const std::vector<int32_t>& xs) {
 //             return 10
 //         case _:
 //             return 20
-int32_t record_guard(int32_t k, const Bag& g) {
+int32_t record_guard(int32_t k, Bag& g) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -252,7 +252,7 @@ int32_t int_enum_guard(int32_t k, Level lv) {
 //             return 10
 //         case _:
 //             return 20
-int32_t plain_record_guard(int32_t k, const Plain& p) {
+int32_t plain_record_guard(int32_t k, Plain& p) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -300,7 +300,7 @@ int32_t any_guard(int32_t k, ::tpy::Any v) {
 //             return 10
 //         case _:
 //             return 20
-int32_t and_guard(int32_t k, std::string_view t, const std::vector<int32_t>& xs) {
+int32_t and_guard(int32_t k, std::string_view t, std::vector<int32_t>& xs) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -337,14 +337,14 @@ int32_t and_guard(int32_t k, std::string_view t, const std::vector<int32_t>& xs)
 void main() {
     std::cout << "opt" << " " << ::tpyapp::main::opt_guard(1, 0) << " " << ::tpyapp::main::opt_guard(1, 5) << " " << ::tpyapp::main::opt_guard(1, std::nullopt) << "\n" << ::tpy::check_signals;
     std::cout << "str" << " " << ::tpyapp::main::str_guard(1, "") << " " << ::tpyapp::main::str_guard(1, "a") << "\n" << ::tpy::check_signals;
-    std::cout << "list" << " " << ::tpyapp::main::list_guard(1, std::vector<int32_t>{}) << " " << ::tpyapp::main::list_guard(1, {1}) << "\n" << ::tpy::check_signals;
-    std::cout << "record" << " " << ::tpyapp::main::record_guard(1, Bag(0)) << " " << ::tpyapp::main::record_guard(1, Bag(2)) << "\n" << ::tpy::check_signals;
+    std::cout << "list" << " " << ::tpyapp::main::list_guard(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{})) << " " << ::tpyapp::main::list_guard(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << "\n" << ::tpy::check_signals;
+    std::cout << "record" << " " << ::tpyapp::main::record_guard(1, ::tpy::as_mut_lvalue(Bag(0))) << " " << ::tpyapp::main::record_guard(1, ::tpy::as_mut_lvalue(Bag(2))) << "\n" << ::tpy::check_signals;
     std::cout << "enum" << " " << ::tpyapp::main::enum_guard(1, Color::RED) << " " << ::tpyapp::main::enum_guard(1, Color::BLUE) << "\n" << ::tpy::check_signals;
     std::cout << "intenum" << " " << ::tpyapp::main::int_enum_guard(1, Level::ZERO) << " " << ::tpyapp::main::int_enum_guard(1, Level::HIGH) << "\n" << ::tpy::check_signals;
-    std::cout << "plain" << " " << ::tpyapp::main::plain_record_guard(1, Plain(0)) << "\n" << ::tpy::check_signals;
+    std::cout << "plain" << " " << ::tpyapp::main::plain_record_guard(1, ::tpy::as_mut_lvalue(Plain(0))) << "\n" << ::tpy::check_signals;
     std::cout << "any" << " " << ::tpyapp::main::any_guard(1, ::tpy::make_any(::tpy::BigInt(0))) << " " << ::tpyapp::main::any_guard(1, ::tpy::make_any(::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
     std::cout << "not" << " " << ::tpyapp::main::not_guard(1, "") << " " << ::tpyapp::main::not_guard(1, "a") << "\n" << ::tpy::check_signals;
-    std::cout << "and" << " " << ::tpyapp::main::and_guard(1, "", {1}) << " " << ::tpyapp::main::and_guard(1, "a", std::vector<int32_t>{}) << " " << ::tpyapp::main::and_guard(1, "a", {1}) << "\n" << ::tpy::check_signals;
+    std::cout << "and" << " " << ::tpyapp::main::and_guard(1, "", ::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << " " << ::tpyapp::main::and_guard(1, "a", ::tpy::as_mut_lvalue(std::vector<int32_t>{})) << " " << ::tpyapp::main::and_guard(1, "a", ::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << "\n" << ::tpy::check_signals;
     std::cout << "miss" << " " << ::tpyapp::main::opt_guard(9, 5) << " " << ::tpyapp::main::str_guard(9, "a") << "\n" << ::tpy::check_signals;
 }
 

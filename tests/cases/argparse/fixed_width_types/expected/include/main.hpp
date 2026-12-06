@@ -23,7 +23,7 @@ int32_t main();
 // args = parser.parse_args(["--width", "42", "--depth", "9999999999"])
 void __tpy_builder_argparse_help_1();
 // args = parser.parse_args(["--width", "42", "--depth", "9999999999"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv);
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv);
 
 // args = parser.parse_args(["--width", "42", "--depth", "9999999999"])
 struct __tpy_builder_argparse_args_1 {

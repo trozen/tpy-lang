@@ -66,7 +66,7 @@ __coro_async_fn async_fn(int64_t a, int32_t b) {
 // # comprehension: int64 * int32 per element
 // def comp(a: int64, bs: list[int32]) -> Own[list[int64]]:
 //     return [a * b for b in bs]  # tpyc: ok
-std::vector<int64_t> comp(int64_t a, const std::vector<int32_t>& bs) {
+std::vector<int64_t> comp(int64_t a, std::vector<int32_t>& bs) {
     return ({
         std::vector<int64_t> __result;
         auto& __obj_0 = bs;
@@ -229,7 +229,7 @@ void main() {
     std::cout << "module" << " " << gm << "\n" << ::tpy::check_signals;
     std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int64_t>>(::tpyapp::main::gen(3, b, 30))) << "\n" << ::tpy::check_signals;
     std::cout << "async" << " " << ::tpystd::asyncio::run<int64_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int64_t>>(::tpyapp::main::async_fn(a, b))) << "\n" << ::tpy::check_signals;
-    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp(static_cast<int64_t>(3000000000), {3, -3, 2})) << "\n" << ::tpy::check_signals;
+    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp(static_cast<int64_t>(3000000000), ::tpy::as_mut_lvalue(std::vector<int32_t>{3, -3, 2}))) << "\n" << ::tpy::check_signals;
     std::cout << "closure" << " " << ::tpyapp::main::closure(a, b) << "\n" << ::tpy::check_signals;
     std::cout << "cm_body" << " " << ::tpyapp::main::cm_body(a, b) << "\n" << ::tpy::check_signals;
     int64_t t = ::tpyapp::main::try_finally(a, b);

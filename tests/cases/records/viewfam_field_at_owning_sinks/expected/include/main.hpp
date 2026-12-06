@@ -24,11 +24,11 @@ void sec_literals();
 // def sec_setitem() -> None:
 void sec_setitem();
 // def sec_gen(o: Outer) -> Iterator[int32]:
-__gen_sec_gen sec_gen(const Outer& o);
+__gen_sec_gen sec_gen(Outer& o);
 // def sec_comp(rows: list[Inner]) -> None:
 void sec_comp(std::vector<Inner>& rows);
 // def sec_blocks(o: Outer) -> None:
-void sec_blocks(const Outer& o);
+void sec_blocks(Outer& o);
 // def main() -> None:
 void main();
 
@@ -83,7 +83,7 @@ struct Gate {
     Gate& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -102,7 +102,7 @@ struct Runner {
     explicit Runner(Outer&& o);
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -118,7 +118,7 @@ struct Snap {
 
     // def __init__(self, o: Outer) -> None:
     Snap() = default;
-    explicit Snap(const Outer& o);
+    explicit Snap(Outer& o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Snap";
 };
 
@@ -130,7 +130,7 @@ inline std::ostream& operator<<(std::ostream& os, const Snap& obj) {
 // def sec_gen(o: Outer) -> Iterator[int32]:
 struct __gen_sec_gen : public ::tpy::next_iter_mixin<__gen_sec_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Outer& o;
+    Outer& o;
     ::tpy::frame_slot<std::vector<::tpy::Bytes>> acc;
     ::tpy::frame_slot<std::vector<std::string>> lit;
     ::tpy::frame_slot<::tpy::ordered_map<std::string, int32_t>> d;
@@ -141,7 +141,7 @@ struct __gen_sec_gen : public ::tpy::next_iter_mixin<__gen_sec_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_sec_gen(const Outer& o)
+    __gen_sec_gen(Outer& o)
         : __state(S_INITIAL),
           o(o) {}
 
@@ -182,7 +182,7 @@ inline Gate& Gate::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.hits += 1
-inline void Gate::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void Gate::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->hits = ::tpy::add_check<int32_t>(this->hits, 1);
 }
 
@@ -197,7 +197,7 @@ inline Runner::Runner(Outer&& o) : o(std::move(o)) {}
 //     d: dict[str, bytes] = {}
 //     d[self.o.inner.name] = self.o.inner.tag  # tpyc: ok
 //     print("method", acc[0], lit[0], d["s2"])
-inline void Runner::run() const {
+inline void Runner::run() {
     std::vector<::tpy::Bytes> acc = std::vector<::tpy::Bytes>{};
     ::tpy::Bytes __tmp_1 = this->o.inner.tag;
     acc.push_back(std::move(__tmp_1));
@@ -213,7 +213,7 @@ inline void Runner::run() const {
 //     lit: list[str] = [o.inner.name]  # tpyc: ok
 //     self.n = len(acc)
 //     print("ctor", acc[0], lit[0])
-inline Snap::Snap(const Outer& o) {
+inline Snap::Snap(Outer& o) {
     std::vector<::tpy::Bytes> acc = std::vector<::tpy::Bytes>{};
     ::tpy::Bytes __tmp_1 = o.inner.tag;
     acc.push_back(std::move(__tmp_1));

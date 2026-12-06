@@ -23,11 +23,11 @@ struct __gen_Holder_yield_rec;
 struct __gen_Holder_yield_data;
 
 // def gen_snapshot(s: Snap) -> Iterator[int32]:
-__gen_gen_snapshot gen_snapshot(const Snap& s);
+__gen_gen_snapshot gen_snapshot(Snap& s);
 // async def tick() -> None:
 __coro_tick tick();
 // async def drain(s: Snap) -> int32:
-__coro_drain drain(const Snap& s);
+__coro_drain drain(Snap& s);
 // def main() -> None:
 void main();
 
@@ -43,7 +43,7 @@ struct Snap {
     // def snapshot(self) -> Own[list[int32]]:
     std::vector<int32_t> snapshot() const;
 
-    __gen_Snap_yield_own yield_own() const;
+    __gen_Snap_yield_own yield_own();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Snap";
 };
 
@@ -131,7 +131,7 @@ struct __coro_tick {
 struct __coro_drain {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Snap& s;
+    Snap& s;
     int32_t n;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((s.snapshot()))>;
@@ -147,7 +147,7 @@ struct __coro_drain {
         S_DONE = 3,
     };
 
-    __coro_drain(const Snap& s)
+    __coro_drain(Snap& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -163,7 +163,7 @@ struct __coro_drain {
 // def gen_snapshot(s: Snap) -> Iterator[int32]:
 struct __gen_gen_snapshot : public ::tpy::next_iter_mixin<__gen_gen_snapshot, int32_t> {
     ::tpy::frame_state __state;
-    const Snap& s;
+    Snap& s;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((s.snapshot()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -177,7 +177,7 @@ struct __gen_gen_snapshot : public ::tpy::next_iter_mixin<__gen_gen_snapshot, in
         S_DONE = 3,
     };
 
-    __gen_gen_snapshot(const Snap& s)
+    __gen_gen_snapshot(Snap& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -192,7 +192,7 @@ struct __gen_gen_snapshot : public ::tpy::next_iter_mixin<__gen_gen_snapshot, in
 // def yield_own(self) -> Iterator[Own[list[int32]]]:
 struct __gen_Snap_yield_own : public ::tpy::next_iter_mixin<__gen_Snap_yield_own, std::vector<int32_t>> {
     ::tpy::frame_state __state;
-    const Snap& __self;
+    Snap& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -200,7 +200,7 @@ struct __gen_Snap_yield_own : public ::tpy::next_iter_mixin<__gen_Snap_yield_own
         S_DONE = 2,
     };
 
-    __gen_Snap_yield_own(const Snap& __self)
+    __gen_Snap_yield_own(Snap& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -212,7 +212,7 @@ struct __gen_Snap_yield_own : public ::tpy::next_iter_mixin<__gen_Snap_yield_own
     }
 };
 
-inline __gen_Snap_yield_own Snap::yield_own() const {
+inline __gen_Snap_yield_own Snap::yield_own() {
     return __gen_Snap_yield_own(*this);
 }
 

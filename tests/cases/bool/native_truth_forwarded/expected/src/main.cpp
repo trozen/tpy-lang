@@ -23,7 +23,7 @@ namespace tpyapp::main {
 //             print("match guard: empty")  # tpyc: ok
 //         case _:
 //             print("match guard: other")  # tpyc: ok
-void positions(const ::Bag& b, const ::Flag& g) {
+void positions(::Bag& b, ::Flag& g) {
     std::cout << "bool:" << " " << ::tpy::print_bool(::tpy::len_truth(b.size())) << " " << ::tpy::print_bool(static_cast<bool>(g.is_on())) << "\n" << ::tpy::check_signals;
     if (::tpy::len_truth(b.size())) {
         std::cout << "if: b" << "\n" << ::tpy::check_signals;
@@ -63,7 +63,7 @@ void positions(const ::Bag& b, const ::Flag& g) {
 //     xs = [i for i in [1, 2, 3] if b]
 //     ys = [i for i in [1, 2, 3] if g or i > 2]
 //     print("comprehension filter:", len(xs), len(ys))  # tpyc: ok
-void operators(::Bag& b, const ::Flag& g) {
+void operators(::Bag& b, ::Flag& g) {
     ::Bag& x = (::tpy::len_truth(b.size()) ? b : b);
     std::optional<::Bag> __select_slot_1;
     ::Bag& y = (::tpy::len_truth(b.size()) ? b : __select_slot_1.emplace(::tpyapp::fixtures::full_bag()));
@@ -116,7 +116,7 @@ void main() {
     ::Bag empty = ::Bag();
     ::Flag off = ::Flag(false);
     ::tpyapp::main::positions(empty, off);
-    ::tpyapp::main::positions(::tpyapp::fixtures::full_bag(), ::Flag(true));
+    ::tpyapp::main::positions(::tpy::as_mut_lvalue(::tpyapp::fixtures::full_bag()), ::tpy::as_mut_lvalue(::Flag(true)));
     ::tpyapp::main::operators(empty, off);
     ::tpyapp::part_wrappers::main();
     ::tpyapp::part_bindings::main();

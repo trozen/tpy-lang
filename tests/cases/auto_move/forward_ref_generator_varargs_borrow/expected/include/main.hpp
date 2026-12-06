@@ -19,9 +19,9 @@ struct __gen_Collector_sizes;
 // def main():
 void main();
 // def gen(*xs: list[int32]) -> Iterator[int32]:
-__gen_gen gen(::tpy::varargs<const std::vector<int32_t>> xs);
+__gen_gen gen(::tpy::varargs<std::vector<int32_t>> xs);
 // def kwgen(*xs: list[int32], extra: list[int32]) -> Iterator[int32]:
-__gen_kwgen kwgen(::tpy::varargs<const std::vector<int32_t>> xs, const std::vector<int32_t>& extra);
+__gen_kwgen kwgen(::tpy::varargs<std::vector<int32_t>> xs, std::vector<int32_t>& extra);
 // def first(*xs: list[int32]) -> list[int32]:
 std::vector<int32_t>& first(::tpy::varargs<std::vector<int32_t>> xs);
 // def forward(*xs: list[int32]) -> list[int32]:
@@ -37,7 +37,7 @@ struct Caller {
     Caller() = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Caller";
 };
 
@@ -51,7 +51,7 @@ struct Collector {
 
     Collector() = default;
 
-    __gen_Collector_sizes sizes(::tpy::varargs<const std::vector<int32_t>> xs) const;
+    __gen_Collector_sizes sizes(::tpy::varargs<std::vector<int32_t>> xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Collector";
 };
 
@@ -63,7 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Collector& obj) {
 // def gen(*xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::vector<int32_t>> xs;
+    ::tpy::varargs<std::vector<int32_t>> xs;
     int32_t n;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
@@ -78,7 +78,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen(::tpy::varargs<const std::vector<int32_t>> xs_)
+    __gen_gen(::tpy::varargs<std::vector<int32_t>> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -93,8 +93,8 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def kwgen(*xs: list[int32], extra: list[int32]) -> Iterator[int32]:
 struct __gen_kwgen : public ::tpy::next_iter_mixin<__gen_kwgen, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::vector<int32_t>> xs;
-    const std::vector<int32_t>& extra;
+    ::tpy::varargs<std::vector<int32_t>> xs;
+    std::vector<int32_t>& extra;
     int32_t n;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
@@ -109,7 +109,7 @@ struct __gen_kwgen : public ::tpy::next_iter_mixin<__gen_kwgen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_kwgen(::tpy::varargs<const std::vector<int32_t>> xs_, const std::vector<int32_t>& extra)
+    __gen_kwgen(::tpy::varargs<std::vector<int32_t>> xs_, std::vector<int32_t>& extra)
         : __state(S_INITIAL),
           xs(std::move(xs_)),
           extra(extra) {}
@@ -125,8 +125,8 @@ struct __gen_kwgen : public ::tpy::next_iter_mixin<__gen_kwgen, int32_t> {
 // def sizes(self, *xs: list[int32]) -> Iterator[int32]:
 struct __gen_Collector_sizes : public ::tpy::next_iter_mixin<__gen_Collector_sizes, int32_t> {
     ::tpy::frame_state __state;
-    const Collector& __self;
-    ::tpy::varargs<const std::vector<int32_t>> xs;
+    Collector& __self;
+    ::tpy::varargs<std::vector<int32_t>> xs;
     int32_t n;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
@@ -141,7 +141,7 @@ struct __gen_Collector_sizes : public ::tpy::next_iter_mixin<__gen_Collector_siz
         S_DONE = 4,
     };
 
-    __gen_Collector_sizes(const Collector& __self, ::tpy::varargs<const std::vector<int32_t>> xs_)
+    __gen_Collector_sizes(Collector& __self, ::tpy::varargs<std::vector<int32_t>> xs_)
         : __state(S_INITIAL),
           __self(__self),
           xs(std::move(xs_)) {}
@@ -154,7 +154,7 @@ struct __gen_Collector_sizes : public ::tpy::next_iter_mixin<__gen_Collector_siz
     }
 };
 
-inline __gen_Collector_sizes Collector::sizes(::tpy::varargs<const std::vector<int32_t>> xs) const {
+inline __gen_Collector_sizes Collector::sizes(::tpy::varargs<std::vector<int32_t>> xs) {
     return __gen_Collector_sizes(*this, xs);
 }
 

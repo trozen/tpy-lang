@@ -37,10 +37,10 @@ void free_spec_s(char* p) {
 //     print("tern", repr(("ab" if c else "cd") or "ef"))  # tpyc: ok
 //     # an embedded NUL stays in the view arm
 //     print("tern", repr("a\0b" if c else "x"))  # tpyc: ok
-void ternaries(bool c, bool d, ::tpy::Union<const Box*, const Holder*> v) {
+void ternaries(bool c, bool d, ::tpy::Union<Box*, Holder*> v) {
     std::cout << "tern" << " " << std::string(::tpy::repr_of(((c) ? (std::string_view("a")) : (std::string_view("bc"))))) << "\n" << ::tpy::check_signals;
     std::cout << "tern" << " " << std::string(::tpy::repr_of(((c) ? (std::string_view("a")) : (((d) ? (std::string_view("bcd")) : (std::string_view("ef"))))))) << "\n" << ::tpy::check_signals;
-    std::cout << "tern" << " " << std::string(::tpy::repr_of(((std::holds_alternative<const Box*>(v)) ? (std::string_view("aa")) : (std::string_view("b"))))) << "\n" << ::tpy::check_signals;
+    std::cout << "tern" << " " << std::string(::tpy::repr_of(((std::holds_alternative<Box*>(v)) ? (std::string_view("aa")) : (std::string_view("b"))))) << "\n" << ::tpy::check_signals;
     auto&& __tmp_1 = ((c) ? (std::string_view("ab")) : (std::string_view("cd")));
     std::cout << "tern" << " " << std::string(::tpy::repr_of((::tpy::truthy(__tmp_1) ? __tmp_1 : std::string_view("ef")))) << "\n" << ::tpy::check_signals;
     std::cout << "tern" << " " << std::string(::tpy::repr_of(((c) ? (std::string_view(std::string_view{"a\000b", 3})) : (std::string_view("x"))))) << "\n" << ::tpy::check_signals;
@@ -153,16 +153,16 @@ void main() {
     ::tpyapp::main::sprint("stringable-print-null", auto(null));
     ::tpyapp::main::sprint("stringable-int", auto(pn));
     ::tpyapp::main::sprint("stringable-bool", auto(true));
-    ::tpyapp::main::sprint("stringable-list", std::array<int32_t, 2>{1, 2});
+    ::tpyapp::main::sprint("stringable-list", ::tpy::as_mut_lvalue(std::array<int32_t, 2>{1, 2}));
     ::tpyapp::main::sprint("stringable-bytes", ::tpy::bytes_literal("ab", 2));
-    ::tpyapp::main::sprint("stringable-bytearray", ::tpy::ByteArray(::tpy::bytes_literal("ab", 2)));
+    ::tpyapp::main::sprint("stringable-bytearray", ::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("ab", 2))));
     ::tpyapp::main::sprint("stringable-range", auto(::tpy::Range<int32_t>(3)));
     int8_t small = 65;
     ::tpyapp::main::sprint("stringable-int8", auto(small));
     ::tpyapp::main::sprint("stringable-str", std::string_view("hi"));
     ::tpyapp::main::sprint("stringable-float", auto(1.5));
     ::tpyapp::main::sprint("stringable-char", auto(c));
-    ::tpyapp::main::sprint("stringable-record", Named("n"));
+    ::tpyapp::main::sprint("stringable-record", ::tpy::as_mut_lvalue(Named("n")));
     ::tpyapp::main::gen_print<::tpy::Bytes>("gen-print-bytes", ::tpy::bytes_literal("ab", 2));
     ::tpyapp::main::gen_print<::tpy::ByteArray>("gen-print-bytearray", ::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("ab", 2))));
     ::tpyapp::main::gen_print<::tpy::Range<int32_t>>("gen-print-range", ::tpy::Range<int32_t>(3));
@@ -188,9 +188,9 @@ void main() {
     std::cout << "uptr-list" << " " << ::tpy::print_optional(lp) << " " << std::string(::tpy::repr_of(lp)) << "\n" << ::tpy::check_signals;
     char* cp = const_cast<::tpy::storage_t<char>*>(up);
     std::cout << "uptr-cast" << " " << ::tpy::print_optional(cp) << " " << std::string(::tpy::repr_of(cp)) << " " << cp[1] << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::ternaries(true, false, ::tpy::Union<const Box*, const Holder*>{&(::tpy::as_mut_lvalue(Box(1)))});
-    ::tpyapp::main::ternaries(false, true, ::tpy::Union<const Box*, const Holder*>{&(::tpy::as_mut_lvalue(Holder("h")))});
-    ::tpyapp::main::ternaries(false, false, ::tpy::Union<const Box*, const Holder*>{&(::tpy::as_mut_lvalue(Box(2)))});
+    ::tpyapp::main::ternaries(true, false, ::tpy::Union<Box*, Holder*>{&(::tpy::as_mut_lvalue(Box(1)))});
+    ::tpyapp::main::ternaries(false, true, ::tpy::Union<Box*, Holder*>{&(::tpy::as_mut_lvalue(Holder("h")))});
+    ::tpyapp::main::ternaries(false, false, ::tpy::Union<Box*, Holder*>{&(::tpy::as_mut_lvalue(Box(2)))});
 }
 
 // from tpy.unsafe import unsafe_const_cast, unsafe_load, unsafe_ptr

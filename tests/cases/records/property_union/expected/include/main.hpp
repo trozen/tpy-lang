@@ -14,7 +14,7 @@ struct Canvas;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(c: Canvas) -> None:
-void describe(const Canvas& c);
+void describe(Canvas& c);
 // def main() -> None:
 void main();
 
@@ -57,7 +57,7 @@ struct Canvas {
 
     // def __init__(self, s: Circle | Square) -> None:
     Canvas() = default;
-    explicit Canvas(::tpy::Union<const Circle*, const Square*> s);
+    explicit Canvas(::tpy::Union<Circle*, Square*> s);
 
     // @property
     // def shape(self) -> Circle | Square:
@@ -85,7 +85,7 @@ inline Square::Square(int32_t s) : side(s) {}
 
 // def __init__(self, s: Circle | Square) -> None:
 //     self._shape = s
-inline Canvas::Canvas(::tpy::Union<const Circle*, const Square*> s) : _shape(::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Square>, ::tpy::uc::deref_all>(s)) {}
+inline Canvas::Canvas(::tpy::Union<Circle*, Square*> s) : _shape(::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Square>, ::tpy::uc::deref_all>(s)) {}
 
 // @property
 // def shape(self) -> Circle | Square:

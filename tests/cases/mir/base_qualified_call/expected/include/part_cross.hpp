@@ -25,10 +25,10 @@ struct Square : ::tpyapp::shapes::Shape {
     using ::tpyapp::shapes::Shape::Shape;
 
     // def area(self) -> int:  # tpyc: mir(covered)
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
 
     // def both(self) -> int:  # tpyc: mir(covered)
-    ::tpy::BigInt both() const;
+    ::tpy::BigInt both();
     static constexpr std::string_view __tpy_class_name__ = "part_cross.Square";
 };
 
@@ -39,13 +39,13 @@ inline std::ostream& operator<<(std::ostream& os, const Square& obj) {
 
 // class Tagged[T](Cell[T]):  # tpyc: warning(/Method 'Tagged.get' hides 'Cell.get'/)  # expected static-dispatch warning
 template<typename T>
-struct Tagged : ::tpyapp::shapes::Cell<::tpy::class_arg_t<T>> {
+struct Tagged : ::tpyapp::shapes::Cell<T> {
     // self.alt = alt  # tpyc: warning(/may copy T into field/)
     ::tpy::storage_t<T> alt;
 
     // def __init__(self, v: T, alt: T) -> None:
     Tagged() = default;
-    explicit Tagged(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_cref_t<T> alt);
+    explicit Tagged(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_ref_t<T> alt);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -68,13 +68,13 @@ inline std::ostream& operator<<(std::ostream& os, const Tagged<T>& obj) {
 // # cross-module base
 // def area(self) -> int:  # tpyc: mir(covered)
 //     return super().area() + Shape.area(self)
-inline ::tpy::BigInt Square::area() const {
+inline ::tpy::BigInt Square::area() {
     return ((this->::tpyapp::shapes::Shape::area()) + (this->::tpyapp::shapes::Shape::area()));
 }
 
 // def both(self) -> int:  # tpyc: mir(covered)
 //     return super().scaled(2) + Shape.scaled(self, 3)
-inline ::tpy::BigInt Square::both() const {
+inline ::tpy::BigInt Square::both() {
     return ((this->::tpyapp::shapes::Shape::scaled(::tpy::BigInt(2))) + (this->::tpyapp::shapes::Shape::scaled(::tpy::BigInt(3))));
 }
 
@@ -83,8 +83,8 @@ inline ::tpy::BigInt Square::both() const {
 //     # storing a type parameter may copy, which TPy shows
 //     self.alt = alt  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Tagged<T>::Tagged(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_cref_t<T> alt)
-    : ::tpyapp::shapes::Cell<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v)),
+inline Tagged<T>::Tagged(::tpy::param_val_or_ref_t<T> v, ::tpy::param_val_or_ref_t<T> alt)
+    : ::tpyapp::shapes::Cell<T>(::tpy::param_pass_last<T>(v)),
       alt(::tpy::param_consume<T>(alt)) {}
 
 // # the override answers its own field, so a base call that reached it would print `alt`
@@ -100,14 +100,14 @@ inline ::tpy::val_or_ref_t<T> Tagged<T>::get() {
 //     return super().get()
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Tagged<T>::super_get() {
-    return this->::tpyapp::shapes::Cell<::tpy::class_arg_t<T>>::get();
+    return this->::tpyapp::shapes::Cell<T>::get();
 }
 
 // def base_get(self) -> T:  # tpyc: mir(uncovered /generic body/)
 //     return Cell.get(self)
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Tagged<T>::base_get() {
-    return this->::tpyapp::shapes::Cell<::tpy::class_arg_t<T>>::get();
+    return this->::tpyapp::shapes::Cell<T>::get();
 }
 
 void __tpy_init();

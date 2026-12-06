@@ -20,33 +20,33 @@ inline constexpr std::string_view __name__ = "part_writes";
 // def refill(h: H) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t refill(::tpyapp::fixtures::H& h);
 // def copy_field(a: H, b: H) -> None:  # tpyc: mir(covered) mir_summary(known)
-void copy_field(::tpyapp::fixtures::H& a, const ::tpyapp::fixtures::H& b);
+void copy_field(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
 // def copy_param(b: H, o: P | None) -> None:  # tpyc: mir(covered)
-void copy_param(::tpyapp::fixtures::H& b, const ::tpyapp::fixtures::P* o);
+void copy_param(::tpyapp::fixtures::H& b, ::tpyapp::fixtures::P* o);
 // def copy_both(a: H, b: H, o: P | None, flag: bool) -> None:  # tpyc: mir(conflict /alias_obligation/)
-void copy_both(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, const ::tpyapp::fixtures::P* o, bool flag);
+void copy_both(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, ::tpyapp::fixtures::P* o, bool flag);
 // def written_then_read(h: H) -> int32:  # tpyc: mir(uncovered /unproven optional field read/)
 int32_t written_then_read(::tpyapp::fixtures::H& h);
 // def copied_then_read(a: H, b: H) -> int32:  # tpyc: mir(uncovered /unsupported field type or form/)
-int32_t copied_then_read(::tpyapp::fixtures::H& a, const ::tpyapp::fixtures::H& b);
+int32_t copied_then_read(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
 // def find(x: int32) -> Own[P | None]:  # tpyc: mir(uncovered /unsupported return type/)
 std::optional<::tpyapp::fixtures::P> find(int32_t x);
 // def store_found(h: H) -> None:  # tpyc: mir(uncovered /record initializer type mismatch/)
 void store_found(::tpyapp::fixtures::H& h);
 // def payload_into_union(a: H, b: Into) -> None:  # tpyc: mir(covered) mir_summary(known)
-void payload_into_union(const ::tpyapp::fixtures::H& a, Into& b);
+void payload_into_union(::tpyapp::fixtures::H& a, Into& b);
 // def payload_into_plain(a: H, b: Into) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-void payload_into_plain(const ::tpyapp::fixtures::H& a, Into& b);
+void payload_into_plain(::tpyapp::fixtures::H& a, Into& b);
 // def payload_into_wrappers(a: H, b: Into) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-void payload_into_wrappers(const ::tpyapp::fixtures::H& a, Into& b);
+void payload_into_wrappers(::tpyapp::fixtures::H& a, Into& b);
 // def payload_into_local(a: H) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t payload_into_local(::tpyapp::fixtures::H& a);
 // def payload_into_element(a: H, xs: list[P]) -> None:  # tpyc: mir(covered) mir_summary(known)
-void payload_into_element(const ::tpyapp::fixtures::H& a, std::vector<::tpyapp::fixtures::P>& xs);
+void payload_into_element(::tpyapp::fixtures::H& a, std::vector<::tpyapp::fixtures::P>& xs);
 // def payload_into_union_copy(a: H, b: Into) -> None:  # tpyc: mir(uncovered /unsupported metadata: cpp_template/)
-void payload_into_union_copy(const ::tpyapp::fixtures::H& a, Into& b);
+void payload_into_union_copy(::tpyapp::fixtures::H& a, Into& b);
 // def payload_into_tuple(a: H, b: Into) -> None:  # tpyc: mir(uncovered /unsupported metadata: cpp_template/)
-void payload_into_tuple(const ::tpyapp::fixtures::H& a, Into& b);
+void payload_into_tuple(::tpyapp::fixtures::H& a, Into& b);
 // def payload_copies() -> None:
 void payload_copies();
 // def main() -> None:

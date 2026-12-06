@@ -50,11 +50,11 @@ inline constexpr std::string_view __name__ = "part_selection";
 // @dispatch
 // def select(x: Reader, n: int32) -> str:
 template<::tpyapp::part_selection::Reader T_x>
-std::string select__Reader__int32(const T_x& x, int32_t n);
+std::string select__Reader__int32(T_x&& x, int32_t n);
 // @dispatch
 // def select(x: Tagged, n: float) -> int32:
 template<::tpyapp::part_selection::Tagged T_x>
-int32_t select__Tagged__float(const T_x& x, double n);
+int32_t select__Tagged__float(T_x&& x, double n);
 // @dispatch
 // def call_pick(f: Fn[[int32], int32], v: int32) -> int32:
 template<typename __F0>
@@ -93,10 +93,10 @@ struct Plain {
     Plain() = default;
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
 
     // def __radd__(self, other: "Left") -> int32:
     int32_t __radd__(const Left& other) const;
@@ -122,7 +122,7 @@ struct Declared {
     int32_t read() const;
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "part_selection.Declared";
 };
 
@@ -203,12 +203,12 @@ struct Task {
     Task() = default;
 
     // def __call__(self, n: int32) -> int32:
-    int32_t __call__(int32_t n) const;
+    int32_t __call__(int32_t n);
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
 
-    int32_t operator()(int32_t n) const;
+    int32_t operator()(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "part_selection.Task";
 };
 
@@ -227,7 +227,7 @@ struct DeclaredTask {
     int32_t __call__(int32_t n) const;
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
 
     int32_t operator()(int32_t n) const;
     static constexpr std::string_view __tpy_class_name__ = "part_selection.DeclaredTask";
@@ -260,13 +260,13 @@ namespace tpyapp::part_selection {
 
 // def read(self) -> int32:
 //     return 1
-inline int32_t Plain::read() const {
+inline int32_t Plain::read() {
     return 1;
 }
 
 // def tag(self) -> int32:
 //     return 2
-inline int32_t Plain::tag() const {
+inline int32_t Plain::tag() {
     return 2;
 }
 
@@ -285,7 +285,7 @@ inline int32_t Declared::read() const {
 
 // def tag(self) -> int32:
 //     return 2
-inline int32_t Declared::tag() const {
+inline int32_t Declared::tag() {
     return 2;
 }
 
@@ -297,17 +297,17 @@ inline int32_t Left::__add__(const DynReader& other) const {
 
 // def __call__(self, n: int32) -> int32:
 //     return n
-inline int32_t Task::__call__(int32_t n) const {
+inline int32_t Task::__call__(int32_t n) {
     return n;
 }
 
 // def tag(self) -> int32:
 //     return 8
-inline int32_t Task::tag() const {
+inline int32_t Task::tag() {
     return 8;
 }
 
-inline int32_t Task::operator()(int32_t n) const {
+inline int32_t Task::operator()(int32_t n) {
     return __call__(n);
 }
 
@@ -320,7 +320,7 @@ inline int32_t DeclaredTask::__call__(int32_t n) const {
 
 // def tag(self) -> int32:
 //     return 8
-inline int32_t DeclaredTask::tag() const {
+inline int32_t DeclaredTask::tag() {
     return 8;
 }
 
@@ -394,14 +394,14 @@ inline bool Service<T>::__contains__(double n) const {
 // def select(x: Reader, n: int32) -> str:
 //     return "reader"
 template<::tpyapp::part_selection::Reader T_x>
-std::string select__Reader__int32(const T_x& x, int32_t n) {
+std::string select__Reader__int32(T_x&& x, int32_t n) {
     return "reader";
 }
 // @dispatch
 // def select(x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::part_selection::Tagged T_x>
-int32_t select__Tagged__float(const T_x& x, double n) {
+int32_t select__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 // @dispatch

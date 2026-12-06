@@ -51,7 +51,7 @@ Tool& pick(Tool& t) {
 //             y.n += 1
 //             t += y.n
 //     return t
-int32_t bump_opts(const Tool& tool, std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs) {
+int32_t bump_opts(Tool& tool, std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs) {
     int32_t t = 0;
     auto __obj_0 = tool.opts(xs);
     auto __beg_0 = __obj_0.begin();

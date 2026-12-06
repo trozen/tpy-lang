@@ -9,7 +9,7 @@ namespace tpyapp::main {
 // # mutates them, so the analyzed body is silent
 // def free(xs: list[int32], rows: list[list[int32]], d: dict[str, int64], ps: list[tuple[int32, str]]) -> None:  # tpyc: mir(covered)
 //     print("free:", xs, rows, d, ps)  # tpyc: ok
-void free(const std::vector<int32_t>& xs, const std::vector<std::vector<int32_t>>& rows, const ::tpy::ordered_map<std::string, int64_t>& d, const std::vector<std::tuple<int32_t, std::string>>& ps) {
+void free(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& rows, ::tpy::ordered_map<std::string, int64_t>& d, std::vector<std::tuple<int32_t, std::string>>& ps) {
     std::cout << "free:" << " " << ::tpy::ListPrinter(xs) << " " << ::tpy::ListPrinter(rows) << " " << ::tpy::DictPrinter(d) << " " << ::tpy::ListPrinter(ps) << "\n" << ::tpy::check_signals;
 }
 
@@ -91,7 +91,7 @@ void sink_order(std::vector<int32_t>& xs) {
 //     part_kinds.main()
 void main() {
     std::vector<int32_t> xs = {1, 2};
-    ::tpyapp::main::free(xs, {{1}, {2, 3}}, ::tpy::ordered_map<std::string, int64_t>({{"a", 1}}), {std::tuple<int32_t, std::string>{1, "a"}});
+    ::tpyapp::main::free(xs, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1}, {2, 3}}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int64_t>({{"a", 1}})), ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, std::string>>{std::tuple<int32_t, std::string>{1, "a"}}));
     ::tpyapp::main::comprehension(xs, false);
     ::tpyapp::main::after_loop(xs);
     ::tpyapp::main::label_order(xs);

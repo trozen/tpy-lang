@@ -85,7 +85,7 @@ struct Holder {
     Holder& operator=(Holder&&) = default;
 
     // def emit(self) -> None:
-    void emit() const;
+    void emit();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -137,7 +137,7 @@ inline Holder::Holder() : val(std::nullopt) {}
 //         print(self.val.speak())
 //     else:
 //         print("(empty)")
-inline void Holder::emit() const {
+inline void Holder::emit() {
     if ((this->val.has_value())) {
         std::cout << (*this->val).__deref__().speak() << "\n" << ::tpy::check_signals;
     } else {

@@ -73,7 +73,7 @@ H mk(int32_t n) {
 void main() {
     std::string x = std::string(__enum_Color{::tpyapp::part_global::get()}.nm());
     std::cout << "enum_prop:" << " " << x << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::array<int32_t, 3>{3, 1, 2}, [](int32_t r) -> const Inner& { return ::tpyapp::part_global::mk(r).gprop(); });
+    std::vector<int32_t> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<int32_t>>(std::array<int32_t, 3>{3, 1, 2}, [](int32_t r) -> Inner& { return ::tpyapp::part_global::mk(r).gprop(); });
     std::cout << "lambda_key:" << " " << ::tpy::ListPrinter(ys) << "\n" << ::tpy::check_signals;
     Inner& y = ::tpyapp::part_global::mk(1).through((*GI));
     y.v = 11;

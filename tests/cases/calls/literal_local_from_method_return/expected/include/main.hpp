@@ -20,7 +20,7 @@ struct Config {
     Config() = default;
 
     // def get_mode(self) -> Literal["r", "w"]:
-    std::string get_mode() const;
+    std::string get_mode();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };
 
@@ -32,7 +32,7 @@ inline std::ostream& operator<<(std::ostream& os, const Config& obj) {
 
 // def get_mode(self) -> Literal["r", "w"]:
 //     return "r"
-inline std::string Config::get_mode() const {
+inline std::string Config::get_mode() {
     return "r";
 }
 void __tpy_init();

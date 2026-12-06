@@ -28,7 +28,7 @@ __coro_caller caller();
 // async def later_item_lambda() -> int:
 __coro_later_item_lambda later_item_lambda();
 // async def comp_hides_body_hoist(rows: list[int]) -> None:
-__coro_comp_hides_body_hoist comp_hides_body_hoist(const std::vector<::tpy::BigInt>& rows);
+__coro_comp_hides_body_hoist comp_hides_body_hoist(std::vector<::tpy::BigInt>& rows);
 // def main() -> None:
 void main();
 
@@ -42,10 +42,10 @@ struct Tracer {
     explicit Tracer(std::string_view label);
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tracer";
 };
 
@@ -64,10 +64,10 @@ struct Count {
     explicit Count(const ::tpy::BigInt& v);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Count";
 };
 
@@ -83,13 +83,13 @@ struct Cb {
 
     // def __init__(self, f: Callable[[], int]) -> None:
     Cb() = default;
-    explicit Cb(std::function<::tpy::BigInt()> f);
+    explicit Cb(const std::function<::tpy::BigInt()>& f);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cb";
 };
 
@@ -111,7 +111,7 @@ struct Items {
     std::vector<::tpy::BigInt>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Items";
 };
 
@@ -240,7 +240,7 @@ struct __coro_later_item_lambda {
 struct __coro_comp_hides_body_hoist {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<::tpy::BigInt>& rows;
+    std::vector<::tpy::BigInt>& rows;
     ::tpy::frame_slot<::tpy::with_enter_t<Items>> xs;
     std::vector<::tpy::BigInt>* ys = nullptr;
     ::tpy::BigInt __await_lift_0;
@@ -253,7 +253,7 @@ struct __coro_comp_hides_body_hoist {
         S_DONE = 2,
     };
 
-    __coro_comp_hides_body_hoist(const std::vector<::tpy::BigInt>& rows)
+    __coro_comp_hides_body_hoist(std::vector<::tpy::BigInt>& rows)
         : __state(S_INITIAL),
           __cancel_pending(false),
           rows(rows) {}
@@ -273,13 +273,13 @@ inline Tracer::Tracer(std::string_view label) : label(label) {}
 
 // def __enter__(self) -> None:
 //     print(f"enter {self.label}")
-inline void Tracer::__enter__() const {
+inline void Tracer::__enter__() {
     std::cout << std::format("enter {}", this->label) << "\n" << ::tpy::check_signals;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print(f"exit {self.label}")
-inline void Tracer::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Tracer::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << std::format("exit {}", this->label) << "\n" << ::tpy::check_signals;
 }
 
@@ -289,28 +289,28 @@ inline Count::Count(const ::tpy::BigInt& v) : v(v) {}
 
 // def __enter__(self) -> int:
 //     return self.v
-inline ::tpy::BigInt Count::__enter__() const {
+inline ::tpy::BigInt Count::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Count::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Count::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, f: Callable[[], int]) -> None:
 //     self.f = f
-inline Cb::Cb(std::function<::tpy::BigInt()> f) : f(f) {}
+inline Cb::Cb(const std::function<::tpy::BigInt()>& f) : f(f) {}
 
 // def __enter__(self) -> int:
 //     return self.f() + 100
-inline ::tpy::BigInt Cb::__enter__() const {
+inline ::tpy::BigInt Cb::__enter__() {
     return (((*this).f()) + (::tpy::BigInt(100)));
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cb::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cb::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, v: int) -> None:
@@ -325,7 +325,7 @@ inline std::vector<::tpy::BigInt>& Items::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Items::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Items::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

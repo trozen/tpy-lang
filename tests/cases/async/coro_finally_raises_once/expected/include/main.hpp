@@ -64,10 +64,10 @@ struct Thrower {
     Thrower() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Thrower";
 };
 
@@ -341,13 +341,13 @@ inline Err::Err(const ::tpy::BigInt& code)
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Thrower::__enter__() const {
+inline ::tpy::BigInt Thrower::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     raise Err(bump())
-inline void Thrower::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Thrower::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     throw Err(::tpyapp::main::bump());
 }
 void __tpy_init();

@@ -17,7 +17,7 @@ int32_t ro(const ::tpyapp::fixtures::Holder& h);
 // def ro_leaf(h: readonly[Holder]) -> int32:
 int32_t ro_leaf(const ::tpyapp::fixtures::Holder& h);
 // def peek(h: Holder) -> None:
-void peek(const ::tpyapp::fixtures::Holder& h);
+void peek(::tpyapp::fixtures::Holder& h);
 // def main() -> None:
 void main();
 

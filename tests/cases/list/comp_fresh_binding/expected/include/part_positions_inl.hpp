@@ -56,7 +56,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_P_gen::__next__() {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& self = *__beg_0;
+                auto&& self = *__beg_0;
                 __result.push_back(self.x);
             }
             std::move(__result);

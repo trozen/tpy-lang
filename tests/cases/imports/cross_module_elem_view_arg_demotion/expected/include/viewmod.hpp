@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "viewmod";
 // def bump(xs: list[str]) -> None:
 void bump(std::vector<std::string>& xs);
 // def touch(xs: list[str]) -> int32:
-int32_t touch(const std::vector<std::string>& xs);
+int32_t touch(std::vector<std::string>& xs);
 // def peek(xs: readonly[list[str]]) -> int32:
 int32_t peek(const std::vector<std::string>& xs);
 // def peek_rec(o: readonly[Outer]) -> int32:

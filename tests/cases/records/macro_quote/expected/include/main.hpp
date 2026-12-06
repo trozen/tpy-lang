@@ -32,7 +32,7 @@ void test_shared_body();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -74,7 +74,7 @@ struct Point {
     void set_y(int32_t value);
 
     // # Test quote/add_method_from_source macro APIs.
-    std::string describe() const;
+    std::string describe();
 
     void reset();
 
@@ -84,13 +84,13 @@ struct Point {
     static int32_t field_count();
 
     // # Test quote/add_method_from_source macro APIs.
-    int32_t twice_count() const;
+    int32_t twice_count();
 
     // # Test quote/add_method_from_source macro APIs.
-    std::string show_int(int32_t v) const;
+    std::string show_int(int32_t v);
 
     // # Test quote/add_method_from_source macro APIs.
-    std::string show_str(std::string_view v) const;
+    std::string show_str(std::string_view v);
 
     friend bool operator==(const Point& lhs, const Point& other) {
         return lhs.__eq__(other);
@@ -123,7 +123,7 @@ struct Person {
     void set_age(int32_t value);
 
     // # Test quote/add_method_from_source macro APIs.
-    std::string describe() const;
+    std::string describe();
 
     void reset();
 
@@ -133,13 +133,13 @@ struct Person {
     static int32_t field_count();
 
     // # Test quote/add_method_from_source macro APIs.
-    int32_t twice_count() const;
+    int32_t twice_count();
 
     // # Test quote/add_method_from_source macro APIs.
-    std::string show_int(int32_t v) const;
+    std::string show_int(int32_t v);
 
     // # Test quote/add_method_from_source macro APIs.
-    std::string show_str(std::string_view v) const;
+    std::string show_str(std::string_view v);
 
     friend bool operator==(const Person& lhs, const Person& other) {
         return lhs.__eq__(other);
@@ -175,7 +175,7 @@ inline void Point::set_y(int32_t value) {
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
-inline std::string Point::describe() const {
+inline std::string Point::describe() {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("x=", std::string(::tpy::__str__(this->x)))), ", ")), "y=")), std::string(::tpy::__str__(this->y))));
 }
 
@@ -197,20 +197,20 @@ inline int32_t Point::field_count() {
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
 // from builder import builder
-inline int32_t Point::twice_count() const {
+inline int32_t Point::twice_count() {
     int32_t n = 2;
     return (::tpy::add_check<int32_t>(n, n));
 }
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
-inline std::string Point::show_int(int32_t v) const {
+inline std::string Point::show_int(int32_t v) {
     return std::string(::tpy::__str__(v));
 }
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
-inline std::string Point::show_str(std::string_view v) const {
+inline std::string Point::show_str(std::string_view v) {
     return std::string(::tpy::__str__(v));
 }
 
@@ -236,7 +236,7 @@ inline void Person::set_age(int32_t value) {
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
-inline std::string Person::describe() const {
+inline std::string Person::describe() {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("name=", std::string(::tpy::__str__(this->name)))), ", ")), "age=")), std::string(::tpy::__str__(this->age))));
 }
 
@@ -258,20 +258,20 @@ inline int32_t Person::field_count() {
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
 // from builder import builder
-inline int32_t Person::twice_count() const {
+inline int32_t Person::twice_count() {
     int32_t n = 2;
     return (::tpy::add_check<int32_t>(n, n));
 }
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
-inline std::string Person::show_int(int32_t v) const {
+inline std::string Person::show_int(int32_t v) {
     return std::string(::tpy::__str__(v));
 }
 
 // # Test quote/add_method_from_source macro APIs.
 // from tpy import int32
-inline std::string Person::show_str(std::string_view v) const {
+inline std::string Person::show_str(std::string_view v) {
     return std::string(::tpy::__str__(v));
 }
 void __tpy_init();

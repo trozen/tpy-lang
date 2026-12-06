@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     parser.parse_args(["--mode", "bogus"])
 //     return 0
 int32_t main() {
-    ::tpyapp::main::__tpy_builder_argparse_parse_1({"--mode", "bogus"});
+    ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--mode", "bogus"}));
     return 0;
 }
 
@@ -21,7 +21,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // parser.parse_args(["--mode", "bogus"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::optional<std::string> mode = std::nullopt;
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [--mode MODE]";
     int32_t __tpy_argparse_h = 0;

@@ -21,9 +21,9 @@ struct Recursive {
     Recursive() = default;
 
     // def __call__(self, x: int32) -> int32:
-    int32_t __call__(int32_t x) const;
+    int32_t __call__(int32_t x);
 
-    int32_t operator()(int32_t x) const;
+    int32_t operator()(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Recursive";
 };
 
@@ -38,9 +38,9 @@ struct Fibonacci {
     Fibonacci() = default;
 
     // def __call__(self, n: int32) -> int32:
-    int32_t __call__(int32_t n) const;
+    int32_t __call__(int32_t n);
 
-    int32_t operator()(int32_t n) const;
+    int32_t operator()(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fibonacci";
 };
 
@@ -54,14 +54,14 @@ inline std::ostream& operator<<(std::ostream& os, const Fibonacci& obj) {
 //     if x <= 0:
 //         return 0
 //     return self(x - 1) + 1
-inline int32_t Recursive::__call__(int32_t x) const {
+inline int32_t Recursive::__call__(int32_t x) {
     if ((x <= 0)) {
         return 0;
     }
     return (::tpy::add_check<int32_t>(this->__call__((::tpy::sub_check<int32_t>(x, 1))), 1));
 }
 
-inline int32_t Recursive::operator()(int32_t x) const {
+inline int32_t Recursive::operator()(int32_t x) {
     return __call__(x);
 }
 
@@ -69,14 +69,14 @@ inline int32_t Recursive::operator()(int32_t x) const {
 //     if n <= 1:
 //         return n
 //     return self(n - 1) + self(n - 2)
-inline int32_t Fibonacci::__call__(int32_t n) const {
+inline int32_t Fibonacci::__call__(int32_t n) {
     if ((n <= 1)) {
         return n;
     }
     return (::tpy::add_check<int32_t>(this->__call__((::tpy::sub_check<int32_t>(n, 1))), this->__call__((::tpy::sub_check<int32_t>(n, 2)))));
 }
 
-inline int32_t Fibonacci::operator()(int32_t n) const {
+inline int32_t Fibonacci::operator()(int32_t n) {
     return __call__(n);
 }
 void __tpy_init();

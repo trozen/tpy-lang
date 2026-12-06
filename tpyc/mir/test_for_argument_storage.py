@@ -142,7 +142,7 @@ def early(n: int32, take: bool) -> int32:
                 return v
     return 9
 
-def retained(seed: Cell, n: int32) -> int32:
+def retained(seed: readonly[Cell], n: int32) -> int32:
     result = 0
     for i in range(n):
         for v in items(Cell(i)):

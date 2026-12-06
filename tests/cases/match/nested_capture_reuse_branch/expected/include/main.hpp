@@ -12,7 +12,7 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(a: Cat, b: Cat, flag: bool) -> int:
-::tpy::BigInt pick(const Cat& a, const Cat& b, bool flag);
+::tpy::BigInt pick(Cat& a, Cat& b, bool flag);
 // def main() -> None:
 void main();
 

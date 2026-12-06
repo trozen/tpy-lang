@@ -56,7 +56,7 @@ struct Shelter {
     // def __init__(self) -> None:
     Shelter();
 
-    __coro_Shelter_describe describe(::tpy::Union<const Cat*, const Dog*> a);
+    __coro_Shelter_describe describe(::tpy::Union<Cat*, Dog*> a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelter";
 };
 
@@ -70,7 +70,7 @@ struct __coro_Shelter_describe {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     Shelter& __self;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -79,7 +79,7 @@ struct __coro_Shelter_describe {
         S_DONE = 2,
     };
 
-    __coro_Shelter_describe(Shelter& __self, ::tpy::Union<const Cat*, const Dog*> a_)
+    __coro_Shelter_describe(Shelter& __self, ::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -93,7 +93,7 @@ struct __coro_Shelter_describe {
     }
 };
 
-inline __coro_Shelter_describe Shelter::describe(::tpy::Union<const Cat*, const Dog*> a) {
+inline __coro_Shelter_describe Shelter::describe(::tpy::Union<Cat*, Dog*> a) {
     return __coro_Shelter_describe(*this, a);
 }
 

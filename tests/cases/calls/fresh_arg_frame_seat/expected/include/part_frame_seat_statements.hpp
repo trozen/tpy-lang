@@ -36,9 +36,9 @@ __coro_get_holder get_holder(Holder& h);
 // async def co_n(n: int32) -> int32:
 __coro_co_n co_n(int32_t n);
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s);
+__coro_view view(Src& s);
 // async def co(s: Src) -> int32:
-__coro_co co(const Src& s);
+__coro_co co(Src& s);
 // def gen_tup(s: Src) -> Iterator[tuple[int32, Src]]:
 __gen_gen_tup gen_tup(Src& s);
 // async def guard() -> None:
@@ -178,7 +178,7 @@ struct __coro_co_n {
 struct __coro_view {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -187,7 +187,7 @@ struct __coro_view {
         S_DONE = 2,
     };
 
-    __coro_view(const Src& s)
+    __coro_view(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -204,7 +204,7 @@ struct __coro_view {
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -213,7 +213,7 @@ struct __coro_co {
         S_DONE = 2,
     };
 
-    __coro_co(const Src& s)
+    __coro_co(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}

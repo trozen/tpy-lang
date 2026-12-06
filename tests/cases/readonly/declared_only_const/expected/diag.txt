@@ -1,0 +1,8 @@
+part_class_arg.py:15: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_closure.py:42: warning: lambda at line 42 copies the object 'a' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
+part_closure.py:45: warning: lambda at line 45 copies the object 'b' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
+part_closure.py:47: warning: lambda at line 47 copies the object 'b' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
+main.py:32: warning: nested function 'k' copies 'off' when it is created
+main.py:76: warning: copies P into local 'lo'; use copy() to make this explicit
+main.py:77: warning: copies P into local 'hi'; use copy() to make this explicit
+main.py:107: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)

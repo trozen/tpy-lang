@@ -13,7 +13,7 @@ struct Outer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_only(o: Outer) -> int:   # o inferred `const Outer&`; free-function param face
-::tpy::BigInt read_only(const Outer& o);
+::tpy::BigInt read_only(Outer& o);
 // def main() -> None:
 void main();
 
@@ -44,11 +44,11 @@ struct Outer {
     Outer() = default;
     explicit Outer(const ::tpy::BigInt& x);
 
-    // def peek_x(self) -> int:      # inferred const receiver; plain field borrow-local
-    ::tpy::BigInt peek_x() const;
+    // def peek_x(self) -> int:      # reads only, receiver not const; plain field borrow-local
+    ::tpy::BigInt peek_x();
 
-    // def tag_count(self) -> int:   # inferred const receiver; container-field borrow-local
-    ::tpy::BigInt tag_count() const;
+    // def tag_count(self) -> int:   # reads only, receiver not const; container-field borrow-local
+    ::tpy::BigInt tag_count();
 
     // def bump(self) -> None:       # inverse: mutates via the borrow-local -> non-const receiver
     void bump();
@@ -72,19 +72,19 @@ inline Outer::Outer(const ::tpy::BigInt& x)
     : inner(Inner(x)),
       tags(std::vector<::tpy::BigInt>{}) {}
 
-// def peek_x(self) -> int:      # inferred const receiver; plain field borrow-local
+// def peek_x(self) -> int:      # reads only, receiver not const; plain field borrow-local
 //     r = self.inner
 //     return r.x
-inline ::tpy::BigInt Outer::peek_x() const {
-    const Inner& r = this->inner;
+inline ::tpy::BigInt Outer::peek_x() {
+    Inner& r = this->inner;
     return r.x;
 }
 
-// def tag_count(self) -> int:   # inferred const receiver; container-field borrow-local
+// def tag_count(self) -> int:   # reads only, receiver not const; container-field borrow-local
 //     xs = self.tags
 //     return len(xs)
-inline ::tpy::BigInt Outer::tag_count() const {
-    const std::vector<::tpy::BigInt>& xs = this->tags;
+inline ::tpy::BigInt Outer::tag_count() {
+    std::vector<::tpy::BigInt>& xs = this->tags;
     return ::tpy::BigInt(::tpy::__len__(xs));
 }
 

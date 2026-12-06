@@ -7,7 +7,7 @@ std::vector<std::string_view>* G{};
 
 // def rank(n: Named) -> int32:
 //     return len(n.val)
-int32_t rank(const Named& n) {
+int32_t rank(Named& n) {
     return ::tpy::__len__(n.val);
 }
 
@@ -87,7 +87,7 @@ void comprehensions(std::vector<std::string>& xs) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& __for_tup_0 = *__beg_2;
+            auto&& __for_tup_0 = *__beg_2;
             int32_t i = std::get<0>(__for_tup_0);
             std::string s = std::get<1>(__for_tup_0);
             __result.insert_or_assign(::tpy::BigInt(i), std::string(::tpy::str_strip(s)));
@@ -100,7 +100,7 @@ void comprehensions(std::vector<std::string>& xs) {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __for_tup_1 = *__beg_3;
+            auto&& __for_tup_1 = *__beg_3;
             int32_t i = std::get<0>(__for_tup_1);
             std::string s = std::get<1>(__for_tup_1);
             __result.insert_or_assign(::tpy::BigInt(i), std::string(::tpy::str_strip(s)));
@@ -184,7 +184,7 @@ void selected(std::vector<std::string_view>& vs, std::vector<std::string_view>& 
 //     dv: dict[int, _] = {0: vs}  # tpyc: type(/dict\[int, list\[StrView\]\]/) warning(/copies list\[StrView\]/)
 //     cc: C[_] = C(p.strip())  # tpyc: type(/C\[StrView\]/)
 //     print("view wrapped:", nest, dv, cc.v)
-void wrapped(const std::vector<std::string_view>& vs, std::string_view p) {
+void wrapped(std::vector<std::string_view>& vs, std::string_view p) {
     std::vector<std::vector<std::string_view>> nest = {vs};
     ::tpy::ordered_map<::tpy::BigInt, std::vector<std::string_view>> dv = ::tpy::ordered_map<::tpy::BigInt, std::vector<std::string_view>>({{::tpy::BigInt(0), vs}});
     C<std::string_view> cc = C<std::string_view>(::tpy::str_strip(p));
@@ -201,9 +201,9 @@ void wrapped(const std::vector<std::string_view>& vs, std::string_view p) {
 //     cc: _ = C(p.strip())  # tpyc: type(/C\[StrView\]/)
 //     vs.append("w")
 //     print("view whole values:", g, t, tp, cc.v)
-void whole_values(std::vector<std::string_view>& vs, const std::vector<std::string_view>& ws, bool c, std::string_view p) {
+void whole_values(std::vector<std::string_view>& vs, std::vector<std::string_view>& ws, bool c, std::string_view p) {
     std::vector<std::string_view>& g = (*G);
-    const std::vector<std::string_view>& t = ((c) ? (vs) : (ws));
+    std::vector<std::string_view>& t = ((c) ? (vs) : (ws));
     auto tp = std::tuple<std::vector<std::string_view>*, int32_t>{&(vs), 1};
     C<std::string_view> cc = C<std::string_view>(::tpy::str_strip(p));
     vs.push_back("w");
@@ -288,7 +288,7 @@ int32_t width(std::string_view s) {
 //     it_t = iter(cs)
 //     x_t: list[StrView | None] = [min(it_t, key=rank).val if flag else n.val]
 //     print("view copied record:", x, x_t)
-void copied_record(const std::vector<Named>& cs, const Named& n, bool flag, std::vector<std::string>& xs) {
+void copied_record(std::vector<Named>& cs, Named& n, bool flag, std::vector<std::string>& xs) {
     std::vector<std::optional<std::string>> m = {std::string(::tpy::min_key(::tpy::str_strip(::tpy::__getitem__(xs, 0)), ::tpy::str_strip(::tpy::__getitem__(xs, 1)), width))};
     ::tpy::__setitem__(xs, 0, "new");
     ::tpy::__setitem__(xs, 1, "newer");
@@ -324,7 +324,7 @@ void field_reads(std::string_view v) {
 //     cm: list[_] = [x for x in vs]  # tpyc: type(/list\[str\]/)
 //     cm_t: list[str] = [x for x in vs]
 //     print("view literal positions:", one, one_t, tp, fld, cm, cm_t)
-void literal_positions(std::string_view v, const std::vector<std::string_view>& vs, const C<std::string_view>& obj) {
+void literal_positions(std::string_view v, std::vector<std::string_view>& vs, C<std::string_view>& obj) {
     std::vector<std::string> one = {std::string(v)};
     std::vector<std::string> one_t = {std::string(v)};
     std::tuple<std::string, int32_t> tp = std::tuple<std::string, int32_t>{std::string(v), 1};
@@ -447,11 +447,11 @@ void main() {
     ::tpyapp::part_views::whole_selects("v", " p ", ::tpy::as_mut_lvalue(std::vector<std::string>{" old "}), false);
     ::tpyapp::part_views::whole_selects("v", " p ", ::tpy::as_mut_lvalue(std::vector<std::string>{" old "}), true);
     ::tpyapp::part_views::both_arms_built(::tpy::as_mut_lvalue(std::vector<std::string>{"  a  ", " b "}), true);
-    ::tpyapp::part_views::copied_record({Named("long"), Named("a")}, Named("b"), true, ::tpy::as_mut_lvalue(std::vector<std::string>{" ab ", " c "}));
+    ::tpyapp::part_views::copied_record(::tpy::as_mut_lvalue(std::vector<Named>{Named("long"), Named("a")}), ::tpy::as_mut_lvalue(Named("b")), true, ::tpy::as_mut_lvalue(std::vector<std::string>{" ab ", " c "}));
     ::tpyapp::part_views::field_reads("fv");
     std::vector<std::string_view> lv = std::vector<std::string_view>{};
     lv.push_back("lv");
-    ::tpyapp::part_views::literal_positions("lp", lv, C<std::string_view>("fo"));
+    ::tpyapp::part_views::literal_positions("lp", lv, ::tpy::as_mut_lvalue(C<std::string_view>("fo")));
     ::tpyapp::part_views::mixed_select("kept", ::tpy::as_mut_lvalue(std::vector<std::string>{"  old  "}), true);
     ::tpyapp::part_views::mixed_select("kept", ::tpy::as_mut_lvalue(std::vector<std::string>{"  old  "}), false);
     ::tpyapp::part_views::temporary_record(::tpy::as_mut_lvalue(Named("an existing value longer than the temporary")), "q");
@@ -466,7 +466,7 @@ void main() {
     ::tpyapp::part_views::existing(vs, ::tpy::as_mut_lvalue(std::vector<std::string>{"b"}));
     ::tpyapp::part_views::selected(vs, ::tpy::as_mut_lvalue(std::vector<std::string_view>{}), true);
     ::tpyapp::part_views::wrapped(vs, " p ");
-    ::tpyapp::part_views::whole_values(vs, std::vector<std::string_view>{}, true, " p ");
+    ::tpyapp::part_views::whole_values(vs, ::tpy::as_mut_lvalue(std::vector<std::string_view>{}), true, " p ");
     ::tpyapp::part_views::bytes_elements(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("abc", 3)}));
 }
 

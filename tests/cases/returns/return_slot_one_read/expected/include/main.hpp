@@ -54,7 +54,7 @@ struct SR;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def copy_narrowed(a: A | None) -> Own[A]:
-A copy_narrowed(const A* a);
+A copy_narrowed(A* a);
 // def inc(i: int32) -> int32:
 int32_t inc(int32_t i);
 // def own_callable() -> Own[Callable[[int32], int32]]:
@@ -111,11 +111,11 @@ std::optional<int32_t> cross_width(std::optional<int8_t> p);
 // def narrowed_member(u: A | Inner, d: Inner) -> Inner:
 Inner& narrowed_member(::tpy::Union<A*, Inner*> u, Inner& d);
 // def ro_narrowed_member(u: readonly[A | Inner], d: Inner) -> readonly[Inner]:
-const Inner& ro_narrowed_member(::tpy::Union<const A*, const Inner*> u, const Inner& d);
+const Inner& ro_narrowed_member(::tpy::Union<const A*, const Inner*> u, Inner& d);
 // def own_elem(xs: list[Own[A]]) -> Own[A]:
-A own_elem(const std::vector<A>& xs);
+A own_elem(std::vector<A>& xs);
 // def own_dict_elem(d: dict[str, Own[A]]) -> Own[A]:
-A own_dict_elem(const ::tpy::ordered_map<std::string, A>& d);
+A own_dict_elem(::tpy::ordered_map<std::string, A>& d);
 // def own_tuple_name() -> tuple[Own[list[int32]], Own[list[int32]]]:
 std::tuple<std::vector<int32_t>, std::vector<int32_t>> own_tuple_name();
 // def own_tuple_param(p: Own[tuple[A, A]]) -> Own[tuple[A, A]]:
@@ -123,9 +123,9 @@ std::tuple<A, A> own_tuple_param(std::tuple<A, A> p);
 // def own_tuple_storage_name() -> Own[tuple[A, int32]]:
 std::tuple<A, int32_t> own_tuple_storage_name();
 // def own_tuple_borrowed_local(h: TP) -> Own[tuple[A, A]]:
-std::tuple<A, A> own_tuple_borrowed_local(const TP& h);
+std::tuple<A, A> own_tuple_borrowed_local(TP& h);
 // def tuple_elem_read(xs: list[tuple[int64, int32]]) -> tuple[int64, int32]:
-std::tuple<int64_t, int32_t> tuple_elem_read(const std::vector<std::tuple<int64_t, int32_t>>& xs);
+std::tuple<int64_t, int32_t> tuple_elem_read(std::vector<std::tuple<int64_t, int32_t>>& xs);
 // def tuple_elem_local() -> tuple[int64, int32]:
 std::tuple<int64_t, int32_t> tuple_elem_local();
 // def own_tuple_backedge(w: A) -> Own[tuple[A, int32]]:
@@ -154,9 +154,9 @@ std::unique_ptr<Shape> dyn_own_param(Sq&& q);
 // def dyn_struct_local() -> Own[Shape]:
 std::unique_ptr<Shape> dyn_struct_local();
 // def dyn_borrowed(s: Sq) -> Own[Shape]:
-std::unique_ptr<Shape> dyn_borrowed(const Sq& s);
+std::unique_ptr<Shape> dyn_borrowed(Sq& s);
 // def json_text(j: Json) -> str:
-std::string json_text(const Json& j);
+std::string json_text(Json& j);
 // def gen_tuple_name[T](x: tuple[T, int32]) -> Own[tuple[T, int32]]:
 template<typename T>
 std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_name(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x);
@@ -172,7 +172,7 @@ std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> gen_tuple_pair(const std::t
 // def gen_tuple_loop[T](xs: list[tuple[T, int32]],
 //                       d: tuple[T, int32]) -> Own[tuple[T, int32]]:
 template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& d);
+std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& d);
 // def gen_tuple_select[T](x: tuple[T, int32], y: tuple[T, int32],
 //                         c: bool) -> Own[tuple[T, int32]]:
 template<typename T>
@@ -274,7 +274,7 @@ struct U {
     void set(std::optional<std::string_view> a);
 
     // def get(self) -> int32 | str:
-    ::tpy::Union<int32_t, std::string> get() const;
+    ::tpy::Union<int32_t, std::string> get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.U";
 };
 
@@ -357,7 +357,7 @@ struct PH {
     explicit PH(InA* it);
 
     // def get(self) -> A:
-    A& get() const;
+    A& get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PH";
 };
 
@@ -389,7 +389,7 @@ struct OE {
     OE();
 
     // def first(self, xs: list[Own[A]]) -> Own[A]:
-    A first(const std::vector<A>& xs) const;
+    A first(std::vector<A>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OE";
 };
 
@@ -442,10 +442,10 @@ struct Ctx {
     Ctx();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -501,7 +501,7 @@ struct Sq {
     void bump();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sq";
 };
 
@@ -694,7 +694,7 @@ inline void U::set(std::optional<std::string_view> a) {
 
 // def get(self) -> int32 | str:
 //     return self.u
-inline ::tpy::Union<int32_t, std::string> U::get() const {
+inline ::tpy::Union<int32_t, std::string> U::get() {
     return this->u;
 }
 
@@ -728,7 +728,7 @@ inline PH::PH(InA* it) : p(it) {}
 // # ptr_field_member: a record through a Ptr field at a borrow result.
 // def get(self) -> A:
 //     return self.p.m  # tpyc: ok
-inline A& PH::get() const {
+inline A& PH::get() {
     return ::tpy::none_attr(this->p, "m").m;
 }
 
@@ -744,7 +744,7 @@ inline OE::OE() {
 // # own_elem_method: the same in a method.
 // def first(self, xs: list[Own[A]]) -> Own[A]:
 //     return xs[0]  # tpyc: warning(/copies A into owned storage/)
-inline A OE::first(const std::vector<A>& xs) const {
+inline A OE::first(std::vector<A>& xs) {
     return A(::tpy::__getitem__(xs, 0));
 }
 
@@ -763,13 +763,13 @@ inline Ctx::Ctx() {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 1;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     print("with_own_opt exit")
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
     std::cout << "with_own_opt exit" << "\n" << ::tpy::check_signals;
 }
 
@@ -801,7 +801,7 @@ inline void Sq::bump() {
 
 // def get(self) -> int32:
 //     return self.r
-inline int32_t Sq::get() const {
+inline int32_t Sq::get() {
     return this->r;
 }
 
@@ -913,7 +913,7 @@ std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> gen_tuple_pair(const std::t
 //             return x  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
 //     return d  # tpyc: warning(/may copy T into owned storage \(tuple element 0\)/)
 template<typename T>
-std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& d) {
+std::tuple<::tpy::storage_t<T>, int32_t> gen_tuple_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& d) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

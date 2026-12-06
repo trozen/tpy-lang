@@ -69,7 +69,7 @@ void __gen_items::__finally_0() {
 }
 
 // def items(xs: list[int32]) -> Iterator[int32]:
-__gen_items items(const std::vector<int32_t>& xs) {
+__gen_items items(std::vector<int32_t>& xs) {
     return __gen_items(xs);
 }
 
@@ -143,7 +143,7 @@ __gen_mutating mutating(std::vector<int32_t>& xs) {
 
 
 // def plain_items(xs: list[int32]) -> Iterator[int32]:
-__gen_plain_items plain_items(const std::vector<int32_t>& xs) {
+__gen_plain_items plain_items(std::vector<int32_t>& xs) {
     return __gen_plain_items(xs);
 }
 
@@ -215,13 +215,13 @@ void __gen_cell_gen::__finally_0() {
 }
 
 // def cell_gen(c: Cell) -> Iterator[int32]:
-__gen_cell_gen cell_gen(const Cell& c) {
+__gen_cell_gen cell_gen(Cell& c) {
     return __gen_cell_gen(c);
 }
 
 
 // def holding(xs: list[int32]) -> Iterator[int32]:
-__gen_holding holding(const std::vector<int32_t>& xs) {
+__gen_holding holding(std::vector<int32_t>& xs) {
     return __gen_holding(xs);
 }
 
@@ -289,7 +289,7 @@ void __gen_watched::__finally_0() {
 }
 
 // def watched(xs: list[int32], done: list[int32]) -> Iterator[int32]:
-__gen_watched watched(const std::vector<int32_t>& xs, std::vector<int32_t>& done) {
+__gen_watched watched(std::vector<int32_t>& xs, std::vector<int32_t>& done) {
     return __gen_watched(xs, done);
 }
 
@@ -357,7 +357,7 @@ void __gen_cell_items::__finally_0() {
 }
 
 // def cell_items(xs: list[Cell], log: list[int32]) -> Iterator[int32]:
-__gen_cell_items cell_items(const std::vector<Cell>& xs, std::vector<int32_t>& log) {
+__gen_cell_items cell_items(std::vector<Cell>& xs, std::vector<int32_t>& log) {
     return __gen_cell_items(xs, log);
 }
 
@@ -372,7 +372,7 @@ __gen_cell_items cell_items(const std::vector<Cell>& xs, std::vector<int32_t>& l
 //     else:
 //         g = items(xs)
 //         print("plain_branch", first(g))
-void plain_branch(bool c, const std::vector<int32_t>& xs) {
+void plain_branch(bool c, std::vector<int32_t>& xs) {
     if (c) {
         std::vector<int32_t> ys = {10, 11};
         __gen_items __slot_1 = ::tpyapp::main::items(ys);
@@ -395,7 +395,7 @@ void plain_branch(bool c, const std::vector<int32_t>& xs) {
 //         g = items(xs)
 //     print("plain_branch_param", first(g))
 //     print("plain_branch_param after")
-void plain_branch_param(bool c, const std::vector<int32_t>& xs) {
+void plain_branch_param(bool c, std::vector<int32_t>& xs) {
     std::optional<__gen_items> __slot_1;
     std::optional<__gen_items> __slot_2;
     __gen_items* g;
@@ -531,12 +531,12 @@ void plain_block_then_grow(bool k, std::vector<int32_t>& log) {
 //         # Kept in the pass's block: gone before the next pass refills xs.
 //         g = items(xs)  # tpyc: ok
 //         print("plain_refill", first(g))
-void plain_refill(const std::vector<std::vector<int32_t>>& rows) {
+void plain_refill(std::vector<std::vector<int32_t>>& rows) {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         std::vector<int32_t> xs = {::tpy::__getitem__(row, 0), ::tpy::__getitem__(row, 1)};
         __gen_items g = ::tpyapp::main::items(xs);
         std::cout << "plain_refill" << " " << ::tpyapp::main::first(g) << "\n" << ::tpy::check_signals;
@@ -551,12 +551,12 @@ void plain_refill(const std::vector<std::vector<int32_t>>& rows) {
 //         # Closed where the code says, as CPython closes it.
 //         del g  # tpyc: ok
 //     print("plain_refill_del after")
-void plain_refill_del(const std::vector<std::vector<int32_t>>& rows) {
+void plain_refill_del(std::vector<std::vector<int32_t>>& rows) {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         std::vector<int32_t> xs = {::tpy::__getitem__(row, 0), ::tpy::__getitem__(row, 1)};
         std::optional<__gen_items> g;
         g.emplace(::tpyapp::main::items(xs));
@@ -574,7 +574,7 @@ void plain_refill_del(const std::vector<std::vector<int32_t>>& rows) {
 //         print("plain_param_after_loop", i, first(g))
 //     v = first(g)
 //     print("plain_param_after_loop after", v)
-void plain_param_after_loop(const std::vector<int32_t>& xs) {
+void plain_param_after_loop(std::vector<int32_t>& xs) {
     std::optional<__gen_items> g;
     for (int32_t i = 0; i < 2; ++i) {
         g.emplace(::tpyapp::main::items(xs));
@@ -608,7 +608,7 @@ void plain_loop_var() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_1);
+            auto&& c = ::tpy::unwrap_ref(*__r_1);
             __gen_cell_gen g = ::tpyapp::main::cell_gen(c);
             std::cout << "plain_loop_var" << " " << ::tpyapp::main::first(g) << "\n" << ::tpy::check_signals;
         }
@@ -620,7 +620,7 @@ void plain_loop_var() {
 //     # Another name for the same generator: pulling one advances the other.
 //     h = g  # tpyc: ok
 //     print("plain_alias", first(g), first(h))
-void plain_alias(const std::vector<int32_t>& xs) {
+void plain_alias(std::vector<int32_t>& xs) {
     __gen_items g = ::tpyapp::main::items(xs);
     __gen_items& h = g;
     std::cout << "plain_alias" << " " << ::tpyapp::main::first(g) << " " << ::tpyapp::main::first(h) << "\n" << ::tpy::check_signals;
@@ -648,12 +648,12 @@ void plain_del(std::vector<int32_t>& xs) {
 //         # Leaving the loop by return closes this pass's g too.
 //         if row[0] > 1:  # tpyc: ok
 //             return
-void plain_abandon(const std::vector<std::vector<int32_t>>& rows) {
+void plain_abandon(std::vector<std::vector<int32_t>>& rows) {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         std::vector<int32_t> xs = {::tpy::__getitem__(row, 0), ::tpy::__getitem__(row, 1)};
         __gen_items g = ::tpyapp::main::items(xs);
         std::cout << "plain_abandon" << " " << ::tpyapp::main::first(g) << "\n" << ::tpy::check_signals;
@@ -669,12 +669,12 @@ void plain_abandon(const std::vector<std::vector<int32_t>>& rows) {
 //         # The pass end closes a frame that holds a class with __del__.
 //         g = holding(xs)  # tpyc: ok
 //         print("plain_refill_holder", first(g))
-void plain_refill_holder(const std::vector<std::vector<int32_t>>& rows) {
+void plain_refill_holder(std::vector<std::vector<int32_t>>& rows) {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         std::vector<int32_t> xs = {::tpy::__getitem__(row, 0), ::tpy::__getitem__(row, 1)};
         __gen_holding g = ::tpyapp::main::holding(xs);
         std::cout << "plain_refill_holder" << " " << ::tpyapp::main::first(g) << "\n" << ::tpy::check_signals;
@@ -683,7 +683,7 @@ void plain_refill_holder(const std::vector<std::vector<int32_t>>& rows) {
 
 
 // def gen_branch(c: bool, xs: list[int32]) -> Iterator[int32]:
-__gen_gen_branch gen_branch(bool c, const std::vector<int32_t>& xs) {
+__gen_gen_branch gen_branch(bool c, std::vector<int32_t>& xs) {
     return __gen_gen_branch(c, xs);
 }
 
@@ -695,13 +695,13 @@ __gen_gen_finally gen_finally(std::vector<int32_t>& xs) {
 
 
 // def gen_rows(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_gen_rows gen_rows(const std::vector<std::vector<int32_t>>& rows) {
+__gen_gen_rows gen_rows(std::vector<std::vector<int32_t>>& rows) {
     return __gen_gen_rows(rows);
 }
 
 
 // def gen_refill_del(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_gen_refill_del gen_refill_del(const std::vector<std::vector<int32_t>>& rows) {
+__gen_gen_refill_del gen_refill_del(std::vector<std::vector<int32_t>>& rows) {
     return __gen_gen_refill_del(rows);
 }
 
@@ -713,7 +713,7 @@ __gen_gen_loop_var_del gen_loop_var_del() {
 
 
 // def gen_rebuild(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_rebuild gen_rebuild(const std::vector<int32_t>& xs) {
+__gen_gen_rebuild gen_rebuild(std::vector<int32_t>& xs) {
     return __gen_gen_rebuild(xs);
 }
 
@@ -790,7 +790,7 @@ __gen_gen_with_scalar_exit gen_with_scalar_exit() {
 
 
 // def gen_user_read(xs: list[int32], t: Lookup) -> Iterator[int32]:
-__gen_gen_user_read gen_user_read(const std::vector<int32_t>& xs, const Lookup& t) {
+__gen_gen_user_read gen_user_read(std::vector<int32_t>& xs, Lookup& t) {
     return __gen_gen_user_read(xs, t);
 }
 
@@ -857,7 +857,7 @@ void __coro_work::__finally_0() {
 }
 
 // async def work(xs: list[int32]) -> int32:
-__coro_work work(const std::vector<int32_t>& xs) {
+__coro_work work(std::vector<int32_t>& xs) {
     return __coro_work(xs);
 }
 
@@ -904,7 +904,7 @@ __coro_work work(const std::vector<int32_t>& xs) {
 
 
 // async def async_loop(rows: list[list[int32]]) -> None:
-__coro_async_loop async_loop(const std::vector<std::vector<int32_t>>& rows) {
+__coro_async_loop async_loop(std::vector<std::vector<int32_t>>& rows) {
     return __coro_async_loop(rows);
 }
 
@@ -955,7 +955,7 @@ __coro_async_loop async_loop(const std::vector<std::vector<int32_t>>& rows) {
 
 
 // async def async_gen_refill(rows: list[list[int32]]) -> None:
-__coro_async_gen_refill async_gen_refill(const std::vector<std::vector<int32_t>>& rows) {
+__coro_async_gen_refill async_gen_refill(std::vector<std::vector<int32_t>>& rows) {
     return __coro_async_gen_refill(rows);
 }
 
@@ -964,7 +964,7 @@ __coro_async_gen_refill async_gen_refill(const std::vector<std::vector<int32_t>>
 // def run_gen_branch() -> None:
 //     drive("gen_branch", gen_branch(True, [1, 2]))
 void run_gen_branch() {
-    std::vector<int32_t> __tmp_1 = {1, 2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
     auto __tmp_2 = ::tpyapp::main::gen_branch(true, __tmp_1);
     ::tpyapp::main::drive("gen_branch", __tmp_2);
 }
@@ -972,7 +972,7 @@ void run_gen_branch() {
 // def abandon_gen_branch() -> None:
 //     abandon("gen_branch", gen_branch(False, [1, 2]))
 void abandon_gen_branch() {
-    std::vector<int32_t> __tmp_1 = {1, 2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
     auto __tmp_2 = ::tpyapp::main::gen_branch(false, __tmp_1);
     ::tpyapp::main::abandon("gen_branch", __tmp_2);
 }
@@ -995,28 +995,28 @@ void abandon_gen_finally() {
 
 // def run_gen_rows(rows: list[list[int32]]) -> None:
 //     drive("gen_rows", gen_rows(rows))
-void run_gen_rows(const std::vector<std::vector<int32_t>>& rows) {
+void run_gen_rows(std::vector<std::vector<int32_t>>& rows) {
     auto __tmp_1 = ::tpyapp::main::gen_rows(rows);
     ::tpyapp::main::drive("gen_rows", __tmp_1);
 }
 
 // def abandon_gen_rows(rows: list[list[int32]]) -> None:
 //     abandon("gen_rows", gen_rows(rows))
-void abandon_gen_rows(const std::vector<std::vector<int32_t>>& rows) {
+void abandon_gen_rows(std::vector<std::vector<int32_t>>& rows) {
     auto __tmp_1 = ::tpyapp::main::gen_rows(rows);
     ::tpyapp::main::abandon("gen_rows", __tmp_1);
 }
 
 // def run_gen_refill_del(rows: list[list[int32]]) -> None:
 //     drive("gen_refill_del", gen_refill_del(rows))
-void run_gen_refill_del(const std::vector<std::vector<int32_t>>& rows) {
+void run_gen_refill_del(std::vector<std::vector<int32_t>>& rows) {
     auto __tmp_1 = ::tpyapp::main::gen_refill_del(rows);
     ::tpyapp::main::drive("gen_refill_del", __tmp_1);
 }
 
 // def abandon_gen_refill_del(rows: list[list[int32]]) -> None:
 //     abandon("gen_refill_del", gen_refill_del(rows))
-void abandon_gen_refill_del(const std::vector<std::vector<int32_t>>& rows) {
+void abandon_gen_refill_del(std::vector<std::vector<int32_t>>& rows) {
     auto __tmp_1 = ::tpyapp::main::gen_refill_del(rows);
     ::tpyapp::main::abandon("gen_refill_del", __tmp_1);
 }
@@ -1038,7 +1038,7 @@ void abandon_gen_loop_var_del() {
 // def run_gen_rebuild() -> None:
 //     drive("gen_rebuild", gen_rebuild([1, 2]))
 void run_gen_rebuild() {
-    std::vector<int32_t> __tmp_1 = {1, 2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
     auto __tmp_2 = ::tpyapp::main::gen_rebuild(__tmp_1);
     ::tpyapp::main::drive("gen_rebuild", __tmp_2);
 }
@@ -1046,7 +1046,7 @@ void run_gen_rebuild() {
 // def abandon_gen_rebuild() -> None:
 //     abandon("gen_rebuild", gen_rebuild([1, 2]))
 void abandon_gen_rebuild() {
-    std::vector<int32_t> __tmp_1 = {1, 2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
     auto __tmp_2 = ::tpyapp::main::gen_rebuild(__tmp_1);
     ::tpyapp::main::abandon("gen_rebuild", __tmp_2);
 }
@@ -1061,7 +1061,7 @@ void run_gen_with_scalar_exit() {
 // def run_gen_user_read() -> None:
 //     drive("gen_user_read", gen_user_read([4, 5], Lookup(2)))
 void run_gen_user_read() {
-    std::vector<int32_t> __tmp_1 = {4, 5};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{4, 5};
     Lookup __tmp_2 = Lookup(2);
     auto __tmp_3 = ::tpyapp::main::gen_user_read(__tmp_1, __tmp_2);
     ::tpyapp::main::drive("gen_user_read", __tmp_3);
@@ -1112,7 +1112,7 @@ void run_method_count(Rows& r) {
 // def run_method_plain(r: Rows) -> None:
 //     w = r.walk_plain()
 //     drive("method_plain", w)
-void run_method_plain(const Rows& r) {
+void run_method_plain(Rows& r) {
     __gen_Rows_walk_plain w = r.walk_plain();
     ::tpyapp::main::drive("method_plain", w);
 }
@@ -1170,9 +1170,9 @@ void run_method_plain(const Rows& r) {
 //     asyncio.run(async_gen_refill(rows))
 void main() {
     std::vector<std::vector<int32_t>> rows = {{1, 2}, {3, 4}};
-    ::tpyapp::main::plain_branch(true, {1, 2});
-    ::tpyapp::main::plain_branch(false, {1, 2});
-    ::tpyapp::main::plain_branch_param(true, {1, 2});
+    ::tpyapp::main::plain_branch(true, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::main::plain_branch(false, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::main::plain_branch_param(true, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::plain_with();
     ::tpyapp::main::plain_with_exit();
     ::tpyapp::main::plain_with_param(::tpy::as_mut_lvalue(Tally()));
@@ -1185,10 +1185,10 @@ void main() {
     ::tpyapp::main::plain_refill(rows);
     std::cout << "plain_refill after" << "\n" << ::tpy::check_signals;
     ::tpyapp::main::plain_refill_del(rows);
-    ::tpyapp::main::plain_param_after_loop({5, 6});
+    ::tpyapp::main::plain_param_after_loop(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}));
     ::tpyapp::main::plain_loop_var();
     std::cout << "plain_loop_var after" << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::plain_alias({1, 2, 3});
+    ::tpyapp::main::plain_alias(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     ::tpyapp::main::plain_del(::tpy::as_mut_lvalue(std::vector<int32_t>{0}));
     ::tpyapp::main::plain_abandon(rows);
     std::cout << "plain_abandon after" << "\n" << ::tpy::check_signals;

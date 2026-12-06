@@ -23,7 +23,7 @@ void test_numeric_widen();
 // def test_return_context() -> Own[list[int]]:
 std::vector<::tpy::BigInt> test_return_context();
 // def takes_list(items: list[int]) -> None:
-void takes_list(const std::vector<::tpy::BigInt>& items);
+void takes_list(std::vector<::tpy::BigInt>& items);
 // def test_param_context() -> None:
 void test_param_context();
 // def test_param_overrides_inferred() -> None:

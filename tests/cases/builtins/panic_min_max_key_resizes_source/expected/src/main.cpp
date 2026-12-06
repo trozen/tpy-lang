@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     if v == 3:
 //         del ps[0]
 //     return v
-::tpy::BigInt shrink(std::vector<P>& ps, const P& p) {
+::tpy::BigInt shrink(std::vector<P>& ps, P& p) {
     ::tpy::BigInt v = p.v;
     if ((v == 3)) {
         ::tpy::__delitem__(ps, 0);
@@ -26,7 +26,7 @@ namespace tpyapp::main {
 //     print(m.v)
 void main() {
     std::vector<P> ps = {P(::tpy::BigInt(1)), P(::tpy::BigInt(5)), P(::tpy::BigInt(3))};
-    P& m = ::tpy::assert_lent(::tpy::builtin_max_elem_key(ps, [&ps](const P& p) -> ::tpy::BigInt { return ::tpyapp::main::shrink(ps, p); }));
+    P& m = ::tpy::assert_lent(::tpy::builtin_max_elem_key(ps, [&ps](P& p) -> ::tpy::BigInt { return ::tpyapp::main::shrink(ps, p); }));
     m.v = ::tpy::BigInt(50);
     std::cout << m.v << "\n" << ::tpy::check_signals;
 }

@@ -40,7 +40,7 @@ struct Client {
     explicit Client(std::string_view name);
 
     // def connect(self, **kwargs: Unpack[Options]) -> None:
-    void connect(const Options& kwargs) const;
+    void connect(Options& kwargs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Client";
 };
 
@@ -58,7 +58,7 @@ inline Client::Client(std::string_view name) : name(name) {}
 //     print(self.name)
 //     print(kwargs["host"])
 //     print(kwargs["port"])
-inline void Client::connect(const Options& kwargs) const {
+inline void Client::connect(Options& kwargs) {
     std::cout << this->name << "\n" << ::tpy::check_signals;
     std::cout << kwargs.host << "\n" << ::tpy::check_signals;
     std::cout << kwargs.port << "\n" << ::tpy::check_signals;

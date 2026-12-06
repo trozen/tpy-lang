@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //                 return lv + rv
 //             else:
 //                 return lv - rv
-::tpy::BigInt eval_expr(const Expr& e) {
+::tpy::BigInt eval_expr(Expr& e) {
     auto& __match_subject_1 = e;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -45,9 +45,9 @@ namespace tpyapp::main {
 //     e = BinOp(Box(BinOp(Box(Lit(10)), "+", Box(Lit(3)))), "-", Box(Lit(1)))
 //     print(eval_expr(e))
 void main() {
-    std::cout << ::tpyapp::main::eval_expr(Expr(Lit(::tpy::BigInt(42)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(Lit(::tpy::BigInt(42))))) << "\n" << ::tpy::check_signals;
     BinOp e = BinOp(::tpystd::tplib::box::Box<Expr>(BinOp(::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(10))), "+", ::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(3))))), "-", ::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(1))));
-    std::cout << ::tpyapp::main::eval_expr(Expr(std::move(e))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(std::move(e)))) << "\n" << ::tpy::check_signals;
 }
 
 // # D20 mutual recursion with classes defined BEFORE the union alias.

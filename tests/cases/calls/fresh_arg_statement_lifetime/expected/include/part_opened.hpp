@@ -70,7 +70,7 @@ Cell mk_cell();
 // def take_union(u: int32 | StrView | None) -> int32:
 int32_t take_union(const ::tpy::Union<std::monostate, std::string_view, int32_t>& u);
 // def check(a: Pup | Cat) -> bool:
-bool check(::tpy::Union<const Cat*, const Pup*> a);
+bool check(::tpy::Union<Cat*, Pup*> a);
 // def ret(k: int32) -> tuple[bool, tuple[int32, int32]]:
 std::tuple<bool, std::tuple<int32_t, int32_t>> ret(int32_t k);
 // def classify(n: int) -> str:
@@ -104,7 +104,7 @@ struct KMut {
     explicit KMut(std::vector<int32_t>& p);
 
     // def ping(self) -> int32:
-    int32_t ping() const;
+    int32_t ping();
     static constexpr std::string_view __tpy_class_name__ = "part_opened.KMut";
 };
 
@@ -152,7 +152,7 @@ struct Pup {
 
     // def __init__(self, c: Optional[Collar]) -> None:
     Pup() = default;
-    explicit Pup(const Collar* c);
+    explicit Pup(Collar* c);
     static constexpr std::string_view __tpy_class_name__ = "part_opened.Pup";
 };
 
@@ -202,7 +202,7 @@ struct Tracer {
     Tracer();
 
     // def run(self, m: Mat) -> str:
-    std::string run(Mat& m) const;
+    std::string run(Mat& m);
     static constexpr std::string_view __tpy_class_name__ = "part_opened.Tracer";
 };
 
@@ -293,7 +293,7 @@ inline KMut::KMut(std::vector<int32_t>& p) {
 
 // def ping(self) -> int32:
 //     return self.tag
-inline int32_t KMut::ping() const {
+inline int32_t KMut::ping() {
     return this->tag;
 }
 
@@ -308,7 +308,7 @@ inline Collar::Collar(int32_t size) : size(size) {}
 // def __init__(self, c: Optional[Collar]) -> None:
 //     # a field holds its own collar: the copy of the caller's is warned
 //     self.collar = c  # tpyc: warning(/copies Collar \| None into field/)
-inline Pup::Pup(const Collar* c) : collar(::tpy::ptr_to_optional(c)) {}
+inline Pup::Pup(Collar* c) : collar(::tpy::ptr_to_optional(c)) {}
 
 // def __init__(self, tag: int32) -> None:
 //     self.tag = tag
@@ -333,7 +333,7 @@ inline Tracer::Tracer() {
 
 // def run(self, m: Mat) -> str:
 //     return m.hit()
-inline std::string Tracer::run(Mat& m) const {
+inline std::string Tracer::run(Mat& m) {
     return m.hit();
 }
 

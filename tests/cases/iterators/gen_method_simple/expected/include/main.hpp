@@ -25,7 +25,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(int32_t limit);
 
-    __gen_Counter___iter__ __iter__() const;
+    __gen_Counter___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Counter___iter__ : public ::tpy::next_iter_mixin<__gen_Counter___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Counter& __self;
+    Counter& __self;
     int32_t i;
 
     enum : int32_t {
@@ -47,7 +47,7 @@ struct __gen_Counter___iter__ : public ::tpy::next_iter_mixin<__gen_Counter___it
         S_DONE = 3,
     };
 
-    __gen_Counter___iter__(const Counter& __self)
+    __gen_Counter___iter__(Counter& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -59,7 +59,7 @@ struct __gen_Counter___iter__ : public ::tpy::next_iter_mixin<__gen_Counter___it
     }
 };
 
-inline __gen_Counter___iter__ Counter::__iter__() const {
+inline __gen_Counter___iter__ Counter::__iter__() {
     return __gen_Counter___iter__(*this);
 }
 

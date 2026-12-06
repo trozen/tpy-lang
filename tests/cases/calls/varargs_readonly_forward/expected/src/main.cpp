@@ -15,7 +15,7 @@ int32_t take_ro(::tpy::varargs<const Box> items) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         total = ::tpy::add_check<int32_t>(total, b.val);
     }
     return total;
@@ -23,7 +23,7 @@ int32_t take_ro(::tpy::varargs<const Box> items) {
 
 // def forward_mutable(*xs: Box) -> int32:
 //     return take_ro(*xs)
-int32_t forward_mutable(::tpy::varargs<const Box> xs) {
+int32_t forward_mutable(::tpy::varargs<Box> xs) {
     return ::tpyapp::main::take_ro(::tpy::varargs<const Box>(xs));
 }
 
@@ -41,8 +41,8 @@ int32_t forward_readonly(::tpy::varargs<const Box> xs) {
 void main() {
     Box a = Box(5);
     Box b = Box(6);
-    std::array<const Box*, 2> __tmp_1{&a, &b};
-    std::cout << ::tpyapp::main::forward_mutable(::tpy::varargs<const Box>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::array<Box*, 2> __tmp_1{&a, &b};
+    std::cout << ::tpyapp::main::forward_mutable(::tpy::varargs<Box>(__tmp_1)) << "\n" << ::tpy::check_signals;
     std::array<const Box*, 2> __tmp_2{&a, &b};
     std::cout << ::tpyapp::main::forward_readonly(::tpy::varargs<const Box>(__tmp_2)) << "\n" << ::tpy::check_signals;
 }

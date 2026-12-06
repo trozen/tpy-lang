@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //     x.val = 99
 //     print(p.first_val.val)
 void test_borrowing() {
-    Pair<Node> p = Pair<Node>(Node(10), Node(20));
+    Pair<Node> p = Pair<Node>(::tpy::as_mut_lvalue(Node(10)), ::tpy::as_mut_lvalue(Node(20)));
     Node& x = p.first();
     std::cout << x.val << "\n" << ::tpy::check_signals;
     std::cout << p.second_val.val << "\n" << ::tpy::check_signals;
@@ -28,7 +28,7 @@ void test_borrowing() {
 //     x = p.first()  # borrowing even at last use (not __iter__)
 //     print(x.val)
 void test_last_use() {
-    Pair<Node> p = Pair<Node>(Node(30), Node(40));
+    Pair<Node> p = Pair<Node>(::tpy::as_mut_lvalue(Node(30)), ::tpy::as_mut_lvalue(Node(40)));
     Node& x = p.first();
     std::cout << x.val << "\n" << ::tpy::check_signals;
 }

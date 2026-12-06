@@ -1196,7 +1196,7 @@ class TestUnionConvertRules:
     and the slot lift a pointer-variant local takes of its `__slot_N`."""
 
     _SRC = (_PTR_RECORDS
-            + "def rd(u: A | B) -> int32:\n    return 0\n"
+            + "def rd(u: readonly[A | B]) -> int32:\n    return 0\n"
             + "def bump(u: A | B) -> None:\n    pass\n"
             + "def wf(h: H, p: A | B) -> int32:\n"
             + "    x = h.u\n"

@@ -15,7 +15,7 @@ Rec& first(B& b) {
 
 // def second_of(a: B, b: B) -> Rec:
 //     return b.m
-Rec& second_of(const B& a, B& b) {
+Rec& second_of(B& a, B& b) {
     return b.m;
 }
 
@@ -49,7 +49,7 @@ Rec& reseated(B& b, B& k, bool pick_b) {
 //     t = k.m
 //     t.x += b.m.x
 //     return t
-Rec& alias_of_other(const B& b, B& k) {
+Rec& alias_of_other(B& b, B& k) {
     Rec& t = k.m;
     t.x = ::tpy::add_check<int32_t>(t.x, b.m.x);
     return t;
@@ -520,7 +520,7 @@ Rec& wraps_later(B& k, B& c) {
 // def lends_first(k: B, c: B) -> Rec:
 //     k.m.x += c.m.x
 //     return k.m
-Rec& lends_first(B& k, const B& c) {
+Rec& lends_first(B& k, B& c) {
     k.m.x = ::tpy::add_check<int32_t>(k.m.x, c.m.x);
     return k.m;
 }

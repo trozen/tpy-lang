@@ -82,7 +82,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __macro_1 = *__beg_0;
+            auto&& __macro_1 = *__beg_0;
             __result.push_back(::tpy::ordered_map<std::string, int32_t>({{"x", __macro_1.x}, {"y", __macro_1.y}}));
         }
         std::move(__result);
@@ -95,7 +95,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __macro_1 = *__beg_1;
+            auto&& __macro_1 = *__beg_1;
             __result.push_back(::tpy::ordered_map<std::string, int32_t>({{"x", __macro_1.x}, {"y", __macro_1.y}}));
         }
         std::move(__result);
@@ -112,7 +112,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& __macro_1 = *__beg_2;
+            auto&& __macro_1 = *__beg_2;
             __result.push_back(::tpy::ordered_map<std::string, int32_t>({{"x", __macro_1.x}, {"y", __macro_1.y}}));
         }
         std::move(__result);
@@ -125,7 +125,7 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __macro_1 = *__beg_3;
+            auto&& __macro_1 = *__beg_3;
             __result.push_back(::tpy::ordered_map<std::string, int32_t>({{"x", __macro_1.x}, {"y", __macro_1.y}}));
         }
         std::move(__result);
@@ -137,9 +137,9 @@ void main() {
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& __macro_3 = *__beg_4;
+            auto&& __macro_3 = *__beg_4;
             std::string_view __macro_1 = std::get<0>(__macro_3);
-            const auto& __macro_2 = std::get<1>(__macro_3);
+            auto& __macro_2 = std::get<1>(__macro_3);
             __result.insert_or_assign(std::string(__macro_1), ::tpy::ordered_map<std::string, int32_t>({{"x", __macro_2.x}, {"y", __macro_2.y}}));
         }
         std::move(__result);
@@ -150,9 +150,9 @@ void main() {
         auto __beg_5 = __obj_5.begin();
         auto __end_5 = __obj_5.end();
         for (; __beg_5 != __end_5; ++__beg_5) {
-            const auto& __macro_3 = *__beg_5;
+            auto&& __macro_3 = *__beg_5;
             std::string_view __macro_1 = std::get<0>(__macro_3);
-            const auto& __macro_2 = std::get<1>(__macro_3);
+            auto& __macro_2 = std::get<1>(__macro_3);
             __result.insert_or_assign(std::string(__macro_1), std::tuple<int32_t, int32_t>{__macro_2.x, __macro_2.y});
         }
         std::move(__result);

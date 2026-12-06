@@ -13,7 +13,7 @@ struct Label;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(s: Point | Label) -> None:
-void describe(::tpy::Union<const Label*, const Point*> s);
+void describe(::tpy::Union<Label*, Point*> s);
 // def main() -> None:
 void main();
 

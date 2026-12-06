@@ -22,7 +22,7 @@ struct Left {
     Left() = default;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Left";
 };
 
@@ -37,7 +37,7 @@ struct Right {
     Right() = default;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Right";
 };
 
@@ -52,7 +52,7 @@ struct Both : Left, Right {
     Both() = default;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Both";
 };
 
@@ -64,13 +64,13 @@ inline std::ostream& operator<<(std::ostream& os, const Both& obj) {
 
 // def describe(self) -> str:
 //     return "left"
-inline std::string Left::describe() const {
+inline std::string Left::describe() {
     return "left";
 }
 
 // def describe(self) -> str:
 //     return "right"
-inline std::string Right::describe() const {
+inline std::string Right::describe() {
     return "right";
 }
 
@@ -80,7 +80,7 @@ inline std::string Right::describe() const {
 //     left = Left.describe(self)
 //     right = Right.describe(self)
 //     return left + "+" + right
-inline std::string Both::describe() const {
+inline std::string Both::describe() {
     std::string left = this->Left::describe();
     std::string right = this->Right::describe();
     return (::tpy::str_concat((::tpy::str_concat(left, "+")), right));

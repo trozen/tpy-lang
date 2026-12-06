@@ -20,13 +20,13 @@ bool no();
 // def test(tag: str, f: Callable[[], bool]) -> None:
 void test(std::string_view tag, const std::function<bool()>& f);
 // def opt_attr(v: Attr | None) -> bool:
-bool opt_attr(const Attr* v);
+bool opt_attr(Attr* v);
 // def union_attr(v: Ok | Attr) -> bool:
-bool union_attr(::tpy::Union<const Attr*, const Ok*> v);
+bool union_attr(::tpy::Union<Attr*, Ok*> v);
 // def opt_prop(v: Prop | None) -> bool:
-bool opt_prop(const Prop* v);
+bool opt_prop(Prop* v);
 // def elems(xs: list[Void]) -> bool:
-bool elems(const std::vector<Void>& xs);
+bool elems(std::vector<Void>& xs);
 // def boxed(a: Any) -> bool:
 bool boxed(::tpy::Any a);
 // def main() -> None:

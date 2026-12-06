@@ -20,7 +20,7 @@ bool seen_rec(std::string_view tag, Bag&& b);
 // def seen_str(tag: str, s: Own[str]) -> bool:
 bool seen_str(std::string_view tag, std::string s);
 // def seen_bag(tag: str, b: Bag) -> bool:
-bool seen_bag(std::string_view tag, const Bag& b);
+bool seen_bag(std::string_view tag, Bag& b);
 // def or_rhs(xs: list[int32]) -> bool:
 bool or_rhs(std::vector<int32_t>& xs);
 // def and_rhs(xs: list[int32]) -> bool:
@@ -34,7 +34,7 @@ bool chained(std::vector<int32_t>& xs);
 // def value_select(xs: list[int32]) -> int32:
 int32_t value_select(std::vector<int32_t>& xs);
 // def record_payload(xs: list[int32]) -> bool:
-bool record_payload(const std::vector<int32_t>& xs);
+bool record_payload(std::vector<int32_t>& xs);
 // def own_str_name(xs: list[int32], tail: str) -> bool:
 bool own_str_name(std::vector<int32_t>& xs, std::string_view tail);
 // def ref_param_rvalue(flag: bool) -> bool:
@@ -51,7 +51,7 @@ struct Bag {
 
     // def __init__(self, vals: list[int32]) -> None:
     Bag() = default;
-    explicit Bag(const std::vector<int32_t>& vals);
+    explicit Bag(std::vector<int32_t>& vals);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -65,7 +65,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 //     # The print makes a constructor run in a SKIPPED branch visible.
 //     print("bag", len(vals))
 //     self.vals = vals
-inline Bag::Bag(const std::vector<int32_t>& vals) {
+inline Bag::Bag(std::vector<int32_t>& vals) {
     std::cout << "bag" << " " << ::tpy::__len__(vals) << "\n" << ::tpy::check_signals;
     this->vals = vals;
 }

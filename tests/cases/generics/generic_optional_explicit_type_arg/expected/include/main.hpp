@@ -17,10 +17,10 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> empty();
 // def is_def[T](o: T | None) -> bool:
 template<typename T>
-bool is_def(::tpy::opt_val_or_cptr_t<T> o);
+bool is_def(::tpy::opt_val_or_ptr_t<T> o);
 // def show[T](o: T | None) -> None:
 template<typename T>
-void show(::tpy::opt_val_or_cptr_t<T> o);
+void show(::tpy::opt_val_or_ptr_t<T> o);
 // def relay[T](x: T) -> None:
 template<typename T>
 void relay(::tpy::param_val_or_ref_t<T> x);
@@ -56,7 +56,7 @@ template<typename T>
 // def is_def[T](o: T | None) -> bool:
 //     return o is not None
 template<typename T>
-bool is_def(::tpy::opt_val_or_cptr_t<T> o) {
+bool is_def(::tpy::opt_val_or_ptr_t<T> o) {
     return (::tpy::opt_has_value(o));
 }
 // def show[T](o: T | None) -> None:
@@ -65,7 +65,7 @@ bool is_def(::tpy::opt_val_or_cptr_t<T> o) {
 //     else:
 //         print("some", o)
 template<typename T>
-void show(::tpy::opt_val_or_cptr_t<T> o) {
+void show(::tpy::opt_val_or_ptr_t<T> o) {
     if ((!::tpy::opt_has_value(o))) {
         std::cout << "none" << "\n" << ::tpy::check_signals;
     } else {
@@ -76,7 +76,7 @@ void show(::tpy::opt_val_or_cptr_t<T> o) {
 //     show[T](None)  # None at the trait parameter, T fixed explicitly  # tpyc: ok
 template<typename T>
 void relay(::tpy::param_val_or_ref_t<T> x) {
-    ::tpyapp::main::show<T>(::tpy::opt_val_or_cptr_t<T>{});
+    ::tpyapp::main::show<T>(::tpy::opt_val_or_ptr_t<T>{});
 }
 
 void __tpy_init();

@@ -37,7 +37,7 @@ std::string pick__lit_a_b__v0(std::string_view m);
 std::string pick__lit_a_b__v1(std::string_view m);
 // @dispatch
 // def pick(m: Literal["r", "rb"], d: Dog) -> str:
-std::string pick__lit_r__rb(std::string_view m, const Dog& d);
+std::string pick__lit_r__rb(std::string_view m, Dog& d);
 // def literal_section() -> None:
 void literal_section();
 // @dispatch
@@ -50,15 +50,15 @@ std::string g__lit_r__rb(std::string_view x, std::string_view mode = "r");
 void mixed_section();
 // @dispatch
 // def describe(x: Dog) -> str:
-std::string describe__Dog__v0(const Dog& x);
+std::string describe__Dog__v0(Dog& x);
 // @dispatch
 // def describe(x: Cat) -> str:
-std::string describe__Cat(const Cat& x);
+std::string describe__Cat(Cat& x);
 // def describe__Dog(x: Dog) -> str:
-std::string describe__Dog(const Dog& x);
+std::string describe__Dog(Dog& x);
 // @dispatch
 // def tag(x: Dog) -> str:
-std::string tag__Dog__v0(const Dog& x);
+std::string tag__Dog__v0(Dog& x);
 // @dispatch
 // def tag(x: int) -> str:
 std::string tag__int(const ::tpy::BigInt& x);
@@ -81,7 +81,7 @@ void reference_section();
 std::string kind__int__v0(const ::tpy::BigInt& x);
 // @overload
 // def kind(x: Dog) -> str: ...
-std::string kind__Dog(const Dog& x);
+std::string kind__Dog(Dog& x);
 // def kind__int(x: int) -> str:
 std::string kind__int(const ::tpy::BigInt& x);
 // def typing_overload_section() -> None:
@@ -97,7 +97,7 @@ void guard_section();
 // @dispatch
 // def wrap[T](xs: list[T]) -> str:
 template<typename T>
-std::string wrap__list_T(const std::vector<::tpy::storage_t<T>>& xs);
+std::string wrap__list_T(std::vector<::tpy::storage_t<T>>& xs);
 // @dispatch
 // def wrap[T](x: T) -> str:
 template<typename T>
@@ -111,11 +111,11 @@ template<typename T>
 // @dispatch
 // def head(x: HasLen) -> int32:
 template<HasLen T_x>
-int32_t head__HasLen(const T_x& x);
+int32_t head__HasLen(T_x&& x);
 // def head_section() -> None:
 void head_section();
 // def peek(s: Shelf) -> int:
-::tpy::BigInt peek(const Shelf& s);
+::tpy::BigInt peek(Shelf& s);
 // def kept_section() -> None:
 void kept_section();
 // def main() -> None:
@@ -228,7 +228,7 @@ inline const ::tpyapp::variant_lib::Box& Shelf::first() const {
 // def wrap[T](xs: list[T]) -> str:
 //     return "shape " + str(len(xs))
 template<typename T>
-std::string wrap__list_T(const std::vector<::tpy::storage_t<T>>& xs) {
+std::string wrap__list_T(std::vector<::tpy::storage_t<T>>& xs) {
     return (::tpy::str_concat("shape ", std::string(::tpy::__str__(::tpy::__len__(xs)))));
 }
 // @dispatch
@@ -249,7 +249,7 @@ template<typename T>
 // def head(x: HasLen) -> int32:
 //     return -1
 template<HasLen T_x>
-int32_t head__HasLen(const T_x& x) {
+int32_t head__HasLen(T_x&& x) {
     return -1;
 }
 

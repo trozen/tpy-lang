@@ -23,7 +23,7 @@ struct GA {
     GA() = default;
 
     // def tag(self) -> str:
-    std::string tag() const;
+    std::string tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.GA";
 };
 
@@ -62,7 +62,7 @@ struct C : A, B {
     C() = default;
 
     // def tag(self) -> str:
-    std::string tag() const;
+    std::string tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -74,13 +74,13 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 
 // def tag(self) -> str:
 //     return "GA.tag"
-inline std::string GA::tag() const {
+inline std::string GA::tag() {
     return "GA.tag";
 }
 
 // def tag(self) -> str:
 //     return super().tag() + " + child"
-inline std::string C::tag() const {
+inline std::string C::tag() {
     return (::tpy::str_concat(this->GA::tag(), " + child"));
 }
 void __tpy_init();

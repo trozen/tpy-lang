@@ -21,7 +21,7 @@ struct Box {
     Box() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<N>& obj) {
 //     # The checked int32 read of N.
 //     print(N + 1)  # tpyc: ok
 template<std::size_t N>
-inline void Box<N>::run() const {
+inline void Box<N>::run() {
     std::cout << (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1)) << "\n" << ::tpy::check_signals;
 }
 

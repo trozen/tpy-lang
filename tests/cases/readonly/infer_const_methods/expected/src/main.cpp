@@ -13,15 +13,15 @@ void show(DynValued& v) {
     std::cout << v.value() << "\n" << ::tpy::check_signals;
 }
 
-// def read_counter(c: Counter) -> int32:  # c.get() is inferred const -- c is const
+// def read_counter(c: Counter) -> int32:  # c.get() leaves c unwritten -- c is not const
 //     return c.get()
-int32_t read_counter(const Counter& c) {
+int32_t read_counter(Counter& c) {
     return c.get();
 }
 
-// def read_holder(h: Holder) -> int32:    # h.inner.get() -- h is const
+// def read_holder(h: Holder) -> int32:    # h.inner.get() -- h unwritten, not const
 //     return h.inner.get()
-int32_t read_holder(const Holder& h) {
+int32_t read_holder(Holder& h) {
     return h.inner.get();
 }
 
@@ -85,7 +85,7 @@ __coro_bump_async bump_async(Counter& c) {
 
 // def use_static(k: Calc) -> int32:      # a staticmethod through k writes nothing -- k is const
 //     return k.add(1, 2)
-int32_t use_static(const Calc& k) {
+int32_t use_static(Calc& k) {
     return k.add(1, 2);
 }
 
@@ -205,12 +205,12 @@ void main() {
     std::cout << "static:" << " " << ::tpyapp::main::use_static(k) << " " << k.base << "\n" << ::tpy::check_signals;
 }
 
-// # Auto-infer const for methods that never mutate self (no explicit @readonly needed).
-// # Covers: pure readers, self-delegation chains, inherited protocols, dynamic vtable guard,
-// # field.method() deferred inference, Optional field const propagation, parameter
-// # receivers (a read-only call keeps the param const; a writing call, a write
-// # through a field, in a free function, method, generator or async body, keeps it
-// # mutable; a @staticmethod called through a param instance writes nothing).
+// # Sema's receiver write fact for methods without @readonly (their C++ stays
+// # non-const). Covers: pure readers, self-delegation chains, inherited protocols,
+// # dynamic vtable guard, field.method() deferred to Phase 2, Optional fields,
+// # parameter receivers (a read-only call records the param unwritten; a writing
+// # call, a write through a field, in a free function, method, generator or async
+// # body, records it written; a @staticmethod through a param writes nothing).
 // import asyncio
 //
 // main()

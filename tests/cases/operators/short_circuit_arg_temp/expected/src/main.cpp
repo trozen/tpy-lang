@@ -7,13 +7,13 @@ namespace tpyapp::main {
 // def take(p: Probe | None) -> bool:
 //     """Reference param, so a `Probe(...)` rvalue argument needs a hoisted temp."""
 //     return p is not None
-bool take(const Probe* p) {
+bool take(Probe* p) {
     return (p != nullptr);
 }
 
 // def and_skips_rhs(c: Counter) -> bool:
 //     return False and take(Probe(c, 1))  # LHS false -> Probe must NOT be built
-bool and_skips_rhs(const Counter& c) {
+bool and_skips_rhs(Counter& c) {
     return false;
 }
 
@@ -25,7 +25,7 @@ bool and_runs_rhs(Counter& c) {
 
 // def or_skips_rhs(c: Counter) -> bool:
 //     return True or take(Probe(c, 3))  # LHS true -> Probe must NOT be built
-bool or_skips_rhs(const Counter& c) {
+bool or_skips_rhs(Counter& c) {
     return true;
 }
 
@@ -37,7 +37,7 @@ bool or_runs_rhs(Counter& c) {
 
 // def ternary_skips_else(c: Counter) -> bool:
 //     return True if True else take(Probe(c, 5))  # else arm must NOT be built
-bool ternary_skips_else(const Counter& c) {
+bool ternary_skips_else(Counter& c) {
     return true;
 }
 

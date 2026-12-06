@@ -436,7 +436,7 @@ __coro_nested_exit nested_exit() {
             __sub_0.reset();
             __state = S_JOIN_0;
             continue;
-        } catch (const Err& __exc_e) {
+        } catch (Err& __exc_e) {
             __sub_0.reset();
             std::cout << std::format("caught code={}", (__exc_e.code).to_string()) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
@@ -454,7 +454,7 @@ __coro_nested_exit nested_exit() {
             __sub_1.reset();
             __state = S_JOIN_1;
             continue;
-        } catch (const Err& __exc_e_2) {
+        } catch (Err& __exc_e_2) {
             __sub_1.reset();
             std::cout << std::format("caught code={}", (__exc_e_2.code).to_string()) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_1;
@@ -472,7 +472,7 @@ __coro_nested_exit nested_exit() {
             __sub_2.reset();
             __state = S_JOIN_2;
             continue;
-        } catch (const Err& __exc_e_3) {
+        } catch (Err& __exc_e_3) {
             __sub_2.reset();
             std::cout << std::format("caught code={}", (__exc_e_3.code).to_string()) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_2;
@@ -490,7 +490,7 @@ __coro_nested_exit nested_exit() {
             __sub_3.reset();
             __state = S_JOIN_3;
             continue;
-        } catch (const Err& __exc_e_4) {
+        } catch (Err& __exc_e_4) {
             __sub_3.reset();
             std::cout << std::format("caught code={}", (__exc_e_4.code).to_string()) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_3;
@@ -508,7 +508,7 @@ __coro_nested_exit nested_exit() {
             __sub_4.reset();
             __state = S_JOIN_4;
             continue;
-        } catch (const Err& __exc_e_5) {
+        } catch (Err& __exc_e_5) {
             __sub_4.reset();
             std::cout << std::format("caught code={}", (__exc_e_5.code).to_string()) << "\n" << ::tpy::check_signals;
             __state = S_JOIN_4;

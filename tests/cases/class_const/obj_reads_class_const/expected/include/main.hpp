@@ -25,7 +25,7 @@ struct C {
     C();
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -44,7 +44,7 @@ inline C::C() {
 //     # Read class constants through `self`.
 //     print(self.LIMIT)
 //     print(self.NAME)
-inline void C::show() const {
+inline void C::show() {
     std::cout << C::LIMIT << "\n" << ::tpy::check_signals;
     std::cout << C::NAME << "\n" << ::tpy::check_signals;
 }

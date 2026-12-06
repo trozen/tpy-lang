@@ -100,8 +100,8 @@ part_lib.py:13: warning: copies P into owned storage; use copy() to make this ex
 part_lib.py:11: warning: copies P into owned storage in 'ArrayList.__getitem__' (array_list.py:128); use copy() to make this explicit
 part_lib.py:24: warning: copies P into owned storage in 'Rc.get' (rc.py:142); use copy() to make this explicit
 part_members.py:15: warning: may copy T into field if not a value type; use copy() to make this explicit
-part_members.py:51: warning: lambda at line 51 may keep its own copy of 'x'; changes made after it is created may not be seen
-part_members.py:55: warning: lambda at line 55 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_members.py:51: warning: lambda at line 51 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_members.py:55: warning: lambda at line 55 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_members.py:85: warning: copies P into owned storage; use copy() to make this explicit
 part_members.py:108: warning: copies P into owned storage; use copy() to make this explicit
 part_members.py:58: warning: copies P into owned storage in 'Cell.peek' (part_members.py:22); use copy() to make this explicit

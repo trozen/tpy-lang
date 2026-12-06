@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def use(r: Rc[State]) -> None:
 //     print("use sees", r.get().label)
-void use(const ::tpystd::tplib::rc::Rc<State>& r) {
+void use(::tpystd::tplib::rc::Rc<State>& r) {
     std::cout << "use sees" << " " << r.get().label << "\n" << ::tpy::check_signals;
 }
 

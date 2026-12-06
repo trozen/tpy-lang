@@ -137,7 +137,7 @@ int32_t other_named_source(bool big) {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& x = *__beg_1;
+                auto&& x = *__beg_1;
                 if ((big && ::tpyapp::fixtures::grow_rows(c))) {
                     __result.push_back(::tpy::__len__(x));
                 }
@@ -151,7 +151,7 @@ int32_t other_named_source(bool big) {
 // def other_container(xs: list[int32], ys: list[int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     # growing a DIFFERENT container is fine
 //     return len([v for v in xs if grow(ys)])  # tpyc: ok
-int32_t other_container(const std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
+int32_t other_container(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     return ::tpy::__len__(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -174,7 +174,7 @@ int32_t other_container(const std::vector<int32_t>& xs, std::vector<int32_t>& ys
 //         if grow(ys):  # tpyc: ok
 //             out.append(v)
 //     return len(out)
-int32_t other_container_for(const std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
+int32_t other_container_for(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -192,7 +192,7 @@ int32_t other_container_for(const std::vector<int32_t>& xs, std::vector<int32_t>
 //     # the target `xs` hides the parameter `xs`: growing it grows a row of
 //     # `xss`, not the parameter or the source
 //     return len([len(xs) for xs in xss if big and grow(xs)])  # tpyc: ok
-int32_t param_shadow(const std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big) {
+int32_t param_shadow(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big) {
     return ::tpy::__len__(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xss;
@@ -217,7 +217,7 @@ int32_t param_shadow(const std::vector<int32_t>& xs, std::vector<std::vector<int
 //         if big and grow(ys):  # tpyc: ok
 //             out.append(len(ys))
 //     return len(out)
-int32_t param_shadow_for(const std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big) {
+int32_t param_shadow_for(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& xss, bool big) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = xss;
     auto __beg_0 = __obj_0.begin();
@@ -315,7 +315,7 @@ int32_t range_source(std::vector<int32_t>& xs) {
 // def read_only(xs: list[int32]) -> int32:  # tpyc: mir(uncovered /unsupported expression/)
 //     # a comprehension that only reads its source
 //     return len([v + len(xs) for v in xs if v in xs])  # tpyc: ok
-int32_t read_only(const std::vector<int32_t>& xs) {
+int32_t read_only(std::vector<int32_t>& xs) {
     return ::tpy::__len__(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -356,8 +356,8 @@ void main() {
     std::cout << "temp_receiver:" << " " << ::tpyapp::part_scope::temp_receiver(false) << "\n" << ::tpy::check_signals;
     std::cout << "self_named_source:" << " " << ::tpyapp::part_scope::self_named_source() << "\n" << ::tpy::check_signals;
     std::cout << "other_named_source:" << " " << ::tpyapp::part_scope::other_named_source(false) << "\n" << ::tpy::check_signals;
-    std::cout << "other_container:" << " " << ::tpyapp::part_scope::other_container({1, 2}, ::tpy::as_mut_lvalue(std::vector<int32_t>{0})) << "\n" << ::tpy::check_signals;
-    std::cout << "other_container_for:" << " " << ::tpyapp::part_scope::other_container_for({1, 2}, ::tpy::as_mut_lvalue(std::vector<int32_t>{0})) << "\n" << ::tpy::check_signals;
+    std::cout << "other_container:" << " " << ::tpyapp::part_scope::other_container(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{0})) << "\n" << ::tpy::check_signals;
+    std::cout << "other_container_for:" << " " << ::tpyapp::part_scope::other_container_for(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{0})) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> xs = {1};
     std::vector<std::vector<int32_t>> xss = {{1, 2}, {3}};
     std::cout << "param_shadow:" << " " << ::tpyapp::part_scope::param_shadow(xs, xss, true) << " " << ::tpy::__len__(xs) << " " << ::tpy::__len__(::tpy::__getitem__(xss, 0)) << " " << ::tpy::__len__(::tpy::__getitem__(xss, 1)) << "\n" << ::tpy::check_signals;
@@ -369,7 +369,7 @@ void main() {
     std::cout << "range_bound_for:" << " " << ::tpyapp::part_scope::range_bound_for(::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << "after_comp:" << " " << ::tpyapp::part_scope::after_comp(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::cout << "range_source:" << " " << ::tpyapp::part_scope::range_source(::tpy::as_mut_lvalue(std::vector<int32_t>{1})) << "\n" << ::tpy::check_signals;
-    std::cout << "read_only:" << " " << ::tpyapp::part_scope::read_only({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "read_only:" << " " << ::tpyapp::part_scope::read_only(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import grow, grow_len, grow_rows, mk_box

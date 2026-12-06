@@ -114,9 +114,9 @@ struct Broad {
     // @readonly(False)
     // def feed(self, x: Sized) -> int32:
     template<::tpystd::typing::Sized T_x>
-    int32_t feed__Sized(const T_x& x);
+    int32_t feed__Sized(T_x&& x);
     template<::tpystd::typing::Sized T_x>
-    int32_t feed(const T_x& x);
+    int32_t feed(T_x&& x);
 
     // @dispatch
     // @readonly
@@ -255,13 +255,13 @@ inline int32_t Unreached::feed(int32_t x) {
 //     self.hits += 1
 //     return 20
 template<::tpystd::typing::Sized T_x>
-inline int32_t Broad::feed__Sized(const T_x& x) {
+inline int32_t Broad::feed__Sized(T_x&& x) {
     this->hits = ::tpy::add_check<int32_t>(this->hits, 1);
     return 20;
 }
 
 template<::tpystd::typing::Sized T_x>
-inline int32_t Broad::feed(const T_x& x) {
+inline int32_t Broad::feed(T_x&& x) {
     return this->feed__Sized(x);
 }
 

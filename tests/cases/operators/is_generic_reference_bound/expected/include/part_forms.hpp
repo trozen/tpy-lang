@@ -30,13 +30,13 @@ template<::tpy::ReferenceType T>
 bool same_ro(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b);
 // def is_node[T: Node](a: T, b: Node) -> bool:
 template<typename T>
-bool is_node(::tpy::param_val_or_ref_t<T> a, const Node& b);
+bool is_node(::tpy::param_val_or_ref_t<T> a, Node& b);
 // def sub_is_node[T: Sub](a: T, b: Node) -> bool:
 template<typename T>
-bool sub_is_node(::tpy::param_val_or_ref_t<T> a, const Node& b);
+bool sub_is_node(::tpy::param_val_or_ref_t<T> a, Node& b);
 // def same_opt[T: ReferenceType](a: T | None, b: T | None) -> bool:
 template<::tpy::ReferenceType T>
-bool same_opt(::tpy::opt_val_or_cptr_t<T> a, ::tpy::opt_val_or_cptr_t<T> b);
+bool same_opt(::tpy::opt_val_or_ptr_t<T> a, ::tpy::opt_val_or_ptr_t<T> b);
 // def str_is_none[T: str](x: T) -> bool:
 template<typename T>
 bool str_is_none(::tpy::param_val_or_ref_t<T> x);
@@ -54,24 +54,24 @@ template<::tpystd::tpy::ComparableRef T>
 bool same_cmp(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
 // def holds[U: ReferenceType](xs: list[U], d: U) -> bool:
 template<::tpy::ReferenceType U>
-bool holds(const std::vector<::tpy::storage_t<U>>& xs, ::tpy::param_val_or_ref_t<U> d);
+bool holds(std::vector<::tpy::storage_t<U>>& xs, ::tpy::param_val_or_ref_t<U> d);
 // def holds_node[A: Node](xs: list[A], d: A) -> bool:
 template<typename A>
-bool holds_node(const std::vector<::tpy::storage_t<A>>& xs, ::tpy::param_val_or_ref_t<A> d);
+bool holds_node(std::vector<::tpy::storage_t<A>>& xs, ::tpy::param_val_or_ref_t<A> d);
 // def first_is[T: ReferenceType](b: Bag[T], v: T) -> bool:
 template<::tpy::ReferenceType T>
-bool first_is(Bag<::tpy::class_arg_t<T>>& b, ::tpy::param_val_or_ref_t<T> v);
+bool first_is(Bag<T>& b, ::tpy::param_val_or_ref_t<T> v);
 // def head[T](xs: list[T]) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> head(std::vector<::tpy::storage_t<T>>& xs);
 // def head_is(xs: list[Node], v: Node) -> bool:
-bool head_is(std::vector<Node>& xs, const Node& v);
+bool head_is(std::vector<Node>& xs, Node& v);
 // def same[T: ReferenceType](a: T, b: T) -> bool:
 template<::tpy::ReferenceType T>
 bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
 // def same_list[T](xs: list[T], ys: list[T]) -> bool:
 template<typename T>
-bool same_list(const std::vector<::tpy::storage_t<T>>& xs, const std::vector<::tpy::storage_t<T>>& ys);
+bool same_list(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& ys);
 // def same_object(a: Ptr[readonly[Node]], b: Ptr[readonly[Node]]) -> bool:
 bool same_object(const Node* a, const Node* b);
 // def main() -> None:
@@ -178,7 +178,7 @@ struct Shelf {
     ::tpy::val_or_cref_t<T> front() const;
 
     // def front_is(self, v: T) -> bool:
-    bool front_is(::tpy::param_val_or_cref_t<T> v) const;
+    bool front_is(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_forms.Shelf";
 };
 
@@ -217,7 +217,7 @@ struct Crate {
     ::tpy::val_or_ref_t<T> first();
 
     // def has(self, c: Node) -> bool:
-    bool has(const Node& c);
+    bool has(Node& c);
     static constexpr std::string_view __tpy_class_name__ = "part_forms.Crate";
 };
 
@@ -333,8 +333,8 @@ inline ::tpy::val_or_cref_t<T> Shelf<T>::front() const {
 //     r = self.front
 //     return r is v  # tpyc: ok
 template<::tpy::ReferenceType T>
-inline bool Shelf<T>::front_is(::tpy::param_val_or_cref_t<T> v) const {
-    ::tpy::val_or_cref_t<T> r = this->front();
+inline bool Shelf<T>::front_is(::tpy::param_val_or_ref_t<T> v) {
+    ::tpy::val_or_ref_t<T> r = this->front();
     return ::tpy::same_object_checked(&(r), &(v));
 }
 
@@ -355,7 +355,7 @@ inline ::tpy::val_or_ref_t<T> Crate<T>::first() {
 //     r = self.first()
 //     return r.child is c  # tpyc: ok
 template<::tpyapp::part_forms::HasNode T>
-inline bool Crate<T>::has(const Node& c) {
+inline bool Crate<T>::has(Node& c) {
     ::tpy::val_or_ref_t<T> r = this->first();
     return ::tpy::same_object(&(r.child), &(c));
 }
@@ -371,21 +371,21 @@ bool same_ro(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b) {
 // def is_node[T: Node](a: T, b: Node) -> bool:
 //     return a is b  # tpyc: ok
 template<typename T>
-bool is_node(::tpy::param_val_or_ref_t<T> a, const Node& b) {
+bool is_node(::tpy::param_val_or_ref_t<T> a, Node& b) {
     return ::tpy::same_object_checked(&(a), &(b));
 }
 // # subclass bound against a base of it: related through the bound's bases
 // def sub_is_node[T: Sub](a: T, b: Node) -> bool:
 //     return a is b  # tpyc: ok
 template<typename T>
-bool sub_is_node(::tpy::param_val_or_ref_t<T> a, const Node& b) {
+bool sub_is_node(::tpy::param_val_or_ref_t<T> a, Node& b) {
     return ::tpy::same_object_checked(&(a), &(b));
 }
 // # two `T | None` operands: two Nones are one None
 // def same_opt[T: ReferenceType](a: T | None, b: T | None) -> bool:
 //     return a is b  # tpyc: ok
 template<::tpy::ReferenceType T>
-bool same_opt(::tpy::opt_val_or_cptr_t<T> a, ::tpy::opt_val_or_cptr_t<T> b) {
+bool same_opt(::tpy::opt_val_or_ptr_t<T> a, ::tpy::opt_val_or_ptr_t<T> b) {
     return ::tpy::same_object_checked(a, b);
 }
 // # a `str` bound excludes None, so the test is decided, as for `x: str`
@@ -441,12 +441,12 @@ bool same_cmp(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
 //             return True
 //     return False
 template<::tpy::ReferenceType U>
-bool holds(const std::vector<::tpy::storage_t<U>>& xs, ::tpy::param_val_or_ref_t<U> d) {
+bool holds(std::vector<::tpy::storage_t<U>>& xs, ::tpy::param_val_or_ref_t<U> d) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<U>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::same_object_checked(&(x), &(d))) {
             return true;
         }
@@ -457,7 +457,7 @@ bool holds(const std::vector<::tpy::storage_t<U>>& xs, ::tpy::param_val_or_ref_t
 // def holds_node[A: Node](xs: list[A], d: A) -> bool:
 //     return holds(xs, d)  # tpyc: ok
 template<typename A>
-bool holds_node(const std::vector<::tpy::storage_t<A>>& xs, ::tpy::param_val_or_ref_t<A> d) {
+bool holds_node(std::vector<::tpy::storage_t<A>>& xs, ::tpy::param_val_or_ref_t<A> d) {
     return ::tpyapp::part_forms::holds<::tpy::unowned_t<A>>(xs, d);
 }
 // # an open `T` result bound to a name, then compared
@@ -465,7 +465,7 @@ bool holds_node(const std::vector<::tpy::storage_t<A>>& xs, ::tpy::param_val_or_
 //     r = b.first()
 //     return r is v  # tpyc: ok
 template<::tpy::ReferenceType T>
-bool first_is(Bag<::tpy::class_arg_t<T>>& b, ::tpy::param_val_or_ref_t<T> v) {
+bool first_is(Bag<T>& b, ::tpy::param_val_or_ref_t<T> v) {
     ::tpy::val_or_ref_t<T> r = b.first();
     return ::tpy::same_object_checked(&(r), &(v));
 }
@@ -485,7 +485,7 @@ bool same(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
 // def same_list[T](xs: list[T], ys: list[T]) -> bool:
 //     return xs is ys  # tpyc: ok
 template<typename T>
-bool same_list(const std::vector<::tpy::storage_t<T>>& xs, const std::vector<::tpy::storage_t<T>>& ys) {
+bool same_list(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& ys) {
     return ::tpy::same_object(&(xs), &(ys));
 }
 

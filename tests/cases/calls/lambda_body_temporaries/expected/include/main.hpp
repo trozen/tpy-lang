@@ -24,7 +24,7 @@ struct __gen_gen;
 // def side(tag: str) -> int32:
 int32_t side(std::string_view tag);
 // def total(*xs: int32) -> int32:
-int32_t total(::tpy::varargs<const int32_t> xs);
+int32_t total(::tpy::varargs<int32_t> xs);
 // def skip(cb: Fn[[], int32]) -> int32:
 template<typename __F0>
   requires requires(__F0& __fn) {
@@ -101,7 +101,7 @@ struct R {
     R& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.R";
 };
 
@@ -242,7 +242,7 @@ inline R& R::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("with exit", self.n)
-inline void R::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void R::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "with exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
@@ -250,9 +250,9 @@ inline void R::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc
 //     # A lambda temporary in an initializer beside a body statement's own temporary.
 //     self.v = skip(lambda: total(k, side("mixed")))  # tpyc: ok
 //     print("mixed body", total(k, side("mixed body")))  # tpyc: ok
-inline Mixed::Mixed(int32_t k) : v(::tpyapp::main::skip([&k]() -> int32_t { std::array<const int32_t, 2> __tmp_1{k, ::tpyapp::main::side("mixed")}; return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_1)); })) {
-    std::array<const int32_t, 2> __tmp_2{k, ::tpyapp::main::side("mixed body")};
-    std::cout << "mixed body" << " " << ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
+inline Mixed::Mixed(int32_t k) : v(::tpyapp::main::skip([&k]() -> int32_t { std::array<int32_t, 2> __tmp_1{k, ::tpyapp::main::side("mixed")}; return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_1)); })) {
+    std::array<int32_t, 2> __tmp_2{k, ::tpyapp::main::side("mixed body")};
+    std::cout << "mixed body" << " " << ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, k: int32) -> None:
@@ -262,7 +262,7 @@ inline Mixed::Mixed(int32_t k) : v(::tpyapp::main::skip([&k]() -> int32_t { std:
 //     self.v = skip(lambda: total(k, side("ctor")))  # tpyc: ok
 inline Sub::Sub(int32_t k)
     : Base(::tpyapp::main::skip([]() -> int32_t { auto&& __tmp_1 = ::tpyapp::main::side("ctor"); return (__tmp_1 ? __tmp_1 : 5); })),
-      v(::tpyapp::main::skip([&k]() -> int32_t { std::array<const int32_t, 2> __tmp_2{k, ::tpyapp::main::side("ctor")}; return ::tpyapp::main::total(::tpy::varargs<const int32_t>(__tmp_2)); })) {}
+      v(::tpyapp::main::skip([&k]() -> int32_t { std::array<int32_t, 2> __tmp_2{k, ::tpyapp::main::side("ctor")}; return ::tpyapp::main::total(::tpy::varargs<int32_t>(__tmp_2)); })) {}
 // # Each helper calls its lambda twice: the temporary is built on each call.
 // def skip(cb: Fn[[], int32]) -> int32:
 //     return cb() + cb() + 10

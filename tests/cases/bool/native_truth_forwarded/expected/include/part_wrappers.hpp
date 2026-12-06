@@ -17,17 +17,17 @@ struct OtherSub;
 inline constexpr std::string_view __name__ = "part_wrappers";
 
 // def opt(o: Bag | None) -> None:
-void opt(const ::Bag* o);
+void opt(::Bag* o);
 // def union(u: Flag | int32) -> None:
-void union_(::tpy::Union<const ::Flag*, const int32_t*> u);
+void union_(::tpy::Union<::Flag*, int32_t*> u);
 // def ptr(p: Ptr[Bag]) -> None:
 void ptr(::Bag* p);
 // def sub(s: SubBag, t: OtherSub) -> None:
-void sub(const ::tpyapp::fixtures::SubBag& s, const OtherSub& t);
+void sub(::tpyapp::fixtures::SubBag& s, OtherSub& t);
 // def elements(bags: list[Bag], flags: list[Flag]) -> None:
-void elements(const std::vector<::Bag>& bags, const std::vector<::Flag>& flags);
+void elements(std::vector<::Bag>& bags, std::vector<::Flag>& flags);
 // def boxed(b: Bag, g: Flag) -> None:
-void boxed(const ::Bag& b, const ::Flag& g);
+void boxed(::Bag& b, ::Flag& g);
 // def main() -> None:
 void main();
 

@@ -13,11 +13,11 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def total(ps: list[P]) -> int32:
-int32_t total(const std::vector<P>& ps);
+int32_t total(std::vector<P>& ps);
 // def bump_all(ps: list[P]) -> None:
 void bump_all(std::vector<P>& ps);
 // def count_total(cs: list[Counter]) -> int32:
-int32_t count_total(const std::vector<Counter>& cs);
+int32_t count_total(std::vector<Counter>& cs);
 // def main() -> None:
 void main();
 

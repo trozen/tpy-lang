@@ -49,7 +49,7 @@ struct DefaultFactory {
     DefaultFactory() = default;
 
     // def create_point(self, x: int32, y: int32) -> Own[Point]:
-    Point create_point(int32_t x, int32_t y) const;
+    Point create_point(int32_t x, int32_t y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.DefaultFactory";
 };
 
@@ -68,7 +68,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def create_point(self, x: int32, y: int32) -> Own[Point]:
 //     return Point(x, y)
-inline Point DefaultFactory::create_point(int32_t x, int32_t y) const {
+inline Point DefaultFactory::create_point(int32_t x, int32_t y) {
     return Point(x, y);
 }
 // def make_point[T: PointFactory](factory: T, x: int32, y: int32) -> Own[Point]:

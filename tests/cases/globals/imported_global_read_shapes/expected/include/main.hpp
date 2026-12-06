@@ -39,7 +39,7 @@ struct C {
     C();
 
     // def m(self) -> int32:
-    int32_t m() const;
+    int32_t m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -55,7 +55,7 @@ inline C::C() : x(::tpyapp::helper::G) {}
 
 // def m(self) -> int32:
 //     return G * 2
-inline int32_t C::m() const {
+inline int32_t C::m() {
     return (::tpy::mul_check<int32_t>(::tpyapp::helper::G, 2));
 }
 void __tpy_init();

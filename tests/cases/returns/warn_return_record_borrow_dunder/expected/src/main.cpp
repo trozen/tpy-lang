@@ -6,20 +6,20 @@ namespace tpyapp::main {
 
 // def bigger(a: Acc, b: Acc) -> Own[Acc]:
 //     return a + b  # tpyc: warning(/copies Acc into owned storage/)
-Acc bigger(const Acc& a, const Acc& b) {
+Acc bigger(Acc& a, Acc& b) {
     return Acc(((a) + (b)));
 }
 
 // def bigger_copy(a: Acc, b: Acc) -> Own[Acc]:
 //     return copy(a + b)  # tpyc: ok
-Acc bigger_copy(const Acc& a, const Acc& b) {
+Acc bigger_copy(Acc& a, Acc& b) {
     return Acc(((a) + (b)));
 }
 
 // def main() -> None:
 //     print(bigger(Acc(3), Acc(1)).n, bigger_copy(Acc(3), Acc(1)).n)
 void main() {
-    std::cout << ::tpyapp::main::bigger(Acc(3), Acc(1)).n << " " << ::tpyapp::main::bigger_copy(Acc(3), Acc(1)).n << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::bigger(::tpy::as_mut_lvalue(Acc(3)), ::tpy::as_mut_lvalue(Acc(1))).n << " " << ::tpyapp::main::bigger_copy(::tpy::as_mut_lvalue(Acc(3)), ::tpy::as_mut_lvalue(Acc(1))).n << "\n" << ::tpy::check_signals;
 }
 
 // main()

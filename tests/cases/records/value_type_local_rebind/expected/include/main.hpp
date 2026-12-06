@@ -28,9 +28,9 @@ std::expected<Coord, Err> parse(std::string_view s);
 // def free_fn() -> None:
 void free_fn();
 // def loop_var(candidates: list[Coord]) -> None:
-void loop_var(const std::vector<Coord>& candidates);
+void loop_var(std::vector<Coord>& candidates);
 // def subscript(xs: list[Coord]) -> None:
-void subscript(const std::vector<Coord>& xs);
+void subscript(std::vector<Coord>& xs);
 // def param(p: Coord) -> None:
 void param(Coord p);
 // def branch(flag: bool) -> None:
@@ -94,7 +94,7 @@ struct Walker {
     Walker();
 
     // def walk(self) -> None:
-    void walk() const;
+    void walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -110,7 +110,7 @@ struct Holder {
 
     // def __init__(self, xs: list[Coord]) -> None:
     Holder() = default;
-    explicit Holder(const std::vector<Coord>& xs);
+    explicit Holder(std::vector<Coord>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -137,7 +137,7 @@ inline Walker::Walker() : start(Coord(7, 8)) {}
 //     b = Coord(1, 1)
 //     a = b  # tpyc: ok
 //     print("method", a.column, b.column, self.start.column)
-inline void Walker::walk() const {
+inline void Walker::walk() {
     Coord a = Coord(0, 0);
     Coord b = Coord(1, 1);
     a = b;
@@ -150,7 +150,7 @@ inline void Walker::walk() const {
 //     a = xs[0]  # tpyc: ok
 //     self.pos = a
 //     print("ctor", a.column, xs[0].column)
-inline Holder::Holder(const std::vector<Coord>& xs) {
+inline Holder::Holder(std::vector<Coord>& xs) {
     Coord a = Coord(0, 0);
     a = ::tpy::__getitem__(xs, 0);
     this->pos = a;

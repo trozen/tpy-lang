@@ -20,7 +20,7 @@ struct Bag {
     Bag() = default;
 
     // def __getattr__(self, name: str) -> Any:
-    ::tpy::Any __getattr__(std::string_view name) const;
+    ::tpy::Any __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 //     if name == "count":
 //         return 7
 //     raise AttributeError(name)
-inline ::tpy::Any Bag::__getattr__(std::string_view name) const {
+inline ::tpy::Any Bag::__getattr__(std::string_view name) {
     if ((name == "count")) {
         return ::tpy::make_any(::tpy::BigInt(7));
     }

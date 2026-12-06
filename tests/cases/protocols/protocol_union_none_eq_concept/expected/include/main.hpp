@@ -27,11 +27,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def eq_guard(x: Eq | HasA | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || Eq<T_x> || HasA<T_x>)
-int32_t eq_guard(const T_x* x = nullptr);
+int32_t eq_guard(T_x* x = nullptr);
 // def eq_assert(x: Eq | HasA | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || Eq<T_x> || HasA<T_x>)
-int32_t eq_assert(const T_x* x = nullptr);
+int32_t eq_assert(T_x* x = nullptr);
 // def main() -> None:
 void main();
 
@@ -75,7 +75,7 @@ inline bool Tag::__eq__(const Tag& other) const {
 //     return 1
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || Eq<T_x> || HasA<T_x>)
-int32_t eq_guard(const T_x* x) {
+int32_t eq_guard(T_x* x) {
     if constexpr ((!(!std::same_as<T_x, std::nullptr_t> && Eq<std::remove_cvref_t<T_x>>))) {
         return -1;
     }
@@ -89,7 +89,7 @@ int32_t eq_guard(const T_x* x) {
 //     return 1
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || Eq<T_x> || HasA<T_x>)
-int32_t eq_assert(const T_x* x) {
+int32_t eq_assert(T_x* x) {
     if constexpr ((!(!std::same_as<T_x, std::nullptr_t> && Eq<std::remove_cvref_t<T_x>>))) {
         ::tpy::raise_assertion_error("need eq");
     }

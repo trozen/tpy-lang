@@ -12,13 +12,13 @@ namespace tpyapp::main {
 //             return "snake legs=" + str(s.legs)
 //         case _:
 //             return "?"
-std::string describe(const std::vector<::tpystd::tplib::box::Box<Animal>>& animals, const ::tpy::BigInt& i) {
+std::string describe(std::vector<::tpystd::tplib::box::Box<Animal>>& animals, const ::tpy::BigInt& i) {
     auto& __match_subject_1 = ::tpy::__getitem__(animals, (i).to_fixed_check<int32_t>()).get();
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         return "dog";
-    } else if (const Snake* __mpoly_1 = dynamic_cast<const Snake*>(&__match_subject_1)) {
-        const Snake& __case_1 = *__mpoly_1;
+    } else if (Snake* __mpoly_1 = dynamic_cast<Snake*>(&__match_subject_1)) {
+        Snake& __case_1 = *__mpoly_1;
         auto& s = __case_1;
         return (::tpy::str_concat("snake legs=", std::string(::tpy::__str__(s.legs))));
     } else {

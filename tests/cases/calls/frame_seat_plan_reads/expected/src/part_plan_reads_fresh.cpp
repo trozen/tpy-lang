@@ -83,13 +83,13 @@ std::tuple<int32_t, Src*> wrap_tup(Src& s) {
 
 
 // def use_gen(s: Src) -> Iterator[int32]:
-__gen_use_gen use_gen(const Src& s) {
+__gen_use_gen use_gen(Src& s) {
     return __gen_use_gen(s);
 }
 
 
 // def walk_tup(t: tuple[int32, Cell]) -> Iterator[int32]:
-__gen_walk_tup walk_tup(std::tuple<int32_t, const Cell*> t) {
+__gen_walk_tup walk_tup(std::tuple<int32_t, Cell*> t) {
     return __gen_walk_tup(t);
 }
 
@@ -202,7 +202,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             __result.push_back(c.n);
         }
         std::move(__result);

@@ -44,7 +44,7 @@ std::function<::tpy::storage_t<T>()> kept(::tpy::param_val_or_ref_t<T> x);
 // def mkcup() -> Own[Cup[Own[P]]]:  # tpyc: warning(/'Cup.val'/) warning(/'Cup.__getitem__'/)
 Cup<::tpy::own_arg<::tpyapp::fixtures::P>> mkcup();
 // def implicit(h: Hold[Own[P]]) -> None:  # tpyc: warning(/copies P into owned storage in 'Cup.val' \(part_implicit.py:20\)/) warning(/'Cup.__getitem__'/) warning(/'Cup.__add__'/) warning(/'Cup.__iter__'/)
-void implicit(const Hold<::tpy::own_arg<::tpyapp::fixtures::P>>& h);
+void implicit(Hold<::tpy::own_arg<::tpyapp::fixtures::P>>& h);
 // def mkjar() -> Own[Jar[Own[P]]]:  # tpyc: warning(/'Jar.__setitem__'/) warning(/'Jar.__delitem__'/) warning(/'Jar.__enter__'/) warning(/'Jar.__bool__'/)
 Jar<::tpy::own_arg<::tpyapp::fixtures::P>> mkjar();
 // def dunders(mk: Callable[[], Own[Jar[Own[P]]]]) -> None:  # tpyc: warning(/'Jar.__setitem__' \(part_implicit.py:52\)/) warning(/'Jar.__delitem__' \(part_implicit.py:55\)/) warning(/'Jar.__enter__' \(part_implicit.py:58\)/) warning(/'Jar.__bool__' \(part_implicit.py:64\)/)
@@ -64,7 +64,7 @@ struct Cup {
 
     // def __init__(self, v: T) -> None:
     Cup() = default;
-    explicit Cup(::tpy::param_val_or_cref_t<T> v);
+    explicit Cup(::tpy::param_val_or_ref_t<T> v);
 
     // @property
     // def val(self) -> T:
@@ -116,7 +116,7 @@ struct Jar {
 
     // def __init__(self, v: T) -> None:
     Jar() = default;
-    explicit Jar(::tpy::param_val_or_cref_t<T> v);
+    explicit Jar(::tpy::param_val_or_ref_t<T> v);
 
     // def put(self, x: T) -> None:
     void put(::tpy::param_val_or_ref_t<T> x);
@@ -131,7 +131,7 @@ struct Jar {
     ::tpy::val_or_ref_t<T> __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -152,7 +152,7 @@ struct Tin {
 
     // def __init__(self, v: T) -> None:
     Tin() = default;
-    explicit Tin(::tpy::param_val_or_cref_t<T> v);
+    explicit Tin(::tpy::param_val_or_ref_t<T> v);
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -171,11 +171,11 @@ inline std::ostream& operator<<(std::ostream& os, const Tin<T>& obj) {
 template<typename T>
 struct Hold {
     // f: Callable[[], Own[Cup[T]]]
-    std::function<Cup<::tpy::class_arg_t<T>>()> f;
+    std::function<Cup<T>()> f;
 
     // def __init__(self, f: Callable[[], Own[Cup[T]]]) -> None:
     Hold() = default;
-    explicit Hold(std::function<Cup<::tpy::class_arg_t<T>>()> f);
+    explicit Hold(const std::function<Cup<T>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_implicit.Hold";
 };
 
@@ -267,7 +267,7 @@ inline __gen_Cup___iter__<T> Cup<T>::__iter__() {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cup<T>::Cup(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cup<T>::Cup(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @property
 // def val(self) -> T:
@@ -334,7 +334,7 @@ inline size_t Cup<T>::size() const {
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
 template<typename T>
-inline Jar<T>::Jar(::tpy::param_val_or_cref_t<T> v)
+inline Jar<T>::Jar(::tpy::param_val_or_ref_t<T> v)
     : v(::tpy::param_consume<T>(v)),
       items(std::vector<::tpy::storage_t<T>>{}) {}
 
@@ -370,7 +370,7 @@ inline ::tpy::val_or_ref_t<T> Jar<T>::__enter__() {
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
 template<typename T>
-inline void Jar<T>::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Jar<T>::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __bool__(self) -> bool:
@@ -383,7 +383,7 @@ inline bool Jar<T>::__bool__() const {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Tin<T>::Tin(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Tin<T>::Tin(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __len__(self) -> int32:
 //     return 1 if peek[T](self.v) else 0
@@ -402,7 +402,7 @@ inline size_t Tin<T>::size() const {
 // def __init__(self, f: Callable[[], Own[Cup[T]]]) -> None:
 //     self.f = f
 template<typename T>
-inline Hold<T>::Hold(std::function<Cup<::tpy::class_arg_t<T>>()> f) : f(f) {}
+inline Hold<T>::Hold(const std::function<Cup<T>()>& f) : f(f) {}
 
 // def __init__(self, v: Own[T]) -> None:
 //     self.v = v
@@ -460,11 +460,11 @@ bool peek(::tpy::param_val_or_cref_t<T> x) {
 //     return (g, h)
 template<::tpyapp::part_implicit::HasN T>
 std::tuple<std::function<int32_t()>, std::function<int32_t()>> two(::tpy::param_val_or_ref_t<T> x) {
-    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() -> int32_t {
+    auto g = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() mutable -> int32_t {
         auto& x = __cap_x.v;
         return x.n;
     };
-    auto h = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() -> int32_t {
+    auto h = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(x)]() mutable -> int32_t {
         auto& x = __cap_x.v;
         return x.n;
     };
@@ -479,7 +479,7 @@ std::tuple<std::function<int32_t()>, std::function<int32_t()>> two(::tpy::param_
 template<::tpy::ValueType T>
 std::function<::tpy::storage_t<T>()> rebound(::tpy::param_val_or_ref_t<T> __param_x, ::tpy::param_val_or_ref_t<T> y) {
     ::tpy::storage_t<T> x = ::tpy::param_to_storage<T>(::tpy::param_handoff<T>(__param_x));
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() -> ::tpy::own_return_t<T> {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable -> ::tpy::own_return_t<T> {
         auto& x = __cap_x.v;
         return ::tpy::param_to_storage<T>(x);
     };
@@ -493,7 +493,7 @@ std::function<::tpy::storage_t<T>()> rebound(::tpy::param_val_or_ref_t<T> __para
 //     return inner
 template<::tpy::ValueType T>
 std::function<::tpy::storage_t<T>()> kept(::tpy::param_val_or_ref_t<T> x) {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() -> ::tpy::own_return_t<T> {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable -> ::tpy::own_return_t<T> {
         auto& x = __cap_x.v;
         return ::tpy::param_to_storage<T>(x);
     };

@@ -24,7 +24,7 @@ __gen_gen gen(std::vector<int32_t>& xs) {
 int32_t nested() {
     auto inner = []() -> std::function<int32_t()> {
         std::vector<int32_t> ys = {1};
-        std::function<int32_t()> r = [ys]() -> int32_t { return ::tpy::__len__(ys); };
+        std::function<int32_t()> r = [ys]() mutable -> int32_t { return ::tpy::__len__(ys); };
         ys.push_back(2);
         return r;
     };
@@ -53,7 +53,7 @@ void compound(int32_t code) {
     auto __ctx_1 = Ctx();
     auto _c = __ctx_1.__enter__();
     try {
-        fs.push_back([xs]() -> int32_t { return ::tpy::__len__(xs); });
+        fs.push_back([xs]() mutable -> int32_t { return ::tpy::__len__(xs); });
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
         __ctx_1.__exit__({}, &__exc_1, {});
@@ -66,7 +66,7 @@ void compound(int32_t code) {
     __ctx_1.__exit__({}, nullptr, {});
     {
         try {
-            fs.push_back([xs]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 10)); });
+            fs.push_back([xs]() mutable -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 10)); });
         } catch (...) {
             throw;
         }
@@ -74,7 +74,7 @@ void compound(int32_t code) {
     auto& __match_subject_1 = code;
     switch (__match_subject_1) {
     case 1: {
-        fs.push_back([xs]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 100)); });
+        fs.push_back([xs]() mutable -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 100)); });
         break;
     }
     default: {
@@ -95,7 +95,7 @@ void compound(int32_t code) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        f = [xs = xs]() -> int32_t { return ::tpy::__len__(xs); };
+        f = [xs = xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
         xs.push_back(2);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
@@ -144,14 +144,14 @@ std::expected<::tpyapp::fixtures::P, Fail> er_make(int32_t n) {
 //     return f() * 10 + g()
 std::expected<int32_t, Fail> er_body(int32_t n) {
     std::vector<int32_t> xs = {n};
-    std::function<int32_t()> f = [xs]() -> int32_t { return ::tpy::__len__(xs); };
+    std::function<int32_t()> f = [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
     ::tpyapp::fixtures::P q;
     {
         auto __try_tmp_1 = ::tpyapp::part_positions::er_make(n);
         if (!__try_tmp_1.has_value()) return ::tpy::make_unexpected(std::move(__try_tmp_1.error()));
         q = ::tpy::unwrap_ref_move(*__try_tmp_1);
     }
-    std::function<int32_t()> g = [q]() -> int32_t { return q.n; };
+    std::function<int32_t()> g = [q]() mutable -> int32_t { return q.n; };
     xs.push_back(2);
     q.n = 3;
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(f(), 10)), g()));

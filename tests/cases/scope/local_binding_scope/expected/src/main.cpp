@@ -202,7 +202,7 @@ int32_t with_default(int32_t n) {
 //             print("match", "P")
 //         case _:
 //             print("match", "other")
-void match_class(::tpy::Union<const P*, const int32_t*> v) {
+void match_class(::tpy::Union<P*, int32_t*> v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -286,7 +286,7 @@ void nested_own_binders() {
                 if ((k > 0)) {
                     throw ::tpy::ValueError("x");
                 }
-            } catch (const ::tpy::ValueError& __exc_err) {
+            } catch (::tpy::ValueError& __exc_err) {
                 std::cout << "nested_binders caught" << "\n" << ::tpy::check_signals;
             }
         }
@@ -309,7 +309,7 @@ void nested_own_binders() {
 // # is no proof of the list's length, so the subscript keeps its check.
 // def len(xs: list[int32]) -> int32:
 //     return 3
-int32_t len(const std::vector<int32_t>& xs) {
+int32_t len(std::vector<int32_t>& xs) {
     return 3;
 }
 
@@ -318,7 +318,7 @@ int32_t len(const std::vector<int32_t>& xs) {
 //     for i in range(len(xs)):
 //         t += xs[i]  # tpyc: bounds_checked(xs)
 //     return t
-int32_t user_len_total(const std::vector<int32_t>& xs) {
+int32_t user_len_total(std::vector<int32_t>& xs) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpyapp::main::len(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -330,8 +330,8 @@ int32_t user_len_total(const std::vector<int32_t>& xs) {
 // # A class operand naming the module class the function never binds.
 // def isinstance_class(v: P | int32) -> None:
 //     print("isinstance", isinstance(v, P))  # tpyc: ok
-void isinstance_class(::tpy::Union<const P*, const int32_t*> v) {
-    std::cout << "isinstance" << " " << ::tpy::print_bool(std::holds_alternative<const P*>(v)) << "\n" << ::tpy::check_signals;
+void isinstance_class(::tpy::Union<P*, int32_t*> v) {
+    std::cout << "isinstance" << " " << ::tpy::print_bool(std::holds_alternative<P*>(v)) << "\n" << ::tpy::check_signals;
 }
 
 // # A handler's capture read inside the handler, and a `del` after a binding.
@@ -347,7 +347,7 @@ void except_and_del() {
     {
         try {
             throw ::tpy::ValueError("v");
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "except_inside" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -399,8 +399,8 @@ void param_capture(int32_t n) {
 //         raise Oops()
 //     except Oops:  # tpyc: ok
 //         print("imported_except", "Oops")
-void imported_types(::tpy::Union<const ::tpyapp::user_range::Shape*, const int32_t*> v) {
-    std::cout << "imported_isinstance" << " " << ::tpy::print_bool(std::holds_alternative<const ::tpyapp::user_range::Shape*>(v)) << "\n" << ::tpy::check_signals;
+void imported_types(::tpy::Union<::tpyapp::user_range::Shape*, int32_t*> v) {
+    std::cout << "imported_isinstance" << " " << ::tpy::print_bool(std::holds_alternative<::tpyapp::user_range::Shape*>(v)) << "\n" << ::tpy::check_signals;
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -478,7 +478,7 @@ void dotted_try_parse() {
 //     for j in rng(blen(xs)):
 //         t += xs[j]  # tpyc: bounds_safe(xs)
 //     print("aliased_range", t)
-void aliased_range(const std::vector<int32_t>& xs) {
+void aliased_range(std::vector<int32_t>& xs) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -745,7 +745,7 @@ __genexpr_dotted_range_4_frame __genexpr_dotted_range_4(int32_t __r0) {
 //     for i in range(builtins.len(xs)):
 //         t += xs[i]  # tpyc: bounds_safe(xs)
 //     print("dotted_len", t)
-void dotted_range(const std::vector<int32_t>& xs) {
+void dotted_range(std::vector<int32_t>& xs) {
     int32_t n = 3;
     int32_t __stop_0 = n;
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -767,7 +767,7 @@ void dotted_range(const std::vector<int32_t>& xs) {
 //     for i in rng(size(xs)):
 //         t += xs[i]  # tpyc: bounds_safe(xs)
 //     print("reexported_len", t)
-void reexported_len(const std::vector<int32_t>& xs) {
+void reexported_len(std::vector<int32_t>& xs) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -851,16 +851,16 @@ void main() {
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::coro())) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::for_leak();
     std::cout << "default" << " " << ::tpyapp::main::with_default() << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::match_class(::tpy::Union<const P*, const int32_t*>{&(::tpy::as_mut_lvalue(P(1)))});
+    ::tpyapp::main::match_class(::tpy::Union<P*, int32_t*>{&(::tpy::as_mut_lvalue(P(1)))});
     std::cout << "ctor" << " " << Ctor().g << "\n" << ::tpy::check_signals;
     std::cout << "method_bind" << " " << Binder().bind() << "\n" << ::tpy::check_signals;
     std::cout << "generator_bind" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_bind())) << "\n" << ::tpy::check_signals;
     std::cout << "async_bind" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::coro_bind())) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::nested_own_binders();
-    ::tpyapp::main::isinstance_class(::tpy::Union<const P*, const int32_t*>{&(::tpy::as_mut_lvalue(P(1)))});
+    ::tpyapp::main::isinstance_class(::tpy::Union<P*, int32_t*>{&(::tpy::as_mut_lvalue(P(1)))});
     ::tpyapp::main::except_and_del();
-    std::cout << "user_len" << " " << ::tpyapp::main::user_len_total({1, 2, 3, 4, 5}) << "\n" << ::tpy::check_signals;
-    Maker::make(Maker());
+    std::cout << "user_len" << " " << ::tpyapp::main::user_len_total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3, 4, 5})) << "\n" << ::tpy::check_signals;
+    Maker::make(::tpy::as_mut_lvalue(Maker()));
     Maker::via_lambda();
     Maker().self_lambda();
     ::tpyapp::main::alias_shadow();
@@ -868,17 +868,17 @@ void main() {
     ::tpyapp::main::isinstance_builtin();
     ::tpyapp::user_range::for_over();
     ::tpyapp::user_range::comp_over();
-    ::tpyapp::main::imported_types(::tpy::Union<const ::tpyapp::user_range::Shape*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::user_range::Shape(2)))});
+    ::tpyapp::main::imported_types(::tpy::Union<::tpyapp::user_range::Shape*, int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::user_range::Shape(2)))});
     ::tpyapp::main::rebound_after();
     ::tpyapp::main::bound_before();
     ::tpyapp::main::dotted_try_parse();
-    ::tpyapp::main::aliased_range({1, 2, 3});
+    ::tpyapp::main::aliased_range(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     ::tpyapp::main::aliased_range_gen();
     std::cout << "aliased_in_gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::aliased_range_in_gen())) << "\n" << ::tpy::check_signals;
     std::cout << "aliased_in_method" << " " << Summer(100).total(4) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::aliased_len_cond(::tpy::as_mut_lvalue(std::vector<int32_t>{7}));
-    ::tpyapp::main::dotted_range({1, 2});
-    ::tpyapp::main::reexported_len({4, 5, 6});
+    ::tpyapp::main::dotted_range(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::main::reexported_len(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5, 6}));
     ::tpyapp::main::aliased_len_views();
     std::cout << "user_range gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::user_range::gen_over())) << "\n" << ::tpy::check_signals;
     std::cout << "user_range async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::user_range::coro_over())) << "\n" << ::tpy::check_signals;

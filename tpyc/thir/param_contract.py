@@ -11,7 +11,7 @@ the argument or the call's kind:
   family publishes the one `signature_passings` derives from its declared
   const verdicts.
 - const: the callee's const verdict (`FunctionInfo.const_borrow_params`,
-  the materialized `decide_param_const`), or a declared `readonly[...]`.
+  the materialized `declared_param_consts`), or a declared `readonly[...]`.
 - pointer: a by-value `Ptr[T]` apart from a borrow pointer (the Optional /
   union borrow form), and whether the pointer's pointee is const.
 - materializes: who copies an lvalue into an owned parameter -- the
@@ -40,7 +40,6 @@ the argument or the call's kind:
 from dataclasses import dataclass
 from enum import Enum, auto
 
-from ..codegen_cpp.param_const import decide_param_const
 from ..typesys import declared_param_consts
 from ..parse.nodes import (TpyBytesLiteral, TpyExpr, TpyStmt, TpyStrLiteral,
                            TpyTupleLiteral)
@@ -48,9 +47,9 @@ from ..sema.call_lends import Retention, retention_channel
 from ..sema.mutation_propagation import call_param_written
 from ..type_def_registry import ParamPassing, has_view_param_form
 from ..typesys import (
-    CONST_PARAMS_METHODS, FunctionInfo,
+    FunctionInfo,
     PtrType, ReadonlyType, ResolvedBinop, ResolvedUnaryop,
-    TpyType, TupleType, TypeParamRef, ValueForm, contains_type_param,
+    TpyType, TupleType, ValueForm, contains_type_param,
     is_binding, is_dyn_protocol,
     is_readonly_ptr, param_takes_ownership, pointer_repr_optional, union_borrow_form,
     signature_only,
@@ -125,7 +124,7 @@ def stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
     (`self: readonly[Self]`, an `@auto_readonly` clone) promises only its
     receiver, so its parameters are const only where declared `readonly[...]`."""
     return declared_param_consts(tuple(p.type for p in fi.params), is_pure=fi.is_pure,
-                                 is_readonly=fi.emits_whole_const)
+                                 is_readonly=fi.declares_whole_readonly)
 
 
 def method_stub_param_consts(fi: FunctionInfo) -> tuple[bool, ...]:
@@ -159,28 +158,6 @@ def param_const(fi: FunctionInfo | None, index: int) -> bool:
         return False
     verdict = fi.const_borrow_params
     return bool(verdict) and index in verdict
-
-
-def forced_param_const(fi: FunctionInfo | None, index: int, ptype: TpyType | None) -> bool | None:
-    """The const verdict of a callee whose signature renders the
-    parameters it does not write const -- an in-place operator's every
-    parameter, a constructor's open `T` (which the inferred verdict leaves
-    to the instantiation): `decide_param_const`'s forced verdict, which
-    drops const for a written or address-escaping parameter. None where
-    nothing is forced: the verdict is inferred (`param_const`), or a
-    binding's declaration states it (`stub_param_consts`)."""
-    if fi is None or not isinstance(ptype, TpyType):
-        return None
-    inplace = fi.is_method and fi.name in CONST_PARAMS_METHODS
-    if isinstance(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ptype))), TypeParamRef):
-        forced = inplace or fi.initializes_type
-    else:
-        forced = inplace and not is_binding(fi)
-    if not forced:
-        return None
-    return decide_param_const(ptype, index=index, pname="", mutated_params=fi.mutated_params,
-                              addr_escapes_params=fi.addr_escapes_params or frozenset(),
-                              const_params=True).signature_const
 
 
 def _declared_trait(fi: FunctionInfo | None, index: int) -> bool:
@@ -539,7 +516,7 @@ def param_contract(fi: FunctionInfo | None, index: int, ptype: TpyType | None, *
     writes = (call_param_written(analyzer.call_arg_writes, site, fi, index)
               if site is not None and analyzer is not None
               else param_written(fi, index))
-    verdict = param_const(fi, index) or bool(forced_param_const(fi, index, ptype)) or bool(
+    verdict = param_const(fi, index) or bool(
         fi is not None and is_binding(fi) and 0 <= index < len(fi.params)
         and stub_param_consts(fi)[index])
     passing = published if published is not None else published_passing(signature, index)

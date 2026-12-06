@@ -7,13 +7,13 @@ namespace tpyapp::main {
 // def observe(cell: Cell) -> readonly[Cell]:
 //     # Named backing belongs to the caller, not to this borrow-returning callee.
 //     return cell
-const Cell& observe(const Cell& cell) {
+const Cell& observe(Cell& cell) {
     return cell;
 }
 
 // def choose(flag: bool, first: Cell, second: Cell) -> readonly[Cell]:
 //     return first if flag else second
-const Cell& choose(bool flag, const Cell& first, const Cell& second) {
+const Cell& choose(bool flag, Cell& first, Cell& second) {
     return ((flag) ? (first) : (second));
 }
 

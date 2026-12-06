@@ -46,7 +46,7 @@ std::optional<::tpyapp::container_exposed_elements::Color> EnumUtil<::tpyapp::co
 namespace tpyapp::container_exposed_elements {
 
 
-std::vector<Color> cycle(const std::vector<Color>& cs) {
+std::vector<Color> cycle(std::vector<Color>& cs) {
     std::vector<Color> out = std::vector<Color>{};
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
@@ -58,19 +58,19 @@ std::vector<Color> cycle(const std::vector<Color>& cs) {
     return out;
 }
 
-int64_t total(const std::vector<Counter>& cs) {
+int64_t total(std::vector<Counter>& cs) {
     int64_t t = 0;
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& c = *__beg_0;
+        auto&& c = *__beg_0;
         t = ::tpy::add_check<int64_t>(t, c.value);
     }
     return t;
 }
 
-int64_t dict_total(const ::tpy::ordered_map<std::string, Counter>& m) {
+int64_t dict_total(::tpy::ordered_map<std::string, Counter>& m) {
     int64_t t = 0;
     auto& __obj_0 = m;
     auto __beg_0 = __obj_0.begin();
@@ -102,7 +102,7 @@ void bump_all(std::vector<Counter>& cs) {
     }
 }
 
-::tpy::ordered_set<Color> dedup(const std::vector<Color>& cs) {
+::tpy::ordered_set<Color> dedup(std::vector<Color>& cs) {
     ::tpy::ordered_set<Color> out = ::tpy::ordered_set<Color>();
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
@@ -114,7 +114,7 @@ void bump_all(std::vector<Counter>& cs) {
     return out;
 }
 
-int64_t weight(const ::tpy::ordered_map<Color, int64_t>& m, Color c) {
+int64_t weight(::tpy::ordered_map<Color, int64_t>& m, Color c) {
     return ::tpy::__getitem__(m, c);
 }
 

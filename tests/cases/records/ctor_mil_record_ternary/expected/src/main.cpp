@@ -13,12 +13,12 @@ namespace tpyapp::main {
 //     d = Layer(V3(4.0), False)
 //     print(c.base.x, d.base.x)
 void main() {
-    Material a = Material(V3(1.0));
+    Material a = Material(::tpy::as_mut_lvalue(V3(1.0)));
     std::cout << ::tpy::print_float(a.color.x) << " " << ::tpy::print_float(a.emission.x) << "\n" << ::tpy::check_signals;
-    Material b = Material(V3(2.0), &::tpy::as_mut_lvalue(V3(7.0)));
+    Material b = Material(::tpy::as_mut_lvalue(V3(2.0)), &::tpy::as_mut_lvalue(V3(7.0)));
     std::cout << ::tpy::print_float(b.color.x) << " " << ::tpy::print_float(b.emission.x) << "\n" << ::tpy::check_signals;
-    Layer c = Layer(V3(3.0), true);
-    Layer d = Layer(V3(4.0), false);
+    Layer c = Layer(::tpy::as_mut_lvalue(V3(3.0)), true);
+    Layer d = Layer(::tpy::as_mut_lvalue(V3(4.0)), false);
     std::cout << ::tpy::print_float(c.base.x) << " " << ::tpy::print_float(d.base.x) << "\n" << ::tpy::check_signals;
 }
 

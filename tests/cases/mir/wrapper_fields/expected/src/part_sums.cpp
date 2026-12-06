@@ -17,7 +17,7 @@ void refill(S& h) {
 //     if h.o is not None:
 //         return len(h.o)
 //     return 0
-int32_t payload_len(const S& h) {
+int32_t payload_len(S& h) {
     if ((h.o.has_value())) {
         return ::tpy::__len__((*h.o));
     }
@@ -41,7 +41,7 @@ int32_t ro_read(const S& h) {
 //     a.o = b.o  # tpyc: mir_copy(a.o)
 //     a.u = b.u  # tpyc: mir_copy(a.u)
 //     a.k = b.k  # tpyc: mir_copy(a.k)
-void copies(S& a, const S& b) {
+void copies(S& a, S& b) {
     a.o = b.o;
     a.u = b.u;
     a.k = b.k;
@@ -61,7 +61,7 @@ void from_param(S& h, std::optional<int32_t> k) {
 //         b.k = None
 //         return a.k
 //     return 0
-int32_t presence(const S& a, S& b) {
+int32_t presence(S& a, S& b) {
     if ((a.k.has_value())) {
         b.k = std::nullopt;
         return (*a.k);
@@ -81,7 +81,7 @@ void empties_k(S& b) {
 //         empties_k(b)
 //         return a.k
 //     return 0
-int32_t presence_call(const S& a, S& b) {
+int32_t presence_call(S& a, S& b) {
     if ((a.k.has_value())) {
         ::tpyapp::part_sums::empties_k(b);
         return (*a.k);
@@ -95,7 +95,7 @@ int32_t presence_call(const S& a, S& b) {
 //         b.o = None
 //         return a.k
 //     return 0
-int32_t presence_kept(const S& a, S& b) {
+int32_t presence_kept(S& a, S& b) {
     if ((a.k.has_value())) {
         b.o = std::nullopt;
         return (*a.k);
@@ -147,7 +147,7 @@ int32_t order_union(::tpyapp::fixtures::T& h) {
 // # argument order: a non-literal union argument writing nothing stays covered
 // def order_union_pure(h: T, n: int32) -> int32:  # tpyc: mir(covered)
 //     return eat_union(n, h.t[1])
-int32_t order_union_pure(const ::tpyapp::fixtures::T& h, int32_t n) {
+int32_t order_union_pure(::tpyapp::fixtures::T& h, int32_t n) {
     return ::tpyapp::part_sums::eat_union(::tpy::Union<bool, int32_t>(n), std::get<1>(h.t));
 }
 
@@ -186,7 +186,7 @@ void main() {
     std::cout << "sums from_plain" << " " << ::tpy::print_optional_val(f.o) << " " << ::tpy::print_optional_val(f.k) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_sums::union_from_plain(f);
     std::cout << "sums union_from_plain" << " " << ::tpy::__str__(f.u) << "\n" << ::tpy::check_signals;
-    std::cout << "sums order_union" << " " << ::tpyapp::part_sums::order_union(::tpy::as_mut_lvalue(::tpyapp::fixtures::T())) << " " << ::tpyapp::part_sums::order_union_pure(::tpyapp::fixtures::T(), 4) << "\n" << ::tpy::check_signals;
+    std::cout << "sums order_union" << " " << ::tpyapp::part_sums::order_union(::tpy::as_mut_lvalue(::tpyapp::fixtures::T())) << " " << ::tpyapp::part_sums::order_union_pure(::tpy::as_mut_lvalue(::tpyapp::fixtures::T()), 4) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import T, mutate

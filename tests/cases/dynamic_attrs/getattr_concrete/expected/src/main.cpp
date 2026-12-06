@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     print(h.content_type.upper())
 //     print(h.host)
 void main() {
-    Headers h = Headers(::tpy::ordered_map<std::string, std::string>({{"content_type", "application/json"}, {"host", "example.com"}}));
+    Headers h = Headers(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"content_type", "application/json"}, {"host", "example.com"}})));
     std::cout << ::tpy::str_upper(h.__getattr__("content_type")) << "\n" << ::tpy::check_signals;
     std::cout << h.__getattr__("host") << "\n" << ::tpy::check_signals;
 }

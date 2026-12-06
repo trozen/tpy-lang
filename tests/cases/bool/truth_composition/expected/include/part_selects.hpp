@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "part_selects";
 // def folded() -> None:
 void folded();
 // def hetero(f: bool, x: C, y: E) -> None:
-void hetero(bool f, const C& x, const E& y);
+void hetero(bool f, C& x, E& y);
 // def consuming_in_call() -> None:
 void consuming_in_call();
 // def main() -> None:

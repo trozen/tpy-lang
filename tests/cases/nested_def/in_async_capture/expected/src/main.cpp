@@ -112,7 +112,7 @@ int32_t apply(const std::function<int32_t(int32_t)>& f, int32_t v) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        first = ::tpyapp::main::apply([n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 1);
+        first = ::tpyapp::main::apply([n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 1);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -123,7 +123,7 @@ int32_t apply(const std::function<int32_t(int32_t)>& f, int32_t v) {
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(first, ::tpyapp::main::apply([n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 2)));
+        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(first, ::tpyapp::main::apply([n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 2)));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");

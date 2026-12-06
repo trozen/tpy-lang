@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def make_point() -> Own[Point]:
 Point make_point();
 // def use_point(p: Point) -> None:
-void use_point(const Point& p);
+void use_point(Point& p);
 // def main():
 void main();
 

@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def weight_of(t: tuple[int32, Box]) -> int32:
-int32_t weight_of(const std::tuple<int32_t, const Box*>& t);
+int32_t weight_of(const std::tuple<int32_t, Box*>& t);
 // def first_weight(rows: list[tuple[int32, Box]], again: bool) -> int32:
 int32_t first_weight(std::vector<std::tuple<int32_t, Box>>& rows, bool again);
 // def main() -> None:
@@ -42,16 +42,16 @@ struct Holder {
 
     // def __init__(self, a: Box, b: Box) -> None:
     Holder() = default;
-    explicit Holder(const Box& a, const Box& b);
+    explicit Holder(Box& a, Box& b);
 
     // def get_weight(self, k: str) -> int32:
     int32_t get_weight(std::string_view k);
 
     // def peek(self) -> int32:
-    int32_t peek() const;
+    int32_t peek();
 
     // def arg_weight(self, k: str) -> int32:
-    int32_t arg_weight(std::string_view k) const;
+    int32_t arg_weight(std::string_view k);
 
     // def bump(self, k: str) -> None:
     void bump(std::string_view k);
@@ -70,7 +70,7 @@ inline Box::Box(int32_t v) : val(v) {}
 
 // def __init__(self, a: Box, b: Box) -> None:
 //     self.store = {"a": (40, a), "b": (41, b)}  # tpyc: warning(/copies Box into owned storage/) warning(/copies Box into owned storage/)
-inline Holder::Holder(const Box& a, const Box& b) : store(::tpy::ordered_map<std::string, std::tuple<int32_t, Box>>({{"a", std::tuple<int32_t, Box>{40, a}}, {"b", std::tuple<int32_t, Box>{41, b}}})) {}
+inline Holder::Holder(Box& a, Box& b) : store(::tpy::ordered_map<std::string, std::tuple<int32_t, Box>>({{"a", std::tuple<int32_t, Box>{40, a}}, {"b", std::tuple<int32_t, Box>{41, b}}})) {}
 
 // def get_weight(self, k: str) -> int32:
 //     pair = self.store[k]
@@ -88,15 +88,15 @@ inline int32_t Holder::get_weight(std::string_view k) {
 // def peek(self) -> int32:
 //     pair = self.store["a"]
 //     return pair[0]
-inline int32_t Holder::peek() const {
+inline int32_t Holder::peek() {
     auto&& pair = ::tpy::__getitem__(this->store, "a");
     return std::get<0>(pair);
 }
 
 // def arg_weight(self, k: str) -> int32:
 //     return weight_of(self.store[k])
-inline int32_t Holder::arg_weight(std::string_view k) const {
-    return ::tpyapp::main::weight_of([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(this->store, k)));
+inline int32_t Holder::arg_weight(std::string_view k) {
+    return ::tpyapp::main::weight_of([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(this->store, k)));
 }
 
 // def bump(self, k: str) -> None:

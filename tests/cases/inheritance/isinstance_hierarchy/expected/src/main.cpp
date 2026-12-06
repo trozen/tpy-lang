@@ -6,43 +6,43 @@ namespace tpyapp::main {
 
 // def up_one(d: Dog) -> bool:
 //     return isinstance(d, Animal)
-bool up_one(const Dog& d) {
+bool up_one(Dog& d) {
     return true;
 }
 
 // def up_two(p: Puppy) -> bool:
 //     return isinstance(p, Animal)
-bool up_two(const Puppy& p) {
+bool up_two(Puppy& p) {
     return true;
 }
 
 // def up_one_from_grandchild(p: Puppy) -> bool:
 //     return isinstance(p, Dog)
-bool up_one_from_grandchild(const Puppy& p) {
+bool up_one_from_grandchild(Puppy& p) {
     return true;
 }
 
 // def same(d: Dog) -> bool:
 //     return isinstance(d, Dog)
-bool same(const Dog& d) {
+bool same(Dog& d) {
     return true;
 }
 
 // def unrelated(d: Dog) -> bool:
 //     return isinstance(d, Cat)
-bool unrelated(const Dog& d) {
+bool unrelated(Dog& d) {
     return false;
 }
 
 // def tuple_any_ancestor(p: Puppy) -> bool:
 //     return isinstance(p, (Cat, Animal))
-bool tuple_any_ancestor(const Puppy& p) {
+bool tuple_any_ancestor(Puppy& p) {
     return true;
 }
 
 // def tuple_no_match(d: Dog) -> bool:
 //     return isinstance(d, (Cat, Puppy))  # Puppy trigger downcast warning -- tested separately
-bool tuple_no_match(const Dog& d) {
+bool tuple_no_match(Dog& d) {
     return false;
 }
 

@@ -131,7 +131,7 @@ void loop_store(::tpyapp::fixtures::Tok& t, int32_t n) {
 // def store_member(t: Tok, r: R) -> None:  # tpyc: mir(covered) mir_summary(opaque /^summary transfer source is a member or element$/)
 //     v: StrView = r.buf
 //     t.s = v
-void store_member(::tpyapp::fixtures::Tok& t, const ::tpyapp::fixtures::R& r) {
+void store_member(::tpyapp::fixtures::Tok& t, ::tpyapp::fixtures::R& r) {
     std::string_view v = r.buf;
     t.s = v;
 }
@@ -150,7 +150,7 @@ void store_global(::tpyapp::fixtures::Tok& t) {
 //     return len(o.inner.s)
 int32_t outer_read(int32_t k) {
     std::string a = ::tpyapp::fixtures::mk(k);
-    ::tpyapp::fixtures::Outer o = ::tpyapp::fixtures::Outer(::tpyapp::fixtures::Tok(a, 1), 2);
+    ::tpyapp::fixtures::Outer o = ::tpyapp::fixtures::Outer(::tpy::as_mut_lvalue(::tpyapp::fixtures::Tok(a, 1)), 2);
     return ::tpy::__len__(o.inner.s);
 }
 
@@ -164,7 +164,7 @@ int32_t outer_read(int32_t k) {
 //     print("outer_replaced", o.inner.s)
 void outer_replaced(int32_t k, bool flag) {
     std::string a = ::tpyapp::fixtures::mk(k);
-    ::tpyapp::fixtures::Outer o = ::tpyapp::fixtures::Outer(::tpyapp::fixtures::Tok(a, 1), 2);
+    ::tpyapp::fixtures::Outer o = ::tpyapp::fixtures::Outer(::tpy::as_mut_lvalue(::tpyapp::fixtures::Tok(a, 1)), 2);
     if (flag) {
         a = ::tpyapp::fixtures::mk((::tpy::add_check<int32_t>(k, 1)));
     }

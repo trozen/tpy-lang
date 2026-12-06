@@ -92,13 +92,13 @@ __gen_chain chain() {
 
 
 // def inherited(c: Child) -> Iterator[int32]:
-__gen_inherited inherited(const Child& c) {
+__gen_inherited inherited(Child& c) {
     return __gen_inherited(c);
 }
 
 
 // def ro_items(b: Bag) -> Iterator[int32]:
-__gen_ro_items ro_items(const Bag& b) {
+__gen_ro_items ro_items(Bag& b) {
     return __gen_ro_items(b);
 }
 
@@ -114,7 +114,7 @@ __gen_rw_items rw_items(Bag& b) {
 //     for x in b:  # tpyc: ok
 //         t += x
 //     return t
-int32_t sum_bag(const Bag& b) {
+int32_t sum_bag(Bag& b) {
     int32_t t = 0;
     auto& __src_0 = b;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

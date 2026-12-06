@@ -21,7 +21,7 @@ void main() {
         try {
             s.__setattr__("_private", "bad");
             std::cout << "never" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

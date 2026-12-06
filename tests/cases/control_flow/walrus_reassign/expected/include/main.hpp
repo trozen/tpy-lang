@@ -23,17 +23,17 @@ struct __gen_gen_stmt_opt;
 struct __coro_async_opt;
 
 // def while_rebind_int(xs: list[int32]) -> int32:
-int32_t while_rebind_int(const std::vector<int32_t>& xs);
+int32_t while_rebind_int(std::vector<int32_t>& xs);
 // def while_rebind_str(xs: list[str]) -> str:
-std::string while_rebind_str(const std::vector<std::string>& xs);
+std::string while_rebind_str(std::vector<std::string>& xs);
 // def iter_live(xs: list[str]) -> str:
-std::string iter_live(const std::vector<std::string>& xs);
+std::string iter_live(std::vector<std::string>& xs);
 // def reversed_live(xs: list[str]) -> str:
-std::string reversed_live(const std::vector<std::string>& xs);
+std::string reversed_live(std::vector<std::string>& xs);
 // def pick(xs: list[str]) -> str | None:
-std::optional<std::string> pick(const std::vector<std::string>& xs);
+std::optional<std::string> pick(std::vector<std::string>& xs);
 // def opt_iter_live(xs: list[str]) -> str:
-std::string opt_iter_live(const std::vector<std::string>& xs);
+std::string opt_iter_live(std::vector<std::string>& xs);
 // def opt_i(k: int32) -> int32 | None:
 std::optional<int32_t> opt_i(int32_t k);
 // def gen_opt(k: int32) -> Iterator[int32]:
@@ -49,9 +49,9 @@ __coro_async_opt async_opt(int32_t k);
 // def take_own(s: Own[str], out: list[str]) -> None:
 void take_own(std::string s, std::vector<std::string>& out);
 // def own_arg(xs: list[str], out: list[str]) -> None:
-void own_arg(const std::vector<std::string>& xs, std::vector<std::string>& out);
+void own_arg(std::vector<std::string>& xs, std::vector<std::string>& out);
 // def own_append(xs: list[str], out: list[str]) -> None:
-void own_append(const std::vector<std::string>& xs, std::vector<std::string>& out);
+void own_append(std::vector<std::string>& xs, std::vector<std::string>& out);
 // @error_return(Fail)
 // def make_big(n: int) -> int:
 std::expected<::tpy::BigInt, Fail> make_big(const ::tpy::BigInt& n);
@@ -77,7 +77,7 @@ std::expected<void, Fail> ref_movers(const ::tpy::BigInt& n, std::vector<R>& out
 // def take_any(v: Any) -> None:
 void take_any(::tpy::Any v);
 // def any_sinks(xs: list[str]) -> Any:
-::tpy::Any any_sinks(const std::vector<std::string>& xs);
+::tpy::Any any_sinks(std::vector<std::string>& xs);
 // def unpack_value(p: tuple[Own[V], int32], out: list[V]) -> None:
 void unpack_value(std::tuple<V, int32_t>&& p, std::vector<V>& out);
 // def main() -> None:
@@ -92,7 +92,7 @@ struct Picker {
     Picker();
 
     // def first_live(self, xs: list[str]) -> str:
-    std::string first_live(const std::vector<std::string>& xs);
+    std::string first_live(std::vector<std::string>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 

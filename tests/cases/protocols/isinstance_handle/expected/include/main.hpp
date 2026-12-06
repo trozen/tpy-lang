@@ -49,17 +49,17 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def box_handle(b: Box[Pet], bp: Box[Point]) -> None:
-void box_handle(const ::tpystd::tplib::box::Box<Pet>& b, const ::tpystd::tplib::box::Box<Point>& bp);
+void box_handle(::tpystd::tplib::box::Box<Pet>& b, ::tpystd::tplib::box::Box<Point>& bp);
 // def rc_handle(rc: Rc[Pet]) -> None:
-void rc_handle(const ::tpystd::tplib::rc::Rc<Pet>& rc);
+void rc_handle(::tpystd::tplib::rc::Rc<Pet>& rc);
 // def arc_handle(a: Arc[Point], ap: Arc[Pet]) -> None:
-void arc_handle(const ::tpystd::tplib::arc::Arc<Point>& a, const ::tpystd::tplib::arc::Arc<Pet>& ap);
+void arc_handle(::tpystd::tplib::arc::Arc<Point>& a, ::tpystd::tplib::arc::Arc<Pet>& ap);
 // def weak_handle(w: Weak[Pet]) -> None:
-void weak_handle(const ::tpystd::tplib::rc::Weak<Pet>& w);
+void weak_handle(::tpystd::tplib::rc::Weak<Pet>& w);
 // def weak_subclass(ws: WeakSub) -> None:
-void weak_subclass(const WeakSub& ws);
+void weak_subclass(WeakSub& ws);
 // def make_weak_sub(rc: Rc[Pet]) -> Own[WeakSub]:
-WeakSub make_weak_sub(const ::tpystd::tplib::rc::Rc<Pet>& rc);
+WeakSub make_weak_sub(::tpystd::tplib::rc::Rc<Pet>& rc);
 // def arc_payload(ap: Arc[Pet]) -> None:
 void arc_payload(::tpystd::tplib::arc::Arc<Pet>& ap);
 // def get_payload(rc: Rc[Pet]) -> None:
@@ -69,7 +69,7 @@ void deref_payload(::tpystd::tplib::rc::Rc<Pet>& rc);
 // def deref_record(b: Box[Point]) -> None:
 void deref_record(::tpystd::tplib::box::Box<Point>& b);
 // def match_get(b: Box[Pet]) -> None:
-void match_get(const ::tpystd::tplib::box::Box<Pet>& b);
+void match_get(::tpystd::tplib::box::Box<Pet>& b);
 // def match_deref(b: Box[Pet]) -> None:
 void match_deref(::tpystd::tplib::box::Box<Pet>& b);
 // def box_get(b: Box[Pet]) -> str:
@@ -79,15 +79,15 @@ void shadow_alias(::tpystd::tplib::box::Box<Pet>& b);
 // def rebind_handle() -> str:
 std::string rebind_handle();
 // def match_local(b: Box[Pet]) -> None:
-void match_local(const ::tpystd::tplib::box::Box<Pet>& b);
+void match_local(::tpystd::tplib::box::Box<Pet>& b);
 // def match_call_mutates(h: Holder) -> None:
 void match_call_mutates(Holder& h);
 // def optional_box(ob: Box[Pet] | None) -> None:
-void optional_box(const ::tpystd::tplib::box::Box<Pet>* ob);
+void optional_box(::tpystd::tplib::box::Box<Pet>* ob);
 // def upgrade_method(h: Hound) -> None:
-void upgrade_method(const Hound& h);
+void upgrade_method(Hound& h);
 // def user_deref(h: Handle) -> None:
-void user_deref(const Handle& h);
+void user_deref(Handle& h);
 // def ptr_object(p: Ptr[Point]) -> None:
 void ptr_object(Point* p);
 // def main() -> None:
@@ -254,7 +254,7 @@ struct Hound : Animal {
     Hound();
 
     // def upgrade(self) -> int:
-    ::tpy::BigInt upgrade() const;
+    ::tpy::BigInt upgrade();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Hound";
 };
 
@@ -377,7 +377,7 @@ inline Hound::Hound() : Animal() {}
 
 // def upgrade(self) -> int:
 //     return 1
-inline ::tpy::BigInt Hound::upgrade() const {
+inline ::tpy::BigInt Hound::upgrade() {
     return ::tpy::BigInt(1);
 }
 void __tpy_init();

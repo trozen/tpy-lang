@@ -76,13 +76,13 @@ struct O {
 
     // @dispatch
     // def g(self, a: B, x: Own[B], k: int) -> int:  # tpyc: warning(/Own\[B\] param 'x' is never consumed/)
-    ::tpy::BigInt g__B__Own_B__int(B& a, B&& x, const ::tpy::BigInt& k) const;
-    ::tpy::BigInt g(B& a, B&& x, const ::tpy::BigInt& k) const;
+    ::tpy::BigInt g__B__Own_B__int(B& a, B&& x, const ::tpy::BigInt& k);
+    ::tpy::BigInt g(B& a, B&& x, const ::tpy::BigInt& k);
 
     // @dispatch
     // def g(self, a: B, x: B, k: str) -> int:
-    ::tpy::BigInt g__B__B__str(B& a, const B& x, std::string_view k) const;
-    ::tpy::BigInt g(B& a, const B& x, std::string_view k) const;
+    ::tpy::BigInt g__B__B__str(B& a, B& x, std::string_view k);
+    ::tpy::BigInt g(B& a, B& x, std::string_view k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.O";
 };
 
@@ -119,12 +119,12 @@ inline O::O() : k(::tpy::BigInt(0)) {}
 // def g(self, a: B, x: Own[B], k: int) -> int:  # tpyc: warning(/Own\[B\] param 'x' is never consumed/)
 //     a.v = 100
 //     return x.v
-inline ::tpy::BigInt O::g__B__Own_B__int(B& a, B&& x, const ::tpy::BigInt& k) const {
+inline ::tpy::BigInt O::g__B__Own_B__int(B& a, B&& x, const ::tpy::BigInt& k) {
     a.v = ::tpy::BigInt(100);
     return x.v;
 }
 
-inline ::tpy::BigInt O::g(B& a, B&& x, const ::tpy::BigInt& k) const {
+inline ::tpy::BigInt O::g(B& a, B&& x, const ::tpy::BigInt& k) {
     return this->g__B__Own_B__int(a, std::move(x), k);
 }
 
@@ -132,12 +132,12 @@ inline ::tpy::BigInt O::g(B& a, B&& x, const ::tpy::BigInt& k) const {
 // def g(self, a: B, x: B, k: str) -> int:
 //     a.v = 200
 //     return x.v
-inline ::tpy::BigInt O::g__B__B__str(B& a, const B& x, std::string_view k) const {
+inline ::tpy::BigInt O::g__B__B__str(B& a, B& x, std::string_view k) {
     a.v = ::tpy::BigInt(200);
     return x.v;
 }
 
-inline ::tpy::BigInt O::g(B& a, const B& x, std::string_view k) const {
+inline ::tpy::BigInt O::g(B& a, B& x, std::string_view k) {
     return this->g__B__B__str(a, x, k);
 }
 // # calls a method on `x` only: never consumed (true)

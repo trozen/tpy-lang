@@ -52,7 +52,7 @@ struct Dog {
     explicit Dog(int32_t k);
 
     // def n(self) -> int32:
-    int32_t n() const;
+    int32_t n();
     static constexpr std::string_view __tpy_class_name__ = "part_sources.Dog";
 };
 
@@ -103,7 +103,7 @@ inline Dog::Dog(int32_t k) : k(k) {}
 
 // def n(self) -> int32:
 //     return self.k
-inline int32_t Dog::n() const {
+inline int32_t Dog::n() {
     return this->k;
 }
 

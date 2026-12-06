@@ -233,7 +233,9 @@ class TruthBuilder:
                 # A layer's readonly holds for what it reaches.
                 ro = ro or _is_readonly(inner)
                 bare = _bare(inner)
-            subject_type = make_readonly(bare) if ro else bare
+            # The box lends its payload for reading only (`any.hpp` hands
+            # the callbacks `const T&`).
+            subject_type = make_readonly(bare)
             if not self.has_class_leaf(subject_type):
                 return None
         subject = TpyName(name, loc=loc)
@@ -368,11 +370,11 @@ class TruthBuilder:
 
     def _index_callback(self, t: TpyType, loc) -> TpyLambda | None:
         """The `__index__` call a box reads its payload's class value as an
-        integer through (an Optional's payload's), as the explicit call;
-        None where the class defines none or its call does not return an
-        integer, so the box's length read raises TypeError then. Lowered
-        only where its formal is const after the fixpoint (the box hands
-        it so)."""
+        integer through (an Optional's payload's), as the explicit call on
+        the box's readonly payload, its result checked at run time; None
+        where the class defines none. A call the readonly payload cannot
+        make (a `@readonly(False)` or consuming `__index__`) raises the
+        TypeError the box's length read raises for it."""
         bare = _bare(t)
         if isinstance(bare, OptionalType):
             bare = _bare(bare.inner)
@@ -380,29 +382,42 @@ class TruthBuilder:
         if rec is None or rec.builtin_type_key or self.reg.mro_method_definer(
                 rec, "__index__") is None:
             return None
+        overloads = self.reg.get_method_overloads_with_parents(rec, "__index__")
         try:
             fi = self.an.calls.ranking().resolve(
-                self.reg.get_method_overloads_with_parents(rec, "__index__"),
-                [], is_readonly_receiver=False)
+                overloads, [], is_readonly_receiver=True)
         except OverloadAmbiguityError:
             return None
-        if fi is None:
-            return None
+        formal = make_readonly(bare)
+        name = self._fresh("__index_")
+
+        def refused() -> TpyLambda:
+            return self._raising_callback(
+                name, formal, f"cannot call {bare}.__index__ here: it "
+                f"mutates self", loc, fed=False)
+        if fi is None or fi.is_consuming:
+            return refused()
         result = unwrap_readonly(unwrap_own(fi.return_type))
         assert self.ctx.protocols is not None
         subst = self.ctx.protocols.type_ops.member_class_subst(fi, bare)
         if subst:
             result = substitute_type_params_structural(result, subst)
-        if not is_integer_type(result):
-            return None
-        name = self._fresh("__index_")
-        lam = TpyLambda(param_names=[name], body=TpyMethodCall(
-            obj=TpyName(name, loc=loc), method="__index__", args=[], loc=loc),
-            loc=loc)
+        call = TpyMethodCall(obj=TpyName(name, loc=loc), method="__index__",
+                             args=[], loc=loc)
+        if isinstance(result, VoidType):
+            # The box reads the result as an integer (`index_result_nonzero`
+            # checks it); a call with none raises after it is made.
+            lam = TpyLambda(param_names=[name], body=self._raise(
+                call, "__index__ returned non-int (type NoneType)", loc),
+                truth_callback=True, loc=loc)
+            self._analyze_plain(lam, make_fn_type((formal,), BOOL))
+            return lam
+        lam = TpyLambda(param_names=[name], body=call, loc=loc)
         try:
-            self._analyze_plain(lam, make_fn_type((bare,), result))
+            self._analyze_plain(lam, make_fn_type((formal,), result))
         except SemanticError:
-            return None
+            # The readonly payload cannot make the call.
+            return refused()
         return lam
 
     def _spell(self, mk: Callable[[], TpyExpr], t: TpyType,

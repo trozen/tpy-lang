@@ -69,7 +69,7 @@ __coro_tally_async tally_async(const Tally& t, std::vector<::tpy::BigInt>& out) 
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& t = *__beg_0;
+            auto&& t = *__beg_0;
             __result.push_back(t.add_to(out));
         }
         std::move(__result);

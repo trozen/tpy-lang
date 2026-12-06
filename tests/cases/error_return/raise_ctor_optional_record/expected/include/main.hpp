@@ -41,7 +41,7 @@ struct Failed : ::tpy::ReturnException {
 
     // def __init__(self, n: Node | None) -> None:
     Failed() = default;
-    explicit Failed(const Node* n);
+    explicit Failed(Node* n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Failed";
 };
 
@@ -58,6 +58,6 @@ inline Node::Node(const ::tpy::BigInt& v) : v(v) {}
 // def __init__(self, n: Node | None) -> None:
 //     super().__init__()
 //     self.node = n
-inline Failed::Failed(const Node* n) : node(::tpy::ptr_to_optional(n)) {}
+inline Failed::Failed(Node* n) : node(::tpy::ptr_to_optional(n)) {}
 void __tpy_init();
 } // namespace tpyapp::main

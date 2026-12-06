@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def local_field[T](o: T | None) -> bool:
 template<typename T>
-bool local_field(::tpy::opt_val_or_cptr_t<T> o);
+bool local_field(::tpy::opt_val_or_ptr_t<T> o);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct Keep {
 
     // def __init__(self, v: T | None) -> None:
     Keep() = default;
-    explicit Keep(::tpy::opt_val_or_cptr_t<T> v);
+    explicit Keep(::tpy::opt_val_or_ptr_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keep";
 };
 
@@ -60,14 +60,14 @@ inline P::P(int32_t n) : n(n) {}
 // def __init__(self, v: T | None) -> None:
 //     self.v = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline Keep<T>::Keep(::tpy::opt_val_or_cptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline Keep<T>::Keep(::tpy::opt_val_or_ptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def local_field[T](o: T | None) -> bool:
 //     p: T | None = Keep[T](o).v  # the field read of a temporary  # tpyc: ok
 //     return p is None
 template<typename T>
-bool local_field(::tpy::opt_val_or_cptr_t<T> o) {
-    std::optional<::tpy::storage_t<T>> __slot_1 = Keep<::tpy::class_arg_t<T>>(o).v;
+bool local_field(::tpy::opt_val_or_ptr_t<T> o) {
+    std::optional<::tpy::storage_t<T>> __slot_1 = Keep<T>(o).v;
     ::tpy::opt_val_or_ptr_t<T> p = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<T>>(__slot_1);
     return (!::tpy::opt_has_value(p));
 }

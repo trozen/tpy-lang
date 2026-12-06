@@ -22,7 +22,7 @@ void main() {
     {
         try {
             throw TaggedError(7);
-        } catch (const TaggedError& __exc_e) {
+        } catch (TaggedError& __exc_e) {
             std::cout << "multi-base native:" << " " << __exc_e.code << " " << __exc_e.tag << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

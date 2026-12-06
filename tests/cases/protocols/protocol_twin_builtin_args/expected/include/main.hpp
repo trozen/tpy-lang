@@ -46,9 +46,9 @@ void joins();
 // def write_through() -> None:
 void write_through();
 // def gen(ll: list[list[int32]]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<std::vector<int32_t>>& ll);
+__gen_gen gen(std::vector<std::vector<int32_t>>& ll);
 // async def co(ll: list[list[int32]]) -> int32:
-__coro_co co(const std::vector<std::vector<int32_t>>& ll);
+__coro_co co(std::vector<std::vector<int32_t>>& ll);
 // def comprehension() -> None:
 void comprehension();
 // def closure() -> int32:
@@ -60,7 +60,7 @@ int32_t count_flags(Sector* sector);
 // def ptr_param() -> None:
 void ptr_param();
 // def other_objects(t: tuple[bytearray, int32]) -> None:
-void other_objects(const std::tuple<const ::tpy::ByteArray*, int32_t>& t);
+void other_objects(const std::tuple<::tpy::ByteArray*, int32_t>& t);
 // def make() -> Own[list[int32]]:
 std::vector<int32_t> make();
 // def warn_loop() -> None:
@@ -78,7 +78,7 @@ void user_iterable();
 // def bump(r: Row) -> Row:
 Row& bump(Row& r);
 // def big(r: Row) -> bool:
-bool big(const Row& r);
+bool big(Row& r);
 // def grow_rows(xs: list[Row]) -> None:
 void grow_rows(std::vector<Row>& xs);
 // def ref_elements() -> None:
@@ -111,7 +111,7 @@ struct H {
     const std::vector<int32_t>& p() const;
 
     // def m(self) -> None:
-    void m() const;
+    void m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -127,7 +127,7 @@ struct C {
 
     // def __init__(self, ll: list[list[int32]]) -> None:
     C() = default;
-    explicit C(const std::vector<std::vector<int32_t>>& ll);
+    explicit C(std::vector<std::vector<int32_t>>& ll);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -197,7 +197,7 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
-    __gen_Bag___iter__ __iter__() const;
+    __gen_Bag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -214,7 +214,7 @@ struct Words {
     // def __init__(self) -> None:
     Words();
 
-    __gen_Words___iter__ __iter__() const;
+    __gen_Words___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Words";
 };
 
@@ -291,7 +291,7 @@ inline std::ostream& operator<<(std::ostream& os, const K& obj) {
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<int32_t>>& ll;
+    std::vector<std::vector<int32_t>>& ll;
     int32_t n;
     int32_t i;
     int32_t v;
@@ -317,7 +317,7 @@ struct __coro_co {
         S_DONE = 5,
     };
 
-    __coro_co(const std::vector<std::vector<int32_t>>& ll)
+    __coro_co(std::vector<std::vector<int32_t>>& ll)
         : __state(S_INITIAL),
           __cancel_pending(false),
           ll(ll) {}
@@ -333,7 +333,7 @@ struct __coro_co {
 // def gen(ll: list[list[int32]]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& ll;
+    std::vector<std::vector<int32_t>>& ll;
     std::tuple<int32_t, int32_t> __for_tup_1;
     int32_t i;
     int32_t v;
@@ -357,7 +357,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 6,
     };
 
-    __gen_gen(const std::vector<std::vector<int32_t>>& ll)
+    __gen_gen(std::vector<std::vector<int32_t>>& ll)
         : __state(S_INITIAL),
           ll(ll) {}
 
@@ -431,7 +431,7 @@ struct __gen_ref_gen : public ::tpy::next_iter_mixin<__gen_ref_gen, int32_t> {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -444,7 +444,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(const Bag& __self)
+    __gen_Bag___iter__(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -456,14 +456,14 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
     }
 };
 
-inline __gen_Bag___iter__ Bag::__iter__() const {
+inline __gen_Bag___iter__ Bag::__iter__() {
     return __gen_Bag___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[StrView]:
 struct __gen_Words___iter__ : public ::tpy::next_iter_mixin<__gen_Words___iter__, std::string_view> {
     ::tpy::frame_state __state;
-    const Words& __self;
+    Words& __self;
     std::string w;
     using __for_src_0_t = decltype((__self.ws));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -476,7 +476,7 @@ struct __gen_Words___iter__ : public ::tpy::next_iter_mixin<__gen_Words___iter__
         S_DONE = 3,
     };
 
-    __gen_Words___iter__(const Words& __self)
+    __gen_Words___iter__(Words& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -488,7 +488,7 @@ struct __gen_Words___iter__ : public ::tpy::next_iter_mixin<__gen_Words___iter__
     }
 };
 
-inline __gen_Words___iter__ Words::__iter__() const {
+inline __gen_Words___iter__ Words::__iter__() {
     return __gen_Words___iter__(*this);
 }
 
@@ -522,14 +522,14 @@ inline const std::vector<int32_t>& H::p() const {
 // def m(self) -> None:
 //     print("method", sum(self.xs), sorted(self.xs), ",".join(self.names),  # tpyc: ok
 //           len(self.p), list(enumerate(self.xs)))  # tpyc: ok
-inline void H::m() const {
+inline void H::m() {
     std::cout << "method" << " " << ::tpy::builtin_sum<int32_t>(this->xs) << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(this->xs)) << " " << ::tpy::str_join(",", this->names) << " " << ::tpy::__len__(this->p()) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::tuple<int32_t, int32_t>>>(::tpy::builtin_enumerate(this->xs))) << "\n" << ::tpy::check_signals;
 }
 
 // # ctor: element reads of a parameter
 // def __init__(self, ll: list[list[int32]]) -> None:
 //     self.total = sum(ll[0]) + max(ll[1]) + len(ll[0])  # tpyc: ok
-inline C::C(const std::vector<std::vector<int32_t>>& ll) : total((::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 0)), ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ll, 1)))), ::tpy::__len__(::tpy::__getitem__(ll, 0))))) {}
+inline C::C(std::vector<std::vector<int32_t>>& ll) : total((::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::builtin_sum<int32_t>(::tpy::__getitem__(ll, 0)), ::tpy::builtin_max<int32_t>(::tpy::__getitem__(ll, 1)))), ::tpy::__len__(::tpy::__getitem__(ll, 0))))) {}
 
 // def __init__(self) -> None:
 //     self.flags = [True, False, True]

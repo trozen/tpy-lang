@@ -503,7 +503,7 @@ void test_continue_in_with() {
 void test_later_item_reads_target() {
     auto __ctx_20 = Count(7);
     auto n = __ctx_20.__enter__();
-    auto __ctx_21 = Cb([n]() -> int32_t { return n; });
+    auto __ctx_21 = Cb([n]() mutable -> int32_t { return n; });
     auto result = __ctx_21.__enter__();
     try {
         try {
@@ -534,7 +534,7 @@ void test_later_item_reads_target() {
 //     # A manager comprehension's variable has the item target's name.
 //     with Count(sum([n for n in xs])) as n:  # tpyc: ok
 //         return n
-int32_t comp_names_target(const std::vector<int32_t>& xs) {
+int32_t comp_names_target(std::vector<int32_t>& xs) {
     auto __ctx_22 = Count(::tpy::builtin_sum<int32_t>(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -570,7 +570,7 @@ int32_t comp_names_target(const std::vector<int32_t>& xs) {
 //     # reads an earlier target.
 //     with Count(10) as a, Count(sum([b * a for b in xs])) as b:  # tpyc: ok
 //         return a + b
-int32_t later_comp_names_target(const std::vector<int32_t>& xs) {
+int32_t later_comp_names_target(std::vector<int32_t>& xs) {
     auto __ctx_23 = Count(10);
     auto a = __ctx_23.__enter__();
     auto __ctx_24 = Count(::tpy::builtin_sum<int32_t>(({
@@ -620,8 +620,8 @@ int32_t later_comp_names_target(const std::vector<int32_t>& xs) {
 //     print("comp_target:", comp_names_target([1, 2]))
 //     print("later_comp_target:", later_comp_names_target([1, 2]))
 void test_comp_names_target() {
-    std::cout << "comp_target:" << " " << ::tpyapp::main::comp_names_target({1, 2}) << "\n" << ::tpy::check_signals;
-    std::cout << "later_comp_target:" << " " << ::tpyapp::main::later_comp_names_target({1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << "comp_target:" << " " << ::tpyapp::main::comp_names_target(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
+    std::cout << "later_comp_target:" << " " << ::tpyapp::main::later_comp_names_target(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
 }
 
 // def test_comp_names_body_hoist(xs: list[int32]) -> None:
@@ -631,7 +631,7 @@ void test_comp_names_target() {
 //     with Count(sum([x for x in xs])) as n:  # tpyc: ok
 //         x = n + 1
 //     print("body_hoist:", x)
-void test_comp_names_body_hoist(const std::vector<int32_t>& xs) {
+void test_comp_names_body_hoist(std::vector<int32_t>& xs) {
     int32_t x;
     auto __ctx_25 = Count(::tpy::builtin_sum<int32_t>(({
         std::vector<int32_t> __result;
@@ -669,7 +669,7 @@ void test_comp_names_body_hoist(const std::vector<int32_t>& xs) {
 //         ys = xs
 //     ys.append(42)
 //     print("hoist_ref:", ys, xs)
-void test_comp_names_ref_body_hoist(const std::vector<::tpy::BigInt>& rows) {
+void test_comp_names_ref_body_hoist(std::vector<::tpy::BigInt>& rows) {
     std::vector<::tpy::BigInt>* ys;
     auto __ctx_26 = Items(::tpy::BigInt(::tpy::__len__(({
         std::vector<::tpy::BigInt> __result;
@@ -773,8 +773,8 @@ void __tpy_init() {
     ::tpyapp::main::test_later_item_reads_target();
     std::cout << "---" << "\n" << ::tpy::check_signals;
     ::tpyapp::main::test_comp_names_target();
-    ::tpyapp::main::test_comp_names_body_hoist({1, 2});
-    ::tpyapp::main::test_comp_names_ref_body_hoist({5, 6});
+    ::tpyapp::main::test_comp_names_body_hoist(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::main::test_comp_names_ref_body_hoist(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5, 6}));
 }
 
 } // namespace tpyapp::main

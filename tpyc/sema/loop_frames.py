@@ -90,10 +90,10 @@ from ..holders import IterHolder
 from ..prescan import block_writes, loop_bindings_of
 from ..type_def_registry import is_free_copy_scalar
 from ..typesys import (
-    ConcreteFrameType, NominalType, TpyType, declares_no_writes,
-    is_bodyless_binding, is_declaration_only, is_indirection_type,
-    type_may_hold, unwrap_own, unwrap_qualifiers, unwrap_readonly,
-    unwrap_ref_type,
+    ConcreteFrameType, NominalType, OwnType, TpyType, TupleType, UnionType,
+    declares_no_writes, is_bodyless_binding, is_declaration_only,
+    is_indirection_type, type_may_hold, unwrap_own, unwrap_qualifiers,
+    unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
 )
 from ..value_category import (call_returns_cpp_ref, is_iterator_protocol,
                               peel_coerce)
@@ -376,7 +376,7 @@ def _exit_body_write(ctx: 'SemanticContext', fi: 'FunctionInfo',
     write one of `globals_`, else None. Its body's stores, iterations and
     calls count as a loop body's do; a name it binds itself may alias the
     receiver, so writes through one count too."""
-    if fi.is_pure or fi.emits_const:
+    if fi.is_pure or fi.receiver_unwritten:
         return None
     compiler = get_current_compiler()
     decl = compiler.single_method_body(fi.owning_type_qname, fi.name) if compiler is not None else None
@@ -696,11 +696,12 @@ class CallWrite(Enum):
 
 def call_write(ctx: 'SemanticContext', parts: CallParts,
                written: 'Callable[[TpyExpr], object]', *,
-               facts_final: bool, globals_written: bool = False
+               facts_final: bool, globals_written: bool = False,
                ) -> 'tuple[CallWrite, object] | None':
     """Whether the call `parts` may write an operand `written` answers for
     (its truthy answer is the label returned with OPERAND), or anything
-    at all. A `@pure` callee writes nothing. Before mutation facts are
+    at all. A `@pure` callee writes nothing: its declaration makes every
+    operand readonly. Before mutation facts are
     final (`facts_final` False) a callee with a body may write anything;
     a callee that declares it writes nothing (`declares_no_writes`) does
     not, and a body writes its receiver unless it is known not to and an
@@ -728,11 +729,12 @@ def call_write(ctx: 'SemanticContext', parts: CallParts,
                     label = written(sub)
                     if label:
                         return CallWrite.OPERAND, label
-    if root.is_pure or declares_no_writes(fi, symbol_bindings_only=True):
+    if (root.is_pure
+            or declares_no_writes(fi, symbol_bindings_only=True)):
         return None
     if not bodyless and globals_written:
         return CallWrite.GLOBAL, None
-    if (parts.receiver is not None and not root.emits_const
+    if (parts.receiver is not None and not root.receiver_unwritten
             and not fi.is_auto_readonly_mutable_clone
             and not (facts_final and root.self_mutated is False)):
         label = written(parts.receiver)
@@ -884,12 +886,19 @@ def comp_live_region(exprs: 'Iterable[TpyExpr | None]') -> LiveRegion:
 
 
 def worth_const_ref(elem_type: TpyType) -> bool:
-    """Whether a loop or comprehension variable of `elem_type` may bind
-    const-ref at all: a reference type, or a value type expensive to copy
-    (BigInt, String, a tuple holding one). A cheap primitive is better
-    copied into a register than read through a pointer."""
+    """Whether a loop, comprehension or lambda variable of `elem_type` may
+    bind `const T&` where nothing writes it: a value type expensive to copy
+    (BigInt, String, `BigInt | None`) whose value no write can change
+    through another name, so the const reference is the copy's own
+    spelling. Not a reference type, a tuple, a union or an `Own` step: those
+    bind to the source's own access (`auto&&`), as declared, never by
+    inference. A cheap primitive is better copied into a register."""
+    if isinstance(unwrap_send_sync(unwrap_ref_type(elem_type)), OwnType):
+        return False
     unwrapped = unwrap_qualifiers(elem_type)
-    return not unwrapped.is_value_type() or unwrapped.is_expensive_copy()
+    if isinstance(unwrapped, (UnionType, TupleType)):
+        return False
+    return unwrapped.is_value_type() and unwrapped.is_expensive_copy()
 
 
 def decide_copies_var(ctx: 'SemanticContext',

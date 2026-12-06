@@ -34,7 +34,7 @@ void function_lhs();
 // def function_last_use() -> int32:
 int32_t function_last_use();
 // def method_nested(xs: list[int32]) -> None:
-void method_nested(const std::vector<int32_t>& xs);
+void method_nested(std::vector<int32_t>& xs);
 // def membership_while() -> None:
 void membership_while();
 // def main() -> None:

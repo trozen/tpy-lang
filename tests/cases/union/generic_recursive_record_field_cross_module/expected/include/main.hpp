@@ -26,7 +26,7 @@ struct Forest {
     Forest();
 
     // def size(self) -> int:
-    ::tpy::BigInt size() const;
+    ::tpy::BigInt size();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Forest";
 };
 
@@ -42,7 +42,7 @@ inline Forest::Forest() : canopy(std::vector<::tpyapp::treelib::Tree<::tpy::BigI
 
 // def size(self) -> int:
 //     return leaf_count(self.canopy)
-inline ::tpy::BigInt Forest::size() const {
+inline ::tpy::BigInt Forest::size() {
     return ::tpy::BigInt(::tpyapp::treelib::leaf_count<::tpy::BigInt>(this->canopy));
 }
 void __tpy_init();

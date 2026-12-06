@@ -48,9 +48,9 @@ void call_push(Counter& c, int32_t v);
 // def call_set_at(c: Counter, v: int32) -> None:  # tpyc: mir(covered)
 void call_set_at(Counter& c, int32_t v);
 // def call_total(c: Counter) -> int32:  # tpyc: mir(covered)
-int32_t call_total(const Counter& c);
+int32_t call_total(Counter& c);
 // def call_label(c: Counter) -> int:  # tpyc: mir(covered)
-::tpy::BigInt call_label(const Counter& c);
+::tpy::BigInt call_label(Counter& c);
 // def call_in_if(c: Counter, go: bool) -> None:  # tpyc: mir(covered)
 void call_in_if(Counter& c, bool go);
 // def call_in_while(c: Counter, k: int32) -> None:  # tpyc: mir(covered)
@@ -60,28 +60,28 @@ void call_in_for(Counter& c);
 // def call_readonly(c: readonly[Counter]) -> int:  # tpyc: mir(covered)
 ::tpy::BigInt call_readonly(const Counter& c);
 // def call_absorb(a: Counter, b: Counter) -> None:  # tpyc: mir(covered)
-void call_absorb(Counter& a, const Counter& b);
+void call_absorb(Counter& a, Counter& b);
 // def call_ahead(a: Counter, b: Counter) -> bool:  # tpyc: mir(covered)
-bool call_ahead(const Counter& a, const Counter& b);
+bool call_ahead(Counter& a, Counter& b);
 // def call_me(c: Counter) -> None:  # tpyc: mir(covered)
 void call_me(Counter& c);
 // def call_me_ro(c: Counter) -> int32:  # tpyc: mir(covered)
-int32_t call_me_ro(const Counter& c);
+int32_t call_me_ro(Counter& c);
 // def call_other(c: Counter, d: Counter) -> None:  # tpyc: mir(covered)
-void call_other(const Counter& c, Counter& d);
+void call_other(Counter& c, Counter& d);
 // def call_first(c: Counter, s: str) -> int:  # tpyc: mir(covered)
-::tpy::BigInt call_first(const Counter& c, std::string_view s);
+::tpy::BigInt call_first(Counter& c, std::string_view s);
 // def take(n: int32, k: int32) -> int32:
 int32_t take(int32_t n, int32_t k);
 // def call_as_argument(c: Counter) -> int32:  # tpyc: mir(covered)
-int32_t call_as_argument(const Counter& c);
+int32_t call_as_argument(Counter& c);
 // def push_own_total(c: Counter) -> None:  # tpyc: mir(covered)
 void push_own_total(Counter& c);
 // @readonly
 // def count_of(c: Counter) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t count_of(const Counter& c);
 // def call_count_of(c: Counter) -> int32:  # tpyc: mir(covered)
-int32_t call_count_of(const Counter& c);
+int32_t call_count_of(Counter& c);
 // def two_owners(c: Counter, g: Gauge) -> None:  # tpyc: mir(covered)
 void two_owners(Counter& c, Gauge& g);
 // def grow_under_iter(c: Counter, go: bool) -> int32:  # tpyc: mir(conflict /replacement/)
@@ -99,24 +99,24 @@ int32_t bump_under_iter(Counter& c);
 // def tag_across_rename(c: Counter, s: str, go: bool) -> int:  # tpyc: mir(conflict /replacement/)
 ::tpy::BigInt tag_across_rename(Counter& c, std::string_view s, bool go);
 // def call_merge(a: Counter, b: Counter) -> None:  # tpyc: mir(conflict /alias_obligation/)
-void call_merge(Counter& a, const Counter& b);
+void call_merge(Counter& a, Counter& b);
 // def call_virtual(b: Base) -> None:  # tpyc: mir(uncovered /^unsupported expression type$/)
 void call_virtual(Base& b);
 // def read_prop(t: Temp) -> int32:  # tpyc: mir(covered)
-int32_t read_prop(const Temp& t);
+int32_t read_prop(Temp& t);
 // def write_prop(t: Temp, v: int32) -> None:  # tpyc: mir(covered)
 void write_prop(Temp& t, int32_t v);
 // def call_dunder(p: Pair, q: Pair) -> bool:  # tpyc: mir(uncovered /^unsupported expression$/)
-bool call_dunder(const Pair& p, const Pair& q);
+bool call_dunder(Pair& p, Pair& q);
 // def call_bool(p: Pair) -> bool:  # tpyc: mir(covered)
-bool call_bool(const Pair& p);
+bool call_bool(Pair& p);
 // def field_receiver(o: Outer) -> None:  # tpyc: mir(covered) mir_summary(known)
 void field_receiver(Outer& o);
 // def pick(g: Gauge) -> Gauge:  # tpyc: mir(covered) mir_summary(known)
 Gauge& pick(Gauge& g);
 // def result_receiver(g: Gauge) -> int32:  # tpyc: mir(covered)
 int32_t result_receiver(Gauge& g);
-// def temp_receiver(k: int32) -> int32:  # tpyc: mir(uncovered /^call receiver access disagrees with its binding$/)
+// def temp_receiver(k: int32) -> int32:  # tpyc: mir(covered)
 int32_t temp_receiver(int32_t k);
 // def element_receiver(gs: list[Gauge]) -> None:  # tpyc: mir(covered)
 void element_receiver(std::vector<Gauge>& gs);
@@ -131,7 +131,7 @@ int32_t static_call(int32_t x);
 // def inherited(d: Dog) -> None:  # tpyc: mir(covered) mir_summary(known)
 void inherited(Dog& d);
 // def call_countdown(c: Counter) -> int32:  # tpyc: mir(uncovered /^call needs finalized known summary$/)
-int32_t call_countdown(const Counter& c);
+int32_t call_countdown(Counter& c);
 // def call_all_items(c: Counter) -> int:  # tpyc: mir(covered)
 ::tpy::BigInt call_all_items(Counter& c);
 // def main() -> None:
@@ -171,10 +171,10 @@ struct Counter {
     std::string label() const;
 
     // def tag(self) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-    std::string_view tag() const;
+    std::string_view tag();
 
     // def absorb(self, other: "Counter") -> None:  # tpyc: mir(covered) mir_summary(known)
-    void absorb(const Counter& other);
+    void absorb(Counter& other);
 
     // @readonly
     // def ahead_of(self, other: "Counter") -> bool:  # tpyc: mir(covered) mir_summary(known)
@@ -184,14 +184,14 @@ struct Counter {
     Counter& me();
 
     // def other(self, o: "Counter") -> "Counter":  # tpyc: mir(covered) mir_summary(known)
-    Counter& other(Counter& o) const;
+    Counter& other(Counter& o);
 
     // @readonly
     // def me_ro(self) -> readonly["Counter"]:  # tpyc: mir(covered) mir_summary(known)
     const Counter& me_ro() const;
 
     // def first(self, s: str) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-    std::string_view first(std::string_view s) const;
+    std::string_view first(std::string_view s);
 
     // def bump_twice(self) -> None:  # tpyc: mir(covered)
     void bump_twice();
@@ -206,10 +206,10 @@ struct Counter {
     int32_t bump_under_iter();
 
     // def merge_from(self, other: "Counter") -> None:  # tpyc: mir(conflict /alias_obligation/)
-    void merge_from(const Counter& other);
+    void merge_from(Counter& other);
 
     // def countdown(self, k: int32) -> int32:  # tpyc: mir_summary(opaque /^recursive or recursion-dependent call$/)
-    int32_t countdown(int32_t k) const;
+    int32_t countdown(int32_t k);
 
     // def all_items(self) -> list[int32]:  # tpyc: mir(covered)
     std::vector<int32_t>& all_items();
@@ -234,7 +234,7 @@ struct Gauge {
     void bump();
 
     // def read(self) -> int32:  # tpyc: mir(covered) mir_summary(known)
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gauge";
 };
 
@@ -378,7 +378,7 @@ struct Scaler {
 
     // def same[T](self, x: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> same(::tpy::param_val_or_ref_t<T> x);
 
     // def finish(self: Own[Self]) -> int32:
     int32_t finish() &&;
@@ -531,14 +531,14 @@ inline std::string Counter::label() const {
 // # itself, param0.name
 // def tag(self) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     return self.name
-inline std::string_view Counter::tag() const {
+inline std::string_view Counter::tag() {
     return this->name;
 }
 
 // # method body: a record parameter read beside the receiver
 // def absorb(self, other: "Counter") -> None:  # tpyc: mir(covered) mir_summary(known)
 //     self.n += other.n
-inline void Counter::absorb(const Counter& other) {
+inline void Counter::absorb(Counter& other) {
     this->n = ::tpy::add_check<int32_t>(this->n, other.n);
 }
 
@@ -560,7 +560,7 @@ inline Counter& Counter::me() {
 // # method body: a record parameter returned mutable by a method that writes nothing
 // def other(self, o: "Counter") -> "Counter":  # tpyc: mir(covered) mir_summary(known)
 //     return o
-inline Counter& Counter::other(Counter& o) const {
+inline Counter& Counter::other(Counter& o) {
     return o;
 }
 
@@ -575,7 +575,7 @@ inline const Counter& Counter::me_ro() const {
 // # method body: a view of a str parameter returned
 // def first(self, s: str) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     return s[0:1]
-inline std::string_view Counter::first(std::string_view s) const {
+inline std::string_view Counter::first(std::string_view s) {
     return ::tpy::str_slice(s, ::tpy::BasicSlice{0, 1});
 }
 
@@ -646,7 +646,7 @@ inline int32_t Counter::bump_under_iter() {
 // def merge_from(self, other: "Counter") -> None:  # tpyc: mir(conflict /alias_obligation/)
 //     for x in other.items:
 //         self.items.append(x)
-inline void Counter::merge_from(const Counter& other) {
+inline void Counter::merge_from(Counter& other) {
     auto& __obj_0 = other.items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -661,7 +661,7 @@ inline void Counter::merge_from(const Counter& other) {
 //     if k <= 0:
 //         return self.n
 //     return self.countdown(k - 1)
-inline int32_t Counter::countdown(int32_t k) const {
+inline int32_t Counter::countdown(int32_t k) {
     if ((k <= 0)) {
         return this->n;
     }
@@ -690,7 +690,7 @@ inline void Gauge::bump() {
 // # method body: a scalar field read
 // def read(self) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return self.level
-inline int32_t Gauge::read() const {
+inline int32_t Gauge::read() {
     return this->level;
 }
 
@@ -814,7 +814,7 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::get() {
 // def same[T](self, x: T) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Scaler::same(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> Scaler::same(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 

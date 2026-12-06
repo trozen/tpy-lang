@@ -55,7 +55,7 @@ struct Pick {
 
     // def __init__(self, p: A | B) -> None:
     Pick() = default;
-    explicit Pick(::tpy::Union<const A*, const B*> p);
+    explicit Pick(::tpy::Union<A*, B*> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pick";
 };
 
@@ -75,6 +75,6 @@ inline B::B(const ::tpy::BigInt& y) : y(y) {}
 
 // def __init__(self, p: A | B) -> None:
 //     self.val = p.x if isinstance(p, A) else p.y
-inline Pick::Pick(::tpy::Union<const A*, const B*> p) : val(((std::holds_alternative<const A*>(p)) ? ((*std::get<const A*>(p)).x) : ((*std::get<const B*>(p)).y))) {}
+inline Pick::Pick(::tpy::Union<A*, B*> p) : val(((std::holds_alternative<A*>(p)) ? ((*std::get<A*>(p)).x) : ((*std::get<B*>(p)).y))) {}
 void __tpy_init();
 } // namespace tpyapp::main

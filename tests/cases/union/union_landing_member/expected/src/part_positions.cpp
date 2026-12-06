@@ -134,9 +134,9 @@ void narrowed_member(const ::tpy::Union<int32_t, std::string>& x) {
 //     if not isinstance(x, RA):
 //         w: int64 | str = x  # tpyc: ok
 //         print("positions-narrowed-record-member", w, isinstance(w, str))
-void narrowed_record_member(::tpy::Union<const RA*, const int32_t*> x) {
-    if ((!(std::holds_alternative<const RA*>(x)))) {
-        auto& __x = *std::get<const int32_t*>(x);
+void narrowed_record_member(::tpy::Union<RA*, int32_t*> x) {
+    if ((!(std::holds_alternative<RA*>(x)))) {
+        auto& __x = *std::get<int32_t*>(x);
         ::tpy::Union<int64_t, std::string> w = static_cast<int64_t>(__x);
         std::cout << "positions-narrowed-record-member" << " " << ::tpy::__str__(w) << " " << ::tpy::print_bool(std::holds_alternative<std::string>(w)) << "\n" << ::tpy::check_signals;
     }
@@ -157,7 +157,7 @@ void narrowed_record_member(::tpy::Union<const RA*, const int32_t*> x) {
 void main() {
     ::tpyapp::part_positions::narrowed_member(::tpy::Union<int32_t, std::string>(6));
     int32_t n = 7;
-    ::tpyapp::part_positions::narrowed_record_member(::tpy::Union<const RA*, const int32_t*>{&(n)});
+    ::tpyapp::part_positions::narrowed_record_member(::tpy::Union<RA*, int32_t*>{&(n)});
     ::tpyapp::part_positions::narrowed_decl(3);
     ::tpyapp::part_positions::narrowed_reassign(4);
     ::tpy::Union<int64_t, std::string> r = ::tpyapp::part_positions::narrowed_return(5);

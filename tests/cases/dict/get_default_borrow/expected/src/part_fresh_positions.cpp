@@ -12,7 +12,7 @@ void use_readonly(const P& r) {
 
 // def rd(c: C) -> str:
 //     return c.s
-std::string rd(const C& c) {
+std::string rd(C& c) {
     return c.s;
 }
 
@@ -39,9 +39,9 @@ void main() {
     ::tpy::ordered_map<std::string, std::optional<P>> po = ::tpy::ordered_map<std::string, std::optional<P>>({{"a", P(4)}, {"n", std::nullopt}});
     ::tpy::ordered_map<std::string, std::optional<int32_t>> c = ::tpy::ordered_map<std::string, std::optional<int32_t>>({{"a", 1}, {"n", std::nullopt}});
     std::cout << "fresh_method" << " " << ::tpy::print_bool(Box<P>(po).look("a", "n")) << " " << ::tpy::print_bool(Box<P>(po).look("z", "n")) << " " << ::tpy::print_bool(Box<int32_t>(c).look("a", "n")) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_loop" << " " << ::tpyapp::part_fresh_positions::in_loop<P>(po, {"a", "z", "n"}, "n") << " " << ::tpyapp::part_fresh_positions::in_loop<int32_t>(c, {"a", "z"}, "n") << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_loop" << " " << ::tpyapp::part_fresh_positions::in_loop<P>(po, ::tpy::as_mut_lvalue(std::vector<std::string>{"a", "z", "n"}), "n") << " " << ::tpyapp::part_fresh_positions::in_loop<int32_t>(c, ::tpy::as_mut_lvalue(std::vector<std::string>{"a", "z"}), "n") << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::optional<C>> dd = ::tpy::ordered_map<std::string, std::optional<C>>({{"a", C("a long string beyond the small buffer")}, {"b", std::nullopt}});
-    std::cout << "fresh_loop_alias" << " " << ::tpyapp::part_fresh_positions::loop_alias<C>(dd, {"a", "b"}, nullptr, rd) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_loop_alias" << " " << ::tpyapp::part_fresh_positions::loop_alias<C>(dd, ::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b"}), nullptr, rd) << "\n" << ::tpy::check_signals;
     std::cout << "fresh_closure" << " " << ::tpy::print_bool(::tpyapp::part_fresh_positions::in_closure<P>(po, "a", "n")) << " " << ::tpy::print_bool(::tpyapp::part_fresh_positions::in_closure<int32_t>(c, "z", "n")) << "\n" << ::tpy::check_signals;
     std::cout << "fresh_match" << " " << ::tpy::print_bool(::tpyapp::part_fresh_positions::in_match<P>(po, "a", "n")) << " " << ::tpy::print_bool(::tpyapp::part_fresh_positions::in_match<int32_t>(c, "z", "n")) << "\n" << ::tpy::check_signals;
     bool t1 = ::tpyapp::part_fresh_positions::in_try<P>(po, "a", "n");

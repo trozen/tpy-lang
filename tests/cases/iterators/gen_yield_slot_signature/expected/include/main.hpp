@@ -69,7 +69,7 @@ template <::tpystd::typing::Iterator<std::tuple<P, int32_t>> T_it>
 struct __gen_unpack_alias_relay;
 template <::tpystd::typing::Iterator<P> T_it>
 struct __gen_tuple_relay;
-template <typename T, ::tpystd::typing::Iterator<Cell<::tpy::class_arg_t<T>>> T_it>
+template <typename T, ::tpystd::typing::Iterator<Cell<T>> T_it>
 struct __gen_gpart_relay;
 template <typename T, ::tpystd::typing::Iterator<T> T_it>
 struct __gen_gcall_relay;
@@ -178,7 +178,7 @@ __gen_unpack_alias_relay<T_it> unpack_alias_relay(T_it&& it);
 template <::tpystd::typing::Iterator<P> T_it>
 __gen_tuple_relay<T_it> tuple_relay(T_it&& it);
 // def gpart_relay[T](it: Iterator[Cell[T]]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterator<Cell<::tpy::class_arg_t<T>>> T_it>
+template <typename T, ::tpystd::typing::Iterator<Cell<T>> T_it>
 __gen_gpart_relay<T, T_it> gpart_relay(T_it&& it);
 // def gident[T](x: T) -> T:
 template<typename T>
@@ -204,9 +204,9 @@ template <typename T>
 __gen_pop_own<T> pop_own(std::vector<::tpy::storage_t<T>>& xs);
 // def clones_own[T](xs: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_clones_own<T> clones_own(const std::vector<::tpy::storage_t<T>>& xs);
+__gen_clones_own<T> clones_own(std::vector<::tpy::storage_t<T>>& xs);
 // def make_n(xs: list[N]) -> Iterator[Own[N]]:
-__gen_make_n make_n(const std::vector<N>& xs);
+__gen_make_n make_n(std::vector<N>& xs);
 // def main() -> None:
 void main();
 // for x in (y for y in xs):
@@ -223,7 +223,7 @@ struct P {
     explicit P(int32_t n);
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.P";
 };
 
@@ -276,10 +276,10 @@ struct Gate {
     Gate() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -316,7 +316,7 @@ struct Box {
     Box();
 
     template <::tpystd::typing::Iterator<T> T_it>
-    __gen_Box_relay_m<T, T_it> relay_m(T_it&& it) const;
+    __gen_Box_relay_m<T, T_it> relay_m(T_it&& it);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -1864,7 +1864,7 @@ __gen_tuple_relay<T_it> tuple_relay(T_it&& it) {
 }
 
 // def gpart_relay[T](it: Iterator[Cell[T]]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterator<Cell<::tpy::class_arg_t<T>>> T_it>
+template <typename T, ::tpystd::typing::Iterator<Cell<T>> T_it>
 struct __gen_gpart_relay : public ::tpy::next_iter_mixin<__gen_gpart_relay<T, T_it>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
     T_it it;
@@ -1893,7 +1893,7 @@ struct __gen_gpart_relay : public ::tpy::next_iter_mixin<__gen_gpart_relay<T, T_
 // def gpart_relay[T](it: Iterator[Cell[T]]) -> Iterator[T]:
 //     for c in it:
 //         yield c.v  # tpyc: ok                              # -> S_RESUME_0
-template <typename T, ::tpystd::typing::Iterator<Cell<::tpy::class_arg_t<T>>> T_it>
+template <typename T, ::tpystd::typing::Iterator<Cell<T>> T_it>
 std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gpart_relay<T, T_it>::__next__() {
     while (true) switch (__state) {
     case S_INITIAL:  // entry
@@ -1917,7 +1917,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gpart_relay<T,
 
 
 // def gpart_relay[T](it: Iterator[Cell[T]]) -> Iterator[T]:
-template <typename T, ::tpystd::typing::Iterator<Cell<::tpy::class_arg_t<T>>> T_it>
+template <typename T, ::tpystd::typing::Iterator<Cell<T>> T_it>
 __gen_gpart_relay<T, T_it> gpart_relay(T_it&& it) {
     return __gen_gpart_relay<T, T_it>(std::forward<T_it>(it));
 }
@@ -2155,7 +2155,7 @@ __gen_pop_own<T> pop_own(std::vector<::tpy::storage_t<T>>& xs) {
 template <typename T>
 struct __gen_clones_own : public ::tpy::next_iter_mixin<__gen_clones_own<T>, ::tpy::storage_t<T>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2168,7 +2168,7 @@ struct __gen_clones_own : public ::tpy::next_iter_mixin<__gen_clones_own<T>, ::t
         S_DONE = 3,
     };
 
-    __gen_clones_own(const std::vector<::tpy::storage_t<T>>& xs)
+    __gen_clones_own(std::vector<::tpy::storage_t<T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -2212,14 +2212,14 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_clones_own<T>::__
 
 // def clones_own[T](xs: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_clones_own<T> clones_own(const std::vector<::tpy::storage_t<T>>& xs) {
+__gen_clones_own<T> clones_own(std::vector<::tpy::storage_t<T>>& xs) {
     return __gen_clones_own<T>(xs);
 }
 
 // def make_n(xs: list[N]) -> Iterator[Own[N]]:
 struct __gen_make_n : public ::tpy::next_iter_mixin<__gen_make_n, N> {
     ::tpy::frame_state __state;
-    const std::vector<N>& xs;
+    std::vector<N>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -2232,7 +2232,7 @@ struct __gen_make_n : public ::tpy::next_iter_mixin<__gen_make_n, N> {
         S_DONE = 3,
     };
 
-    __gen_make_n(const std::vector<N>& xs)
+    __gen_make_n(std::vector<N>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -2360,7 +2360,7 @@ __gen_via_genexpr<T> via_genexpr(std::vector<::tpy::storage_t<T>>& xs) {
 template <typename T, ::tpystd::typing::Iterator<T> T_it>
 struct __gen_Box_relay_m : public ::tpy::next_iter_mixin<__gen_Box_relay_m<T, T_it>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
-    const Box<T>& __self;
+    Box<T>& __self;
     T_it it;
     using __for_src_0_t = decltype((it));
     ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* x = nullptr;
@@ -2373,7 +2373,7 @@ struct __gen_Box_relay_m : public ::tpy::next_iter_mixin<__gen_Box_relay_m<T, T_
         S_DONE = 3,
     };
 
-    __gen_Box_relay_m(const Box<T>& __self, T_it&& it_)
+    __gen_Box_relay_m(Box<T>& __self, T_it&& it_)
         : __state(S_INITIAL),
           __self(__self),
           it(std::forward<T_it>(it_)) {}
@@ -2415,7 +2415,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_Box_relay_m<T,
 
 template <typename T>
 template <::tpystd::typing::Iterator<T> T_it>
-inline __gen_Box_relay_m<T, T_it> Box<T>::relay_m(T_it&& it) const {
+inline __gen_Box_relay_m<T, T_it> Box<T>::relay_m(T_it&& it) {
     return __gen_Box_relay_m<T, T_it>(*this, std::forward<T_it>(it));
 }
 
@@ -2426,7 +2426,7 @@ inline P::P(int32_t n) : n(n) {}
 
 // def val(self) -> int32:
 //     return self.n
-inline int32_t P::val() const {
+inline int32_t P::val() {
     return this->n;
 }
 
@@ -2440,12 +2440,12 @@ inline H::H(int32_t n) : p(P(n)) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Gate::__enter__() const {
+inline void Gate::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Gate::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Gate::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, v: Own[T]) -> None:
@@ -2525,7 +2525,7 @@ std::tuple<int32_t, int32_t> first_n(T_it&& it) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& p = ::tpy::unwrap_ref(*__r_1);
+        auto&& p = ::tpy::unwrap_ref(*__r_1);
         return std::tuple<int32_t, int32_t>{p.n, 1};
     }
     return std::tuple<int32_t, int32_t>{0, 0};
@@ -2542,7 +2542,7 @@ std::tuple<std::tuple<int32_t, int32_t>, int32_t> first_nested(T_it&& it) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& p = ::tpy::unwrap_ref(*__r_1);
+        auto&& p = ::tpy::unwrap_ref(*__r_1);
         return std::tuple<std::tuple<int32_t, int32_t>, int32_t>{std::tuple<int32_t, int32_t>{p.n, 1}, 2};
     }
     return std::tuple<std::tuple<int32_t, int32_t>, int32_t>{std::tuple<int32_t, int32_t>{0, 0}, 0};

@@ -12,17 +12,17 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_points(items: list[Point]) -> int32:
-int32_t sum_points(const std::vector<Point>& items);
+int32_t sum_points(std::vector<Point>& items);
 // def first_x(items: list[Point]) -> int32:
-int32_t first_x(const std::vector<Point>& items);
+int32_t first_x(std::vector<Point>& items);
 // def add_point(items: list[Point], p: Point) -> None:
-void add_point(std::vector<Point>& items, const Point& p);
+void add_point(std::vector<Point>& items, Point& p);
 // def replace_first(items: list[Point], p: Point) -> None:
-void replace_first(std::vector<Point>& items, const Point& p);
+void replace_first(std::vector<Point>& items, Point& p);
 // def remove_first(items: list[Point]) -> None:
 void remove_first(std::vector<Point>& items);
 // def read_point(p: Point) -> int32:
-int32_t read_point(const Point& p);
+int32_t read_point(Point& p);
 // def mutate_point(p: Point, val: int32) -> None:
 void mutate_point(Point& p, int32_t val);
 // def test_non_mutating_no_warn() -> None:
@@ -44,9 +44,9 @@ void test_loop_var_non_mutating_callee();
 // def test_loop_var_mutating_callee() -> None:
 void test_loop_var_mutating_callee();
 // def add_point_wrapper(items: list[Point], p: Point) -> None:
-void add_point_wrapper(std::vector<Point>& items, const Point& p);
+void add_point_wrapper(std::vector<Point>& items, Point& p);
 // def read_wrapper(items: list[Point]) -> int32:
-int32_t read_wrapper(const std::vector<Point>& items);
+int32_t read_wrapper(std::vector<Point>& items);
 // def test_transitive_mutation_warns() -> None:
 void test_transitive_mutation_warns();
 // def test_transitive_read_no_warn() -> None:
@@ -58,15 +58,15 @@ void forward_mutator(std::vector<Point>& items);
 // def test_forward_read_no_warn() -> None:
 void test_forward_read_no_warn();
 // def forward_reader(items: list[Point]) -> int32:
-int32_t forward_reader(const std::vector<Point>& items);
+int32_t forward_reader(std::vector<Point>& items);
 // def cycle_a(items: list[Point], p: Point) -> None:
-void cycle_a(std::vector<Point>& items, const Point& p);
+void cycle_a(std::vector<Point>& items, Point& p);
 // def cycle_b(items: list[Point], p: Point) -> None:
-void cycle_b(std::vector<Point>& items, const Point& p);
+void cycle_b(std::vector<Point>& items, Point& p);
 // def test_cycle_mutation_warns() -> None:
 void test_cycle_mutation_warns();
 // def deep_wrapper(items: list[Point], p: Point) -> None:
-void deep_wrapper(std::vector<Point>& items, const Point& p);
+void deep_wrapper(std::vector<Point>& items, Point& p);
 // def test_multi_hop_mutation_warns() -> None:
 void test_multi_hop_mutation_warns();
 

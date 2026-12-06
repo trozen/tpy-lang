@@ -57,7 +57,7 @@ struct Handler {
 
     // def __init__(self, cb: Callable[[int32], None]) -> None:
     Handler() = default;
-    explicit Handler(std::function<void(int32_t)> cb);
+    explicit Handler(const std::function<void(int32_t)>& cb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Handler";
 };
 
@@ -76,7 +76,7 @@ struct Pair {
 
     // def __init__(self, first: T, second: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second);
+    explicit Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -100,13 +100,13 @@ inline Bag::Bag() : items(std::vector<int32_t>{}) {}
 
 // def __init__(self, cb: Callable[[int32], None]) -> None:
 //     self.cb = cb
-inline Handler::Handler(std::function<void(int32_t)> cb) : cb(cb) {}
+inline Handler::Handler(const std::function<void(int32_t)>& cb) : cb(cb) {}
 
 // def __init__(self, first: T, second: T) -> None:
 //     self.first = first
 //     self.second = second
 template<typename T>
-inline Pair<T>::Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second)
+inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second)
     : first(::tpy::param_consume<T>(first)),
       second(::tpy::param_consume<T>(second)) {}
 

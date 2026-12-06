@@ -12,7 +12,7 @@ double plain_trace(Flat& m, Ray& r) {
 
 // def inferred_trace(m: readonly[Convex], r: Ray) -> float:
 //     return m.focus(r)
-double inferred_trace(const Convex& m, const Ray& r) {
+double inferred_trace(const Convex& m, Ray& r) {
     return m.focus(r);
 }
 
@@ -26,7 +26,7 @@ int32_t static_parent_area(Square& s) {
 
 // def generic_parent_read(s: ReadSource) -> int32:
 //     return s.read()
-int32_t generic_parent_read(const ReadSource& s) {
+int32_t generic_parent_read(ReadSource& s) {
     return s.read();
 }
 

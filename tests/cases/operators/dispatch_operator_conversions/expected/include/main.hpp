@@ -51,13 +51,13 @@ int32_t tick(std::string_view s, int32_t n);
 // def make_c(s: str) -> Own[C]:
 C make_c(std::string_view s);
 // def lit34(k: Literal[3, 4], b: B) -> None:
-void lit34(int32_t k, const B& b);
+void lit34(int32_t k, B& b);
 // def lit_slots(k: Literal[3, 4]) -> None:
 void lit_slots(int32_t k);
 // async def scaled_later(o: Ops, n: int32) -> int32:
-__coro_scaled_later scaled_later(const Ops& o, int32_t n);
+__coro_scaled_later scaled_later(Ops& o, int32_t n);
 // def gen(c: C, xs: list[int32]) -> Iterator[bool]:
-__gen_gen gen(const C& c, const std::vector<int32_t>& xs);
+__gen_gen gen(C& c, std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -118,13 +118,13 @@ struct BN {
 
     // @dispatch
     // def mul(self, x: int) -> int32:
-    int32_t mul__int(const ::tpy::BigInt& x) const;
-    int32_t mul(const ::tpy::BigInt& x) const;
+    int32_t mul__int(const ::tpy::BigInt& x);
+    int32_t mul(const ::tpy::BigInt& x);
 
     // @dispatch
     // def mul(self, x: float) -> int32:
-    int32_t mul__float(double x) const;
-    int32_t mul(double x) const;
+    int32_t mul__float(double x);
+    int32_t mul(double x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.BN";
 };
 
@@ -509,13 +509,13 @@ struct Ops {
 
     // @dispatch
     // def __ror__(self, x: int) -> int32:
-    int32_t __ror____int(const ::tpy::BigInt& x) const;
-    int32_t __ror__(const ::tpy::BigInt& x) const;
+    int32_t __ror____int(const ::tpy::BigInt& x);
+    int32_t __ror__(const ::tpy::BigInt& x);
 
     // @dispatch
     // def __ror__(self, x: float) -> int32:
-    int32_t __ror____float(double x) const;
-    int32_t __ror__(double x) const;
+    int32_t __ror____float(double x);
+    int32_t __ror__(double x);
 
     // @dispatch
     // def __xor__(self, x: int) -> int32:
@@ -539,13 +539,13 @@ struct Ops {
 
     // @dispatch
     // def __rrshift__(self, x: int) -> int32:
-    int32_t __rrshift____int(const ::tpy::BigInt& x) const;
-    int32_t __rrshift__(const ::tpy::BigInt& x) const;
+    int32_t __rrshift____int(const ::tpy::BigInt& x);
+    int32_t __rrshift__(const ::tpy::BigInt& x);
 
     // @dispatch
     // def __rrshift__(self, x: float) -> int32:
-    int32_t __rrshift____float(double x) const;
-    int32_t __rrshift__(double x) const;
+    int32_t __rrshift____float(double x);
+    int32_t __rrshift__(double x);
 
     friend int32_t operator/(const Ops& lhs, const ::tpy::BigInt& x) {
         return lhs.__truediv__(x);
@@ -579,11 +579,11 @@ struct Ops {
         return lhs.__and__(x);
     }
 
-    friend int32_t operator|(const ::tpy::BigInt& x, const Ops& rhs) {
+    friend int32_t operator|(const ::tpy::BigInt& x, Ops& rhs) {
         return rhs.__ror__(x);
     }
 
-    friend int32_t operator|(double x, const Ops& rhs) {
+    friend int32_t operator|(double x, Ops& rhs) {
         return rhs.__ror__(x);
     }
 
@@ -603,11 +603,11 @@ struct Ops {
         return lhs.__lshift__(x);
     }
 
-    friend int32_t operator>>(const ::tpy::BigInt& x, const Ops& rhs) {
+    friend int32_t operator>>(const ::tpy::BigInt& x, Ops& rhs) {
         return rhs.__rrshift__(x);
     }
 
-    friend int32_t operator>>(double x, const Ops& rhs) {
+    friend int32_t operator>>(double x, Ops& rhs) {
         return rhs.__rrshift__(x);
     }
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ops";
@@ -734,7 +734,7 @@ struct Holder {
     Holder();
 
     // def scaled(self, n: int32) -> int32:
-    int32_t scaled(int32_t n) const;
+    int32_t scaled(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -773,7 +773,7 @@ inline std::ostream& operator<<(std::ostream& os, const D& obj) {
 struct __coro_scaled_later {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Ops& o;
+    Ops& o;
     int32_t n;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -783,7 +783,7 @@ struct __coro_scaled_later {
         S_DONE = 2,
     };
 
-    __coro_scaled_later(const Ops& o, int32_t n_)
+    __coro_scaled_later(Ops& o, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           o(o),
@@ -800,8 +800,8 @@ struct __coro_scaled_later {
 // def gen(c: C, xs: list[int32]) -> Iterator[bool]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
     ::tpy::frame_state __state;
-    const C& c;
-    const std::vector<int32_t>& xs;
+    C& c;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -814,7 +814,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen(const C& c, const std::vector<int32_t>& xs)
+    __gen_gen(C& c, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           c(c),
           xs(xs) {}
@@ -885,22 +885,22 @@ inline BN::BN() {
 // @dispatch
 // def mul(self, x: int) -> int32:
 //     return 1
-inline int32_t BN::mul__int(const ::tpy::BigInt& x) const {
+inline int32_t BN::mul__int(const ::tpy::BigInt& x) {
     return 1;
 }
 
-inline int32_t BN::mul(const ::tpy::BigInt& x) const {
+inline int32_t BN::mul(const ::tpy::BigInt& x) {
     return this->mul__int(x);
 }
 
 // @dispatch
 // def mul(self, x: float) -> int32:
 //     return 2
-inline int32_t BN::mul__float(double x) const {
+inline int32_t BN::mul__float(double x) {
     return 2;
 }
 
-inline int32_t BN::mul(double x) const {
+inline int32_t BN::mul(double x) {
     return this->mul__float(x);
 }
 
@@ -1294,22 +1294,22 @@ inline int32_t Ops::__and__(double x) const {
 // @dispatch
 // def __ror__(self, x: int) -> int32:
 //     return 13
-inline int32_t Ops::__ror____int(const ::tpy::BigInt& x) const {
+inline int32_t Ops::__ror____int(const ::tpy::BigInt& x) {
     return 13;
 }
 
-inline int32_t Ops::__ror__(const ::tpy::BigInt& x) const {
+inline int32_t Ops::__ror__(const ::tpy::BigInt& x) {
     return this->__ror____int(x);
 }
 
 // @dispatch
 // def __ror__(self, x: float) -> int32:
 //     return 14
-inline int32_t Ops::__ror____float(double x) const {
+inline int32_t Ops::__ror____float(double x) {
     return 14;
 }
 
-inline int32_t Ops::__ror__(double x) const {
+inline int32_t Ops::__ror__(double x) {
     return this->__ror____float(x);
 }
 
@@ -1360,22 +1360,22 @@ inline int32_t Ops::__lshift__(double x) const {
 // @dispatch
 // def __rrshift__(self, x: int) -> int32:
 //     return 19
-inline int32_t Ops::__rrshift____int(const ::tpy::BigInt& x) const {
+inline int32_t Ops::__rrshift____int(const ::tpy::BigInt& x) {
     return 19;
 }
 
-inline int32_t Ops::__rrshift__(const ::tpy::BigInt& x) const {
+inline int32_t Ops::__rrshift__(const ::tpy::BigInt& x) {
     return this->__rrshift____int(x);
 }
 
 // @dispatch
 // def __rrshift__(self, x: float) -> int32:
 //     return 20
-inline int32_t Ops::__rrshift____float(double x) const {
+inline int32_t Ops::__rrshift____float(double x) {
     return 20;
 }
 
-inline int32_t Ops::__rrshift__(double x) const {
+inline int32_t Ops::__rrshift__(double x) {
     return this->__rrshift____float(x);
 }
 
@@ -1447,7 +1447,7 @@ inline Holder::Holder() : b(B()) {}
 // def scaled(self, n: int32) -> int32:
 //     # Method body: a field receiver converts the operand the same way.
 //     return self.b * n  # tpyc: ok
-inline int32_t Holder::scaled(int32_t n) const {
+inline int32_t Holder::scaled(int32_t n) {
     return ((this->b).__mul____int(::tpy::BigInt(n)));
 }
 

@@ -13,11 +13,11 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_only(pairs: list[tuple[int32, Box]]) -> int32:
-int32_t read_only(const std::vector<std::tuple<int32_t, Box>>& pairs);
+int32_t read_only(std::vector<std::tuple<int32_t, Box>>& pairs);
 // def mutating(pairs: list[tuple[int32, Box]]) -> int32:
 int32_t mutating(std::vector<std::tuple<int32_t, Box>>& pairs);
 // def field_read(h: Holder) -> int32:
-int32_t field_read(const Holder& h);
+int32_t field_read(Holder& h);
 // def main() -> None:
 void main();
 
@@ -44,10 +44,10 @@ struct Holder {
 
     // def __init__(self, b: Box) -> None:
     Holder() = default;
-    explicit Holder(const Box& b);
+    explicit Holder(Box& b);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -63,15 +63,15 @@ inline Box::Box(int32_t n) : n(n) {}
 
 // def __init__(self, b: Box) -> None:
 //     self.pair = (1, b)
-inline Holder::Holder(const Box& b) : pair(std::tuple<int32_t, Box>{1, Box(b)}) {}
+inline Holder::Holder(Box& b) : pair(std::tuple<int32_t, Box>{1, Box(b)}) {}
 
 // # method: the receiver is `self`, const because the body only reads
 // def total(self) -> int32:
 //     a, b = self.pair  # tpyc: ok
 //     return a + b.n
-inline int32_t Holder::total() const {
+inline int32_t Holder::total() {
     int32_t a = std::get<0>(this->pair);
-    const Box& b = std::get<1>(this->pair);
+    Box& b = std::get<1>(this->pair);
     return (::tpy::add_check<int32_t>(a, b.n));
 }
 void __tpy_init();

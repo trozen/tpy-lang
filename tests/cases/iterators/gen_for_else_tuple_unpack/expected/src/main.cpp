@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def gen(pairs: list[tuple[int32, int32]], limit: int32) -> Iterator[int32]:
-__gen_gen gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs, int32_t limit) {
+__gen_gen gen(std::vector<std::tuple<int32_t, int32_t>>& pairs, int32_t limit) {
     return __gen_gen(pairs, limit);
 }
 
@@ -23,7 +23,7 @@ __gen_gen gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs, int32_t li
 void main() {
     std::cout << "no break:" << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
         auto __src_0 = ::tpyapp::main::gen(__tmp_1, 100);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -35,7 +35,7 @@ void main() {
     }
     std::cout << "break:" << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_2 = {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_2 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
         auto __src_2 = ::tpyapp::main::gen(__tmp_2, 5);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {

@@ -29,31 +29,31 @@ template<typename T> struct Holder;
 inline constexpr std::string_view __name__ = "part_aliases";
 
 // def count(t: Tree) -> int32:
-int32_t count(const Tree& t);
+int32_t count(Tree& t);
 // def deep(t: Deep) -> int32:
-int32_t deep(const Deep& t);
+int32_t deep(Deep& t);
 // def generic(t: GT[int32]) -> int32:
-int32_t generic(const GT<int32_t>& t);
+int32_t generic(GT<int32_t>& t);
 // def before(t: Before) -> int32:
-int32_t before(const Before& t);
+int32_t before(Before& t);
 // def outer(t: Outer) -> int32:
-int32_t outer(const Outer& t);
+int32_t outer(Outer& t);
 // def double(x: int32) -> int32:
 int32_t double_(int32_t x);
 // def call(f: Pick, x: Arg) -> int32:
 int32_t call(const std::function<int32_t(int32_t)>& f, int32_t x);
 // def size(t: T) -> int32:
-int32_t size(const std::vector<::tpy::Union<int32_t, std::string>>& t);
+int32_t size(std::vector<::tpy::Union<int32_t, std::string>>& t);
 // def take(x: View) -> int32:
-int32_t take(const ::tpyapp::part_item::Item& x);
+int32_t take(::tpyapp::part_item::Item& x);
 // def take_late(x: Shadowed) -> int32:
-int32_t take_late(const ::tpyapp::part_item::Item& x);
+int32_t take_late(::tpyapp::part_item::Item& x);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct GT {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GT<::tpy::class_arg_t<T>>>, std::vector<int32_t>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GT<T>>, std::vector<int32_t>>;
     variant_type value;
 
     GT() requires std::default_initializable<variant_type> = default;
@@ -103,7 +103,7 @@ struct Holder {
     explicit Holder(::tpy::own_param_t<T> v);
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
     static constexpr std::string_view __tpy_class_name__ = "part_aliases.Holder";
 };
 
@@ -254,7 +254,7 @@ inline Holder<T>::Holder(::tpy::own_param_t<T> v) : v(std::move(v)) {}
 // def size(self) -> int32:
 //     return 1
 template<typename T>
-inline int32_t Holder<T>::size() const {
+inline int32_t Holder<T>::size() {
     return 1;
 }
 

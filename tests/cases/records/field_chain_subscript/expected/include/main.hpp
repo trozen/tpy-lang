@@ -42,7 +42,7 @@ struct Outer {
     explicit Outer(Inner&& inner);
 
     // def at(self, i: int32) -> int32:
-    int32_t at(int32_t i) const;
+    int32_t at(int32_t i);
 
     // def bump(self, i: int32) -> None:
     void bump(int32_t i);
@@ -66,7 +66,7 @@ inline Outer::Outer(Inner&& inner) : inner(std::move(inner)) {}
 // def at(self, i: int32) -> int32:
 //     # The subject inside a method (a `this->` rooted chain).
 //     return self.inner.items[i]  # tpyc: ok
-inline int32_t Outer::at(int32_t i) const {
+inline int32_t Outer::at(int32_t i) {
     return ::tpy::__getitem__(this->inner.items, i);
 }
 

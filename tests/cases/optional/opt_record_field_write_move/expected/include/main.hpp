@@ -57,7 +57,7 @@ struct Holder {
     void set_rvalue(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -91,7 +91,7 @@ inline void Holder::set_rvalue(int32_t v) {
 //     if self.opt is not None:
 //         return self.opt.v
 //     return -1
-inline int32_t Holder::get() const {
+inline int32_t Holder::get() {
     if ((this->opt.has_value())) {
         return (*this->opt).v;
     }

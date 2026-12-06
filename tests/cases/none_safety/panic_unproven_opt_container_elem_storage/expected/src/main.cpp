@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def first_x(h: H) -> int32:
 //     return h.d[0].x  # tpyc: warning(/Potential None access/)
-int32_t first_x(const H& h) {
+int32_t first_x(H& h) {
     return ::tpy::__getitem__(::tpy::none_item(h.d), 0).x;
 }
 
@@ -14,8 +14,8 @@ int32_t first_x(const H& h) {
 //     print(first_x(H(True)))
 //     print(first_x(H(False)))
 void main() {
-    std::cout << ::tpyapp::main::first_x(H(true)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::first_x(H(false)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first_x(::tpy::as_mut_lvalue(H(true))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first_x(::tpy::as_mut_lvalue(H(false))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -12,9 +12,9 @@ namespace tpyapp::main {
 //             return "unflagged"
 //         case _:
 //             return "?"
-std::string size_of(const Pet& p, bool flag) {
+std::string size_of(Pet& p, bool flag) {
     auto& __match_subject_1 = p;
-    if (((dynamic_cast<const Cat*>(&__match_subject_1) != nullptr) || (dynamic_cast<const Hamster*>(&__match_subject_1) != nullptr)) && flag) {
+    if (((dynamic_cast<Cat*>(&__match_subject_1) != nullptr) || (dynamic_cast<Hamster*>(&__match_subject_1) != nullptr)) && flag) {
         return "small";
     }
     if ((!(flag))) {
@@ -31,9 +31,9 @@ std::string size_of(const Pet& p, bool flag) {
 //     print(size_of(Dog("d"), False))
 //     print(size_of(Dog("d"), True))
 void main() {
-    std::cout << ::tpyapp::main::size_of(Cat{Cat()}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::size_of(Dog{Dog("d")}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::size_of(Dog{Dog("d")}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::size_of(::tpy::as_mut_lvalue(Cat{Cat()}), true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::size_of(::tpy::as_mut_lvalue(Dog{Dog("d")}), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::size_of(::tpy::as_mut_lvalue(Dog{Dog("d")}), true) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -119,7 +119,7 @@ struct Maker {
     Maker() = default;
 
     // def make(self) -> int:
-    ::tpy::BigInt make() const;
+    ::tpy::BigInt make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -198,7 +198,7 @@ struct Relay {
     Relay();
 
     // def via(self, xs: list[T]) -> None:
-    void via(std::vector<::tpy::storage_t<T>>& xs) const;
+    void via(std::vector<::tpy::storage_t<T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Relay";
 };
 
@@ -217,7 +217,7 @@ struct ViewRunner {
     ViewRunner();
 
     // def run(self, v: readonly["Viewer"], ys: list[int]) -> None:
-    void run(const Viewer& v, std::vector<::tpy::BigInt>& ys) const;
+    void run(const Viewer& v, std::vector<::tpy::BigInt>& ys);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ViewRunner";
 };
 
@@ -257,7 +257,7 @@ struct Bag {
     Bag();
 
     // def tag(self) -> StrView:
-    std::string_view tag() const;
+    std::string_view tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -329,7 +329,7 @@ inline HolderLate::HolderLate(Inner& inner) {
 //     # ctor_direct_order: constructs a class whose body is analyzed later.
 //     h = HolderDirect(Inner(5))  # tpyc: ok
 //     return h.n
-inline ::tpy::BigInt Maker::make() const {
+inline ::tpy::BigInt Maker::make() {
     HolderDirect h = HolderDirect(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(5))));
     return h.n;
 }
@@ -365,7 +365,7 @@ inline ViewRunner::ViewRunner() : k(::tpy::BigInt(0)) {}
 // def run(self, v: readonly["Viewer"], ys: list[int]) -> None:
 //     # auto_readonly_clone_write: the const clone writes a non-self param.
 //     v.view(ys)  # tpyc: ok
-inline void ViewRunner::run(const Viewer& v, std::vector<::tpy::BigInt>& ys) const {
+inline void ViewRunner::run(const Viewer& v, std::vector<::tpy::BigInt>& ys) {
     v.view(ys);
 }
 
@@ -401,7 +401,7 @@ inline Relay<T>::Relay() : k(::tpy::BigInt(0)) {}
 // def via(self, xs: list[T]) -> None:
 //     drop_last(xs)
 template<typename T>
-inline void Relay<T>::via(std::vector<::tpy::storage_t<T>>& xs) const {
+inline void Relay<T>::via(std::vector<::tpy::storage_t<T>>& xs) {
     ::tpyapp::main::drop_last<::tpy::unowned_t<T>>(xs);
 }
 
@@ -413,7 +413,7 @@ inline Bag<T>::Bag() : name("a long enough name to live on the heap") {}
 // def tag(self) -> StrView:
 //     return self.name
 template<typename T>
-inline std::string_view Bag<T>::tag() const {
+inline std::string_view Bag<T>::tag() {
     return this->name;
 }
 

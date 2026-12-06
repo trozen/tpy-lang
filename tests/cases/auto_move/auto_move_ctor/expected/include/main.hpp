@@ -39,7 +39,7 @@ struct Outer {
     explicit Outer(Inner&& inner);
 
     // def get_value(self) -> int32:
-    int32_t get_value() const;
+    int32_t get_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -55,7 +55,7 @@ inline Outer::Outer(Inner&& inner) : inner(std::move(inner)) {}
 
 // def get_value(self) -> int32:
 //     return self.inner.value
-inline int32_t Outer::get_value() const {
+inline int32_t Outer::get_value() {
     return this->inner.value;
 }
 void __tpy_init();

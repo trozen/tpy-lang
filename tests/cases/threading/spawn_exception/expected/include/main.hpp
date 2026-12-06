@@ -23,7 +23,7 @@ struct Boom {
     Boom() = default;
 
     // def run(self) -> int:
-    ::tpy::BigInt run() const;
+    ::tpy::BigInt run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boom";
 };
 
@@ -35,7 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Boom& obj) {
 
 // def run(self) -> int:
 //     raise ValueError("boom on the worker thread")
-inline ::tpy::BigInt Boom::run() const {
+inline ::tpy::BigInt Boom::run() {
     throw ::tpy::ValueError("boom on the worker thread");
 }
 void __tpy_init();

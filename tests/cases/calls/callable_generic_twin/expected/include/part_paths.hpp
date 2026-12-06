@@ -59,7 +59,7 @@ template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
   }
-::tpy::val_or_ref_t<T> via_method(const Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<T> a);
+::tpy::val_or_ref_t<T> via_method(Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<T> a);
 // def lit[T](f: Fn[[T], T], a: T) -> Own[list[T]]:
 template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
@@ -67,7 +67,7 @@ template<typename T, typename __F0>
   }
 std::vector<::tpy::storage_t<T>> lit(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
 // def show(tag: str, q: Q, out: Q) -> None:
-void show(std::string_view tag, const ::tpyapp::fixtures_q::Q& q, ::tpyapp::fixtures_q::Q& out);
+void show(std::string_view tag, ::tpyapp::fixtures_q::Q& q, ::tpyapp::fixtures_q::Q& out);
 // def own(tag: str, out: Q) -> None:
 void own(std::string_view tag, ::tpyapp::fixtures_q::Q& out);
 // def main() -> None:
@@ -83,7 +83,7 @@ struct Relay {
       requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
           { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
       }
-    ::tpy::val_or_ref_t<T> relay(__F0&& f, ::tpy::param_val_or_ref_t<T> a) const;
+    ::tpy::val_or_ref_t<T> relay(__F0&& f, ::tpy::param_val_or_ref_t<T> a);
     static constexpr std::string_view __tpy_class_name__ = "part_paths.Relay";
 };
 
@@ -99,7 +99,7 @@ template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
   }
-inline ::tpy::val_or_ref_t<T> Relay::relay(__F0&& f, ::tpy::param_val_or_ref_t<T> a) const {
+inline ::tpy::val_or_ref_t<T> Relay::relay(__F0&& f, ::tpy::param_val_or_ref_t<T> a) {
     return f(::tpy::param_pass_last<T>(a));
 }
 
@@ -227,7 +227,7 @@ template<typename T, typename __F0>
   requires requires(__F0& __fn, ::tpy::param_val_or_ref_t<T> __a0) {
       { __fn(static_cast<decltype(__a0)&&>(__a0)) } -> ::tpy::returns_form<T>;
   }
-::tpy::val_or_ref_t<T> via_method(const Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<T> a) {
+::tpy::val_or_ref_t<T> via_method(Relay& r, __F0&& f, ::tpy::param_val_or_ref_t<T> a) {
     return r.relay<T>(f, ::tpy::param_pass_last<T>(a));
 }
 // # a single-assignment local of a call's open result (`val_or_ref_t<T>`,

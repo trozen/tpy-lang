@@ -46,11 +46,11 @@ __coro_atake<T_xs> atake(T_xs&& xs);
 template <::tpystd::typing::Iterable<R> T_xs>
 __coro_atake_slow<T_xs> atake_slow(int32_t n, T_xs&& xs);
 // def gen_param(xs: list[R]) -> Own[list[int32]]:
-std::vector<int32_t> gen_param(const std::vector<R>& xs);
+std::vector<int32_t> gen_param(std::vector<R>& xs);
 // async def aparam(xs: list[R]) -> int32:
-__coro_aparam aparam(const std::vector<R>& xs);
+__coro_aparam aparam(std::vector<R>& xs);
 // def take_param(xs: list[R]) -> int32:
-int32_t take_param(const std::vector<R>& xs);
+int32_t take_param(std::vector<R>& xs);
 // def rebound_later(h: H) -> int32:
 int32_t rebound_later(H& h);
 // def rebound_later_gen(h: H) -> Own[list[int32]]:
@@ -260,7 +260,7 @@ __coro_atake_slow<T_xs> atake_slow(int32_t n, T_xs&& xs) {
 struct __coro_aparam {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<R>& xs;
+    std::vector<R>& xs;
     std::optional<__coro_atake<::tpy::await_arg_capture_t<decltype((xs))>>> __sub_0;
 
     enum : int32_t {
@@ -269,7 +269,7 @@ struct __coro_aparam {
         S_DONE = 2,
     };
 
-    __coro_aparam(const std::vector<R>& xs)
+    __coro_aparam(std::vector<R>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}

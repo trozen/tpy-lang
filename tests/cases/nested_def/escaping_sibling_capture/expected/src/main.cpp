@@ -43,10 +43,10 @@ void keep(std::vector<std::function<::tpy::BigInt()>>& sink, const std::function
 //     return esc
 std::function<::tpy::BigInt()> s_scalar() {
     int32_t base = 7;
-    auto helper = [base](const ::tpy::BigInt& x) -> ::tpy::BigInt {
+    auto helper = [base](const ::tpy::BigInt& x) mutable -> ::tpy::BigInt {
         return ((x) + (::tpy::BigInt(base)));
     };
-    auto esc = [helper = std::move(helper)]() -> ::tpy::BigInt {
+    auto esc = [helper = std::move(helper)]() mutable -> ::tpy::BigInt {
         return helper(::tpy::BigInt(1));
     };
     return esc;
@@ -66,10 +66,10 @@ std::function<::tpy::BigInt()> s_scalar() {
 std::function<::tpy::BigInt()> s_list() {
     std::vector<int32_t> xs = {1, 2, 3};
     xs.push_back(10);
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::builtin_sum<int32_t>(xs));
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     return esc;
@@ -89,10 +89,10 @@ std::function<::tpy::BigInt()> s_list() {
 std::function<::tpy::BigInt()> s_record() {
     R r = R(::tpy::BigInt(5));
     r.v = ::tpy::BigInt(50);
-    auto h = [r = std::move(r)]() -> ::tpy::BigInt {
+    auto h = [r = std::move(r)]() mutable -> ::tpy::BigInt {
         return r.v;
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     return esc;
@@ -107,10 +107,10 @@ std::function<::tpy::BigInt()> s_record() {
 //         return h()
 //     return esc
 std::function<double()> s_param(double x) {
-    auto h = [x]() -> double {
+    auto h = [x]() mutable -> double {
         return ((x) * (2.0));
     };
-    auto esc = [h = std::move(h)]() -> double {
+    auto esc = [h = std::move(h)]() mutable -> double {
         return h();
     };
     return esc;
@@ -131,13 +131,13 @@ std::function<double()> s_param(double x) {
 //     return esc
 std::function<::tpy::BigInt()> s_two() {
     int32_t base = 9;
-    auto h2 = [base]() -> ::tpy::BigInt {
+    auto h2 = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    auto h1 = [h2 = std::move(h2)]() -> ::tpy::BigInt {
+    auto h1 = [h2 = std::move(h2)]() mutable -> ::tpy::BigInt {
         return ((h2()) + (::tpy::BigInt(1)));
     };
-    auto esc = [h1 = std::move(h1)]() -> ::tpy::BigInt {
+    auto esc = [h1 = std::move(h1)]() mutable -> ::tpy::BigInt {
         return ((h1()) + (::tpy::BigInt(1)));
     };
     return esc;
@@ -153,10 +153,10 @@ std::function<::tpy::BigInt()> s_two() {
 //     return lambda: h() + 1  # tpyc: ok
 std::function<::tpy::BigInt()> s_lambda_esc() {
     int32_t base = 11;
-    auto h = [base]() -> ::tpy::BigInt {
+    auto h = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    return [h]() -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); };
+    return [h]() mutable -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); };
 }
 
 // # Section s_lambda_append: a lambda appended to a list calls a sibling def.
@@ -169,10 +169,10 @@ std::function<::tpy::BigInt()> s_lambda_esc() {
 //     out.append(lambda: h() * 2)
 void s_lambda_append(std::vector<std::function<::tpy::BigInt()>>& out) {
     int32_t base = 21;
-    auto h = [base]() -> ::tpy::BigInt {
+    auto h = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    out.push_back([h]() -> ::tpy::BigInt { return ((h()) * (::tpy::BigInt(2))); });
+    out.push_back([h]() mutable -> ::tpy::BigInt { return ((h()) * (::tpy::BigInt(2))); });
 }
 
 // # Section e_list: escaping through an append.
@@ -187,10 +187,10 @@ void s_lambda_append(std::vector<std::function<::tpy::BigInt()>>& out) {
 //     out.append(esc)
 void e_list(std::vector<std::function<::tpy::BigInt()>>& out) {
     std::array<int32_t, 3> xs = {1, 2, 30};
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::builtin_sum<int32_t>(xs));
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     out.push_back(esc);
@@ -208,10 +208,10 @@ void e_list(std::vector<std::function<::tpy::BigInt()>>& out) {
 //     hd.fs.append(esc)
 void e_field(Holder& hd) {
     int32_t base = 41;
-    auto h = [base]() -> ::tpy::BigInt {
+    auto h = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return ((h()) + (::tpy::BigInt(1)));
     };
     hd.fs.push_back(esc);
@@ -229,10 +229,10 @@ void e_field(Holder& hd) {
 //     G.append(esc)
 void e_global() {
     int32_t base = 51;
-    auto h = [base]() -> ::tpy::BigInt {
+    auto h = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return ((h()) + (::tpy::BigInt(1)));
     };
     G->push_back(esc);
@@ -250,10 +250,10 @@ void e_global() {
 //     return (0, esc)
 std::tuple<::tpy::BigInt, std::function<::tpy::BigInt()>> e_tuple() {
     int32_t base = 61;
-    auto h = [base]() -> ::tpy::BigInt {
+    auto h = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return ((h()) + (::tpy::BigInt(1)));
     };
     return std::tuple<::tpy::BigInt, std::function<::tpy::BigInt()>>{::tpy::BigInt(0), esc};
@@ -271,10 +271,10 @@ std::tuple<::tpy::BigInt, std::function<::tpy::BigInt()>> e_tuple() {
 //     keep(out, esc)
 void e_passed(std::vector<std::function<::tpy::BigInt()>>& out) {
     int32_t base = 71;
-    auto h = [base]() -> ::tpy::BigInt {
+    auto h = [base]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(base);
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return ((h()) + (::tpy::BigInt(1)));
     };
     ::tpyapp::main::keep(out, esc);
@@ -289,11 +289,11 @@ void e_passed(std::vector<std::function<::tpy::BigInt()>>& out) {
 //     def esc() -> int:
 //         return h()
 //     return esc
-std::function<::tpy::BigInt()> p_ref_param(const std::vector<::tpy::BigInt>& xs) {
+std::function<::tpy::BigInt()> p_ref_param(std::vector<::tpy::BigInt>& xs) {
     auto h = [&xs]() -> ::tpy::BigInt {
         return ::tpy::builtin_sum_bigint(xs);
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     return esc;
@@ -316,13 +316,13 @@ std::function<::tpy::BigInt()> p_ref_param(const std::vector<::tpy::BigInt>& xs)
 //
 //     return ease
 std::function<double(double)> make_easing(double x1, double y1, double x2, double y2) {
-    auto sample_x = [x1, x2](double t) -> double {
+    auto sample_x = [x1, x2](double t) mutable -> double {
         return ((((((((((3) * (x1))) * ((std::pow(((1) - (t)), 2))))) * (t))) + (((((((3) * (x2))) * (((1) - (t))))) * ((std::pow(t, 2))))))) + ((std::pow(t, 3))));
     };
-    auto sample_y = [y1, y2](double t) -> double {
+    auto sample_y = [y1, y2](double t) mutable -> double {
         return ((((((((((3) * (y1))) * ((std::pow(((1) - (t)), 2))))) * (t))) + (((((((3) * (y2))) * (((1) - (t))))) * ((std::pow(t, 2))))))) + ((std::pow(t, 3))));
     };
-    auto ease = [sample_x = std::move(sample_x), sample_y = std::move(sample_y)](double progress) -> double {
+    auto ease = [sample_x = std::move(sample_x), sample_y = std::move(sample_y)](double progress) mutable -> double {
         double t = progress;
         for (int32_t _ = 0; _ < 20; ++_) {
             t = ((t) - (((((sample_x(t)) - (progress))) * (0.5))));
@@ -349,10 +349,10 @@ std::function<double(double)> make_easing(double x1, double y1, double x2, doubl
 std::function<::tpy::BigInt()> copied_sibling() {
     std::vector<int32_t> xs = {1, 2, 3};
     xs.push_back(4);
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::builtin_sum<int32_t>(xs));
     };
-    auto esc = [h]() -> ::tpy::BigInt {
+    auto esc = [h]() mutable -> ::tpy::BigInt {
         return h();
     };
     std::cout << "copied_sibling local" << " " << h() << "\n" << ::tpy::check_signals;
@@ -404,7 +404,7 @@ std::function<::tpy::BigInt()> copied_sibling() {
         base = ::tpy::add_check<int32_t>(base, 1);
         return ::tpy::BigInt(base);
     };
-    std::function<::tpy::BigInt()> f = [h]() -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); };
+    std::function<::tpy::BigInt()> f = [h]() mutable -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); };
     ::tpy::BigInt r = f();
     return ((((r) * (::tpy::BigInt(100)))) + (::tpy::BigInt(base)));
 }
@@ -419,10 +419,10 @@ std::function<::tpy::BigInt()> copied_sibling() {
 //     print("own_used_after holder", h.f())
 //     return x  # tpyc: warning(/copies R into owned storage/)
 R own_used_after(R&& x) {
-    auto g = [x]() -> ::tpy::BigInt {
+    auto g = [x]() mutable -> ::tpy::BigInt {
         return x.v;
     };
-    Hold h = Hold([g]() -> ::tpy::BigInt { return g(); });
+    Hold h = Hold([g]() mutable -> ::tpy::BigInt { return g(); });
     std::cout << "own_used_after holder" << " " << h.f() << "\n" << ::tpy::check_signals;
     return R(x);
 }
@@ -436,10 +436,10 @@ R own_used_after(R&& x) {
 //
 //     return lambda: g() + 1  # tpyc: warning(/copies nested function 'g' when it is created, and with it its own copy of 'x'$/)
 std::function<::tpy::BigInt()> own_last_use(R&& x) {
-    auto g = [x = std::move(x)]() -> ::tpy::BigInt {
+    auto g = [x = std::move(x)]() mutable -> ::tpy::BigInt {
         return x.v;
     };
-    return [g]() -> ::tpy::BigInt { return ((g()) + (::tpy::BigInt(1))); };
+    return [g]() mutable -> ::tpy::BigInt { return ((g()) + (::tpy::BigInt(1))); };
 }
 
 // # Section bigint_param: a BigInt parameter read through a sibling is copied.
@@ -451,10 +451,10 @@ std::function<::tpy::BigInt()> own_last_use(R&& x) {
 //         return h()
 //     return esc
 std::function<::tpy::BigInt()> bigint_param(const ::tpy::BigInt& x) {
-    auto h = [x]() -> ::tpy::BigInt {
+    auto h = [x]() mutable -> ::tpy::BigInt {
         return ((x) + (::tpy::BigInt(1)));
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     return esc;
@@ -476,12 +476,12 @@ std::function<::tpy::BigInt()> bigint_param(const ::tpy::BigInt& x) {
 std::function<::tpy::BigInt()> per_arm(bool flag) {
     std::array<int32_t, 1> base = {7};
     if (flag) {
-        auto esc = [base]() -> ::tpy::BigInt {
+        auto esc = [base]() mutable -> ::tpy::BigInt {
             return ::tpy::BigInt((::tpy::add_check<int32_t>(::tpy::__getitem__(base, 0), 10)));
         };
         return esc;
     } else {
-        auto esc = [base]() -> ::tpy::BigInt {
+        auto esc = [base]() mutable -> ::tpy::BigInt {
             return ::tpy::BigInt((::tpy::add_check<int32_t>(::tpy::__getitem__(base, 0), 20)));
         };
         return esc;
@@ -502,12 +502,12 @@ std::function<::tpy::BigInt()> per_arm(bool flag) {
 //     return h()
 ::tpy::BigInt lambda_used_after(std::vector<std::function<::tpy::BigInt()>>& out, bool flag) {
     std::array<int32_t, 3> xs = {1, 2, 3};
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::builtin_sum<int32_t>(xs));
     };
-    out.push_back([h]() -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); });
+    out.push_back([h]() mutable -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); });
     if (flag) {
-        out.push_back([h]() -> ::tpy::BigInt { return ((h()) * (::tpy::BigInt(2))); });
+        out.push_back([h]() mutable -> ::tpy::BigInt { return ((h()) * (::tpy::BigInt(2))); });
     }
     return h();
 }
@@ -522,10 +522,10 @@ std::function<::tpy::BigInt()> per_arm(bool flag) {
 //     return lambda: h() + 1  # tpyc: warning(/lambda at line \d+ copies nested function 'h' when it is created, and with it its own copy of 'xs'$/)
 std::function<::tpy::BigInt()> lambda_last_use() {
     std::array<int32_t, 3> xs = {1, 2, 3};
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::builtin_sum<int32_t>(xs));
     };
-    return [h]() -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); };
+    return [h]() mutable -> ::tpy::BigInt { return ((h()) + (::tpy::BigInt(1))); };
 }
 
 // # Section loop_def / loop_lambda: a closure in a `for` body captures a list
@@ -541,7 +541,7 @@ void loop_def(std::vector<std::function<::tpy::BigInt()>>& fs) {
     std::vector<int32_t> xs = {1, 2};
     xs.push_back(3);
     for (int32_t i = 0; i < 3; ++i) {
-        auto f = [xs]() -> ::tpy::BigInt {
+        auto f = [xs]() mutable -> ::tpy::BigInt {
             return ::tpy::BigInt(::tpy::__len__(xs));
         };
         fs.push_back(f);
@@ -559,11 +559,11 @@ void loop_def(std::vector<std::function<::tpy::BigInt()>>& fs) {
 void loop_lambda(std::vector<std::function<::tpy::BigInt()>>& fs) {
     std::vector<int32_t> xs = {1, 2};
     xs.push_back(3);
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::__len__(xs));
     };
     for (int32_t i = 0; i < 3; ++i) {
-        fs.push_back([h]() -> ::tpy::BigInt { return ((h()) * (::tpy::BigInt(10))); });
+        fs.push_back([h]() mutable -> ::tpy::BigInt { return ((h()) * (::tpy::BigInt(10))); });
     }
 }
 
@@ -587,10 +587,10 @@ bool keep_one(std::vector<std::function<::tpy::BigInt()>>& out, const std::funct
 //     return 0
 ::tpy::BigInt lambda_header(std::vector<std::function<::tpy::BigInt()>>& out) {
     std::array<int32_t, 3> xs = {1, 2, 3};
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::__len__(xs));
     };
-    if (::tpyapp::main::keep_one(out, [h]() -> ::tpy::BigInt { return h(); })) {
+    if (::tpyapp::main::keep_one(out, [h]() mutable -> ::tpy::BigInt { return h(); })) {
         return h();
     }
     return ::tpy::BigInt(0);
@@ -643,11 +643,11 @@ bool keep_one(std::vector<std::function<::tpy::BigInt()>>& out, const std::funct
 void block_sibling_hedged(std::vector<std::function<::tpy::BigInt()>>& out, bool flag) {
     std::vector<int32_t> xs = {1, 2};
     xs.push_back(3);
-    auto h = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto h = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::__len__(xs));
     };
     if (flag) {
-        auto f = [h]() -> ::tpy::BigInt {
+        auto f = [h]() mutable -> ::tpy::BigInt {
             return ((h()) + (::tpy::BigInt(1)));
         };
         out.push_back(f);
@@ -680,7 +680,7 @@ std::function<::tpy::BigInt()> dead_sibling(bool flag) {
         };
         std::cout << "dead_sibling inner" << " " << h() << "\n" << ::tpy::check_signals;
     }
-    auto esc = [xs = std::move(xs)]() -> ::tpy::BigInt {
+    auto esc = [xs = std::move(xs)]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::__len__(xs));
     };
     auto h = []() -> ::tpy::BigInt {

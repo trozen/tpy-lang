@@ -10,20 +10,20 @@ namespace tpyapp::main {
 // # free function: through a Ptr parameter and a Ptr field off a parameter
 // def via_param(p: Ptr[Node], h: Holder) -> int32:
 //     return p.twice + h.p.twice  # tpyc: ok nullable(p)
-int32_t via_param(Node* p, const Holder& h) {
+int32_t via_param(Node* p, Holder& h) {
     return (::tpy::add_check<int32_t>(::tpy::none_attr(p, "twice").twice(), ::tpy::none_attr(h.p, "twice").twice()));
 }
 
 // # free function: an unproven Optional receiver takes the runtime null check
 // def via_optional(n: Node | None) -> int32:
 //     return n.twice  # tpyc: warning(/Potential None access/) nullable(n)
-int32_t via_optional(const Node* n) {
+int32_t via_optional(Node* n) {
     return ::tpy::none_attr(n, "twice").twice();
 }
 
 
 // def gen(h: Holder) -> Iterator[int32]:
-__gen_gen gen(const Holder& h) {
+__gen_gen gen(Holder& h) {
     return __gen_gen(h);
 }
 
@@ -46,7 +46,7 @@ __gen_gen gen(const Holder& h) {
 
 
 // async def through_async(h: Holder) -> int32:
-__coro_through_async through_async(const Holder& h) {
+__coro_through_async through_async(Holder& h) {
     return __coro_through_async(h);
 }
 

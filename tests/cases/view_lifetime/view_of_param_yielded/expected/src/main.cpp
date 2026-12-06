@@ -19,7 +19,7 @@ __gen_owned_local owned_local(std::string_view s) {
 
 
 // def slice_of_ref_param(ba: bytearray) -> Iterator[int32]:
-__gen_slice_of_ref_param slice_of_ref_param(const ::tpy::ByteArray& ba) {
+__gen_slice_of_ref_param slice_of_ref_param(::tpy::ByteArray& ba) {
     return __gen_slice_of_ref_param(ba);
 }
 

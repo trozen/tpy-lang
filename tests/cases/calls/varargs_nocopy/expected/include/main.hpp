@@ -12,7 +12,7 @@ struct Resource;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use_all(*args: Resource) -> None:
-void use_all(::tpy::varargs<const Resource> args);
+void use_all(::tpy::varargs<Resource> args);
 // def main() -> None:
 void main();
 

@@ -7,8 +7,8 @@ namespace tpyapp::main {
 // def read_only(o: Outer) -> int:   # o inferred `const Outer&`; free-function param face
 //     r = o.inner
 //     return r.x
-::tpy::BigInt read_only(const Outer& o) {
-    const Inner& r = o.inner;
+::tpy::BigInt read_only(Outer& o) {
+    Inner& r = o.inner;
     return r.x;
 }
 

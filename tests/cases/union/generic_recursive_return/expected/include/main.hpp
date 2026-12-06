@@ -16,13 +16,13 @@ Tree<int32_t> make_leaf();
 // def make_branch() -> Own[Tree[int32]]:
 Tree<int32_t> make_branch();
 // def leaf_count(t: Tree[int32]) -> int32:
-int32_t leaf_count(const Tree<int32_t>& t);
+int32_t leaf_count(Tree<int32_t>& t);
 // def main() -> None:
 void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;

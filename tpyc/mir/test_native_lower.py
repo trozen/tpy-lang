@@ -212,7 +212,8 @@ def test_native_facts_fail_closed(artifacts, damage: str) -> None:
 
 
 @pytest.mark.parametrize(("typ", "line"), [
-    # An owned-leaf element or key is walked through a readonly borrow of it.
+    # An owned-leaf element or key is walked through a readonly borrow of it
+    # (the container declared `readonly[...]`, so its elements read only too).
     ("list[str]", "%0: list[str] readonly-ref element=str:owned_leaf:readonly parameter xs"),
     ("dict[str, int32]", "%0: dict[str, int32] readonly-ref element=str:owned_leaf:readonly "
                          "value=int32:leaf:readonly parameter xs"),
@@ -220,7 +221,7 @@ def test_native_facts_fail_closed(artifacts, damage: str) -> None:
     ("set[int]", "%0: set[int] readonly-ref element=int:owned_leaf:readonly parameter xs"),
 ])
 def test_owned_leaf_elements_lower(typ: str, line: str) -> None:
-    _, bodies, _, _ = compile_bodies(PREFIX + f'''def other(xs: {typ}) -> int32:
+    _, bodies, _, _ = compile_bodies(PREFIX + f'''def other(xs: readonly[{typ}]) -> int32:
     for item in xs:
         pass
     return 0

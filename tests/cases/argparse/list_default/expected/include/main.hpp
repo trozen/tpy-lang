@@ -28,11 +28,11 @@ int32_t main();
 // args = parser.parse_args([])
 void __tpy_builder_argparse_help_1();
 // args = parser.parse_args([])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv);
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv);
 // args = parser.parse_args(["--tag", "gamma", "--count", "10", "20"])
 void __tpy_builder_argparse_help_2();
 // args = parser.parse_args(["--tag", "gamma", "--count", "10", "20"])
-__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(const std::vector<std::string>& argv);
+__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::string>& argv);
 
 // args = parser.parse_args([])
 struct __tpy_builder_argparse_args_1 {

@@ -16,9 +16,9 @@ inline constexpr std::string_view __name__ = "part_writes";
 // def poke_pure(s: Span[int32]) -> int32:
 int32_t poke_pure(std::span<int32_t> s);
 // def via_inferred(p: Pad, k: Sink) -> None:
-void via_inferred(Pad& p, const Sink& k);
+void via_inferred(Pad& p, Sink& k);
 // def via_readonly(p: Pad, k: Sink) -> None:
-void via_readonly(Pad& p, const Sink& k);
+void via_readonly(Pad& p, Sink& k);
 // def via_pure(p: Pad) -> int32:
 int32_t via_pure(Pad& p);
 // def main() -> None:
@@ -56,7 +56,7 @@ struct Sink {
     Sink();
 
     // def poke(self, s: Span[int32]) -> None:
-    void poke(std::span<int32_t> s) const;
+    void poke(std::span<int32_t> s);
 
     // @readonly
     // def poke_ro(self, s: Span[int32]) -> None:
@@ -95,7 +95,7 @@ inline Sink::Sink() : n(0) {}
 // def poke(self, s: Span[int32]) -> None:
 //     # writes its argument, not itself: inferred readonly
 //     s[0] = 99
-inline void Sink::poke(std::span<int32_t> s) const {
+inline void Sink::poke(std::span<int32_t> s) {
     ::tpy::__setitem__(s, 0, 99);
 }
 

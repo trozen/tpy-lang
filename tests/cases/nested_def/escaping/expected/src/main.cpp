@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return x + n
 //     return add
 std::function<int32_t(int32_t)> make_adder(int32_t n) {
-    auto add = [n](int32_t x) -> int32_t {
+    auto add = [n](int32_t x) mutable -> int32_t {
         return (::tpy::add_check<int32_t>(x, n));
     };
     return add;

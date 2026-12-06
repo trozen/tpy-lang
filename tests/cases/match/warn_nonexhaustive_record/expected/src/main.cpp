@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         case Point(x=x) if x > 0:
 //             return "positive x"
 //     return "other"
-std::string describe_guarded(const Point& p) {
+std::string describe_guarded(Point& p) {
     auto& __match_subject_1 = p;
     {
         auto& x = __match_subject_1.x;
@@ -25,7 +25,7 @@ std::string describe_guarded(const Point& p) {
 //         case Point(x=0):
 //             return "origin-x"
 //     return "other"
-std::string describe_literal(const Point& p) {
+std::string describe_literal(Point& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 0) {
         return "origin-x";
@@ -37,7 +37,7 @@ std::string describe_literal(const Point& p) {
 //     match p:  # tpyc: ok
 //         case Point(x=x, y=y):
 //             return "point"
-std::string describe_exhaustive(const Point& p) {
+std::string describe_exhaustive(Point& p) {
     auto& __match_subject_1 = p;
     {
         auto& x = __match_subject_1.x;
@@ -54,11 +54,11 @@ std::string describe_exhaustive(const Point& p) {
 //     print(describe_literal(Point(1, 5)))
 //     print(describe_exhaustive(Point(3, 4)))
 void main() {
-    std::cout << ::tpyapp::main::describe_guarded(Point(::tpy::BigInt(1), ::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe_guarded(Point(::tpy::BigInt(-1), ::tpy::BigInt(2))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe_literal(Point(::tpy::BigInt(0), ::tpy::BigInt(5))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe_literal(Point(::tpy::BigInt(1), ::tpy::BigInt(5))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe_exhaustive(Point(::tpy::BigInt(3), ::tpy::BigInt(4))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_guarded(::tpy::as_mut_lvalue(Point(::tpy::BigInt(1), ::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_guarded(::tpy::as_mut_lvalue(Point(::tpy::BigInt(-1), ::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_literal(::tpy::as_mut_lvalue(Point(::tpy::BigInt(0), ::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_literal(::tpy::as_mut_lvalue(Point(::tpy::BigInt(1), ::tpy::BigInt(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe_exhaustive(::tpy::as_mut_lvalue(Point(::tpy::BigInt(3), ::tpy::BigInt(4)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def combine(a: R, b: R) -> Own[R]:
 //     b.n += 10
 //     return R(a.n + b.n)
-R combine(const R& a, R& b) {
+R combine(R& a, R& b) {
     b.n = ::tpy::add_check<int32_t>(b.n, 10);
     return R((::tpy::add_check<int32_t>(a.n, b.n)));
 }
@@ -75,11 +75,11 @@ int32_t add(int32_t a, int32_t b) {
 //         print("loop-r", r.n, red(combine, rs).n)  # tpyc: warning(/may invalidate references/)
 void main() {
     std::vector<R> rs = {R(1), R(2), R(3)};
-    std::cout << "lambda" << " " << ::tpyapp::main::red<R>([](const R& a, const R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, rs).n << "\n" << ::tpy::check_signals;
+    std::cout << "lambda" << " " << ::tpyapp::main::red<R>([](R& a, R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, rs).n << "\n" << ::tpy::check_signals;
     std::cout << "writes" << " " << ::tpyapp::main::red<R>(combine, rs).n << " " << ::tpy::__getitem__(rs, 1).n << " " << ::tpy::__getitem__(rs, 2).n << "\n" << ::tpy::check_signals;
-    std::cout << "app" << " " << ::tpyapp::main::app<R, int32_t>([](const R& r) -> int32_t { return r.n; }, rs) << "\n" << ::tpy::check_signals;
+    std::cout << "app" << " " << ::tpyapp::main::app<R, int32_t>([](R& r) -> int32_t { return r.n; }, rs) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<P>> rows = {{P(7)}, {P(8)}};
-    std::cout << "rows" << " " << ::tpyapp::main::app<std::vector<P>, int32_t>([](const std::vector<P>& d) -> int32_t { return ::tpy::__getitem__(d, 0).x; }, rows) << "\n" << ::tpy::check_signals;
+    std::cout << "rows" << " " << ::tpyapp::main::app<std::vector<P>, int32_t>([](std::vector<P>& d) -> int32_t { return ::tpy::__getitem__(d, 0).x; }, rows) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::each<R>(bump, rs);
     std::cout << "each" << " " << ::tpy::__getitem__(rs, 0).n << " " << ::tpy::__getitem__(rs, 1).n << " " << ::tpy::__getitem__(rs, 2).n << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, R> d = ::tpy::ordered_map<std::string, R>({{"a", R(1)}});
@@ -104,7 +104,7 @@ void main() {
     run.invoke(::tpy::__getitem__(rs, 1));
     run.invoke_at(::tpy::__getitem__(rs, 2));
     std::cout << "method" << " " << ::tpy::__getitem__(rs, 0).n << " " << ::tpy::__getitem__(rs, 1).n << " " << ::tpy::__getitem__(rs, 2).n << "\n" << ::tpy::check_signals;
-    std::cout << "reduce" << " " << ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<R>([](const R& a, const R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, ::tpy::as_mut_lvalue(::tpyapp::main::mk())).n << "\n" << ::tpy::check_signals;
+    std::cout << "reduce" << " " << ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<R>([](R& a, R& b) -> R { return R((::tpy::add_check<int32_t>(a.n, b.n))); }, ::tpy::as_mut_lvalue(::tpyapp::main::mk())).n << "\n" << ::tpy::check_signals;
     std::cout << "ints" << " " << ::tpystd::functools::reduce__Fn_T_T_Own_T__list_T<int32_t>(add, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::main::red<int32_t>(add, ::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5})) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> vs = {1, 2};
     auto& __obj_2 = vs;
@@ -118,7 +118,7 @@ void main() {
     auto __beg_3 = __obj_3.begin();
     auto __end_3 = __obj_3.end();
     for (; __beg_3 != __end_3; ++__beg_3) {
-        const auto& r = *__beg_3;
+        auto&& r = *__beg_3;
         std::cout << "loop-r" << " " << r.n << " " << ::tpyapp::main::red<R>(combine, rs).n << "\n" << ::tpy::check_signals;
     }
 }

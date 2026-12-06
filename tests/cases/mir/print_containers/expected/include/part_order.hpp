@@ -34,7 +34,7 @@ int32_t method_receiver(std::vector<::tpy::ordered_map<std::string, int32_t>>& r
 // def slice_receiver(h: Holder) -> None:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 void slice_receiver(::tpyapp::part_borrowed::Holder& h);
 // def slice_literal(h: Holder) -> None:  # tpyc: mir(covered)
-void slice_literal(const ::tpyapp::part_borrowed::Holder& h);
+void slice_literal(::tpyapp::part_borrowed::Holder& h);
 // def name_receiver(xs: list[int32]) -> None:  # tpyc: mir(covered)
 void name_receiver(std::vector<int32_t>& xs);
 // def local_str_receiver(xs: list[int32]) -> None:  # tpyc: mir(covered)

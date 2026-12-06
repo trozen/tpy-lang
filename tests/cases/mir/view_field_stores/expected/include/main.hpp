@@ -40,7 +40,7 @@ int32_t static_filled(int32_t k);
 // def loop_store(t: Tok, n: int32) -> None:  # tpyc: mir(conflict /scope_end/) mir_summary(opaque /^summary stores a loan of the body's storage$/)
 void loop_store(::tpyapp::fixtures::Tok& t, int32_t n);
 // def store_member(t: Tok, r: R) -> None:  # tpyc: mir(covered) mir_summary(opaque /^summary transfer source is a member or element$/)
-void store_member(::tpyapp::fixtures::Tok& t, const ::tpyapp::fixtures::R& r);
+void store_member(::tpyapp::fixtures::Tok& t, ::tpyapp::fixtures::R& r);
 // def store_global(t: Tok) -> None:  # tpyc: mir(covered) mir_summary(opaque /^summary transfer source outside the parameters$/)
 void store_global(::tpyapp::fixtures::Tok& t);
 // def outer_read(k: int32) -> int32:  # tpyc: mir(covered) mir_summary(known)

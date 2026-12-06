@@ -31,7 +31,7 @@ void use(Snap& s) {
 //     for x in s.snapshot_m():  # tpyc: ok
 //         seen += 1
 //     print("method:", seen)
-void use_method(const Snap& s) {
+void use_method(Snap& s) {
     int32_t seen = 0;
     auto __obj_0 = s.snapshot_m();
     auto __beg_0 = __obj_0.begin();
@@ -53,7 +53,7 @@ void main() {
     Snap s = Snap();
     ::tpyapp::main::use(s);
     std::cout << "owner:" << " " << ::tpy::__len__(s._items) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::use_method(Snap());
+    ::tpyapp::main::use_method(::tpy::as_mut_lvalue(Snap()));
     std::cout << "in_method:" << " " << Snap().total() << "\n" << ::tpy::check_signals;
 }
 

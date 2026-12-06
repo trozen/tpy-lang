@@ -28,7 +28,7 @@ struct ReadyAwaitable {
     explicit ReadyAwaitable(int32_t value);
 
     // def __poll__(self, waker: Waker) -> Own[Poll[int32]]:
-    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker) const;
+    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ReadyAwaitable";
 };
 
@@ -44,7 +44,7 @@ inline ReadyAwaitable::ReadyAwaitable(int32_t value) : value(value) {}
 
 // def __poll__(self, waker: Waker) -> Own[Poll[int32]]:
 //     return poll_ready(self.value)
-inline ::tpystd::tpy::Poll<int32_t> ReadyAwaitable::__poll__(::tpystd::coro::Waker waker) const {
+inline ::tpystd::tpy::Poll<int32_t> ReadyAwaitable::__poll__(::tpystd::coro::Waker waker) {
     int32_t __tmp_1 = this->value;
     return ::tpystd::coro::poll_ready<int32_t>(std::move(__tmp_1));
 }

@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //     for p in ps:          # read-only loop var -> const auto&
 //         s = s + p.x
 //     return s
-int32_t total(const std::vector<P>& ps) {
+int32_t total(std::vector<P>& ps) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         s = (::tpy::add_check<int32_t>(s, p.x));
     }
     return s;
@@ -39,13 +39,13 @@ void bump_all(std::vector<P>& ps) {
 //     for c in cs:          # @nocopy element: a copy at the binding would be a compile error
 //         s = s + c.n
 //     return s
-int32_t count_total(const std::vector<Counter>& cs) {
+int32_t count_total(std::vector<Counter>& cs) {
     int32_t s = 0;
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& c = *__beg_0;
+        auto&& c = *__beg_0;
         s = (::tpy::add_check<int32_t>(s, c.n));
     }
     return s;

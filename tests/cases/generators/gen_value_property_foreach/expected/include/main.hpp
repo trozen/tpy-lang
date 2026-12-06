@@ -15,9 +15,9 @@ struct __gen_gen_view;
 struct __gen_gen_name;
 
 // def gen_view(h: Holder) -> Iterator[int32]:
-__gen_gen_view gen_view(const Holder& h);
+__gen_gen_view gen_view(Holder& h);
 // def gen_name(h: Holder) -> Iterator[int32]:
-__gen_gen_name gen_name(const Holder& h);
+__gen_gen_name gen_name(Holder& h);
 // def main() -> None:
 void main();
 
@@ -47,7 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def gen_view(h: Holder) -> Iterator[int32]:
 struct __gen_gen_view : public ::tpy::next_iter_mixin<__gen_gen_view, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& h;
+    Holder& h;
     int32_t n;
     char c;
     using __for_src_0_t = ::tpy::for_source_t<decltype((h.view()))>;
@@ -62,7 +62,7 @@ struct __gen_gen_view : public ::tpy::next_iter_mixin<__gen_gen_view, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_view(const Holder& h)
+    __gen_gen_view(Holder& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -77,7 +77,7 @@ struct __gen_gen_view : public ::tpy::next_iter_mixin<__gen_gen_view, int32_t> {
 // def gen_name(h: Holder) -> Iterator[int32]:
 struct __gen_gen_name : public ::tpy::next_iter_mixin<__gen_gen_name, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& h;
+    Holder& h;
     int32_t n;
     char c;
     using __for_src_0_t = ::tpy::for_source_t<decltype((h.name()))>;
@@ -92,7 +92,7 @@ struct __gen_gen_name : public ::tpy::next_iter_mixin<__gen_gen_name, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_name(const Holder& h)
+    __gen_gen_name(Holder& h)
         : __state(S_INITIAL),
           h(h) {}
 

@@ -22,7 +22,7 @@ struct Converter {
 
     // def identity[U](self, val: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> identity(::tpy::param_val_or_ref_t<U> val) const;
+    ::tpy::val_or_ref_t<U> identity(::tpy::param_val_or_ref_t<U> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Converter";
 };
 
@@ -40,7 +40,7 @@ inline Converter::Converter() {
 // def identity[U](self, val: U) -> U:
 //     return val
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Converter::identity(::tpy::param_val_or_ref_t<U> val) const {
+inline ::tpy::val_or_ref_t<U> Converter::identity(::tpy::param_val_or_ref_t<U> val) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(val));
 }
 

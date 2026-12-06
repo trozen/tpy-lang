@@ -25,10 +25,10 @@ struct Cell {
     Cell();
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
 
     // def bump(self, k: int32) -> int32:
-    int32_t bump(int32_t k) const;
+    int32_t bump(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -44,13 +44,13 @@ inline Cell::Cell() : n(3) {}
 
 // def val(self) -> int32:
 //     return self.n
-inline int32_t Cell::val() const {
+inline int32_t Cell::val() {
     return this->n;
 }
 
 // def bump(self, k: int32) -> int32:
 //     return self.n + k
-inline int32_t Cell::bump(int32_t k) const {
+inline int32_t Cell::bump(int32_t k) {
     return (::tpy::add_check<int32_t>(this->n, k));
 }
 void __tpy_init();

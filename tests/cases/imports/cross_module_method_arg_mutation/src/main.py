@@ -1,9 +1,9 @@
-# Passing your own parameter to an IMPORTED class's mutating method must mark
-# that parameter mutated, so the caller's signature stays `Rec&`. The defining
-# module finishes sema first, so auto-const inference has already set
-# `is_readonly` on `Factory.touch` (it mutates its ARG, not self) by the time
-# this module records its call edges; reading that receiver flag as "mutates
-# nothing" dropped the edge and emitted `const Rec&` here, which does not build.
+# Passing your own parameter to an IMPORTED class's mutating method must record
+# that parameter written. The defining module finishes sema first, and its
+# write fact records `Factory.touch`'s receiver unwritten (it mutates its ARG,
+# not self) by the time this module records its call edges; that receiver fact
+# must not be read as "mutates nothing", which would drop the edge. The C++
+# `Rec&` follows the declaration.
 # One section per position; each mutates through the imported callee and the
 # caller observes the change, so a copy would show up in the output.
 import asyncio
@@ -53,7 +53,7 @@ def via_global(r: Rec) -> int32:  # tpyc: ok
     return r.v
 
 
-# staticmethod: never auto-const-inferred, so it always propagated
+# staticmethod: no receiver whose write fact could hide the edge
 def via_static(r: Rec) -> int32:  # tpyc: ok
     Factory.stouch(r)
     return r.v
@@ -65,14 +65,14 @@ def via_class(r: Rec) -> int32:  # tpyc: ok
     return r.v
 
 
-# super(): the inherited method is itself auto-const-inferred
+# super(): the inherited method itself leaves its receiver unwritten
 def via_super(r: Rec) -> int32:  # tpyc: ok
     f = Factory()
     f.via_super(r)
     return r.v
 
 
-# constructor: __init__ is never auto-const-inferred
+# constructor: __init__ always writes its receiver
 def via_ctor(r: Rec) -> int32:  # tpyc: ok
     a = Anchor(r)
     return a.seen

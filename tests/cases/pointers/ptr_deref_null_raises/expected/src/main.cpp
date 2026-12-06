@@ -27,7 +27,7 @@ void free_function(int32_t* p) {
         try {
             int32_t v = ::tpy::deref_check(p);
             std::cout << "free" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "free" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -35,7 +35,7 @@ void free_function(int32_t* p) {
         try {
             int32_t w = ::tpy::deref_check(p);
             std::cout << "dunder" << " " << w << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e_2) {
+        } catch (::tpy::AttributeError& __exc_e_2) {
             std::cout << "dunder" << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
@@ -52,7 +52,7 @@ void readonly_pointer(const int32_t* cp) {
         try {
             int32_t v = ::tpy::deref_check(cp);
             std::cout << "readonly" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "readonly" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -71,7 +71,7 @@ void method(int32_t* p) {
         try {
             int32_t v = b.value();
             std::cout << "method" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "method" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -98,7 +98,7 @@ void generator(int32_t* p) {
                     out.push_back(v);
                 }
             }
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "generator" << " " << ::tpy::ListPrinter(out) << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -118,7 +118,7 @@ void unsafe_null(const int32_t* cp) {
         try {
             int32_t v = ::tpy::deref_check(q);
             std::cout << "unsafe" << " " << v << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "unsafe" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }

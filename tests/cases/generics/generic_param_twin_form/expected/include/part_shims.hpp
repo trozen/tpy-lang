@@ -41,7 +41,7 @@ inline constexpr std::string_view __name__ = "part_shims";
 int32_t use(Sink<::tpyapp::fixtures::C>& k, ::tpyapp::fixtures::C& c);
 // def first[T](xs: list[T], out: list[T]) -> None:
 template<typename T>
-void first(const std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out);
+void first(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out);
 // def keep[T](x: T, out: list[T]) -> None:
 template<typename T>
 void keep(::tpy::param_val_or_ref_t<T> x, std::vector<::tpy::storage_t<T>>& out);
@@ -59,13 +59,13 @@ struct Bag {
 
     // def __init__(self, v: T) -> None:
     Bag() = default;
-    explicit Bag(::tpy::param_val_or_cref_t<T> v);
+    explicit Bag(::tpy::param_val_or_ref_t<T> v);
 
     // def __getitem__(self, k: T) -> bool:
     bool __getitem__(::tpy::param_val_or_cref_t<T> k) const;
 
     // def __call__(self, x: T) -> bool:
-    bool __call__(::tpy::param_val_or_cref_t<T> x) const;
+    bool __call__(::tpy::param_val_or_ref_t<T> x);
 
     // def __add__(self, o: T) -> int32:
     int32_t __add__(::tpy::param_val_or_cref_t<T> o) const;
@@ -76,7 +76,7 @@ struct Bag {
         return lhs.__add__(::tpy::param_handoff<T>(o));
     }
 
-    bool operator()(::tpy::param_val_or_cref_t<T> x) const;
+    bool operator()(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_shims.Bag";
 };
 
@@ -92,7 +92,7 @@ struct CSink {
     CSink() = default;
 
     // def put(self, x: C) -> int32:
-    int32_t put(::tpyapp::fixtures::C& x) const;
+    int32_t put(::tpyapp::fixtures::C& x);
     static constexpr std::string_view __tpy_class_name__ = "part_shims.CSink";
 };
 
@@ -124,7 +124,7 @@ namespace tpyapp::part_shims {
 // def put(self, x: C) -> int32:
 //     x.n += 10
 //     return x.n
-inline int32_t CSink::put(::tpyapp::fixtures::C& x) const {
+inline int32_t CSink::put(::tpyapp::fixtures::C& x) {
     x.n = ::tpy::add_check<int32_t>(x.n, 10);
     return x.n;
 }
@@ -133,7 +133,7 @@ inline int32_t CSink::put(::tpyapp::fixtures::C& x) const {
 //     # the hedged copy warning is for a reference `T`
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Bag<T>::Bag(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Bag<T>::Bag(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __getitem__(self, k: T) -> bool:
 //     return True
@@ -145,7 +145,7 @@ inline bool Bag<T>::__getitem__(::tpy::param_val_or_cref_t<T> k) const {
 // def __call__(self, x: T) -> bool:
 //     return False
 template<typename T>
-inline bool Bag<T>::__call__(::tpy::param_val_or_cref_t<T> x) const {
+inline bool Bag<T>::__call__(::tpy::param_val_or_ref_t<T> x) {
     return false;
 }
 
@@ -162,7 +162,7 @@ inline bool Bag<T>::operator[](::tpy::param_val_or_cref_t<T> k) const {
 }
 
 template<typename T>
-inline bool Bag<T>::operator()(::tpy::param_val_or_cref_t<T> x) const {
+inline bool Bag<T>::operator()(::tpy::param_val_or_ref_t<T> x) {
     return __call__(::tpy::param_handoff<T>(x));
 }
 
@@ -170,7 +170,7 @@ inline bool Bag<T>::operator()(::tpy::param_val_or_cref_t<T> x) const {
 // def first[T](xs: list[T], out: list[T]) -> None:
 //     out.append(xs[0])  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
-void first(const std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out) {
+void first(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& out) {
     ::tpy::storage_t<T> __tmp_1 = ::tpy::__getitem__(xs, 0);
     out.push_back(std::move(__tmp_1));
 }

@@ -25,7 +25,7 @@ Cup<::tpy::own_arg<::tpyapp::fixtures::P>> mkcup() {
 //     for e in c:
 //         e.n = 44
 //     print("implicit-iter", c.v.n)
-void implicit(const Hold<::tpy::own_arg<::tpyapp::fixtures::P>>& h) {
+void implicit(Hold<::tpy::own_arg<::tpyapp::fixtures::P>>& h) {
     Cup<::tpy::own_arg<::tpyapp::fixtures::P>> c = h.f();
     std::cout << "implicit" << " " << ::tpyapp::part_implicit::bump(::tpy::as_mut_lvalue(c.val())) << " " << ::tpyapp::part_implicit::bump(::tpy::as_mut_lvalue(c[0])) << " " << ::tpyapp::part_implicit::bump(::tpy::as_mut_lvalue(((c) + (1)))) << " " << c.v.n << " " << ::tpy::__len__(c) << "\n" << ::tpy::check_signals;
     auto& __src_0 = c;
@@ -136,7 +136,7 @@ void captures() {
 //     owned_local()
 //     captures()
 void main() {
-    ::tpyapp::part_implicit::implicit(Hold<::tpy::own_arg<::tpyapp::fixtures::P>>(mkcup));
+    ::tpyapp::part_implicit::implicit(::tpy::as_mut_lvalue(Hold<::tpy::own_arg<::tpyapp::fixtures::P>>(mkcup)));
     ::tpyapp::part_implicit::dunders(mkjar);
     ::tpyapp::part_implicit::owned_local();
     ::tpyapp::part_implicit::captures();

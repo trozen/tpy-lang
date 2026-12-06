@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def main() -> None:
 //     print(first(IntListBox([7, 8, 9])))   # tpyc: ok
 void main() {
-    std::cout << ::tpyapp::main::first<::tpy::BigInt, IntListBox>(::tpy::as_mut_lvalue(IntListBox({7, 8, 9}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first<::tpy::BigInt, IntListBox>(::tpy::as_mut_lvalue(IntListBox(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{7, 8, 9})))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

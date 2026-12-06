@@ -41,7 +41,7 @@ template <typename F_k>
 struct __genexpr_genexpr_capture_co_2_frame;
 
 // def gen(s: plan_lib.Src) -> Iterator[int32]:
-__gen_gen gen(const ::tpyapp::plan_lib::Src& s);
+__gen_gen gen(::tpyapp::plan_lib::Src& s);
 // async def qualified() -> int32:
 __coro_qualified qualified();
 // def bound_other() -> Own[list[int32]]:
@@ -75,7 +75,7 @@ __gen_genexpr_capture_gen genexpr_capture_gen(int32_t n);
 // async def genexpr_capture_co() -> int32:
 __coro_genexpr_capture_co genexpr_capture_co();
 // def size_all(*args: list[int32]) -> int32:
-int32_t size_all(::tpy::varargs<const std::vector<int32_t>> args);
+int32_t size_all(::tpy::varargs<std::vector<int32_t>> args);
 // def mk(n: int32) -> Own[list[int32]]:
 std::vector<int32_t> mk(int32_t n);
 // def pick(c: bool) -> int32:
@@ -87,7 +87,7 @@ template <typename F_n>
 __genexpr_genexpr_capture_gen_1_frame<F_n> __genexpr_genexpr_capture_gen_1(int32_t __r0, F_n&& n);
 // return await drain_it(len(t) + len(k) for t in src)  # tpyc: ok
 template <typename F_k>
-__genexpr_genexpr_capture_co_2_frame<F_k> __genexpr_genexpr_capture_co_2(const std::array<std::string, 2>& __src, F_k&& k);
+__genexpr_genexpr_capture_co_2_frame<F_k> __genexpr_genexpr_capture_co_2(std::array<std::string, 2>& __src, F_k&& k);
 
 // async def qualified() -> int32:
 struct __coro_qualified {
@@ -424,7 +424,7 @@ struct __coro_literal_co {
 // def gen(s: plan_lib.Src) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpyapp::plan_lib::Src& s;
+    ::tpyapp::plan_lib::Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -432,7 +432,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_gen(const ::tpyapp::plan_lib::Src& s)
+    __gen_gen(::tpyapp::plan_lib::Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -804,7 +804,7 @@ struct __gen_genexpr_capture_gen : public ::tpy::next_iter_mixin<__gen_genexpr_c
 template <typename F_k>
 struct __genexpr_genexpr_capture_co_2_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_capture_co_2_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<std::string, 2>& __src;
+    std::array<std::string, 2>& __src;
     F_k k;
     std::string t;
     using __for_src_0_t = decltype((__src));
@@ -818,7 +818,7 @@ struct __genexpr_genexpr_capture_co_2_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 3,
     };
 
-    __genexpr_genexpr_capture_co_2_frame(const std::array<std::string, 2>& __src, F_k&& k_)
+    __genexpr_genexpr_capture_co_2_frame(std::array<std::string, 2>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -843,7 +843,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_genexpr_capture_co_2_fram
 
 // return await drain_it(len(t) + len(k) for t in src)  # tpyc: ok
 template <typename F_k>
-__genexpr_genexpr_capture_co_2_frame<F_k> __genexpr_genexpr_capture_co_2(const std::array<std::string, 2>& __src, F_k&& k) {
+__genexpr_genexpr_capture_co_2_frame<F_k> __genexpr_genexpr_capture_co_2(std::array<std::string, 2>& __src, F_k&& k) {
     return __genexpr_genexpr_capture_co_2_frame<F_k>(__src, std::forward<F_k>(k));
 }
 

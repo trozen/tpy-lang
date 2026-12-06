@@ -14,9 +14,9 @@ struct Node;
 inline constexpr std::string_view __name__ = "part_nomove";
 
 // def val(u: P1 | P2) -> int32:
-int32_t val(::tpy::Union<const P1*, const P2*> u);
+int32_t val(::tpy::Union<P1*, P2*> u);
 // def node_val(u: Node | P2) -> int32:
-int32_t node_val(::tpy::Union<const Node*, const P2*> u);
+int32_t node_val(::tpy::Union<Node*, P2*> u);
 // def mk(k: int32) -> Own[P1 | P2]:
 ::tpy::Union<P1, P2> mk(int32_t k);
 // def lit(k: int32) -> Own[list[P1 | P2]]:

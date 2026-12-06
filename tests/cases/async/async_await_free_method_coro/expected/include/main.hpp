@@ -30,7 +30,7 @@ struct Svc {
 
     Svc() = default;
 
-    __coro_Svc_fetch fetch() const;
+    __coro_Svc_fetch fetch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Svc";
 };
 
@@ -43,7 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const Svc& obj) {
 struct __coro_Svc_fetch {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Svc& __self;
+    Svc& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -52,7 +52,7 @@ struct __coro_Svc_fetch {
         S_DONE = 2,
     };
 
-    __coro_Svc_fetch(const Svc& __self)
+    __coro_Svc_fetch(Svc& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -65,7 +65,7 @@ struct __coro_Svc_fetch {
     }
 };
 
-inline __coro_Svc_fetch Svc::fetch() const {
+inline __coro_Svc_fetch Svc::fetch() {
     return __coro_Svc_fetch(*this);
 }
 

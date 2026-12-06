@@ -103,7 +103,7 @@ struct Values {
     // def __init__(self) -> None:
     Values();
 
-    __gen_Values___iter__ __iter__() const;
+    __gen_Values___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_protocol_forward.Values";
 };
 
@@ -115,7 +115,7 @@ inline std::ostream& operator<<(std::ostream& os, const Values& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Values___iter__ : public ::tpy::next_iter_mixin<__gen_Values___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Values& __self;
+    Values& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -123,7 +123,7 @@ struct __gen_Values___iter__ : public ::tpy::next_iter_mixin<__gen_Values___iter
         S_DONE = 2,
     };
 
-    __gen_Values___iter__(const Values& __self)
+    __gen_Values___iter__(Values& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -135,7 +135,7 @@ struct __gen_Values___iter__ : public ::tpy::next_iter_mixin<__gen_Values___iter
     }
 };
 
-inline __gen_Values___iter__ Values::__iter__() const {
+inline __gen_Values___iter__ Values::__iter__() {
     return __gen_Values___iter__(*this);
 }
 

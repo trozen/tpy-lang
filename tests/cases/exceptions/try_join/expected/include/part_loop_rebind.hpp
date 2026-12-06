@@ -57,10 +57,10 @@ struct Quiet {
     Quiet() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> bool:
-    bool __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_loop_rebind.Quiet";
 };
 
@@ -92,13 +92,13 @@ struct Normal {
 
     // def __init__(self, tag: Tag) -> None:
     Normal() = default;
-    explicit Normal(const Tag& tag);
+    explicit Normal(Tag& tag);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_loop_rebind.Normal";
 };
 
@@ -113,7 +113,7 @@ struct Runner {
     Runner() = default;
 
     // def run(self, c: bool) -> int:
-    ::tpy::BigInt run(bool c) const;
+    ::tpy::BigInt run(bool c);
     static constexpr std::string_view __tpy_class_name__ = "part_loop_rebind.Runner";
 };
 
@@ -162,13 +162,13 @@ struct __gen_gen_loop : public ::tpy::next_iter_mixin<__gen_gen_loop, ::tpy::Big
 
 // def __enter__(self) -> int:
 //     return 0
-inline ::tpy::BigInt Quiet::__enter__() const {
+inline ::tpy::BigInt Quiet::__enter__() {
     return ::tpy::BigInt(0);
 }
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> bool:
 //     return True
-inline bool Quiet::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline bool Quiet::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     return true;
 }
 
@@ -178,17 +178,17 @@ inline Tag::Tag(int32_t n) : n(n) {}
 
 // def __init__(self, tag: Tag) -> None:
 //     self.n = tag.n
-inline Normal::Normal(const Tag& tag) : n(tag.n) {}
+inline Normal::Normal(Tag& tag) : n(tag.n) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t Normal::__enter__() const {
+inline int32_t Normal::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     pass
-inline void Normal::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Normal::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
 }
 
 // def run(self, c: bool) -> int:
@@ -200,7 +200,7 @@ inline void Normal::__exit__(std::monostate exc_type, std::monostate exc_val, st
 //     for x in [10, 20]:
 //         total += x  # tpyc: ok
 //     return total
-inline ::tpy::BigInt Runner::run(bool c) const {
+inline ::tpy::BigInt Runner::run(bool c) {
     int32_t x;
     auto __ctx_1 = Quiet();
     __ctx_1.__enter__();

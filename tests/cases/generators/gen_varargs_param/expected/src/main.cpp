@@ -7,13 +7,13 @@ namespace tpyapp::main {
 
 
 // def scalars(*xs: int32) -> Iterator[int32]:  # tpyc: ok
-__gen_scalars scalars(::tpy::varargs<const int32_t> xs) {
+__gen_scalars scalars(::tpy::varargs<int32_t> xs) {
     return __gen_scalars(xs);
 }
 
 
 // def strings(*ss: str) -> Iterator[int32]:  # tpyc: ok
-__gen_strings strings(::tpy::varargs<const std::string> ss) {
+__gen_strings strings(::tpy::varargs<std::string> ss) {
     return __gen_strings(ss);
 }
 
@@ -25,7 +25,7 @@ __gen_bump bump(::tpy::varargs<Point> ps) {
 
 
 // def read_pack(*ps: Point) -> Iterator[int32]:  # tpyc: ok
-__gen_read_pack read_pack(::tpy::varargs<const Point> ps) {
+__gen_read_pack read_pack(::tpy::varargs<Point> ps) {
     return __gen_read_pack(ps);
 }
 
@@ -34,7 +34,7 @@ __gen_read_pack read_pack(::tpy::varargs<const Point> ps) {
 //     for x in xs:
 //         n += x
 //     return n
-int32_t total_of(::tpy::varargs<const int32_t> xs) {
+int32_t total_of(::tpy::varargs<int32_t> xs) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -48,13 +48,13 @@ int32_t total_of(::tpy::varargs<const int32_t> xs) {
 
 
 // def forward(*xs: int32) -> Iterator[int32]:  # tpyc: ok
-__gen_forward forward(::tpy::varargs<const int32_t> xs) {
+__gen_forward forward(::tpy::varargs<int32_t> xs) {
     return __gen_forward(xs);
 }
 
 
 // def indexed(*xs: int32) -> Iterator[int32]:  # tpyc: ok
-__gen_indexed indexed(::tpy::varargs<const int32_t> xs) {
+__gen_indexed indexed(::tpy::varargs<int32_t> xs) {
     return __gen_indexed(xs);
 }
 
@@ -126,7 +126,7 @@ void __gen_in_finally::__finally_0() {
 }
 
 // def in_finally(*xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_in_finally in_finally(::tpy::varargs<const std::vector<int32_t>> xs) {
+__gen_in_finally in_finally(::tpy::varargs<std::vector<int32_t>> xs) {
     return __gen_in_finally(xs);
 }
 
@@ -205,7 +205,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_in_with::__next__() {
 
 
 // def in_with(*xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_in_with in_with(::tpy::varargs<const std::vector<int32_t>> xs) {
+__gen_in_with in_with(::tpy::varargs<std::vector<int32_t>> xs) {
     return __gen_in_with(xs);
 }
 
@@ -359,8 +359,8 @@ void grow_both(std::vector<std::vector<int32_t>>& p, std::vector<std::vector<int
 //     print("method-multi-root:", len(ha), len(hb))
 void main() {
     {
-        std::array<const int32_t, 3> __tmp_1{1, 2, 3};
-        auto __src_0 = ::tpyapp::main::scalars(::tpy::varargs<const int32_t>(__tmp_1));
+        std::array<int32_t, 3> __tmp_1{1, 2, 3};
+        auto __src_0 = ::tpyapp::main::scalars(::tpy::varargs<int32_t>(__tmp_1));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -370,8 +370,8 @@ void main() {
         }
     }
     {
-        std::array<const std::string, 2> __tmp_2{"ab", "cde"};
-        auto __src_2 = ::tpyapp::main::strings(::tpy::varargs<const std::string>(__tmp_2));
+        std::array<std::string, 2> __tmp_2{"ab", "cde"};
+        auto __src_2 = ::tpyapp::main::strings(::tpy::varargs<std::string>(__tmp_2));
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -383,8 +383,8 @@ void main() {
     std::vector<int32_t> la = {1, 2};
     std::vector<int32_t> lb = {3};
     {
-        std::array<const std::vector<int32_t>*, 2> __tmp_3{&la, &lb};
-        auto __src_4 = ::tpyapp::main::merge_shape<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_3));
+        std::array<std::vector<int32_t>*, 2> __tmp_3{&la, &lb};
+        auto __src_4 = ::tpyapp::main::merge_shape<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_3));
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
             auto __r_5 = __itr_4.__next__();
@@ -410,8 +410,8 @@ void main() {
     Point c = Point(1);
     Point d = Point(2);
     {
-        std::array<const Point*, 2> __tmp_5{&c, &d};
-        auto __src_8 = ::tpyapp::main::read_pack(::tpy::varargs<const Point>(__tmp_5));
+        std::array<Point*, 2> __tmp_5{&c, &d};
+        auto __src_8 = ::tpyapp::main::read_pack(::tpy::varargs<Point>(__tmp_5));
         auto&& __itr_8 = ::tpy::__iter__(__src_8);
         for (;;) {
             auto __r_9 = __itr_8.__next__();
@@ -425,8 +425,8 @@ void main() {
     std::vector<int32_t> mb = {3};
     Collector coll = Collector(10);
     {
-        std::array<const std::vector<int32_t>*, 2> __tmp_6{&ma, &mb};
-        auto __src_10 = coll.sizes(::tpy::varargs<const std::vector<int32_t>>(__tmp_6));
+        std::array<std::vector<int32_t>*, 2> __tmp_6{&ma, &mb};
+        auto __src_10 = coll.sizes(::tpy::varargs<std::vector<int32_t>>(__tmp_6));
         auto&& __itr_10 = ::tpy::__iter__(__src_10);
         for (;;) {
             auto __r_11 = __itr_10.__next__();
@@ -437,8 +437,8 @@ void main() {
         }
     }
     {
-        std::array<const int32_t, 2> __tmp_7{4, 6};
-        auto __src_12 = ::tpyapp::main::forward(::tpy::varargs<const int32_t>(__tmp_7));
+        std::array<int32_t, 2> __tmp_7{4, 6};
+        auto __src_12 = ::tpyapp::main::forward(::tpy::varargs<int32_t>(__tmp_7));
         auto&& __itr_12 = ::tpy::__iter__(__src_12);
         for (;;) {
             auto __r_13 = __itr_12.__next__();
@@ -448,8 +448,8 @@ void main() {
         }
     }
     {
-        std::array<const int32_t, 2> __tmp_8{7, 8};
-        auto __src_14 = ::tpyapp::main::indexed(::tpy::varargs<const int32_t>(__tmp_8));
+        std::array<int32_t, 2> __tmp_8{7, 8};
+        auto __src_14 = ::tpyapp::main::indexed(::tpy::varargs<int32_t>(__tmp_8));
         auto&& __itr_14 = ::tpy::__iter__(__src_14);
         for (;;) {
             auto __r_15 = __itr_14.__next__();
@@ -461,8 +461,8 @@ void main() {
     std::vector<int32_t> fa = {1};
     std::vector<int32_t> fb = {3};
     {
-        std::array<const std::vector<int32_t>*, 2> __tmp_9{&fa, &fb};
-        auto __src_16 = ::tpyapp::main::in_finally(::tpy::varargs<const std::vector<int32_t>>(__tmp_9));
+        std::array<std::vector<int32_t>*, 2> __tmp_9{&fa, &fb};
+        auto __src_16 = ::tpyapp::main::in_finally(::tpy::varargs<std::vector<int32_t>>(__tmp_9));
         auto&& __itr_16 = ::tpy::__iter__(__src_16);
         for (;;) {
             auto __r_17 = __itr_16.__next__();
@@ -475,8 +475,8 @@ void main() {
     std::vector<int32_t> wa = {1};
     std::vector<int32_t> wb = {3};
     {
-        std::array<const std::vector<int32_t>*, 2> __tmp_10{&wa, &wb};
-        auto __src_18 = ::tpyapp::main::in_with(::tpy::varargs<const std::vector<int32_t>>(__tmp_10));
+        std::array<std::vector<int32_t>*, 2> __tmp_10{&wa, &wb};
+        auto __src_18 = ::tpyapp::main::in_with(::tpy::varargs<std::vector<int32_t>>(__tmp_10));
         auto&& __itr_18 = ::tpy::__iter__(__src_18);
         for (;;) {
             auto __r_19 = __itr_18.__next__();

@@ -6,14 +6,14 @@ namespace tpyapp::main {
 
 // def add_b(a: A, b: B) -> None:
 //     a.bs.append(b)  # tpyc: warning(/copies B into owned storage/)
-void add_b(A& a, const B& b) {
+void add_b(A& a, B& b) {
     B __tmp_1 = b;
     a.bs.push_back(std::move(__tmp_1));
 }
 
 // def add_a(b: B, a: A) -> None:
 //     b.as_.append(a)  # tpyc: warning(/copies A into owned storage/)
-void add_a(B& b, const A& a) {
+void add_a(B& b, A& a) {
     A __tmp_1 = a;
     b.as_.push_back(std::move(__tmp_1));
 }
@@ -30,7 +30,7 @@ void main() {
     A a = A(1);
     B b = B(2);
     ::tpyapp::main::add_b(a, b);
-    ::tpyapp::main::add_a(::tpy::__getitem__(a.bs, 0), A(3));
+    ::tpyapp::main::add_a(::tpy::__getitem__(a.bs, 0), ::tpy::as_mut_lvalue(A(3)));
     ::tpy::__getitem__(a.bs, 0).val = 200;
     ::tpy::__getitem__(::tpy::__getitem__(a.bs, 0).as_, 0).val = 30;
     std::cout << a.val << " " << ::tpy::__getitem__(a.bs, 0).val << " " << ::tpy::__getitem__(::tpy::__getitem__(a.bs, 0).as_, 0).val << " " << ::tpy::__len__(a.bs) << " " << ::tpy::__len__(::tpy::__getitem__(a.bs, 0).as_) << "\n" << ::tpy::check_signals;

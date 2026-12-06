@@ -107,7 +107,7 @@ void fn_subscript(std::vector<std::tuple<A, int32_t>>& ps) {
 //     i = 1
 //     i, v = ps[i]  # tpyc: ok
 //     print("fn_index_written", i, v)
-void fn_index_written(const std::vector<std::tuple<int32_t, int32_t>>& ps) {
+void fn_index_written(std::vector<std::tuple<int32_t, int32_t>>& ps) {
     int32_t i = 1;
     auto&& __tup_1 = ::tpy::__getitem__(ps, i);
     i = std::get<0>(__tup_1);
@@ -769,7 +769,7 @@ void head_user_next() {
 //     for x, n in copy_iter(xs):  # tpyc: ok
 //         x.v += n
 //     print("head_copy_iter", xs[0][0].v)
-void head_copy_iter(const std::vector<std::tuple<A, int32_t>>& xs) {
+void head_copy_iter(std::vector<std::tuple<A, int32_t>>& xs) {
     {
         auto __src_0 = ::tpy::copy_iter(xs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -795,7 +795,7 @@ void head_copy_iter(const std::vector<std::tuple<A, int32_t>>& xs) {
 //     for k, a in d.items():  # tpyc: ok
 //         a.v += len(k)
 //     print("head_combinators", ys[0].v, ys[1].v, d["k"].v)
-void head_combinators(std::vector<A>& ys, const std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d) {
+void head_combinators(std::vector<A>& ys, std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d) {
     {
         auto __src_0 = ::tpy::builtin_enumerate(ys);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -1345,7 +1345,7 @@ void comp_elem() {
 
 // def n_of(xs: list[A]) -> int32:
 //     return len(xs)
-int32_t n_of(const std::vector<A>& xs) {
+int32_t n_of(std::vector<A>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -1414,7 +1414,7 @@ void comp_scalar_lent(std::vector<A>& ys) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& y = *__beg_1;
+            auto&& y = *__beg_1;
             __result.push_back(y);
         }
         std::move(__result);
@@ -1552,7 +1552,7 @@ void comp_own_iter() {
 //     b = [bump(y, n) for y, n in zip(ys, ns)]  # tpyc: ok
 //     c = [bump(v, len(k)) for k, v in d.items()]  # tpyc: ok
 //     print("comp_combinators", a[1], b[1], c[0], ys[1].v, d["k"].v)
-void comp_combinators(std::vector<A>& ys, const std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d) {
+void comp_combinators(std::vector<A>& ys, std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d) {
     std::vector<int32_t> a = ({
         std::vector<int32_t> __result;
         auto __obj_0 = ::tpy::builtin_enumerate(ys);
@@ -1650,7 +1650,7 @@ int32_t opt_bump(A* o, int32_t k) {
 // def comp_values(ps: list[tuple[str, int32]]) -> None:
 //     ks = [k + "!" * n for k, n in ps]  # tpyc: ok
 //     print("comp_values", ks[0], ks[1])
-void comp_values(const std::vector<std::tuple<std::string, int32_t>>& ps) {
+void comp_values(std::vector<std::tuple<std::string, int32_t>>& ps) {
     std::vector<::tpy::String> ks = ({
         std::vector<::tpy::String> __result;
         auto& __obj_0 = ps;
@@ -1658,7 +1658,7 @@ void comp_values(const std::vector<std::tuple<std::string, int32_t>>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_39 = *__beg_0;
+            auto&& __for_tup_39 = *__beg_0;
             std::string_view k = std::get<0>(__for_tup_39);
             int32_t n = std::get<1>(__for_tup_39);
             __result.push_back((::tpy::str_concat(k, (::tpy::str_repeat("!", n)))));
@@ -1754,7 +1754,7 @@ void comp_literal_local() {
     });
     std::vector<A> g = ({
         std::vector<A> __result;
-        auto __obj_2 = {std::tuple<A, int32_t>{A(2), 1}, std::tuple<A, int32_t>{A(4), 2}};
+        auto __obj_2 = std::array<std::tuple<A, int32_t>, 2>{std::tuple<A, int32_t>{A(2), 1}, std::tuple<A, int32_t>{A(4), 2}};
         __result.reserve(static_cast<std::size_t>(__obj_2.size()));
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
@@ -1792,7 +1792,7 @@ __gen_gen_b gen_b() {
 //         keep.append(b3)
 //     print("head_call_iter", bs[0].items, bs[1].items, keep[0].items,
 //           keep[1].items)
-void head_call_iter(std::vector<B>& bs, const std::vector<int32_t>& ns) {
+void head_call_iter(std::vector<B>& bs, std::vector<int32_t>& ns) {
     {
         auto __src_0 = ::tpy::builtin_enumerate(bs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -1841,7 +1841,7 @@ void head_call_iter(std::vector<B>& bs, const std::vector<int32_t>& ns) {
 //     for i, b in enumerate(bs):
 //         keep.append(b)  # tpyc: warning(/copies B into owned storage/)
 //     print("head_call_iter_sink", bs[0].items, keep[0].items)
-void head_call_iter_sink(const std::vector<B>& bs) {
+void head_call_iter_sink(std::vector<B>& bs) {
     std::vector<B> keep = std::vector<B>{};
     {
         auto __src_0 = ::tpy::builtin_enumerate(bs);
@@ -2112,7 +2112,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen_head_cells::__next__() {
 
 // def gen_head_cells(d: dict[str, A], opts: list[tuple[A | None, int32]],
 //                    qs: list[tuple[A, int32]]) -> Iterator[int32]:
-__gen_gen_head_cells gen_head_cells(::tpy::ordered_map<std::string, A>& d, const std::vector<std::tuple<std::optional<A>, int32_t>>& opts, const std::vector<std::tuple<A, int32_t>>& qs) {
+__gen_gen_head_cells gen_head_cells(::tpy::ordered_map<std::string, A>& d, std::vector<std::tuple<std::optional<A>, int32_t>>& opts, std::vector<std::tuple<A, int32_t>>& qs) {
     return __gen_gen_head_cells(d, opts, qs);
 }
 
@@ -2414,7 +2414,7 @@ void main() {
     std::vector<std::tuple<A, int32_t>> ps = {std::tuple<A, int32_t>{A(1), 1}, std::tuple<A, int32_t>{A(2), 2}};
     ::tpyapp::main::fn_subscript(ps);
     std::cout << "fn_subscript after" << " " << std::get<0>(::tpy::__getitem__(ps, 0)).v << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::fn_index_written({std::tuple<int32_t, int32_t>{5, 6}, std::tuple<int32_t, int32_t>{7, 8}});
+    ::tpyapp::main::fn_index_written(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{5, 6}, std::tuple<int32_t, int32_t>{7, 8}}));
     Node root = Node(1);
     root.kids.push_back(std::tuple<Node, int32_t>{Node(2), 7});
     ::tpyapp::main::fn_root_written(root);
@@ -2475,7 +2475,7 @@ void main() {
     ::tpyapp::main::head_copy_iter(qs);
     ::tpy::ordered_map<std::string, A> d = ::tpy::ordered_map<std::string, A>();
     ::tpy::__setitem__(d, "k", A(1));
-    ::tpyapp::main::head_combinators(ys, {5, 6}, d);
+    ::tpyapp::main::head_combinators(ys, ::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}), d);
     std::vector<std::tuple<std::optional<A>, int32_t>> opts = std::vector<std::tuple<std::optional<A>, int32_t>>{};
     opts.push_back(std::tuple<std::optional<A>, int32_t>{A(1), 4});
     ::tpyapp::main::head_optional(opts);
@@ -2501,16 +2501,16 @@ void main() {
     ::tpyapp::main::comp_dict();
     ::tpyapp::main::comp_nested();
     ::tpyapp::main::comp_own_iter();
-    ::tpyapp::main::comp_combinators(ys, {5, 6}, d);
+    ::tpyapp::main::comp_combinators(ys, ::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}), d);
     opts.push_back(std::tuple<std::optional<A>, int32_t>{std::nullopt, 5});
     ::tpyapp::main::comp_optional(opts);
-    ::tpyapp::main::comp_values({std::tuple<std::string, int32_t>{"p", 1}, std::tuple<std::string, int32_t>{"q", 2}});
+    ::tpyapp::main::comp_values(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, int32_t>>{std::tuple<std::string, int32_t>{"p", 1}, std::tuple<std::string, int32_t>{"q", 2}}));
     std::array<std::tuple<A, int32_t>, 2> arr = {std::tuple<A, int32_t>{A(1), 1}, std::tuple<A, int32_t>{A(2), 2}};
     ::tpyapp::main::comp_array(arr);
     std::cout << "comp_array after" << " " << std::get<0>(::tpy::__getitem__(arr, 1)).v << "\n" << ::tpy::check_signals;
     ::tpyapp::main::comp_literal_local();
-    ::tpyapp::main::head_call_iter(::tpy::as_mut_lvalue(std::vector<B>{B(1), B(2)}), {5, 6});
-    ::tpyapp::main::head_call_iter_sink({B(1), B(2)});
+    ::tpyapp::main::head_call_iter(::tpy::as_mut_lvalue(std::vector<B>{B(1), B(2)}), ::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}));
+    ::tpyapp::main::head_call_iter_sink(::tpy::as_mut_lvalue(std::vector<B>{B(1), B(2)}));
     A pa = A(1);
     auto __tmp_1 = ::tpyapp::main::lend_a(pa);
     std::cout << "gen_head_param" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_head_param(__tmp_1))) << " " << pa.v << "\n" << ::tpy::check_signals;
@@ -2518,7 +2518,7 @@ void main() {
     ::tpyapp::main::comp_owned_optional();
     std::vector<std::tuple<A, int32_t>> wx = ::tpy::make_vector<std::tuple<A, int32_t>>(std::tuple<A, int32_t>{A(1), 2});
     ::tpyapp::main::walrus_ptr(wx);
-    std::cout << "open_t" << " " << ::tpyapp::main::open_t<A>({std::tuple<A, int32_t>{A(1), 1}, std::tuple<A, int32_t>{A(2), 2}}, ::tpy::as_mut_lvalue(A(0))) << "\n" << ::tpy::check_signals;
+    std::cout << "open_t" << " " << ::tpyapp::main::open_t<A>(::tpy::as_mut_lvalue(std::vector<std::tuple<A, int32_t>>{std::tuple<A, int32_t>{A(1), 1}, std::tuple<A, int32_t>{A(2), 2}}), ::tpy::as_mut_lvalue(A(0))) << "\n" << ::tpy::check_signals;
     A rq = A(3);
     std::cout << "readonly_else_rebind" << " " << ::tpy::print_bool(::tpy::same_object(&(::tpyapp::main::readonly_else_rebind<A>({std::tuple<A, int32_t>{A(1), 2}}, rq)), &(rq))) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<GCell<std::string>, int32_t>> gps = ::tpy::make_vector<std::tuple<GCell<std::string>, int32_t>>(std::tuple<GCell<std::string>, int32_t>{GCell<std::string>("a"), 1});

@@ -33,10 +33,10 @@ void main() {
     std::cout << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::builtin_all(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(::tpy::builtin_any(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::tag<int32_t>(std::vector<int32_t>{}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::tag<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::pick_or<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{}), 7) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pair<int32_t>(std::array<int32_t, 2>{1, 2}, std::vector<int32_t>{}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pair<int32_t>(std::vector<int32_t>{}, std::array<int32_t, 2>{1, 2}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pair<int32_t>(::tpy::as_mut_lvalue(std::array<int32_t, 2>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pair<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{}), ::tpy::as_mut_lvalue(std::array<int32_t, 2>{1, 2})) << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpy::builtin_enumerate(std::vector<int32_t>{});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

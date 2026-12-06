@@ -22,26 +22,26 @@ struct __gen_later_t;
 struct __gen_Bag_each;
 
 // def keep(c: C) -> bool:
-bool keep(const C& c);
+bool keep(C& c);
 // def fresh(cs: list[C]) -> Iterator[Own[C]]:
-__gen_fresh fresh(const std::vector<C>& cs);
+__gen_fresh fresh(std::vector<C>& cs);
 // def make() -> Own[list[C]]:
 std::vector<C> make();
 // def param_source(cs: list[C]) -> None:
-void param_source(const std::vector<C>& cs);
+void param_source(std::vector<C>& cs);
 // def generator_body(cs: list[C]) -> Iterator[int]:
-__gen_generator_body generator_body(const std::vector<C>& cs);
+__gen_generator_body generator_body(std::vector<C>& cs);
 // def named_adapter() -> None:
 void named_adapter();
 // def generic_reversed[T](xs: list[T]) -> Own[list[T]]:
 template<typename T>
-std::vector<::tpy::storage_t<T>> generic_reversed(const std::vector<::tpy::storage_t<T>>& xs);
+std::vector<::tpy::storage_t<T>> generic_reversed(std::vector<::tpy::storage_t<T>>& xs);
 // def generic_pending[T](xs: list[T]) -> Own[list[T]]:
 template<typename T>
 std::vector<::tpy::storage_t<T>> generic_pending(std::vector<::tpy::storage_t<T>>& xs);
 // def generic_value_bound[T: ValueType](xs: list[T]) -> Own[list[T]]:
 template<::tpy::ValueType T>
-std::vector<::tpy::storage_t<T>> generic_value_bound(const std::vector<::tpy::storage_t<T>>& xs);
+std::vector<::tpy::storage_t<T>> generic_value_bound(std::vector<::tpy::storage_t<T>>& xs);
 // def generic() -> None:
 void generic();
 // def warned() -> None:
@@ -85,7 +85,7 @@ struct Bag {
     __gen_Bag_each each();
 
     // def field_source(self) -> None:
-    void field_source() const;
+    void field_source();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -97,7 +97,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 // def fresh(cs: list[C]) -> Iterator[Own[C]]:
 struct __gen_fresh : public ::tpy::next_iter_mixin<__gen_fresh, C> {
     ::tpy::frame_state __state;
-    const std::vector<C>& cs;
+    std::vector<C>& cs;
     using __for_src_0_t = decltype((cs));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -110,7 +110,7 @@ struct __gen_fresh : public ::tpy::next_iter_mixin<__gen_fresh, C> {
         S_DONE = 3,
     };
 
-    __gen_fresh(const std::vector<C>& cs)
+    __gen_fresh(std::vector<C>& cs)
         : __state(S_INITIAL),
           cs(cs) {}
 
@@ -125,7 +125,7 @@ struct __gen_fresh : public ::tpy::next_iter_mixin<__gen_fresh, C> {
 // def generator_body(cs: list[C]) -> Iterator[int]:
 struct __gen_generator_body : public ::tpy::next_iter_mixin<__gen_generator_body, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<C>& cs;
+    std::vector<C>& cs;
     ::tpy::frame_slot<std::vector<C>> a;
 
     enum : int32_t {
@@ -134,7 +134,7 @@ struct __gen_generator_body : public ::tpy::next_iter_mixin<__gen_generator_body
         S_DONE = 2,
     };
 
-    __gen_generator_body(const std::vector<C>& cs)
+    __gen_generator_body(std::vector<C>& cs)
         : __state(S_INITIAL),
           cs(cs) {}
 
@@ -283,7 +283,7 @@ inline Bag::Bag() : cs(std::vector<C>{C(::tpy::BigInt(7)), C(::tpy::BigInt(8))})
 //     # the source is a field read in a method
 //     a = list(reversed(self.cs))  # tpyc: warning(/copies C elements/)
 //     print("field", a[0].v)
-inline void Bag::field_source() const {
+inline void Bag::field_source() {
     std::vector<C> a = ::tpy::construct<std::vector<C>>(::tpy::builtin_reversed(this->cs));
     std::cout << "field" << " " << ::tpy::__getitem__(a, 0).v << "\n" << ::tpy::check_signals;
 }
@@ -291,7 +291,7 @@ inline void Bag::field_source() const {
 //     # a generic payload hedges, as list(xs) does in a generic body
 //     return list(reversed(xs))  # tpyc: warning(/may copy T elements if not a value type/)
 template<typename T>
-std::vector<::tpy::storage_t<T>> generic_reversed(const std::vector<::tpy::storage_t<T>>& xs) {
+std::vector<::tpy::storage_t<T>> generic_reversed(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::construct<std::vector<::tpy::storage_t<T>>>(::tpy::builtin_reversed(xs));
 }
 // def generic_pending[T](xs: list[T]) -> Own[list[T]]:
@@ -305,7 +305,7 @@ std::vector<::tpy::storage_t<T>> generic_pending(std::vector<::tpy::storage_t<T>
 //     # a value-bound payload copies nothing observable
 //     return list(reversed(xs))  # tpyc: ok
 template<::tpy::ValueType T>
-std::vector<::tpy::storage_t<T>> generic_value_bound(const std::vector<::tpy::storage_t<T>>& xs) {
+std::vector<::tpy::storage_t<T>> generic_value_bound(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::construct<std::vector<::tpy::storage_t<T>>>(::tpy::builtin_reversed(xs));
 }
 

@@ -1,0 +1,13 @@
+main::__tpy_init: uncovered (module initialization)
+main::reset@34:0: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::show@39:0: uncovered (uncertified element read), summary: opaque (uncertified element read)
+main::sets@43:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::dicts@67:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::moves@92:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::drains@115:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+main::main@134:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::<genexpr>@131:47: uncovered (unsupported capture of an enclosing local)
+main::K.__hash__@16:4: uncovered (element write needs a container place), summary: opaque (element write needs a container place)
+main::K.__eq__@20:4: uncovered (element write needs a container place)
+main::Sevens.__iter__@30:4: uncovered (unmodeled record)
+main::K.__init__@13:4: covered (storage: no_proof_required), summary: known

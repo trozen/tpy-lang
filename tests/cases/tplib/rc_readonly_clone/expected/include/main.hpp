@@ -57,7 +57,7 @@ struct Registry {
 
     // @readonly
     // def handle(self) -> Own[Rc[readonly[Counter]]]:
-    ::tpystd::tplib::rc::Rc<Counter> handle() const;
+    ::tpystd::tplib::rc::Rc<const Counter> handle() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Registry";
 };
 
@@ -78,7 +78,7 @@ inline Registry::Registry(::tpystd::tplib::rc::Rc<Counter>&& c) : _shared(std::m
 // @readonly
 // def handle(self) -> Own[Rc[readonly[Counter]]]:
 //     return self._shared.clone()
-inline ::tpystd::tplib::rc::Rc<Counter> Registry::handle() const {
+inline ::tpystd::tplib::rc::Rc<const Counter> Registry::handle() const {
     return this->_shared.clone();
 }
 void __tpy_init();

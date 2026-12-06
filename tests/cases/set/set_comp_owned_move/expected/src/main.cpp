@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def is_small(b: Box[int32]) -> bool:
 //     return b < Box(3)
-bool is_small(const ::tpystd::tplib::box::Box<int32_t>& b) {
+bool is_small(::tpystd::tplib::box::Box<int32_t>& b) {
     return ((b) < (::tpystd::tplib::box::Box<int32_t>(3)));
 }
 
@@ -19,7 +19,7 @@ void main(int32_t n) {
         int32_t __stop_0 = n;
         for (int32_t i = 0; i < __stop_0; ++i) {
             int32_t __tmp_1 = i;
-            if (::tpyapp::main::is_small(::tpystd::tplib::box::Box<int32_t>(std::move(__tmp_1)))) {
+            if (::tpyapp::main::is_small(::tpy::as_mut_lvalue(::tpystd::tplib::box::Box<int32_t>(std::move(__tmp_1))))) {
                 __result.insert(i);
             }
         }

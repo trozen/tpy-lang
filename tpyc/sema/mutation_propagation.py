@@ -8,9 +8,10 @@ built in Phase 1 (`call_writes`).
 """
 
 from __future__ import annotations
-from typing import Mapping
+from typing import Iterable, Mapping
 
 from ..identity_map import IdentitySet
+from ..parse.nodes import LambdaParamSite
 from ..typesys import (
     CallArgWrites, FunctionInfo, MutationCallEdge, CONST_PARAMS_METHODS,
     view_is_inherently_const, ReturnPassing, contains_type_kind_param,
@@ -22,7 +23,7 @@ from ..value_category import param_written
 # (TODO.md "Drop the structural_protocol_slot re-export").
 from .call_writes import structural_protocol_slot  # noqa: F401
 
-# Methods that must never be inferred const regardless of body analysis.
+# Methods never recorded receiver-unwritten, whatever their body does.
 _NEVER_INFER_CONST = frozenset({"__init__", "__del__"}) | CONST_PARAMS_METHODS
 
 
@@ -114,9 +115,16 @@ class _Facts:
     the self flag, each monotone in the callees' facts."""
     __slots__ = ("mutated", "direct", "structural", "elem", "self_mutated")
 
-    def __init__(self, fi: FunctionInfo, *, from_resolved: bool = False):
+    def __init__(self, fi: FunctionInfo | None, *,
+                 from_resolved: bool = False):
         # A cycle's fixed point refolds from the CURRENT estimate; a single
-        # function (and a fresh cycle iteration) starts from the direct marks.
+        # function (and a fresh cycle iteration) starts from the direct marks;
+        # no function starts from nothing (`edges_written_slots`).
+        if fi is None:
+            self.mutated, self.direct = set(), set()
+            self.structural, self.elem = set(), set()
+            self.self_mutated = False
+            return
         if from_resolved:
             self.mutated = set(fi.mutated_params or frozenset())
             self.direct = self.mutated - fi.protocol_only_mutated_params
@@ -251,9 +259,10 @@ def _resolve_cycle(cycle_fis: list[FunctionInfo]) -> None:
 
 
 def infer_method_const(all_fis: list[FunctionInfo]) -> None:
-    """Back-propagate const inference: set emits_const for methods proven non-self-mutating.
+    """Back-propagate the receiver write fact: mark methods proven
+    non-self-mutating.
 
-    A method is eligible for const inference when:
+    A method is eligible when:
     - It is a method (is_method=True) but not a staticmethod.
     - It is not already readonly (explicit @readonly or built-in).
     - It is not in _NEVER_INFER_CONST (constructors, in-place operators).
@@ -261,31 +270,31 @@ def infer_method_const(all_fis: list[FunctionInfo]) -> None:
     - Phase 1 + Phase 2 determined self_mutated=False.
     - The return value is not self's own storage (`return_lends_self_storage`).
 
-    The last condition prevents the compiler from silently changing "-> T" (mutable ref)
-    to "const T&" behind the user's back. If a method returns a reference into self's
-    storage, making it const overrides the user's declared mutable return type. A
-    reference reached through a `Ptr` or borrowing view self holds stays writable
-    under a const receiver, so it does not count.
+    The last condition: a method returning a mutable reference into self's
+    storage hands the caller write access to self, so its receiver is not
+    unwritten. A reference reached through a `Ptr` or borrowing view self
+    holds is not self's storage, so it does not count.
 
-    Only the emission fact is set (`emits_const`): codegen emits `const`;
-    `declared_readonly` stays what the declaration says.
+    Sets the write fact (`receiver_unwritten`), which sema's effect readers
+    take. The C++ spelling (`emits_const`) is never inferred: it follows
+    the declaration.
     """
     for fi in all_fis:
-        if not fi.emits_const and const_inferable(fi) and not fi.self_mutated:
-            fi.emits_const = True
+        if not fi.receiver_unwritten and const_inferable(fi) and not fi.self_mutated:
+            fi.receiver_unwritten = True
 
 
 def const_inferable(fi: FunctionInfo) -> bool:
-    """Whether `infer_method_const` makes `fi` const once Phase 2 finds it
-    does not mutate its self -- every condition but that one."""
+    """Whether `infer_method_const` records `fi`'s receiver unwritten once
+    Phase 2 finds it does not mutate its self -- every condition but that
+    one."""
     if not fi.is_method or fi.is_staticmethod:
         return False
     if fi.is_consuming:
         return False
     if fi.is_auto_readonly_mutable_clone:
-        # The const sibling is already readonly. Flipping the mutable clone
-        # too would give the pair two identical signatures and break
-        # overload resolution.
+        # The const sibling is the pair's readonly half; the mutable clone
+        # is the half a call picks for a mutable receiver.
         return False
     # An accessor's receiver keeps its declared const-ness: an inferred enum
     # getter returning a module list would const-project the list
@@ -298,12 +307,11 @@ def const_inferable(fi: FunctionInfo) -> bool:
         # Phase 1 facts not collected (should not happen for local methods)
         return False
     if fi.root.return_lends_self_storage:
-        # Return value is self's storage -- auto-const would change
-        # the return from T& to const T&, overriding the user's declared type.
-        # Inherently-const views carry no mutable alias, so auto-const is safe.
+        # Return value is self's storage -- the caller can write self
+        # through it. Inherently-const views carry no mutable alias.
         # A by-value result holding an open `T` (bare or as `T | None`) is
         # marked lending only because its instantiation may be a view;
-        # returned by value, const changes no declared reference.
+        # returned by value, it hands out no reference into self.
         ret = unwrap_readonly(fi.return_type)
         return (view_is_inherently_const(fi.return_type)
                 or (ret.is_value_type()
@@ -329,6 +337,18 @@ def resolve_loop_bindings(binders: 'list[tuple[object, bool]]',
                 written.update(sites)
     for node, eligible in binders:
         node.const_loop_var = eligible and node not in written
+        if isinstance(node, LambdaParamSite):
+            node.written = node in written
+
+
+def edges_written_slots(edges: 'Iterable[MutationCallEdge]') -> set[int]:
+    """The caller slots `edges` write, themselves or their elements, folded
+    as a function's facts fold its call edges (`_Facts.fold_edge`), with the
+    callees' facts as they stand."""
+    facts = _Facts(None)
+    for edge in edges:
+        facts.fold_edge(edge)
+    return facts.mutated | facts.elem
 
 
 def slot_writes(edge: MutationCallEdge, slot: int) -> tuple[bool, bool]:
@@ -473,17 +493,15 @@ def _protocol_only_write(edge: MutationCallEdge, slot: int) -> bool:
 
 def receiver_must_be_mutable(callee: FunctionInfo) -> bool:
     """Whether a call needs a mutable receiver: the callee writes its self,
-    or its C++ member stays non-const for another reason (a declared
-    mutable return into self, a consuming or never-const method, a withheld
-    const). A
-    receiver edge reads this, not `self_mutated` alone, or a caller whose
-    receiver is const by inference would call a non-const member."""
+    or it is never recorded receiver-unwritten for another reason (a
+    declared mutable return into self, a consuming or never-const method, a
+    withheld const). A receiver edge reads this, not `self_mutated` alone."""
     if callee.is_staticmethod:
         # A static or class method (`is_staticmethod` covers both) has no
         # receiver for the call to need.
         return False
     return callee.self_mutated or not (
-        callee.emitted_const
+        callee.receiver_kept_unwritten
         or (const_inferable(callee) and not callee.root.const_withheld))
 
 

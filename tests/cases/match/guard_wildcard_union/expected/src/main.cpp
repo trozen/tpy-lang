@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //         case _:
 //             return "other"
 //     return ""
-std::string classify(::tpy::Union<const Cat*, const Dog*> a, bool strict) {
+std::string classify(::tpy::Union<Cat*, Dog*> a, bool strict) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -57,7 +57,7 @@ std::string classify(::tpy::Union<const Cat*, const Dog*> a, bool strict) {
 //         case Cat(name=n):
 //             return "cat: " + n
 //     return ""
-std::string as_guard(::tpy::Union<const Cat*, const Dog*> a) {
+std::string as_guard(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -103,14 +103,14 @@ void main() {
     ::tpy::Union<Cat*, Dog*> d2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Cat("Luna");
     ::tpy::Union<Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::as_guard(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::as_guard(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::as_guard(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(d1, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(d2, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(d2, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(c, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(c, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::as_guard(d1) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::as_guard(d2) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::as_guard(c) << "\n" << ::tpy::check_signals;
 }
 
 // # match/case with wildcard guard and as-pattern on union subjects

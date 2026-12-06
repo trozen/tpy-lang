@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def f() -> None:
 void f();
 // def g(a: C) -> None:
-void g(const C& a);
+void g(C& a);
 // def main() -> None:
 void main();
 

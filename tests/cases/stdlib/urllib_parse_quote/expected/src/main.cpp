@@ -36,13 +36,13 @@ void main() {
     std::cout << ::tpystd::urllib::parse::unquote_plus("a+b%2Bc") << "\n" << ::tpy::check_signals;
     std::cout << ::tpystd::urllib::parse::unquote("100%") << "\n" << ::tpy::check_signals;
     std::cout << ::tpystd::urllib::parse::unquote("%zz") << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::urllib::parse::urlencode(::tpy::ordered_map<std::string, std::string>({{"limit", "10"}, {"name", "a b"}, {"path", "x/y"}})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::urllib::parse::urlencode(::tpy::ordered_map<std::string, std::string>()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::urllib::parse::urlencode(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"limit", "10"}, {"name", "a b"}, {"path", "x/y"}}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::urllib::parse::urlencode(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>())) << "\n" << ::tpy::check_signals;
     auto __obj_0 = ::tpystd::urllib::parse::parse_qsl("a=1&b=hello+world&c=&noeq&d=z%2Fw");
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         std::string_view k = std::get<0>(__for_tup_0);
         std::string_view v = std::get<1>(__for_tup_0);
         std::cout << (::tpy::str_concat((::tpy::str_concat(k, "=")), v)) << "\n" << ::tpy::check_signals;
@@ -52,7 +52,7 @@ void main() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& __for_tup_1 = *__beg_1;
+        auto&& __for_tup_1 = *__beg_1;
         std::string_view k = std::get<0>(__for_tup_1);
         std::string_view v = std::get<1>(__for_tup_1);
         std::cout << (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("[", k)), "]=[")), v)), "]")) << "\n" << ::tpy::check_signals;

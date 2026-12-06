@@ -54,7 +54,7 @@ struct Circle {
     explicit Circle(int64_t r);
 
     // def draw(self) -> int64:
-    int64_t draw() const;
+    int64_t draw();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Circle";
 };
 
@@ -74,7 +74,7 @@ struct Holder {
 
     // def method(self, d: Drawable, v: Vec | None = None) -> int64:
     template<Drawable T_d>
-    int64_t method(T_d&& d, std::optional<Vec> v = std::nullopt) const;
+    int64_t method(T_d&& d, std::optional<Vec> v = std::nullopt);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -94,7 +94,7 @@ inline Circle::Circle(int64_t r) : r(r) {}
 
 // def draw(self) -> int64:
 //     return self.r
-inline int64_t Circle::draw() const {
+inline int64_t Circle::draw() {
     return this->r;
 }
 
@@ -111,7 +111,7 @@ inline Holder::Holder(int64_t base) : base(base) {}
 //         return got
 //     return got + v.x
 template<Drawable T_d>
-inline int64_t Holder::method(T_d&& d, std::optional<Vec> v) const {
+inline int64_t Holder::method(T_d&& d, std::optional<Vec> v) {
     int64_t got = (::tpy::add_check<int64_t>(this->base, d.draw()));
     if ((!v.has_value())) {
         return got;

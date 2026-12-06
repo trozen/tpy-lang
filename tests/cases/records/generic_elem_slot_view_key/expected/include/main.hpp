@@ -31,12 +31,12 @@ void drop_str_slice(::tpystd::tplib::array_list::ArrayList<std::string, 4>& al, 
 // def drop_bytes(al: ArrayList[bytes, 4], k: bytes) -> None:
 void drop_bytes(::tpystd::tplib::array_list::ArrayList<::tpy::Bytes, 4>& al, ::tpy::BytesView k);
 // def has_str(box: Labels[str, 4], k: str) -> bool:
-bool has_str(const Labels<std::string, 4>& box, std::string_view k);
+bool has_str(Labels<std::string, 4>& box, std::string_view k);
 // def has_item[T: Equatable](xs: list[T], v: T) -> bool:
 template<::tpystd::tpy::Equatable T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def has_item_str(xs: list[str], v: str) -> bool:
-bool has_item_str(const std::vector<std::string>& xs, std::string_view v);
+bool has_item_str(std::vector<std::string>& xs, std::string_view v);
 // def main() -> None:
 void main();
 
@@ -44,7 +44,7 @@ void main();
 template<::tpystd::tpy::Equatable T, std::size_t N>
 struct Labels {
     // items: ArrayList[T, N]
-    ::tpystd::tplib::array_list::ArrayList<::tpy::class_arg_t<T>, N> items;
+    ::tpystd::tplib::array_list::ArrayList<T, N> items;
 
     // def __init__(self) -> None:
     Labels();
@@ -56,10 +56,10 @@ struct Labels {
     void drop(::tpy::param_val_or_ref_t<T> value);
 
     // def has(self, value: T) -> bool:
-    bool has(::tpy::param_val_or_cref_t<T> value) const;
+    bool has(::tpy::param_val_or_ref_t<T> value);
 
     // def tag_len(self, tag: str) -> int32:
-    int32_t tag_len(std::string_view tag) const;
+    int32_t tag_len(std::string_view tag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Labels";
 };
 
@@ -84,7 +84,7 @@ struct StrLabels {
     void drop(std::string_view value);
 
     // def has(self, value: str) -> bool:
-    bool has(std::string_view value) const;
+    bool has(std::string_view value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.StrLabels";
 };
 
@@ -115,7 +115,7 @@ inline void StrLabels::drop(std::string_view value) {
 //         if it == value:
 //             return True
 //     return False
-inline bool StrLabels::has(std::string_view value) const {
+inline bool StrLabels::has(std::string_view value) {
     auto& __src_0 = this->items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
@@ -132,7 +132,7 @@ inline bool StrLabels::has(std::string_view value) const {
 // def __init__(self) -> None:
 //     self.items = ArrayList[T, N]()
 template<::tpystd::tpy::Equatable T, std::size_t N>
-inline Labels<T, N>::Labels() : items(::tpystd::tplib::array_list::ArrayList<::tpy::class_arg_t<T>, N>()) {}
+inline Labels<T, N>::Labels() : items(::tpystd::tplib::array_list::ArrayList<T, N>()) {}
 
 // def add(self, value: T) -> None:
 //     self.items.append(value)  # tpyc: warning(/may copy T into owned storage/)
@@ -157,13 +157,13 @@ inline void Labels<T, N>::drop(::tpy::param_val_or_ref_t<T> value) {
 //             return True
 //     return False
 template<::tpystd::tpy::Equatable T, std::size_t N>
-inline bool Labels<T, N>::has(::tpy::param_val_or_cref_t<T> value) const {
+inline bool Labels<T, N>::has(::tpy::param_val_or_ref_t<T> value) {
     auto& __src_0 = this->items;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& it = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> it = ::tpy::unwrap_ref(*__r_1);
         if (::tpy::eq(it, value)) {
             return true;
         }
@@ -175,7 +175,7 @@ inline bool Labels<T, N>::has(::tpy::param_val_or_cref_t<T> value) const {
 //     # INVERSE: a non-element str param -- still a std::string_view.
 //     return len(tag)
 template<::tpystd::tpy::Equatable T, std::size_t N>
-inline int32_t Labels<T, N>::tag_len(std::string_view tag) const {
+inline int32_t Labels<T, N>::tag_len(std::string_view tag) {
     return ::tpy::__len__(tag);
 }
 
@@ -185,12 +185,12 @@ inline int32_t Labels<T, N>::tag_len(std::string_view tag) const {
 //             return True
 //     return False
 template<::tpystd::tpy::Equatable T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }

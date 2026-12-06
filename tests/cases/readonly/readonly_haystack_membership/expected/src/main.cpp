@@ -32,7 +32,7 @@ bool user_recv(const Pos& p) {
 
 
 // def each(d: readonly[dict[str, int32]], ks: list[str]) -> Iterator[bool]:
-__gen_each each(const ::tpy::ordered_map<std::string, int32_t>& d, const std::vector<std::string>& ks) {
+__gen_each each(const ::tpy::ordered_map<std::string, int32_t>& d, std::vector<std::string>& ks) {
     return __gen_each(d, ks);
 }
 
@@ -92,7 +92,7 @@ void main() {
     std::cout << "user recv:" << " " << ::tpy::print_bool(::tpyapp::main::user_recv(Pos())) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, int32_t> c = ::tpy::ordered_map<std::string, int32_t>({{"a", 1}});
     {
-        std::vector<std::string> __tmp_1 = {"a", "z"};
+        std::vector<std::string> __tmp_1 = std::vector<std::string>{"a", "z"};
         auto __src_0 = ::tpyapp::main::each(c, __tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

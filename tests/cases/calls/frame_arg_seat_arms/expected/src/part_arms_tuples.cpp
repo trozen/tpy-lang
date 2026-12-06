@@ -27,13 +27,13 @@ std::tuple<int32_t, Src*> wrap_opt(Src& s) {
 
 
 // def gen_tup(t: tuple[int32, Src]) -> Iterator[int32]:
-__gen_gen_tup gen_tup(std::tuple<int32_t, const Src*> t) {
+__gen_gen_tup gen_tup(std::tuple<int32_t, Src*> t) {
     return __gen_gen_tup(t);
 }
 
 
 // def use_gen(s: Src) -> Iterator[int32]:
-__gen_use_gen use_gen(const Src& s) {
+__gen_use_gen use_gen(Src& s) {
     return __gen_use_gen(s);
 }
 
@@ -45,7 +45,7 @@ __gen_use_opt use_opt(Src* s) {
 
 
 // def walk_tup(t: tuple[int32, Box]) -> Iterator[int32]:
-__gen_walk_tup walk_tup(std::tuple<int32_t, const Box*> t) {
+__gen_walk_tup walk_tup(std::tuple<int32_t, Box*> t) {
     return __gen_walk_tup(t);
 }
 
@@ -173,7 +173,7 @@ void main() {
     auto __tmp_6 = ::tpyapp::part_arms_tuples::use_opt(std::get<1>(::tpyapp::part_arms_tuples::wrap_opt(__tmp_5)));
     std::cout << "tuples opt elem" << " " << ::tpyapp::part_arms_tuples::consume(__tmp_6) << "\n" << ::tpy::check_signals;
     Src __tmp_7 = Src(41);
-    auto __tmp_8 = ::tpyapp::part_arms_tuples::walk_tup([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpyapp::part_arms_tuples::pick(__tmp_7).pair));
+    auto __tmp_8 = ::tpyapp::part_arms_tuples::walk_tup([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpyapp::part_arms_tuples::pick(__tmp_7).pair));
     std::cout << "tuples field" << " " << ::tpyapp::part_arms_tuples::consume(__tmp_8) << "\n" << ::tpy::check_signals;
     std::cout << "tuples bound" << " " << ::tpyapp::part_arms_tuples::bound() << "\n" << ::tpy::check_signals;
     std::cout << "tuples gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_arms_tuples::in_gen())) << "\n" << ::tpy::check_signals;

@@ -30,7 +30,7 @@ struct Counter {
     static int32_t add(int32_t a, int32_t b);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -60,7 +60,7 @@ inline int32_t Counter::add(int32_t a, int32_t b) {
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Counter::get() const {
+inline int32_t Counter::get() {
     return this->value;
 }
 void __tpy_init();

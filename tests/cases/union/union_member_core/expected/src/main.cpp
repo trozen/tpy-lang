@@ -33,7 +33,7 @@ namespace tpyapp::main {
 //     if x is not None:
 //         return x  # tpyc: warning(/copies A/)
 //     return B()
-::tpy::Union<A, B> narrowed_union(const A* x) {
+::tpy::Union<A, B> narrowed_union(A* x) {
     if ((x != nullptr)) {
         return A((*x));
     }

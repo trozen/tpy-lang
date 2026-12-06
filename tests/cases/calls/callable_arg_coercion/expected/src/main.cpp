@@ -12,7 +12,7 @@ void cb(int32_t x) {
 
 // def take_list(xs: list[int32]) -> None:
 //     print(len(xs))
-void take_list(const std::vector<int32_t>& xs) {
+void take_list(std::vector<int32_t>& xs) {
     std::cout << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
 

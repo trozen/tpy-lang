@@ -68,7 +68,7 @@ struct Printer {
     Printer() = default;
 
     // def get_str(self, item: T) -> str:
-    std::string get_str(::tpy::param_val_or_ref_t<T> item) const;
+    std::string get_str(::tpy::param_val_or_ref_t<T> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Printer";
 };
 
@@ -88,7 +88,7 @@ struct MyValue {
     explicit MyValue(int32_t v);
 
     // def to_str(self) -> str:
-    std::string to_str() const;
+    std::string to_str();
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -114,7 +114,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def to_str(self) -> str:
-    std::string to_str() const;
+    std::string to_str();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -135,10 +135,10 @@ struct Widget {
     explicit Widget(std::string_view name, int32_t val);
 
     // def get_name(self) -> str:
-    std::string get_name() const;
+    std::string get_name();
 
     // def get_value(self) -> int32:
-    int32_t get_value() const;
+    int32_t get_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Widget";
 };
 
@@ -157,7 +157,7 @@ struct Box {
     explicit Box(int32_t v);
 
     // def clone(self) -> Own[Box]:
-    Box clone() const;
+    Box clone();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -173,7 +173,7 @@ inline MyValue::MyValue(int32_t v) : val(v) {}
 
 // def to_str(self) -> str:
 //     return "value"
-inline std::string MyValue::to_str() const {
+inline std::string MyValue::to_str() {
     return "value";
 }
 
@@ -198,7 +198,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def to_str(self) -> str:
 //     return "Point"
-inline std::string Point::to_str() const {
+inline std::string Point::to_str() {
     return "Point";
 }
 
@@ -211,13 +211,13 @@ inline Widget::Widget(std::string_view name, int32_t val)
 
 // def get_name(self) -> str:
 //     return self.name
-inline std::string Widget::get_name() const {
+inline std::string Widget::get_name() {
     return this->name;
 }
 
 // def get_value(self) -> int32:
 //     return self.val
-inline int32_t Widget::get_value() const {
+inline int32_t Widget::get_value() {
     return this->val;
 }
 
@@ -227,7 +227,7 @@ inline Box::Box(int32_t v) : value(v) {}
 
 // def clone(self) -> Own[Box]:
 //     return Box(self.value)
-inline Box Box::clone() const {
+inline Box Box::clone() {
     return Box(this->value);
 }
 
@@ -235,7 +235,7 @@ inline Box Box::clone() const {
 //     # Call protocol method on bounded type parameter inside generic class method
 //     return item.to_str()
 template<Stringable T>
-inline std::string Printer<T>::get_str(::tpy::param_val_or_ref_t<T> item) const {
+inline std::string Printer<T>::get_str(::tpy::param_val_or_ref_t<T> item) {
     return item.to_str();
 }
 

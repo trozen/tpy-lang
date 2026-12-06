@@ -24,7 +24,7 @@ struct MyContainer {
 
     // def __init__(self, items: list[int32]) -> None:
     MyContainer() = default;
-    explicit MyContainer(const std::vector<int32_t>& items);
+    explicit MyContainer(std::vector<int32_t>& items);
 
     // def __len__(self) -> int32:
     int32_t __len__() const;
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const MyContainer& obj) {
 
 // def __init__(self, items: list[int32]) -> None:
 //     self.data = items
-inline MyContainer::MyContainer(const std::vector<int32_t>& items) : data(items) {}
+inline MyContainer::MyContainer(std::vector<int32_t>& items) : data(items) {}
 
 // def __len__(self) -> int32:
 //     return len(self.data)

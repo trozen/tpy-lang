@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     if isinstance(x, str):
 //         print(x.upper())
 void main() {
-    Bag b = Bag(::tpy::ordered_map<std::string, ::tpy::Any>({{"label", ::tpy::make_any(std::string("ready"))}}));
+    Bag b = Bag(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::Any>({{"label", ::tpy::make_any(std::string("ready"))}})));
     ::tpy::Any x = b.__getattr__("label");
     if ((x.value.type() == typeid(std::string))) {
         const std::string& __x = std::any_cast<const std::string&>(x.value);

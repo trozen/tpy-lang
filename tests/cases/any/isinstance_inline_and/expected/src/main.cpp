@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //         print("either str or non-empty literal")
 void main() {
     ::tpy::Any a = ::tpy::make_any(::tpy::BigInt(5));
-    if (((a.value.type() == typeid(::tpy::BigInt)) && (std::any_cast<const ::tpy::BigInt&>(a.value) > 0))) {
+    if (((a.value.type() == typeid(::tpy::BigInt)) && (std::any_cast<::tpy::BigInt&>(a.value) > 0))) {
         const ::tpy::BigInt& __a = std::any_cast<const ::tpy::BigInt&>(a.value);
         std::cout << "positive int" << "\n" << ::tpy::check_signals;
     }

@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def byte_map(b: bytes | None) -> int:
 ::tpy::BigInt byte_map(std::optional<::tpy::BytesView> b);
 // def sum_list(xs: list[int] | None) -> int:
-::tpy::BigInt sum_list(const std::vector<::tpy::BigInt>* xs);
+::tpy::BigInt sum_list(std::vector<::tpy::BigInt>* xs);
 // def main() -> None:
 void main();
 

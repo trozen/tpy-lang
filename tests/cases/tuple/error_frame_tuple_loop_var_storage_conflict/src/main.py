@@ -1,7 +1,7 @@
-# A generator's tuple local that a `for` also binds is no pointer tuple, so
-# its frame field has one form: a binding holding a fresh object and one
-# borrowing an existing object cannot share it, and the second is refused
-# although CPython runs it (BUGS.md#frame-tuple-mixed-binding-storage-rejects).
+# A generator's tuple local that a `for` also binds: the for-head rebinds an
+# existing local holding reference objects, refused as its scalar twin is
+# (BUGS.md#for-head-rebind-of-reference-local-rejected), before the frame field's storage
+# conflict (BUGS.md#frame-tuple-mixed-binding-storage-rejects) is reached.
 from typing import Iterator
 
 from tpy import int32
@@ -17,9 +17,9 @@ class Box:
 def gen(b: Box, pairs: list[tuple[Box, int32]]) -> Iterator[int32]:
     t = (Box(1), 2)
     yield t[0].n
-    t = (b, 3)  # tpyc: error(/'t' is bound both to a tuple holding a fresh object and to one borrowing an existing object/)
+    t = (b, 3)
     yield t[0].n
-    for t in pairs:
+    for t in pairs:  # tpyc: error(/for-loop rebind of reference-type variable 't' is not yet supported/)
         yield t[1]
 
 

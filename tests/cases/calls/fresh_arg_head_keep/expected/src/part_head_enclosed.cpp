@@ -7,7 +7,7 @@ namespace tpyapp::part_head_enclosed {
 
 // def label(s: Src) -> str:
 //     return "label-long-enough-to-heap-" + str(s.n) * 10
-std::string label(const Src& s) {
+std::string label(Src& s) {
     return (::tpy::str_concat("label-long-enough-to-heap-", (::tpy::str_repeat(std::string(::tpy::__str__(s.n)), 10))));
 }
 
@@ -189,7 +189,7 @@ void chains() {
 
 // def build(s: Src) -> Own[Pt]:
 //     return Pt(s.n)
-Pt build(const Src& s) {
+Pt build(Src& s) {
     return Pt(s.n);
 }
 

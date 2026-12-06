@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def doubled(items: list[int32]) -> Iterator[int32]:
-__gen_doubled doubled(const std::vector<int32_t>& items) {
+__gen_doubled doubled(std::vector<int32_t>& items) {
     return __gen_doubled(items);
 }
 

@@ -28,7 +28,7 @@ void main() {
     Box<int32_t> box_int = Box<int32_t>(42);
     int32_t val = box_int.take();
     std::cout << val << "\n" << ::tpy::check_signals;
-    Box<std::vector<int32_t>> box_list = Box<std::vector<int32_t>>({1, 2, 3});
+    Box<std::vector<int32_t>> box_list = Box<std::vector<int32_t>>(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     std::vector<int32_t> taken = box_list.take();
     auto& __obj_0 = taken;
     auto __beg_0 = __obj_0.begin();

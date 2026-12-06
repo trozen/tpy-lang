@@ -23,9 +23,9 @@ int32_t shared(const Outer& outer, Outer& writer);
 // def tuples(outer: Outer) -> int32:
 int32_t tuples(Outer& outer);
 // def optional(outer: Outer | None) -> int32:
-int32_t optional(const Outer* outer);
+int32_t optional(Outer* outer);
 // def union(outer: Outer | Cell) -> int32:
-int32_t union_(::tpy::Union<const Cell*, const Outer*> outer);
+int32_t union_(::tpy::Union<Cell*, Outer*> outer);
 // def main():
 void main();
 

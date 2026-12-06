@@ -21,7 +21,7 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def leaf_count(t: Tree[int32]) -> int32:
-int32_t leaf_count(const Tree<int32_t>& t);
+int32_t leaf_count(Tree<int32_t>& t);
 // def use(s: TreeSink, t: Tree[int32]) -> int32:
 template<TreeSink T_s>
 int32_t use(T_s&& s, Tree<int32_t>& t);
@@ -30,7 +30,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -58,10 +58,10 @@ struct Counter {
     Counter() = default;
 
     // def absorb(self, t: Tree[int32]) -> int32:
-    int32_t absorb(const Tree<int32_t>& t) const;
+    int32_t absorb(Tree<int32_t>& t);
 
     // def sprout(self) -> Own[Tree[int32]]:
-    Tree<int32_t> sprout() const;
+    Tree<int32_t> sprout();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -73,20 +73,20 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 
 // def absorb(self, t: Tree[int32]) -> int32:
 //     return leaf_count(t)
-inline int32_t Counter::absorb(const Tree<int32_t>& t) const {
+inline int32_t Counter::absorb(Tree<int32_t>& t) {
     return ::tpyapp::main::leaf_count(t);
 }
 
 // def sprout(self) -> Own[Tree[int32]]:
 //     return [1, [2, 3]]
-inline Tree<int32_t> Counter::sprout() const {
+inline Tree<int32_t> Counter::sprout() {
     return std::vector<Tree<int32_t>>{1, std::vector<Tree<int32_t>>{2, 3}};
 }
 // def use(s: TreeSink, t: Tree[int32]) -> int32:
 //     return s.absorb(t) + leaf_count(s.sprout())
 template<TreeSink T_s>
 int32_t use(T_s&& s, Tree<int32_t>& t) {
-    return (::tpy::add_check<int32_t>(s.absorb(t), ::tpyapp::main::leaf_count(Tree<int32_t>(s.sprout()))));
+    return (::tpy::add_check<int32_t>(s.absorb(t), ::tpyapp::main::leaf_count(::tpy::as_mut_lvalue(Tree<int32_t>(s.sprout())))));
 }
 
 void __tpy_init();

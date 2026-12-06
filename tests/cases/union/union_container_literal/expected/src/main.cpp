@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     v = d["a"]
 //     if isinstance(v, str):
 //         print("str:", v)
-void process_dict(const ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>& d) {
+void process_dict(::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>& d) {
     ::tpy::Union<int32_t, std::string> v = ::tpy::__getitem__(d, "a");
     if (std::holds_alternative<std::string>(v)) {
         auto& __v = std::get<std::string>(v);
@@ -20,7 +20,7 @@ void process_dict(const ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, st
 //     for item in items:
 //         if isinstance(item, str):
 //             print("str:", item)
-void process_list(const std::vector<::tpy::Union<int32_t, std::string>>& items) {
+void process_list(std::vector<::tpy::Union<int32_t, std::string>>& items) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -181,7 +181,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& a = *__beg_0;
+        auto&& a = *__beg_0;
         if (std::holds_alternative<Dog>(a)) {
             auto& __a = std::get<Dog>(a);
             std::cout << "dog:" << " " << __a.name << "\n" << ::tpy::check_signals;
@@ -194,10 +194,10 @@ void main() {
     }
     ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>> d3 = ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"a", 1}, {"b", static_cast<std::string>("world")}});
     ::tpyapp::main::process_dict(d3);
-    ::tpyapp::main::process_dict(::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"a", static_cast<std::string>("direct")}}));
+    ::tpyapp::main::process_dict(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"a", static_cast<std::string>("direct")}})));
     std::vector<::tpy::Union<int32_t, std::string>> items = {static_cast<std::string>("hello"), 1, static_cast<std::string>("world")};
     ::tpyapp::main::process_list(items);
-    ::tpyapp::main::process_list({static_cast<std::string>("direct"), 99});
+    ::tpyapp::main::process_list(::tpy::as_mut_lvalue(std::vector<::tpy::Union<int32_t, std::string>>{static_cast<std::string>("direct"), 99}));
     ::tpyapp::main::consume_dict(::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>>({{"a", static_cast<std::string>("owned")}, {"b", 1}}));
     ::tpyapp::main::consume_list(std::vector<::tpy::Union<int32_t, std::string>>{static_cast<std::string>("own-hello"), 1});
     ::tpy::ordered_map<std::string, ::tpy::Union<int32_t, std::string>> d4 = ::tpyapp::main::make_dict();

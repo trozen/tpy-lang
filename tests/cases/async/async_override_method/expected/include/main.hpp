@@ -29,7 +29,7 @@ struct Base {
 
     Base() = default;
 
-    __coro_Base_val val() const;
+    __coro_Base_val val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -43,7 +43,7 @@ struct Derived : Base {
 
     Derived() = default;
 
-    __coro_Derived_val val() const;
+    __coro_Derived_val val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Derived";
 };
 
@@ -56,7 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Derived& obj) {
 struct __coro_Base_val {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Base& __self;
+    Base& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -65,7 +65,7 @@ struct __coro_Base_val {
         S_DONE = 2,
     };
 
-    __coro_Base_val(const Base& __self)
+    __coro_Base_val(Base& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -78,7 +78,7 @@ struct __coro_Base_val {
     }
 };
 
-inline __coro_Base_val Base::val() const {
+inline __coro_Base_val Base::val() {
     return __coro_Base_val(*this);
 }
 
@@ -86,7 +86,7 @@ inline __coro_Base_val Base::val() const {
 struct __coro_Derived_val {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Derived& __self;
+    Derived& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -95,7 +95,7 @@ struct __coro_Derived_val {
         S_DONE = 2,
     };
 
-    __coro_Derived_val(const Derived& __self)
+    __coro_Derived_val(Derived& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -108,7 +108,7 @@ struct __coro_Derived_val {
     }
 };
 
-inline __coro_Derived_val Derived::val() const {
+inline __coro_Derived_val Derived::val() {
     return __coro_Derived_val(*this);
 }
 

@@ -211,12 +211,22 @@ V& dict_get_default(ordered_map<K, V>& m, const KeyArg& key, DefArg&& def) {
 template<typename K, typename V, typename K2, typename V2>
     requires widens_to_v<K2, K> && widens_to_v<V2, V>
 void dict_update(ordered_map<K, V>& m, const ordered_map<K2, V2>& other) {
+    if constexpr (std::is_same_v<K, K2> && std::is_same_v<V, V2>) {
+        if (&m == &other) return;  // CPython's `d.update(d)` compares nothing
+    }
+    // Into an empty dict the entries transfer uncompared, as CPython's
+    // update of an empty dict from a dict does.
+    const bool fresh = m.empty();
     for (auto it = other.items_begin(); it != other.items_end(); ++it) {
         auto&& [k, v] = *it;
+        // A same-type key goes in by the hash `other` stored for it, as
+        // CPython's dict update does; a widened key is hashed as the wider type.
         if constexpr (std::is_same_v<K, K2> && std::is_same_v<V, V2>) {
-            m.insert_or_assign(k, v);
+            if (fresh) m.append_entry(k, v, it.stored_hash());
+            else m.insert_or_assign_entry(k, v, it.stored_hash());
         } else if constexpr (std::is_same_v<K, K2>) {
-            m.insert_or_assign(k, V(v));
+            if (fresh) m.append_entry(k, V(v), it.stored_hash());
+            else m.insert_or_assign_entry(k, V(v), it.stored_hash());
         } else if constexpr (std::is_same_v<V, V2>) {
             m.insert_or_assign(K(k), v);
         } else {
@@ -251,9 +261,31 @@ V& dict_setdefault(ordered_map<K, V>& m, const KeyArg& key, DefArg&& def) {
 
 // -- Views (zero-allocation wrappers for keys/values/items iteration) -------
 
+namespace detail {
+// The map a dict view points at: read-only when either element type is the
+// readonly form (TPy renders `dict_keys[readonly[K], V]` as
+// `dict_keys_view<const K, V>`), so a mutable dict's view lends mutable keys
+// and values and a readonly receiver's view lends them read-only.
+template<typename K, typename V>
+using dict_view_map_t = std::conditional_t<
+    std::is_const_v<K> || std::is_const_v<V>,
+    const ordered_map<std::remove_const_t<K>, std::remove_const_t<V>>,
+    ordered_map<std::remove_const_t<K>, std::remove_const_t<V>>>;
+}  // namespace detail
+
 template<typename K, typename V>
 struct dict_keys_view {
-    const ordered_map<K, V>* map_;
+    detail::dict_view_map_t<K, V>* map_ = nullptr;
+
+    dict_keys_view() = default;
+    dict_keys_view(detail::dict_view_map_t<K, V>* m) : map_(m) {}
+    // Another spelling of the same view whose map converts (a mutable map's
+    // view read as a readonly one, or a value type spelled `const`).
+    template<typename K2, typename V2>
+        requires (!std::same_as<dict_keys_view<K2, V2>, dict_keys_view>
+                  && std::convertible_to<detail::dict_view_map_t<K2, V2>*,
+                                         detail::dict_view_map_t<K, V>*>)
+    dict_keys_view(const dict_keys_view<K2, V2>& o) : map_(o.map_) {}
     auto begin() const { return map_->begin(); }
     auto end() const { return map_->end(); }
     int32_t size() const { return map_->size(); }
@@ -268,34 +300,22 @@ struct dict_keys_view {
     }
 };
 
-// Mutable views alias the map so element mutation reaches the dict
-// (CPython `for v in d.values(): v.append(...)` semantics). The `const V`
-// partial specializations are the readonly-receiver form (TPy renders
-// `dict_values[K, readonly[V]]` as `dict_values_view<K, const V>`).
+// Views alias the map so element mutation reaches the dict (CPython
+// `for v in d.values(): v.append(...)` semantics).
 
 template<typename K, typename V>
 struct dict_values_view {
-    ordered_map<K, V>* map_;
-    auto begin() const { return map_->values_begin(); }
-    auto end() const { return map_->values_end(); }
-    int32_t size() const { return map_->size(); }
-    bool empty() const { return map_->empty(); }
-    // Python's `in` over a sequence (seq_contains): by value across integer
-    // types, never `==`'s usual arithmetic conversions.
-    template<typename ValArg>
-        requires requires(const V& v, const ValArg& a) {
-            { v == a } -> std::convertible_to<bool>;
-        }
-    bool contains(const ValArg& value) const { return seq_contains(*this, value); }
+    detail::dict_view_map_t<K, V>* map_ = nullptr;
 
-    auto __iter__() const {
-        return native_iterator<decltype(begin()), V>{begin(), end()};
-    }
-};
-
-template<typename K, typename V>
-struct dict_values_view<K, const V> {
-    const ordered_map<K, V>* map_;
+    dict_values_view() = default;
+    dict_values_view(detail::dict_view_map_t<K, V>* m) : map_(m) {}
+    // Another spelling of the same view whose map converts (a mutable map's
+    // view read as a readonly one, or a value type spelled `const`).
+    template<typename K2, typename V2>
+        requires (!std::same_as<dict_values_view<K2, V2>, dict_values_view>
+                  && std::convertible_to<detail::dict_view_map_t<K2, V2>*,
+                                         detail::dict_view_map_t<K, V>*>)
+    dict_values_view(const dict_values_view<K2, V2>& o) : map_(o.map_) {}
     auto begin() const { return map_->values_begin(); }
     auto end() const { return map_->values_end(); }
     int32_t size() const { return map_->size(); }
@@ -315,26 +335,24 @@ struct dict_values_view<K, const V> {
 
 template<typename K, typename V>
 struct dict_items_view {
-    ordered_map<K, V>* map_;
+    detail::dict_view_map_t<K, V>* map_ = nullptr;
+
+    dict_items_view() = default;
+    dict_items_view(detail::dict_view_map_t<K, V>* m) : map_(m) {}
+    // Another spelling of the same view whose map converts (a mutable map's
+    // view read as a readonly one, or a value type spelled `const`).
+    template<typename K2, typename V2>
+        requires (!std::same_as<dict_items_view<K2, V2>, dict_items_view>
+                  && std::convertible_to<detail::dict_view_map_t<K2, V2>*,
+                                         detail::dict_view_map_t<K, V>*>)
+    dict_items_view(const dict_items_view<K2, V2>& o) : map_(o.map_) {}
     auto begin() const { return map_->tuple_items_begin(); }
     auto end() const { return map_->tuple_items_end(); }
     int32_t size() const { return map_->size(); }
     bool empty() const { return map_->empty(); }
-    bool contains(const std::tuple<K, V>& item) const { return std::find(begin(), end(), item) != end(); }
-
-    auto __iter__() const {
-        return native_iterator<decltype(begin()), std::tuple<K, V>>{begin(), end()};
+    bool contains(const std::tuple<std::remove_const_t<K>, std::remove_const_t<V>>& item) const {
+        return std::find(begin(), end(), item) != end();
     }
-};
-
-template<typename K, typename V>
-struct dict_items_view<K, const V> {
-    const ordered_map<K, V>* map_;
-    auto begin() const { return map_->tuple_items_begin(); }
-    auto end() const { return map_->tuple_items_end(); }
-    int32_t size() const { return map_->size(); }
-    bool empty() const { return map_->empty(); }
-    bool contains(const std::tuple<K, V>& item) const { return std::find(begin(), end(), item) != end(); }
 
     auto __iter__() const {
         return native_iterator<decltype(begin()), std::tuple<K, V>>{begin(), end()};
@@ -344,7 +362,7 @@ struct dict_items_view<K, const V> {
 // All three views are value types (a view is copied, not aliased, at a generic
 // slot) but each holds a pointer into a dict it does not own and may not have
 // exclusive access to -- so neither Send nor Sync, whatever the element is.
-// One row per family covers its `const V` readonly specialization too.
+// One row per family covers its readonly (`const`) forms too.
 template<typename K, typename V> struct is_value_type<dict_keys_view<K, V>> : std::true_type {};
 template<typename K, typename V> struct is_value_type<dict_values_view<K, V>> : std::true_type {};
 template<typename K, typename V> struct is_value_type<dict_items_view<K, V>> : std::true_type {};
@@ -356,7 +374,9 @@ template<typename K, typename V> struct is_sync<dict_values_view<K, V>> : std::f
 template<typename K, typename V> struct is_sync<dict_items_view<K, V>> : std::false_type {};
 
 template<typename K, typename V>
-dict_keys_view<K, V> dict_keys(const ordered_map<K, V>& m) { return {&m}; }
+dict_keys_view<K, V> dict_keys(ordered_map<K, V>& m) { return {&m}; }
+template<typename K, typename V>
+dict_keys_view<const K, V> dict_keys(const ordered_map<K, V>& m) { return {&m}; }
 template<typename K, typename V>
 dict_values_view<K, V> dict_values(ordered_map<K, V>& m) { return {&m}; }
 template<typename K, typename V>
@@ -364,9 +384,14 @@ dict_values_view<K, const V> dict_values(const ordered_map<K, V>& m) { return {&
 template<typename K, typename V>
 dict_items_view<K, V> dict_items(ordered_map<K, V>& m) { return {&m}; }
 template<typename K, typename V>
-dict_items_view<K, const V> dict_items(const ordered_map<K, V>& m) { return {&m}; }
+dict_items_view<const K, const V> dict_items(const ordered_map<K, V>& m) { return {&m}; }
 
 // -- ordered_map::__iter__() definition (deferred -- needs native_iterator) -
+
+template<typename K, typename V>
+auto ordered_map<K, V>::__iter__() {
+    return native_iterator<iterator, K>{begin(), end()};
+}
 
 template<typename K, typename V>
 auto ordered_map<K, V>::__iter__() const {

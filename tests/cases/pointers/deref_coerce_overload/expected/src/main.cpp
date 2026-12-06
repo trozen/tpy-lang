@@ -12,7 +12,7 @@ void describe(int32_t x) {
 
 // def describe(p: Point) -> None:
 //     print("point:", p.x, p.y)
-void describe(const Point& p) {
+void describe(Point& p) {
     std::cout << "point:" << " " << p.x << " " << p.y << "\n" << ::tpy::check_signals;
 }
 

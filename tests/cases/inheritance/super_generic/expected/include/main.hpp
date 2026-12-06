@@ -21,7 +21,7 @@ struct Container {
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<T> value);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -44,7 +44,7 @@ struct LabeledContainer : Container<int32_t> {
     explicit LabeledContainer(std::string_view label, int32_t value);
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.LabeledContainer";
 };
 
@@ -63,14 +63,14 @@ inline LabeledContainer::LabeledContainer(std::string_view label, int32_t value)
 
 // def describe(self) -> str:
 //     return self.label
-inline std::string LabeledContainer::describe() const {
+inline std::string LabeledContainer::describe() {
     return this->label;
 }
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value

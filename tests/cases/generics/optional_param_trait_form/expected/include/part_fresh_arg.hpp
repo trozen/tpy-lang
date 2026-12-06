@@ -17,14 +17,14 @@ inline constexpr std::string_view __name__ = "part_fresh_arg";
 
 // def show[T](x: T | None) -> str:
 template<typename T>
-std::string show(::tpy::opt_val_or_cptr_t<T> x);
+std::string show(::tpy::opt_val_or_ptr_t<T> x);
 // def show_ro[T](x: readonly[T] | None) -> str:
 template<typename T>
 std::string show_ro(::tpy::opt_val_or_cptr_t<T> x);
 // def show_c(x: C | None) -> str:
-std::string show_c(const ::tpyapp::fixtures::C* x);
+std::string show_c(::tpyapp::fixtures::C* x);
 // def mk_c(x: C, keep: bool) -> Own[C | None]:
-std::optional<::tpyapp::fixtures::C> mk_c(const ::tpyapp::fixtures::C& x, bool keep);
+std::optional<::tpyapp::fixtures::C> mk_c(::tpyapp::fixtures::C& x, bool keep);
 // def mk[T](x: T, keep: bool) -> Own[T | None]:
 template<typename T>
 std::optional<::tpy::storage_t<T>> mk(::tpy::param_val_or_ref_t<T> x, bool keep);
@@ -36,7 +36,7 @@ std::optional<N> mk_n(bool keep);
 template<typename T>
 std::optional<::tpy::storage_t<T>> mk_ro(::tpy::param_val_or_ref_t<T> x);
 // def mk_ro_c(x: C) -> Own[readonly[C] | None]:
-std::optional<::tpyapp::fixtures::C> mk_ro_c(const ::tpyapp::fixtures::C& x);
+std::optional<::tpyapp::fixtures::C> mk_ro_c(::tpyapp::fixtures::C& x);
 // def from_generic[T](x: T) -> str:
 template<typename T>
 std::string from_generic(::tpy::param_val_or_ref_t<T> x);
@@ -81,7 +81,7 @@ struct Shower {
 
     // def show[T](self, x: T | None) -> str:
     template<typename T>
-    std::string show(::tpy::opt_val_or_cptr_t<T> x) const;
+    std::string show(::tpy::opt_val_or_ptr_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_arg.Shower";
 };
 
@@ -106,7 +106,7 @@ inline std::string N::__str__() const {
 //         return "None"
 //     return str(x)
 template<typename T>
-inline std::string Shower::show(::tpy::opt_val_or_cptr_t<T> x) const {
+inline std::string Shower::show(::tpy::opt_val_or_ptr_t<T> x) {
     if ((!::tpy::opt_has_value(x))) {
         return "None";
     }
@@ -118,7 +118,7 @@ inline std::string Shower::show(::tpy::opt_val_or_cptr_t<T> x) const {
 //         return "None"
 //     return str(x)
 template<typename T>
-std::string show(::tpy::opt_val_or_cptr_t<T> x) {
+std::string show(::tpy::opt_val_or_ptr_t<T> x) {
     if ((!::tpy::opt_has_value(x))) {
         return "None";
     }
@@ -158,14 +158,14 @@ std::optional<::tpy::storage_t<T>> mk_ro(::tpy::param_val_or_ref_t<T> x) {
 //     return show(mk(x, True)) + " " + show(mk(x, False))  # tpyc: ok
 template<typename T>
 std::string from_generic(::tpy::param_val_or_ref_t<T> x) {
-    return (::tpy::str_concat((::tpy::str_concat(::tpyapp::part_fresh_arg::show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, true)))), " ")), ::tpyapp::part_fresh_arg::show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, false))))));
+    return (::tpy::str_concat((::tpy::str_concat(::tpyapp::part_fresh_arg::show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, true)))), " ")), ::tpyapp::part_fresh_arg::show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, false))))));
 }
 // # The method twin.
 // def from_generic_method[T](x: T) -> str:
 //     return Shower().show(mk(x, True))  # tpyc: ok
 template<typename T>
 std::string from_generic_method(::tpy::param_val_or_ref_t<T> x) {
-    return Shower().show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, true))));
+    return Shower().show<::tpy::unowned_t<T>>(::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<::tpy::unowned_t<T>>>(::tpy::as_mut_lvalue(::tpyapp::part_fresh_arg::mk<::tpy::unowned_t<T>>(x, true))));
 }
 // # The readonly payload.
 // def from_generic_ro[T](x: T) -> str:

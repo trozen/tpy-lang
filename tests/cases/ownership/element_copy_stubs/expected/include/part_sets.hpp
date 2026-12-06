@@ -20,7 +20,7 @@ namespace tpyapp::part_sets {
 inline constexpr std::string_view __name__ = "part_sets";
 
 // def tags(s: set[H]) -> str:
-std::string tags(const ::tpy::ordered_set<H>& s);
+std::string tags(::tpy::ordered_set<H>& s);
 // def main() -> None:
 void main();
 

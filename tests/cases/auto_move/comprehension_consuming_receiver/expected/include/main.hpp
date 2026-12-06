@@ -32,13 +32,13 @@ template<typename __F0>
   }
 int32_t call(__F0&& f);
 // def first(b: Box) -> int32:
-int32_t first(const Box& b);
+int32_t first(Box& b);
 // def lens(ws: list[Box]) -> Own[list[int32]]:
-std::vector<int32_t> lens(const std::vector<Box>& ws);
+std::vector<int32_t> lens(std::vector<Box>& ws);
 // def heads(ws: list[Box]) -> Own[list[int32]]:
-std::vector<int32_t> heads(const std::vector<Box>& ws);
+std::vector<int32_t> heads(std::vector<Box>& ws);
 // def dict_heads(d: dict[int32, Box]) -> Own[list[int32]]:
-std::vector<int32_t> dict_heads(const ::tpy::ordered_map<int32_t, Box>& d);
+std::vector<int32_t> dict_heads(::tpy::ordered_map<int32_t, Box>& d);
 // def borrowed(ws: list[Box]) -> Own[list[Box]]:
 std::vector<Box> borrowed(std::vector<Box>& ws);
 // def set_comp(ws: list[Box]) -> Own[set[int32]]:
@@ -86,7 +86,7 @@ template<::tpystd::typing::Iterable<Box> T_src>
 void in_loop(T_src&& src);
 // def shadowing(src: Iterable[Own[Box]], other: list[Box]) -> Own[list[Box]]:
 template<::tpystd::typing::Iterable<Box> T_src>
-std::vector<Box> shadowing(T_src&& src, const std::vector<Box>& other);
+std::vector<Box> shadowing(T_src&& src, std::vector<Box>& other);
 // def lambda_capture(src: Iterable[Own[Box]]) -> Own[list[Box]]:
 template<::tpystd::typing::Iterable<Box> T_src>
 std::vector<Box> lambda_capture(T_src&& src);
@@ -462,7 +462,7 @@ void in_loop(T_src&& src) {
 // def shadowing(src: Iterable[Own[Box]], other: list[Box]) -> Own[list[Box]]:
 //     return [tag(b.finish(), sum([len(b.xs) for b in other])) for b in src]  # tpyc: ok
 template<::tpystd::typing::Iterable<Box> T_src>
-std::vector<Box> shadowing(T_src&& src, const std::vector<Box>& other) {
+std::vector<Box> shadowing(T_src&& src, std::vector<Box>& other) {
     return ({
         std::vector<Box> __result;
         auto& __src_0 = src;
@@ -478,7 +478,7 @@ std::vector<Box> shadowing(T_src&& src, const std::vector<Box>& other) {
                 auto __beg_2 = __obj_2.begin();
                 auto __end_2 = __obj_2.end();
                 for (; __beg_2 != __end_2; ++__beg_2) {
-                    const auto& b = *__beg_2;
+                    auto&& b = *__beg_2;
                     __result.push_back(::tpy::__len__(b.xs));
                 }
                 std::move(__result);

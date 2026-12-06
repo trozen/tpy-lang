@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def first_after_bump(g: Grid) -> int32:
 int32_t first_after_bump(Grid& g);
 // def size_of(g: Grid) -> int32:
-int32_t size_of(const Grid& g);
+int32_t size_of(Grid& g);
 // def main() -> None:
 void main();
 

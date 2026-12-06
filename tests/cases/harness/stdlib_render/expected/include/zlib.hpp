@@ -142,7 +142,7 @@ struct _Pump {
     _Pump();
 
     // def output(self) -> bytes:
-    ::tpy::Bytes output() const;
+    ::tpy::Bytes output();
     static constexpr std::string_view __tpy_class_name__ = "zlib._Pump";
 };
 
@@ -219,7 +219,7 @@ struct _Decompress {
     ::tpy::Bytes unconsumed_tail() const;
 
     // def _save_input(self, data: bytes, run: _Pump) -> None:
-    void _save_input(::tpy::BytesView data, const _Pump& run);
+    void _save_input(::tpy::BytesView data, _Pump& run);
 
     // def decompress(self, data: bytes, max_length: int32 = 0) -> bytes:
     ::tpy::Bytes decompress(::tpy::BytesView data, int32_t max_length = 0);
@@ -268,7 +268,7 @@ inline _Pump::_Pump()
 
 // def output(self) -> bytes:
 //     return b"".join(self.parts)
-inline ::tpy::Bytes _Pump::output() const {
+inline ::tpy::Bytes _Pump::output() {
     return ::tpy::bytes_join(::tpy::BytesView{}, this->parts);
 }
 
@@ -356,7 +356,7 @@ inline ::tpy::Bytes _Decompress::unconsumed_tail() const {
 //             self._tail = bytes(data[run.pos:])
 //     elif leftover > 0 or len(self._tail) > 0:
 //         self._tail = bytes(data[run.pos:])
-inline void _Decompress::_save_input(::tpy::BytesView data, const _Pump& run) {
+inline void _Decompress::_save_input(::tpy::BytesView data, _Pump& run) {
     int32_t leftover = (::tpy::sub_check<int32_t>(::tpy::__len__(data), run.pos));
     if (((run.rc == ::tpystd::_bindings::zlib::STREAM_END) && (leftover > 0))) {
         this->_unused = (::tpy::bytes_concat(this->_unused, ::tpy::Bytes(::tpy::bytes_slice(data, ::tpy::BasicSlice{run.pos, std::nullopt}))));

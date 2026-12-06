@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //         q = vs[1]
 //     vs[0].n += 1
 //     return a.__eq__(q)  # tpyc: ok
-bool record_arg(const V& a, std::vector<V>& vs, bool c) {
+bool record_arg(V& a, std::vector<V>& vs, bool c) {
     V* q = &(::tpy::__getitem__(vs, 0));
     if (c) {
         q = &(::tpy::__getitem__(vs, 1));
@@ -24,7 +24,7 @@ bool record_arg(const V& a, std::vector<V>& vs, bool c) {
 
 // def probe(t: Tag, s: str) -> bool:
 //     return t.__ne__(s)  # tpyc: ok -- ... and on a record PARAM receiver
-bool probe(const Tag& t, std::string_view s) {
+bool probe(Tag& t, std::string_view s) {
     return (t) != (s);
 }
 
@@ -44,7 +44,7 @@ void main() {
     std::cout << ::tpy::print_bool((t) == (three)) << " " << ::tpy::print_bool((t) == (two)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool((t) != (three)) << " " << ::tpy::print_bool(::tpyapp::main::probe(t, two)) << "\n" << ::tpy::check_signals;
     std::vector<V> vs = {V(1), V(2)};
-    std::cout << ::tpy::print_bool(::tpyapp::main::record_arg(V(2), vs, true)) << " " << ::tpy::print_bool(::tpyapp::main::record_arg(V(3), vs, false)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::record_arg(::tpy::as_mut_lvalue(V(2)), vs, true)) << " " << ::tpy::print_bool(::tpyapp::main::record_arg(::tpy::as_mut_lvalue(V(3)), vs, false)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

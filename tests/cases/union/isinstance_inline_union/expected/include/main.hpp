@@ -14,9 +14,9 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def classify(v: A | B | C) -> str:
-std::string classify(::tpy::Union<const A*, const B*, const C*> v);
+std::string classify(::tpy::Union<A*, B*, C*> v);
 // def excluded(v: A | B | C) -> int32:
-int32_t excluded(::tpy::Union<const A*, const B*, const C*> v);
+int32_t excluded(::tpy::Union<A*, B*, C*> v);
 // def main() -> None:
 void main();
 

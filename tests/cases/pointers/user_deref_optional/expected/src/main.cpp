@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     print(r.x)
 //     print(r.sum())
 void main() {
-    Ref __slot_1 = Ref(Point(10, 20));
+    Ref __slot_1 = Ref(::tpy::as_mut_lvalue(Point(10, 20)));
     Ref* r = &__slot_1;
     std::cout << r->__deref__().x << "\n" << ::tpy::check_signals;
     std::cout << r->__deref__().sum() << "\n" << ::tpy::check_signals;

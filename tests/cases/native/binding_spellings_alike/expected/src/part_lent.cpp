@@ -23,7 +23,7 @@ void fill_all(::Mutator& m, std::vector<::Cell>& xs) {
 // def count_ints(m: Mutator, ns: list[int32]) -> int32:
 //     # an Iterator[int32] parameter hands out copies: `ns` stays const
 //     return m.count(iter(ns))  # tpyc: ok
-int32_t count_ints(::Mutator& m, const std::vector<int32_t>& ns) {
+int32_t count_ints(::Mutator& m, std::vector<int32_t>& ns) {
     auto __tmp_1 = ::tpy::__iter__(ns);
     return m.count(__tmp_1);
 }
@@ -31,7 +31,7 @@ int32_t count_ints(::Mutator& m, const std::vector<int32_t>& ns) {
 // def count_floats(m: Mutator, fs: list[float]) -> int32:
 //     # an Iterable[float] parameter hands out copies: `fs` stays const
 //     return m.size_of(fs)  # tpyc: ok
-int32_t count_floats(::Mutator& m, const std::vector<double>& fs) {
+int32_t count_floats(::Mutator& m, std::vector<double>& fs) {
     return m.size_of(fs);
 }
 
@@ -52,7 +52,7 @@ void fill_list(std::vector<int32_t>& ns) {
 // def peek_cells(p: Peeker, xs: list[Cell]) -> int32:
 //     # a Span[readonly[Cell]] parameter writes nothing: `xs` stays const
 //     return p.peek(xs)  # tpyc: ok
-int32_t peek_cells(::Peeker& p, const std::vector<::Cell>& xs) {
+int32_t peek_cells(::Peeker& p, std::vector<::Cell>& xs) {
     return p.peek(::tpy::as_span(xs));
 }
 
@@ -95,8 +95,8 @@ void main() {
     std::cout << "lent: iterator" << " " << ::tpy::__getitem__(xs, 0).v << " " << ::tpy::__getitem__(xs, 1).v << "\n" << ::tpy::check_signals;
     ::tpyapp::part_lent::fill_all(m, xs);
     std::cout << "lent: span" << " " << ::tpy::__getitem__(xs, 0).v << " " << ::tpy::__getitem__(xs, 1).v << "\n" << ::tpy::check_signals;
-    std::cout << "lent: ints" << " " << ::tpyapp::part_lent::count_ints(m, {1, 2, 3}) << "\n" << ::tpy::check_signals;
-    std::cout << "lent: float" << " " << ::tpyapp::part_lent::count_floats(m, {1.0, 2.0}) << "\n" << ::tpy::check_signals;
+    std::cout << "lent: ints" << " " << ::tpyapp::part_lent::count_ints(m, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << "lent: float" << " " << ::tpyapp::part_lent::count_floats(m, ::tpy::as_mut_lvalue(std::vector<double>{1.0, 2.0})) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> ns = {1, 2};
     ::tpyapp::part_lent::fill_list(ns);
     std::cout << "lent: span int" << " " << ::tpy::__getitem__(ns, 0) << " " << ::tpy::__getitem__(ns, 1) << "\n" << ::tpy::check_signals;
@@ -140,7 +140,7 @@ void view_rec(SpanRec r) {
 
 // def ro_floats(fs: list[float]) -> int32:
 //     return size_of(fs)  # tpyc: ok
-int32_t ro_floats(const std::vector<double>& fs) {
+int32_t ro_floats(std::vector<double>& fs) {
     return ::size_of(fs);
 }
 
@@ -170,7 +170,7 @@ void main2() {
     ::tpyapp::part_lent::view_rec(SpanRec(::tpy::as_mut_span(ms)));
     std::cout << "lent2:" << " " << ::tpy::__getitem__(xs, 0).v << " " << ::tpy::__getitem__(ns, 0) << " " << c.n << " " << b.cell.v << " " << ::tpy::__getitem__(ms, 0) << " " << ::tpy::__getitem__(ms, 1) << "\n" << ::tpy::check_signals;
     auto __tmp_1 = ::tpy::__iter__(xs);
-    std::cout << "lent2: iter" << " " << ::tpyapp::part_lent::own_iter(__tmp_1) << " " << "floats" << " " << ::tpyapp::part_lent::ro_floats({1.0}) << "\n" << ::tpy::check_signals;
+    std::cout << "lent2: iter" << " " << ::tpyapp::part_lent::own_iter(__tmp_1) << " " << "floats" << " " << ::tpyapp::part_lent::ro_floats(::tpy::as_mut_lvalue(std::vector<double>{1.0})) << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import native

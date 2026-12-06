@@ -513,9 +513,9 @@ compares the receiver form of each member the record's C++ emits
 (`EmittedMember.readonly` / `.ref` from `record_emitted_members`,
 `tpyc/emitted_members.py`, which codegen's placement plan and method emitter read
 too) against the virtual of its name the class inherits
-(`ProtocolChecker.record_vtable`) after Phase 2 settles const inference, and rejects
+(`ProtocolChecker.record_vtable`) after Phase 2, and rejects
 any other form. Which members may fill a `@readonly` slot is read off the
-declaration, never the inferred const: an override of a `@readonly` slot must be
+declaration, never what the body does: an override of a `@readonly` slot must be
 declared readonly (`@readonly`, `@pure`, or `self: readonly[Self]` whose other
 parameters already are what `@readonly` makes them), else it is refused even when
 its body writes nothing. `LANGUAGE_FEATURES.md` lists the diagnostics.

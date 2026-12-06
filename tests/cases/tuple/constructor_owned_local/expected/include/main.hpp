@@ -53,7 +53,7 @@ struct Runner {
     explicit Runner(bool flag);
 
     // def method(self, flag: bool) -> int32:
-    int32_t method(bool flag) const;
+    int32_t method(bool flag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -89,7 +89,7 @@ inline Runner::Runner(bool flag) : result(0) {
 //         pair[0].value = 13  # tpyc: ok
 //         return pair[0].value
 //     return 0
-inline int32_t Runner::method(bool flag) const {
+inline int32_t Runner::method(bool flag) {
     if (flag) {
         auto pair = std::tuple<Cell, int32_t>{Cell(2), 8};
         std::get<0>(pair).value = 13;

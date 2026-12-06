@@ -57,7 +57,7 @@ struct Holder {
     explicit Holder(int64_t v);
 
     // def meth(self) -> int64:  # tpyc: warning(/method 'meth': the docstring will not be visible/)
-    int64_t meth() const;
+    int64_t meth();
 
     // @property
     // def prop(self) -> int64:  # tpyc: warning(/property 'prop': the docstring will not be visible/)
@@ -94,7 +94,7 @@ inline Holder::Holder(int64_t v) : v(v) {}
 // def meth(self) -> int64:  # tpyc: warning(/method 'meth': the docstring will not be visible/)
 //     "meth\0doc"
 //     return self.v
-inline int64_t Holder::meth() const {
+inline int64_t Holder::meth() {
     return this->v;
 }
 

@@ -64,10 +64,10 @@ struct Tags {
 
     // def __init__(self, a: str, x: int, o: Owner, m: str | None) -> None:
     Tags() = default;
-    explicit Tags(std::string_view a, const ::tpy::BigInt& x, const Owner& o, std::optional<std::string_view> m);
+    explicit Tags(std::string_view a, const ::tpy::BigInt& x, Owner& o, std::optional<std::string_view> m);
 
     // def reset(self, a: str, x: int, o: Owner) -> None:
-    void reset(std::string_view a, const ::tpy::BigInt& x, const Owner& o);
+    void reset(std::string_view a, const ::tpy::BigInt& x, Owner& o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tags";
 };
 
@@ -87,10 +87,10 @@ struct Blob {
 
     // def __init__(self, src: bytes, o: Owner) -> None:
     Blob() = default;
-    explicit Blob(::tpy::BytesView src, const Owner& o);
+    explicit Blob(::tpy::BytesView src, Owner& o);
 
     // def reset(self, o: Owner) -> None:
-    void reset(const Owner& o);
+    void reset(Owner& o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Blob";
 };
 
@@ -167,7 +167,7 @@ inline Owner::Owner(std::string_view name, ::tpy::BytesView data)
 //     self.fmt = f"{a}+{x}"  # tpyc: ok
 //     self.pick = a if x > 0 else "z"  # tpyc: ok
 //     self.from_field = o.name  # tpyc: ok
-inline void Tags::reset(std::string_view a, const ::tpy::BigInt& x, const Owner& o) {
+inline void Tags::reset(std::string_view a, const ::tpy::BigInt& x, Owner& o) {
     this->fmt = std::format("{}+{}", a, (x).to_string());
     this->pick = (((x > 0)) ? (a) : (std::string_view("z")));
     this->from_field = o.name;
@@ -177,14 +177,14 @@ inline void Tags::reset(std::string_view a, const ::tpy::BigInt& x, const Owner&
 //     self.joined = src + b"!"  # tpyc: ok
 //     self.copied = bytes(src)  # tpyc: ok
 //     self.from_field = o.data  # tpyc: ok
-inline Blob::Blob(::tpy::BytesView src, const Owner& o)
+inline Blob::Blob(::tpy::BytesView src, Owner& o)
     : joined((::tpy::bytes_concat(src, ::tpy::bytes_literal("!", 1)))),
       copied(::tpy::Bytes(src)),
       from_field(o.data) {}
 
 // def reset(self, o: Owner) -> None:
 //     self.from_field = o.data + b"?"  # tpyc: ok
-inline void Blob::reset(const Owner& o) {
+inline void Blob::reset(Owner& o) {
     this->from_field = (::tpy::bytes_concat(o.data, ::tpy::bytes_literal("?", 1)));
 }
 

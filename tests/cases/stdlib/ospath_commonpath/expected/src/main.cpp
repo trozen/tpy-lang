@@ -26,14 +26,14 @@ namespace tpyapp::main {
 //     except ValueError:
 //         print("mixed ValueError")
 void main() {
-    std::cout << ::tpystd::os::path::commonpath({"/a/b/c", "/a/b/d", "/a/b/e/f"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::os::path::commonpath({"x/y/z", "x/y/w"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::os::path::commonpath({"/a", "/a/b"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::os::path::commonpath({"/usr/lib", "/usr/local/lib"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::os::path::commonpath({"one"}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::os::path::commonpath({"a/./b", "a/b/c"}) << "\n" << ::tpy::check_signals;
-    std::cout << (::tpy::str_concat((::tpy::str_concat("[", ::tpystd::os::path::commonpath({"/a/b", "/c/d"}))), "]")) << "\n" << ::tpy::check_signals;
-    std::cout << (::tpy::str_concat((::tpy::str_concat("[", ::tpystd::os::path::commonpath({"a/b", "c/d"}))), "]")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"/a/b/c", "/a/b/d", "/a/b/e/f"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"x/y/z", "x/y/w"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"/a", "/a/b"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"/usr/lib", "/usr/local/lib"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"one"})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"a/./b", "a/b/c"})) << "\n" << ::tpy::check_signals;
+    std::cout << (::tpy::str_concat((::tpy::str_concat("[", ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"/a/b", "/c/d"})))), "]")) << "\n" << ::tpy::check_signals;
+    std::cout << (::tpy::str_concat((::tpy::str_concat("[", ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"a/b", "c/d"})))), "]")) << "\n" << ::tpy::check_signals;
     {
         try {
             std::vector<std::string> empty = std::vector<std::string>{};
@@ -44,7 +44,7 @@ void main() {
     }
     {
         try {
-            ::tpystd::os::path::commonpath({"/abs", "rel"});
+            ::tpystd::os::path::commonpath(::tpy::as_mut_lvalue(std::vector<std::string>{"/abs", "rel"}));
         } catch (const ::tpy::ValueError&) {
             std::cout << "mixed ValueError" << "\n" << ::tpy::check_signals;
         }

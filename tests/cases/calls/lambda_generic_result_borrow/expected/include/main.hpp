@@ -15,7 +15,7 @@ struct Team;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def mk(r: Rec) -> Own[Rec]:
-Rec mk(const Rec& r);
+Rec mk(Rec& r);
 // def main() -> None:
 void main();
 
@@ -69,7 +69,7 @@ struct Rec {
     explicit Rec(int32_t n);
 
     // def shared(self, h: Holder) -> Inner:
-    Inner& shared(Holder& h) const;
+    Inner& shared(Holder& h);
 
     // def get_inner(self) -> Inner:
     Inner& get_inner();
@@ -90,7 +90,7 @@ struct Team {
     Team();
 
     // def ranked(self) -> None:
-    void ranked() const;
+    void ranked();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Team";
 };
 
@@ -123,7 +123,7 @@ inline Rec::Rec(int32_t n)
 
 // def shared(self, h: Holder) -> Inner:
 //     return h.inner
-inline Inner& Rec::shared(Holder& h) const {
+inline Inner& Rec::shared(Holder& h) {
     return h.inner;
 }
 
@@ -141,8 +141,8 @@ inline Team::Team() : members(std::vector<Rec>{Rec(5), Rec(4), Rec(6)}) {}
 //     # method: the key borrows the element parameter's field.
 //     ys = sorted(self.members, key=lambda r: r.inner)  # tpyc: warning(/copies Rec elements/)
 //     print("method", [y.n for y in ys])
-inline void Team::ranked() const {
-    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->members, [](const Rec& r) -> const Inner& { return r.inner; });
+inline void Team::ranked() {
+    std::vector<Rec> ys = ::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->members, [](Rec& r) -> Inner& { return r.inner; });
     std::cout << "method" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;
@@ -150,7 +150,7 @@ inline void Team::ranked() const {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& y = *__beg_0;
+            auto&& y = *__beg_0;
             __result.push_back(y.n);
         }
         std::move(__result);

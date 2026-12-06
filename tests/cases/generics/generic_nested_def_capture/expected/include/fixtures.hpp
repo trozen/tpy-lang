@@ -31,7 +31,7 @@ struct C {
     explicit C(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def __str__(self) -> str:
     std::string __str__() const;
@@ -78,7 +78,7 @@ inline C::C(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t C::get() const {
+inline int32_t C::get() {
     return this->n;
 }
 

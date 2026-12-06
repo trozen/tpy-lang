@@ -58,7 +58,7 @@ void two_loops();
 // def unwritten_param(t: tuple[Cell, int32], q: Cell) -> None:
 void unwritten_param(const std::tuple<Cell*, int32_t>& t, Cell& q);
 // def unwritten_zip(cs: list[Cell], ds: list[Cell], q: Cell) -> None:
-void unwritten_zip(std::vector<Cell>& cs, const std::vector<Cell>& ds, Cell& q);
+void unwritten_zip(std::vector<Cell>& cs, std::vector<Cell>& ds, Cell& q);
 // def with_as(b: Cell, ctx: Ctx) -> None:
 void with_as(Cell& b, Ctx& ctx);
 // def swap(p: Cell, q: Cell) -> None:
@@ -139,7 +139,7 @@ struct Holder {
     Holder();
 
     // def rebind(self, b: Cell, q: Cell) -> None:
-    void rebind(Cell& b, Cell& q) const;
+    void rebind(Cell& b, Cell& q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -161,7 +161,7 @@ struct Ctx {
     Cell& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -231,7 +231,7 @@ inline Holder::Holder() : k(0) {}
 //     x = q  # tpyc: ok
 //     x.n = 86
 //     print("method", b.n, q.n)
-inline void Holder::rebind(Cell& b, Cell& q) const {
+inline void Holder::rebind(Cell& b, Cell& q) {
     auto __tup_1 = ::tpyapp::main::one(b);
     Cell* x = std::get<0>(__tup_1);
     int32_t k = std::get<1>(__tup_1);
@@ -252,7 +252,7 @@ inline Cell& Ctx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // # constructor body.

@@ -49,7 +49,7 @@ struct Reader {
     explicit Reader(std::string_view tag);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -67,7 +67,7 @@ inline Reader::Reader(std::string_view tag) : tag(tag) {}
 // def show(self) -> None:
 //     v = Version.SEMVER  # tpyc: ok
 //     print("method", self.tag, v[1])
-inline void Reader::show() const {
+inline void Reader::show() {
     std::tuple<int32_t, int32_t, int32_t> v = Version::SEMVER;
     std::cout << "method" << " " << this->tag << " " << std::get<1>(v) << "\n" << ::tpy::check_signals;
 }

@@ -203,7 +203,7 @@ void test_comparison_with_literals() {
 //             return i
 //         i += 1
 //     return -1
-int32_t find_string(const std::vector<std::string>& items, std::string_view target) {
+int32_t find_string(std::vector<std::string>& items, std::string_view target) {
     int32_t i = 0;
     while ((i < ::tpy::__len__(items))) {
         if ((items[static_cast<std::size_t>(i)] == target)) {

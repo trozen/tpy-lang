@@ -47,7 +47,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     __coro_Box_fetch<T> fetch();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
@@ -65,7 +65,7 @@ struct Pool : std::vector<int32_t> {
     // def __init__(self) -> None:
     Pool();
 
-    __coro_Pool_total total() const;
+    __coro_Pool_total total();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<int32_t>>(os, "Pool", *this);
@@ -92,11 +92,11 @@ struct Guard {
 
     // def __init__(self, v: T) -> None:
     Guard() = default;
-    explicit Guard(::tpy::param_val_or_cref_t<T> v);
+    explicit Guard(::tpy::param_val_or_ref_t<T> v);
 
-    __coro_Guard___aenter__<T> __aenter__() const;
+    __coro_Guard___aenter__<T> __aenter__();
 
-    __coro_Guard___aexit__<T> __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Guard___aexit__<T> __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -128,7 +128,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ticks& obj) {
 
 // class Child[U](Box[U]):
 template<typename U>
-struct Child : Box<::tpy::class_arg_t<U>> {
+struct Child : Box<U> {
 
     // def __init__(self, v: U) -> None:
     Child() = default;
@@ -166,7 +166,7 @@ inline std::ostream& operator<<(std::ostream& os, const Inherits& obj) {
 
 // class GuardSub[U](Guard[U]):
 template<typename U>
-struct GuardSub : Guard<::tpy::class_arg_t<U>> {
+struct GuardSub : Guard<U> {
 
     // def __init__(self, v: U) -> None:
     GuardSub() = default;
@@ -255,7 +255,7 @@ inline __coro_Box_fetch<T> Box<T>::fetch() {
 struct __coro_Pool_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Pool& __self;
+    Pool& __self;
     int32_t n;
     int32_t x;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -266,7 +266,7 @@ struct __coro_Pool_total {
         S_DONE = 2,
     };
 
-    __coro_Pool_total(const Pool& __self)
+    __coro_Pool_total(Pool& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -279,7 +279,7 @@ struct __coro_Pool_total {
     }
 };
 
-inline __coro_Pool_total Pool::total() const {
+inline __coro_Pool_total Pool::total() {
     return __coro_Pool_total(*this);
 }
 
@@ -288,7 +288,7 @@ template <typename T>
 struct __coro_Guard___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Guard<T>& __self;
+    Guard<T>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -297,7 +297,7 @@ struct __coro_Guard___aenter__ {
         S_DONE = 2,
     };
 
-    __coro_Guard___aenter__(const Guard<T>& __self)
+    __coro_Guard___aenter__(Guard<T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -336,7 +336,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Guard___aenter__<T> Guard<T>::__aenter__() const {
+inline __coro_Guard___aenter__<T> Guard<T>::__aenter__() {
     return __coro_Guard___aenter__<T>(*this);
 }
 
@@ -345,7 +345,7 @@ template <typename T>
 struct __coro_Guard___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Guard<T>& __self;
+    Guard<T>& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -357,7 +357,7 @@ struct __coro_Guard___aexit__ {
         S_DONE = 2,
     };
 
-    __coro_Guard___aexit__(const Guard<T>& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Guard___aexit__(Guard<T>& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -399,7 +399,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Guard___aexit__<T> Guard<T>::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Guard___aexit__<T> Guard<T>::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Guard___aexit__<T>(*this, et, ev, tb);
 }
 
@@ -523,23 +523,23 @@ inline Ticks& Ticks::__aiter__() {
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     # an open T may be a reference type, whose field store copies
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Guard<T>::Guard(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Guard<T>::Guard(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
 template<typename U>
-inline Child<U>::Child(::tpy::param_val_or_ref_t<U> v) : Box<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(v)) {}
+inline Child<U>::Child(::tpy::param_val_or_ref_t<U> v) : Box<U>(::tpy::param_pass_last<U>(v)) {}
 
 // def __init__(self, v: U) -> None:
 //     super().__init__(v)
 template<typename U>
-inline GuardSub<U>::GuardSub(::tpy::param_val_or_ref_t<U> v) : Guard<::tpy::class_arg_t<U>>(::tpy::param_pass_last<U>(v)) {}
+inline GuardSub<U>::GuardSub(::tpy::param_val_or_ref_t<U> v) : Guard<U>(::tpy::param_pass_last<U>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

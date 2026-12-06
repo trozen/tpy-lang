@@ -70,7 +70,7 @@ struct C {
 
     // def m[T](self, x: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> m(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> m(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -95,7 +95,7 @@ inline C::C() {
 // def m[T](self, x: T) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> C::m(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> C::m(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 

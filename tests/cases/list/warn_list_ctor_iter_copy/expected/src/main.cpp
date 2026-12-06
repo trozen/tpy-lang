@@ -12,7 +12,7 @@ Point& identity(Point& p) {
 
 // def clone_point(p: Point) -> Own[Point]:
 //     return copy(p)
-Point clone_point(const Point& p) {
+Point clone_point(Point& p) {
     return Point(p);
 }
 

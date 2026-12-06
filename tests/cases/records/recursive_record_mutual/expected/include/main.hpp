@@ -13,9 +13,9 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def add_b(a: A, b: B) -> None:
-void add_b(A& a, const B& b);
+void add_b(A& a, B& b);
 // def add_a(b: B, a: A) -> None:
-void add_a(B& b, const A& a);
+void add_a(B& b, A& a);
 // def main() -> None:
 void main();
 

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def lookup(h: Headers, name: str) -> str:
 //     return getattr(h, name, "fallback")
-std::string lookup(const Headers& h, std::string_view name) {
+std::string lookup(Headers& h, std::string_view name) {
     return ({ std::optional<std::string> __r; try { __r.emplace(h.__getattr__(name)); } catch (const ::tpy::AttributeError&) { __r.emplace("fallback"); } std::move(*__r); });
 }
 

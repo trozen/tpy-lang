@@ -59,7 +59,7 @@ void test_numeric_widen() {
 // def takes_set(s: set[int32]) -> None:
 //     for x in s:
 //         print(x)
-void takes_set(const ::tpy::ordered_set<int32_t>& s) {
+void takes_set(::tpy::ordered_set<int32_t>& s) {
     auto& __obj_0 = s;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

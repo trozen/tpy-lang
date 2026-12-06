@@ -127,7 +127,7 @@ void with_body(Box& v);
 // def mutable_sources(h: Holder) -> None:
 void mutable_sources(Holder& h);
 // def name_element(v: Box, w: Box) -> None:
-void name_element(Box& v, const Box& w);
+void name_element(Box& v, Box& w);
 // def elem_arg(b: Box) -> None:
 void elem_arg(Box& b);
 // def take_pointer(b: Box) -> None:
@@ -180,7 +180,7 @@ void borrowed_place(std::vector<Box>& xs, Box& v);
 // def field_place(h: HB, v: Box) -> None:
 void field_place(HB& h, Box& v);
 // def gen_values(b: Box) -> Iterator[int32]:
-__gen_gen_values gen_values(const Box& b);
+__gen_gen_values gen_values(Box& b);
 // def gen_loop(v: Box) -> None:
 void gen_loop(Box& v);
 // def swap_names(v: Box) -> None:
@@ -209,9 +209,9 @@ void genexpr_in_def(Box& v);
 // def capture_copy(v: Box) -> Callable[[], int32]:
 std::function<int32_t()> capture_copy(Box& v);
 // def lambda_comprehension(v: Box, xs: list[tuple[Box, Box]]) -> None:
-void lambda_comprehension(Box& v, const std::vector<std::tuple<Box, Box>>& xs);
+void lambda_comprehension(Box& v, std::vector<std::tuple<Box, Box>>& xs);
 // def walk(b: Bag) -> Iterator[int32]:
-__gen_walk walk(const Bag& b);
+__gen_walk walk(Bag& b);
 // def walk_rebind(v: Bag) -> None:
 void walk_rebind(Bag& v);
 // def copy_carry(v: Box) -> None:
@@ -251,7 +251,7 @@ __gen_scalar_gen_last_use_rebind scalar_gen_last_use_rebind(Tok q);
 // async def async_last_use_rebind(q: tuple[Own[Tok], Box], v: Box) -> int32:
 __coro_async_last_use_rebind async_last_use_rebind(std::tuple<Tok, Box*> q, Box& v);
 // def loop_rebind(q: tuple[Own[Box], Box], v: Box) -> None:  # tpyc: warning(/owned tuple param 'q' is never consumed/)
-void loop_rebind(std::tuple<Box, const Box*>&& q, Box& v);
+void loop_rebind(std::tuple<Box, Box*>&& q, Box& v);
 // def scalar_loop_rebind(q: Own[Box], k: int32) -> None:  # tpyc: warning(/Own\[Box\] param 'q' is never consumed/)
 void scalar_loop_rebind(Box&& q, int32_t k);
 // def lambda_param(v: Box) -> None:
@@ -374,7 +374,7 @@ struct Holder {
 
     // def __init__(self, b: Box) -> None:
     Holder() = default;
-    explicit Holder(const Box& b);
+    explicit Holder(Box& b);
     // non-copyable (field 'toks')
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
@@ -382,7 +382,7 @@ struct Holder {
     Holder& operator=(Holder&&) = default;
 
     // def method(self, v: Box) -> None:
-    void method(Box& v) const;
+    void method(Box& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -425,10 +425,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -661,7 +661,7 @@ struct __coro_async_last_use_rebind {
 // def gen_values(b: Box) -> Iterator[int32]:
 struct __gen_gen_values : public ::tpy::next_iter_mixin<__gen_gen_values, int32_t> {
     ::tpy::frame_state __state;
-    const Box& b;
+    Box& b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -670,7 +670,7 @@ struct __gen_gen_values : public ::tpy::next_iter_mixin<__gen_gen_values, int32_
         S_DONE = 3,
     };
 
-    __gen_gen_values(const Box& b)
+    __gen_gen_values(Box& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -744,7 +744,7 @@ __gen_relay<T_it> relay(T_it&& it) {
 // def walk(b: Bag) -> Iterator[int32]:
 struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& b;
+    Bag& b;
     int32_t x;
     using __for_src_0_t = decltype((b.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -757,7 +757,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk(const Bag& b)
+    __gen_walk(Bag& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -835,7 +835,7 @@ inline Tok::Tok(int32_t n) : n(n) {}
 
 // def __init__(self, b: Box) -> None:
 //     self.toks = (Tok(40), Tok(b.n))
-inline Holder::Holder(const Box& b) : toks(std::tuple<Tok, Tok>{Tok(40), Tok(b.n)}) {}
+inline Holder::Holder(Box& b) : toks(std::tuple<Tok, Tok>{Tok(40), Tok(b.n)}) {}
 
 // def method(self, v: Box) -> None:
 //     p = make_mixed(1, v)
@@ -845,7 +845,7 @@ inline Holder::Holder(const Box& b) : toks(std::tuple<Tok, Tok>{Tok(40), Tok(b.n
 //     p = make_mixed(9, v)  # tpyc: ok
 //     a.n += 100
 //     print("method", a2.n, p[0].n)
-inline void Holder::method(Box& v) const {
+inline void Holder::method(Box& v) {
     auto __tup_1 = ::tpyapp::main::make_mixed(1, v);
     Box __slot_1 = std::move(std::get<0>(__tup_1));
     std::tuple<Box*, Box*> p{&__slot_1, std::get<1>(__tup_1)};
@@ -884,13 +884,13 @@ inline Built::Built(Box& v) {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:

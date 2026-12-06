@@ -30,7 +30,7 @@ struct Counter {
 
     __coro_Counter_bump_twice bump_twice();
 
-    __gen_Counter_steps steps() const;
+    __gen_Counter_steps steps();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -74,7 +74,7 @@ inline __coro_Counter_bump_twice Counter::bump_twice() {
 // def steps(self) -> Iterator[int32]:
 struct __gen_Counter_steps : public ::tpy::next_iter_mixin<__gen_Counter_steps, int32_t> {
     ::tpy::frame_state __state;
-    const Counter& __self;
+    Counter& __self;
     int32_t step;
 
     enum : int32_t {
@@ -84,7 +84,7 @@ struct __gen_Counter_steps : public ::tpy::next_iter_mixin<__gen_Counter_steps, 
         S_DONE = 3,
     };
 
-    __gen_Counter_steps(const Counter& __self)
+    __gen_Counter_steps(Counter& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -97,7 +97,7 @@ struct __gen_Counter_steps : public ::tpy::next_iter_mixin<__gen_Counter_steps, 
     }
 };
 
-inline __gen_Counter_steps Counter::steps() const {
+inline __gen_Counter_steps Counter::steps() {
     return __gen_Counter_steps(*this);
 }
 

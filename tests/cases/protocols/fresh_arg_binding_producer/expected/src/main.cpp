@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         s += x
 //     return s
-int32_t total_l(const std::vector<int32_t>& xs) {
+int32_t total_l(std::vector<int32_t>& xs) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -28,8 +28,8 @@ int32_t total_l(const std::vector<int32_t>& xs) {
 //     # in a conditional, as an operand of a select
 //     print("cond", total(bind.make_vec() if len(bind.make_vec()) > 1 else [1, 2]))  # tpyc: ok
 void main() {
-    std::cout << "bare" << " " << ::tpyapp::main::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::main::total_l(std::vector<int32_t>{1, 2, 3}) << "\n" << ::tpy::check_signals;
-    std::cout << "qual" << " " << ::tpyapp::main::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::main::total_l(std::vector<int32_t>{1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "bare" << " " << ::tpyapp::main::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::main::total_l(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << "qual" << " " << ::tpyapp::main::total(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << " " << ::tpyapp::main::total_l(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
     std::cout << "cond" << " " << ::tpyapp::main::total(::tpy::as_mut_lvalue((((::tpy::__len__(std::vector<int32_t>{1, 2, 3}) > 1)) ? (std::vector<int32_t>{1, 2, 3}) : (std::vector<int32_t>{1, 2})))) << "\n" << ::tpy::check_signals;
 }
 

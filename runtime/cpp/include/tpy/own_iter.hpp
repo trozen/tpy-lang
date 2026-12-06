@@ -49,8 +49,10 @@ struct OwnIter {
     explicit OwnIter(C&& c) : data(std::move(c)) {}
 
     // NativeIterable: range-based iteration with move semantics.
-    // Do not mix range-based (begin/end) and __next__-based iteration on the
-    // same instance -- both advance shared state and the result is undefined.
+    // begin() starts at the stored position and a range traversal never
+    // advances it; only __next__ does. So a traversal after a range one
+    // reads the elements that one moved out
+    // (BUGS.md#own-iter-drain-reuse-moved-from).
     auto begin() { return std::make_move_iterator(data.begin() + static_cast<std::ptrdiff_t>(pos)); }
     auto end()   { return std::make_move_iterator(data.end()); }
 

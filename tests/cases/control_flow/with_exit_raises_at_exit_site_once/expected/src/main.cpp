@@ -147,7 +147,7 @@ void main() {
     {
         try {
             ::tpyapp::main::ret_out();
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -155,7 +155,7 @@ void main() {
     {
         try {
             ::tpyapp::main::brk_out();
-        } catch (const ::tpy::RuntimeError& __exc_e_2) {
+        } catch (::tpy::RuntimeError& __exc_e_2) {
             std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e_2))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -163,7 +163,7 @@ void main() {
     {
         try {
             ::tpyapp::main::cont_out();
-        } catch (const ::tpy::RuntimeError& __exc_e_3) {
+        } catch (::tpy::RuntimeError& __exc_e_3) {
             std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e_3))) << "\n" << ::tpy::check_signals;
         }
     }

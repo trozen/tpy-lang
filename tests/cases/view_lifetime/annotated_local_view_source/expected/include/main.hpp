@@ -55,7 +55,7 @@ struct Picker {
     Picker() = default;
 
     // def first_of(self, p: tuple[str, int32]) -> StrView:
-    std::string_view first_of(const std::tuple<std::string, int32_t>& p) const;
+    std::string_view first_of(const std::tuple<std::string, int32_t>& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Picker";
 };
 
@@ -142,7 +142,7 @@ struct __gen_tuple_temp_gen : public ::tpy::next_iter_mixin<__gen_tuple_temp_gen
 
 // def first_of(self, p: tuple[str, int32]) -> StrView:
 //     return p[0]
-inline std::string_view Picker::first_of(const std::tuple<std::string, int32_t>& p) const {
+inline std::string_view Picker::first_of(const std::tuple<std::string, int32_t>& p) {
     return std::get<0>(p);
 }
 void __tpy_init();

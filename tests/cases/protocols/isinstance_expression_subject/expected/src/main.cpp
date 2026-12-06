@@ -358,7 +358,7 @@ void call_in_subject() {
 
 
 // def union_gen(u: A | B, v: A | B) -> Iterator[int]:
-__gen_union_gen union_gen(::tpy::Union<const A*, const B*> u, ::tpy::Union<const A*, const B*> v) {
+__gen_union_gen union_gen(::tpy::Union<A*, B*> u, ::tpy::Union<A*, B*> v) {
     return __gen_union_gen(u, v);
 }
 
@@ -595,7 +595,7 @@ void main() {
     ::tpyapp::main::call_in_subject();
     A __tmp_1 = A(::tpy::BigInt(3));
     B __tmp_2 = B(::tpy::BigInt(4));
-    std::cout << "gen: union" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::union_gen(::tpy::Union<const A*, const B*>{&(__tmp_1)}, ::tpy::Union<const A*, const B*>{&(__tmp_2)}))) << "\n" << ::tpy::check_signals;
+    std::cout << "gen: union" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::union_gen(::tpy::Union<A*, B*>{&(__tmp_1)}, ::tpy::Union<A*, B*>{&(__tmp_2)}))) << "\n" << ::tpy::check_signals;
     Square __tmp_3 = Square();
     Shape __tmp_4 = Shape();
     std::cout << "gen: tparam" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::main::tparam_gen<Square>(__tmp_3))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::main::tparam_gen<Shape>(__tmp_4))) << "\n" << ::tpy::check_signals;

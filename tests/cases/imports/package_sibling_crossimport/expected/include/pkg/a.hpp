@@ -28,7 +28,7 @@ struct A {
     A();
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "pkg.a.A";
 };
 
@@ -45,7 +45,7 @@ struct Container {
 
     // def __init__(self, item: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> item);
+    explicit Container(::tpy::param_val_or_ref_t<T> item);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -65,14 +65,14 @@ inline A::A() : b(::tpyapp::pkg::b::B()) {}
 
 // def value(self) -> int32:
 //     return self.b.value()
-inline int32_t A::value() const {
+inline int32_t A::value() {
     return this->b.value();
 }
 
 // def __init__(self, item: T) -> None:
 //     self.item = item
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> item) : item(::tpy::param_consume<T>(item)) {}
 
 // def get(self) -> T:
 //     return self.item

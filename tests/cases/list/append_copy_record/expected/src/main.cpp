@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def stash(items: list[Point], p: Point) -> None:
 //     items.append(copy(p))  # the copy-construct rvalue binding the Own[T] slot
-void stash(std::vector<Point>& items, const Point& p) {
+void stash(std::vector<Point>& items, Point& p) {
     items.push_back(Point(p));
 }
 

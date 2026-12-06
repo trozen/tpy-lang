@@ -1076,8 +1076,8 @@ using aiter_type_t = std::decay_t<decltype(std::declval<S&>().__aiter__())>;
 namespace detail {
 // The member type a combinator keeps an __iter__() result as: a non-const
 // reference stays a reference (the iterator is advanced in place), anything
-// else is a value -- a prvalue built in place, a const reference copied
-// (BUGS.md#readonly-iter-result-iterated-as-copy).
+// else is a value -- a prvalue built in place, a const reference copied,
+// since nothing can advance an iterator through one.
 template<typename R>
 using iter_member_t = std::conditional_t<
     std::is_lvalue_reference_v<R> && !std::is_const_v<std::remove_reference_t<R>>,

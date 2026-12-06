@@ -114,7 +114,7 @@ struct Runner {
     Runner() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "part_default.Runner";
 };
 
@@ -131,7 +131,7 @@ struct RunT {
     RunT() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "part_default.RunT";
 };
 
@@ -143,7 +143,7 @@ inline std::ostream& operator<<(std::ostream& os, const RunT<T, N>& obj) {
 
 // class Child[T, N: int](Base[T, N]):
 template<typename T, std::size_t N>
-struct Child : Base<::tpy::class_arg_t<T>, N> {
+struct Child : Base<T, N> {
     // x: int32
     int32_t x;
 
@@ -170,7 +170,7 @@ inline Unset<N>::Unset() : tag(1) {}
 //     Nest[N]()  # tpyc: ok
 //     print("open extent: ok")
 template<std::size_t N>
-inline void Runner<N>::run() const {
+inline void Runner<N>::run() {
     (void)(Ext<N>());
     (void)(ExtT<int32_t, N>());
     (void)(Nest<N>());
@@ -181,8 +181,8 @@ inline void Runner<N>::run() const {
 //     ExtT[T, N]()  # tpyc: ok
 //     print("open T: ok")
 template<typename T, std::size_t N>
-inline void RunT<T, N>::run() const {
-    (void)(ExtT<::tpy::class_arg_t<T>, N>());
+inline void RunT<T, N>::run() {
+    (void)(ExtT<T, N>());
     std::cout << "open T: ok" << "\n" << ::tpy::check_signals;
 }
 

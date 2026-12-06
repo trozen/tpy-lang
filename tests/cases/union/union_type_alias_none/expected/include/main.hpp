@@ -13,7 +13,7 @@ struct Rect;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(s: MaybeShape) -> str:
-std::string describe(::tpy::Union<std::monostate, const Circle*, const Rect*> s);
+std::string describe(::tpy::Union<std::monostate, Circle*, Rect*> s);
 // def main() -> None:
 void main();
 

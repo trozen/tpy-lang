@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def use(s: Snap) -> None:
 void use(Snap& s);
 // def use_method(s: Snap) -> None:
-void use_method(const Snap& s);
+void use_method(Snap& s);
 // def main() -> None:
 void main();
 
@@ -31,10 +31,10 @@ struct Snap {
     std::vector<int32_t> snapshot() const;
 
     // def snapshot_m(self) -> Own[list[int32]]:
-    std::vector<int32_t> snapshot_m() const;
+    std::vector<int32_t> snapshot_m();
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Snap";
 };
 
@@ -72,7 +72,7 @@ inline std::vector<int32_t> Snap::snapshot() const {
 //     for x in self._items:
 //         out.append(x)
 //     return out
-inline std::vector<int32_t> Snap::snapshot_m() const {
+inline std::vector<int32_t> Snap::snapshot_m() {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = this->_items;
     auto __beg_0 = __obj_0.begin();
@@ -90,7 +90,7 @@ inline std::vector<int32_t> Snap::snapshot_m() const {
 //     for x in self.snapshot:  # tpyc: ok
 //         n += x
 //     return n
-inline int32_t Snap::total() const {
+inline int32_t Snap::total() {
     int32_t n = 0;
     auto __obj_0 = this->snapshot();
     auto __beg_0 = __obj_0.begin();

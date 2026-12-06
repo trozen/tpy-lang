@@ -13,7 +13,7 @@ void main() {
     {
         try {
             throw AppError(::tpy::BigInt(7));
-        } catch (const AppError& __exc_e) {
+        } catch (AppError& __exc_e) {
             std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }

@@ -22,7 +22,7 @@ int32_t call_native(std::vector<std::string>& xs) {
 // # Nothing writes the list: the `@readonly` binding answers its open `T`.
 // def call_readonly(xs: list[str]) -> int32:
 //     return via_readonly(xs)  # tpyc: ok
-int32_t call_readonly(const std::vector<std::string>& xs) {
+int32_t call_readonly(std::vector<std::string>& xs) {
     return ::tpyapp::main::via_readonly(xs);
 }
 
@@ -54,7 +54,7 @@ int32_t call_generic(std::vector<std::string>& xs) {
 //     # a binding callee is answered by its signature: `Sized` writes
 //     # nothing, so the list binds const
 //     return size_of(xs)  # tpyc: ok
-int32_t call_binding(const std::vector<std::string>& xs) {
+int32_t call_binding(std::vector<std::string>& xs) {
     return ::size_of(xs);
 }
 
@@ -136,7 +136,7 @@ void main() {
     xs = &*(__slot_10 = std::vector<std::string>{"a"});
     std::cout << "closure:" << " " << ::tpyapp::main::closure_caller((*xs)) << " " << ::tpy::__len__((*xs)) << "\n" << ::tpy::check_signals;
     Tally t = Tally();
-    ::tpyapp::main::emit(t, {"a", "b"});
+    ::tpyapp::main::emit(t, ::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b"}));
     std::cout << "value slot:" << " " << t.n << "\n" << ::tpy::check_signals;
 }
 

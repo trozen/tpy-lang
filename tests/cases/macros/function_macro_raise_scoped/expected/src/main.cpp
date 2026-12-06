@@ -35,14 +35,14 @@ void main() {
     {
         try {
             ::tpyapp::main::with_args();
-        } catch (const ::tpyapp::errmod::E& __exc_e) {
+        } catch (::tpyapp::errmod::E& __exc_e) {
             std::cout << "with-args" << " " << std::string(::tpy::__str__(__exc_e)) << " " << __exc_e.x << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::no_args();
-        } catch (const ::tpyapp::errmod::D& __exc_e_2) {
+        } catch (::tpyapp::errmod::D& __exc_e_2) {
             std::cout << "no-args" << " " << std::string(::tpy::__str__(__exc_e_2)) << "\n" << ::tpy::check_signals;
         }
     }

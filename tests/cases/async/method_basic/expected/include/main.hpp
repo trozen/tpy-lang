@@ -28,7 +28,7 @@ struct Adder {
     Adder() = default;
     explicit Adder(int32_t b);
 
-    __coro_Adder_add add(int32_t x) const;
+    __coro_Adder_add add(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Adder";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Adder& obj) {
 struct __coro_Adder_add {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Adder& __self;
+    Adder& __self;
     int32_t x;
 
     enum : int32_t {
@@ -49,7 +49,7 @@ struct __coro_Adder_add {
         S_DONE = 1,
     };
 
-    __coro_Adder_add(const Adder& __self, int32_t x_)
+    __coro_Adder_add(Adder& __self, int32_t x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -63,7 +63,7 @@ struct __coro_Adder_add {
     }
 };
 
-inline __coro_Adder_add Adder::add(int32_t x) const {
+inline __coro_Adder_add Adder::add(int32_t x) {
     return __coro_Adder_add(*this, x);
 }
 

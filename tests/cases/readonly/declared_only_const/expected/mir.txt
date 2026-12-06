@@ -1,0 +1,111 @@
+main::__tpy_init: uncovered (module initialization)
+main::touch@26:0: covered (storage: no_proof_required), summary: known
+main::offset_key@31:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::seen@37:0: covered (storage: no_proof_required), summary: known
+main::values@44:0: covered (storage: no_proof_required), summary: known
+main::walk@51:0: uncovered (reference yield)
+main::key_list@56:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::value@67:0: covered (storage: no_proof_required), summary: known
+main::key_generator@71:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::key_operands@81:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::key_sorted@103:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+main::main@111:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::P.__init__@21:4: covered (storage: no_proof_required), summary: known
+part_box::__tpy_init: uncovered (module initialization)
+part_box::main@28:0: uncovered (unsupported metadata: native_name), summary: opaque (unsupported metadata: native_name)
+part_box::Index.__index__@14:4: covered (storage: no_proof_required), summary: known
+part_box::AnyIndexLen.__len__@24:4: uncovered (unsupported return type)
+part_box::Index.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_box::AnyIndexLen.__init__@21:4: covered (storage: no_proof_required), summary: known
+part_class_arg::__tpy_init: uncovered (module initialization)
+part_class_arg::ro@32:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_class_arg::main@39:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_class_arg::keep_copy@49:0: uncovered (generic body)
+part_class_arg::copy_main@54:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_class_arg::Keep.get@17:4: uncovered (generic body)
+part_class_arg::Keep.same@20:4: uncovered (generic body)
+part_class_arg::Item.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_class_arg::Keep.__init__@14:4: uncovered (generic constructor)
+part_class_arg::Wrap.__init__@27:4: uncovered (generic constructor)
+part_closure::__tpy_init: uncovered (module initialization)
+part_closure::call@22:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_closure::call_sync@26:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_closure::make@30:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_closure::main@39:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_closure::Acc.bump@14:4: covered (storage: no_proof_required), summary: known
+part_closure::Acc.get@18:4: covered (storage: no_proof_required), summary: known
+part_closure::Acc.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_except::__tpy_init: uncovered (module initialization)
+part_except::bump@13:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+part_except::field_assign@17:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_except::alias_and_pass@29:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_except::narrowed@40:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_except::gen@47:0: uncovered (try across a suspension)
+part_except::main@57:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_except::Fail.__init__@8:4: uncovered (missing record layout)
+part_fixed::__tpy_init: uncovered (module initialization)
+part_fixed::call_readonly@28:0: covered (storage: no_proof_required), summary: known
+part_fixed::capture_loop_var@33:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_fixed::filter_writes@41:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_fixed::main@49:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_fixed::Adder.__call__@13:4: covered (storage: no_proof_required), summary: known
+part_fixed::B.bump@23:4: covered (storage: no_proof_required), summary: known
+part_fixed::Adder.__init__@9:4: covered (storage: no_proof_required), summary: known
+part_fixed::B.__init__@20:4: covered (storage: no_proof_required), summary: known
+part_loop_rebind::__tpy_init: uncovered (module initialization)
+part_loop_rebind::lists@25:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_loop_rebind::keys@35:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_loop_rebind::head_and_closure@54:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loop_rebind::unbound_refers@66:0: uncovered (unsupported union record holding), summary: opaque (unsupported union record holding)
+part_loop_rebind::main@75:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_loop_rebind::P.__repr__@11:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_loop_rebind::Q.__repr__@21:4: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_loop_rebind::Walker.method@46:4: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_loop_rebind::P.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_loop_rebind::Q.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::touch_async@46:0: uncovered (async body)
+part_positions::big_loop@53:0: covered (storage: no_proof_required), summary: known
+part_positions::tuple_loop@61:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
+part_positions::via_bound@67:0: uncovered (generic body)
+part_positions::bound_readonly@71:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_positions::ptr_of@76:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_positions::first_ptr@80:0: uncovered (container holds a borrow)
+part_positions::main@85:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_positions::Cell.__iadd__@15:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_positions::Reads.get@31:4: covered (storage: no_proof_required), summary: known
+part_positions::Pt.push_to@42:4: uncovered (missing receiver fact)
+part_positions::Cell.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_positions::Reads.__init__@27:4: covered (storage: no_proof_required), summary: known
+part_positions::Pt.__init__@38:4: uncovered (missing record layout)
+part_pure::__tpy_init: uncovered (module initialization)
+part_pure::read_free@19:0: covered (storage: no_proof_required), summary: known
+part_pure::read_gen@24:0: covered (storage: no_facts: storage facts have not been published)
+part_pure::read_opt@29:0: covered (storage: no_proof_required), summary: known
+part_pure::via@34:0: covered (storage: no_proof_required), summary: known
+part_pure::ident@39:0: certified, summary: known
+part_pure::fresh@44:0: covered (storage: no_proof_required), summary: known
+part_pure::read_all@49:0: covered (storage: no_proof_required)
+part_pure::read_kw@62:0: uncovered (unmodeled record)
+part_pure::read_ro@67:0: covered (storage: no_proof_required), summary: known
+part_pure::read_kw_get@72:0: uncovered (unmodeled record)
+part_pure::read_opt_gen@80:0: uncovered (unsupported pointer capture)
+part_pure::read_opt_twice@85:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_pure::main@101:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_pure::R.get@14:4: covered (storage: no_proof_required), summary: known
+part_pure::Reader.read_static@93:4: covered (storage: no_proof_required)
+part_pure::Reader.read_method@97:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_pure::R.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_ro_keys::__tpy_init: uncovered (module initialization)
+part_ro_keys::ro_key@17:0: covered (storage: no_proof_required), summary: known
+part_ro_keys::best_field@21:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_ro_keys::best_named@27:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_ro_keys::walk@33:0: uncovered (reference yield)
+part_ro_keys::walk_ro@38:0: uncovered (reference yield)
+part_ro_keys::pick_declared@43:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_ro_keys::pick_nested@48:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_ro_keys::main@55:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_ro_keys::Q.__init__@13:4: covered (storage: no_proof_required), summary: known
+part_union_lend::__tpy_init: uncovered (module initialization)
+part_union_lend::grow@9:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_union_lend::main@20:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

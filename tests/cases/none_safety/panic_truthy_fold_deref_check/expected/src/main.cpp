@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if a.b.c:  # tpyc: warning(/Potential None access/)
 //         return 1
 //     return 0
-::tpy::BigInt probe(const A& a) {
+::tpy::BigInt probe(A& a) {
     if ((static_cast<void>(::tpy::none_attr(a.b, "c").c), true)) {
         return ::tpy::BigInt(1);
     }
@@ -20,9 +20,9 @@ namespace tpyapp::main {
 //     print("present:", probe(A(present)))
 //     print("none:", probe(A(None)))
 void main() {
-    B present = B(C(::tpy::BigInt(1)));
-    std::cout << "present:" << " " << ::tpyapp::main::probe(A(&(present))) << "\n" << ::tpy::check_signals;
-    std::cout << "none:" << " " << ::tpyapp::main::probe(A(nullptr)) << "\n" << ::tpy::check_signals;
+    B present = B(::tpy::as_mut_lvalue(C(::tpy::BigInt(1))));
+    std::cout << "present:" << " " << ::tpyapp::main::probe(::tpy::as_mut_lvalue(A(&(present)))) << "\n" << ::tpy::check_signals;
+    std::cout << "none:" << " " << ::tpyapp::main::probe(::tpy::as_mut_lvalue(A(nullptr))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

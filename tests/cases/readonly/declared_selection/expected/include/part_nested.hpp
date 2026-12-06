@@ -33,27 +33,27 @@ inline constexpr std::string_view __name__ = "part_nested";
 // @dispatch
 // def provide(h: Tagged, n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_h>
-int32_t provide__Tagged__float(const T_h& h, double n);
+int32_t provide__Tagged__float(T_h&& h, double n);
 // @dispatch
 // def provide(h: Provider, n: int32) -> int32:
 template<::tpyapp::part_nested::Provider T_h>
-int32_t provide__Provider__int32(const T_h& h, int32_t n);
+int32_t provide__Provider__int32(T_h&& h, int32_t n);
 // @dispatch
 // def checked(x: Tagged, n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t checked__Tagged__float(const T_x& x, double n);
+int32_t checked__Tagged__float(T_x&& x, double n);
 // @dispatch
 // def checked(x: Checked, n: int32) -> int32:
 template<::tpyapp::part_nested::Checked T_x>
-int32_t checked__Checked__int32(const T_x& x, int32_t n);
+int32_t checked__Checked__int32(T_x&& x, int32_t n);
 // @dispatch
 // def checked_first(x: Checked, n: int32) -> int32:
 template<::tpyapp::part_nested::Checked T_x>
-int32_t checked_first__Checked__int32(const T_x& x, int32_t n);
+int32_t checked_first__Checked__int32(T_x&& x, int32_t n);
 // @dispatch
 // def checked_first(x: Tagged, n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t checked_first__Tagged__float(const T_x& x, double n);
+int32_t checked_first__Tagged__float(T_x&& x, double n);
 // def main() -> None:
 void main();
 
@@ -69,7 +69,7 @@ struct Holder {
     ::tpyapp::provider::Gauge& get();
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "part_nested.Holder";
 };
 
@@ -104,11 +104,11 @@ struct Service {
     Service();
 
     // def check[T: Reader](self) -> int32:
-    int32_t check() const
+    int32_t check()
       requires ::tpyapp::fixtures::Reader<T>;
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "part_nested.Service";
 };
 
@@ -131,7 +131,7 @@ inline ::tpyapp::provider::Gauge& Holder::get() {
 
 // def tag(self) -> int32:
 //     return 8
-inline int32_t Holder::tag() const {
+inline int32_t Holder::tag() {
     return 8;
 }
 
@@ -154,7 +154,7 @@ inline Service<T>::Service() {
 // def check[T: Reader](self) -> int32:
 //     return 1
 template<typename T>
-inline int32_t Service<T>::check() const
+inline int32_t Service<T>::check()
   requires ::tpyapp::fixtures::Reader<T> {
     return 1;
 }
@@ -162,7 +162,7 @@ inline int32_t Service<T>::check() const
 // def tag(self) -> int32:
 //     return 2
 template<typename T>
-inline int32_t Service<T>::tag() const {
+inline int32_t Service<T>::tag() {
     return 2;
 }
 
@@ -170,28 +170,28 @@ inline int32_t Service<T>::tag() const {
 // def provide(h: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_h>
-int32_t provide__Tagged__float(const T_h& h, double n) {
+int32_t provide__Tagged__float(T_h&& h, double n) {
     return 2;
 }
 // @dispatch
 // def provide(h: Provider, n: int32) -> int32:
 //     return 1
 template<::tpyapp::part_nested::Provider T_h>
-int32_t provide__Provider__int32(const T_h& h, int32_t n) {
+int32_t provide__Provider__int32(T_h&& h, int32_t n) {
     return 1;
 }
 // @dispatch
 // def checked(x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t checked__Tagged__float(const T_x& x, double n) {
+int32_t checked__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 // @dispatch
 // def checked(x: Checked, n: int32) -> int32:
 //     return 1
 template<::tpyapp::part_nested::Checked T_x>
-int32_t checked__Checked__int32(const T_x& x, int32_t n) {
+int32_t checked__Checked__int32(T_x&& x, int32_t n) {
     return 1;
 }
 // # The same set in the order its declared case runs it.
@@ -199,14 +199,14 @@ int32_t checked__Checked__int32(const T_x& x, int32_t n) {
 // def checked_first(x: Checked, n: int32) -> int32:
 //     return 1
 template<::tpyapp::part_nested::Checked T_x>
-int32_t checked_first__Checked__int32(const T_x& x, int32_t n) {
+int32_t checked_first__Checked__int32(T_x&& x, int32_t n) {
     return 1;
 }
 // @dispatch
 // def checked_first(x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t checked_first__Tagged__float(const T_x& x, double n) {
+int32_t checked_first__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 

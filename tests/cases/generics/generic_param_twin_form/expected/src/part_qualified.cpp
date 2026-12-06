@@ -68,7 +68,7 @@ void bump_c(::tpyapp::fixtures::C& c) {
 
 
 // async def co_main(c: C) -> None:
-__coro_co_main co_main(const ::tpyapp::fixtures::C& c) {
+__coro_co_main co_main(::tpyapp::fixtures::C& c) {
     return __coro_co_main(c);
 }
 
@@ -115,6 +115,8 @@ __coro_co_main co_main(const ::tpyapp::fixtures::C& c) {
 //     r = ret_ro(c)
 //     print("qualified readonly", r.n, r is c)
 //     print("qualified readonly value", ret_ro(5), ret_ro("rs"))
+//     print("qualified readonly marker bound", ref_outer(c), default_outer(3),
+//           fixed_outer(4), rich_outer(Reads(2)))
 //     asyncio.run(co_main(c))
 void main() {
     ::tpyapp::fixtures::Box b = ::tpyapp::fixtures::Box(1);
@@ -146,7 +148,7 @@ void main() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& ec = ::tpy::unwrap_ref(*__r_3);
+            auto&& ec = ::tpy::unwrap_ref(*__r_3);
             std::cout << "qualified send generator rvalue" << " " << ec.n << "\n" << ::tpy::check_signals;
         }
     }
@@ -158,7 +160,7 @@ void main() {
     for (;;) {
         auto __r_5 = __itr_4.__next__();
         if (!__r_5.has_value()) break;
-        const auto& eg = ::tpy::unwrap_ref(*__r_5);
+        auto&& eg = ::tpy::unwrap_ref(*__r_5);
         std::cout << "qualified send generator class" << " " << eg.n << " " << ::tpy::print_bool(::tpy::same_object(&(eg), &(gc))) << "\n" << ::tpy::check_signals;
     }
     ::tpyapp::fixtures::C oc = ::tpyapp::fixtures::C(1);
@@ -179,6 +181,7 @@ void main() {
     const ::tpyapp::fixtures::C& r = ::tpyapp::part_qualified::ret_ro<::tpyapp::fixtures::C>(c);
     std::cout << "qualified readonly" << " " << r.n << " " << ::tpy::print_bool(::tpy::same_object(&(r), &(c))) << "\n" << ::tpy::check_signals;
     std::cout << "qualified readonly value" << " " << ::tpyapp::part_qualified::ret_ro<int32_t>(5) << " " << ::tpyapp::part_qualified::ret_ro<std::string>("rs") << "\n" << ::tpy::check_signals;
+    std::cout << "qualified readonly marker bound" << " " << ::tpyapp::part_qualified::ref_outer<::tpyapp::fixtures::C>(c) << " " << ::tpyapp::part_qualified::default_outer<int32_t>(3) << " " << ::tpyapp::part_qualified::fixed_outer<int32_t>(4) << " " << ::tpyapp::part_qualified::rich_outer<Reads>(Reads(2)) << "\n" << ::tpy::check_signals;
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_qualified::co_main(c)));
 }
 
@@ -186,7 +189,9 @@ void main() {
 // # `Send[T]` parameter is the callee's own value at `int32` (a body writing the
 // # argument's field does not change it), and a `Send[T]` dunder parameter binds
 // # a `str` view; a `readonly[T]` parameter returned at `-> readonly[T]` keeps
-// # its const at a class instantiation, in a function and a coroutine.
+// # its const at a class instantiation, in a function and a coroutine. A
+// # `readonly[U]` meets a bound that declares no member (ReferenceType, Default,
+// # AnyFixedInt) as `U` does: there is nothing to write through.
 // import asyncio
 //
 // from fixtures import Box, C, V

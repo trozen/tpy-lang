@@ -41,10 +41,10 @@ struct Counter {
     explicit Counter(const ::tpy::BigInt& v);
 
     // def get(self) -> int:
-    ::tpy::BigInt get() const;
+    ::tpy::BigInt get();
 
     // def add(self, x: int) -> int:
-    ::tpy::BigInt add(const ::tpy::BigInt& x) const;
+    ::tpy::BigInt add(const ::tpy::BigInt& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -110,13 +110,13 @@ inline Counter::Counter(const ::tpy::BigInt& v) : value(v) {}
 
 // def get(self) -> int:
 //     return self.value
-inline ::tpy::BigInt Counter::get() const {
+inline ::tpy::BigInt Counter::get() {
     return this->value;
 }
 
 // def add(self, x: int) -> int:
 //     return self.value + x
-inline ::tpy::BigInt Counter::add(const ::tpy::BigInt& x) const {
+inline ::tpy::BigInt Counter::add(const ::tpy::BigInt& x) {
     return ((this->value) + (x));
 }
 

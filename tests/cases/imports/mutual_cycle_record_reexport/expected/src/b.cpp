@@ -12,7 +12,7 @@ BType::BType() : tag(7) {}
 
 // def use_a(self, a: AType) -> int32:
 //     return self.tag
-int32_t BType::use_a(const ::tpyapp::a::AType& a) const {
+int32_t BType::use_a(::tpyapp::a::AType& a) {
     return this->tag;
 }
 // from a import AType

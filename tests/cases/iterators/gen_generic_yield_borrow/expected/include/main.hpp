@@ -87,7 +87,7 @@ template <typename T>
 __gen_in_match<T> in_match(std::vector<::tpy::storage_t<T>>& items, int32_t mode);
 // def via_local[T](items: list[T]) -> Iterator[T]:
 template <typename T>
-__gen_via_local<T> via_local(const std::vector<::tpy::storage_t<T>>& items);
+__gen_via_local<T> via_local(std::vector<::tpy::storage_t<T>>& items);
 // @dispatch
 // def app[A, B](f: Fn[[A], B], x: A) -> B:
 template<typename A, typename B, typename __F0>
@@ -120,7 +120,7 @@ __gen_mapped<T, U, T_it, F_fn> mapped(F_fn&& fn, T_it&& it);
 template <typename T, ::tpystd::typing::Iterator<T> T_extra>
 __gen_mixed<T, T_extra> mixed(std::vector<::tpy::storage_t<T>>& items, T_extra&& extra);
 // def fresh(p: Point) -> Own[Point]:
-Point fresh(const Point& p);
+Point fresh(Point& p);
 // def relay[T](it: Iterator[T]) -> Iterator[T]:
 template <typename T, ::tpystd::typing::Iterator<T> T_it>
 __gen_relay<T, T_it> relay(T_it&& it);
@@ -173,10 +173,10 @@ struct Gate {
     Gate() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -215,7 +215,7 @@ struct Holder {
 
     // def __init__(self, items: list[T]) -> None:
     Holder() = default;
-    explicit Holder(const std::vector<::tpy::storage_t<T>>& items);
+    explicit Holder(std::vector<::tpy::storage_t<T>>& items);
 
     __gen_Holder_walk<T> walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
@@ -235,7 +235,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // @property
     // def val(self) -> T:
@@ -897,7 +897,7 @@ __gen_in_match<T> in_match(std::vector<::tpy::storage_t<T>>& items, int32_t mode
 template <typename T>
 struct __gen_via_local : public ::tpy::next_iter_mixin<__gen_via_local<T>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::storage_t<T>>& items;
+    std::vector<::tpy::storage_t<T>>& items;
     ::tpy::frame_slot<std::vector<::tpy::storage_t<T>>> box;
     ::tpy::frame_slot<::tpy::storage_t<T>> src;
     using __for_src_0_t = decltype(((*box)));
@@ -918,7 +918,7 @@ struct __gen_via_local : public ::tpy::next_iter_mixin<__gen_via_local<T>, ::tpy
         S_DONE = 5,
     };
 
-    __gen_via_local(const std::vector<::tpy::storage_t<T>>& items)
+    __gen_via_local(std::vector<::tpy::storage_t<T>>& items)
         : __state(S_INITIAL),
           items(items) {}
 
@@ -993,7 +993,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_via_local<T>::
 
 // def via_local[T](items: list[T]) -> Iterator[T]:
 template <typename T>
-__gen_via_local<T> via_local(const std::vector<::tpy::storage_t<T>>& items) {
+__gen_via_local<T> via_local(std::vector<::tpy::storage_t<T>>& items) {
     return __gen_via_local<T>(items);
 }
 
@@ -1630,12 +1630,12 @@ inline Tok::Tok(int32_t n) : n(n) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Gate::__enter__() const {
+inline void Gate::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Gate::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Gate::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -1659,14 +1659,14 @@ inline int32_t Bin::size() const {
 //     # the generic owning-slot copy contract: a list[T] copies whatever T is
 //     self.items = items  # tpyc: warning(/copies list\[T\] into field/)
 template<typename T>
-inline Holder<T>::Holder(const std::vector<::tpy::storage_t<T>>& items) : items(items) {}
+inline Holder<T>::Holder(std::vector<::tpy::storage_t<T>>& items) : items(items) {}
 
 // def __init__(self, v: T) -> None:
 //     # the generic owning-slot copy contract again, at a scalar field: at a
 //     # reference instantiation this stores a copy, which the warning hedges
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @property
 // def val(self) -> T:

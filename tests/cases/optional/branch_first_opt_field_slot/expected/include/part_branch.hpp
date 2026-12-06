@@ -14,7 +14,7 @@ struct Ctx;
 inline constexpr std::string_view __name__ = "part_branch";
 
 // def show(x: A | None) -> int32:
-int32_t show(const A* x);
+int32_t show(A* x);
 // def make_holder(n: int32) -> Own[Holder]:
 Holder make_holder(int32_t n);
 // def in_if(n: int32) -> int32:
@@ -81,10 +81,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_branch.Ctx";
 };
 
@@ -104,13 +104,13 @@ inline Holder::Holder(int32_t n) : o(A(n)) {}
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::part_branch

@@ -22,10 +22,10 @@ struct Helper {
     Helper();
 
     // def work(self) -> int32:
-    int32_t work() const;
+    int32_t work();
 
     // def caller(self, x: Other) -> int32:
-    int32_t caller(const ::tpyapp::a::A& x) const;
+    int32_t caller(::tpyapp::a::A& x);
     static constexpr std::string_view __tpy_class_name__ = "b.Helper";
 };
 

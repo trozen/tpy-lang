@@ -37,7 +37,7 @@ void peek(const Box& b) {
 //         r.x = 31
 //     print(s._v.x)
 void main() {
-    Box b = Box(Rec(7));
+    Box b = Box(::tpy::as_mut_lvalue(Rec(7)));
     Rec* p = b[1];
     if ((p != nullptr)) {
         p->x = 8;
@@ -48,12 +48,12 @@ void main() {
         std::cout << "miss" << "\n" << ::tpy::check_signals;
     }
     ::tpyapp::main::peek(b);
-    GenBox<int32_t, Rec> g = GenBox<int32_t, Rec>(1, Rec(20));
+    GenBox<int32_t, Rec> g = GenBox<int32_t, Rec>(1, ::tpy::as_mut_lvalue(Rec(20)));
     Rec* q = g[1];
     if ((q != nullptr)) {
         std::cout << q->x << "\n" << ::tpy::check_signals;
     }
-    SubBox s = SubBox(2, Rec(30));
+    SubBox s = SubBox(2, ::tpy::as_mut_lvalue(Rec(30)));
     Rec* r = s[1];
     if ((r != nullptr)) {
         r->x = 31;

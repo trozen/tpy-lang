@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return "list"
 //         case _:
 //             return "scalar"
-std::string first_kind(const V& v) {
+std::string first_kind(V& v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -29,7 +29,7 @@ std::string first_kind(const V& v) {
 //     print(first_kind(xs))
 void main() {
     std::vector<V> xs = {1, 2, 3};
-    std::cout << ::tpyapp::main::first_kind(V(std::move(xs))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first_kind(::tpy::as_mut_lvalue(V(std::move(xs)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

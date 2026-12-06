@@ -167,7 +167,7 @@ struct Holder {
     explicit Holder(int32_t n);
 
     // def fail(self) -> None:
-    void fail() const;
+    void fail();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -235,7 +235,7 @@ inline Holder::Holder(int32_t n) : n(n) {}
 // def fail(self) -> None:
 //     # method: keyword construction reading a field
 //     raise KwErr(code=self.n, tag="method")  # tpyc: ok
-inline void Holder::fail() const {
+inline void Holder::fail() {
     throw KwErr(this->n, "method");
 }
 

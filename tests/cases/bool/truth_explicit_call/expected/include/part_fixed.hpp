@@ -12,7 +12,7 @@ struct B;
 inline constexpr std::string_view __name__ = "part_fixed";
 
 // def mapper(xs: list[B]) -> None:
-void mapper(const std::vector<B>& xs);
+void mapper(std::vector<B>& xs);
 // def walrus(z: bool) -> None:
 void walrus(bool z);
 // def elem() -> None:

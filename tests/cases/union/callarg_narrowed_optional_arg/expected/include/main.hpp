@@ -13,7 +13,7 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take_opt(o: A | None) -> int32:
-int32_t take_opt(const A* o);
+int32_t take_opt(A* o);
 // def bump_opt(o: A | None) -> None:
 void bump_opt(A* o);
 // def read_narrowed(u: A | B) -> int32:

@@ -591,7 +591,7 @@ void nocopy_member(std::vector<std::tuple<int32_t, N>>& ns) {
 
 // def len_of(a: A) -> int32:
 //     return len(a.items)
-int32_t len_of(const A& a) {
+int32_t len_of(A& a) {
     return ::tpy::__len__(a.items);
 }
 
@@ -694,7 +694,7 @@ void live_unpack(int32_t k) {
 
 // def show(tag: str, a: A) -> None:
 //     print(tag, a.items[0], len(a.items))
-void show(std::string_view tag, const A& a) {
+void show(std::string_view tag, A& a) {
     std::cout << tag << " " << ::tpy::__getitem__(a.items, 0) << " " << ::tpy::__len__(a.items) << "\n" << ::tpy::check_signals;
 }
 
@@ -867,7 +867,7 @@ void main() {
     A b = ::tpystd::asyncio::run<A>(::tpy::make_adapter<::tpystd::coro::Cancellable<A>>(::tpyapp::main::hoist_async(h, 7)));
     ::tpyapp::main::show("async", h.p);
     ::tpyapp::main::show("async result", b);
-    ::tpyapp::main::show("async_return", ::tpystd::asyncio::run<A>(::tpy::make_adapter<::tpystd::coro::Cancellable<A>>(::tpyapp::main::hoist_async_return(8))));
+    ::tpyapp::main::show("async_return", ::tpy::as_mut_lvalue(::tpystd::asyncio::run<A>(::tpy::make_adapter<::tpystd::coro::Cancellable<A>>(::tpyapp::main::hoist_async_return(8)))));
     {
         {
             auto __try_tmp_2 = ::tpyapp::main::hoist_error_return(h, 9);
@@ -930,8 +930,8 @@ void main() {
     Q& q1 = std::get<1>(h.q);
     ::tpyapp::main::show("hoisted_mixed 0", q0);
     std::cout << "hoisted_mixed 1" << " " << q1.v << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::show("hoisted_finally", ::tpyapp::main::hoisted_finally(14));
-    ::tpyapp::main::show("hoisted_finally_async", ::tpystd::asyncio::run<A>(::tpy::make_adapter<::tpystd::coro::Cancellable<A>>(::tpyapp::main::hoisted_finally_async(15))));
+    ::tpyapp::main::show("hoisted_finally", ::tpy::as_mut_lvalue(::tpyapp::main::hoisted_finally(14)));
+    ::tpyapp::main::show("hoisted_finally_async", ::tpy::as_mut_lvalue(::tpystd::asyncio::run<A>(::tpy::make_adapter<::tpystd::coro::Cancellable<A>>(::tpyapp::main::hoisted_finally_async(15)))));
     std::tuple<std::tuple<A, int32_t>, int32_t> lifted = ::tpyapp::main::member_lift();
     std::cout << "member_lift" << " " << std::get<1>(lifted) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<std::tuple<A, int32_t>, int32_t>> nested = std::vector<std::tuple<std::tuple<A, int32_t>, int32_t>>{};
@@ -965,7 +965,7 @@ void main() {
     h.n.v = ::tpy::add_check<int32_t>(h.n.v, 1);
     std::cout << "try_finally_nocopy" << " " << h.n.v << "\n" << ::tpy::check_signals;
     Q q23 = Q(23);
-    h.put_mixed(std::tuple<A, const Q*>{A(22), &(q23)});
+    h.put_mixed(std::tuple<A, Q*>{A(22), &(q23)});
     A& p0 = std::get<0>(h.q);
     Q& p1 = std::get<1>(h.q);
     p0.items.push_back(9);

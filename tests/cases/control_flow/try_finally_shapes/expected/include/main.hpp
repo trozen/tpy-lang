@@ -40,10 +40,10 @@ struct CM {
     explicit CM(const ::tpy::BigInt& n);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -60,14 +60,14 @@ inline CM::CM(const ::tpy::BigInt& n) : n(n) {}
 // def __enter__(self) -> int:
 //     print("enter", self.n)
 //     return self.n
-inline ::tpy::BigInt CM::__enter__() const {
+inline ::tpy::BigInt CM::__enter__() {
     std::cout << "enter" << " " << this->n << "\n" << ::tpy::check_signals;
     return this->n;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("exit", self.n)
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

@@ -7,7 +7,7 @@ namespace tpyapp::b {
 
 // def count_bag(bag: a.Bag) -> int32:
 //     return bag.count()
-int32_t count_bag(const ::tpyapp::a::Bag& bag) {
+int32_t count_bag(::tpyapp::a::Bag& bag) {
     return bag.count();
 }
 

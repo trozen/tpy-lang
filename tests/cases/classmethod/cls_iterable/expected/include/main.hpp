@@ -50,7 +50,7 @@ struct Counter {
     explicit Counter(int32_t start, int32_t limit);
 
     // def __iter__(self) -> Own[CounterIter]:
-    CounterIter __iter__() const;
+    CounterIter __iter__();
 
     // @classmethod
     // def total_through_cls(cls, n: int32) -> int32:
@@ -99,7 +99,7 @@ inline Counter::Counter(int32_t start, int32_t limit)
 
 // def __iter__(self) -> Own[CounterIter]:
 //     return CounterIter(self.start, self.limit)
-inline CounterIter Counter::__iter__() const {
+inline CounterIter Counter::__iter__() {
     return CounterIter(this->start, this->limit);
 }
 

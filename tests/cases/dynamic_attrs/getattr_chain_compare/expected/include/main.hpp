@@ -25,7 +25,7 @@ struct Bag {
     explicit Bag(const ::tpy::BigInt& base);
 
     // def __getattr__(self, name: str) -> int:
-    ::tpy::BigInt __getattr__(std::string_view name) const;
+    ::tpy::BigInt __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -43,7 +43,7 @@ inline Bag::Bag(const ::tpy::BigInt& base) : _base(base) {}
 //     global calls
 //     calls += 1
 //     return self._base
-inline ::tpy::BigInt Bag::__getattr__(std::string_view name) const {
+inline ::tpy::BigInt Bag::__getattr__(std::string_view name) {
     calls = ::tpy::add_check<int32_t>(calls, 1);
     return this->_base;
 }

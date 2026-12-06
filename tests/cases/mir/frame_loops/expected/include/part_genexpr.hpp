@@ -14,7 +14,7 @@ int32_t squares(int32_t n);
 // def byte_sum(data: bytes) -> int:
 ::tpy::BigInt byte_sum(::tpy::BytesView data);
 // def total(xs: list[int32]) -> int32:
-int32_t total(const std::vector<int32_t>& xs);
+int32_t total(std::vector<int32_t>& xs);
 // def evens(n: int32) -> int32:
 int32_t evens(int32_t n);
 // def table(n: int32) -> int32:

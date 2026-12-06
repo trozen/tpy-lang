@@ -73,8 +73,8 @@ def literal_mixed_optional(p: Box | None) -> int32:
     return y.n
 
 
-# free function: an element alias off a const-inferred container alias
-# binds `const Box&`
+# free function: an element alias off a read-only container alias of an
+# undeclared param binds `Box&`
 def const_alias(xs: list[tuple[Box, int32]]) -> int32:
     t = xs[0]  # tpyc: ok
     a = t[0]  # tpyc: ok
@@ -110,8 +110,8 @@ def shadowed_in_comprehension(b: Box, rows: list[tuple[int32, int32, Box]]) -> i
     return values[0] + t[0].n
 
 
-# free function: an alias of a const-inferred tuple parameter binds its
-# element `const Box&`
+# free function: an alias of a read-only tuple parameter binds its element
+# `Box&` (the param is not declared readonly)
 def param_alias(pair: tuple[Box, int32]) -> int32:
     saved = pair  # tpyc: ok
     a = saved[0]  # tpyc: ok

@@ -203,7 +203,7 @@ void comprehensions() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_0 = *__beg_0;
+            auto&& __for_tup_0 = *__beg_0;
             std::string_view k = std::get<0>(__for_tup_0);
             int32_t v = std::get<1>(__for_tup_0);
             __result.push_back(std::string(k));
@@ -217,7 +217,7 @@ void comprehensions() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __for_tup_1 = *__beg_1;
+            auto&& __for_tup_1 = *__beg_1;
             ::tpy::BytesView k = std::get<0>(__for_tup_1);
             int32_t v = std::get<1>(__for_tup_1);
             __result.push_back(::tpy::Bytes(k));
@@ -233,7 +233,7 @@ void comprehensions() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& __for_tup_2 = *__beg_2;
+            auto&& __for_tup_2 = *__beg_2;
             std::string_view k = std::get<0>(__for_tup_2);
             std::string_view v = std::get<1>(__for_tup_2);
             __result.push_back(std::string(v));
@@ -247,7 +247,7 @@ void comprehensions() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __for_tup_3 = *__beg_3;
+            auto&& __for_tup_3 = *__beg_3;
             ::tpy::BytesView k = std::get<0>(__for_tup_3);
             ::tpy::BytesView v = std::get<1>(__for_tup_3);
             __result.push_back(::tpy::Bytes(v));
@@ -294,7 +294,7 @@ void items_loop() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_4 = *__beg_0;
+        auto&& __for_tup_4 = *__beg_0;
         std::string_view k = std::get<0>(__for_tup_4);
         std::string_view v = std::get<1>(__for_tup_4);
         std::cout << "items_loop:" << " " << k << " " << v << "\n" << ::tpy::check_signals;
@@ -303,7 +303,7 @@ void items_loop() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& __for_tup_5 = *__beg_1;
+        auto&& __for_tup_5 = *__beg_1;
         ::tpy::BytesView k = std::get<0>(__for_tup_5);
         ::tpy::BytesView v = std::get<1>(__for_tup_5);
         std::cout << "items_loop:" << " " << ::tpy::BytesPrinter(k) << " " << ::tpy::BytesPrinter(v) << "\n" << ::tpy::check_signals;

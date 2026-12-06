@@ -39,7 +39,7 @@ struct Person {
     std::string __str__() const;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Person";
 };
 
@@ -64,7 +64,7 @@ inline std::string Person::__str__() const {
 
 // def describe(self) -> str:
 //     return "A person"
-inline std::string Person::describe() const {
+inline std::string Person::describe() {
     return "A person";
 }
 void __tpy_init();

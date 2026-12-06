@@ -17,20 +17,20 @@ inline constexpr std::string_view __name__ = "part_inverse";
 struct __gen_walk;
 
 // def walk(xs: list[int32]) -> Iterator[int32]:
-__gen_walk walk(const std::vector<int32_t>& xs);
+__gen_walk walk(std::vector<int32_t>& xs);
 // def keep(xs: Own[list[int32]]) -> Own[list[int32]]:
 std::vector<int32_t> keep(std::vector<int32_t>&& xs);
 // def count(*vals: int32) -> int32:
-int32_t count(::tpy::varargs<const int32_t> vals);
+int32_t count(::tpy::varargs<int32_t> vals);
 // def own_copy(b: Bag) -> None:
-void own_copy(const ::tpyapp::fixtures::Bag& b);
+void own_copy(::tpyapp::fixtures::Bag& b);
 // def main() -> None:
 void main();
 
 // def walk(xs: list[int32]) -> Iterator[int32]:
 struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -43,7 +43,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk(const std::vector<int32_t>& xs)
+    __gen_walk(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

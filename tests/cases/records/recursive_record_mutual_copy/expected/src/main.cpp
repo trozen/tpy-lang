@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def copied_val(a: A) -> int32:
 //     a2 = copy(a)
 //     return a2.val
-int32_t copied_val(const A& a) {
+int32_t copied_val(A& a) {
     A a2 = A(a);
     return a2.val;
 }

@@ -78,7 +78,7 @@ int32_t use_deep(Deep& d);
 // def use_dog(d: Dog) -> int32:  # tpyc: mir(covered)
 int32_t use_dog(Dog& d);
 // def use_ab(ab: AB) -> int32:  # tpyc: mir(covered)
-int32_t use_ab(const AB& ab);
+int32_t use_ab(AB& ab);
 // def make_dog() -> int32:  # tpyc: mir(covered)
 int32_t make_dog();
 // def elements(ds: list[Dog]) -> int32:  # tpyc: mir(covered)
@@ -374,7 +374,7 @@ struct AB : A, B {
     explicit AB(int32_t a, int32_t b);
 
     // def total(self) -> int32:  # tpyc: mir(covered) mir_summary(known)
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.AB";
 };
 
@@ -697,7 +697,7 @@ inline AB::AB(int32_t a, int32_t b)
 
 // def total(self) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return self.a + self.b
-inline int32_t AB::total() const {
+inline int32_t AB::total() {
     return (::tpy::add_check<int32_t>(this->a, this->b));
 }
 

@@ -178,14 +178,14 @@ void method() {
 
 
 // def wrapped_sums(xs: list[uint8]) -> Iterator[uint8]:
-__gen_wrapped_sums wrapped_sums(const std::vector<uint8_t>& xs) {
+__gen_wrapped_sums wrapped_sums(std::vector<uint8_t>& xs) {
     return __gen_wrapped_sums(xs);
 }
 
 // def generator() -> None:
 //     print("generator", list(wrapped_sums([0, 55, 56, 255])))
 void generator() {
-    std::vector<uint8_t> __tmp_1 = {0, 55, 56, 255};
+    std::vector<uint8_t> __tmp_1 = std::vector<uint8_t>{0, 55, 56, 255};
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<uint8_t>>(::tpyapp::main::wrapped_sums(__tmp_1))) << "\n" << ::tpy::check_signals;
 }
 

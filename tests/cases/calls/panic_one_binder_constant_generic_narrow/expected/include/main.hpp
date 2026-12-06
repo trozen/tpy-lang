@@ -21,7 +21,7 @@ struct Small {
     Small() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Small";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Small<M>& obj) {
 //     # The checked narrowing of the int32 value of `M`.
 //     print("small", uint8(M))  # tpyc: ok
 template<std::size_t M>
-inline void Small<M>::run() const {
+inline void Small<M>::run() {
     std::cout << "small" << " " << static_cast<int>(::tpy::int_cast_check<uint8_t>(::tpy::int_cast_check<int32_t>(M))) << "\n" << ::tpy::check_signals;
 }
 

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     print(host)
 //     print(kwargs["port"])
 //     print(kwargs["debug"])
-void connect(std::string_view host, const Options& kwargs) {
+void connect(std::string_view host, Options& kwargs) {
     std::cout << host << "\n" << ::tpy::check_signals;
     std::cout << kwargs.port << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_bool(kwargs.debug) << "\n" << ::tpy::check_signals;
@@ -20,8 +20,8 @@ void connect(std::string_view host, const Options& kwargs) {
 //     # host as keyword alongside kwargs
 //     connect(host="example.com", port=int32(443), debug=True)
 void main() {
-    ::tpyapp::main::connect("localhost", Options(9090, false));
-    ::tpyapp::main::connect("example.com", Options(443, true));
+    ::tpyapp::main::connect("localhost", ::tpy::as_mut_lvalue(Options(9090, false)));
+    ::tpyapp::main::connect("example.com", ::tpy::as_mut_lvalue(Options(443, true)));
 }
 
 // main()

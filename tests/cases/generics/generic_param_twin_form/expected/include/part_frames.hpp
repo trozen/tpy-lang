@@ -51,7 +51,7 @@ struct Hold {
 
     // def __init__(self, v: T) -> None:
     Hold() = default;
-    explicit Hold(::tpy::param_val_or_cref_t<T> v);
+    explicit Hold(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_frames.Hold";
 };
 
@@ -203,7 +203,7 @@ __gen_ro_gen<T> ro_gen(::tpy::param_val_or_cref_t<T> x) {
 //     # the member-init copies, as the twin's `: v(v)`; moves at `Own[X]`
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Hold<T>::Hold(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Hold<T>::Hold(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def rebind[T: ValueType](x: T, y: T) -> T:
 //     x = y

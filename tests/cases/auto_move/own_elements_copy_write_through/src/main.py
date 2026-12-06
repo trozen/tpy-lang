@@ -2,8 +2,8 @@
 # loop variable / callback parameter is a COPY, so a write through it does not
 # reach the caller's element where CPython (which aliases) writes it -- also
 # when the body only writes it, never moving it, and for a `with` target.
-# Also the copy hooks a `set` runs: one per stored element, never one per
-# element `set()` / `extend` is handed over. No CPython run: the outputs differ by design (and CPython
+# Also the copy hooks a `set` runs: none for an element `set()` / `extend` is
+# handed over, one per lent element it stores. No CPython run: the outputs differ by design (and CPython
 # cannot subscript a generic function, `each[Own[Item]]`).
 from __future__ import annotations
 from tpy import int32, Own
@@ -76,7 +76,7 @@ def make_hs() -> Own[list[H]]:
 
 def make_h_set() -> Own[set[H]]:
     out: set[H] = set()
-    out.add(H(3))  # the set's own copy of the element (BUGS.md#ordered-set-map-key-stored-twice)
+    out.add(H(3))  # moved in: the set stores each element once
     return out
 
 
@@ -206,8 +206,7 @@ def main() -> None:
     print("append only", append_only(ll), ll)  # tpyc: warning(/copies list\[int32\] elements/)
     print("bump only", bump_only(items), items[0].value)  # tpyc: warning(/copies Item elements/)
     print("closure write", closure_write(ll), ll)  # tpyc: warning(/copies list\[int32\] elements/)
-    # set() and extend move in what they are handed; the one copy per element
-    # left is the set's own (BUGS.md#ordered-set-map-key-stored-twice).
+    # set() and extend move in what they are handed, so no copy runs.
     print("set of list")
     hs = set(make_hs())  # tpyc: ok
     print("set of gen")

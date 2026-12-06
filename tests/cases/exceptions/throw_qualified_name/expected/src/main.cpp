@@ -43,7 +43,7 @@ void main() {
     {
         try {
             ::tpyapp::main::trigger_re();
-        } catch (const ::tpystd::re::error& __exc_e) {
+        } catch (::tpystd::re::error& __exc_e) {
             std::cout << "bound" << "\n" << ::tpy::check_signals;
         }
     }

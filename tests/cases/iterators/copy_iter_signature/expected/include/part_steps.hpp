@@ -17,17 +17,17 @@ struct __gen_labels;
 struct __gen_twin_cells;
 
 // def cell_pairs(cs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
-__gen_cell_pairs cell_pairs(const std::vector<::tpyapp::fixtures::Cell>& cs);
+__gen_cell_pairs cell_pairs(std::vector<::tpyapp::fixtures::Cell>& cs);
 // def consume(p: tuple[Own[Cell], int32], kept: list[Cell]) -> None:
 void consume(std::tuple<::tpyapp::fixtures::Cell, int32_t>&& p, std::vector<::tpyapp::fixtures::Cell>& kept);
 // def named_generator() -> None:
 void named_generator();
 // def labels(ss: list[str]) -> Iterator[Own[tuple[str, int32]]]:
-__gen_labels labels(const std::vector<std::string>& ss);
+__gen_labels labels(std::vector<std::string>& ss);
 // def whole_tuple() -> None:
 void whole_tuple();
 // def twin_cells(cs: list[Cell]) -> Iterator[tuple[Own[Cell], Own[Cell]]]:
-__gen_twin_cells twin_cells(const std::vector<::tpyapp::fixtures::Cell>& cs);
+__gen_twin_cells twin_cells(std::vector<::tpyapp::fixtures::Cell>& cs);
 // def owned_cells() -> None:
 void owned_cells();
 // def main() -> None:
@@ -36,7 +36,7 @@ void main();
 // def cell_pairs(cs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
 struct __gen_cell_pairs : public ::tpy::next_iter_mixin<__gen_cell_pairs, std::tuple<::tpyapp::fixtures::Cell, int32_t>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpyapp::fixtures::Cell>& cs;
+    std::vector<::tpyapp::fixtures::Cell>& cs;
     using __for_src_0_t = decltype((cs));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -49,7 +49,7 @@ struct __gen_cell_pairs : public ::tpy::next_iter_mixin<__gen_cell_pairs, std::t
         S_DONE = 3,
     };
 
-    __gen_cell_pairs(const std::vector<::tpyapp::fixtures::Cell>& cs)
+    __gen_cell_pairs(std::vector<::tpyapp::fixtures::Cell>& cs)
         : __state(S_INITIAL),
           cs(cs) {}
 
@@ -64,7 +64,7 @@ struct __gen_cell_pairs : public ::tpy::next_iter_mixin<__gen_cell_pairs, std::t
 // def labels(ss: list[str]) -> Iterator[Own[tuple[str, int32]]]:
 struct __gen_labels : public ::tpy::next_iter_mixin<__gen_labels, std::tuple<std::string, int32_t>> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& ss;
+    std::vector<std::string>& ss;
     std::string s;
     using __for_src_0_t = decltype((ss));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -77,7 +77,7 @@ struct __gen_labels : public ::tpy::next_iter_mixin<__gen_labels, std::tuple<std
         S_DONE = 3,
     };
 
-    __gen_labels(const std::vector<std::string>& ss)
+    __gen_labels(std::vector<std::string>& ss)
         : __state(S_INITIAL),
           ss(ss) {}
 
@@ -92,7 +92,7 @@ struct __gen_labels : public ::tpy::next_iter_mixin<__gen_labels, std::tuple<std
 // def twin_cells(cs: list[Cell]) -> Iterator[tuple[Own[Cell], Own[Cell]]]:
 struct __gen_twin_cells : public ::tpy::next_iter_mixin<__gen_twin_cells, std::tuple<::tpyapp::fixtures::Cell, ::tpyapp::fixtures::Cell>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpyapp::fixtures::Cell>& cs;
+    std::vector<::tpyapp::fixtures::Cell>& cs;
     using __for_src_0_t = decltype((cs));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -105,7 +105,7 @@ struct __gen_twin_cells : public ::tpy::next_iter_mixin<__gen_twin_cells, std::t
         S_DONE = 3,
     };
 
-    __gen_twin_cells(const std::vector<::tpyapp::fixtures::Cell>& cs)
+    __gen_twin_cells(std::vector<::tpyapp::fixtures::Cell>& cs)
         : __state(S_INITIAL),
           cs(cs) {}
 

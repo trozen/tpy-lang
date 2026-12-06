@@ -395,19 +395,19 @@ def test_every_lowered_param_carries_passing(name):
 
 
 _CONST = """\
-from tpy import int32
+from tpy import int32, readonly
 
 class Box:
     v: int32
     items: list[int32]
-    def __init__(self, v: int32, items: list[int32]) -> None:
+    def __init__(self, v: int32, items: readonly[list[int32]]) -> None:
         self.v = v
-        self.items = items
-    def put(self, other: Box, seen: list[int32]) -> int32:
+        self.items = [len(items)]
+    def put(self, other: Box, seen: readonly[list[int32]]) -> int32:
         other.v = 1
         return len(seen)
 
-def reads(b: Box, xs: list[int32]) -> int32:
+def reads(b: readonly[Box], xs: readonly[list[int32]]) -> int32:
     return b.v + len(xs)
 
 def writes(b: Box, xs: list[int32]) -> None:
@@ -424,7 +424,7 @@ main()
 
 
 def test_passing_carries_the_signature_const_verdict():
-    # A reference param the body only reads passes `const T&`, a mutated one `T&`,
+    # A reference param declared readonly passes `const T&`, a mutated one `T&`,
     # for free functions, methods and constructors alike.
     compiler, modules = _compile(_CONST)
     _, ctx = compiler.generate_code_and_thir(_entry(modules))

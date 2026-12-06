@@ -48,8 +48,8 @@ int32_t first__str(std::string_view b) {
 void forwarding() {
     Bag b = Bag(3);
     Keeps<int32_t> k = Keeps<int32_t>(Box<int32_t>(1));
-    std::cout << "forwarding" << " " << ::tpyapp::main::forward<int32_t>(b, Box<int32_t>(2)) << " " << k.b.v << " " << k.measure<int32_t>(b) << " " << SubBox<int32_t>(6).v << " " << ::tpyapp::main::via_parent(b) << " " << ::tpyapp::main::sibling<int32_t, Bag>(b) << "\n" << ::tpy::check_signals;
-    std::cout << "forwarding scopes" << " " << Outer<int32_t>().use<Bag>(b) << " " << ::tpyapp::main::chain<int32_t, int32_t>(1, Box<int32_t>(2)) << " " << ::tpyapp::main::first__Box_T<int32_t>(Box<int32_t>(1)) << " " << ::tpyapp::main::first__str("abc") << "\n" << ::tpy::check_signals;
+    std::cout << "forwarding" << " " << ::tpyapp::main::forward<int32_t>(b, ::tpy::as_mut_lvalue(Box<int32_t>(2))) << " " << k.b.v << " " << k.measure<int32_t>(b) << " " << SubBox<int32_t>(6).v << " " << ::tpyapp::main::via_parent(b) << " " << ::tpyapp::main::sibling<int32_t, Bag>(b) << "\n" << ::tpy::check_signals;
+    std::cout << "forwarding scopes" << " " << Outer<int32_t>().use<Bag>(b) << " " << ::tpyapp::main::chain<int32_t, int32_t>(1, ::tpy::as_mut_lvalue(Box<int32_t>(2))) << " " << ::tpyapp::main::first__Box_T<int32_t>(::tpy::as_mut_lvalue(Box<int32_t>(1))) << " " << ::tpyapp::main::first__str("abc") << "\n" << ::tpy::check_signals;
 }
 
 // def f_bounded() -> None:
@@ -153,7 +153,7 @@ int32_t nested() {
 
 
 // async def boxed_async(b: Box[int32]) -> int32:  # tpyc: ok
-__coro_boxed_async boxed_async(const Box<int32_t>& b) {
+__coro_boxed_async boxed_async(Box<int32_t>& b) {
     return __coro_boxed_async(b);
 }
 
@@ -222,7 +222,7 @@ void main() {
     std::cout << "bounded async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::bounded_async<int32_t>(4))) << "\n" << ::tpy::check_signals;
     std::cout << "cycle" << " " << ::tpyapp::main::cycle(::tpy::as_mut_lvalue(Bag(1))) << "\n" << ::tpy::check_signals;
     Shadow<int32_t> sh = Shadow<int32_t>(5);
-    std::cout << "shadow" << " " << sh.take(::tpy::as_mut_lvalue(Box<int32_t>(6))) << " " << ::tpy::print_bool(sh.same(Box<int32_t>(5), EqBox<int32_t>(5))) << "\n" << ::tpy::check_signals;
+    std::cout << "shadow" << " " << sh.take(::tpy::as_mut_lvalue(Box<int32_t>(6))) << " " << ::tpy::print_bool(sh.same(::tpy::as_mut_lvalue(Box<int32_t>(5)), ::tpy::as_mut_lvalue(EqBox<int32_t>(5)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Type-parameter bounds of protocols are honored, and a generic's type

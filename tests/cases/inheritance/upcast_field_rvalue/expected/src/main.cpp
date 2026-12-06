@@ -10,7 +10,7 @@ namespace tpyapp::main {
 // def show(label: str, h: Holder) -> None:
 //     if h.opt is not None:
 //         print(label, h.plain.name, h.opt.name)
-void show(std::string_view label, const Holder& h) {
+void show(std::string_view label, Holder& h) {
     if ((h.opt.has_value())) {
         std::cout << label << " " << h.plain.name << " " << (*h.opt).name << "\n" << ::tpy::check_signals;
     }

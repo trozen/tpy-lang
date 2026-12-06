@@ -43,7 +43,7 @@ struct Cat {
     Cat() = default;
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -61,7 +61,7 @@ inline std::string Dog::speak() {
 
 // def speak(self) -> str:
 //     return "Meow"
-inline std::string Cat::speak() const {
+inline std::string Cat::speak() {
     return "Meow";
 }
 void __tpy_init();

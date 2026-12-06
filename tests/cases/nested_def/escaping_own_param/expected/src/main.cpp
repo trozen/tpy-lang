@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         return cfg.value
 //     return get_value
 std::function<int32_t()> make_getter(Config&& cfg) {
-    auto get_value = [cfg = std::move(cfg)]() -> int32_t {
+    auto get_value = [cfg = std::move(cfg)]() mutable -> int32_t {
         return cfg.value;
     };
     return get_value;
@@ -28,7 +28,7 @@ int32_t apply(const std::function<int32_t(int32_t)>& f, int32_t v) {
 // def own_value(p: Own[Pt]) -> int32:  # tpyc: ok
 //     return apply(lambda i: i + p.x, 1)
 int32_t own_value(Pt p) {
-    return ::tpyapp::main::apply([p](int32_t i) -> int32_t { return (::tpy::add_check<int32_t>(i, p.x)); }, 1);
+    return ::tpyapp::main::apply([p](int32_t i) mutable -> int32_t { return (::tpy::add_check<int32_t>(i, p.x)); }, 1);
 }
 
 // def main() -> None:

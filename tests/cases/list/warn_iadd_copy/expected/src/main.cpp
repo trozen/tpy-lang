@@ -121,7 +121,7 @@ void __tpy_init() {
     ::tpyapp::main::test_iadd_rvalue_no_warn();
     ::tpyapp::main::test_iadd_range_no_warn();
     ::tpyapp::main::test_iadd_span_warns();
-    ::tpyapp::main::test_iadd_generic_warns<Node>(::tpy::as_mut_lvalue(std::vector<Node>{Node(1)}), {Node(2)});
+    ::tpyapp::main::test_iadd_generic_warns<Node>(::tpy::as_mut_lvalue(std::vector<Node>{Node(1)}), ::tpy::as_mut_lvalue(std::vector<Node>{Node(2)}));
 }
 
 } // namespace tpyapp::main

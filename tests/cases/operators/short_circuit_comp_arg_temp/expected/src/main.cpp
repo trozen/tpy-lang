@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def take(p: Probe | None) -> int32:
 //     """Reference param, so a `Probe(...)` rvalue argument needs a hoisted temp."""
 //     return 1 if p is not None else 0
-int32_t take(const Probe* p) {
+int32_t take(Probe* p) {
     return (((p != nullptr)) ? (1) : (0));
 }
 
@@ -16,7 +16,7 @@ int32_t take(const Probe* p) {
 //     # run when `cond` is false.
 //     ys = [take(Probe(c, i)) for i in xs] if cond else [0]
 //     return len(ys)
-int32_t comp_in_ternary(Counter& c, bool cond, const std::vector<int32_t>& xs) {
+int32_t comp_in_ternary(Counter& c, bool cond, std::vector<int32_t>& xs) {
     std::vector<int32_t> ys = ((cond) ? (({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -35,7 +35,7 @@ int32_t comp_in_ternary(Counter& c, bool cond, const std::vector<int32_t>& xs) {
 // def comp_in_and(c: Counter, cond: bool, xs: list[int32]) -> bool:
 //     # Same shape one level down, in an `and` RHS.
 //     return cond and len([take(Probe(c, i)) for i in xs]) > 0
-bool comp_in_and(Counter& c, bool cond, const std::vector<int32_t>& xs) {
+bool comp_in_and(Counter& c, bool cond, std::vector<int32_t>& xs) {
     return (cond && (::tpy::__len__(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -63,16 +63,16 @@ bool comp_in_and(Counter& c, bool cond, const std::vector<int32_t>& xs) {
 void main() {
     Counter __slot_1 = Counter();
     Counter* c = &__slot_1;
-    std::cout << "ternary_skipped" << " " << ::tpyapp::main::comp_in_ternary((*c), false, {1, 2}) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "ternary_skipped" << " " << ::tpyapp::main::comp_in_ternary((*c), false, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_2;
     c = &*(__slot_2 = Counter());
-    std::cout << "ternary_taken" << " " << ::tpyapp::main::comp_in_ternary((*c), true, {1, 2}) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "ternary_taken" << " " << ::tpyapp::main::comp_in_ternary((*c), true, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_3;
     c = &*(__slot_3 = Counter());
-    std::cout << "and_skipped" << " " << ::tpy::print_bool(::tpyapp::main::comp_in_and((*c), false, {1, 2})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "and_skipped" << " " << ::tpy::print_bool(::tpyapp::main::comp_in_and((*c), false, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))) << " " << c->n << "\n" << ::tpy::check_signals;
     std::optional<Counter> __slot_4;
     c = &*(__slot_4 = Counter());
-    std::cout << "and_taken" << " " << ::tpy::print_bool(::tpyapp::main::comp_in_and((*c), true, {1, 2})) << " " << c->n << "\n" << ::tpy::check_signals;
+    std::cout << "and_taken" << " " << ::tpy::print_bool(::tpyapp::main::comp_in_and((*c), true, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}))) << " " << c->n << "\n" << ::tpy::check_signals;
 }
 
 // main()

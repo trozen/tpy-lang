@@ -12,7 +12,7 @@ struct T;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(p: T | None) -> None:  # tpyc: ok
-void show(const T* p);
+void show(T* p);
 // def bump(p: T | None) -> None:  # tpyc: ok
 void bump(T* p);
 // def main() -> None:

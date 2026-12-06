@@ -37,11 +37,11 @@ std::vector<Outer> mk_list_outer(int32_t n);
 // def make_junk() -> Own[list[list[int32]]]:
 std::vector<std::vector<int32_t>> make_junk();
 // def inner_items(a: Inner) -> Iterator[int32]:
-__gen_inner_items inner_items(const Inner& a);
+__gen_inner_items inner_items(Inner& a);
 // async def read_inner(s: Inner) -> int32:
-__coro_read_inner read_inner(const Inner& s);
+__coro_read_inner read_inner(Inner& s);
 // def acc_items(a: Acc) -> Iterator[int32]:
-__gen_acc_items acc_items(const Acc& a);
+__gen_acc_items acc_items(Acc& a);
 // def make_strs(n: int32) -> Own[list[str]]:
 std::vector<std::string> make_strs(int32_t n);
 // def str_chars(s: str) -> Iterator[str]:
@@ -55,9 +55,9 @@ void field_of_element_head(int32_t n);
 // def field_of_element_gen(n: int32) -> Iterator[int32]:
 __gen_field_of_element_gen field_of_element_gen(int32_t n);
 // async def method_root(h: Holder) -> None:
-__coro_method_root method_root(const Holder& h);
+__coro_method_root method_root(Holder& h);
 // def method_root_head(h: Holder) -> None:
-void method_root_head(const Holder& h);
+void method_root_head(Holder& h);
 // async def slice_of_element(n: int32) -> None:
 __coro_slice_of_element slice_of_element(int32_t n);
 // def slice_of_element_head(n: int32) -> None:
@@ -128,7 +128,7 @@ struct Acc {
     Acc& get();
 
     // def sync_add(self, x: int32) -> int32:
-    int32_t sync_add(int32_t x) const;
+    int32_t sync_add(int32_t x);
 
     __coro_Acc_add add(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "part_root_seat.Acc";
@@ -155,7 +155,7 @@ struct Holder {
     Holder& operator=(Holder&&) = default;
 
     // def make_acc(self, n: int32) -> Own[Acc]:
-    Acc make_acc(int32_t n) const;
+    Acc make_acc(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "part_root_seat.Holder";
 };
 
@@ -201,7 +201,7 @@ inline __coro_Acc_add Acc::add(int32_t x) {
 struct __coro_read_inner {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Inner& s;
+    Inner& s;
     ::tpy::frame_slot<std::vector<std::vector<int32_t>>> junk;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -211,7 +211,7 @@ struct __coro_read_inner {
         S_DONE = 2,
     };
 
-    __coro_read_inner(const Inner& s)
+    __coro_read_inner(Inner& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -283,7 +283,7 @@ struct __coro_field_of_element {
 struct __coro_method_root {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& h;
+    Holder& h;
     int32_t __await_lift_0;
     int32_t __await_lift_1;
     ::tpy::frame_slot<Acc> __head_arg_0;
@@ -298,7 +298,7 @@ struct __coro_method_root {
         S_DONE = 3,
     };
 
-    __coro_method_root(const Holder& h)
+    __coro_method_root(Holder& h)
         : __state(S_INITIAL),
           __cancel_pending(false),
           h(h) {}
@@ -341,7 +341,7 @@ struct __coro_slice_of_element {
 // def inner_items(a: Inner) -> Iterator[int32]:
 struct __gen_inner_items : public ::tpy::next_iter_mixin<__gen_inner_items, int32_t> {
     ::tpy::frame_state __state;
-    const Inner& a;
+    Inner& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -349,7 +349,7 @@ struct __gen_inner_items : public ::tpy::next_iter_mixin<__gen_inner_items, int3
         S_DONE = 2,
     };
 
-    __gen_inner_items(const Inner& a)
+    __gen_inner_items(Inner& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -364,7 +364,7 @@ struct __gen_inner_items : public ::tpy::next_iter_mixin<__gen_inner_items, int3
 // def acc_items(a: Acc) -> Iterator[int32]:
 struct __gen_acc_items : public ::tpy::next_iter_mixin<__gen_acc_items, int32_t> {
     ::tpy::frame_state __state;
-    const Acc& a;
+    Acc& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -372,7 +372,7 @@ struct __gen_acc_items : public ::tpy::next_iter_mixin<__gen_acc_items, int32_t>
         S_DONE = 2,
     };
 
-    __gen_acc_items(const Acc& a)
+    __gen_acc_items(Acc& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -463,7 +463,7 @@ inline Acc& Acc::get() {
 
 // def sync_add(self, x: int32) -> int32:
 //     return self.base + x
-inline int32_t Acc::sync_add(int32_t x) const {
+inline int32_t Acc::sync_add(int32_t x) {
     return (::tpy::add_check<int32_t>(this->base, x));
 }
 
@@ -473,7 +473,7 @@ inline Holder::Holder(int32_t k) : k(k) {}
 
 // def make_acc(self, n: int32) -> Own[Acc]:
 //     return Acc(self.k + n)
-inline Acc Holder::make_acc(int32_t n) const {
+inline Acc Holder::make_acc(int32_t n) {
     return Acc((::tpy::add_check<int32_t>(this->k, n)));
 }
 void __tpy_init();

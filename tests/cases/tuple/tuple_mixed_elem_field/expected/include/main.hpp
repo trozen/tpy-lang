@@ -38,10 +38,10 @@ struct H {
 
     // def __init__(self, a: Box, b: Box) -> None:
     H() = default;
-    explicit H(const Box& a, const Box& b);
+    explicit H(Box& a, Box& b);
 
     // def set(self, p: tuple[Optional[Box], Box]) -> None:
-    void set(const std::tuple<const Box*, const Box*>& p);
+    void set(const std::tuple<Box*, Box*>& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -57,11 +57,11 @@ inline Box::Box(int32_t v) : val(v) {}
 
 // def __init__(self, a: Box, b: Box) -> None:
 //     self.t = (a, b)  # tpyc: warning(/copies/) warning(/copies/)
-inline H::H(const Box& a, const Box& b) : t(std::tuple<std::optional<Box>, Box>{Box(a), Box(b)}) {}
+inline H::H(Box& a, Box& b) : t(std::tuple<std::optional<Box>, Box>{Box(a), Box(b)}) {}
 
 // def set(self, p: tuple[Optional[Box], Box]) -> None:
 //     self.t = p  # tpyc: warning(/copies/) warning(/copies/)
-inline void H::set(const std::tuple<const Box*, const Box*>& p) {
+inline void H::set(const std::tuple<Box*, Box*>& p) {
     this->t = std::tuple<std::optional<Box>, Box>{::tpy::ptr_to_optional(std::get<0>(p)), (*std::get<1>(p))};
 }
 void __tpy_init();

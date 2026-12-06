@@ -1,5 +1,6 @@
-# A tuple loop variable rebound while a loop iterates one of its elements: the
-# holder has no name, so the refusal names the pointer-or-iterator holder.
+# A tuple loop variable rebound while a loop iterates one of its elements:
+# refused at the rebind as its scalar twin is, since the tuple holds reference
+# objects (BUGS.md#scalar-loop-var-rebind-rejects).
 from tpy import Own, int32
 
 
@@ -10,7 +11,7 @@ def pair(n: int32) -> Own[tuple[list[int32], list[int32]]]:
 def iterated_element(items: list[tuple[list[int32], list[int32]]]) -> None:
     for t in items:
         for b in t[0]:
-            t = pair(9)  # tpyc: error(/a pointer taken from an element of 't', or an iterator over it, still refers to the object that element was bound to/)
+            t = pair(9)  # tpyc: error(/Cannot reassign loop variable 't' of type 'tuple\[list\[int32\], list\[int32\]\]'/)
             print(b, t[0][0])
 
 

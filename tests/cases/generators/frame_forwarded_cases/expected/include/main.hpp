@@ -26,27 +26,27 @@ struct __coro_async_loop;
 struct __coro_async_try_loop;
 
 // def filtered(xs: list[int32], k: int32) -> Iterator[int32]:
-__gen_filtered filtered(const std::vector<int32_t>& xs, int32_t k);
+__gen_filtered filtered(std::vector<int32_t>& xs, int32_t k);
 // def in_try(xs: list[int32]) -> Iterator[int32]:
-__gen_in_try in_try(const std::vector<int32_t>& xs);
+__gen_in_try in_try(std::vector<int32_t>& xs);
 // def in_with(xs: list[int32]) -> Iterator[int32]:
-__gen_in_with in_with(const std::vector<int32_t>& xs);
+__gen_in_with in_with(std::vector<int32_t>& xs);
 // def in_match(xs: list[int32]) -> Iterator[int32]:
-__gen_in_match in_match(const std::vector<int32_t>& xs);
+__gen_in_match in_match(std::vector<int32_t>& xs);
 // def break_continue(xs: list[int32]) -> Iterator[int32]:
-__gen_break_continue break_continue(const std::vector<int32_t>& xs);
+__gen_break_continue break_continue(std::vector<int32_t>& xs);
 // def return_in_finally(xs: list[int32]) -> Iterator[int32]:
-__gen_return_in_finally return_in_finally(const std::vector<int32_t>& xs);
+__gen_return_in_finally return_in_finally(std::vector<int32_t>& xs);
 // def abandoned(xs: list[int32]) -> Iterator[int32]:
-__gen_abandoned abandoned(const std::vector<int32_t>& xs);
+__gen_abandoned abandoned(std::vector<int32_t>& xs);
 // def stop_in_region(xs: list[int32]) -> Iterator[int32]:
-__gen_stop_in_region stop_in_region(const std::vector<int32_t>& xs);
+__gen_stop_in_region stop_in_region(std::vector<int32_t>& xs);
 // async def async_loop(xs: list[int32]) -> int32:
-__coro_async_loop async_loop(const std::vector<int32_t>& xs);
+__coro_async_loop async_loop(std::vector<int32_t>& xs);
 // async def async_try_loop(xs: list[int32]) -> int32:
-__coro_async_try_loop async_try_loop(const std::vector<int32_t>& xs);
+__coro_async_try_loop async_try_loop(std::vector<int32_t>& xs);
 // def take_first(xs: list[int32]) -> int32:
-int32_t take_first(const std::vector<int32_t>& xs);
+int32_t take_first(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -63,7 +63,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -76,7 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const Ctx& obj) {
 struct __coro_async_loop {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t total;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -92,7 +92,7 @@ struct __coro_async_loop {
         S_DONE = 4,
     };
 
-    __coro_async_loop(const std::vector<int32_t>& xs)
+    __coro_async_loop(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -109,7 +109,7 @@ struct __coro_async_loop {
 struct __coro_async_try_loop {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t total;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -127,7 +127,7 @@ struct __coro_async_try_loop {
         S_DONE = 6,
     };
 
-    __coro_async_try_loop(const std::vector<int32_t>& xs)
+    __coro_async_try_loop(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -159,7 +159,7 @@ struct __coro_async_try_loop {
 // def filtered(xs: list[int32], k: int32) -> Iterator[int32]:
 struct __gen_filtered : public ::tpy::next_iter_mixin<__gen_filtered, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t k;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -174,7 +174,7 @@ struct __gen_filtered : public ::tpy::next_iter_mixin<__gen_filtered, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_filtered(const std::vector<int32_t>& xs, int32_t k_)
+    __gen_filtered(std::vector<int32_t>& xs, int32_t k_)
         : __state(S_INITIAL),
           xs(xs),
           k(std::move(k_)) {}
@@ -190,7 +190,7 @@ struct __gen_filtered : public ::tpy::next_iter_mixin<__gen_filtered, int32_t> {
 // def in_try(xs: list[int32]) -> Iterator[int32]:
 struct __gen_in_try : public ::tpy::next_iter_mixin<__gen_in_try, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -206,7 +206,7 @@ struct __gen_in_try : public ::tpy::next_iter_mixin<__gen_in_try, int32_t> {
         S_DONE = 6,
     };
 
-    __gen_in_try(const std::vector<int32_t>& xs)
+    __gen_in_try(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -237,7 +237,7 @@ struct __gen_in_try : public ::tpy::next_iter_mixin<__gen_in_try, int32_t> {
 // def in_with(xs: list[int32]) -> Iterator[int32]:
 struct __gen_in_with : public ::tpy::next_iter_mixin<__gen_in_with, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -254,7 +254,7 @@ struct __gen_in_with : public ::tpy::next_iter_mixin<__gen_in_with, int32_t> {
         S_DONE = 6,
     };
 
-    __gen_in_with(const std::vector<int32_t>& xs)
+    __gen_in_with(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -285,7 +285,7 @@ struct __gen_in_with : public ::tpy::next_iter_mixin<__gen_in_with, int32_t> {
 // def in_match(xs: list[int32]) -> Iterator[int32]:
 struct __gen_in_match : public ::tpy::next_iter_mixin<__gen_in_match, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -300,7 +300,7 @@ struct __gen_in_match : public ::tpy::next_iter_mixin<__gen_in_match, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_in_match(const std::vector<int32_t>& xs)
+    __gen_in_match(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -315,7 +315,7 @@ struct __gen_in_match : public ::tpy::next_iter_mixin<__gen_in_match, int32_t> {
 // def break_continue(xs: list[int32]) -> Iterator[int32]:
 struct __gen_break_continue : public ::tpy::next_iter_mixin<__gen_break_continue, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -331,7 +331,7 @@ struct __gen_break_continue : public ::tpy::next_iter_mixin<__gen_break_continue
         S_DONE = 6,
     };
 
-    __gen_break_continue(const std::vector<int32_t>& xs)
+    __gen_break_continue(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -362,7 +362,7 @@ struct __gen_break_continue : public ::tpy::next_iter_mixin<__gen_break_continue
 // def return_in_finally(xs: list[int32]) -> Iterator[int32]:
 struct __gen_return_in_finally : public ::tpy::next_iter_mixin<__gen_return_in_finally, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -378,7 +378,7 @@ struct __gen_return_in_finally : public ::tpy::next_iter_mixin<__gen_return_in_f
         S_DONE = 5,
     };
 
-    __gen_return_in_finally(const std::vector<int32_t>& xs)
+    __gen_return_in_finally(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -408,7 +408,7 @@ struct __gen_return_in_finally : public ::tpy::next_iter_mixin<__gen_return_in_f
 // def abandoned(xs: list[int32]) -> Iterator[int32]:
 struct __gen_abandoned : public ::tpy::next_iter_mixin<__gen_abandoned, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -424,7 +424,7 @@ struct __gen_abandoned : public ::tpy::next_iter_mixin<__gen_abandoned, int32_t>
         S_DONE = 6,
     };
 
-    __gen_abandoned(const std::vector<int32_t>& xs)
+    __gen_abandoned(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -455,7 +455,7 @@ struct __gen_abandoned : public ::tpy::next_iter_mixin<__gen_abandoned, int32_t>
 // def stop_in_region(xs: list[int32]) -> Iterator[int32]:
 struct __gen_stop_in_region : public ::tpy::next_iter_mixin<__gen_stop_in_region, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     using __for_src_1_t = decltype((xs));
@@ -480,7 +480,7 @@ struct __gen_stop_in_region : public ::tpy::next_iter_mixin<__gen_stop_in_region
         S_DONE = 11,
     };
 
-    __gen_stop_in_region(const std::vector<int32_t>& xs)
+    __gen_stop_in_region(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -522,7 +522,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("exit", self.name)
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "exit" << " " << this->name << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

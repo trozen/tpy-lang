@@ -54,7 +54,7 @@ void ret_union(Dog& d, Dog& e);
 // async def coro(d: Dog) -> str:
 __coro_coro coro(Dog& d);
 // def field(d: Dog) -> None:
-void field(const Dog& d);
+void field(Dog& d);
 // def gen_same(x: Pet) -> Iterator[str]:
 __gen_gen_same gen_same(Pet& x);
 // def same_type(x: Pet, y: Pet) -> None:
@@ -90,7 +90,7 @@ struct Holder {
 
     // def __init__(self, d: Dog) -> None:
     Holder() = default;
-    explicit Holder(const Dog& d);
+    explicit Holder(Dog& d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -219,7 +219,7 @@ inline void Pet::rename(std::string_view name) {
 
 // def __init__(self, d: Dog) -> None:
 //     self.p = d  # tpyc: warning(/copies Dog into field/) warning(/upcast narrows/)
-inline Holder::Holder(const Dog& d) : p(static_cast<const Pet&>(d)) {}
+inline Holder::Holder(Dog& d) : p(static_cast<const Pet&>(d)) {}
 
 // def __init__(self, name: str) -> None:
 //     super().__init__(name)

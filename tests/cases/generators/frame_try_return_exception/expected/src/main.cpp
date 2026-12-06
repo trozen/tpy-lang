@@ -251,7 +251,7 @@ void main() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& n = ::tpy::unwrap_ref(*__r_3);
+            auto&& n = ::tpy::unwrap_ref(*__r_3);
             empty_seen = ::tpy::add_check<int32_t>(empty_seen, 1);
         }
     }
@@ -302,7 +302,7 @@ void main() {
             auto __beg_10 = __obj_10.begin();
             auto __end_10 = __obj_10.end();
             for (; __beg_10 != __end_10; ++__beg_10) {
-                const auto& n = *__beg_10;
+                auto&& n = *__beg_10;
                 __result.push_back(n.v);
             }
         }
@@ -316,7 +316,7 @@ void main() {
             auto __beg_11 = __obj_11.begin();
             auto __end_11 = __obj_11.end();
             for (; __beg_11 != __end_11; ++__beg_11) {
-                const auto& n = *__beg_11;
+                auto&& n = *__beg_11;
                 __result.push_back(n.v);
             }
         }
@@ -337,7 +337,7 @@ void main() {
 //             break
 //         seen += 1
 //     return seen
-int32_t Counter::count() const {
+int32_t Counter::count() {
     Indices src = Indices(this->limit);
     int32_t seen = 0;
     while (true) {

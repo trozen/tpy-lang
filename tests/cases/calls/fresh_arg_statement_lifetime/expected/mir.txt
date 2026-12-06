@@ -10,7 +10,7 @@ fixtures::Bag.grow_into@13:4: covered (storage: no_proof_required), summary: kno
 fixtures::Bag.__init__@6:4: covered (storage: no_proof_required), summary: known
 fixtures::P.__init__@18:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
-main::free_fn@11:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
+main::free_fn@11:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::method@21:0: uncovered (order-sensitive eager operands), summary: opaque (order-sensitive eager operands)
 main::main@31:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_ctor::__tpy_init: uncovered (module initialization)

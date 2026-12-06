@@ -35,11 +35,11 @@ int32_t callback__Fn_Gauge_int32__int32(__F0&& f, int32_t v);
 // @dispatch
 // def choose(x: Tagged, n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t choose__Tagged__float(const T_x& x, double n);
+int32_t choose__Tagged__float(T_x&& x, double n);
 // @dispatch
 // def choose(x: Reader, n: int32) -> int32:
 template<::tpyapp::fixtures::Reader T_x>
-int32_t choose__Reader__int32(const T_x& x, int32_t n);
+int32_t choose__Reader__int32(T_x&& x, int32_t n);
 // @dispatch
 // def outer[T](f: Fn[[int32], T], v: int32) -> T:
 template<typename T, typename __F0>
@@ -110,14 +110,14 @@ int32_t callback__Fn_Gauge_int32__int32(__F0&& f, int32_t v) {
 // def choose(x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t choose__Tagged__float(const T_x& x, double n) {
+int32_t choose__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 // @dispatch
 // def choose(x: Reader, n: int32) -> int32:
 //     return 1
 template<::tpyapp::fixtures::Reader T_x>
-int32_t choose__Reader__int32(const T_x& x, int32_t n) {
+int32_t choose__Reader__int32(T_x&& x, int32_t n) {
     return 1;
 }
 // @dispatch

@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def feed(a: Dog | Cat | None) -> str:
 std::string feed(::tpy::Union<std::monostate, Cat*, Dog*> a);
 // def only_wildcard_covers(a: Dog | Fox | None) -> str:
-std::string only_wildcard_covers(::tpy::Union<std::monostate, const Dog*, const Fox*> a);
+std::string only_wildcard_covers(::tpy::Union<std::monostate, Dog*, Fox*> a);
 // def main() -> None:
 void main();
 

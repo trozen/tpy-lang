@@ -32,7 +32,7 @@ __gen_nodes nodes(::tpy::BigInt n);
 // def collect_set() -> int:
 ::tpy::BigInt collect_set();
 // def borrow_source_copies(src: list[Node]) -> int:
-::tpy::BigInt borrow_source_copies(const std::vector<Node>& src);
+::tpy::BigInt borrow_source_copies(std::vector<Node>& src);
 // def filtered_moves() -> int:
 ::tpy::BigInt filtered_moves();
 // def main() -> None:

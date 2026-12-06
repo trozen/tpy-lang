@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def chars(c: Cell[str]) -> Iterator[int32]:
-__gen_chars chars(const Cell<std::string>& c) {
+__gen_chars chars(Cell<std::string>& c) {
     return __gen_chars(c);
 }
 
@@ -21,7 +21,7 @@ __gen_chars_m chars_m(Cell<std::string>& c) {
 // def decl(c: Cell[str]) -> None:
 //     p = c.payload  # tpyc: ok
 //     print("decl:", p)
-void decl(const Cell<std::string>& c) {
+void decl(Cell<std::string>& c) {
     std::string p = c.payload();
     std::cout << "decl:" << " " << p << "\n" << ::tpy::check_signals;
 }
@@ -33,7 +33,7 @@ void decl(const Cell<std::string>& c) {
 //     for n in chars_m(Cell[str]("ab")):
 //         print("meth:", n)
 void main() {
-    ::tpyapp::main::decl(Cell<std::string>("a string long enough to leave the SSO buffer behind"));
+    ::tpyapp::main::decl(::tpy::as_mut_lvalue(Cell<std::string>("a string long enough to leave the SSO buffer behind")));
     {
         Cell<std::string> __tmp_1 = Cell<std::string>("ab");
         auto __src_0 = ::tpyapp::main::chars(__tmp_1);

@@ -23,7 +23,7 @@ struct Message {
     explicit Message(std::string_view text);
 
     // def to_str(self) -> str:
-    std::string to_str() const;
+    std::string to_str();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Message";
 };
 
@@ -56,7 +56,7 @@ struct Wrapper {
 
     // def __init__(self, value: T) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_cref_t<T> value);
+    explicit Wrapper(::tpy::param_val_or_ref_t<T> value);
 
     // def print_wrapped(self) -> None:
     void print_wrapped();
@@ -75,7 +75,7 @@ struct DefaultWrapperMaker {
     DefaultWrapperMaker() = default;
 
     // def make(self, text: str) -> Own[Wrapper[Message]]:
-    Wrapper<Message> make(std::string_view text) const;
+    Wrapper<Message> make(std::string_view text);
     static constexpr std::string_view __tpy_class_name__ = "__main__.DefaultWrapperMaker";
 };
 
@@ -92,7 +92,7 @@ struct Container {
 
     // def __init__(self, factory: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> factory);
+    explicit Container(::tpy::param_val_or_ref_t<T> factory);
 
     // def create_wrapper(self, text: str) -> Own[Wrapper[Message]]:
     Wrapper<Message> create_wrapper(std::string_view text);
@@ -112,20 +112,20 @@ inline Message::Message(std::string_view text) : text(text) {}
 
 // def to_str(self) -> str:
 //     return self.text
-inline std::string Message::to_str() const {
+inline std::string Message::to_str() {
     return this->text;
 }
 
 // def make(self, text: str) -> Own[Wrapper[Message]]:
 //     return Wrapper(Message(text))
-inline Wrapper<Message> DefaultWrapperMaker::make(std::string_view text) const {
-    return Wrapper<Message>(Message(text));
+inline Wrapper<Message> DefaultWrapperMaker::make(std::string_view text) {
+    return Wrapper<Message>(::tpy::as_mut_lvalue(Message(text)));
 }
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<Printable T>
-inline Wrapper<T>::Wrapper(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def print_wrapped(self) -> None:
 //     print(self.value.to_str())
@@ -137,7 +137,7 @@ inline void Wrapper<T>::print_wrapped() {
 // def __init__(self, factory: T) -> None:
 //     self.factory = factory
 template<WrapperMaker T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> factory) : factory(::tpy::param_consume<T>(factory)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> factory) : factory(::tpy::param_consume<T>(factory)) {}
 
 // def create_wrapper(self, text: str) -> Own[Wrapper[Message]]:
 //     return self.factory.make(text)

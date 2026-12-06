@@ -26,8 +26,8 @@ struct Inferred {
 
     // @dispatch
     // def m(self, k: int32) -> int32:
-    int32_t m__int32(int32_t k) const;
-    int32_t m(int32_t k) const;
+    int32_t m__int32(int32_t k);
+    int32_t m(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "policy_lib.Inferred";
 };
 
@@ -57,11 +57,11 @@ inline int32_t Inferred::m(int64_t k) {
 // @dispatch
 // def m(self, k: int32) -> int32:
 //     return k + 100
-inline int32_t Inferred::m__int32(int32_t k) const {
+inline int32_t Inferred::m__int32(int32_t k) {
     return (::tpy::add_check<int32_t>(k, 100));
 }
 
-inline int32_t Inferred::m(int32_t k) const {
+inline int32_t Inferred::m(int32_t k) {
     return this->m__int32(k);
 }
 void __tpy_init();

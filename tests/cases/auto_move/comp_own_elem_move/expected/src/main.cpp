@@ -60,7 +60,7 @@ __gen_nodes nodes(::tpy::BigInt n) {
 //     # proving the move is gated on an Own[T]-yielding source.
 //     ys = [n for n in src]  # tpyc: warning(/copies Node into owned storage/)
 //     return len(ys)
-::tpy::BigInt borrow_source_copies(const std::vector<Node>& src) {
+::tpy::BigInt borrow_source_copies(std::vector<Node>& src) {
     std::vector<Node> ys = ({
         std::vector<Node> __result;
         auto& __obj_0 = src;
@@ -68,7 +68,7 @@ __gen_nodes nodes(::tpy::BigInt n) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& n = *__beg_0;
+            auto&& n = *__beg_0;
             __result.push_back(n);
         }
         std::move(__result);

@@ -46,7 +46,7 @@ void main() {
     {
         try {
             throw SubError(3);
-        } catch (const SubError& __exc_e) {
+        } catch (SubError& __exc_e) {
             std::cout << "native grandparent:" << " " << std::string(::tpy::__str__(__exc_e)) << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }

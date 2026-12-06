@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     with m.lock() as g:
 //         g.append(1)
 //         return  # early return -- __exit__ must still release
-void append_then_return(const ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>& m) {
+void append_then_return(::tpystd::tpy::sync::Mutex<std::vector<int32_t>>& m) {
     auto __ctx_1 = m.lock();
     auto& g = __ctx_1.__enter__();
     bool __fin_ran_1 = false;
@@ -35,7 +35,7 @@ void append_then_return(const ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>& 
 //             raise ValueError("boom")  # exception path -- __exit__ must release
 //     except ValueError:
 //         pass
-void append_then_raise(const ::tpystd::tpy::sync::Mutex<std::vector<int32_t>>& m) {
+void append_then_raise(::tpystd::tpy::sync::Mutex<std::vector<int32_t>>& m) {
     {
         try {
             auto __ctx_2 = m.lock();

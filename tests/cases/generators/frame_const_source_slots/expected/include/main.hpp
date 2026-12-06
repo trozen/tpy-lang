@@ -41,37 +41,37 @@ struct __gen_mutated;
 struct __gen_Bag_scan;
 
 // def nested(ds: list[list[int32]]) -> Iterator[int32]:
-__gen_nested nested(const std::vector<std::vector<int32_t>>& ds);
+__gen_nested nested(std::vector<std::vector<int32_t>>& ds);
 // def fieldhop(ps: list[P]) -> Iterator[int32]:
-__gen_fieldhop fieldhop(const std::vector<P>& ps);
+__gen_fieldhop fieldhop(std::vector<P>& ps);
 // def items(ds: list[dict[int32, int32]]) -> Iterator[int32]:
-__gen_items items(const std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds);
+__gen_items items(std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds);
 // def values_ref(m: dict[int32, Box]) -> Iterator[int32]:
-__gen_values_ref values_ref(const ::tpy::ordered_map<int32_t, Box>& m);
+__gen_values_ref values_ref(::tpy::ordered_map<int32_t, Box>& m);
 // def items_ref(m: dict[int32, Box]) -> Iterator[int32]:
-__gen_items_ref items_ref(const ::tpy::ordered_map<int32_t, Box>& m);
+__gen_items_ref items_ref(::tpy::ordered_map<int32_t, Box>& m);
 // def deep_items(ms: list[dict[int32, list[int32]]]) -> Iterator[int32]:
-__gen_deep_items deep_items(const std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms);
+__gen_deep_items deep_items(std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms);
 // def values_list(m: dict[int32, list[int32]]) -> Iterator[int32]:
-__gen_values_list values_list(const ::tpy::ordered_map<int32_t, std::vector<int32_t>>& m);
+__gen_values_list values_list(::tpy::ordered_map<int32_t, std::vector<int32_t>>& m);
 // async def avalues(m: dict[int32, Box]) -> int32:
-__coro_avalues avalues(const ::tpy::ordered_map<int32_t, Box>& m);
+__coro_avalues avalues(::tpy::ordered_map<int32_t, Box>& m);
 // def values_mutated(m: dict[int32, Box]) -> Iterator[int32]:
 __gen_values_mutated values_mutated(::tpy::ordered_map<int32_t, Box>& m);
 // def over_array_list(al: ArrayList[int32, 8]) -> Iterator[int32]:
-__gen_over_array_list over_array_list(const ::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al);
+__gen_over_array_list over_array_list(::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al);
 // def unpack_loop(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
-__gen_unpack_loop unpack_loop(const std::vector<std::tuple<int32_t, Box>>& pairs);
+__gen_unpack_loop unpack_loop(std::vector<std::tuple<int32_t, Box>>& pairs);
 // def unpack_subscript(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
-__gen_unpack_subscript unpack_subscript(const std::vector<std::tuple<int32_t, Box>>& pairs);
+__gen_unpack_subscript unpack_subscript(std::vector<std::tuple<int32_t, Box>>& pairs);
 // def unpack_field(h: H) -> Iterator[int32]:
-__gen_unpack_field unpack_field(const H& h);
+__gen_unpack_field unpack_field(H& h);
 // def unpack_readonly(pairs: readonly[list[tuple[int32, Box]]]) -> Iterator[int32]:
 __gen_unpack_readonly unpack_readonly(const std::vector<std::tuple<int32_t, Box>>& pairs);
 // def alias_in_loop(ds: list[list[Box]]) -> Iterator[int32]:
-__gen_alias_in_loop alias_in_loop(const std::vector<std::vector<Box>>& ds);
+__gen_alias_in_loop alias_in_loop(std::vector<std::vector<Box>>& ds);
 // async def anested(ds: list[list[int32]]) -> int32:
-__coro_anested anested(const std::vector<std::vector<int32_t>>& ds);
+__coro_anested anested(std::vector<std::vector<int32_t>>& ds);
 // def mutated(ds: list[list[Box]]) -> Iterator[int32]:
 __gen_mutated mutated(std::vector<std::vector<Box>>& ds);
 // def main() -> None:
@@ -100,7 +100,7 @@ struct P {
 
     // def __init__(self, xs: list[int32]) -> None:
     P() = default;
-    explicit P(const std::vector<int32_t>& xs);
+    explicit P(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.P";
 };
 
@@ -132,9 +132,9 @@ struct Bag {
 
     // def __init__(self, rows: list[list[int32]]) -> None:
     Bag() = default;
-    explicit Bag(const std::vector<std::vector<int32_t>>& rows);
+    explicit Bag(std::vector<std::vector<int32_t>>& rows);
 
-    __gen_Bag_scan scan() const;
+    __gen_Bag_scan scan();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -147,7 +147,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 struct __coro_avalues {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::tpy::ordered_map<int32_t, Box>& m;
+    ::tpy::ordered_map<int32_t, Box>& m;
     int32_t t;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_values(m)))>;
     ::tpy::begin_elem_t<__for_src_0_t>* b = nullptr;
@@ -163,7 +163,7 @@ struct __coro_avalues {
         S_DONE = 3,
     };
 
-    __coro_avalues(const ::tpy::ordered_map<int32_t, Box>& m)
+    __coro_avalues(::tpy::ordered_map<int32_t, Box>& m)
         : __state(S_INITIAL),
           __cancel_pending(false),
           m(m) {}
@@ -180,7 +180,7 @@ struct __coro_avalues {
 struct __coro_anested {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::vector<int32_t>>& ds;
+    std::vector<std::vector<int32_t>>& ds;
     int32_t t;
     int32_t x;
     using __for_src_0_t = decltype((ds));
@@ -200,7 +200,7 @@ struct __coro_anested {
         S_DONE = 4,
     };
 
-    __coro_anested(const std::vector<std::vector<int32_t>>& ds)
+    __coro_anested(std::vector<std::vector<int32_t>>& ds)
         : __state(S_INITIAL),
           __cancel_pending(false),
           ds(ds) {}
@@ -216,7 +216,7 @@ struct __coro_anested {
 // def nested(ds: list[list[int32]]) -> Iterator[int32]:
 struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& ds;
+    std::vector<std::vector<int32_t>>& ds;
     int32_t x;
     using __for_src_0_t = decltype((ds));
     ::tpy::begin_elem_t<__for_src_0_t>* d = nullptr;
@@ -234,7 +234,7 @@ struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_nested(const std::vector<std::vector<int32_t>>& ds)
+    __gen_nested(std::vector<std::vector<int32_t>>& ds)
         : __state(S_INITIAL),
           ds(ds) {}
 
@@ -249,7 +249,7 @@ struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
 // def fieldhop(ps: list[P]) -> Iterator[int32]:
 struct __gen_fieldhop : public ::tpy::next_iter_mixin<__gen_fieldhop, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<P>& ps;
+    std::vector<P>& ps;
     int32_t x;
     using __for_src_0_t = decltype((ps));
     ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
@@ -267,7 +267,7 @@ struct __gen_fieldhop : public ::tpy::next_iter_mixin<__gen_fieldhop, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_fieldhop(const std::vector<P>& ps)
+    __gen_fieldhop(std::vector<P>& ps)
         : __state(S_INITIAL),
           ps(ps) {}
 
@@ -282,7 +282,7 @@ struct __gen_fieldhop : public ::tpy::next_iter_mixin<__gen_fieldhop, int32_t> {
 // def items(ds: list[dict[int32, int32]]) -> Iterator[int32]:
 struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds;
+    std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds;
     std::tuple<int32_t, int32_t> __for_tup_0;
     int32_t k;
     int32_t v;
@@ -304,7 +304,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_items(const std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds)
+    __gen_items(std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds)
         : __state(S_INITIAL),
           ds(ds) {}
 
@@ -319,7 +319,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 // def values_ref(m: dict[int32, Box]) -> Iterator[int32]:
 struct __gen_values_ref : public ::tpy::next_iter_mixin<__gen_values_ref, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<int32_t, Box>& m;
+    ::tpy::ordered_map<int32_t, Box>& m;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_values(m)))>;
     ::tpy::begin_elem_t<__for_src_0_t>* b = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -333,7 +333,7 @@ struct __gen_values_ref : public ::tpy::next_iter_mixin<__gen_values_ref, int32_
         S_DONE = 3,
     };
 
-    __gen_values_ref(const ::tpy::ordered_map<int32_t, Box>& m)
+    __gen_values_ref(::tpy::ordered_map<int32_t, Box>& m)
         : __state(S_INITIAL),
           m(m) {}
 
@@ -348,10 +348,10 @@ struct __gen_values_ref : public ::tpy::next_iter_mixin<__gen_values_ref, int32_
 // def items_ref(m: dict[int32, Box]) -> Iterator[int32]:
 struct __gen_items_ref : public ::tpy::next_iter_mixin<__gen_items_ref, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<int32_t, Box>& m;
-    std::tuple<int32_t, const Box*> __for_tup_1;
+    ::tpy::ordered_map<int32_t, Box>& m;
+    std::tuple<int32_t, Box*> __for_tup_1;
     int32_t k;
-    const Box* b = nullptr;
+    Box* b = nullptr;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_items(m)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -365,7 +365,7 @@ struct __gen_items_ref : public ::tpy::next_iter_mixin<__gen_items_ref, int32_t>
         S_DONE = 4,
     };
 
-    __gen_items_ref(const ::tpy::ordered_map<int32_t, Box>& m)
+    __gen_items_ref(::tpy::ordered_map<int32_t, Box>& m)
         : __state(S_INITIAL),
           m(m) {}
 
@@ -380,10 +380,10 @@ struct __gen_items_ref : public ::tpy::next_iter_mixin<__gen_items_ref, int32_t>
 // def deep_items(ms: list[dict[int32, list[int32]]]) -> Iterator[int32]:
 struct __gen_deep_items : public ::tpy::next_iter_mixin<__gen_deep_items, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms;
-    std::tuple<int32_t, const std::vector<int32_t>*> __for_tup_2;
+    std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms;
+    std::tuple<int32_t, std::vector<int32_t>*> __for_tup_2;
     int32_t k;
-    const std::vector<int32_t>* vs = nullptr;
+    std::vector<int32_t>* vs = nullptr;
     using __for_src_0_t = decltype((ms));
     ::tpy::begin_elem_t<__for_src_0_t>* m = nullptr;
     using __for_src_1_t = ::tpy::for_source_t<decltype((::tpy::dict_items((*m))))>;
@@ -401,7 +401,7 @@ struct __gen_deep_items : public ::tpy::next_iter_mixin<__gen_deep_items, int32_
         S_DONE = 4,
     };
 
-    __gen_deep_items(const std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms)
+    __gen_deep_items(std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms)
         : __state(S_INITIAL),
           ms(ms) {}
 
@@ -416,7 +416,7 @@ struct __gen_deep_items : public ::tpy::next_iter_mixin<__gen_deep_items, int32_
 // def values_list(m: dict[int32, list[int32]]) -> Iterator[int32]:
 struct __gen_values_list : public ::tpy::next_iter_mixin<__gen_values_list, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<int32_t, std::vector<int32_t>>& m;
+    ::tpy::ordered_map<int32_t, std::vector<int32_t>>& m;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_values(m)))>;
     ::tpy::begin_elem_t<__for_src_0_t>* vs = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -430,7 +430,7 @@ struct __gen_values_list : public ::tpy::next_iter_mixin<__gen_values_list, int3
         S_DONE = 3,
     };
 
-    __gen_values_list(const ::tpy::ordered_map<int32_t, std::vector<int32_t>>& m)
+    __gen_values_list(::tpy::ordered_map<int32_t, std::vector<int32_t>>& m)
         : __state(S_INITIAL),
           m(m) {}
 
@@ -474,7 +474,7 @@ struct __gen_values_mutated : public ::tpy::next_iter_mixin<__gen_values_mutated
 // def over_array_list(al: ArrayList[int32, 8]) -> Iterator[int32]:
 struct __gen_over_array_list : public ::tpy::next_iter_mixin<__gen_over_array_list, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al;
+    ::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al;
     int32_t x;
     using __for_src_0_t = decltype((al));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -488,7 +488,7 @@ struct __gen_over_array_list : public ::tpy::next_iter_mixin<__gen_over_array_li
         S_DONE = 3,
     };
 
-    __gen_over_array_list(const ::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al)
+    __gen_over_array_list(::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al)
         : __state(S_INITIAL),
           al(al) {}
 
@@ -503,7 +503,7 @@ struct __gen_over_array_list : public ::tpy::next_iter_mixin<__gen_over_array_li
 // def unpack_loop(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
 struct __gen_unpack_loop : public ::tpy::next_iter_mixin<__gen_unpack_loop, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, Box>>& pairs;
+    std::vector<std::tuple<int32_t, Box>>& pairs;
     using __for_src_0_t = decltype((pairs));
     ::tpy::begin_elem_t<__for_src_0_t>* __for_tup_3 = nullptr;
     int32_t a;
@@ -519,7 +519,7 @@ struct __gen_unpack_loop : public ::tpy::next_iter_mixin<__gen_unpack_loop, int3
         S_DONE = 4,
     };
 
-    __gen_unpack_loop(const std::vector<std::tuple<int32_t, Box>>& pairs)
+    __gen_unpack_loop(std::vector<std::tuple<int32_t, Box>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 
@@ -534,9 +534,9 @@ struct __gen_unpack_loop : public ::tpy::next_iter_mixin<__gen_unpack_loop, int3
 // def unpack_subscript(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
 struct __gen_unpack_subscript : public ::tpy::next_iter_mixin<__gen_unpack_subscript, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, Box>>& pairs;
+    std::vector<std::tuple<int32_t, Box>>& pairs;
     int32_t a;
-    const Box* b = nullptr;
+    Box* b = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -545,7 +545,7 @@ struct __gen_unpack_subscript : public ::tpy::next_iter_mixin<__gen_unpack_subsc
         S_DONE = 3,
     };
 
-    __gen_unpack_subscript(const std::vector<std::tuple<int32_t, Box>>& pairs)
+    __gen_unpack_subscript(std::vector<std::tuple<int32_t, Box>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 
@@ -560,9 +560,9 @@ struct __gen_unpack_subscript : public ::tpy::next_iter_mixin<__gen_unpack_subsc
 // def unpack_field(h: H) -> Iterator[int32]:
 struct __gen_unpack_field : public ::tpy::next_iter_mixin<__gen_unpack_field, int32_t> {
     ::tpy::frame_state __state;
-    const H& h;
+    H& h;
     int32_t a;
-    const Box* b = nullptr;
+    Box* b = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -571,7 +571,7 @@ struct __gen_unpack_field : public ::tpy::next_iter_mixin<__gen_unpack_field, in
         S_DONE = 3,
     };
 
-    __gen_unpack_field(const H& h)
+    __gen_unpack_field(H& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -612,10 +612,10 @@ struct __gen_unpack_readonly : public ::tpy::next_iter_mixin<__gen_unpack_readon
 // def alias_in_loop(ds: list[list[Box]]) -> Iterator[int32]:
 struct __gen_alias_in_loop : public ::tpy::next_iter_mixin<__gen_alias_in_loop, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<Box>>& ds;
+    std::vector<std::vector<Box>>& ds;
     using __for_src_0_t = decltype((ds));
     ::tpy::begin_elem_t<__for_src_0_t>* d = nullptr;
-    const Box* a = nullptr;
+    Box* a = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_end_0;
 
@@ -627,7 +627,7 @@ struct __gen_alias_in_loop : public ::tpy::next_iter_mixin<__gen_alias_in_loop, 
         S_DONE = 4,
     };
 
-    __gen_alias_in_loop(const std::vector<std::vector<Box>>& ds)
+    __gen_alias_in_loop(std::vector<std::vector<Box>>& ds)
         : __state(S_INITIAL),
           ds(ds) {}
 
@@ -675,7 +675,7 @@ struct __gen_mutated : public ::tpy::next_iter_mixin<__gen_mutated, int32_t> {
 // def scan(self) -> Iterator[int32]:
 struct __gen_Bag_scan : public ::tpy::next_iter_mixin<__gen_Bag_scan, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.rows));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
@@ -693,7 +693,7 @@ struct __gen_Bag_scan : public ::tpy::next_iter_mixin<__gen_Bag_scan, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_Bag_scan(const Bag& __self)
+    __gen_Bag_scan(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -705,7 +705,7 @@ struct __gen_Bag_scan : public ::tpy::next_iter_mixin<__gen_Bag_scan, int32_t> {
     }
 };
 
-inline __gen_Bag_scan Bag::scan() const {
+inline __gen_Bag_scan Bag::scan() {
     return __gen_Bag_scan(*this);
 }
 
@@ -716,7 +716,7 @@ inline Box::Box(int32_t n) : n(n) {}
 
 // def __init__(self, xs: list[int32]) -> None:
 //     self.xs = xs
-inline P::P(const std::vector<int32_t>& xs) : xs(xs) {}
+inline P::P(std::vector<int32_t>& xs) : xs(xs) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.pair = (n, Box(n + 1))
@@ -724,6 +724,6 @@ inline H::H(int32_t n) : pair(std::tuple<int32_t, Box>{n, Box((::tpy::add_check<
 
 // def __init__(self, rows: list[list[int32]]) -> None:
 //     self.rows = rows
-inline Bag::Bag(const std::vector<std::vector<int32_t>>& rows) : rows(rows) {}
+inline Bag::Bag(std::vector<std::vector<int32_t>>& rows) : rows(rows) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -56,7 +56,7 @@ struct Ruler {
     Ruler() = default;
 
     // def measure(self) -> int:
-    ::tpy::BigInt measure() const;
+    ::tpy::BigInt measure();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ruler";
 };
 
@@ -71,7 +71,7 @@ struct Walker {
     Walker() = default;
 
     // def walk(self) -> int:
-    ::tpy::BigInt walk() const;
+    ::tpy::BigInt walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -87,13 +87,13 @@ inline Processor::Processor() : count(::tpy::BigInt(0)) {}
 
 // def measure(self) -> int:
 //     return 5
-inline ::tpy::BigInt Ruler::measure() const {
+inline ::tpy::BigInt Ruler::measure() {
     return ::tpy::BigInt(5);
 }
 
 // def walk(self) -> int:
 //     return 99
-inline ::tpy::BigInt Walker::walk() const {
+inline ::tpy::BigInt Walker::walk() {
     return ::tpy::BigInt(99);
 }
 

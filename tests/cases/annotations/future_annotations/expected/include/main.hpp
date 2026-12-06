@@ -13,9 +13,9 @@ struct Banana;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first(items: list[int32]) -> int32:
-int32_t first(const std::vector<int32_t>& items);
+int32_t first(std::vector<int32_t>& items);
 // def take(f: Apple | Banana) -> None:
-void take(::tpy::Union<const Apple*, const Banana*> f);
+void take(::tpy::Union<Apple*, Banana*> f);
 // def main() -> None:
 void main();
 

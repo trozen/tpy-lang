@@ -11,12 +11,12 @@ namespace tpyapp::main {
 //         narrowed = r  # tpyc: type(Sub)
 //         return f"sub:{narrowed.name}:{narrowed.extra}"
 //     return "root:" + r.name
-std::string classify(const Root* r) {
+std::string classify(Root* r) {
     if ((r == nullptr)) {
         return "<none>";
     }
-    if (const Sub* __r_ptr = dynamic_cast<const Sub*>(r); (__r_ptr != nullptr)) {
-        const Sub& narrowed = (*__r_ptr);
+    if (Sub* __r_ptr = dynamic_cast<Sub*>(r); (__r_ptr != nullptr)) {
+        Sub& narrowed = (*__r_ptr);
         return std::format("sub:{}:{}", narrowed.name, (narrowed.extra).to_string());
     }
     return (::tpy::str_concat("root:", r->name));

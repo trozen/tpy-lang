@@ -53,9 +53,9 @@ __gen_gen gen(P* p);
 __coro_coro coro(P* p);
 // @error_return(E)
 // def er(p: P | None) -> int:
-std::expected<::tpy::BigInt, E> er(const P* p);
+std::expected<::tpy::BigInt, E> er(P* p);
 // def er_wrap(p: P | None) -> int:
-::tpy::BigInt er_wrap(const P* p);
+::tpy::BigInt er_wrap(P* p);
 // def ro_read(p: readonly[P] | None) -> int:
 ::tpy::BigInt ro_read(const P* p);
 // def own_index(xs: Own[list[int] | None]) -> int:  # tpyc: warning(/never consumed/)
@@ -77,9 +77,9 @@ void ptr_finally(P* p);
 // def ptr_suppress(p: Ptr[P]) -> None:
 void ptr_suppress(P* p);
 // def assert_finally(p: P | None) -> None:
-void assert_finally(const P* p);
+void assert_finally(P* p);
 // def assert_suppress(p: P | None) -> None:
-void assert_suppress(const P* p);
+void assert_suppress(P* p);
 // def exit_clears(h: Clears) -> None:
 void exit_clears(Clears& h);
 // def ptr_header(p: Ptr[Holds]) -> None:
@@ -100,7 +100,7 @@ AsyncCm async_mk(const ::tpy::BigInt& v);
 // async def async_clear(h: PtrHolder) -> None:
 __coro_async_clear async_clear(PtrHolder& h);
 // async def async_header(h: PtrHolder) -> None:
-__coro_async_header async_header(const PtrHolder& h);
+__coro_async_header async_header(PtrHolder& h);
 // async def async_header_main(h: PtrHolder) -> None:
 __coro_async_header_main async_header_main(PtrHolder& h);
 // def enter_clears_proved_global(m: ClearsGlobal) -> None:
@@ -122,9 +122,9 @@ void callables();
 // def pointers() -> None:
 void pointers();
 // def take_r(r: R) -> int32:
-int32_t take_r(const R& r);
+int32_t take_r(R& r);
 // def read_x(r: R | None) -> int32:  # tpyc: mir(uncovered /unproven pointer field read/)
-int32_t read_x(const R* r);
+int32_t read_x(R* r);
 // @dispatch
 // def apply[T, U](f: Callable[[T | None], U], xs: list[T]) -> U:
 template<typename T, typename U>
@@ -162,7 +162,7 @@ struct P {
     explicit P(const ::tpy::BigInt& x);
 
     // def m(self) -> int:
-    ::tpy::BigInt m() const;
+    ::tpy::BigInt m();
 
     // @property
     // def double(self) -> int:
@@ -196,7 +196,7 @@ struct H {
     H();
 
     // def read(self) -> int:
-    ::tpy::BigInt read() const;
+    ::tpy::BigInt read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -212,7 +212,7 @@ struct Built {
 
     // def __init__(self, p: P | None) -> None:
     Built() = default;
-    explicit Built(const P* p);
+    explicit Built(P* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Built";
 };
 
@@ -230,7 +230,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -248,7 +248,7 @@ struct Suppress {
     Suppress& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Suppress";
 };
 
@@ -266,7 +266,7 @@ struct Plain {
     Plain& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -287,7 +287,7 @@ struct Clears {
     Clears& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Clears";
 };
 
@@ -320,7 +320,7 @@ struct AsyncCm {
 
     __coro_AsyncCm___aenter__ __aenter__();
 
-    __coro_AsyncCm___aexit__ __aexit__(std::monostate a, std::monostate b, std::monostate c) const;
+    __coro_AsyncCm___aexit__ __aexit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.AsyncCm";
 };
 
@@ -354,10 +354,10 @@ struct ClearsGlobal {
     explicit ClearsGlobal(const ::tpy::BigInt& n = ::tpy::BigInt(0));
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ClearsGlobal";
 };
 
@@ -378,7 +378,7 @@ struct Lends {
     H& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Lends";
 };
 
@@ -397,7 +397,7 @@ struct R {
     explicit R(int32_t x);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.R";
 };
 
@@ -440,7 +440,7 @@ inline __coro_AsyncCm___aenter__ AsyncCm::__aenter__() {
 struct __coro_AsyncCm___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const AsyncCm& __self;
+    AsyncCm& __self;
     std::monostate a;
     std::monostate b;
     std::monostate c;
@@ -450,7 +450,7 @@ struct __coro_AsyncCm___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_AsyncCm___aexit__(const AsyncCm& __self, std::monostate a_, std::monostate b_, std::monostate c_)
+    __coro_AsyncCm___aexit__(AsyncCm& __self, std::monostate a_, std::monostate b_, std::monostate c_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -466,7 +466,7 @@ struct __coro_AsyncCm___aexit__ {
     }
 };
 
-inline __coro_AsyncCm___aexit__ AsyncCm::__aexit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline __coro_AsyncCm___aexit__ AsyncCm::__aexit__(std::monostate a, std::monostate b, std::monostate c) {
     return __coro_AsyncCm___aexit__(*this, a, b, c);
 }
 
@@ -524,7 +524,7 @@ struct __coro_async_clear {
 struct __coro_async_header {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const PtrHolder& h;
+    PtrHolder& h;
     ::tpy::frame_slot<AsyncCm> __with_ctx_0;
     std::exception_ptr __finally_exc_0;
     std::optional<__coro_AsyncCm___aenter__> __sub_0;
@@ -540,7 +540,7 @@ struct __coro_async_header {
         S_DONE = 6,
     };
 
-    __coro_async_header(const PtrHolder& h)
+    __coro_async_header(PtrHolder& h)
         : __state(S_INITIAL),
           __cancel_pending(false),
           h(h) {}
@@ -613,7 +613,7 @@ inline P::P(const ::tpy::BigInt& x) : x(x) {}
 
 // def m(self) -> int:
 //     return self.x
-inline ::tpy::BigInt P::m() const {
+inline ::tpy::BigInt P::m() {
     return this->x;
 }
 
@@ -651,8 +651,8 @@ inline H::H()
 // def read(self) -> int:
 //     p = self.p
 //     return p.x  # tpyc: warning(/Potential None access/)
-inline ::tpy::BigInt H::read() const {
-    const P* p = ::tpy::optional_to_ptr(this->p);
+inline ::tpy::BigInt H::read() {
+    P* p = ::tpy::optional_to_ptr(this->p);
     return ::tpy::none_attr(p, "x").x;
 }
 
@@ -663,11 +663,11 @@ inline ::tpy::BigInt H::read() const {
 //         self.v = p.x  # tpyc: warning(/Potential None access/)
 //     except AttributeError as e:
 //         print("ctor:", e)
-inline Built::Built(const P* p) : v(::tpy::BigInt(0)) {
+inline Built::Built(P* p) : v(::tpy::BigInt(0)) {
     {
         try {
             this->v = ::tpy::none_attr(p, "x").x;
-        } catch (const ::tpy::AttributeError& __exc_e) {
+        } catch (::tpy::AttributeError& __exc_e) {
             std::cout << "ctor:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -682,7 +682,7 @@ inline Ctx& Ctx::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
 //     print("with: exit")
 //     return False
-inline bool Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "with: exit" << "\n" << ::tpy::check_signals;
     return false;
 }
@@ -696,7 +696,7 @@ inline Suppress& Suppress::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
 //     print("suppress: exit")
 //     return True
-inline bool Suppress::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Suppress::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "suppress: exit" << "\n" << ::tpy::check_signals;
     return true;
 }
@@ -709,7 +709,7 @@ inline Plain& Plain::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("plain: exit")
-inline void Plain::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Plain::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "plain: exit" << "\n" << ::tpy::check_signals;
 }
 
@@ -726,7 +726,7 @@ inline Clears& Clears::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
 //     self.p = None
 //     return True
-inline bool Clears::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline bool Clears::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->p = std::nullopt;
     return true;
 }
@@ -749,13 +749,13 @@ inline ClearsGlobal::ClearsGlobal(const ::tpy::BigInt& n) : n(n) {}
 // def __enter__(self) -> None:
 //     global GP
 //     GP = None
-inline void ClearsGlobal::__enter__() const {
+inline void ClearsGlobal::__enter__() {
     GP = nullptr;
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void ClearsGlobal::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void ClearsGlobal::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 
 // def __init__(self) -> None:
@@ -770,7 +770,7 @@ inline H& Lends::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Lends::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Lends::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, x: int32) -> None:
@@ -779,7 +779,7 @@ inline R::R(int32_t x) : x(x) {}
 
 // def get(self) -> int32:
 //     return self.x
-inline int32_t R::get() const {
+inline int32_t R::get() {
     return this->x;
 }
 // @dispatch

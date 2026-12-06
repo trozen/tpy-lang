@@ -60,7 +60,7 @@ void Buffer::step() {
 //         return
 //     print(self.items[0], self.items[1], self.items[2])
 //     print(self.by_key["a"], self.by_key["b"])
-void Buffer::show() const {
+void Buffer::show() {
     if ((!this->items.has_value())) {
         std::cout << "none items" << "\n" << ::tpy::check_signals;
         return;

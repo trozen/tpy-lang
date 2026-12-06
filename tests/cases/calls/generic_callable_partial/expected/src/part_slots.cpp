@@ -106,7 +106,7 @@ __genexpr_main_5_frame __genexpr_main_5(int32_t __r0) {
 // print("trial:", pick(lambda a: a + sum(i + 1 for i in bs), ys))
 struct __genexpr_main_7_frame : public ::tpy::next_iter_mixin<__genexpr_main_7_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t i;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -119,7 +119,7 @@ struct __genexpr_main_7_frame : public ::tpy::next_iter_mixin<__genexpr_main_7_f
         S_DONE = 3,
     };
 
-    __genexpr_main_7_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_7_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -141,7 +141,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_7_frame::__next__() 
 }
 
 // print("trial:", pick(lambda a: a + sum(i + 1 for i in bs), ys))
-__genexpr_main_7_frame __genexpr_main_7(const std::vector<int32_t>& __src) {
+__genexpr_main_7_frame __genexpr_main_7(std::vector<int32_t>& __src) {
     return __genexpr_main_7_frame(__src);
 }
 

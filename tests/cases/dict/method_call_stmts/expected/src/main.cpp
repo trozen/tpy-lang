@@ -20,7 +20,7 @@ int32_t take(::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
 
 // def peek(d: dict[int32, int32], k: int32) -> int32:
 //     return d.get(k, 0)
-int32_t peek(const ::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
+int32_t peek(::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
     return ::tpy::dict_get_default(d, k, 0);
 }
 

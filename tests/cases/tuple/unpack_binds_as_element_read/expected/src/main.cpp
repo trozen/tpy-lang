@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 // def size(p: P) -> int32:
 //     return len(p.data)
-int32_t size(const P& p) {
+int32_t size(P& p) {
     return ::tpy::__len__(p.data);
 }
 
@@ -17,7 +17,7 @@ int32_t size(const P& p) {
 //     if p is None:
 //         return -1
 //     return len(p.data)
-int32_t opt_size(const P* p) {
+int32_t opt_size(P* p) {
     if ((p == nullptr)) {
         return -1;
     }
@@ -364,14 +364,14 @@ void own_elem(std::tuple<P, int32_t>&& t) {
     P a = std::move(std::get<0>(t));
     int32_t k = std::get<1>(t);
     a.data.push_back(k);
-    std::cout << "own" << " " << ::tpyapp::main::size(::tpyapp::main::keep(std::move(a))) << "\n" << ::tpy::check_signals;
+    std::cout << "own" << " " << ::tpyapp::main::size(::tpy::as_mut_lvalue(::tpyapp::main::keep(std::move(a)))) << "\n" << ::tpy::check_signals;
 }
 
 // # readonly element: borrowed, read only
 // def readonly_elem(xs: list[tuple[readonly[P], int32]]) -> None:
 //     a, k = xs[0]  # the subject
 //     print("readonly", len(a.data), k)
-void readonly_elem(const std::vector<std::tuple<P, int32_t>>& xs) {
+void readonly_elem(std::vector<std::tuple<P, int32_t>>& xs) {
     auto&& __tup_1 = ::tpy::__getitem__(xs, 0);
     const P& a = std::get<0>(__tup_1);
     int32_t k = std::get<1>(__tup_1);
@@ -472,14 +472,14 @@ void varargs_span_decl_caller(std::vector<Holder>& xs) {
 
 // def ptr_pack_direct(*ds: Ptr[Dial]) -> None:
 //     ds[0].g.bump(1)
-void ptr_pack_direct(::tpy::varargs<const Dial*> ds) {
+void ptr_pack_direct(::tpy::varargs<Dial*> ds) {
     ::tpy::none_attr(::tpy::none_attr(::tpy::__getitem__(ds, 0), "g").g, "bump").bump(1);
 }
 
 // def ptr_pack_unpack(*ds: Ptr[Dial]) -> None:
 //     a, b = ds[0].g, 1  # the subject
 //     a.bump(b)
-void ptr_pack_unpack(::tpy::varargs<const Dial*> ds) {
+void ptr_pack_unpack(::tpy::varargs<Dial*> ds) {
     Gauge* __unpack_1_0 = ::tpy::none_attr(::tpy::__getitem__(ds, 0), "g").g;
     int32_t __unpack_1_1 = 1;
     Gauge* a = __unpack_1_0;
@@ -601,7 +601,7 @@ void main() {
     ::tpyapp::main::value_targets();
     ::tpyapp::main::optional_elem([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<P*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<P, int32_t>{P(1), 7}));
     ::tpyapp::main::own_elem(std::tuple<P, int32_t>{P(4), 1});
-    ::tpyapp::main::readonly_elem({std::tuple<P, int32_t>{P(1), 8}});
+    ::tpyapp::main::readonly_elem(::tpy::as_mut_lvalue(std::vector<std::tuple<P, int32_t>>{std::tuple<P, int32_t>{P(1), 8}}));
     ::tpyapp::main::box_rc_elem();
     std::vector<Holder> hs = {Holder(1, 2)};
     ::tpyapp::main::span_slice_unpack(hs);
@@ -619,10 +619,10 @@ void main() {
     std::cout << "varargs_span" << " " << std::get<1>(::tpy::__getitem__(hw, 0).pair).n << " " << std::get<0>(::tpy::__getitem__(hd, 0).pair).n << "\n" << ::tpy::check_signals;
     Gauge gauge = Gauge(0);
     Dial dial = Dial(&gauge);
-    std::array<const Dial*, 1> __tmp_2{&dial};
-    ::tpyapp::main::ptr_pack_direct(::tpy::varargs<const Dial*>(__tmp_2));
-    std::array<const Dial*, 1> __tmp_3{&dial};
-    ::tpyapp::main::ptr_pack_unpack(::tpy::varargs<const Dial*>(__tmp_3));
+    std::array<Dial*, 1> __tmp_2{&dial};
+    ::tpyapp::main::ptr_pack_direct(::tpy::varargs<Dial*>(__tmp_2));
+    std::array<Dial*, 1> __tmp_3{&dial};
+    ::tpyapp::main::ptr_pack_unpack(::tpy::varargs<Dial*>(__tmp_3));
     std::cout << "ptr_pack" << " " << gauge.n << "\n" << ::tpy::check_signals;
 }
 

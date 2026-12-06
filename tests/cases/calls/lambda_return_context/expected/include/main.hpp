@@ -77,7 +77,7 @@ struct Holder {
     Holder();
 
     // def fill(self, f: Callable[[], Own[dict[str, int]]]) -> int:
-    ::tpy::BigInt fill(std::function<::tpy::ordered_map<std::string, ::tpy::BigInt>()> f) const;
+    ::tpy::BigInt fill(const std::function<::tpy::ordered_map<std::string, ::tpy::BigInt>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -93,7 +93,7 @@ struct Seeded {
 
     // def __init__(self, f: Callable[[], Own[list[int]]]) -> None:
     Seeded() = default;
-    explicit Seeded(std::function<std::vector<::tpy::BigInt>()> f);
+    explicit Seeded(const std::function<std::vector<::tpy::BigInt>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Seeded";
 };
 
@@ -159,7 +159,7 @@ inline Holder::Holder() : make([]() -> std::vector<::tpy::BigInt> { return std::
 //     d = f()
 //     d["k"] = 1
 //     return len(d)
-inline ::tpy::BigInt Holder::fill(std::function<::tpy::ordered_map<std::string, ::tpy::BigInt>()> f) const {
+inline ::tpy::BigInt Holder::fill(const std::function<::tpy::ordered_map<std::string, ::tpy::BigInt>()>& f) {
     ::tpy::ordered_map<std::string, ::tpy::BigInt> d = f();
     ::tpy::__setitem__(d, "k", ::tpy::BigInt(1));
     return ::tpy::BigInt(::tpy::__len__(d));
@@ -169,7 +169,7 @@ inline ::tpy::BigInt Holder::fill(std::function<::tpy::ordered_map<std::string, 
 //     xs = f()
 //     xs.append(1)
 //     self.count = len(xs)
-inline Seeded::Seeded(std::function<std::vector<::tpy::BigInt>()> f) {
+inline Seeded::Seeded(const std::function<std::vector<::tpy::BigInt>()>& f) {
     std::vector<::tpy::BigInt> xs = f();
     xs.push_back(1);
     this->count = ::tpy::BigInt(::tpy::__len__(xs));

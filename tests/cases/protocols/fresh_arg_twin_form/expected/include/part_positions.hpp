@@ -32,7 +32,7 @@ struct __gen_gen_with;
 // def gen_body(k: int32) -> Iterator[int32]:
 __gen_gen_body gen_body(int32_t k);
 // def gen_with(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_with gen_with(const std::vector<int32_t>& xs);
+__gen_gen_with gen_with(std::vector<int32_t>& xs);
 // def comp_pos(k: int32) -> None:
 void comp_pos(int32_t k);
 // def main() -> None:
@@ -48,7 +48,7 @@ struct Calc {
     explicit Calc(int32_t base);
 
     // def run(self, k: int32) -> None:
-    void run(int32_t k) const;
+    void run(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Calc";
 };
 
@@ -108,10 +108,10 @@ struct Count {
     explicit Count(int32_t v);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Count";
 };
 
@@ -176,7 +176,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
 // def gen_with(xs: list[int32]) -> Iterator[int32]:
 struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t n;
     int32_t m;
     int32_t r;
@@ -200,7 +200,7 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with, int32_t> {
         S_DONE = 10,
     };
 
-    __gen_gen_with(const std::vector<int32_t>& xs)
+    __gen_gen_with(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -247,7 +247,7 @@ inline Calc::Calc(int32_t base) : base(base) {}
 //     print("method record", total(Bag(k)), total_b(Bag(k)))  # tpyc: ok
 //     print("method proto", bump_twice(Acc(self.base)),  # tpyc: ok
 //           bump_twice_c(Acc(self.base)))
-inline void Calc::run(int32_t k) const {
+inline void Calc::run(int32_t k) {
     std::cout << "method range" << " " << (::tpy::add_check<int32_t>(this->base, ::tpyapp::fixtures::total(auto(::tpy::Range<int32_t>(k))))) << "\n" << ::tpy::check_signals;
     std::cout << "method comp" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
@@ -257,7 +257,7 @@ inline void Calc::run(int32_t k) const {
             __result.push_back((::tpy::add_check<int32_t>(i, this->base)));
         }
         std::move(__result);
-    }))) << " " << ::tpyapp::fixtures::total_l(({
+    }))) << " " << ::tpyapp::fixtures::total_l(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         int32_t __stop_1 = k;
         if (__stop_1 > 0) __result.reserve(static_cast<size_t>(__stop_1));
@@ -265,8 +265,8 @@ inline void Calc::run(int32_t k) const {
             __result.push_back((::tpy::add_check<int32_t>(i, this->base)));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << "method record" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(k))) << " " << ::tpyapp::fixtures::total_b(::tpyapp::fixtures::Bag(k)) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << "method record" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(k))) << " " << ::tpyapp::fixtures::total_b(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(k))) << "\n" << ::tpy::check_signals;
     std::cout << "method proto" << " " << ::tpyapp::fixtures::bump_twice(::tpy::as_mut_lvalue(::tpyapp::fixtures::Acc(this->base))) << " " << ::tpyapp::fixtures::bump_twice_c(::tpy::as_mut_lvalue(::tpyapp::fixtures::Acc(this->base))) << "\n" << ::tpy::check_signals;
 }
 
@@ -299,13 +299,13 @@ inline Count::Count(int32_t v) : v(v) {}
 
 // def __enter__(self) -> int32:
 //     return self.v
-inline int32_t Count::__enter__() const {
+inline int32_t Count::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Count::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Count::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

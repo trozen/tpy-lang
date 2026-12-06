@@ -35,7 +35,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_generate::__next__() {
         continue;
     }
     case S_RESUME_0: {  // after: yield x[0]  # tpyc: ok
-        auto& __x = *std::get<const ::tpy::ByteArray*>(x);
+        auto& __x = *std::get<::tpy::ByteArray*>(x);
         __state = S_RESUME_1;
         return static_cast<int32_t>(::tpy::bytes_getitem(__x, -1));
     }

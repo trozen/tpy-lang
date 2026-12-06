@@ -10,7 +10,7 @@ namespace tpyapp::part_plan_reads_holders {
 
 
 // def gen(s: plan_lib.Src) -> Iterator[int32]:
-__gen_gen gen(const ::tpyapp::plan_lib::Src& s) {
+__gen_gen gen(::tpyapp::plan_lib::Src& s) {
     return __gen_gen(s);
 }
 
@@ -367,13 +367,13 @@ __coro_genexpr_capture_co genexpr_capture_co() {
 //     for a in args:
 //         s += len(a)
 //     return s
-int32_t size_all(::tpy::varargs<const std::vector<int32_t>> args) {
+int32_t size_all(::tpy::varargs<std::vector<int32_t>> args) {
     int32_t s = 0;
     auto& __obj_0 = args;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& a = *__beg_0;
+        auto&& a = *__beg_0;
         s = ::tpy::add_check<int32_t>(s, ::tpy::__len__(a));
     }
     return s;
@@ -393,8 +393,8 @@ std::vector<int32_t> mk(int32_t n) {
 int32_t pick(bool c) {
     ::tpy::elided_slot<std::vector<int32_t>> __tmp_1;
     ::tpy::elided_slot<std::vector<int32_t>> __tmp_2;
-    std::optional<std::array<const std::vector<int32_t>*, 2>> __tmp_3;
-    return ((c) ? (5) : (TPY_SLOT_FILL(__tmp_1, ::tpyapp::part_plan_reads_holders::mk(1)), TPY_SLOT_FILL(__tmp_2, ::tpyapp::part_plan_reads_holders::mk(2)), __tmp_3.emplace(std::array<const std::vector<int32_t>*, 2>{&(*__tmp_1), &(*__tmp_2)}), ::tpyapp::part_plan_reads_holders::size_all(::tpy::varargs<const std::vector<int32_t>>((*__tmp_3)))));
+    std::optional<std::array<std::vector<int32_t>*, 2>> __tmp_3;
+    return ((c) ? (5) : (TPY_SLOT_FILL(__tmp_1, ::tpyapp::part_plan_reads_holders::mk(1)), TPY_SLOT_FILL(__tmp_2, ::tpyapp::part_plan_reads_holders::mk(2)), __tmp_3.emplace(std::array<std::vector<int32_t>*, 2>{&(*__tmp_1), &(*__tmp_2)}), ::tpyapp::part_plan_reads_holders::size_all(::tpy::varargs<std::vector<int32_t>>((*__tmp_3)))));
 }
 
 // def main() -> None:

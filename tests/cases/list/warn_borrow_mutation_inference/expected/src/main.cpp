@@ -11,13 +11,13 @@ namespace tpyapp::main {
 //     for p in items:
 //         total += p.x
 //     return total
-int32_t sum_points(const std::vector<Point>& items) {
+int32_t sum_points(std::vector<Point>& items) {
     int32_t total = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         total = ::tpy::add_check<int32_t>(total, p.x);
     }
     return total;
@@ -26,14 +26,14 @@ int32_t sum_points(const std::vector<Point>& items) {
 // def first_x(items: list[Point]) -> int32:
 //     """Reads via subscript -- mutated_params = {}."""
 //     return items[int32(0)].x
-int32_t first_x(const std::vector<Point>& items) {
+int32_t first_x(std::vector<Point>& items) {
     return ::tpy::__getitem__(items, 0).x;
 }
 
 // def add_point(items: list[Point], p: Point) -> None:
 //     """Mutates via append -- mutated_params = {0}."""
 //     items.append(p)
-void add_point(std::vector<Point>& items, const Point& p) {
+void add_point(std::vector<Point>& items, Point& p) {
     Point __tmp_1 = p;
     items.push_back(std::move(__tmp_1));
 }
@@ -42,7 +42,7 @@ void add_point(std::vector<Point>& items, const Point& p) {
 //     """Mutates via subscript write -- mutated_params = {0}, structural_mutated_params = {}.
 //     Subscript write does not reallocate, so element pointers do not dangle."""
 //     items[int32(0)] = p
-void replace_first(std::vector<Point>& items, const Point& p) {
+void replace_first(std::vector<Point>& items, Point& p) {
     ::tpy::__setitem__(items, 0, p);
 }
 
@@ -56,7 +56,7 @@ void remove_first(std::vector<Point>& items) {
 // def read_point(p: Point) -> int32:
 //     """Reads field only -- mutated_params = {}."""
 //     return p.x
-int32_t read_point(const Point& p) {
+int32_t read_point(Point& p) {
     return p.x;
 }
 
@@ -104,7 +104,7 @@ void test_non_mutating_subscript_read() {
 void test_mutating_append_warns() {
     std::vector<Point> items = {Point(1, 2)};
     Point& v = ::tpy::__getitem__(items, 0);
-    ::tpyapp::main::add_point(items, Point(9, 9));
+    ::tpyapp::main::add_point(items, ::tpy::as_mut_lvalue(Point(9, 9)));
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }
 
@@ -118,7 +118,7 @@ void test_mutating_append_warns() {
 void test_mutating_subscript_write_no_warn() {
     std::vector<Point> items = {Point(1, 2)};
     Point& v = ::tpy::__getitem__(items, 0);
-    ::tpyapp::main::replace_first(items, Point(9, 9));
+    ::tpyapp::main::replace_first(items, ::tpy::as_mut_lvalue(Point(9, 9)));
     std::cout << ::tpy::__getitem__(items, 0).x << "\n" << ::tpy::check_signals;
 }
 
@@ -159,7 +159,7 @@ void test_second_param_not_mutated() {
 //     print(len(items))
 void test_no_borrow_no_warn() {
     std::vector<Point> items = {Point(1, 2)};
-    ::tpyapp::main::add_point(items, Point(9, 9));
+    ::tpyapp::main::add_point(items, ::tpy::as_mut_lvalue(Point(9, 9)));
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }
 
@@ -177,7 +177,7 @@ void test_loop_var_non_mutating_callee() {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         int32_t x = *__beg_0;
-        ::tpyapp::main::sum_points(std::vector<Point>{});
+        ::tpyapp::main::sum_points(::tpy::as_mut_lvalue(std::vector<Point>{}));
         std::cout << x << "\n" << ::tpy::check_signals;
     }
 }
@@ -194,8 +194,8 @@ void test_loop_var_mutating_callee() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
-        ::tpyapp::main::add_point(items, Point(9, 9));
+        auto&& p = *__beg_0;
+        ::tpyapp::main::add_point(items, ::tpy::as_mut_lvalue(Point(9, 9)));
         break;
     }
 }
@@ -204,14 +204,14 @@ void test_loop_var_mutating_callee() {
 // def add_point_wrapper(items: list[Point], p: Point) -> None:
 //     """Transitively mutates via add_point -- mutated_params = {0} after Phase 2."""
 //     add_point(items, p)
-void add_point_wrapper(std::vector<Point>& items, const Point& p) {
+void add_point_wrapper(std::vector<Point>& items, Point& p) {
     ::tpyapp::main::add_point(items, p);
 }
 
 // def read_wrapper(items: list[Point]) -> int32:
 //     """Transitively reads via sum_points -- mutated_params = {} after Phase 2."""
 //     return sum_points(items)
-int32_t read_wrapper(const std::vector<Point>& items) {
+int32_t read_wrapper(std::vector<Point>& items) {
     return ::tpyapp::main::sum_points(items);
 }
 
@@ -224,7 +224,7 @@ int32_t read_wrapper(const std::vector<Point>& items) {
 void test_transitive_mutation_warns() {
     std::vector<Point> items = {Point(1, 2)};
     Point& v = ::tpy::__getitem__(items, 0);
-    ::tpyapp::main::add_point_wrapper(items, Point(9, 9));
+    ::tpyapp::main::add_point_wrapper(items, ::tpy::as_mut_lvalue(Point(9, 9)));
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }
 
@@ -278,7 +278,7 @@ void test_forward_read_no_warn() {
 // def forward_reader(items: list[Point]) -> int32:
 //     """Defined after caller -- non-mutation detected by Phase 2."""
 //     return sum_points(items)
-int32_t forward_reader(const std::vector<Point>& items) {
+int32_t forward_reader(std::vector<Point>& items) {
     return ::tpyapp::main::sum_points(items);
 }
 
@@ -288,7 +288,7 @@ int32_t forward_reader(const std::vector<Point>& items) {
 //     if len(items) < int32(5):
 //         items.append(p)
 //         cycle_b(items, p)
-void cycle_a(std::vector<Point>& items, const Point& p) {
+void cycle_a(std::vector<Point>& items, Point& p) {
     if ((::tpy::__len__(items) < 5)) {
         Point __tmp_1 = p;
         items.push_back(std::move(__tmp_1));
@@ -299,7 +299,7 @@ void cycle_a(std::vector<Point>& items, const Point& p) {
 // def cycle_b(items: list[Point], p: Point) -> None:
 //     """Transitively mutates via cycle_a (mutual recursion)."""
 //     cycle_a(items, p)
-void cycle_b(std::vector<Point>& items, const Point& p) {
+void cycle_b(std::vector<Point>& items, Point& p) {
     ::tpyapp::main::cycle_a(items, p);
 }
 
@@ -312,7 +312,7 @@ void cycle_b(std::vector<Point>& items, const Point& p) {
 void test_cycle_mutation_warns() {
     std::vector<Point> items = {Point(1, 2)};
     Point& v = ::tpy::__getitem__(items, 0);
-    ::tpyapp::main::cycle_b(items, Point(9, 9));
+    ::tpyapp::main::cycle_b(items, ::tpy::as_mut_lvalue(Point(9, 9)));
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }
 
@@ -320,7 +320,7 @@ void test_cycle_mutation_warns() {
 // def deep_wrapper(items: list[Point], p: Point) -> None:
 //     """Calls add_point_wrapper which calls add_point -- two hops."""
 //     add_point_wrapper(items, p)
-void deep_wrapper(std::vector<Point>& items, const Point& p) {
+void deep_wrapper(std::vector<Point>& items, Point& p) {
     ::tpyapp::main::add_point_wrapper(items, p);
 }
 
@@ -333,7 +333,7 @@ void deep_wrapper(std::vector<Point>& items, const Point& p) {
 void test_multi_hop_mutation_warns() {
     std::vector<Point> items = {Point(1, 2)};
     Point& v = ::tpy::__getitem__(items, 0);
-    ::tpyapp::main::deep_wrapper(items, Point(9, 9));
+    ::tpyapp::main::deep_wrapper(items, ::tpy::as_mut_lvalue(Point(9, 9)));
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
 }
 

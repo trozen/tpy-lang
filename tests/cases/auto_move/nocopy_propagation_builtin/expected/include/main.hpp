@@ -34,7 +34,7 @@ struct Storage {
     ~Storage();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Storage";
 };
 
@@ -72,7 +72,7 @@ inline Storage::~Storage() {
 
 // def get(self) -> int32:
 //     return self.buf.load0()
-inline int32_t Storage::get() const {
+inline int32_t Storage::get() {
     return this->buf.load0();
 }
 void __tpy_init();

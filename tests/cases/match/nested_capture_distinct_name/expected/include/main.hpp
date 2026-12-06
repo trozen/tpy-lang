@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def keeps_alias(h: Holder, g: Holder) -> int:
-::tpy::BigInt keeps_alias(Holder& h, const Holder& g);
+::tpy::BigInt keeps_alias(Holder& h, Holder& g);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct Holder {
 
     // def __init__(self, inner: Inner, tag: int) -> None:
     Holder() = default;
-    explicit Holder(const Inner& inner, const ::tpy::BigInt& tag);
+    explicit Holder(Inner& inner, const ::tpy::BigInt& tag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -59,7 +59,7 @@ inline Inner::Inner(const ::tpy::BigInt& n) : n(n) {}
 // def __init__(self, inner: Inner, tag: int) -> None:
 //     self.inner = inner
 //     self.tag = tag
-inline Holder::Holder(const Inner& inner, const ::tpy::BigInt& tag)
+inline Holder::Holder(Inner& inner, const ::tpy::BigInt& tag)
     : inner(inner),
       tag(tag) {}
 void __tpy_init();

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         b.bump()
 //         print("param_loop", b.n)
 //     print("param_source", p1.n, p2.n)
-void over_params(const Box& p1, const Box& p2) {
+void over_params(Box& p1, Box& p2) {
     auto __obj_0 = std::array<Box, 2>{p1, p2};
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

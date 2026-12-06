@@ -15,7 +15,7 @@ namespace tpyapp::main {
 void main() {
     std::vector<std::function<int32_t(int32_t)>> callbacks = std::vector<std::function<int32_t(int32_t)>>{};
     int32_t n = 10;
-    auto add_offset = [n](int32_t x) -> int32_t {
+    auto add_offset = [n](int32_t x) mutable -> int32_t {
         return (::tpy::add_check<int32_t>(x, n));
     };
     callbacks.push_back(add_offset);

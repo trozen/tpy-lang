@@ -30,7 +30,7 @@ struct IntListBox {
 
     // def __init__(self, xs: list[int]):
     IntListBox() = default;
-    explicit IntListBox(const std::vector<::tpy::BigInt>& xs);
+    explicit IntListBox(std::vector<::tpy::BigInt>& xs);
 
     // def get(self) -> list[int]:
     std::vector<::tpy::BigInt>& get();
@@ -45,7 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntListBox& obj) {
 
 // def __init__(self, xs: list[int]):
 //     self.xs = xs
-inline IntListBox::IntListBox(const std::vector<::tpy::BigInt>& xs) : xs(xs) {}
+inline IntListBox::IntListBox(std::vector<::tpy::BigInt>& xs) : xs(xs) {}
 
 // def get(self) -> list[int]:
 //     return self.xs

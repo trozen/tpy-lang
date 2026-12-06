@@ -63,7 +63,7 @@ struct Player {
 
     // def __init__(self, thing: Thing) -> None:
     Player() = default;
-    explicit Player(const Thing& thing);
+    explicit Player(Thing& thing);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Player";
 };
 
@@ -193,7 +193,7 @@ inline bool Thing::__eq__(const Thing& o) const {
 
 // def __init__(self, thing: Thing) -> None:
 //     self.x = thing.x
-inline Player::Player(const Thing& thing) : x(thing.x) {}
+inline Player::Player(Thing& thing) : x(thing.x) {}
 
 // def __init__(self, thing: Thing) -> None:
 //     thing.x += 10.0

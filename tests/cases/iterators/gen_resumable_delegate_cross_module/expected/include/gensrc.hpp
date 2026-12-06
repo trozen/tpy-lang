@@ -45,7 +45,7 @@ struct Src {
     Src() = default;
     explicit Src(int32_t n);
 
-    __gen_Src_steps steps() const;
+    __gen_Src_steps steps();
     static constexpr std::string_view __tpy_class_name__ = "gensrc.Src";
 };
 
@@ -65,7 +65,7 @@ struct Bag {
     // def bump(self) -> None:
     void bump();
 
-    __gen_Bag_readings readings() const;
+    __gen_Bag_readings readings();
     static constexpr std::string_view __tpy_class_name__ = "gensrc.Bag";
 };
 
@@ -260,7 +260,7 @@ struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, int32_t> {
 // def steps(self) -> Iterator[int32]:
 struct __gen_Src_steps : public ::tpy::next_iter_mixin<__gen_Src_steps, int32_t> {
     ::tpy::frame_state __state;
-    const Src& __self;
+    Src& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -269,7 +269,7 @@ struct __gen_Src_steps : public ::tpy::next_iter_mixin<__gen_Src_steps, int32_t>
         S_DONE = 3,
     };
 
-    __gen_Src_steps(const Src& __self)
+    __gen_Src_steps(Src& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -281,14 +281,14 @@ struct __gen_Src_steps : public ::tpy::next_iter_mixin<__gen_Src_steps, int32_t>
     }
 };
 
-inline __gen_Src_steps Src::steps() const {
+inline __gen_Src_steps Src::steps() {
     return __gen_Src_steps(*this);
 }
 
 // def readings(self) -> Iterator[int32]:
 struct __gen_Bag_readings : public ::tpy::next_iter_mixin<__gen_Bag_readings, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -297,7 +297,7 @@ struct __gen_Bag_readings : public ::tpy::next_iter_mixin<__gen_Bag_readings, in
         S_DONE = 3,
     };
 
-    __gen_Bag_readings(const Bag& __self)
+    __gen_Bag_readings(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -309,7 +309,7 @@ struct __gen_Bag_readings : public ::tpy::next_iter_mixin<__gen_Bag_readings, in
     }
 };
 
-inline __gen_Bag_readings Bag::readings() const {
+inline __gen_Bag_readings Bag::readings() {
     return __gen_Bag_readings(*this);
 }
 

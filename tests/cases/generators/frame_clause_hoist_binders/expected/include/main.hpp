@@ -201,7 +201,7 @@ struct Source {
     // def __init__(self):
     Source();
 
-    __gen_Source_pairs pairs() const;
+    __gen_Source_pairs pairs();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -216,10 +216,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -990,7 +990,7 @@ struct __gen_gen_toplevel : public ::tpy::next_iter_mixin<__gen_gen_toplevel, st
 // def pairs(self) -> Iterator[str]:
 struct __gen_Source_pairs : public ::tpy::next_iter_mixin<__gen_Source_pairs, std::string> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
     int32_t i;
     std::string s;
     ::tpy::BigInt k;
@@ -1003,7 +1003,7 @@ struct __gen_Source_pairs : public ::tpy::next_iter_mixin<__gen_Source_pairs, st
         S_DONE = 4,
     };
 
-    __gen_Source_pairs(const Source& __self)
+    __gen_Source_pairs(Source& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1015,7 +1015,7 @@ struct __gen_Source_pairs : public ::tpy::next_iter_mixin<__gen_Source_pairs, st
     }
 };
 
-inline __gen_Source_pairs Source::pairs() const {
+inline __gen_Source_pairs Source::pairs() {
     return __gen_Source_pairs(*this);
 }
 
@@ -1038,13 +1038,13 @@ inline Source::Source() : tag("m") {}
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Guard::__enter__() const {
+inline ::tpy::BigInt Guard::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 // def show(name: str, g: Iterator[str]) -> None:
 //     for v in g:

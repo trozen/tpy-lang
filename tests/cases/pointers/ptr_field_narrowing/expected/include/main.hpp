@@ -16,17 +16,17 @@ inline constexpr std::string_view __name__ = "__main__";
 // def get_ptr(n: Ptr[Node]) -> Ptr[Node]:
 Node* get_ptr(Node* n);
 // def read_field(c: Container) -> int32:
-int32_t read_field(const Container& c);
+int32_t read_field(Container& c);
 // def read_after_assert(c: Container) -> int32:
-int32_t read_after_assert(const Container& c);
+int32_t read_after_assert(Container& c);
 // def read_after_early_return(c: Container) -> int32:
-int32_t read_after_early_return(const Container& c);
+int32_t read_after_early_return(Container& c);
 // def read_after_field_pass(c: Container) -> int32:
-int32_t read_after_field_pass(const Container& c);
+int32_t read_after_field_pass(Container& c);
 // def mutate_container(c: Container) -> None:
-void mutate_container(const Container& c);
+void mutate_container(Container& c);
 // def read_after_container_pass(c: Container) -> int32:
-int32_t read_after_container_pass(const Container& c);
+int32_t read_after_container_pass(Container& c);
 // def main() -> None:
 void main();
 
@@ -40,7 +40,7 @@ struct Node {
     explicit Node(int32_t value);
 
     // def get_value(self) -> int32:
-    int32_t get_value() const;
+    int32_t get_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Node";
 };
 
@@ -59,22 +59,22 @@ struct Container {
     explicit Container(Node* node);
 
     // def read_if_present(self) -> int32:
-    int32_t read_if_present() const;
+    int32_t read_if_present();
 
     // def call_if_present(self) -> int32:
-    int32_t call_if_present() const;
+    int32_t call_if_present();
 
     // def read_without_check(self) -> int32:
-    int32_t read_without_check() const;
+    int32_t read_without_check();
 
     // def read_after_merge(self) -> int32:
-    int32_t read_after_merge() const;
+    int32_t read_after_merge();
 
     // def mutate(self) -> None:
-    void mutate() const;
+    void mutate();
 
     // def read_after_method_call(self) -> int32:
-    int32_t read_after_method_call() const;
+    int32_t read_after_method_call();
 
     // def read_after_reassign(self, other: Ptr[Node]) -> int32:
     int32_t read_after_reassign(Node* other);
@@ -93,10 +93,10 @@ struct Wrapper {
 
     // def __init__(self, inner: Container) -> None:
     Wrapper() = default;
-    explicit Wrapper(const Container& inner);
+    explicit Wrapper(Container& inner);
 
     // def read_after_inner_mutate(self) -> int32:
-    int32_t read_after_inner_mutate() const;
+    int32_t read_after_inner_mutate();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -112,7 +112,7 @@ inline Node::Node(int32_t value) : value(value) {}
 
 // def get_value(self) -> int32:
 //     return self.value
-inline int32_t Node::get_value() const {
+inline int32_t Node::get_value() {
     return this->value;
 }
 
@@ -124,7 +124,7 @@ inline Container::Container(Node* node) : node(node) {}
 //     if self.node is not None:
 //         return self.node.value  # tpyc: non_null(self.node)
 //     return int32(-1)
-inline int32_t Container::read_if_present() const {
+inline int32_t Container::read_if_present() {
     if ((this->node != nullptr)) {
         return this->node->value;
     }
@@ -135,7 +135,7 @@ inline int32_t Container::read_if_present() const {
 //     if self.node is not None:
 //         return self.node.get_value()  # tpyc: non_null(self.node)
 //     return int32(-1)
-inline int32_t Container::call_if_present() const {
+inline int32_t Container::call_if_present() {
     if ((this->node != nullptr)) {
         return this->node->get_value();
     }
@@ -144,7 +144,7 @@ inline int32_t Container::call_if_present() const {
 
 // def read_without_check(self) -> int32:
 //     return self.node.value  # tpyc: nullable(self.node)
-inline int32_t Container::read_without_check() const {
+inline int32_t Container::read_without_check() {
     return ::tpy::none_attr(this->node, "value").value;
 }
 
@@ -152,7 +152,7 @@ inline int32_t Container::read_without_check() const {
 //     if self.node is not None:
 //         pass
 //     return self.node.value  # tpyc: nullable(self.node)
-inline int32_t Container::read_after_merge() const {
+inline int32_t Container::read_after_merge() {
     if ((this->node != nullptr)) {
     }
     return ::tpy::none_attr(this->node, "value").value;
@@ -160,7 +160,7 @@ inline int32_t Container::read_after_merge() const {
 
 // def mutate(self) -> None:
 //     pass
-inline void Container::mutate() const {
+inline void Container::mutate() {
 }
 
 // # Method call on self invalidates self.node narrowing
@@ -169,7 +169,7 @@ inline void Container::mutate() const {
 //         self.mutate()
 //         return self.node.value  # tpyc: nullable(self.node)
 //     return int32(-1)
-inline int32_t Container::read_after_method_call() const {
+inline int32_t Container::read_after_method_call() {
     if ((this->node != nullptr)) {
         this->mutate();
         return ::tpy::none_attr(this->node, "value").value;
@@ -193,7 +193,7 @@ inline int32_t Container::read_after_reassign(Node* other) {
 
 // def __init__(self, inner: Container) -> None:
 //     self.inner = copy(inner)
-inline Wrapper::Wrapper(const Container& inner) : inner(inner) {}
+inline Wrapper::Wrapper(Container& inner) : inner(inner) {}
 
 // # Method call on nested field invalidates its sub-path narrowing
 // def read_after_inner_mutate(self) -> int32:
@@ -201,7 +201,7 @@ inline Wrapper::Wrapper(const Container& inner) : inner(inner) {}
 //         self.inner.mutate()
 //         return self.inner.node.value  # tpyc: nullable(self.inner.node)
 //     return int32(-1)
-inline int32_t Wrapper::read_after_inner_mutate() const {
+inline int32_t Wrapper::read_after_inner_mutate() {
     if ((this->inner.node != nullptr)) {
         this->inner.mutate();
         return ::tpy::none_attr(this->inner.node, "value").value;

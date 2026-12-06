@@ -35,7 +35,7 @@ struct Owner;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(o: Owner) -> str:
-std::string describe(const Owner& o);
+std::string describe(Owner& o);
 // def main() -> None:
 void main();
 

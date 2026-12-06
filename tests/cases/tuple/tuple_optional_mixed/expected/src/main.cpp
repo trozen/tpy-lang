@@ -17,10 +17,10 @@ std::tuple<T*, int32_t, T*> f(T& a, T& b) {
 //     print(n)
 //     if b is not None:
 //         print(b.x)
-void show(const std::tuple<const T*, int32_t, const T*>& p) {
-    const T* a = std::get<0>(p);
+void show(const std::tuple<T*, int32_t, T*>& p) {
+    T* a = std::get<0>(p);
     int32_t n = std::get<1>(p);
-    const T* b = std::get<2>(p);
+    T* b = std::get<2>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     }
@@ -39,7 +39,7 @@ void main() {
     T t1 = T(1);
     T t2 = T(2);
     ::tpyapp::main::show(::tpyapp::main::f(t1, t2));
-    ::tpyapp::main::show(std::tuple<const T*, int32_t, const T*>{&(t1), 99, nullptr});
+    ::tpyapp::main::show(std::tuple<T*, int32_t, T*>{&(t1), 99, nullptr});
 }
 
 // main()

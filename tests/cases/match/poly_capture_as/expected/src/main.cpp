@@ -10,10 +10,10 @@ namespace tpyapp::main {
 //             return "dog:" + d.speak()
 //         case other:
 //             return "other:" + other.speak()
-std::string describe(const Pet& p) {
+std::string describe(Pet& p) {
     auto& __match_subject_1 = p;
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         auto& d = __case_0;
         return (::tpy::str_concat("dog:", d.speak()));
     } else {
@@ -27,8 +27,8 @@ std::string describe(const Pet& p) {
 //     print(describe(Dog()))
 //     print(describe(Cat()))
 void main() {
-    std::cout << ::tpyapp::main::describe(Dog{Dog()}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Cat{Cat()}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Dog{Dog()})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Cat{Cat()})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

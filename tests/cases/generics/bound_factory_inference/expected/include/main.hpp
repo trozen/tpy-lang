@@ -91,12 +91,12 @@ struct PetBox {
     ~PetBox();
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get() const;
+    ::tpy::val_or_ref_t<T> get();
 
     // @staticmethod
     // def make[U: T](value: Own[U]) -> Own[PetBox[T]]:
     template<typename U>
-    static PetBox<::tpy::class_arg_t<T>> make(::tpy::own_param_t<U> value);
+    static PetBox<T> make(::tpy::own_param_t<U> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PetBox";
 };
 
@@ -175,7 +175,7 @@ inline PetBox<T>::~PetBox() {
 // def get(self) -> T:
 //     return self._payload
 template<typename T>
-inline ::tpy::val_or_ref_t<T> PetBox<T>::get() const {
+inline ::tpy::val_or_ref_t<T> PetBox<T>::get() {
     return ::tpy::deref_check(this->_payload);
 }
 
@@ -184,8 +184,8 @@ inline ::tpy::val_or_ref_t<T> PetBox<T>::get() const {
 //     return PetBox[T](unsafe_take(value))
 template<typename T>
 template<typename U>
-inline PetBox<::tpy::class_arg_t<T>> PetBox<T>::make(::tpy::own_param_t<U> value) {
-    return PetBox<::tpy::class_arg_t<T>>(::tpy::heap_take(std::move(value)));
+inline PetBox<T> PetBox<T>::make(::tpy::own_param_t<U> value) {
+    return PetBox<T>(::tpy::heap_take(std::move(value)));
 }
 
 void __tpy_init();

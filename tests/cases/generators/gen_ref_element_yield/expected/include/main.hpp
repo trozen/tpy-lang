@@ -111,7 +111,7 @@ struct Rows {
     // def __init__(self) -> None:
     Rows();
 
-    __gen_Rows_each each(std::vector<std::vector<int32_t>>& xs) const;
+    __gen_Rows_each each(std::vector<std::vector<int32_t>>& xs);
 
     __gen_Rows_field_twice field_twice();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rows";
@@ -131,7 +131,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc, tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc, std::monostate tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -148,7 +148,7 @@ struct ROBag {
     // def __init__(self) -> None:
     ROBag();
 
-    __gen_ROBag_twice twice() const;
+    __gen_ROBag_twice twice();
     static constexpr std::string_view __tpy_class_name__ = "__main__.ROBag";
 };
 
@@ -567,7 +567,7 @@ __gen_relay<T_it> relay(T_it&& it) {
 // def each(self, xs: list[list[int32]]) -> Iterator[list[int32]]:
 struct __gen_Rows_each : public ::tpy::next_iter_mixin<__gen_Rows_each, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const Rows& __self;
+    Rows& __self;
     std::vector<std::vector<int32_t>>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
@@ -582,7 +582,7 @@ struct __gen_Rows_each : public ::tpy::next_iter_mixin<__gen_Rows_each, ::tpy::v
         S_DONE = 4,
     };
 
-    __gen_Rows_each(const Rows& __self, std::vector<std::vector<int32_t>>& xs)
+    __gen_Rows_each(Rows& __self, std::vector<std::vector<int32_t>>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -595,7 +595,7 @@ struct __gen_Rows_each : public ::tpy::next_iter_mixin<__gen_Rows_each, ::tpy::v
     }
 };
 
-inline __gen_Rows_each Rows::each(std::vector<std::vector<int32_t>>& xs) const {
+inline __gen_Rows_each Rows::each(std::vector<std::vector<int32_t>>& xs) {
     return __gen_Rows_each(*this, xs);
 }
 
@@ -630,7 +630,7 @@ inline __gen_Rows_field_twice Rows::field_twice() {
 // def twice(self) -> Iterator[readonly[list[int32]]]:
 struct __gen_ROBag_twice : public ::tpy::next_iter_mixin<__gen_ROBag_twice, ::tpy::val_or_ref<const std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const ROBag& __self;
+    ROBag& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -639,7 +639,7 @@ struct __gen_ROBag_twice : public ::tpy::next_iter_mixin<__gen_ROBag_twice, ::tp
         S_DONE = 3,
     };
 
-    __gen_ROBag_twice(const ROBag& __self)
+    __gen_ROBag_twice(ROBag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -651,7 +651,7 @@ struct __gen_ROBag_twice : public ::tpy::next_iter_mixin<__gen_ROBag_twice, ::tp
     }
 };
 
-inline __gen_ROBag_twice ROBag::twice() const {
+inline __gen_ROBag_twice ROBag::twice() {
     return __gen_ROBag_twice(*this);
 }
 
@@ -672,7 +672,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc, tb) -> bool:
 //     return False
-inline bool Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc, std::monostate tb) const {
+inline bool Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc, std::monostate tb) {
     return false;
 }
 

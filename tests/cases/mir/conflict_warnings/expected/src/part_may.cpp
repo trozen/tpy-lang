@@ -87,7 +87,7 @@ void h_field(bool f) {
 //         break  # tpyc: warning(/'buf' is freed when control leaves its block here, and 'h.s' may still view it and is read on line 83/)
 //     junk = mk("z")
 //     print("store_break", h.s[0], len(junk))
-void store_break(const std::vector<std::string>& xs) {
+void store_break(std::vector<std::string>& xs) {
     ::tpyapp::fixtures::Hs h = ::tpyapp::fixtures::Hs();
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -370,7 +370,7 @@ void main() {
     ::tpyapp::part_may::b_ctor_else(false);
     ::tpyapp::part_may::h_field(false);
     Sites(false).run(false);
-    ::tpyapp::part_may::store_break(std::vector<std::string>{});
+    ::tpyapp::part_may::store_break(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     ::tpyapp::part_may::cursor_join(false);
     ::tpyapp::part_may::field_cursor(false);
     ::tpyapp::part_may::leaf_cursor(false);

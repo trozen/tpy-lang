@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def update(h: Holder, p: Point) -> None:
-void update(Holder& h, const Point& p);
+void update(Holder& h, Point& p);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct Holder {
 
     // def __init__(self, p: Point, n: int32) -> None:
     Holder() = default;
-    explicit Holder(const Point& p, int32_t n);
+    explicit Holder(Point& p, int32_t n);
 
     // def __repr__(self) -> str:
     std::string __repr__() const;
@@ -64,7 +64,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, p: Point, n: int32) -> None:
 //     self.data = (copy(p), n)
-inline Holder::Holder(const Point& p, int32_t n) : data(std::tuple<Point, int32_t>{Point(p), n}) {}
+inline Holder::Holder(Point& p, int32_t n) : data(std::tuple<Point, int32_t>{Point(p), n}) {}
 
 // def __repr__(self) -> str:
 //     return "Holder"

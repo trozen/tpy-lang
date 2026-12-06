@@ -15,13 +15,13 @@ Holder& pick(Holder& h) {
 
 
 // def use_gen(b: Box) -> Iterator[int32]:
-__gen_use_gen use_gen(const Box& b) {
+__gen_use_gen use_gen(Box& b) {
     return __gen_use_gen(b);
 }
 
 
 // def walk(h: Holder) -> Iterator[int32]:
-__gen_walk walk(const Holder& h) {
+__gen_walk walk(Holder& h) {
     return __gen_walk(h);
 }
 
@@ -64,7 +64,7 @@ __gen_gen_ref gen_ref(Src& s) {
 
 
 // def gen_str(s: Src) -> Iterator[str]:
-__gen_gen_str gen_str(const Src& s) {
+__gen_gen_str gen_str(Src& s) {
     return __gen_gen_str(s);
 }
 
@@ -82,13 +82,13 @@ __gen_gen_twins gen_twins(Src& s) {
 
 // def mk_tup(s: Src) -> tuple[int32, Own[Box]]:
 //     return (1, Box(s.n))
-std::tuple<int32_t, Box> mk_tup(const Src& s) {
+std::tuple<int32_t, Box> mk_tup(Src& s) {
     return std::tuple<int32_t, Box>{1, Box(s.n)};
 }
 
 // def mk_own(s: Src) -> Own[Box]:
 //     return Box(s.n)
-Box mk_own(const Src& s) {
+Box mk_own(Src& s) {
     return Box(s.n);
 }
 
@@ -183,7 +183,7 @@ __coro_co_s co_s(std::string_view s) {
 
 
 // async def co_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
-__coro_co_mixed co_mixed(std::tuple<Src, const Src*> p) {
+__coro_co_mixed co_mixed(std::tuple<Src, Src*> p) {
     return __coro_co_mixed(std::move(p));
 }
 
@@ -228,7 +228,7 @@ __coro_co_mixed co_mixed(std::tuple<Src, const Src*> p) {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& s = *__beg_0;
+                    auto&& s = *__beg_0;
                     __result.push_back(s.n);
                 }
                 std::move(__result);
@@ -239,7 +239,7 @@ __coro_co_mixed co_mixed(std::tuple<Src, const Src*> p) {
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& s = *__beg_1;
+                    auto&& s = *__beg_1;
                     __result.push_back(::tpy::__getitem__(s, 0).n);
                 }
                 std::move(__result);
@@ -256,7 +256,7 @@ __coro_co_mixed co_mixed(std::tuple<Src, const Src*> p) {
             for (;;) {
                 auto __r_3 = __itr_2.__next__();
                 if (!__r_3.has_value()) break;
-                const auto& x = ::tpy::unwrap_ref(*__r_3);
+                auto&& x = ::tpy::unwrap_ref(*__r_3);
                 (*out).push_back(Src(x));
             }
         }
@@ -268,7 +268,7 @@ __coro_co_mixed co_mixed(std::tuple<Src, const Src*> p) {
                 auto __beg_4 = __obj_4.begin();
                 auto __end_4 = __obj_4.end();
                 for (; __beg_4 != __end_4; ++__beg_4) {
-                    const auto& x = *__beg_4;
+                    auto&& x = *__beg_4;
                     __result.push_back(Src(x));
                 }
             }
@@ -525,7 +525,7 @@ __coro_members members() {
                 auto __r_1 = __itr_0.__next__();
                 if (!__r_1.has_value()) break;
                 auto&& t = ::tpy::unwrap_ref(*__r_1);
-                (*fns).push_back([t]() -> int32_t { return std::get<1>(t)->n; });
+                (*fns).push_back([t]() mutable -> int32_t { return std::get<1>(t)->n; });
             }
         }
         {
@@ -610,9 +610,9 @@ __coro_frame_kept frame_kept() {
             return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
         }
         i = ((*__for_i_0))++;
-        tup.emplace(::tpyapp::part_frame_seat_leaves::mk_tup(Src(i)));
-        b.emplace(::tpyapp::part_frame_seat_leaves::mk_own(Src((::tpy::mul_check<int32_t>(i, 10)))));
-        p.emplace(Plain(Src((::tpy::mul_check<int32_t>(i, 100)))));
+        tup.emplace(::tpyapp::part_frame_seat_leaves::mk_tup(::tpy::as_mut_lvalue(Src(i))));
+        b.emplace(::tpyapp::part_frame_seat_leaves::mk_own(::tpy::as_mut_lvalue(Src((::tpy::mul_check<int32_t>(i, 10))))));
+        p.emplace(Plain(::tpy::as_mut_lvalue(Src((::tpy::mul_check<int32_t>(i, 100))))));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

@@ -22,9 +22,9 @@ struct __coro_async_field_write;
 // def global_alias() -> None:
 void global_alias();
 // def gen_field_write(src: Src) -> Iterator[int32]:
-__gen_gen_field_write gen_field_write(const Src& src);
+__gen_gen_field_write gen_field_write(Src& src);
 // async def async_field_write(src: Src) -> int32:
-__coro_async_field_write async_field_write(const Src& src);
+__coro_async_field_write async_field_write(Src& src);
 // def nested_narrowed(o: Optional[list[int32]]) -> None:
 void nested_narrowed(std::vector<int32_t>* o);
 // def main() -> None:
@@ -54,7 +54,7 @@ struct Holder {
     Holder();
 
     // def narrowed(self, o: Optional[list[int32]]) -> None:
-    void narrowed(std::vector<int32_t>* o) const;
+    void narrowed(std::vector<int32_t>* o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -70,7 +70,7 @@ struct CtorWriter {
 
     // def __init__(self, src: Src) -> None:
     CtorWriter() = default;
-    explicit CtorWriter(const Src& src);
+    explicit CtorWriter(Src& src);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CtorWriter";
 };
 
@@ -83,7 +83,7 @@ inline std::ostream& operator<<(std::ostream& os, const CtorWriter& obj) {
 struct __coro_async_field_write {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& src;
+    Src& src;
     ::tpy::frame_slot<Holder> h;
 
     enum : int32_t {
@@ -91,7 +91,7 @@ struct __coro_async_field_write {
         S_DONE = 1,
     };
 
-    __coro_async_field_write(const Src& src)
+    __coro_async_field_write(Src& src)
         : __state(S_INITIAL),
           __cancel_pending(false),
           src(src) {}
@@ -107,7 +107,7 @@ struct __coro_async_field_write {
 // def gen_field_write(src: Src) -> Iterator[int32]:
 struct __gen_gen_field_write : public ::tpy::next_iter_mixin<__gen_gen_field_write, int32_t> {
     ::tpy::frame_state __state;
-    const Src& src;
+    Src& src;
     ::tpy::frame_slot<Holder> h;
 
     enum : int32_t {
@@ -116,7 +116,7 @@ struct __gen_gen_field_write : public ::tpy::next_iter_mixin<__gen_gen_field_wri
         S_DONE = 2,
     };
 
-    __gen_gen_field_write(const Src& src)
+    __gen_gen_field_write(Src& src)
         : __state(S_INITIAL),
           src(src) {}
 
@@ -143,7 +143,7 @@ inline Holder::Holder() : f(std::vector<int32_t>{}) {}
 //         x = o  # tpyc: ok
 //         x.append(9)
 //     print("meth_narrowed_alias", len(o) if o is not None else -1)
-inline void Holder::narrowed(std::vector<int32_t>* o) const {
+inline void Holder::narrowed(std::vector<int32_t>* o) {
     if ((o != nullptr)) {
         std::vector<int32_t>& x = (*o);
         x.push_back(9);
@@ -157,7 +157,7 @@ inline void Holder::narrowed(std::vector<int32_t>* o) const {
 //     self.f = src.items  # tpyc: warning(/copies list.* into field/)
 //     self.f.append(9)
 //     print("ctor_field_write", len(self.f))
-inline CtorWriter::CtorWriter(const Src& src) : f(std::vector<int32_t>{}) {
+inline CtorWriter::CtorWriter(Src& src) : f(std::vector<int32_t>{}) {
     this->f = src.items;
     this->f.push_back(9);
     std::cout << "ctor_field_write" << " " << ::tpy::__len__(this->f) << "\n" << ::tpy::check_signals;

@@ -31,15 +31,15 @@ struct __gen_outer_readonly;
 struct __gen_gen5;
 
 // def items(xs: PeekRows) -> Iterator[int32]:
-__gen_items items(const ::tpyapp::part_protocols::PeekRows& xs);
+__gen_items items(::tpyapp::part_protocols::PeekRows& xs);
 // def touch_items(xs: TouchRows) -> Iterator[int32]:
-__gen_touch_items touch_items(const TouchRows& xs);
+__gen_touch_items touch_items(TouchRows& xs);
 // def outer_key(xs: TouchRows) -> Iterator[int32]:
 __gen_outer_key outer_key(TouchRows& xs);
 // def outer_ctor(xs: TouchRows) -> Iterator[int32]:
 __gen_outer_ctor outer_ctor(TouchRows& xs);
 // def outer_readonly(xs: PeekRows) -> Iterator[int32]:
-__gen_outer_readonly outer_readonly(const ::tpyapp::part_protocols::PeekRows& xs);
+__gen_outer_readonly outer_readonly(::tpyapp::part_protocols::PeekRows& xs);
 // def gen5() -> Iterator[int32]:
 __gen_gen5 gen5();
 // def drain_inside() -> None:
@@ -76,7 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const TouchRows& obj) {
 // def items(xs: PeekRows) -> Iterator[int32]:
 struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpyapp::part_protocols::PeekRows& xs;
+    ::tpyapp::part_protocols::PeekRows& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -90,7 +90,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_items(const ::tpyapp::part_protocols::PeekRows& xs)
+    __gen_items(::tpyapp::part_protocols::PeekRows& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -105,7 +105,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 // def touch_items(xs: TouchRows) -> Iterator[int32]:
 struct __gen_touch_items : public ::tpy::next_iter_mixin<__gen_touch_items, int32_t> {
     ::tpy::frame_state __state;
-    const TouchRows& xs;
+    TouchRows& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -119,7 +119,7 @@ struct __gen_touch_items : public ::tpy::next_iter_mixin<__gen_touch_items, int3
         S_DONE = 3,
     };
 
-    __gen_touch_items(const TouchRows& xs)
+    __gen_touch_items(TouchRows& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -194,7 +194,7 @@ struct __gen_outer_ctor : public ::tpy::next_iter_mixin<__gen_outer_ctor, int32_
 // def outer_readonly(xs: PeekRows) -> Iterator[int32]:
 struct __gen_outer_readonly : public ::tpy::next_iter_mixin<__gen_outer_readonly, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpyapp::part_protocols::PeekRows& xs;
+    ::tpyapp::part_protocols::PeekRows& xs;
     ::tpy::frame_slot<::tpy::Union<::tpyapp::part_protocols::GrowRows, ::tpyapp::part_protocols::PeekRows>> arg;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -210,7 +210,7 @@ struct __gen_outer_readonly : public ::tpy::next_iter_mixin<__gen_outer_readonly
         S_DONE = 5,
     };
 
-    __gen_outer_readonly(const ::tpyapp::part_protocols::PeekRows& xs)
+    __gen_outer_readonly(::tpyapp::part_protocols::PeekRows& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

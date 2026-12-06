@@ -34,7 +34,7 @@ struct Snake;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(animals: list[Box[Animal]], i: int) -> str:
-std::string describe(const std::vector<::tpystd::tplib::box::Box<Animal>>& animals, const ::tpy::BigInt& i);
+std::string describe(std::vector<::tpystd::tplib::box::Box<Animal>>& animals, const ::tpy::BigInt& i);
 // def main() -> None:
 void main();
 

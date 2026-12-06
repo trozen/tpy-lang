@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def show(a: Cat | Dog) -> None:
 //     pass
-void show(::tpy::Union<const Cat*, const Dog*> a) {
+void show(::tpy::Union<Cat*, Dog*> a) {
 }
 
 // def main() -> None:
@@ -28,8 +28,8 @@ void main() {
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Dog("y");
     ::tpy::Union<Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     std::vector<::tpy::Union<Cat, Dog>> items = {::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(a), ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(b)};
-    ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(a));
-    ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b));
+    ::tpyapp::main::show(a);
+    ::tpyapp::main::show(b);
     std::cout << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
     if (true) {
         auto& __a = *std::get<Cat*>(a);

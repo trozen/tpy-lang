@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def own_return(ba: bytearray) -> bytes:
 //     # the return sink
 //     return bytes(ba)  # tpyc: ok
-::tpy::Bytes own_return(const ::tpy::ByteArray& ba) {
+::tpy::Bytes own_return(::tpy::ByteArray& ba) {
     return ::tpy::Bytes(ba);
 }
 

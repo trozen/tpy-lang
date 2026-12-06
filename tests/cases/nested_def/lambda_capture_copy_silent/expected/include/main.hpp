@@ -28,7 +28,7 @@ void fn();
 // def typed_arg() -> None:
 void typed_arg();
 // def snapshot(xs: list[int32]) -> Callable[[], int32]:
-std::function<int32_t()> snapshot(const std::vector<int32_t>& xs);
+std::function<int32_t()> snapshot(std::vector<int32_t>& xs);
 // def values(s: str) -> None:
 void values(std::string_view s);
 // def pointer_local(c: bool) -> None:
@@ -36,7 +36,7 @@ void pointer_local(bool c);
 // def pointer_def(c: bool) -> None:
 void pointer_def(bool c);
 // def optional_param(o: P | None) -> Callable[[], int32]:
-std::function<int32_t()> optional_param(const P* o);
+std::function<int32_t()> optional_param(P* o);
 // def borrow_tuple(p1: P, p2: P) -> None:
 void borrow_tuple(P& p1, P& p2);
 // def hoisted_loop() -> None:
@@ -50,7 +50,7 @@ void views(std::optional<std::string_view> s);
 // def rebound_param(s: str, c: bool) -> Callable[[], int32]:
 std::function<int32_t()> rebound_param(std::string_view __param_s, bool c);
 // def ptr_union(u: P | Q) -> Callable[[], int32]:
-std::function<int32_t()> ptr_union(::tpy::Union<const P*, const Q*> u);
+std::function<int32_t()> ptr_union(::tpy::Union<P*, Q*> u);
 // def loop_optional() -> None:
 void loop_optional();
 // def outer_slot() -> None:
@@ -95,7 +95,7 @@ struct Counter {
     Counter();
 
     // def reader(self) -> Callable[[], int32]:
-    std::function<int32_t()> reader() const;
+    std::function<int32_t()> reader();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -131,7 +131,7 @@ inline Counter::Counter() : k(1) {}
 
 // def reader(self) -> Callable[[], int32]:
 //     return lambda: self.k  # tpyc: ok
-inline std::function<int32_t()> Counter::reader() const {
+inline std::function<int32_t()> Counter::reader() {
     return [this]() -> int32_t { return this->k; };
 }
 

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def read_only(r: Ref) -> int32:
 //     # Const path: Ref is a borrow; __deref__() const overload is used.
 //     return r.x + r.y
-int32_t read_only(const Ref& r) {
+int32_t read_only(Ref& r) {
     return (::tpy::add_check<int32_t>(r.__deref__().x, r.__deref__().y));
 }
 

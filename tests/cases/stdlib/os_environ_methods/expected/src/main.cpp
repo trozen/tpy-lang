@@ -27,7 +27,7 @@ namespace tpyapp::main {
 //     os.environ.clear()
 //     print(len(os.environ), "TPY_M_B" in os.environ)  # 0 False
 void main() {
-    (*::tpystd::os::_environ::environ).update(::tpy::ordered_map<std::string, std::string>({{"TPY_M_A", "1"}, {"TPY_M_B", "2"}}));
+    (*::tpystd::os::_environ::environ).update(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"TPY_M_A", "1"}, {"TPY_M_B", "2"}})));
     std::cout << ::tpy::print_optional_val((*::tpystd::os::_environ::environ).get("TPY_M_A")) << " " << ::tpy::print_optional_val((*::tpystd::os::_environ::environ).get("TPY_M_B")) << "\n" << ::tpy::check_signals;
     std::cout << (*::tpystd::os::_environ::environ).setdefault("TPY_M_A", "x") << "\n" << ::tpy::check_signals;
     std::cout << (*::tpystd::os::_environ::environ).setdefault("TPY_M_C", "3") << "\n" << ::tpy::check_signals;

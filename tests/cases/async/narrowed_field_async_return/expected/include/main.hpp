@@ -30,9 +30,9 @@ struct Holder {
     Holder() = default;
     explicit Holder(std::optional<int32_t> v);
 
-    __coro_Holder_direct direct() const;
+    __coro_Holder_direct direct();
 
-    __coro_Holder_reguard reguard() const;
+    __coro_Holder_reguard reguard();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -45,14 +45,14 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 struct __coro_Holder_direct {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& __self;
+    Holder& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Holder_direct(const Holder& __self)
+    __coro_Holder_direct(Holder& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -65,7 +65,7 @@ struct __coro_Holder_direct {
     }
 };
 
-inline __coro_Holder_direct Holder::direct() const {
+inline __coro_Holder_direct Holder::direct() {
     return __coro_Holder_direct(*this);
 }
 
@@ -73,7 +73,7 @@ inline __coro_Holder_direct Holder::direct() const {
 struct __coro_Holder_reguard {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& __self;
+    Holder& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -82,7 +82,7 @@ struct __coro_Holder_reguard {
         S_DONE = 2,
     };
 
-    __coro_Holder_reguard(const Holder& __self)
+    __coro_Holder_reguard(Holder& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -95,7 +95,7 @@ struct __coro_Holder_reguard {
     }
 };
 
-inline __coro_Holder_reguard Holder::reguard() const {
+inline __coro_Holder_reguard Holder::reguard() {
     return __coro_Holder_reguard(*this);
 }
 

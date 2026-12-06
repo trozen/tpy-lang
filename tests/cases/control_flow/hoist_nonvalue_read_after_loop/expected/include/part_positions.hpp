@@ -60,7 +60,7 @@ struct Holder {
     Holder() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Holder";
 };
 

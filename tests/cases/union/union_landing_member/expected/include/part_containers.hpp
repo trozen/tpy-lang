@@ -16,9 +16,9 @@ inline constexpr std::string_view __name__ = "part_containers";
 struct __gen_Seq___iter__;
 
 // def tr_len(t: Tr) -> int:
-::tpy::BigInt tr_len(const Tr& t);
+::tpy::BigInt tr_len(Tr& t);
 // def js_len(t: Js) -> int:
-::tpy::BigInt js_len(const Js& t);
+::tpy::BigInt js_len(Js& t);
 // def main() -> None:
 void main();
 
@@ -28,7 +28,7 @@ struct Seq {
     // def __init__(self) -> None:
     Seq();
 
-    __gen_Seq___iter__ __iter__() const;
+    __gen_Seq___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_containers.Seq";
 };
 
@@ -40,7 +40,7 @@ inline std::ostream& operator<<(std::ostream& os, const Seq& obj) {
 // def __iter__(self) -> Iterator[int64 | uint64]:
 struct __gen_Seq___iter__ : public ::tpy::next_iter_mixin<__gen_Seq___iter__, ::tpy::Union<int64_t, uint64_t>> {
     ::tpy::frame_state __state;
-    const Seq& __self;
+    Seq& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -48,7 +48,7 @@ struct __gen_Seq___iter__ : public ::tpy::next_iter_mixin<__gen_Seq___iter__, ::
         S_DONE = 2,
     };
 
-    __gen_Seq___iter__(const Seq& __self)
+    __gen_Seq___iter__(Seq& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -60,7 +60,7 @@ struct __gen_Seq___iter__ : public ::tpy::next_iter_mixin<__gen_Seq___iter__, ::
     }
 };
 
-inline __gen_Seq___iter__ Seq::__iter__() const {
+inline __gen_Seq___iter__ Seq::__iter__() {
     return __gen_Seq___iter__(*this);
 }
 

@@ -17,7 +17,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def add_values(x: Addable, y: Addable) -> None:
 template<Addable T_x, Addable T_y>
-void add_values(const T_x& x, const T_y& y);
+void add_values(T_x&& x, T_y&& y);
 // def main() -> None:
 void main();
 
@@ -26,7 +26,7 @@ void main();
 //     result = x + y
 //     print(result)
 template<Addable T_x, Addable T_y>
-void add_values(const T_x& x, const T_y& y) {
+void add_values(T_x&& x, T_y&& y) {
     auto result = (x + y);
     std::cout << ::tpy::ValuePrinter(result) << "\n" << ::tpy::check_signals;
 }

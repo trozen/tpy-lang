@@ -41,10 +41,10 @@ struct Fresh {
     Fresh() = default;
 
     // def __enter__(self) -> Own[Item]:
-    Item __enter__() const;
+    Item __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fresh";
 };
 
@@ -103,13 +103,13 @@ inline Item::Item(int32_t v) : v(v) {}
 
 // def __enter__(self) -> Own[Item]:
 //     return Item(5)
-inline Item Fresh::__enter__() const {
+inline Item Fresh::__enter__() {
     return Item(5);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Fresh::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Fresh::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

@@ -26,10 +26,10 @@ struct Box {
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<T> value);
 
     // def get(self) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> get() const;
+    ::tpy::opt_val_or_ptr_t<T> get();
 
     // def clear(self) -> None:
     void clear();
@@ -47,7 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 //     self._value = value
 //     self._has = True
 template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> value)
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value)
     : _value(::tpy::param_consume<T>(value)),
       _has(true) {}
 
@@ -56,7 +56,7 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> value)
 //         return self._value
 //     return None
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> Box<T>::get() const {
+inline ::tpy::opt_val_or_ptr_t<T> Box<T>::get() {
     if (this->_has) {
         return this->_value;
     }

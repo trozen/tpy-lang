@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         t += x
 //     return t
-int32_t total(const std::vector<int32_t>& xs) {
+int32_t total(std::vector<int32_t>& xs) {
     int32_t t = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -26,8 +26,8 @@ int32_t total(const std::vector<int32_t>& xs) {
 // def first(ps: list[Point]) -> int32:  # tpyc: mir(covered)
 //     p = ps[0]  # tpyc: mir_borrows(p, ps[elements])
 //     return p.x
-int32_t first(const std::vector<Point>& ps) {
-    const Point& p = ::tpy::__getitem__(ps, 0);
+int32_t first(std::vector<Point>& ps) {
+    Point& p = ::tpy::__getitem__(ps, 0);
     return p.x;
 }
 
@@ -349,7 +349,7 @@ int32_t field_callee_after_iter(Bag& r) {
 // def copy_into(src: list[int32], out: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/)
 //     for v in src:
 //         out.append(v)
-void copy_into(const std::vector<int32_t>& src, std::vector<int32_t>& out) {
+void copy_into(std::vector<int32_t>& src, std::vector<int32_t>& out) {
     auto& __obj_0 = src;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -365,7 +365,7 @@ void copy_into(const std::vector<int32_t>& src, std::vector<int32_t>& out) {
 //     for v in src:
 //         n += v
 //     out.append(n)
-void copy_count(const std::vector<int32_t>& src, std::vector<int32_t>& out) {
+void copy_count(std::vector<int32_t>& src, std::vector<int32_t>& out) {
     int32_t n = 0;
     auto& __obj_0 = src;
     auto __beg_0 = __obj_0.begin();
@@ -439,7 +439,7 @@ int32_t own() {
 // # Span of a const-deduced list is ill-formed C++, BUGS.md#readonly-list-slice-span-mutable)
 // def tail(xs: list[int32]) -> Span[readonly[int32]]:  # tpyc: mir(covered) mir_summary(known)
 //     return xs[1:]
-std::span<const int32_t> tail(const std::vector<int32_t>& xs) {
+std::span<const int32_t> tail(std::vector<int32_t>& xs) {
     return ::tpy::list_slice(xs, ::tpy::BasicSlice{1, std::nullopt});
 }
 
@@ -552,7 +552,7 @@ std::vector<int32_t>& items_of(Bag& b) {
 //     for k in d:
 //         n += d[k]  # tpyc: mir_borrows(k, d[elements])
 //     return n
-int32_t count_keys(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t count_keys(::tpy::ordered_map<std::string, int32_t>& d) {
     int32_t n = 0;
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();
@@ -571,7 +571,7 @@ int32_t count_keys(const ::tpy::ordered_map<std::string, int32_t>& d) {
 //     for k in d.keys():
 //         n += len(k)  # tpyc: mir_borrows(k, d[elements])
 //     return n
-::tpy::BigInt keys_view(const ::tpy::ordered_map<std::string, int32_t>& d) {
+::tpy::BigInt keys_view(::tpy::ordered_map<std::string, int32_t>& d) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::dict_keys(d);
     auto __beg_0 = __obj_0.begin();
@@ -586,14 +586,14 @@ int32_t count_keys(const ::tpy::ordered_map<std::string, int32_t>& d) {
 // # free function: a dict values view measured
 // def values_len(d: dict[str, int32]) -> int:  # tpyc: mir(covered)
 //     return len(d.values())
-::tpy::BigInt values_len(const ::tpy::ordered_map<std::string, int32_t>& d) {
+::tpy::BigInt values_len(::tpy::ordered_map<std::string, int32_t>& d) {
     return ::tpy::BigInt(::tpy::__len__(::tpy::dict_values(d)));
 }
 
 // # free function: a dict items view measured, not iterated
 // def items_len(d: dict[str, int32]) -> int:  # tpyc: mir(covered)
 //     return len(d.items())
-::tpy::BigInt items_len(const ::tpy::ordered_map<std::string, int32_t>& d) {
+::tpy::BigInt items_len(::tpy::ordered_map<std::string, int32_t>& d) {
     return ::tpy::BigInt(::tpy::__len__(::tpy::dict_items(d)));
 }
 
@@ -604,13 +604,13 @@ int32_t count_keys(const ::tpy::ordered_map<std::string, int32_t>& d) {
 //     for k, v in d.items():
 //         n += v
 //     return n
-int32_t items_iter(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t items_iter(::tpy::ordered_map<std::string, int32_t>& d) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::dict_items(d);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         std::string_view k = std::get<0>(__for_tup_0);
         int32_t v = std::get<1>(__for_tup_0);
         n = ::tpy::add_check<int32_t>(n, v);
@@ -624,7 +624,7 @@ int32_t items_iter(const ::tpy::ordered_map<std::string, int32_t>& d) {
 //     for v in s:
 //         t += v
 //     return t
-int32_t set_total(const ::tpy::ordered_set<int32_t>& s) {
+int32_t set_total(::tpy::ordered_set<int32_t>& s) {
     int32_t t = 0;
     auto& __obj_0 = s;
     auto __beg_0 = __obj_0.begin();
@@ -639,7 +639,7 @@ int32_t set_total(const ::tpy::ordered_set<int32_t>& s) {
 // # free function: an Array element read
 // def arr_first(a: Array[int32, 3]) -> int32:  # tpyc: mir(covered)
 //     return a[0]
-int32_t arr_first(const std::array<int32_t, 3>& a) {
+int32_t arr_first(std::array<int32_t, 3>& a) {
     return ::tpy::__getitem__(a, 0);
 }
 
@@ -647,14 +647,14 @@ int32_t arr_first(const std::array<int32_t, 3>& a) {
 // # a list[StrView] literal is itself a codegen reject)
 // def holds(vs: list[StrView]) -> int32:  # tpyc: mir(uncovered /^container holds a borrow$/)
 //     return len(vs)
-int32_t holds(const std::vector<std::string_view>& vs) {
+int32_t holds(std::vector<std::string_view>& vs) {
     return ::tpy::__len__(vs);
 }
 
 // # comprehension: built in place, then handed out
 // def comp(xs: list[int32]) -> Own[list[int32]]:  # tpyc: mir(covered)
 //     return [x + 1 for x in xs]
-std::vector<int32_t> comp(const std::vector<int32_t>& xs) {
+std::vector<int32_t> comp(std::vector<int32_t>& xs) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -672,14 +672,14 @@ std::vector<int32_t> comp(const std::vector<int32_t>& xs) {
 // # free function: kept refusal -- extend takes an Iterable protocol parameter
 // def extend_it(xs: list[int32], ys: list[int32]) -> None:  # tpyc: mir(uncovered /^stub declares no contract$/)
 //     xs.extend(ys)
-void extend_it(std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+void extend_it(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     ::tpy::list_extend(xs, ys);
 }
 
 // # free function: a container element that is itself a container
 // def nested(xss: list[list[int32]]) -> int32:  # tpyc: mir(covered)
 //     return xss[0][0]
-int32_t nested(const std::vector<std::vector<int32_t>>& xss) {
+int32_t nested(std::vector<std::vector<int32_t>>& xss) {
     return ::tpy::__getitem__(::tpy::__getitem__(xss, 0), 0);
 }
 
@@ -933,8 +933,8 @@ void main() {
     std::vector<int32_t> ys = {9};
     ::tpyapp::main::extend_it(xs, ys);
     std::cout << "extend_it:" << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
-    Shelf sh = Shelf({1});
-    sh.refill({4, 5});
+    Shelf sh = Shelf(::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
+    sh.refill(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5}));
     std::cout << "refill:" << " " << ::tpy::__len__(sh.items) << "\n" << ::tpy::check_signals;
     Rack rk = Rack();
     std::cout << "rack_items:" << " " << ::tpyapp::main::rack_items(rk, false) << "\n" << ::tpy::check_signals;

@@ -60,7 +60,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_async.CM";
 };
 
@@ -165,7 +165,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("async exit", self.s.xs[0])
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "async exit" << " " << ::tpy::__getitem__(this->s.xs, 0) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

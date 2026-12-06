@@ -40,7 +40,7 @@ struct Holder {
 
     // def __init__(self, b: Box):
     Holder() = default;
-    explicit Holder(const Box& b);
+    explicit Holder(Box& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -56,6 +56,6 @@ inline Box::Box(const ::tpy::BigInt& v) : val(v) {}
 
 // def __init__(self, b: Box):
 //     self.pair = (1, b)  # tpyc: warning(/copies Box into field/)
-inline Holder::Holder(const Box& b) : pair(std::tuple<::tpy::BigInt, Box>{::tpy::BigInt(1), Box(b)}) {}
+inline Holder::Holder(Box& b) : pair(std::tuple<::tpy::BigInt, Box>{::tpy::BigInt(1), Box(b)}) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -36,11 +36,11 @@ namespace tpyapp::main {
 //         print("none")
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 a1 = ::tpyapp::main::__tpy_builder_argparse_parse_1({"a.txt", "b.txt"});
+    __tpy_builder_argparse_args_1 a1 = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"a.txt", "b.txt"}));
     std::cout << ::tpy::__getitem__(a1.files, 0) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__(a1.files, 1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(a1.files) << "\n" << ::tpy::check_signals;
-    __tpy_builder_argparse_args_2 a2 = ::tpyapp::main::__tpy_builder_argparse_parse_2({"--coord", "10", "20", "--tag", "x", "y", "--tag", "z"});
+    __tpy_builder_argparse_args_2 a2 = ::tpyapp::main::__tpy_builder_argparse_parse_2(::tpy::as_mut_lvalue(std::vector<std::string>{"--coord", "10", "20", "--tag", "x", "y", "--tag", "z"}));
     if (!((a2.coord.has_value()))) ::tpy::raise_assertion_error();
     if (!((a2.tag.has_value()))) ::tpy::raise_assertion_error();
     std::cout << ::tpy::__getitem__((*a2.coord), 0) << "\n" << ::tpy::check_signals;
@@ -48,9 +48,9 @@ int32_t main() {
     std::cout << ::tpy::__getitem__((*a2.tag), 0) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__((*a2.tag), 1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__((*a2.tag), 2) << "\n" << ::tpy::check_signals;
-    __tpy_builder_argparse_args_3 a3 = ::tpyapp::main::__tpy_builder_argparse_parse_3({"--mode"});
+    __tpy_builder_argparse_args_3 a3 = ::tpyapp::main::__tpy_builder_argparse_parse_3(::tpy::as_mut_lvalue(std::vector<std::string>{"--mode"}));
     std::cout << a3.mode << "\n" << ::tpy::check_signals;
-    __tpy_builder_argparse_args_4 a4 = ::tpyapp::main::__tpy_builder_argparse_parse_4(std::vector<std::string>{});
+    __tpy_builder_argparse_args_4 a4 = ::tpyapp::main::__tpy_builder_argparse_parse_4(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     if ((!a4.limit.has_value())) {
         std::cout << "none" << "\n" << ::tpy::check_signals;
     }
@@ -64,7 +64,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // a1 = p1.parse_args(["a.txt", "b.txt"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::vector<std::string> files = std::vector<std::string>{};
     std::string_view __tpy_argparse_usage = "usage: prog [-h] files [files ...]";
     int32_t __tpy_argparse_h = 0;
@@ -108,7 +108,7 @@ void __tpy_builder_argparse_help_2() {
 }
 
 // a2 = p2.parse_args(["--coord", "10", "20", "--tag", "x", "y", "--tag", "z"])
-__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::string>& argv) {
     std::vector<::tpy::BigInt>* coord = nullptr;
     std::vector<::tpy::BigInt> __slot_1 = std::vector<::tpy::BigInt>{};
     std::vector<::tpy::BigInt>* __tpy_argparse_acc_coord = &__slot_1;
@@ -176,7 +176,7 @@ void __tpy_builder_argparse_help_3() {
 }
 
 // a3 = p3.parse_args(["--mode"])
-__tpy_builder_argparse_args_3 __tpy_builder_argparse_parse_3(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_3 __tpy_builder_argparse_parse_3(std::vector<std::string>& argv) {
     std::string mode = "off";
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [--mode [MODE]]";
     int32_t __tpy_argparse_h = 0;
@@ -212,7 +212,7 @@ void __tpy_builder_argparse_help_4() {
 }
 
 // a4 = p4.parse_args([])
-__tpy_builder_argparse_args_4 __tpy_builder_argparse_parse_4(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_4 __tpy_builder_argparse_parse_4(std::vector<std::string>& argv) {
     std::optional<::tpy::BigInt> limit = std::nullopt;
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [--limit LIMIT]";
     int32_t __tpy_argparse_h = 0;

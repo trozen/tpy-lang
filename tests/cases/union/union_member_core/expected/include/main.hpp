@@ -42,7 +42,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def box_twin() -> Own[Box[Base]]:
 ::tpystd::tplib::box::Box<Base> box_twin();
 // def narrowed_union(x: A | None) -> Own[A | B]:
-::tpy::Union<A, B> narrowed_union(const A* x);
+::tpy::Union<A, B> narrowed_union(A* x);
 // def tuple_union(n: uint32) -> tuple[int64 | uint64]:
 std::tuple<::tpy::Union<int64_t, uint64_t>> tuple_union(uint32_t n);
 // def scalar_union(n: uint32) -> int64 | uint64:

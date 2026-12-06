@@ -23,7 +23,7 @@ void nested_def_read() {
     {
         try {
             throw ::tpy::ValueError("caught");
-        } catch (const ::tpy::ValueError& __exc_x) {
+        } catch (::tpy::ValueError& __exc_x) {
             auto text = [&__exc_x]() -> std::string {
                 return std::string(::tpy::__str__(__exc_x));
             };
@@ -85,11 +85,11 @@ void isinstance_read() {
         try {
             try {
                 throw ::tpy::ValueError("outer");
-            } catch (const ::tpy::ValueError& __exc_x) {
+            } catch (::tpy::ValueError& __exc_x) {
                 {
                     try {
                         throw ::tpy::ValueError("inner");
-                    } catch (const ::tpy::ValueError& __exc_x_2) {
+                    } catch (::tpy::ValueError& __exc_x_2) {
                         std::cout << "nested_same_name inner" << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
                         if (c) {
                             ::tpy::BigInt __tpy_ret_0 = ::tpy::BigInt(1);
@@ -134,15 +134,15 @@ void suffix_names() {
     {
         try {
             throw ::tpy::ValueError("outer");
-        } catch (const ::tpy::ValueError& __exc_x) {
+        } catch (::tpy::ValueError& __exc_x) {
             {
                 try {
                     throw ::tpy::ValueError("middle");
-                } catch (const ::tpy::ValueError& __exc_x2) {
+                } catch (::tpy::ValueError& __exc_x2) {
                     {
                         try {
                             throw ::tpy::ValueError("inner");
-                        } catch (const ::tpy::ValueError& __exc_x_2) {
+                        } catch (::tpy::ValueError& __exc_x_2) {
                             std::cout << "suffix_names" << " " << __exc_x2 << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
                         }
                     }
@@ -176,21 +176,21 @@ void user_spelling(std::string_view __exc_x) {
     {
         try {
             throw ::tpy::ValueError("caught");
-        } catch (const ::tpy::ValueError& __exc_x_2) {
+        } catch (::tpy::ValueError& __exc_x_2) {
             std::cout << "user_spelling param" << " " << __exc_x << " " << __exc_x_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::ValueError("caught");
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "user_spelling local" << " " << __exc_e << " " << __exc_e_2 << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw ::tpy::ValueError("caught");
-        } catch (const ::tpy::ValueError& __exc_y_2) {
+        } catch (::tpy::ValueError& __exc_y_2) {
             auto show = [&__exc_y_2]() {
                 std::string_view __exc_y = "nested";
                 std::cout << "user_spelling nested" << " " << __exc_y_2 << " " << __exc_y << "\n" << ::tpy::check_signals;
@@ -216,7 +216,7 @@ void inner_rebinds() {
     {
         try {
             throw ::tpy::ValueError("boom");
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "inner_rebinds lambda" << " " << ::tpyapp::part_capture_names::apply([](int32_t e) -> int32_t { return (::tpy::add_check<int32_t>(e, 1)); }) << "\n" << ::tpy::check_signals;
             std::cout << "inner_rebinds comp" << " " << ::tpy::ListPrinter(::tpy::array_from_index<int32_t, 3>([&](std::size_t __i_0) -> int32_t {
                 int32_t e = int32_t(__i_0);
@@ -230,71 +230,11 @@ void inner_rebinds() {
     }
 }
 
-// def match_capture(x: Err, other: Err) -> None:
-//     # return tier: a match capture of the handler's name writes the alias,
-//     # not the same-named parameter.
-//     x.n = 11
-//     try:
-//         fail(3)
-//     except Err as x:
-//         match other:
-//             case x:  # tpyc: ok
-//                 print("match_capture arm", x.n)
-//         print("match_capture after", x.n)
-void match_capture(Err& x, const Err& other) {
-    x.n = 11;
-    {
-        std::optional<Err> __err_opt_3;
-        {
-            auto __try_tmp_4 = ::tpyapp::part_capture_names::fail(3);
-            if (!__try_tmp_4.has_value()) { __err_opt_3 = std::move(__try_tmp_4.error()); goto __except_3; }
-        }
-        goto __after_try_3;
-        // except Err:
-        __except_3:;
-        {
-            auto& __exc_x = *__err_opt_3;
-            auto& __match_subject_1 = other;
-            {
-                __exc_x = __match_subject_1;
-                std::cout << "match_capture arm" << " " << __exc_x.n << "\n" << ::tpy::check_signals;
-            }
-            std::cout << "match_capture after" << " " << __exc_x.n << "\n" << ::tpy::check_signals;
-        }
-        __after_try_3:;
-    }
-}
-
-// def walrus_write() -> None:
-//     # return tier: a walrus rebinding the capture writes the alias.
-//     try:
-//         fail(3)
-//     except Err as x:
-//         if (x := Err(7)).n == 7:  # tpyc: ok
-//             print("walrus_write", x.n)
-void walrus_write() {
-    {
-        std::optional<Err> __err_opt_5;
-        {
-            auto __try_tmp_6 = ::tpyapp::part_capture_names::fail(3);
-            if (!__try_tmp_6.has_value()) { __err_opt_5 = std::move(__try_tmp_6.error()); goto __except_5; }
-        }
-        goto __after_try_5;
-        // except Err:
-        __except_5:;
-        {
-            auto& __exc_x = *__err_opt_5;
-            if (((__exc_x = Err(7)).n == 7)) {
-                std::cout << "walrus_write" << " " << __exc_x.n << "\n" << ::tpy::check_signals;
-            }
-        }
-        __after_try_5:;
-    }
-}
-
-// # A plain `x = ...`, a tuple target or a `for x` head rebinding the capture
-// # inside the handler does not compile yet: BUGS.md#except-capture-field-assign-const
-// # (the const catch parameter) and BUGS.md#for-head-rebind-of-reference-local-rejected.
+// # Rebinding a reference-type capture inside the handler (an assignment, a
+// # walrus, a tuple target, a `match` capture) is refused, as a loop
+// # variable's rebind is: exceptions/error_except_capture_rebind,
+// # error_except_capture_match_rebind, error_except_capture_param_shadow_rebind.
+// # A `for x` head: BUGS.md#for-head-rebind-of-reference-local-rejected.
 // def main() -> None:
 //     nested_def_read()
 //     isinstance_read()
@@ -304,10 +244,6 @@ void walrus_write() {
 //     suffix_names()
 //     user_spelling("param")
 //     inner_rebinds()
-//     before = Err(1)
-//     match_capture(before, Err(7))
-//     print("match_capture caller", before.n)
-//     walrus_write()
 //     g1 = generic_fn(13)
 //     g2 = GenericCls(14).go()
 //     print("generic results", g1, g2)
@@ -320,10 +256,6 @@ void main() {
     ::tpyapp::part_capture_names::suffix_names();
     ::tpyapp::part_capture_names::user_spelling("param");
     ::tpyapp::part_capture_names::inner_rebinds();
-    Err before = Err(1);
-    ::tpyapp::part_capture_names::match_capture(before, Err(7));
-    std::cout << "match_capture caller" << " " << before.n << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_capture_names::walrus_write();
     int32_t g1 = ::tpyapp::part_capture_names::generic_fn<int32_t>(13);
     int32_t g2 = GenericCls<int32_t>(14).go();
     std::cout << "generic results" << " " << g1 << " " << g2 << "\n" << ::tpy::check_signals;

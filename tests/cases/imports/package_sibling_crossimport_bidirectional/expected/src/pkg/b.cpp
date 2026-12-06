@@ -7,14 +7,14 @@ namespace tpyapp::pkg::b {
 
 // def use_a(a: A) -> int32:
 //     return a.kind()
-int32_t use_a(const ::tpyapp::pkg::a::A& a) {
+int32_t use_a(::tpyapp::pkg::a::A& a) {
     return a.kind();
 }
 
 
 // def kind(self) -> int32:
 //     return int32(2)
-int32_t B::kind() const {
+int32_t B::kind() {
     return 2;
 }
 // # Bidirectional sibling cross-import: pkg.a imports B from us AND we

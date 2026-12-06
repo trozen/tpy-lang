@@ -18,7 +18,7 @@ void pick(::tpyapp::fixtures::Holder& h, ::tpy::Union<::tpyapp::fixtures::Node*,
 //     return show(u)
 int32_t take_own(::tpy::Union<::tpyapp::fixtures::Node, int32_t>&& u) {
     ::tpyapp::fixtures::bump(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(u));
-    return ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(u));
+    return ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(u));
 }
 
 // def stores(w: Node | Leaf, u: Node | int32) -> None:
@@ -34,17 +34,17 @@ int32_t take_own(::tpy::Union<::tpyapp::fixtures::Node, int32_t>&& u) {
 //     xs.append(u)  # tpyc: warning(/copies/)
 //     print("append", show(xs[2]))
 //     print("own_param", take_own(copy(u)), show(u))
-void stores(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*> w, ::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*> u) {
+void stores(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> w, ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u) {
     std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> ys = ::tpy::make_vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>>(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>, ::tpy::uc::deref_all>(w));
-    std::cout << "literal" << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "literal" << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> zs = {::tpyapp::fixtures::Leaf(1)};
     ::tpy::__setitem__(zs, 0, ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>, ::tpy::uc::deref_all>(w));
-    std::cout << "setitem" << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(zs, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "setitem" << " " << ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>, ::tpy::uc::ref_all>(::tpy::__getitem__(zs, 0))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>> xs = {::tpyapp::fixtures::Node(5), 7};
     ::tpy::__setitem__(xs, 1, ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u));
-    std::cout << "setitem_mixed" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1))) << "\n" << ::tpy::check_signals;
+    std::cout << "setitem_mixed" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1))) << "\n" << ::tpy::check_signals;
     xs.push_back(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u));
-    std::cout << "append" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 2))) << "\n" << ::tpy::check_signals;
+    std::cout << "append" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 2))) << "\n" << ::tpy::check_signals;
     std::cout << "own_param" << " " << ::tpyapp::part_elements::take_own(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u)) << " " << ::tpyapp::fixtures::show(u) << "\n" << ::tpy::check_signals;
 }
 
@@ -63,7 +63,7 @@ void bump_nl(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> 
 //     return val(u)  # a mutable borrow passed read-only, read by MIR
 int32_t mut_val(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> u) {
     ::tpyapp::part_elements::bump_nl(u);
-    return ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::pass_all>(u));
+    return ::tpyapp::fixtures::val(u);
 }
 
 // def alias_param(u: Node | Leaf) -> int32:  # tpyc: mir(covered)
@@ -73,7 +73,7 @@ int32_t mut_val(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node
 int32_t alias_param(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> u) {
     ::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> b = u;
     ::tpyapp::part_elements::bump_nl(b);
-    return ::tpyapp::fixtures::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>, ::tpy::uc::pass_all>(b));
+    return ::tpyapp::fixtures::val(b);
 }
 
 // def main() -> None:
@@ -114,13 +114,13 @@ void main() {
     std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>> xs = {::tpyapp::fixtures::Node(5), 7};
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
     ::tpyapp::fixtures::bump(e);
-    std::cout << "elem_local" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "elem_local" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::bump(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0)));
-    std::cout << "elem_param" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "elem_param" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> first = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
     if (std::holds_alternative<::tpyapp::fixtures::Node*>(first)) {
         auto& __first = *std::get<::tpyapp::fixtures::Node*>(first);
-        std::cout << "elem_ro" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0)), __first) << "\n" << ::tpy::check_signals;
+        std::cout << "elem_ro" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0)), __first) << "\n" << ::tpy::check_signals;
     }
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -129,31 +129,31 @@ void main() {
         auto&& el = *__beg_0;
         ::tpyapp::fixtures::bump(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(el));
     }
-    std::cout << "loop_bump" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1))) << "\n" << ::tpy::check_signals;
+    std::cout << "loop_bump" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))) << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, ::tpy::Union<::tpyapp::fixtures::Node, int32_t>> d = ::tpy::ordered_map<std::string, ::tpy::Union<::tpyapp::fixtures::Node, int32_t>>({{"a", ::tpyapp::fixtures::Node(1)}});
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> dv = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a"));
     ::tpyapp::fixtures::bump(dv);
-    std::cout << "dict_local" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a"))) << "\n" << ::tpy::check_signals;
+    std::cout << "dict_local" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a"))) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> da = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a"));
     if (std::holds_alternative<::tpyapp::fixtures::Node*>(da)) {
         auto& __da = *std::get<::tpyapp::fixtures::Node*>(da);
-        std::cout << "dict_param" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a")), __da) << "\n" << ::tpy::check_signals;
+        std::cout << "dict_param" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, "a")), __da) << "\n" << ::tpy::check_signals;
     }
     ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_1 = ::tpyapp::fixtures::Node(2);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t> __slot_2 = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpyapp::fixtures::bump(c);
-    std::cout << "copy" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u)) << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_elements::stores(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(3)))}, ::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(4)))});
+    std::cout << "copy" << " " << ::tpyapp::fixtures::show(u) << " " << ::tpyapp::fixtures::show(c) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_elements::stores(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(3)))}, ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(4)))});
     ::tpyapp::fixtures::Node nl = ::tpyapp::fixtures::Node(6);
     std::cout << "mir_ro" << " " << ::tpyapp::part_elements::mut_val(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>{&(nl)}) << " " << nl.v << "\n" << ::tpy::check_signals;
     std::cout << "mir_alias" << " " << ::tpyapp::part_elements::alias_param(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*>{&(nl)}) << " " << nl.v << "\n" << ::tpy::check_signals;
-    ::tpyapp::fixtures::Holder th = ::tpyapp::fixtures::Holder(::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(1)))});
+    ::tpyapp::fixtures::Holder th = ::tpyapp::fixtures::Holder(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Node(1)))});
     ::tpyapp::fixtures::Node nn = ::tpyapp::fixtures::Node(9);
     ::tpyapp::part_elements::pick(th, ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(nn)}, false);
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> tu = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(th.u);
-    std::cout << "ternary" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(tu)) << "\n" << ::tpy::check_signals;
+    std::cout << "ternary" << " " << ::tpyapp::fixtures::show(tu) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_sinks::main();
 }
 

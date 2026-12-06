@@ -73,7 +73,7 @@ __coro_worker worker() {
             __sub_1 = nullptr;
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::CancelledError& __exc_e) {
+        } catch (::tpy::CancelledError& __exc_e) {
             __sub_1 = nullptr;
             _.emplace(__exc_e);
             std::cout << "caught" << "\n" << ::tpy::check_signals;

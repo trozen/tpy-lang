@@ -30,10 +30,10 @@ struct Box {
     ::tpy::BigInt doubled() const;
 
     // def label(self) -> str:
-    std::string label() const;
+    std::string label();
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -56,13 +56,13 @@ inline ::tpy::BigInt Box::doubled() const {
 
 // def label(self) -> str:
 //     return "Box"
-inline std::string Box::label() const {
+inline std::string Box::label() {
     return "Box";
 }
 
 // def __getattr__(self, name: str) -> str:
 //     raise AttributeError(name)
-inline std::string Box::__getattr__(std::string_view name) const {
+inline std::string Box::__getattr__(std::string_view name) {
     throw ::tpy::AttributeError(name);
 }
 void __tpy_init();

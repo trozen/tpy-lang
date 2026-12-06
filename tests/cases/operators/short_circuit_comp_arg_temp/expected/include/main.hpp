@@ -13,11 +13,11 @@ struct Probe;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take(p: Probe | None) -> int32:
-int32_t take(const Probe* p);
+int32_t take(Probe* p);
 // def comp_in_ternary(c: Counter, cond: bool, xs: list[int32]) -> int32:
-int32_t comp_in_ternary(Counter& c, bool cond, const std::vector<int32_t>& xs);
+int32_t comp_in_ternary(Counter& c, bool cond, std::vector<int32_t>& xs);
 // def comp_in_and(c: Counter, cond: bool, xs: list[int32]) -> bool:
-bool comp_in_and(Counter& c, bool cond, const std::vector<int32_t>& xs);
+bool comp_in_and(Counter& c, bool cond, std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 

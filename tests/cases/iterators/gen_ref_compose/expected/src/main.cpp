@@ -54,7 +54,7 @@ void main() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& p = ::tpy::unwrap_ref(*__r_1);
+            auto&& p = ::tpy::unwrap_ref(*__r_1);
             std::cout << p << "\n" << ::tpy::check_signals;
         }
     }
@@ -122,7 +122,7 @@ void main() {
     auto __beg_12 = __obj_12.begin();
     auto __end_12 = __obj_12.end();
     for (; __beg_12 != __end_12; ++__beg_12) {
-        const auto& pt = *__beg_12;
+        auto&& pt = *__beg_12;
         std::cout << pt << "\n" << ::tpy::check_signals;
     }
 }

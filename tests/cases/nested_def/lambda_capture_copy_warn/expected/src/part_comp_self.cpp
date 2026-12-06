@@ -17,8 +17,8 @@ void comp_self(std::vector<Q>& qs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& self = *__beg_0;
-            __result.push_back([self]() -> int32_t { return self.n; });
+            auto&& self = *__beg_0;
+            __result.push_back([self]() mutable -> int32_t { return self.n; });
         }
         std::move(__result);
     });

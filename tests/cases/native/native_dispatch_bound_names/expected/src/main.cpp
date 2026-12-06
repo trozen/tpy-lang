@@ -20,7 +20,7 @@ int32_t merged(::nb::Bag& b, ::nb::Bag& o) {
 // # --- through a Ptr: free function, a Ptr parameter and a Ptr field off a parameter
 // def via_ptr(p: Ptr[Root], h: Holder) -> int32:
 //     return p.pick(1) + h.root.Top.n  # tpyc: ok nullable(p)
-int32_t via_ptr(::nb::Root* p, const Holder& h) {
+int32_t via_ptr(::nb::Root* p, Holder& h) {
     return (::tpy::add_check<int32_t>(::tpy::none_attr(p, "pick").pick(1), ::tpy::none_attr(h.root, "Top").top().n));
 }
 
@@ -47,57 +47,57 @@ int32_t by_kind(::nb::Bag& b, ::nb::Kind k) {
 // def kind_keys(mb: readonly[MemberKindBag], tb: TemplateKindBag,
 //               fb: FunctionKindBag, k: Kind) -> int32:
 //     return mb[k].n + tb[k].n + fb[k].n  # tpyc: ok
-int32_t kind_keys(const ::nb::Bag& mb, const ::nb::Bag& tb, const ::nb::Bag& fb, ::nb::Kind k) {
+int32_t kind_keys(const ::nb::Bag& mb, ::nb::Bag& tb, ::nb::Bag& fb, ::nb::Kind k) {
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(mb.at(k).n, tb.at(static_cast<int32_t>(k)).n)), ::nb::bag_get(fb, k).n));
 }
 
 
 // def gen_kind(tb: TemplateKindBag, k: Kind) -> Iterator[int32]:
-__gen_gen_kind gen_kind(const ::nb::Bag& tb, ::nb::Kind k) {
+__gen_gen_kind gen_kind(::nb::Bag& tb, ::nb::Kind k) {
     return __gen_gen_kind(tb, k);
 }
 
 // # --- subscript: free function
 // def free_member(b: MemberBag, k: int32) -> int32:
 //     return b[k].n  # tpyc: ok
-int32_t free_member(const ::nb::Bag& b, int32_t k) {
+int32_t free_member(::nb::Bag& b, int32_t k) {
     return b.at(k).n;
 }
 
 // def free_template(b: TemplateBag, k: int32) -> int32:
 //     return b[k].n  # tpyc: ok
-int32_t free_template(const ::nb::Bag& b, int32_t k) {
+int32_t free_template(::nb::Bag& b, int32_t k) {
     return b.at(k).n;
 }
 
 // def free_function(b: FunctionBag, k: int32) -> int32:
 //     return b[k].n  # tpyc: ok
-int32_t free_function(const ::nb::Bag& b, int32_t k) {
+int32_t free_function(::nb::Bag& b, int32_t k) {
     return ::nb::bag_get(b, k).n;
 }
 
 // # An element-typed (`elements=True`) generic receiver binds the same way.
 // def free_elements(r: Ring[Cell], k: int32) -> int32:
 //     return r[k].n  # tpyc: ok
-int32_t free_elements(const ::nb::Ring<Cell>& r, int32_t k) {
+int32_t free_elements(::nb::Ring<Cell>& r, int32_t k) {
     return r.at(k).n;
 }
 
 
 // def gen_member(b: MemberBag) -> Iterator[int32]:
-__gen_gen_member gen_member(const ::nb::Bag& b) {
+__gen_gen_member gen_member(::nb::Bag& b) {
     return __gen_gen_member(b);
 }
 
 
 // def gen_template(b: TemplateBag) -> Iterator[int32]:
-__gen_gen_template gen_template(const ::nb::Bag& b) {
+__gen_gen_template gen_template(::nb::Bag& b) {
     return __gen_gen_template(b);
 }
 
 
 // def gen_function(b: FunctionBag) -> Iterator[int32]:
-__gen_gen_function gen_function(const ::nb::Bag& b) {
+__gen_gen_function gen_function(::nb::Bag& b) {
     return __gen_gen_function(b);
 }
 
@@ -129,7 +129,7 @@ __gen_gen_function gen_function(const ::nb::Bag& b) {
 
 
 // async def async_member(b: MemberBag, k: int32) -> int32:
-__coro_async_member async_member(const ::nb::Bag& b, int32_t k) {
+__coro_async_member async_member(::nb::Bag& b, int32_t k) {
     return __coro_async_member(b, k);
 }
 
@@ -160,7 +160,7 @@ __coro_async_member async_member(const ::nb::Bag& b, int32_t k) {
 
 
 // async def async_template(b: TemplateBag, k: int32) -> int32:
-__coro_async_template async_template(const ::nb::Bag& b, int32_t k) {
+__coro_async_template async_template(::nb::Bag& b, int32_t k) {
     return __coro_async_template(b, k);
 }
 
@@ -191,14 +191,14 @@ __coro_async_template async_template(const ::nb::Bag& b, int32_t k) {
 
 
 // async def async_function(b: FunctionBag, k: int32) -> int32:
-__coro_async_function async_function(const ::nb::Bag& b, int32_t k) {
+__coro_async_function async_function(::nb::Bag& b, int32_t k) {
     return __coro_async_function(b, k);
 }
 
 // # --- subscript: comprehension
 // def comp_member(b: MemberBag) -> Own[list[int32]]:
 //     return [b[k].n for k in range(3)]  # tpyc: ok
-std::vector<int32_t> comp_member(const ::nb::Bag& b) {
+std::vector<int32_t> comp_member(::nb::Bag& b) {
     return ({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
@@ -211,7 +211,7 @@ std::vector<int32_t> comp_member(const ::nb::Bag& b) {
 
 // def comp_template(b: TemplateBag) -> Own[list[int32]]:
 //     return [b[k].n for k in range(3)]  # tpyc: ok
-std::vector<int32_t> comp_template(const ::nb::Bag& b) {
+std::vector<int32_t> comp_template(::nb::Bag& b) {
     return ({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
@@ -224,7 +224,7 @@ std::vector<int32_t> comp_template(const ::nb::Bag& b) {
 
 // def comp_function(b: FunctionBag) -> Own[list[int32]]:
 //     return [b[k].n for k in range(3)]  # tpyc: ok
-std::vector<int32_t> comp_function(const ::nb::Bag& b) {
+std::vector<int32_t> comp_function(::nb::Bag& b) {
     return ({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));

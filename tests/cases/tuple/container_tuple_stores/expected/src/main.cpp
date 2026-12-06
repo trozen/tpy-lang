@@ -20,7 +20,7 @@ std::tuple<Box*, int32_t> make_pair(Box& b) {
 // # before; the copy is the field store's)
 // def setitem_literal(d: dict[str, tuple[Box, int32]], b: Box) -> None:
 //     d["a"] = (b, 1)  # tpyc: warning(/copies Box into container \(tuple element 0\)/)
-void setitem_literal(::tpy::ordered_map<std::string, std::tuple<Box, int32_t>>& d, const Box& b) {
+void setitem_literal(::tpy::ordered_map<std::string, std::tuple<Box, int32_t>>& d, Box& b) {
     ::tpy::__setitem__(d, "a", std::tuple<Box, int32_t>{Box(b), 1});
 }
 
@@ -48,7 +48,7 @@ int32_t append_mixed_live(std::vector<std::tuple<Box, Box>>& xs, Box& b) {
 // # free function: a nested literal appended (the dict twin compiled before)
 // def append_nested_literal(xs: list[tuple[int32, tuple[int32, Box]]], c: Box) -> None:
 //     xs.append((1, (2, c)))  # tpyc: warning(/copies Box into owned storage \(tuple element 1.1\)/)
-void append_nested_literal(std::vector<std::tuple<int32_t, std::tuple<int32_t, Box>>>& xs, const Box& c) {
+void append_nested_literal(std::vector<std::tuple<int32_t, std::tuple<int32_t, Box>>>& xs, Box& c) {
     xs.push_back(std::tuple<int32_t, std::tuple<int32_t, Box>>{1, std::tuple<int32_t, Box>{2, c}});
 }
 
@@ -57,7 +57,7 @@ void append_nested_literal(std::vector<std::tuple<int32_t, std::tuple<int32_t, B
 // def copy_nested_between_dicts(src: dict[int32, tuple[int32, tuple[int32, int32]]],
 //                               d: dict[int32, tuple[int32, tuple[int32, int32]]]) -> None:
 //     d[1] = src[5]  # tpyc: ok
-void copy_nested_between_dicts(const ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& src, ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& d) {
+void copy_nested_between_dicts(::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& src, ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>& d) {
     ::tpy::__setitem__(d, 1, ::tpy::__getitem__(src, 5));
 }
 
@@ -93,7 +93,7 @@ void append_nested_scalar(std::vector<std::tuple<int32_t, std::tuple<int32_t, in
 
 // def user_slot_mixed_call(s: Taker, b: Box) -> int32:
 //     return s.take(make_mixed(b))  # tpyc: warning(/tuple element 1\)/)
-int32_t user_slot_mixed_call(const Taker& s, Box& b) {
+int32_t user_slot_mixed_call(Taker& s, Box& b) {
     return s.take([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box, Box>{std::move(std::get<0>(__t)), (*std::get<1>(__t))}; }(::tpyapp::main::make_mixed(b)));
 }
 
@@ -165,7 +165,7 @@ void own_param_member_field(Slot& s, Box&& q) {
 //     print("method", kx[0].n, kk[0].n, kk[1])
 void main() {
     ::tpy::ordered_map<std::string, std::tuple<Box, int32_t>> d = ::tpy::ordered_map<std::string, std::tuple<Box, int32_t>>();
-    ::tpyapp::main::setitem_literal(d, Box(0));
+    ::tpyapp::main::setitem_literal(d, ::tpy::as_mut_lvalue(Box(0)));
     auto&& ta = ::tpy::__getitem__(d, "a");
     std::get<0>(ta).n = ::tpy::add_check<int32_t>(std::get<0>(ta).n, 5);
     std::cout << "setitem_literal" << " " << std::get<0>(ta).n << " " << std::get<1>(ta) << "\n" << ::tpy::check_signals;
@@ -178,7 +178,7 @@ void main() {
     auto&& x1 = ::tpy::__getitem__(xs, 1);
     std::cout << "append_mixed_live" << " " << live << " " << std::get<0>(x1).n << " " << std::get<1>(x1).n << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<int32_t, std::tuple<int32_t, Box>>> ys = std::vector<std::tuple<int32_t, std::tuple<int32_t, Box>>>{};
-    ::tpyapp::main::append_nested_literal(ys, Box(0));
+    ::tpyapp::main::append_nested_literal(ys, ::tpy::as_mut_lvalue(Box(0)));
     std::cout << "append_nested_literal" << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>> src = ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>({{5, std::tuple<int32_t, std::tuple<int32_t, int32_t>>{1, std::tuple<int32_t, int32_t>{2, 3}}}});
     ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>> nd = ::tpy::ordered_map<int32_t, std::tuple<int32_t, std::tuple<int32_t, int32_t>>>();
@@ -198,7 +198,7 @@ void main() {
     std::vector<std::tuple<int32_t, std::tuple<int32_t, int32_t>>> ns = std::vector<std::tuple<int32_t, std::tuple<int32_t, int32_t>>>{};
     ::tpyapp::main::append_nested_scalar(ns, std::tuple<int32_t, std::tuple<int32_t, int32_t>>{1, std::tuple<int32_t, int32_t>{2, 3}});
     std::cout << "append_nested_scalar" << " " << ::tpy::TuplePrinter(::tpy::__getitem__(ns, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << "user_slot_mixed_call" << " " << ::tpyapp::main::user_slot_mixed_call(Taker(), ::tpy::as_mut_lvalue(Box(4))) << "\n" << ::tpy::check_signals;
+    std::cout << "user_slot_mixed_call" << " " << ::tpyapp::main::user_slot_mixed_call(::tpy::as_mut_lvalue(Taker()), ::tpy::as_mut_lvalue(Box(4))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, std::tuple<Box, int32_t>> od = ::tpy::ordered_map<int32_t, std::tuple<Box, int32_t>>();
     ::tpyapp::main::own_param_member(od, Box(21));
     auto&& o0 = ::tpy::__getitem__(od, 0);

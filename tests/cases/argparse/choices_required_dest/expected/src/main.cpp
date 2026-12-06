@@ -20,7 +20,7 @@ namespace tpyapp::main {
 //     print(args.severity)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"--mode", "fast", "--level", "2"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--mode", "fast", "--level", "2"}));
     std::cout << args.mode << "\n" << ::tpy::check_signals;
     std::cout << args.severity << "\n" << ::tpy::check_signals;
     return 0;
@@ -33,7 +33,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["--mode", "fast", "--level", "2"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::string mode = "";
     ::tpy::BigInt severity = ::tpy::BigInt(0);
     std::string_view __tpy_argparse_usage = "usage: prog [-h] --mode MODE [--level SEVERITY]";

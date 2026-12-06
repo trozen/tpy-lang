@@ -10,14 +10,14 @@ namespace tpyapp::main {
 //         print(s.radius)
 //     elif isinstance(s, Square):
 //         print(s.side)
-void describe(const Canvas& c) {
-    ::tpy::Union<const Circle*, const Square*> s = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Square*>, ::tpy::uc::ref_all>(c.shape());
-    if (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+void describe(Canvas& c) {
+    ::tpy::Union<Circle*, Square*> s = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Square*>, ::tpy::uc::ref_all>(c.shape());
+    if (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         std::cout << __s.radius << "\n" << ::tpy::check_signals;
     } else {
         if (true) {
-            auto& __s = *std::get<const Square*>(s);
+            auto& __s = *std::get<Square*>(s);
             std::cout << __s.side << "\n" << ::tpy::check_signals;
         }
     }
@@ -27,8 +27,8 @@ void describe(const Canvas& c) {
 //     describe(Canvas(Circle(5)))
 //     describe(Canvas(Square(10)))
 void main() {
-    ::tpyapp::main::describe(Canvas(::tpy::Union<const Circle*, const Square*>{&(::tpy::as_mut_lvalue(Circle(5)))}));
-    ::tpyapp::main::describe(Canvas(::tpy::Union<const Circle*, const Square*>{&(::tpy::as_mut_lvalue(Square(10)))}));
+    ::tpyapp::main::describe(::tpy::as_mut_lvalue(Canvas(::tpy::Union<Circle*, Square*>{&(::tpy::as_mut_lvalue(Circle(5)))})));
+    ::tpyapp::main::describe(::tpy::as_mut_lvalue(Canvas(::tpy::Union<Circle*, Square*>{&(::tpy::as_mut_lvalue(Square(10)))})));
 }
 
 // main()

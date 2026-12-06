@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def connect(**kwargs: Unpack[Options]) -> None:
 //     print(kwargs["host"])
 //     print(kwargs["port"])
-void connect(const Options& kwargs) {
+void connect(Options& kwargs) {
     std::cout << kwargs.host << "\n" << ::tpy::check_signals;
     std::cout << kwargs.port << "\n" << ::tpy::check_signals;
 }
@@ -16,8 +16,8 @@ void connect(const Options& kwargs) {
 //     connect(host="localhost", port=int32(8080))
 //     connect(host="example.com", port=int32(443))
 void main() {
-    ::tpyapp::main::connect(Options("localhost", 8080));
-    ::tpyapp::main::connect(Options("example.com", 443));
+    ::tpyapp::main::connect(::tpy::as_mut_lvalue(Options("localhost", 8080)));
+    ::tpyapp::main::connect(::tpy::as_mut_lvalue(Options("example.com", 443)));
 }
 
 // main()

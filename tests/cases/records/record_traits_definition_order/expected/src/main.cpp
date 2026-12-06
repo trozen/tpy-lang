@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 // def peek(h: Holder) -> int:
 //     return h.m.r.v
-::tpy::BigInt peek(const Holder& h) {
+::tpy::BigInt peek(Holder& h) {
     return h.m.r.v;
 }
 

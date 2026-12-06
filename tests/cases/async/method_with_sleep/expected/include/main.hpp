@@ -29,7 +29,7 @@ struct Worker {
     Worker() = default;
     explicit Worker(std::string_view n);
 
-    __coro_Worker_run run() const;
+    __coro_Worker_run run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Worker";
 };
 
@@ -42,7 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Worker& obj) {
 struct __coro_Worker_run {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Worker& __self;
+    Worker& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -51,7 +51,7 @@ struct __coro_Worker_run {
         S_DONE = 2,
     };
 
-    __coro_Worker_run(const Worker& __self)
+    __coro_Worker_run(Worker& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -64,7 +64,7 @@ struct __coro_Worker_run {
     }
 };
 
-inline __coro_Worker_run Worker::run() const {
+inline __coro_Worker_run Worker::run() {
     return __coro_Worker_run(*this);
 }
 

@@ -77,7 +77,7 @@ class Pair:
         self.xs = [a, a]
 
 
-def first(ps: list[Point]) -> int32:
+def first(ps: readonly[list[Point]]) -> int32:
     p = ps[0]
     return p.x
 
@@ -827,14 +827,15 @@ def test_validator_rejects_damaged_container_member_init(active) -> None:
 def test_a_dict_view_loop_walks_the_member_its_iteration_declares(fresh) -> None:
     lines = _lines(_fn(fresh, "keys_len"))
     # The view holds the dict's region, typed by its own declared member (the
-    # key); its cursor walks the keys, viewed by the loop variable.
-    assert "%3: dict_keys[str, int32] readonly-ref element=str:owned_leaf:readonly temporary" in lines
+    # key); its cursor walks the keys, viewed by the loop variable. The
+    # undeclared `d` is a mutable loan, so the view and its cursor are too.
+    assert "%3: dict_keys[str, int32] mutable-ref element=str:owned_leaf temporary" in lines
     assert "%3 = call stub builtins.dict.keys[dict[str, int32]](%0) [pure, reader, returns={param0[elements]}, may-raise]" in lines
-    assert "%4: dict_keys[str, int32] native-iterator readonly element=str:owned_leaf:readonly temporary" in lines
+    assert "%4: dict_keys[str, int32] native-iterator mutable element=str:owned_leaf temporary" in lines
     assert "%4 = iterator-init %3" in lines and "%6 = iterator-read %4" in lines
     lines = _lines(_fn(fresh, "values_total"))
     # A values view walks the values.
-    assert "%4: dict_values[str, int32] native-iterator readonly element=int32:leaf:readonly temporary" in lines
+    assert "%4: dict_values[str, int32] native-iterator mutable element=int32:leaf temporary" in lines
 
 
 def test_a_pure_stub_reads_a_dict_view_whole(active) -> None:
@@ -847,9 +848,9 @@ def test_validator_rejects_damaged_view_cursors(fresh) -> None:
     fn = _fn(fresh, "values_total")
     cursor = next(s for s in fn.slots if s.shape.holding is MIRHolding.CURSOR)
     holder = next(s for s in fn.slots if s.type == cursor.type and s is not cursor)
-    assert cursor.shape.members == holder.shape.members == (leaf_shape(INT32, True),)
+    assert cursor.shape.members == holder.shape.members == (leaf_shape(INT32),)
     # A cursor over a values view walks the value member, never the key.
-    key = (owned_shape(STR, True),)
+    key = (owned_shape(STR),)
     damaged = replace(fn, slots=tuple(reslot(s, members=key) if s is cursor else s for s in fn.slots))
     _rejects(damaged, "container members disagree with its type")
 
@@ -961,13 +962,15 @@ def test_a_pure_stub_reads_a_readonly_receiver(calls) -> None:
     dumps, functions = calls
     for name in ("ro_values", "inferred_values"):
         lines = dumps[name]
-        assert ("%0: dict[str, int32] readonly-ref element=str:owned_leaf:readonly "
-                "value=int32:leaf:readonly parameter d") in lines, name
         assert any(line.startswith("%1 = call stub builtins.dict.values[dict[str, int32]](%0) "
                                    "[pure, reader, returns={param0[elements]}, may-raise]") for line in lines), name
-    # The const-inferred receiver reaches the @auto_readonly mutable clone: a
-    # pure stub binding its receiver mutably, which reads the readonly holder.
-    assert any(line.startswith("%1: dict_values[str, int32] readonly-ref") for line in dumps["inferred_values"])
+    assert ("%0: dict[str, int32] readonly-ref element=str:owned_leaf:readonly "
+            "value=int32:leaf:readonly parameter d") in dumps["ro_values"]
+    # Const is declared only: an undeclared receiver the body only reads stays a
+    # mutable loan and reaches the @auto_readonly mutable clone, whose view is mutable too.
+    assert ("%0: dict[str, int32] mutable-ref element=str:owned_leaf "
+            "value=int32:leaf parameter d") in dumps["inferred_values"]
+    assert any(line.startswith("%1: dict_values[str, int32] mutable-ref") for line in dumps["inferred_values"])
     assert any(line.startswith("%1: dict_values[str, readonly[int32]] readonly-ref") for line in dumps["ro_values"])
     clone, = (s for s in functions["inferred_values"].call_summaries if s.callee.identity.qualified_name.endswith(
         ".values"))

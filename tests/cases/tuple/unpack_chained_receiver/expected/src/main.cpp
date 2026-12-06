@@ -101,7 +101,7 @@ void readonly_loop(const std::vector<Holder>& hs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& h = *__beg_0;
+        auto&& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
         const Box& b = std::get<1>(h.pair);
         std::cout << "readonly_loop" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
@@ -142,14 +142,14 @@ void ref_property_hop(Owner& o) {
 //     for h in hs:
 //         a, b = h.pair  # tpyc: ok
 //         print("pack_read", a, b.n)
-void pack_read(::tpy::varargs<const Holder> hs) {
+void pack_read(::tpy::varargs<Holder> hs) {
     auto& __obj_0 = hs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& h = *__beg_0;
+        auto&& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
-        const Box& b = std::get<1>(h.pair);
+        Box& b = std::get<1>(h.pair);
         std::cout << "pack_read" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
     }
 }
@@ -181,10 +181,10 @@ void pack_bump(::tpy::varargs<Holder> hs) {
 //     # `varargs<const Holder>` element refuses it
 //     a, b = hs[0].pair  # tpyc: ok
 //     print("pack_direct", a, b.n)
-void pack_direct(::tpy::varargs<const Holder> hs) {
+void pack_direct(::tpy::varargs<Holder> hs) {
     auto&& __tup_1 = ::tpy::__getitem__(hs, 0).pair;
     int32_t a = std::get<0>(__tup_1);
-    const Box& b = std::get<1>(__tup_1);
+    Box& b = std::get<1>(__tup_1);
     std::cout << "pack_direct" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
 }
 
@@ -251,7 +251,7 @@ void ptr_ro_loop(const Grid* p) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& h = *__beg_0;
+        auto&& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
         const Box& b = std::get<1>(h.pair);
         std::cout << "ptr_ro_loop" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
@@ -270,7 +270,7 @@ void ro_field_loop(const Grid& g) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& h = *__beg_0;
+        auto&& h = *__beg_0;
         int32_t a = std::get<0>(h.pair);
         const Box& b = std::get<1>(h.pair);
         std::cout << "ro_field_loop" << " " << a << " " << b.n << "\n" << ::tpy::check_signals;
@@ -283,7 +283,7 @@ void ro_field_loop(const Grid& g) {
 //     # and the `str` target views THAT copy, not the holder
 //     a, b = hs[0].label  # tpyc: ok
 //     print("value_elements", a, b)
-void value_elements(const std::vector<Holder>& hs) {
+void value_elements(std::vector<Holder>& hs) {
     auto&& __tup_1 = ::tpy::__getitem__(hs, 0).label;
     std::string a = std::get<0>(__tup_1);
     int32_t b = std::get<1>(__tup_1);
@@ -365,14 +365,14 @@ void main() {
     ::tpyapp::main::value_elements(ys);
     Holder p1 = Holder(31);
     Holder p2 = Holder(33);
-    std::array<const Holder*, 2> __tmp_1{&p1, &p2};
-    ::tpyapp::main::pack_read(::tpy::varargs<const Holder>(__tmp_1));
+    std::array<Holder*, 2> __tmp_1{&p1, &p2};
+    ::tpyapp::main::pack_read(::tpy::varargs<Holder>(__tmp_1));
     std::array<Holder*, 2> __tmp_2{&p1, &p2};
     ::tpyapp::main::pack_bump(::tpy::varargs<Holder>(__tmp_2));
     std::cout << "pack caller" << " " << std::get<1>(p1.pair).n << " " << std::get<1>(p2.pair).n << "\n" << ::tpy::check_signals;
     Holder p3 = Holder(35);
-    std::array<const Holder*, 1> __tmp_3{&p3};
-    ::tpyapp::main::pack_direct(::tpy::varargs<const Holder>(__tmp_3));
+    std::array<Holder*, 1> __tmp_3{&p3};
+    ::tpyapp::main::pack_direct(::tpy::varargs<Holder>(__tmp_3));
     std::array<Holder*, 1> __tmp_4{&p3};
     ::tpyapp::main::pack_direct_bump(::tpy::varargs<Holder>(__tmp_4));
     std::cout << "pack_direct caller" << " " << std::get<1>(p3.pair).n << "\n" << ::tpy::check_signals;

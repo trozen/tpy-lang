@@ -41,11 +41,11 @@ int32_t sink(std::tuple<P, int32_t>&& t);
 // def ret_literal(p: P) -> tuple[P, Own[P]]:
 std::tuple<P*, P> ret_literal(P& p);
 // def ret_whole(p: P) -> Own[tuple[P, P]]:
-std::tuple<P, P> ret_whole(const P& p);
+std::tuple<P, P> ret_whole(P& p);
 // def ret_whole_name(p: P) -> Own[tuple[P, P]]:
 std::tuple<P, P> ret_whole_name(P& p);
 // def ret_nested(p: P) -> tuple[int32, tuple[int32, Own[P]]]:
-std::tuple<int32_t, std::tuple<int32_t, P>> ret_nested(const P& p);
+std::tuple<int32_t, std::tuple<int32_t, P>> ret_nested(P& p);
 // def ret_call(h: Holder) -> Own[tuple[Own[P], int32]]:
 std::tuple<P, int32_t> ret_call(Holder& h);
 // def ret_name(p: P) -> tuple[Own[P], int32]:
@@ -55,9 +55,9 @@ std::tuple<P, int32_t> ret_alias(P& p);
 // def ret_call_local(p: P) -> tuple[Own[P], int32]:
 std::tuple<P, int32_t> ret_call_local(P& p);
 // def ret_param(t: tuple[P, int32]) -> tuple[Own[P], int32]:
-std::tuple<P, int32_t> ret_param(const std::tuple<const P*, int32_t>& t);
+std::tuple<P, int32_t> ret_param(const std::tuple<P*, int32_t>& t);
 // def ret_loop_var(ps: list[tuple[P, int32]]) -> tuple[Own[P], int32]:
-std::tuple<P, int32_t> ret_loop_var(const std::vector<std::tuple<P, int32_t>>& ps);
+std::tuple<P, int32_t> ret_loop_var(std::vector<std::tuple<P, int32_t>>& ps);
 // def ret_branch(p: P, q: P, c: bool) -> tuple[Own[P], int32]:
 std::tuple<P, int32_t> ret_branch(P& p, P& q, bool c);
 // def ret_twice() -> Own[tuple[P, P]]:
@@ -65,27 +65,27 @@ std::tuple<P, P> ret_twice();
 // def ret_finally() -> tuple[Own[list[int32]], Own[list[int32]]]:
 std::tuple<std::vector<int32_t>, std::vector<int32_t>> ret_finally();
 // def ret_closure(p: P) -> int32:
-int32_t ret_closure(const P& p);
+int32_t ret_closure(P& p);
 // def ret_match(p: P, k: int32) -> tuple[Own[P], int32]:
-std::tuple<P, int32_t> ret_match(const P& p, int32_t k);
+std::tuple<P, int32_t> ret_match(P& p, int32_t k);
 // async def ret_async(p: P) -> tuple[Own[P], int32]:
-__coro_ret_async ret_async(const P& p);
+__coro_ret_async ret_async(P& p);
 // async def ret_async_name(p: P) -> tuple[Own[P], int32]:
 __coro_ret_async_name ret_async_name(P& p);
 // def arg_params(p: P, q: P) -> int32:
-int32_t arg_params(const P& p, const P& q);
+int32_t arg_params(P& p, P& q);
 // def arg_fields(h: Holder) -> int32:
-int32_t arg_fields(const Holder& h);
+int32_t arg_fields(Holder& h);
 // def arg_subscripts(items: list[P]) -> int32:
-int32_t arg_subscripts(const std::vector<P>& items);
+int32_t arg_subscripts(std::vector<P>& items);
 // def arg_fields_optional(h: Holder) -> int32:
-int32_t arg_fields_optional(const Holder& h);
+int32_t arg_fields_optional(Holder& h);
 // def arg_call(h: Holder) -> int32:
 int32_t arg_call(Holder& h);
 // def arg_name(p: P) -> int32:
 int32_t arg_name(P& p);
 // def arg_param_name(t: tuple[P, int32]) -> int32:
-int32_t arg_param_name(const std::tuple<const P*, int32_t>& t);
+int32_t arg_param_name(const std::tuple<P*, int32_t>& t);
 // def arg_call_local(p: P) -> int32:
 int32_t arg_call_local(P& p);
 // def arg_method_local(h: Holder) -> int32:
@@ -95,11 +95,11 @@ __gen_arg_generator arg_generator(P& p);
 // async def arg_async_name(p: P) -> int32:
 __coro_arg_async_name arg_async_name(P& p);
 // def insert_literal(xs: list[tuple[P, P]], p: P) -> None:
-void insert_literal(std::vector<std::tuple<P, P>>& xs, const P& p);
+void insert_literal(std::vector<std::tuple<P, P>>& xs, P& p);
 // def insert_name(xs: list[tuple[P, P]], p: P) -> None:
 void insert_name(std::vector<std::tuple<P, P>>& xs, P& p);
 // def insert_param(xs: list[tuple[P, P]], t: tuple[P, P]) -> None:
-void insert_param(std::vector<std::tuple<P, P>>& xs, const std::tuple<const P*, const P*>& t);
+void insert_param(std::vector<std::tuple<P, P>>& xs, const std::tuple<P*, P*>& t);
 // def mk2(p: P) -> tuple[P, P]:
 std::tuple<P*, P*> mk2(P& p);
 // def insert_call_local(xs: list[tuple[P, P]], p: P) -> None:
@@ -109,19 +109,19 @@ template<typename T>
 int32_t gtake(std::tuple<::tpy::storage_t<T>, ::tpy::storage_t<T>> t);
 // @error_return(Big)
 // def arg_error_return(p: P) -> int32:
-std::expected<int32_t, Big> arg_error_return(const P& p);
+std::expected<int32_t, Big> arg_error_return(P& p);
 // def arg_with(p: P) -> int32:
-int32_t arg_with(const P& p);
+int32_t arg_with(P& p);
 // def take_call(t: Own[tuple[P, int32]]) -> int32:
 int32_t take_call(std::tuple<P, int32_t> t);
 // def take_elem(t: tuple[Own[P], int32]) -> Own[P]:
 P take_elem(std::tuple<P, int32_t>&& t);
 // def gen_own(p: P) -> Iterator[tuple[Own[P], int32]]:
-__gen_gen_own gen_own(const P& p);
+__gen_gen_own gen_own(P& p);
 // def arg_field_elem(hp: PairBox) -> int32:
-int32_t arg_field_elem(const PairBox& hp);
+int32_t arg_field_elem(PairBox& hp);
 // def arg_subscript_elem(ps: list[tuple[P, int32]]) -> int32:
-int32_t arg_subscript_elem(const std::vector<std::tuple<P, int32_t>>& ps);
+int32_t arg_subscript_elem(std::vector<std::tuple<P, int32_t>>& ps);
 // def call_sinks() -> None:
 void call_sinks();
 // async def async_main() -> None:
@@ -166,7 +166,7 @@ struct Holder {
 
     // def __init__(self, a: P, b: P) -> None:
     Holder() = default;
-    explicit Holder(const P& a, const P& b);
+    explicit Holder(P& a, P& b);
 
     // def first(self) -> P:
     P& first();
@@ -193,7 +193,7 @@ struct Sink {
     Sink();
 
     // def put(self, t: Own[tuple[P, P]]) -> int32:
-    int32_t put(std::tuple<P, P> t) const;
+    int32_t put(std::tuple<P, P> t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -224,10 +224,10 @@ struct Cm {
     Cm() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -256,14 +256,14 @@ inline std::ostream& operator<<(std::ostream& os, const PairBox& obj) {
 struct __coro_ret_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const P& p;
+    P& p;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_ret_async(const P& p)
+    __coro_ret_async(P& p)
         : __state(S_INITIAL),
           __cancel_pending(false),
           p(p) {}
@@ -388,7 +388,7 @@ struct __gen_arg_generator : public ::tpy::next_iter_mixin<__gen_arg_generator, 
 // def gen_own(p: P) -> Iterator[tuple[Own[P], int32]]:
 struct __gen_gen_own : public ::tpy::next_iter_mixin<__gen_gen_own, std::tuple<P, int32_t>> {
     ::tpy::frame_state __state;
-    const P& p;
+    P& p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -396,7 +396,7 @@ struct __gen_gen_own : public ::tpy::next_iter_mixin<__gen_gen_own, std::tuple<P
         S_DONE = 2,
     };
 
-    __gen_gen_own(const P& p)
+    __gen_gen_own(P& p)
         : __state(S_INITIAL),
           p(p) {}
 
@@ -416,7 +416,7 @@ inline P::P(int32_t x) : xs(std::vector<int32_t>{x}) {}
 // def __init__(self, a: P, b: P) -> None:
 //     self.a = copy(a)
 //     self.b = copy(b)
-inline Holder::Holder(const P& a, const P& b)
+inline Holder::Holder(P& a, P& b)
     : a(a),
       b(b) {}
 
@@ -447,7 +447,7 @@ inline Sink::Sink() : n(0) {}
 //     a, b = t
 //     a.xs.append(7)
 //     return len(a.xs)
-inline int32_t Sink::put(std::tuple<P, P> t) const {
+inline int32_t Sink::put(std::tuple<P, P> t) {
     P& a = std::get<0>(t);
     P& b = std::get<1>(t);
     a.xs.push_back(7);
@@ -466,13 +466,13 @@ inline Keeper::Keeper(std::tuple<P, P> t) {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Cm::__enter__() const {
+inline int32_t Cm::__enter__() {
     return 0;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cm::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # method: a field store of the call result

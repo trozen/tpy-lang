@@ -42,7 +42,7 @@ struct Holder {
     Holder() = default;
     explicit Holder(int32_t n);
 
-    __gen_Holder_pairs pairs(std::vector<P>& items) const;
+    __gen_Holder_pairs pairs(std::vector<P>& items);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -54,7 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def pairs(self, items: list[P]) -> Iterator[tuple[P | None, P | None]]:
 struct __gen_Holder_pairs : public ::tpy::next_iter_mixin<__gen_Holder_pairs, std::tuple<P*, P*>> {
     ::tpy::frame_state __state;
-    const Holder& __self;
+    Holder& __self;
     std::vector<P>& items;
     using __for_src_0_t = decltype((items));
     ::tpy::begin_elem_t<__for_src_0_t>* it = nullptr;
@@ -68,7 +68,7 @@ struct __gen_Holder_pairs : public ::tpy::next_iter_mixin<__gen_Holder_pairs, st
         S_DONE = 3,
     };
 
-    __gen_Holder_pairs(const Holder& __self, std::vector<P>& items)
+    __gen_Holder_pairs(Holder& __self, std::vector<P>& items)
         : __state(S_INITIAL),
           __self(__self),
           items(items) {}
@@ -81,7 +81,7 @@ struct __gen_Holder_pairs : public ::tpy::next_iter_mixin<__gen_Holder_pairs, st
     }
 };
 
-inline __gen_Holder_pairs Holder::pairs(std::vector<P>& items) const {
+inline __gen_Holder_pairs Holder::pairs(std::vector<P>& items) {
     return __gen_Holder_pairs(*this, items);
 }
 

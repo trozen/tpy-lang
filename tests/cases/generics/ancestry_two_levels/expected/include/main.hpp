@@ -28,7 +28,7 @@ struct G {
 
     // def __init__(self, item: T) -> None:
     G() = default;
-    explicit G(::tpy::param_val_or_cref_t<T> item);
+    explicit G(::tpy::param_val_or_ref_t<T> item);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -45,7 +45,7 @@ struct G {
     ::tpy::val_or_cref_t<T> first() const;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.G";
 };
 
@@ -61,7 +61,7 @@ struct Mixin {
     Mixin() = default;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mixin";
 };
 
@@ -109,7 +109,7 @@ struct M : K, Mixin {
     using K::K;
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
 
     // def size(self) -> int32:
     int32_t size();
@@ -124,7 +124,7 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
 
 // def describe(self) -> str:
 //     return "Mixin.describe"
-inline std::string Mixin::describe() const {
+inline std::string Mixin::describe() {
     return "Mixin.describe";
 }
 
@@ -143,7 +143,7 @@ inline int32_t K::via_base() {
 // def describe(self) -> str:
 //     # super().m() in a multi-base class: MRO M, K, H, G, Mixin -> G's
 //     return "M+" + super().describe()
-inline std::string M::describe() const {
+inline std::string M::describe() {
     return (::tpy::str_concat("M+", this->G<std::vector<int32_t>>::describe()));
 }
 
@@ -159,7 +159,7 @@ inline int32_t M::size() {
 //     self.item = item  # tpyc: warning(/may copy T into field/)
 //     self.tag = "g"
 template<typename T>
-inline G<T>::G(::tpy::param_val_or_cref_t<T> item)
+inline G<T>::G(::tpy::param_val_or_ref_t<T> item)
     : item(::tpy::param_consume<T>(item)),
       tag("g") {}
 
@@ -197,7 +197,7 @@ inline ::tpy::val_or_cref_t<T> G<T>::first() const {
 // def describe(self) -> str:
 //     return "G.describe"
 template<typename T>
-inline std::string G<T>::describe() const {
+inline std::string G<T>::describe() {
     return "G.describe";
 }
 

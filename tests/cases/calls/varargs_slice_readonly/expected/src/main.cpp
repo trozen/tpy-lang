@@ -15,7 +15,7 @@ int32_t sum_tail(::tpy::varargs<const Box> items) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, b.val);
     }
     return n;

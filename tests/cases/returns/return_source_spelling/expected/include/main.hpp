@@ -60,7 +60,7 @@ struct W {
 
     // def __init__(self, src: "W2") -> None:
     W() = default;
-    explicit W(const W2& src);
+    explicit W(W2& src);
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
@@ -158,7 +158,7 @@ inline Name Name::dup() const {
 // def __init__(self, src: "W2") -> None:
 //     print("W.__init__ runs")
 //     self.v = src.v + 100
-inline W::W(const W2& src) {
+inline W::W(W2& src) {
     std::cout << "W.__init__ runs" << "\n" << ::tpy::check_signals;
     this->v = ((src.v) + (::tpy::BigInt(100)));
 }

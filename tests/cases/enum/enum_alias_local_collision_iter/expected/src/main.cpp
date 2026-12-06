@@ -51,7 +51,7 @@ namespace tpyapp::main {
 //     for c in cs:
 //         total += c.value
 //     return total
-::tpy::BigInt sum_foreign(const std::vector<::tpyapp::colors::Color>& cs) {
+::tpy::BigInt sum_foreign(std::vector<::tpyapp::colors::Color>& cs) {
     int32_t total = 0;
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
@@ -68,7 +68,7 @@ namespace tpyapp::main {
 //     for c in cs:
 //         total += c.value
 //     return total
-::tpy::BigInt sum_local(const std::vector<Color>& cs) {
+::tpy::BigInt sum_local(std::vector<Color>& cs) {
     int32_t total = 0;
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
@@ -110,8 +110,8 @@ void main() {
     }
     std::cout << "foreign count" << " " << fcount << "\n" << ::tpy::check_signals;
     std::cout << "local count" << " " << lcount << "\n" << ::tpy::check_signals;
-    std::cout << "foreign sum" << " " << ::tpyapp::main::sum_foreign({::tpyapp::colors::Color::RED, ::tpyapp::colors::Color::GREEN}) << "\n" << ::tpy::check_signals;
-    std::cout << "local sum" << " " << ::tpyapp::main::sum_local({Color::BLUE, Color::CYAN, Color::MAGENTA}) << "\n" << ::tpy::check_signals;
+    std::cout << "foreign sum" << " " << ::tpyapp::main::sum_foreign(::tpy::as_mut_lvalue(std::vector<::tpyapp::colors::Color>{::tpyapp::colors::Color::RED, ::tpyapp::colors::Color::GREEN})) << "\n" << ::tpy::check_signals;
+    std::cout << "local sum" << " " << ::tpyapp::main::sum_local(::tpy::as_mut_lvalue(std::vector<Color>{Color::BLUE, Color::CYAN, Color::MAGENTA})) << "\n" << ::tpy::check_signals;
 }
 
 // # Regression: an aliased-imported enum and its LOCAL same-named twin stay

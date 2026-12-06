@@ -876,21 +876,13 @@ class RecordGenerator:
         init_defaults = init.defaults if init.defaults else None
         proto_params = self.functions.protocols.get_all_protocol_params(init.params)
         has_dynamic = self.functions._has_dynamic_protocol_params(init.params)
-        # Ctor params that the body mutates (typically via value->Ptr
-        # coercion at a callee site or assignment to a Ptr storage)
-        # must drop the perf-default `const T&` -- the address-take
-        # produces `T*`, not `const T*`. Regular methods plumb this
-        # through gen_params; constructors used to skip it because
-        # ctors must accept temporaries, but a mutated param can't
-        # accept a temporary anyway (sema's requires_mutable_lvalue
-        # rejects the rvalue call before reaching codegen).
-        init_mp = self.functions._get_method_mutated_params(init, record.name)
+        # Ctor params are const as declared, as any method's are.
+        init_pc = self.functions.param_consts(init, record.name)
         if proto_params or has_dynamic:
             cpp_params = self.functions.gen_params_with_protocols(
                 init.params,
                 init.type_params,
-                const_params=True,
-                mutated_params=init_mp,
+                param_consts=init_pc,
                 defaults=init_defaults,
                 emit_defaults=emit_defaults,
                 is_member=True, func=init,
@@ -904,13 +896,10 @@ class RecordGenerator:
                     emit_defaults=emit_defaults,
                 )
             return template_header, cpp_params
-        init_ae = self.functions._get_method_addr_escapes(init, record.name)
         cpp_params = self.functions.gen_params(
             init.params,
             init.type_params,
-            const_params=True,
-            mutated_params=init_mp,
-            addr_escapes_params=init_ae,
+            param_consts=init_pc,
             defaults=init_defaults,
             emit_defaults=emit_defaults,
             class_type_params=set(record.type_params) if record.type_params else None,
@@ -1632,7 +1621,7 @@ class RecordGenerator:
         method = target.func
         index_param_name, index_type = method.params[0]
         # Mirror __getitem__'s emitted key param (borrow form + the method's
-        # inferred const-ness), like the call operator -- not the storage form.
+        # declared const-ness), like the call operator -- not the storage form.
         index_cpp = self.functions.gen_shim_params(method, record.name)
         ret_cpp = self.functions.shim_return_cpp(method)
         index_arg = forward_param(escape_cpp_name(index_param_name), index_type)
@@ -1674,9 +1663,13 @@ class RecordGenerator:
         the struct, where only argument-dependent lookup finds it -- an
         operator visible to ordinary lookup would make a class's `!=` turn
         off C++20's reversed `==`."""
-        method = shim.targets[0].func
+        target = shim.targets[0]
+        method = target.func
         ret_cpp = self._friend_return_cpp(method, record)
-        operand = f"const {escape_cpp_name(bare_name(record.name))}&"
+        # The record operand takes the receiver access its dunder declares,
+        # as the other operand takes the dunder's parameter spelling.
+        operand = (f"{'const ' if target.readonly else ''}"
+                   f"{escape_cpp_name(bare_name(record.name))}&")
         if shim.kind is ShimKind.UNARY:
             out.write(f"\n{INDENT}friend {ret_cpp} operator{shim.op}({operand} operand) {{\n")
             out.write(f"{INDENT}{INDENT}return operand.{method.name}();\n")
@@ -1718,9 +1711,9 @@ class RecordGenerator:
         if mode is None:
             return
         method = target.func
-        # Mirror the method emit for both axes: its return and the
-        # inferred param const-ness (a mutated param stays T& in the
-        # method; a const shim param wouldn't bind to it).
+        # Mirror the method emit for both axes: its return and its
+        # declared param const-ness (a shim param of another const-ness
+        # would not bind the method's).
         ret_cpp = self.functions.shim_return_cpp(method)
         const_suffix = " const" if target.readonly else ""
         params_cpp = self.functions.gen_shim_params(method, record.name)

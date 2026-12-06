@@ -53,7 +53,7 @@ struct PView {
     PView() = default;
     explicit PView(Rows* rows);
 
-    __gen_PView___iter__ __iter__() const;
+    __gen_PView___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_owned_storage.PView";
 };
 
@@ -105,7 +105,7 @@ inline std::ostream& operator<<(std::ostream& os, const PList& obj) {
 // def __iter__(self) -> Iterator[list[int32]]:
 struct __gen_PView___iter__ : public ::tpy::next_iter_mixin<__gen_PView___iter__, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const PView& __self;
+    PView& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -114,7 +114,7 @@ struct __gen_PView___iter__ : public ::tpy::next_iter_mixin<__gen_PView___iter__
         S_DONE = 3,
     };
 
-    __gen_PView___iter__(const PView& __self)
+    __gen_PView___iter__(PView& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -126,7 +126,7 @@ struct __gen_PView___iter__ : public ::tpy::next_iter_mixin<__gen_PView___iter__
     }
 };
 
-inline __gen_PView___iter__ PView::__iter__() const {
+inline __gen_PView___iter__ PView::__iter__() {
     return __gen_PView___iter__(*this);
 }
 

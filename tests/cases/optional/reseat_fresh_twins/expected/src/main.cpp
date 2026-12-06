@@ -100,7 +100,7 @@ void comprehension() {
 //     if isinstance(u, P):
 //         u.n += 10
 //         print("union copy", u.n, src.n)
-void union_copy(const P& src) {
+void union_copy(P& src) {
     ::tpy::Union<::tpyapp::main::P, ::tpyapp::main::Q> __slot_1 = P(1);
     ::tpy::Union<P*, Q*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::Q*>, ::tpy::uc::ref_all>(__slot_1);
     std::optional<::tpy::Union<::tpyapp::main::P, ::tpyapp::main::Q>> __slot_2;
@@ -132,7 +132,7 @@ void main() {
     ::tpyapp::main::loop_select(true);
     ::tpyapp::main::loop_select(false);
     ::tpyapp::main::comprehension();
-    ::tpyapp::main::union_copy(P(6));
+    ::tpyapp::main::union_copy(::tpy::as_mut_lvalue(P(6)));
     ::tpyapp::part_walrus::main();
     ::tpyapp::part_sources::main();
 }

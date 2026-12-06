@@ -9,13 +9,13 @@ namespace tpyapp::main {
 
 
 // def nested(ds: list[list[int32]]) -> Iterator[int32]:
-__gen_nested nested(const std::vector<std::vector<int32_t>>& ds) {
+__gen_nested nested(std::vector<std::vector<int32_t>>& ds) {
     return __gen_nested(ds);
 }
 
 
 // def fieldhop(ps: list[P]) -> Iterator[int32]:
-__gen_fieldhop fieldhop(const std::vector<P>& ps) {
+__gen_fieldhop fieldhop(std::vector<P>& ps) {
     return __gen_fieldhop(ps);
 }
 
@@ -71,31 +71,31 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_items::__next__() {
 
 
 // def items(ds: list[dict[int32, int32]]) -> Iterator[int32]:
-__gen_items items(const std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds) {
+__gen_items items(std::vector<::tpy::ordered_map<int32_t, int32_t>>& ds) {
     return __gen_items(ds);
 }
 
 
 // def values_ref(m: dict[int32, Box]) -> Iterator[int32]:
-__gen_values_ref values_ref(const ::tpy::ordered_map<int32_t, Box>& m) {
+__gen_values_ref values_ref(::tpy::ordered_map<int32_t, Box>& m) {
     return __gen_values_ref(m);
 }
 
 
 // def items_ref(m: dict[int32, Box]) -> Iterator[int32]:
-__gen_items_ref items_ref(const ::tpy::ordered_map<int32_t, Box>& m) {
+__gen_items_ref items_ref(::tpy::ordered_map<int32_t, Box>& m) {
     return __gen_items_ref(m);
 }
 
 
 // def deep_items(ms: list[dict[int32, list[int32]]]) -> Iterator[int32]:
-__gen_deep_items deep_items(const std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms) {
+__gen_deep_items deep_items(std::vector<::tpy::ordered_map<int32_t, std::vector<int32_t>>>& ms) {
     return __gen_deep_items(ms);
 }
 
 
 // def values_list(m: dict[int32, list[int32]]) -> Iterator[int32]:
-__gen_values_list values_list(const ::tpy::ordered_map<int32_t, std::vector<int32_t>>& m) {
+__gen_values_list values_list(::tpy::ordered_map<int32_t, std::vector<int32_t>>& m) {
     return __gen_values_list(m);
 }
 
@@ -144,7 +144,7 @@ __gen_values_list values_list(const ::tpy::ordered_map<int32_t, std::vector<int3
 
 
 // async def avalues(m: dict[int32, Box]) -> int32:
-__coro_avalues avalues(const ::tpy::ordered_map<int32_t, Box>& m) {
+__coro_avalues avalues(::tpy::ordered_map<int32_t, Box>& m) {
     return __coro_avalues(m);
 }
 
@@ -156,25 +156,25 @@ __gen_values_mutated values_mutated(::tpy::ordered_map<int32_t, Box>& m) {
 
 
 // def over_array_list(al: ArrayList[int32, 8]) -> Iterator[int32]:
-__gen_over_array_list over_array_list(const ::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al) {
+__gen_over_array_list over_array_list(::tpystd::tplib::array_list::ArrayList<int32_t, 8>& al) {
     return __gen_over_array_list(al);
 }
 
 
 // def unpack_loop(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
-__gen_unpack_loop unpack_loop(const std::vector<std::tuple<int32_t, Box>>& pairs) {
+__gen_unpack_loop unpack_loop(std::vector<std::tuple<int32_t, Box>>& pairs) {
     return __gen_unpack_loop(pairs);
 }
 
 
 // def unpack_subscript(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
-__gen_unpack_subscript unpack_subscript(const std::vector<std::tuple<int32_t, Box>>& pairs) {
+__gen_unpack_subscript unpack_subscript(std::vector<std::tuple<int32_t, Box>>& pairs) {
     return __gen_unpack_subscript(pairs);
 }
 
 
 // def unpack_field(h: H) -> Iterator[int32]:
-__gen_unpack_field unpack_field(const H& h) {
+__gen_unpack_field unpack_field(H& h) {
     return __gen_unpack_field(h);
 }
 
@@ -186,7 +186,7 @@ __gen_unpack_readonly unpack_readonly(const std::vector<std::tuple<int32_t, Box>
 
 
 // def alias_in_loop(ds: list[list[Box]]) -> Iterator[int32]:
-__gen_alias_in_loop alias_in_loop(const std::vector<std::vector<Box>>& ds) {
+__gen_alias_in_loop alias_in_loop(std::vector<std::vector<Box>>& ds) {
     return __gen_alias_in_loop(ds);
 }
 
@@ -248,7 +248,7 @@ __gen_alias_in_loop alias_in_loop(const std::vector<std::vector<Box>>& ds) {
 
 
 // async def anested(ds: list[list[int32]]) -> int32:
-__coro_anested anested(const std::vector<std::vector<int32_t>>& ds) {
+__coro_anested anested(std::vector<std::vector<int32_t>>& ds) {
     return __coro_anested(ds);
 }
 
@@ -369,7 +369,7 @@ __gen_mutated mutated(std::vector<std::vector<Box>>& ds) {
 //     print("mutated after", boxes[0][0].n, boxes[1][0].n, boxes[2][0].n)
 void main() {
     {
-        std::vector<std::vector<int32_t>> __tmp_1 = {{1, 2}, {3}};
+        std::vector<std::vector<int32_t>> __tmp_1 = std::vector<std::vector<int32_t>>{{1, 2}, {3}};
         auto __src_0 = ::tpyapp::main::nested(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -382,7 +382,7 @@ void main() {
     {
         std::vector<int32_t> __tmp_2 = std::vector<int32_t>{1, 2};
         std::vector<int32_t> __tmp_3 = std::vector<int32_t>{3};
-        std::vector<P> __tmp_4 = {P(__tmp_2), P(__tmp_3)};
+        std::vector<P> __tmp_4 = std::vector<P>{P(__tmp_2), P(__tmp_3)};
         auto __src_2 = ::tpyapp::main::fieldhop(__tmp_4);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
@@ -393,7 +393,7 @@ void main() {
         }
     }
     {
-        std::vector<::tpy::ordered_map<int32_t, int32_t>> __tmp_5 = {::tpy::ordered_map<int32_t, int32_t>({{1, 10}}), ::tpy::ordered_map<int32_t, int32_t>({{2, 20}})};
+        std::vector<::tpy::ordered_map<int32_t, int32_t>> __tmp_5 = std::vector<::tpy::ordered_map<int32_t, int32_t>>{::tpy::ordered_map<int32_t, int32_t>({{1, 10}}), ::tpy::ordered_map<int32_t, int32_t>({{2, 20}})};
         auto __src_4 = ::tpyapp::main::items(__tmp_5);
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
@@ -517,7 +517,7 @@ void main() {
         }
     }
     {
-        std::vector<std::vector<Box>> __tmp_7 = {{Box(7)}, {Box(8)}};
+        std::vector<std::vector<Box>> __tmp_7 = std::vector<std::vector<Box>>{{Box(7)}, {Box(8)}};
         auto __src_26 = ::tpyapp::main::alias_in_loop(__tmp_7);
         auto&& __itr_26 = ::tpy::__iter__(__src_26);
         for (;;) {
@@ -539,7 +539,7 @@ void main() {
             std::cout << "method" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    std::vector<std::vector<int32_t>> __tmp_10 = {{1, 2}, {3}};
+    std::vector<std::vector<int32_t>> __tmp_10 = std::vector<std::vector<int32_t>>{{1, 2}, {3}};
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::anested(__tmp_10))) << "\n" << ::tpy::check_signals;
     std::vector<std::vector<Box>> boxes = {{Box(1)}, {Box(2)}};
     {

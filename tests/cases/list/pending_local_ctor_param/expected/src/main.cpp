@@ -52,7 +52,7 @@ void main() {
     {
         try {
             throw DataError(zs);
-        } catch (const DataError& __exc_e) {
+        } catch (DataError& __exc_e) {
             std::cout << __exc_e.n << "\n" << ::tpy::check_signals;
         }
     }

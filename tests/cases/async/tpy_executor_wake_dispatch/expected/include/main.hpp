@@ -44,7 +44,7 @@ struct NeverComplete {
     NeverComplete();
 
     // def __poll__(self, waker: Waker) -> Own[Poll[None]]:
-    ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker waker) const;
+    ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker waker);
 
     // def cancel(self) -> None:
     void cancel();
@@ -87,7 +87,7 @@ inline NeverComplete::NeverComplete() : __cancel_pending(false) {}
 
 // def __poll__(self, waker: Waker) -> Own[Poll[None]]:
 //     return poll_pending()
-inline ::tpystd::tpy::Poll<std::monostate> NeverComplete::__poll__(::tpystd::coro::Waker waker) const {
+inline ::tpystd::tpy::Poll<std::monostate> NeverComplete::__poll__(::tpystd::coro::Waker waker) {
     return ::tpystd::coro::poll_pending<std::monostate>();
 }
 

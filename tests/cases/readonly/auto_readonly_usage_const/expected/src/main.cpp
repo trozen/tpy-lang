@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def read_through_get(o: Outer) -> int32:   # const Outer&
 //     return o.b.get().v
-int32_t read_through_get(const Outer& o) {
+int32_t read_through_get(Outer& o) {
     return o.b.get().v;
 }
 
@@ -34,8 +34,8 @@ void aug_through_get(Outer& o) {
 // def alias_read(o: Outer) -> int32:         # const Outer&: the alias is never written
 //     x = o.b.get()                          # through, so its loan on the receiver credits
 //     return x.v                             # nothing and the local binds const
-int32_t alias_read(const Outer& o) {
-    const Inner& x = o.b.get();
+int32_t alias_read(Outer& o) {
+    Inner& x = o.b.get();
     return x.v;
 }
 
@@ -57,7 +57,7 @@ void elem_alias_write(Outer& o) {
 
 // def read_user_accessor(c: Cell) -> int32:  # const Cell&
 //     return c.get().v
-int32_t read_user_accessor(const Cell& c) {
+int32_t read_user_accessor(Cell& c) {
     return c.get().v;
 }
 
@@ -69,7 +69,7 @@ void write_user_accessor(Cell& c) {
 
 // def peek_user_accessor(c: Cell) -> int32:  # const Cell&: value return, only read
 //     return c.peek()
-int32_t peek_user_accessor(const Cell& c) {
+int32_t peek_user_accessor(Cell& c) {
     return c.peek();
 }
 
@@ -78,13 +78,13 @@ int32_t peek_user_accessor(const Cell& c) {
 //     for b in boxes:
 //         total += b.get().v
 //     return total
-int32_t sum_boxes(const std::vector<::tpystd::tplib::box::Box<Inner>>& boxes) {
+int32_t sum_boxes(std::vector<::tpystd::tplib::box::Box<Inner>>& boxes) {
     int32_t total = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         total = ::tpy::add_check<int32_t>(total, b.get().v);
     }
     return total;

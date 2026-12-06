@@ -13,9 +13,9 @@ extern Point* q;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_x(p: Point | None) -> int32:
-int32_t get_x(const Point* p);
+int32_t get_x(Point* p);
 // def get_mag(p: Point | None) -> int32:
-int32_t get_mag(const Point* p);
+int32_t get_mag(Point* p);
 
 // class Point:
 struct Point {
@@ -27,7 +27,7 @@ struct Point {
     explicit Point(int32_t x);
 
     // def mag(self) -> int32:
-    int32_t mag() const;
+    int32_t mag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -43,7 +43,7 @@ inline Point::Point(int32_t x) : x(x) {}
 
 // def mag(self) -> int32:
 //     return self.x
-inline int32_t Point::mag() const {
+inline int32_t Point::mag() {
     return this->x;
 }
 void __tpy_init();

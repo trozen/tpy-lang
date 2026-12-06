@@ -11,10 +11,10 @@ namespace tpyapp::main {
 //         count += 1
 //         if count >= 3:
 //             break
-void drain_circles(::tpy::Union<const Circle*, const Rect*> s) {
+void drain_circles(::tpy::Union<Circle*, Rect*> s) {
     int32_t count = 0;
-    while (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+    while (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         std::cout << ::tpy::print_float(__s.radius) << "\n" << ::tpy::check_signals;
         count = ::tpy::add_check<int32_t>(count, 1);
         if ((count >= 3)) {
@@ -31,10 +31,10 @@ void drain_circles(::tpy::Union<const Circle*, const Rect*> s) {
 void main() {
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_1 = Circle(5.0);
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpyapp::main::drain_circles(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c));
+    ::tpyapp::main::drain_circles(c);
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_2 = Rect(3.0, 4.0);
     ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpyapp::main::drain_circles(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r));
+    ::tpyapp::main::drain_circles(r);
 }
 
 // main()

@@ -172,7 +172,7 @@ void isinst() {
 
 // def desc(m: dict[str, int32]) -> bool:
 //     return isinstance(m, DSub)  # tpyc: warning(/descendant type 'DSub'/)
-bool desc(const ::tpy::ordered_map<std::string, int32_t>& m) {
+bool desc(::tpy::ordered_map<std::string, int32_t>& m) {
     return false;
 }
 

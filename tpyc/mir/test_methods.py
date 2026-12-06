@@ -141,12 +141,14 @@ def test_receiver_holders_observe_other_aliases(artifacts: Artifacts, shared: bo
 
 def test_access_comes_from_finalized_method_verdict(artifacts: Artifacts) -> None:
     functions, _ = artifacts
-    for name in ("inferred", "explicit"):
+    # Only a declared `@readonly` receiver is readonly; one the body merely
+    # leaves unwritten (`inferred`) is a mutable loan.
+    for name, readonly in (("inferred", False), ("explicit", True)):
         fn = functions[name]
-        assert fn.receiver.readonly
-        assert fn.body[0].alias_binding.reference.readonly
-        assert lower(fn).slots[0].readonly
-    # Inferred constness is absent from the receiver's expression type.
+        assert fn.receiver.readonly is readonly
+        assert fn.body[0].alias_binding.reference.readonly is readonly
+        assert lower(fn).slots[0].readonly is readonly
+    # The receiver's expression type carries no constness of its own.
     fn = functions["inferred"]
     assert fn.body[0].init.result_type == fn.receiver.type
     assert not fn.params[0].borrowed_record.readonly
@@ -265,6 +267,8 @@ def test_a_reference_parameter_holder_is_never_reseated(artifacts: Artifacts) ->
 
 
 @pytest.mark.parametrize("binding,thir_reason,mir_reason", [
+    # A declared-readonly receiver into a mutable-borrow union local; an
+    # undeclared receiver is mutable and binds the union's pointer form.
     ("saved: Cell | Other = self", "decl.ptr_union_source", None),
     # The union local re-points at the receiver; MIR does not cover the
     # union declaration.
@@ -275,7 +279,8 @@ def test_a_reference_parameter_holder_is_never_reseated(artifacts: Artifacts) ->
 ])
 def test_self_wrapper_capture_verdicts(binding: str, thir_reason: str | None,
                                        mir_reason: str | None) -> None:
-    source = SOURCE.replace("    def owned_copy", f"""    def wrapper(self, other: Cell) -> int32:
+    decorator = "@readonly\n    " if thir_reason is not None else ""
+    source = SOURCE.replace("    def owned_copy", f"""    {decorator}def wrapper(self, other: Cell) -> int32:
         {binding}
         return 0
     def owned_copy""")

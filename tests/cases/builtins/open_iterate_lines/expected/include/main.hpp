@@ -36,7 +36,7 @@ struct Log {
     explicit Log(std::string_view path);
 
     // def count(self) -> int:
-    ::tpy::BigInt count() const;
+    ::tpy::BigInt count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Log";
 };
 
@@ -119,7 +119,7 @@ inline Log::Log(std::string_view path) : path(path) {}
 //         for line in fh:  # tpyc: ok
 //             n += 1
 //     return n
-inline ::tpy::BigInt Log::count() const {
+inline ::tpy::BigInt Log::count() {
     int32_t n = 0;
     auto __ctx_1 = ::tpy::builtin_open(this->path);
     auto& fh = __ctx_1.__enter__();

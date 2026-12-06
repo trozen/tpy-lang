@@ -1,0 +1,13 @@
+main::__tpy_init: uncovered (module initialization)
+main::guard@25:0: uncovered (unsupported parameter type)
+main::chained@32:0: uncovered (unsupported parameter type)
+main::branch@41:0: uncovered (unsupported parameter type)
+main::cleared@68:0: uncovered (unsupported parameter type)
+main::dead@75:0: uncovered (unsupported parameter type)
+main::main@82:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Q.test@15:4: uncovered (no body to lower)
+main::Q.test@21:4: uncovered (no body to lower)
+main::R.test@56:4: uncovered (no body to lower)
+main::R.test@63:4: uncovered (no body to lower)
+main::Q.__init__@10:4: covered (storage: no_proof_required), summary: known
+main::R.__init__@51:4: covered (storage: no_proof_required), summary: known

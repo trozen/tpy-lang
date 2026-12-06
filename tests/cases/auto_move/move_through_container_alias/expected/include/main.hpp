@@ -60,7 +60,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -115,7 +115,7 @@ inline Holder::Holder() {
 //     xs = ys  # tpyc: ok
 //     xs[3] = 4
 //     print("method", len(xs))
-inline void Holder::run() const {
+inline void Holder::run() {
     ::tpy::ordered_map<int32_t, int32_t> ys = ::tpy::ordered_map<int32_t, int32_t>({{1, 2}});
     ::tpy::ordered_map<int32_t, int32_t> xs = std::move(ys);
     ::tpy::__setitem__(xs, 3, 4);

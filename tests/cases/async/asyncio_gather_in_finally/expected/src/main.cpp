@@ -63,7 +63,7 @@ __coro_cleanup_task cleanup_task(std::string_view label) {
             std::cout << "finally-done" << "\n" << ::tpy::check_signals;
             __state = S_JOIN_2;
             continue;
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             __sub_0.reset();
             std::cout << "caught:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
@@ -86,7 +86,7 @@ __coro_cleanup_task cleanup_task(std::string_view label) {
             }
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << "caught:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
@@ -108,7 +108,7 @@ __coro_cleanup_task cleanup_task(std::string_view label) {
                 __state = S_JOIN_4;
                 continue;
             }
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << "caught:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;
@@ -124,7 +124,7 @@ __coro_cleanup_task cleanup_task(std::string_view label) {
             __sub_0.emplace((*tasks));
             __state = S_RESUME_0;
             continue;
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << "caught:" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;
             continue;

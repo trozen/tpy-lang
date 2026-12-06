@@ -27,7 +27,7 @@ int32_t borrow_writer(::tpyapp::part_closure::GrowRows& g) {
 //     # (BUGS.md#borrow-warning-binding-reads-signature)
 //     r.read_proto(g)  # tpyc: warning(/Passing borrowed container 'g' to non-readonly parameter 'p'/)
 //     return next(it, 0)
-int32_t borrow_reader(const ReadRows& g) {
+int32_t borrow_reader(ReadRows& g) {
     ::ProtoReader r = ::ProtoReader();
     auto it = ::tpy::__iter__(g);
     r.read_proto(g);
@@ -57,7 +57,7 @@ void main() {
     rr.push_back(8);
     std::cout << "ro borrow: reader" << " " << ::tpyapp::part_ro_borrow::borrow_reader(rr) << " " << ::tpy::__len__(rr) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> ys = {10, 20};
-    std::cout << "ro borrow: protocol method" << " " << ::tpyapp::part_ro_borrow::inspect_live(Inspector(), ys) << "\n" << ::tpy::check_signals;
+    std::cout << "ro borrow: protocol method" << " " << ::tpyapp::part_ro_borrow::inspect_live(::tpy::as_mut_lvalue(Inspector()), ys) << "\n" << ::tpy::check_signals;
     ys.push_back(30);
     std::cout << "ro borrow: protocol method after" << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
     RowsHolder h = RowsHolder();

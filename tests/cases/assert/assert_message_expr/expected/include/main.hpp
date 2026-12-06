@@ -21,15 +21,15 @@ struct __coro_coro;
 // def check_positive(n: int32, msg: str) -> int32:
 int32_t check_positive(int32_t n, std::string_view msg);
 // def check_error(n: int32, e: Error) -> int32:
-int32_t check_error(int32_t n, const Error& e);
+int32_t check_error(int32_t n, Error& e);
 // def check_property(n: int32, e: Error) -> int32:
-int32_t check_property(int32_t n, const Error& e);
+int32_t check_property(int32_t n, Error& e);
 // def check_method(n: int32, e: Error) -> int32:
-int32_t check_method(int32_t n, const Error& e);
+int32_t check_method(int32_t n, Error& e);
 // def gen(n: int32, e: Error) -> Iterator[int32]:
-__gen_gen gen(int32_t n, const Error& e);
+__gen_gen gen(int32_t n, Error& e);
 // async def coro(n: int32, e: Error) -> int32:
-__coro_coro coro(int32_t n, const Error& e);
+__coro_coro coro(int32_t n, Error& e);
 // def main() -> None:
 void main();
 
@@ -47,7 +47,7 @@ struct Error {
     std::string_view detail() const;
 
     // def described(self) -> str:
-    std::string described() const;
+    std::string described();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Error";
 };
 
@@ -66,7 +66,7 @@ struct Checker {
     explicit Checker(int32_t limit);
 
     // def check(self, n: int32, e: Error) -> int32:
-    int32_t check(int32_t n, const Error& e) const;
+    int32_t check(int32_t n, Error& e);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Checker";
 };
 
@@ -80,7 +80,7 @@ struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     int32_t n;
-    const Error& e;
+    Error& e;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -89,7 +89,7 @@ struct __coro_coro {
         S_DONE = 2,
     };
 
-    __coro_coro(int32_t n_, const Error& e)
+    __coro_coro(int32_t n_, Error& e)
         : __state(S_INITIAL),
           __cancel_pending(false),
           n(std::move(n_)),
@@ -107,7 +107,7 @@ struct __coro_coro {
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
     int32_t n;
-    const Error& e;
+    Error& e;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -115,7 +115,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_gen(int32_t n_, const Error& e)
+    __gen_gen(int32_t n_, Error& e)
         : __state(S_INITIAL),
           n(std::move(n_)),
           e(e) {}
@@ -142,7 +142,7 @@ inline std::string_view Error::detail() const {
 
 // def described(self) -> str:
 //     return "described:" + self.message
-inline std::string Error::described() const {
+inline std::string Error::described() {
     return (::tpy::str_concat("described:", this->message));
 }
 
@@ -154,7 +154,7 @@ inline Checker::Checker(int32_t limit) : limit(limit) {}
 // def check(self, n: int32, e: Error) -> int32:
 //     assert n > 0, e.detail  # tpyc: ok
 //     return n + self.limit
-inline int32_t Checker::check(int32_t n, const Error& e) const {
+inline int32_t Checker::check(int32_t n, Error& e) {
     if (!((n > 0))) {
         ::tpy::raise_assertion_error(e.detail());
     }

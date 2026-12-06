@@ -13,7 +13,7 @@ inline constexpr std::string_view __name__ = "part_rebind";
 // def echo(x: Item) -> str:
 std::string echo(std::string_view x);
 // def width(h: Head) -> int32:
-int32_t width(::tpy::Union<const int32_t*, const std::vector<std::string>*> h);
+int32_t width(::tpy::Union<int32_t*, std::vector<std::string>*> h);
 // def main() -> None:
 void main();
 

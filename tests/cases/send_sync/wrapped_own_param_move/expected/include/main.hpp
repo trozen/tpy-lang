@@ -42,7 +42,7 @@ struct Token {
     Token& operator=(Token&&) = default;
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Token";
 };
 
@@ -58,7 +58,7 @@ inline Token::Token(int32_t n) : n(n) {}
 
 // def value(self) -> int32:
 //     return self.n
-inline int32_t Token::value() const {
+inline int32_t Token::value() {
     return this->n;
 }
 // def read_and_keep[T: Counted](item: Own[T]) -> Own[T]:

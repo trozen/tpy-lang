@@ -10,7 +10,7 @@ std::vector<int32_t>* calls{};
 //     print("nested", len(list(filter(None, xs))), str(any(xs)), calls[0])  # tpyc: warning(/copies M elements/)
 //     ys = list(filter(None, xs))  # tpyc: warning(/copies M elements/)
 //     print("nested decl", len(ys), calls[0])
-void nested(const std::vector<M>& xs) {
+void nested(std::vector<M>& xs) {
     std::cout << "nested" << " " << ::tpy::__len__(::tpy::construct<std::vector<M>>((static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(xs)))) << " " << std::string(::tpy::__str__(::tpy::builtin_any(xs))) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     std::vector<M> ys = ::tpy::construct<std::vector<M>>((static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(xs)));
     std::cout << "nested decl" << " " << ::tpy::__len__(ys) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
@@ -20,7 +20,7 @@ void nested(const std::vector<M>& xs) {
 //     # a named iterator's elements are its source's
 //     it = reversed(xs)
 //     return any(it)  # tpyc: ok
-bool named_iter(const std::vector<M>& xs) {
+bool named_iter(std::vector<M>& xs) {
     auto it = ::tpy::builtin_reversed(xs);
     return ::tpy::builtin_any(it);
 }
@@ -55,14 +55,14 @@ void consumed() {
 void main() {
     std::vector<M> xs = {M(true), M(false)};
     ::tpyapp::part_positions::nested(xs);
-    ::tpy::Any b = ::tpy::make_any(Ix());
+    ::tpy::Any b = ::tpy::make_any(Ix(), ::tpy::truth_default, [](const Ix& __index_5) -> bool { return ({ (void)(__index_5.__index__()); ::tpy::truth_raise("__index__ returned non-int (type NoneType)"); }); });
     std::cout << "box unused" << " " << 7 << "\n" << ::tpy::check_signals;
     M m = M(true);
     std::cout << "named iter" << " " << ::tpy::print_bool(::tpyapp::part_positions::named_iter(xs)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     std::cout << "ptr" << " " << ::tpy::print_bool(::tpyapp::part_positions::ptr_truth(&m)) << " " << ::tpy::print_bool(::tpyapp::part_positions::ptr_truth(static_cast<M*>(nullptr))) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_positions::consumed();
     Tok t = Tok(false);
-    std::cout << "consumed sized" << " " << ::tpy::print_bool(::tpyapp::part_positions::tok_sized(t)) << " " << ::tpy::print_bool(::tpyapp::part_positions::tok_sized(Tok(true))) << "\n" << ::tpy::check_signals;
+    std::cout << "consumed sized" << " " << ::tpy::print_bool(::tpyapp::part_positions::tok_sized(t)) << " " << ::tpy::print_bool(::tpyapp::part_positions::tok_sized(::tpy::as_mut_lvalue(Tok(true)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Every M.__bool__ call counts here: a truth dunder reads its object.

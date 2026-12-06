@@ -22,7 +22,7 @@ struct __coro_deep_async;
 // def push(xs: list[int32], v: int32) -> None:
 void push(std::vector<int32_t>& xs, int32_t v);
 // def read_elements(g: dict[str, list[int32]], m: list[list[int32]]) -> int32:
-int32_t read_elements(::tpy::ordered_map<std::string, std::vector<int32_t>>& g, const std::vector<std::vector<int32_t>>& m);
+int32_t read_elements(::tpy::ordered_map<std::string, std::vector<int32_t>>& g, std::vector<std::vector<int32_t>>& m);
 // def deep_sinks(cube: list[list[list[int32]]], i: int32, j: int32) -> int32:
 int32_t deep_sinks(std::vector<std::vector<std::vector<int32_t>>>& cube, int32_t i, int32_t j);
 // def deep_dict_outer(g: dict[str, list[list[int32]]], k: str) -> int32:
@@ -66,10 +66,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -159,13 +159,13 @@ inline int32_t Grid::fill(int32_t i, int32_t j) {
 
 // def __enter__(self) -> int32:
 //     return 7
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return 7;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

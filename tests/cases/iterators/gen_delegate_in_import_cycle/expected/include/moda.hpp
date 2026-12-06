@@ -23,7 +23,7 @@ __gen_local_walk local_walk();
 // def free_delegator() -> Iterator[int32]:
 __gen_free_delegator free_delegator();
 // def method_delegator(s: Src) -> Iterator[int32]:
-__gen_method_delegator method_delegator(const Src& s);
+__gen_method_delegator method_delegator(Src& s);
 // def ping(n: int32) -> int32:
 int32_t ping(int32_t n);
 
@@ -36,7 +36,7 @@ struct Src {
     Src() = default;
     explicit Src(int32_t n);
 
-    __gen_Src_steps steps() const;
+    __gen_Src_steps steps();
     static constexpr std::string_view __tpy_class_name__ = "moda.Src";
 };
 
@@ -95,7 +95,7 @@ struct __gen_free_delegator : public ::tpy::next_iter_mixin<__gen_free_delegator
 // def steps(self) -> Iterator[int32]:
 struct __gen_Src_steps : public ::tpy::next_iter_mixin<__gen_Src_steps, int32_t> {
     ::tpy::frame_state __state;
-    const Src& __self;
+    Src& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -104,7 +104,7 @@ struct __gen_Src_steps : public ::tpy::next_iter_mixin<__gen_Src_steps, int32_t>
         S_DONE = 3,
     };
 
-    __gen_Src_steps(const Src& __self)
+    __gen_Src_steps(Src& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -116,14 +116,14 @@ struct __gen_Src_steps : public ::tpy::next_iter_mixin<__gen_Src_steps, int32_t>
     }
 };
 
-inline __gen_Src_steps Src::steps() const {
+inline __gen_Src_steps Src::steps() {
     return __gen_Src_steps(*this);
 }
 
 // def method_delegator(s: Src) -> Iterator[int32]:
 struct __gen_method_delegator : public ::tpy::next_iter_mixin<__gen_method_delegator, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((s.steps()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -137,7 +137,7 @@ struct __gen_method_delegator : public ::tpy::next_iter_mixin<__gen_method_deleg
         S_DONE = 4,
     };
 
-    __gen_method_delegator(const Src& s)
+    __gen_method_delegator(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 

@@ -21,7 +21,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def write_ptr_local() -> None:
 void write_ptr_local();
 // def write_ptr_field(m: M) -> None:
-void write_ptr_field(const ::M& m);
+void write_ptr_field(::M& m);
 // def write_nested(o: Outer, s: V) -> None:
 void write_nested(::Outer& o, ::V s);
 // def walk() -> None:

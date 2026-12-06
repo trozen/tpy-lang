@@ -122,7 +122,7 @@ void warn_arg_coerce_not_last_use() {
 
 // def returns_any(n: Node) -> Any:
 //     return n  # tpyc: warning(/copies Node into Any/)
-::tpy::Any returns_any(const Node& n) {
+::tpy::Any returns_any(Node& n) {
     return ::tpy::make_any(n);
 }
 

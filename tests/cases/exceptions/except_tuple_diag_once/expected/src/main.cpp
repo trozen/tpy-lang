@@ -23,7 +23,7 @@ void boom(const ::tpy::BigInt& which) {
 //         if isinstance(p, PSub):  # tpyc: warning(/folds to False/)
 //             print("unreachable")
 //         print("caught", which)
-void caught(const ::tpy::BigInt& which, const Plain& p) {
+void caught(const ::tpy::BigInt& which, Plain& p) {
     {
         try {
             ::tpyapp::main::boom(which);

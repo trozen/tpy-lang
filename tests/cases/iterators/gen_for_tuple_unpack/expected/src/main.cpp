@@ -7,13 +7,13 @@ namespace tpyapp::main {
 
 
 // def sums(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_sums sums(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+__gen_sums sums(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     return __gen_sums(pairs);
 }
 
 
 // def firsts(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_firsts firsts(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+__gen_firsts firsts(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     return __gen_firsts(pairs);
 }
 
@@ -66,7 +66,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_multi::__next__() {
 
 
 // def multi(p1: list[tuple[int32, int32]], p2: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_multi multi(const std::vector<std::tuple<int32_t, int32_t>>& p1, const std::vector<std::tuple<int32_t, int32_t>>& p2) {
+__gen_multi multi(std::vector<std::tuple<int32_t, int32_t>>& p1, std::vector<std::tuple<int32_t, int32_t>>& p2) {
     return __gen_multi(p1, p2);
 }
 
@@ -81,7 +81,7 @@ __gen_multi multi(const std::vector<std::tuple<int32_t, int32_t>>& p1, const std
 //         print(v)
 void main() {
     {
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}, std::tuple<int32_t, int32_t>{5, 6}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}, std::tuple<int32_t, int32_t>{5, 6}};
         auto __src_0 = ::tpyapp::main::sums(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -93,7 +93,7 @@ void main() {
     }
     std::cout << "---" << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_2 = {std::tuple<int32_t, int32_t>{10, 20}, std::tuple<int32_t, int32_t>{30, 40}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_2 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{10, 20}, std::tuple<int32_t, int32_t>{30, 40}};
         auto __src_2 = ::tpyapp::main::firsts(__tmp_2);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
@@ -105,8 +105,8 @@ void main() {
     }
     std::cout << "---" << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_3 = {std::tuple<int32_t, int32_t>{1, 2}};
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_4 = {std::tuple<int32_t, int32_t>{3, 4}, std::tuple<int32_t, int32_t>{5, 6}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_3 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_4 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{3, 4}, std::tuple<int32_t, int32_t>{5, 6}};
         auto __src_4 = ::tpyapp::main::multi(__tmp_3, __tmp_4);
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {

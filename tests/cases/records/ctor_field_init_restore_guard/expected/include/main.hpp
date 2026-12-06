@@ -39,7 +39,7 @@ struct A {
 
     // def __init__(self, n: Node | None) -> None:
     A() = default;
-    explicit A(const Node* n);
+    explicit A(Node* n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -71,7 +71,7 @@ inline Node::Node(const ::tpy::BigInt& v) : v(v) {}
 
 // def __init__(self, n: Node | None) -> None:
 //     self.got = n.v if n is not None else -1
-inline A::A(const Node* n) : got((((n != nullptr)) ? (n->v) : (::tpy::BigInt(-1)))) {}
+inline A::A(Node* n) : got((((n != nullptr)) ? (n->v) : (::tpy::BigInt(-1)))) {}
 
 // def __init__(self, n: int) -> None:
 //     self.x = n

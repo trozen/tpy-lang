@@ -27,7 +27,7 @@ struct Dyn {
     Dyn();
 
     // def __getattr__(self, name: str) -> bytes:
-    ::tpy::Bytes __getattr__(std::string_view name) const;
+    ::tpy::Bytes __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dyn";
 };
 
@@ -85,7 +85,7 @@ inline Dyn::Dyn() : raw(::tpy::bytes_literal_owned("ab", 2)) {}
 
 // def __getattr__(self, name: str) -> bytes:
 //     return self.raw
-inline ::tpy::Bytes Dyn::__getattr__(std::string_view name) const {
+inline ::tpy::Bytes Dyn::__getattr__(std::string_view name) {
     return this->raw;
 }
 

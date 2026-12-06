@@ -52,7 +52,7 @@ struct GenBool {
 
     // def __init__(self, v: T) -> None:
     GenBool() = default;
-    explicit GenBool(::tpy::param_val_or_cref_t<T> v);
+    explicit GenBool(::tpy::param_val_or_ref_t<T> v);
 
     // def __bool__(self) -> T:  # tpyc: ok
     ::tpy::val_or_cref_t<T> __bool__() const;
@@ -232,7 +232,7 @@ inline void NoneBool::__bool__() const {
 //     # an open T may be a reference type, which the field copies
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline GenBool<T>::GenBool(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline GenBool<T>::GenBool(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __bool__(self) -> T:  # tpyc: ok
 //     return self.v

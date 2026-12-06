@@ -23,7 +23,7 @@ void three_links(::tpyapp::fixtures::Root& x);
 // def generic_link(g: GHolder) -> None:
 void generic_link(::tpyapp::fixtures::GHolder& g);
 // def falsy_payload(g: GHolder) -> None:
-void falsy_payload(const ::tpyapp::fixtures::GHolder& g);
+void falsy_payload(::tpyapp::fixtures::GHolder& g);
 // def main() -> None:
 void main();
 

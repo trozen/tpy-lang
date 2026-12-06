@@ -1831,7 +1831,8 @@ def test_view_param_form_matches_the_runtime_trait_rows():
     CONST_REF, rendered through its own `cpp_formatter`, plus the structural
     tuple (`TupleType.param_passing`); runtime side, every
     `param_val_or_ref_impl<X>` specialization under `runtime/cpp/include/tpy/`
-    except the `void` and `own_arg<X>` rows, which are trait machinery. Both
+    except the `void` and `own_arg<X>` rows, which are trait machinery, and
+    the pointer row, which passes by value as the default does. Both
     normalized by stripping a leading `::`; a runtime row whose type is
     `const ...&` is a CONST_REF row, any other a VIEW row.
     """
@@ -1862,6 +1863,10 @@ def test_view_param_form_matches_the_runtime_trait_rows():
     for m in pat.finditer(text):
         head = m.group(1).strip().removeprefix("::")
         if head == "void" or head.startswith("own_arg<"):
+            continue
+        if head.endswith("*") and m.group(2).strip() == head:
+            # A pointer passes by value, the default's value-type form: no
+            # VIEW or CONST_REF fact to pair.
             continue
         form = m.group(2).strip()
         rows[qualify(head)] = (ParamPassing.CONST_REF

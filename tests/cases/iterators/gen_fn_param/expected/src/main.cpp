@@ -51,7 +51,7 @@ void main() {
     }
     std::cout << "--" << "\n" << ::tpy::check_signals;
     {
-        std::vector<int32_t> __tmp_1 = {1, 2, 3, 7, 4};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3, 7, 4};
         auto __src_2 = ::tpyapp::main::takewhile(is_small, __tmp_1);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
@@ -63,7 +63,7 @@ void main() {
     }
     std::cout << "--" << "\n" << ::tpy::check_signals;
     {
-        std::vector<int32_t> __tmp_2 = {1, 9};
+        std::vector<int32_t> __tmp_2 = std::vector<int32_t>{1, 9};
         auto __src_4 = ::tpyapp::main::tag(is_small, __tmp_2);
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
@@ -75,7 +75,7 @@ void main() {
     }
     std::cout << "--" << "\n" << ::tpy::check_signals;
     {
-        std::vector<int32_t> __tmp_3 = {1, 2, 3};
+        std::vector<int32_t> __tmp_3 = std::vector<int32_t>{1, 2, 3};
         auto __src_6 = ::tpyapp::main::transform(double_, __tmp_3);
         auto&& __itr_6 = ::tpy::__iter__(__src_6);
         for (;;) {

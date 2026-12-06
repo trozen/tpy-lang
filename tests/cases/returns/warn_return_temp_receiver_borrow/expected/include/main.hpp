@@ -21,9 +21,9 @@ Point owned(int32_t n);
 // def owned_copy(n: int32) -> Own[Point]:
 Point owned_copy(int32_t n);
 // def owned_method(f: Factory) -> Own[Point]:
-Point owned_method(const Factory& f);
+Point owned_method(Factory& f);
 // def owned_method_copy(f: Factory) -> Own[Point]:
-Point owned_method_copy(const Factory& f);
+Point owned_method_copy(Factory& f);
 // def main() -> None:
 void main();
 
@@ -56,7 +56,7 @@ struct Factory {
     explicit Factory(int32_t n);
 
     // def make(self) -> Own[Point]:
-    Point make() const;
+    Point make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Factory";
 };
 
@@ -84,7 +84,7 @@ inline Factory::Factory(int32_t n) : n(n) {}
 
 // def make(self) -> Own[Point]:
 //     return Point(self.n)
-inline Point Factory::make() const {
+inline Point Factory::make() {
     return Point(this->n);
 }
 void __tpy_init();

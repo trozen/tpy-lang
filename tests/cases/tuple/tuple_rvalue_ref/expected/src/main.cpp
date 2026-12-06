@@ -8,9 +8,9 @@ namespace tpyapp::main {
 //     a, b = p
 //     print(a.x)
 //     print(b.x)
-void show(const std::tuple<const T*, const T*>& p) {
-    const T& a = (*std::get<0>(p));
-    const T& b = (*std::get<1>(p));
+void show(const std::tuple<T*, T*>& p) {
+    T& a = (*std::get<0>(p));
+    T& b = (*std::get<1>(p));
     std::cout << a.x << "\n" << ::tpy::check_signals;
     std::cout << b.x << "\n" << ::tpy::check_signals;
 }
@@ -23,10 +23,10 @@ void show(const std::tuple<const T*, const T*>& p) {
 //     show((a, T(20)))
 //     show((T(30), a))
 void main() {
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const T*, const T*>{&(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<T, T>{T(1), T(2)}));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<T*, T*>{&(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<T, T>{T(1), T(2)}));
     T a = T(10);
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const T*, const T*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<const T*, T>{&(a), T(20)}));
-    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const T*, const T*>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<T, const T*>{T(30), &(a)}));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<T*, T*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<T*, T>{&(a), T(20)}));
+    ::tpyapp::main::show([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<T*, T*>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<T, T*>{T(30), &(a)}));
 }
 
 // main()

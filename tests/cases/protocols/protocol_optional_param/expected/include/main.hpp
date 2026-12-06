@@ -16,15 +16,15 @@ inline constexpr std::string_view __name__ = "__main__";
 // def count_items(items: Sized, extra: Optional[Sized] = None) -> int:
 template<::tpystd::typing::Sized T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-::tpy::BigInt count_items(const T_items& items, const T_extra* extra = nullptr);
+::tpy::BigInt count_items(T_items&& items, T_extra* extra = nullptr);
 // def only_optional(items: Optional[Sized] = None) -> int:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt only_optional(const T_items* items = nullptr);
+::tpy::BigInt only_optional(T_items* items = nullptr);
 // def sum_optional(items: Sequence[int], extra: Optional[Sequence[int]] = None) -> int:
 template<::tpystd::typing::Sequence<::tpy::BigInt> T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sequence<T_extra, ::tpy::BigInt>)
-::tpy::BigInt sum_optional(const T_items& items, const T_extra* extra = nullptr);
+::tpy::BigInt sum_optional(T_items&& items, T_extra* extra = nullptr);
 // def main() -> None:
 void main();
 
@@ -37,12 +37,12 @@ struct Container {
     Container();
     template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-    explicit Container(const T_items* items = nullptr);
+    explicit Container(T_items* items = nullptr);
 
     // def update(self, items: Sized, extra: Optional[Sized] = None) -> None:
     template<::tpystd::typing::Sized T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-    void update(const T_items& items, const T_extra* extra = nullptr);
+    void update(T_items&& items, T_extra* extra = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -60,7 +60,7 @@ struct MixedContainer {
     MixedContainer() = default;
     template<::tpystd::typing::Sized T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-    explicit MixedContainer(const T_items& items, const T_extra* extra = nullptr);
+    explicit MixedContainer(T_items&& items, T_extra* extra = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.MixedContainer";
 };
 
@@ -79,7 +79,7 @@ struct GenericContainer {
     GenericContainer();
     template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-    explicit GenericContainer(const T_items* items = nullptr);
+    explicit GenericContainer(T_items* items = nullptr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericContainer";
 };
 
@@ -99,7 +99,7 @@ inline Container::Container() : Container(static_cast<std::nullptr_t*>(nullptr))
 //         self.count = 0
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-inline Container::Container(const T_items* items) {
+inline Container::Container(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         this->count = ::tpy::BigInt(::tpy::__len__((*items)));
     } else {
@@ -113,7 +113,7 @@ inline Container::Container(const T_items* items) {
 //         self.count = self.count + len(extra)
 template<::tpystd::typing::Sized T_items, typename T_extra>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-inline void Container::update(const T_items& items, const T_extra* extra) {
+inline void Container::update(T_items&& items, T_extra* extra) {
     this->count = ::tpy::BigInt(::tpy::__len__(items));
     if constexpr (!std::same_as<T_extra, std::nullptr_t>) {
         this->count = ((this->count) + (::tpy::BigInt(::tpy::__len__((*extra)))));
@@ -126,7 +126,7 @@ inline void Container::update(const T_items& items, const T_extra* extra) {
 //         self.count = self.count + len(extra)
 template<::tpystd::typing::Sized T_items, typename T_extra>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-inline MixedContainer::MixedContainer(const T_items& items, const T_extra* extra) : count(::tpy::BigInt(::tpy::__len__(items))) {
+inline MixedContainer::MixedContainer(T_items&& items, T_extra* extra) : count(::tpy::BigInt(::tpy::__len__(items))) {
     if constexpr (!std::same_as<T_extra, std::nullptr_t>) {
         this->count = ((this->count) + (::tpy::BigInt(::tpy::__len__((*extra)))));
     }
@@ -143,7 +143,7 @@ inline GenericContainer<T>::GenericContainer() : GenericContainer(static_cast<st
 template<typename T>
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-inline GenericContainer<T>::GenericContainer(const T_items* items) {
+inline GenericContainer<T>::GenericContainer(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         this->count = ::tpy::BigInt(::tpy::__len__((*items)));
     } else {
@@ -158,7 +158,7 @@ inline GenericContainer<T>::GenericContainer(const T_items* items) {
 //     return result
 template<::tpystd::typing::Sized T_items, typename T_extra>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-::tpy::BigInt count_items(const T_items& items, const T_extra* extra) {
+::tpy::BigInt count_items(T_items&& items, T_extra* extra) {
     ::tpy::BigInt result = ::tpy::BigInt(::tpy::__len__(items));
     if constexpr (!std::same_as<T_extra, std::nullptr_t>) {
         result = ((result) + (::tpy::BigInt(::tpy::__len__((*extra)))));
@@ -171,7 +171,7 @@ template<::tpystd::typing::Sized T_items, typename T_extra>
 //     return 0
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt only_optional(const T_items* items) {
+::tpy::BigInt only_optional(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         return ::tpy::BigInt(::tpy::__len__((*items)));
     }
@@ -192,7 +192,7 @@ template<typename T_items>
 //     return result
 template<::tpystd::typing::Sequence<::tpy::BigInt> T_items, typename T_extra>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sequence<T_extra, ::tpy::BigInt>)
-::tpy::BigInt sum_optional(const T_items& items, const T_extra* extra) {
+::tpy::BigInt sum_optional(T_items&& items, T_extra* extra) {
     ::tpy::BigInt result = ::tpy::BigInt(0);
     ::tpy::BigInt i = ::tpy::BigInt(0);
     while ((i < ::tpy::BigInt(::tpy::__len__(items)))) {

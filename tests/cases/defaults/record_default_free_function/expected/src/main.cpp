@@ -37,7 +37,7 @@ int64_t kind_of(const ::tpy::Union<std::monostate, Fixed, Wide>& z) {
 //     if d is None:
 //         return -1
 //     return d.barks
-int64_t barks_of(const Dog* d) {
+int64_t barks_of(Dog* d) {
     if ((d == nullptr)) {
         return -1;
     }

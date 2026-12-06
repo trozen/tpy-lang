@@ -13,7 +13,7 @@ namespace tpyapp::part_std {
 //     print("std:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void text_row(const ::std::string& f, const ::std::string& t, const ::std::string* o, ::tpy::Union<const ::std::string*, const int32_t*> u, ::std::string* p, const std::vector<::std::string>& xs) {
+void text_row(::std::string& f, ::std::string& t, ::std::string* o, ::tpy::Union<::std::string*, int32_t*> u, ::std::string* p, std::vector<::std::string>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::std::string& __truth_1) -> bool { return static_cast<bool>(__truth_1.empty()); });
     int32_t k = 0;
     {
@@ -22,7 +22,7 @@ void text_row(const ::std::string& f, const ::std::string& t, const ::std::strin
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -33,13 +33,13 @@ void text_row(const ::std::string& f, const ::std::string& t, const ::std::strin
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.empty())) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->empty()))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::std::string*>(u)) ? (static_cast<bool>((*std::get<const ::std::string*>(u)).empty())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).empty()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->empty()))) << " " << ::tpy::print_bool(((std::holds_alternative<::std::string*>(u)) ? (static_cast<bool>((*std::get<::std::string*>(u)).empty())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).empty()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def intbox_row(f: IntBox, t: IntBox, o: IntBox | None, u: IntBox | int32,
@@ -51,7 +51,7 @@ void text_row(const ::std::string& f, const ::std::string& t, const ::std::strin
 //     print("template-id:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void intbox_row(const ::tmpl::Box<int>& f, const ::tmpl::Box<int>& t, const ::tmpl::Box<int>* o, ::tpy::Union<const ::tmpl::Box<int>*, const int32_t*> u, ::tmpl::Box<int>* p, const std::vector<::tmpl::Box<int>>& xs) {
+void intbox_row(::tmpl::Box<int>& f, ::tmpl::Box<int>& t, ::tmpl::Box<int>* o, ::tpy::Union<::tmpl::Box<int>*, int32_t*> u, ::tmpl::Box<int>* p, std::vector<::tmpl::Box<int>>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::tmpl::Box<int>& __truth_16) -> bool { return static_cast<bool>(__truth_16.full()); });
     int32_t k = 0;
     {
@@ -60,7 +60,7 @@ void intbox_row(const ::tmpl::Box<int>& f, const ::tmpl::Box<int>& t, const ::tm
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -71,13 +71,13 @@ void intbox_row(const ::tmpl::Box<int>& f, const ::tmpl::Box<int>& t, const ::tm
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.full())) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->full()))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::tmpl::Box<int>*>(u)) ? (static_cast<bool>((*std::get<const ::tmpl::Box<int>*>(u)).full())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).full()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->full()))) << " " << ::tpy::print_bool(((std::holds_alternative<::tmpl::Box<int>*>(u)) ? (static_cast<bool>((*std::get<::tmpl::Box<int>*>(u)).full())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).full()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def aliased_row(f: Aliased, t: Aliased, o: Aliased | None, u: Aliased | int32,
@@ -89,7 +89,7 @@ void intbox_row(const ::tmpl::Box<int>& f, const ::tmpl::Box<int>& t, const ::tm
 //     print("typedef:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void aliased_row(const ::FlagAlias& f, const ::FlagAlias& t, const ::FlagAlias* o, ::tpy::Union<const ::FlagAlias*, const int32_t*> u, ::FlagAlias* p, const std::vector<::FlagAlias>& xs) {
+void aliased_row(::FlagAlias& f, ::FlagAlias& t, ::FlagAlias* o, ::tpy::Union<::FlagAlias*, int32_t*> u, ::FlagAlias* p, std::vector<::FlagAlias>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::FlagAlias& __truth_31) -> bool { return static_cast<bool>(__truth_31.live()); });
     int32_t k = 0;
     {
@@ -98,7 +98,7 @@ void aliased_row(const ::FlagAlias& f, const ::FlagAlias& t, const ::FlagAlias* 
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -109,13 +109,13 @@ void aliased_row(const ::FlagAlias& f, const ::FlagAlias& t, const ::FlagAlias* 
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.live())) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->live()))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::FlagAlias*>(u)) ? (static_cast<bool>((*std::get<const ::FlagAlias*>(u)).live())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).live()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->live()))) << " " << ::tpy::print_bool(((std::holds_alternative<::FlagAlias*>(u)) ? (static_cast<bool>((*std::get<::FlagAlias*>(u)).live())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).live()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def dualon_row(f: DualOn, t: DualOn, o: DualOn | None,
@@ -127,7 +127,7 @@ void aliased_row(const ::FlagAlias& f, const ::FlagAlias& t, const ::FlagAlias* 
 //     print("two bindings, on:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void dualon_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, const std::vector<::Dual>& xs) {
+void dualon_row(::Dual& f, ::Dual& t, ::Dual* o, ::Dual* p, std::vector<::Dual>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::Dual& __truth_46) -> bool { return static_cast<bool>(__truth_46.is_on()); });
     int32_t k = 0;
     {
@@ -136,7 +136,7 @@ void dualon_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, co
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -147,7 +147,7 @@ void dualon_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, co
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.is_on())) {
                 __result.push_back(1);
             }
@@ -165,7 +165,7 @@ void dualon_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, co
 //     print("two bindings, off:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void dualoff_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, const std::vector<::Dual>& xs) {
+void dualoff_row(::Dual& f, ::Dual& t, ::Dual* o, ::Dual* p, std::vector<::Dual>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::Dual& __truth_58) -> bool { return static_cast<bool>(__truth_58.is_off()); });
     int32_t k = 0;
     {
@@ -174,7 +174,7 @@ void dualoff_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, c
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -185,7 +185,7 @@ void dualoff_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, c
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.is_off())) {
                 __result.push_back(1);
             }
@@ -203,7 +203,7 @@ void dualoff_row(const ::Dual& f, const ::Dual& t, const ::Dual* o, ::Dual* p, c
 //     print("own C++ truth:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void mixed_row(const ::mixed::Mixed& f, const ::mixed::Mixed& t, const ::mixed::Mixed* o, ::tpy::Union<const ::mixed::Mixed*, const int32_t*> u, ::mixed::Mixed* p, const std::vector<::mixed::Mixed>& xs) {
+void mixed_row(::mixed::Mixed& f, ::mixed::Mixed& t, ::mixed::Mixed* o, ::tpy::Union<::mixed::Mixed*, int32_t*> u, ::mixed::Mixed* p, std::vector<::mixed::Mixed>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::mixed::Mixed& __truth_70) -> bool { return static_cast<bool>(__truth_70.is_on()); });
     int32_t k = 0;
     {
@@ -212,7 +212,7 @@ void mixed_row(const ::mixed::Mixed& f, const ::mixed::Mixed& t, const ::mixed::
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -223,13 +223,13 @@ void mixed_row(const ::mixed::Mixed& f, const ::mixed::Mixed& t, const ::mixed::
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.is_on())) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->is_on()))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::mixed::Mixed*>(u)) ? (static_cast<bool>((*std::get<const ::mixed::Mixed*>(u)).is_on())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).is_on()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->is_on()))) << " " << ::tpy::print_bool(((std::holds_alternative<::mixed::Mixed*>(u)) ? (static_cast<bool>((*std::get<::mixed::Mixed*>(u)).is_on())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).is_on()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -266,28 +266,28 @@ void main() {
     std::vector<::std::string> text_xs = std::vector<::std::string>{};
     text_xs.push_back(::word());
     text_xs.push_back(::std::string());
-    ::tpyapp::part_std::text_row(text_f, ::std::string(), &(text_f), ::tpy::Union<const ::std::string*, const int32_t*>{&(text_f)}, &text_f, text_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::std::string& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.empty()); }, text_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_std::text_row(text_f, ::tpy::as_mut_lvalue(::std::string()), &(text_f), ::tpy::Union<::std::string*, int32_t*>{&(text_f)}, &text_f, text_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::std::string& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.empty()); }, text_xs))) << "\n" << ::tpy::check_signals;
     ::tmpl::Box<int> intbox_f = ::tmpl::Box<int>(false);
     std::vector<::tmpl::Box<int>> intbox_xs = {::tmpl::Box<int>(false), ::tmpl::Box<int>(true)};
-    ::tpyapp::part_std::intbox_row(intbox_f, ::tmpl::Box<int>(true), &(intbox_f), ::tpy::Union<const ::tmpl::Box<int>*, const int32_t*>{&(intbox_f)}, &intbox_f, intbox_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::tmpl::Box<int>& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.full()); }, intbox_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_std::intbox_row(intbox_f, ::tpy::as_mut_lvalue(::tmpl::Box<int>(true)), &(intbox_f), ::tpy::Union<::tmpl::Box<int>*, int32_t*>{&(intbox_f)}, &intbox_f, intbox_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::tmpl::Box<int>& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.full()); }, intbox_xs))) << "\n" << ::tpy::check_signals;
     ::FlagAlias aliased_f = ::FlagAlias(false);
     std::vector<::FlagAlias> aliased_xs = {::FlagAlias(false), ::FlagAlias(true)};
-    ::tpyapp::part_std::aliased_row(aliased_f, ::FlagAlias(true), &(aliased_f), ::tpy::Union<const ::FlagAlias*, const int32_t*>{&(aliased_f)}, &aliased_f, aliased_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::FlagAlias& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.live()); }, aliased_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_std::aliased_row(aliased_f, ::tpy::as_mut_lvalue(::FlagAlias(true)), &(aliased_f), ::tpy::Union<::FlagAlias*, int32_t*>{&(aliased_f)}, &aliased_f, aliased_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::FlagAlias& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.live()); }, aliased_xs))) << "\n" << ::tpy::check_signals;
     ::Dual dualon_f = ::Dual(false);
     std::vector<::Dual> dualon_xs = {::Dual(false), ::Dual(true)};
-    ::tpyapp::part_std::dualon_row(dualon_f, ::Dual(true), &(dualon_f), &dualon_f, dualon_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::Dual& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_on()); }, dualon_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_std::dualon_row(dualon_f, ::tpy::as_mut_lvalue(::Dual(true)), &(dualon_f), &dualon_f, dualon_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::Dual& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_on()); }, dualon_xs))) << "\n" << ::tpy::check_signals;
     ::Dual dualoff_f = ::Dual(true);
     std::vector<::Dual> dualoff_xs = {::Dual(true), ::Dual(false)};
-    ::tpyapp::part_std::dualoff_row(dualoff_f, ::Dual(false), &(dualoff_f), &dualoff_f, dualoff_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::Dual& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_off()); }, dualoff_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_std::dualoff_row(dualoff_f, ::tpy::as_mut_lvalue(::Dual(false)), &(dualoff_f), &dualoff_f, dualoff_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::Dual& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_off()); }, dualoff_xs))) << "\n" << ::tpy::check_signals;
     ::mixed::Mixed mixed_f = ::mixed::Mixed(false);
     std::vector<::mixed::Mixed> mixed_xs = {::mixed::Mixed(false), ::mixed::Mixed(true)};
-    ::tpyapp::part_std::mixed_row(mixed_f, ::mixed::Mixed(true), &(mixed_f), ::tpy::Union<const ::mixed::Mixed*, const int32_t*>{&(mixed_f)}, &mixed_f, mixed_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::mixed::Mixed& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_on()); }, mixed_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_std::mixed_row(mixed_f, ::tpy::as_mut_lvalue(::mixed::Mixed(true)), &(mixed_f), ::tpy::Union<::mixed::Mixed*, int32_t*>{&(mixed_f)}, &mixed_f, mixed_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::mixed::Mixed& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_on()); }, mixed_xs))) << "\n" << ::tpy::check_signals;
     std::cout << "nested:" << " " << ::tpy::print_bool(::n::Outer::Inner(true).b) << "\n" << ::tpy::check_signals;
 }
 

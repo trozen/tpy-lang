@@ -17,7 +17,7 @@ int32_t clos(::tpyapp::fixtures::Holder& h, ::tpyapp::fixtures::Node& w) {
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     ::tpyapp::fixtures::bump(u);
     auto f = [&u, &w]() -> int32_t {
-        return ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(u), w);
+        return ::tpyapp::fixtures::peek(u, w);
     };
     return f();
 }
@@ -36,7 +36,7 @@ __gen_gen gen(int32_t k) {
 std::expected<int32_t, Bad> er(::tpyapp::fixtures::Holder& h, ::tpyapp::fixtures::Node& w) {
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     ::tpyapp::fixtures::bump(a);
-    return ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(a), w);
+    return ::tpyapp::fixtures::peek(a, w);
 }
 
 // def main() -> None:
@@ -65,7 +65,7 @@ std::expected<int32_t, Bad> er(::tpyapp::fixtures::Holder& h, ::tpyapp::fixtures
 //             print("error_return raised")
 void main() {
     ::tpyapp::fixtures::Node n = ::tpyapp::fixtures::Node(1);
-    ::tpyapp::fixtures::Holder h = ::tpyapp::fixtures::Holder(::tpy::Union<const ::tpyapp::fixtures::Node*, const int32_t*>{&(n)});
+    ::tpyapp::fixtures::Holder h = ::tpyapp::fixtures::Holder(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*>{&(n)});
     ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> hn = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(h.u);
     if (std::holds_alternative<::tpyapp::fixtures::Node*>(hn)) {
         auto& __hn = *std::get<::tpyapp::fixtures::Node*>(hn);
@@ -81,8 +81,8 @@ void main() {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& u = *__beg_0;
-                    __result.push_back(::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>(u), __x0));
+                    auto&& u = *__beg_0;
+                    __result.push_back(::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>(u), __x0));
                 }
                 std::move(__result);
             });
@@ -103,15 +103,15 @@ void main() {
             try {
                 ::tpyapp::fixtures::bump(a);
             } catch (...) {
-                std::cout << "finally" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(a), __hn) << "\n" << ::tpy::check_signals;
+                std::cout << "finally" << " " << ::tpyapp::fixtures::peek(a, __hn) << "\n" << ::tpy::check_signals;
                 throw;
             }
-            std::cout << "finally" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(a), __hn) << "\n" << ::tpy::check_signals;
+            std::cout << "finally" << " " << ::tpyapp::fixtures::peek(a, __hn) << "\n" << ::tpy::check_signals;
         }
         auto __ctx_1 = Guard();
         __ctx_1.__enter__();
         try {
-            std::cout << "with" << " " << ::tpyapp::fixtures::peek(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::pass_all>(a), __hn) << "\n" << ::tpy::check_signals;
+            std::cout << "with" << " " << ::tpyapp::fixtures::peek(a, __hn) << "\n" << ::tpy::check_signals;
             goto __with_exit_1;
         } catch (::tpy::BaseException& __exc_1) {
             __ctx_1.__exit__({}, &__exc_1, {});

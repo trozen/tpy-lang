@@ -25,7 +25,7 @@ struct Dog {
     Dog() = default;
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -40,7 +40,7 @@ struct Cat {
     Cat() = default;
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -54,9 +54,9 @@ struct Owner {
 
     Owner() = default;
 
-    __gen_Owner_voices voices(::tpy::Union<const Cat*, const Dog*> a) const;
+    __gen_Owner_voices voices(::tpy::Union<Cat*, Dog*> a);
 
-    __gen_Owner_first first(::tpy::Union<const Cat*, const Dog*> a) const;
+    __gen_Owner_first first(::tpy::Union<Cat*, Dog*> a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owner";
 };
 
@@ -68,8 +68,8 @@ inline std::ostream& operator<<(std::ostream& os, const Owner& obj) {
 // def voices(self, a: Dog | Cat) -> Iterator[str]:
 struct __gen_Owner_voices : public ::tpy::next_iter_mixin<__gen_Owner_voices, std::string> {
     ::tpy::frame_state __state;
-    const Owner& __self;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    Owner& __self;
+    ::tpy::Union<Cat*, Dog*> a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -80,7 +80,7 @@ struct __gen_Owner_voices : public ::tpy::next_iter_mixin<__gen_Owner_voices, st
         S_DONE = 5,
     };
 
-    __gen_Owner_voices(const Owner& __self, ::tpy::Union<const Cat*, const Dog*> a_)
+    __gen_Owner_voices(Owner& __self, ::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __self(__self),
           a(a_) {}
@@ -93,15 +93,15 @@ struct __gen_Owner_voices : public ::tpy::next_iter_mixin<__gen_Owner_voices, st
     }
 };
 
-inline __gen_Owner_voices Owner::voices(::tpy::Union<const Cat*, const Dog*> a) const {
+inline __gen_Owner_voices Owner::voices(::tpy::Union<Cat*, Dog*> a) {
     return __gen_Owner_voices(*this, a);
 }
 
 // def first(self, a: Dog | Cat) -> Iterator[str]:
 struct __gen_Owner_first : public ::tpy::next_iter_mixin<__gen_Owner_first, std::string> {
     ::tpy::frame_state __state;
-    const Owner& __self;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    Owner& __self;
+    ::tpy::Union<Cat*, Dog*> a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -111,7 +111,7 @@ struct __gen_Owner_first : public ::tpy::next_iter_mixin<__gen_Owner_first, std:
         S_DONE = 4,
     };
 
-    __gen_Owner_first(const Owner& __self, ::tpy::Union<const Cat*, const Dog*> a_)
+    __gen_Owner_first(Owner& __self, ::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __self(__self),
           a(a_) {}
@@ -124,20 +124,20 @@ struct __gen_Owner_first : public ::tpy::next_iter_mixin<__gen_Owner_first, std:
     }
 };
 
-inline __gen_Owner_first Owner::first(::tpy::Union<const Cat*, const Dog*> a) const {
+inline __gen_Owner_first Owner::first(::tpy::Union<Cat*, Dog*> a) {
     return __gen_Owner_first(*this, a);
 }
 
 
 // def sound(self) -> str:
 //     return "woof"
-inline std::string Dog::sound() const {
+inline std::string Dog::sound() {
     return "woof";
 }
 
 // def sound(self) -> str:
 //     return "meow"
-inline std::string Cat::sound() const {
+inline std::string Cat::sound() {
     return "meow";
 }
 void __tpy_init();

@@ -9,13 +9,13 @@ namespace tpyapp::part_sets {
 //     for h in s:
 //         out.append(h.tag)
 //     return "".join(sorted(out))
-std::string tags(const ::tpy::ordered_set<H>& s) {
+std::string tags(::tpy::ordered_set<H>& s) {
     std::vector<std::string> out = std::vector<std::string>{};
     auto& __obj_0 = s;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& h = *__beg_0;
+        auto&& h = *__beg_0;
         std::string __tmp_1{h.tag};
         out.push_back(std::move(__tmp_1));
     }
@@ -50,10 +50,10 @@ void main() {
     ::tpy::ordered_set<H> t = ::tpy::ordered_set<H>({H(9, "t")});
     ::tpy::set_update(t, small);
     std::cout << "sets:" << " " << ::tpy::__len__(both) << " " << ::tpy::__len__(union_) << " " << ::tpy::__len__(t) << "\n" << ::tpy::check_signals;
-    std::cout << "sets: and" << " " << ::tpyapp::part_sets::tags((::tpy::set_intersection(::tpy::ordered_set<H>(big), ::tpy::ordered_set<H>(small)))) << "\n" << ::tpy::check_signals;
-    std::cout << "sets: and tie" << " " << ::tpyapp::part_sets::tags((::tpy::set_intersection(::tpy::ordered_set<H>(small), ::tpy::ordered_set<H>({H(2, "c")})))) << "\n" << ::tpy::check_signals;
+    std::cout << "sets: and" << " " << ::tpyapp::part_sets::tags(::tpy::as_mut_lvalue((::tpy::set_intersection(::tpy::ordered_set<H>(big), ::tpy::ordered_set<H>(small))))) << "\n" << ::tpy::check_signals;
+    std::cout << "sets: and tie" << " " << ::tpyapp::part_sets::tags(::tpy::as_mut_lvalue((::tpy::set_intersection(::tpy::ordered_set<H>(small), ::tpy::ordered_set<H>({H(2, "c")}))))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<H> cb = ::tpy::ordered_set<H>(big);
-    std::cout << "sets: intersection" << " " << ::tpyapp::part_sets::tags(::tpy::set_intersection(cb, ::tpy::ordered_set<H>(small))) << "\n" << ::tpy::check_signals;
+    std::cout << "sets: intersection" << " " << ::tpyapp::part_sets::tags(::tpy::as_mut_lvalue(::tpy::set_intersection(cb, ::tpy::ordered_set<H>(small)))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_set<H> few = ::tpy::ordered_set<H>({H(2, "f")});
     ::tpy::set_intersection_update(few, big);
     std::cout << "sets: iand" << " " << ::tpyapp::part_sets::tags(few) << "\n" << ::tpy::check_signals;

@@ -25,7 +25,7 @@ struct Bag {
     explicit Bag(std::string_view declared);
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -56,7 +56,7 @@ inline Bag::Bag(std::string_view declared) : declared(declared) {}
 //     if name == "host":
 //         return "example.com"
 //     raise AttributeError(name)
-inline std::string Bag::__getattr__(std::string_view name) const {
+inline std::string Bag::__getattr__(std::string_view name) {
     if ((name == "host")) {
         return "example.com";
     }

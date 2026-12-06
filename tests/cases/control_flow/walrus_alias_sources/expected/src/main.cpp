@@ -64,8 +64,8 @@ Rec* G{};
 // def readonly_recv(x: Rec) -> int:
 //     # `x` is only read, so it is inferred readonly -- the alias must be `const`.
 //     return (p := x).get()           # tpyc: ok
-::tpy::BigInt readonly_recv(const Rec& x) {
-    const Rec* p = nullptr;
+::tpy::BigInt readonly_recv(Rec& x) {
+    Rec* p = nullptr;
     return (p = &(x), *p).get();
 }
 
@@ -91,7 +91,7 @@ void main() {
     if ((first != nullptr)) {
         std::cout << first->n << "\n" << ::tpy::check_signals;
     }
-    std::cout << ::tpyapp::main::readonly_recv(Rec(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::readonly_recv(::tpy::as_mut_lvalue(Rec(::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
 }
 
 // G = Rec(3)

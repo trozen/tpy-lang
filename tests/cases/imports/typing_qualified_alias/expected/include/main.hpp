@@ -35,7 +35,7 @@ struct Person {
     explicit Person(std::string_view n);
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Person";
 };
 
@@ -51,7 +51,7 @@ inline Person::Person(std::string_view n) : name(n) {}
 
 // def greet(self) -> str:
 //     return self.name
-inline std::string Person::greet() const {
+inline std::string Person::greet() {
     return this->name;
 }
 // def hello(g: Greetable) -> None:

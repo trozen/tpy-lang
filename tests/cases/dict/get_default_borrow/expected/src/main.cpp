@@ -30,7 +30,7 @@ void hit_miss() {
 // def ro(d: readonly[dict[str, P]], fb: P) -> int32:
 //     r = d.get("a", fb)  # tpyc: ok type(/readonly/)
 //     return r.n
-int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb) {
+int32_t ro(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
     const ::tpyapp::fixtures::P& r = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb));
     return r.n;
 }
@@ -142,7 +142,7 @@ void derived_default(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d) 
 //     h.p = d.get("a", fb)  # tpyc: warning(/copies P into field/)
 //     print("field", h.p.n)
 void field_store(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
-    Holder h = Holder(::tpyapp::fixtures::P(0));
+    Holder h = Holder(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(0)));
     h.p = ::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb));
     std::cout << "field" << " " << h.p.n << "\n" << ::tpy::check_signals;
 }
@@ -235,7 +235,7 @@ void try_hit(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp
 //     finally:
 //         pass
 //     return m.n + t.n
-int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb, bool c) {
+int32_t ro_branches(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb, bool c) {
     const ::tpyapp::fixtures::P* m;
     if (c) {
         m = &(::tpy::assert_lent(::tpy::dict_get_default(d, std::string_view("a"), fb)));

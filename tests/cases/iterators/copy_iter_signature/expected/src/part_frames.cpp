@@ -15,31 +15,31 @@ __gen_gen_cells gen_cells(std::vector<::tpyapp::fixtures::Cell>& cells) {
 
 
 // def gen_pairs(qs: list[tuple[Cell, int32]]) -> Iterator[int32]:
-__gen_gen_pairs gen_pairs(const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs) {
+__gen_gen_pairs gen_pairs(std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs) {
     return __gen_gen_pairs(qs);
 }
 
 
 // def gen_strs(qs: list[tuple[str, int32]]) -> Iterator[str]:
-__gen_gen_strs gen_strs(const std::vector<std::tuple<std::string, int32_t>>& qs) {
+__gen_gen_strs gen_strs(std::vector<std::tuple<std::string, int32_t>>& qs) {
     return __gen_gen_strs(qs);
 }
 
 
 // def gen_bytes(qs: list[tuple[bytes, int32]]) -> Iterator[bytes]:
-__gen_gen_bytes gen_bytes(const std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs) {
+__gen_gen_bytes gen_bytes(std::vector<std::tuple<::tpy::Bytes, int32_t>>& qs) {
     return __gen_gen_bytes(qs);
 }
 
 
 // def gen_str_loop(ss: list[str]) -> Iterator[int32]:
-__gen_gen_str_loop gen_str_loop(const std::vector<std::string>& ss) {
+__gen_gen_str_loop gen_str_loop(std::vector<std::string>& ss) {
     return __gen_gen_str_loop(ss);
 }
 
 
 // def gen_bytes_loop(bs: list[bytes]) -> Iterator[int32]:
-__gen_gen_bytes_loop gen_bytes_loop(const std::vector<::tpy::Bytes>& bs) {
+__gen_gen_bytes_loop gen_bytes_loop(std::vector<::tpy::Bytes>& bs) {
     return __gen_gen_bytes_loop(bs);
 }
 
@@ -99,7 +99,7 @@ __gen_gen_bytes_loop gen_bytes_loop(const std::vector<::tpy::Bytes>& bs) {
 
 
 // async def coro_str_loop(ss: list[str]) -> int32:
-__coro_coro_str_loop coro_str_loop(const std::vector<std::string>& ss) {
+__coro_coro_str_loop coro_str_loop(std::vector<std::string>& ss) {
     return __coro_coro_str_loop(ss);
 }
 
@@ -151,7 +151,7 @@ __coro_coro_str_loop coro_str_loop(const std::vector<std::string>& ss) {
 
 
 // async def coro_pairs(qs: list[tuple[Cell, int32]]) -> int32:
-__coro_coro_pairs coro_pairs(const std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs) {
+__coro_coro_pairs coro_pairs(std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>& qs) {
     return __coro_coro_pairs(qs);
 }
 
@@ -243,9 +243,9 @@ void main() {
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_frames::gen_cells(cells))) << " " << ::tpy::__getitem__(cells, 0).v << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>> qs = ::tpy::make_vector<std::tuple<::tpyapp::fixtures::Cell, int32_t>>(std::tuple<::tpyapp::fixtures::Cell, int32_t>{::tpyapp::fixtures::Cell(5), 6});
     std::cout << "gen unpack" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_frames::gen_pairs(qs))) << " " << std::get<0>(::tpy::__getitem__(qs, 0)).v << "\n" << ::tpy::check_signals;
-    std::vector<std::tuple<std::string, int32_t>> __tmp_1 = {std::tuple<std::string, int32_t>{(::tpy::str_concat("ab", std::string(::tpy::__str__(1)))), 1}, std::tuple<std::string, int32_t>{"cd", 2}};
+    std::vector<std::tuple<std::string, int32_t>> __tmp_1 = std::vector<std::tuple<std::string, int32_t>>{std::tuple<std::string, int32_t>{(::tpy::str_concat("ab", std::string(::tpy::__str__(1)))), 1}, std::tuple<std::string, int32_t>{"cd", 2}};
     std::cout << "gen str" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_frames::gen_strs(__tmp_1))) << "\n" << ::tpy::check_signals;
-    std::vector<std::tuple<::tpy::Bytes, int32_t>> __tmp_2 = {std::tuple<::tpy::Bytes, int32_t>{::tpy::bytes_literal_owned("xy", 2), 1}};
+    std::vector<std::tuple<::tpy::Bytes, int32_t>> __tmp_2 = std::vector<std::tuple<::tpy::Bytes, int32_t>>{std::tuple<::tpy::Bytes, int32_t>{::tpy::bytes_literal_owned("xy", 2), 1}};
     std::cout << "gen bytes" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::Bytes>>(::tpyapp::part_frames::gen_bytes(__tmp_2))) << "\n" << ::tpy::check_signals;
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_frames::coro_sum(cells))) << " " << ::tpy::__getitem__(cells, 1).v << "\n" << ::tpy::check_signals;
     std::vector<std::string> ss = {"p", "qr"};

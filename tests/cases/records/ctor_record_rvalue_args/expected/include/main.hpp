@@ -45,7 +45,7 @@ struct HolderConst {
 
     // def __init__(self, inner: Inner):
     HolderConst() = default;
-    explicit HolderConst(const Inner& inner);
+    explicit HolderConst(Inner& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.HolderConst";
 };
 
@@ -77,7 +77,7 @@ struct Outer {
 
     // def __init__(self, h: HolderConst):
     Outer() = default;
-    explicit Outer(const HolderConst& h);
+    explicit Outer(HolderConst& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -99,7 +99,7 @@ inline void Inner::bump() {
 
 // def __init__(self, inner: Inner):
 //     self.x = inner.v
-inline HolderConst::HolderConst(const Inner& inner) : x(inner.v) {}
+inline HolderConst::HolderConst(Inner& inner) : x(inner.v) {}
 
 // def __init__(self, inner: Inner):
 //     inner.bump()
@@ -111,6 +111,6 @@ inline HolderMut::HolderMut(Inner& inner) {
 
 // def __init__(self, h: HolderConst):
 //     self.y = h.x
-inline Outer::Outer(const HolderConst& h) : y(h.x) {}
+inline Outer::Outer(HolderConst& h) : y(h.x) {}
 void __tpy_init();
 } // namespace tpyapp::main

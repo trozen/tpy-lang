@@ -7,30 +7,30 @@ namespace tpyapp::main {
 // # free function: neither arm reads the subject.
 // def pick(x: A | B | C) -> int32:
 //     return 1 if isinstance(x, A) else 2  # tpyc: ok
-int32_t pick(::tpy::Union<const A*, const B*, const C*> x) {
-    return ((std::holds_alternative<const A*>(x)) ? (1) : (2));
+int32_t pick(::tpy::Union<A*, B*, C*> x) {
+    return ((std::holds_alternative<A*>(x)) ? (1) : (2));
 }
 
 // # free function: the then arm reads the checked member inline.
 // def then_reads(x: A | B | C) -> int32:
 //     return x.n if isinstance(x, A) else -1  # tpyc: ok
-int32_t then_reads(::tpy::Union<const A*, const B*, const C*> x) {
-    return ((std::holds_alternative<const A*>(x)) ? ((*std::get<const A*>(x)).n) : (-1));
+int32_t then_reads(::tpy::Union<A*, B*, C*> x) {
+    return ((std::holds_alternative<A*>(x)) ? ((*std::get<A*>(x)).n) : (-1));
 }
 
 // # free function: a str result over the same wide union.
 // def label(x: A | B | C) -> str:
 //     return "a" if isinstance(x, A) else "other"  # tpyc: ok
-std::string label(::tpy::Union<const A*, const B*, const C*> x) {
-    return std::string(((std::holds_alternative<const A*>(x)) ? (std::string_view("a")) : (std::string_view("other"))));
+std::string label(::tpy::Union<A*, B*, C*> x) {
+    return std::string(((std::holds_alternative<A*>(x)) ? (std::string_view("a")) : (std::string_view("other"))));
 }
 
 // # free function: the TWO-member control, whose else arm keeps its complement
 // # fact and reads the subject.
 // def pair(x: A | B) -> int32:
 //     return x.n if isinstance(x, A) else x.m  # tpyc: ok
-int32_t pair(::tpy::Union<const A*, const B*> x) {
-    return ((std::holds_alternative<const A*>(x)) ? ((*std::get<const A*>(x)).n) : ((*std::get<const B*>(x)).m));
+int32_t pair(::tpy::Union<A*, B*> x) {
+    return ((std::holds_alternative<A*>(x)) ? ((*std::get<A*>(x)).n) : ((*std::get<B*>(x)).m));
 }
 
 // def main() -> None:
@@ -51,15 +51,15 @@ void main() {
     ::tpy::Union<A*, B*, C*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B, ::tpyapp::main::C> __slot_3 = C(9);
     ::tpy::Union<A*, B*, C*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*, ::tpyapp::main::C*>, ::tpy::uc::ref_all>(__slot_3);
-    std::cout << "pick" << " " << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(b)) << " " << ::tpyapp::main::pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << "then" << " " << ::tpyapp::main::then_reads(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::then_reads(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << "label" << " " << ::tpyapp::main::label(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << ::tpyapp::main::label(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << "pick" << " " << ::tpyapp::main::pick(a) << " " << ::tpyapp::main::pick(b) << " " << ::tpyapp::main::pick(c) << "\n" << ::tpy::check_signals;
+    std::cout << "then" << " " << ::tpyapp::main::then_reads(a) << " " << ::tpyapp::main::then_reads(c) << "\n" << ::tpy::check_signals;
+    std::cout << "label" << " " << ::tpyapp::main::label(a) << " " << ::tpyapp::main::label(b) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_4 = A(3);
     ::tpy::Union<A*, B*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_4);
     ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_5 = B(4);
     ::tpy::Union<A*, B*> q = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_5);
-    std::cout << "pair" << " " << ::tpyapp::main::pair(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(p)) << " " << ::tpyapp::main::pair(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(q)) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << Reader("r").pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(a)) << " " << Reader("r").pick(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*, const ::tpyapp::main::C*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << "pair" << " " << ::tpyapp::main::pair(p) << " " << ::tpyapp::main::pair(q) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << Reader("r").pick(a) << " " << Reader("r").pick(b) << "\n" << ::tpy::check_signals;
 }
 
 // main()

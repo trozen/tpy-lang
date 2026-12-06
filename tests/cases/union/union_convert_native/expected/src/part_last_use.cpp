@@ -8,12 +8,12 @@ namespace tpyapp::part_last_use {
 //     if isinstance(u, Dup):
 //         return u.v
 //     return u.v
-int32_t dup_v(::tpy::Union<const Dup*, const Leaf*> u) {
-    if (std::holds_alternative<const Dup*>(u)) {
-        auto& __u = *std::get<const Dup*>(u);
+int32_t dup_v(::tpy::Union<Dup*, Leaf*> u) {
+    if (std::holds_alternative<Dup*>(u)) {
+        auto& __u = *std::get<Dup*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const Leaf*>(u);
+    auto& __u = *std::get<Leaf*>(u);
     return __u.v;
 }
 
@@ -45,12 +45,12 @@ void append_hook_scalar(std::vector<Dup>& xs, int32_t k) {
 //     if isinstance(u, P1):
 //         return u.v
 //     return u.v
-int32_t p_val(::tpy::Union<const P1*, const P2*> u) {
-    if (std::holds_alternative<const P1*>(u)) {
-        auto& __u = *std::get<const P1*>(u);
+int32_t p_val(::tpy::Union<P1*, P2*> u) {
+    if (std::holds_alternative<P1*>(u)) {
+        auto& __u = *std::get<P1*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const P2*>(u);
+    auto& __u = *std::get<P2*>(u);
     return __u.v;
 }
 
@@ -84,10 +84,10 @@ void main() {
     ::tpyapp::part_last_use::append_hook(hs, 3);
     std::vector<Dup> ds = std::vector<Dup>{};
     ::tpyapp::part_last_use::append_hook_scalar(ds, 3);
-    std::cout << "last_use_hook" << " " << ::tpyapp::part_last_use::dup_v(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_last_use::Dup*, const ::tpyapp::part_last_use::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(hs, 0))) << " " << ::tpy::__getitem__(ds, 0).v << "\n" << ::tpy::check_signals;
+    std::cout << "last_use_hook" << " " << ::tpyapp::part_last_use::dup_v(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::Dup*, ::tpyapp::part_last_use::Leaf*>, ::tpy::uc::ref_all>(::tpy::__getitem__(hs, 0))) << " " << ::tpy::__getitem__(ds, 0).v << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<P1, P2>> ps = std::vector<::tpy::Union<P1, P2>>{};
     ::tpyapp::part_last_use::append_nomove(ps, 3);
-    std::cout << "last_use_nomove" << " " << ::tpyapp::part_last_use::p_val(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_last_use::P1*, const ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "last_use_nomove" << " " << ::tpyapp::part_last_use::p_val(::tpy::union_convert<::tpy::Union<::tpyapp::part_last_use::P1*, ::tpyapp::part_last_use::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ps, 0))) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

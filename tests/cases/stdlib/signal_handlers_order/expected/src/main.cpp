@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //         print("  ran SIGUSR2")
 //     else:
 //         print("  ran SIGWINCH")
-void show(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void show(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     if ((signum == ::tpy::BigInt(::tpy_const_sighup))) {
         std::cout << "  ran SIGHUP" << "\n" << ::tpy::check_signals;
     } else if ((signum == ::tpy::BigInt(::tpy_const_sigusr1))) {
@@ -30,7 +30,7 @@ void show(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) 
 // def stops(signum: int, frame: FrameType | None) -> None:
 //     print("  ran SIGTERM, raising")
 //     raise Stop()
-void stops(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame) {
+void stops(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame) {
     std::cout << "  ran SIGTERM, raising" << "\n" << ::tpy::check_signals;
     throw Stop("");
 }

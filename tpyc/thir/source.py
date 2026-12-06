@@ -405,7 +405,7 @@ class BindingRepr:
     # receiver's record, so its verdict.
     const: bool = False
     # A parameter whose INNER surface is const beyond `const`: the deep
-    # const verdict (a pointer-variant's pointees), an unmutated `*args`
+    # const verdict (a pointer-variant's pointees), a readonly `*args`
     # pack's elements, a `Ptr[readonly[T]]` pointee.
     deep_const: bool = False
     # Some value bound into this record is a const borrow (the planner's

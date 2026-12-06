@@ -30,13 +30,13 @@ std::tuple<int32_t, Src*> wrap_tup(Src& s);
 // def wrap_opt(s: Src) -> tuple[int32, Src | None]:
 std::tuple<int32_t, Src*> wrap_opt(Src& s);
 // def gen_tup(t: tuple[int32, Src]) -> Iterator[int32]:
-__gen_gen_tup gen_tup(std::tuple<int32_t, const Src*> t);
+__gen_gen_tup gen_tup(std::tuple<int32_t, Src*> t);
 // def use_gen(s: Src) -> Iterator[int32]:
-__gen_use_gen use_gen(const Src& s);
+__gen_use_gen use_gen(Src& s);
 // def use_opt(s: Src | None) -> Iterator[int32]:
 __gen_use_opt use_opt(Src* s);
 // def walk_tup(t: tuple[int32, Box]) -> Iterator[int32]:
-__gen_walk_tup walk_tup(std::tuple<int32_t, const Box*> t);
+__gen_walk_tup walk_tup(std::tuple<int32_t, Box*> t);
 // def consume(g: Iterator[int32]) -> int32:
 template<::tpystd::typing::Iterator<int32_t> T_g>
 int32_t consume(T_g&& g);
@@ -145,7 +145,7 @@ struct __coro_in_co {
 // def gen_tup(t: tuple[int32, Src]) -> Iterator[int32]:
 struct __gen_gen_tup : public ::tpy::next_iter_mixin<__gen_gen_tup, int32_t> {
     ::tpy::frame_state __state;
-    std::tuple<int32_t, const Src*> t;
+    std::tuple<int32_t, Src*> t;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -154,7 +154,7 @@ struct __gen_gen_tup : public ::tpy::next_iter_mixin<__gen_gen_tup, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_tup(std::tuple<int32_t, const Src*> t_)
+    __gen_gen_tup(std::tuple<int32_t, Src*> t_)
         : __state(S_INITIAL),
           t(t_) {}
 
@@ -169,7 +169,7 @@ struct __gen_gen_tup : public ::tpy::next_iter_mixin<__gen_gen_tup, int32_t> {
 // def use_gen(s: Src) -> Iterator[int32]:
 struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -177,7 +177,7 @@ struct __gen_use_gen : public ::tpy::next_iter_mixin<__gen_use_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_use_gen(const Src& s)
+    __gen_use_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -216,7 +216,7 @@ struct __gen_use_opt : public ::tpy::next_iter_mixin<__gen_use_opt, int32_t> {
 // def walk_tup(t: tuple[int32, Box]) -> Iterator[int32]:
 struct __gen_walk_tup : public ::tpy::next_iter_mixin<__gen_walk_tup, int32_t> {
     ::tpy::frame_state __state;
-    std::tuple<int32_t, const Box*> t;
+    std::tuple<int32_t, Box*> t;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -224,7 +224,7 @@ struct __gen_walk_tup : public ::tpy::next_iter_mixin<__gen_walk_tup, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_walk_tup(std::tuple<int32_t, const Box*> t_)
+    __gen_walk_tup(std::tuple<int32_t, Box*> t_)
         : __state(S_INITIAL),
           t(t_) {}
 

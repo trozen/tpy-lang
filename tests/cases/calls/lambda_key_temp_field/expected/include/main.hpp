@@ -13,7 +13,7 @@ struct Rec;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def mk(r: Rec) -> Own[Rec]:
-Rec mk(const Rec& r);
+Rec mk(Rec& r);
 // def main() -> None:
 void main();
 

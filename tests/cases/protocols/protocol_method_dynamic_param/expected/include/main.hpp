@@ -100,7 +100,7 @@ struct Announcer {
     explicit Announcer(std::string_view prefix);
 
     // def announce(self, s: Speaker) -> None:
-    void announce(Speaker& s) const;
+    void announce(Speaker& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Announcer";
 };
 
@@ -159,7 +159,7 @@ inline Announcer::Announcer(std::string_view prefix) : prefix(prefix) {}
 
 // def announce(self, s: Speaker) -> None:
 //     print(self.prefix + s.speak())
-inline void Announcer::announce(Speaker& s) const {
+inline void Announcer::announce(Speaker& s) {
     std::cout << (::tpy::str_concat(this->prefix, s.speak())) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

@@ -55,7 +55,7 @@ __coro_uneval_args uneval_args(int32_t n);
 // async def total(n: int32) -> None:
 __coro_total total(int32_t n);
 // def start(xs: list[int32], s: str) -> Own[Task[None]]:
-::tpystd::asyncio::_executor::Task<std::monostate> start(const std::vector<int32_t>& xs, std::string_view s);
+::tpystd::asyncio::_executor::Task<std::monostate> start(std::vector<int32_t>& xs, std::string_view s);
 // async def plain_awaited() -> None:
 __coro_plain_awaited plain_awaited();
 // def main() -> None:

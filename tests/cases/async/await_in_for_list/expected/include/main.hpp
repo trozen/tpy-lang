@@ -17,7 +17,7 @@ struct __coro_total_of;
 // async def value(n: int) -> int:
 __coro_value value(::tpy::BigInt n);
 // async def total_of(xs: list[int]) -> int:
-__coro_total_of total_of(const std::vector<::tpy::BigInt>& xs);
+__coro_total_of total_of(std::vector<::tpy::BigInt>& xs);
 // def main() -> None:
 void main();
 
@@ -49,7 +49,7 @@ struct __coro_value {
 struct __coro_total_of {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt total;
     ::tpy::BigInt x;
     ::tpy::BigInt __await_lift_0;
@@ -65,7 +65,7 @@ struct __coro_total_of {
         S_DONE = 3,
     };
 
-    __coro_total_of(const std::vector<::tpy::BigInt>& xs)
+    __coro_total_of(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}

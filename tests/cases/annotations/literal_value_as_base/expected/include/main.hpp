@@ -42,7 +42,7 @@ __coro_run_co run_co();
 // def ret_param(m: Literal["r", "rb"]) -> Literal["r", "rb"]:  # tpyc: ok
 std::string ret_param(std::string_view m);
 // def ret_field(h: Holder) -> Literal["r", "rb"]:  # tpyc: ok
-std::string ret_field(const Holder& h);
+std::string ret_field(Holder& h);
 // def long_mode(b: bool) -> Literal["a-mode-name-longer-than-22", "x"]:
 std::string long_mode(bool b);
 // def match_true(x: Literal[True]) -> int:  # tpyc: ok
@@ -148,7 +148,7 @@ struct Holder {
     Holder();
 
     // def get(self) -> Literal["r", "rb"]:
-    std::string get() const;
+    std::string get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -361,7 +361,7 @@ inline Holder::Holder() : mode("rb") {}
 // # a getter copies its str field out, as a `-> str` getter does
 // def get(self) -> Literal["r", "rb"]:
 //     return self.mode  # tpyc: warning(/returns a copy of str field 'self.mode'/)
-inline std::string Holder::get() const {
+inline std::string Holder::get() {
     return this->mode;
 }
 // # a generic binds the Literal; its value is the base's

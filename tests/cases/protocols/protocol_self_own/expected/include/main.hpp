@@ -19,7 +19,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def add_points(a: Addable, b: Addable) -> None:
 template<Addable T_a, Addable T_b>
-void add_points(const T_a& a, const T_b& b);
+void add_points(T_a&& a, T_b&& b);
 // def main() -> None:
 void main();
 
@@ -65,7 +65,7 @@ inline Point Point::__add__(const Point& other) const {
 //     # Verify that a + b compiles (the protocol constraint allows it)
 //     result = a + b
 template<Addable T_a, Addable T_b>
-void add_points(const T_a& a, const T_b& b) {
+void add_points(T_a&& a, T_b&& b) {
     auto result = (a + b);
 }
 

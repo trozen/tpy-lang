@@ -27,7 +27,7 @@ void cond_store(int32_t k);
 // def field_store(k: int32) -> None:
 void field_store(int32_t k);
 // def loop_var(ss: list[str]) -> None:
-void loop_var(const std::vector<std::string>& ss);
+void loop_var(std::vector<std::string>& ss);
 // def temp_in_loop(k: int32) -> None:
 void temp_in_loop(int32_t k);
 // def store_break(k: int32) -> None:
@@ -53,7 +53,7 @@ void external_loop_reset(Buf& b, int32_t k);
 // def cursor_inner(a: list[int32]) -> None:
 void cursor_inner(std::vector<int32_t>& a);
 // def cursor_joined(a: list[int32], b: list[int32], flag: bool) -> None:
-void cursor_joined(std::vector<int32_t>& a, const std::vector<int32_t>& b, bool flag);
+void cursor_joined(std::vector<int32_t>& a, std::vector<int32_t>& b, bool flag);
 // def span_loop(k: int32) -> int32:
 int32_t span_loop(int32_t k);
 // def spin_then_read(k: int32, f: bool) -> None:

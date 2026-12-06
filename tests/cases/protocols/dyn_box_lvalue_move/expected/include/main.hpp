@@ -53,7 +53,7 @@ struct Dog {
     Dog& operator=(Dog&&) = default;
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -88,7 +88,7 @@ inline Dog::Dog(std::string_view label) : label(label) {}
 
 // def name(self) -> str:
 //     return self.label
-inline std::string Dog::name() const {
+inline std::string Dog::name() {
     return this->label;
 }
 void __tpy_init();

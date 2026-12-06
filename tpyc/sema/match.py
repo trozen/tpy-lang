@@ -384,6 +384,10 @@ class MatchAnalyzer:
                         f"'case None:' arm before it or "
                         f"use a fresh name", case.pattern)
                 if existing is not None:
+                    # A capture rebinds its name as an assignment does, so
+                    # a parameter, loop variable or `except` capture keeps
+                    # the assignment's refusal.
+                    self.stmts._check_nonvalue_rebinding(name, case.pattern)
                     stamp_capture_rebind(self.ctx, stmt, name, existing)
                 # A capture that ALIASES readonly storage is readonly too. The
                 # isinstance twin needs no such step (it narrows the subject's

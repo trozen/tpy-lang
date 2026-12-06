@@ -19,7 +19,7 @@ struct __gen_yield_mixed_borrow;
 struct __gen_yield_values;
 
 // def yield_copy(c: C) -> Iterator[tuple[int32, Own[C]]]:
-__gen_yield_copy yield_copy(const C& c);
+__gen_yield_copy yield_copy(C& c);
 // def yield_fresh() -> Iterator[tuple[int32, Own[C]]]:
 __gen_yield_fresh yield_fresh();
 // def yield_last_use() -> Iterator[tuple[int32, Own[C]]]:
@@ -29,13 +29,13 @@ __gen_yield_mixed_borrow yield_mixed_borrow(C& b);
 // def yield_values() -> Iterator[tuple[int32, tuple[int32, str]]]:
 __gen_yield_values yield_values();
 // def take(t: tuple[Own[C], C]) -> int32:
-int32_t take(std::tuple<C, const C*>&& t);
+int32_t take(std::tuple<C, C*>&& t);
 // def arg_quiet() -> None:
 void arg_quiet();
 // def setitem_quiet(c: C) -> None:
 void setitem_quiet(C& c);
 // def show(tag: str, p: tuple[C | None, int32]) -> None:
-void show(std::string_view tag, const std::tuple<const C*, int32_t>& p);
+void show(std::string_view tag, const std::tuple<C*, int32_t>& p);
 // def field_quiet(h: H) -> None:
 void field_quiet(H& h);
 // def local_alias() -> None:
@@ -79,7 +79,7 @@ inline std::ostream& operator<<(std::ostream& os, const H& obj) {
 // def yield_copy(c: C) -> Iterator[tuple[int32, Own[C]]]:
 struct __gen_yield_copy : public ::tpy::next_iter_mixin<__gen_yield_copy, std::tuple<int32_t, C>> {
     ::tpy::frame_state __state;
-    const C& c;
+    C& c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -87,7 +87,7 @@ struct __gen_yield_copy : public ::tpy::next_iter_mixin<__gen_yield_copy, std::t
         S_DONE = 2,
     };
 
-    __gen_yield_copy(const C& c)
+    __gen_yield_copy(C& c)
         : __state(S_INITIAL),
           c(c) {}
 

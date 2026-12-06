@@ -25,7 +25,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(const ::tpy::BigInt& n);
 
-    __gen_Counter_items items() const;
+    __gen_Counter_items items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // def items(self) -> Iterator[int]:
 struct __gen_Counter_items : public ::tpy::next_iter_mixin<__gen_Counter_items, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Counter& __self;
+    Counter& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -48,7 +48,7 @@ struct __gen_Counter_items : public ::tpy::next_iter_mixin<__gen_Counter_items, 
         S_DONE = 5,
     };
 
-    __gen_Counter_items(const Counter& __self)
+    __gen_Counter_items(Counter& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -60,7 +60,7 @@ struct __gen_Counter_items : public ::tpy::next_iter_mixin<__gen_Counter_items, 
     }
 };
 
-inline __gen_Counter_items Counter::items() const {
+inline __gen_Counter_items Counter::items() {
     return __gen_Counter_items(*this);
 }
 

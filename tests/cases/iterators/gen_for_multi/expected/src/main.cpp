@@ -64,7 +64,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_multi::__next__() {
 
 
 // def multi(items: list[int32], n: int32) -> Iterator[int32]:
-__gen_multi multi(const std::vector<int32_t>& items, int32_t n) {
+__gen_multi multi(std::vector<int32_t>& items, int32_t n) {
     return __gen_multi(items, n);
 }
 
@@ -73,7 +73,7 @@ __gen_multi multi(const std::vector<int32_t>& items, int32_t n) {
 //         print(x)
 void main() {
     {
-        std::vector<int32_t> __tmp_1 = {1, 2, 3};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
         auto __src_0 = ::tpyapp::main::multi(__tmp_1, 4);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

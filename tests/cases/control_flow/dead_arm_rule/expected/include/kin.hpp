@@ -13,11 +13,11 @@ struct Wing;
 inline constexpr std::string_view __name__ = "kin";
 
 // def mi_isinstance(a: Fin) -> str:
-std::string mi_isinstance(const Fin& a);
+std::string mi_isinstance(Fin& a);
 // def mi_pattern(a: Fin) -> str:
-std::string mi_pattern(const Fin& a);
+std::string mi_pattern(Fin& a);
 // def mi_union(v: Fin | int32) -> str:
-std::string mi_union(::tpy::Union<const Fin*, const int32_t*> v);
+std::string mi_union(::tpy::Union<Fin*, int32_t*> v);
 
 // class Fin:
 struct Fin {

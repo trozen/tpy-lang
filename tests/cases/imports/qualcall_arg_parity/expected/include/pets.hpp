@@ -17,15 +17,15 @@ struct __gen_gen_tags;
 struct __gen_gen_sizes;
 
 // def code(pet: Cat | Dog) -> int:
-::tpy::BigInt code(::tpy::Union<const Cat*, const Dog*> pet);
+::tpy::BigInt code(::tpy::Union<Cat*, Dog*> pet);
 // def bump(pet: Cat | Dog) -> None:
 void bump(::tpy::Union<Cat*, Dog*> pet);
 // def ls(xs: list[int]) -> int:
-::tpy::BigInt ls(const std::vector<::tpy::BigInt>& xs);
+::tpy::BigInt ls(std::vector<::tpy::BigInt>& xs);
 // def ls_mut(xs: list[int]) -> int:
 ::tpy::BigInt ls_mut(std::vector<::tpy::BigInt>& xs);
 // def dct(d: dict[str, int]) -> int:
-::tpy::BigInt dct(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
+::tpy::BigInt dct(::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
 // def total(xs: readonly[list[int]]) -> int:
 ::tpy::BigInt total(const std::vector<::tpy::BigInt>& xs);
 // def request(url: str, auth: tuple[str, str] | None = None) -> int:
@@ -41,7 +41,7 @@ __gen_gen_tags gen_tags(std::string_view prefix);
 // def gen_sizes(data: bytes) -> Iterator[int]:
 __gen_gen_sizes gen_sizes(::tpy::BytesView data);
 // def seq(xs: list[int], y: int) -> int:
-::tpy::BigInt seq(const std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& y);
+::tpy::BigInt seq(std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& y);
 
 // class Cat:
 struct Cat {
@@ -82,11 +82,11 @@ struct K {
 
     // @staticmethod
     // def static_code(pet: Cat | Dog) -> int:
-    static ::tpy::BigInt static_code(::tpy::Union<const Cat*, const Dog*> pet);
+    static ::tpy::BigInt static_code(::tpy::Union<Cat*, Dog*> pet);
 
     // @classmethod
     // def cls_code(cls, pet: Cat | Dog) -> int:
-    static ::tpy::BigInt cls_code(::tpy::Union<const Cat*, const Dog*> pet);
+    static ::tpy::BigInt cls_code(::tpy::Union<Cat*, Dog*> pet);
 
     // @staticmethod
     // @dispatch
@@ -168,12 +168,12 @@ inline Dog::Dog(const ::tpy::BigInt& age) : age(age) {}
 //     if isinstance(pet, Dog):
 //         return pet.age
 //     return pet.lives
-inline ::tpy::BigInt K::static_code(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+inline ::tpy::BigInt K::static_code(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.age;
     }
-    auto& __pet = *std::get<const Cat*>(pet);
+    auto& __pet = *std::get<Cat*>(pet);
     return __pet.lives;
 }
 
@@ -182,12 +182,12 @@ inline ::tpy::BigInt K::static_code(::tpy::Union<const Cat*, const Dog*> pet) {
 //     if isinstance(pet, Dog):
 //         return pet.age
 //     return pet.lives
-inline ::tpy::BigInt K::cls_code(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+inline ::tpy::BigInt K::cls_code(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.age;
     }
-    auto& __pet = *std::get<const Cat*>(pet);
+    auto& __pet = *std::get<Cat*>(pet);
     return __pet.lives;
 }
 

@@ -48,7 +48,7 @@ struct ViaNestedDef {
     Item& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ViaNestedDef";
 };
 
@@ -69,7 +69,7 @@ struct ViaTwoReturns {
     Item& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.ViaTwoReturns";
 };
 
@@ -103,7 +103,7 @@ inline Item& ViaNestedDef::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void ViaNestedDef::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void ViaNestedDef::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self):
@@ -125,7 +125,7 @@ inline Item& ViaTwoReturns::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void ViaTwoReturns::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void ViaTwoReturns::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

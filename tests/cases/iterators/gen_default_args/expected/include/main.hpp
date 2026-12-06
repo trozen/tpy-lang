@@ -89,11 +89,11 @@ struct Box {
     // def __init__(self) -> None:
     Box();
 
-    __gen_Box_upto_m upto_m(int32_t stop = 2) const;
+    __gen_Box_upto_m upto_m(int32_t stop = 2);
 
-    __gen_Box_bounded_m bounded_m(int32_t limit = 2) const;
+    __gen_Box_bounded_m bounded_m(int32_t limit = 2);
 
-    __gen_Box_shapes shapes(std::string_view tag = "t", bool flag = true, double ratio = 0.5, Mode m = Mode::B, Rec* r = nullptr, int32_t w = 3, int32_t neg = -1, int32_t f = ::tpyapp::main::WIDTH) const;
+    __gen_Box_shapes shapes(std::string_view tag = "t", bool flag = true, double ratio = 0.5, Mode m = Mode::B, Rec* r = nullptr, int32_t w = 3, int32_t neg = -1, int32_t f = ::tpyapp::main::WIDTH);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -291,7 +291,7 @@ __gen_head<T, T_it> head(T_it&& it, int32_t n) {
 // def upto_m(self, stop: int32 = 2) -> Iterator[int32]:
 struct __gen_Box_upto_m : public ::tpy::next_iter_mixin<__gen_Box_upto_m, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     int32_t stop;
     int32_t i;
 
@@ -302,7 +302,7 @@ struct __gen_Box_upto_m : public ::tpy::next_iter_mixin<__gen_Box_upto_m, int32_
         S_DONE = 3,
     };
 
-    __gen_Box_upto_m(const Box& __self, int32_t stop_ = 2)
+    __gen_Box_upto_m(Box& __self, int32_t stop_ = 2)
         : __state(S_INITIAL),
           __self(__self),
           stop(std::move(stop_)) {}
@@ -315,14 +315,14 @@ struct __gen_Box_upto_m : public ::tpy::next_iter_mixin<__gen_Box_upto_m, int32_
     }
 };
 
-inline __gen_Box_upto_m Box::upto_m(int32_t stop) const {
+inline __gen_Box_upto_m Box::upto_m(int32_t stop) {
     return __gen_Box_upto_m(*this, stop);
 }
 
 // def bounded_m(self, limit: int32 = 2) -> Iterator[int32]:
 struct __gen_Box_bounded_m : public ::tpy::next_iter_mixin<__gen_Box_bounded_m, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     int32_t limit;
     int32_t i;
 
@@ -334,7 +334,7 @@ struct __gen_Box_bounded_m : public ::tpy::next_iter_mixin<__gen_Box_bounded_m, 
         S_DONE = 4,
     };
 
-    __gen_Box_bounded_m(const Box& __self, int32_t limit_ = 2)
+    __gen_Box_bounded_m(Box& __self, int32_t limit_ = 2)
         : __state(S_INITIAL),
           __self(__self),
           limit(std::move(limit_)) {}
@@ -347,7 +347,7 @@ struct __gen_Box_bounded_m : public ::tpy::next_iter_mixin<__gen_Box_bounded_m, 
     }
 };
 
-inline __gen_Box_bounded_m Box::bounded_m(int32_t limit) const {
+inline __gen_Box_bounded_m Box::bounded_m(int32_t limit) {
     return __gen_Box_bounded_m(*this, limit);
 }
 
@@ -356,7 +356,7 @@ inline __gen_Box_bounded_m Box::bounded_m(int32_t limit) const {
 //            neg: int32 = -1, f: int32 = WIDTH) -> Iterator[int32]:
 struct __gen_Box_shapes : public ::tpy::next_iter_mixin<__gen_Box_shapes, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     std::string tag;
     bool flag;
     double ratio;
@@ -373,7 +373,7 @@ struct __gen_Box_shapes : public ::tpy::next_iter_mixin<__gen_Box_shapes, int32_
         S_DONE = 3,
     };
 
-    __gen_Box_shapes(const Box& __self, std::string_view tag_ = "t", bool flag_ = true, double ratio_ = 0.5, Mode m_ = Mode::B, Rec* r_ = nullptr, int32_t w_ = 3, int32_t neg_ = -1, int32_t f_ = ::tpyapp::main::WIDTH)
+    __gen_Box_shapes(Box& __self, std::string_view tag_ = "t", bool flag_ = true, double ratio_ = 0.5, Mode m_ = Mode::B, Rec* r_ = nullptr, int32_t w_ = 3, int32_t neg_ = -1, int32_t f_ = ::tpyapp::main::WIDTH)
         : __state(S_INITIAL),
           __self(__self),
           tag(std::string(tag_)),
@@ -393,7 +393,7 @@ struct __gen_Box_shapes : public ::tpy::next_iter_mixin<__gen_Box_shapes, int32_
     }
 };
 
-inline __gen_Box_shapes Box::shapes(std::string_view tag, bool flag, double ratio, Mode m, Rec* r, int32_t w, int32_t neg, int32_t f) const {
+inline __gen_Box_shapes Box::shapes(std::string_view tag, bool flag, double ratio, Mode m, Rec* r, int32_t w, int32_t neg, int32_t f) {
     return __gen_Box_shapes(*this, tag, flag, ratio, m, r, w, neg, f);
 }
 

@@ -17,7 +17,7 @@ std::tuple<Box*, int32_t> relay(Holder& h) {
 //     print(h.box.val)
 //     print(t[1])
 void main() {
-    Holder h = Holder(Box(5), 42);
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)), 42);
     auto t = ::tpyapp::main::relay(h);
     std::get<0>(t)->val = 99;
     std::cout << h.box.val << "\n" << ::tpy::check_signals;

@@ -9,7 +9,7 @@ namespace tpyapp::fixtures {
 //     for x in it:
 //         s += x
 //     return s
-int32_t total_l(const std::vector<int32_t>& it) {
+int32_t total_l(std::vector<int32_t>& it) {
     int32_t s = 0;
     auto& __obj_0 = it;
     auto __beg_0 = __obj_0.begin();
@@ -26,7 +26,7 @@ int32_t total_l(const std::vector<int32_t>& it) {
 //     for x in it:
 //         s += x
 //     return s
-int32_t total_b(const Bag& it) {
+int32_t total_b(Bag& it) {
     int32_t s = 0;
     auto& __src_0 = it;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

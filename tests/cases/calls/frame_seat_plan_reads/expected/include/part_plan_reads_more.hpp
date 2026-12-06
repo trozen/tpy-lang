@@ -62,7 +62,7 @@ __coro_consumed consumed();
 // def pick_first(*xs: Src) -> Src:
 Src& pick_first(::tpy::varargs<Src> xs);
 // def gen_src(s: Src) -> Iterator[int32]:
-__gen_gen_src gen_src(const Src& s);
+__gen_gen_src gen_src(Src& s);
 // async def vararg_seat() -> int32:
 __coro_vararg_seat vararg_seat();
 // async def collect(xs: Iterable[char]) -> str:
@@ -70,10 +70,10 @@ template <::tpystd::typing::Iterable<char> T_xs>
 __coro_collect<T_xs> collect(T_xs&& xs);
 // async def awaited_operands(h: Holder, xs: list[str], s: str, t: str,
 //                            n: int32) -> None:
-__coro_awaited_operands awaited_operands(const Holder& h, const std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
+__coro_awaited_operands awaited_operands(Holder& h, std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
 // async def method_operands(c: C, h: Holder, xs: list[str], s: str, t: str,
 //                           n: int32) -> None:
-__coro_method_operands method_operands(const C& c, const Holder& h, const std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
+__coro_method_operands method_operands(C& c, Holder& h, std::vector<std::string>& xs, std::string_view s, std::string_view t, int32_t n);
 // def main() -> None:
 void main();
 
@@ -135,7 +135,7 @@ struct C {
     C();
 
     template <::tpystd::typing::Iterable<char> T_xs>
-    __coro_C_count<T_xs> count(T_xs&& xs) const;
+    __coro_C_count<T_xs> count(T_xs&& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_more.C";
 };
 
@@ -149,7 +149,7 @@ template <::tpystd::typing::Iterable<char> T_xs>
 struct __coro_C_count {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const C& __self;
+    C& __self;
     T_xs xs;
     int32_t m;
     char _c;
@@ -161,7 +161,7 @@ struct __coro_C_count {
         S_DONE = 2,
     };
 
-    __coro_C_count(const C& __self, T_xs&& xs_)
+    __coro_C_count(C& __self, T_xs&& xs_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -215,7 +215,7 @@ template <::tpystd::typing::Iterable<char> T_xs>
 
 
 template <::tpystd::typing::Iterable<char> T_xs>
-inline __coro_C_count<T_xs> C::count(T_xs&& xs) const {
+inline __coro_C_count<T_xs> C::count(T_xs&& xs) {
     return __coro_C_count<T_xs>(*this, std::forward<T_xs>(xs));
 }
 
@@ -408,8 +408,8 @@ __coro_collect<T_xs> collect(T_xs&& xs) {
 struct __coro_awaited_operands {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& h;
-    const std::vector<std::string>& xs;
+    Holder& h;
+    std::vector<std::string>& xs;
     std::string s;
     std::string t;
     int32_t n;
@@ -453,7 +453,7 @@ struct __coro_awaited_operands {
         S_DONE = 10,
     };
 
-    __coro_awaited_operands(const Holder& h, const std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
+    __coro_awaited_operands(Holder& h, std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           h(h),
@@ -475,9 +475,9 @@ struct __coro_awaited_operands {
 struct __coro_method_operands {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const C& c;
-    const Holder& h;
-    const std::vector<std::string>& xs;
+    C& c;
+    Holder& h;
+    std::vector<std::string>& xs;
     std::string s;
     std::string t;
     int32_t n;
@@ -501,7 +501,7 @@ struct __coro_method_operands {
         S_DONE = 5,
     };
 
-    __coro_method_operands(const C& c, const Holder& h, const std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
+    __coro_method_operands(C& c, Holder& h, std::vector<std::string>& xs, std::string_view s_, std::string_view t_, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c),
@@ -568,7 +568,7 @@ struct __gen_gen_span : public ::tpy::next_iter_mixin<__gen_gen_span, int32_t> {
 // def gen_src(s: Src) -> Iterator[int32]:
 struct __gen_gen_src : public ::tpy::next_iter_mixin<__gen_gen_src, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -577,7 +577,7 @@ struct __gen_gen_src : public ::tpy::next_iter_mixin<__gen_gen_src, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_src(const Src& s)
+    __gen_gen_src(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 

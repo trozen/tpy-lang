@@ -40,15 +40,15 @@ namespace tpyapp::part_explicit_spelling {
 
 // def colors(u: Color | Flag) -> bool:
 //     return bool(u)  # tpyc: ok
-bool colors(::tpy::Union<const Color*, const ::Flag*> u) {
-    return ((std::holds_alternative<const Color*>(u)) ? ((static_cast<void>((*std::get<const Color*>(u))), true)) : (static_cast<bool>((*std::get<const ::Flag*>(u)).is_on())));
+bool colors(::tpy::Union<Color*, ::Flag*> u) {
+    return ((std::holds_alternative<Color*>(u)) ? ((static_cast<void>((*std::get<Color*>(u))), true)) : (static_cast<bool>((*std::get<::Flag*>(u)).is_on())));
 }
 
 // def shared(u: Flag | Literal["a"] | Literal["b"]) -> bool:
 //     # members sharing a C++ type are told apart by alternative index: the
 //     # active Flag answers by its renamed binding
 //     return bool(u)  # tpyc: ok
-bool shared(::tpy::Union<const ::Flag*, const std::string*, const std::string*> u) {
+bool shared(::tpy::Union<::Flag*, std::string*, std::string*> u) {
     return (((u.index() == 0)) ? (static_cast<bool>((*std::get<0>(u)).is_on())) : ((((u.index() == 1)) ? (::tpy::truthy((*std::get<1>(u)))) : (::tpy::truthy((*std::get<2>(u)))))));
 }
 
@@ -79,10 +79,10 @@ void main() {
     std::cout << "C int result template:" << " " << ::tpy::print_bool((static_cast<bool>(n.as_int()) == true)) << " " << ::tpy::print_bool((static_cast<bool>(n.as_int()) == true)) << "\n" << ::tpy::check_signals;
     std::cout << "C int result function:" << " " << ::tpy::print_bool((static_cast<bool>(::number_value(::Number())) == true)) << "\n" << ::tpy::check_signals;
     ::Flag f = ::Flag(false);
-    std::cout << "enum union member:" << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::colors(::tpy::Union<const Color*, const ::Flag*>{&(::tpy::as_mut_lvalue(::Flag(f)))})) << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::colors(::tpy::Union<const Color*, const ::Flag*>{&(::tpy::as_mut_lvalue(Color::RED))})) << "\n" << ::tpy::check_signals;
+    std::cout << "enum union member:" << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::colors(::tpy::Union<Color*, ::Flag*>{&(::tpy::as_mut_lvalue(::Flag(f)))})) << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::colors(::tpy::Union<Color*, ::Flag*>{&(::tpy::as_mut_lvalue(Color::RED))})) << "\n" << ::tpy::check_signals;
     ::Flag g = ::Flag(true);
     std::cout << "folded select:" << " " << ::tpy::print_bool(static_cast<bool>(f.is_on())) << " " << ::tpy::print_bool(static_cast<bool>(g.is_on())) << " " << ::tpy::print_bool((!(static_cast<bool>(g.is_on())))) << "\n" << ::tpy::check_signals;
-    std::cout << "shared C++ type union:" << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::shared(::tpy::Union<const ::Flag*, const std::string*, const std::string*>{&(::tpy::as_mut_lvalue(::Flag(f)))})) << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::shared(::tpy::Union<const ::Flag*, const std::string*, const std::string*>{&(::tpy::as_mut_lvalue(::Flag(g)))})) << "\n" << ::tpy::check_signals;
+    std::cout << "shared C++ type union:" << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::shared(::tpy::Union<::Flag*, std::string*, std::string*>{&(::tpy::as_mut_lvalue(::Flag(f)))})) << " " << ::tpy::print_bool(::tpyapp::part_explicit_spelling::shared(::tpy::Union<::Flag*, std::string*, std::string*>{&(::tpy::as_mut_lvalue(::Flag(g)))})) << "\n" << ::tpy::check_signals;
     auto&& __tmp_1 = ::Bags();
     ::Bags picked = (::tpy::truthy(static_cast<const std::vector<int32_t>&>(__tmp_1)) ? std::move(__tmp_1) : ::Bags());
     std::cout << "fresh binding select:" << " " << ::tpy::__len__(picked) << "\n" << ::tpy::check_signals;

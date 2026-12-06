@@ -47,7 +47,7 @@ from .parse import (
     TpySubscript, TpyCall, TpyName, TpyFieldAccess, TpyIfExpr, TpyAwait,
     TpyBytesLiteral, TpyFString, TpyNamedExpr, TpyTupleLiteral,
     SubscriptDunder, is_property_getter_read, const_tuple_index, past_cast,
-    TpySlice,
+    TpySlice, TpyTypeParamConstruct,
 )
 from .parse.nodes import as_name_read
 from .type_def_registry import (has_view_param_form, is_bool_type, is_array,
@@ -1683,10 +1683,10 @@ def const_indirect_local(analyzer: ValueCategoryAnalyzer,
     if isinstance(init, TpySubscript) and receiver_const(
             init.obj, analyzer.get_expr_type, storage_const):
         return True
-    # An alias of a const-inferred source must also bind const, else a
-    # mutable reference/pointer would be taken from a const source. Sound
-    # because a const source implies the alias is never written through --
-    # a write would have marked the source mutated via the borrow chain.
+    # An alias of a const source must also bind const, else a mutable
+    # reference/pointer would be taken from a const source. Sound because a
+    # const source is declared readonly, which refuses a write through the
+    # alias.
     # Covers the pointer-local (Optional) branch, which the T&-branch
     # call-site propagation does not reach.
     return isinstance(init, TpyName) and name_const(init.name)
@@ -1695,7 +1695,7 @@ def const_indirect_local(analyzer: ValueCategoryAnalyzer,
 def unpack_source_const_slots(value: TpyExpr,
                               name_const: Callable[[str], bool]) -> bool:
     """True when a tuple unpack's source has const-typed borrow slots: a
-    name `name_const` answers for (a deep-const-inferred param, a
+    name `name_const` answers for (a deep-const declared param, a
     synthesized for-loop tuple iterating a const-bound source). Drives the
     unpacked locals' `const T*` / `const T&` spelling, which binding from a
     const slot needs. The name set is the caller's environment."""
@@ -1764,7 +1764,7 @@ def materializing_temp_source(a: TpyExpr, analyzer) -> bool:
         # two existing objects it is an lvalue the frame binds in place.
         return is_rvalue_source(analyzer, a)
     if isinstance(a, (TpyBinOp, TpyUnaryOp, TpyFString,
-                      TpyStrLiteral, TpyBytesLiteral)):
+                      TpyStrLiteral, TpyBytesLiteral, TpyTypeParamConstruct)):
         return True
     if isinstance(a, TpyCoerce):
         # A Ptr deref coercion is an lvalue; every other coercion produces

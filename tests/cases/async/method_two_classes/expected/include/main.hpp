@@ -26,7 +26,7 @@ struct A {
 
     A() = default;
 
-    __coro_A_tag tag() const;
+    __coro_A_tag tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -40,7 +40,7 @@ struct B {
 
     B() = default;
 
-    __coro_B_tag tag() const;
+    __coro_B_tag tag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -53,14 +53,14 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 struct __coro_A_tag {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const A& __self;
+    A& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_A_tag(const A& __self)
+    __coro_A_tag(A& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -73,7 +73,7 @@ struct __coro_A_tag {
     }
 };
 
-inline __coro_A_tag A::tag() const {
+inline __coro_A_tag A::tag() {
     return __coro_A_tag(*this);
 }
 
@@ -81,14 +81,14 @@ inline __coro_A_tag A::tag() const {
 struct __coro_B_tag {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const B& __self;
+    B& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_B_tag(const B& __self)
+    __coro_B_tag(B& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -101,7 +101,7 @@ struct __coro_B_tag {
     }
 };
 
-inline __coro_B_tag B::tag() const {
+inline __coro_B_tag B::tag() {
     return __coro_B_tag(*this);
 }
 

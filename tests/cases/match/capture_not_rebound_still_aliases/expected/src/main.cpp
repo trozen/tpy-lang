@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def make() -> Own[Holder]:
 //     return Holder(Inner(1))
 Holder make() {
-    return Holder(Inner(::tpy::BigInt(1)));
+    return Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(1))));
 }
 
 // def main() -> None:

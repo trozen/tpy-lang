@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 // def ns(xs: list[Row]) -> int32:
 //     return len(xs)
-int32_t ns(const std::vector<Row>& xs) {
+int32_t ns(std::vector<Row>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -56,7 +56,7 @@ int32_t sp(std::span<Row> xs) {
 
 // def pins(xs: list[Pin]) -> int32:
 //     return len(xs)
-int32_t pins(const std::vector<Pin>& xs) {
+int32_t pins(std::vector<Pin>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -74,13 +74,13 @@ void fd(::tpy::ordered_map<std::string, Row>& m) {
 
 // def fs(s: set[int32]) -> int32:
 //     return len(s)
-int32_t fs(const ::tpy::ordered_set<int32_t>& s) {
+int32_t fs(::tpy::ordered_set<int32_t>& s) {
     return ::tpy::__len__(s);
 }
 
 // def nsi(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t nsi(const std::vector<int32_t>& xs) {
+int32_t nsi(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
@@ -266,7 +266,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& y = *__beg_1;
+            auto&& y = *__beg_1;
             __result.push_back(::tpyapp::main::ns(y));
         }
         std::move(__result);

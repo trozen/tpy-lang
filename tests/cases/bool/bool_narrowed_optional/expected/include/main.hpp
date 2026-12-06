@@ -14,17 +14,17 @@ struct Plain;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def bool_if(c: Flag | None) -> int:
-::tpy::BigInt bool_if(const Flag* c);
+::tpy::BigInt bool_if(Flag* c);
 // def bool_not(c: Flag | None) -> int:
-::tpy::BigInt bool_not(const Flag* c);
+::tpy::BigInt bool_not(Flag* c);
 // def bool_while(c: Flag | None) -> int:
-::tpy::BigInt bool_while(const Flag* c);
+::tpy::BigInt bool_while(Flag* c);
 // def bool_and(c: Flag | None, d: Flag | None) -> int:
-::tpy::BigInt bool_and(const Flag* c, const Flag* d);
+::tpy::BigInt bool_and(Flag* c, Flag* d);
 // def len_if(b: Bag | None) -> int:
-::tpy::BigInt len_if(const Bag* b);
+::tpy::BigInt len_if(Bag* b);
 // def plain_if(p: Plain | None) -> int:
-::tpy::BigInt plain_if(const Plain* p);
+::tpy::BigInt plain_if(Plain* p);
 // def main():
 void main();
 

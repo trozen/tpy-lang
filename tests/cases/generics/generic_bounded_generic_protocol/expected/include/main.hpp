@@ -31,7 +31,7 @@ struct IntBox {
     explicit IntBox(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntBox";
 };
 
@@ -48,7 +48,7 @@ struct Holder {
 
     // def __init__(self, item: V) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<V> item);
+    explicit Holder(::tpy::param_val_or_ref_t<V> item);
 
     // def get_item(self) -> V:
     ::tpy::val_or_ref_t<V> get_item();
@@ -68,14 +68,14 @@ inline IntBox::IntBox(int32_t v) : value(v) {}
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t IntBox::get() const {
+inline int32_t IntBox::get() {
     return this->value;
 }
 
 // def __init__(self, item: V) -> None:
 //     self.item = item
 template<Container<int32_t> V>
-inline Holder<V>::Holder(::tpy::param_val_or_cref_t<V> item) : item(::tpy::param_consume<V>(item)) {}
+inline Holder<V>::Holder(::tpy::param_val_or_ref_t<V> item) : item(::tpy::param_consume<V>(item)) {}
 
 // def get_item(self) -> V:
 //     return self.item

@@ -26,7 +26,7 @@ int32_t _pin_cycle_copy() {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_1);
+            auto&& c = ::tpy::unwrap_ref(*__r_1);
             total = ::tpy::add_check<int32_t>(total, c.n);
         }
     }

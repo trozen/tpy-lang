@@ -25,9 +25,9 @@ struct CM {
 
     CM() = default;
 
-    __coro_CM___aenter__ __aenter__() const;
+    __coro_CM___aenter__ __aenter__();
 
-    __coro_CM___aexit__ __aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    __coro_CM___aexit__ __aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -40,14 +40,14 @@ inline std::ostream& operator<<(std::ostream& os, const CM& obj) {
 struct __coro_CM___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const CM& __self;
+    CM& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_CM___aenter__(const CM& __self)
+    __coro_CM___aenter__(CM& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -60,7 +60,7 @@ struct __coro_CM___aenter__ {
     }
 };
 
-inline __coro_CM___aenter__ CM::__aenter__() const {
+inline __coro_CM___aenter__ CM::__aenter__() {
     return __coro_CM___aenter__(*this);
 }
 
@@ -68,7 +68,7 @@ inline __coro_CM___aenter__ CM::__aenter__() const {
 struct __coro_CM___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const CM& __self;
+    CM& __self;
     std::monostate exc_type;
     std::monostate exc_val;
     std::monostate exc_tb;
@@ -78,7 +78,7 @@ struct __coro_CM___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_CM___aexit__(const CM& __self, std::monostate exc_type_, std::monostate exc_val_, std::monostate exc_tb_)
+    __coro_CM___aexit__(CM& __self, std::monostate exc_type_, std::monostate exc_val_, std::monostate exc_tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -94,7 +94,7 @@ struct __coro_CM___aexit__ {
     }
 };
 
-inline __coro_CM___aexit__ CM::__aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline __coro_CM___aexit__ CM::__aexit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     return __coro_CM___aexit__(*this, exc_type, exc_val, exc_tb);
 }
 

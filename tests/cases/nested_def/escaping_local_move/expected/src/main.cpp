@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     return get_value
 std::function<int32_t()> make_getter() {
     Config cfg = Config(42);
-    auto get_value = [cfg = std::move(cfg)]() -> int32_t {
+    auto get_value = [cfg = std::move(cfg)]() mutable -> int32_t {
         return cfg.value;
     };
     return get_value;
@@ -29,7 +29,7 @@ std::function<int32_t()> make_getter() {
 //     return read
 std::function<int32_t()> make_counter() {
     int32_t start = 9;
-    auto read = [start]() -> int32_t {
+    auto read = [start]() mutable -> int32_t {
         return start;
     };
     auto unrelated = []() -> int32_t {
@@ -54,7 +54,7 @@ std::function<int32_t()> make_counter() {
 std::function<int32_t()> make_reader() {
     std::vector<int32_t> xs = {1, 2, 3};
     xs.push_back(4);
-    auto total = [xs = std::move(xs)]() -> int32_t {
+    auto total = [xs = std::move(xs)]() mutable -> int32_t {
         return ::tpy::__len__(xs);
     };
     auto other = []() -> int32_t {
@@ -78,7 +78,7 @@ std::function<int32_t()> make_reader() {
 std::function<int32_t()> make_param_shadow() {
     std::vector<int32_t> xs = {1, 2};
     xs.push_back(3);
-    auto total = [xs = std::move(xs)]() -> int32_t {
+    auto total = [xs = std::move(xs)]() mutable -> int32_t {
         return ::tpy::__len__(xs);
     };
     auto unrelated = [](std::vector<int32_t>& xs) -> int32_t {

@@ -8,12 +8,12 @@ namespace tpyapp::pets {
 //     if isinstance(pet, Dog):
 //         return pet.age
 //     return pet.lives
-::tpy::BigInt code(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+::tpy::BigInt code(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.age;
     }
-    auto& __pet = *std::get<const Cat*>(pet);
+    auto& __pet = *std::get<Cat*>(pet);
     return __pet.lives;
 }
 

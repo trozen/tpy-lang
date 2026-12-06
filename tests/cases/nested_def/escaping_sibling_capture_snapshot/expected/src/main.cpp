@@ -17,10 +17,10 @@ namespace tpyapp::main {
 //     return esc
 std::function<::tpy::BigInt()> s_list() {
     std::vector<int32_t> xs = {1, 2, 3};
-    auto h = [xs]() -> ::tpy::BigInt {
+    auto h = [xs]() mutable -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::builtin_sum<int32_t>(xs));
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     xs.push_back(10);
@@ -40,10 +40,10 @@ std::function<::tpy::BigInt()> s_list() {
 //     return esc
 std::function<::tpy::BigInt()> s_record() {
     R r = R(::tpy::BigInt(5));
-    auto h = [r]() -> ::tpy::BigInt {
+    auto h = [r]() mutable -> ::tpy::BigInt {
         return r.v;
     };
-    auto esc = [h = std::move(h)]() -> ::tpy::BigInt {
+    auto esc = [h = std::move(h)]() mutable -> ::tpy::BigInt {
         return h();
     };
     r.v = ::tpy::BigInt(50);

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def add(parent: Node, child: Node) -> None:
 //     parent.children.append(child)  # tpyc: warning(/copies Node into owned storage/)
-void add(Node& parent, const Node& child) {
+void add(Node& parent, Node& child) {
     Node __tmp_1 = child;
     parent.children.push_back(std::move(__tmp_1));
 }
@@ -27,7 +27,7 @@ void main() {
     Node root = Node(1);
     Node leaf = Node(2);
     ::tpyapp::main::add(root, leaf);
-    ::tpyapp::main::add(root, Node(3));
+    ::tpyapp::main::add(root, ::tpy::as_mut_lvalue(Node(3)));
     ::tpy::__getitem__(root.children, 0).val = 20;
     ::tpy::__getitem__(root.children, 0).children.push_back(Node(99));
     ::tpy::BigInt total = ::tpy::BigInt(root.val);
@@ -35,7 +35,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& c = *__beg_0;
+        auto&& c = *__beg_0;
         total = (total) + (::tpy::BigInt(c.val));
     }
     std::cout << root.val << " " << ::tpy::__getitem__(root.children, 0).val << " " << ::tpy::__len__(root.children) << " " << ::tpy::__len__(::tpy::__getitem__(root.children, 0).children) << " " << total << "\n" << ::tpy::check_signals;

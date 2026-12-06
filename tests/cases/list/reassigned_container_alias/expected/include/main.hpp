@@ -60,7 +60,7 @@ struct Holder {
     explicit Holder(std::vector<std::vector<int32_t>>& rows);
 
     // def swap(self, a: list[int32], b: list[int32]) -> None:
-    void swap(std::vector<int32_t>& a, std::vector<int32_t>& b) const;
+    void swap(std::vector<int32_t>& a, std::vector<int32_t>& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -93,7 +93,7 @@ inline Holder::Holder(std::vector<std::vector<int32_t>>& rows) {
 //     x = b
 //     x.append(9)
 //     print("method", len(a), len(b), self.total)
-inline void Holder::swap(std::vector<int32_t>& a, std::vector<int32_t>& b) const {
+inline void Holder::swap(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     std::vector<int32_t>* x = &(a);
     x = &(b);
     x->push_back(9);

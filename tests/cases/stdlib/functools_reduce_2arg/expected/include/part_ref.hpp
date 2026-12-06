@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "part_ref";
 // def bigger(a: P, b: P) -> P:
 P& bigger(P& a, P& b);
 // def add_p(a: P, b: P) -> Own[P]:
-P add_p(P& a, const P& b);
+P add_p(P& a, P& b);
 // def concat(a: str, b: str) -> str:
 std::string concat(std::string_view a, std::string_view b);
 // def lend2() -> None:

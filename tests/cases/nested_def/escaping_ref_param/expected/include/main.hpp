@@ -12,7 +12,7 @@ struct Config;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_getter(cfg: Config) -> Callable[[], int32]:
-std::function<int32_t()> make_getter(const Config& cfg);
+std::function<int32_t()> make_getter(Config& cfg);
 // def main() -> None:
 void main();
 

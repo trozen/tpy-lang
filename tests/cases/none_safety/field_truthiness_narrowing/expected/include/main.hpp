@@ -12,11 +12,11 @@ struct Config;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_name(cfg: Config) -> str:
-std::string get_name(const Config& cfg);
+std::string get_name(Config& cfg);
 // def get_port(cfg: Config) -> int:
-::tpy::BigInt get_port(const Config& cfg);
+::tpy::BigInt get_port(Config& cfg);
 // def test_negated(cfg: Config) -> str:
-std::string test_negated(const Config& cfg);
+std::string test_negated(Config& cfg);
 // def main() -> None:
 void main();
 

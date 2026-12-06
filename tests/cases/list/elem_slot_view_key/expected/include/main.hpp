@@ -26,9 +26,9 @@ void remove_owned_local(std::vector<std::string>& xs);
 // def remove_element_read(xs: list[str]) -> None:
 void remove_element_read(std::vector<std::string>& xs);
 // def find(xs: list[str], k: str) -> int:
-::tpy::BigInt find(const std::vector<std::string>& xs, std::string_view k);
+::tpy::BigInt find(std::vector<std::string>& xs, std::string_view k);
 // def tally(xs: list[str], k: str) -> int:
-::tpy::BigInt tally(const std::vector<std::string>& xs, std::string_view k);
+::tpy::BigInt tally(std::vector<std::string>& xs, std::string_view k);
 // def drop_bytes_literal(bs: list[bytes]) -> None:
 void drop_bytes_literal(std::vector<::tpy::Bytes>& bs);
 // def drop_bytes_param(bs: list[bytes], k: bytes) -> None:

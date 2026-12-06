@@ -21,7 +21,7 @@ namespace tpyapp::main {
 //     print(args.mode)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"--tag", "a", "--tag", "b", "--num", "1", "--num", "2", "--mode"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--tag", "a", "--tag", "b", "--num", "1", "--num", "2", "--mode"}));
     if (!((args.tag.has_value()))) ::tpy::raise_assertion_error();
     if (!((args.num.has_value()))) ::tpy::raise_assertion_error();
     std::cout << ::tpy::__getitem__((*args.tag), 0) << "\n" << ::tpy::check_signals;
@@ -43,7 +43,7 @@ void __tpy_builder_argparse_help_1() {
 // args = parser.parse_args(
 //     ["--tag", "a", "--tag", "b", "--num", "1", "--num", "2", "--mode"]
 // )
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::vector<std::string>* tag = nullptr;
     std::vector<std::string> __tpy_argparse_acc_tag = std::vector<std::string>{};
     bool __tpy_argparse_seen_tag = false;

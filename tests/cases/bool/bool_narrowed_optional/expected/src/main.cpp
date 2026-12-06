@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     if c:  # narrowed to Flag -> Flag.__bool__
 //         return 1
 //     return 0
-::tpy::BigInt bool_if(const Flag* c) {
+::tpy::BigInt bool_if(Flag* c) {
     if ((c == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -26,7 +26,7 @@ namespace tpyapp::main {
 //     if not c:
 //         return 10
 //     return 11
-::tpy::BigInt bool_not(const Flag* c) {
+::tpy::BigInt bool_not(Flag* c) {
     if ((c == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -44,7 +44,7 @@ namespace tpyapp::main {
 //         n += 1
 //         break
 //     return n
-::tpy::BigInt bool_while(const Flag* c) {
+::tpy::BigInt bool_while(Flag* c) {
     if ((c == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -62,7 +62,7 @@ namespace tpyapp::main {
 //     if c and d:
 //         return 20
 //     return 21
-::tpy::BigInt bool_and(const Flag* c, const Flag* d) {
+::tpy::BigInt bool_and(Flag* c, Flag* d) {
     if (((c == nullptr) || (d == nullptr))) {
         return ::tpy::BigInt(-1);
     }
@@ -78,7 +78,7 @@ namespace tpyapp::main {
 //     if b:  # narrowed to Bag -> Bag.__len__
 //         return 1
 //     return 0
-::tpy::BigInt len_if(const Bag* b) {
+::tpy::BigInt len_if(Bag* b) {
     if ((b == nullptr)) {
         return ::tpy::BigInt(-1);
     }
@@ -94,7 +94,7 @@ namespace tpyapp::main {
 //     if p:  # plain record -> always truthy
 //         return 1
 //     return 0
-::tpy::BigInt plain_if(const Plain* p) {
+::tpy::BigInt plain_if(Plain* p) {
     if ((p == nullptr)) {
         return ::tpy::BigInt(-1);
     }

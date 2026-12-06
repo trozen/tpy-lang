@@ -103,13 +103,13 @@ std::string accumulate(const std::tuple<std::string, std::string>& t) {
 //         seen.append(name)
 //     print(seen[0], seen[1])
 //     return len(seen)
-::tpy::BigInt collect(const std::vector<std::tuple<std::string, ::tpy::BigInt>>& pairs) {
+::tpy::BigInt collect(std::vector<std::tuple<std::string, ::tpy::BigInt>>& pairs) {
     std::vector<std::string> seen = std::vector<std::string>{};
     auto& __obj_0 = pairs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         std::string_view name = std::get<0>(__for_tup_0);
         const auto& num = std::get<1>(__for_tup_0);
         seen.push_back(std::string(name));
@@ -139,7 +139,7 @@ void main() {
     std::cout << ::tpyapp::main::elements(src) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::own_arg(src) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::accumulate(src) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::collect({std::tuple<std::string, ::tpy::BigInt>{"a", ::tpy::BigInt(1)}, std::tuple<std::string, ::tpy::BigInt>{"b", ::tpy::BigInt(2)}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::collect(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, ::tpy::BigInt>>{std::tuple<std::string, ::tpy::BigInt>{"a", ::tpy::BigInt(1)}, std::tuple<std::string, ::tpy::BigInt>{"b", ::tpy::BigInt(2)}})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

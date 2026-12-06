@@ -31,9 +31,9 @@ std::vector<int32_t>& walk(Src& s);
 // def pick(xs: list[int32]) -> list[int32]:
 std::vector<int32_t>& pick(std::vector<int32_t>& xs);
 // def total(xs: list[int32]) -> int32:
-int32_t total(const std::vector<int32_t>& xs);
+int32_t total(std::vector<int32_t>& xs);
 // def first(xs: list[int32]) -> int32:
-int32_t first(const std::vector<int32_t>& xs);
+int32_t first(std::vector<int32_t>& xs);
 // def plain(c: bool, other: list[int32]) -> None:
 void plain(bool c, std::vector<int32_t>& other);
 // def gen() -> Iterator[int32]:
@@ -41,7 +41,7 @@ __gen_gen gen();
 // def side(n: int32) -> int32:
 int32_t side(int32_t n);
 // def pair(a: int32, xs: list[int32]) -> int32:
-int32_t pair(int32_t a, const std::vector<int32_t>& xs);
+int32_t pair(int32_t a, std::vector<int32_t>& xs);
 // def order() -> None:
 void order();
 // async def agen() -> int32:
@@ -179,7 +179,7 @@ inline H::H(int32_t k)
     }
     std::move(__result);
 })),
-      n(::tpyapp::part_head_views::total(({
+      n(::tpyapp::part_head_views::total(::tpy::as_mut_lvalue(({
     std::vector<int32_t> __result;
     {
         Src __tmp_2 = Src(k);
@@ -193,6 +193,6 @@ inline H::H(int32_t k)
         }
     }
     std::move(__result);
-}))) {}
+})))) {}
 void __tpy_init();
 } // namespace tpyapp::part_head_views

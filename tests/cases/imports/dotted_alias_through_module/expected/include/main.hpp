@@ -20,7 +20,7 @@ void bump_dotted(::tpyapp::leaf::Item& x);
 // def bump_renamed(x: W) -> None:  # tpyc: ok
 void bump_renamed(::tpyapp::leaf::Item& x);
 // def through_bridge(a: bridge.Item, c: bridge.Color, n: leaf.Num) -> int32:  # tpyc: ok
-int32_t through_bridge(const ::tpyapp::leaf::Item& a, ::tpyapp::leaf::Color c, int32_t n);
+int32_t through_bridge(::tpyapp::leaf::Item& a, ::tpyapp::leaf::Color c, int32_t n);
 // def bound[T: leaf.HasV](h: T) -> int32:
 template<::tpyapp::leaf::HasV T>
 int32_t bound(::tpy::param_val_or_ref_t<T> h);
@@ -36,7 +36,7 @@ struct Item {
     Item();
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Item";
 };
 
@@ -52,7 +52,7 @@ inline Item::Item() : v(42) {}
 
 // def val(self) -> int32:
 //     return self.v
-inline int32_t Item::val() const {
+inline int32_t Item::val() {
     return this->v;
 }
 // def bound[T: leaf.HasV](h: T) -> int32:

@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return x.v
 //         case B():
 //             return x.v + 10
-int32_t pick(::tpy::Union<std::monostate, const A*, const B*> x) {
+int32_t pick(::tpy::Union<std::monostate, A*, B*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -35,9 +35,9 @@ int32_t pick(::tpy::Union<std::monostate, const A*, const B*> x) {
 //     print(pick(A()))
 //     print(pick(B()))
 void main() {
-    std::cout << ::tpyapp::main::pick(::tpy::Union<std::monostate, const A*, const B*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(A()))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(B()))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<std::monostate, A*, B*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(A()))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(B()))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

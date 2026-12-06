@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return "dog: " + n
 //         case _:
 //             return "other"
-std::string describe_zoo(const Zoo& z) {
+std::string describe_zoo(Zoo& z) {
     auto& __match_subject_1 = z;
     if (std::holds_alternative<Cat>(__match_subject_1.animal)) {
         auto& __field_match_subject_1_animal = std::get<Cat>(__match_subject_1.animal);
@@ -39,12 +39,12 @@ std::string describe_zoo(const Zoo& z) {
 void main() {
     ::tpy::Union<::tpyapp::main::Ball, ::tpyapp::main::Mouse> __slot_1 = Ball("red");
     ::tpy::Union<Ball*, Mouse*> ball = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Ball*, ::tpyapp::main::Mouse*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat("Luna", ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Ball*, const ::tpyapp::main::Mouse*>, ::tpy::uc::pass_all>(ball));
+    ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = Cat("Luna", ball);
     ::tpy::Union<Cat*, Dog*> cat = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
-    Zoo z1 = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(cat));
+    Zoo z1 = Zoo(cat);
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Dog("Rex");
     ::tpy::Union<Cat*, Dog*> dog = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
-    Zoo z2 = Zoo(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(dog));
+    Zoo z2 = Zoo(dog);
     std::cout << ::tpyapp::main::describe_zoo(z1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe_zoo(z2) << "\n" << ::tpy::check_signals;
 }

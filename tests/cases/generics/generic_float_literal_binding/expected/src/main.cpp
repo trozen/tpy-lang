@@ -219,7 +219,7 @@ void main() {
     auto __beg_3 = __obj_3.begin();
     auto __end_3 = __obj_3.end();
     for (; __beg_3 != __end_3; ++__beg_3) {
-        const auto& row = *__beg_3;
+        auto&& row = *__beg_3;
         std::cout << "builtins:" << " " << ::tpy::ListPrinter(row) << "\n" << ::tpy::check_signals;
     }
     std::cout << "builtins:" << " " << ::tpy::print_float(::tpy::max_key(1.5, 2.5, [](double w) -> double { return -(w); })) << "\n" << ::tpy::check_signals;

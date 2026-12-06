@@ -73,10 +73,10 @@ template<::tpystd::typing::Iterable<uint8_t> T_it>
 int32_t sum_u8(T_it&& it);
 // def size_of(s: Sized) -> int32:
 template<::tpystd::typing::Sized T_s>
-int32_t size_of(const T_s& s);
+int32_t size_of(T_s&& s);
 // def first(s: Sequence[int32]) -> int32:
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t first(const T_s& s);
+int32_t first(T_s&& s);
 // def apply_add(a: Adder[int32]) -> int32:
 template<Adder<int32_t> T_a>
 int32_t apply_add(T_a&& a);
@@ -108,27 +108,27 @@ __coro_atotal<T_it> atotal(T_it&& it);
 template <::tpystd::typing::Iterable<int32_t> T_it>
 __gen_gen_total<T_it> gen_total(T_it&& it);
 // def free_list(xs: list[int32]) -> int32:
-int32_t free_list(const std::vector<int32_t>& xs);
+int32_t free_list(std::vector<int32_t>& xs);
 // def free_dict(d: dict[int32, str]) -> int32:
-int32_t free_dict(const ::tpy::ordered_map<int32_t, std::string>& d);
+int32_t free_dict(::tpy::ordered_map<int32_t, std::string>& d);
 // def free_set(s: set[int32]) -> int32:
-int32_t free_set(const ::tpy::ordered_set<int32_t>& s);
+int32_t free_set(::tpy::ordered_set<int32_t>& s);
 // def free_bytes(b: bytearray) -> int32:
-int32_t free_bytes(const ::tpy::ByteArray& b);
+int32_t free_bytes(::tpy::ByteArray& b);
 // def free_str(s: str) -> int32:
 int32_t free_str(std::string_view s);
 // def free_immutable_bytes(b: bytes) -> int32:
 int32_t free_immutable_bytes(::tpy::BytesView b);
 // def k_calm(c: Calm) -> int32:
-int32_t k_calm(const Calm& c);
+int32_t k_calm(Calm& c);
 // def k_sized(xs: list[int32]) -> int32:
-int32_t k_sized(const std::vector<int32_t>& xs);
+int32_t k_sized(std::vector<int32_t>& xs);
 // def k_adder(a: IntAdder) -> int32:
-int32_t k_adder(const IntAdder& a);
+int32_t k_adder(IntAdder& a);
 // def k_alias_call(q: Quiet) -> int32:
-int32_t k_alias_call(const Quiet& q);
+int32_t k_alias_call(Quiet& q);
 // def k_alias_iter(xs: list[int32]) -> int32:
-int32_t k_alias_iter(const std::vector<int32_t>& xs);
+int32_t k_alias_iter(std::vector<int32_t>& xs);
 // def k_alias_reseat(q: Quiet) -> int32:
 int32_t k_alias_reseat(Quiet& q);
 // def k_rebound(q: Quiet, o: Quiet) -> int32:
@@ -136,9 +136,9 @@ int32_t k_rebound(Quiet& q, Quiet& o);
 // def k_ping_loud(w: Loud) -> int32:
 int32_t k_ping_loud(Loud& w);
 // def k_ping_quiet(q: Quiet) -> int32:
-int32_t k_ping_quiet(const Quiet& q);
+int32_t k_ping_quiet(Quiet& q);
 // def k_quiet(q: Quiet) -> int32:
-int32_t k_quiet(const Quiet& q);
+int32_t k_quiet(Quiet& q);
 // def k_loud(w: Loud) -> int32:
 int32_t k_loud(Loud& w);
 // def k_mixed(m: Mixed) -> int32:
@@ -146,25 +146,25 @@ int32_t k_mixed(Mixed& m);
 // def k_countdown(c: Countdown) -> int32:
 int32_t k_countdown(Countdown& c);
 // def k_forward(xs: list[int32]) -> int32:
-int32_t k_forward(const std::vector<int32_t>& xs);
+int32_t k_forward(std::vector<int32_t>& xs);
 // def k_nested(q: Quiet) -> int32:
 int32_t k_nested(Quiet& q);
 // def k_elems(ws: list[Loud]) -> None:
 void k_elems(std::vector<Loud>& ws);
 // def k_async(xs: list[int32]) -> int32:
-int32_t k_async(const std::vector<int32_t>& xs);
+int32_t k_async(std::vector<int32_t>& xs);
 // def g_caller(xs: list[int32]) -> Iterator[int32]:
-__gen_g_caller g_caller(const std::vector<int32_t>& xs);
+__gen_g_caller g_caller(std::vector<int32_t>& xs);
 // async def a_caller(xs: list[int32]) -> int32:
-__coro_a_caller a_caller(const std::vector<int32_t>& xs);
+__coro_a_caller a_caller(std::vector<int32_t>& xs);
 // def k_gen(xs: list[int32]) -> int32:
-int32_t k_gen(const std::vector<int32_t>& xs);
+int32_t k_gen(std::vector<int32_t>& xs);
 // def k_ctor(xs: list[int32]) -> int32:
-int32_t k_ctor(const std::vector<int32_t>& xs);
+int32_t k_ctor(std::vector<int32_t>& xs);
 // def k_comp(xs: list[int32]) -> int32:
-int32_t k_comp(const std::vector<int32_t>& xs);
+int32_t k_comp(std::vector<int32_t>& xs);
 // def k_closure(xs: list[int32]) -> int32:
-int32_t k_closure(const std::vector<int32_t>& xs);
+int32_t k_closure(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -177,7 +177,7 @@ struct Quiet {
     Quiet();
 
     // def feed(self, x: int32) -> int32:
-    int32_t feed(int32_t x) const;
+    int32_t feed(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Quiet";
 };
 
@@ -213,7 +213,7 @@ struct Mixed {
     Mixed();
 
     // def peek(self) -> int32:
-    int32_t peek() const;
+    int32_t peek();
 
     // def feed(self, x: int32) -> int32:
     int32_t feed(int32_t x);
@@ -253,7 +253,7 @@ struct IntAdder {
     IntAdder();
 
     // def add(self, x: int32) -> int32:
-    int32_t add(int32_t x) const;
+    int32_t add(int32_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntAdder";
 };
 
@@ -296,7 +296,7 @@ struct Summer {
 
     // def add(self, it: Iterable[int32]) -> int32:
     template<::tpystd::typing::Iterable<int32_t> T_it>
-    int32_t add(T_it&& it) const;
+    int32_t add(T_it&& it);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Summer";
 };
 
@@ -314,7 +314,7 @@ struct SelfFeeder {
     SelfFeeder();
 
     // def feed(self, x: int32) -> int32:
-    int32_t feed(int32_t x) const;
+    int32_t feed(int32_t x);
 
     // def go(self) -> int32:
     int32_t go();
@@ -335,7 +335,7 @@ struct Holder {
     Holder();
 
     // def sum_items(self) -> int32:
-    int32_t sum_items() const;
+    int32_t sum_items();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -396,14 +396,14 @@ __coro_atotal<T_it> atotal(T_it&& it) {
 struct __coro_a_caller {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_a_caller(const std::vector<int32_t>& xs)
+    __coro_a_caller(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -483,7 +483,7 @@ __gen_gen_total<T_it> gen_total(T_it&& it) {
 // def g_caller(xs: list[int32]) -> Iterator[int32]:
 struct __gen_g_caller : public ::tpy::next_iter_mixin<__gen_g_caller, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -491,7 +491,7 @@ struct __gen_g_caller : public ::tpy::next_iter_mixin<__gen_g_caller, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_g_caller(const std::vector<int32_t>& xs)
+    __gen_g_caller(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -510,7 +510,7 @@ inline Quiet::Quiet() : n(1) {}
 
 // def feed(self, x: int32) -> int32:
 //     return self.n + x
-inline int32_t Quiet::feed(int32_t x) const {
+inline int32_t Quiet::feed(int32_t x) {
     return (::tpy::add_check<int32_t>(this->n, x));
 }
 
@@ -532,7 +532,7 @@ inline Mixed::Mixed() : n(1) {}
 
 // def peek(self) -> int32:
 //     return self.n
-inline int32_t Mixed::peek() const {
+inline int32_t Mixed::peek() {
     return this->n;
 }
 
@@ -561,7 +561,7 @@ inline IntAdder::IntAdder() : base(100) {}
 
 // def add(self, x: int32) -> int32:
 //     return self.base + x
-inline int32_t IntAdder::add(int32_t x) const {
+inline int32_t IntAdder::add(int32_t x) {
     return (::tpy::add_check<int32_t>(this->base, x));
 }
 
@@ -594,7 +594,7 @@ inline SelfFeeder::SelfFeeder() : n(5) {}
 
 // def feed(self, x: int32) -> int32:
 //     return self.n + x
-inline int32_t SelfFeeder::feed(int32_t x) const {
+inline int32_t SelfFeeder::feed(int32_t x) {
     return (::tpy::add_check<int32_t>(this->n, x));
 }
 
@@ -611,7 +611,7 @@ inline Holder::Holder() : xs(std::vector<int32_t>{1, 2}) {}
 // # method caller passing its own field
 // def sum_items(self) -> int32:
 //     return total(self.xs)
-inline int32_t Holder::sum_items() const {
+inline int32_t Holder::sum_items() {
     return ::tpyapp::main::total(this->xs);
 }
 
@@ -623,7 +623,7 @@ inline Summer::Summer(T_it&& it) : s(::tpyapp::main::total(it)) {}
 // def add(self, it: Iterable[int32]) -> int32:
 //     return self.s + total(it)
 template<::tpystd::typing::Iterable<int32_t> T_it>
-inline int32_t Summer::add(T_it&& it) const {
+inline int32_t Summer::add(T_it&& it) {
     return (::tpy::add_check<int32_t>(this->s, ::tpyapp::main::total(it)));
 }
 
@@ -727,13 +727,13 @@ int32_t sum_u8(T_it&& it) {
 // def size_of(s: Sized) -> int32:
 //     return len(s)
 template<::tpystd::typing::Sized T_s>
-int32_t size_of(const T_s& s) {
+int32_t size_of(T_s&& s) {
     return ::tpy::__len__(s);
 }
 // def first(s: Sequence[int32]) -> int32:
 //     return s[0]
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t first(const T_s& s) {
+int32_t first(T_s&& s) {
     return ::tpy::__getitem__(s, 0);
 }
 // def apply_add(a: Adder[int32]) -> int32:

@@ -22,7 +22,7 @@ A& glob() {
 //             return True
 //         cur = cur.next
 //     return False
-bool walk(Node* cur, const Node& target) {
+bool walk(Node* cur, Node& target) {
     while ((cur != nullptr)) {
         if (::tpy::same_object(cur, &(target))) {
             return true;
@@ -53,7 +53,7 @@ A* find(std::vector<A>& xs, const ::tpy::BigInt& n) {
 // # MIR has no arm for object identity yet (TODO.md "MIR models object identity")
 // def as_base(b: Base, d: Derived) -> bool:  # tpyc: mir(uncovered /unsupported expression/)
 //     return b is d  # tpyc: ok
-bool as_base(const Base& b, const Derived& d) {
+bool as_base(Base& b, Derived& d) {
     return ::tpy::same_object(&(b), &(d));
 }
 
@@ -65,7 +65,7 @@ __gen_echo echo(A& a) {
 
 
 // def gen_pos(a: A, b: A, c: A) -> Iterator[bool]:
-__gen_gen_pos gen_pos(const A& a, const A& b, const A& c) {
+__gen_gen_pos gen_pos(A& a, A& b, A& c) {
     return __gen_gen_pos(a, b, c);
 }
 
@@ -96,7 +96,7 @@ __gen_gen_pos gen_pos(const A& a, const A& b, const A& c) {
 
 
 // async def async_pos(a: A, b: A) -> bool:
-__coro_async_pos async_pos(const A& a, const A& b) {
+__coro_async_pos async_pos(A& a, A& b) {
     return __coro_async_pos(a, b);
 }
 
@@ -105,7 +105,7 @@ __coro_async_pos async_pos(const A& a, const A& b) {
 //     if a is not b:  # tpyc: ok
 //         raise Missing
 //     return True
-std::expected<bool, Missing> er_pos(const A& a, const A& b) {
+std::expected<bool, Missing> er_pos(A& a, A& b) {
     if ((!::tpy::same_object(&(a), &(b)))) {
         return ::tpy::make_unexpected(Missing{});
     }
@@ -176,7 +176,7 @@ void container_fn() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         if (::tpy::same_object(&(x), &(::tpy::__getitem__(xs, found)))) {
             found = ::tpy::add_check<int32_t>(found, 1);
         }
@@ -193,7 +193,7 @@ bool same_ptr(A* p, A* q) {
 
 // def arr_first(a: Array[int32, 2]) -> int32:
 //     return a[0]
-int32_t arr_first(const std::array<int32_t, 2>& a) {
+int32_t arr_first(std::array<int32_t, 2>& a) {
     return ::tpy::__getitem__(a, 0);
 }
 
@@ -225,7 +225,7 @@ int32_t arr_first(const std::array<int32_t, 2>& a) {
 //     print("literal open", ps is qs, ps is ps)  # tpyc: ok
 //     ps.append(3000000000)
 //     print("literal open after", ps)
-void literal_fn(const std::vector<::tpy::BigInt>& ys, const ::tpy::ordered_map<std::string, double>& d, const std::vector<int32_t>& wide, const ::tpy::ordered_set<double>& fset) {
+void literal_fn(std::vector<::tpy::BigInt>& ys, ::tpy::ordered_map<std::string, double>& d, std::vector<int32_t>& wide, ::tpy::ordered_set<double>& fset) {
     std::array<int32_t, 2> zs = {1, 2};
     std::cout << "literal" << " " << ::tpy::print_bool(::tpy::same_object(&(ys), &(zs))) << " " << ::tpyapp::main::arr_first(zs) << "\n" << ::tpy::check_signals;
     std::array<double, 1> fs = {1.5};
@@ -261,7 +261,7 @@ void literal_fn(const std::vector<::tpy::BigInt>& ys, const ::tpy::ordered_map<s
 //     print("nested", zs[0] is zs, a[0] is a, a is not a[0])  # tpyc: ok
 //     rs: Array[Cell, 2] = [Cell(), Cell()]
 //     print("nested field", rs is rs[0].arr, rs is rs[1].arr)  # tpyc: ok
-void nested_fn(const std::array<std::array<int32_t, 2>, 2>& a) {
+void nested_fn(std::array<std::array<int32_t, 2>, 2>& a) {
     std::array<std::array<int32_t, 2>, 2> zs = {{{1, 2}, {3, 4}}};
     std::cout << "nested" << " " << ::tpy::print_bool(::tpy::same_object(&(::tpy::__getitem__(zs, 0)), &(zs))) << " " << ::tpy::print_bool(::tpy::same_object(&(::tpy::__getitem__(a, 0)), &(a))) << " " << ::tpy::print_bool((!::tpy::same_object(&(a), &(::tpy::__getitem__(a, 0))))) << "\n" << ::tpy::check_signals;
     std::array<Cell, 2> rs = {Cell(), Cell()};
@@ -273,7 +273,7 @@ void nested_fn(const std::array<std::array<int32_t, 2>, 2>& a) {
 //     a: list[int] | None = None
 //     b: list[float] | None = None
 //     print("none pair", a is b, xs is b, xs is ys)  # tpyc: ok
-void none_pair_fn(const std::vector<::tpy::BigInt>* xs, const std::vector<::tpy::BigInt>& ys) {
+void none_pair_fn(std::vector<::tpy::BigInt>* xs, std::vector<::tpy::BigInt>& ys) {
     std::vector<::tpy::BigInt>* a = nullptr;
     std::vector<double>* b = nullptr;
     std::cout << "none pair" << " " << ::tpy::print_bool(::tpy::same_object(a, b)) << " " << ::tpy::print_bool(::tpy::same_object(xs, b)) << " " << ::tpy::print_bool(::tpy::same_object(xs, &(ys))) << "\n" << ::tpy::check_signals;
@@ -281,14 +281,14 @@ void none_pair_fn(const std::vector<::tpy::BigInt>* xs, const std::vector<::tpy:
 
 // def as_right(r: Right, b: Both) -> bool:
 //     return r is b  # tpyc: ok
-bool as_right(const Right& r, const Both& b) {
+bool as_right(Right& r, Both& b) {
     return ::tpy::same_object(&(r), &(b));
 }
 
 // # a readonly view of an object is that object
 // def ro_same(r: readonly[A], a: A) -> bool:
 //     return r is a  # tpyc: ok
-bool ro_same(const A& r, const A& a) {
+bool ro_same(const A& r, A& a) {
     return ::tpy::same_object(&(r), &(a));
 }
 
@@ -305,7 +305,7 @@ void objects_fn() {
     A a = A(::tpy::BigInt(1));
     std::cout << "readonly alias" << " " << ::tpy::print_bool(::tpyapp::main::ro_same(a, a)) << "\n" << ::tpy::check_signals;
     Both b = Both();
-    std::cout << "two bases" << " " << ::tpy::print_bool(::tpyapp::main::as_right(b, b)) << " " << ::tpy::print_bool(::tpyapp::main::as_right(Both(), b)) << "\n" << ::tpy::check_signals;
+    std::cout << "two bases" << " " << ::tpy::print_bool(::tpyapp::main::as_right(b, b)) << " " << ::tpy::print_bool(::tpyapp::main::as_right(::tpy::as_mut_lvalue(Both()), b)) << "\n" << ::tpy::check_signals;
     Empty e1 = Empty();
     Empty e2 = Empty();
     std::cout << "empty records" << " " << ::tpy::print_bool(::tpy::same_object(&(e1), &(e2))) << "\n" << ::tpy::check_signals;
@@ -370,7 +370,7 @@ A* first_ptr(std::vector<A>& xs) {
 //     if h is not None and h.kid is not None:  # tpyc: non_null(h)
 //         return h.kid is a  # tpyc: ok
 //     return False
-bool via_ptr(Holder* h, const A& a) {
+bool via_ptr(Holder* h, A& a) {
     if (((h != nullptr) && (h->kid.has_value()))) {
         return ::tpy::same_object(::tpy::optional_to_ptr(h->kid), &(a));
     }
@@ -418,7 +418,7 @@ const A* kid_or_none_ro(const Holder* h) {
 //     if o.h.kid is not None:
 //         return o.h.kid.n  # tpyc: ok
 //     return 0
-::tpy::BigInt chain_value(const Outer& o) {
+::tpy::BigInt chain_value(Outer& o) {
     if ((o.h.kid.has_value())) {
         return (*o.h.kid).n;
     }
@@ -437,7 +437,7 @@ bool ptr_self(A* p) {
 //     if o.h.kid is not None:
 //         return o.h.kid is a  # tpyc: ok
 //     return False
-bool via_chain(const Outer& o, const A& a) {
+bool via_chain(const Outer& o, A& a) {
     if ((o.h.kid.has_value())) {
         return ::tpy::same_object(::tpy::optional_to_ptr(o.h.kid), &(a));
     }
@@ -532,12 +532,12 @@ void optional_fn() {
 //     print("derived", as_base(d, d), as_base(Base(), d))
 void derived_fn() {
     Derived d = Derived();
-    std::cout << "derived" << " " << ::tpy::print_bool(::tpyapp::main::as_base(d, d)) << " " << ::tpy::print_bool(::tpyapp::main::as_base(Base(), d)) << "\n" << ::tpy::check_signals;
+    std::cout << "derived" << " " << ::tpy::print_bool(::tpyapp::main::as_base(d, d)) << " " << ::tpy::print_bool(::tpyapp::main::as_base(::tpy::as_mut_lvalue(Base()), d)) << "\n" << ::tpy::check_signals;
 }
 
 // def same_rc(x: Rc[A], y: Rc[A]) -> bool:
 //     return x is y  # tpyc: ok
-bool same_rc(const ::tpystd::tplib::rc::Rc<A>& x, const ::tpystd::tplib::rc::Rc<A>& y) {
+bool same_rc(::tpystd::tplib::rc::Rc<A>& x, ::tpystd::tplib::rc::Rc<A>& y) {
     return ::tpy::same_object(&(x), &(y));
 }
 
@@ -628,7 +628,7 @@ void positions_fn(const ::tpy::BigInt& tag) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& y = *__beg_1;
+            auto&& y = *__beg_1;
             __result.push_back(::tpy::same_object(&(y), &(a)));
         }
         std::move(__result);
@@ -642,7 +642,7 @@ void positions_fn(const ::tpy::BigInt& tag) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (::tpy::same_object(&(x), &(::tpy::__getitem__(xs, 1)))) {
                 __result.push_back(x.n);
             }
@@ -736,8 +736,8 @@ void main() {
     ::tpyapp::main::free_fn();
     ::tpyapp::main::method_fn();
     ::tpyapp::main::container_fn();
-    ::tpyapp::main::literal_fn({1, 2}, ::tpy::ordered_map<std::string, double>({{"k", 1.0}}), {3}, ::tpy::ordered_set<double>({1.0}));
-    ::tpyapp::main::nested_fn({{{1, 2}, {3, 4}}});
+    ::tpyapp::main::literal_fn(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, double>({{"k", 1.0}})), ::tpy::as_mut_lvalue(std::vector<int32_t>{3}), ::tpy::as_mut_lvalue(::tpy::ordered_set<double>({1.0})));
+    ::tpyapp::main::nested_fn(::tpy::as_mut_lvalue(std::array<std::array<int32_t, 2>, 2>{{{1, 2}, {3, 4}}}));
     std::vector<::tpy::BigInt> ys = {1};
     ::tpyapp::main::none_pair_fn(nullptr, ys);
     ::tpyapp::main::none_pair_fn(&(ys), ys);

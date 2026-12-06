@@ -819,8 +819,8 @@ forms). Landing the rest is gated on specific compiler fixes tracked in
 BUGS.md / TODO.md, not on macro or closure infrastructure:
 
 - **`cmp_to_key`** requires either `copy()` to strip readonly through
-  generic `T`, arithmetic on `readonly[FixedInt]`, or an opt-out from the
-  unconditional readonly deduction on comparison dunders. See BUGS.md
+  generic `T` or arithmetic on `readonly[FixedInt]` (comparison dunders are
+  always readonly, with no opt-out). See BUGS.md
   "Readonly propagation through generic T blocks storing callable cmp/key".
 
 | Item | Status | Notes |

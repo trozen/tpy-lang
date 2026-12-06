@@ -22,15 +22,15 @@ std::string make_str(std::string_view s) {
 //     if isinstance(v, bytes):
 //         return str(len(v))
 //     return "dict"
-std::string show(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<std::string, std::string>*> v) {
+std::string show(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> v) {
     if ((std::holds_alternative<std::monostate>(v))) {
         return "none";
     }
-    if (std::holds_alternative<const ::tpy::Bytes*>(v)) {
-        auto& __v = *std::get<const ::tpy::Bytes*>(v);
+    if (std::holds_alternative<::tpy::Bytes*>(v)) {
+        auto& __v = *std::get<::tpy::Bytes*>(v);
         return std::string(::tpy::__str__(::tpy::__len__(__v)));
     }
-    auto& __v = *std::get<const ::tpy::ordered_map<std::string, std::string>*>(v);
+    auto& __v = *std::get<::tpy::ordered_map<std::string, std::string>*>(v);
     return "dict";
 }
 
@@ -63,13 +63,13 @@ std::string show(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::
 //     print(d["k"])
 void main() {
     ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> body = std::monostate{};
-    std::cout << ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<::std::string, ::std::string>*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(body)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show(body) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::std::monostate, ::tpy::Bytes, ::tpy::ordered_map<::std::string, ::std::string>> __slot_1 = ::tpy::bytes_from_str("ab");
     body = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<::std::string, ::std::string>*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
-    std::cout << ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<::std::string, ::std::string>*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(body)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show(body) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::std::monostate, ::tpy::Bytes, ::tpy::ordered_map<::std::string, ::std::string>> __slot_2 = ::tpyapp::main::make_bytes("cde");
     body = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<::std::string, ::std::string>*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_2);
-    std::cout << ::tpyapp::main::show(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<::std::string, ::std::string>*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(body)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::show(body) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, ::tpy::ordered_map<std::string, std::string>*, std::string*> text = std::monostate{};
     ::tpy::Union<::std::monostate, ::tpy::ordered_map<::std::string, ::std::string>, ::std::string> __slot_3 = ::tpyapp::main::make_str("x");
     text = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpy::ordered_map<::std::string, ::std::string>*, ::std::string*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_3);

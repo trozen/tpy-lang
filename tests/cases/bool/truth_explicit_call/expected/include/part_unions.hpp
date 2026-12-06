@@ -41,15 +41,15 @@ inline constexpr std::string_view __name__ = "part_unions";
 // def mk(v: bool) -> Own[A | E]:
 ::tpy::Union<A, E> mk(bool v);
 // def elements(us: list[A | E]) -> None:
-void elements(const std::vector<::tpy::Union<A, E>>& us);
+void elements(std::vector<::tpy::Union<A, E>>& us);
 // def readonly_param(u: readonly[E | Box[int32]]) -> bool:
 bool readonly_param(::tpy::Union<const Box<int32_t>*, const E*> u);
 // def members(c: Color | A, g: Box[int32] | Box[str], o: A | E | None) -> None:
-void members(::tpy::Union<const A*, const Color*> c, ::tpy::Union<const Box<int32_t>*, const Box<std::string>*> g, ::tpy::Union<std::monostate, const A*, const E*> o);
+void members(::tpy::Union<A*, Color*> c, ::tpy::Union<Box<int32_t>*, Box<std::string>*> g, ::tpy::Union<std::monostate, A*, E*> o);
 // def recursive(ts: list[Tree]) -> None:
-void recursive(const std::vector<Tree>& ts);
+void recursive(std::vector<Tree>& ts);
 // def with_char(u: A | char) -> bool:
-bool with_char(::tpy::Union<const A*, const char*> u);
+bool with_char(::tpy::Union<A*, char*> u);
 // def main() -> None:
 void main();
 
@@ -103,7 +103,7 @@ struct Box {
 
     // def __init__(self, v: T, on: bool) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v, bool on);
+    explicit Box(::tpy::param_val_or_ref_t<T> v, bool on);
 
     // def __bool__(self) -> bool:
     bool __bool__() const;
@@ -171,7 +171,7 @@ inline size_t E::size() const {
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.on = on
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v, bool on)
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v, bool on)
     : v(::tpy::param_consume<T>(v)),
       on(on) {}
 

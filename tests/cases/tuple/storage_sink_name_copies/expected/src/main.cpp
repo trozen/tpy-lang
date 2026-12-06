@@ -16,14 +16,14 @@ std::tuple<P*, P*> mk2(P& p) {
 // def show(tag: str, ys: list[tuple[P, P]]) -> None:
 //     for a, b in ys:
 //         print(tag, len(a.xs), len(b.xs))
-void show(std::string_view tag, const std::vector<std::tuple<P, P>>& ys) {
+void show(std::string_view tag, std::vector<std::tuple<P, P>>& ys) {
     auto& __obj_0 = ys;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& __for_tup_0 = *__beg_0;
-        const auto& a = std::get<0>(__for_tup_0);
-        const auto& b = std::get<1>(__for_tup_0);
+        auto& a = std::get<0>(__for_tup_0);
+        auto& b = std::get<1>(__for_tup_0);
         std::cout << tag << " " << ::tpy::__len__(a.xs) << " " << ::tpy::__len__(b.xs) << "\n" << ::tpy::check_signals;
     }
 }
@@ -391,7 +391,7 @@ void main() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& inner = *__beg_1;
+        auto&& inner = *__beg_1;
         ::tpyapp::main::show("nested_list", inner);
     }
     std::cout << "nested_tuple" << " " << ::tpy::__len__(y8) << "\n" << ::tpy::check_signals;

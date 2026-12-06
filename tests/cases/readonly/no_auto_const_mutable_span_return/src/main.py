@@ -1,7 +1,7 @@
-# A method returning a mutable Span[T] from self.field must NOT be
-# auto-const-inferred -- doing so would force the C++ return type
-# from std::span<int32_t> to std::span<const int32_t>, silently
-# making the declared mutable Span unusable for caller-side mutation.
+# A method returning a mutable Span[T] from self.field keeps a non-const
+# receiver and the C++ return type std::span<int32_t> (a const receiver
+# would force std::span<const int32_t>), so the declared mutable Span
+# stays usable for caller-side mutation.
 # Guards the conservative branch in view_is_inherently_const.
 
 from tpy import int32, Span

@@ -25,10 +25,10 @@ struct Guard {
     explicit Guard(int32_t tag);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -68,14 +68,14 @@ inline Guard::Guard(int32_t tag) : _tag(tag) {}
 // def __enter__(self) -> int32:
 //     print("enter", self._tag)
 //     return self._tag
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     std::cout << "enter" << " " << this->_tag << "\n" << ::tpy::check_signals;
     return this->_tag;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("exit", self._tag)
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "exit" << " " << this->_tag << "\n" << ::tpy::check_signals;
 }
 

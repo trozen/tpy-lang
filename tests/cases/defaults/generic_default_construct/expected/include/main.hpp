@@ -4,6 +4,7 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "part_reference_t.hpp"
 
 namespace tpyapp::main {
 
@@ -16,7 +17,7 @@ inline constexpr int32_t K = 7;
 
 // def make_default[T](x: T = T()) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> make_default(::tpy::param_val_or_ref_t<T> x = T{});
+::tpy::val_or_ref_t<T> make_default(::tpy::param_val_or_ref_t<T> x);
 // def main() -> None:
 void main();
 

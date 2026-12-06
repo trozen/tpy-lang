@@ -1,0 +1,1 @@
+main.py:12: error: Cannot reassign parameter 't' of type 'tuple[Box, Box]'; assign to a new local variable instead

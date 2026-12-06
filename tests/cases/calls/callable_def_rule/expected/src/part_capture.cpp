@@ -70,7 +70,7 @@ void sec_siblings(::tpyapp::fixtures::P& h) {
     auto get = [](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& {
         return ::tpyapp::part_capture::later_ident(q);
     };
-    auto middle = [get](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& {
+    auto middle = [get](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& {
         return get(q);
     };
     auto side = [&h]() -> int32_t {
@@ -81,8 +81,8 @@ void sec_siblings(::tpyapp::fixtures::P& h) {
     };
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> g = get;
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> m = middle;
-    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> lm = [middle](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& { return middle(q); };
-    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> s = [side](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& { return (((side() > 0)) ? (::tpyapp::fixtures::ident(q)) : (q)); };
+    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> lm = [middle](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& { return middle(q); };
+    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> s = [side](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& { return (((side() > 0)) ? (::tpyapp::fixtures::ident(q)) : (q)); };
     ::tpyapp::fixtures::P p = ::tpyapp::fixtures::P(1);
     ::tpyapp::fixtures::via([&middle](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& { return middle(q); }, p);
     ::tpyapp::fixtures::via(middle, p);
@@ -108,7 +108,7 @@ void sec_siblings(::tpyapp::fixtures::P& h) {
 
 // def tup_of(q: P) -> Own[tuple[P, int32]]:
 //     return (P(q.n), 1)
-std::tuple<::tpyapp::fixtures::P, int32_t> tup_of(const ::tpyapp::fixtures::P& q) {
+std::tuple<::tpyapp::fixtures::P, int32_t> tup_of(::tpyapp::fixtures::P& q) {
     return std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(q.n), 1};
 }
 
@@ -242,15 +242,15 @@ void sec_nested_locals() {
         return (*best);
     };
     int32_t limit = 3;
-    auto capped = [limit](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) -> ::tpyapp::fixtures::P& {
+    auto capped = [limit](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) mutable -> ::tpyapp::fixtures::P& {
         return (((a.n > limit)) ? (a) : (b));
     };
     std::string_view tag = "big";
-    auto tagged = [tag](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) -> ::tpyapp::fixtures::P& {
+    auto tagged = [tag](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) mutable -> ::tpyapp::fixtures::P& {
         return (((::tpy::__len__(tag) > a.n)) ? (a) : (b));
     };
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> lend = [](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& { return q; };
-    auto through = [lend](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& {
+    auto through = [lend](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& {
         return lend(q);
     };
     std::function<::tpyapp::fixtures::P(int32_t)> make = [](int32_t i) -> ::tpyapp::fixtures::P { return ::tpyapp::fixtures::P(i); };
@@ -258,20 +258,20 @@ void sec_nested_locals() {
         return (((make(1).n > 0)) ? (q) : (q));
     };
     std::optional<std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)>> maybe_lend = ::tpyapp::fixtures::ident;
-    auto maybe = [maybe_lend](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& {
+    auto maybe = [maybe_lend](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& {
         std::optional<std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)>> f = maybe_lend;
         if ((f.has_value())) {
             return f.value()(q);
         }
         return q;
     };
-    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&, ::tpyapp::fixtures::P&)> k = [bigger](::tpyapp::fixtures::P& x, ::tpyapp::fixtures::P& y) -> ::tpyapp::fixtures::P& { return bigger(x, y); };
+    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&, ::tpyapp::fixtures::P&)> k = [bigger](::tpyapp::fixtures::P& x, ::tpyapp::fixtures::P& y) mutable -> ::tpyapp::fixtures::P& { return bigger(x, y); };
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> g = get;
     std::function<::tpyapp::fixtures::P&(std::vector<::tpyapp::fixtures::P>&)> m = loopy;
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&, ::tpyapp::fixtures::P&)> c = capped;
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&, ::tpyapp::fixtures::P&)> t = tagged;
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> w = through;
-    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> v = [guarded](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& { return guarded(q); };
+    std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> v = [guarded](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& { return guarded(q); };
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> om = maybe;
     ::tpyapp::fixtures::P p = ::tpyapp::fixtures::P(1);
     ::tpyapp::fixtures::P o = ::tpyapp::fixtures::P(5);
@@ -314,15 +314,15 @@ void sec_nested_locals() {
     }
     std::cout << "nested locals captured callable:" << " " << s.n << " " << u.n << " " << r.n << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Pair pair = ::tpyapp::fixtures::Pair(1, 2);
-    auto paired = [pair](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) -> ::tpyapp::fixtures::P& {
+    auto paired = [pair](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) mutable -> ::tpyapp::fixtures::P& {
         return (((pair.a < pair.b)) ? (a) : (b));
     };
     std::array<int32_t, 2> ns = {1, 2};
-    auto counted = [ns = std::move(ns)](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) -> ::tpyapp::fixtures::P& {
+    auto counted = [ns = std::move(ns)](::tpyapp::fixtures::P& a, ::tpyapp::fixtures::P& b) mutable -> ::tpyapp::fixtures::P& {
         return (((::tpy::__getitem__(ns, 0) < ::tpy::__getitem__(ns, 1))) ? (a) : (b));
     };
     std::function<std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)>()> mk_cb = []() -> std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> { return ::tpyapp::fixtures::ident; };
-    auto chained = [mk_cb](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& {
+    auto chained = [mk_cb](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& {
         return (mk_cb())(q);
     };
     std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&, ::tpyapp::fixtures::P&)> pr = paired;
@@ -344,7 +344,7 @@ void sec_nested_locals() {
     }
     std::cout << "nested locals values:" << " " << a.n << " " << b.n << "\n" << ::tpy::check_signals;
     std::function<std::tuple<::tpyapp::fixtures::P, int32_t>(::tpyapp::fixtures::P&)> tup_cb = tup_of;
-    auto tupled = [tup_cb](::tpyapp::fixtures::P& q) -> ::tpyapp::fixtures::P& {
+    auto tupled = [tup_cb](::tpyapp::fixtures::P& q) mutable -> ::tpyapp::fixtures::P& {
         auto tp = tup_cb(q);
         return (((std::get<1>(tp) > 0)) ? (q) : (q));
     };

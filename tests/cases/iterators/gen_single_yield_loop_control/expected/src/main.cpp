@@ -7,13 +7,13 @@ namespace tpyapp::main {
 
 
 // def take(items: list[int32], n: int32) -> Iterator[int32]:
-__gen_take take(const std::vector<int32_t>& items, int32_t n) {
+__gen_take take(std::vector<int32_t>& items, int32_t n) {
     return __gen_take(items, n);
 }
 
 
 // def evens(items: list[int32]) -> Iterator[int32]:
-__gen_evens evens(const std::vector<int32_t>& items) {
+__gen_evens evens(std::vector<int32_t>& items) {
     return __gen_evens(items);
 }
 
@@ -37,13 +37,13 @@ __gen_upto_while upto_while() {
 
 
 // def iter_post_break(items: list[int32]) -> Iterator[int32]:
-__gen_iter_post_break iter_post_break(const std::vector<int32_t>& items) {
+__gen_iter_post_break iter_post_break(std::vector<int32_t>& items) {
     return __gen_iter_post_break(items);
 }
 
 
 // def post_continue(items: list[int32]) -> Iterator[int32]:
-__gen_post_continue post_continue(const std::vector<int32_t>& items) {
+__gen_post_continue post_continue(std::vector<int32_t>& items) {
     return __gen_post_continue(items);
 }
 
@@ -68,7 +68,7 @@ __gen_post_continue post_continue(const std::vector<int32_t>& items) {
 //         print(v)
 void main() {
     {
-        std::vector<int32_t> __tmp_1 = {10, 20, 30, 40};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{10, 20, 30, 40};
         auto __src_0 = ::tpyapp::main::take(__tmp_1, 2);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -79,7 +79,7 @@ void main() {
         }
     }
     {
-        std::vector<int32_t> __tmp_2 = {1, 2, 3, 4, 5, 6};
+        std::vector<int32_t> __tmp_2 = std::vector<int32_t>{1, 2, 3, 4, 5, 6};
         auto __src_2 = ::tpyapp::main::evens(__tmp_2);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
@@ -120,7 +120,7 @@ void main() {
         }
     }
     {
-        std::vector<int32_t> __tmp_3 = {10, 20, 30};
+        std::vector<int32_t> __tmp_3 = std::vector<int32_t>{10, 20, 30};
         auto __src_10 = ::tpyapp::main::iter_post_break(__tmp_3);
         auto&& __itr_10 = ::tpy::__iter__(__src_10);
         for (;;) {
@@ -131,7 +131,7 @@ void main() {
         }
     }
     {
-        std::vector<int32_t> __tmp_4 = {3, -1, 5};
+        std::vector<int32_t> __tmp_4 = std::vector<int32_t>{3, -1, 5};
         auto __src_12 = ::tpyapp::main::post_continue(__tmp_4);
         auto&& __itr_12 = ::tpy::__iter__(__src_12);
         for (;;) {

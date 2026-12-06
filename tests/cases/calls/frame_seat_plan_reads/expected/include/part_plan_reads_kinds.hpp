@@ -30,7 +30,7 @@ struct __coro_drain;
 struct __coro_unpack_clause;
 
 // async def co(s: Src) -> int32:
-__coro_co co(const Src& s);
+__coro_co co(Src& s);
 // def gen(s: Src) -> Iterator[int32]:
 __gen_gen gen(Src& s);
 // def pairs(s: Src) -> Iterator[tuple[int32, int32]]:
@@ -50,7 +50,7 @@ __gen_class_callable class_callable();
 // async def aug() -> int32:
 __coro_aug aug();
 // async def drain(xs: list[int32]) -> int32:
-__coro_drain drain(const std::vector<int32_t>& xs);
+__coro_drain drain(std::vector<int32_t>& xs);
 // async def unpack_clause() -> int32:
 __coro_unpack_clause unpack_clause();
 // def main() -> None:
@@ -78,9 +78,9 @@ struct Maker {
     Maker() = default;
 
     // def __call__(self, n: int32) -> Own[Src]:
-    Src __call__(int32_t n) const;
+    Src __call__(int32_t n);
 
-    Src operator()(int32_t n) const;
+    Src operator()(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_kinds.Maker";
 };
 
@@ -116,7 +116,7 @@ inline std::ostream& operator<<(std::ostream& os, const Slot& obj) {
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -125,7 +125,7 @@ struct __coro_co {
         S_DONE = 2,
     };
 
-    __coro_co(const Src& s)
+    __coro_co(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -227,7 +227,7 @@ struct __coro_aug {
 struct __coro_drain {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -236,7 +236,7 @@ struct __coro_drain {
         S_DONE = 2,
     };
 
-    __coro_drain(const std::vector<int32_t>& xs)
+    __coro_drain(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -435,11 +435,11 @@ inline Src::Src(int32_t n) : n(n) {}
 
 // def __call__(self, n: int32) -> Own[Src]:
 //     return Src(n)
-inline Src Maker::__call__(int32_t n) const {
+inline Src Maker::__call__(int32_t n) {
     return Src(n);
 }
 
-inline Src Maker::operator()(int32_t n) const {
+inline Src Maker::operator()(int32_t n) {
     return __call__(n);
 }
 

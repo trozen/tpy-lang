@@ -27,9 +27,9 @@ struct __coro_reads_kind;
 struct __coro_sets_sigint;
 
 // def show(signum: int, frame: FrameType | None) -> None:
-void show(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void show(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def stops(signum: int, frame: FrameType | None) -> None:
-void stops(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void stops(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def order() -> None:
 void order();
 // def raising_first() -> None:

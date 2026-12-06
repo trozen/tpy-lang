@@ -22,7 +22,7 @@ Expr make_lit(const ::tpy::BigInt& v) {
 //                 return lv + rv
 //             else:
 //                 return lv - rv
-::tpy::BigInt eval_expr(const Expr& e) {
+::tpy::BigInt eval_expr(Expr& e) {
     auto& __match_subject_1 = e;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -66,11 +66,11 @@ Expr make_lit(const ::tpy::BigInt& v) {
 //     holder = ExprBox(Box(Lit(55)))
 //     print(eval_expr(holder.expr.get()))
 void main() {
-    std::cout << ::tpyapp::main::eval_expr(Expr(Lit(::tpy::BigInt(42)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(Lit(::tpy::BigInt(42))))) << "\n" << ::tpy::check_signals;
     BinOp e1 = BinOp(::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(10))), "+", ::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(3))));
-    std::cout << ::tpyapp::main::eval_expr(Expr(std::move(e1))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(std::move(e1)))) << "\n" << ::tpy::check_signals;
     BinOp e2 = BinOp(::tpystd::tplib::box::Box<Expr>(BinOp(::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(10))), "+", ::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(3))))), "-", ::tpystd::tplib::box::Box<Expr>(Lit(::tpy::BigInt(1))));
-    std::cout << ::tpyapp::main::eval_expr(Expr(std::move(e2))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::eval_expr(::tpy::as_mut_lvalue(Expr(std::move(e2)))) << "\n" << ::tpy::check_signals;
     Expr e3 = ::tpyapp::main::make_lit(::tpy::BigInt(7));
     std::cout << ::tpyapp::main::eval_expr(e3) << "\n" << ::tpy::check_signals;
     Expr local = Lit(::tpy::BigInt(99));

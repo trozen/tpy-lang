@@ -15,7 +15,7 @@ std::string KEY;
 //         if x == v:
 //             return True
 //     return False
-bool has_item_str(const std::vector<std::string>& xs, std::string_view v) {
+bool has_item_str(std::vector<std::string>& xs, std::string_view v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -34,7 +34,7 @@ bool has_item_str(const std::vector<std::string>& xs, std::string_view v) {
 //         if x == v:
 //             return True
 //     return False
-bool peek_str(const std::vector<std::string>& xs, std::string_view v) {
+bool peek_str(std::vector<std::string>& xs, std::string_view v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -53,7 +53,7 @@ bool peek_str(const std::vector<std::string>& xs, std::string_view v) {
 //         if x == v:
 //             return True
 //     return False
-bool peek_bytes(const std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v) {
+bool peek_bytes(std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

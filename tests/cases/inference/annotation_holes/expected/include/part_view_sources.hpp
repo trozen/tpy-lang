@@ -36,7 +36,7 @@ void cast_select(std::vector<std::string>& xs, bool flag);
 // def empty_literal_arm(xs: list[str], flag: bool) -> None:
 void empty_literal_arm(std::vector<std::string>& xs, bool flag);
 // def sorted_keeps(vs: list[StrView]) -> None:
-void sorted_keeps(const std::vector<std::string_view>& vs);
+void sorted_keeps(std::vector<std::string_view>& vs);
 // def comprehension_keys(xs: list[str]) -> None:
 void comprehension_keys(std::vector<std::string>& xs);
 // def main() -> None:

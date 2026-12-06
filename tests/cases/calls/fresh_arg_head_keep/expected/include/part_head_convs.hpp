@@ -51,7 +51,7 @@ std::vector<int32_t>& walk_opt(Src* s, std::vector<int32_t>& fb);
 // def mk_opt(n: int32) -> Own[Src | None]:
 std::optional<Src> mk_opt(int32_t n);
 // def gwalk(s: Src) -> Iterator[int32]:
-__gen_gwalk gwalk(const Src& s);
+__gen_gwalk gwalk(Src& s);
 // def ggrow(s: Src) -> Iterator[int32]:
 __gen_ggrow ggrow(Src& s);
 // def ugrow(u: Src | Empty) -> Iterator[int32]:
@@ -118,7 +118,7 @@ struct Bag {
     explicit Bag(int32_t n);
 
     // def first(self) -> int32:
-    int32_t first() const;
+    int32_t first();
     static constexpr std::string_view __tpy_class_name__ = "part_head_convs.Bag";
 };
 
@@ -137,7 +137,7 @@ struct Maker {
     explicit Maker(int32_t n);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "part_head_convs.Maker";
 };
 
@@ -182,7 +182,7 @@ namespace tpyapp::part_head_convs {
 // def gwalk(s: Src) -> Iterator[int32]:
 struct __gen_gwalk : public ::tpy::next_iter_mixin<__gen_gwalk, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
     int32_t x;
     using __for_src_0_t = decltype((s.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -195,7 +195,7 @@ struct __gen_gwalk : public ::tpy::next_iter_mixin<__gen_gwalk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gwalk(const Src& s)
+    __gen_gwalk(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -425,7 +425,7 @@ inline Bag::Bag(int32_t n) : ys(std::vector<int32_t>{n, (::tpy::mul_check<int32_
 
 // def first(self) -> int32:
 //     return self.ys[0]
-inline int32_t Bag::first() const {
+inline int32_t Bag::first() {
     return ::tpy::__getitem__(this->ys, 0);
 }
 
@@ -435,7 +435,7 @@ inline Maker::Maker(int32_t n) : t(::tpyapp::part_head_convs::mks(n)) {}
 
 // def name(self) -> StrView:
 //     return self.t
-inline std::string_view Maker::name() const {
+inline std::string_view Maker::name() {
     return this->t;
 }
 

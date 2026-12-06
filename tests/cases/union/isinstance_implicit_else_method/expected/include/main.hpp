@@ -13,7 +13,7 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(x: Cat | Dog) -> int:
-::tpy::BigInt show(::tpy::Union<const Cat*, const Dog*> x);
+::tpy::BigInt show(::tpy::Union<Cat*, Dog*> x);
 // def main() -> None:
 void main();
 
@@ -27,7 +27,7 @@ struct Cat {
     explicit Cat(const ::tpy::BigInt& a);
 
     // def speak(self) -> int:
-    ::tpy::BigInt speak() const;
+    ::tpy::BigInt speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -46,7 +46,7 @@ struct Dog {
     explicit Dog(const ::tpy::BigInt& b);
 
     // def speak(self) -> int:
-    ::tpy::BigInt speak() const;
+    ::tpy::BigInt speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -62,7 +62,7 @@ inline Cat::Cat(const ::tpy::BigInt& a) : a(a) {}
 
 // def speak(self) -> int:
 //     return self.a + 10
-inline ::tpy::BigInt Cat::speak() const {
+inline ::tpy::BigInt Cat::speak() {
     return ((this->a) + (::tpy::BigInt(10)));
 }
 
@@ -72,7 +72,7 @@ inline Dog::Dog(const ::tpy::BigInt& b) : b(b) {}
 
 // def speak(self) -> int:
 //     return self.b + 20
-inline ::tpy::BigInt Dog::speak() const {
+inline ::tpy::BigInt Dog::speak() {
     return ((this->b) + (::tpy::BigInt(20)));
 }
 void __tpy_init();

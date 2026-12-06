@@ -15,15 +15,15 @@ struct G;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def widen(t: tuple[Sub, int32]) -> Own[tuple[Base, int32]]:
-std::tuple<Base, int32_t> widen(const std::tuple<const Sub*, int32_t>& t);
+std::tuple<Base, int32_t> widen(const std::tuple<Sub*, int32_t>& t);
 // def widen_opt(t: tuple[Sub, int32]) -> Own[tuple[Optional[Base], int32]]:
-std::tuple<std::optional<Base>, int32_t> widen_opt(const std::tuple<const Sub*, int32_t>& t);
+std::tuple<std::optional<Base>, int32_t> widen_opt(const std::tuple<Sub*, int32_t>& t);
 // def widen_owned(t: Own[tuple[Sub, int32]]) -> Own[tuple[Base, int32]]:
 std::tuple<Base, int32_t> widen_owned(std::tuple<Sub, int32_t> t);
 // def ret_opt_moved() -> Own[Base | None]:
 std::optional<Base> ret_opt_moved();
 // def show(o: Optional[Base]) -> int32:
-int32_t show(const Base* o);
+int32_t show(Base* o);
 // def main() -> None:
 void main();
 
@@ -34,7 +34,7 @@ struct Base {
 
     // def __init__(self, s: "Sub") -> None:
     Base() = default;
-    explicit Base(const Sub& s);
+    explicit Base(Sub& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -54,10 +54,10 @@ struct H {
 
     // def __init__(self, s: Sub) -> None:
     H() = default;
-    explicit H(const Sub& s);
+    explicit H(Sub& s);
 
     // def put(self, s: Sub) -> None:
-    void put(const Sub& s);
+    void put(Sub& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -102,14 +102,14 @@ inline std::ostream& operator<<(std::ostream& os, const Sub& obj) {
 
 // def __init__(self, s: "Sub") -> None:
 //     self.v = s.v * 10
-inline Base::Base(const Sub& s) : v((::tpy::mul_check<int32_t>(s.v, 10))) {}
+inline Base::Base(Sub& s) : v((::tpy::mul_check<int32_t>(s.v, 10))) {}
 
 // def __init__(self, s: Sub) -> None:
 //     # member-init: each slot copies the Sub as a Base
 //     self.b = s  # tpyc: warning(/upcast narrows/) warning(/copies Sub into field/)
 //     self.o = s  # tpyc: warning(/upcast narrows/) warning(/copies Sub into field/)
 //     self.t = (s, 1)  # tpyc: warning(/upcast narrows/) warning(/copies Base into field \(tuple element 0\)/)
-inline H::H(const Sub& s)
+inline H::H(Sub& s)
     : b(static_cast<const Base&>(s)),
       o(static_cast<const Base&>(s)),
       t(std::tuple<Base, int32_t>{static_cast<const Base&>(s), 1}) {}
@@ -119,7 +119,7 @@ inline H::H(const Sub& s)
 //     self.b = s  # tpyc: warning(/upcast narrows/) warning(/copies Sub into field/)
 //     self.o = s  # tpyc: warning(/upcast narrows/) warning(/copies Sub into field/)
 //     self.t = (s, 2)  # tpyc: warning(/upcast narrows/) warning(/copies Base into field \(tuple element 0\)/)
-inline void H::put(const Sub& s) {
+inline void H::put(Sub& s) {
     this->b = static_cast<const Base&>(s);
     this->o = static_cast<const Base&>(s);
     this->t = std::tuple<Base, int32_t>{static_cast<const Base&>(s), 2};

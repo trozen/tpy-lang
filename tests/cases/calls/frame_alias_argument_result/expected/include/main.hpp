@@ -20,9 +20,9 @@ struct __coro_held;
 struct __gen_Bag_walk;
 
 // def gen(c: Bag, a: Item) -> Iterator[int32]:
-__gen_gen gen(const Bag& c, Item& a);
+__gen_gen gen(Bag& c, Item& a);
 // async def held(c: Bag, a: Item) -> int32:
-__coro_held held(const Bag& c, Item& a);
+__coro_held held(Bag& c, Item& a);
 // def main() -> None:
 void main();
 
@@ -49,9 +49,9 @@ struct Bag {
     Bag();
 
     // def pick(self, o: Item) -> Item:
-    Item& pick(Item& o) const;
+    Item& pick(Item& o);
 
-    __gen_Bag_walk walk(Item& a) const;
+    __gen_Bag_walk walk(Item& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -64,7 +64,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 struct __coro_held {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Bag& c;
+    Bag& c;
     Item& a;
     Item* x = nullptr;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -75,7 +75,7 @@ struct __coro_held {
         S_DONE = 2,
     };
 
-    __coro_held(const Bag& c, Item& a)
+    __coro_held(Bag& c, Item& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c),
@@ -92,7 +92,7 @@ struct __coro_held {
 // def gen(c: Bag, a: Item) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& c;
+    Bag& c;
     Item& a;
     Item* x = nullptr;
 
@@ -103,7 +103,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Bag& c, Item& a)
+    __gen_gen(Bag& c, Item& a)
         : __state(S_INITIAL),
           c(c),
           a(a) {}
@@ -119,7 +119,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def walk(self, a: Item) -> Iterator[int32]:
 struct __gen_Bag_walk : public ::tpy::next_iter_mixin<__gen_Bag_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     Item& a;
     Item* x = nullptr;
 
@@ -130,7 +130,7 @@ struct __gen_Bag_walk : public ::tpy::next_iter_mixin<__gen_Bag_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_Bag_walk(const Bag& __self, Item& a)
+    __gen_Bag_walk(Bag& __self, Item& a)
         : __state(S_INITIAL),
           __self(__self),
           a(a) {}
@@ -143,7 +143,7 @@ struct __gen_Bag_walk : public ::tpy::next_iter_mixin<__gen_Bag_walk, int32_t> {
     }
 };
 
-inline __gen_Bag_walk Bag::walk(Item& a) const {
+inline __gen_Bag_walk Bag::walk(Item& a) {
     return __gen_Bag_walk(*this, a);
 }
 
@@ -159,7 +159,7 @@ inline Bag::Bag() {
 
 // def pick(self, o: Item) -> Item:
 //     return o
-inline Item& Bag::pick(Item& o) const {
+inline Item& Bag::pick(Item& o) {
     return o;
 }
 void __tpy_init();

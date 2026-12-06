@@ -31,13 +31,13 @@ __gen_bumped bumped(int32_t n) {
 
 
 // def total_then(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_total_then total_then(const std::vector<int32_t>& xs) {
+__gen_total_then total_then(std::vector<int32_t>& xs) {
     return __gen_total_then(xs);
 }
 
 
 // def tail(xs: list[int32], stop: int32) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_tail tail(const std::vector<int32_t>& xs, int32_t stop) {
+__gen_tail tail(std::vector<int32_t>& xs, int32_t stop) {
     return __gen_tail(xs, stop);
 }
 
@@ -119,10 +119,10 @@ void main() {
     std::cout << "reused_name:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::twice(2))) << "\n" << ::tpy::check_signals;
     std::cout << "continue_else:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::evens(5))) << "\n" << ::tpy::check_signals;
     std::cout << "var_written:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::bumped(3))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_1 = {1, 2, 3};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
     std::cout << "inner_plain:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::total_then(__tmp_1))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_2 = {1, 2, 3};
-    std::vector<int32_t> __tmp_3 = {1, 2};
+    std::vector<int32_t> __tmp_2 = std::vector<int32_t>{1, 2, 3};
+    std::vector<int32_t> __tmp_3 = std::vector<int32_t>{1, 2};
     std::cout << "dead_cursor:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::tail(__tmp_2, 2))) << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::tail(__tmp_3, 9))) << "\n" << ::tpy::check_signals;
     std::cout << "break_return:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_shapes::until(5, 2))) << "\n" << ::tpy::check_signals;
 }

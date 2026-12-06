@@ -13,7 +13,7 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def greet(a: Animal) -> None:
-void greet(const Animal& a);
+void greet(Animal& a);
 // def main() -> None:
 void main();
 

@@ -13,7 +13,7 @@ extern Point* pt;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def score(p: Point | None) -> int32:
-int32_t score(const Point* p);
+int32_t score(Point* p);
 
 // class Point:
 struct Point {

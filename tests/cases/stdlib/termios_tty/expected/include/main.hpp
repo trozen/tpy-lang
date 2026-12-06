@@ -49,7 +49,7 @@ struct RawSession {
     explicit RawSession(int64_t fd);
 
     // def restore(self) -> None:
-    void restore() const;
+    void restore();
     static constexpr std::string_view __tpy_class_name__ = "__main__.RawSession";
 };
 
@@ -73,7 +73,7 @@ struct CbreakMode {
     CbreakMode& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CbreakMode";
 };
 
@@ -93,7 +93,7 @@ inline RawSession::RawSession(int64_t fd)
 
 // def restore(self) -> None:
 //     termios.tcsetattr(self.fd, termios.TCSAFLUSH, self.saved)
-inline void RawSession::restore() const {
+inline void RawSession::restore() {
     ::tpystd::termios::tcsetattr(this->fd, ::tpy_const_termios_tcsaflush, this->saved);
 }
 
@@ -115,7 +115,7 @@ inline CbreakMode& CbreakMode::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     # Restores when the with block ends.
 //     termios.tcsetattr(self.fd, termios.TCSAFLUSH, self.saved)  # tpyc: ok
-inline void CbreakMode::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CbreakMode::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     ::tpystd::termios::tcsetattr(this->fd, ::tpy_const_termios_tcsaflush, this->saved);
 }
 void __tpy_init();

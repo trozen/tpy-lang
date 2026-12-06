@@ -96,7 +96,7 @@ void eat_l(std::vector<int32_t>&& xs) {
 //     k = KL()
 //     k.keep(xs)
 //     print("eat_l2", len(k.lz[0]), len(r))
-void eat_l2(std::vector<int32_t>&& xs, const std::vector<int32_t>& r) {
+void eat_l2(std::vector<int32_t>&& xs, std::vector<int32_t>& r) {
     KL k = KL();
     k.keep(std::move(xs));
     std::cout << "eat_l2" << " " << ::tpy::__len__(::tpy::__getitem__(k.lz, 0)) << " " << ::tpy::__len__(r) << "\n" << ::tpy::check_signals;
@@ -113,7 +113,7 @@ int32_t sink_a(A&& a) {
 // def two(a: Own[A], h: HC) -> None:
 //     kept = [a]
 //     print("two", kept[0].b.w, h.s)
-void two(A&& a, const HC& h) {
+void two(A&& a, HC& h) {
     std::array<A, 1> kept = {std::move(a)};
     std::cout << "two" << " " << ::tpy::__getitem__(kept, 0).b.w << " " << h.s << "\n" << ::tpy::check_signals;
 }
@@ -129,7 +129,7 @@ void two_a(A&& a, A&& b) {
 // def two_h(h: Own[HC], r: list[int32]) -> None:
 //     kept = [h]
 //     print("two_h", len(r), kept[0].s)
-void two_h(HC&& h, const std::vector<int32_t>& r) {
+void two_h(HC&& h, std::vector<int32_t>& r) {
     std::array<HC, 1> kept = {std::move(h)};
     std::cout << "two_h" << " " << ::tpy::__len__(r) << " " << ::tpy::__getitem__(kept, 0).s << "\n" << ::tpy::check_signals;
 }
@@ -175,7 +175,7 @@ std::tuple<A, int32_t> mkt() {
 
 
 // async def read_l(xs: list[int32]) -> int32:
-__coro_read_l read_l(const std::vector<int32_t>& xs) {
+__coro_read_l read_l(std::vector<int32_t>& xs) {
     return __coro_read_l(xs);
 }
 
@@ -206,7 +206,7 @@ __coro_read_l read_l(const std::vector<int32_t>& xs) {
 
 
 // async def read_a(a: A) -> int32:
-__coro_read_a read_a(const A& a) {
+__coro_read_a read_a(A& a) {
     return __coro_read_a(a);
 }
 
@@ -237,7 +237,7 @@ __coro_read_a read_a(const A& a) {
 
 
 // async def work(xs: list[int32]) -> int32:
-__coro_work work(const std::vector<int32_t>& xs) {
+__coro_work work(std::vector<int32_t>& xs) {
     return __coro_work(xs);
 }
 
@@ -620,7 +620,7 @@ void loop() {
 //     print("closure", f())
 void closure() {
     HC h = ::tpyapp::main::mkc(36);
-    std::function<std::string()> f = [h]() -> std::string { return h.s; };
+    std::function<std::string()> f = [h]() mutable -> std::string { return h.s; };
     A __tmp_1 = h.a;
     std::cout << "closure" << " " << ::tpyapp::main::sink_a(std::move(__tmp_1)) << "\n" << ::tpy::check_signals;
     std::cout << "closure" << " " << f() << "\n" << ::tpy::check_signals;
@@ -775,7 +775,7 @@ void narrowed() {
 // def borrowed_param(h: HC) -> None:
 //     # a borrowed parameter as root
 //     print("borrowed_param", sink_a(h.a))  # tpyc: warning(/copies A into owned storage/)
-void borrowed_param(const HC& h) {
+void borrowed_param(HC& h) {
     A __tmp_1 = h.a;
     std::cout << "borrowed_param" << " " << ::tpyapp::main::sink_a(std::move(__tmp_1)) << "\n" << ::tpy::check_signals;
 }
@@ -1254,7 +1254,7 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& le = *__beg_2;
+        auto&& le = *__beg_2;
         std::cout << "list_element" << " " << ::tpy::__getitem__(le, 0) << "\n" << ::tpy::check_signals;
     }
     ::tpyapp::main::temp_del();
@@ -1274,7 +1274,7 @@ void main() {
     ::tpyapp::main::through_ptr();
     ::tpyapp::main::getter();
     ::tpyapp::main::narrowed();
-    ::tpyapp::main::borrowed_param(::tpyapp::main::mkc(46));
+    ::tpyapp::main::borrowed_param(::tpy::as_mut_lvalue(::tpyapp::main::mkc(46)));
     ::tpyapp::main::global_root();
     ::tpyapp::main::inherited_del();
     ::tpyapp::main::mid_path_del();

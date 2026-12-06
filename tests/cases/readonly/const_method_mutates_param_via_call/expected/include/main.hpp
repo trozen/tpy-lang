@@ -41,13 +41,13 @@ struct Renderer {
     Renderer() = default;
 
     // def via_call(self, out: Sink) -> None:
-    void via_call(Sink& out) const;
+    void via_call(Sink& out);
 
     // def via_method(self, out: Sink) -> None:
-    void via_method(Sink& out) const;
+    void via_method(Sink& out);
 
     // def only_second(self, a: Sink, out: Sink) -> None:
-    void only_second(const Sink& a, Sink& out) const;
+    void only_second(Sink& a, Sink& out);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Renderer";
 };
 
@@ -70,14 +70,14 @@ inline void Sink::push(std::string_view s) {
 // # param mutated transitively via a mutating free function: `out` is `Sink&`
 // def via_call(self, out: Sink) -> None:
 //     do_mutate(out, "call;")
-inline void Renderer::via_call(Sink& out) const {
+inline void Renderer::via_call(Sink& out) {
     ::tpyapp::main::do_mutate(out, "call;");
 }
 
 // # param mutated via a direct method call: `out` is `Sink&`
 // def via_method(self, out: Sink) -> None:
 //     out.push("method;")
-inline void Renderer::via_method(Sink& out) const {
+inline void Renderer::via_method(Sink& out) {
     out.push("method;");
 }
 
@@ -85,7 +85,7 @@ inline void Renderer::via_method(Sink& out) const {
 // def only_second(self, a: Sink, out: Sink) -> None:
 //     out.push(a.buf)
 //     out.push("second;")
-inline void Renderer::only_second(const Sink& a, Sink& out) const {
+inline void Renderer::only_second(Sink& a, Sink& out) {
     out.push(a.buf);
     out.push("second;");
 }

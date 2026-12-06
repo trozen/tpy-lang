@@ -18,14 +18,14 @@ void main() {
     {
         try {
             throw MyError("boom");
-        } catch (const MyError& __exc_e) {
+        } catch (MyError& __exc_e) {
             std::cout << __exc_e.msg << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw MyError();
-        } catch (const MyError& __exc_e_2) {
+        } catch (MyError& __exc_e_2) {
             std::cout << "empty:" << " " << __exc_e_2.msg << "\n" << ::tpy::check_signals;
         }
     }

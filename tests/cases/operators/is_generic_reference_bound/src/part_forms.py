@@ -231,10 +231,14 @@ def main() -> None:
     held = cr.items[0]
     held.child.n = 8  # mutate through the bound name, observe through the crate
     print("forms member:", cr.has(held.child), cr.has(n), cr.items[0].child.n)
-    # exception objects, StopIteration included (a caught one through a generic
-    # parameter: BUGS.md#except-capture-field-assign-const)
+    # exception objects, StopIteration included, and a caught one: the
+    # mutable catch reference binds the generic parameter
     ve = ValueError("x")
     print("forms exception:", same(ve, ve), same(ve, ValueError("x")))
+    try:
+        raise ValueError("c")
+    except ValueError as ce:
+        print("forms caught exception:", same(ce, ce), same(ce, ve))  # tpyc: ok
     si = StopIteration()
     print("forms stop iteration:", same(si, si), same(si, StopIteration()))
     ls = [Node(1)]

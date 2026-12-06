@@ -38,7 +38,7 @@ struct Holder {
 
     // def __init__(self, inner: Optional[Inner]) -> None:
     Holder() = default;
-    explicit Holder(const Inner* inner);
+    explicit Holder(Inner* inner);
 
     // @property
     // def value(self) -> Optional[str]:
@@ -58,7 +58,7 @@ inline Inner::Inner(std::string_view value) : value(value) {}
 
 // def __init__(self, inner: Optional[Inner]) -> None:
 //     self._inner = inner
-inline Holder::Holder(const Inner* inner) : _inner(::tpy::ptr_to_optional(inner)) {}
+inline Holder::Holder(Inner* inner) : _inner(::tpy::ptr_to_optional(inner)) {}
 
 // @property
 // def value(self) -> Optional[str]:

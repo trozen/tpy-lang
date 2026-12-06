@@ -7,7 +7,7 @@ namespace tpyapp::part_builtins {
 
 // def rkey(r: R) -> int32:
 //     return r.v
-int32_t rkey(const R& r) {
+int32_t rkey(R& r) {
     return r.v;
 }
 
@@ -143,7 +143,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -159,7 +159,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& r = *__beg_1;
+            auto&& r = *__beg_1;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -171,7 +171,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& r = *__beg_2;
+            auto&& r = *__beg_2;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -190,7 +190,7 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& r = *__beg_3;
+            auto&& r = *__beg_3;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -206,7 +206,7 @@ void main() {
         auto __beg_5 = __obj_5.begin();
         auto __end_5 = __obj_5.end();
         for (; __beg_5 != __end_5; ++__beg_5) {
-            const auto& r = *__beg_5;
+            auto&& r = *__beg_5;
             __result.push_back(r.v);
         }
         std::move(__result);

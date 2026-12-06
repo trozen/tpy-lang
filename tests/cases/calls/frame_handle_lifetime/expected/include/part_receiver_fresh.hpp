@@ -55,7 +55,7 @@ __gen_sv_chars sv_chars(std::string_view s);
 // def each_int(x: int32) -> Iterator[int32]:
 __gen_each_int each_int(int32_t x);
 // def each_acc(a: Acc) -> Iterator[int32]:
-__gen_each_acc each_acc(const Acc& a);
+__gen_each_acc each_acc(Acc& a);
 // def getitem_heads() -> None:
 void getitem_heads();
 // async def co_view(s: StrView) -> str:
@@ -110,7 +110,7 @@ struct ViewBag {
     std::string_view __getitem__(int32_t i) const;
 
     // def first(self) -> StrView:
-    std::string_view first() const;
+    std::string_view first();
 
     std::string_view operator[](int32_t i) const;
     static constexpr std::string_view __tpy_class_name__ = "part_receiver_fresh.ViewBag";
@@ -420,7 +420,7 @@ struct __gen_each_int : public ::tpy::next_iter_mixin<__gen_each_int, int32_t> {
 // def each_acc(a: Acc) -> Iterator[int32]:
 struct __gen_each_acc : public ::tpy::next_iter_mixin<__gen_each_acc, int32_t> {
     ::tpy::frame_state __state;
-    const Acc& a;
+    Acc& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -429,7 +429,7 @@ struct __gen_each_acc : public ::tpy::next_iter_mixin<__gen_each_acc, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_each_acc(const Acc& a)
+    __gen_each_acc(Acc& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -458,7 +458,7 @@ inline std::string_view ViewBag::__getitem__(int32_t i) const {
 
 // def first(self) -> StrView:
 //     return self.items[0]
-inline std::string_view ViewBag::first() const {
+inline std::string_view ViewBag::first() {
     return ::tpy::__getitem__(this->items, 0);
 }
 

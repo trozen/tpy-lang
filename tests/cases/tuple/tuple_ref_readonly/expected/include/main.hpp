@@ -41,7 +41,7 @@ struct Wrapper {
 
     // def __init__(self, inner: Container) -> None:
     Wrapper() = default;
-    explicit Wrapper(const Container& inner);
+    explicit Wrapper(Container& inner);
 
     // @readonly
     // def get_pair(self) -> tuple[readonly[Container], int32]:
@@ -67,7 +67,7 @@ inline std::string Container::__repr__() const {
 
 // def __init__(self, inner: Container) -> None:
 //     self.inner = inner
-inline Wrapper::Wrapper(const Container& inner) : inner(inner) {}
+inline Wrapper::Wrapper(Container& inner) : inner(inner) {}
 
 // @readonly
 // def get_pair(self) -> tuple[readonly[Container], int32]:

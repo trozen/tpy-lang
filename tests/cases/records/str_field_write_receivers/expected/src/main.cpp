@@ -15,12 +15,12 @@ Outer* MODULE_OUTER{};
 //         print("  tab:", o.table[k].name)
 //     print("  nested:", o.inner.name, o.inner.tag.decode())
 //     print("  hops:", o.mid.inner.name)
-void read_root(const Outer& o) {
+void read_root(Outer& o) {
     auto& __obj_0 = o.rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r = *__beg_0;
+        auto&& r = *__beg_0;
         std::cout << "  row:" << " " << r.name << " " << r.count << "\n" << ::tpy::check_signals;
     }
     auto& __obj_1 = o.table;

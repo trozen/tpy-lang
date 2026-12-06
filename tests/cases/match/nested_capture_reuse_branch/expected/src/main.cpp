@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //                         pass
 //             return v
 //     return -1
-::tpy::BigInt pick(const Cat& a, const Cat& b, bool flag) {
+::tpy::BigInt pick(Cat& a, Cat& b, bool flag) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -34,8 +34,8 @@ namespace tpyapp::main {
 //     print(pick(Cat(1), Cat(2), True))    # 2 -- the nested bind ran
 //     print(pick(Cat(1), Cat(2), False))   # 1 -- it did not
 void main() {
-    std::cout << ::tpyapp::main::pick(Cat(::tpy::BigInt(1)), Cat(::tpy::BigInt(2)), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::pick(Cat(::tpy::BigInt(1)), Cat(::tpy::BigInt(2)), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))), true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::pick(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(1))), ::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))), false) << "\n" << ::tpy::check_signals;
 }
 
 // main()

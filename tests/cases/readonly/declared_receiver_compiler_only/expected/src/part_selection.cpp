@@ -42,7 +42,7 @@ void run_declared_task(const DeclaredTask& t) {
 void main() {
     Plain p = Plain();
     std::cout << "selection plain" << " " << ::tpyapp::part_selection::select__Tagged__float(p, static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "selection declared" << " " << ::tpyapp::part_selection::select__Reader__int32(Declared(), 3) << "\n" << ::tpy::check_signals;
+    std::cout << "selection declared" << " " << ::tpyapp::part_selection::select__Reader__int32(::tpy::as_mut_lvalue(Declared()), 3) << "\n" << ::tpy::check_signals;
     int32_t r = ::tpyapp::part_selection::outer__Fn_int32_T__int32<int32_t>([&p](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(::tpyapp::part_selection::select__Tagged__float(p, static_cast<double>(x)), 1)); }, 3);
     std::cout << "selection lambda" << " " << r << "\n" << ::tpy::check_signals;
     Left a = Left();

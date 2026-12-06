@@ -18,8 +18,8 @@ void run(const ::tpyapp::provider::Gauge& x) {
 //     print("library declared", pick(Buffer(), 1))  # tpyc: ok
 //     run(Gauge(3))
 void main() {
-    std::cout << "library" << " " << ::tpyapp::part_library::pick__Fallback__float(::tpystd::io::BytesIO(::tpy::bytes_literal_owned("hi", 2)), static_cast<double>(1)) << "\n" << ::tpy::check_signals;
-    std::cout << "library declared" << " " << ::tpyapp::part_library::pick__HasGetValue__int32(Buffer(), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "library" << " " << ::tpyapp::part_library::pick__Fallback__float(::tpy::as_mut_lvalue(::tpystd::io::BytesIO(::tpy::bytes_literal_owned("hi", 2))), static_cast<double>(1)) << "\n" << ::tpy::check_signals;
+    std::cout << "library declared" << " " << ::tpyapp::part_library::pick__HasGetValue__int32(::tpy::as_mut_lvalue(Buffer()), 1) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_library::run(::tpyapp::provider::Gauge(3));
 }
 

@@ -14,7 +14,7 @@ struct K;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def free_read(v: R | Other) -> int32:
-int32_t free_read(::tpy::Union<const Other*, const R*> v);
+int32_t free_read(::tpy::Union<Other*, R*> v);
 // def main() -> None:
 void main();
 
@@ -57,7 +57,7 @@ struct K {
 
     // @staticmethod
     // def read(v: R | Other) -> int32:
-    static int32_t read(::tpy::Union<const Other*, const R*> v);
+    static int32_t read(::tpy::Union<Other*, R*> v);
 
     // @staticmethod
     // def bump(v: R | Other) -> None:
@@ -87,7 +87,7 @@ inline Other::Other(int32_t y) : y(y) {}
 //             return v.x
 //         case Other():
 //             return v.y
-inline int32_t K::read(::tpy::Union<const Other*, const R*> v) {
+inline int32_t K::read(::tpy::Union<Other*, R*> v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 1: {

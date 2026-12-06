@@ -12,7 +12,7 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use(c: Optional[C]) -> None:
-void use(const C* c);
+void use(C* c);
 // def main() -> None:
 void main();
 

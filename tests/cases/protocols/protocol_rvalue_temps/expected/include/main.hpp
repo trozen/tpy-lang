@@ -34,7 +34,7 @@ struct IntBox {
     explicit IntBox(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntBox";
 };
 
@@ -77,7 +77,7 @@ inline IntBox::IntBox(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t IntBox::get() const {
+inline int32_t IntBox::get() {
     return this->v;
 }
 

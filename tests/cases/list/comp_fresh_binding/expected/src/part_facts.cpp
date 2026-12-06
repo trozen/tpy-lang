@@ -11,7 +11,7 @@ int32_t G{};
 //         # The inner i is unproven: checked; the outer i keeps its range.
 //         print("range", [xs[i] for i in idx])  # tpyc: bounds_checked(xs)
 //         print("range_after", xs[i])  # tpyc: bounds_safe(xs)
-void ranged(const std::vector<int32_t>& xs, const std::vector<int32_t>& idx) {
+void ranged(std::vector<int32_t>& xs, std::vector<int32_t>& idx) {
     int32_t i = 0;
     if ((i < ::tpy::__len__(xs))) {
         std::cout << "range" << " " << ::tpy::ListPrinter(({
@@ -39,7 +39,7 @@ void ranged(const std::vector<int32_t>& xs, const std::vector<int32_t>& idx) {
 //             # be the plainer head, but its loop variable keeps its zero
 //             # check even without a comprehension, so the guard pins it.)
 //             print("hi_len_div", [len(xs) for xs in rows], 10 // i)  # tpyc: div_safe(i)
-void len_bounded(const std::vector<int32_t>& xs, const std::vector<std::vector<int32_t>>& rows) {
+void len_bounded(std::vector<int32_t>& xs, std::vector<std::vector<int32_t>>& rows) {
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
         std::cout << "hi_len" << " " << ::tpy::ListPrinter(({
@@ -49,7 +49,7 @@ void len_bounded(const std::vector<int32_t>& xs, const std::vector<std::vector<i
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& xs = *__beg_1;
+                auto&& xs = *__beg_1;
                 __result.push_back(::tpy::__len__(xs));
             }
             std::move(__result);
@@ -62,7 +62,7 @@ void len_bounded(const std::vector<int32_t>& xs, const std::vector<std::vector<i
                 auto __beg_2 = __obj_2.begin();
                 auto __end_2 = __obj_2.end();
                 for (; __beg_2 != __end_2; ++__beg_2) {
-                    const auto& xs = *__beg_2;
+                    auto&& xs = *__beg_2;
                     __result.push_back(::tpy::__len__(xs));
                 }
                 std::move(__result);
@@ -79,7 +79,7 @@ void len_bounded(const std::vector<int32_t>& xs, const std::vector<std::vector<i
 //         except TypeError:
 //             print("none caught")
 //         print("none_after", v + 1)  # tpyc: ok
-void none_elem(std::optional<::tpy::BigInt> v, const std::vector<std::optional<::tpy::BigInt>>& opts) {
+void none_elem(std::optional<::tpy::BigInt> v, std::vector<std::optional<::tpy::BigInt>>& opts) {
     if ((v.has_value())) {
         {
             try {
@@ -112,7 +112,7 @@ void none_elem(std::optional<::tpy::BigInt> v, const std::vector<std::optional<:
 //         except ZeroDivisionError:
 //             print("div caught")
 //         print("div_after", 10 // d)  # tpyc: div_safe(d)
-void div(int32_t d, const std::vector<int32_t>& ds) {
+void div(int32_t d, std::vector<int32_t>& ds) {
     if ((d > 0)) {
         {
             try {
@@ -145,7 +145,7 @@ void div(int32_t d, const std::vector<int32_t>& ds) {
 //         print("field_fact", ys, n.v.upper())  # tpyc: ok
 //         n.v = "bye"
 //         print("field_fact_after", n.v, ns[0].v)
-void field_fact(const std::vector<N>& ns) {
+void field_fact(std::vector<N>& ns) {
     N n = N("hello");
     if ((n.v.has_value())) {
         std::vector<bool> ys = ({
@@ -155,7 +155,7 @@ void field_fact(const std::vector<N>& ns) {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& n = *__beg_0;
+                auto&& n = *__beg_0;
                 __result.push_back(n.ready());
             }
             std::move(__result);
@@ -191,7 +191,7 @@ void lambda_in_comp(std::vector<std::vector<N>>& rows) {
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
                 auto&& row = *__beg_0;
-                __result.push_back(::tpyapp::part_facts::use([](const N& n) -> bool { return n.ready(); }, ::tpy::__getitem__(row, 0)));
+                __result.push_back(::tpyapp::part_facts::use([](N& n) -> bool { return n.ready(); }, ::tpy::__getitem__(row, 0)));
             }
             std::move(__result);
         });
@@ -205,7 +205,7 @@ void lambda_in_comp(std::vector<std::vector<N>>& rows) {
 //     # The lambda's x is its parameter: the outer x stays unwritten (const).
 //     f: Callable[[list[int32]], int32] = lambda x: x.pop()  # tpyc: ok
 //     return f(rows[0]) + len(x)
-int32_t lam_param_mut(const std::vector<int32_t>& x, std::vector<std::vector<int32_t>>& rows) {
+int32_t lam_param_mut(std::vector<int32_t>& x, std::vector<std::vector<int32_t>>& rows) {
     std::function<int32_t(std::vector<int32_t>&)> f = [](std::vector<int32_t>& x) -> int32_t { return ::tpy::pop_back(x); };
     return (::tpy::add_check<int32_t>(f(::tpy::__getitem__(rows, 0)), ::tpy::__len__(x)));
 }
@@ -220,7 +220,7 @@ int32_t lam_param_mut(const std::vector<int32_t>& x, std::vector<std::vector<int
 //         q = [[n.clear_v() for k in row] for row in ks]
 //         w = n.v  # tpyc: type(/None/)
 //         print("nested_kill_outer", q, w)
-void nested_kill(const std::vector<std::vector<N>>& rows, const std::vector<std::vector<int32_t>>& ks) {
+void nested_kill(std::vector<std::vector<N>>& rows, std::vector<std::vector<int32_t>>& ks) {
     N n = N("hello");
     if ((n.v.has_value())) {
         std::vector<std::vector<bool>> r = ({
@@ -230,7 +230,7 @@ void nested_kill(const std::vector<std::vector<N>>& rows, const std::vector<std:
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& row = *__beg_0;
+                auto&& row = *__beg_0;
                 __result.push_back(({
                     std::vector<bool> __result;
                     auto& __obj_1 = row;
@@ -238,7 +238,7 @@ void nested_kill(const std::vector<std::vector<N>>& rows, const std::vector<std:
                     auto __beg_1 = __obj_1.begin();
                     auto __end_1 = __obj_1.end();
                     for (; __beg_1 != __end_1; ++__beg_1) {
-                        const auto& n = *__beg_1;
+                        auto&& n = *__beg_1;
                         __result.push_back(n.ready());
                     }
                     std::move(__result);
@@ -254,7 +254,7 @@ void nested_kill(const std::vector<std::vector<N>>& rows, const std::vector<std:
             auto __beg_2 = __obj_2.begin();
             auto __end_2 = __obj_2.end();
             for (; __beg_2 != __end_2; ++__beg_2) {
-                const auto& row = *__beg_2;
+                auto&& row = *__beg_2;
                 __result.push_back(({
                     std::vector<bool> __result;
                     auto& __obj_3 = row;
@@ -292,7 +292,7 @@ bool tick() {
 //     print("closure_path", [n.v.upper() for n in ns if n.v is not None if tick()])  # tpyc: ok
 //     clear()
 //     print("closure_path_after", n.v)
-void closure_path(const std::vector<N>& ns) {
+void closure_path(std::vector<N>& ns) {
     N n = N("a");
     auto clear = [&n]() {
         n.v = std::nullopt;
@@ -304,7 +304,7 @@ void closure_path(const std::vector<N>& ns) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& n = *__beg_0;
+            auto&& n = *__beg_0;
             if ((n.v.has_value())) {
                 if (::tpyapp::part_facts::tick()) {
                     __result.push_back(::tpy::str_upper((*n.v)));
@@ -325,7 +325,7 @@ void closure_path(const std::vector<N>& ns) {
 //         s = {xs[i] + v for i in idx for v in idx}  # tpyc: bounds_checked(xs)
 //         d = {i: xs[i] for i in idx}  # tpyc: bounds_checked(xs)
 //         print("set_dict_facts", sorted(s), d, xs[i] + v)  # tpyc: bounds_safe(xs)
-void set_dict_facts(std::optional<int32_t> v, const std::vector<int32_t>& xs, const std::vector<int32_t>& idx) {
+void set_dict_facts(std::optional<int32_t> v, std::vector<int32_t>& xs, std::vector<int32_t>& idx) {
     int32_t i = 0;
     if (((i < ::tpy::__len__(xs)) && (v.has_value()))) {
         ::tpy::ordered_set<int32_t> s = ({
@@ -369,7 +369,7 @@ void set_dict_facts(std::optional<int32_t> v, const std::vector<int32_t>& xs, co
 //         b = [xs[i] for i in idx]  # tpyc: bounds_checked(xs)
 //         c = [G + i for G, i in pairs]  # tpyc: ok
 //         print("array_facts", a[1], b[0], c[1], G, xs[i])  # tpyc: bounds_safe(xs)
-void array_facts(const std::vector<int32_t>& xs, const std::array<int32_t, 2>& idx, const std::array<std::tuple<int32_t, int32_t>, 2>& pairs) {
+void array_facts(std::vector<int32_t>& xs, std::array<int32_t, 2>& idx, std::array<std::tuple<int32_t, int32_t>, 2>& pairs) {
     int32_t i = 0;
     if ((i < ::tpy::__len__(xs))) {
         std::array<int32_t, 2> a = ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
@@ -412,7 +412,7 @@ void array_facts(const std::vector<int32_t>& xs, const std::array<int32_t, 2>& i
 //             print("kill", y)
 //         except TypeError:
 //             print("kill TypeError")
-void real_kill(const std::vector<::tpy::BigInt>& xs) {
+void real_kill(std::vector<::tpy::BigInt>& xs) {
     std::optional<::tpy::BigInt> v = 1;
     auto poke = [&v]() -> ::tpy::BigInt {
         v = std::nullopt;
@@ -447,7 +447,7 @@ void real_kill(const std::vector<::tpy::BigInt>& xs) {
 //     last = 0
 //     r = [x for x in xs if (last := x) > 1]  # tpyc: ok
 //     print("walrus", r, last)
-void walrus(const std::vector<int32_t>& xs) {
+void walrus(std::vector<int32_t>& xs) {
     int32_t last = 0;
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
@@ -473,11 +473,11 @@ void walrus(const std::vector<int32_t>& xs) {
 //         # The lambda's i is unproven; the outer i keeps its range after.
 //         g: Callable[[int32], int32] = lambda i: xs[i]  # tpyc: bounds_checked(xs) warning(/copies the object 'xs'/)
 //         print("lambda_param", f(7), g(0), xs[i])  # tpyc: bounds_safe(xs)
-void lambda_param(const std::vector<int32_t>& xs) {
+void lambda_param(std::vector<int32_t>& xs) {
     int32_t i = 0;
     if ((i < ::tpy::__len__(xs))) {
         std::function<int32_t(int32_t)> f = [](int32_t i) -> int32_t { return (::tpy::mul_check<int32_t>(i, 2)); };
-        std::function<int32_t(int32_t)> g = [xs](int32_t i) -> int32_t { return ::tpy::__getitem__(xs, i); };
+        std::function<int32_t(int32_t)> g = [xs](int32_t i) mutable -> int32_t { return ::tpy::__getitem__(xs, i); };
         std::cout << "lambda_param" << " " << f(7) << " " << g(0) << " " << xs[static_cast<std::size_t>(i)] << "\n" << ::tpy::check_signals;
     }
 }
@@ -489,7 +489,7 @@ void lambda_param(const std::vector<int32_t>& xs) {
 //         print("two", len([k.ready() for x in qs for k in x]), x.v.upper())  # tpyc: ok
 //         x.v = None
 //         print("two_after", x.v, qs[0][0].v)
-void two_clauses(const std::vector<N>& ps, const std::vector<std::vector<N>>& qs) {
+void two_clauses(std::vector<N>& ps, std::vector<std::vector<N>>& qs) {
     N x = N("x");
     if ((x.v.has_value())) {
         std::cout << "two" << " " << ::tpy::__len__(({
@@ -498,12 +498,12 @@ void two_clauses(const std::vector<N>& ps, const std::vector<std::vector<N>>& qs
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& x = *__beg_0;
+                auto&& x = *__beg_0;
                 auto& __obj_1 = x;
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& k = *__beg_1;
+                    auto&& k = *__beg_1;
                     __result.push_back(k.ready());
                 }
             }
@@ -519,7 +519,7 @@ void two_clauses(const std::vector<N>& ps, const std::vector<std::vector<N>>& qs
 //     G = 8
 //     # A `global` name hidden by the variable; the global after is the outer.
 //     print("global", [G * 2 for G in xs], G)  # tpyc: ok
-void global_hidden(const std::vector<int32_t>& xs) {
+void global_hidden(std::vector<int32_t>& xs) {
     G = 8;
     std::cout << "global" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
@@ -543,7 +543,7 @@ void global_hidden(const std::vector<int32_t>& xs) {
 //         n += 10
 //         return sum([n + 1 for n in xs])  # tpyc: ok
 //     print("nonlocal", inner(), n)
-void nonlocal_hidden(const std::vector<int32_t>& xs) {
+void nonlocal_hidden(std::vector<int32_t>& xs) {
     int32_t n = 1;
     auto inner = [&xs, &n]() -> int32_t {
         n = ::tpy::add_check<int32_t>(n, 10);
@@ -587,28 +587,28 @@ void nonlocal_hidden(const std::vector<int32_t>& xs) {
 //     rows = [[1, 2]]
 //     print("lam_param_mut", lam_param_mut([5], rows), rows)
 void main() {
-    ::tpyapp::part_facts::global_hidden({1, 2});
-    ::tpyapp::part_facts::nonlocal_hidden({1, 2});
-    ::tpyapp::part_facts::ranged({10, 20, 30}, {2, 1});
-    ::tpyapp::part_facts::len_bounded({1, 2}, {{5}});
-    ::tpyapp::part_facts::none_elem(1, {1, std::nullopt, 3});
-    ::tpyapp::part_facts::none_elem(1, {1, 3});
-    ::tpyapp::part_facts::div(2, {5, 0});
-    ::tpyapp::part_facts::div(2, {5});
-    ::tpyapp::part_facts::field_fact({N("inner")});
-    ::tpyapp::part_facts::nested_kill({{N("a")}}, {{1}});
-    ::tpyapp::part_facts::closure_path({N("x"), N(std::nullopt)});
-    ::tpyapp::part_facts::set_dict_facts(1, {10, 20, 30}, {2, 1});
+    ::tpyapp::part_facts::global_hidden(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::part_facts::nonlocal_hidden(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
+    ::tpyapp::part_facts::ranged(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20, 30}), ::tpy::as_mut_lvalue(std::vector<int32_t>{2, 1}));
+    ::tpyapp::part_facts::len_bounded(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{5}}));
+    ::tpyapp::part_facts::none_elem(1, ::tpy::as_mut_lvalue(std::vector<std::optional<::tpy::BigInt>>{1, std::nullopt, 3}));
+    ::tpyapp::part_facts::none_elem(1, ::tpy::as_mut_lvalue(std::vector<std::optional<::tpy::BigInt>>{1, 3}));
+    ::tpyapp::part_facts::div(2, ::tpy::as_mut_lvalue(std::vector<int32_t>{5, 0}));
+    ::tpyapp::part_facts::div(2, ::tpy::as_mut_lvalue(std::vector<int32_t>{5}));
+    ::tpyapp::part_facts::field_fact(::tpy::as_mut_lvalue(std::vector<N>{N("inner")}));
+    ::tpyapp::part_facts::nested_kill(::tpy::as_mut_lvalue(std::vector<std::vector<N>>{{N("a")}}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1}}));
+    ::tpyapp::part_facts::closure_path(::tpy::as_mut_lvalue(std::vector<N>{N("x"), N(std::nullopt)}));
+    ::tpyapp::part_facts::set_dict_facts(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20, 30}), ::tpy::as_mut_lvalue(std::vector<int32_t>{2, 1}));
     std::array<int32_t, 2> arr_idx = {1, 0};
     std::array<std::tuple<int32_t, int32_t>, 2> arr_pairs = {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
-    ::tpyapp::part_facts::array_facts({10, 20, 30}, arr_idx, arr_pairs);
-    ::tpyapp::part_facts::real_kill({10, 20});
-    ::tpyapp::part_facts::walrus({1, 2, 3});
-    ::tpyapp::part_facts::lambda_param({4});
-    ::tpyapp::part_facts::two_clauses({N("a")}, {{N("b")}});
+    ::tpyapp::part_facts::array_facts(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20, 30}), arr_idx, arr_pairs);
+    ::tpyapp::part_facts::real_kill(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{10, 20}));
+    ::tpyapp::part_facts::walrus(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
+    ::tpyapp::part_facts::lambda_param(::tpy::as_mut_lvalue(std::vector<int32_t>{4}));
+    ::tpyapp::part_facts::two_clauses(::tpy::as_mut_lvalue(std::vector<N>{N("a")}), ::tpy::as_mut_lvalue(std::vector<std::vector<N>>{{N("b")}}));
     ::tpyapp::part_facts::lambda_in_comp(::tpy::as_mut_lvalue(std::vector<std::vector<N>>{{N("a")}}));
     std::vector<std::vector<int32_t>> rows = {{1, 2}};
-    std::cout << "lam_param_mut" << " " << ::tpyapp::part_facts::lam_param_mut({5}, rows) << " " << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
+    std::cout << "lam_param_mut" << " " << ::tpyapp::part_facts::lam_param_mut(::tpy::as_mut_lvalue(std::vector<int32_t>{5}), rows) << " " << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
 }
 
 // G: int32 = 7

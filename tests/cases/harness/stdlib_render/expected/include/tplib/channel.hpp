@@ -26,7 +26,7 @@ struct __gen_Receiver___iter__;
 
 // def channel[T: Send](capacity: int32) -> tuple[Own[Sender[T]], Own[Receiver[T]]]:
 template<typename T>
-std::tuple<Sender<::tpy::class_arg_t<T>>, Receiver<::tpy::class_arg_t<T>>> channel(int32_t capacity);
+std::tuple<Sender<T>, Receiver<T>> channel(int32_t capacity);
 
 // class ChannelClosed(Exception):
 struct ChannelClosed : ::tpy::Exception {
@@ -100,7 +100,7 @@ inline std::ostream& operator<<(std::ostream& os, const _Buf<T>& obj) {
 template<typename T>
 struct _Chan {
     // _buf: Mutex[_Buf[T]]
-    ::tpystd::tpy::sync::Mutex<_Buf<::tpy::class_arg_t<T>>> _buf;
+    ::tpystd::tpy::sync::Mutex<_Buf<T>> _buf;
     // _not_full: Condvar
     ::tpystd::tpy::sync::Condvar _not_full;
     // _not_empty: Condvar
@@ -128,11 +128,11 @@ inline std::ostream& operator<<(std::ostream& os, const _Chan<T>& obj) {
 template<typename T>
 struct Sender {
     // _chan: Arc[_Chan[T]]
-    ::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>> _chan;
+    ::tpystd::tplib::arc::Arc<_Chan<T>> _chan;
     bool __tpy_owned_ = true;
 
     // def __init__(self, chan: Own[Arc[_Chan[T]]]) -> None:
-    explicit Sender(::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>>&& chan);
+    explicit Sender(::tpystd::tplib::arc::Arc<_Chan<T>>&& chan);
     // non-copyable (@nocopy)
     Sender(const Sender&) = delete;
     Sender& operator=(const Sender&) = delete;
@@ -143,7 +143,7 @@ struct Sender {
     ~Sender();
 
     // def clone(self) -> Own[Sender[T]]:
-    Sender<::tpy::class_arg_t<T>> clone();
+    Sender<T> clone();
 
     // @readonly
     // def send(self, value: Own[T]) -> None:
@@ -166,11 +166,11 @@ inline std::ostream& operator<<(std::ostream& os, const Sender<T>& obj) {
 template<typename T>
 struct Receiver {
     // _chan: Arc[_Chan[T]]
-    ::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>> _chan;
+    ::tpystd::tplib::arc::Arc<_Chan<T>> _chan;
     bool __tpy_owned_ = true;
 
     // def __init__(self, chan: Own[Arc[_Chan[T]]]) -> None:
-    explicit Receiver(::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>>&& chan);
+    explicit Receiver(::tpystd::tplib::arc::Arc<_Chan<T>>&& chan);
     // non-copyable (@nocopy)
     Receiver(const Receiver&) = delete;
     Receiver& operator=(const Receiver&) = delete;
@@ -366,14 +366,14 @@ inline ::tpy::own_return_t<T> _Buf<T>::_pop() {
 //     self._not_empty = Condvar()
 template<typename T>
 inline _Chan<T>::_Chan(uint32_t capacity)
-    : _buf(::tpystd::tpy::sync::Mutex<_Buf<::tpy::class_arg_t<T>>>::new_(_Buf<::tpy::class_arg_t<T>>(capacity))),
+    : _buf(::tpystd::tpy::sync::Mutex<_Buf<T>>::new_(_Buf<T>(capacity))),
       _not_full(::tpystd::tpy::sync::Condvar()),
       _not_empty(::tpystd::tpy::sync::Condvar()) {}
 
 // def __init__(self, chan: Own[Arc[_Chan[T]]]) -> None:
 //     self._chan = chan
 template<typename T>
-inline Sender<T>::Sender(::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>>&& chan) : _chan(std::move(chan)) {}
+inline Sender<T>::Sender(::tpystd::tplib::arc::Arc<_Chan<T>>&& chan) : _chan(std::move(chan)) {}
 
 template<typename T>
 inline Sender<T>::Sender(Sender&& other) noexcept : _chan(std::move(other._chan)) {
@@ -406,7 +406,7 @@ inline Sender<T>::~Sender() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     try {
-        _Chan<::tpy::class_arg_t<T>>& c = this->_chan.get();
+        _Chan<T>& c = this->_chan.get();
         bool closed_now = false;
         auto __ctx_1 = c._buf.lock();
         auto& g = __ctx_1.__enter__();
@@ -445,8 +445,8 @@ inline Sender<T>::~Sender() {
 //         g.get()._senders += 1
 //     return Sender[T](self._chan.clone())
 template<typename T>
-inline Sender<::tpy::class_arg_t<T>> Sender<T>::clone() {
-    _Chan<::tpy::class_arg_t<T>>& c = this->_chan.get();
+inline Sender<T> Sender<T>::clone() {
+    _Chan<T>& c = this->_chan.get();
     auto __ctx_2 = c._buf.lock();
     auto& g = __ctx_2.__enter__();
     try {
@@ -464,7 +464,7 @@ inline Sender<::tpy::class_arg_t<T>> Sender<T>::clone() {
     }
     __with_exit_2:
     __ctx_2.__exit__({}, nullptr, {});
-    return Sender<::tpy::class_arg_t<T>>(this->_chan.clone());
+    return Sender<T>(this->_chan.clone());
 }
 
 // @readonly
@@ -479,7 +479,7 @@ inline Sender<::tpy::class_arg_t<T>> Sender<T>::clone() {
 //     c._not_empty.notify_one()
 template<typename T>
 inline void Sender<T>::send(::tpy::own_param_t<T> value) const {
-    const _Chan<::tpy::class_arg_t<T>>& c = this->_chan.get();
+    const _Chan<T>& c = this->_chan.get();
     auto __ctx_3 = c._buf.lock();
     auto& g = __ctx_3.__enter__();
     try {
@@ -513,7 +513,7 @@ inline void Sender<T>::send(::tpy::own_param_t<T> value) const {
 //     c._not_full.notify_all()
 template<typename T>
 inline void Sender<T>::close() const {
-    const _Chan<::tpy::class_arg_t<T>>& c = this->_chan.get();
+    const _Chan<T>& c = this->_chan.get();
     auto __ctx_4 = c._buf.lock();
     auto& g = __ctx_4.__enter__();
     try {
@@ -535,7 +535,7 @@ inline void Sender<T>::close() const {
 // def __init__(self, chan: Own[Arc[_Chan[T]]]) -> None:
 //     self._chan = chan
 template<typename T>
-inline Receiver<T>::Receiver(::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>>&& chan) : _chan(std::move(chan)) {}
+inline Receiver<T>::Receiver(::tpystd::tplib::arc::Arc<_Chan<T>>&& chan) : _chan(std::move(chan)) {}
 
 template<typename T>
 inline Receiver<T>::Receiver(Receiver&& other) noexcept : _chan(std::move(other._chan)) {
@@ -562,7 +562,7 @@ inline Receiver<T>::~Receiver() {
     if (!this->__tpy_owned_) return;
     ::tpy::DeferSignals __tpy_defer_signals;
     try {
-        _Chan<::tpy::class_arg_t<T>>& c = this->_chan.get();
+        _Chan<T>& c = this->_chan.get();
         auto __ctx_5 = c._buf.lock();
         auto& g = __ctx_5.__enter__();
         try {
@@ -598,7 +598,7 @@ inline Receiver<T>::~Receiver() {
 //     return value
 template<typename T>
 inline ::tpy::own_return_t<T> Receiver<T>::recv() const {
-    const _Chan<::tpy::class_arg_t<T>>& c = this->_chan.get();
+    const _Chan<T>& c = this->_chan.get();
     std::optional<::tpy::storage_t<T>> value;
     auto __ctx_6 = c._buf.lock();
     auto& g = __ctx_6.__enter__();
@@ -631,13 +631,13 @@ inline ::tpy::own_return_t<T> Receiver<T>::recv() const {
 //     chan_for_recv = chan.clone()
 //     return (Sender[T](chan), Receiver[T](chan_for_recv))
 template<typename T>
-std::tuple<Sender<::tpy::class_arg_t<T>>, Receiver<::tpy::class_arg_t<T>>> channel(int32_t capacity) {
+std::tuple<Sender<T>, Receiver<T>> channel(int32_t capacity) {
     if ((capacity < 1)) {
         throw ::tpy::ValueError("channel capacity must be >= 1");
     }
-    ::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>> chan = Arc<_Chan<::tpy::class_arg_t<T>>>::template new_<_Chan<::tpy::class_arg_t<T>>>(_Chan<::tpy::class_arg_t<T>>(static_cast<uint32_t>(capacity)));
-    ::tpystd::tplib::arc::Arc<_Chan<::tpy::class_arg_t<T>>> chan_for_recv = chan.clone();
-    return std::tuple<Sender<::tpy::class_arg_t<T>>, Receiver<::tpy::class_arg_t<T>>>{Sender<::tpy::class_arg_t<T>>(std::move(chan)), Receiver<::tpy::class_arg_t<T>>(std::move(chan_for_recv))};
+    ::tpystd::tplib::arc::Arc<_Chan<T>> chan = Arc<_Chan<T>>::template new_<_Chan<T>>(_Chan<T>(static_cast<uint32_t>(capacity)));
+    ::tpystd::tplib::arc::Arc<_Chan<T>> chan_for_recv = chan.clone();
+    return std::tuple<Sender<T>, Receiver<T>>{Sender<T>(std::move(chan)), Receiver<T>(std::move(chan_for_recv))};
 }
 
 void __tpy_init();

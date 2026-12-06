@@ -125,7 +125,7 @@ void sequential_loops_same_var() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
     }
     auto& __obj_1 = items2;
     auto __beg_1 = __obj_1.begin();
@@ -165,7 +165,7 @@ void lvalue_init_rvalue_rebind() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         if ((p.x > best->x)) {
             best = &*(__slot_1 = Point(p));
         }

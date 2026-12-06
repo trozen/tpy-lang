@@ -12,7 +12,7 @@ Helper::Helper() {
 
 // def work(self) -> int32:
 //     return 5
-int32_t Helper::work() const {
+int32_t Helper::work() {
     return 5;
 }
 
@@ -21,7 +21,7 @@ int32_t Helper::work() const {
 //     # a method call on it -- exercises both alias resolution and
 //     # cross-peer method dispatch through the aliased name.
 //     return x.go() + self.work()
-int32_t Helper::caller(const ::tpyapp::a::A& x) const {
+int32_t Helper::caller(::tpyapp::a::A& x) {
     return (::tpy::add_check<int32_t>(x.go(), this->work()));
 }
 // from a import A as Other

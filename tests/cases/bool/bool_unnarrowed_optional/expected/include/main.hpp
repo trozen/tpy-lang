@@ -15,15 +15,15 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def if_test(c: Flag | None) -> int:
-::tpy::BigInt if_test(const Flag* c);
+::tpy::BigInt if_test(Flag* c);
 // def not_test(c: Flag | None) -> int:
-::tpy::BigInt not_test(const Flag* c);
+::tpy::BigInt not_test(Flag* c);
 // def and_test(c: Flag | None, d: Flag | None) -> int:
-::tpy::BigInt and_test(const Flag* c, const Flag* d);
+::tpy::BigInt and_test(Flag* c, Flag* d);
 // def while_test(c: Flag | None) -> int:
 ::tpy::BigInt while_test(Flag* c);
 // def len_test(b: Bag | None) -> int:
-::tpy::BigInt len_test(const Bag* b);
+::tpy::BigInt len_test(Bag* b);
 // def observe(cnt: Counter, f: Flag) -> Flag | None:
 Flag* observe(Counter& cnt, Flag& f);
 // def call_test(f: Flag) -> int:
@@ -31,9 +31,9 @@ Flag* observe(Counter& cnt, Flag& f);
 // def str_test(s: str | None) -> int:
 ::tpy::BigInt str_test(std::optional<std::string_view> s);
 // def field_test(h: Holder) -> int:
-::tpy::BigInt field_test(const Holder& h);
+::tpy::BigInt field_test(Holder& h);
 // def elem_test(xs: list[Flag | None]) -> int:
-::tpy::BigInt elem_test(const std::vector<std::optional<Flag>>& xs);
+::tpy::BigInt elem_test(std::vector<std::optional<Flag>>& xs);
 // def main():
 void main();
 
@@ -63,7 +63,7 @@ struct Holder {
 
     // def __init__(self, f: Flag | None):
     Holder() = default;
-    explicit Holder(const Flag* f);
+    explicit Holder(Flag* f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -121,7 +121,7 @@ inline bool Flag::__bool__() const {
 
 // def __init__(self, f: Flag | None):
 //     self.f = f
-inline Holder::Holder(const Flag* f) : f(::tpy::ptr_to_optional(f)) {}
+inline Holder::Holder(Flag* f) : f(::tpy::ptr_to_optional(f)) {}
 
 // def __init__(self, n: int):
 //     self.n = n

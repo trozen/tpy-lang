@@ -63,7 +63,7 @@ def chandle_row(f: CHandle, t: CHandle, o: CHandle | None, u: CHandle | int32,
           any(xs), all(xs), k, bool(a))
     # the explicit call gives a TPy bool too, compared as one
     print("  explicit:", f.__bool__() == True, t.__bool__() == True, t.__bool__())
-    # map(bool) over a const-inferred list parameter
+    # map(bool) over a list parameter not declared readonly (`CHandle&` elements)
     print("  map(bool) over a parameter:", list(map(bool, xs)))
 
 

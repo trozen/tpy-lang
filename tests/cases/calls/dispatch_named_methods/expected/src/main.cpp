@@ -50,7 +50,7 @@ void method() {
 
 
 // def gen(b: Bag, t: Tag) -> Iterator[str]:
-__gen_gen gen(const Bag& b, Tag& t) {
+__gen_gen gen(Bag& b, Tag& t) {
     return __gen_gen(b, t);
 }
 
@@ -104,7 +104,7 @@ void generator() {
 
 
 // async def coro(b: Bag, t: Tag) -> str:
-__coro_coro coro(const Bag& b, Tag& t) {
+__coro_coro coro(Bag& b, Tag& t) {
     return __coro_coro(b, t);
 }
 
@@ -206,7 +206,7 @@ void try_finally() {
 //         raise Bad()
 //     # @error_return body.
 //     return f"{b.put(t)} {3.5 * b}"  # tpyc: ok
-std::expected<std::string, Bad> checked(const Bag& b, Tag& t) {
+std::expected<std::string, Bad> checked(Bag& b, Tag& t) {
     if ((b.n < 0)) {
         return ::tpy::make_unexpected(Bad{});
     }

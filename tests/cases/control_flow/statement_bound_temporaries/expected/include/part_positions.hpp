@@ -61,7 +61,7 @@ struct Runner {
     explicit Runner(std::string_view tag);
 
     // def run(self, flag: bool) -> None:
-    void run(bool flag) const;
+    void run(bool flag);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Runner";
 };
 
@@ -108,10 +108,10 @@ struct Ctx {
     explicit Ctx(int32_t n);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Ctx";
 };
 
@@ -179,10 +179,10 @@ inline Runner::Runner(std::string_view tag) : tag(tag) {}
 //     print("method-guard", method_guard_r)
 //     method_in_r = mk("method", 1).ps[0].n in (1, 2)  # tpyc: ok
 //     print("method-in", method_in_r)
-inline void Runner::run(bool flag) const {
+inline void Runner::run(bool flag) {
     ::tpy::String __tmp_1 = (::tpy::str_concat(this->tag, "-tail-long-heap-string-0123456789"));
-    std::array<const std::string_view, 2> __tmp_2{this->tag, __tmp_1};
-    ::tpyapp::fixtures::show("method", ::tpy::varargs<const std::string_view>(__tmp_2));
+    std::array<std::string_view, 2> __tmp_2{this->tag, __tmp_1};
+    ::tpyapp::fixtures::show("method", ::tpy::varargs<std::string_view>(__tmp_2));
     ::tpy::elided_slot<::tpyapp::fixtures::P> __tmp_3;
     TPY_SLOT_TYPE(__tmp_4_d, (*__tmp_3).n);
     ::tpy::elided_slot<__tmp_4_d> __tmp_4;
@@ -208,13 +208,13 @@ inline Ctx::Ctx(int32_t n) : n(n) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, n: int32) -> None:

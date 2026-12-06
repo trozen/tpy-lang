@@ -52,7 +52,7 @@ struct Holder {
     explicit Holder(::tpy::BytesView data);
 
     // def show(self, n: int32) -> str:
-    std::string show(int32_t n) const;
+    std::string show(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -96,7 +96,7 @@ inline Holder::Holder(::tpy::BytesView data) : data(::tpy::Bytes(data)) {}
 //     r = range(n)
 //     # repr() and `!r` of a bytes field and a range inside a method.
 //     return repr(self.data) + f" {self.data!r} {r}"  # tpyc: ok
-inline std::string Holder::show(int32_t n) const {
+inline std::string Holder::show(int32_t n) {
     ::tpy::Range<int32_t> r = ::tpy::Range<int32_t>(n);
     return (::tpy::str_concat(std::string(::tpy::repr_of(this->data)), std::format(" {} {}", ::tpy::repr_of(this->data), ::tpy::__str__(r))));
 }

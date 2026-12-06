@@ -23,7 +23,7 @@ struct Foo {
     Foo() = default;
 
     template <typename U>
-    __gen_Foo_items<U> items(::tpy::param_val_or_ref_t<U> x) const;
+    __gen_Foo_items<U> items(::tpy::param_val_or_ref_t<U> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Foo";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Foo& obj) {
 template <typename U>
 struct __gen_Foo_items : public ::tpy::next_iter_mixin<__gen_Foo_items<U>, ::tpy::yield_slot_t<U>> {
     ::tpy::frame_state __state;
-    const Foo& __self;
+    Foo& __self;
     ::tpy::val_or_ref_t<U> x;
 
     enum : int32_t {
@@ -46,7 +46,7 @@ struct __gen_Foo_items : public ::tpy::next_iter_mixin<__gen_Foo_items<U>, ::tpy
         S_DONE = 3,
     };
 
-    __gen_Foo_items(const Foo& __self, ::tpy::param_val_or_ref_t<U> x_)
+    __gen_Foo_items(Foo& __self, ::tpy::param_val_or_ref_t<U> x_)
         : __state(S_INITIAL),
           __self(__self),
           x(::tpy::param_handoff<U>(x_)) {}
@@ -85,7 +85,7 @@ std::expected<::tpy::yield_slot_t<U>, ::tpy::StopIteration> __gen_Foo_items<U>::
 
 
 template <typename U>
-inline __gen_Foo_items<U> Foo::items(::tpy::param_val_or_ref_t<U> x) const {
+inline __gen_Foo_items<U> Foo::items(::tpy::param_val_or_ref_t<U> x) {
     return __gen_Foo_items<U>(*this, ::tpy::param_pass_last<U>(x));
 }
 

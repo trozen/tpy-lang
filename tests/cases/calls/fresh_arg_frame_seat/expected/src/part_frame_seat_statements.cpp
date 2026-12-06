@@ -96,7 +96,7 @@ __coro_co_n co_n(int32_t n) {
 
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s) {
+__coro_view view(Src& s) {
     return __coro_view(s);
 }
 
@@ -127,7 +127,7 @@ __coro_view view(const Src& s) {
 
 
 // async def co(s: Src) -> int32:
-__coro_co co(const Src& s) {
+__coro_co co(Src& s) {
     return __coro_co(s);
 }
 

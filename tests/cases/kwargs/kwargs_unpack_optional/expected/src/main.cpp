@@ -7,14 +7,14 @@ namespace tpyapp::main {
 // def start(**kwargs: Unpack[Config]) -> None:
 //     print(kwargs["host"])
 //     print(kwargs["port"])
-void start(const Config& kwargs) {
+void start(Config& kwargs) {
     std::cout << ::tpy::typed_dict_field_check(kwargs.host) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::typed_dict_field_check(kwargs.port) << "\n" << ::tpy::check_signals;
 }
 
 // def start_safe(**kwargs: Unpack[Config]) -> None:
 //     print("started")
-void start_safe(const Config& kwargs) {
+void start_safe(Config& kwargs) {
     std::cout << "started" << "\n" << ::tpy::check_signals;
 }
 
@@ -26,9 +26,9 @@ void start_safe(const Config& kwargs) {
 //     # Zero kwargs
 //     start_safe()
 void main() {
-    ::tpyapp::main::start(Config("localhost", 8080));
-    ::tpyapp::main::start_safe(Config("example.com", std::nullopt));
-    ::tpyapp::main::start_safe(Config(std::nullopt, std::nullopt));
+    ::tpyapp::main::start(::tpy::as_mut_lvalue(Config("localhost", 8080)));
+    ::tpyapp::main::start_safe(::tpy::as_mut_lvalue(Config("example.com", std::nullopt)));
+    ::tpyapp::main::start_safe(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt)));
 }
 
 // main()

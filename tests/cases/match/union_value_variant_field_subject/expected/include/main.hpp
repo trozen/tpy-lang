@@ -55,10 +55,10 @@ struct W {
 
     // def __init__(self, f: A | B) -> None:
     W() = default;
-    explicit W(::tpy::Union<const A*, const B*> f);
+    explicit W(::tpy::Union<A*, B*> f);
 
     // def get_label(self) -> str:
-    std::string get_label() const;
+    std::string get_label();
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
@@ -78,7 +78,7 @@ inline B::B(std::string_view y) : y(y) {}
 
 // def __init__(self, f: A | B) -> None:
 //     self.f = f
-inline W::W(::tpy::Union<const A*, const B*> f) : f(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(f)) {}
+inline W::W(::tpy::Union<A*, B*> f) : f(::tpy::union_convert<::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::deref_all>(f)) {}
 
 // def get_label(self) -> str:
 //     match self.f:
@@ -86,7 +86,7 @@ inline W::W(::tpy::Union<const A*, const B*> f) : f(::tpy::union_convert<::tpy::
 //             return "a:" + v
 //         case B(y=v):
 //             return "b:" + v
-inline std::string W::get_label() const {
+inline std::string W::get_label() {
     auto& __match_subject_1 = this->f;
     switch (__match_subject_1.index()) {
     case 0: {

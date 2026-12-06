@@ -58,7 +58,7 @@ struct Const {
 
     // def __init__(self, a: A) -> None:
     Const() = default;
-    explicit Const(const A& a);
+    explicit Const(A& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Const";
 };
 
@@ -87,6 +87,6 @@ inline void Mut::set_a(A& a) {
 // # Ptr[readonly[A]] field is `const A*`; matching `const A& a` stays const.
 // def __init__(self, a: A) -> None:
 //     self._a = a
-inline Const::Const(const A& a) : _a(&a) {}
+inline Const::Const(A& a) : _a(&a) {}
 void __tpy_init();
 } // namespace tpyapp::main

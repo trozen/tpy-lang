@@ -8,7 +8,7 @@ namespace tpyapp::main {
 // def read_point(p: Point) -> int32:
 //     r: int32 = p.x  # tpyc: type(int32)
 //     return r
-int32_t read_point(const Point& p) {
+int32_t read_point(Point& p) {
     int32_t r = p.x;
     return r;
 }
@@ -47,7 +47,7 @@ Point* to_optional(Point& p) {
 //     for x in items:
 //         total += x
 //     return total
-int32_t sum_list(const std::vector<int32_t>& items) {
+int32_t sum_list(std::vector<int32_t>& items) {
     int32_t total = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();

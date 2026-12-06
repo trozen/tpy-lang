@@ -46,7 +46,7 @@ void setitem() {
     Grid g = Grid();
     Pt& a = g[0];
     std::cout << "setitem:" << " " << a.x << "\n" << ::tpy::check_signals;
-    g.__setitem__(40, Pt(5));
+    g.__setitem__(40, ::tpy::as_mut_lvalue(Pt(5)));
     std::cout << "setitem:" << " " << ::tpy::__len__(g.ps) << " " << ::tpy::__getitem__(g.ps, 40).x << "\n" << ::tpy::check_signals;
 }
 

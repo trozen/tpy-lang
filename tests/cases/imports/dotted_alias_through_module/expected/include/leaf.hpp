@@ -51,7 +51,7 @@ struct Item {
     explicit Item(int32_t v);
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
     static constexpr std::string_view __tpy_class_name__ = "leaf.Item";
 };
 
@@ -67,7 +67,7 @@ inline Item::Item(int32_t v) : v(v) {}
 
 // def val(self) -> int32:
 //     return self.v
-inline int32_t Item::val() const {
+inline int32_t Item::val() {
     return this->v;
 }
 using Alias = Item;

@@ -28,7 +28,7 @@ struct Bag {
     void __setattr__(std::string_view name, ::tpy::Any value);
 
     // def __getattr__(self, name: str) -> Any:
-    ::tpy::Any __getattr__(std::string_view name) const;
+    ::tpy::Any __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -54,7 +54,7 @@ inline void Bag::__setattr__(std::string_view name, ::tpy::Any value) {
 
 // def __getattr__(self, name: str) -> Any:
 //     return self._data[name]
-inline ::tpy::Any Bag::__getattr__(std::string_view name) const {
+inline ::tpy::Any Bag::__getattr__(std::string_view name) {
     return ::tpy::__getitem__(this->_data, name);
 }
 void __tpy_init();

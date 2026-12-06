@@ -47,7 +47,7 @@ std::vector<int32_t>* made{};
 // def param(f: Flag | None) -> bool:
 //     # a borrowed Optional parameter
 //     return bool(f)  # tpyc: ok
-bool param(const ::tpyapp::fixtures::Flag* f) {
+bool param(::tpyapp::fixtures::Flag* f) {
     return ((f != nullptr) && f->__bool__());
 }
 
@@ -75,20 +75,20 @@ bool local(int32_t n) {
 //     # a call result, evaluated once
 //     return bool(get(h))  # tpyc: ok
 bool call_result(Holder& h) {
-    return ([](const ::tpyapp::fixtures::Flag* __truth_3) -> bool { return ((__truth_3 != nullptr) && __truth_3->__bool__()); })(::tpyapp::part_optionals_unions::get(h));
+    return ([](::tpyapp::fixtures::Flag* __truth_3) -> bool { return ((__truth_3 != nullptr) && __truth_3->__bool__()); })(::tpyapp::part_optionals_unions::get(h));
 }
 
 // def field(h: Holder) -> bool:
 //     return bool(h.f)
-bool field(const Holder& h) {
+bool field(Holder& h) {
     return ((h.f.has_value()) && (*h.f).__bool__());
 }
 
 // def union(u: Flag | Bag) -> bool:
 //     # a reference union: the active member's truth
 //     return bool(u)  # tpyc: ok
-bool union_(::tpy::Union<const ::tpyapp::fixtures::Bag*, const ::tpyapp::fixtures::Flag*> u) {
-    return ((std::holds_alternative<const ::tpyapp::fixtures::Bag*>(u)) ? (::tpy::len_truth((*std::get<const ::tpyapp::fixtures::Bag*>(u)).__len__())) : ((*std::get<const ::tpyapp::fixtures::Flag*>(u)).__bool__()));
+bool union_(::tpy::Union<::tpyapp::fixtures::Bag*, ::tpyapp::fixtures::Flag*> u) {
+    return ((std::holds_alternative<::tpyapp::fixtures::Bag*>(u)) ? (::tpy::len_truth((*std::get<::tpyapp::fixtures::Bag*>(u)).__len__())) : ((*std::get<::tpyapp::fixtures::Flag*>(u)).__bool__()));
 }
 
 // def value_union(v: int32 | str) -> bool:
@@ -179,7 +179,7 @@ void borrowed() {
     std::cout << "opt borrowed" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::param(&(off))) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::param(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(true)))) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::param(nullptr)) << "\n" << ::tpy::check_signals;
     std::cout << "opt borrowed" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::local(0)) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::local(1)) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::local(2)) << "\n" << ::tpy::check_signals;
     std::cout << "opt borrowed" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::call_result(h)) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::field(h)) << "\n" << ::tpy::check_signals;
-    std::cout << "opt union" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::union_(::tpy::Union<const ::tpyapp::fixtures::Bag*, const ::tpyapp::fixtures::Flag*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(false)))})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::union_(::tpy::Union<const ::tpyapp::fixtures::Bag*, const ::tpyapp::fixtures::Flag*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(2)))})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::union_(::tpy::Union<const ::tpyapp::fixtures::Bag*, const ::tpyapp::fixtures::Flag*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(0)))})) << "\n" << ::tpy::check_signals;
+    std::cout << "opt union" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::union_(::tpy::Union<::tpyapp::fixtures::Bag*, ::tpyapp::fixtures::Flag*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Flag(false)))})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::union_(::tpy::Union<::tpyapp::fixtures::Bag*, ::tpyapp::fixtures::Flag*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(2)))})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::union_(::tpy::Union<::tpyapp::fixtures::Bag*, ::tpyapp::fixtures::Flag*>{&(::tpy::as_mut_lvalue(::tpyapp::fixtures::Bag(0)))})) << "\n" << ::tpy::check_signals;
     off.on = true;
     std::cout << "opt borrowed later" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::param(&(off))) << "\n" << ::tpy::check_signals;
 }
@@ -278,7 +278,7 @@ void enum_members() {
 //     # Any boxing a live borrowed Optional parameter
 //     a: Any = f
 //     return bool(a)
-bool box_param(const ::tpyapp::fixtures::Flag* f) {
+bool box_param(::tpyapp::fixtures::Flag* f) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::tpyapp::fixtures::Flag& __truth_9) -> bool { return __truth_9.__bool__(); });
     return ::tpy::truthy(a);
 }
@@ -298,11 +298,11 @@ void any_payloads() {
 //     if not isinstance(x, Flag):
 //         return bool(x)  # tpyc: ok
 //     return False
-bool narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*> x) {
-    if ((!(std::holds_alternative<const ::tpyapp::fixtures::Flag*>(x)))) {
+bool narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*> x) {
+    if ((!(std::holds_alternative<::tpyapp::fixtures::Flag*>(x)))) {
         return ::tpy::truthy(x);
     }
-    auto& __x = *std::get<const ::tpyapp::fixtures::Flag*>(x);
+    auto& __x = *std::get<::tpyapp::fixtures::Flag*>(x);
     return false;
 }
 
@@ -329,7 +329,7 @@ std::optional<Vb> mk_vb(bool v) {
 
 
 // def held_tests(ks: list[int32]) -> Iterator[bool]:
-__gen_held_tests held_tests(const std::vector<int32_t>& ks) {
+__gen_held_tests held_tests(std::vector<int32_t>& ks) {
     return __gen_held_tests(ks);
 }
 
@@ -347,7 +347,7 @@ void value_results() {
     if ((({ auto&& __truth_5 = ::tpyapp::part_optionals_unions::mk_sz(3); ((__truth_5.has_value()) && ::tpy::len_truth((*__truth_5).__len__())); }) && (!(((::tpy::__len__((*made)) > 5) && ({ auto&& __truth_6 = ::tpyapp::part_optionals_unions::mk_sz(7); ((__truth_6.has_value()) && ::tpy::len_truth((*__truth_6).__len__())); })))))) {
         std::cout << "opt value if" << " " << ::tpy::ListPrinter((*made)) << "\n" << ::tpy::check_signals;
     }
-    std::vector<int32_t> __tmp_1 = {0, 4, -1};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{0, 4, -1};
     std::cout << "opt value gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::part_optionals_unions::held_tests(__tmp_1))) << " " << ::tpy::ListPrinter((*made)) << "\n" << ::tpy::check_signals;
 }
 
@@ -371,7 +371,7 @@ void main() {
     int32_t three = 3;
     bool no = false;
     bool yes = true;
-    std::cout << "opt narrowed builtin" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*>{&(on)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*>{&(zero)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*>{&(three)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*>{&(no)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*>{&(yes)})) << "\n" << ::tpy::check_signals;
+    std::cout << "opt narrowed builtin" << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*>{&(on)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*>{&(zero)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*>{&(three)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*>{&(no)})) << " " << ::tpy::print_bool(::tpyapp::part_optionals_unions::narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*>{&(yes)})) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_optionals_unions::values();
     ::tpyapp::part_optionals_unions::borrowed();
     ::tpyapp::part_optionals_unions::conditions();

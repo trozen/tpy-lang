@@ -41,7 +41,7 @@ struct Parrot {
     Parrot() = default;
 
     // def make_noise(self) -> str:
-    std::string make_noise() const;
+    std::string make_noise();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parrot";
 };
 
@@ -72,7 +72,7 @@ namespace tpyapp::main {
 
 // def make_noise(self) -> str:
 //     return "Squawk"
-inline std::string Parrot::make_noise() const {
+inline std::string Parrot::make_noise() {
     return "Squawk";
 }
 void __tpy_init();

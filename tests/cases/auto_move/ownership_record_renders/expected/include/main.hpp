@@ -100,7 +100,7 @@ void try_finally_nocopy(H& h, int32_t k);
 // def nocopy_member(ns: list[tuple[int32, N]]) -> None:
 void nocopy_member(std::vector<std::tuple<int32_t, N>>& ns);
 // def len_of(a: A) -> int32:
-int32_t len_of(const A& a);
+int32_t len_of(A& a);
 // def walrus_gen(h: H, k: int32) -> Iterator[int32]:
 __gen_walrus_gen walrus_gen(H& h, int32_t k);
 // def make_opt(k: int32) -> Own[A] | None:
@@ -120,7 +120,7 @@ std::tuple<A, int32_t> mk_pair(int32_t k);
 // def live_unpack(k: int32) -> None:
 void live_unpack(int32_t k);
 // def show(tag: str, a: A) -> None:
-void show(std::string_view tag, const A& a);
+void show(std::string_view tag, A& a);
 // def mk_nbox(v: int32) -> Own[NBox]:
 NBox mk_nbox(int32_t v);
 // def nocopy_temp_member(nb: NBox) -> None:
@@ -266,7 +266,7 @@ struct H {
     H& operator=(H&&) = default;
 
     // def put_mixed(self, p: tuple[Own[A], Q]) -> None:
-    void put_mixed(std::tuple<A, const Q*>&& p);
+    void put_mixed(std::tuple<A, Q*>&& p);
 
     // def store(self, k: int32) -> None:
     void store(int32_t k);
@@ -672,7 +672,7 @@ inline N::N(int32_t v) : v(v) {}
 //     # a mixed tuple parameter: its owned element 0 moves into the field
 //     # (the borrowed `Q` copies)
 //     self.q = p  # tpyc: warning(/copies Q into field \(tuple element 1\)/)
-inline void H::put_mixed(std::tuple<A, const Q*>&& p) {
+inline void H::put_mixed(std::tuple<A, Q*>&& p) {
     this->q = std::tuple<A, Q>{std::move(std::get<0>(p)), (*std::get<1>(p))};
 }
 

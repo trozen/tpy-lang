@@ -12,7 +12,7 @@ Counter::Counter() {
 
 // def hello(self) -> str:
 //     return "hi from a.Counter"
-std::string Counter::hello() const {
+std::string Counter::hello() {
     return "hi from a.Counter";
 }
 // from b import Greeter

@@ -13,7 +13,7 @@ extern Point* pt;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_x(p: Point | None) -> int32:
-int32_t get_x(const Point* p);
+int32_t get_x(Point* p);
 
 // class Point:
 struct Point {

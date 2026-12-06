@@ -6,7 +6,7 @@ namespace tpyapp::part_positions {
 
 // def held_value(h: Held) -> int32:
 //     return h.Held
-int32_t held_value(const Held& h) {
+int32_t held_value(Held& h) {
     return h.Held;
 }
 
@@ -18,7 +18,7 @@ int32_t held_value(const Held& h) {
 //     b.Box = 9  # tpyc: ok
 //     print("nested generic:", i.Inner, b.Box)
 void main() {
-    std::cout << "protocol:" << " " << ::tpy::print_bool(::tpyapp::part_positions::check(R())) << "\n" << ::tpy::check_signals;
+    std::cout << "protocol:" << " " << ::tpy::print_bool(::tpyapp::part_positions::check(::tpy::as_mut_lvalue(R()))) << "\n" << ::tpy::check_signals;
     std::cout << "exception:" << " " << message().message << "\n" << ::tpy::check_signals;
     Outer::Inner i = Outer::Inner();
     Box<int32_t> b = Box<int32_t>();

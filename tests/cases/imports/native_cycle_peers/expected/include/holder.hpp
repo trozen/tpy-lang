@@ -28,7 +28,7 @@ struct Holder {
     void rebind(::eng::Engine& engine);
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "holder.Holder";
 };
 
@@ -86,7 +86,7 @@ inline void Holder::rebind(::eng::Engine& engine) {
 
 // def run(self) -> int32:
 //     return self.engine.take(Msg())
-inline int32_t Holder::run() const {
+inline int32_t Holder::run() {
     return ::tpy::none_attr(this->engine, "take").take(::tpy::as_mut_lvalue(::eng::Msg()));
 }
 

@@ -147,8 +147,8 @@ struct Impl {
 
     // @overload
     // def read(self, x: str) -> int32: ...
-    int32_t read__str(std::string_view x) const;
-    int32_t read(std::string_view x) const;
+    int32_t read__str(std::string_view x);
+    int32_t read(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "part_unwritten.Impl";
 };
 
@@ -231,11 +231,11 @@ inline int32_t Impl::read(int32_t x) const {
 
 // @overload
 // def read(self, x: str) -> int32: ...
-inline int32_t Impl::read__str(std::string_view x) const {
+inline int32_t Impl::read__str(std::string_view x) {
     return this->k;
 }
 
-inline int32_t Impl::read(std::string_view x) const {
+inline int32_t Impl::read(std::string_view x) {
     return this->read__str(x);
 }
 

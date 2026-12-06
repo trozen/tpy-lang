@@ -1,12 +1,15 @@
 """Every reader of the receiver-readonly facts, classified.
 
 `declared_readonly` is what the declaration says (registration and method
-expansion write it); `emits_const` / `emitted_const` is whether the C++ member
-is const (declared, or proven by the Phase-2 const inference). A reader is
-one of: DECLARATION (sets or carries the declared fact), ACCEPTANCE (may a
-readonly receiver / argument run this), SELECTION (which variant runs),
-EMISSION (the C++ spelling), EFFECT (what a call may write). ACCEPTANCE and
-SELECTION readers answer from the declaration only.
+expansion write it); `emits_const` is whether the C++ member is const;
+`receiver_unwritten` is the write record's answer that a call leaves the
+receiver unwritten (declared, or proven by the Phase-2 inference, which sets
+the write fact only: the C++ const is never inferred). A
+reader is one of: DECLARATION (sets or carries the declared fact),
+ACCEPTANCE (may a readonly receiver / argument run this), SELECTION (which
+variant runs), EMISSION (the C++ spelling), EFFECT (what a call may write),
+INFERENCE (the Phase-2 inference that proves both). ACCEPTANCE and SELECTION readers answer from the declaration only; EFFECT
+readers from the write fact only.
 """
 
 import ast
@@ -17,17 +20,22 @@ ACCEPTANCE = "acceptance"
 SELECTION = "selection"
 EMISSION = "emission"
 EFFECT = "effect"
+# The Phase-2 inference: writes the write fact.
+INFERENCE = "inference"
 
-FACTS = ("declared_readonly", "emits_const", "emitted_const", "readonly_causes",
-         "declares_whole_readonly", "emits_whole_const")
+EMITTED = frozenset({"emits_const", "emits_whole_const"})
+WRITE_FACT = frozenset({"receiver_unwritten", "receiver_kept_unwritten",
+                        "whole_unwritten"})
+FACTS = ("declared_readonly", "readonly_causes", "declares_whole_readonly",
+         *sorted(EMITTED), *sorted(WRITE_FACT))
 
 READERS: dict[tuple[str, str], str] = {
     ("tpyc/codegen_cpp/functions.py", "_gen_function_forward_decl_single"): EMISSION,
+    ("tpyc/codegen_cpp/param_const.py", "populate_const_borrow_params"): EMISSION,
     ("tpyc/codegen_cpp/functions.py", "compute_body_const_sets"): EMISSION,
     ("tpyc/codegen_cpp/functions.py", "gen_function_decl"): EMISSION,
     ("tpyc/codegen_cpp/functions.py", "gen_function_def"): EMISSION,
-    ("tpyc/codegen_cpp/functions.py", "gen_shim_params"): EMISSION,
-    ("tpyc/codegen_cpp/functions.py", "published_passings"): EMISSION,
+    ("tpyc/codegen_cpp/functions.py", "param_consts"): EMISSION,
     ("tpyc/codegen_cpp/records.py", "_gen_record_decl"): EMISSION,
     ("tpyc/emitted_members.py", "clone_families"): EMISSION,
     ("tpyc/emitted_members.py", "readonly"): EMISSION,
@@ -39,12 +47,13 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/parse/parser.py", "_parse_function"): DECLARATION,
     ("tpyc/parse/parser.py", "_parse_method"): DECLARATION,
     ("tpyc/sema/alias_rebind.py", "refusal"): ACCEPTANCE,
-    ("tpyc/sema/analyzer.py", "_analyze_function"): ACCEPTANCE,
+    ("tpyc/sema/analyzer.py", "_resolve_body_params"): ACCEPTANCE,
     ("tpyc/sema/analyzer.py", "_analyze_record_methods"): ACCEPTANCE,
     ("tpyc/sema/analyzer.py", "_check_slot_forms"): ACCEPTANCE,
     ("tpyc/sema/analyzer.py", "_decide_const_withheld"): DECLARATION,
     ("tpyc/sema/analyzer.py", "_member_causes"): DECLARATION,
-    ("tpyc/sema/analyzer.py", "_sync_inferred_const"): EMISSION,
+    ("tpyc/sema/analyzer.py", "_const_value_type_members"): EMISSION,
+    ("tpyc/sema/analyzer.py", "_override_writes_nothing"): EFFECT,
     ("tpyc/sema/call_lends.py", "_sources"): EFFECT,
     ("tpyc/sema/call_lends.py", "getter_holds_root"): EFFECT,
     ("tpyc/sema/calls.py", "_analyze_print_call"): DECLARATION,
@@ -75,7 +84,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/sema/methods.py", "_build_protocol_method_info"): DECLARATION,
     ("tpyc/sema/methods.py", "_is_readonly_method"): EFFECT,
     ("tpyc/sema/mutation_propagation.py", "receiver_must_be_mutable"): EFFECT,
-    ("tpyc/sema/mutation_propagation.py", "infer_method_const"): EMISSION,
+    ("tpyc/sema/mutation_propagation.py", "infer_method_const"): INFERENCE,
     ("tpyc/sema/overloads.py", "rank_overload_candidates"): SELECTION,
     ("tpyc/sema/overloads.py", "_receiver_ranked"): SELECTION,
     ("tpyc/sema/overloads.py", "pins_const_receiver"): EMISSION,
@@ -100,6 +109,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/thir/lower/frame.py", "_receiver"): EMISSION,
     ("tpyc/thir/lower/frame.py", "frame_capture_const_names"): EMISSION,
     ("tpyc/thir/lower/expressions.py", "_body_self_receiver"): EMISSION,
+    ("tpyc/thir/lower/expressions.py", "_landed_operands"): EMISSION,
     ("tpyc/thir/lower/functions.py", "lower_function"): EMISSION,
     ("tpyc/thir/lower/resumable.py", "_lower_resumable"): EMISSION,
     ("tpyc/thir/param_contract.py", "method_stub_param_consts"): EMISSION,
@@ -107,10 +117,12 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/thir/validate.py", "_check_frame_receiver"): EMISSION,
     ("tpyc/typesys.py", "__post_init__"): DECLARATION,
     ("tpyc/typesys.py", "declares_no_writes"): EFFECT,
-    ("tpyc/typesys.py", "emitted_const"): EMISSION,
+    ("tpyc/typesys.py", "receiver_kept_unwritten"): EFFECT,
+    ("tpyc/typesys.py", "whole_unwritten"): EFFECT,
     ("tpyc/typesys.py", "declares_whole_readonly"): DECLARATION,
     ("tpyc/typesys.py", "declares_readonly_receiver"): ACCEPTANCE,
     ("tpyc/typesys.py", "emits_whole_const"): EMISSION,
+    ("tpyc/typesys.py", "pack_emits_const"): EMISSION,
     ("tpyc/parse/nodes.py", "declares_whole_readonly"): DECLARATION,
     ("tpyc/parse/nodes.py", "emits_whole_const"): EMISSION,
 }
@@ -151,14 +163,24 @@ def test_acceptance_reads_the_declaration() -> None:
     found = _readers()
     for key, kind in READERS.items():
         if kind in (ACCEPTANCE, SELECTION):
-            assert not found[key] & {"emits_const", "emitted_const",
-                                     "emits_whole_const"}, key
+            assert not found[key] & (EMITTED | WRITE_FACT), key
+
+
+def test_effect_reads_the_write_fact() -> None:
+    found = _readers()
+    for key, kind in READERS.items():
+        if kind == EFFECT:
+            assert not found[key] & EMITTED, key
+        elif kind == EMISSION:
+            assert not found[key] & WRITE_FACT, key
 
 
 def test_inference_writes_no_declaration() -> None:
+    # The inference proves the write fact alone: neither the declaration
+    # nor the C++ const.
     found = _readers()
-    assert found[("tpyc/sema/mutation_propagation.py", "infer_method_const")] == {"emits_const"}
-    assert found[("tpyc/sema/analyzer.py", "_sync_inferred_const")] == {"emits_const"}
+    assert found[("tpyc/sema/mutation_propagation.py", "infer_method_const")] == {
+        "receiver_unwritten"}
 
 
 # The declaration's homes: the parser builds it, registration resolves it
@@ -211,10 +233,11 @@ def test_undeclared_readonly_mode_only_words_refusals() -> None:
                 visit(child, fn)
 
         visit(ast.parse(path.read_text()), "<module>")
-    # The mode's own home: the flag, its context manager, and the member
-    # match that reads it.
+    # The mode's own home: the flag, its context manager, the member
+    # match and the receiver question that read it.
     entered -= {("tpyc/sema/protocols.py", "__init__"),
                 ("tpyc/sema/protocols.py", "_ignoring_undeclared_readonly"),
-                ("tpyc/sema/protocols.py", "_matching_overloads")}
+                ("tpyc/sema/protocols.py", "_matching_overloads"),
+                ("tpyc/sema/protocols.py", "_asks_readonly_receiver")}
     assert entered == _UNDECLARED_READONLY_ASKERS, sorted(
         entered ^ _UNDECLARED_READONLY_ASKERS)

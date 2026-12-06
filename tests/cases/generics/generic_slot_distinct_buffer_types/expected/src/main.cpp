@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         if x == v:
 //             return True
 //     return False
-bool has_item_str(const std::vector<std::string>& xs, std::string_view v) {
+bool has_item_str(std::vector<std::string>& xs, std::string_view v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -27,7 +27,7 @@ bool has_item_str(const std::vector<std::string>& xs, std::string_view v) {
 //         if x == v:
 //             return True
 //     return False
-bool has_item_string(const std::vector<::tpy::String>& xs, const ::tpy::String& v) {
+bool has_item_string(std::vector<::tpy::String>& xs, const ::tpy::String& v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -45,7 +45,7 @@ bool has_item_string(const std::vector<::tpy::String>& xs, const ::tpy::String& 
 //         if x == v:
 //             return True
 //     return False
-bool has_item_bytes(const std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v) {
+bool has_item_bytes(std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

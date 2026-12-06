@@ -9,7 +9,7 @@ Point* pt{};
 //     if p:  # tpyc: ok
 //         return p.x + 1  # tpyc: ok
 //     return 0
-int32_t score(const Point* p) {
+int32_t score(Point* p) {
     if ((p != nullptr)) {
         return (::tpy::add_check<int32_t>(p->x, 1));
     }

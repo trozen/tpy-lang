@@ -13,7 +13,7 @@ struct Rect;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def drain_circles(s: Circle | Rect) -> None:
-void drain_circles(::tpy::Union<const Circle*, const Rect*> s);
+void drain_circles(::tpy::Union<Circle*, Rect*> s);
 // def main() -> None:
 void main();
 

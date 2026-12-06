@@ -22,7 +22,7 @@ struct Source {
 
     Source() = default;
 
-    __gen_Source_values values() const;
+    __gen_Source_values values();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // def values(self) -> Iterator[int32]:
 struct __gen_Source_values : public ::tpy::next_iter_mixin<__gen_Source_values, int32_t> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -44,7 +44,7 @@ struct __gen_Source_values : public ::tpy::next_iter_mixin<__gen_Source_values, 
         S_DONE = 4,
     };
 
-    __gen_Source_values(const Source& __self)
+    __gen_Source_values(Source& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -56,7 +56,7 @@ struct __gen_Source_values : public ::tpy::next_iter_mixin<__gen_Source_values, 
     }
 };
 
-inline __gen_Source_values Source::values() const {
+inline __gen_Source_values Source::values() {
     return __gen_Source_values(*this);
 }
 

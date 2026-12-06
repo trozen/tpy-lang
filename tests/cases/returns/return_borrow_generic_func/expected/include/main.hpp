@@ -28,7 +28,7 @@ void test_return_through_local();
 void test_method_ref_semantics();
 // def get_first_from_box[T](box: Box[T]) -> T:
 template<typename T>
-::tpy::val_or_ref_t<T> get_first_from_box(Box<::tpy::class_arg_t<T>>& box);
+::tpy::val_or_ref_t<T> get_first_from_box(Box<T>& box);
 // def test_method_return_through_local() -> None:
 void test_method_return_through_local();
 // def main() -> None:
@@ -60,7 +60,7 @@ struct Box {
 
     // def __init__(self, items: list[T]) -> None:
     Box() = default;
-    explicit Box(const std::vector<::tpy::storage_t<T>>& items);
+    explicit Box(std::vector<::tpy::storage_t<T>>& items);
 
     // def first(self) -> T:
     ::tpy::val_or_ref_t<T> first();
@@ -84,7 +84,7 @@ inline Point::Point(int32_t x, int32_t y)
 // def __init__(self, items: list[T]) -> None:
 //     self._items = items
 template<typename T>
-inline Box<T>::Box(const std::vector<::tpy::storage_t<T>>& items) : _items(items) {}
+inline Box<T>::Box(std::vector<::tpy::storage_t<T>>& items) : _items(items) {}
 
 // def first(self) -> T:
 //     return self._items[0]  # borrows from self
@@ -113,7 +113,7 @@ template<typename T>
 //     p = box.first()
 //     return p  # tpyc: ok
 template<typename T>
-::tpy::val_or_ref_t<T> get_first_from_box(Box<::tpy::class_arg_t<T>>& box) {
+::tpy::val_or_ref_t<T> get_first_from_box(Box<T>& box) {
     ::tpy::val_or_ref_t<T> p = box.first();
     return p;
 }

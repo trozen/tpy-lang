@@ -105,7 +105,7 @@ struct Maker {
     Maker() = default;
 
     // def pair(self) -> Own[tuple[list[str], int32]]:
-    std::tuple<std::vector<std::string>, int32_t> pair() const;
+    std::tuple<std::vector<std::string>, int32_t> pair();
 
     // @staticmethod
     // def make() -> Own[tuple[list[str], int32]]:
@@ -150,7 +150,7 @@ inline NC::NC(int32_t n) : n(n) {}
 
 // def pair(self) -> Own[tuple[list[str], int32]]:
 //     return (["x"], 1)
-inline std::tuple<std::vector<std::string>, int32_t> Maker::pair() const {
+inline std::tuple<std::vector<std::string>, int32_t> Maker::pair() {
     return std::tuple<std::vector<std::string>, int32_t>{{"x"}, 1};
 }
 

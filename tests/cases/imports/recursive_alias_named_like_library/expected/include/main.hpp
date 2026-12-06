@@ -14,7 +14,7 @@ struct JsonValue;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def depth(v: JsonValue) -> int:
-::tpy::BigInt depth(const JsonValue& v);
+::tpy::BigInt depth(JsonValue& v);
 // def main() -> None:
 void main();
 

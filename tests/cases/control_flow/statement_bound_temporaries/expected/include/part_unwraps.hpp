@@ -43,7 +43,7 @@ std::expected<std::string, E> b_str(bool g, int32_t n);
 std::expected<int32_t, E> b_gen(bool g, int32_t a, int32_t n);
 // @error_return(E)
 // def b_const(g: bool, h: H, n: int32) -> str:
-std::expected<std::string, E> b_const(bool g, const H& h, int32_t n);
+std::expected<std::string, E> b_const(bool g, H& h, int32_t n);
 // @error_return(E)
 // def b_arg(g: bool, n: int32) -> int32:
 std::expected<int32_t, E> b_arg(bool g, int32_t n);

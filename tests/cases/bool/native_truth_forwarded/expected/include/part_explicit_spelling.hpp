@@ -37,9 +37,9 @@ struct TwoLens;
 inline constexpr std::string_view __name__ = "part_explicit_spelling";
 
 // def colors(u: Color | Flag) -> bool:
-bool colors(::tpy::Union<const Color*, const ::Flag*> u);
+bool colors(::tpy::Union<Color*, ::Flag*> u);
 // def shared(u: Flag | Literal["a"] | Literal["b"]) -> bool:
-bool shared(::tpy::Union<const ::Flag*, const std::string*, const std::string*> u);
+bool shared(::tpy::Union<::Flag*, std::string*, std::string*> u);
 // def main() -> None:
 void main();
 

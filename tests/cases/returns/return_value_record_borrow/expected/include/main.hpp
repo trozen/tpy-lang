@@ -24,9 +24,9 @@ inline constexpr std::string_view __name__ = "__main__";
 // def pick(a: D, b: D) -> D:
 D pick(D a, D b);
 // def first(xs: list[D]) -> D:
-D first(const std::vector<D>& xs);
+D first(std::vector<D>& xs);
 // def again(xs: list[D]) -> D:
-D again(const std::vector<D>& xs);
+D again(std::vector<D>& xs);
 // def widen(a: D, b: D) -> D | E:
 ::tpy::Union<D, E> widen(D a, D b);
 // def main() -> None:

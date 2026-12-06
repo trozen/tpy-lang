@@ -37,7 +37,7 @@ __gen_own_part_relay own_part_relay(int32_t k) {
 
 
 // def make_n(xs: list[N]) -> Iterator[Own[N]]:
-__gen_make_n make_n(const std::vector<N>& xs) {
+__gen_make_n make_n(std::vector<N>& xs) {
     return __gen_make_n(xs);
 }
 
@@ -296,7 +296,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& p = ::tpy::unwrap_ref(*__r_5);
+            auto&& p = ::tpy::unwrap_ref(*__r_5);
             ::tpy::__getitem__(c, 0).n = 77;
             std::cout << "write-source" << " " << p.n << "\n" << ::tpy::check_signals;
             break;
@@ -485,7 +485,7 @@ void main() {
         for (;;) {
             auto __r_35 = __itr_34.__next__();
             if (!__r_35.has_value()) break;
-            const auto& ro = ::tpy::unwrap_ref(*__r_35);
+            auto&& ro = ::tpy::unwrap_ref(*__r_35);
             ::tpy::__getitem__(rp, 1).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(rp, 1).n, 100);
             std::cout << "ro-id" << " " << ro.n << "\n" << ::tpy::check_signals;
         }
@@ -496,7 +496,7 @@ void main() {
         for (;;) {
             auto __r_37 = __itr_36.__next__();
             if (!__r_37.has_value()) break;
-            const auto& q = ::tpy::unwrap_ref(*__r_37);
+            auto&& q = ::tpy::unwrap_ref(*__r_37);
             ::tpy::__getitem__(rp, 0).n = ::tpy::add_check<int32_t>(::tpy::__getitem__(rp, 0).n, 1);
             std::cout << "ro-map" << " " << 1 << "\n" << ::tpy::check_signals;
         }
@@ -642,7 +642,7 @@ void main() {
         for (;;) {
             auto __r_59 = __itr_58.__next__();
             if (!__r_59.has_value()) break;
-            const auto& p = ::tpy::unwrap_ref(*__r_59);
+            auto&& p = ::tpy::unwrap_ref(*__r_59);
             std::array<P, 2> later = {P(7), P(8)};
             std::cout << "own-part" << " " << p.n << " " << ::tpy::__len__(later) << "\n" << ::tpy::check_signals;
         }
@@ -660,7 +660,7 @@ void main() {
         for (;;) {
             auto __r_61 = __itr_60.__next__();
             if (!__r_61.has_value()) break;
-            const auto& p = ::tpy::unwrap_ref(*__r_61);
+            auto&& p = ::tpy::unwrap_ref(*__r_61);
             std::cout << "pop-local" << " " << p.n << "\n" << ::tpy::check_signals;
         }
     }

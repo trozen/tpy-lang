@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @field_typed_locals
 // def check(gate: Gate) -> bool:
-bool check(const Gate& gate);
+bool check(Gate& gate);
 // def main() -> None:
 void main();
 
@@ -43,7 +43,7 @@ struct Gate : GateBase {
     explicit Gate(bool flag);
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -66,7 +66,7 @@ inline Gate::Gate(bool flag)
 
 // def describe(self) -> str:
 //     return "on" if self.flag else "off"
-inline std::string Gate::describe() const {
+inline std::string Gate::describe() {
     return std::string(((this->flag) ? (std::string_view("on")) : (std::string_view("off"))));
 }
 void __tpy_init();

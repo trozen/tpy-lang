@@ -481,7 +481,8 @@ def test_for_each_gen_call_container_literal_arg_routes():
         "        t = t + x\n"
         "    return t\n",
         "routed")
-    flush = body.index("std::vector<int32_t> __tmp_1 = {1, 2, 3};")
+    flush = body.index(
+        "std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};")
     src = body.index("auto __src_0 = ::tpyapp::main::gen(__tmp_1);")
     # The rvalue brace scope, past the function's own opening brace.
     scope = body.index("{\n", body.index("{\n") + 1)

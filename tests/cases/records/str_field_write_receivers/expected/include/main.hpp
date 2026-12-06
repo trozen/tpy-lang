@@ -23,7 +23,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def read_root(o: Outer) -> None:
-void read_root(const Outer& o);
+void read_root(Outer& o);
 // def free_function() -> None:
 void free_function();
 // def value_sources() -> None:
@@ -139,10 +139,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -234,12 +234,12 @@ inline Ctor::Ctor() : inner(Inner("ctor")) {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

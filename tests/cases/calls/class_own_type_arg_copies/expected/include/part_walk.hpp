@@ -26,23 +26,23 @@ struct __genexpr_via_u_1_frame;
 
 // def peek[T](p: Ptr[Box[T]]) -> int32:
 template<typename T>
-int32_t peek(::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>* p);
+int32_t peek(::tpyapp::fixtures::Box<T>* p);
 // def mkbox() -> Own[Box[Own[P]]]:  # tpyc: warning(/'Box.get'/) warning(/'Box.push_v'/) warning(/'Box.__iter__'/)
 ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>> mkbox();
 // def by_ptr(o: ByPtr[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get' \(fixtures.py:25\)/)
-int32_t by_ptr(const ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>& o);
+int32_t by_ptr(ByPtr<::tpy::own_arg<::tpyapp::fixtures::P>>& o);
 // def by_fn(o: ByFn[Own[P]]) -> None:  # tpyc: warning(/copies P into owned storage in 'Box.get' \(fixtures.py:25\)/)
-void by_fn(const ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>& o);
+void by_fn(ByFn<::tpy::own_arg<::tpyapp::fixtures::P>>& o);
 // def by_alias(t: Tree[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get' \(fixtures.py:25\)/)
-int32_t by_alias(const Tree<::tpy::own_arg<::tpyapp::fixtures::P>>& t);
+int32_t by_alias(Tree<::tpy::own_arg<::tpyapp::fixtures::P>>& t);
 // def by_rotation(o: Rot[int32, int32, int32, int32, Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Rot.get' \(part_walk.py:46\)/)
-int32_t by_rotation(const Rot<int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o);
+int32_t by_rotation(Rot<int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o);
 // def by_rotation_plain(o: Rot[int32, int32, int32, int32, P]) -> int32:  # tpyc: ok
-int32_t by_rotation_plain(const Rot<int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o);
+int32_t by_rotation_plain(Rot<int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o);
 // def by_permutation(o: Perm[int32, int32, int32, int32, int32, Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Perm.get' \(part_walk.py:59\)/)
-int32_t by_permutation(const Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o);
+int32_t by_permutation(Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& o);
 // def by_permutation_plain(o: Perm[int32, int32, int32, int32, int32, P]) -> int32:  # tpyc: ok
-int32_t by_permutation_plain(const Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o);
+int32_t by_permutation_plain(Perm<int32_t, int32_t, int32_t, int32_t, int32_t, ::tpyapp::fixtures::P>& o);
 // def recursive() -> None:
 void recursive();
 // def signature() -> None:
@@ -57,7 +57,7 @@ __genexpr_via_u_1_frame<T, U, F_self> __genexpr_via_u_1(int32_t __r0, F_self&& s
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpyapp::fixtures::Box<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -83,7 +83,7 @@ struct Tree {
 template<typename T>
 struct ByPtr {
     // p: Ptr[Box[T]]
-    ::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>* p;
+    ::tpyapp::fixtures::Box<T>* p;
 
     // def __init__(self) -> None:
     ByPtr();
@@ -100,11 +100,11 @@ inline std::ostream& operator<<(std::ostream& os, const ByPtr<T>& obj) {
 template<typename T>
 struct ByFn {
     // f: Callable[[], Own[Box[T]]]
-    std::function<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>()> f;
+    std::function<::tpyapp::fixtures::Box<T>()> f;
 
     // def __init__(self, f: Callable[[], Own[Box[T]]]) -> None:
     ByFn() = default;
-    explicit ByFn(std::function<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>()> f);
+    explicit ByFn(const std::function<::tpyapp::fixtures::Box<T>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_walk.ByFn";
 };
 
@@ -124,7 +124,7 @@ struct Node {
 
     // def __init__(self, v: T) -> None:
     Node() = default;
-    explicit Node(::tpy::param_val_or_cref_t<T> v);
+    explicit Node(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -143,11 +143,11 @@ struct Rot {
     // v: A
     ::tpy::storage_t<A> v;
     // kids: list[Rot[B, C, D, E, A]]
-    std::vector<Rot<::tpy::class_arg_t<B>, ::tpy::class_arg_t<C>, ::tpy::class_arg_t<D>, ::tpy::class_arg_t<E>, ::tpy::class_arg_t<A>>> kids;
+    std::vector<Rot<B, C, D, E, A>> kids;
 
     // def __init__(self, v: A) -> None:
     Rot() = default;
-    explicit Rot(::tpy::param_val_or_cref_t<A> v);
+    explicit Rot(::tpy::param_val_or_ref_t<A> v);
 
     // def get(self) -> A:
     ::tpy::val_or_ref_t<A> get();
@@ -168,9 +168,9 @@ struct Perm {
     // p: Ptr[int32]
     int32_t* p;
     // left: list[Perm[B, C, D, E, F, A]]
-    std::vector<Perm<::tpy::class_arg_t<B>, ::tpy::class_arg_t<C>, ::tpy::class_arg_t<D>, ::tpy::class_arg_t<E>, ::tpy::class_arg_t<F>, ::tpy::class_arg_t<A>>> left;
+    std::vector<Perm<B, C, D, E, F, A>> left;
     // right: list[Perm[B, A, C, D, E, F]]
-    std::vector<Perm<::tpy::class_arg_t<B>, ::tpy::class_arg_t<A>, ::tpy::class_arg_t<C>, ::tpy::class_arg_t<D>, ::tpy::class_arg_t<E>, ::tpy::class_arg_t<F>>> right;
+    std::vector<Perm<B, A, C, D, E, F>> right;
 
     Perm() = default;
 
@@ -195,7 +195,7 @@ struct Gen {
 
     // def __init__(self, v: T) -> None:
     Gen() = default;
-    explicit Gen(::tpy::param_val_or_cref_t<T> v);
+    explicit Gen(::tpy::param_val_or_ref_t<T> v);
 
     // def one(self, x: T) -> int32:
     int32_t one(::tpy::param_val_or_ref_t<T> x);
@@ -270,18 +270,18 @@ __genexpr_via_u_1_frame<T, U, F_self> __genexpr_via_u_1(int32_t __r0, F_self&& s
 // def __init__(self) -> None:
 //     self.p = Ptr()
 template<typename T>
-inline ByPtr<T>::ByPtr() : p(static_cast<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>*>(nullptr)) {}
+inline ByPtr<T>::ByPtr() : p(static_cast<::tpyapp::fixtures::Box<T>*>(nullptr)) {}
 
 // def __init__(self, f: Callable[[], Own[Box[T]]]) -> None:
 //     self.f = f
 template<typename T>
-inline ByFn<T>::ByFn(std::function<::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>()> f) : f(f) {}
+inline ByFn<T>::ByFn(const std::function<::tpyapp::fixtures::Box<T>()>& f) : f(f) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.kids = []
 template<typename T>
-inline Node<T>::Node(::tpy::param_val_or_cref_t<T> v)
+inline Node<T>::Node(::tpy::param_val_or_ref_t<T> v)
     : v(::tpy::param_consume<T>(v)),
       kids(std::vector<Node<::tpy::own_arg<::tpy::storage_t<T>>>>{}) {}
 
@@ -296,9 +296,9 @@ inline ::tpy::val_or_ref_t<T> Node<T>::get() {
 //     self.v = v  # tpyc: warning(/may copy A into field/)
 //     self.kids = []
 template<typename A, typename B, typename C, typename D, typename E>
-inline Rot<A, B, C, D, E>::Rot(::tpy::param_val_or_cref_t<A> v)
+inline Rot<A, B, C, D, E>::Rot(::tpy::param_val_or_ref_t<A> v)
     : v(::tpy::param_consume<A>(v)),
-      kids(std::vector<Rot<::tpy::class_arg_t<B>, ::tpy::class_arg_t<C>, ::tpy::class_arg_t<D>, ::tpy::class_arg_t<E>, ::tpy::class_arg_t<A>>>{}) {}
+      kids(std::vector<Rot<B, C, D, E, A>>{}) {}
 
 // def get(self) -> A:
 //     return self.v
@@ -318,7 +318,7 @@ inline ::tpy::val_or_ref_t<A> Perm<A, B, C, D, E, F>::get() {
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
 template<typename T>
-inline Gen<T>::Gen(::tpy::param_val_or_cref_t<T> v)
+inline Gen<T>::Gen(::tpy::param_val_or_ref_t<T> v)
     : v(::tpy::param_consume<T>(v)),
       items(std::vector<::tpy::storage_t<T>>{}) {}
 
@@ -343,7 +343,7 @@ inline int32_t Gen<T>::via_u(::tpy::param_val_or_ref_t<U> u) {
 // def peek[T](p: Ptr[Box[T]]) -> int32:
 //     return 1
 template<typename T>
-int32_t peek(::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>* p) {
+int32_t peek(::tpyapp::fixtures::Box<T>* p) {
     return 1;
 }
 

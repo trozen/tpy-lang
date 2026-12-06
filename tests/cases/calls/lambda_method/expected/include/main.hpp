@@ -28,14 +28,14 @@ struct Processor {
       requires requires(__F0& __fn, int32_t __a0) {
           { __fn(__a0) } -> std::convertible_to<int32_t>;
       }
-    int32_t apply(__F0&& f) const;
+    int32_t apply(__F0&& f);
 
     // def apply_binary(self, other: int32, f: Fn[[int32, int32], int32]) -> int32:
     template<typename __F0>
       requires requires(__F0& __fn, int32_t __a0, int32_t __a1) {
           { __fn(__a0, __a1) } -> std::convertible_to<int32_t>;
       }
-    int32_t apply_binary(int32_t other, __F0&& f) const;
+    int32_t apply_binary(int32_t other, __F0&& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Processor";
 };
 
@@ -55,7 +55,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0) {
       { __fn(__a0) } -> std::convertible_to<int32_t>;
   }
-inline int32_t Processor::apply(__F0&& f) const {
+inline int32_t Processor::apply(__F0&& f) {
     return f(this->value);
 }
 
@@ -65,7 +65,7 @@ template<typename __F0>
   requires requires(__F0& __fn, int32_t __a0, int32_t __a1) {
       { __fn(__a0, __a1) } -> std::convertible_to<int32_t>;
   }
-inline int32_t Processor::apply_binary(int32_t other, __F0&& f) const {
+inline int32_t Processor::apply_binary(int32_t other, __F0&& f) {
     return f(this->value, other);
 }
 

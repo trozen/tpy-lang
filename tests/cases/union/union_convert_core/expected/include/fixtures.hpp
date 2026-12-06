@@ -15,13 +15,13 @@ struct Leaf;
 inline constexpr std::string_view __name__ = "fixtures";
 
 // def show(u: Node | int32) -> int32:
-int32_t show(::tpy::Union<const Node*, const int32_t*> u);
+int32_t show(::tpy::Union<Node*, int32_t*> u);
 // def bump(u: Node | int32) -> None:
 void bump(::tpy::Union<Node*, int32_t*> u);
 // def peek(u: Node | int32, w: Node) -> int32:
-int32_t peek(::tpy::Union<const Node*, const int32_t*> u, Node& w);
+int32_t peek(::tpy::Union<Node*, int32_t*> u, Node& w);
 // def val(u: Node | Leaf) -> int32:
-int32_t val(::tpy::Union<const Leaf*, const Node*> u);
+int32_t val(::tpy::Union<Leaf*, Node*> u);
 // def mk(n: int32) -> Own[Json]:
 Json mk(int32_t n);
 
@@ -48,10 +48,10 @@ struct Holder {
 
     // def __init__(self, u: Node | int32) -> None:
     Holder() = default;
-    explicit Holder(::tpy::Union<const Node*, const int32_t*> u);
+    explicit Holder(::tpy::Union<Node*, int32_t*> u);
 
     // def set(self, x: Node | int32) -> None:
-    void set(::tpy::Union<const Node*, const int32_t*> x);
+    void set(::tpy::Union<Node*, int32_t*> x);
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Holder";
 };
 
@@ -107,12 +107,12 @@ inline Node::Node(int32_t v) : v(v) {}
 // def __init__(self, u: Node | int32) -> None:
 //     # The borrowed argument is copied into the field: no copy() spells it.
 //     self.u = u  # tpyc: warning(/copies/)
-inline Holder::Holder(::tpy::Union<const Node*, const int32_t*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u)) {}
+inline Holder::Holder(::tpy::Union<Node*, int32_t*> u) : u(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(u)) {}
 
 // def set(self, x: Node | int32) -> None:
 //     # A field write from a borrowed parameter copies, as in __init__.
 //     self.u = x  # tpyc: warning(/copies/)
-inline void Holder::set(::tpy::Union<const Node*, const int32_t*> x) {
+inline void Holder::set(::tpy::Union<Node*, int32_t*> x) {
     this->u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node, ::std::int32_t>, ::tpy::uc::deref_all>(x);
 }
 

@@ -29,10 +29,10 @@ struct Thrower {
     Thrower() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Thrower";
 };
 
@@ -47,10 +47,10 @@ struct Suppressor {
     Suppressor() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, et, ev, tb) -> bool:
-    bool __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    bool __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Suppressor";
 };
 
@@ -62,28 +62,28 @@ inline std::ostream& operator<<(std::ostream& os, const Suppressor& obj) {
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Thrower::__enter__() const {
+inline ::tpy::BigInt Thrower::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("exit ran")
 //     raise RuntimeError("from exit")
-inline void Thrower::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Thrower::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "exit ran" << "\n" << ::tpy::check_signals;
     throw ::tpy::RuntimeError("from exit");
 }
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Suppressor::__enter__() const {
+inline ::tpy::BigInt Suppressor::__enter__() {
     return ::tpy::BigInt(1);
 }
 
 // def __exit__(self, et, ev, tb) -> bool:
 //     print("exit suppress")
 //     return True
-inline bool Suppressor::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline bool Suppressor::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "exit suppress" << "\n" << ::tpy::check_signals;
     return true;
 }

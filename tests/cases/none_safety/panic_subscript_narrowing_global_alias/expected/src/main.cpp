@@ -27,7 +27,7 @@ void mut() {
 //         mut()
 //         i: int32 = int32(1) + items[0]  # tpyc: warning(/Potential None access/)
 //         print(i)
-void f(const std::vector<std::optional<int32_t>>& items) {
+void f(std::vector<std::optional<int32_t>>& items) {
     if ((::tpy::__getitem__(items, 0).has_value())) {
         ::tpyapp::main::mut();
         int32_t i = (::tpy::add_check<int32_t>(1, ::tpy::none_operand("int32", "+", ::tpy::__getitem__(items, 0))));

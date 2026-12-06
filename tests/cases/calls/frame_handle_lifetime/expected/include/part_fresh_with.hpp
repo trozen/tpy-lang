@@ -166,7 +166,7 @@ struct Relay {
     Relay();
 
     // def pass_cm(self, c: CM) -> CM:
-    CM& pass_cm(CM& c) const;
+    CM& pass_cm(CM& c);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_with.Relay";
 };
 
@@ -232,7 +232,7 @@ struct Mgr {
     Box& __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_with.Mgr";
 };
 
@@ -450,7 +450,7 @@ inline Relay::Relay() : tag(0) {}
 
 // def pass_cm(self, c: CM) -> CM:
 //     return c
-inline CM& Relay::pass_cm(CM& c) const {
+inline CM& Relay::pass_cm(CM& c) {
     return c;
 }
 
@@ -500,7 +500,7 @@ inline Box& Mgr::__enter__() {
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void Mgr::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void Mgr::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 void __tpy_init();
 } // namespace tpyapp::part_fresh_with

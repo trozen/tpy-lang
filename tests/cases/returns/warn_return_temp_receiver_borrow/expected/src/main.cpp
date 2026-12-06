@@ -35,13 +35,13 @@ Point owned_copy(int32_t n) {
 //     # Owning METHOD receiver on a named parameter: the intermediate link is an
 //     # rvalue, which used to clear the chain and no longer does.
 //     return f.make().updated()  # tpyc: warning(/copies Point into owned storage/)
-Point owned_method(const Factory& f) {
+Point owned_method(Factory& f) {
     return Point(f.make().updated());
 }
 
 // def owned_method_copy(f: Factory) -> Own[Point]:
 //     return copy(f.make().updated())  # tpyc: ok
-Point owned_method_copy(const Factory& f) {
+Point owned_method_copy(Factory& f) {
     return Point(f.make().updated());
 }
 
@@ -55,10 +55,10 @@ Point owned_method_copy(const Factory& f) {
 void main() {
     Point p = ::tpyapp::main::make(1);
     Point q = ::tpyapp::main::owned(1);
-    Point r = ::tpyapp::main::owned_method(Factory(5));
+    Point r = ::tpyapp::main::owned_method(::tpy::as_mut_lvalue(Factory(5)));
     p.x = 10;
     std::cout << p.x << " " << q.x << " " << r.x << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::make_copy(1).x << " " << ::tpyapp::main::owned_copy(1).x << " " << ::tpyapp::main::owned_method_copy(Factory(5)).x << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::make_copy(1).x << " " << ::tpyapp::main::owned_copy(1).x << " " << ::tpyapp::main::owned_method_copy(::tpy::as_mut_lvalue(Factory(5))).x << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -62,18 +62,22 @@ inline constexpr std::string_view __name__ = "part_shapes";
 
 // def fwd_cyc_ab(x: CycAB) -> int32:
 template<::tpyapp::part_shapes::CycAB T_x>
-int32_t fwd_cyc_ab(const T_x& x);
+int32_t fwd_cyc_ab(T_x&& x);
 // def fwd_cyc_ba(x: CycBA) -> int32:
 template<::tpyapp::part_shapes::CycBA T_x>
-int32_t fwd_cyc_ba(const T_x& x);
+int32_t fwd_cyc_ba(T_x&& x);
 // def fwd_dia_ab(x: DiaAB) -> int32:
 template<::tpyapp::part_shapes::DiaAB T_x>
-int32_t fwd_dia_ab(const T_x& x);
+int32_t fwd_dia_ab(T_x&& x);
 // def fwd_dia_ba(x: DiaBA) -> int32:
 template<::tpyapp::part_shapes::DiaBA T_x>
-int32_t fwd_dia_ba(const T_x& x);
+int32_t fwd_dia_ba(T_x&& x);
 // def fwd_iterable(xs: list[int32]) -> int32:
-int32_t fwd_iterable(const std::vector<int32_t>& xs);
+int32_t fwd_iterable(std::vector<int32_t>& xs);
+// def append_zero(xs: list[int32]) -> int32:
+int32_t append_zero(std::vector<int32_t>& xs);
+// def observe(xs: list[int32]) -> None:
+void observe(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -222,25 +226,25 @@ inline Mid Top::b() const {
 // def fwd_cyc_ab(x: CycAB) -> int32:
 //     return cyc_ab(x)  # tpyc: ok
 template<::tpyapp::part_shapes::CycAB T_x>
-int32_t fwd_cyc_ab(const T_x& x) {
+int32_t fwd_cyc_ab(T_x&& x) {
     return (std::is_const_v<std::remove_reference_t<decltype((x))>> ? 1 : 2);
 }
 // def fwd_cyc_ba(x: CycBA) -> int32:
 //     return cyc_ba(x)  # tpyc: ok
 template<::tpyapp::part_shapes::CycBA T_x>
-int32_t fwd_cyc_ba(const T_x& x) {
+int32_t fwd_cyc_ba(T_x&& x) {
     return (std::is_const_v<std::remove_reference_t<decltype((x))>> ? 1 : 2);
 }
 // def fwd_dia_ab(x: DiaAB) -> int32:
 //     return dia_ab(x)  # tpyc: ok
 template<::tpyapp::part_shapes::DiaAB T_x>
-int32_t fwd_dia_ab(const T_x& x) {
+int32_t fwd_dia_ab(T_x&& x) {
     return (std::is_const_v<std::remove_reference_t<decltype((x))>> ? 1 : 2);
 }
 // def fwd_dia_ba(x: DiaBA) -> int32:
 //     return dia_ba(x)  # tpyc: ok
 template<::tpyapp::part_shapes::DiaBA T_x>
-int32_t fwd_dia_ba(const T_x& x) {
+int32_t fwd_dia_ba(T_x&& x) {
     return (std::is_const_v<std::remove_reference_t<decltype((x))>> ? 1 : 2);
 }
 

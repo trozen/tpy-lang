@@ -6,13 +6,13 @@ namespace tpyapp::main {
 
 // def scaled(a: int64, b: int64 = 5, **kwargs: Unpack[Options]) -> int64:
 //     return a * 10 + b
-int64_t scaled(int64_t a, int64_t b, const Options& kwargs) {
+int64_t scaled(int64_t a, int64_t b, Options& kwargs) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(a, 10)), b));
 }
 
 // def spanned(a: int64, b: int64 = 2, c: int64 = 3, **kwargs: Unpack[Options]) -> int64:
 //     return a * 100 + b * 10 + c
-int64_t spanned(int64_t a, int64_t b, int64_t c, const Options& kwargs) {
+int64_t spanned(int64_t a, int64_t b, int64_t c, Options& kwargs) {
     return (::tpy::add_check<int64_t>((::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(a, 100)), (::tpy::mul_check<int64_t>(b, 10)))), c));
 }
 
@@ -23,11 +23,11 @@ int64_t spanned(int64_t a, int64_t b, int64_t c, const Options& kwargs) {
 //     print(spanned(1, 8, host="y"))
 //     print(spanned(1, 8, 9, host="y"))
 void main() {
-    std::cout << ::tpyapp::main::scaled(1, 5, Options("x")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::scaled(1, 7, Options("x")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::spanned(1, 2, 3, Options("y")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::spanned(1, 8, 3, Options("y")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::spanned(1, 8, 9, Options("y")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::scaled(1, 5, ::tpy::as_mut_lvalue(Options("x"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::scaled(1, 7, ::tpy::as_mut_lvalue(Options("x"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::spanned(1, 2, 3, ::tpy::as_mut_lvalue(Options("y"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::spanned(1, 8, 3, ::tpy::as_mut_lvalue(Options("y"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::spanned(1, 8, 9, ::tpy::as_mut_lvalue(Options("y"))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

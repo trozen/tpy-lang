@@ -15,9 +15,9 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def foreign_x(p: Foreign) -> int:
-::tpy::BigInt foreign_x(const ::tpyapp::shapes::Point& p);
+::tpy::BigInt foreign_x(::tpyapp::shapes::Point& p);
 // def local_y(p: Point) -> int:
-::tpy::BigInt local_y(const Point& p);
+::tpy::BigInt local_y(Point& p);
 // def main() -> None:
 void main();
 

@@ -91,7 +91,7 @@ def set_flag(cell: Cell, flag: bool):
 def set_other(cell: Cell, value: int32):
     cell.other = value
 
-def read(cell: Cell) -> int32:
+def read(cell: readonly[Cell]) -> int32:
     return cell.value
 
 def read_void(cell: Cell):
@@ -120,7 +120,7 @@ def both(left: Cell, right: Cell):
 def repeated(cell: Cell):
     both(cell, cell)
 
-def observe(writer: Cell, reader: Cell) -> int32:
+def observe(writer: Cell, reader: readonly[Cell]) -> int32:
     setter(writer, 7)
     return read(reader)
 

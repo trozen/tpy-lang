@@ -15,11 +15,11 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_two_yield::__next__() 
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::apply([n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 1);
+        return ::tpyapp::main::apply([n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 1);
     }
     case S_RESUME_0: {  // after: yield apply(lambda x: x + n, 1)  # tpyc: ok
         __state = S_RESUME_1;
-        return ::tpyapp::main::apply([n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 2);
+        return ::tpyapp::main::apply([n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); }, 2);
     }
     case S_RESUME_1: {  // after: yield apply(lambda x: x + n, 2)  # tpyc: ok
         __state = S_DONE;
@@ -41,7 +41,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_store::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        r.register_([n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); });
+        r.register_([n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); });
         __state = S_RESUME_0;
         return 1;
     }
@@ -73,7 +73,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_cell::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         step = 1;
-        f = [step = step](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, step)); };
+        f = [step = step](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, step)); };
         __state = S_RESUME_0;
         return ::tpyapp::main::apply(f, 1);
     }
@@ -131,11 +131,11 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_own_capture::__next__(
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::main::apply([p = p](int32_t i) -> int32_t { return (::tpy::add_check<int32_t>(i, p.x)); }, 1);
+        return ::tpyapp::main::apply([p = p](int32_t i) mutable -> int32_t { return (::tpy::add_check<int32_t>(i, p.x)); }, 1);
     }
     case S_RESUME_0: {  // after: yield apply(lambda i: i + p.x, 1)  # tpyc: ok
         __state = S_RESUME_1;
-        return ::tpyapp::main::apply([p = p](int32_t i) -> int32_t { return (::tpy::add_check<int32_t>(i, p.x)); }, 2);
+        return ::tpyapp::main::apply([p = p](int32_t i) mutable -> int32_t { return (::tpy::add_check<int32_t>(i, p.x)); }, 2);
     }
     case S_RESUME_1: {  // after: yield apply(lambda i: i + p.x, 2)  # tpyc: ok
         __state = S_DONE;

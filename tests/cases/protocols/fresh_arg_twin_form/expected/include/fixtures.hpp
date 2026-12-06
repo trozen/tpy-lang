@@ -23,9 +23,9 @@ inline constexpr std::string_view __name__ = "fixtures";
 template<::tpystd::typing::Iterable<int32_t> T_it>
 int32_t total(T_it&& it);
 // def total_l(it: list[int32]) -> int32:
-int32_t total_l(const std::vector<int32_t>& it);
+int32_t total_l(std::vector<int32_t>& it);
 // def total_b(it: Bag) -> int32:
-int32_t total_b(const Bag& it);
+int32_t total_b(Bag& it);
 // def bump_twice(b: Bumper) -> int32:
 template<::tpyapp::fixtures::Bumper T_b>
 int32_t bump_twice(T_b&& b);
@@ -45,7 +45,7 @@ struct Acc {
     void bump();
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Acc";
 };
 
@@ -64,7 +64,7 @@ struct Bag {
     explicit Bag(int32_t n);
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Bag";
 };
 
@@ -76,7 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.items)
-inline auto Bag::__iter__() const {
+inline auto Bag::__iter__() {
     return ::tpy::__iter__(this->items);
 }
 
@@ -92,7 +92,7 @@ inline void Acc::bump() {
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t Acc::get() const {
+inline int32_t Acc::get() {
     return this->n;
 }
 

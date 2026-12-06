@@ -24,7 +24,7 @@ struct ArrayList {
     ArrayList();
     template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
-    explicit ArrayList(const T_items* items = nullptr);
+    explicit ArrayList(T_items* items = nullptr);
     // copyable via __copy__
     ArrayList(const ArrayList& other);
     ArrayList& operator=(const ArrayList& other);
@@ -40,7 +40,7 @@ struct ArrayList {
     auto end() const { return this->__span__().end(); }
 
     // def __copy__(self) -> Own[ArrayList[T, N]]:
-    ArrayList<::tpy::class_arg_t<T>, N> __copy__() const;
+    ArrayList<T, N> __copy__() const;
 
     // def append(self, value: Own[T]) -> None:
     void append(::tpy::own_param_t<T> value);
@@ -120,7 +120,7 @@ struct ArrayList {
       requires ::tpystd::tpy::Equatable<T>;
 
     // def __eq__[T: Equatable](self, other: ArrayList[T, N]) -> bool:
-    bool __eq__(const ArrayList<::tpy::class_arg_t<T>, N>& other) const
+    bool __eq__(const ArrayList<T, N>& other) const
       requires ::tpystd::tpy::Equatable<T>;
 
     // @auto_readonly
@@ -161,7 +161,7 @@ struct ArrayList {
 
     std::span<::tpy::unowned_t<T>> operator[](::tpy::BasicSlice index);
 
-    friend decltype(auto) operator==(const ArrayList& lhs, const ArrayList<::tpy::class_arg_t<T>, N>& other) {
+    friend decltype(auto) operator==(const ArrayList& lhs, const ArrayList<T, N>& other) {
         return lhs.__eq__(other);
     }
 
@@ -187,7 +187,7 @@ inline ArrayList<T, N>::ArrayList() : ArrayList(static_cast<std::nullptr_t*>(nul
 template<typename T, std::size_t N>
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Iterable<T_items, ::tpy::storage_t<T>> || ::tpystd::tpy::Spannable<T_items, T>)
-inline ArrayList<T, N>::ArrayList(const T_items* items)
+inline ArrayList<T, N>::ArrayList(T_items* items)
     : _storage(::tpy::UninitArrayStorage<::tpy::storage_t<T>, N>()),
       _size(0) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
@@ -236,8 +236,8 @@ inline ArrayList<T, N>::~ArrayList() {
 //         result.append(copy(self._storage.load(ui)))
 //     return result
 template<typename T, std::size_t N>
-inline ArrayList<::tpy::class_arg_t<T>, N> ArrayList<T, N>::__copy__() const {
-    ArrayList<::tpy::class_arg_t<T>, N> result = ArrayList<::tpy::class_arg_t<T>, N>();
+inline ArrayList<T, N> ArrayList<T, N>::__copy__() const {
+    ArrayList<T, N> result = ArrayList<T, N>();
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
         result.append(::tpy::storage_t<T>(this->_storage.load(ui)));
@@ -556,7 +556,7 @@ inline bool ArrayList<T, N>::__contains__(::tpy::param_val_or_cref_t<T> value) c
 //             return False
 //     return True
 template<typename T, std::size_t N>
-inline bool ArrayList<T, N>::__eq__(const ArrayList<::tpy::class_arg_t<T>, N>& other) const
+inline bool ArrayList<T, N>::__eq__(const ArrayList<T, N>& other) const
   requires ::tpystd::tpy::Equatable<T> {
     if ((this->_size != other._size)) {
         return false;
@@ -664,7 +664,7 @@ inline std::string ArrayList<T, N>::__repr__() const {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& item = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> item = ::tpy::unwrap_ref(*__r_1);
         if (sep) {
             s += ", ";
         } else {

@@ -52,15 +52,15 @@ void test_continue_in_with();
 // def test_later_item_reads_target() -> None:
 void test_later_item_reads_target();
 // def comp_names_target(xs: list[int32]) -> int32:
-int32_t comp_names_target(const std::vector<int32_t>& xs);
+int32_t comp_names_target(std::vector<int32_t>& xs);
 // def later_comp_names_target(xs: list[int32]) -> int32:
-int32_t later_comp_names_target(const std::vector<int32_t>& xs);
+int32_t later_comp_names_target(std::vector<int32_t>& xs);
 // def test_comp_names_target() -> None:
 void test_comp_names_target();
 // def test_comp_names_body_hoist(xs: list[int32]) -> None:
-void test_comp_names_body_hoist(const std::vector<int32_t>& xs);
+void test_comp_names_body_hoist(std::vector<int32_t>& xs);
 // def test_comp_names_ref_body_hoist(rows: list[int]) -> None:
-void test_comp_names_ref_body_hoist(const std::vector<::tpy::BigInt>& rows);
+void test_comp_names_ref_body_hoist(std::vector<::tpy::BigInt>& rows);
 
 // class Logger:
 struct Logger {
@@ -75,10 +75,10 @@ struct Logger {
     Logger& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
 
     // def log(self, msg: str) -> None:
-    void log(std::string_view msg) const;
+    void log(std::string_view msg);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Logger";
 };
 
@@ -96,10 +96,10 @@ struct Connection {
     Connection();
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb);
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Connection";
 };
 
@@ -118,10 +118,10 @@ struct Count {
     explicit Count(int32_t v);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Count";
 };
 
@@ -137,13 +137,13 @@ struct Cb {
 
     // def __init__(self, f: Callable[[], int32]) -> None:
     Cb() = default;
-    explicit Cb(std::function<int32_t()> f);
+    explicit Cb(const std::function<int32_t()>& f);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cb";
 };
 
@@ -165,7 +165,7 @@ struct Items {
     std::vector<::tpy::BigInt>& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Items";
 };
 
@@ -189,13 +189,13 @@ inline Logger& Logger::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print(f"exit {self.name}")
-inline void Logger::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Logger::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << std::format("exit {}", this->name) << "\n" << ::tpy::check_signals;
 }
 
 // def log(self, msg: str) -> None:
 //     print(f"[{self.name}] {msg}")
-inline void Logger::log(std::string_view msg) const {
+inline void Logger::log(std::string_view msg) {
     std::cout << std::format("[{}] {}", this->name, msg) << "\n" << ::tpy::check_signals;
 }
 
@@ -206,7 +206,7 @@ inline Connection::Connection() : active(true) {}
 // def __enter__(self) -> str:
 //     print("connecting")
 //     return "session-42"
-inline std::string Connection::__enter__() const {
+inline std::string Connection::__enter__() {
     std::cout << "connecting" << "\n" << ::tpy::check_signals;
     return "session-42";
 }
@@ -214,7 +214,7 @@ inline std::string Connection::__enter__() const {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     self.active = False
 //     print("disconnected")
-inline void Connection::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+inline void Connection::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     this->active = false;
     std::cout << "disconnected" << "\n" << ::tpy::check_signals;
 }
@@ -225,28 +225,28 @@ inline Count::Count(int32_t v) : v(v) {}
 
 // def __enter__(self) -> int32:
 //     return self.v
-inline int32_t Count::__enter__() const {
+inline int32_t Count::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Count::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Count::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, f: Callable[[], int32]) -> None:
 //     self.f = f
-inline Cb::Cb(std::function<int32_t()> f) : f(f) {}
+inline Cb::Cb(const std::function<int32_t()>& f) : f(f) {}
 
 // def __enter__(self) -> int32:
 //     return self.f() + 100
-inline int32_t Cb::__enter__() const {
+inline int32_t Cb::__enter__() {
     return (::tpy::add_check<int32_t>((*this).f(), 100));
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cb::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cb::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, v: int) -> None:
@@ -261,7 +261,7 @@ inline std::vector<::tpy::BigInt>& Items::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Items::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Items::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

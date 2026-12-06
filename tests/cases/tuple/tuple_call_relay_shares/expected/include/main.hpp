@@ -42,7 +42,7 @@ struct Holder {
 
     // def __init__(self, b: Box, n: int32) -> None:
     Holder() = default;
-    explicit Holder(const Box& b, int32_t n);
+    explicit Holder(Box& b, int32_t n);
 
     // def get_pair(self) -> tuple[Box, int32]:
     std::tuple<Box*, int32_t> get_pair();
@@ -62,7 +62,7 @@ inline Box::Box(int32_t v) : val(v) {}
 // def __init__(self, b: Box, n: int32) -> None:
 //     self.box = b
 //     self.n = n
-inline Holder::Holder(const Box& b, int32_t n)
+inline Holder::Holder(Box& b, int32_t n)
     : box(b),
       n(n) {}
 

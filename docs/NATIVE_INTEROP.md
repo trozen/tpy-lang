@@ -147,6 +147,12 @@ signature, as for the TPy function with that signature: a reference-type
 parameter is written unless it is spelled `readonly[...]` or the binding
 is `@readonly` / `@pure` (what the C++ declaration happens to say does not
 matter; spell `readonly[T]` for a parameter the binding does not modify).
+The C++ target must honour that signature with every overload it offers:
+the argument reaches C++ as the caller holds it, so a mutable argument at a
+`readonly[...]` slot selects a non-const overload where the target has one.
+A target whose non-const overload writes, or behaves differently from its
+const sibling, breaks the binding's contract; bind the const overload
+explicitly (`@cpp_template("f(static_cast<const T&>({0}))")`).
 A value record -- a TPy one or a `@native` value class, by its declared
 fields and bases -- is read through its fields (a `Span[int32]` field lends
 writable storage) and a borrowing view through its type arguments. A
@@ -174,10 +180,7 @@ argument whose members do not resolve (a protocol, a type parameter or
 `Any` arm of its declared union, a generator expression's frame) are
 taken as written. An `Own[...]` parameter over a handle
 still reaches what it views (`Own[Span[int32]]` writes the viewed list). A binding's C++ `const`
-follows its signature, while a bodied TPy twin may get a C++ `const` from
-what its body does: that is a C++-only optimization, not a difference
-between the twins (spell `readonly[T]` for a parameter the binding does
-not modify).
+follows its signature, as a TPy function's does.
 `super().m()` / `Base.m(self)` into a member binding is the qualified base
 call (`this->Base::m()`), which bypasses a subclass's override of a C++
 virtual; a free-function or template binding takes the base part as its

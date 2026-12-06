@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         case Foreign(x=v):
 //             return v
 //     return -1
-::tpy::BigInt foreign_x(const ::tpyapp::shapes::Point& p) {
+::tpy::BigInt foreign_x(::tpyapp::shapes::Point& p) {
     auto& __match_subject_1 = p;
     {
         auto& v = __match_subject_1.x;
@@ -24,7 +24,7 @@ namespace tpyapp::main {
 //         case Point(y=v):
 //             return v
 //     return -1
-::tpy::BigInt local_y(const Point& p) {
+::tpy::BigInt local_y(Point& p) {
     auto& __match_subject_1 = p;
     {
         auto& v = __match_subject_1.y;
@@ -38,8 +38,8 @@ namespace tpyapp::main {
 //     print(foreign_x(Foreign(7)))
 //     print(local_y(Point(9)))
 void main() {
-    std::cout << ::tpyapp::main::foreign_x(::tpyapp::shapes::Point(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::local_y(Point(::tpy::BigInt(9))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::foreign_x(::tpy::as_mut_lvalue(::tpyapp::shapes::Point(::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::local_y(::tpy::as_mut_lvalue(Point(::tpy::BigInt(9)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Under a same-named-record collision (aliased Foreign + local Point), each

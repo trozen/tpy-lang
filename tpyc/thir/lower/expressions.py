@@ -649,7 +649,7 @@ from .predicates import (span_result,
     _ru_wrapper_field_arg,
     _ru_wrapper_name_arg,
     _ru_wrapper_member_rvalue_arg,
-    _ru_wrapper_scalar_literal_arg,
+    _ru_wrapper_scalar_literal_arg, _ru_wrapper_member_value,
     _ru_wrapper_arg_slot,
     _union_binding_divergent,
     _any_compare_pair,
@@ -670,7 +670,8 @@ from .predicates import (span_result,
 from .convert import (converted, copied_union, land_paths, land_value,
                       layout_tuple, lend_held_union, local_slot,
                       param_tuple_slot, return_moves, store_slot, trait_none)
-from .context import (ParamSlotClass, Slot, SlotHolds, TraitArg, at_boundary,
+from .context import (ParamSlotClass, Slot, SlotHolds, SlotLifetime,
+                      TraitArg, at_boundary,
                       deduced_slot,
                       param_slot, param_slot_class)
 from .context import (FrameLocalClass, _call_arg_forms,
@@ -2016,6 +2017,28 @@ def _require_method_call_arg(
         raise ThirUnsupported(call_reject_reason("expr.method_call"))
 
 
+def _ru_param_mutable(callee_fi: 'FunctionInfo | None', arg_index: int,
+                      ptype: 'TpyType | None', lc: '_LowerCtx', *,
+                      readonly_target: bool) -> bool:
+    """Whether a wrapper parameter binds by mutable reference, which binds
+    no temporary: a TPy callee's that its contract does not make const (a
+    body-less callee's declared signature binds what it is handed)."""
+    contract = (param_contract(callee_fi, arg_index, ptype,
+                               analyzer=lc.analyzer)
+                if callee_fi is not None and arg_index >= 0 else None)
+    return (contract is not None and not readonly_target
+            and not contract.const and not contract.declared_only)
+
+
+def _ru_wrapper_lent(value: THIRExpr, ru: TpyType, a: TpyExpr,
+                     lc: '_LowerCtx') -> THIRExpr:
+    """A fresh value at a mutable wrapper parameter: the wrapper built from
+    it, lent as an lvalue for the full expression. A render that converts
+    to the wrapper implicitly (a bare literal) is spelled as the wrapper."""
+    _witness("argtemp.ru_wrapper_lent")
+    return _ru_wrapper_inline(ru, value, a, lc, mutable=True)
+
+
 def _ru_wrapper_inline(ru: TpyType, init: THIRExpr, a: TpyExpr,
                        lc: '_LowerCtx', *, mutable: bool = False) -> THIRExpr:
     """A recursive union's wrapper built from `init` for its parameter:
@@ -2027,23 +2050,26 @@ def _ru_wrapper_inline(ru: TpyType, init: THIRExpr, a: TpyExpr,
                         form=Form.VALUE, loc=getattr(a, "loc", None))
 
 
-def _deduced_const_ref(callee_fi: 'FunctionInfo | None', index: int,
-                       ptype: 'TpyType | None', lc: '_LowerCtx',
-                       signature: 'CallSignature | None') -> bool:
-    """A structural protocol parameter its callee publishes as a const
-    reference (`const T_p&`): it deduces the argument's own type from a
-    prvalue as from an lvalue, so a fresh argument binds it inline. A
-    written one is a forwarding reference (`T_p&&`), which a prvalue would
-    instantiate at another type, and an owned or owning-element one hands
-    its argument over."""
+def _deduced_ref_passing(callee_fi: 'FunctionInfo | None', index: int,
+                         ptype: 'TpyType | None', lc: '_LowerCtx',
+                         signature: 'CallSignature | None'
+                         ) -> 'ParamPassing | None':
+    """How a structural protocol parameter its callee publishes as a
+    reference binds: a const reference (`const T_p&`) deduces the
+    argument's own type from a prvalue as from an lvalue; a written one is
+    a forwarding reference (`T_p&&`), which a prvalue would instantiate at
+    another type, so it takes the fresh argument as an lvalue. None for an
+    owned or owning-element one, which hands its argument over."""
     if callee_fi is None or index < 0 or not isinstance(ptype, TpyType):
-        return False
+        return None
     u = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ptype)))
     if (isinstance(u, (OwnType, OptionalType, UnionType))
             or owning_element_slot(u, lc.analyzer.registry)):
-        return False
-    return arg_contract(callee_fi, index, ptype, lc,
-                        signature=signature).passing is ParamPassing.CONST_REF
+        return None
+    passing = arg_contract(callee_fi, index, ptype, lc,
+                           signature=signature).passing
+    return (passing if passing in (ParamPassing.CONST_REF,
+                                   ParamPassing.MUT_REF) else None)
 
 
 def _lower_marker_method_arg(
@@ -8830,6 +8856,12 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         if isinstance(e, TpyIntLiteral):
             return _lower_int_literal(e.value, rtype, lc, loc)
         return THIRLiteral(result_type=rtype, value=e.value, loc=loc)
+    if isinstance(e, TpyTypeParamConstruct):
+        # A `T()` default filled at a call: the instantiation's fresh value,
+        # converted at its slot as the written construction is.
+        return THIRDefaultConstruct(result_type=rtype,
+                                    cpp_type=lc.render_type(rtype),
+                                    form=Form.VALUE, loc=loc)
     if isinstance(e, TpyStrLiteral):
         # The const char[N] converts into its slot, view or owned; a slot
         # typed off the literal itself takes the view of its static storage.
@@ -9841,7 +9873,12 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                             # spells `Outer::Inner`.
                             type_cpp = lc.render_type(unwrap_readonly(
                                 unwrap_ref_type(unwrap_send_sync(rtype))))
-            ctor_mut = fi.mutated_params or frozenset()
+            # The parameters the constructor binds by mutable reference,
+            # as its signature declares them.
+            ctor_mut = frozenset(
+                i for i, p in enumerate(fi.params)
+                if not param_contract(fi, i, p.type,
+                                      analyzer=lc.analyzer).const)
             eff_params = fi.params
             if not eff_params and e.args:
                 # Inherited `__init__` (param-less synthetic fi): read the
@@ -12479,8 +12516,7 @@ def _box_tests_of(tt: TruthTest, lc: '_LowerCtx',
     truth = (_lower_expr(callback, lc, declared, lambda_fed=fed)
              if callback is not None else None)
     index = (_lower_expr(tt.index_callback, lc, declared)
-             if tt.index_callback is not None
-             and _const_formal(tt.index_callback) else None)
+             if tt.index_callback is not None else None)
     return truth, index
 
 
@@ -12740,11 +12776,8 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     `captures_by_value` (Callable/std::function --
     escaping) picks the `_callable_param_cpp` param spelling and a by-value
     capture list; the default (Fn template) uses `to_cpp_param` and a
-    by-reference capture; `readonly_params` (the key-function context)
-    spells each param const via `_callable_param_cpp(readonly[T])` and a
-    borrowed (`RefType`) result as a const borrow -- whether the result is
-    borrowed at all stays the ordinary policy's call, since a const param
-    says nothing about it; a pointer-repr tuple return
+    by-reference capture; each formal is const as its binding record
+    says; a pointer-repr tuple return
     spells the borrow form via `to_cpp_return` (the same-typed bare-call
     body slice -- gate-checked). Not lowered yet: the void-body statement
     render (beyond the builtin-print closure)."""
@@ -12758,35 +12791,26 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
     ret_type = e.inferred_return_type
     params_cpp: list[str] = []
     body_declared = dict(declared)
-    const_formals = [site.const_loop_var for site in e.param_sites]
+    # Each formal's const is its binding record's, the one its body reads.
+    formals = lc.table.lambda_scope(e, lc.cursor[1], fed=fed)
     for i, (pname, ptype) in enumerate(zip(e.param_names,
                                            e.inferred_param_types)):
         cpp_name = escape_cpp_name(pname)
-        if i < len(const_formals) and const_formals[i]:
-            # Nothing writes through the parameter (sema's post-fixpoint
-            # decision), so it takes a const source's element too; the body
-            # still reads the declared type, which decided its calls.
-            ptype_cpp = ReadonlyType(ptype)
-        else:
-            ptype_cpp = ptype
+        rec = formals.lookup(pname)
+        const = rec is not None and rec.const
+        # The body still reads the declared type, which decided its calls;
+        # a const BigInt formal is a `const BigInt&`, so no canonical peel.
+        ptype_cpp = (ReadonlyType(ptype)
+                     if const and not isinstance(ptype, ReadonlyType)
+                     else ptype)
         if fed_formal(e, i, analyzer, fed):
             # The call hands the parameter its iterable's elements in
             # their storage form; the body reads it as a loop variable
             # over them (its `storage_opt` record, a storage union).
-            const = ("const " if e.readonly_params or const_formals[i]
-                     else "")
             params_cpp.append(
-                f"{const}{storage_type(ptype).to_cpp()}& {cpp_name}")
+                f"{'const ' if const else ''}"
+                f"{storage_type(ptype).to_cpp()}& {cpp_name}")
             body_declared[pname] = ptype
-            continue
-        if e.readonly_params:
-            # Key-function context (min/max/sorted): const params
-            # regardless of the callable-default mutability.
-            ro = (ptype if isinstance(ptype, ReadonlyType)
-                  else ReadonlyType(ptype))
-            params_cpp.append(
-                f"{CallableType._callable_param_cpp(ro)} {cpp_name}")
-            body_declared[pname] = ro
             continue
         if e.captures_by_value:
             params_cpp.append(
@@ -12794,6 +12818,7 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
         else:
             params_cpp.append(ptype_cpp.to_cpp_param(cpp_name))
         body_declared[pname] = ptype
+    mutable = False
     if e.captured_names:
         # The receiver is a handle the closure copies; a resumable frame's
         # own members name themselves in an init-capture. Everything else is a
@@ -12802,9 +12827,12 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
         for n in e.captured_names:
             if n == _receiver_name(lc) and self_cap is not None:
                 entry = self_cap
+                # An enum companion's receiver is the one member copied.
+                mutable = mutable or lc.member_self
             else:
                 entry = _capture_entry_cpp(n, lc, declared,
                                            e.captures_by_value)
+                mutable = mutable or e.captures_by_value
             if entry not in parts:
                 parts.append(entry)
         capture = "[" + ", ".join(parts) + "]"
@@ -12843,6 +12871,7 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
                                     loc=loc),
                 ret_cpp=None,
                 closure_id=closure_id, captures=captures,
+                mutable=mutable,
                 loc=loc,
             )
         # The body is the lambda's result, handed back as a def's
@@ -12855,9 +12884,6 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
         # borrow.
         closure_rt = (ret_type if isinstance(ret_type, RefType)
                       or ret_type.is_value_type() else OwnType(ret_type))
-        if (e.readonly_params and isinstance(closure_rt, RefType)
-                and not is_readonly_result_type(closure_rt)):
-            closure_rt = RefType(ReadonlyType(closure_rt.wrapped))
         signature = callable_signature(tuple(e.inferred_param_types),
                                        closure_rt, None, None, analyzer)
         slot = at_boundary(slot_for(None, SlotPosition.RETURN, analyzer,
@@ -12879,6 +12905,7 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
         body=body,
         ret_cpp=ret_cpp,
         closure_id=closure_id, captures=captures,
+        mutable=mutable,
         loc=loc,
     )
 
@@ -15193,14 +15220,6 @@ def _lower_generic_plain_call(e, callee_cpp, lc: '_LowerCtx',
                 keep_slot=resolved,
                 slot_const=pack_emits_const(root, ptype)))
             continue
-        if isinstance(a, TpyTypeParamConstruct):
-            # A `T()` default filling an omitted param renders the resolved
-            # brace-init in place (`int32_t{}`), ahead of every other row.
-            _witness("call.tparam_default_construct")
-            args.append(THIRDefaultConstruct(
-                result_type=resolved, cpp_type=lc.render_type(resolved),
-                form=Form.VALUE, loc=getattr(a, "loc", None)))
-            continue
         keep = arg_retention(root, i, e, analyzer, a)
         routed = converted_arg(a, ptype, lc, declared, callee_fi=root,
                                arg_index=i, call=e, targs=targs,
@@ -16095,6 +16114,16 @@ def _frame_temp_argtemp(lowered: THIRExpr,
         # the source cannot change.
         form = temp.form if lowered.form is lowered.expr.form else lowered.form
         return replace(lowered, expr=temp, form=form)
+    if (isinstance(lowered, THIRFormConvert)
+            and lowered.open_t_sink is OpenTSink.PASS):
+        # The seat is initialized from the fresh value itself, not from its
+        # parameter pass (which lends a reference instantiation an lvalue,
+        # and would copy it into the seat); the pass reads the seat.
+        temp = held_temp(THIRArgTemp(
+            result_type=slot, cpp_type=lc.render_type(slot),
+            init=lowered.value, form=lowered.value.form,
+            movable=unwrap_ref_type(slot).is_movable(), loc=loc), lc, source)
+        return replace(lowered, value=temp)
     if not has_view_param_form(slot):
         # The argument as the call lowered it is the local's init: a fresh
         # one bound inline for the call (`THIRInlineTemp`) is seated on the
@@ -16734,8 +16763,21 @@ def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
     the node a call with no `call` node here keeps its write record at
     (`param_contract`). `targs` are the template arguments the call emits
     for the callee's type parameters (`call_targs`)."""
-    if (not isinstance(ptype, TpyType) or isinstance(a, TpyVarargPack)
-            or _tuple_param(ptype)):
+    if not isinstance(ptype, TpyType) or isinstance(a, TpyVarargPack):
+        return None
+    made = (lc.analyzer.get_expr_type(a)
+            if isinstance(a, TpyTypeParamConstruct) else None)
+    if made is not None and unwrap_readonly(made).is_value_type():
+        # A filled `T()` at a value-type instantiation renders T's
+        # brace-init in place (`int32_t{}`), which the slot converts as it
+        # does a written T value (at a `T | None` slot a constructed T).
+        # Sema typed it as the instantiation. Any other one is a fresh
+        # object, passed as the written construction is.
+        _witness("call.tparam_default_construct")
+        return THIRDefaultConstruct(
+            result_type=made, cpp_type=lc.render_type(made),
+            form=Form.VALUE, loc=getattr(a, "loc", None))
+    if _tuple_param(ptype):
         return None
     same_t = _open_same_t_slot(a, ptype, instantiated, lc)
     if (declared_ptype is None and callee_fi is not None
@@ -17847,8 +17889,14 @@ def _mut_lvalue(expr: THIRExpr, t: TpyType, lc: '_LowerCtx',
                                       loc=loc)
         return expr
     value = _spell_brace(expr, t, lc)
+    # A coercion into a union renders the member it builds
+    # (`static_cast<std::string>(w)` at a `V2` slot), not the union.
+    member = (isinstance(value, THIRCoerce) and value.wrap is not None
+              and isinstance(unwrap_readonly(t), UnionType)
+              and unwrap_readonly(value.expr.result_type)
+              != unwrap_readonly(t))
     typed = (None if unwrap_readonly(value.result_type) == unwrap_readonly(t)
-             else lc.render_type(t))
+             and not member else lc.render_type(t))
     return _inline_temp(kept, lc, result_type=t, value=value, cpp_type=typed,
                         mutable=True, addr_of=addr_of, form=form, loc=loc)
 
@@ -18248,6 +18296,11 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         a, ptype, callee_fi, lc, declared, boundary=boundary,
         index=arg_index, signature=signature, record_site=record_site)
     if pinned is not None:
+        if (_ru_wrapper_scalar_literal_arg(a, ptype, lc.analyzer) is not None
+                and _ru_param_mutable(callee_fi, arg_index, ptype, lc,
+                                      readonly_target=readonly_target)):
+            return _ru_wrapper_lent(pinned, _ru_wrapper_arg_slot(ptype),
+                                    a, lc)
         return pinned
     if (method_arg and not method_arg_stub and not temp_args
             and _container_comp_arg(a, ptype)):
@@ -18979,13 +19032,13 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
             const=(not rvalue and is_dyn_protocol(proto)
                    and _walrus_src_is_const(a, lc)))
         dyn_slot = spec is not None and spec[0] is not None
-        # A structural slot's const reference binds the fresh argument
-        # inline (it deduces the same type from it) unless the keep plan
-        # seats it; a forwarding one keeps the named temp.
-        inline = (spec is not None and not dyn_slot
-                  and _deduced_const_ref(callee_fi, arg_index, ptype,
-                                         lc, signature)
-                  and not _seat_needed(a, lc))
+        # A structural slot's reference binds the fresh argument inline
+        # unless the keep plan seats it: a const one deduces the same type
+        # from it, a forwarding one from the lvalue it is lent as.
+        ref_passing = (_deduced_ref_passing(callee_fi, arg_index, ptype,
+                                            lc, signature)
+                       if spec is not None and not dyn_slot else None)
+        inline = ref_passing is not None and not _seat_needed(a, lc)
         if spec is not None:
             # Admitted only under `temps_ok`; a silent fall-through would drop
             # the adapter wrap and pass the concrete. A match guard admits calls
@@ -19014,7 +19067,8 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
             else:
                 # The temp direct-initializes its storage from the argument,
                 # so a select of fresh operands is built straight into it.
-                seated = not (inline or dyn_slot)
+                seated = not ((inline and ref_passing is ParamPassing.CONST_REF)
+                              or dyn_slot)
                 init = _lower_expr(a, lc, declared,
                                    use=replace(_NESTED_ARG_USE,
                                                pos=SinkPos.CALL_ARG,
@@ -19031,7 +19085,12 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                                                    seated and temp_args)))
             if inline:
                 _witness("arg.protocol_inline")
-                return init
+                if ref_passing is ParamPassing.CONST_REF:
+                    return init
+                return _inline_temp(
+                    a, lc, result_type=init.result_type, value=init,
+                    cpp_type=cpp_type, brace_init=brace_init, mutable=True,
+                    form=Form.BORROW, loc=getattr(a, "loc", None))
             if dyn_slot:
                 # The @dynamic slot's adapter (or conformer) built from the
                 # argument for the call, a temporary of the full expression:
@@ -19086,38 +19145,49 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                            use=replace(_arg_position,
                                        result=_ExprResultUse.BORROW_BIND,
                                        allow_temps=temp_args))
-    # The VALUE-returning sibling (`leaf_count(build())` -- Own[Expr]):
-    # already_union, so the default bare call render IS the arg.
-    if _ru_wrapper_value_call_arg(a, ptype, lc.analyzer):
-        return _lower_expr(a, lc, declared,
-                           use=replace(_NESTED_ARG_USE,
-                                       allow_temps=temp_args))
-    # A list/dict LITERAL into a recursive-union WRAPPER slot
-    # (`json.dumps([1, 2, 3])`): the wrapper built from it inline
-    # (`JsonValue(std::vector<JsonValue>{...})`, `_ru_wrapper_inline`).
     # A wrapper parameter a TPy callee writes renders a mutable reference,
     # which binds no temporary; a body-less callee's declared signature
     # binds what it is handed.
-    ru_contract = (param_contract(callee_fi, arg_index, ptype,
-                                  analyzer=lc.analyzer)
-                   if callee_fi is not None and arg_index >= 0 else None)
-    ru_mutable = (ru_contract is not None and not readonly_target
-                  and not ru_contract.const
-                  and not ru_contract.declared_only)
+    ru_mutable = _ru_param_mutable(callee_fi, arg_index, ptype, lc,
+                                   readonly_target=readonly_target)
+    # The VALUE-returning sibling (`leaf_count(build())` -- Own[Expr]):
+    # already_union, so the default bare call render IS the arg, lent as
+    # an lvalue at a mutable reference.
+    if _ru_wrapper_value_call_arg(a, ptype, lc.analyzer):
+        call = _lower_expr(a, lc, declared,
+                           use=replace(_NESTED_ARG_USE,
+                                       allow_temps=temp_args))
+        if not ru_mutable:
+            return call
+        return _ru_wrapper_lent(call, _ru_wrapper_arg_slot(ptype), a, lc)
+    # A list/dict LITERAL into a recursive-union WRAPPER slot
+    # (`json.dumps([1, 2, 3])`): the wrapper built from it inline
+    # (`JsonValue(std::vector<JsonValue>{...})`, `_ru_wrapper_inline`).
     ru = _ru_wrapper_arg_slot(ptype)
     if ru is not None and _ru_container_literal_ok(a, lc.analyzer):
         _witness("argtemp.recursive_union_literal")
         return _ru_wrapper_inline(
             ru, _lower_ru_literal(_peel_coerce(a), ru, lc, declared),
             a, lc, mutable=ru_mutable)
-    # The scalar/str LITERAL sibling: built from the literal's own
-    # target-less render.
+    # A fresh member value: the wrapper built from it inline. Sema's
+    # coercion of it renders the wrapper's implicit conversion at a const
+    # parameter, which binds the temporary; a mutable one is lent it, in
+    # the member sema landed the value in.
     ru_l = _ru_wrapper_scalar_literal_arg(a, ptype, lc.analyzer)
-    if ru_l is not None:
+    if ru_l is not None and _ru_wrapper_member_value(a, lc.analyzer):
         _witness("argtemp.ru_wrapper_literal")
         return _ru_wrapper_inline(
             ru_l, _lower_expr(a, lc, declared, use=_NESTED_ARG_USE), a, lc,
             mutable=ru_mutable)
+    if ru_l is not None and ru_mutable:
+        # Already the wrapper (a coercion or a call builds it): lent as it
+        # renders.
+        return _ru_wrapper_lent(landed_value_at(
+            _lower_expr(a, lc, declared,
+                        use=replace(_NESTED_ARG_USE,
+                                    result=_ExprResultUse.STORAGE,
+                                    allow_temps=temp_args)),
+            ptype, boundary, lc), ru_l, a, lc)
     # The member-CTOR-rvalue sibling: `eval_expr(Expr(Lit(42)))` -- the
     # prvalue needs no move.
     ru_c = _ru_wrapper_member_rvalue_arg(
@@ -22611,14 +22681,24 @@ def _landed_operands(rb: 'ResolvedBinop | None', left: 'THIRExpr',
     ops = [left, right]
     param_t = rb.method.params[0].type
     st = storage_type(param_t)
-    if st is None or union_members(st) is None:
-        return left, right
     # The operand converts as the explicit dunder call's argument does: at
     # the parameter's slot, planned at the member sema landed it in.
     slot = at_boundary(param_slot(param_t, param_contract(
         rb.method, 0, param_t, analyzer=lc.analyzer), lc.analyzer,
         placement=lc.placement), lc.analyzer,
         boundary_of(holder, role or _SIDES[side]))
+    recv_t = storage_type(rb.receiver_type)
+    if recv_t is not None and _reference_object_slot(recv_t, lc.analyzer):
+        # The receiver binds the dunder's `self`, a reference as const as
+        # the method is.
+        ops[1 - side] = _lent_operand(ops[1 - side], Slot(
+            type=recv_t, construct=SlotConstruct.PASS,
+            holds=SlotHolds.BORROWS, const=bool(rb.method.emits_const),
+            lifetime=SlotLifetime.FULL_EXPRESSION, declared=recv_t), lc)
+    if st is None or union_members(st) is None:
+        if _reference_object_slot(param_t, lc.analyzer):
+            ops[side] = _lent_operand(ops[side], slot, lc)
+        return ops[0], ops[1]
     # A chained comparison's pair reads its bound temp, built beside
     # `_lower_expr`.
     plan = convert(stamped(ops[side], lc), slot, lc.analyzer)
@@ -22634,6 +22714,19 @@ def _landed_operands(rb: 'ResolvedBinop | None', left: 'THIRExpr',
         # behind (BUGS.md#ptr-union-fresh-operator-operand-refused).
         raise ThirUnsupported("operator.operand.materialize", detail=True)
     return ops[0], ops[1]
+
+
+def _lent_operand(op: THIRExpr, slot: Slot, lc: '_LowerCtx') -> THIRExpr:
+    """An operator operand at the reference `slot` it binds: lent as an
+    lvalue for the full expression where the reference row asks storage for
+    it (`_reference_param_plan`), else as it renders."""
+    plan = convert(stamped(op, lc), slot, lc.analyzer)
+    if (isinstance(plan, Refuse) or plan.effect is not Effect.MATERIALIZE
+            or slot.const or plan.storage_request is None):
+        return op
+    _witness("operator.operand_lent")
+    return _mut_lvalue(spelled(plan, lc.render_type), plan.storage_request.type,
+                       lc, op.loc, form=Form.BORROW, kept=None)
 
 
 def _dunder_param_side(rb: 'ResolvedBinop | None') -> int | None:

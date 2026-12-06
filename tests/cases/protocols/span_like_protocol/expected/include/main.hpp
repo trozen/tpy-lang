@@ -13,12 +13,12 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_span(c: Spannable[int32]) -> int32:
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t sum_span(const T_c& c);
+int32_t sum_span(T_c&& c);
 // def accept_ro(s: Span[readonly[int32]]) -> int32:
 int32_t accept_ro(std::span<const int32_t> s);
 // def test_pass_to_ro_span(c: Spannable[int32]) -> int32:
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t test_pass_to_ro_span(const T_c& c);
+int32_t test_pass_to_ro_span(T_c&& c);
 // def main() -> None:
 void main();
 
@@ -74,7 +74,7 @@ inline std::span<const int32_t> Buffer::__span__() const {
 //         total += x
 //     return total
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t sum_span(const T_c& c) {
+int32_t sum_span(T_c&& c) {
     int32_t total = 0;
     auto& __obj_0 = c;
     auto __beg_0 = __obj_0.begin();
@@ -89,7 +89,7 @@ int32_t sum_span(const T_c& c) {
 //     """Spannable coerces to Span[readonly[T]]."""
 //     return accept_ro(c)
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t test_pass_to_ro_span(const T_c& c) {
+int32_t test_pass_to_ro_span(T_c&& c) {
     return ::tpyapp::main::accept_ro(::tpy::as_span(c));
 }
 

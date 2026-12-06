@@ -27,7 +27,7 @@ struct CA {
     CA();
 
     // def m(self, a: int32 | str = 1, b: part_cycle_b.EB = part_cycle_b.EB.B) -> int32:  # tpyc: ok
-    int32_t m(const ::tpy::Union<int32_t, std::string>& a, ::tpyapp::part_cycle_b::EB b) const;
+    int32_t m(const ::tpy::Union<int32_t, std::string>& a, ::tpyapp::part_cycle_b::EB b);
     static constexpr std::string_view __tpy_class_name__ = "part_cycle_a.CA";
 };
 

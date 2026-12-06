@@ -7,7 +7,7 @@ namespace tpyapp::b {
 
 // def H(x: A) -> int32:
 //     return x.go()
-int32_t H(const ::tpyapp::a::A& x) {
+int32_t H(::tpyapp::a::A& x) {
     return x.go();
 }
 

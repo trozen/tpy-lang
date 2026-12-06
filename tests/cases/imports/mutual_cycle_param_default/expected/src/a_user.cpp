@@ -27,7 +27,7 @@ Q::Q() {
 // # Before a required keyword-only parameter, so every call fills it.
 // def add(self, e: E = E.B, *, c: int32) -> int32:
 //     return e.value * 10 + c
-int32_t Q::add(::tpyapp::z_peer::E e, int32_t c) const {
+int32_t Q::add(::tpyapp::z_peer::E e, int32_t c) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(static_cast<int32_t>(e), 10)), c));
 }
 
@@ -35,7 +35,7 @@ int32_t Q::add(::tpyapp::z_peer::E e, int32_t c) const {
 // # peer only through its forward declarations, so every call fills it.
 // def add_trailing(self, e: E = E.B) -> int32:
 //     return e.value
-int32_t Q::add_trailing(::tpyapp::z_peer::E e) const {
+int32_t Q::add_trailing(::tpyapp::z_peer::E e) {
     return static_cast<int32_t>(e);
 }
 // import z_peer

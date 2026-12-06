@@ -124,7 +124,7 @@ struct EmptyStr : std::string {
     explicit EmptyStr(std::string __base) : std::string(std::move(__base)) {}
 
     // def empty(self) -> bool:
-    bool empty() const;
+    bool empty();
     static constexpr std::string_view __tpy_class_name__ = "part_more.EmptyStr";
 };
 
@@ -207,7 +207,7 @@ struct Probe {
 
     // def m[T](self, x: T) -> bool:
     template<typename T>
-    bool m(::tpy::param_val_or_cref_t<T> x) const;
+    bool m(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_more.Probe";
 };
 
@@ -240,7 +240,7 @@ inline bool NeInt::__ne__(const ::tpy::BigInt& other) const {
 // # a method named like the C++ test is not what the inherited test runs
 // def empty(self) -> bool:
 //     return False
-inline bool EmptyStr::empty() const {
+inline bool EmptyStr::empty() {
     return false;
 }
 
@@ -287,7 +287,7 @@ inline size_t ZeroLenStr::size() const {
 //     # a generic method body: the same variant as the direct call
 //     return bool(x)  # tpyc: ok
 template<typename T>
-inline bool Probe::m(::tpy::param_val_or_cref_t<T> x) const {
+inline bool Probe::m(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::truthy(x);
 }
 

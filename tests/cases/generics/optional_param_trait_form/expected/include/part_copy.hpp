@@ -14,16 +14,16 @@ inline constexpr std::string_view __name__ = "part_copy";
 
 // def own_opt[T](o: T | None) -> Own[T | None]:
 template<typename T>
-std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_cptr_t<T> o);
+std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_ptr_t<T> o);
 // def own_plain[T](o: T | None) -> Own[T]:
 template<typename T>
-::tpy::own_return_t<T> own_plain(::tpy::opt_val_or_cptr_t<T> o);
+::tpy::own_return_t<T> own_plain(::tpy::opt_val_or_ptr_t<T> o);
 // def local_copy[T](o: T | None, out: list[T]) -> None:
 template<typename T>
-void local_copy(::tpy::opt_val_or_cptr_t<T> o, std::vector<::tpy::storage_t<T>>& out);
+void local_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out);
 // def append_copy[T](o: T | None, out: list[T]) -> None:
 template<typename T>
-void append_copy(::tpy::opt_val_or_cptr_t<T> o, std::vector<::tpy::storage_t<T>>& out);
+void append_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out);
 // def main() -> None:
 void main();
 
@@ -33,7 +33,7 @@ void main();
 //         return None
 //     return copy(o)  # the payload's copy  # tpyc: ok
 template<typename T>
-std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_cptr_t<T> o) {
+std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_ptr_t<T> o) {
     if ((!::tpy::opt_has_value(o))) {
         return std::nullopt;
     }
@@ -45,7 +45,7 @@ std::optional<::tpy::storage_t<T>> own_opt(::tpy::opt_val_or_cptr_t<T> o) {
 //         raise ValueError("absent")
 //     return copy(o)  # the payload's copy  # tpyc: ok
 template<typename T>
-::tpy::own_return_t<T> own_plain(::tpy::opt_val_or_cptr_t<T> o) {
+::tpy::own_return_t<T> own_plain(::tpy::opt_val_or_ptr_t<T> o) {
     if ((!::tpy::opt_has_value(o))) {
         throw ::tpy::ValueError("absent");
     }
@@ -57,7 +57,7 @@ template<typename T>
 //         c = copy(o)  # the payload's copy  # tpyc: ok
 //         out.append(c)
 template<typename T>
-void local_copy(::tpy::opt_val_or_cptr_t<T> o, std::vector<::tpy::storage_t<T>>& out) {
+void local_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out) {
     if ((::tpy::opt_has_value(o))) {
         ::tpy::storage_t<T> c = ::tpy::storage_t<T>((*o));
         out.push_back(std::move(c));
@@ -68,7 +68,7 @@ void local_copy(::tpy::opt_val_or_cptr_t<T> o, std::vector<::tpy::storage_t<T>>&
 //     if o is not None:
 //         out.append(copy(o))  # the payload's copy  # tpyc: ok
 template<typename T>
-void append_copy(::tpy::opt_val_or_cptr_t<T> o, std::vector<::tpy::storage_t<T>>& out) {
+void append_copy(::tpy::opt_val_or_ptr_t<T> o, std::vector<::tpy::storage_t<T>>& out) {
     if ((::tpy::opt_has_value(o))) {
         out.push_back(::tpy::storage_t<T>((*o)));
     }

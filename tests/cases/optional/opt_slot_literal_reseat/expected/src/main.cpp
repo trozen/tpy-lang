@@ -38,7 +38,7 @@ int32_t none_then_literal(bool c) {
 //         return 0
 //     a.append(4)
 //     return len(a)
-int32_t call_then_literal(const F& f) {
+int32_t call_then_literal(F& f) {
     std::vector<int32_t> __slot_1 = f.make();
     std::vector<int32_t>* a = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
@@ -111,7 +111,7 @@ int32_t literal_none_literal(bool c) {
 //         return 0
 //     xs.append(4)
 //     return len(xs)
-int32_t branch_hoisted(const F& f, bool c, bool d) {
+int32_t branch_hoisted(F& f, bool c, bool d) {
     std::optional<std::vector<int32_t>> __slot_1;
     std::vector<int32_t>* xs;
     if (c) {
@@ -238,13 +238,13 @@ __coro_coro_call_then_literal coro_call_then_literal(const F& f) {
 
 
 // def gen_find_loop(ts: list[Tree]) -> Iterator[int32]:
-__gen_gen_find_loop gen_find_loop(const std::vector<Tree>& ts) {
+__gen_gen_find_loop gen_find_loop(std::vector<Tree>& ts) {
     return __gen_gen_find_loop(ts);
 }
 
 
 // def gen_find_param(t: Tree) -> Iterator[int32]:
-__gen_gen_find_param gen_find_param(const Tree& t) {
+__gen_gen_find_param gen_find_param(Tree& t) {
     return __gen_gen_find_param(t);
 }
 
@@ -296,7 +296,7 @@ __gen_gen_find_param gen_find_param(const Tree& t) {
 
 
 // async def coro_find_loop(ts: list[Tree]) -> int32:
-__coro_coro_find_loop coro_find_loop(const std::vector<Tree>& ts) {
+__coro_coro_find_loop coro_find_loop(std::vector<Tree>& ts) {
     return __coro_coro_find_loop(ts);
 }
 
@@ -333,11 +333,11 @@ __coro_coro_find_loop coro_find_loop(const std::vector<Tree>& ts) {
 //     print("coro find loop:", asyncio.run(coro_find_loop([Tree(2), Tree(3)])))
 void main() {
     std::cout << "none then literal:" << " " << ::tpyapp::main::none_then_literal(true) << " " << ::tpyapp::main::none_then_literal(false) << "\n" << ::tpy::check_signals;
-    std::cout << "call then literal:" << " " << ::tpyapp::main::call_then_literal(F(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "call then literal:" << " " << ::tpyapp::main::call_then_literal(::tpy::as_mut_lvalue(F(3))) << "\n" << ::tpy::check_signals;
     std::cout << "literal then literal:" << " " << ::tpyapp::main::literal_then_literal(true) << " " << ::tpyapp::main::literal_then_literal(false) << "\n" << ::tpy::check_signals;
     std::cout << "literal none literal:" << " " << ::tpyapp::main::literal_none_literal(true) << " " << ::tpyapp::main::literal_none_literal(false) << "\n" << ::tpy::check_signals;
     std::cout << "dict:" << " " << Holder(3).build(true) << " " << Holder(3).build(false) << "\n" << ::tpy::check_signals;
-    std::cout << "branch hoisted:" << " " << ::tpyapp::main::branch_hoisted(F(3), true, true) << " " << ::tpyapp::main::branch_hoisted(F(3), true, false) << " " << ::tpyapp::main::branch_hoisted(F(3), false, true) << " " << ::tpyapp::main::branch_hoisted(F(3), false, false) << "\n" << ::tpy::check_signals;
+    std::cout << "branch hoisted:" << " " << ::tpyapp::main::branch_hoisted(::tpy::as_mut_lvalue(F(3)), true, true) << " " << ::tpyapp::main::branch_hoisted(::tpy::as_mut_lvalue(F(3)), true, false) << " " << ::tpyapp::main::branch_hoisted(::tpy::as_mut_lvalue(F(3)), false, true) << " " << ::tpyapp::main::branch_hoisted(::tpy::as_mut_lvalue(F(3)), false, false) << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpyapp::main::gen_literal(true);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -396,7 +396,7 @@ void main() {
             ::tpy::__getitem__(t.nodes, 0).v = 8;
         }
     }
-    std::vector<Tree> __tmp_3 = {Tree(2), Tree(3)};
+    std::vector<Tree> __tmp_3 = std::vector<Tree>{Tree(2), Tree(3)};
     std::cout << "coro find loop:" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::coro_find_loop(__tmp_3))) << "\n" << ::tpy::check_signals;
 }
 

@@ -18,7 +18,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // @dispatch
 // def head(x: HasLen) -> int32:
 template<HasLen T_x>
-int32_t head__HasLen(const T_x& x);
+int32_t head__HasLen(T_x&& x);
 // @dispatch
 // def head[T](xs: list[T]) -> T:
 template<typename T>
@@ -32,7 +32,7 @@ void main();
 // def head(x: HasLen) -> int32:
 //     return -1
 template<HasLen T_x>
-int32_t head__HasLen(const T_x& x) {
+int32_t head__HasLen(T_x&& x) {
     return -1;
 }
 // @dispatch

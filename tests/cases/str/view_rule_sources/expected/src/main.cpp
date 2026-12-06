@@ -312,7 +312,7 @@ void sec_loop_tuple() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         keep = std::get<0>(p);
         keepb = std::get<1>(p);
     }
@@ -380,7 +380,7 @@ void sec_loop_name() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& __for_tup_0 = *__beg_2;
+        auto&& __for_tup_0 = *__beg_2;
         std::string_view ps = std::get<0>(__for_tup_0);
         ::tpy::BytesView pbb = std::get<1>(__for_tup_0);
         q = ps;
@@ -516,7 +516,7 @@ void sec_comprehension() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(std::get<0>(p));
         }
         std::move(__result);
@@ -528,7 +528,7 @@ void sec_comprehension() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& p = *__beg_1;
+            auto&& p = *__beg_1;
             __result.push_back(std::get<1>(p));
         }
         std::move(__result);
@@ -772,7 +772,7 @@ void sec_method_local() {
 //     # a bytearray slice prints as bytearray(...) in CPython and b'...' here
 //     # (a stub repr gap), so the values are compared, not printed
 //     print("mutable-name", x, v == b"bcdef", w == b"bcdef", len(v), len(w))
-void sec_mutable_name(const ::tpy::ByteArray& ba, ::tpy::ByteArray& ba2) {
+void sec_mutable_name(::tpy::ByteArray& ba, ::tpy::ByteArray& ba2) {
     ::tpy::String st = ::tpy::String("  mutable-string-unwritten-long-payload  ");
     std::string_view x = ::tpy::str_strip(st);
     ::tpy::BytesView v = ::tpy::bytes_slice(ba, ::tpy::BasicSlice{1, std::nullopt});
@@ -1400,9 +1400,9 @@ void main() {
     ::tpyapp::main::sec_rebind_spellings();
     ::tpyapp::main::sec_loop_var_block_container("a/b", ::tpy::bytes_literal("c/d", 3), false);
     ::tpyapp::main::sec_tuple_alias_closure();
-    ::tpyapp::main::sec_indirect_writes(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("abcdef", 6))), ::tpy::as_mut_lvalue(BaHolder(::tpy::ByteArray(::tpy::bytes_literal("abcdef", 6)))));
+    ::tpyapp::main::sec_indirect_writes(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("abcdef", 6))), ::tpy::as_mut_lvalue(BaHolder(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("abcdef", 6))))));
     ::tpyapp::main::sec_call_write_loop(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("abcd", 4))), ::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("abcd", 4))));
-    ::tpyapp::main::sec_field_alias_loop(::tpy::as_mut_lvalue(BaMeth(::tpy::ByteArray(::tpy::bytes_literal("abcd", 4)))));
+    ::tpyapp::main::sec_field_alias_loop(::tpy::as_mut_lvalue(BaMeth(::tpy::as_mut_lvalue(::tpy::ByteArray(::tpy::bytes_literal("abcd", 4))))));
     ::tpyapp::main::sec_global_getter();
     ::tpyapp::main::sec_tuple_unpack_over_field();
     ::tpyapp::main::sec_string_elem_move();

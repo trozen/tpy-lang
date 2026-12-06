@@ -12,9 +12,9 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(a: Cat, b: Cat) -> int:
-::tpy::BigInt pick(const Cat& a, const Cat& b);
+::tpy::BigInt pick(Cat& a, Cat& b);
 // def relabel(a: Cat, b: Cat) -> str:
-std::string relabel(const Cat& a, const Cat& b);
+std::string relabel(Cat& a, Cat& b);
 // def main() -> None:
 void main();
 

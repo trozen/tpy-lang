@@ -23,7 +23,7 @@ struct One {
     One() = default;
 
     // def run(self) -> int:
-    ::tpy::BigInt run() const;
+    ::tpy::BigInt run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.One";
 };
 
@@ -35,7 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const One& obj) {
 
 // def run(self) -> int:
 //     return 1
-inline ::tpy::BigInt One::run() const {
+inline ::tpy::BigInt One::run() {
     return ::tpy::BigInt(1);
 }
 void __tpy_init();

@@ -14,10 +14,10 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @overload
 // def area(shape: Circle) -> float: ...
-double area__Circle(const Circle& shape);
+double area__Circle(Circle& shape);
 // @overload
 // def area(shape: Square) -> float: ...
-double area__Square(const Square& shape);
+double area__Square(Square& shape);
 // def main() -> None:
 void main();
 

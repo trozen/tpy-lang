@@ -43,7 +43,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def combine(a: Addable, b: Addable) -> None:
 template<Addable T_a, Addable T_b>
-void combine(const T_a& a, const T_b& b);
+void combine(T_a&& a, T_b&& b);
 // def chain(c: Chainable) -> None:
 template<Chainable T_c>
 void chain(T_c&& c);
@@ -224,7 +224,7 @@ inline Ping Pong::to_a() const {
 //     c = a + b
 //     print(c.value())
 template<Addable T_a, Addable T_b>
-void combine(const T_a& a, const T_b& b) {
+void combine(T_a&& a, T_b&& b) {
     auto c = (a + b);
     std::cout << c.value() << "\n" << ::tpy::check_signals;
 }

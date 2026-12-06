@@ -13,7 +13,7 @@ struct Dog;
 inline constexpr std::string_view __name__ = "pets";
 
 // def code(pet: Cat | Dog) -> int:
-::tpy::BigInt code(::tpy::Union<const Cat*, const Dog*> pet);
+::tpy::BigInt code(::tpy::Union<Cat*, Dog*> pet);
 
 // class Cat:
 struct Cat {

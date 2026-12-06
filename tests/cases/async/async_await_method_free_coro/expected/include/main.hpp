@@ -30,7 +30,7 @@ struct Runner {
 
     Runner() = default;
 
-    __coro_Runner_run run() const;
+    __coro_Runner_run run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -67,7 +67,7 @@ struct __coro_helper {
 struct __coro_Runner_run {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Runner& __self;
+    Runner& __self;
     int32_t v;
     std::optional<__coro_helper> __sub_0;
 
@@ -77,7 +77,7 @@ struct __coro_Runner_run {
         S_DONE = 2,
     };
 
-    __coro_Runner_run(const Runner& __self)
+    __coro_Runner_run(Runner& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -90,7 +90,7 @@ struct __coro_Runner_run {
     }
 };
 
-inline __coro_Runner_run Runner::run() const {
+inline __coro_Runner_run Runner::run() {
     return __coro_Runner_run(*this);
 }
 

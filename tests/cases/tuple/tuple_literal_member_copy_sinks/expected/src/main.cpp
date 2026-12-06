@@ -17,8 +17,8 @@ std::tuple<int32_t, C> mk(int32_t i) {
 //     a, k = p
 //     if a is not None:
 //         print(tag, a.v)
-void show(std::string_view tag, const std::tuple<const C*, int32_t>& p) {
-    const C* a = std::get<0>(p);
+void show(std::string_view tag, const std::tuple<C*, int32_t>& p) {
+    C* a = std::get<0>(p);
     int32_t k = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << tag << " " << a->v << "\n" << ::tpy::check_signals;
@@ -27,7 +27,7 @@ void show(std::string_view tag, const std::tuple<const C*, int32_t>& p) {
 
 
 // def yield_param(c: C) -> Iterator[tuple[int32, Own[C]]]:
-__gen_yield_param yield_param(const C& c) {
+__gen_yield_param yield_param(C& c) {
     return __gen_yield_param(c);
 }
 
@@ -45,7 +45,7 @@ __gen_yield_repack yield_repack() {
 
 
 // def yield_mixed(a: C, b: C) -> Iterator[tuple[Own[C], C]]:
-__gen_yield_mixed yield_mixed(const C& a, C& b) {
+__gen_yield_mixed yield_mixed(C& a, C& b) {
     return __gen_yield_mixed(a, b);
 }
 
@@ -137,8 +137,8 @@ void walrus_member() {
 // # scalar return: the same walrus into an Own slot copies like `return c`.
 // def walrus_return(c: C) -> Own[C]:
 //     return (d := c)  # tpyc: warning(/copies C into owned storage; use copy/)
-C walrus_return(const C& c) {
-    const C* d = nullptr;
+C walrus_return(C& c) {
+    C* d = nullptr;
     return C((d = &(c), *d));
 }
 
@@ -188,7 +188,7 @@ void dict_setitem() {
     ::tpy::ordered_map<int32_t, std::tuple<std::optional<C>, int32_t>> d = ::tpy::ordered_map<int32_t, std::tuple<std::optional<C>, int32_t>>();
     ::tpy::__setitem__(d, 0, std::tuple<std::optional<C>, int32_t>{C(a), 1});
     a.v = 99;
-    ::tpyapp::main::show("dict_setitem", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
+    ::tpyapp::main::show("dict_setitem", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
 }
 
 // def list_setitem() -> None:
@@ -203,7 +203,7 @@ void list_setitem() {
     std::vector<std::tuple<std::optional<C>, int32_t>> xs = ::tpy::make_vector<std::tuple<std::optional<C>, int32_t>>(std::tuple<std::optional<C>, int32_t>{std::nullopt, 0});
     ::tpy::__setitem__(xs, 0, std::tuple<std::optional<C>, int32_t>{C(b), 1});
     b.v = 77;
-    ::tpyapp::main::show("list_setitem", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(xs, 0)));
+    ::tpyapp::main::show("list_setitem", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(xs, 0)));
 }
 
 // def match_arm(tag: int32) -> None:
@@ -231,7 +231,7 @@ void match_arm(int32_t tag) {
     }
     }
     a.v = 98;
-    ::tpyapp::main::show("match_arm", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
+    ::tpyapp::main::show("match_arm", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
 }
 
 // def try_body() -> None:
@@ -254,7 +254,7 @@ void try_body() {
         }
     }
     a.v = 97;
-    ::tpyapp::main::show("try_body", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
+    ::tpyapp::main::show("try_body", [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpy::__getitem__(d, 0)));
 }
 
 // def main() -> None:

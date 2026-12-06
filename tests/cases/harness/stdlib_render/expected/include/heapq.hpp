@@ -35,19 +35,19 @@ template<::tpystd::tpy::Comparable T>
 ::tpy::own_return_t<T> heappushpop(std::vector<::tpy::storage_t<T>>& heap, ::tpy::own_param_t<T> item);
 // def nsmallest[T: Comparable](n: int32, a: list[T]) -> Own[list[T]]:
 template<::tpystd::tpy::Comparable T>
-std::vector<::tpy::storage_t<T>> nsmallest(int32_t n, const std::vector<::tpy::storage_t<T>>& a);
+std::vector<::tpy::storage_t<T>> nsmallest(int32_t n, std::vector<::tpy::storage_t<T>>& a);
 // def nlargest[T: Comparable](n: int32, a: list[T]) -> Own[list[T]]:
 template<::tpystd::tpy::Comparable T>
-std::vector<::tpy::storage_t<T>> nlargest(int32_t n, const std::vector<::tpy::storage_t<T>>& a);
+std::vector<::tpy::storage_t<T>> nlargest(int32_t n, std::vector<::tpy::storage_t<T>>& a);
 // def merge[T: Comparable](*iterables: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_merge<T> merge(::tpy::varargs<const std::vector<::tpy::storage_t<T>>> iterables);
+__gen_merge<T> merge(::tpy::varargs<std::vector<::tpy::storage_t<T>>> iterables);
 
 // def merge[T: Comparable](*iterables: list[T]) -> Iterator[Own[T]]:
 template <typename T>
 struct __gen_merge : public ::tpy::next_iter_mixin<__gen_merge<T>, ::tpy::storage_t<T>> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::vector<::tpy::storage_t<T>>> iterables;
+    ::tpy::varargs<std::vector<::tpy::storage_t<T>>> iterables;
     ::tpy::frame_slot<std::vector<int32_t>> cursors;
     ::tpy::frame_slot<std::vector<::tpy::storage_t<T>>> src;
     int32_t c;
@@ -62,7 +62,7 @@ struct __gen_merge : public ::tpy::next_iter_mixin<__gen_merge<T>, ::tpy::storag
         S_DONE = 4,
     };
 
-    __gen_merge(::tpy::varargs<const std::vector<::tpy::storage_t<T>>> iterables_)
+    __gen_merge(::tpy::varargs<std::vector<::tpy::storage_t<T>>> iterables_)
         : __state(S_INITIAL),
           iterables(std::move(iterables_)) {}
 
@@ -114,7 +114,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_merge<T>::__next_
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& src = *__beg_0;
+            auto&& src = *__beg_0;
             (*cursors).push_back(0);
         }
         __state = S_JOIN_0;
@@ -133,7 +133,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_merge<T>::__next_
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& src = *__beg_1;
+                auto&& src = *__beg_1;
                 c = ::tpy::__getitem__((*cursors), i);
                 if (((c < ::tpy::__len__(src)) && ((best < 0) || (::tpy::__getitem__(src, c) < ::tpy::__getitem__(::tpy::__getitem__(iterables, best), ::tpy::__getitem__((*cursors), best)))))) {
                     best = i;
@@ -164,7 +164,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_merge<T>::__next_
 
 // def merge[T: Comparable](*iterables: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_merge<T> merge(::tpy::varargs<const std::vector<::tpy::storage_t<T>>> iterables) {
+__gen_merge<T> merge(::tpy::varargs<std::vector<::tpy::storage_t<T>>> iterables) {
     return __gen_merge<T>(iterables);
 }
 
@@ -307,7 +307,7 @@ template<::tpystd::tpy::Comparable T>
 //         i += 1
 //     return result
 template<::tpystd::tpy::Comparable T>
-std::vector<::tpy::storage_t<T>> nsmallest(int32_t n, const std::vector<::tpy::storage_t<T>>& a) {
+std::vector<::tpy::storage_t<T>> nsmallest(int32_t n, std::vector<::tpy::storage_t<T>>& a) {
     std::vector<::tpy::storage_t<T>> h = std::vector<::tpy::storage_t<T>>(a);
     ::tpystd::heapq::heapify<::tpy::unowned_t<T>>(h);
     std::vector<::tpy::storage_t<T>> result = std::vector<::tpy::storage_t<T>>{};
@@ -334,7 +334,7 @@ std::vector<::tpy::storage_t<T>> nsmallest(int32_t n, const std::vector<::tpy::s
 //         i += 1
 //     return result
 template<::tpystd::tpy::Comparable T>
-std::vector<::tpy::storage_t<T>> nlargest(int32_t n, const std::vector<::tpy::storage_t<T>>& a) {
+std::vector<::tpy::storage_t<T>> nlargest(int32_t n, std::vector<::tpy::storage_t<T>>& a) {
     std::vector<::tpy::storage_t<T>> h = std::vector<::tpy::storage_t<T>>(a);
     ::tpy::sort_in_place(h);
     ::tpy::list_reverse(h);

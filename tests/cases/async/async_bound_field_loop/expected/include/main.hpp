@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __coro_total;
 
 // async def total(s: Summer[list[int32]]) -> int32:
-__coro_total total(const Summer<std::vector<int32_t>>& s);
+__coro_total total(Summer<std::vector<int32_t>>& s);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Summer<T>& obj) {
 struct __coro_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Summer<std::vector<int32_t>>& s;
+    Summer<std::vector<int32_t>>& s;
     int32_t result;
     int32_t x;
 
@@ -51,7 +51,7 @@ struct __coro_total {
         S_DONE = 1,
     };
 
-    __coro_total(const Summer<std::vector<int32_t>>& s)
+    __coro_total(Summer<std::vector<int32_t>>& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}

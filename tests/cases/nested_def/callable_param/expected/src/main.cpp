@@ -17,7 +17,7 @@ int32_t invoke(const std::function<int32_t(int32_t)>& f, int32_t x) {
 //     print(invoke(add_offset, 7))
 void main() {
     int32_t offset = 50;
-    auto add_offset = [offset](int32_t x) -> int32_t {
+    auto add_offset = [offset](int32_t x) mutable -> int32_t {
         return (::tpy::add_check<int32_t>(x, offset));
     };
     std::cout << ::tpyapp::main::invoke(add_offset, 7) << "\n" << ::tpy::check_signals;

@@ -18,7 +18,7 @@ int64_t offset_of(std::optional<Fixed> tz);
 // def kind_of(z: "Fixed | Wide | None" = None) -> int64:
 int64_t kind_of(const ::tpy::Union<std::monostate, Fixed, Wide>& z);
 // def barks_of(d: "Dog | None" = None) -> int64:
-int64_t barks_of(const Dog* d = nullptr);
+int64_t barks_of(Dog* d = nullptr);
 // def main() -> None:
 void main();
 

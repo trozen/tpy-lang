@@ -47,15 +47,15 @@ std::optional<::tpy::Bytes> opt_bytes(std::optional<::tpy::BytesView> b);
 std::optional<Color> opt_color(std::optional<Color> c);
 std::optional<Vec2> opt_vec(std::optional<Vec2> v);
 Point* bump(Point* p, std::optional<int32_t> by = std::nullopt);
-int32_t x_or(const Point* p = nullptr, int32_t fallback = -1);
+int32_t x_or(Point* p = nullptr, int32_t fallback = -1);
 std::string scaled(int32_t v, std::optional<int32_t> by = 3, std::optional<std::string_view> tag = "x");
 int32_t pair_or(std::optional<std::tuple<Color, int32_t>> t = std::nullopt);
 std::vector<int32_t>* opt_list(std::vector<int32_t>* xs);
-int32_t count_or(const std::vector<int32_t>* xs = nullptr);
+int32_t count_or(std::vector<int32_t>* xs = nullptr);
 int32_t opt_set(::tpy::ordered_set<int32_t>* s);
-int32_t opt_dict(const ::tpy::ordered_map<std::string, int32_t>* d);
+int32_t opt_dict(::tpy::ordered_map<std::string, int32_t>* d);
 std::optional<std::tuple<int32_t, std::string>> opt_pair(std::optional<std::tuple<int32_t, std::string>> t);
-Point* never(const Point& p);
+Point* never(Point& p);
 Point* origin_if(bool flag);
 const Point* origin_ro(bool flag);
 std::optional<Point> fresh(bool flag);
@@ -137,7 +137,7 @@ struct Holder {
     Holder() = default;
     explicit Holder(int32_t v, std::optional<std::string_view> label = std::nullopt, Point* seed = nullptr);
 
-    bool has_label() const;
+    bool has_label();
 
     Inner* inner_if(bool flag);
 
@@ -165,7 +165,7 @@ inline Token::Token(int32_t id) : id(id) {}
 
 inline Inner::Inner(int32_t v) : v(v) {}
 
-inline bool Holder::has_label() const {
+inline bool Holder::has_label() {
     return (this->_label.has_value());
 }
 

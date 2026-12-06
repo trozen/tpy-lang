@@ -26,7 +26,7 @@ void finally_runs() {
                 }
                 std::cout << "finally: body ran" << "\n" << ::tpy::check_signals;
             }
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "finally: caught" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -56,7 +56,7 @@ void with_exit() {
             }
             __with_exit_1:
             __ctx_1.__exit__({}, nullptr, {});
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "with: caught" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -77,7 +77,7 @@ void raise_code(const ::tpy::Union<std::monostate, int32_t, std::string>& u) {
 
 // def show(tag: str, e: SystemExit) -> None:
 //     print(tag + ": code", e.code, "str", repr(str(e)))
-void show(std::string_view tag, const ::tpy::SystemExit& e) {
+void show(std::string_view tag, ::tpy::SystemExit& e) {
     std::cout << (::tpy::str_concat(tag, ": code")) << " " << ::tpy::__str__(e.code) << " " << "str" << " " << std::string(::tpy::repr_of(std::string(::tpy::__str__(e)))) << "\n" << ::tpy::check_signals;
 }
 
@@ -146,49 +146,49 @@ void codes() {
     {
         try {
             ::tpystd::sys::exit__int32(5);
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             ::tpyapp::main::show("codes int", __exc_e);
         }
     }
     {
         try {
             ::tpystd::sys::exit__str("bye");
-        } catch (const ::tpy::SystemExit& __exc_e_2) {
+        } catch (::tpy::SystemExit& __exc_e_2) {
             ::tpyapp::main::show("codes str", __exc_e_2);
         }
     }
     {
         try {
             ::tpystd::sys::exit__noargs();
-        } catch (const ::tpy::SystemExit& __exc_e_3) {
+        } catch (::tpy::SystemExit& __exc_e_3) {
             ::tpyapp::main::show("codes exit()", __exc_e_3);
         }
     }
     {
         try {
             ::tpystd::sys::exit__None(std::monostate{});
-        } catch (const ::tpy::SystemExit& __exc_e_4) {
+        } catch (::tpy::SystemExit& __exc_e_4) {
             ::tpyapp::main::show("codes exit(None)", __exc_e_4);
         }
     }
     {
         try {
             throw ::tpy::SystemExit();
-        } catch (const ::tpy::SystemExit& __exc_e_5) {
+        } catch (::tpy::SystemExit& __exc_e_5) {
             ::tpyapp::main::show("codes SystemExit()", __exc_e_5);
         }
     }
     {
         try {
             throw ::tpy::SystemExit(std::monostate{});
-        } catch (const ::tpy::SystemExit& __exc_e_6) {
+        } catch (::tpy::SystemExit& __exc_e_6) {
             ::tpyapp::main::show("codes SystemExit(None)", __exc_e_6);
         }
     }
     {
         try {
             throw ::tpy::SystemExit(3);
-        } catch (const ::tpy::SystemExit& __exc_e_7) {
+        } catch (::tpy::SystemExit& __exc_e_7) {
             ::tpyapp::main::show("codes SystemExit(3)", __exc_e_7);
         }
     }
@@ -196,35 +196,35 @@ void codes() {
     {
         try {
             ::tpystd::sys::exit__int32((((k) + (::tpy::BigInt(4)))).to_fixed_check<int32_t>());
-        } catch (const ::tpy::SystemExit& __exc_e_8) {
+        } catch (::tpy::SystemExit& __exc_e_8) {
             ::tpyapp::main::show("codes int arg", __exc_e_8);
         }
     }
     {
         try {
             ::tpyapp::main::leave_with(::tpy::Union<std::monostate, int32_t, std::string>(std::monostate{}));
-        } catch (const ::tpy::SystemExit& __exc_e_9) {
+        } catch (::tpy::SystemExit& __exc_e_9) {
             ::tpyapp::main::show("codes union None", __exc_e_9);
         }
     }
     {
         try {
             ::tpyapp::main::leave_with(::tpy::Union<std::monostate, int32_t, std::string>(std::in_place_type<std::string>, "u"));
-        } catch (const ::tpy::SystemExit& __exc_e_10) {
+        } catch (::tpy::SystemExit& __exc_e_10) {
             ::tpyapp::main::show("codes union str", __exc_e_10);
         }
     }
     {
         try {
             ::tpyapp::main::leave_with(::tpy::Union<std::monostate, int32_t, std::string>(2));
-        } catch (const ::tpy::SystemExit& __exc_e_11) {
+        } catch (::tpy::SystemExit& __exc_e_11) {
             ::tpyapp::main::show("codes union int", __exc_e_11);
         }
     }
     {
         try {
             ::tpyapp::main::raise_code(::tpy::Union<std::monostate, int32_t, std::string>(std::in_place_type<std::string>, "w"));
-        } catch (const ::tpy::SystemExit& __exc_e_12) {
+        } catch (::tpy::SystemExit& __exc_e_12) {
             ::tpyapp::main::show("codes SystemExit(union)", __exc_e_12);
         }
     }
@@ -233,7 +233,7 @@ void codes() {
     {
         try {
             ex.__raise__();
-        } catch (const ::tpy::SystemExit& __exc_e_13) {
+        } catch (::tpy::SystemExit& __exc_e_13) {
             ::tpyapp::main::show("codes reassigned", __exc_e_13);
         }
     }
@@ -278,14 +278,14 @@ void subclass() {
     {
         try {
             throw Leave(9);
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "subclass: caught as SystemExit" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             throw Leave(std::string_view("why"));
-        } catch (const Leave& __exc_e_2) {
+        } catch (Leave& __exc_e_2) {
             std::cout << "subclass: caught as Leave" << " " << ::tpy::__str__(__exc_e_2.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -301,7 +301,7 @@ void in_method() {
     {
         try {
             Shutdown().stop(6);
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "in_method: caught" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -390,7 +390,7 @@ void in_generator() {
                     std::cout << "generator: got" << " " << x << "\n" << ::tpy::check_signals;
                 }
             }
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "generator: caught" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -434,7 +434,7 @@ void in_error_return() {
                 std::cout << "error_return: WRONG, caught as BadInput" << "\n" << ::tpy::check_signals;
                 __after_try_1:;
             }
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "error_return: caught" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
@@ -502,7 +502,7 @@ void __tpy_init() {
     {
         try {
             ::tpystd::sys::exit__int32(11);
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "module level: caught" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }

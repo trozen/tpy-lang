@@ -12,9 +12,9 @@ namespace tpyapp::main {
 //         narrowed = p  # tpyc: type(Dog)
 //         return "DOG: " + narrowed.bark()
 //     return "pet: " + p.name()
-std::string speak(const Pet& p) {
-    if (const Dog* __p_ptr = dynamic_cast<const Dog*>(&p); (__p_ptr != nullptr)) {
-        const Dog& narrowed = (*__p_ptr);
+std::string speak(Pet& p) {
+    if (Dog* __p_ptr = dynamic_cast<Dog*>(&p); (__p_ptr != nullptr)) {
+        Dog& narrowed = (*__p_ptr);
         return (::tpy::str_concat("DOG: ", narrowed.bark()));
     }
     return (::tpy::str_concat("pet: ", p.name()));
@@ -27,8 +27,8 @@ std::string speak(const Pet& p) {
 //     if isinstance(p, (Dog, Cat)):  # tpyc: ok -- tuple form (no narrowing)
 //         return "mammal: " + p.name()
 //     return "other: " + p.name()
-std::string kind(const Pet& p) {
-    if (::tpy::isinstance_any_of<const Cat, const Dog>(p)) {
+std::string kind(Pet& p) {
+    if (::tpy::isinstance_any_of<Cat, Dog>(p)) {
         return (::tpy::str_concat("mammal: ", p.name()));
     }
     return (::tpy::str_concat("other: ", p.name()));
@@ -55,9 +55,9 @@ std::string classify_const(const Pet& p) {
 //     # persists for the rest of the scope.
 //     assert isinstance(p, Dog)  # tpyc: ok
 //     return "ASSERT: " + p.bark()
-std::string assert_dog(const Pet& p) {
-    if (!(::tpy::isinstance_any_of<const Dog>(p))) ::tpy::raise_assertion_error();
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
+std::string assert_dog(Pet& p) {
+    if (!(::tpy::isinstance_any_of<Dog>(p))) ::tpy::raise_assertion_error();
+    Dog& __p = *dynamic_cast<Dog*>(&p);
     return (::tpy::str_concat("ASSERT: ", __p.bark()));
 }
 
@@ -67,8 +67,8 @@ std::string assert_dog(const Pet& p) {
 //     # not `std::get<Dog>(p)` (the source isn't a variant). static_cast is
 //     # safe because the `&&` LHS already validated via dynamic_cast.
 //     return isinstance(p, Dog) and len(p.bark()) > threshold
-bool short_circuit(const Pet& p, int32_t threshold) {
-    return (::tpy::isinstance_any_of<const Dog>(p) && (::tpy::__len__((*static_cast<const Dog*>(&p)).bark()) > threshold));
+bool short_circuit(Pet& p, int32_t threshold) {
+    return (::tpy::isinstance_any_of<Dog>(p) && (::tpy::__len__((*static_cast<Dog*>(&p)).bark()) > threshold));
 }
 
 // def main() -> None:

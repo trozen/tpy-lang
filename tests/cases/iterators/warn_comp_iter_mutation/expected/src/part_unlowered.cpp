@@ -91,7 +91,7 @@ int32_t array_comp(std::vector<int32_t>& xs, bool big) {
 //     # a walrus target the enclosing body pre-declares
 //     ys = [y for v in xs if big and (y := v + 1) > 0]  # tpyc: ok
 //     return len(ys)
-int32_t walrus_pre(const std::vector<int32_t>& xs, bool big) {
+int32_t walrus_pre(std::vector<int32_t>& xs, bool big) {
     int32_t y;
     std::vector<int32_t> ys = ({
         std::vector<int32_t> __result;
@@ -223,7 +223,7 @@ void main() {
     std::cout << "unpack_head:" << " " << ::tpyapp::part_unlowered::unpack_head(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}}), false) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_unlowered::printed(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false);
     std::cout << "array_comp:" << " " << ::tpyapp::part_unlowered::array_comp(::tpy::as_mut_lvalue(std::vector<int32_t>{1}), false) << "\n" << ::tpy::check_signals;
-    std::cout << "walrus_pre:" << " " << ::tpyapp::part_unlowered::walrus_pre({1, 2}, true) << "\n" << ::tpy::check_signals;
+    std::cout << "walrus_pre:" << " " << ::tpyapp::part_unlowered::walrus_pre(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), true) << "\n" << ::tpy::check_signals;
     std::cout << "in_try:" << " " << ::tpyapp::part_unlowered::in_try(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
     std::cout << "in_with:" << " " << ::tpyapp::part_unlowered::in_with(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false) << "\n" << ::tpy::check_signals;
     std::cout << "in_match:" << " " << ::tpyapp::part_unlowered::in_match(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), 1, false) << "\n" << ::tpy::check_signals;

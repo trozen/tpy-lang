@@ -20,10 +20,10 @@ template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
 ::tpystd::tpy::Poll<T> drive_implicit(T_aw&& aw);
 // def use_shadowed[T](t: MyTask[T]) -> Own[Poll[T]]:
 template<typename T>
-::tpystd::tpy::Poll<T> use_shadowed(const MyTask<::tpy::class_arg_t<T>>& t);
+::tpystd::tpy::Poll<T> use_shadowed(MyTask<T>& t);
 // def use_renamed[U](t: MyTask[U]) -> Own[Poll[U]]:
 template<typename U>
-::tpystd::tpy::Poll<U> use_renamed(const MyTask<::tpy::class_arg_t<U>>& t);
+::tpystd::tpy::Poll<U> use_renamed(MyTask<U>& t);
 // def main() -> None:
 void main();
 
@@ -34,7 +34,7 @@ struct MyTask {
     MyTask() = default;
 
     // def __poll__(self, w: Waker) -> Own[Poll[T]]:
-    ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker w) const;
+    ::tpystd::tpy::Poll<T> __poll__(::tpystd::coro::Waker w);
     static constexpr std::string_view __tpy_class_name__ = "__main__.MyTask";
 };
 
@@ -48,7 +48,7 @@ inline std::ostream& operator<<(std::ostream& os, const MyTask<T>& obj) {
 // def __poll__(self, w: Waker) -> Own[Poll[T]]:
 //     return poll_pending()
 template<typename T>
-inline ::tpystd::tpy::Poll<T> MyTask<T>::__poll__(::tpystd::coro::Waker w) const {
+inline ::tpystd::tpy::Poll<T> MyTask<T>::__poll__(::tpystd::coro::Waker w) {
     return ::tpystd::coro::poll_pending<::tpy::unowned_t<T>>();
 }
 
@@ -61,13 +61,13 @@ template<typename T, ::tpystd::coro::Awaitable<T> T_aw>
 // def use_shadowed[T](t: MyTask[T]) -> Own[Poll[T]]:
 //     return drive_implicit(t)
 template<typename T>
-::tpystd::tpy::Poll<T> use_shadowed(const MyTask<::tpy::class_arg_t<T>>& t) {
+::tpystd::tpy::Poll<T> use_shadowed(MyTask<T>& t) {
     return ::tpyapp::main::drive_implicit<::tpy::unowned_t<T>>(t);
 }
 // def use_renamed[U](t: MyTask[U]) -> Own[Poll[U]]:
 //     return drive_implicit(t)
 template<typename U>
-::tpystd::tpy::Poll<U> use_renamed(const MyTask<::tpy::class_arg_t<U>>& t) {
+::tpystd::tpy::Poll<U> use_renamed(MyTask<U>& t) {
     return ::tpyapp::main::drive_implicit<::tpy::unowned_t<U>>(t);
 }
 

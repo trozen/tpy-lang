@@ -23,7 +23,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -69,7 +69,7 @@ struct Holder {
 
     // def __init__(self, x: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> x);
+    explicit Holder(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_shape.Holder";
 };
 
@@ -126,7 +126,7 @@ using ImpPair = std::tuple<Item, int32_t>;
 //     # would share it): the warning names that copy.
 //     self.x = x  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
 
 void __tpy_init();
 } // namespace tpyapp::part_shape

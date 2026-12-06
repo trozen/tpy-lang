@@ -45,7 +45,7 @@ struct Container {
     // def __init__(self) -> None:
     Container();
 
-    __coro_Container_total total() const;
+    __coro_Container_total total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -58,7 +58,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container& obj) {
 struct __coro_Container_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Container& __self;
+    Container& __self;
     int32_t s;
     ::tpy::frame_slot<Item> it;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -69,7 +69,7 @@ struct __coro_Container_total {
         S_DONE = 2,
     };
 
-    __coro_Container_total(const Container& __self)
+    __coro_Container_total(Container& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -82,7 +82,7 @@ struct __coro_Container_total {
     }
 };
 
-inline __coro_Container_total Container::total() const {
+inline __coro_Container_total Container::total() {
     return __coro_Container_total(*this);
 }
 

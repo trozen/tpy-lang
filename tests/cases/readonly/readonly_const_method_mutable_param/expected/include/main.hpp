@@ -27,7 +27,7 @@ struct Writer {
     void write(std::string_view s);
 
     // def result(self) -> str:
-    std::string result() const;
+    std::string result();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Writer";
 };
 
@@ -48,7 +48,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def encode(self, writer: Writer) -> None:
-    void encode(Writer& writer) const;
+    void encode(Writer& writer);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -70,7 +70,7 @@ inline void Writer::write(std::string_view s) {
 
 // def result(self) -> str:
 //     return ",".join(self._parts)
-inline std::string Writer::result() const {
+inline std::string Writer::result() {
     return ::tpy::str_join(",", this->_parts);
 }
 
@@ -84,7 +84,7 @@ inline Point::Point(int32_t x, int32_t y)
 // def encode(self, writer: Writer) -> None:
 //     writer.write(str(self.x))
 //     writer.write(str(self.y))
-inline void Point::encode(Writer& writer) const {
+inline void Point::encode(Writer& writer) {
     writer.write(std::string(::tpy::__str__(this->x)));
     writer.write(std::string(::tpy::__str__(this->y)));
 }

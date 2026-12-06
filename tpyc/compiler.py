@@ -1345,7 +1345,7 @@ class Compiler:
             analyzer = compiled.analyzer
             if analyzer is not None:
                 # The deferred borrow, copy and match-subject checks raise
-                # here, after every module's const inference.
+                # here, after every component's mutation-fact propagation.
                 try:
                     analyzer.finalize_borrow_checks()
                 except SemanticError as e:

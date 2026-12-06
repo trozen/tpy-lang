@@ -406,7 +406,7 @@ void main() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& b = ::tpy::unwrap_ref(*__r_3);
+            auto&& b = ::tpy::unwrap_ref(*__r_3);
             std::cout << "gen_rebound" << " " << ::tpy::ByteArrayPrinter(b) << "\n" << ::tpy::check_signals;
         }
     }
@@ -416,7 +416,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& b = ::tpy::unwrap_ref(*__r_5);
+            auto&& b = ::tpy::unwrap_ref(*__r_5);
             std::cout << "gen_rebound" << " " << ::tpy::ByteArrayPrinter(b) << "\n" << ::tpy::check_signals;
         }
     }

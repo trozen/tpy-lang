@@ -48,10 +48,10 @@ struct Bag {
     void wipe();
 
     // def absorb(self, it: Item) -> int:
-    ::tpy::BigInt absorb(const Item& it);
+    ::tpy::BigInt absorb(Item& it);
 
     // def hold_and_wipe(self, other: "Bag") -> int:
-    ::tpy::BigInt hold_and_wipe(Bag& other) const;
+    ::tpy::BigInt hold_and_wipe(Bag& other);
     static constexpr std::string_view __tpy_class_name__ = "part_conflicts.Bag";
 };
 
@@ -105,13 +105,13 @@ struct Keep : Bag {
     using Bag::Bag;
 
     // def wipe(self) -> None:
-    void wipe() const;
+    void wipe();
 
     // def super_wipe(self) -> int:  # tpyc: mir(conflict /replacement/)
     ::tpy::BigInt super_wipe();
 
     // def self_wipe(self) -> int:  # tpyc: mir(covered)
-    ::tpy::BigInt self_wipe() const;
+    ::tpy::BigInt self_wipe();
     static constexpr std::string_view __tpy_class_name__ = "part_conflicts.Keep";
 };
 
@@ -144,7 +144,7 @@ inline void Bag::wipe() {
 // def absorb(self, it: Item) -> int:
 //     self.items.clear()
 //     return it.n
-inline ::tpy::BigInt Bag::absorb(const Item& it) {
+inline ::tpy::BigInt Bag::absorb(Item& it) {
     this->items.clear();
     return it.n;
 }
@@ -153,8 +153,8 @@ inline ::tpy::BigInt Bag::absorb(const Item& it) {
 //     it = self.items[0]
 //     other.items.clear()
 //     return it.n
-inline ::tpy::BigInt Bag::hold_and_wipe(Bag& other) const {
-    const Item& it = ::tpy::__getitem__(this->items, 0);
+inline ::tpy::BigInt Bag::hold_and_wipe(Bag& other) {
+    Item& it = ::tpy::__getitem__(this->items, 0);
     other.items.clear();
     return it.n;
 }
@@ -243,7 +243,7 @@ inline ::tpy::BigInt Sack::hold_base() {
 // # an override with the opposite effect: `self.wipe()` keeps the items, `super().wipe()` clears
 // def wipe(self) -> None:
 //     pass
-inline void Keep::wipe() const {
+inline void Keep::wipe() {
 }
 
 // def super_wipe(self) -> int:  # tpyc: mir(conflict /replacement/)
@@ -260,8 +260,8 @@ inline ::tpy::BigInt Keep::super_wipe() {
 //     it = self.items[0]
 //     self.wipe()  # tpyc: ok
 //     return it.n
-inline ::tpy::BigInt Keep::self_wipe() const {
-    const Item& it = ::tpy::__getitem__(this->items, 0);
+inline ::tpy::BigInt Keep::self_wipe() {
+    Item& it = ::tpy::__getitem__(this->items, 0);
     this->wipe();
     return it.n;
 }

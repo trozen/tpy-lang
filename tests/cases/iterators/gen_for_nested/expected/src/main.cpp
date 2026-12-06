@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def matrix(rows: list[int32], cols: list[int32]) -> Iterator[int32]:
-__gen_matrix matrix(const std::vector<int32_t>& rows, const std::vector<int32_t>& cols) {
+__gen_matrix matrix(std::vector<int32_t>& rows, std::vector<int32_t>& cols) {
     return __gen_matrix(rows, cols);
 }
 
@@ -16,8 +16,8 @@ __gen_matrix matrix(const std::vector<int32_t>& rows, const std::vector<int32_t>
 //         print(x)
 void main() {
     {
-        std::vector<int32_t> __tmp_1 = {1, 2};
-        std::vector<int32_t> __tmp_2 = {3, 4, 5};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
+        std::vector<int32_t> __tmp_2 = std::vector<int32_t>{3, 4, 5};
         auto __src_0 = ::tpyapp::main::matrix(__tmp_1, __tmp_2);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

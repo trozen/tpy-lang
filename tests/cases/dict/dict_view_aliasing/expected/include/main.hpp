@@ -16,7 +16,7 @@ void bump_items(::tpy::ordered_map<std::string, Point>& d);
 // def bump_values(d: dict[str, list[int32]]):
 void bump_values(::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
 // def total(d: dict[str, list[int32]]) -> int32:
-int32_t total(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
+int32_t total(::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
 // def main():
 void main();
 

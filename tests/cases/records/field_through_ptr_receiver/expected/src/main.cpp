@@ -94,14 +94,14 @@ void write_local(K& k) {
 // def write_ptr_field(m: L) -> None:
 //     # a Ptr held in a record field
 //     m.pk.r = R(11)  # tpyc: ok
-void write_ptr_field(const L& m) {
+void write_ptr_field(L& m) {
     ::tpy::none_attr(m.pk, "r").r = R(11);
 }
 
 // def write_elem(xs: list[Ptr[K]]) -> None:
 //     # a Ptr container element
 //     xs[0].r = R(12)  # tpyc: ok
-void write_elem(const std::vector<K*>& xs) {
+void write_elem(std::vector<K*>& xs) {
     ::tpy::none_attr(::tpy::__getitem__(xs, 0), "r").r = R(12);
 }
 
@@ -164,7 +164,7 @@ namespace {
 // print("genexpr field", sum(z for z in p.items))  # tpyc: ok
 struct __genexpr_iterate_1_frame : public ::tpy::next_iter_mixin<__genexpr_iterate_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t z;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -177,7 +177,7 @@ struct __genexpr_iterate_1_frame : public ::tpy::next_iter_mixin<__genexpr_itera
         S_DONE = 3,
     };
 
-    __genexpr_iterate_1_frame(const std::vector<int32_t>& __src)
+    __genexpr_iterate_1_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -200,7 +200,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_iterate_1_frame::__next__
 }
 
 // print("genexpr field", sum(z for z in p.items))  # tpyc: ok
-__genexpr_iterate_1_frame __genexpr_iterate_1(const std::vector<int32_t>& __src) {
+__genexpr_iterate_1_frame __genexpr_iterate_1(std::vector<int32_t>& __src) {
     return __genexpr_iterate_1_frame(__src);
 }
 

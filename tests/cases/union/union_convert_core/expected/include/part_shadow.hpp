@@ -31,37 +31,37 @@ int32_t nested(std::vector<::tpy::Union<Cell, int32_t>>& xs);
 // def apply(f: Callable[[int32], int32]) -> int32:
 int32_t apply(const std::function<int32_t(int32_t)>& f);
 // def peek(u: Cell | int32) -> int32:
-int32_t peek(::tpy::Union<const Cell*, const int32_t*> u);
+int32_t peek(::tpy::Union<Cell*, int32_t*> u);
 // def lam(xs: list[Cell | int32]) -> int32:
-int32_t lam(const std::vector<::tpy::Union<Cell, int32_t>>& xs);
+int32_t lam(std::vector<::tpy::Union<Cell, int32_t>>& xs);
 // def show_int(u: Cell | int32) -> int32:
-int32_t show_int(::tpy::Union<const Cell*, const int32_t*> u);
+int32_t show_int(::tpy::Union<Cell*, int32_t*> u);
 // def int_leaf(xs: list[Cell | int32], int32_t: int32) -> int32:
-int32_t int_leaf(const std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t int32_t);
+int32_t int_leaf(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t int32_t);
 // def show_item(u: Item) -> int32:
-int32_t show_item(::tpy::Union<const Cell*, const int32_t*> u);
+int32_t show_item(::tpy::Union<Cell*, int32_t*> u);
 // def alias_param(xs: list[Item], u: Item, Item: int32) -> int32:
-int32_t alias_param(std::vector<::tpy::Union<Cell, int32_t>>& xs, ::tpy::Union<const Cell*, const int32_t*> u, int32_t Item);
+int32_t alias_param(std::vector<::tpy::Union<Cell, int32_t>>& xs, ::tpy::Union<Cell*, int32_t*> u, int32_t Item);
 // def show_nested(u: Cell | list[Num]) -> int32:
-int32_t show_nested(::tpy::Union<const Cell*, const std::vector<Num>*> u);
+int32_t show_nested(::tpy::Union<Cell*, std::vector<Num>*> u);
 // def alias_member(ys: list[Cell | list[Num]], Num: int32) -> int32:
-int32_t alias_member(const std::vector<::tpy::Union<Cell, std::vector<Num>>>& ys, int32_t Num);
+int32_t alias_member(std::vector<::tpy::Union<Cell, std::vector<Num>>>& ys, int32_t Num);
 // def show_tree(u: Cell | list[Tree]) -> int32:
-int32_t show_tree(::tpy::Union<const Cell*, const std::vector<Tree>*> u);
+int32_t show_tree(::tpy::Union<Cell*, std::vector<Tree>*> u);
 // def show_gtree(u: Cell | list[GTree[int32]]) -> int32:
-int32_t show_gtree(::tpy::Union<const Cell*, const std::vector<GTree<int32_t>>*> u);
+int32_t show_gtree(::tpy::Union<Cell*, std::vector<GTree<int32_t>>*> u);
 // def rec_member(xs: list[Cell | list[Tree]], Tree: int32) -> int32:
-int32_t rec_member(const std::vector<::tpy::Union<Cell, std::vector<Tree>>>& xs, int32_t Tree);
+int32_t rec_member(std::vector<::tpy::Union<Cell, std::vector<Tree>>>& xs, int32_t Tree);
 // def grec_member(xs: list[Cell | list[GTree[int32]]], GTree: int32) -> int32:
-int32_t grec_member(const std::vector<::tpy::Union<Cell, std::vector<GTree<int32_t>>>>& xs, int32_t GTree);
+int32_t grec_member(std::vector<::tpy::Union<Cell, std::vector<GTree<int32_t>>>>& xs, int32_t GTree);
 // def show_new(u: new_ | int32) -> int32:
-int32_t show_new(::tpy::Union<const int32_t*, const new_*> u);
+int32_t show_new(::tpy::Union<int32_t*, new_*> u);
 // def renamed(xs: list[new_ | int32], new: int32) -> int32:
-int32_t renamed(const std::vector<::tpy::Union<int32_t, new_>>& xs, int32_t new_);
+int32_t renamed(std::vector<::tpy::Union<int32_t, new_>>& xs, int32_t new_);
 // def show_list(u: Cell | list[int32]) -> int32:
-int32_t show_list(::tpy::Union<const Cell*, const std::vector<int32_t>*> u);
+int32_t show_list(::tpy::Union<Cell*, std::vector<int32_t>*> u);
 // def show_none(u: Cell | new_ | None) -> int32:
-int32_t show_none(::tpy::Union<std::monostate, const Cell*, const new_*> u);
+int32_t show_none(::tpy::Union<std::monostate, Cell*, new_*> u);
 // def std_param[std](x: std) -> int32:
 template<typename std>
 int32_t std_param(::tpy::param_val_or_ref_t<std> x);
@@ -70,7 +70,7 @@ void main();
 
 template<typename T>
 struct GTree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GTree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<GTree<T>>>;
     variant_type value;
 
     GTree() requires std::default_initializable<variant_type> = default;
@@ -134,7 +134,7 @@ struct Box {
     explicit Box(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell);
 
     // def get(self, xs: list[Cell | int32], Cell: int32) -> int32:
-    int32_t get(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) const;
+    int32_t get(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell);
     static constexpr std::string_view __tpy_class_name__ = "part_shadow.Box";
 };
 
@@ -181,7 +181,7 @@ inline Box::Box(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) : n(
 
 // def get(self, xs: list[Cell | int32], Cell: int32) -> int32:
 //     return bump(xs[0]) + Cell  # method
-inline int32_t Box::get(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) const {
+inline int32_t Box::get(std::vector<::tpy::Union<Cell, int32_t>>& xs, int32_t Cell) {
     return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::bump(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0))), Cell));
 }
 using Item = ::tpy::Union<Cell, int32_t>;
@@ -192,7 +192,7 @@ using Item = ::tpy::Union<Cell, int32_t>;
 //     return show_list(std_ls[0]) + show_none(std_ns[0])
 template<typename std>
 int32_t std_param(::tpy::param_val_or_ref_t<std> x) {
-    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_list(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_shadow::Cell*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(::tpy::__getitem__((*std_ls), 0))), ::tpyapp::part_shadow::show_none(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::part_shadow::Cell*, const ::tpyapp::part_shadow::new_*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(::tpy::__getitem__((*std_ns), 0)))));
+    return (::tpy::add_check<int32_t>(::tpyapp::part_shadow::show_list(::tpy::union_convert<::tpy::Union<::tpyapp::part_shadow::Cell*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(::tpy::__getitem__((*std_ls), 0))), ::tpyapp::part_shadow::show_none(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::part_shadow::Cell*, ::tpyapp::part_shadow::new_*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(::tpy::__getitem__((*std_ns), 0)))));
 }
 
 void __tpy_init();

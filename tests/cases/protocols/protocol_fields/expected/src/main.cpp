@@ -35,7 +35,7 @@ void main() {
     Box b2 = Box(0);
     std::cout << ::tpyapp::main::describe<Box>(b1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::describe<Box>(b2) << "\n" << ::tpy::check_signals;
-    Wrapper<Point> w = Wrapper<Point>(Point(100));
+    Wrapper<Point> w = Wrapper<Point>(::tpy::as_mut_lvalue(Point(100)));
     std::cout << w.get_inner_value() << "\n" << ::tpy::check_signals;
     IntHolder ih = IntHolder(77);
     std::cout << ::tpyapp::main::get_item<IntHolder>(ih) << "\n" << ::tpy::check_signals;

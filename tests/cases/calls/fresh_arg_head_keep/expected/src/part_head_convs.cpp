@@ -43,7 +43,7 @@ std::optional<Src> mk_opt(int32_t n) {
 
 
 // def gwalk(s: Src) -> Iterator[int32]:
-__gen_gwalk gwalk(const Src& s) {
+__gen_gwalk gwalk(Src& s) {
     return __gen_gwalk(s);
 }
 

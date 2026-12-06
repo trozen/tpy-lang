@@ -6,13 +6,13 @@ namespace tpyapp::part_markers {
 
 // def take_early(g: Getter[Early]) -> int32:
 //     return g.get()
-int32_t take_early(const Getter<Early>& g) {
+int32_t take_early(Getter<Early>& g) {
     return g.get();
 }
 
 // def take_late(g: Getter[Late]) -> int32:
 //     return g.get()
-int32_t take_late(const Getter<Late>& g) {
+int32_t take_late(Getter<Late>& g) {
     return g.get();
 }
 
@@ -40,7 +40,7 @@ void main() {
     ListSubL ls = ListSubL(std::vector<Late>{Late(9)});
     std::cout << "markers list:" << " " << ::tpy::__getitem__(es.x, 0).n << " " << ::tpy::__getitem__(ls.x, 0).n << "\n" << ::tpy::check_signals;
     std::cout << "markers field:" << " " << HolderE().b.x.n << " " << HolderL().b.x.n << "\n" << ::tpy::check_signals;
-    std::cout << "markers mro:" << " " << ::tpyapp::part_markers::take_early(Sub2E()) << " " << ::tpyapp::part_markers::take_late(Sub2L()) << "\n" << ::tpy::check_signals;
+    std::cout << "markers mro:" << " " << ::tpyapp::part_markers::take_early(::tpy::as_mut_lvalue(Sub2E())) << " " << ::tpyapp::part_markers::take_late(::tpy::as_mut_lvalue(Sub2L())) << "\n" << ::tpy::check_signals;
     (void)(AliasE());
     (void)(AliasL());
     std::cout << "markers alias: ok" << "\n" << ::tpy::check_signals;

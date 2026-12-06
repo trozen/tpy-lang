@@ -123,7 +123,7 @@ Color get_color() {
 
 
 // def gen(cs: list[Color]) -> Iterator[bool]:
-__gen_gen gen(const std::vector<Color>& cs) {
+__gen_gen gen(std::vector<Color>& cs) {
     return __gen_gen(cs);
 }
 

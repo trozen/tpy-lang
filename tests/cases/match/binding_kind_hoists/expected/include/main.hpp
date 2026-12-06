@@ -27,20 +27,20 @@ Inner mk(const ::tpy::BigInt& n);
 // def mko(s: Slot) -> Inner | None:
 Inner* mko(Slot& s);
 // def same_field(h: Holder, g: Holder, alias: Holder) -> int:
-::tpy::BigInt same_field(const Holder& h, Holder& g, Holder& alias);
+::tpy::BigInt same_field(Holder& h, Holder& g, Holder& alias);
 // def const_capture(h: readonly[Holder], k: readonly[Holder],
 //                   alias: Holder) -> int:
 ::tpy::BigInt const_capture(const Holder& h, const Holder& k, Holder& alias);
 // def owned_or_field(h: Holder, alias: Holder) -> int:
 ::tpy::BigInt owned_or_field(Holder& h, Holder& alias);
 // def nullable_or_none(h: Holder, g: Slot, alias: Slot) -> int:
-::tpy::BigInt nullable_or_none(const Holder& h, Slot& g, Slot& alias);
+::tpy::BigInt nullable_or_none(Holder& h, Slot& g, Slot& alias);
 // def nullable_rebound(h: Holder, s: Slot) -> int:
-::tpy::BigInt nullable_rebound(const Holder& h, Slot& s);
+::tpy::BigInt nullable_rebound(Holder& h, Slot& s);
 // def readonly_one(h: Holder, r: Src) -> int:
-::tpy::BigInt readonly_one(const Holder& h, Src& r);
+::tpy::BigInt readonly_one(Holder& h, Src& r);
 // def readonly_both(h: Holder, r: Src) -> int:
-::tpy::BigInt readonly_both(const Holder& h, Src& r);
+::tpy::BigInt readonly_both(Holder& h, Src& r);
 // def try_capture(o: Inner | None) -> int:
 ::tpy::BigInt try_capture(Inner* o);
 // def existing_local(o: Inner | None) -> int:
@@ -62,7 +62,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p);
 // def for_after(o: Inner | None, xs: list[Inner]) -> int:
 ::tpy::BigInt for_after(Inner* o, std::vector<Inner>& xs);
 // def nested_container(h: Holder, g: Holder) -> int:
-::tpy::BigInt nested_container(const Holder& h, const Holder& g);
+::tpy::BigInt nested_container(Holder& h, Holder& g);
 // def match_in_if(h: Holder, c: bool) -> int:
 ::tpy::BigInt match_in_if(Holder& h, bool c);
 // def match_in_loop(hs: list[Holder]) -> int:
@@ -76,7 +76,7 @@ __coro_async_capture async_capture(Inner* o, Inner* p);
 // def reseat_in_while(h: Holder, g: Holder) -> int:
 ::tpy::BigInt reseat_in_while(Holder& h, Holder& g);
 // def container_existing(h: Holder, g: Holder, keep: list[list[int]]) -> int:
-::tpy::BigInt container_existing(const Holder& h, const Holder& g, std::vector<std::vector<::tpy::BigInt>>& keep);
+::tpy::BigInt container_existing(Holder& h, Holder& g, std::vector<std::vector<::tpy::BigInt>>& keep);
 // def main() -> None:
 void main();
 
@@ -165,7 +165,7 @@ struct Ctx {
     Inner& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -183,7 +183,7 @@ struct Narrow {
     Narrow();
 
     // def bump(self, o: Inner | None) -> int:
-    ::tpy::BigInt bump(Inner* o) const;
+    ::tpy::BigInt bump(Inner* o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Narrow";
 };
 
@@ -286,7 +286,7 @@ inline Inner& Ctx::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -302,7 +302,7 @@ inline Narrow::Narrow() : k(::tpy::BigInt(0)) {}
 //                 v.n += 1
 //         return o.n
 //     return 0
-inline ::tpy::BigInt Narrow::bump(Inner* o) const {
+inline ::tpy::BigInt Narrow::bump(Inner* o) {
     if ((o != nullptr)) {
         Inner* v;
         auto& __match_subject_1 = o;

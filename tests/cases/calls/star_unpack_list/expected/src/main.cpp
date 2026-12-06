@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in args:
 //         total += x
 //     return total
-int32_t sum_all(::tpy::varargs<const int32_t> args) {
+int32_t sum_all(::tpy::varargs<int32_t> args) {
     int32_t total = 0;
     auto& __obj_0 = args;
     auto __beg_0 = __obj_0.begin();
@@ -29,9 +29,9 @@ int32_t sum_all(::tpy::varargs<const int32_t> args) {
 //     print(sum_all(*more))
 void main() {
     std::vector<int32_t> items = {1, 2, 3};
-    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<const int32_t>(::tpy::as_span(items))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<int32_t>(::tpy::as_mut_span(items))) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> more = {10, 20};
-    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<const int32_t>(::tpy::as_span(more))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<int32_t>(::tpy::as_mut_span(more))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -52,16 +52,16 @@ struct Sink {
     explicit Sink(int32_t tag);
 
     // def take_str(self, s: Own[str]) -> int32:
-    int32_t take_str(std::string s) const;
+    int32_t take_str(std::string s);
 
     // def take_union(self, u: int32 | str) -> int32:
-    int32_t take_union(const ::tpy::Union<int32_t, std::string>& u) const;
+    int32_t take_union(const ::tpy::Union<int32_t, std::string>& u);
 
     // def take_ro_list(self, xs: readonly[list[int32]]) -> int32:
-    int32_t take_ro_list(const std::vector<int32_t>& xs) const;
+    int32_t take_ro_list(const std::vector<int32_t>& xs);
 
     // def take_opt(self, s: Optional[str]) -> int32:
-    int32_t take_opt(std::optional<std::string_view> s) const;
+    int32_t take_opt(std::optional<std::string_view> s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -81,25 +81,25 @@ inline Sink::Sink(int32_t tag) : tag(tag) {}
 
 // def take_str(self, s: Own[str]) -> int32:
 //     return len(s)
-inline int32_t Sink::take_str(std::string s) const {
+inline int32_t Sink::take_str(std::string s) {
     return ::tpy::__len__(s);
 }
 
 // def take_union(self, u: int32 | str) -> int32:
 //     return len(str(u))
-inline int32_t Sink::take_union(const ::tpy::Union<int32_t, std::string>& u) const {
+inline int32_t Sink::take_union(const ::tpy::Union<int32_t, std::string>& u) {
     return ::tpy::__len__(std::string(::tpy::__str__(u)));
 }
 
 // def take_ro_list(self, xs: readonly[list[int32]]) -> int32:
 //     return len(xs)
-inline int32_t Sink::take_ro_list(const std::vector<int32_t>& xs) const {
+inline int32_t Sink::take_ro_list(const std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
 // def take_opt(self, s: Optional[str]) -> int32:
 //     return 0 if s is None else len(s)
-inline int32_t Sink::take_opt(std::optional<std::string_view> s) const {
+inline int32_t Sink::take_opt(std::optional<std::string_view> s) {
     return (((!s.has_value())) ? (0) : (::tpy::__len__((*s))));
 }
 // def drive(pp: Reader) -> None:

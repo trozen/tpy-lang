@@ -14,7 +14,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def truthy(h: Holder, label: str) -> None:
-void truthy(const Holder& h, std::string_view label);
+void truthy(Holder& h, std::string_view label);
 // def main() -> None:
 void main();
 

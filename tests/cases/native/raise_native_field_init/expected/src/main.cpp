@@ -84,7 +84,7 @@ void main() {
     {
         try {
             ::tpyapp::main::throw_tier(3);
-        } catch (const ::NativeThrow& __exc_t) {
+        } catch (::NativeThrow& __exc_t) {
             std::cout << "throw" << " " << __exc_t.code << " " << __exc_t.extra << "\n" << ::tpy::check_signals;
         }
     }

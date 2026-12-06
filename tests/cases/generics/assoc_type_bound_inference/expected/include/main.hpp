@@ -34,7 +34,7 @@ struct IntBox {
     explicit IntBox(const ::tpy::BigInt& v);
 
     // def get(self) -> int:
-    ::tpy::BigInt get() const;
+    ::tpy::BigInt get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntBox";
 };
 
@@ -53,7 +53,7 @@ struct StrBox {
     explicit StrBox(std::string_view s);
 
     // def get(self) -> str:
-    std::string get() const;
+    std::string get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.StrBox";
 };
 
@@ -69,7 +69,7 @@ inline IntBox::IntBox(const ::tpy::BigInt& v) : v(v) {}
 
 // def get(self) -> int:
 //     return self.v
-inline ::tpy::BigInt IntBox::get() const {
+inline ::tpy::BigInt IntBox::get() {
     return this->v;
 }
 
@@ -79,7 +79,7 @@ inline StrBox::StrBox(std::string_view s) : s(s) {}
 
 // def get(self) -> str:
 //     return self.s
-inline std::string StrBox::get() const {
+inline std::string StrBox::get() {
     return this->s;
 }
 // def unwrap[R, T: Container[R]](x: T) -> R:

@@ -72,13 +72,13 @@ uint32_t fnv(std::string_view s) {
 
 
 // async def total(c: Codec) -> int:
-__coro_total total(const Codec& c) {
+__coro_total total(Codec& c) {
     return __coro_total(c);
 }
 
 
 // def codes(c: Codec) -> Iterator[int]:
-__gen_codes codes(const Codec& c) {
+__gen_codes codes(Codec& c) {
     return __gen_codes(c);
 }
 

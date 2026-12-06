@@ -81,51 +81,51 @@ int32_t narrowed_bind(::tpy::Union<GrowRows*, PeekRows*> xs);
 // def narrowed_twin(xs: PeekRows | GrowRows) -> int32:
 int32_t narrowed_twin(::tpy::Union<GrowRows*, PeekRows*> xs);
 // def narrowed_opt_bind(xs: PeekRows | None) -> int32:
-int32_t narrowed_opt_bind(const PeekRows* xs);
+int32_t narrowed_opt_bind(PeekRows* xs);
 // def plain_bind(xs: PeekRows) -> int32:
-int32_t plain_bind(const PeekRows& xs);
+int32_t plain_bind(PeekRows& xs);
 // def plain_twin(xs: PeekRows) -> int32:
-int32_t plain_twin(const PeekRows& xs);
+int32_t plain_twin(PeekRows& xs);
 // def twin_fresh(p: Fresh) -> int32:
 template<::tpyapp::part_protocols::Fresh T_p>
-int32_t twin_fresh(const T_p& p);
+int32_t twin_fresh(T_p&& p);
 // def fresh_bind(r: Item) -> int32:
-int32_t fresh_bind(const Item& r);
+int32_t fresh_bind(Item& r);
 // def fresh_twin(r: Item) -> int32:
-int32_t fresh_twin(const Item& r);
+int32_t fresh_twin(Item& r);
 // def maybe_bind(r: Item) -> int32:
-int32_t maybe_bind(const Item& r);
+int32_t maybe_bind(Item& r);
 // def twin_dyn(p: DynPeeks) -> int32:
-int32_t twin_dyn(const DynPeeks& p);
+int32_t twin_dyn(DynPeeks& p);
 // def twin_opt(p: RoPeeks | None) -> int32:
 template<typename T_p = std::nullptr_t>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::part_protocols::RoPeeks<T_p>)
-int32_t twin_opt(const T_p* p);
+int32_t twin_opt(T_p* p);
 // def twin_either(p: RoPeeks | RoSize) -> int32:
 template<typename T_p>
   requires (::tpyapp::part_protocols::RoPeeks<T_p> || ::tpyapp::part_protocols::RoSize<T_p>)
-int32_t twin_either(const T_p& p);
+int32_t twin_either(T_p&& p);
 // def dyn_bind(p: DynPeeks) -> int32:
 int32_t dyn_bind(DynPeeks& p);
 // def dyn_twin(p: DynPeeks) -> int32:
-int32_t dyn_twin(const DynPeeks& p);
+int32_t dyn_twin(DynPeeks& p);
 // def opt_twin(c: Cup) -> int32:
 int32_t opt_twin(Cup& c);
 // def either_twin(c: Cup) -> int32:
-int32_t either_twin(const Cup& c);
+int32_t either_twin(Cup& c);
 // def twin_step(p: Step[int32]) -> int32:
 template<::tpyapp::part_protocols::Step<int32_t> T_p>
 int32_t twin_step(T_p&& p);
 // def opt_arm_bind(p: Step[int32] | None) -> int32:
 template<typename T_p = std::nullptr_t>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::part_protocols::Step<T_p, int32_t>)
-int32_t opt_arm_bind(const T_p* p);
+int32_t opt_arm_bind(T_p* p);
 // def opt_arm_twin(p: Step[int32] | None) -> int32:
 template<typename T_p = std::nullptr_t>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::part_protocols::Step<T_p, int32_t>)
-int32_t opt_arm_twin(const T_p* p);
+int32_t opt_arm_twin(T_p* p);
 // def list_arg(xs: list[int32]) -> int32:
-int32_t list_arg(const std::vector<int32_t>& xs);
+int32_t list_arg(std::vector<int32_t>& xs);
 // def genexpr_arg(cs: list[Counter]) -> int32:
 int32_t genexpr_arg(std::vector<Counter>& cs);
 // def main() -> None:
@@ -138,7 +138,7 @@ struct PeekRows : std::vector<int32_t> {
     explicit PeekRows(std::vector<int32_t> __base) : std::vector<int32_t>(std::move(__base)) {}
 
     // def peek(self) -> int32:
-    int32_t peek() const;
+    int32_t peek();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<int32_t>>(os, "PeekRows", *this);
@@ -268,7 +268,7 @@ namespace tpyapp::part_protocols {
 
 // def peek(self) -> int32:
 //     return len(self)
-inline int32_t PeekRows::peek() const {
+inline int32_t PeekRows::peek() {
     return ::tpy::__len__((*this));
 }
 
@@ -330,7 +330,7 @@ int32_t twin_peek(T_p&& p) {
 //     p.fresh()
 //     return 1
 template<::tpyapp::part_protocols::Fresh T_p>
-int32_t twin_fresh(const T_p& p) {
+int32_t twin_fresh(T_p&& p) {
     p.fresh();
     return 1;
 }
@@ -341,14 +341,14 @@ int32_t twin_fresh(const T_p& p) {
 //     return 0
 template<typename T_p>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::part_protocols::RoPeeks<T_p>)
-int32_t twin_opt(const T_p* p) {
+int32_t twin_opt(T_p* p) {
     return 0;
 }
 // def twin_either(p: RoPeeks | RoSize) -> int32:
 //     return 0
 template<typename T_p>
   requires (::tpyapp::part_protocols::RoPeeks<T_p> || ::tpyapp::part_protocols::RoSize<T_p>)
-int32_t twin_either(const T_p& p) {
+int32_t twin_either(T_p&& p) {
     return 0;
 }
 // def twin_step(p: Step[int32]) -> int32:
@@ -367,7 +367,7 @@ int32_t twin_step(T_p&& p) {
 //     return 0
 template<typename T_p>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::part_protocols::Step<T_p, int32_t>)
-int32_t opt_arm_bind(const T_p* p) {
+int32_t opt_arm_bind(T_p* p) {
     if constexpr (!std::same_as<T_p, std::nullptr_t>) {
         auto it = ::tpy::__iter__((*p));
         int32_t n = ::step_once((*p));
@@ -386,7 +386,7 @@ int32_t opt_arm_bind(const T_p* p) {
 //     return 0
 template<typename T_p>
   requires (std::same_as<T_p, std::nullptr_t> || ::tpyapp::part_protocols::Step<T_p, int32_t>)
-int32_t opt_arm_twin(const T_p* p) {
+int32_t opt_arm_twin(T_p* p) {
     if constexpr (!std::same_as<T_p, std::nullptr_t>) {
         auto it = ::tpy::__iter__((*p));
         int32_t n = ::tpyapp::part_protocols::twin_step((*p));

@@ -1354,7 +1354,8 @@ class MarkRequest:
     (`effective_storage`) rather than the name; `protocol_only`: the write
     is through the name's structural protocol (its iteration), so a
     parameter reached as itself is written only through its protocol
-    (`FunctionInfo.protocol_only_mutated_params`)."""
+    (`FunctionInfo.protocol_only_mutated_params`); `via`: the callable
+    value whose call writes (`NestedMutationMark.via`)."""
     params: bool = True
     loop_vars: bool = False
     handle_bindings: bool = True
@@ -1363,6 +1364,7 @@ class MarkRequest:
     structural: bool = False
     effective_storage: bool = False
     protocol_only: bool = False
+    via: str | None = None
 
 
 def mark_roots(ctx: 'SemanticContext',
@@ -1394,6 +1396,7 @@ def mark_roots(ctx: 'SemanticContext',
         if req.params:
             ctx.mark_param_mutated(key, through_field=req.through_field,
                                    via_element=req.via_element,
-                                   protocol_only=req.protocol_only)
+                                   protocol_only=req.protocol_only,
+                                   via=req.via)
         if req.structural:
             ctx.mark_param_structurally_mutated(key)

@@ -7,13 +7,13 @@ namespace tpyapp::main {
 
 
 // def gen_view(h: Holder) -> Iterator[int32]:
-__gen_gen_view gen_view(const Holder& h) {
+__gen_gen_view gen_view(Holder& h) {
     return __gen_gen_view(h);
 }
 
 
 // def gen_name(h: Holder) -> Iterator[int32]:
-__gen_gen_name gen_name(const Holder& h) {
+__gen_gen_name gen_name(Holder& h) {
     return __gen_gen_name(h);
 }
 

@@ -6,13 +6,13 @@ namespace tpyapp::main {
 
 // def describe(p: Point) -> str:
 //     return "(" + str(p["x"]) + ", " + str(p["y"]) + ")"
-std::string describe(const Point& p) {
+std::string describe(Point& p) {
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("(", std::string(::tpy::__str__(p.x)))), ", ")), std::string(::tpy::__str__(p.y)))), ")"));
 }
 
 // def translate(p: Point, dx: int32, dy: int32) -> Own[Point]:
 //     return Point(x=p["x"] + dx, y=p["y"] + dy)
-Point translate(const Point& p, int32_t dx, int32_t dy) {
+Point translate(Point& p, int32_t dx, int32_t dy) {
     return Point((::tpy::add_check<int32_t>(p.x, dx)), (::tpy::add_check<int32_t>(p.y, dy)));
 }
 

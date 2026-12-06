@@ -146,6 +146,7 @@ from ...sema.call_lends import (Retention, call_result_lenders,
                                 expr_lends_storage)
 from ...sema.iter_loans import OWN_SCOPES
 from ...sema.alias_rebind import BindKind
+from ...sema.narrowing import any_isinstance_fact
 from ...sema.binding_ownership import site_bind_kind
 from ..param_contract import HandleUse, arg_retention
 from .frame_seat import (
@@ -5023,6 +5024,7 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
     # (BUGS.md#nesteddef-copy-capture-uncheckable): a captured record with
     # `__del__` is spelled bare and g++ rejects the deleted copy.
     capture_prologue: list[str] = []
+    mutable = False
     if stmt.captured_names:
         if stmt.escapes:
             parts = []
@@ -5033,8 +5035,10 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
             for n in stmt.captured_names:
                 if n == "self":
                     parts.append(self_capture)
+                    mutable = mutable or lc.member_self
                     continue
                 cpp_n = THIRName.spell(n, lc.name_cpp(n))
+                mutable = mutable or n not in stmt.ref_captures
                 if n in stmt.storage_captures:
                     # A `capture_slot`, not a bare init-capture: `auto`
                     # deduction would copy a reference-type object, while
@@ -5118,7 +5122,8 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
                          def_line=(func_loc.line if func_loc is not None
                                    else None),
                          loc=loc, closure_id=closure_id, captures=captures,
-                         capture_prologue=tuple(capture_prologue))
+                         capture_prologue=tuple(capture_prologue),
+                         mutable=mutable)
 
 
 # The statements whose emitter declares pending named slots (a select's
@@ -5426,6 +5431,20 @@ def _single_fact_narrow(facts: dict, declared: dict[str, TpyType],
     member = _narrow_fact_member(u, facts, var)
     return (var, u, member) if member is not None else None
 
+def _narrow_alias_const(var: str, u: UnionType, lc: _LowerCtx) -> bool:
+    """Whether a by-value extraction alias off a PARAM subject is `const
+    auto&`: as the parameter's access is. A value-type union param is a
+    `const` slot by its type mapping; a recursive-union wrapper and an
+    `Own[union]` (a mutable `variant&&`) follow the param's const verdict."""
+    if var not in lc.prescan.param_names:
+        return False
+    pt = next((t for n, t in lc.params if n == var), None)
+    ptu = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(pt)))
+           if pt is not None else None)
+    if isinstance(ptu, OwnType) or u.needs_wrapper():
+        return lc.binding(var).const
+    return union_borrow_form(u) is None
+
 def _make_narrow_alias(alias: str, var: str, member: TpyType, u: UnionType,
                        lc: _LowerCtx, loc) -> THIRNarrowAlias:
     """One U3 extraction alias -- the isinstance extractions' variant
@@ -5435,19 +5454,10 @@ def _make_narrow_alias(alias: str, var: str, member: TpyType, u: UnionType,
     `const auto&` qualifier fires for value-type union PARAMS (the `const
     std::variant<...>` signature slot)."""
     member_cpp, is_ptr = _narrow_member_cpp(var, member, u, lc)
-    # The param-const verdict covers value-type unions AND wrapper
-    # unions (both bind `const auto&` from the const signature slot) --
-    # and an `Own[union]` param, whose var_types entry is the OwnType
-    # (`is_value_type()` True) despite the mutable `variant<A, B>&&` slot.
-    pt = next((t for n, t in lc.params if n == var), None)
-    ptu = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(pt)))
-           if pt is not None else None)
-    const_ref = (var in lc.prescan.param_names
-                 and (union_borrow_form(u) is None
-                      or isinstance(ptu, OwnType)))
     return THIRNarrowAlias(alias=alias, variant_cpp=_narrow_variant_cpp(var, u, lc),
                            member_cpp=member_cpp,
-                           member_pointer=is_ptr, const_ref=const_ref, loc=loc,
+                           member_pointer=is_ptr,
+                           const_ref=_narrow_alias_const(var, u, lc), loc=loc,
                            union_extraction=_union_extraction(var, u, member, lc))
 
 def _make_dyn_narrow_alias(alias: str, var: str, member: TpyType,
@@ -6147,14 +6157,13 @@ def _folded_narrow_info(
 
 
 def _reject_const_narrowed_write_recv(tobj, lc: _LowerCtx, stmt) -> None:
-    """A PARAM subject's extraction alias is `const auto&` (value-type and
-    wrapper unions alike), so a WRITE through it is uncompilable C++
-    (pre-existing const-verdict bug, see BUGS.md). Reject; shared by the
+    """A WRITE through a `const auto&` extraction alias
+    (`_narrow_alias_const`) is uncompilable C++. Reject; shared by the
     plain and augmented subscript-write paths so the two cannot drift."""
     if (isinstance(tobj, TpyName)
             and (u0 := lc.narrow.subject_union.get(tobj.name)) is not None
-            and tobj.name in lc.prescan.param_names
-            and union_borrow_form(u0) is None):
+            and union_borrow_form(u0) is None
+            and _narrow_alias_const(tobj.name, u0, lc)):
         note_detail("setitem.const_narrowed_recv")
         raise ThirUnsupported(stmt_reject_reason(stmt))
 
@@ -6208,21 +6217,29 @@ def _lower_any_compound_cond(cond: TpyExpr, isin: TpyExpr, var: str,
     fact installed into `lc.narrow.spelled` -- the CALLER
     saves/restores). A `||` spine
     installs nothing (Any has no complement fact)."""
+    # The leaf's own fact, not the end-of-condition one: a later operand
+    # that clears the branch fact (`and False`) still ran under the leaf's.
+    narrowed = any_isinstance_fact(member)
+
     def lower_leaf(_hit, c):
         lowered = _any_isinstance(c, var, (member,), lc, declared,
                                   lc.analyzer.get_expr_type(c),
                                   getattr(c, "loc", None))
         if op == "&&":
-            cpp = lc.render_type(member)
+            cpp = lc.render_type(unwrap_readonly(narrowed))
+            const = ("const " if (isinstance(narrowed, ReadonlyType)
+                                  or _subject_form(_IsinSubject(var), lc,
+                                                   declared).const)
+                     else "")
             lc.narrow.spelled[var] = (
-                f"std::any_cast<const {cpp}&>({var}.value)")
+                f"std::any_cast<{const}{cpp}&>({var}.value)")
         return lowered
 
     def lower_other(c):
         active_declared = declared
         if var in lc.narrow.spelled:
             active_declared = dict(declared)
-            active_declared[var] = member
+            active_declared[var] = narrowed
         return _lower_truthy(c, lc, active_declared)
 
     return _lower_cond_tree(cond, op, lc,

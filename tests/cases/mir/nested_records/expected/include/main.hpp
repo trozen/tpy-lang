@@ -18,9 +18,9 @@ struct Defaults;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_path(ln: Line) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t read_path(const Line& ln);
+int32_t read_path(Line& ln);
 // def read_deep(f: Frame) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t read_deep(const Frame& f);
+int32_t read_deep(Frame& f);
 // def write_scalar(ln: Line) -> None:  # tpyc: mir(covered) mir_summary(known)
 void write_scalar(Line& ln);
 // def replace_member(ln: Line) -> None:  # tpyc: mir(covered) mir_summary(known)
@@ -30,7 +30,7 @@ int32_t mutate_through_member(Line& ln);
 // def replace_live(ln: Line) -> bool:  # tpyc: mir(conflict /replacement/) mir_summary(known)
 bool replace_live(Line& ln);
 // def alias_external(left: Line, right: Line) -> bool:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-bool alias_external(const Line& left, Line& right);
+bool alias_external(Line& left, Line& right);
 // def replace_ancestor(f: Frame) -> bool:  # tpyc: mir(conflict /replacement/) mir_summary(known)
 bool replace_ancestor(Frame& f);
 // def member_receiver(f: Frame) -> bool:  # tpyc: mir(conflict /replacement/) mir_summary(known)
@@ -42,7 +42,7 @@ int32_t sibling_survives(Line& ln);
 // def scalar_call_is_not_replacement(ln: Line) -> int32:  # tpyc: mir(certified) mir_summary(known)
 int32_t scalar_call_is_not_replacement(Line& ln);
 // def copy_does_not_replace_source(ln: Line) -> int32:  # tpyc: mir(certified) mir_summary(known)
-int32_t copy_does_not_replace_source(const Line& ln);
+int32_t copy_does_not_replace_source(Line& ln);
 // def copy_then_replace(ln: Line) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t copy_then_replace(Line& ln);
 // def name_then_replace(ln: Line) -> int32:  # tpyc: mir(covered) mir_summary(known)
@@ -99,7 +99,7 @@ struct Line {
 
     // def __init__(self, a: Point, b: Own[Point], tag: int32) -> None:  # tpyc: mir(covered)
     Line() = default;
-    explicit Line(const Point& a, Point&& b, int32_t tag);
+    explicit Line(Point& a, Point&& b, int32_t tag);
 
     // @readonly
     // def first(self) -> readonly[Point]:  # tpyc: mir(covered) mir_summary(known)
@@ -225,7 +225,7 @@ inline Point::Point(int32_t x, std::string_view name)
 //     self.a = copy(a)
 //     self.b = b
 //     self.tag = tag
-inline Line::Line(const Point& a, Point&& b, int32_t tag)
+inline Line::Line(Point& a, Point&& b, int32_t tag)
     : a(a),
       b(std::move(b)),
       tag(tag) {}

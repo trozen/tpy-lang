@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             h.inner.n = 42            # mutate through the subject
 //             return q.n + t            # 42 + 7 -- q still aliases h.inner
 //     return -1
-::tpy::BigInt keeps_alias(Holder& h, const Holder& g) {
+::tpy::BigInt keeps_alias(Holder& h, Holder& g) {
     auto& __match_subject_1 = h;
     {
         auto& q = __match_subject_1.inner;
@@ -32,7 +32,7 @@ namespace tpyapp::main {
 // def main() -> None:
 //     print(keeps_alias(Holder(Inner(1), 3), Holder(Inner(2), 7)))
 void main() {
-    std::cout << ::tpyapp::main::keeps_alias(::tpy::as_mut_lvalue(Holder(Inner(::tpy::BigInt(1)), ::tpy::BigInt(3))), Holder(Inner(::tpy::BigInt(2)), ::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::keeps_alias(::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(1))), ::tpy::BigInt(3))), ::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(2))), ::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

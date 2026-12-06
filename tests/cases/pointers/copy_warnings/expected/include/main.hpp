@@ -46,7 +46,7 @@ struct Rect {
     Rect() = default;
 
     // def set_corner(self, p: Point) -> None:
-    void set_corner(const Point& p);
+    void set_corner(Point& p);
 
     // def set_width(self, w: int32) -> None:
     void set_width(int32_t w);
@@ -66,7 +66,7 @@ struct Container {
     Container() = default;
 
     // def set_items(self, data: list[int32]) -> None:
-    void set_items(const std::vector<int32_t>& data);
+    void set_items(std::vector<int32_t>& data);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -103,7 +103,7 @@ struct OptHolder {
     OptHolder();
 
     // def set_value(self, p: Point | None) -> None:
-    void set_value(const Point* p);
+    void set_value(Point* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptHolder";
 };
 
@@ -117,7 +117,7 @@ inline std::ostream& operator<<(std::ostream& os, const OptHolder& obj) {
 //     self.corner = p           # tpyc: warning(/copies Point into field/)
 //     self.corner = copy(p)     # tpyc: ok
 //     self.corner = Point()     # tpyc: ok
-inline void Rect::set_corner(const Point& p) {
+inline void Rect::set_corner(Point& p) {
     this->corner = p;
     this->corner = Point(p);
     this->corner = Point();
@@ -133,7 +133,7 @@ inline void Rect::set_width(int32_t w) {
 //     self.items = data         # tpyc: warning(/copies list\[int32\] into field/)
 //     self.items = copy(data)   # tpyc: ok
 //     self.items = [1, 2, 3]    # tpyc: ok
-inline void Container::set_items(const std::vector<int32_t>& data) {
+inline void Container::set_items(std::vector<int32_t>& data) {
     this->items = data;
     this->items = std::vector<int32_t>(data);
     this->items = {1, 2, 3};
@@ -146,7 +146,7 @@ inline OptHolder::OptHolder() : value(std::nullopt) {}
 // def set_value(self, p: Point | None) -> None:
 //     self.value = p            # tpyc: warning(/copies Point | None into field/)
 //     self.value = copy(p)      # tpyc: ok
-inline void OptHolder::set_value(const Point* p) {
+inline void OptHolder::set_value(Point* p) {
     this->value = ::tpy::ptr_to_optional(p);
     this->value = ::tpy::ptr_to_optional(p);
 }

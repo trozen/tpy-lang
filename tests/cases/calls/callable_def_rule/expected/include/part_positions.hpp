@@ -92,7 +92,7 @@ struct Keep {
 
     // def __init__(self, f: Callable[[P], P], x: P) -> None:
     Keep() = default;
-    explicit Keep(std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> f, ::tpyapp::fixtures::P& x);
+    explicit Keep(const std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)>& f, ::tpyapp::fixtures::P& x);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Keep";
 };
 
@@ -216,7 +216,7 @@ inline void Box::bump() {
 //     r = f(x)  # tpyc: ok
 //     r.n += 1
 //     self.seen = r.n
-inline Keep::Keep(std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> f, ::tpyapp::fixtures::P& x) {
+inline Keep::Keep(const std::function<::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)>& f, ::tpyapp::fixtures::P& x) {
     ::tpyapp::fixtures::P& r = f(x);
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
     this->seen = r.n;

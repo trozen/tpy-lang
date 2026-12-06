@@ -16,7 +16,7 @@ __gen_gen_src gen_src(Src& s) {
 // def take_mixed(out: list[W], p: tuple[Own[W], Src]) -> int32:  # tpyc: warning(/never consumed/)
 //     out.append(p[0])  # tpyc: warning(/copies W into owned storage/)
 //     return p[1].n
-int32_t take_mixed(std::vector<W>& out, std::tuple<W, const Src*>&& p) {
+int32_t take_mixed(std::vector<W>& out, std::tuple<W, Src*>&& p) {
     out.push_back(W(std::get<0>(p)));
     return std::get<1>(p)->n;
 }
@@ -25,7 +25,7 @@ int32_t take_mixed(std::vector<W>& out, std::tuple<W, const Src*>&& p) {
 // # borrowed one, and the warning says it is never consumed.
 // def use_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
 //     return p[0].n + p[1].n
-int32_t use_mixed(std::tuple<Src, const Src*>&& p) {
+int32_t use_mixed(std::tuple<Src, Src*>&& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p)->n));
 }
 
@@ -66,7 +66,7 @@ int32_t use_mixed(std::tuple<Src, const Src*>&& p) {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& w = *__beg_0;
+                auto&& w = *__beg_0;
                 total = ::tpy::add_check<int32_t>(total, ::tpy::none_attr(w.p, "n").n);
             }
             __state = S_DONE;
@@ -82,8 +82,8 @@ int32_t use_mixed(std::tuple<Src, const Src*>&& p) {
             for (;;) {
                 auto __r_2 = __itr_1.__next__();
                 if (!__r_2.has_value()) break;
-                const auto& s = ::tpy::unwrap_ref(*__r_2);
-                total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_arms_mixed::take_mixed((*out), std::tuple<W, const Src*>{W((*dummy)), &(s)}));
+                auto&& s = ::tpy::unwrap_ref(*__r_2);
+                total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_arms_mixed::take_mixed((*out), std::tuple<W, Src*>{W((*dummy)), &(s)}));
             }
         }
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
@@ -141,8 +141,8 @@ __coro_independent independent() {
             for (;;) {
                 auto __r_1 = __itr_0.__next__();
                 if (!__r_1.has_value()) break;
-                const auto& s = ::tpy::unwrap_ref(*__r_1);
-                total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_arms_mixed::use_mixed(std::tuple<Src, const Src*>{Src(s.n), &(s)}));
+                auto&& s = ::tpy::unwrap_ref(*__r_1);
+                total = ::tpy::add_check<int32_t>(total, ::tpyapp::part_arms_mixed::use_mixed(std::tuple<Src, Src*>{Src(s.n), &(s)}));
             }
         }
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));

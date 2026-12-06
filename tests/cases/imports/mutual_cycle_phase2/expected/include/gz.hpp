@@ -12,7 +12,7 @@ namespace tpyapp::gz {
 inline constexpr std::string_view __name__ = "gz";
 
 // def total(rows: list[list[int32]]) -> int32:
-int32_t total(const std::vector<std::vector<int32_t>>& rows);
+int32_t total(std::vector<std::vector<int32_t>>& rows);
 // def one() -> int32:
 int32_t one();
 

@@ -27,7 +27,7 @@ struct __gen_gen_steps;
 // def touch(o: Box | None) -> int32:
 int32_t touch(Box* o);
 // def peek(o: Box | None) -> int32:
-int32_t peek(const Box* o);
+int32_t peek(Box* o);
 // def lend(h: H) -> tuple[Box | None, int32]:
 std::tuple<Box*, int32_t> lend(H& h);
 // def mk_own(n: int32) -> tuple[Own[Box] | None, int32]:
@@ -37,7 +37,7 @@ std::tuple<Box*, int32_t> mk_none();
 // def bind_literal(b: Box) -> None:
 void bind_literal(Box& b);
 // def bind_param(t: tuple[Box | None, int32], b: Box) -> None:
-void bind_param(const std::tuple<Box*, int32_t>& t, const Box& b);
+void bind_param(const std::tuple<Box*, int32_t>& t, Box& b);
 // def bind_lent(h: H) -> None:
 void bind_lent(H& h);
 // def bind_none() -> None:
@@ -47,15 +47,15 @@ void bind_owned(int32_t n);
 // def bind_readonly(t: readonly[tuple[Box | None, int32]]) -> None:
 void bind_readonly(const std::tuple<const Box*, int32_t>& t);
 // def test_param(t: tuple[Box | None, int32]) -> None:
-void test_param(const std::tuple<const Box*, int32_t>& t);
+void test_param(const std::tuple<Box*, int32_t>& t);
 // def test_literal() -> None:
 void test_literal();
 // def test_field(h: H) -> None:
-void test_field(const H& h);
+void test_field(H& h);
 // def test_then_read(t: tuple[Box | None, int32]) -> None:
-void test_then_read(const std::tuple<const Box*, int32_t>& t);
+void test_then_read(const std::tuple<Box*, int32_t>& t);
 // def arg_param(t: tuple[Box | None, int32], b: Box) -> None:
-void arg_param(const std::tuple<Box*, int32_t>& t, const Box& b);
+void arg_param(const std::tuple<Box*, int32_t>& t, Box& b);
 // def arg_field(h: H) -> None:
 void arg_field(H& h);
 // def rebind(t: tuple[Box | None, int32], o: Box | None) -> None:
@@ -63,9 +63,9 @@ void rebind(const std::tuple<Box*, int32_t>& t, Box* o);
 // def rebind_elem(t: tuple[Box | None, Box | None]) -> None:
 void rebind_elem(const std::tuple<Box*, Box*>& t);
 // def ternary(t: tuple[Box | None, int32], c: bool, b: Box) -> None:
-void ternary(const std::tuple<Box*, int32_t>& t, bool c, const Box& b);
+void ternary(const std::tuple<Box*, int32_t>& t, bool c, Box& b);
 // def matched(t: tuple[Box | None, int32], b: Box) -> None:
-void matched(const std::tuple<Box*, int32_t>& t, const Box& b);
+void matched(const std::tuple<Box*, int32_t>& t, Box& b);
 // def matched_lent(h: H) -> None:
 void matched_lent(H& h);
 // def owned_sinks(n: int32) -> None:
@@ -91,7 +91,7 @@ void rec_risk(Box& b, H& h);
 // def rec_frame(b: Box) -> Iterator[int32]:
 __gen_rec_frame rec_frame(Box& b);
 // def gen(t: tuple[Box | None, int32], b: Box) -> Iterator[int32]:
-__gen_gen gen(std::tuple<Box*, int32_t> t, const Box& b);
+__gen_gen gen(std::tuple<Box*, int32_t> t, Box& b);
 // def bind_direct_lent(h: H) -> None:
 void bind_direct_lent(H& h);
 // def bind_field(h: H) -> None:
@@ -131,7 +131,7 @@ void pos_try(const std::tuple<Box*, int32_t>& t);
 // def pos_lambda(t: tuple[Box | None, int32]) -> None:
 void pos_lambda(const std::tuple<Box*, int32_t>& t);
 // def gen_param(p: tuple[Box | None, int32]) -> Iterator[int32]:
-__gen_gen_param gen_param(std::tuple<const Box*, int32_t> p);
+__gen_gen_param gen_param(std::tuple<Box*, int32_t> p);
 // def gen_steps(b: Box) -> Iterator[tuple[int32, Box | None]]:
 __gen_gen_steps gen_steps(Box& b);
 // def match_steps(b: Box) -> None:
@@ -177,7 +177,7 @@ struct H {
 
     // def __init__(self, b: Box) -> None:
     H() = default;
-    explicit H(const Box& b);
+    explicit H(Box& b);
 
     // def branch_bind(self, c: bool) -> None:
     void branch_bind(bool c);
@@ -239,7 +239,7 @@ struct W {
     W();
 
     // def meth(self, t: tuple[Box | None, int32], b: Box) -> None:
-    void meth(const std::tuple<Box*, int32_t>& t, const Box& b) const;
+    void meth(const std::tuple<Box*, int32_t>& t, Box& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
@@ -304,7 +304,7 @@ struct __gen_rec_frame : public ::tpy::next_iter_mixin<__gen_rec_frame, int32_t>
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
     std::tuple<Box*, int32_t> t;
-    const Box& b;
+    Box& b;
     Box* e = nullptr;
 
     enum : int32_t {
@@ -314,7 +314,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(std::tuple<Box*, int32_t> t_, const Box& b)
+    __gen_gen(std::tuple<Box*, int32_t> t_, Box& b)
         : __state(S_INITIAL),
           t(t_),
           b(b) {}
@@ -330,7 +330,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def gen_param(p: tuple[Box | None, int32]) -> Iterator[int32]:
 struct __gen_gen_param : public ::tpy::next_iter_mixin<__gen_gen_param, int32_t> {
     ::tpy::frame_state __state;
-    std::tuple<const Box*, int32_t> p;
+    std::tuple<Box*, int32_t> p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -340,7 +340,7 @@ struct __gen_gen_param : public ::tpy::next_iter_mixin<__gen_gen_param, int32_t>
         S_DONE = 4,
     };
 
-    __gen_gen_param(std::tuple<const Box*, int32_t> p_)
+    __gen_gen_param(std::tuple<Box*, int32_t> p_)
         : __state(S_INITIAL),
           p(p_) {}
 
@@ -389,7 +389,7 @@ inline std::string Box::__str__() const {
 // def __init__(self, b: Box) -> None:
 //     self.t = (Box(b.n), 1)
 //     self.p = (7, Box(2))
-inline H::H(const Box& b)
+inline H::H(Box& b)
     : t(std::tuple<std::optional<Box>, int32_t>{Box(b.n), 1}),
       p(std::tuple<int32_t, Box>{7, Box(2)}) {}
 
@@ -431,7 +431,7 @@ inline W::W() {
 //     if e is not None and t[0] is not None:
 //         e.n = 20
 //     print("method", b.n)
-inline void W::meth(const std::tuple<Box*, int32_t>& t, const Box& b) const {
+inline void W::meth(const std::tuple<Box*, int32_t>& t, Box& b) {
     Box* e = std::get<0>(t);
     if (((e != nullptr) && (std::get<0>(t) != nullptr))) {
         e->n = 20;

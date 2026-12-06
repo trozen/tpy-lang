@@ -50,7 +50,7 @@ struct Frog {
     explicit Frog(std::string_view name);
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Frog";
 };
 
@@ -66,7 +66,7 @@ struct Wrapper {
 
     // def wrap[T](self, value: Own[T]) -> Own[Rc[T]]:
     template<typename T>
-    ::tpystd::tplib::rc::Rc<::tpy::class_arg_t<T>> wrap(::tpy::own_param_t<T> value) const;
+    ::tpystd::tplib::rc::Rc<T> wrap(::tpy::own_param_t<T> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -101,15 +101,15 @@ inline Frog::Frog(std::string_view name) : name(name) {}
 
 // def greet(self) -> str:
 //     return self.name
-inline std::string Frog::greet() const {
+inline std::string Frog::greet() {
     return this->name;
 }
 
 // def wrap[T](self, value: Own[T]) -> Own[Rc[T]]:
 //     return Rc.new(value)
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpy::class_arg_t<T>> Wrapper::wrap(::tpy::own_param_t<T> value) const {
-    return Rc<::tpy::class_arg_t<T>>::template new_<::tpy::unowned_t<T>>(std::move(value));
+inline ::tpystd::tplib::rc::Rc<T> Wrapper::wrap(::tpy::own_param_t<T> value) {
+    return Rc<T>::template new_<::tpy::unowned_t<T>>(std::move(value));
 }
 
 void __tpy_init();

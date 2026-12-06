@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //                 v = a.lives + 100  # tpyc: ok
 //             return v               # 109 when flag -- the inner rebind is seen
 //     return -1
-::tpy::BigInt nested(const Cat& a, bool flag) {
+::tpy::BigInt nested(Cat& a, bool flag) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -31,7 +31,7 @@ namespace tpyapp::main {
 //             v = a.lives + 1        # tpyc: ok
 //             return v               # 10
 //     return -1
-::tpy::BigInt top_level(const Cat& a) {
+::tpy::BigInt top_level(Cat& a) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -51,7 +51,7 @@ namespace tpyapp::main {
 //                 total = total + v
 //             return total             # 3+2+1 = 6
 //     return -1
-::tpy::BigInt walrus(const Cat& a) {
+::tpy::BigInt walrus(Cat& a) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -74,8 +74,8 @@ namespace tpyapp::main {
 void main() {
     Cat c = Cat(::tpy::BigInt(9));
     std::cout << ::tpyapp::main::nested(c, true) << " " << ::tpyapp::main::nested(c, false) << " " << c.lives << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::top_level(Cat(::tpy::BigInt(9))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::walrus(Cat(::tpy::BigInt(4))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::top_level(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(9)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::walrus(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(4)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

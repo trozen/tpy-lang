@@ -9,7 +9,7 @@ namespace {
 // print(all(x > 0 for x in nums))
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, bool> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 5>& __src;
+    std::array<int32_t, 5>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -22,7 +22,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<int32_t, 5>& __src)
+    __genexpr_main_1_frame(std::array<int32_t, 5>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -44,14 +44,14 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_main_1_frame::__next__() {
 }
 
 // print(all(x > 0 for x in nums))
-__genexpr_main_1_frame __genexpr_main_1(const std::array<int32_t, 5>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<int32_t, 5>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 
 // print(all(x > 3 for x in nums))
 struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_frame, bool> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 5>& __src;
+    std::array<int32_t, 5>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -64,7 +64,7 @@ struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_f
         S_DONE = 3,
     };
 
-    __genexpr_main_2_frame(const std::array<int32_t, 5>& __src)
+    __genexpr_main_2_frame(std::array<int32_t, 5>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -86,14 +86,14 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_main_2_frame::__next__() {
 }
 
 // print(all(x > 3 for x in nums))
-__genexpr_main_2_frame __genexpr_main_2(const std::array<int32_t, 5>& __src) {
+__genexpr_main_2_frame __genexpr_main_2(std::array<int32_t, 5>& __src) {
     return __genexpr_main_2_frame(__src);
 }
 
 // print(any(x > 4 for x in nums))
 struct __genexpr_main_3_frame : public ::tpy::next_iter_mixin<__genexpr_main_3_frame, bool> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 5>& __src;
+    std::array<int32_t, 5>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -106,7 +106,7 @@ struct __genexpr_main_3_frame : public ::tpy::next_iter_mixin<__genexpr_main_3_f
         S_DONE = 3,
     };
 
-    __genexpr_main_3_frame(const std::array<int32_t, 5>& __src)
+    __genexpr_main_3_frame(std::array<int32_t, 5>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -128,14 +128,14 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_main_3_frame::__next__() {
 }
 
 // print(any(x > 4 for x in nums))
-__genexpr_main_3_frame __genexpr_main_3(const std::array<int32_t, 5>& __src) {
+__genexpr_main_3_frame __genexpr_main_3(std::array<int32_t, 5>& __src) {
     return __genexpr_main_3_frame(__src);
 }
 
 // print(any(x > 10 for x in nums))
 struct __genexpr_main_4_frame : public ::tpy::next_iter_mixin<__genexpr_main_4_frame, bool> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 5>& __src;
+    std::array<int32_t, 5>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -148,7 +148,7 @@ struct __genexpr_main_4_frame : public ::tpy::next_iter_mixin<__genexpr_main_4_f
         S_DONE = 3,
     };
 
-    __genexpr_main_4_frame(const std::array<int32_t, 5>& __src)
+    __genexpr_main_4_frame(std::array<int32_t, 5>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -170,7 +170,7 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_main_4_frame::__next__() {
 }
 
 // print(any(x > 10 for x in nums))
-__genexpr_main_4_frame __genexpr_main_4(const std::array<int32_t, 5>& __src) {
+__genexpr_main_4_frame __genexpr_main_4(std::array<int32_t, 5>& __src) {
     return __genexpr_main_4_frame(__src);
 }
 

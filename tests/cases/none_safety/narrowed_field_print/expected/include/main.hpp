@@ -12,9 +12,9 @@ struct Config;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show_guarded(cfg: Config) -> None:
-void show_guarded(const Config& cfg);
+void show_guarded(Config& cfg);
 // def show_truthy(cfg: Config) -> None:
-void show_truthy(const Config& cfg);
+void show_truthy(Config& cfg);
 // def main() -> None:
 void main();
 

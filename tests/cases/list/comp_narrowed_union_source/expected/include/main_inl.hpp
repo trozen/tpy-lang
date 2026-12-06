@@ -14,18 +14,18 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (std::holds_alternative<const std::vector<int32_t>*>(u)) {
-            auto& __u = *std::get<const std::vector<int32_t>*>(u);
+        if (std::holds_alternative<std::vector<int32_t>*>(u)) {
+            auto& __u = *std::get<std::vector<int32_t>*>(u);
             __state = S_RESUME_0;
             return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_gen_4(__u));
         } else {
-            auto& __u = *std::get<const ::tpy::ByteArray*>(u);
+            auto& __u = *std::get<::tpy::ByteArray*>(u);
             __state = S_JOIN_0;
             continue;
         }
     }
     case S_RESUME_0: {  // after: yield sum(x for x in u)  # tpyc: ok
-        auto& __u = *std::get<const std::vector<int32_t>*>(u);
+        auto& __u = *std::get<std::vector<int32_t>*>(u);
         __state = S_RESUME_1;
         return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_gen_5(__u));
     }

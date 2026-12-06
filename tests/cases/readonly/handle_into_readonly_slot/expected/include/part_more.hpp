@@ -19,9 +19,9 @@ template<::tpystd::typing::Iterable<int32_t> T_v>
 int32_t size__readonly_Iterable_int32(const T_v& v);
 // @dispatch
 // def size(v: list[int32]) -> int32:
-int32_t size__list_int32(const std::vector<int32_t>& v);
+int32_t size__list_int32(std::vector<int32_t>& v);
 // def via_overload(d: dict[str, int32]) -> int32:
-int32_t via_overload(const ::tpy::ordered_map<std::string, int32_t>& d);
+int32_t via_overload(::tpy::ordered_map<std::string, int32_t>& d);
 // def peek(s: readonly[Shelf]) -> int32:
 int32_t peek(const Shelf& s);
 // def bump(s: Shelf) -> int32:
@@ -40,7 +40,7 @@ struct Tally {
     Tally();
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "part_more.Tally";
 };
 
@@ -99,7 +99,7 @@ inline Tally::Tally() : d(::tpy::ordered_map<std::string, int32_t>({{"a", 1}, {"
 //     for v in self.d.values():  # tpyc: ok
 //         n += v
 //     return n
-inline int32_t Tally::total() const {
+inline int32_t Tally::total() {
     int32_t n = 0;
     auto __obj_0 = ::tpy::dict_values(this->d);
     auto __beg_0 = __obj_0.begin();

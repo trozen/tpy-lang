@@ -17,7 +17,7 @@ Box take(Box&& b);
 // def make_pair(n: int32) -> tuple[Own[Box], Own[Box]]:
 std::tuple<Box, Box> make_pair(int32_t n);
 // def head(h: Pair) -> int32:
-int32_t head(const Pair& h);
+int32_t head(Pair& h);
 // def ret(w: Box, c: bool) -> Own[Box]:
 Box ret(Box& w, bool c);
 // def receiver(w: Box, c: bool) -> Own[Box]:
@@ -31,9 +31,9 @@ std::vector<Box> repeat(Box& w, bool c);
 // def comp_receiver() -> None:
 void comp_receiver();
 // def comp_bare(ws: list[Box]) -> Own[list[Box]]:
-std::vector<Box> comp_bare(const std::vector<Box>& ws);
+std::vector<Box> comp_bare(std::vector<Box>& ws);
 // def comp_arg(ws: list[Box]) -> Own[list[Box]]:
-std::vector<Box> comp_arg(const std::vector<Box>& ws);
+std::vector<Box> comp_arg(std::vector<Box>& ws);
 // def main() -> None:
 void main();
 

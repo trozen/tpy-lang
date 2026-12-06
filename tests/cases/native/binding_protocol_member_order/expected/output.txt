@@ -2,6 +2,7 @@ native: 2 2
 method: 2 2
 template: 2 2
 bodied: 2 2
-cycle: 1 1
-iterable: 1
-diamond: 1 1
+cycle: 2 2
+iterable: 2
+diamond: 2 2
+iterable observed: 5 3

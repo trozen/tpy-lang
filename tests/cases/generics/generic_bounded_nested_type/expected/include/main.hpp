@@ -28,7 +28,7 @@ struct IntListHolder {
 
     // def __init__(self, data: list[int32]) -> None:
     IntListHolder() = default;
-    explicit IntListHolder(const std::vector<int32_t>& data);
+    explicit IntListHolder(std::vector<int32_t>& data);
 
     // def items(self) -> list[int32]:
     std::vector<int32_t>& items();
@@ -48,7 +48,7 @@ struct Wrapper {
 
     // def __init__(self, holder: V) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_cref_t<V> holder);
+    explicit Wrapper(::tpy::param_val_or_ref_t<V> holder);
 
     // def get_holder(self) -> V:
     ::tpy::val_or_ref_t<V> get_holder();
@@ -64,7 +64,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wrapper<V>& obj) {
 
 // def __init__(self, data: list[int32]) -> None:
 //     self.data = data
-inline IntListHolder::IntListHolder(const std::vector<int32_t>& data) : data(data) {}
+inline IntListHolder::IntListHolder(std::vector<int32_t>& data) : data(data) {}
 
 // def items(self) -> list[int32]:
 //     return self.data
@@ -75,7 +75,7 @@ inline std::vector<int32_t>& IntListHolder::items() {
 // def __init__(self, holder: V) -> None:
 //     self.holder = holder
 template<ItemsProvider<int32_t> V>
-inline Wrapper<V>::Wrapper(::tpy::param_val_or_cref_t<V> holder) : holder(::tpy::param_consume<V>(holder)) {}
+inline Wrapper<V>::Wrapper(::tpy::param_val_or_ref_t<V> holder) : holder(::tpy::param_consume<V>(holder)) {}
 
 // def get_holder(self) -> V:
 //     return self.holder

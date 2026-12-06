@@ -23,11 +23,11 @@ struct Base {
 
     // def __init__(self, val: T):
     Base() = default;
-    explicit Base(::tpy::param_val_or_cref_t<T> val);
+    explicit Base(::tpy::param_val_or_ref_t<T> val);
 
     // def transform[U](self, other: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> transform(::tpy::param_val_or_ref_t<U> other) const;
+    ::tpy::val_or_ref_t<U> transform(::tpy::param_val_or_ref_t<U> other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -39,7 +39,7 @@ inline std::ostream& operator<<(std::ostream& os, const Base<T>& obj) {
 
 // class Child[T](Base[T]):
 template<typename T>
-struct Child : Base<::tpy::class_arg_t<T>> {
+struct Child : Base<T> {
 
     // def __init__(self, val: T):
     Child() = default;
@@ -47,7 +47,7 @@ struct Child : Base<::tpy::class_arg_t<T>> {
 
     // def wrap[U](self, other: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> wrap(::tpy::param_val_or_ref_t<U> other) const;
+    ::tpy::val_or_ref_t<U> wrap(::tpy::param_val_or_ref_t<U> other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -61,27 +61,27 @@ inline std::ostream& operator<<(std::ostream& os, const Child<T>& obj) {
 // def __init__(self, val: T):
 //     self.val = val
 template<typename T>
-inline Base<T>::Base(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Base<T>::Base(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def transform[U](self, other: U) -> U:
 //     return other
 template<typename T>
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Base<T>::transform(::tpy::param_val_or_ref_t<U> other) const {
+inline ::tpy::val_or_ref_t<U> Base<T>::transform(::tpy::param_val_or_ref_t<U> other) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(other));
 }
 
 // def __init__(self, val: T):
 //     super().__init__(val)
 template<typename T>
-inline Child<T>::Child(::tpy::param_val_or_ref_t<T> val) : Base<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(val)) {}
+inline Child<T>::Child(::tpy::param_val_or_ref_t<T> val) : Base<T>(::tpy::param_pass_last<T>(val)) {}
 
 // def wrap[U](self, other: U) -> U:
 //     return super().transform(other)
 template<typename T>
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Child<T>::wrap(::tpy::param_val_or_ref_t<U> other) const {
-    return this->Base<::tpy::class_arg_t<T>>::template transform<::tpy::unowned_t<U>>(other);
+inline ::tpy::val_or_ref_t<U> Child<T>::wrap(::tpy::param_val_or_ref_t<U> other) {
+    return this->Base<T>::template transform<::tpy::unowned_t<U>>(other);
 }
 
 void __tpy_init();

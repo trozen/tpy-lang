@@ -66,11 +66,11 @@ int32_t ternary_receiver(H& h, P* q);
 // def and_container(xs: list[int32], i: int32) -> bool:
 bool and_container(std::vector<int32_t>& xs, int32_t i);
 // def and_walrus_index(xs: list[int32], j: int32) -> bool:
-bool and_walrus_index(const std::vector<int32_t>& xs, int32_t j);
+bool and_walrus_index(std::vector<int32_t>& xs, int32_t j);
 // def filter_container(xs: list[int32]) -> None:
 void filter_container(std::vector<int32_t>& xs);
 // def if_head_walrus(xs: list[int32], j: int32) -> int32:
-int32_t if_head_walrus(const std::vector<int32_t>& xs, int32_t j);
+int32_t if_head_walrus(std::vector<int32_t>& xs, int32_t j);
 // def while_head(xs: list[int32]) -> int32:
 int32_t while_head(std::vector<int32_t>& xs);
 // def comp_alias() -> None:
@@ -82,9 +82,9 @@ void comp_zero_trip(int32_t n, int32_t k);
 // def ternary_fresh(c: bool) -> None:
 void ternary_fresh(bool c);
 // def control_bounds(xs: list[int32], i: int32) -> bool:
-bool control_bounds(const std::vector<int32_t>& xs, int32_t i);
+bool control_bounds(std::vector<int32_t>& xs, int32_t i);
 // def control_pointer(h: H) -> bool:
-bool control_pointer(const H& h);
+bool control_pointer(H& h);
 // def takes_rw(mode: Literal["r", "w"]) -> str:
 std::string takes_rw(std::string_view mode);
 // def literal_join(mode: Literal["r", "w", "a"]) -> None:
@@ -106,21 +106,21 @@ void break_exit(P* q);
 // def break_finally(a: P, b: Ptr[P]) -> None:
 void break_finally(P& a, P* b);
 // def step_up(xs: list[int32]) -> int32:
-int32_t step_up(const std::vector<int32_t>& xs);
+int32_t step_up(std::vector<int32_t>& xs);
 // def step_up_spelled(xs: list[int32]) -> int32:
-int32_t step_up_spelled(const std::vector<int32_t>& xs);
+int32_t step_up_spelled(std::vector<int32_t>& xs);
 // def step_down(xs: list[int32]) -> None:
-void step_down(const std::vector<int32_t>& xs);
+void step_down(std::vector<int32_t>& xs);
 // def step_mixed(xs: list[int32]) -> None:
-void step_mixed(const std::vector<int32_t>& xs);
+void step_mixed(std::vector<int32_t>& xs);
 // def step_closure(xs: list[int32]) -> None:
-void step_closure(const std::vector<int32_t>& xs);
+void step_closure(std::vector<int32_t>& xs);
 // def step_rebind(xs: list[int32]) -> int32:
-int32_t step_rebind(const std::vector<int32_t>& xs);
+int32_t step_rebind(std::vector<int32_t>& xs);
 // def finally_step(flag: bool) -> None:
 void finally_step(bool flag);
 // def for_break_exit(xs: list[int32], a: P, b: Ptr[P], c: bool) -> None:
-void for_break_exit(const std::vector<int32_t>& xs, P& a, P* b, bool c);
+void for_break_exit(std::vector<int32_t>& xs, P& a, P* b, bool c);
 // def with_exit_straight() -> None:
 void with_exit_straight();
 // def with_exit_break() -> None:
@@ -132,13 +132,13 @@ void break_two_finally(P& a, P* b);
 // def finally_around(a: P, b: Ptr[P]) -> None:
 void finally_around(P& a, P* b);
 // def for_break_finally(xs: list[int32], a: P, b: Ptr[P]) -> None:
-void for_break_finally(const std::vector<int32_t>& xs, P& a, P* b);
+void for_break_finally(std::vector<int32_t>& xs, P& a, P* b);
 // def step_neg_literal(xs: list[int32]) -> None:
-void step_neg_literal(const std::vector<int32_t>& xs);
+void step_neg_literal(std::vector<int32_t>& xs);
 // def step_walrus(xs: list[int32]) -> None:
-void step_walrus(const std::vector<int32_t>& xs);
+void step_walrus(std::vector<int32_t>& xs);
 // def step_suspends(xs: list[int32]) -> Iterator[int32]:
-__gen_step_suspends step_suspends(const std::vector<int32_t>& xs);
+__gen_step_suspends step_suspends(std::vector<int32_t>& xs);
 // def for_target_kill() -> None:
 void for_target_kill();
 // def terminating_else(c: bool, a: P, b: Ptr[P]) -> None:
@@ -146,13 +146,13 @@ void terminating_else(bool c, P& a, P* b);
 // def terminating_else_inner(c: bool, a: P, b: Ptr[P]) -> None:
 void terminating_else_inner(bool c, P& a, P* b);
 // def for_else_assert(p: Optional[P], n: int32) -> None:
-void for_else_assert(const P* p, int32_t n);
+void for_else_assert(P* p, int32_t n);
 // def for_else_assert_gen(p: Optional[P], n: int32) -> Iterator[int32]:
 __gen_for_else_assert_gen for_else_assert_gen(P* p, int32_t n);
 // def inner_else_break(p: Optional[P], n: int32) -> None:
-void inner_else_break(const P* p, int32_t n);
+void inner_else_break(P* p, int32_t n);
 // def break_under_head(p: Optional[P], n: int32) -> None:
-void break_under_head(const P* p, int32_t n);
+void break_under_head(P* p, int32_t n);
 // def finally_narrow(p: Ptr[P]) -> None:
 void finally_narrow(P* p);
 // def with_exit_clears() -> None:
@@ -243,7 +243,7 @@ struct Holder {
     Holder();
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
     void __exit__(std::monostate a, std::monostate b, std::monostate c);
@@ -267,7 +267,7 @@ struct Clearing {
     explicit Clearing(bool clear);
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
     void __exit__(std::monostate a, std::monostate b, std::monostate c);
@@ -285,10 +285,10 @@ struct PyMgr {
     PyMgr() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PyMgr";
 };
 
@@ -300,7 +300,7 @@ inline std::ostream& operator<<(std::ostream& os, const PyMgr& obj) {
 // def step_suspends(xs: list[int32]) -> Iterator[int32]:
 struct __gen_step_suspends : public ::tpy::next_iter_mixin<__gen_step_suspends, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t i;
 
     enum : int32_t {
@@ -310,7 +310,7 @@ struct __gen_step_suspends : public ::tpy::next_iter_mixin<__gen_step_suspends, 
         S_DONE = 3,
     };
 
-    __gen_step_suspends(const std::vector<int32_t>& xs)
+    __gen_step_suspends(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -432,7 +432,7 @@ inline Holder::Holder() : p(P(7)) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Holder::__enter__() const {
+inline void Holder::__enter__() {
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
@@ -450,7 +450,7 @@ inline Clearing::Clearing(bool clear)
 
 // def __enter__(self) -> None:
 //     pass
-inline void Clearing::__enter__() const {
+inline void Clearing::__enter__() {
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
@@ -464,13 +464,13 @@ inline void Clearing::__exit__(std::monostate a, std::monostate b, std::monostat
 
 // def __enter__(self) -> None:
 //     pass
-inline void PyMgr::__enter__() const {
+inline void PyMgr::__enter__() {
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     global dm
 //     dm = 2
-inline void PyMgr::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void PyMgr::__exit__(std::monostate a, std::monostate b, std::monostate c) {
     dm = 2;
 }
 void __tpy_init();

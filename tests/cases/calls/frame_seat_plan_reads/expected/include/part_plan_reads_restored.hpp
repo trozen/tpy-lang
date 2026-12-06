@@ -41,11 +41,11 @@ __gen_nul_gen nul_gen();
 // async def nul_co() -> int32:
 __coro_nul_co nul_co();
 // def sl(*args: list[int32]) -> int32:
-int32_t sl(::tpy::varargs<const std::vector<int32_t>> args);
+int32_t sl(::tpy::varargs<std::vector<int32_t>> args);
 // def sd(*args: dict[str, int32]) -> int32:
-int32_t sd(::tpy::varargs<const ::tpy::ordered_map<std::string, int32_t>> args);
+int32_t sd(::tpy::varargs<::tpy::ordered_map<std::string, int32_t>> args);
 // def sp(*args: P) -> int32:
-int32_t sp(::tpy::varargs<const P> args);
+int32_t sp(::tpy::varargs<P> args);
 // def mk(n: int32) -> Own[list[int32]]:
 std::vector<int32_t> mk(int32_t n);
 // def pack_tern(c: bool) -> int32:

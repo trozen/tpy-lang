@@ -8,8 +8,8 @@ namespace tpyapp::part_slots {
 //     def g() -> None:  # tpyc: ok
 //         print("opt.C", x)  # a pointer passed by value: the closure copies the pointer
 //     return g
-std::function<void()> mkc(const ::tpyapp::fixtures::C* x) {
-    auto g = [x]() {
+std::function<void()> mkc(::tpyapp::fixtures::C* x) {
+    auto g = [x]() mutable {
         std::cout << "opt.C" << " " << ::tpy::print_optional(x) << "\n" << ::tpy::check_signals;
     };
     return g;
@@ -19,8 +19,8 @@ std::function<void()> mkc(const ::tpyapp::fixtures::C* x) {
 //     def g() -> None:  # tpyc: ok
 //         print("union", x)  # a pointer variant passed by value: copied as the pointer
 //     return g
-std::function<void()> mku(::tpy::Union<const ::tpyapp::fixtures::C*, const ::tpyapp::fixtures::V*> x) {
-    auto g = [x]() {
+std::function<void()> mku(::tpy::Union<::tpyapp::fixtures::C*, ::tpyapp::fixtures::V*> x) {
+    auto g = [x]() mutable {
         std::cout << "union" << " " << ::tpy::__str__(x) << "\n" << ::tpy::check_signals;
     };
     return g;
@@ -33,7 +33,7 @@ std::function<void()> mku(::tpy::Union<const ::tpyapp::fixtures::C*, const ::tpy
 //         print("opt.int", x)
 //     return g
 std::function<void()> mkb(std::optional<::tpy::BigInt> x) {
-    auto g = [x]() {
+    auto g = [x]() mutable {
         std::cout << "opt.int" << " " << ::tpy::print_optional_val(x) << "\n" << ::tpy::check_signals;
     };
     return g;
@@ -45,7 +45,7 @@ std::function<void()> mkb(std::optional<::tpy::BigInt> x) {
 //         print("union.val", x)
 //     return g
 std::function<void()> mkis(const ::tpy::Union<int32_t, std::string>& x) {
-    auto g = [x]() {
+    auto g = [x]() mutable {
         std::cout << "union.val" << " " << ::tpy::__str__(x) << "\n" << ::tpy::check_signals;
     };
     return g;
@@ -58,7 +58,7 @@ std::function<void()> mkis(const ::tpy::Union<int32_t, std::string>& x) {
 //         print("opt.own", x is None)
 //     return g
 std::function<void()> mkoc(std::optional<::tpyapp::fixtures::C> x) {
-    auto g = [x]() {
+    auto g = [x]() mutable {
         std::cout << "opt.own" << " " << ::tpy::print_bool((!x.has_value())) << "\n" << ::tpy::check_signals;
     };
     return g;
@@ -71,19 +71,19 @@ std::function<void()> mkoc(std::optional<::tpyapp::fixtures::C> x) {
 //     for c in t:
 //         s += total(c)
 //     return s
-::tpy::BigInt total(const Tree& t) {
+::tpy::BigInt total(Tree& t) {
     if (std::holds_alternative<::tpy::BigInt>(t.value)) {
-        const auto& __t = std::get<::tpy::BigInt>(t.value);
+        auto& __t = std::get<::tpy::BigInt>(t.value);
         return __t;
     }
-    const auto& __t = std::get<std::vector<Tree>>(t.value);
+    auto& __t = std::get<std::vector<Tree>>(t.value);
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __src_0 = __t;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& c = ::tpy::unwrap_ref(*__r_1);
+        auto&& c = ::tpy::unwrap_ref(*__r_1);
         s = (s) + (::tpyapp::part_slots::total(c));
     }
     return s;
@@ -93,7 +93,7 @@ std::function<void()> mkoc(std::optional<::tpyapp::fixtures::C> x) {
 //     def g() -> None:  # tpyc: ok
 //         print("tree", total(x))  # a recursive union: the caller's object
 //     return g
-std::function<void()> mkt(const Tree& x) {
+std::function<void()> mkt(Tree& x) {
     auto g = [&x]() {
         std::cout << "tree" << " " << ::tpyapp::part_slots::total(x) << "\n" << ::tpy::check_signals;
     };
@@ -148,7 +148,7 @@ void main() {
     std::function<void()> kc = ::tpyapp::part_slots::mkc(&(co));
     co.n = 7;
     kc();
-    std::function<void()> ku = ::tpyapp::part_slots::mku(::tpy::Union<const ::tpyapp::fixtures::C*, const ::tpyapp::fixtures::V*>{&(co)});
+    std::function<void()> ku = ::tpyapp::part_slots::mku(::tpy::Union<::tpyapp::fixtures::C*, ::tpyapp::fixtures::V*>{&(co)});
     co.n = 8;
     ku();
     (::tpyapp::part_slots::mkb(::tpy::BigInt::from_str("1000000000000000000000000000000")))();

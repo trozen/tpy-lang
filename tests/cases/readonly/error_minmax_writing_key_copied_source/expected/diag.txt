@@ -1,0 +1,2 @@
+main.py:29: warning: copies P into local 'lo'; use copy() to make this explicit
+main.py:29: error: key 'touch' writes its argument, but 'min' calls it on a copy of each element of this source; iterate a list, or make the key read only

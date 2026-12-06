@@ -16,7 +16,7 @@ void direct_assign() {
 // # Param usage — OK
 // def param_use(p: Point) -> None:
 //     print(p.x, p.y)  # tpyc: ok
-void param_use(const Point& p) {
+void param_use(Point& p) {
     std::cout << p.x << " " << p.y << "\n" << ::tpy::check_signals;
 }
 
@@ -161,7 +161,7 @@ void __tpy_init() {
     initialized = true;
 
     ::tpyapp::main::direct_assign();
-    ::tpyapp::main::param_use(Point(11, 12));
+    ::tpyapp::main::param_use(::tpy::as_mut_lvalue(Point(11, 12)));
     ::tpyapp::main::value_init();
     ::tpyapp::main::assign_before_if(true);
     ::tpyapp::main::assign_before_if(false);

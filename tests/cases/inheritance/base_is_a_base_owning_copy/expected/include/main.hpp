@@ -118,7 +118,7 @@ struct Holder {
     Holder();
 
     // def take(self, d: DSub) -> None:
-    void take(const DSub& d);
+    void take(DSub& d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -158,7 +158,7 @@ inline Holder::Holder()
 
 // def take(self, d: DSub) -> None:
 //     self.m = d  # tpyc: warning(/upcast narrows 'DSub'/) warning(/copies DSub into field/)
-inline void Holder::take(const DSub& d) {
+inline void Holder::take(DSub& d) {
     this->m = static_cast<const ::tpy::ordered_map<std::string, int32_t>&>(d);
 }
 

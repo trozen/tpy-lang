@@ -6,14 +6,14 @@ namespace tpyapp::main {
 
 // def get_x(p: Point | P2) -> int:
 //     return p.x
-::tpy::BigInt get_x(const ::tpyapp::shp::Point& p) {
+::tpy::BigInt get_x(::tpyapp::shp::Point& p) {
     return p.x;
 }
 
 // def main() -> None:
 //     print(get_x(Point(42)))
 void main() {
-    std::cout << ::tpyapp::main::get_x(::tpyapp::shp::Point(::tpy::BigInt(42))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::get_x(::tpy::as_mut_lvalue(::tpyapp::shp::Point(::tpy::BigInt(42)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Inverse guard for the same-short-name union fix: the SAME record imported

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def value_downcast(a: Animal) -> bool:
 //     return isinstance(a, Dog)  # tpyc: warning(/descendant type 'Dog'/)
-bool value_downcast(const Animal& a) {
+bool value_downcast(Animal& a) {
     return false;
 }
 
@@ -19,7 +19,7 @@ bool ptr_downcast(Animal* a) {
 // def multi_downcast_tuple(a: Animal) -> bool:
 //     # Tuple form warns once per offending descendant.
 //     return isinstance(a, (Dog, Cat))  # tpyc: warning(/descendant type 'Dog'/) warning(/descendant type 'Cat'/)
-bool multi_downcast_tuple(const Animal& a) {
+bool multi_downcast_tuple(Animal& a) {
     return false;
 }
 
@@ -30,8 +30,8 @@ bool multi_downcast_tuple(const Animal& a) {
 //     print(value_downcast(Animal("Mystery")))
 //     print(multi_downcast_tuple(Animal("Generic")))
 void main() {
-    std::cout << ::tpy::print_bool(::tpyapp::main::value_downcast(Animal("Mystery"))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpyapp::main::multi_downcast_tuple(Animal("Generic"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::value_downcast(::tpy::as_mut_lvalue(Animal("Mystery")))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::multi_downcast_tuple(::tpy::as_mut_lvalue(Animal("Generic")))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

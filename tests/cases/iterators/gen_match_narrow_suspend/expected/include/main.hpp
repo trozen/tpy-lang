@@ -18,9 +18,9 @@ struct __gen_guarded;
 struct __gen_kill;
 
 // def voices(a: Dog | Cat) -> Iterator[str]:
-__gen_voices voices(::tpy::Union<const Cat*, const Dog*> a);
+__gen_voices voices(::tpy::Union<Cat*, Dog*> a);
 // def capture(a: Dog | Cat) -> Iterator[str]:
-__gen_capture capture(::tpy::Union<const Cat*, const Dog*> a);
+__gen_capture capture(::tpy::Union<Cat*, Dog*> a);
 // def guarded(a: int | str, allow: bool) -> Iterator[str]:
 __gen_guarded guarded(::tpy::Union<::tpy::BigInt, std::string> a, bool allow);
 // def remake() -> int | str:
@@ -36,7 +36,7 @@ struct Dog {
     Dog() = default;
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -51,7 +51,7 @@ struct Cat {
     Cat() = default;
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -63,7 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 // def voices(a: Dog | Cat) -> Iterator[str]:
 struct __gen_voices : public ::tpy::next_iter_mixin<__gen_voices, std::string> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -74,7 +74,7 @@ struct __gen_voices : public ::tpy::next_iter_mixin<__gen_voices, std::string> {
         S_DONE = 5,
     };
 
-    __gen_voices(::tpy::Union<const Cat*, const Dog*> a_)
+    __gen_voices(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           a(a_) {}
 
@@ -89,7 +89,7 @@ struct __gen_voices : public ::tpy::next_iter_mixin<__gen_voices, std::string> {
 // def capture(a: Dog | Cat) -> Iterator[str]:
 struct __gen_capture : public ::tpy::next_iter_mixin<__gen_capture, std::string> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     ::tpy::frame_slot<Dog> d;
 
     enum : int32_t {
@@ -101,7 +101,7 @@ struct __gen_capture : public ::tpy::next_iter_mixin<__gen_capture, std::string>
         S_DONE = 5,
     };
 
-    __gen_capture(::tpy::Union<const Cat*, const Dog*> a_)
+    __gen_capture(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           a(a_) {}
 
@@ -173,13 +173,13 @@ struct __gen_kill : public ::tpy::next_iter_mixin<__gen_kill, std::string> {
 
 // def sound(self) -> str:
 //     return "woof"
-inline std::string Dog::sound() const {
+inline std::string Dog::sound() {
     return "woof";
 }
 
 // def sound(self) -> str:
 //     return "meow"
-inline std::string Cat::sound() const {
+inline std::string Cat::sound() {
     return "meow";
 }
 void __tpy_init();

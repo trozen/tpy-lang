@@ -30,13 +30,13 @@ std::string pick__int32_str(const ::tpy::Union<int32_t, std::string>& x);
 // def overload_pair(n: int64) -> None:
 void overload_pair(int64_t n);
 // def tw(v: W) -> bool:
-bool tw(const W& v);
+bool tw(W& v);
 // def make_w() -> Own[W]:
 W make_w();
 // def wrapper() -> None:
 void wrapper();
 // def tu(tag: str, v: U) -> None:
-void tu(std::string_view tag, const U& v);
+void tu(std::string_view tag, U& v);
 // def wrapper_store() -> None:
 void wrapper_store();
 // def mk_str() -> str:
@@ -48,7 +48,7 @@ void pending_str();
 // def pointer_tuple(c: uint32, r: Ref, q: Ref) -> None:
 void pointer_tuple(uint32_t c, Ref& r, Ref& q);
 // def tn(v: N) -> bool:
-bool tn(const N& v);
+bool tn(N& v);
 // def narrow_take(x: int8 | str) -> bool:
 bool narrow_take(const ::tpy::Union<int8_t, std::string>& x);
 // def narrow_make() -> int8 | str:
@@ -56,7 +56,7 @@ bool narrow_take(const ::tpy::Union<int8_t, std::string>& x);
 // def narrow(n: int) -> None:
 void narrow(const ::tpy::BigInt& n);
 // def pack(*xs: int16 | int64) -> None:
-void pack(::tpy::varargs<const ::tpy::Union<int16_t, int64_t>> xs);
+void pack(::tpy::varargs<::tpy::Union<int16_t, int64_t>> xs);
 // def star() -> None:
 void star();
 // def float_exact() -> None:

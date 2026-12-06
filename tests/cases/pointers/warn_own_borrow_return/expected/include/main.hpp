@@ -12,9 +12,9 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def bad_return(b: Box) -> Own[Box]:
-Box bad_return(const Box& b);
+Box bad_return(Box& b);
 // def good_return(b: Box) -> Own[Box]:
-Box good_return(const Box& b);
+Box good_return(Box& b);
 // def main() -> None:
 void main();
 

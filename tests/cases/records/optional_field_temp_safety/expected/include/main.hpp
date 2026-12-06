@@ -13,7 +13,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_holder(p: Point) -> Own[Holder]:
-Holder make_holder(const Point& p);
+Holder make_holder(Point& p);
 // def test_init_from_temp() -> None:
 void test_init_from_temp();
 // def test_rebind_from_temp() -> None:

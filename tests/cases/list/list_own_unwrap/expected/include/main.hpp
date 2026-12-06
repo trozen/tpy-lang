@@ -13,7 +13,7 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(a: Cat | Dog) -> None:
-void show(::tpy::Union<const Cat*, const Dog*> a);
+void show(::tpy::Union<Cat*, Dog*> a);
 // def main() -> None:
 void main();
 

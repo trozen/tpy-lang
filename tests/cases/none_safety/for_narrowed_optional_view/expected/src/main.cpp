@@ -122,7 +122,7 @@ namespace tpyapp::main {
 //     for v in xs:
 //         acc += v
 //     return acc
-::tpy::BigInt sum_list(const std::vector<::tpy::BigInt>* xs) {
+::tpy::BigInt sum_list(std::vector<::tpy::BigInt>* xs) {
     if ((xs == nullptr)) {
         return ::tpy::BigInt(-1);
     }

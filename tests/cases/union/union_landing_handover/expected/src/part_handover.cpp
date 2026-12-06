@@ -46,7 +46,7 @@ void apply_r(const std::function<::tpy::Union<::tpyapp::part_values::RBase, int3
 //     show_v("handover-value-local", value_local())
 void owner() {
     ::tpyapp::part_values::RSub r = ::tpyapp::part_values::RSub();
-    ::tpyapp::part_handover::apply_r([](const ::tpyapp::part_values::RSub& x) -> ::tpy::Union<::tpyapp::part_values::RBase, int32_t> { return static_cast<const ::tpyapp::part_values::RBase&>(x); }, r);
+    ::tpyapp::part_handover::apply_r([](::tpyapp::part_values::RSub& x) -> ::tpy::Union<::tpyapp::part_values::RBase, int32_t> { return static_cast<const ::tpyapp::part_values::RBase&>(x); }, r);
     ::tpyapp::part_subclass::show_v("handover-own-param", ::tpyapp::part_handover::own_param(::tpyapp::part_subclass::VSub(L)));
     ::tpyapp::part_subclass::show_v("handover-value-local", ::tpyapp::part_handover::value_local());
 }
@@ -86,7 +86,7 @@ void owner() {
 //     for v in xs:
 //         return v  # tpyc: warning(/narrows 'VSub'/)
 //     return 0
-::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_var(const std::vector<::tpyapp::part_subclass::VSub>& xs) {
+::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_var(std::vector<::tpyapp::part_subclass::VSub>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

@@ -22,14 +22,14 @@ struct Processor {
 
     // def __init__(self, val: T):
     Processor() = default;
-    explicit Processor(::tpy::param_val_or_cref_t<T> val);
+    explicit Processor(::tpy::param_val_or_ref_t<T> val);
 
     // def wrap[U](self, x: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> wrap(::tpy::param_val_or_ref_t<U> x) const;
+    ::tpy::val_or_ref_t<U> wrap(::tpy::param_val_or_ref_t<U> x);
 
     // def process(self) -> int32:
-    int32_t process() const;
+    int32_t process();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Processor";
 };
 
@@ -43,20 +43,20 @@ inline std::ostream& operator<<(std::ostream& os, const Processor<T>& obj) {
 // def __init__(self, val: T):
 //     self.val = val
 template<typename T>
-inline Processor<T>::Processor(::tpy::param_val_or_cref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
+inline Processor<T>::Processor(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_consume<T>(val)) {}
 
 // def wrap[U](self, x: U) -> U:
 //     return x
 template<typename T>
 template<typename U>
-inline ::tpy::val_or_ref_t<U> Processor<T>::wrap(::tpy::param_val_or_ref_t<U> x) const {
+inline ::tpy::val_or_ref_t<U> Processor<T>::wrap(::tpy::param_val_or_ref_t<U> x) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(x));
 }
 
 // def process(self) -> int32:
 //     return self.wrap(int32(99))
 template<typename T>
-inline int32_t Processor<T>::process() const {
+inline int32_t Processor<T>::process() {
     return this->wrap<int32_t>(99);
 }
 

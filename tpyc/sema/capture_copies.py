@@ -49,10 +49,14 @@ from ..typesys import (FrameType, OptionalType, TpyType,
                        param_takes_ownership, union_borrow_form,
                        pointer_repr_optional, unwrap_qualifiers,
                        unwrap_ref_type, unwrap_send_sync)
+from .mutation_propagation import (edges_written_slots, receiver_written,
+                                   slot_written)
 from .read_binding import ReadBinding, ReadKind, root_binding
 
 if TYPE_CHECKING:
-    from .context import FunctionTrackingState, SemanticContext
+    from ..typesys import FunctionInfo
+    from .context import (FunctionTrackingState, NestedMutationMark,
+                          SemanticContext)
 
 Closure = TpyLambda | TpyNestedDef
 
@@ -342,21 +346,37 @@ def copy_message(closure: Closure, name: str, verdict: CaptureCopy,
                  reason: CopyReason | None = None) -> str:
     """The copy warning of capture `name`, worded for `verdict`; a nested
     def's capture its move analysis gave `reason` keeps that wording."""
+    # The lever names a parameter: a closure returned, bound to a local or
+    # stored in a field has none to declare.
+    share = "" if closure.escapes_without_parameter else _SHARE
     if reason is not None and isinstance(closure, TpyNestedDef):
         fname = closure.func.name
         if verdict is CaptureCopy.HEDGED:
             return (f"Escaping closure '{fname}' may keep its own copy of"
-                    f" local '{name}'{reason.value}")
+                    f" local '{name}'{reason.value}; changes the closure"
+                    f" makes to it may not be seen outside it{share}")
+        if verdict is CaptureCopy.DEFINITE:
+            return (f"Escaping closure '{fname}' copies local"
+                    f" '{name}'{reason.value}; changes the closure makes to"
+                    f" it are not seen outside it{share}")
         return f"Escaping closure '{fname}' copies local '{name}'{reason.value}"
     subject = closure_noun(closure)
     if verdict is CaptureCopy.DEFINITE:
         return (f"{subject} copies the object '{name}' refers to when it is"
-                f" created; changes to that object after this are not seen"
-                f" by it (a Python closure sees them)")
+                f" created; it works on its own copy: changes made to that"
+                f" object after this are not seen by it, and changes it makes"
+                f" are not seen outside it (a Python closure shares the"
+                f" object){share}")
     if verdict is CaptureCopy.HEDGED:
-        return (f"{subject} may keep its own copy of '{name}'; changes made"
-                f" after it is created may not be seen")
+        return (f"{subject} may keep its own copy of '{name}': changes made"
+                f" after it is created may not be seen by it, and changes it"
+                f" makes may not be seen outside it{share}")
     return f"{subject} copies '{name}' when it is created"
+
+
+# The lever that keeps the object shared: a `Fn` parameter is a template
+# the closure binds by reference.
+_SHARE = "; declare the parameter `Fn[...]` to share the object"
 
 
 def loop_message(closure: Closure, name: str, definite: bool) -> str:
@@ -650,3 +670,84 @@ def _keeps_own_iteration(ctx: 'SemanticContext', closure: Closure,
             and not contains_reference_type(bare, held_only=True)):
         return True
     return classify_capture(ctx, name, binding, t) is CaptureCopy.DEFINITE
+
+
+# --- A closure handed to a Sync slot ------------------------------------
+
+def written_capture(ctx: 'SemanticContext', source: TpyExpr
+                    ) -> tuple[Closure, str, str | None] | None:
+    """A capture the closure `source` stands for (a lambda, or a reference
+    to an escaping nested def) holds by value and whose body may write it,
+    with the name of the callee that may (None: the body stores into it
+    itself); None when it writes no copy. Both read the mutation marks
+    their body made (`NestedMutationMark`), with final mutation facts: the
+    copy is the closure's own, so calls from several threads would race
+    on it."""
+    if isinstance(source, TpyLambda):
+        entry = ctx.nested_def_writes.get(source)
+    else:
+        fi = getattr(source, "function_ref_info", None)
+        if fi is None:
+            return None
+        entry = (ctx.nested_def_writes.get(fi)
+                 or ctx.nested_def_writes.get(fi.root))
+    if entry is None:
+        return None
+    closure, marks = entry.closure, entry.marks
+    if isinstance(closure, TpyNestedDef) and not closure.escapes:
+        return None
+    bindings = closure_bindings(ctx, closure).bindings
+    copied = set(by_value_captures(closure, bindings))
+    if isinstance(closure, TpyNestedDef):
+        copied |= {n for n in closure.captured_names
+                   if n in closure.move_captures}
+    for mark in marks:
+        name = mark.key.root
+        if name not in copied:
+            continue
+        if mark_writes(mark):
+            callee = mark.callee
+            return closure, name, (mark.via if callee is None
+                                   else callee.name)
+    return None
+
+
+def mark_writes(mark: 'NestedMutationMark') -> bool:
+    """Whether a closure body's mutation mark writes its storage, with
+    final mutation facts: a mark deferred to a callee writes only when
+    that callee writes through the slot it was handed."""
+    callee = mark.callee
+    if callee is None:
+        return True
+    return (receiver_written(callee.root) if mark.slot == -1
+            else slot_written(mark.writes, callee.root, mark.slot,
+                              lent=mark.lent))
+
+
+def nested_def_param_written(ctx: 'SemanticContext', fi: 'FunctionInfo',
+                             idx: int) -> bool | None:
+    """Whether the nested def `fi` writes through its parameter `idx`,
+    read off what its body recorded (`ClosureWrites`) with final mutation
+    facts, as a lambda's parameter site is decided; None for a function
+    that is not a nested def."""
+    entry = (ctx.nested_def_writes.get(fi)
+             or ctx.nested_def_writes.get(fi.root))
+    if entry is None or not isinstance(entry.closure, TpyNestedDef):
+        return None
+    params = fi.root.params
+    if not 0 <= idx < len(params):
+        return None
+    name = params[idx].name
+    if any(mark.key.root == name and mark_writes(mark)
+           for mark in entry.marks):
+        return True
+    return idx in edges_written_slots(entry.param_edges)
+
+
+def sync_write_message(closure: Closure, name: str,
+                       callee: str | None) -> str:
+    how = (f"its call to '{callee}' may write it" if callee is not None
+           else "it stores into it")
+    return (f"{closure_noun(closure)} is not Sync: it holds its own copy of"
+            f" '{name}' and {how}, so calls from several threads would race"
+            f" on that copy")

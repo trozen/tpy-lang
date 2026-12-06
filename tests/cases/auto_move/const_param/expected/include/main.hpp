@@ -12,7 +12,7 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_point(p: Point) -> int32:
-int32_t read_point(const Point& p);
+int32_t read_point(Point& p);
 // def mutate_point(p: Point) -> None:
 void mutate_point(Point& p);
 // def get_ptr(p: Point) -> Ptr[Point]:
@@ -22,7 +22,7 @@ Point* get_elem_ptr(std::vector<Point>& items, int32_t i);
 // def to_optional(p: Point) -> Optional[Point]:
 Point* to_optional(Point& p);
 // def sum_list(items: list[int32]) -> int32:
-int32_t sum_list(const std::vector<int32_t>& items);
+int32_t sum_list(std::vector<int32_t>& items);
 // def append_item(items: list[int32], v: int32) -> None:
 void append_item(std::vector<int32_t>& items, int32_t v);
 // def append_wrapper(items: list[int32], v: int32) -> None:

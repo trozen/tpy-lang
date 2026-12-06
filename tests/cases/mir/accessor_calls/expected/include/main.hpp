@@ -56,19 +56,19 @@ int32_t twin_mutable(Counter& c);
 // def twin_readonly(c: readonly[Counter]) -> int32:  # tpyc: mir(certified)
 int32_t twin_readonly(const Counter& c);
 // def twin_via(c: Counter) -> int32:  # tpyc: mir(covered)
-int32_t twin_via(const Counter& c);
+int32_t twin_via(Counter& c);
 // def twin_items_grow(c: Counter) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t twin_items_grow(Counter& c);
 // def twin_items_write(c: Counter) -> int32:  # tpyc: mir(covered)
 int32_t twin_items_write(Counter& c);
 // def getter_through_field(w: Wrap) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t getter_through_field(const Wrap& w);
+int32_t getter_through_field(Wrap& w);
 // def write_through_getter(c: Counter) -> int:  # tpyc: mir(covered)
 ::tpy::BigInt write_through_getter(Counter& c);
 // def record_accessors(h: Holder) -> int32:  # tpyc: mir(uncovered /^reference needs local name$/)
 int32_t record_accessors(Holder& h);
 // def call_virtual_getter(b: Base) -> int32:  # tpyc: mir(uncovered /^unsupported expression$/)
-int32_t call_virtual_getter(const Base& b);
+int32_t call_virtual_getter(Base& b);
 // def main() -> None:
 void main();
 
@@ -175,7 +175,7 @@ struct Holder {
 
     // def __init__(self, inner: Inner) -> None:
     Holder() = default;
-    explicit Holder(const Inner& inner);
+    explicit Holder(Inner& inner);
 
     // @property
     // def part(self) -> Inner:  # tpyc: mir(covered) mir_summary(known)
@@ -203,7 +203,7 @@ struct Wrap {
 
     // def __init__(self, c: Counter) -> None:
     Wrap() = default;
-    explicit Wrap(const Counter& c);
+    explicit Wrap(Counter& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
@@ -218,7 +218,7 @@ struct Driver {
     Driver() = default;
 
     // def run(self, c: Counter) -> int32:  # tpyc: mir(covered)
-    int32_t run(const Counter& c) const;
+    int32_t run(Counter& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Driver";
 };
 
@@ -407,7 +407,7 @@ inline void Counter::rename(std::string_view v) {
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner  # tpyc: warning(/copies Inner into field/)
 //     self.k = 1
-inline Holder::Holder(const Inner& inner)
+inline Holder::Holder(Inner& inner)
     : inner(inner),
       k(1) {}
 
@@ -439,12 +439,12 @@ inline void Holder::set_part(Inner&& v) {
 
 // def __init__(self, c: Counter) -> None:
 //     self.c = c
-inline Wrap::Wrap(const Counter& c) : c(c) {}
+inline Wrap::Wrap(Counter& c) : c(c) {}
 
 // # method caller: a getter read on a record parameter
 // def run(self, c: Counter) -> int32:  # tpyc: mir(covered)
 //     return c.count
-inline int32_t Driver::run(const Counter& c) const {
+inline int32_t Driver::run(Counter& c) {
     return c.count();
 }
 

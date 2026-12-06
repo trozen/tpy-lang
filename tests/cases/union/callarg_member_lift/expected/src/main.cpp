@@ -35,15 +35,15 @@ void bump_counter(::tpy::Union<A*, Counter*> u) {
 //     if isinstance(u, A):
 //         return u.x
 //     return u.y
-int32_t describe(::tpy::Union<std::monostate, const A*, const B*> u) {
+int32_t describe(::tpy::Union<std::monostate, A*, B*> u) {
     if ((std::holds_alternative<std::monostate>(u))) {
         return -1;
     }
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         return __u.x;
     }
-    auto& __u = *std::get<const B*>(u);
+    auto& __u = *std::get<B*>(u);
     return __u.y;
 }
 
@@ -79,8 +79,8 @@ void main() {
     A a = A(5);
     std::cout << ::tpyapp::main::via_param(a) << "\n" << ::tpy::check_signals;
     std::cout << a.x << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<std::monostate, const A*, const B*>{&(a)}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<std::monostate, const A*, const B*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<std::monostate, A*, B*>{&(a)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<std::monostate, A*, B*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
     Counter c = Counter(1);
     c.bump_via_union();
     std::cout << c.n << "\n" << ::tpy::check_signals;

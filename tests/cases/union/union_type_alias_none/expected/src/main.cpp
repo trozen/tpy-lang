@@ -11,17 +11,17 @@ namespace tpyapp::main {
 //         return "circle"
 //     assert isinstance(s, Rect)
 //     return "rect"
-std::string describe(::tpy::Union<std::monostate, const Circle*, const Rect*> s) {
+std::string describe(::tpy::Union<std::monostate, Circle*, Rect*> s) {
     if ((std::holds_alternative<std::monostate>(s))) {
         return "nothing";
     }
-    if (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+    if (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         return "circle";
     }
-    auto& __s = *std::get<const Rect*>(s);
+    auto& __s = *std::get<Rect*>(s);
     if (!(true)) ::tpy::raise_assertion_error();
-    auto& __s_2 = *std::get<const Rect*>(s);
+    auto& __s_2 = *std::get<Rect*>(s);
     return "rect";
 }
 
@@ -34,8 +34,8 @@ void main() {
     ::tpy::Union<::std::monostate, ::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_1 = Circle(1);
     ::tpy::Union<std::monostate, Circle*, Rect*> a = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     ::tpy::Union<std::monostate, Circle*, Rect*> b = std::monostate{};
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(a)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(a) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(b) << "\n" << ::tpy::check_signals;
 }
 
 // main()

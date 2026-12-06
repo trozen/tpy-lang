@@ -103,7 +103,7 @@ int32_t shadowed_walrus(int32_t n) {
 //     for uint64 in xs:  # tpyc: warning(/'uint64' shadows the tpy type 'uint64'/)
 //         total += uint64
 //     return total
-int32_t shadowed_for(const std::vector<int32_t>& xs) {
+int32_t shadowed_for(std::vector<int32_t>& xs) {
     int32_t total = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -156,7 +156,7 @@ int32_t shadowed_nested() {
 // # shadow warning: comprehension variable
 // def shadowed_comp(xs: list[int32]) -> int32:
 //     return sum([int32 for int32 in xs])  # tpyc: warning(/'int32' shadows the tpy type 'int32' within its scope/)
-int32_t shadowed_comp(const std::vector<int32_t>& xs) {
+int32_t shadowed_comp(std::vector<int32_t>& xs) {
     return ::tpy::builtin_sum<int32_t>(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -186,7 +186,7 @@ int32_t shadowed_except(int32_t n) {
                 throw ::tpy::ValueError("neg");
             }
             return n;
-        } catch (const ::tpy::ValueError& __exc_int32) {
+        } catch (::tpy::ValueError& __exc_int32) {
             return -1;
         }
     }
@@ -277,10 +277,10 @@ void main() {
     std::cout << "shadow-local" << " " << ::tpyapp::main::shadowed_local("abc") << "\n" << ::tpy::check_signals;
     std::cout << "shadow-unpack" << " " << ::tpyapp::main::shadowed_unpack(std::tuple<int32_t, int32_t>{1, 2}) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-walrus" << " " << ::tpyapp::main::shadowed_walrus(1) << "\n" << ::tpy::check_signals;
-    std::cout << "shadow-for" << " " << ::tpyapp::main::shadowed_for({1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "shadow-for" << " " << ::tpyapp::main::shadowed_for(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-with" << " " << ::tpyapp::main::shadowed_with() << "\n" << ::tpy::check_signals;
     std::cout << "shadow-nested" << " " << ::tpyapp::main::shadowed_nested() << "\n" << ::tpy::check_signals;
-    std::cout << "shadow-comp" << " " << ::tpyapp::main::shadowed_comp({4, 5}) << "\n" << ::tpy::check_signals;
+    std::cout << "shadow-comp" << " " << ::tpyapp::main::shadowed_comp(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5})) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-except" << " " << ::tpyapp::main::shadowed_except(6) << " " << ::tpyapp::main::shadowed_except(-6) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-lambda" << " " << ::tpyapp::main::shadowed_lambda(2) << "\n" << ::tpy::check_signals;
     std::cout << "shadow-match" << " " << ::tpyapp::main::shadowed_match(0) << " " << ::tpyapp::main::shadowed_match(5) << "\n" << ::tpy::check_signals;

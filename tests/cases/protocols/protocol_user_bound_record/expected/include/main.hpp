@@ -23,7 +23,7 @@ struct Message {
     explicit Message(std::string_view text);
 
     // def to_str(self) -> str:
-    std::string to_str() const;
+    std::string to_str();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Message";
 };
 
@@ -58,7 +58,7 @@ struct Container {
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<T> value);
 
     // def print_value(self) -> None:
     void print_value();
@@ -77,7 +77,7 @@ struct DefaultFactory {
     DefaultFactory() = default;
 
     // def make(self, text: str) -> Own[Container[Message]]:
-    Container<Message> make(std::string_view text) const;
+    Container<Message> make(std::string_view text);
     static constexpr std::string_view __tpy_class_name__ = "__main__.DefaultFactory";
 };
 
@@ -93,20 +93,20 @@ inline Message::Message(std::string_view text) : text(text) {}
 
 // def to_str(self) -> str:
 //     return self.text
-inline std::string Message::to_str() const {
+inline std::string Message::to_str() {
     return this->text;
 }
 
 // def make(self, text: str) -> Own[Container[Message]]:
 //     return Container(Message(text))
-inline Container<Message> DefaultFactory::make(std::string_view text) const {
-    return Container<Message>(Message(text));
+inline Container<Message> DefaultFactory::make(std::string_view text) {
+    return Container<Message>(::tpy::as_mut_lvalue(Message(text)));
 }
 
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<Printable T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def print_value(self) -> None:
 //     print(self.value.to_str())

@@ -8,12 +8,12 @@ namespace tpyapp::main {
 //     if isinstance(p, Pet):
 //         return "pet" + str(p.n)
 //     return "int" + str(p)
-std::string show(::tpy::Union<const Pet*, const int32_t*> p) {
-    if (std::holds_alternative<const Pet*>(p)) {
-        auto& __p = *std::get<const Pet*>(p);
+std::string show(::tpy::Union<Pet*, int32_t*> p) {
+    if (std::holds_alternative<Pet*>(p)) {
+        auto& __p = *std::get<Pet*>(p);
         return (::tpy::str_concat("pet", std::string(::tpy::__str__(__p.n))));
     }
-    auto& __p = *std::get<const int32_t*>(p);
+    auto& __p = *std::get<int32_t*>(p);
     return (::tpy::str_concat("int", std::string(::tpy::__str__(__p))));
 }
 
@@ -21,7 +21,7 @@ std::string show(::tpy::Union<const Pet*, const int32_t*> p) {
 //     # a. The comprehension's `x` is the stored element, not the parameter.
 //     print("a:", [isinstance(x, Pet) for x in xs])  # tpyc: ok
 //     print("a: param", isinstance(x, Pet))
-void shadow_isinstance(::tpy::Union<const Pet*, const int32_t*> x, const std::vector<::tpy::Union<Pet, int32_t>>& xs) {
+void shadow_isinstance(::tpy::Union<Pet*, int32_t*> x, std::vector<::tpy::Union<Pet, int32_t>>& xs) {
     std::cout << "a:" << " " << ::tpy::ListPrinter(({
         std::vector<bool> __result;
         auto& __obj_0 = xs;
@@ -29,12 +29,12 @@ void shadow_isinstance(::tpy::Union<const Pet*, const int32_t*> x, const std::ve
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             __result.push_back(std::holds_alternative<Pet>(x));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::cout << "a: param" << " " << ::tpy::print_bool(std::holds_alternative<const Pet*>(x)) << "\n" << ::tpy::check_signals;
+    std::cout << "a: param" << " " << ::tpy::print_bool(std::holds_alternative<Pet*>(x)) << "\n" << ::tpy::check_signals;
 }
 
 // def shadow_call(p: Pet | int32, xs: list[Pet | int32]) -> None:
@@ -42,7 +42,7 @@ void shadow_isinstance(::tpy::Union<const Pet*, const int32_t*> x, const std::ve
 //     # from the storage form, not read as the hidden parameter.
 //     print("b:", [show(p) for p in xs])  # tpyc: ok
 //     print("b: param", show(p))
-void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<::tpy::Union<Pet, int32_t>>& xs) {
+void shadow_call(::tpy::Union<Pet*, int32_t*> p, std::vector<::tpy::Union<Pet, int32_t>>& xs) {
     std::cout << "b:" << " " << ::tpy::ListPrinter(({
         std::vector<std::string> __result;
         auto& __obj_0 = xs;
@@ -50,8 +50,8 @@ void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<:
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
-            __result.push_back(::tpyapp::main::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Pet*, const ::std::int32_t*>, ::tpy::uc::ref_all>(p)));
+            auto&& p = *__beg_0;
+            __result.push_back(::tpyapp::main::show(::tpy::union_convert<::tpy::Union<::tpyapp::main::Pet*, ::std::int32_t*>, ::tpy::uc::ref_all>(p)));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
@@ -61,7 +61,7 @@ void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<:
 // def tree_param(t: Tree) -> int:
 //     # c. A recursive-alias wrapper parameter passes to a protocol as itself.
 //     return show_tree(t)  # tpyc: ok
-::tpy::BigInt tree_param(const Tree& t) {
+::tpy::BigInt tree_param(Tree& t) {
     return ::tpyapp::main::show_tree(t);
 }
 
@@ -69,12 +69,12 @@ void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<:
 //     if isinstance(t, list):
 //         return len(t)
 //     return -1
-::tpy::BigInt tree_len(const Tree& t) {
+::tpy::BigInt tree_len(Tree& t) {
     if (std::holds_alternative<std::vector<Tree>>(t.value)) {
-        const auto& __t = std::get<std::vector<Tree>>(t.value);
+        auto& __t = std::get<std::vector<Tree>>(t.value);
         return ::tpy::BigInt(::tpy::__len__(__t));
     }
-    const auto& __t = std::get<::tpy::BigInt>(t.value);
+    auto& __t = std::get<::tpy::BigInt>(t.value);
     return ::tpy::BigInt(-1);
 }
 
@@ -113,8 +113,8 @@ void shadow_call(::tpy::Union<const Pet*, const int32_t*> p, const std::vector<:
 void main() {
     Pet pet = Pet(1);
     std::vector<::tpy::Union<Pet, int32_t>> xs = {Pet(2), 3};
-    ::tpyapp::main::shadow_isinstance(::tpy::Union<const Pet*, const int32_t*>{&(pet)}, xs);
-    ::tpyapp::main::shadow_call(::tpy::Union<const Pet*, const int32_t*>{&(pet)}, xs);
+    ::tpyapp::main::shadow_isinstance(::tpy::Union<Pet*, int32_t*>{&(pet)}, xs);
+    ::tpyapp::main::shadow_call(::tpy::Union<Pet*, int32_t*>{&(pet)}, xs);
     Tree t = std::vector<Tree>{::tpy::BigInt(1)};
     ::tpy::BigInt n = ((::tpyapp::main::tree_param(t)) + (::tpyapp::main::tree_local()));
     std::cout << "c: both" << " " << n << "\n" << ::tpy::check_signals;

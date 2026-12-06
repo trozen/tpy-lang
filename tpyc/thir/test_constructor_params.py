@@ -13,7 +13,7 @@ from .test_inherited_records import Program
 from .validate import THIRValidationError, validate_constructor
 
 SOURCE = """\
-from tpy import int32, Own
+from tpy import int32, Own, readonly
 
 
 class Point:
@@ -26,7 +26,7 @@ class Point:
 class Reads:
     x: int32
 
-    def __init__(self, p: Point) -> None:
+    def __init__(self, p: readonly[Point]) -> None:
         self.x = p.x
 
 

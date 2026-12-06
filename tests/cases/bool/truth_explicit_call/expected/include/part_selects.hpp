@@ -15,9 +15,9 @@ extern std::vector<int32_t>* calls;
 inline constexpr std::string_view __name__ = "part_selects";
 
 // def values(x: C, d: D) -> None:
-void values(const C& x, const D& d);
+void values(C& x, D& d);
 // def jumps(flag: bool, x: C, y: C) -> None:
-void jumps(bool flag, const C& x, const C& y);
+void jumps(bool flag, C& x, C& y);
 // def chains(x: C, y: C, z: C) -> None:
 void chains(C& x, C& y, C& z);
 // def consuming(v: bool) -> int:

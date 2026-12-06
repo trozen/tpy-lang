@@ -15,16 +15,16 @@ extern std::vector<int32_t>* calls;
 inline constexpr std::string_view __name__ = "part_positions";
 
 // def nested(xs: list[M]) -> None:
-void nested(const std::vector<M>& xs);
+void nested(std::vector<M>& xs);
 // def named_iter(xs: list[M]) -> bool:
-bool named_iter(const std::vector<M>& xs);
+bool named_iter(std::vector<M>& xs);
 // def ptr_truth(p: Ptr[M]) -> bool:
 bool ptr_truth(M* p);
 // def consumed() -> None:
 void consumed();
 // def tok_sized(x: Sized) -> bool:
 template<::tpystd::typing::Sized T_x>
-bool tok_sized(const T_x& x);
+bool tok_sized(T_x&& x);
 // def main() -> None:
 void main();
 
@@ -133,7 +133,7 @@ inline size_t Tok::size() const {
 //     # its __len__
 //     return bool(x)  # tpyc: ok
 template<::tpystd::typing::Sized T_x>
-bool tok_sized(const T_x& x) {
+bool tok_sized(T_x&& x) {
     return ::tpy::truthy(x);
 }
 

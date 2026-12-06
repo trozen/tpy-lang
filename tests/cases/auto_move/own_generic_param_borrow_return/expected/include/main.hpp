@@ -64,7 +64,7 @@ struct C {
     C() = default;
 
     // def opt(self, x: Own[T]) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::storage_t<T> x) const;
+    ::tpy::opt_val_or_ptr_t<T> opt(::tpy::storage_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -167,7 +167,7 @@ inline P::P(int32_t v) : v(v) {}
 // def opt(self, x: Own[T]) -> T | None:
 //     return x  # tpyc: ok
 template<::tpy::ValueType T>
-inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::storage_t<T> x) const {
+inline ::tpy::opt_val_or_ptr_t<T> C<T>::opt(::tpy::storage_t<T> x) {
     return x;
 }
 

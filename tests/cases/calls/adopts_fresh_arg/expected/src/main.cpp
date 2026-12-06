@@ -25,20 +25,20 @@ P mkp(int32_t v) {
 
 // def double(p: P) -> int32:
 //     return p.v * 2
-int32_t double_(const P& p) {
+int32_t double_(P& p) {
     return (::tpy::mul_check<int32_t>(p.v, 2));
 }
 
 // def positive(p: P) -> bool:
 //     return p.v > 1
-bool positive(const P& p) {
+bool positive(P& p) {
     return (p.v > 1);
 }
 
 // def save(box: Box, p: P) -> int32:
 //     box.p = p
 //     return p.v
-int32_t save(Box& box, const P& p) {
+int32_t save(Box& box, P& p) {
     box.p = &p;
     return p.v;
 }
@@ -78,7 +78,7 @@ namespace {
 // print("genexp_iter", list(iter(v + 1 for v in gx)))  # tpyc: ok
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 2>& __src;
+    std::array<int32_t, 2>& __src;
     int32_t v;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -91,7 +91,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<int32_t, 2>& __src)
+    __genexpr_main_1_frame(std::array<int32_t, 2>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -113,7 +113,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_1_frame::__next__() 
 }
 
 // print("genexp_iter", list(iter(v + 1 for v in gx)))  # tpyc: ok
-__genexpr_main_1_frame __genexpr_main_1(const std::array<int32_t, 2>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<int32_t, 2>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 
@@ -232,7 +232,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             __result.push_back(x.v);
         }
         std::move(__result);
@@ -339,7 +339,7 @@ void main() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     Box box = Box();
-    int32_t n = ::tpyapp::main::save(box, ::tpyapp::main::mkp(11));
+    int32_t n = ::tpyapp::main::save(box, ::tpy::as_mut_lvalue(::tpyapp::main::mkp(11)));
     std::array<P, 2> filler = {P(90), P(91)};
     if ((box.p != nullptr)) {
         std::cout << "escape" << " " << n << " " << box.p->v << " " << ::tpy::__getitem__(filler, 0).v << "\n" << ::tpy::check_signals;

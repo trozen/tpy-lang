@@ -145,8 +145,8 @@ def is_const_indirect(ctx: 'CodeGenContext', target_type: TpyType | None,
 def unpack_source_has_const_slots(ctx: 'CodeGenContext',
                                   stmt: TpyTupleUnpack) -> bool:
     """True when the unpack source has const-typed borrow slots
-    (`unpack_source_const_slots`): a deep-const-inferred param, or a
-    synthesized for-loop tuple iterating a const-bound source."""
+    (`unpack_source_const_slots`): a deep-const (declared readonly) param,
+    or a synthesized for-loop tuple iterating a const-bound source."""
     return unpack_source_const_slots(
         stmt.value, lambda n: (n in ctx.deep_const_borrow_params
                                or n in ctx.const_storage_form_tuple_locals))
@@ -202,7 +202,7 @@ def emit_except_handler_header(ctx: 'CodeGenContext', out: TextIO,
         handler_exception_record(handler, ctx.analyzer.registry, module), module)
     if handler.binding:
         assert binding_cpp is not None, "a capture without its C++ name"
-        out.write(f" catch (const {cpp_type}& {binding_cpp}) {{\n")
+        out.write(f" catch ({cpp_type}& {binding_cpp}) {{\n")
     else:
         out.write(f" catch (const {cpp_type}&) {{\n")
 
@@ -366,14 +366,15 @@ def emit_isinstance_extractions(
             ctx.narrowed_vars[var_name] = local_name
             continue
         # Any narrowing (D15): the source variable is a tpy::Any cell;
-        # the narrowed binding is a `const T&` borrow into its
-        # contents. The outer Any survives unchanged.
+        # the narrowed binding is a borrow into its contents, with the
+        # subject's access. The outer Any survives unchanged.
         if isinstance(var_decl, AnyType):
             local_name = _resume_alias(alias_names, var_name)
             var_ref = f"(*{var_name})" if subject.indirect else var_name
+            any_const = "const " if subject.cast_const else ""
             out.write(
-                f"{inner_indent}const {cpp_type}& {local_name} = "
-                f"std::any_cast<const {cpp_type}&>({var_ref}.value);\n"
+                f"{inner_indent}{any_const}{cpp_type}& {local_name} = "
+                f"std::any_cast<{any_const}{cpp_type}&>({var_ref}.value);\n"
             )
             saved[var_name] = ctx.narrowed_vars.get(var_name)
             ctx.narrowed_vars[var_name] = local_name

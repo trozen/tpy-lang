@@ -10,13 +10,13 @@ namespace tpyapp::main {
 //     elif isinstance(pet, Cat):
 //         return pet.n
 //     return -1
-::tpy::BigInt by_field(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+::tpy::BigInt by_field(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.n;
     } else {
         if (true) {
-            auto& __pet = *std::get<const Cat*>(pet);
+            auto& __pet = *std::get<Cat*>(pet);
             return __pet.n;
         }
     }
@@ -29,13 +29,13 @@ namespace tpyapp::main {
 //     elif isinstance(pet, Cat):
 //         return pet.sound()
 //     return -1
-::tpy::BigInt by_method(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+::tpy::BigInt by_method(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.sound();
     } else {
         if (true) {
-            auto& __pet = *std::get<const Cat*>(pet);
+            auto& __pet = *std::get<Cat*>(pet);
             return __pet.sound();
         }
     }
@@ -48,10 +48,10 @@ namespace tpyapp::main {
 //     print(by_method(Dog(1)))
 //     print(by_method(Cat(2)))
 void main() {
-    std::cout << ::tpyapp::main::by_field(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::by_field(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::by_method(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::by_method(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::by_field(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::by_field(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::by_method(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::by_method(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -32,9 +32,9 @@ struct __gen_gen_move_unpack;
 struct __coro_async_write;
 
 // def size(p: P) -> int32:
-int32_t size(const P& p);
+int32_t size(P& p);
 // def opt_size(p: P | None) -> int32:
-int32_t opt_size(const P* p);
+int32_t opt_size(P* p);
 // def eat(t: Own[tuple[P, int32]]) -> int32:
 int32_t eat(std::tuple<P, int32_t> t);
 // def mk(n: int32) -> Own[tuple[P, int32]]:
@@ -79,7 +79,7 @@ void optional_elem(const std::tuple<P*, int32_t>& t);
 // def own_elem(t: tuple[Own[P], int32]) -> None:
 void own_elem(std::tuple<P, int32_t>&& t);
 // def readonly_elem(xs: list[tuple[readonly[P], int32]]) -> None:
-void readonly_elem(const std::vector<std::tuple<P, int32_t>>& xs);
+void readonly_elem(std::vector<std::tuple<P, int32_t>>& xs);
 // def box_rc_elem() -> None:
 void box_rc_elem();
 // def span_slice_unpack(xs: list[Holder]) -> None:
@@ -97,9 +97,9 @@ void varargs_span_caller(std::vector<Holder>& xs);
 // def varargs_span_decl_caller(xs: list[Holder]) -> None:
 void varargs_span_decl_caller(std::vector<Holder>& xs);
 // def ptr_pack_direct(*ds: Ptr[Dial]) -> None:
-void ptr_pack_direct(::tpy::varargs<const Dial*> ds);
+void ptr_pack_direct(::tpy::varargs<Dial*> ds);
 // def ptr_pack_unpack(*ds: Ptr[Dial]) -> None:
-void ptr_pack_unpack(::tpy::varargs<const Dial*> ds);
+void ptr_pack_unpack(::tpy::varargs<Dial*> ds);
 // def grow_while_borrowed(h: H) -> None:
 void grow_while_borrowed(H& h);
 // def temp_arg() -> None:

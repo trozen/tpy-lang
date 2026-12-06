@@ -8,6 +8,9 @@
 from tpy import int32, Send
 from typing import Callable
 
+import part_sync_reads
+import part_sync_shadow
+
 def take(cb: Send[Callable[[int32], None]]) -> None:
     cb(1)
 
@@ -26,5 +29,7 @@ def main() -> None:
     def nested(n: int32) -> None:
         print("nested", n + k)
     take(nested)
+    part_sync_reads.main()
+    part_sync_shadow.main()
 
 main()

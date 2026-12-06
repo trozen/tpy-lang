@@ -103,7 +103,7 @@ struct H {
     const Inner& gprop() const;
 
     // def through(self, i: Inner) -> Inner:
-    Inner& through(Inner& i) const;
+    Inner& through(Inner& i);
     static constexpr std::string_view __tpy_class_name__ = "part_global.H";
 };
 
@@ -150,7 +150,7 @@ inline const Inner& H::gprop() const {
 
 // def through(self, i: Inner) -> Inner:
 //     return i
-inline Inner& H::through(Inner& i) const {
+inline Inner& H::through(Inner& i) {
     return i;
 }
 void __tpy_init();

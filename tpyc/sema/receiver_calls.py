@@ -34,7 +34,7 @@ from ..typesys import (
     ReadonlyType, RecordInfo, RefType, TpyType, UnionType,
     is_binding, is_bodyless_binding, is_dyn_protocol, is_protocol_type, unwrap_own,
     unwrap_readonly, unwrap_ref_type, unwrap_send_sync,
-    receiver_lends_handle,
+    receiver_lends_handle, readonly_receiver_may_run,
 )
 from .context import (
     call_param_args, element_index_key,
@@ -44,7 +44,7 @@ from .storage_walk import MarkRequest, StorageKey, mark_roots, receiver_leaves
 from .defining_module import defined_in_library, defining_module_path
 
 if TYPE_CHECKING:
-    from .context import HandleConsumer, SemanticContext
+    from .context import CapturedWrite, HandleConsumer, SemanticContext
 
 
 @dataclass(frozen=True)
@@ -188,7 +188,7 @@ def implicit_calls(node: TpyExpr | TpyStmt) -> list[ImplicitCall]:
 
 def call_mutates_receiver(fi: FunctionInfo, *, handle_climbs: bool = False) -> bool:
     """Whether calling `fi` may mutate its receiver: its C++ member is not
-    const (`emitted_const`), or it lends a writable handle into the receiver
+    const (`receiver_kept_unwritten`), or it lends a writable handle into the receiver
     (`receiver_lends_handle`) -- nothing tracks the copies of a handle, so
     the call is the write, whatever is done with its result -- unless the one
     name the handle reaches its referent through climbs to the receiver
@@ -200,25 +200,8 @@ def call_mutates_receiver(fi: FunctionInfo, *, handle_climbs: bool = False) -> b
     the binding takes, or roots back to the receiver at the mutation site."""
     if receiver_lends_handle(fi) and not handle_climbs:
         return True
-    return not (fi.emitted_const or fi.is_pure
+    return not (fi.receiver_kept_unwritten or fi.is_pure
                 or fi.is_auto_readonly_mutable_clone)
-
-
-def readonly_receiver_may_run(fi: FunctionInfo, *,
-                              handle_climbs: bool = False) -> bool:
-    """Whether a readonly receiver may run `fi`, by its declaration alone:
-    declared readonly (any cause), `@pure`, or the mutable clone of an
-    `@auto_readonly` pair (a readonly receiver runs its const half), and
-    lending no writable handle into the receiver (`handle_climbs` as for
-    `call_mutates_receiver`). The inferred C++ const never admits a call: it
-    is an optimization, and it differs between one module and several. A
-    static or class method takes no receiver: nothing to declare."""
-    root = fi.root
-    if root.is_staticmethod or root.is_classmethod:
-        return True
-    if receiver_lends_handle(fi) and not handle_climbs:
-        return False
-    return fi.declares_readonly_receiver or fi.is_auto_readonly_mutable_clone
 
 
 def _callee_label(fi: FunctionInfo) -> str:
@@ -286,7 +269,7 @@ def readonly_receiver_reason(ctx: SemanticContext, fi: FunctionInfo,
     implicit call, a `__span__` conversion, a `__call__` at a callable
     slot -- worded here: the declaration to edit -- for a library method,
     the user-side lever -- and why the receiver is readonly. Never worded
-    from the inferred const, which differs between one module and several."""
+    from the body's write fact, which differs between one module and several."""
     name = _callee_label(fi)
     why = _readonly_receiver_why(ctx, recv)
     generated = _generated_caller_note(ctx, fi, recv)
@@ -387,7 +370,7 @@ def _overload_invalidates(m: FunctionInfo) -> bool:
     # (BUGS.md#transitive-receiver-growth-unchecked): Phase 2 propagation
     # runs after body analysis. The mutable clone of an @auto_readonly pair
     # hands out a borrow but does not mutate its receiver.
-    if (m.emits_const or m.native_mutates
+    if (m.receiver_unwritten or m.native_mutates
             or m.is_auto_readonly_mutable_clone):
         return False
     if is_binding(m):
@@ -436,7 +419,7 @@ def method_writes_receiver(ctx: SemanticContext, obj_type: TpyType,
     caller is asking a syntactic candidate and cannot prove it harmless."""
     owner = _method_definer(ctx, obj_type, method_name)
     overloads = owner.get_method_overloads(method_name) if owner is not None else []
-    return not overloads or any(not m.emits_const for m in overloads)
+    return not overloads or any(not m.receiver_unwritten for m in overloads)
 
 
 def callee_invalidates(callee: FunctionInfo) -> bool:
@@ -489,7 +472,7 @@ def check_receiver_call_loans(ctx: SemanticContext, recv: TpyExpr,
 def record_receiver_edges(ctx: SemanticContext, callee: FunctionInfo,
                           targets: 'list[tuple[int, bool, bool]]',
                           bindings: 'tuple[object, ...]',
-                          captured: 'tuple[tuple[str, bool, bool], ...]' = (), *,
+                          captured: 'tuple[CapturedWrite, ...]' = (), *,
                           param_edge: MutationCallEdge | None = None,
                           slot: int = -1,
                           protocol_receivers: frozenset[int] = frozenset(),
@@ -501,8 +484,8 @@ def record_receiver_edges(ctx: SemanticContext, callee: FunctionInfo,
     (`WriteReach.params`: element-stepped or lent as each says), the loop
     bindings the argument climbs through on the first -- or on
     `param_edge`, the call's argument edge, which then also carries the
-    first param. In a nested def, the enclosing function's `captured` names
-    get theirs at the replay (`defer_nested_writes`). A receiver param in
+    first param. The closure captures `captured` go to their closures'
+    write records (`defer_nested_writes`). A receiver param in
     `protocol_receivers` reached as itself is written through its protocol
     only (`MutationCallEdge.protocol_receiver`). `writes`: the call's
     record of what it writes through each slot (`CallArgWrites`), carried
@@ -744,8 +727,8 @@ def credit_implicit_receiver_call(
         record_implicit_call(ctx, site, callee, recv, method)
     else:
         record_member_instantiation(ctx, callee, obj_type, site)
-    # Acceptance before the effect gate: an inferred-const callee writes
-    # nothing, but a readonly receiver still needs it declared readonly.
+    # Acceptance before the effect gate: a callee whose receiver is unwritten
+    # writes nothing, but a readonly receiver still needs it declared readonly.
     check_implicit_readonly_receiver(ctx, recv, callee, method, site,
                                      record=False, handle_climbs=handle_climbs)
     if callee is not None and not implicit_call_mutates_receiver(

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // # callee: a presence test on the parameter holder
 // def present(p: Q | None) -> bool:  # tpyc: mir(covered) mir_summary(known)
 //     return p is not None
-bool present(const Q* p) {
+bool present(Q* p) {
     return (p != nullptr);
 }
 
@@ -16,7 +16,7 @@ bool present(const Q* p) {
 //     if p is not None:
 //         return p.v
 //     return -1
-int32_t peek(const Q* p) {
+int32_t peek(Q* p) {
     if ((p != nullptr)) {
         return p->v;
     }
@@ -36,7 +36,7 @@ void bump(Q* p) {
 // # callee: the holder copied into a field
 // def put(h: H, p: Q | None) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     h.p = p  # tpyc: warning(/copies Q \| None into field/)
-void put(H& h, const Q* p) {
+void put(H& h, Q* p) {
     h.p = ::tpy::ptr_to_optional(p);
 }
 
@@ -47,9 +47,9 @@ void put(H& h, const Q* p) {
 //     if o is not None:
 //         n += peek(o)  # a narrowed name passes its holder's pointer
 //     return n
-int32_t call_free(Q& q, const H& h) {
+int32_t call_free(Q& q, H& h) {
     int32_t n = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpyapp::main::peek(nullptr), ::tpyapp::main::peek(&(q)))), ::tpyapp::main::peek(::tpy::optional_to_ptr(h.p))));
-    const Q* o = ::tpy::optional_to_ptr(h.p);
+    Q* o = ::tpy::optional_to_ptr(h.p);
     if ((o != nullptr)) {
         n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::peek(o));
     }
@@ -70,9 +70,9 @@ int32_t call_free_temp() {
 //     if o is not None:
 //         n += h.peek(o)  # a narrowed name
 //     return n
-int32_t call_method(Q& q, const H& h) {
+int32_t call_method(Q& q, H& h) {
     int32_t n = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(h.peek(nullptr), h.peek(&(q)))), h.peek(::tpy::optional_to_ptr(h.p))));
-    const Q* o = ::tpy::optional_to_ptr(h.p);
+    Q* o = ::tpy::optional_to_ptr(h.p);
     if ((o != nullptr)) {
         n = ::tpy::add_check<int32_t>(n, h.peek(o));
     }
@@ -90,12 +90,12 @@ int32_t call_method(Q& q, const H& h) {
 //         e = H(o)  # a narrowed name
 //         n += peek(e.p)
 //     return n
-int32_t call_ctor(Q& q, const H& h) {
+int32_t call_ctor(Q& q, H& h) {
     H a = H(nullptr);
     H b = H(&(q));
     H c = H(::tpy::optional_to_ptr(h.p));
     int32_t n = (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpyapp::main::peek(::tpy::optional_to_ptr(a.p)), ::tpyapp::main::peek(::tpy::optional_to_ptr(b.p)))), ::tpyapp::main::peek(::tpy::optional_to_ptr(c.p))));
-    const Q* o = ::tpy::optional_to_ptr(h.p);
+    Q* o = ::tpy::optional_to_ptr(h.p);
     if ((o != nullptr)) {
         H e = H(o);
         n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::peek(::tpy::optional_to_ptr(e.p)));
@@ -195,7 +195,7 @@ int32_t plain(int32_t k) {
 
 // def read_q(q: Q) -> int32:
 //     return q.v
-int32_t read_q(const Q& q) {
+int32_t read_q(Q& q) {
     return q.v;
 }
 
@@ -251,7 +251,7 @@ int32_t via_scalar(const ::tpy::Union<bool, int32_t>& x) {
 //     if o is not None:
 //         return read_q(o) + o.get()  # the narrowed Optional under test
 //     return 0
-int32_t narrowed_plain(const Q* o) {
+int32_t narrowed_plain(Q* o) {
     if ((o != nullptr)) {
         return (::tpy::add_check<int32_t>(::tpyapp::main::read_q((*o)), o->get()));
     }
@@ -300,7 +300,7 @@ int32_t call_scalar_ctor_arg(std::optional<int32_t> z) {
 //             b.items.append(1)
 //             n += x
 //     return n
-int32_t grow_both(const P* a, P* b) {
+int32_t grow_both(P* a, P* b) {
     int32_t n = 0;
     if (((a != nullptr) && (b != nullptr))) {
         auto& __obj_0 = a->items;
@@ -329,9 +329,9 @@ int32_t grow_both_call(P& p) {
 //         if o is not None:
 //             return o.v
 //     return 0
-int32_t replace_holder(const H* a, H* b) {
+int32_t replace_holder(H* a, H* b) {
     if (((a != nullptr) && (b != nullptr))) {
-        const Q* o = ::tpy::optional_to_ptr(a->p);
+        Q* o = ::tpy::optional_to_ptr(a->p);
         b->p = std::nullopt;
         if ((o != nullptr)) {
             return o->v;
@@ -352,7 +352,7 @@ int32_t replace_holder_call(H& h) {
 //     if p is not None:
 //         return p.v
 //     return 0
-int32_t clear_read(const Q* p, H& h) {
+int32_t clear_read(Q* p, H& h) {
     h.p = std::nullopt;
     if ((p != nullptr)) {
         return p->v;
@@ -379,7 +379,7 @@ int32_t clear_read_method_call(H& h) {
 //     if p is not None:
 //         return p.v
 //     return 0
-int32_t replace_read(const Q* p, H& h) {
+int32_t replace_read(Q* p, H& h) {
     h.p = Q(9);
     if ((p != nullptr)) {
         return p->v;
@@ -396,7 +396,7 @@ int32_t replace_read_call(H& h) {
 // # witness: a relay's obligation reaches the relay's callers
 // def relay(p: Q | None, h: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     return clear_read(p, h)
-int32_t relay(const Q* p, H& h) {
+int32_t relay(Q* p, H& h) {
     return ::tpyapp::main::clear_read(p, h);
 }
 
@@ -424,7 +424,7 @@ int32_t clear_read_silent(H& h) {
 //     if p is not None:
 //         p.p = None
 //     return q.v
-int32_t wr(const Q& q, H* p) {
+int32_t wr(Q& q, H* p) {
     if ((p != nullptr)) {
         p->p = std::nullopt;
     }
@@ -549,7 +549,7 @@ int32_t read_then_put(H& h) {
 //     if a is not None:
 //         return a.v
 //     return 0
-int32_t retext(const T* a, T& b) {
+int32_t retext(T* a, T& b) {
     b.text = "replaced";
     if ((a != nullptr)) {
         return a->v;
@@ -576,7 +576,7 @@ int32_t lend_text(std::string_view s, T& b) {
 //     if a is not None:
 //         return lend_text(a.text, b)
 //     return 0
-int32_t retext_view(const T* a, T& b) {
+int32_t retext_view(T* a, T& b) {
     if ((a != nullptr)) {
         return ::tpyapp::main::lend_text(a->text, b);
     }
@@ -623,10 +623,10 @@ Q& pick(Q* p, Q& q) {
 //     print("read_then_put", read_then_put(H(Q(6))))
 //     print("pick", pick(None, Q(7)).v)
 void main() {
-    std::cout << "call_free" << " " << ::tpyapp::main::call_free(::tpy::as_mut_lvalue(Q(1)), H(&::tpy::as_mut_lvalue(Q(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << "call_free" << " " << ::tpyapp::main::call_free(::tpy::as_mut_lvalue(Q(1)), ::tpy::as_mut_lvalue(H(&::tpy::as_mut_lvalue(Q(2))))) << "\n" << ::tpy::check_signals;
     std::cout << "call_free_temp" << " " << ::tpyapp::main::call_free_temp() << "\n" << ::tpy::check_signals;
-    std::cout << "call_method" << " " << ::tpyapp::main::call_method(::tpy::as_mut_lvalue(Q(1)), H(&::tpy::as_mut_lvalue(Q(2)))) << "\n" << ::tpy::check_signals;
-    std::cout << "call_ctor" << " " << ::tpyapp::main::call_ctor(::tpy::as_mut_lvalue(Q(1)), H(&::tpy::as_mut_lvalue(Q(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << "call_method" << " " << ::tpyapp::main::call_method(::tpy::as_mut_lvalue(Q(1)), ::tpy::as_mut_lvalue(H(&::tpy::as_mut_lvalue(Q(2))))) << "\n" << ::tpy::check_signals;
+    std::cout << "call_ctor" << " " << ::tpyapp::main::call_ctor(::tpy::as_mut_lvalue(Q(1)), ::tpy::as_mut_lvalue(H(&::tpy::as_mut_lvalue(Q(2))))) << "\n" << ::tpy::check_signals;
     std::cout << "call_ctor_temp" << " " << ::tpyapp::main::call_ctor_temp() << "\n" << ::tpy::check_signals;
     std::cout << "call_bump" << " " << ::tpyapp::main::call_bump(::tpy::as_mut_lvalue(Q(1)), ::tpy::as_mut_lvalue(H(&::tpy::as_mut_lvalue(Q(5))))) << "\n" << ::tpy::check_signals;
     std::cout << "call_none" << " " << ::tpyapp::main::call_none(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;

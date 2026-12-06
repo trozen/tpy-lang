@@ -46,9 +46,9 @@ void invalidation(PList& l);
 // def iter_override_consumers() -> None:
 void iter_override_consumers();
 // def opt_truth(o: LBare | None, h: HasLen | None, s: LenSub | None) -> None:
-void opt_truth(const ::tpyapp::part_init::LBare* o, const HasLen* h, const LenSub* s);
+void opt_truth(::tpyapp::part_init::LBare* o, HasLen* h, LenSub* s);
 // def opt_truth_kinds(s: SBare | None, d: DBare | None) -> None:
-void opt_truth_kinds(const ::tpyapp::part_init::SBare* s, const ::tpyapp::part_init::DBare* d);
+void opt_truth_kinds(::tpyapp::part_init::SBare* s, ::tpyapp::part_init::DBare* d);
 // def ro_eq_kinds(a: readonly[dict[str, int32]], b: readonly[dict[str, int32]],
 //                 s: readonly[set[int32]], t: readonly[set[int32]]) -> None:
 void ro_eq_kinds(const ::tpy::ordered_map<std::string, int32_t>& a, const ::tpy::ordered_map<std::string, int32_t>& b, const ::tpy::ordered_set<int32_t>& s, const ::tpy::ordered_set<int32_t>& t);
@@ -68,7 +68,7 @@ struct Sevens : std::vector<int32_t> {
     Sevens();
     using tpy_iter_dunder = void;
 
-    __gen_Sevens___iter__ __iter__() const;
+    __gen_Sevens___iter__ __iter__();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<int32_t>>(os, "Sevens", *this);
@@ -151,7 +151,7 @@ struct SevStr : std::vector<std::string> {
     SevStr();
     using tpy_iter_dunder = void;
 
-    __gen_SevStr___iter__ __iter__() const;
+    __gen_SevStr___iter__ __iter__();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<std::string>>(os, "SevStr", *this);
@@ -177,7 +177,7 @@ struct SevSet : ::tpy::ordered_set<int32_t> {
     SevSet();
     using tpy_iter_dunder = void;
 
-    __gen_SevSet___iter__ __iter__() const;
+    __gen_SevSet___iter__ __iter__();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<::tpy::ordered_set<int32_t>>(os, "SevSet", *this);
@@ -203,7 +203,7 @@ struct SevDict : ::tpy::ordered_map<std::string, int32_t> {
     SevDict();
     using tpy_iter_dunder = void;
 
-    __gen_SevDict___iter__ __iter__() const;
+    __gen_SevDict___iter__ __iter__();
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<::tpy::ordered_map<std::string, int32_t>>(os, "SevDict", *this);
@@ -283,7 +283,7 @@ struct Emp {
     Emp() = default;
 
     // def empty(self) -> bool:
-    bool empty() const;
+    bool empty();
     static constexpr std::string_view __tpy_class_name__ = "part_iter_truth.Emp";
 };
 
@@ -298,7 +298,7 @@ struct EmpStr {
     EmpStr() = default;
 
     // def empty(self) -> str:
-    std::string empty() const;
+    std::string empty();
     static constexpr std::string_view __tpy_class_name__ = "part_iter_truth.EmpStr";
 };
 
@@ -355,7 +355,7 @@ inline std::ostream& operator<<(std::ostream& os, const GrowSub& obj) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Sevens& __self;
+    Sevens& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -363,7 +363,7 @@ struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter
         S_DONE = 2,
     };
 
-    __gen_Sevens___iter__(const Sevens& __self)
+    __gen_Sevens___iter__(Sevens& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -375,14 +375,14 @@ struct __gen_Sevens___iter__ : public ::tpy::next_iter_mixin<__gen_Sevens___iter
     }
 };
 
-inline __gen_Sevens___iter__ Sevens::__iter__() const {
+inline __gen_Sevens___iter__ Sevens::__iter__() {
     return __gen_Sevens___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[str]:
 struct __gen_SevStr___iter__ : public ::tpy::next_iter_mixin<__gen_SevStr___iter__, std::string> {
     ::tpy::frame_state __state;
-    const SevStr& __self;
+    SevStr& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -390,7 +390,7 @@ struct __gen_SevStr___iter__ : public ::tpy::next_iter_mixin<__gen_SevStr___iter
         S_DONE = 2,
     };
 
-    __gen_SevStr___iter__(const SevStr& __self)
+    __gen_SevStr___iter__(SevStr& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -402,14 +402,14 @@ struct __gen_SevStr___iter__ : public ::tpy::next_iter_mixin<__gen_SevStr___iter
     }
 };
 
-inline __gen_SevStr___iter__ SevStr::__iter__() const {
+inline __gen_SevStr___iter__ SevStr::__iter__() {
     return __gen_SevStr___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_SevSet___iter__ : public ::tpy::next_iter_mixin<__gen_SevSet___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const SevSet& __self;
+    SevSet& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -417,7 +417,7 @@ struct __gen_SevSet___iter__ : public ::tpy::next_iter_mixin<__gen_SevSet___iter
         S_DONE = 2,
     };
 
-    __gen_SevSet___iter__(const SevSet& __self)
+    __gen_SevSet___iter__(SevSet& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -429,14 +429,14 @@ struct __gen_SevSet___iter__ : public ::tpy::next_iter_mixin<__gen_SevSet___iter
     }
 };
 
-inline __gen_SevSet___iter__ SevSet::__iter__() const {
+inline __gen_SevSet___iter__ SevSet::__iter__() {
     return __gen_SevSet___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[str]:
 struct __gen_SevDict___iter__ : public ::tpy::next_iter_mixin<__gen_SevDict___iter__, std::string> {
     ::tpy::frame_state __state;
-    const SevDict& __self;
+    SevDict& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -444,7 +444,7 @@ struct __gen_SevDict___iter__ : public ::tpy::next_iter_mixin<__gen_SevDict___it
         S_DONE = 2,
     };
 
-    __gen_SevDict___iter__(const SevDict& __self)
+    __gen_SevDict___iter__(SevDict& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -456,7 +456,7 @@ struct __gen_SevDict___iter__ : public ::tpy::next_iter_mixin<__gen_SevDict___it
     }
 };
 
-inline __gen_SevDict___iter__ SevDict::__iter__() const {
+inline __gen_SevDict___iter__ SevDict::__iter__() {
     return __gen_SevDict___iter__(*this);
 }
 
@@ -523,13 +523,13 @@ inline bool Yes::__bool__() const {
 
 // def empty(self) -> bool:
 //     return True
-inline bool Emp::empty() const {
+inline bool Emp::empty() {
     return true;
 }
 
 // def empty(self) -> str:
 //     return "yes"
-inline std::string EmpStr::empty() const {
+inline std::string EmpStr::empty() {
     return "yes";
 }
 

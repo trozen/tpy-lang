@@ -231,7 +231,7 @@ struct Managed {
     Managed& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Managed";
 };
 
@@ -330,7 +330,7 @@ struct Looper {
     Looper();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Looper";
 };
 
@@ -672,7 +672,7 @@ inline Managed& Managed::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("with-scalar exit", self.n)
-inline void Managed::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Managed::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << "with-scalar exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
@@ -750,7 +750,7 @@ inline Looper::Looper() {
 //         keep = p  # tpyc: warning(/'keep' will not keep the object/)
 //     keep.bump()
 //     print("hoisted-method", keep.n, p.n)
-inline void Looper::run() const {
+inline void Looper::run() {
     Counter __slot_1 = Counter(0);
     Counter* keep = &__slot_1;
     std::optional<Counter> __slot_2;

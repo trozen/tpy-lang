@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             result += sep
 //         result += parts[i]
 //     return result
-std::string join_parts(std::string_view sep, ::tpy::varargs<const std::string> parts) {
+std::string join_parts(std::string_view sep, ::tpy::varargs<std::string> parts) {
     std::string result = "";
     int32_t __stop_0 = ::tpy::__len__(parts);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -29,11 +29,11 @@ std::string join_parts(std::string_view sep, ::tpy::varargs<const std::string> p
 //     print(join_parts("-"))
 //     print(join_parts(" and ", "x", "y"))
 void main() {
-    std::array<const std::string, 3> __tmp_1{"a", "b", "c"};
-    std::cout << ::tpyapp::main::join_parts(", ", ::tpy::varargs<const std::string>(__tmp_1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::join_parts("-", ::tpy::varargs<const std::string>()) << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 2> __tmp_2{"x", "y"};
-    std::cout << ::tpyapp::main::join_parts(" and ", ::tpy::varargs<const std::string>(__tmp_2)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 3> __tmp_1{"a", "b", "c"};
+    std::cout << ::tpyapp::main::join_parts(", ", ::tpy::varargs<std::string>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::join_parts("-", ::tpy::varargs<std::string>()) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 2> __tmp_2{"x", "y"};
+    std::cout << ::tpyapp::main::join_parts(" and ", ::tpy::varargs<std::string>(__tmp_2)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

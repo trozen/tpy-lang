@@ -8,7 +8,7 @@ Point* q{};
 // def get_x(p: Point | None) -> int32:
 //     assert p is not None
 //     return p.x
-int32_t get_x(const Point* p) {
+int32_t get_x(Point* p) {
     if (!((p != nullptr))) ::tpy::raise_assertion_error();
     return p->x;
 }
@@ -16,7 +16,7 @@ int32_t get_x(const Point* p) {
 // def get_mag(p: Point | None) -> int32:
 //     assert p is not None, "point required"
 //     return p.mag()
-int32_t get_mag(const Point* p) {
+int32_t get_mag(Point* p) {
     if (!((p != nullptr))) ::tpy::raise_assertion_error("point required");
     return p->mag();
 }

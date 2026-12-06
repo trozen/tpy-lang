@@ -82,7 +82,7 @@ struct Sink {
     Sink();
 
     // def count_chars(self, v: StrView) -> int32:
-    int32_t count_chars(std::string_view v) const;
+    int32_t count_chars(std::string_view v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -157,7 +157,7 @@ inline Sink::Sink() : n(0) {}
 
 // def count_chars(self, v: StrView) -> int32:
 //     return len(v)
-inline int32_t Sink::count_chars(std::string_view v) const {
+inline int32_t Sink::count_chars(std::string_view v) {
     return ::tpy::__len__(v);
 }
 

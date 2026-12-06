@@ -1,6 +1,6 @@
 # A container LITERAL at a method / static-method parameter the signature
-# spells MUTABLE -- because the callee mutates it, or because it lends it back
-# through the return, which keeps the parameter non-const. A brace-init is a
+# spells MUTABLE (not declared readonly), whether the callee mutates it, lends
+# it back through the return or only reads it. A brace-init is a
 # prvalue, so the in-place render the const slots take does not compile there;
 # the literal hoists to a named temporary instead, the free-function family's
 # render. The argument is a fresh temporary at every subject line, so there is
@@ -56,7 +56,7 @@ class K:
         self.items.extend(xs)
         return self.items
 
-    # reads only: the slot is const-inferred and keeps the in-place render
+    # reads only, not declared readonly: the slot is mutable and hoists too
     def total(self, xs: list[int32]) -> int32:
         s = 0
         for v in xs:
@@ -138,8 +138,8 @@ def main() -> None:
     # static method (a qualified call, not a receiver call)
     print("static_list", K.fill_static([1, 2]))  # tpyc: ok
     print("static_dict", K.fill_static_dict({"a": 1}))  # tpyc: ok
-    # the const-slot siblings: an inferred-const and a declared-readonly slot
-    # both keep the in-place brace
+    # the read-only siblings: an undeclared slot hoists like the others, a
+    # declared-readonly slot keeps the in-place brace
     print("const_slot", k.total([1, 2, 3]))  # tpyc: ok
     print("readonly_slot", k.ro([4, 5]))  # tpyc: ok
 

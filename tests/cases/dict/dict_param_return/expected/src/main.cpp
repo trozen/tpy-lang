@@ -17,7 +17,7 @@ namespace tpyapp::main {
 //     for k in d:
 //         total = total + d[k]
 //     return total
-int32_t sum_values(const ::tpy::ordered_map<std::string, int32_t>& d) {
+int32_t sum_values(::tpy::ordered_map<std::string, int32_t>& d) {
     int32_t total = 0;
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();

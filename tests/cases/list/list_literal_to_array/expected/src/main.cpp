@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def sum_array(arr: Array[int32, 3]) -> int32:
 //     return arr[0] + arr[1] + arr[2]
-int32_t sum_array(const std::array<int32_t, 3>& arr) {
+int32_t sum_array(std::array<int32_t, 3>& arr) {
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(::tpy::__getitem__(arr, 0), ::tpy::__getitem__(arr, 1))), ::tpy::__getitem__(arr, 2)));
 }
 
@@ -36,16 +36,16 @@ int32_t sum_array(const std::array<int32_t, 3>& arr) {
 void main() {
     std::array<int32_t, 3> arr1 = {1, 2, 3};
     std::cout << ::tpyapp::main::sum_array(arr1) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::sum_array({10, 20, 30}) << "\n" << ::tpy::check_signals;
-    int32_t result = ::tpyapp::main::sum_array({100, 200, 300});
+    std::cout << ::tpyapp::main::sum_array(::tpy::as_mut_lvalue(std::array<int32_t, 3>{10, 20, 30})) << "\n" << ::tpy::check_signals;
+    int32_t result = ::tpyapp::main::sum_array(::tpy::as_mut_lvalue(std::array<int32_t, 3>{100, 200, 300}));
     std::cout << result << "\n" << ::tpy::check_signals;
-    if ((::tpyapp::main::sum_array({1, 1, 1}) > 0)) {
+    if ((::tpyapp::main::sum_array(::tpy::as_mut_lvalue(std::array<int32_t, 3>{1, 1, 1})) > 0)) {
         std::cout << 1 << "\n" << ::tpy::check_signals;
     } else {
         std::cout << 0 << "\n" << ::tpy::check_signals;
     }
     int32_t count = 0;
-    while ((::tpyapp::main::sum_array({1, 0, 0}) > count)) {
+    while ((::tpyapp::main::sum_array(::tpy::as_mut_lvalue(std::array<int32_t, 3>{1, 0, 0})) > count)) {
         count = (::tpy::add_check<int32_t>(count, 1));
     }
     std::cout << count << "\n" << ::tpy::check_signals;

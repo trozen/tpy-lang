@@ -31,7 +31,7 @@ int32_t opt_sum(const Opts& m) {
 
 // def ro_tup_view(xs: list[tuple[Rec, int32]]) -> Span[readonly[tuple[Rec, int32]]]:
 //     return xs
-std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> ro_tup_view(const std::vector<std::tuple<::tpyapp::fixtures::Rec, int32_t>>& xs) {
+std::span<const std::tuple<::tpyapp::fixtures::Rec, int32_t>> ro_tup_view(std::vector<std::tuple<::tpyapp::fixtures::Rec, int32_t>>& xs) {
     return ::tpy::as_span(xs);
 }
 

@@ -29,7 +29,7 @@ struct Counter {
     void step();
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -48,7 +48,7 @@ inline Counter::Counter(std::optional<::tpy::BigInt> big, std::optional<int32_t>
 
 // def show(self) -> None:
 //     print(self.big, self.small)
-inline void Counter::show() const {
+inline void Counter::show() {
     std::cout << ::tpy::print_optional_val(this->big) << " " << ::tpy::print_optional_val(this->small) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

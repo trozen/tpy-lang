@@ -27,9 +27,9 @@ inline auto& wrappers_main = ::tpyapp::part_wrappers::main;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def positions(b: Bag, g: Flag) -> None:
-void positions(const ::Bag& b, const ::Flag& g);
+void positions(::Bag& b, ::Flag& g);
 // def operators(b: Bag, g: Flag) -> None:
-void operators(::Bag& b, const ::Flag& g);
+void operators(::Bag& b, ::Flag& g);
 // def main() -> None:
 void main();
 

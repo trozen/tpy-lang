@@ -43,7 +43,7 @@ struct Base {
     explicit Base(const ::tpy::BigInt& a);
 
     // def helper(self, x: int) -> int:
-    ::tpy::BigInt helper(const ::tpy::BigInt& x) const;
+    ::tpy::BigInt helper(const ::tpy::BigInt& x);
 
     // @readonly
     // def get(self) -> int:
@@ -54,7 +54,7 @@ struct Base {
 
     // @error_return(Fail)
     // def fallible(self, k: int) -> int:
-    std::expected<::tpy::BigInt, Fail> fallible(const ::tpy::BigInt& k) const;
+    std::expected<::tpy::BigInt, Fail> fallible(const ::tpy::BigInt& k);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Base";
 };
 
@@ -90,11 +90,11 @@ struct Child : Base {
     // def twin(self, v: int) -> None:  # tpyc: mir(conflict /alias_obligation/)
     void set_twin(const ::tpy::BigInt& v);
 
-    __coro_Child_run run(::tpy::BigInt k) const;
+    __coro_Child_run run(::tpy::BigInt k);
 
     // @error_return(Fail)
     // def twice(self, k: int) -> int:  # tpyc: mir(uncovered /return body/)
-    std::expected<::tpy::BigInt, Fail> twice(const ::tpy::BigInt& k) const;
+    std::expected<::tpy::BigInt, Fail> twice(const ::tpy::BigInt& k);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Child";
 };
 
@@ -107,7 +107,7 @@ inline std::ostream& operator<<(std::ostream& os, const Child& obj) {
 struct __coro_Child_run {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Child& __self;
+    Child& __self;
     ::tpy::BigInt k;
     ::tpy::BigInt a;
     ::tpy::BigInt b;
@@ -119,7 +119,7 @@ struct __coro_Child_run {
         S_DONE = 2,
     };
 
-    __coro_Child_run(const Child& __self, ::tpy::BigInt k_)
+    __coro_Child_run(Child& __self, ::tpy::BigInt k_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -133,7 +133,7 @@ struct __coro_Child_run {
     }
 };
 
-inline __coro_Child_run Child::run(::tpy::BigInt k) const {
+inline __coro_Child_run Child::run(::tpy::BigInt k) {
     return __coro_Child_run(*this, k);
 }
 
@@ -144,7 +144,7 @@ inline Base::Base(const ::tpy::BigInt& a) : a(a) {}
 
 // def helper(self, x: int) -> int:
 //     return x + 10
-inline ::tpy::BigInt Base::helper(const ::tpy::BigInt& x) const {
+inline ::tpy::BigInt Base::helper(const ::tpy::BigInt& x) {
     return ((x) + (::tpy::BigInt(10)));
 }
 
@@ -166,7 +166,7 @@ inline void Base::set_a(const ::tpy::BigInt& v) {
 //     if k < 0:
 //         raise Fail()
 //     return self.a + k
-inline std::expected<::tpy::BigInt, Fail> Base::fallible(const ::tpy::BigInt& k) const {
+inline std::expected<::tpy::BigInt, Fail> Base::fallible(const ::tpy::BigInt& k) {
     if ((k < 0)) {
         return ::tpy::make_unexpected(Fail{});
     }
@@ -226,7 +226,7 @@ inline void Child::set_twin(const ::tpy::BigInt& v) {
 //     a = super().fallible(k)
 //     b = Base.fallible(self, k + 1)
 //     return a + b
-inline std::expected<::tpy::BigInt, Fail> Child::twice(const ::tpy::BigInt& k) const {
+inline std::expected<::tpy::BigInt, Fail> Child::twice(const ::tpy::BigInt& k) {
     ::tpy::BigInt a;
     {
         auto __try_tmp_1 = this->Base::fallible(k);

@@ -2300,6 +2300,7 @@ class Parser:
                         item, receiver_name="self"),
                     keyword_only_start=keyword_only_start,
                     self_annotation=self_annotation,
+                    loc=self._loc(item),
                 ))
             elif isinstance(item, ast.AnnAssign):
                 # Field declaration: name: Type

@@ -48,7 +48,7 @@ bool _needs_quoting(std::string_view field, std::string_view delimiter, std::str
 //     doublequote: bool,
 //     lineterminator: str,
 // ) -> str:
-std::string _format_row(const std::vector<std::string>& row, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator);
+std::string _format_row(std::vector<std::string>& row, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator);
 // def writer[W: Writable](
 //     fp: W,
 //     *,
@@ -58,7 +58,7 @@ std::string _format_row(const std::vector<std::string>& row, std::string_view de
 //     lineterminator: str = "\r\n",
 // ) -> Own[_Writer[W]]:
 template<::tpystd::tpy::Writable W>
-_Writer<::tpy::class_arg_t<W>> writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
+_Writer<W> writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
 
 // class _Writer[W: Writable]:
 template<::tpystd::tpy::Writable W>
@@ -86,10 +86,10 @@ struct _Writer {
     explicit _Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator);
 
     // def writerow(self: readonly[Self], row: list[str]) -> None:
-    void writerow(const std::vector<std::string>& row) const;
+    void writerow(std::vector<std::string>& row) const;
 
     // def writerows(self: readonly[Self], rows: list[list[str]]) -> None:
-    void writerows(const std::vector<std::vector<std::string>>& rows) const;
+    void writerows(std::vector<std::vector<std::string>>& rows) const;
     static constexpr std::string_view __tpy_class_name__ = "csv._Writer";
 };
 
@@ -142,7 +142,7 @@ inline std::ostream& operator<<(std::ostream& os, const DictReader<W>& obj) {
 template<::tpystd::tpy::Writable W>
 struct DictWriter {
     // _w: _Writer[W]
-    _Writer<::tpy::class_arg_t<W>> _w;
+    _Writer<W> _w;
     // fieldnames: list[str]
     std::vector<std::string> fieldnames;
     // _restval: str
@@ -163,14 +163,14 @@ struct DictWriter {
     explicit DictWriter(::tpy::param_val_or_ref_t<W> fp, std::vector<std::string>&& fieldnames, std::string_view restval = "", std::string_view delimiter = ",", std::string_view quotechar = "\"", bool doublequote = true, std::string_view lineterminator = "\r\n");
 
     // def writeheader(self) -> None:
-    void writeheader() const;
+    void writeheader();
 
     // @readonly
     // def writerow(self, row: dict[str, str]) -> None:
     void writerow(const ::tpy::ordered_map<std::string, std::string>& row) const;
 
     // def writerows(self: readonly[Self], rows: list[dict[str, str]]) -> None:
-    void writerows(const std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const;
+    void writerows(std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const;
     static constexpr std::string_view __tpy_class_name__ = "csv.DictWriter";
 };
 
@@ -801,7 +801,7 @@ inline _Writer<W>::_Writer(::tpy::param_val_or_ref_t<W> fp, std::string_view del
 //         row, self._delimiter, self._quotechar,
 //         self._doublequote, self._lineterminator))
 template<::tpystd::tpy::Writable W>
-inline void _Writer<W>::writerow(const std::vector<std::string>& row) const {
+inline void _Writer<W>::writerow(std::vector<std::string>& row) const {
     ::tpy::none_attr(this->_fp, "write").write(::tpystd::csv::_format_row(row, this->_delimiter, this->_quotechar, this->_doublequote, this->_lineterminator));
 }
 
@@ -809,12 +809,12 @@ inline void _Writer<W>::writerow(const std::vector<std::string>& row) const {
 //     for row in rows:
 //         self.writerow(row)
 template<::tpystd::tpy::Writable W>
-inline void _Writer<W>::writerows(const std::vector<std::vector<std::string>>& rows) const {
+inline void _Writer<W>::writerows(std::vector<std::vector<std::string>>& rows) const {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         this->writerow(row);
     }
 }
@@ -868,14 +868,14 @@ inline DictReader<W>::DictReader(::tpy::param_val_or_ref_t<W> fp, std::optional<
 //     self._restval = restval
 template<::tpystd::tpy::Writable W>
 inline DictWriter<W>::DictWriter(::tpy::param_val_or_ref_t<W> fp, std::vector<std::string>&& fieldnames, std::string_view restval, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator)
-    : _w(_Writer<::tpy::class_arg_t<W>>(::tpy::param_pass_last<W>(fp), delimiter, quotechar, doublequote, lineterminator)),
+    : _w(_Writer<W>(::tpy::param_pass_last<W>(fp), delimiter, quotechar, doublequote, lineterminator)),
       fieldnames(std::move(fieldnames)),
       _restval(restval) {}
 
 // def writeheader(self) -> None:
 //     self._w.writerow(self.fieldnames)
 template<::tpystd::tpy::Writable W>
-inline void DictWriter<W>::writeheader() const {
+inline void DictWriter<W>::writeheader() {
     this->_w.writerow(this->fieldnames);
 }
 
@@ -926,12 +926,12 @@ inline void DictWriter<W>::writerow(const ::tpy::ordered_map<std::string, std::s
 //     for row in rows:
 //         self.writerow(row)
 template<::tpystd::tpy::Writable W>
-inline void DictWriter<W>::writerows(const std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const {
+inline void DictWriter<W>::writerows(std::vector<::tpy::ordered_map<std::string, std::string>>& rows) const {
     auto& __obj_0 = rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         this->writerow(row);
     }
 }
@@ -946,8 +946,8 @@ inline void DictWriter<W>::writerows(const std::vector<::tpy::ordered_map<std::s
 // ) -> Own[_Writer[W]]:
 //     return _Writer(fp, delimiter, quotechar, doublequote, lineterminator)
 template<::tpystd::tpy::Writable W>
-_Writer<::tpy::class_arg_t<W>> writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator) {
-    return _Writer<::tpy::class_arg_t<W>>(::tpy::param_pass_last<W>(fp), delimiter, quotechar, doublequote, lineterminator);
+_Writer<W> writer(::tpy::param_val_or_ref_t<W> fp, std::string_view delimiter, std::string_view quotechar, bool doublequote, std::string_view lineterminator) {
+    return _Writer<W>(::tpy::param_pass_last<W>(fp), delimiter, quotechar, doublequote, lineterminator);
 }
 
 void __tpy_init();

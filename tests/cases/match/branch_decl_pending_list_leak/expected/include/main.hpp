@@ -12,9 +12,9 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def f(p: Point) -> int:
-::tpy::BigInt f(const Point& p);
+::tpy::BigInt f(Point& p);
 // def g(p: Point) -> int:
-::tpy::BigInt g(const Point& p);
+::tpy::BigInt g(Point& p);
 // def main() -> None:
 void main();
 

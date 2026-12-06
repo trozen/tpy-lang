@@ -46,25 +46,25 @@ bool as_bytes(::tpy::BytesView b) {
 
 // def as_len_base(b: LenBase) -> bool:
 //     return bool(b)
-bool as_len_base(const LenBase& b) {
+bool as_len_base(LenBase& b) {
     return ::tpy::len_truth(b.__len__());
 }
 
 // def as_plain_base(b: PlainBase) -> bool:
 //     return bool(b)
-bool as_plain_base(const PlainBase& b) {
+bool as_plain_base(PlainBase& b) {
     return (static_cast<void>(b), true);
 }
 
 // def as_mix(b: Mix) -> bool:
 //     return bool(b)
-bool as_mix(const Mix& b) {
+bool as_mix(Mix& b) {
     return b.__bool__();
 }
 
 // def as_len_one(b: LenOne) -> bool:
 //     return bool(b)
-bool as_len_one(const LenOne& b) {
+bool as_len_one(LenOne& b) {
     return ::tpy::len_truth(b.__len__());
 }
 
@@ -79,11 +79,11 @@ bool as_len_one(const LenOne& b) {
 //     print("bound len bool", as_len_one(LenBool()))  # tpyc: warning(/'LenBool' passed as 'LenOne'.*'Mix.__bool__'/)
 void boundaries() {
     std::cout << "bound bytes" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_bytes(LoudBytes(::tpy::bytes_literal("x", 1)))) << "\n" << ::tpy::check_signals;
-    std::cout << "bound len" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_len_base(BoolSub())) << "\n" << ::tpy::check_signals;
-    std::cout << "bound plain" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_plain_base(TruthSub())) << "\n" << ::tpy::check_signals;
-    std::cout << "bound mixin" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_plain_base(Mixed())) << "\n" << ::tpy::check_signals;
-    std::cout << "bound mixin base" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_mix(Mixed())) << "\n" << ::tpy::check_signals;
-    std::cout << "bound len bool" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_len_one(LenBool())) << "\n" << ::tpy::check_signals;
+    std::cout << "bound len" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_len_base(::tpy::as_mut_lvalue(BoolSub()))) << "\n" << ::tpy::check_signals;
+    std::cout << "bound plain" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_plain_base(::tpy::as_mut_lvalue(TruthSub()))) << "\n" << ::tpy::check_signals;
+    std::cout << "bound mixin" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_plain_base(::tpy::as_mut_lvalue(Mixed()))) << "\n" << ::tpy::check_signals;
+    std::cout << "bound mixin base" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_mix(::tpy::as_mut_lvalue(Mixed()))) << "\n" << ::tpy::check_signals;
+    std::cout << "bound len bool" << " " << ::tpy::print_bool(::tpyapp::part_boundaries::as_len_one(::tpy::as_mut_lvalue(LenBool()))) << "\n" << ::tpy::check_signals;
 }
 
 // def dispatched() -> None:

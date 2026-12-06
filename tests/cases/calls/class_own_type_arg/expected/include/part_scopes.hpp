@@ -28,7 +28,7 @@ struct Keep {
 
     // def __init__(self, x: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_cref_t<T> x);
+    explicit Keep(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_scopes.Keep";
 };
 
@@ -42,13 +42,13 @@ inline std::ostream& operator<<(std::ostream& os, const Keep<T>& obj) {
 // def __init__(self, x: T) -> None:
 //     self.f = lambda: x  # tpyc: warning(/lambda at line 17 may keep its own copy of 'x'/)
 template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_cref_t<T> x) : f([x]() -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); }) {}
+inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> x) : f([x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); }) {}
 
 // def mkf[T](x: T) -> Callable[[], T]:
 //     return lambda: x  # tpyc: warning(/lambda at line 10 may keep its own copy of 'x'/)
 template<typename T>
 std::function<::tpy::val_or_ref_t<T>()> mkf(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); };
+    return [x]() mutable -> ::tpy::storage_t<T> { return ::tpy::param_to_return<T>(x); };
 }
 
 void __tpy_init();

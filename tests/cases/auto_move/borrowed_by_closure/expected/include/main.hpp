@@ -42,7 +42,7 @@ template <typename F_f>
 __gen_once<F_f> once(F_f&& f);
 // def each(f: Fn[[int32], int32], xs: list[int32]) -> Iterator[int32]:
 template <typename F_f>
-__gen_each<F_f> each(F_f&& f, const std::vector<int32_t>& xs);
+__gen_each<F_f> each(F_f&& f, std::vector<int32_t>& xs);
 // def param_return(x: Own[Point]) -> int32:  # tpyc: warning(/Own\[Point\] param 'x' is never consumed/)
 int32_t param_return(Point&& x);
 // def indirect(x: Own[Point]) -> int32:  # tpyc: warning(/Own\[Point\] param 'x' is never consumed/)
@@ -149,7 +149,7 @@ struct Holder {
     bool __tpy_owned_ = true;
 
     // def __init__(self, f: Callable[[], int32]):
-    explicit Holder(std::function<int32_t()> f);
+    explicit Holder(const std::function<int32_t()>& f);
     Holder(const Holder&) = delete;
     Holder& operator=(const Holder&) = delete;
     Holder(Holder&& other) noexcept;
@@ -172,13 +172,13 @@ struct Ctx {
 
     // def __init__(self, f: Callable[[], int32]):
     Ctx() = default;
-    explicit Ctx(std::function<int32_t()> f);
+    explicit Ctx(const std::function<int32_t()>& f);
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -210,7 +210,7 @@ struct Hook {
 
     // def __init__(self, f: Callable[[], int32]):
     Hook() = default;
-    explicit Hook(std::function<int32_t()> f);
+    explicit Hook(const std::function<int32_t()>& f);
 
     // @property
     // def value(self) -> int32:
@@ -282,7 +282,7 @@ template <typename F_f>
 struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<F_f>, int32_t> {
     ::tpy::frame_state __state;
     F_f f;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t v;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -295,7 +295,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<F_f>, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_each(F_f&& f_, const std::vector<int32_t>& xs)
+    __gen_each(F_f&& f_, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
           xs(xs) {}
@@ -339,7 +339,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_each<F_f>::__next__() {
 
 // def each(f: Fn[[int32], int32], xs: list[int32]) -> Iterator[int32]:
 template <typename F_f>
-__gen_each<F_f> each(F_f&& f, const std::vector<int32_t>& xs) {
+__gen_each<F_f> each(F_f&& f, std::vector<int32_t>& xs) {
     return __gen_each<F_f>(std::forward<F_f>(f), xs);
 }
 
@@ -366,7 +366,7 @@ inline void Sink::consume(Point&& p) {
 
 // def __init__(self, f: Callable[[], int32]):
 //     self.f = f
-inline Holder::Holder(std::function<int32_t()> f) : f(f) {}
+inline Holder::Holder(const std::function<int32_t()>& f) : f(f) {}
 
 inline Holder::Holder(Holder&& other) noexcept : f(std::move(other.f)) {
     other.__tpy_owned_ = false;
@@ -389,16 +389,16 @@ inline Holder::~Holder() {
 
 // def __init__(self, f: Callable[[], int32]):
 //     self.f = f
-inline Ctx::Ctx(std::function<int32_t()> f) : f(f) {}
+inline Ctx::Ctx(const std::function<int32_t()>& f) : f(f) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Ctx::__enter__() const {
+inline void Ctx::__enter__() {
 }
 
 // def __exit__(self, a, b, c) -> None:
 //     print("with_exit sees", self.f())
-inline void Ctx::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Ctx::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     std::cout << "with_exit sees" << " " << (*this).f() << "\n" << ::tpy::check_signals;
 }
 
@@ -408,7 +408,7 @@ inline Wrap::Wrap(Point&& p) : p(std::move(p)) {}
 
 // def __init__(self, f: Callable[[], int32]):
 //     self.f = f
-inline Hook::Hook(std::function<int32_t()> f) : f(f) {}
+inline Hook::Hook(const std::function<int32_t()>& f) : f(f) {}
 
 // @property
 // def value(self) -> int32:
@@ -458,10 +458,10 @@ int32_t run_fn(__F0&& f, Point&& p) {
 //     return x  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
 ::tpy::own_return_t<T> del_holder_generic(::tpy::own_param_t<T> x) {
-    auto g = [x]() -> int32_t {
+    auto g = [x]() mutable -> int32_t {
         return ::tpy::__len__(std::string(::tpy::__str__(x)));
     };
-    Holder h = Holder([g]() -> int32_t { return g(); });
+    Holder h = Holder([g]() mutable -> int32_t { return g(); });
     return ::tpy::storage_t<T>(x);
 }
 

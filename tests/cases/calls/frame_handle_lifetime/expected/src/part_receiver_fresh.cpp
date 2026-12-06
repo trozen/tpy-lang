@@ -191,7 +191,7 @@ __gen_each_int each_int(int32_t x) {
 
 
 // def each_acc(a: Acc) -> Iterator[int32]:
-__gen_each_acc each_acc(const Acc& a) {
+__gen_each_acc each_acc(Acc& a) {
     return __gen_each_acc(a);
 }
 

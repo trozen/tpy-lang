@@ -24,18 +24,18 @@ int32_t bump(::tpy::Union<Base*, int32_t*> x) {
 //     if isinstance(x, Base):
 //         return x.n
 //     return x
-int32_t peek(::tpy::Union<const Base*, const int32_t*> x) {
-    if (std::holds_alternative<const Base*>(x)) {
-        auto& __x = *std::get<const Base*>(x);
+int32_t peek(::tpy::Union<Base*, int32_t*> x) {
+    if (std::holds_alternative<Base*>(x)) {
+        auto& __x = *std::get<Base*>(x);
         return __x.n;
     }
-    auto& __x = *std::get<const int32_t*>(x);
+    auto& __x = *std::get<int32_t*>(x);
     return __x;
 }
 
 
 // def heads(x: Base | int32) -> Iterator[int32]:
-__gen_heads heads(::tpy::Union<const Base*, const int32_t*> x) {
+__gen_heads heads(::tpy::Union<Base*, int32_t*> x) {
     return __gen_heads(x);
 }
 
@@ -50,13 +50,13 @@ int32_t bump_twin(Base& x) {
 
 // def peek_twin(x: Base) -> int32:
 //     return x.n
-int32_t peek_twin(const Base& x) {
+int32_t peek_twin(Base& x) {
     return x.n;
 }
 
 
 // def heads_twin(x: Base) -> Iterator[int32]:
-__gen_heads_twin heads_twin(const Base& x) {
+__gen_heads_twin heads_twin(Base& x) {
     return __gen_heads_twin(x);
 }
 
@@ -179,13 +179,13 @@ std::string bl(const ::tpy::Union<bool, std::string>& x) {
 //     # value union: a float and a bool literal take their own members
 //     print("value-lit-kinds", fl(1.5), bl(True))  # tpyc: ok
 void main() {
-    std::cout << "ptr-fresh" << " " << ::tpyapp::part_params::peek(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(::tpy::as_mut_lvalue(Sub(5))))}) << "\n" << ::tpy::check_signals;
+    std::cout << "ptr-fresh" << " " << ::tpyapp::part_params::peek(::tpy::Union<Base*, int32_t*>{&(static_cast<Base&>(::tpy::as_mut_lvalue(Sub(5))))}) << "\n" << ::tpy::check_signals;
     for (int32_t i = 0; i < 2; ++i) {
-        std::cout << "ptr-select" << " " << (((i > 0)) ? (::tpyapp::part_params::peek(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(::tpy::as_mut_lvalue(Sub(i))))})) : (99)) << "\n" << ::tpy::check_signals;
+        std::cout << "ptr-select" << " " << (((i > 0)) ? (::tpyapp::part_params::peek(::tpy::Union<Base*, int32_t*>{&(static_cast<Base&>(::tpy::as_mut_lvalue(Sub(i))))})) : (99)) << "\n" << ::tpy::check_signals;
     }
     {
         Sub __tmp_1 = Sub(6);
-        auto __obj_1 = {::tpyapp::part_params::peek(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(__tmp_1))})};
+        auto __obj_1 = {::tpyapp::part_params::peek(::tpy::Union<Base*, int32_t*>{&(static_cast<Base&>(__tmp_1))})};
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
@@ -195,7 +195,7 @@ void main() {
     }
     {
         Sub __tmp_2 = Sub(7);
-        auto __src_2 = ::tpyapp::part_params::heads(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(__tmp_2))});
+        auto __src_2 = ::tpyapp::part_params::heads(::tpy::Union<Base*, int32_t*>{&(static_cast<Base&>(__tmp_2))});
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -206,7 +206,7 @@ void main() {
     }
     {
         Sub __tmp_3 = Sub(8);
-        auto __ctx_1 = CM(::tpyapp::part_params::peek(::tpy::Union<const Base*, const int32_t*>{&(static_cast<const Base&>(__tmp_3))}));
+        auto __ctx_1 = CM(::tpyapp::part_params::peek(::tpy::Union<Base*, int32_t*>{&(static_cast<Base&>(__tmp_3))}));
         auto& cm = __ctx_1.__enter__();
         try {
             std::cout << "ptr-with" << " " << cm.v << "\n" << ::tpy::check_signals;
@@ -221,7 +221,7 @@ void main() {
         __with_exit_1:
         __ctx_1.__exit__({}, nullptr, {});
     }
-    std::cout << "ptr-twin" << " " << ::tpyapp::part_params::peek_twin(Sub(5)) << " " << ::tpyapp::part_params::peek_twin(Sub(1)) << "\n" << ::tpy::check_signals;
+    std::cout << "ptr-twin" << " " << ::tpyapp::part_params::peek_twin(::tpy::as_mut_lvalue(Sub(5))) << " " << ::tpyapp::part_params::peek_twin(::tpy::as_mut_lvalue(Sub(1))) << "\n" << ::tpy::check_signals;
     {
         Sub __tmp_4 = Sub(6);
         auto __obj_4 = {::tpyapp::part_params::peek_twin(__tmp_4)};

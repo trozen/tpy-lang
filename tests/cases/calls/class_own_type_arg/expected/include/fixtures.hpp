@@ -69,7 +69,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -100,7 +100,7 @@ struct Bag {
 
     // def __init__(self, v: T) -> None:
     Bag() = default;
-    explicit Bag(::tpy::param_val_or_cref_t<T> v);
+    explicit Bag(::tpy::param_val_or_ref_t<T> v);
 
     // def push(self, x: T) -> None:
     void push(::tpy::param_val_or_ref_t<T> x);
@@ -121,10 +121,10 @@ struct Holder {
 
     // def __init__(self, f: Callable[[], T]) -> None:
     Holder() = default;
-    explicit Holder(std::function<::tpy::val_or_ref_t<T>()> f);
+    explicit Holder(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get() const;
+    ::tpy::val_or_ref_t<T> get();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Holder";
 };
 
@@ -212,7 +212,7 @@ inline N::N(int32_t n) : n(n) {}
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v)
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v)
     : v(::tpy::param_consume<T>(v)),
       items(std::vector<::tpy::storage_t<T>>{}) {}
 
@@ -243,7 +243,7 @@ inline void Box<T>::push_v() {
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
 template<typename T>
-inline Bag<T>::Bag(::tpy::param_val_or_cref_t<T> v)
+inline Bag<T>::Bag(::tpy::param_val_or_ref_t<T> v)
     : v(::tpy::param_consume<T>(v)),
       items(std::vector<::tpy::storage_t<T>>{}) {}
 
@@ -257,12 +257,12 @@ inline void Bag<T>::push(::tpy::param_val_or_ref_t<T> x) {
 // def __init__(self, f: Callable[[], T]) -> None:
 //     self.f = f
 template<typename T>
-inline Holder<T>::Holder(std::function<::tpy::val_or_ref_t<T>()> f) : f(f) {}
+inline Holder<T>::Holder(const std::function<::tpy::val_or_ref_t<T>()>& f) : f(f) {}
 
 // def get(self) -> T:
 //     return self.f()
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::get() const {
+inline ::tpy::val_or_ref_t<T> Holder<T>::get() {
     return (*this).f();
 }
 

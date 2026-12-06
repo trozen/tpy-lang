@@ -10,8 +10,8 @@ import ast
 import copy
 from dataclasses import dataclass, field, is_dataclass, replace
 from enum import Enum, IntEnum
-from typing import (Any, Callable, Iterable, Iterator, Literal, NamedTuple,
-                    Optional, Sequence, TYPE_CHECKING)
+from typing import (Any, Callable, ClassVar, Iterable, Iterator, Literal,
+                    NamedTuple, Optional, Sequence, TYPE_CHECKING)
 
 from ..typesys import (
     TpyType, NominalType, FieldInfo, FunctionInfo,
@@ -269,6 +269,10 @@ class TpyExpr:
     boxed_truth: 'TruthTest | None' = field(default=None, kw_only=True,
                                             compare=False)
 
+    # A `T()` default (`TpyTypeParamConstruct`): asked by the default rule
+    # in `typesys`, which the parse nodes import.
+    constructs_type_param: ClassVar[bool] = False
+
     def children(self) -> list['TpyExpr']:
         """Return child expression nodes for generic tree walking."""
         return []
@@ -420,6 +424,14 @@ def bound_callee(binding: 'NameBinding', spelled: str,
     call lands in resolves it again."""
     return TpyName(f"<{spelled}>",
                    default_referent=DefaultReferent(ctor=binding), loc=loc)
+
+
+def is_bound_callee(e: 'TpyExpr') -> bool:
+    """A callee `bound_callee` built: dispatched on its binding, it reads no
+    name of any scope (its display spelling is no binding's)."""
+    return (isinstance(e, TpyName) and e.default_referent is not None
+            and e.default_referent.ctor is not None
+            and e.name.startswith("<"))
 
 
 # The parser judges a default by its shape; sema refuses with the same words
@@ -585,6 +597,7 @@ class TpyUnaryOp(TpyExpr):
 class TpyTypeParamConstruct(TpyExpr):
     """Default-construction of a type parameter: T() in a default value."""
     param_name: str
+    constructs_type_param: ClassVar[bool] = True
 
 
 @dataclass
@@ -1225,9 +1238,13 @@ class LambdaParamSite:
 
     `element_fed`: a truth test's callback is handed the tested value in
     its storage form here (an element of a container of Optionals, a boxed
-    payload)."""
+    payload).
+
+    `written`: the same decision's other half -- something writes through
+    the parameter -- whatever its eligibility to bind const."""
     const_loop_var: bool = False
     element_fed: bool = False
+    written: bool = False
 
 
 @dataclass
@@ -1248,7 +1265,10 @@ class TpyLambda(TpyExpr):
     # Set by sema: the by-value captures the closure holds a value of its
     # own of (`capture_copies.CaptureCopy` DEFINITE or COST).
     owned_captures: frozenset[str] = frozenset()
-    readonly_params: bool = False  # True when params should be const (key functions)
+    # Set by sema: `TpyNestedDef.escapes_without_parameter`. A lambda is
+    # held where it is written, so this holds unless sema finds it is a
+    # call's argument.
+    escapes_without_parameter: bool = True
     # Set by sema: each parameter's binding site (`LambdaParamSite`).
     param_sites: list[LambdaParamSite] = field(default_factory=list)
     # Set by sema on the callback of a truth test (`TruthTest.callback`):
@@ -1931,7 +1951,7 @@ class TpyForEach(TpyStmt):
     enum_iterable: 'NominalType | None' = None  # set by sema when iterating over enum type
     elem_type: 'TpyType | None' = None  # set by sema: resolved element type for codegen
     is_tuple_unpack: bool = False  # set by parser: synthetic loop var for tuple destructuring
-    const_loop_var: bool = False  # set by sema: loop var is never mutated, safe for const auto&
+    const_loop_var: bool = False  # set by sema: an expensive value loop var nothing writes binds const T&
     # Set by sema: the variable takes its own copy of the element -- the
     # loop may write its source while it is live
     # (`loop_frames.stamp_copy_verdicts`, read by the view rule and the
@@ -2189,6 +2209,10 @@ class TpyNestedDef(TpyStmt):
     captured_names: list[str] = field(default_factory=list)
     nonlocal_names: set[str] = field(default_factory=set)
     escapes: bool = False
+    # Set by sema: an escape hands the def to no call's parameter (a return,
+    # a `Callable` local or field, a closure that captures it), so there is
+    # no parameter to declare `Fn[...]` at.
+    escapes_without_parameter: bool = False
     # Captures that should use by-reference even in escaping closures
     # (non-value outer params whose original object outlives the closure)
     ref_captures: set[str] = field(default_factory=set)
@@ -2555,12 +2579,9 @@ class TpyFunction:
     # (registration) every declared cause -- frozen, implicit dunder, `@pure`,
     # the const half of a pair. Never set by inference.
     declared_readonly: bool = False
-    # The C++ member is emitted const: declared, or proven by the Phase-2
-    # const inference (`_sync_inferred_const`). Codegen and THIR read it.
+    # The C++ member is emitted const: declared, or a `ValueType`'s member
+    # (whose fields are immutable). Never inferred.
     emits_const: bool = False
-    # Mirror of `FunctionInfo.pack_inferred_const`: the `*args` pack is
-    # proven unwritten. `params` keeps the declared pack.
-    pack_inferred_const: bool = False
     readonly_opt_out: bool = False
     is_pure: bool = False
     is_transient: bool = False
@@ -3517,7 +3538,7 @@ def read_names(e: TpyExpr) -> set[str]:
     stack = [e]
     while stack:
         n = stack.pop()
-        if isinstance(n, TpyName):
+        if isinstance(n, TpyName) and not is_bound_callee(n):
             out.add(n.name)
         # TODO: walk through parse.nodes.walk_expr_tree (the shared pruning visitor) instead of an own children() loop.
         stack.extend(n.children())

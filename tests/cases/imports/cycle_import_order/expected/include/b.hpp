@@ -24,11 +24,11 @@ concept Sink = requires(::tpy::storage_t<T>& t) {
 inline constexpr std::string_view __name__ = "b";
 
 // def quoted(x: "a.Item") -> int:  # tpyc: ok
-::tpy::BigInt quoted(const ::tpyapp::a::Item& x);
+::tpy::BigInt quoted(::tpyapp::a::Item& x);
 // def quoted_leaf(xs: list["a.Item"]) -> int:  # tpyc: ok
-::tpy::BigInt quoted_leaf(const std::vector<::tpyapp::a::Item>& xs);
+::tpy::BigInt quoted_leaf(std::vector<::tpyapp::a::Item>& xs);
 // def bound_early(t: a.Three) -> int:  # tpyc: ok
-::tpy::BigInt bound_early(const ::tpyapp::t2::B& t);
+::tpy::BigInt bound_early(::tpyapp::t2::B& t);
 // def show(it: "a.Item") -> None:
 void show(::tpyapp::a::Item& it);
 

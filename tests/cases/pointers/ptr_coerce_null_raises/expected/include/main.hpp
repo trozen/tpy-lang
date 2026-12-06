@@ -17,7 +17,7 @@ struct __gen_gen;
 // def take(x: int32) -> int32:
 int32_t take(int32_t x);
 // def take_rec(r: Rec) -> int32:
-int32_t take_rec(const Rec& r);
+int32_t take_rec(Rec& r);
 // def take_union(x: bool | str) -> str:
 std::string take_union(const ::tpy::Union<bool, std::string>& x);
 // def ret(p: Ptr[int32]) -> int32:
@@ -49,7 +49,7 @@ struct User {
     User() = default;
 
     // def run(self, p: Ptr[int32]) -> int32:
-    int32_t run(int32_t* p) const;
+    int32_t run(int32_t* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.User";
 };
 
@@ -90,7 +90,7 @@ inline Rec::Rec(int32_t x) : x(x) {}
 // def run(self, p: Ptr[int32]) -> int32:
 //     # method: argument coercion inside a method body
 //     return take(p)  # tpyc: ok
-inline int32_t User::run(int32_t* p) const {
+inline int32_t User::run(int32_t* p) {
     return ::tpyapp::main::take(::tpy::deref_check(p));
 }
 void __tpy_init();

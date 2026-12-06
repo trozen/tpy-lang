@@ -73,7 +73,7 @@ struct Copied {
 
     // def __init__(self, data: bytearray) -> None:
     Copied() = default;
-    explicit Copied(const ::tpy::ByteArray& data);
+    explicit Copied(::tpy::ByteArray& data);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Copied";
 };
 
@@ -101,6 +101,6 @@ inline Sized::Sized(int32_t n) : buf(::tpy::bytearray_from_size(n)) {}
 // def __init__(self, data: bytearray) -> None:
 //     # Storing a reference type into owned storage copies, and says so.
 //     self.buf = data  # tpyc: warning(/copies bytearray into field/)
-inline Copied::Copied(const ::tpy::ByteArray& data) : buf(data) {}
+inline Copied::Copied(::tpy::ByteArray& data) : buf(data) {}
 void __tpy_init();
 } // namespace tpyapp::main

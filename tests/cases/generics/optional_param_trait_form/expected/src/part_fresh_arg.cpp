@@ -6,7 +6,7 @@ namespace tpyapp::part_fresh_arg {
 
 // def show_c(x: C | None) -> str:
 //     return "None" if x is None else str(x)
-std::string show_c(const ::tpyapp::fixtures::C* x) {
+std::string show_c(::tpyapp::fixtures::C* x) {
     return (((x == nullptr)) ? ("None") : (std::string(::tpy::__str__((*x)))));
 }
 
@@ -14,7 +14,7 @@ std::string show_c(const ::tpyapp::fixtures::C* x) {
 //     if keep:
 //         return copy(x)
 //     return None
-std::optional<::tpyapp::fixtures::C> mk_c(const ::tpyapp::fixtures::C& x, bool keep) {
+std::optional<::tpyapp::fixtures::C> mk_c(::tpyapp::fixtures::C& x, bool keep) {
     if (keep) {
         return ::tpyapp::fixtures::C(x);
     }
@@ -45,7 +45,7 @@ std::optional<N> mk_n(bool keep) {
 
 // def mk_ro_c(x: C) -> Own[readonly[C] | None]:
 //     return copy(x)
-std::optional<::tpyapp::fixtures::C> mk_ro_c(const ::tpyapp::fixtures::C& x) {
+std::optional<::tpyapp::fixtures::C> mk_ro_c(::tpyapp::fixtures::C& x) {
     return ::tpyapp::fixtures::C(x);
 }
 

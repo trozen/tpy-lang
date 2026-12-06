@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def first(items: list[int32]) -> int32:
 //     return items[0]
-int32_t first(const std::vector<int32_t>& items) {
+int32_t first(std::vector<int32_t>& items) {
     return ::tpy::__getitem__(items, 0);
 }
 
@@ -15,12 +15,12 @@ int32_t first(const std::vector<int32_t>& items) {
 //         print("apple")
 //     else:
 //         print("banana")
-void take(::tpy::Union<const Apple*, const Banana*> f) {
-    if (std::holds_alternative<const Apple*>(f)) {
-        auto& __f = *std::get<const Apple*>(f);
+void take(::tpy::Union<Apple*, Banana*> f) {
+    if (std::holds_alternative<Apple*>(f)) {
+        auto& __f = *std::get<Apple*>(f);
         std::cout << "apple" << "\n" << ::tpy::check_signals;
     } else {
-        auto& __f = *std::get<const Banana*>(f);
+        auto& __f = *std::get<Banana*>(f);
         std::cout << "banana" << "\n" << ::tpy::check_signals;
     }
 }
@@ -30,9 +30,9 @@ void take(::tpy::Union<const Apple*, const Banana*> f) {
 //     take(Apple())
 //     take(Banana())
 void main() {
-    std::cout << ::tpyapp::main::first({11, 12, 13}) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::take(::tpy::Union<const Apple*, const Banana*>{&(::tpy::as_mut_lvalue(Apple()))});
-    ::tpyapp::main::take(::tpy::Union<const Apple*, const Banana*>{&(::tpy::as_mut_lvalue(Banana()))});
+    std::cout << ::tpyapp::main::first(::tpy::as_mut_lvalue(std::vector<int32_t>{11, 12, 13})) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::take(::tpy::Union<Apple*, Banana*>{&(::tpy::as_mut_lvalue(Apple()))});
+    ::tpyapp::main::take(::tpy::Union<Apple*, Banana*>{&(::tpy::as_mut_lvalue(Banana()))});
 }
 
 // main()

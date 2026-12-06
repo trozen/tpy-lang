@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //         # the operator forms receive `v` as the explicit call does
 //         print("in:", v in h)  # tpyc: ok
 //         print("binop:", h + v)  # tpyc: ok
-void f(::tpy::Union<const Item*, const std::string*> v, const Holder& h) {
+void f(::tpy::Union<const Item*, const std::string*> v, Holder& h) {
     if (std::holds_alternative<const Item*>(v)) {
         auto& __v = *std::get<const Item*>(v);
         std::cout << "explicit:" << " " << ::tpy::print_bool(h.__contains__(__v)) << "\n" << ::tpy::check_signals;
@@ -22,7 +22,7 @@ void f(::tpy::Union<const Item*, const std::string*> v, const Holder& h) {
 // def main() -> None:
 //     f(Item(2), Holder())
 void main() {
-    ::tpyapp::main::f(::tpy::Union<const Item*, const std::string*>{&(::tpy::as_mut_lvalue(Item(2)))}, Holder());
+    ::tpyapp::main::f(::tpy::Union<const Item*, const std::string*>{&(::tpy::as_mut_lvalue(Item(2)))}, ::tpy::as_mut_lvalue(Holder()));
 }
 
 // main()

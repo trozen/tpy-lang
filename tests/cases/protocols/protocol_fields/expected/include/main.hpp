@@ -100,7 +100,7 @@ struct Box {
     explicit Box(int32_t c);
 
     // def is_empty(self) -> bool:
-    bool is_empty() const;
+    bool is_empty();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -133,10 +133,10 @@ struct Wrapper {
 
     // def __init__(self, val: T):
     Wrapper() = default;
-    explicit Wrapper(::tpy::param_val_or_cref_t<T> val);
+    explicit Wrapper(::tpy::param_val_or_ref_t<T> val);
 
     // def get_inner_value(self) -> int32:
-    int32_t get_inner_value() const;
+    int32_t get_inner_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -164,7 +164,7 @@ inline Box::Box(int32_t c) : count(c) {}
 
 // def is_empty(self) -> bool:
 //     return self.count == 0
-inline bool Box::is_empty() const {
+inline bool Box::is_empty() {
     return (this->count == 0);
 }
 
@@ -175,12 +175,12 @@ inline IntHolder::IntHolder(int32_t v) : item(v) {}
 // def __init__(self, val: T):
 //     self.inner = val
 template<HasValue T>
-inline Wrapper<T>::Wrapper(::tpy::param_val_or_cref_t<T> val) : inner(::tpy::param_consume<T>(val)) {}
+inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> val) : inner(::tpy::param_consume<T>(val)) {}
 
 // def get_inner_value(self) -> int32:
 //     return self.inner.value
 template<HasValue T>
-inline int32_t Wrapper<T>::get_inner_value() const {
+inline int32_t Wrapper<T>::get_inner_value() {
     return this->inner.value;
 }
 

@@ -81,7 +81,7 @@ struct Base {
 
     // def __init__(self, v: T) -> None:
     Base() = default;
-    explicit Base(::tpy::param_val_or_cref_t<T> v);
+    explicit Base(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_reads.Base";
 };
 
@@ -116,7 +116,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag<T>& obj) {
 
 // class Derived[T](Base[T]):
 template<typename T>
-struct Derived : Base<::tpy::class_arg_t<T>> {
+struct Derived : Base<T> {
     // self.av = v  # tpyc: warning(/may copy T into field/)
     ::tpy::storage_t<T> av;
 
@@ -134,13 +134,13 @@ inline std::ostream& operator<<(std::ostream& os, const Derived<T>& obj) {
 
 // class Direct[T](Base[T]):
 template<typename T>
-struct Direct : Base<::tpy::class_arg_t<T>> {
+struct Direct : Base<T> {
     // self.av = v  # tpyc: warning(/may copy T into field/)
     ::tpy::storage_t<T> av;
 
     // def __init__(self, v: T) -> None:  # tpyc: warning(/does not call 'super\(\)\.__init__/)
     Direct() = default;
-    explicit Direct(::tpy::param_val_or_cref_t<T> v);
+    explicit Direct(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_reads.Direct";
 };
 
@@ -300,7 +300,7 @@ inline Two<T>::Two(::tpy::param_val_or_ref_t<T> v)
 // def __init__(self, v: T) -> None:
 //     self.bv = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Base<T>::Base(::tpy::param_val_or_cref_t<T> v) : bv(::tpy::param_consume<T>(v)) {}
+inline Base<T>::Base(::tpy::param_val_or_ref_t<T> v) : bv(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -325,7 +325,7 @@ inline int32_t Bag<T>::operator[](::tpy::param_val_or_cref_t<T> k) const {
 //     self.av = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
 inline Derived<T>::Derived(::tpy::param_val_or_ref_t<T> v)
-    : Base<::tpy::class_arg_t<T>>(::tpy::param_pass<T>(v)),
+    : Base<T>(::tpy::param_pass<T>(v)),
       av(::tpy::param_consume<T>(v)) {}
 
 // # no `super().__init__` on purpose: the inherited field is set here
@@ -335,8 +335,8 @@ inline Derived<T>::Derived(::tpy::param_val_or_ref_t<T> v)
 //     self.bv = v  # tpyc: warning(/may copy T into field/)
 //     self.av = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Direct<T>::Direct(::tpy::param_val_or_cref_t<T> v)
-    : Base<::tpy::class_arg_t<T>>(),
+inline Direct<T>::Direct(::tpy::param_val_or_ref_t<T> v)
+    : Base<T>(),
       av(::tpy::param_consume<T>(v)) {
     this->bv = ::tpy::param_to_storage<T>(v);
 }

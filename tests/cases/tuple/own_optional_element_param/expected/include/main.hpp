@@ -56,7 +56,7 @@ std::tuple<std::optional<P>, int32_t> make_named(int32_t x);
 // def make_finally(x: int32) -> tuple[Own[P] | None, int32]:
 std::tuple<std::optional<P>, int32_t> make_finally(int32_t x);
 // def make_from(q: P) -> tuple[Own[P] | None, int32]:
-std::tuple<std::optional<P>, int32_t> make_from(const P& q);
+std::tuple<std::optional<P>, int32_t> make_from(P& q);
 // def with_nocopy(t: tuple[Own[P] | None, Own[Q]]) -> None:
 void with_nocopy(std::tuple<std::optional<P>, Q>&& t);
 // def nonescaping(t: tuple[Own[P] | None, int32]) -> int32:

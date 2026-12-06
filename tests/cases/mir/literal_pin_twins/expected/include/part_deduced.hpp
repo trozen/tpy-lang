@@ -17,7 +17,7 @@ template <::tpystd::tpy::Stringable T_x>
 __gen_texts<T_x> texts(T_x&& x);
 // def size(x: Sized) -> int32:
 template<::tpystd::typing::Sized T_x>
-int32_t size(const T_x& x);
+int32_t size(T_x&& x);
 // def make(n: int32) -> str:
 std::string make(int32_t n);
 // def held_by_generator() -> None:  # tpyc: mir(uncovered /unsupported local type or form/)
@@ -83,7 +83,7 @@ __gen_texts<T_x> texts(T_x&& x) {
 // def size(x: Sized) -> int32:
 //     return len(x)
 template<::tpystd::typing::Sized T_x>
-int32_t size(const T_x& x) {
+int32_t size(T_x&& x) {
     return ::tpy::__len__(x);
 }
 

@@ -16,7 +16,7 @@ from .nodes import iter_children
 
 SOURCE = """\
 import math
-from tpy import AnyFixedInt, int32, int64, pure, StrView
+from tpy import AnyFixedInt, int32, int64, pure, readonly, StrView
 from tpy.extern import native
 
 class Cell:
@@ -28,7 +28,7 @@ def bump(c: Cell, label: str, n: int32) -> int32:
     c.value += n
     return n
 
-def peek(c: Cell, label: str, n: int32) -> int32:
+def peek(c: readonly[Cell], label: str, n: int32) -> int32:
     return c.value + n
 
 @native("probe_clock", transient=True)
@@ -93,7 +93,7 @@ def test_user_callee_passings_match_the_definition(lowered) -> None:
         assert fact == functions[name].resolved_callee
         assert fact.signature.passings == tuple(p.passing for p in functions[name].params)
         assert fact.signature.return_representation is Representation.STORAGE
-    # The const verdict splits the record parameter; str passes as a view.
+    # The declared const splits the record parameter; str passes as a view.
     assert nodes["bump"].resolved_callee.signature.passings == (
         ParamPassing.MUT_REF, ParamPassing.VIEW, ParamPassing.VALUE)
     assert nodes["peek"].resolved_callee.signature.passings == (

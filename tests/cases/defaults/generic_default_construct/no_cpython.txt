@@ -1,1 +1,1 @@
-T() default-construction is a TPy extension
+CPython rejects `T()` in a default: a TypeVar is not callable. `T()` default-construction is a TPy extension.

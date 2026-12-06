@@ -27,7 +27,7 @@ struct Work {
     explicit Work(const ::tpy::BigInt& n);
 
     // def run(self) -> int:
-    ::tpy::BigInt run() const;
+    ::tpy::BigInt run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Work";
 };
 
@@ -43,7 +43,7 @@ inline Work::Work(const ::tpy::BigInt& n) : n(n) {}
 
 // def run(self) -> int:
 //     return self.n * 2
-inline ::tpy::BigInt Work::run() const {
+inline ::tpy::BigInt Work::run() {
     return ((this->n) * (::tpy::BigInt(2)));
 }
 void __tpy_init();

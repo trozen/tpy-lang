@@ -12,9 +12,9 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def param_member(c: P) -> None:
-void param_member(const P& c);
+void param_member(P& c);
 // def comp_member(cells: list[P]) -> None:
-void comp_member(const std::vector<P>& cells);
+void comp_member(std::vector<P>& cells);
 // def main() -> None:
 void main();
 

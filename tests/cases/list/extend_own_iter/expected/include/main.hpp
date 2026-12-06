@@ -9,6 +9,10 @@ namespace tpyapp::main {
 
 inline constexpr std::string_view __name__ = "__main__";
 
+// def fresh_set() -> Own[set[int32]]:
+::tpy::ordered_set<int32_t> fresh_set();
+// def read_bools(xs: Own[list[bool]]) -> None:
+void read_bools(std::vector<bool>&& xs);
 // def main() -> None:
 void main();
 

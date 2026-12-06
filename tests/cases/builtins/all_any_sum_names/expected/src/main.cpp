@@ -6,19 +6,19 @@ namespace tpyapp::main {
 
 // def check_all(xs: list[bool]) -> bool:
 //     return all(xs)
-bool check_all(const std::vector<bool>& xs) {
+bool check_all(std::vector<bool>& xs) {
     return ::tpy::builtin_all(xs);
 }
 
 // def check_any(xs: list[bool]) -> bool:
 //     return any(xs)
-bool check_any(const std::vector<bool>& xs) {
+bool check_any(std::vector<bool>& xs) {
     return ::tpy::builtin_any(xs);
 }
 
 // def total(xs: list[int32]) -> int32:
 //     return sum(xs)
-int32_t total(const std::vector<int32_t>& xs) {
+int32_t total(std::vector<int32_t>& xs) {
     return ::tpy::builtin_sum<int32_t>(xs);
 }
 

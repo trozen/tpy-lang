@@ -28,7 +28,7 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::safe_div(::tpy::BigInt(10), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ZeroDivisionError& __exc_e) {
+        } catch (::tpy::ZeroDivisionError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

@@ -34,14 +34,14 @@ void generic_field(::SpanBag& b) {
 //     # a native value class whose fields are all scalars is a copy: `b` is
 //     # const
 //     return read_pt(b.pt())  # tpyc: ok
-int32_t scalar_field(const ::SpanBag& b) {
+int32_t scalar_field(::SpanBag& b) {
     return ::read_pt(b.pt());
 }
 
 // def own_int_field(b: SpanBag) -> int32:
 //     # a field read at `Own[int32]` holds an `int32`, a copy: `b` is const
 //     return read_own_int(b.own_int())  # tpyc: ok
-int32_t own_int_field(const ::SpanBag& b) {
+int32_t own_int_field(::SpanBag& b) {
     return ::read_own_int(b.own_int());
 }
 

@@ -30,10 +30,10 @@ struct Counter {
     explicit Counter(int32_t n);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -71,7 +71,7 @@ struct Holder {
     Slot& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -87,13 +87,13 @@ inline Counter::Counter(int32_t n) : n(n) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t Counter::__enter__() const {
+inline int32_t Counter::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("counter exit", self.n)
-inline void Counter::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Counter::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "counter exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
@@ -113,7 +113,7 @@ inline Slot& Holder::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("holder exit", self.s.v)
-inline void Holder::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Holder::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "holder exit" << " " << this->s.v << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

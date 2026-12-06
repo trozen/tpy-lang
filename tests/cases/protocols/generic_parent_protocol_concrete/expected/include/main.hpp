@@ -37,7 +37,7 @@ struct IntListIter {
 
     // def __init__(self, items: list[int32]) -> None:
     IntListIter() = default;
-    explicit IntListIter(const std::vector<int32_t>& items);
+    explicit IntListIter(std::vector<int32_t>& items);
 
     auto& __iter__() { return *this; }
 
@@ -63,10 +63,10 @@ struct IntList {
     void add(int32_t x);
 
     // def length(self) -> int32:
-    int32_t length() const;
+    int32_t length();
 
     // def __iter__(self) -> Own[IntListIter]:
-    IntListIter __iter__() const;
+    IntListIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntList";
 };
 
@@ -79,7 +79,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntList& obj) {
 // def __init__(self, items: list[int32]) -> None:
 //     self.items = items
 //     self.pos = 0
-inline IntListIter::IntListIter(const std::vector<int32_t>& items)
+inline IntListIter::IntListIter(std::vector<int32_t>& items)
     : items(items),
       pos(0) {}
 
@@ -110,13 +110,13 @@ inline void IntList::add(int32_t x) {
 
 // def length(self) -> int32:
 //     return int32(len(self.items))
-inline int32_t IntList::length() const {
+inline int32_t IntList::length() {
     return ::tpy::__len__(this->items);
 }
 
 // def __iter__(self) -> Own[IntListIter]:
 //     return IntListIter(self.items)
-inline IntListIter IntList::__iter__() const {
+inline IntListIter IntList::__iter__() {
     return IntListIter(this->items);
 }
 // def length_of(c: IntCounted) -> int32:

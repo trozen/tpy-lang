@@ -87,7 +87,13 @@ copy and keeps it, and a `readonly[...]` FIELD is a slot that cannot be reassign
 
 `@readonly` on a function or method means "all non-value-type parameters are
 treated as readonly." It enforces the same mutation restrictions as
-`readonly[T]` on each parameter.
+`readonly[T]` on each parameter. `@pure` does the same: every parameter of a
+`@pure` or `@readonly` callable is readonly, on a free function as on a
+method -- fixed parameters, `*args` elements and `**kwargs` values -- decided
+once from the declaration, never from the body (C++ `const P&`,
+`varargs<const P>`). A body writing one is refused where it writes. Handing
+one on to another whole-readonly callee's mutable-typed parameter is still
+refused (BUGS.md#readonly-arg-at-whole-readonly-callee-refused).
 
 ```python
 @readonly
@@ -112,15 +118,18 @@ class Box:
 "The return type is the contract" below). An explicit `@readonly` method that
 returns its own storage must declare it `-> readonly[T]`; returning what a
 `Ptr` field points at, `-> T` hands out a mutable `T&` from a `const` method.
-A readonly the user did not spell -- an implicitly-readonly dunder, `@pure`, a
-frozen record -- declares its borrowed return readonly along with it.
+A readonly the user did not spell -- an implicitly-readonly dunder, a `@pure`
+method, a frozen record -- declares its borrowed return readonly along with
+it. A free `@pure` function's return stays as written, as a free `@readonly`
+one's does: returning a parameter needs `-> readonly[P]`, and a fresh
+`Own[...]` value returns as any function's does.
 
-A method that is only INFERRED const (it never mutates `self`, no decorator)
-proves its receiver and nothing else: it is emitted `const`, but a return that
-borrows a PARAMETER keeps the declared mutable type and that parameter stays
-mutable -- `def pick(self, other: B) -> Rec: return other.m` is
-`Rec& pick(B& other) const`, the same signature the free-function spelling
-gets. Only the declared `@readonly` makes every parameter readonly and with it
+A method that never mutates `self` but declares nothing is not `const` in
+C++: the spelling follows the declaration only. `def pick(self, other: B) ->
+Rec: return other.m` is `Rec& pick(B& other)`, the same signature the
+free-function spelling gets. Sema still records that it leaves its receiver
+unwritten (the write fact `receiver_unwritten`) for its effect questions.
+Only the declared `@readonly` makes every parameter readonly and with it
 whatever the return borrows from them.
 
 Forms:
@@ -191,6 +200,25 @@ its readonly form is legal, its `@readonly(False)` form refused. An
 overload that needs an argument (a `**kw: Unpack[TD]` with a required key
 included) may still write.
 
+The six comparison dunders (`__eq__`, `__ne__`, `__lt__`, `__le__`,
+`__gt__`, `__ge__`) are readonly as a whole: an undecorated one makes its
+receiver and its argument readonly (a spelled `self: readonly[Self]` does
+not narrow that to the receiver, and `@auto_readonly` or `self:
+auto_readonly[Self]` gives the same one readonly variant, no mutable half),
+and one declared `@readonly(False)`, with a consuming `self: Own[Self]` (or
+`auto_own[Self]` on a protocol requirement) or taking an `Own` argument of a
+reference type -- under an Optional, as a `*args` element, an open type
+parameter included; an `Own` of a value type at any depth, a `ValueType`
+bound or a ValueType record moves nothing and is accepted -- is refused at
+its `def` (a protocol requirement once the value records are known;
+`BUGS.md#comparison-consuming-operand-refused`) -- *__eq__ must
+not modify its operands: comparison methods (__eq__, __ne__, __lt__,
+__le__, __gt__, __ge__) are always readonly; move the state change into a
+named method*, on a class, a generic class, a `@native` stub or a protocol
+requirement. A union, `min` / `max` / `sorted` and a container's `==`
+compare readonly operands, so a writing one would answer only where both
+operands happen to be writable. A documented restriction: CPython allows a stateful comparison.
+
 The implicit call a dunder stands for (`c[i]`, `k in c`, `for x in c:`,
 `async for x in c:`, `with c:` in a plain body, `c(x)`, `if c:`, `abs(c)`, a
 member reached through `c`'s `__deref__`, `c` passed where a span is taken
@@ -209,9 +237,9 @@ static or class method takes no receiver and always runs. An undecorated
 `@readonly(False)` is refused at the conversion: *Cannot pass readonly[Buf]
 as Span[readonly[int32]] in argument 's': 'Buf.__span__' is declared
 @readonly(False), so it does not run on a readonly receiver*. An unannotated `__iter__` that neither mutates nor
-lends is emitted `const` in C++ but is refused on a readonly receiver until
-it says `@readonly`: the inferred const is an optimization, never part of
-the method's type. A `@readonly(False)` opt-out or a `@dynamic`-protocol
+lends is refused on a readonly receiver until it says `@readonly`, and is not
+`const` in C++: what sema proves of its body is never part of the method's
+type. A `@readonly(False)` opt-out or a `@dynamic`-protocol
 override stays non-const and is rejected. A readonly `await c`, `async with
 c:` and a `with c:` inside a generator or `async def` are refused as not an
 awaitable / manager: the resumable frame's slot for the operand has no
@@ -376,7 +404,8 @@ Allowed:
 - `print` is readonly (I/O is fine, doesn't mutate args)
 - Global writes allowed (globals are not parameters)
 - Narrowing integration: readonly calls preserve facts (best-effort)
-- C++ const generation from `emits_const` (declared, or inferred const)
+- C++ const generation from `emits_const`, which follows the declaration only
+  (never inferred from the body)
 - Builtins marked readonly: `len`, `chr`, `abs`, `min`, `max`, `range`,
   `copy`, `print`
 
@@ -390,9 +419,8 @@ Allowed:
     registration time; `readonly[T]` params carry it from annotation
   - Expression propagation: `readonly[T].field` -> `readonly[FieldType]` for
     non-value fields; `readonly[list[T]][i]` -> `readonly[T]`
-  - Method resolution checks `declared_readonly` (the declaration, never the
-    inferred `emits_const`) on resolved function info when receiver carries
-    `ReadonlyType`
+  - Method resolution checks `declared_readonly` (the declaration) on
+    resolved function info when receiver carries `ReadonlyType`
   - Assignment target enforcement: `isinstance(obj_type, ReadonlyType)` check
     on field/subscript write targets
   - Type compatibility rejects `readonly[T]` -> `T` for non-value types
@@ -412,11 +440,10 @@ Allowed:
 1. **No `@tpy.readonly` form** -- only bare `@readonly` works, not the
    qualified module form.
 
-2. **Automatic inference is C++ only** -- methods that never mutate `self`
-   (transitively through call edges) are emitted as `const` C++ member
-   functions even without an explicit `@readonly`, and an undecorated
-   `*args` pack the body never writes is emitted `varargs<const T>`
-   (`FunctionInfo.pack_inferred_const`). Neither changes what compiles: a
+2. **No automatic const** -- a method is a `const` C++ member function only
+   where it is declared readonly; one that never mutates `self` (transitively
+   through call edges) gets only the write fact `receiver_unwritten`, which
+   sema's effect questions read (2026-12-03). Neither changes what compiles: a
    readonly receiver, a `@readonly` protocol requirement or `@dynamic` slot
    and a readonly `*args` argument read only the declaration, in one module
    as across several (an overload variant matches only if its `@readonly`
@@ -433,9 +460,9 @@ Allowed:
    import cycle) to a fixpoint. See `LANGUAGE_FEATURES.md` for the
    full rule set, including which methods are exempted (constructors,
    `__del__`, in-place operators, consuming methods, `@auto_readonly` mutable
-   clones, methods overriding non-const `@dynamic` virtuals, and methods
-   whose return value is `self`'s own storage -- not what a `Ptr` or view
-   `self` holds points at).
+   clones, property accessors, methods overriding non-const `@dynamic`
+   virtuals, and methods whose return value is `self`'s own storage -- not
+   what a `Ptr` or view `self` holds points at).
 
 3. **Container-mediated aliases** -- resolved by type-embedded refactor.
    ReadonlyType propagates through subscript (`readonly[list[T]][i]` ->
@@ -569,21 +596,24 @@ independently.
 
 ### Usage-dependent receiver const-ness
 
-A parameter read only *through* an `@auto_readonly` accessor (`Box.get`,
-`Rc.get`, a `Deref.__deref__`) keeps a `const` receiver. The mutable clone of
-the accessor does not mutate its receiver -- only a mutation *through* the
-borrowed result does -- so the accessor call itself does not demote the
-receiver param (`receiver_calls.call_mutates_receiver`). The actual demotion is
+This is the parameter WRITE FACT, not the C++ spelling: every parameter
+below renders `Outer&`, since C++ `const` follows the declaration only. A
+parameter read only *through* an `@auto_readonly` accessor (`Box.get`,
+`Rc.get`, a `Deref.__deref__`) stays unwritten. The mutable clone of the
+accessor does not mutate its receiver -- only a mutation *through* the
+borrowed result does -- so the accessor call itself does not mark the
+receiver param written (`receiver_calls.call_mutates_receiver`). The write is
 rooted back to the receiver at the mutation site:
 
 ```python
-def read(o: Outer) -> int32:  return o.b.get().v   # const Outer&  (result only read)
-def write(o: Outer) -> None:  o.b.get().v = 9       # Outer&        (result field written)
-def mutate(o: Outer) -> None: o.b.get().bump()      # Outer&        (mutating method on result)
+def read(o: Outer) -> int32:  return o.b.get().v   # unwritten  (result only read)
+def write(o: Outer) -> None:  o.b.get().v = 9       # written    (result field written)
+def mutate(o: Outer) -> None: o.b.get().bump()      # written    (mutating method on result)
 ```
 
 C++ overload resolution then selects `get()` vs `get() const` automatically
-from the receiver's const-ness -- no clone is chosen in sema or codegen.
+from the receiver's const-ness (a declared `readonly[Outer]` picks the const
+half) -- no clone is chosen in sema or codegen.
 
 A resumable frame has to name the result type of such a call, because a frame
 field cannot be `auto` the way a sync local can, and the two halves return
@@ -635,8 +665,9 @@ existing loan machinery (a reference), never by the binding site:
   binds the result (`register_call_result_borrow` files the storage walk's `call_loans` under
   the MAY call policy, `sema/call_lends.py`; a `for` over the call files it as the iteration's
   loan), so a write through any place derived from it -- a local, a walrus, a rebind, an unpack,
-  a return, a loop variable -- climbs that loan; a read-only alias leaves the receiver const and
-  binds const, since C++ picks the clone by the receiver. A receiver that is itself a lending call
+  a return, a loop variable -- climbs that loan; a read-only alias leaves the receiver unwritten,
+  and binds const only off a declared-readonly receiver, since C++ picks the clone by the
+  receiver. A receiver that is itself a lending call
   lends what IT lends (`w.me().ref()` loans `w`, by declaration or by the inferred fact alike),
   and the THIR const verdict follows the same chain. A
   place derived through a field of the result (`x = o.b.get().leaf`) is bound eagerly: the
@@ -713,7 +744,7 @@ same way (`value_category.const_place`, one step predicate,
 - **The holder is not written.** A write whose place is reached through a
   handle read out of some object's storage (`self._a.n = 1`,
   `m.xs[0] += 1`, `self._ps[0].bump()`) does not mutate that object, so it
-  neither demotes an inferred-const method nor needs a mutable receiver.
+  neither marks the method's receiver written nor needs a mutable receiver.
 - **The referent effect stays with the handle's name.** A write through a
   handle that is a local or a parameter (`p.n = 1`, `s[0].clear()`) is
   credited to that name, so the callee's facts say it writes through that
@@ -781,10 +812,12 @@ is `std::optional<std::tuple<const A*, B*>>`, an unmarked
   inner is: it returns at `-> readonly[A]`, and at `-> A` it is the same
   error. Returned through a select or an alias it still loses the readonly
   (`BUGS.md#narrowed-readonly-member-loses-readonly`).
-- An inferred method returning a writable borrow of its own storage is not
-  const (the return grants write access); one returning a pointee is.
+- A method returning a writable borrow of its own storage never gets the
+  receiver write fact `receiver_unwritten` (the return grants write access);
+  one returning a pointee can.
 - A readonly the user did not spell -- an implicitly-readonly dunder
-  (`__add__` returning `self` or a parameter), `@pure`, a frozen record --
+  (`__add__` returning `self` or a parameter), a `@pure` method (a free
+  `@pure` function's return stays as written), a frozen record --
   wraps what its declared return borrows in `readonly[...]` where that
   readonly is applied (registration; `typesys.readonly_result`, a tuple's
   reference elements one by one): `const Acc&`, and `c = a + b; c.n = 5` is a

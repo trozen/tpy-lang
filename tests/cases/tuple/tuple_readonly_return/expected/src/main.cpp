@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def pick(items: list[P]) -> readonly[tuple[P, P]]:
 //     return (items[0], items[1])
-std::tuple<const P*, const P*> pick(const std::vector<P>& items) {
+std::tuple<const P*, const P*> pick(std::vector<P>& items) {
     return std::tuple<const P*, const P*>{&(::tpy::__getitem__(items, 0)), &(::tpy::__getitem__(items, 1))};
 }
 

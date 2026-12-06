@@ -24,13 +24,13 @@ struct __gen_gen_host;
 // def first(b: B) -> Rec:
 Rec& first(B& b);
 // def second_of(a: B, b: B) -> Rec:
-Rec& second_of(const B& a, B& b);
+Rec& second_of(B& a, B& b);
 // def either(a: B, b: B, first_one: bool) -> Rec:
 Rec& either(B& a, B& b, bool first_one);
 // def reseated(b: B, k: B, pick_b: bool) -> Rec:
 Rec& reseated(B& b, B& k, bool pick_b);
 // def alias_of_other(b: B, k: B) -> Rec:
-Rec& alias_of_other(const B& b, B& k);
+Rec& alias_of_other(B& b, B& k);
 // def method_section() -> None:
 void method_section();
 // def method_arg_section() -> None:
@@ -64,7 +64,7 @@ Rec& later(B& b);
 // def wraps_later(k: B, c: B) -> Rec:
 Rec& wraps_later(B& k, B& c);
 // def lends_first(k: B, c: B) -> Rec:
-Rec& lends_first(B& k, const B& c);
+Rec& lends_first(B& k, B& c);
 // def wrapper_of_later_section() -> None:
 void wrapper_of_later_section();
 // def gen_host() -> Iterator[int32]:
@@ -151,10 +151,10 @@ struct B {
     Rec& mid_rec();
 
     // def own_m(self) -> Own[Rec]:
-    Rec own_m() const;
+    Rec own_m();
 
     // def val_m(self) -> int32:
-    int32_t val_m() const;
+    int32_t val_m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -236,7 +236,7 @@ struct Forward {
     void run();
 
     // def own_q(self, t: B) -> Rec:
-    Rec& own_q(const B& t);
+    Rec& own_q(B& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Forward";
 };
 
@@ -346,13 +346,13 @@ inline Rec& B::mid_rec() {
 
 // def own_m(self) -> Own[Rec]:
 //     return Rec(self.m.x + 50)
-inline Rec B::own_m() const {
+inline Rec B::own_m() {
     return Rec((::tpy::add_check<int32_t>(this->m.x, 50)));
 }
 
 // def val_m(self) -> int32:
 //     return self.m.x
-inline int32_t B::val_m() const {
+inline int32_t B::val_m() {
     return this->m.x;
 }
 
@@ -403,7 +403,7 @@ inline Forward::Forward() : q(Rec(40)) {}
 
 // def own_q(self, t: B) -> Rec:
 //     return self.q
-inline Rec& Forward::own_q(const B& t) {
+inline Rec& Forward::own_q(B& t) {
     return this->q;
 }
 void __tpy_init();

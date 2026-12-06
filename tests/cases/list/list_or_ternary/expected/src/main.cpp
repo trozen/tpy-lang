@@ -23,8 +23,8 @@ void test_and(std::vector<int32_t>& a, std::vector<int32_t>& b) {
 // def test_ternary(a: list[int32], b: list[int32], cond: bool) -> None:
 //     x = a if cond else b  # tpyc: type(list[int32])
 //     print(x)
-void test_ternary(const std::vector<int32_t>& a, const std::vector<int32_t>& b, bool cond) {
-    const std::vector<int32_t>& x = ((cond) ? (a) : (b));
+void test_ternary(std::vector<int32_t>& a, std::vector<int32_t>& b, bool cond) {
+    std::vector<int32_t>& x = ((cond) ? (a) : (b));
     std::cout << ::tpy::ListPrinter(x) << "\n" << ::tpy::check_signals;
 }
 
@@ -166,7 +166,7 @@ void __tpy_init() {
 
     ::tpyapp::main::test_or(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4}));
     ::tpyapp::main::test_and(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4}));
-    ::tpyapp::main::test_ternary({1, 2}, {3, 4}, true);
+    ::tpyapp::main::test_ternary(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4}), true);
     ::tpyapp::main::test_literal_or();
     ::tpyapp::main::test_literal_ternary(true);
     ::tpyapp::main::test_or_chain(::tpy::as_mut_lvalue(std::vector<int32_t>{1}), ::tpy::as_mut_lvalue(std::vector<int32_t>{2}), ::tpy::as_mut_lvalue(std::vector<int32_t>{3}));

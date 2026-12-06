@@ -83,10 +83,10 @@ struct LookHolder {
     LookHolder();
 
     // def via_bind(self, xs: Tally) -> int32:
-    int32_t via_bind(const Tally& xs) const;
+    int32_t via_bind(Tally& xs);
 
     // def via_twin(self, xs: Tally) -> int32:
-    int32_t via_twin(const Tally& xs) const;
+    int32_t via_twin(Tally& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_receiver.LookHolder";
 };
 
@@ -102,7 +102,7 @@ struct SubLooker : ::Looker {
     SubLooker();
 
     // def via_self(self, xs: Tally) -> int32:
-    int32_t via_self(const Tally& xs) const;
+    int32_t via_self(Tally& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_receiver.SubLooker";
 };
 
@@ -133,13 +133,13 @@ inline LookHolder::LookHolder()
 // def via_bind(self, xs: Tally) -> int32:
 //     # the binding writes no receiver: `self` is const, as in `via_twin`
 //     return self.b.look(xs)  # tpyc: ok
-inline int32_t LookHolder::via_bind(const Tally& xs) const {
+inline int32_t LookHolder::via_bind(Tally& xs) {
     return this->b.look(xs);
 }
 
 // def via_twin(self, xs: Tally) -> int32:
 //     return self.t.look(xs)
-inline int32_t LookHolder::via_twin(const Tally& xs) const {
+inline int32_t LookHolder::via_twin(Tally& xs) {
     return this->t.look(xs);
 }
 
@@ -150,7 +150,7 @@ inline SubLooker::SubLooker() : ::Looker() {}
 // def via_self(self, xs: Tally) -> int32:
 //     # through the receiver itself: `self` is const
 //     return self.look(xs)  # tpyc: ok
-inline int32_t SubLooker::via_self(const Tally& xs) const {
+inline int32_t SubLooker::via_self(Tally& xs) {
     return this->look(xs);
 }
 

@@ -117,7 +117,7 @@ Tree& passthru(Tree& t);
 // def wrap(v: V) -> V:
 V& wrap(V& v);
 // def size(t: Tree) -> int32:
-int32_t size(const Tree& t);
+int32_t size(Tree& t);
 // def pair(it: Item) -> tuple[Item, Item]:
 std::tuple<Item*, Item*> pair(Item& it);
 // def keep(xs: list[Item], p: Own[Item]) -> None:
@@ -136,7 +136,7 @@ void count(Named& n, ::tpy::ordered_map<std::string, int32_t>& d);
 // def union_bump(p: Item | Slot) -> None:
 void union_bump(::tpy::Union<Item*, Slot*> p);
 // def any_store(s: Slot, it: Item) -> None:
-void any_store(Slot& s, const Item& it);
+void any_store(Slot& s, Item& it);
 // def split(line: str) -> Own[list[str]]:
 std::vector<std::string> split(std::string_view line);
 // def first(c: Bag) -> Item:
@@ -193,7 +193,7 @@ struct Dog {
     void bump();
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -206,11 +206,11 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 template<typename T>
 struct Shelf {
     // box: Box[T]
-    ::tpystd::tplib::box::Box<::tpy::class_arg_t<T>> box;
+    ::tpystd::tplib::box::Box<T> box;
 
     // def __init__(self, box: Own[Box[T]]) -> None:
     Shelf() = default;
-    explicit Shelf(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& box);
+    explicit Shelf(::tpystd::tplib::box::Box<T>&& box);
     // non-copyable (field 'box')
     Shelf(const Shelf&) = delete;
     Shelf& operator=(const Shelf&) = delete;
@@ -251,7 +251,7 @@ struct Tag {
     Tag();
 
     // def label(self) -> str:
-    std::string label() const;
+    std::string label();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tag";
 };
 
@@ -374,7 +374,7 @@ struct Pen {
     void poly_prop_method();
 
     // def first_method(self, c: Bag) -> None:
-    void first_method(Bag& c) const;
+    void first_method(Bag& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pen";
 };
 
@@ -760,7 +760,7 @@ inline void Dog::bump() {
 
 // def val(self) -> int32:
 //     return self.n
-inline int32_t Dog::val() const {
+inline int32_t Dog::val() {
     return this->n;
 }
 
@@ -775,7 +775,7 @@ inline Tag::Tag() {
 
 // def label(self) -> str:
 //     return "k"
-inline std::string Tag::label() const {
+inline std::string Tag::label() {
     return "k";
 }
 
@@ -864,7 +864,7 @@ inline void Pen::poly_prop_method() {
 //         case Item() as it:
 //             it.n = 21
 //     print("record-call-method", c.items[0].n)
-inline void Pen::first_method(Bag& c) const {
+inline void Pen::first_method(Bag& c) {
     Item* it;
     auto& __match_subject_1 = ::tpyapp::main::first(c);
     {
@@ -887,7 +887,7 @@ inline std::string Hound::tag() {
 // def __init__(self, box: Own[Box[T]]) -> None:
 //     self.box = box
 template<typename T>
-inline Shelf<T>::Shelf(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& box) : box(std::move(box)) {}
+inline Shelf<T>::Shelf(::tpystd::tplib::box::Box<T>&& box) : box(std::move(box)) {}
 
 // def get(self) -> T:
 //     return self.box.get()

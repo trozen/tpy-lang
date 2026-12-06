@@ -23,12 +23,12 @@ template <typename F_w>
 struct __genexpr_in_pass_1_frame;
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s);
+__coro_view view(Src& s);
 // def total_len(it: Iterator[StrView]) -> int32:
 template<::tpystd::typing::Iterator<std::string_view> T_it>
 int32_t total_len(T_it&& it);
 // def sub_gen(s: Src) -> Iterator[int32]:
-__gen_sub_gen sub_gen(const Src& s);
+__gen_sub_gen sub_gen(Src& s);
 // def gen_outer() -> Iterator[int32]:
 __gen_gen_outer gen_outer();
 // async def in_pass() -> None:
@@ -70,7 +70,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_targets.CM";
 };
 
@@ -83,7 +83,7 @@ inline std::ostream& operator<<(std::ostream& os, const CM& obj) {
 struct __coro_view {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -92,7 +92,7 @@ struct __coro_view {
         S_DONE = 2,
     };
 
-    __coro_view(const Src& s)
+    __coro_view(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -154,7 +154,7 @@ struct __coro_in_pass {
 // def sub_gen(s: Src) -> Iterator[int32]:
 struct __gen_sub_gen : public ::tpy::next_iter_mixin<__gen_sub_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -162,7 +162,7 @@ struct __gen_sub_gen : public ::tpy::next_iter_mixin<__gen_sub_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_sub_gen(const Src& s)
+    __gen_sub_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -268,7 +268,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void CM::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void CM::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 // def total_len(it: Iterator[StrView]) -> int32:
 //     n = 0

@@ -13,7 +13,7 @@ P own_add2(P&& a, P&& b) {
 // def own_acc(a: Own[P], b: P) -> Own[P]:
 //     a.x += b.x
 //     return a
-P own_acc(P&& a, const P& b) {
+P own_acc(P&& a, P& b) {
     a.x = ::tpy::add_check<int32_t>(a.x, b.x);
     return a;
 }
@@ -32,7 +32,7 @@ P& bigger(P& a, P& b) {
 
 // def add_p(a: P, b: P) -> Own[P]:
 //     return P(a.x + b.x)
-P add_p(const P& a, const P& b) {
+P add_p(P& a, P& b) {
     return P((::tpy::add_check<int32_t>(a.x, b.x)));
 }
 

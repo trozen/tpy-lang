@@ -39,11 +39,11 @@ struct Source {
 
     Source() = default;
 
-    __gen_Source_items__Item__int32 items__Item__int32(Item& r, int32_t x) const;
-    __gen_Source_items__Item__int32 items(Item& r, int32_t x) const;
+    __gen_Source_items__Item__int32 items__Item__int32(Item& r, int32_t x);
+    __gen_Source_items__Item__int32 items(Item& r, int32_t x);
 
-    __gen_Source_items__Item__str items__Item__str(Item& r, std::string_view x) const;
-    __gen_Source_items__Item__str items(Item& r, std::string_view x) const;
+    __gen_Source_items__Item__str items__Item__str(Item& r, std::string_view x);
+    __gen_Source_items__Item__str items(Item& r, std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "part_generators.Source";
 };
 
@@ -56,7 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // def items(self, r: Item, x: int32) -> Iterator[tuple[Item, int32]]: ...
 struct __gen_Source_items__Item__int32 : public ::tpy::next_iter_mixin<__gen_Source_items__Item__int32, std::tuple<Item*, int32_t>> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
     Item& r;
     int32_t x;
 
@@ -66,7 +66,7 @@ struct __gen_Source_items__Item__int32 : public ::tpy::next_iter_mixin<__gen_Sou
         S_DONE = 2,
     };
 
-    __gen_Source_items__Item__int32(const Source& __self, Item& r, int32_t x_)
+    __gen_Source_items__Item__int32(Source& __self, Item& r, int32_t x_)
         : __state(S_INITIAL),
           __self(__self),
           r(r),
@@ -80,11 +80,11 @@ struct __gen_Source_items__Item__int32 : public ::tpy::next_iter_mixin<__gen_Sou
     }
 };
 
-inline __gen_Source_items__Item__int32 Source::items__Item__int32(Item& r, int32_t x) const {
+inline __gen_Source_items__Item__int32 Source::items__Item__int32(Item& r, int32_t x) {
     return __gen_Source_items__Item__int32(*this, r, x);
 }
 
-inline __gen_Source_items__Item__int32 Source::items(Item& r, int32_t x) const {
+inline __gen_Source_items__Item__int32 Source::items(Item& r, int32_t x) {
     return __gen_Source_items__Item__int32(*this, r, x);
 }
 
@@ -92,7 +92,7 @@ inline __gen_Source_items__Item__int32 Source::items(Item& r, int32_t x) const {
 // def items(self, r: Item, x: str) -> Iterator[tuple[Item, int32]]: ...
 struct __gen_Source_items__Item__str : public ::tpy::next_iter_mixin<__gen_Source_items__Item__str, std::tuple<Item*, int32_t>> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
     Item& r;
     std::string x;
 
@@ -102,7 +102,7 @@ struct __gen_Source_items__Item__str : public ::tpy::next_iter_mixin<__gen_Sourc
         S_DONE = 2,
     };
 
-    __gen_Source_items__Item__str(const Source& __self, Item& r, std::string_view x_)
+    __gen_Source_items__Item__str(Source& __self, Item& r, std::string_view x_)
         : __state(S_INITIAL),
           __self(__self),
           r(r),
@@ -116,11 +116,11 @@ struct __gen_Source_items__Item__str : public ::tpy::next_iter_mixin<__gen_Sourc
     }
 };
 
-inline __gen_Source_items__Item__str Source::items__Item__str(Item& r, std::string_view x) const {
+inline __gen_Source_items__Item__str Source::items__Item__str(Item& r, std::string_view x) {
     return __gen_Source_items__Item__str(*this, r, x);
 }
 
-inline __gen_Source_items__Item__str Source::items(Item& r, std::string_view x) const {
+inline __gen_Source_items__Item__str Source::items(Item& r, std::string_view x) {
     return __gen_Source_items__Item__str(*this, r, x);
 }
 

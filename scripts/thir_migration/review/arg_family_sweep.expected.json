@@ -802,32 +802,32 @@
  "array_i__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "array_i__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "array_i__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "array_i__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "array_i__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "array_i__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) -> Own[DynP])])]) print(m"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) -> Own["
  ],
  "array_i__ro__copy_call__proto": [
   "ok",
@@ -837,7 +837,7 @@
  "array_i__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template 'std::array<int32_t, 2>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template 'std::array<int32_t, 2>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "array_i__ro__global_name__ctor": [
   "ok",
@@ -882,32 +882,32 @@
  "array_i__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[Array]([lit(3), lit(4)])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))]) print(%k0.tag [raw])"
  ],
  "array_i__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[Array]([lit(3), lit(4)])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))])"
  ],
  "array_i__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[Array]([lit(3), lit(4)])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))])"
  ],
  "array_i__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[Array]([lit(3), lit(4)])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))])"
  ],
  "array_i__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[Array]([lit(3), lit(4)])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))])"
  ],
  "array_i__ro__literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[Array]([lit(3), lit(4)])]) -> Own[DynP])])]) print(method_call(metho"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))]) -> Own[DynP])])]) print"
  ],
  "array_i__ro__literal__proto": [
   "ok",
@@ -917,7 +917,7 @@
  "array_i__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[Array]([lit(3), lit(4)])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[Array]([lit(3), lit(4)]))])"
  ],
  "array_i__ro__local__ctor": [
   "ok",
@@ -1162,32 +1162,32 @@
  "array_i__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "array_i__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "array_i__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "array_i__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "array_i__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "array_i__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "array_i__ro__own_call__proto": [
   "ok",
@@ -1197,7 +1197,7 @@
  "array_i__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "array_i__ro__param__ctor": [
   "ok",
@@ -1242,32 +1242,32 @@
  "array_i__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "array_i__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "array_i__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "array_i__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "array_i__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "array_i__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "array_i__ro__prop_own__proto": [
   "ok",
@@ -1277,7 +1277,7 @@
  "array_i__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "array_i__ro__prop_ref__ctor": [
   "ok",
@@ -1362,32 +1362,32 @@
  "array_i__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "array_i__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "array_i__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "array_i__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "array_i__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "array_i__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "array_i__ro__temp_field__proto": [
   "ok",
@@ -1397,37 +1397,37 @@
  "array_i__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "array_i__ro__ternary_calls__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "array_i__ro__ternary_calls__fn": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "array_i__ro__ternary_calls__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "array_i__ro__ternary_calls__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "array_i__ro__ternary_calls__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "array_i__ro__ternary_calls__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) -> Own[DynP])"
  ],
  "array_i__ro__ternary_calls__proto": [
   "ok",
@@ -1437,7 +1437,7 @@
  "array_i__ro__ternary_calls__static": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "bigint__ro__borrow_method__ctor": [
   "ok",
@@ -3442,32 +3442,32 @@
  "bytearray__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(copy [template '::tpy::ByteArray({0})'], [%s0])]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "bytearray__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template '::tpy::ByteArray({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "bytearray__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(copy [template '::tpy::ByteArray({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "bytearray__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(copy [template '::tpy::ByteArray({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "bytearray__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(copy [template '::tpy::ByteArray({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "bytearray__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(copy [template '::tpy::ByteArray({0})'], [%s0])]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) -> Own[DynP])"
  ],
  "bytearray__ro__copy_call__proto": [
   "ok",
@@ -3477,37 +3477,37 @@
  "bytearray__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template '::tpy::ByteArray({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ByteArray({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "bytearray__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]]))]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])])"
+  "call(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]]))])"
  ],
  "bytearray__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]]))])"
  ],
  "bytearray__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]]))])"
  ],
  "bytearray__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]]))])"
  ],
  "bytearray__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])]) -> Own[Dyn"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [spa"
  ],
  "bytearray__ro__ctor_rvalue__proto": [
   "ok",
@@ -3517,7 +3517,7 @@
  "bytearray__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]])])"
+  "call(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray({0})'], [bytes(b'cd') [span]]))])"
  ],
  "bytearray__ro__dict_items_value__ctor": [
   "reject:expr.container_literal",
@@ -3602,32 +3602,32 @@
  "bytearray__ro__empty_literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(bytearray [template '::tpy::ByteArray()'], [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__empty_literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(bytearray [template '::tpy::ByteArray()'], [])])"
+  "call(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))])"
  ],
  "bytearray__ro__empty_literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(bytearray [template '::tpy::ByteArray()'], [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))])"
  ],
  "bytearray__ro__empty_literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(bytearray [template '::tpy::ByteArray()'], [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))])"
  ],
  "bytearray__ro__empty_literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(bytearray [template '::tpy::ByteArray()'], [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))])"
  ],
  "bytearray__ro__empty_literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(bytearray [template '::tpy::ByteArray()'], [])]) -> Own[DynP])])]) print(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))]) -> Own[DynP])]"
  ],
  "bytearray__ro__empty_literal__proto": [
   "ok",
@@ -3637,7 +3637,7 @@
  "bytearray__ro__empty_literal__static": [
   "ok",
   "",
-  "call(CALLEE, [call(bytearray [template '::tpy::ByteArray()'], [])])"
+  "call(CALLEE, [inline_temp<mut>(call(bytearray [template '::tpy::ByteArray()'], []))])"
  ],
  "bytearray__ro__global_name__ctor": [
   "ok",
@@ -3962,32 +3962,32 @@
  "bytearray__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "bytearray__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "bytearray__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "bytearray__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "bytearray__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "bytearray__ro__own_call__proto": [
   "ok",
@@ -3997,7 +3997,7 @@
  "bytearray__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "bytearray__ro__param__ctor": [
   "ok",
@@ -4042,32 +4042,32 @@
  "bytearray__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "bytearray__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "bytearray__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "bytearray__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "bytearray__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "bytearray__ro__prop_own__proto": [
   "ok",
@@ -4077,7 +4077,7 @@
  "bytearray__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "bytearray__ro__prop_ref__ctor": [
   "ok",
@@ -4122,32 +4122,32 @@
  "bytearray__ro__slice_expr__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [form_convert[storage](%s0[lit(0):lit(1)])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__slice_expr__fn": [
   "ok",
   "",
-  "call(CALLEE, [form_convert[storage](%s0[lit(0):lit(1)])])"
+  "call(CALLEE, [inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))])"
  ],
  "bytearray__ro__slice_expr__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), form_convert[storage](%s0[lit(0):lit(1)])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))])"
  ],
  "bytearray__ro__slice_expr__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [form_convert[storage](%s0[lit(0):lit(1)])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))])"
  ],
  "bytearray__ro__slice_expr__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [form_convert[storage](%s0[lit(0):lit(1)])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))])"
  ],
  "bytearray__ro__slice_expr__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [form_convert[storage](%s0[lit(0):lit(1)])]) -> Own[DynP])])]) print(method_call(method"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))]) -> Own[DynP])])]) print("
  ],
  "bytearray__ro__slice_expr__proto": [
   "ok",
@@ -4157,7 +4157,7 @@
  "bytearray__ro__slice_expr__static": [
   "ok",
   "",
-  "call(CALLEE, [form_convert[storage](%s0[lit(0):lit(1)])])"
+  "call(CALLEE, [inline_temp<mut>(form_convert[storage](%s0[lit(0):lit(1)]))])"
  ],
  "bytearray__ro__subscript__ctor": [
   "reject:expr.container_literal",
@@ -4242,32 +4242,32 @@
  "bytearray__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "bytearray__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "bytearray__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "bytearray__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "bytearray__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "bytearray__ro__temp_field__proto": [
   "ok",
@@ -4277,37 +4277,37 @@
  "bytearray__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "bytearray__ro__ternary_calls__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "bytearray__ro__ternary_calls__fn": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "bytearray__ro__ternary_calls__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "bytearray__ro__ternary_calls__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "bytearray__ro__ternary_calls__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "bytearray__ro__ternary_calls__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) -> Own[DynP])"
  ],
  "bytearray__ro__ternary_calls__proto": [
   "ok",
@@ -4317,7 +4317,7 @@
  "bytearray__ro__ternary_calls__static": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "bytearray__ro__ternary_names__ctor": [
   "ok",
@@ -6922,32 +6922,32 @@
  "deref_list__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [copy[DL](%s0)]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(copy[DL](%s0))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
  ],
  "deref_list__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [copy[DL](%s0)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[DL](%s0))]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
  ],
  "deref_list__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), copy[DL](%s0)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(copy[DL](%s0))]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
  ],
  "deref_list__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [copy[DL](%s0)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(copy[DL](%s0))]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
  ],
  "deref_list__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [copy[DL](%s0)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(copy[DL](%s0))]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
  ],
  "deref_list__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [copy[DL](%s0)]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, "
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(copy[DL](%s0))]) -> Own[DynP])])]) print(method_call(method_call(meth"
  ],
  "deref_list__ro__copy_call__proto": [
   "ok",
@@ -6957,37 +6957,37 @@
  "deref_list__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [copy[DL](%s0)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[DL](%s0))]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw])"
  ],
  "deref_list__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ctor(DL, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ctor(DL, []))]) print(%k0.tag [raw])"
  ],
  "deref_list__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [ctor(DL, [])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(DL, []))])"
  ],
  "deref_list__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ctor(DL, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ctor(DL, []))])"
  ],
  "deref_list__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ctor(DL, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ctor(DL, []))])"
  ],
  "deref_list__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ctor(DL, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ctor(DL, []))])"
  ],
  "deref_list__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ctor(DL, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ctor(DL, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "deref_list__ro__ctor_rvalue__proto": [
   "ok",
@@ -6997,7 +6997,7 @@
  "deref_list__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [ctor(DL, [])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(DL, []))])"
  ],
  "deref_list__ro__dict_items_value__ctor": [
   "ok",
@@ -7402,32 +7402,32 @@
  "deref_list__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "deref_list__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_list__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "deref_list__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_list__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_list__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "deref_list__ro__own_call__proto": [
   "ok",
@@ -7437,7 +7437,7 @@
  "deref_list__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_list__ro__param__ctor": [
   "ok",
@@ -7482,32 +7482,32 @@
  "deref_list__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "deref_list__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_list__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_list__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_list__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_list__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "deref_list__ro__prop_own__proto": [
   "ok",
@@ -7517,7 +7517,7 @@
  "deref_list__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_list__ro__prop_ref__ctor": [
   "ok",
@@ -7642,32 +7642,32 @@
  "deref_list__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "deref_list__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_list__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_list__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_list__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_list__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "deref_list__ro__temp_field__proto": [
   "ok",
@@ -7677,7 +7677,7 @@
  "deref_list__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_list__ro__ternary_calls__ctor": [
   "reject:expr.ifexpr",
@@ -8762,32 +8762,32 @@
  "deref_rec__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [copy[DR](%s0)]) print(%k0.tag [raw]) print(%s0.x [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(copy[DR](%s0))]) print(%k0.tag [raw]) print(%s0.x [raw])"
  ],
  "deref_rec__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [copy[DR](%s0)]) print(%s0.x [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[DR](%s0))]) print(%s0.x [raw])"
  ],
  "deref_rec__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), copy[DR](%s0)]) print(%s0.x [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(copy[DR](%s0))]) print(%s0.x [raw])"
  ],
  "deref_rec__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [copy[DR](%s0)]) print(%s0.x [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(copy[DR](%s0))]) print(%s0.x [raw])"
  ],
  "deref_rec__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [copy[DR](%s0)]) print(%s0.x [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(copy[DR](%s0))]) print(%s0.x [raw])"
  ],
  "deref_rec__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [copy[DR](%s0)]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, "
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(copy[DR](%s0))]) -> Own[DynP])])]) print(method_call(method_call(meth"
  ],
  "deref_rec__ro__copy_call__proto": [
   "ok",
@@ -8797,37 +8797,37 @@
  "deref_rec__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [copy[DR](%s0)]) print(%s0.x [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[DR](%s0))]) print(%s0.x [raw])"
  ],
  "deref_rec__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ctor(DR, [coerce(lit(7) -> int32)])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))]) print(%k0.tag [raw])"
  ],
  "deref_rec__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [ctor(DR, [coerce(lit(7) -> int32)])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))])"
  ],
  "deref_rec__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ctor(DR, [coerce(lit(7) -> int32)])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))])"
  ],
  "deref_rec__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ctor(DR, [coerce(lit(7) -> int32)])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))])"
  ],
  "deref_rec__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ctor(DR, [coerce(lit(7) -> int32)])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))])"
  ],
  "deref_rec__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ctor(DR, [coerce(lit(7) -> int32)])]) -> Own[DynP])])]) print(method_call(method_call("
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))]) -> Own[DynP])])]) print(method"
  ],
  "deref_rec__ro__ctor_rvalue__proto": [
   "ok",
@@ -8837,7 +8837,7 @@
  "deref_rec__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [ctor(DR, [coerce(lit(7) -> int32)])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(DR, [coerce(lit(7) -> int32)]))])"
  ],
  "deref_rec__ro__dict_items_value__ctor": [
   "ok",
@@ -9242,32 +9242,32 @@
  "deref_rec__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "deref_rec__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_rec__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "deref_rec__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_rec__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_rec__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "deref_rec__ro__own_call__proto": [
   "ok",
@@ -9277,7 +9277,7 @@
  "deref_rec__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "deref_rec__ro__param__ctor": [
   "ok",
@@ -9322,32 +9322,32 @@
  "deref_rec__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "deref_rec__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_rec__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_rec__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_rec__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_rec__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "deref_rec__ro__prop_own__proto": [
   "ok",
@@ -9357,7 +9357,7 @@
  "deref_rec__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "deref_rec__ro__prop_ref__ctor": [
   "ok",
@@ -9482,32 +9482,32 @@
  "deref_rec__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "deref_rec__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_rec__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_rec__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_rec__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_rec__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "deref_rec__ro__temp_field__proto": [
   "ok",
@@ -9517,7 +9517,7 @@
  "deref_rec__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "deref_rec__ro__ternary_calls__ctor": [
   "reject:expr.ifexpr",
@@ -10602,32 +10602,32 @@
  "dict_si__ro__comprehension__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) -> in"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: co"
  ],
  "dict_si__ro__comprehension__fn": [
   "ok",
   "",
-  "call(CALLEE, [comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) -> int32) }])"
+  "call(CALLEE, [inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) ->"
  ],
  "dict_si__ro__comprehension__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k:"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):"
  ],
  "dict_si__ro__comprehension__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) -> int32"
+  "method_call(%g, CALLEE, [inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerc"
  ],
  "dict_si__ro__comprehension__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) -> int32"
+  "method_call(%t, CALLEE, [inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerc"
  ],
  "dict_si__ro__comprehension__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] "
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_"
  ],
  "dict_si__ro__comprehension__proto": [
   "ok",
@@ -10637,37 +10637,37 @@
  "dict_si__ro__comprehension__static": [
   "ok",
   "",
-  "call(CALLEE, [comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) -> int32) }])"
+  "call(CALLEE, [inline_temp<mut>(comp[dict](::tpy::ordered_map<std::string, int32_t>) { for %k [const_typed_reference] [rvalue] in container_literal[Array]([str('c')]):; comp_insert %k: coerce(lit(1) ->"
  ],
  "dict_si__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0]))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "dict_si__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "dict_si__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "dict_si__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "dict_si__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "dict_si__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) -> Own["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'],"
  ],
  "dict_si__ro__copy_call__proto": [
   "ok",
@@ -10677,37 +10677,37 @@
  "dict_si__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_map<std::string, int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "dict_si__ro__empty_literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[dict]([])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[dict]([]))]) print(%k0.tag [raw])"
  ],
  "dict_si__ro__empty_literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[dict]([])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[dict]([]))])"
  ],
  "dict_si__ro__empty_literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[dict]([])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[dict]([]))])"
  ],
  "dict_si__ro__empty_literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[dict]([])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[dict]([]))])"
  ],
  "dict_si__ro__empty_literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[dict]([])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[dict]([]))])"
  ],
  "dict_si__ro__empty_literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[dict]([])]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[dict]([]))]) -> Own[DynP])])]) print(method_call(me"
  ],
  "dict_si__ro__empty_literal__proto": [
   "ok",
@@ -10717,7 +10717,7 @@
  "dict_si__ro__empty_literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[dict]([])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[dict]([]))])"
  ],
  "dict_si__ro__global_name__ctor": [
   "ok",
@@ -10762,32 +10762,32 @@
  "dict_si__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[dict]({str('b'): lit(2)})]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))]) print(%k0.tag [raw])"
  ],
  "dict_si__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[dict]({str('b'): lit(2)})])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))])"
  ],
  "dict_si__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[dict]({str('b'): lit(2)})])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))])"
  ],
  "dict_si__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[dict]({str('b'): lit(2)})])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))])"
  ],
  "dict_si__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[dict]({str('b'): lit(2)})])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))])"
  ],
  "dict_si__ro__literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[dict]({str('b'): lit(2)})]) -> Own[DynP])])]) print(method_call(meth"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))]) -> Own[DynP])])]) prin"
  ],
  "dict_si__ro__literal__proto": [
   "ok",
@@ -10797,7 +10797,7 @@
  "dict_si__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[dict]({str('b'): lit(2)})])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[dict]({str('b'): lit(2)}))])"
  ],
  "dict_si__ro__local__ctor": [
   "ok",
@@ -11082,32 +11082,32 @@
  "dict_si__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "dict_si__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "dict_si__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "dict_si__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "dict_si__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "dict_si__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "dict_si__ro__own_call__proto": [
   "ok",
@@ -11117,7 +11117,7 @@
  "dict_si__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "dict_si__ro__param__ctor": [
   "ok",
@@ -11162,32 +11162,32 @@
  "dict_si__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "dict_si__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "dict_si__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "dict_si__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "dict_si__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "dict_si__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "dict_si__ro__prop_own__proto": [
   "ok",
@@ -11197,7 +11197,7 @@
  "dict_si__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "dict_si__ro__prop_ref__ctor": [
   "ok",
@@ -11322,32 +11322,32 @@
  "dict_si__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "dict_si__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "dict_si__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "dict_si__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "dict_si__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "dict_si__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "dict_si__ro__temp_field__proto": [
   "ok",
@@ -11357,37 +11357,37 @@
  "dict_si__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "dict_si__ro__ternary_calls__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "dict_si__ro__ternary_calls__fn": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "dict_si__ro__ternary_calls__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "dict_si__ro__ternary_calls__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "dict_si__ro__ternary_calls__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "dict_si__ro__ternary_calls__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) -> Own[DynP])"
  ],
  "dict_si__ro__ternary_calls__proto": [
   "ok",
@@ -11397,7 +11397,7 @@
  "dict_si__ro__ternary_calls__static": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "dict_si__ro__ternary_names__ctor": [
   "ok",
@@ -12322,32 +12322,32 @@
  "gen_rec__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])]))]) print(%k0.tag [raw])"
  ],
  "gen_rec__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])]))])"
  ],
  "gen_rec__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])]))])"
  ],
  "gen_rec__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])]))])"
  ],
  "gen_rec__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])]))])"
  ],
  "gen_rec__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])]) -> Own[DynP"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)]"
  ],
  "gen_rec__ro__ctor_rvalue__proto": [
   "ok",
@@ -12357,7 +12357,7 @@
  "gen_rec__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(::tpystd::tplib::box::Box<R>, [ctor(R, [coerce(lit(7) -> int32)])]))])"
  ],
  "gen_rec__ro__global_name__ctor": [
   "ok",
@@ -12682,32 +12682,32 @@
  "gen_rec__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "gen_rec__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "gen_rec__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "gen_rec__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "gen_rec__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "gen_rec__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "gen_rec__ro__own_call__proto": [
   "ok",
@@ -12717,7 +12717,7 @@
  "gen_rec__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "gen_rec__ro__param__ctor": [
   "ok",
@@ -12762,32 +12762,32 @@
  "gen_rec__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "gen_rec__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "gen_rec__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "gen_rec__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "gen_rec__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "gen_rec__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "gen_rec__ro__prop_own__proto": [
   "ok",
@@ -12797,7 +12797,7 @@
  "gen_rec__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "gen_rec__ro__prop_ref__ctor": [
   "ok",
@@ -12922,32 +12922,32 @@
  "gen_rec__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "gen_rec__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "gen_rec__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "gen_rec__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "gen_rec__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "gen_rec__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "gen_rec__ro__temp_field__proto": [
   "ok",
@@ -12957,7 +12957,7 @@
  "gen_rec__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "gen_rec__ro__ternary_calls__ctor": [
   "reject:expr.ifexpr",
@@ -15042,32 +15042,32 @@
  "list_i__ro__comprehension__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i }]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i })]) print(%k0.tag [raw])"
  ],
  "list_i__ro__comprehension__fn": [
   "ok",
   "",
-  "call(CALLEE, [comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i }])"
+  "call(CALLEE, [inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i })])"
  ],
  "list_i__ro__comprehension__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i }])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i })])"
  ],
  "list_i__ro__comprehension__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i }])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i })])"
  ],
  "list_i__ro__comprehension__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i }])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i })])"
  ],
  "list_i__ro__comprehension__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presiz"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -"
  ],
  "list_i__ro__comprehension__proto": [
   "ok",
@@ -15077,37 +15077,37 @@
  "list_i__ro__comprehension__static": [
   "ok",
   "",
-  "call(CALLEE, [comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i }])"
+  "call(CALLEE, [inline_temp<mut>(comp[list](std::vector<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert %i })])"
  ],
  "list_i__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_i__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_i__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_i__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_i__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_i__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) -> Own[DynP])])]) print(met"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) -> Own[Dy"
  ],
  "list_i__ro__copy_call__proto": [
   "ok",
@@ -15117,7 +15117,7 @@
  "list_i__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template 'std::vector<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_i__ro__dict_items_value__ctor": [
   "ok",
@@ -15202,32 +15202,32 @@
  "list_i__ro__empty_literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[list]([])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[list]([]))]) print(%k0.tag [raw])"
  ],
  "list_i__ro__empty_literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_i__ro__empty_literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[list]([])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_i__ro__empty_literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[list]([])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_i__ro__empty_literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[list]([])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_i__ro__empty_literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[list]([])]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[list]([]))]) -> Own[DynP])])]) print(method_call(me"
  ],
  "list_i__ro__empty_literal__proto": [
   "ok",
@@ -15237,7 +15237,7 @@
  "list_i__ro__empty_literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_i__ro__global_name__ctor": [
   "ok",
@@ -15282,32 +15282,32 @@
  "list_i__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[list]([lit(3), lit(4)])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))]) print(%k0.tag [raw])"
  ],
  "list_i__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([lit(3), lit(4)])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))])"
  ],
  "list_i__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[list]([lit(3), lit(4)])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))])"
  ],
  "list_i__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[list]([lit(3), lit(4)])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))])"
  ],
  "list_i__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[list]([lit(3), lit(4)])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))])"
  ],
  "list_i__ro__literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[list]([lit(3), lit(4)])]) -> Own[DynP])])]) print(method_call(method"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))]) -> Own[DynP])])]) print("
  ],
  "list_i__ro__literal__proto": [
   "ok",
@@ -15317,7 +15317,7 @@
  "list_i__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([lit(3), lit(4)])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([lit(3), lit(4)]))])"
  ],
  "list_i__ro__local__ctor": [
   "ok",
@@ -15602,32 +15602,32 @@
  "list_i__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "list_i__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_i__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "list_i__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_i__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_i__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "list_i__ro__own_call__proto": [
   "ok",
@@ -15637,7 +15637,7 @@
  "list_i__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_i__ro__param__ctor": [
   "ok",
@@ -15682,32 +15682,32 @@
  "list_i__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "list_i__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_i__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_i__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_i__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_i__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "list_i__ro__prop_own__proto": [
   "ok",
@@ -15717,7 +15717,7 @@
  "list_i__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_i__ro__prop_ref__ctor": [
   "ok",
@@ -15842,32 +15842,32 @@
  "list_i__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "list_i__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_i__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_i__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_i__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_i__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "list_i__ro__temp_field__proto": [
   "ok",
@@ -15877,37 +15877,37 @@
  "list_i__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_i__ro__ternary_calls__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "list_i__ro__ternary_calls__fn": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_i__ro__ternary_calls__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_i__ro__ternary_calls__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_i__ro__ternary_calls__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_i__ro__ternary_calls__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) -> Own[DynP])"
  ],
  "list_i__ro__ternary_calls__proto": [
   "ok",
@@ -15917,7 +15917,7 @@
  "list_i__ro__ternary_calls__static": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_i__ro__ternary_names__ctor": [
   "ok",
@@ -19962,32 +19962,32 @@
  "list_r__ro__comprehension__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) }]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) })]) print(%k0.tag [raw])"
  ],
  "list_r__ro__comprehension__fn": [
   "ok",
   "",
-  "call(CALLEE, [comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) }])"
+  "call(CALLEE, [inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) })])"
  ],
  "list_r__ro__comprehension__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) }])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) })])"
  ],
  "list_r__ro__comprehension__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) }])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) })])"
  ],
  "list_r__ro__comprehension__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) }])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) })])"
  ],
  "list_r__ro__comprehension__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __re"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int3"
  ],
  "list_r__ro__comprehension__proto": [
   "ok",
@@ -19997,37 +19997,37 @@
  "list_r__ro__comprehension__static": [
   "ok",
   "",
-  "call(CALLEE, [comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) }])"
+  "call(CALLEE, [inline_temp<mut>(comp[list](std::vector<R>) { for %i in range(0, coerce(lit(2) -> int32)) [presize __result]:; comp_insert ctor(R, [%i]) })])"
  ],
  "list_r__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(copy [template 'std::vector<R>({0})'], [%s0])]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_r__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template 'std::vector<R>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_r__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(copy [template 'std::vector<R>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_r__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(copy [template 'std::vector<R>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_r__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(copy [template 'std::vector<R>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_r__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(copy [template 'std::vector<R>({0})'], [%s0])]) -> Own[DynP])])]) print(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) -> Own[DynP])])"
  ],
  "list_r__ro__copy_call__proto": [
   "ok",
@@ -20037,7 +20037,7 @@
  "list_r__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template 'std::vector<R>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template 'std::vector<R>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "list_r__ro__dict_items_value__ctor": [
   "ok",
@@ -20122,32 +20122,32 @@
  "list_r__ro__empty_literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[list]([])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[list]([]))]) print(%k0.tag [raw])"
  ],
  "list_r__ro__empty_literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_r__ro__empty_literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[list]([])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_r__ro__empty_literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[list]([])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_r__ro__empty_literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[list]([])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_r__ro__empty_literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[list]([])]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[list]([]))]) -> Own[DynP])])]) print(method_call(me"
  ],
  "list_r__ro__empty_literal__proto": [
   "ok",
@@ -20157,7 +20157,7 @@
  "list_r__ro__empty_literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([]))])"
  ],
  "list_r__ro__global_name__ctor": [
   "ok",
@@ -20202,32 +20202,32 @@
  "list_r__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))]) print(%k0.tag [raw])"
  ],
  "list_r__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))])"
  ],
  "list_r__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))])"
  ],
  "list_r__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))])"
  ],
  "list_r__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))])"
  ],
  "list_r__ro__literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])]) -> Own[DynP])])]) prin"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))]) -> O"
  ],
  "list_r__ro__literal__proto": [
   "ok",
@@ -20237,7 +20237,7 @@
  "list_r__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[list]([ctor(R, [coerce(lit(5) -> int32)])]))])"
  ],
  "list_r__ro__local__ctor": [
   "ok",
@@ -20482,32 +20482,32 @@
  "list_r__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "list_r__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_r__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "list_r__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_r__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_r__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "list_r__ro__own_call__proto": [
   "ok",
@@ -20517,7 +20517,7 @@
  "list_r__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "list_r__ro__param__ctor": [
   "ok",
@@ -20562,32 +20562,32 @@
  "list_r__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "list_r__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_r__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_r__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_r__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_r__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "list_r__ro__prop_own__proto": [
   "ok",
@@ -20597,7 +20597,7 @@
  "list_r__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "list_r__ro__prop_ref__ctor": [
   "ok",
@@ -20682,32 +20682,32 @@
  "list_r__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "list_r__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_r__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_r__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_r__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_r__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "list_r__ro__temp_field__proto": [
   "ok",
@@ -20717,37 +20717,37 @@
  "list_r__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "list_r__ro__ternary_calls__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "list_r__ro__ternary_calls__fn": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_r__ro__ternary_calls__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_r__ro__ternary_calls__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_r__ro__ternary_calls__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_r__ro__ternary_calls__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) -> Own[DynP])"
  ],
  "list_r__ro__ternary_calls__proto": [
   "ok",
@@ -20757,7 +20757,7 @@
  "list_r__ro__ternary_calls__static": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "list_r__ro__ternary_names__ctor": [
   "ok",
@@ -21132,82 +21132,82 @@
  "proto_p__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [copy[Impl2](%s0)]) print(%k0.tag [raw]) print(method_call(%s0, ping, []) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) print(%k0.tag [raw]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [copy[Impl2](%s0)]) print(method_call(%s0, ping, []) [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), copy[Impl2](%s0)]) print(method_call(%s0, ping, []) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(copy[Impl2](%s0))]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [copy[Impl2](%s0)]) print(method_call(%s0, ping, []) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [copy[Impl2](%s0)]) print(method_call(%s0, ping, []) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [copy[Impl2](%s0)]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, ge"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) -> Own[DynP])])]) print(method_call(method_call(m"
  ],
  "proto_p__ro__copy_call__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [%argtmp(auto){copy[Impl2](%s0)}]) print(method_call(%s0, ping, []) [raw])"
+  "method_call(%pp, CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [copy[Impl2](%s0)]) print(method_call(%s0, ping, []) [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[Impl2](%s0))]) print(method_call(%s0, ping, []) [raw])"
  ],
  "proto_p__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ctor(Impl2, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ctor(Impl2, []))]) print(%k0.tag [raw])"
  ],
  "proto_p__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [ctor(Impl2, [])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(Impl2, []))])"
  ],
  "proto_p__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ctor(Impl2, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ctor(Impl2, []))])"
  ],
  "proto_p__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ctor(Impl2, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ctor(Impl2, []))])"
  ],
  "proto_p__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ctor(Impl2, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ctor(Impl2, []))])"
  ],
  "proto_p__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ctor(Impl2, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ctor(Impl2, []))]) -> Own[DynP])])]) print(method_call(method_call(me"
  ],
  "proto_p__ro__ctor_rvalue__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [%argtmp(auto){ctor(Impl2, [])}])"
+  "method_call(%pp, CALLEE, [inline_temp<mut>(ctor(Impl2, []))])"
  ],
  "proto_p__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [ctor(Impl2, [])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(Impl2, []))])"
  ],
  "proto_p__ro__dict_items_value__ctor": [
   "ok",
@@ -21282,7 +21282,7 @@
  "proto_p__ro__dict_subscript__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [%argtmp(auto){%d[str('k')] [borrow]}])"
+  "method_call(%pp, CALLEE, [inline_temp<mut>(%d[str('k')] [borrow])])"
  ],
  "proto_p__ro__dict_subscript__static": [
   "ok",
@@ -21612,42 +21612,42 @@
  "proto_p__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "proto_p__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "proto_p__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "proto_p__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "proto_p__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "proto_p__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "proto_p__ro__own_call__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [%argtmp(auto){call(mk, [])}])"
+  "method_call(%pp, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "proto_p__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "proto_p__ro__param__ctor": [
   "ok",
@@ -21692,42 +21692,42 @@
  "proto_p__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "proto_p__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "proto_p__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "proto_p__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "proto_p__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "proto_p__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "proto_p__ro__prop_own__proto": [
   "ok",
   "",
-  "method_call(%pp, CALLEE, [%argtmp(auto){method_call(%b, v_own, [])}])"
+  "method_call(%pp, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "proto_p__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "proto_p__ro__prop_ref__ctor": [
   "ok",
@@ -21852,32 +21852,32 @@
  "proto_p__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "proto_p__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "proto_p__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "proto_p__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "proto_p__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "proto_p__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "proto_p__ro__temp_field__proto": [
   "reject:expr.method_call:method.protocol.arg_shape",
@@ -21887,7 +21887,7 @@
  "proto_p__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "proto_p__ro__ternary_calls__ctor": [
   "reject:expr.ifexpr",
@@ -23012,32 +23012,32 @@
  "rec__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [copy[R](%s0)]) print(%k0.tag [raw]) print(%s0.x [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(copy[R](%s0))]) print(%k0.tag [raw]) print(%s0.x [raw])"
  ],
  "rec__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [copy[R](%s0)]) print(%s0.x [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[R](%s0))]) print(%s0.x [raw])"
  ],
  "rec__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), copy[R](%s0)]) print(%s0.x [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(copy[R](%s0))]) print(%s0.x [raw])"
  ],
  "rec__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [copy[R](%s0)]) print(%s0.x [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(copy[R](%s0))]) print(%s0.x [raw])"
  ],
  "rec__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [copy[R](%s0)]) print(%s0.x [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(copy[R](%s0))]) print(%s0.x [raw])"
  ],
  "rec__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [copy[R](%s0)]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(copy[R](%s0))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "rec__ro__copy_call__proto": [
   "ok",
@@ -23047,37 +23047,37 @@
  "rec__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [copy[R](%s0)]) print(%s0.x [raw])"
+  "call(CALLEE, [inline_temp<mut>(copy[R](%s0))]) print(%s0.x [raw])"
  ],
  "rec__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ctor(R, [coerce(lit(7) -> int32)])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))]) print(%k0.tag [raw])"
  ],
  "rec__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [ctor(R, [coerce(lit(7) -> int32)])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))])"
  ],
  "rec__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ctor(R, [coerce(lit(7) -> int32)])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))])"
  ],
  "rec__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ctor(R, [coerce(lit(7) -> int32)])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))])"
  ],
  "rec__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ctor(R, [coerce(lit(7) -> int32)])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))])"
  ],
  "rec__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ctor(R, [coerce(lit(7) -> int32)])]) -> Own[DynP])])]) print(method_call(method_call(m"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))]) -> Own[DynP])])]) print(method_"
  ],
  "rec__ro__ctor_rvalue__proto": [
   "ok",
@@ -23087,7 +23087,7 @@
  "rec__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [ctor(R, [coerce(lit(7) -> int32)])])"
+  "call(CALLEE, [inline_temp<mut>(ctor(R, [coerce(lit(7) -> int32)]))])"
  ],
  "rec__ro__dict_items_value__ctor": [
   "ok",
@@ -23492,32 +23492,32 @@
  "rec__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "rec__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "rec__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "rec__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "rec__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "rec__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "rec__ro__own_call__proto": [
   "ok",
@@ -23527,7 +23527,7 @@
  "rec__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "rec__ro__param__ctor": [
   "ok",
@@ -23572,32 +23572,32 @@
  "rec__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "rec__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "rec__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "rec__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "rec__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "rec__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "rec__ro__prop_own__proto": [
   "ok",
@@ -23607,7 +23607,7 @@
  "rec__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "rec__ro__prop_ref__ctor": [
   "ok",
@@ -23772,32 +23772,32 @@
  "rec__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "rec__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "rec__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "rec__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "rec__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "rec__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "rec__ro__temp_field__proto": [
   "ok",
@@ -23807,7 +23807,7 @@
  "rec__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "rec__ro__ternary_calls__ctor": [
   "reject:expr.ifexpr",
@@ -27620,17 +27620,17 @@
   ""
  ],
  "ru_wrap__ro__copy_call__gen": [
-  "reject:expr.call:call.generic_arg_shape",
+  "reject:expr.call:call.copy_source.union",
   "",
   ""
  ],
  "ru_wrap__ro__copy_call__genrec": [
-  "reject:expr.method_call:method.arg_shape",
+  "reject:expr.call:call.copy_source.union",
   "",
   ""
  ],
  "ru_wrap__ro__copy_call__meth": [
-  "reject:expr.method_call:method.arg_shape",
+  "reject:expr.call:call.copy_source.union",
   "",
   ""
  ],
@@ -27735,22 +27735,22 @@
   ""
  ],
  "ru_wrap__ro__none_lit__fn": [
-  "reject:expr.call:call.arg_shape.union",
+  "reject:expr.none_literal",
   "",
   ""
  ],
  "ru_wrap__ro__none_lit__gen": [
-  "reject:expr.call:call.generic_arg_shape",
+  "reject:expr.none_literal",
   "",
   ""
  ],
  "ru_wrap__ro__none_lit__genrec": [
-  "reject:expr.method_call:method.arg_shape",
+  "reject:expr.none_literal",
   "",
   ""
  ],
  "ru_wrap__ro__none_lit__meth": [
-  "reject:expr.method_call:method.arg_shape",
+  "reject:expr.none_literal",
   "",
   ""
  ],
@@ -27765,7 +27765,7 @@
   ""
  ],
  "ru_wrap__ro__none_lit__static": [
-  "reject:expr.call:call.arg_shape.union",
+  "reject:expr.none_literal",
   "",
   ""
  ],
@@ -28892,32 +28892,32 @@
  "set_i__ro__comprehension__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i }]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i })]) print(%k0.tag [raw])"
  ],
  "set_i__ro__comprehension__fn": [
   "ok",
   "",
-  "call(CALLEE, [comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i }])"
+  "call(CALLEE, [inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i })])"
  ],
  "set_i__ro__comprehension__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i }])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i })])"
  ],
  "set_i__ro__comprehension__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i }])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i })])"
  ],
  "set_i__ro__comprehension__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i }])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i })])"
  ],
  "set_i__ro__comprehension__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):;"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(li"
  ],
  "set_i__ro__comprehension__proto": [
   "ok",
@@ -28927,37 +28927,37 @@
  "set_i__ro__comprehension__static": [
   "ok",
   "",
-  "call(CALLEE, [comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i }])"
+  "call(CALLEE, [inline_temp<mut>(comp[set](::tpy::ordered_set<int32_t>) { for %i in range(0, coerce(lit(2) -> int32)):; comp_insert %i })])"
  ],
  "set_i__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) print(%k0.tag [raw]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "set_i__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "set_i__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "set_i__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "set_i__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "set_i__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) -> Own[DynP])])]) pr"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) ->"
  ],
  "set_i__ro__copy_call__proto": [
   "ok",
@@ -28967,7 +28967,7 @@
  "set_i__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0])]) print(call(len [tpy::__len__], [%s0]) [raw])"
+  "call(CALLEE, [inline_temp<mut>(call(copy [template '::tpy::ordered_set<int32_t>({0})'], [%s0]))]) print(call(len [tpy::__len__], [%s0]) [raw])"
  ],
  "set_i__ro__dict_items_value__ctor": [
   "ok",
@@ -29092,32 +29092,32 @@
  "set_i__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [container_literal[set]([lit(3), lit(4)])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))]) print(%k0.tag [raw])"
  ],
  "set_i__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[set]([lit(3), lit(4)])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))])"
  ],
  "set_i__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), container_literal[set]([lit(3), lit(4)])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))])"
  ],
  "set_i__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [container_literal[set]([lit(3), lit(4)])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))])"
  ],
  "set_i__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [container_literal[set]([lit(3), lit(4)])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))])"
  ],
  "set_i__ro__literal__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [container_literal[set]([lit(3), lit(4)])]) -> Own[DynP])])]) print(method_call(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))]) -> Own[DynP])])]) print(m"
  ],
  "set_i__ro__literal__proto": [
   "ok",
@@ -29127,7 +29127,7 @@
  "set_i__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [container_literal[set]([lit(3), lit(4)])])"
+  "call(CALLEE, [inline_temp<mut>(container_literal[set]([lit(3), lit(4)]))])"
  ],
  "set_i__ro__local__ctor": [
   "ok",
@@ -29412,32 +29412,32 @@
  "set_i__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) print(%k0.tag [raw])"
  ],
  "set_i__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "set_i__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk, []))])"
  ],
  "set_i__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "set_i__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "set_i__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk, [])]) -> Own[DynP])])]) print(method_call(method_call(method_call(%rc, get, ["
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk, []))]) -> Own[DynP])])]) print(method_call(method_call(metho"
  ],
  "set_i__ro__own_call__proto": [
   "ok",
@@ -29447,7 +29447,7 @@
  "set_i__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk, [])])"
+  "call(CALLEE, [inline_temp<mut>(call(mk, []))])"
  ],
  "set_i__ro__param__ctor": [
   "ok",
@@ -29492,32 +29492,32 @@
  "set_i__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [method_call(%b, v_own, [])]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) print(%k0.tag [raw])"
  ],
  "set_i__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "set_i__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), method_call(%b, v_own, [])])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "set_i__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "set_i__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [method_call(%b, v_own, [])])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "set_i__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [method_call(%b, v_own, [])]) -> Own[DynP])])]) print(method_call(method_call(method_ca"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))]) -> Own[DynP])])]) print(method_call(met"
  ],
  "set_i__ro__prop_own__proto": [
   "ok",
@@ -29527,7 +29527,7 @@
  "set_i__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [method_call(%b, v_own, [])])"
+  "call(CALLEE, [inline_temp<mut>(method_call(%b, v_own, []))])"
  ],
  "set_i__ro__prop_ref__ctor": [
   "ok",
@@ -29652,32 +29652,32 @@
  "set_i__ro__temp_field__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [call(mk_b, [])._v [storage]]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) print(%k0.tag [raw])"
  ],
  "set_i__ro__temp_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "set_i__ro__temp_field__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), call(mk_b, [])._v [storage]])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "set_i__ro__temp_field__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "set_i__ro__temp_field__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [call(mk_b, [])._v [storage]])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "set_i__ro__temp_field__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [call(mk_b, [])._v [storage]]) -> Own[DynP])])]) print(method_call(method_call(method_c"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])]) -> Own[DynP])])]) print(method_call(me"
  ],
  "set_i__ro__temp_field__proto": [
   "ok",
@@ -29687,37 +29687,37 @@
  "set_i__ro__temp_field__static": [
   "ok",
   "",
-  "call(CALLEE, [call(mk_b, [])._v [storage]])"
+  "call(CALLEE, [inline_temp<mut>(call(mk_b, [])._v [storage])])"
  ],
  "set_i__ro__ternary_calls__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "set_i__ro__ternary_calls__fn": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "set_i__ro__ternary_calls__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "set_i__ro__ternary_calls__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%g, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "set_i__ro__ternary_calls__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "method_call(%t, CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "set_i__ro__ternary_calls__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))]) -> Own[DynP])])]) print(method_"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))]) -> Own[DynP])"
  ],
  "set_i__ro__ternary_calls__proto": [
   "ok",
@@ -29727,7 +29727,7 @@
  "set_i__ro__ternary_calls__static": [
   "ok",
   "",
-  "call(CALLEE, [ifexpr(call(cond, []) ? call(mk, []) : call(mk, []))])"
+  "call(CALLEE, [inline_temp<mut>(ifexpr(call(cond, []) ? call(mk, []) : call(mk, [])))])"
  ],
  "set_i__ro__ternary_names__ctor": [
   "ok",
@@ -35977,7 +35977,7 @@
  "tup_ri__ro__closure_capture__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])]) call(inner, [])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])]) call(inner, [])"
  ],
  "tup_ri__ro__closure_capture__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36007,7 +36007,7 @@
  "tup_ri__ro__closure_capture__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])]) call(inner, [])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])]) call(inner, [])"
  ],
  "tup_ri__ro__copy_call__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36097,7 +36097,7 @@
  "tup_ri__ro__dict_subscript__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple[%bound = %d[str('k')] [storage]](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "call(CALLEE, [tuple[%bound = %d[str('k')] [storage]](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__dict_subscript__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36127,7 +36127,7 @@
  "tup_ri__ro__dict_subscript__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple[%bound = %d[str('k')] [storage]](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "call(CALLEE, [tuple[%bound = %d[str('k')] [storage]](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__global_name__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36172,27 +36172,27 @@
  "tup_ri__ro__literal__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[const borrow](%bound[0] [borrow]), %bound[1])]) print(%k0.tag "
+  "%k0: CALLEE = ctor(CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[borrow](%bound[0] [borrow]), %bound[1])]) print(%k0.tag [raw])"
  ],
  "tup_ri__ro__literal__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "call(CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__literal__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[const borrow](%bound[0] [borrow]), %bound["
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__literal__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "method_call(%g, CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__literal__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "method_call(%t, CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__literal__nested": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36207,7 +36207,7 @@
  "tup_ri__ro__literal__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "call(CALLEE, [tuple[%bound = borrow_tuple<std::tuple<R, int32_t>>(ctor(R, [coerce(lit(3) -> int32)]), lit(4))](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__local__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36217,7 +36217,7 @@
  "tup_ri__ro__local__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])]) print(%s0[1] [raw])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])]) print(%s0[1] [raw])"
  ],
  "tup_ri__ro__local__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36247,7 +36247,7 @@
  "tup_ri__ro__local__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])]) print(%s0[1] [raw])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])]) print(%s0[1] [raw])"
  ],
  "tup_ri__ro__local_last__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36257,7 +36257,7 @@
  "tup_ri__ro__local_last__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])])"
  ],
  "tup_ri__ro__local_last__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36287,7 +36287,7 @@
  "tup_ri__ro__local_last__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])])"
  ],
  "tup_ri__ro__loop_var__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36297,7 +36297,7 @@
  "tup_ri__ro__loop_var__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])])"
  ],
  "tup_ri__ro__loop_var__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36327,7 +36327,7 @@
  "tup_ri__ro__loop_var__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%s0[0] [borrow]), %s0[1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%s0[0] [borrow]), %s0[1])])"
  ],
  "tup_ri__ro__narrowed_opt__ctor": [
   "reject:stmt.var_decl:decl.tuple_literal_shape",
@@ -36417,7 +36417,7 @@
  "tup_ri__ro__nested_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%w.inner [storage]._v [storage][0] [borrow]), %w.inner [storage]._v [storage][1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%w.inner [storage]._v [storage][0] [borrow]), %w.inner [storage]._v [storage][1])])"
  ],
  "tup_ri__ro__nested_field__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36447,7 +36447,7 @@
  "tup_ri__ro__nested_field__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%w.inner [storage]._v [storage][0] [borrow]), %w.inner [storage]._v [storage][1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%w.inner [storage]._v [storage][0] [borrow]), %w.inner [storage]._v [storage][1])])"
  ],
  "tup_ri__ro__obj_field__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36457,7 +36457,7 @@
  "tup_ri__ro__obj_field__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%b._v [storage][0] [borrow]), %b._v [storage][1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%b._v [storage][0] [borrow]), %b._v [storage][1])])"
  ],
  "tup_ri__ro__obj_field__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36487,7 +36487,7 @@
  "tup_ri__ro__obj_field__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple(form_convert[const borrow](%b._v [storage][0] [borrow]), %b._v [storage][1])])"
+  "call(CALLEE, [tuple(form_convert[borrow](%b._v [storage][0] [borrow]), %b._v [storage][1])])"
  ],
  "tup_ri__ro__own_call__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36657,7 +36657,7 @@
  "tup_ri__ro__subscript__fn": [
   "ok",
   "",
-  "call(CALLEE, [tuple[%bound = %xs[coerce(lit(0) -> int32)] [storage]](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "call(CALLEE, [tuple[%bound = %xs[coerce(lit(0) -> int32)] [storage]](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__subscript__gen": [
   "reject:expr.call:call.generic_arg_shape",
@@ -36687,7 +36687,7 @@
  "tup_ri__ro__subscript__static": [
   "ok",
   "",
-  "call(CALLEE, [tuple[%bound = %xs[coerce(lit(0) -> int32)] [storage]](form_convert[const borrow](%bound[0] [borrow]), %bound[1])])"
+  "call(CALLEE, [tuple[%bound = %xs[coerce(lit(0) -> int32)] [storage]](form_convert[borrow](%bound[0] [borrow]), %bound[1])])"
  ],
  "tup_ri__ro__temp_accessor__ctor": [
   "reject:expr.call:call.ctor_arg.tuple",
@@ -36892,32 +36892,32 @@
  "uni_rec__ro__closure_capture__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(%k0.tag [raw]) call(inner, [])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(%k0.tag [raw]) call(inner, [])"
  ],
  "uni_rec__ro__closure_capture__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) call(inner, [])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) call(inner, [])"
  ],
  "uni_rec__ro__closure_capture__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) call(inner, [])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) call(inner, [])"
  ],
  "uni_rec__ro__closure_capture__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) call(inner, [])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) call(inner, [])"
  ],
  "uni_rec__ro__closure_capture__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) call(inner, [])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) call(inner, [])"
  ],
  "uni_rec__ro__closure_capture__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) -> Own[DynP])])]) print(met"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) -> Own[DynP])])]) print(method_call(met"
  ],
  "uni_rec__ro__closure_capture__proto": [
   "ok",
@@ -36927,37 +36927,37 @@
  "uni_rec__ro__closure_capture__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) call(inner, [])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) call(inner, [])"
  ],
  "uni_rec__ro__copy_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(%k0.tag [raw]) print(lit(1) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(%k0.tag [raw]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__copy_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__copy_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__copy_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__copy_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__copy_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) "
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) -> Own[DynP]"
  ],
  "uni_rec__ro__copy_call__proto": [
   "ok",
@@ -36967,37 +36967,37 @@
  "uni_rec__ro__copy_call__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(copy[R](%s0)))}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__ctor_rvalue__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__ctor_rvalue__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
  ],
  "uni_rec__ro__ctor_rvalue__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
  ],
  "uni_rec__ro__ctor_rvalue__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
  ],
  "uni_rec__ro__ctor_rvalue__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
  ],
  "uni_rec__ro__ctor_rvalue__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(li"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int3"
  ],
  "uni_rec__ro__ctor_rvalue__proto": [
   "ok",
@@ -37007,37 +37007,37 @@
  "uni_rec__ro__ctor_rvalue__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(inline_temp<mut>(ctor(R, [coerce(lit(6) -> int32)])))}])"
  ],
  "uni_rec__ro__dict_items_value__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__dict_items_value__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__dict_items_value__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__dict_items_value__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__dict_items_value__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__dict_items_value__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) -> Own[DynP])])]) print(met"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) -> Own[DynP])])]) print(method_call(met"
  ],
  "uni_rec__ro__dict_items_value__proto": [
   "ok",
@@ -37047,37 +37047,37 @@
  "uni_rec__ro__dict_items_value__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__dict_subscript__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__dict_subscript__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}])"
  ],
  "uni_rec__ro__dict_subscript__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}])"
  ],
  "uni_rec__ro__dict_subscript__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}])"
  ],
  "uni_rec__ro__dict_subscript__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}])"
  ],
  "uni_rec__ro__dict_subscript__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}]) -> Own[Dy"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}]) -> Own[DynP])])]) pri"
  ],
  "uni_rec__ro__dict_subscript__proto": [
   "ok",
@@ -37087,7 +37087,7 @@
  "uni_rec__ro__dict_subscript__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%d[str('k')] [borrow])}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%d[str('k')] [borrow])}])"
  ],
  "uni_rec__ro__global_name__ctor": [
   "reject:stmt.var_decl:name.global_read",
@@ -37132,32 +37132,32 @@
  "uni_rec__ro__local__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(%k0.tag [raw]) print(lit(1) [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(%k0.tag [raw]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__local__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(lit(1) [raw])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__local__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(lit(1) [raw])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__local__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(lit(1) [raw])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__local__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(lit(1) [raw])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__local__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) -> Own[DynP])])]) print(met"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) -> Own[DynP])])]) print(method_call(met"
  ],
  "uni_rec__ro__local__proto": [
   "ok",
@@ -37167,37 +37167,37 @@
  "uni_rec__ro__local__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(lit(1) [raw])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(lit(1) [raw])"
  ],
  "uni_rec__ro__local_last__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__local_last__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__local_last__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__local_last__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__local_last__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__local_last__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) -> Own[DynP])])]) print(met"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) -> Own[DynP])])]) print(method_call(met"
  ],
  "uni_rec__ro__local_last__proto": [
   "ok",
@@ -37207,37 +37207,37 @@
  "uni_rec__ro__local_last__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__loop_var__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__loop_var__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__loop_var__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__loop_var__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__loop_var__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__loop_var__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}]) -> Own[DynP])])]) print(met"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}]) -> Own[DynP])])]) print(method_call(met"
  ],
  "uni_rec__ro__loop_var__proto": [
   "ok",
@@ -37247,7 +37247,7 @@
  "uni_rec__ro__loop_var__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%s0)}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%s0)}])"
  ],
  "uni_rec__ro__narrowed_opt__ctor": [
   "reject:stmt.var_decl:decl.opt_slot_pointee",
@@ -37412,32 +37412,32 @@
  "uni_rec__ro__own_call__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__own_call__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
+  "call(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
+  "method_call(%g, CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
+  "method_call(%t, CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__own_call__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))]) -> Own[DynP])]"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))]) -> Own[DynP])])]) pr"
  ],
  "uni_rec__ro__own_call__proto": [
   "ok",
@@ -37447,7 +37447,7 @@
  "uni_rec__ro__own_call__static": [
   "ok",
   "",
-  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
+  "call(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(call(mk, [])))])"
  ],
  "uni_rec__ro__param__ctor": [
   "ok",
@@ -37492,32 +37492,32 @@
  "uni_rec__ro__prop_own__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__prop_own__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "call(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "method_call(%g, CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "method_call(%t, CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_own__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))]) "
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))]) -> Own"
  ],
  "uni_rec__ro__prop_own__proto": [
   "ok",
@@ -37527,7 +37527,7 @@
  "uni_rec__ro__prop_own__static": [
   "ok",
   "",
-  "call(CALLEE, [union_convert[const borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
+  "call(CALLEE, [union_convert[borrow; ref, ref](inline_temp<mut>(method_call(%b, v_own, [])))])"
  ],
  "uni_rec__ro__prop_ref__ctor": [
   "reject:expr.method_call:method.ret_type",
@@ -37572,32 +37572,32 @@
  "uni_rec__ro__subscript__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__subscript__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
  ],
  "uni_rec__ro__subscript__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
  ],
  "uni_rec__ro__subscript__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
  ],
  "uni_rec__ro__subscript__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
  ],
  "uni_rec__ro__subscript__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borro"
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}]) -> Ow"
  ],
  "uni_rec__ro__subscript__proto": [
   "ok",
@@ -37607,7 +37607,7 @@
  "uni_rec__ro__subscript__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(%xs[coerce(lit(0) -> int32)] [borrow])}])"
  ],
  "uni_rec__ro__temp_accessor__ctor": [
   "reject:expr.method_call:method.ret_type",
@@ -37732,32 +37732,32 @@
  "uni_rec__ro__ternary_names__ctor": [
   "ok",
   "",
-  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}]) print(%k0.tag [raw])"
+  "%k0: CALLEE = ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}]) print(%k0.tag [raw])"
  ],
  "uni_rec__ro__ternary_names__fn": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
  ],
  "uni_rec__ro__ternary_names__gen": [
   "ok",
   "",
-  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
+  "call(CALLEE<int32_t>, [coerce(lit(1) -> int32), union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
  ],
  "uni_rec__ro__ternary_names__genrec": [
   "ok",
   "",
-  "method_call(%g, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
+  "method_call(%g, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
  ],
  "uni_rec__ro__ternary_names__meth": [
   "ok",
   "",
-  "method_call(%t, CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
+  "method_call(%t, CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
  ],
  "uni_rec__ro__ternary_names__nested": [
   "ok",
   "",
-  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) "
+  "%rc: Rc = call(new<::tpystd::tplib::box::Box<DynP>>, [ctor(::tpystd::tplib::box::Box<DynP>, [coerce(ctor(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
  ],
  "uni_rec__ro__ternary_names__proto": [
   "ok",
@@ -37767,7 +37767,7 @@
  "uni_rec__ro__ternary_names__static": [
   "ok",
   "",
-  "call(CALLEE, [union_lift[::tpy::Union<const Other*, const R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
+  "call(CALLEE, [union_lift[::tpy::Union<Other*, R*>]{&(ifexpr(call(cond, []) ? %s0 : %s1) [borrow])}])"
  ],
  "uni_vals__ro__borrow_method__ctor": [
   "ok",

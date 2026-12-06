@@ -19,7 +19,7 @@ __gen_local_after_nested local_after_nested(int32_t x) {
 // # a fresh value the frame local owns, lent from the frame
 // def fresh(p: Point) -> Own[Point]:
 //     return Point(p.x)
-Point fresh(const Point& p) {
+Point fresh(Point& p) {
     return Point(p.x);
 }
 
@@ -218,7 +218,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& t = ::tpy::unwrap_ref(*__r_5);
+            auto&& t = ::tpy::unwrap_ref(*__r_5);
             std::cout << "ro" << " " << t.n << "\n" << ::tpy::check_signals;
         }
     }
@@ -296,7 +296,7 @@ void main() {
         }
     }
     std::cout << "local" << " " << ::tpy::__getitem__(locs, 0).x << " " << ::tpy::__getitem__(locs, 1).x << "\n" << ::tpy::check_signals;
-    Holder<Point> h = Holder<Point>({Point(7), Point(8)});
+    Holder<Point> h = Holder<Point>(::tpy::as_mut_lvalue(std::vector<Point>{Point(7), Point(8)}));
     {
         auto __src_18 = h.walk();
         auto&& __itr_18 = ::tpy::__iter__(__src_18);
@@ -308,7 +308,7 @@ void main() {
         }
     }
     std::cout << "method" << " " << ::tpy::__getitem__(h.items, 0).x << " " << ::tpy::__getitem__(h.items, 1).x << "\n" << ::tpy::check_signals;
-    Cell<Point> c = Cell<Point>(Point(9));
+    Cell<Point> c = Cell<Point>(::tpy::as_mut_lvalue(Point(9)));
     {
         auto __src_20 = c.twice();
         auto&& __itr_20 = ::tpy::__iter__(__src_20);

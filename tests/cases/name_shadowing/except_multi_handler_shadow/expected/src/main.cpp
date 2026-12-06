@@ -21,9 +21,9 @@ int32_t pick(int32_t which) {
                 throw NotFound(7);
             }
             throw Denied(20);
-        } catch (const NotFound& __exc_Registry) {
+        } catch (NotFound& __exc_Registry) {
             return __exc_Registry.code;
-        } catch (const Denied& __exc_Registry_2) {
+        } catch (Denied& __exc_Registry_2) {
             return (::tpy::add_check<int32_t>(__exc_Registry_2.code, 1));
         }
     }

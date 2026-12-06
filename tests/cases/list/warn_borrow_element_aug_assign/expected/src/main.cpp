@@ -64,7 +64,7 @@ void test_iter_borrow_aug_assign() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         ::tpy::list_extend(items, std::vector<Point>{Point(3)});
         break;
     }

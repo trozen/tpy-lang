@@ -102,7 +102,7 @@ Host::Host() : value(0) {
 //     if saved is not None:
 //         return saved.value
 //     return 0
-int32_t Host::retained() const {
+int32_t Host::retained() {
     Cell __slot_1 = Cell(3);
     Cell* current = &__slot_1;
     Cell* saved = current;

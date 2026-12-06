@@ -9,7 +9,7 @@ std::vector<A>* GY{};
 
 // def first(xs: list[A]) -> int32:
 //     return xs[0].v
-int32_t first(const std::vector<A>& xs) {
+int32_t first(std::vector<A>& xs) {
     return ::tpy::__getitem__(xs, 0).v;
 }
 
@@ -43,7 +43,7 @@ void lists() {
     std::vector<A> zs = {A(4)};
     std::vector<A> ys = ::tpy::list_copy(xs);
     std::vector<A> both = (::tpy::list_concat(xs, zs));
-    int32_t every = ::tpyapp::main::first(::tpy::list_stepped_slice(xs, ::tpy::Slice{std::nullopt, std::nullopt, 2}));
+    int32_t every = ::tpyapp::main::first(::tpy::as_mut_lvalue(::tpy::list_stepped_slice(xs, ::tpy::Slice{std::nullopt, std::nullopt, 2})));
     std::cout << "lists:" << " " << ::tpy::__len__(ys) << " " << ::tpy::__len__(both) << " " << every << "\n" << ::tpy::check_signals;
     std::vector<A> cp = std::vector<A>(xs);
     ::tpy::__getitem__(cp, 0).v = 7;
@@ -60,7 +60,7 @@ namespace {
 template <typename F_k0>
 struct __genexpr_dicts_1_frame : public ::tpy::next_iter_mixin<__genexpr_dicts_1_frame<F_k0>, bool> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<K, A>& __src;
+    ::tpy::ordered_map<K, A>& __src;
     F_k0 k0;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* k = nullptr;
@@ -74,7 +74,7 @@ struct __genexpr_dicts_1_frame : public ::tpy::next_iter_mixin<__genexpr_dicts_1
         S_DONE = 3,
     };
 
-    __genexpr_dicts_1_frame(const ::tpy::ordered_map<K, A>& __src, F_k0&& k0_)
+    __genexpr_dicts_1_frame(::tpy::ordered_map<K, A>& __src, F_k0&& k0_)
         : __state(S_INITIAL),
           __src(__src),
           k0(std::forward<F_k0>(k0_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -99,7 +99,7 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_dicts_1_frame<F_k0>::__next_
 
 // print("dicts: key shared", any(k is k0 for k in d2))
 template <typename F_k0>
-__genexpr_dicts_1_frame<F_k0> __genexpr_dicts_1(const ::tpy::ordered_map<K, A>& __src, F_k0&& k0) {
+__genexpr_dicts_1_frame<F_k0> __genexpr_dicts_1(::tpy::ordered_map<K, A>& __src, F_k0&& k0) {
     return __genexpr_dicts_1_frame<F_k0>(__src, std::forward<F_k0>(k0));
 }
 
@@ -148,7 +148,7 @@ void dicts() {
 void generic() {
     std::vector<A> xs = {A(1)};
     std::vector<A> ys = ::tpyapp::main::gc<A>(xs);
-    std::vector<int32_t> ns = ::tpyapp::main::gc<int32_t>({1, 2});
+    std::vector<int32_t> ns = ::tpyapp::main::gc<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     std::cout << "generic:" << " " << ::tpy::__len__(ys) << " " << ::tpy::__len__(ns) << "\n" << ::tpy::check_signals;
 }
 

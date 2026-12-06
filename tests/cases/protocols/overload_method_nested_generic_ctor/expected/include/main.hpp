@@ -50,7 +50,7 @@ struct Dog {
     explicit Dog(std::string_view label);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -68,13 +68,13 @@ struct Wrapper {
 
     // @dispatch
     // def wrap(self, x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> wrap__Own_Box_T(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const;
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> wrap(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const;
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x);
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap(::tpystd::tplib::box::Box<T>&& x);
 
     // @dispatch
     // def wrap(self, x: str) -> Own[Rc[Box[str]]]:
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap__str(std::string_view x) const;
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap(std::string_view x) const;
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap__str(std::string_view x);
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -110,7 +110,7 @@ inline Dog::Dog(std::string_view label) : label(label) {}
 
 // def name(self) -> StrView:
 //     return self.label
-inline std::string_view Dog::name() const {
+inline std::string_view Dog::name() {
     return this->label;
 }
 
@@ -124,12 +124,12 @@ inline Wrapper<T>::Wrapper() {
 // def wrap(self, x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
 //     return Rc.new(x)
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> Wrapper<T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const {
-    return Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>::template new_<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>(std::move(x));
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> Wrapper<T>::wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x) {
+    return Rc<::tpystd::tplib::box::Box<T>>::template new_<::tpystd::tplib::box::Box<T>>(std::move(x));
 }
 
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> Wrapper<T>::wrap(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) const {
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> Wrapper<T>::wrap(::tpystd::tplib::box::Box<T>&& x) {
     return this->wrap__Own_Box_T(std::move(x));
 }
 
@@ -137,12 +137,12 @@ inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>
 // def wrap(self, x: str) -> Own[Rc[Box[str]]]:
 //     return Rc.new(Box(x))
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<T>::wrap__str(std::string_view x) const {
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<T>::wrap__str(std::string_view x) {
     return Rc<::tpystd::tplib::box::Box<std::string>>::new_<::tpystd::tplib::box::Box<std::string>>(::tpystd::tplib::box::Box<std::string>(std::string(x)));
 }
 
 template<typename T>
-inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<T>::wrap(std::string_view x) const {
+inline ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> Wrapper<T>::wrap(std::string_view x) {
     return this->wrap__str(x);
 }
 

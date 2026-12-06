@@ -28,7 +28,7 @@ extern ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>* G;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def count(b: Box[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Box.get'/) warning(/'Box.push_v'/) warning(/'Box.__iter__'/)
-int32_t count(const ::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>& b);
+int32_t count(::tpyapp::fixtures::Box<::tpy::own_arg<::tpyapp::fixtures::P>>& b);
 // def core() -> None:
 void core();
 // def plain() -> None:

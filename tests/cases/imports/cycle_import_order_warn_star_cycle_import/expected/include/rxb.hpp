@@ -17,7 +17,7 @@ struct B;
 inline constexpr std::string_view __name__ = "rxb";
 
 // def use(x: E) -> int:
-::tpy::BigInt use(const ::tpyapp::rxc::E& x);
+::tpy::BigInt use(::tpyapp::rxc::E& x);
 
 // class B:
 struct B {

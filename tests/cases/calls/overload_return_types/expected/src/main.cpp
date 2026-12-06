@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // @overload
 // def get_value(animal: Dog) -> str: ...  # tpyc: ok
-std::string get_value__Dog(const Dog& animal) {
+std::string get_value__Dog(Dog& animal) {
     if (true) {
         return animal.name;
     }
@@ -14,7 +14,7 @@ std::string get_value__Dog(const Dog& animal) {
 
 // @overload
 // def get_value(animal: Cat) -> int: ...  # tpyc: ok
-::tpy::BigInt get_value__Cat(const Cat& animal) {
+::tpy::BigInt get_value__Cat(Cat& animal) {
     if (false) {
     } else {
         return animal.lives;

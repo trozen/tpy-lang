@@ -570,7 +570,7 @@ void process(std::string_view path) {
             save(result);
         } catch (const tpy::FileNotFoundError&) {
             tpy::print("file not found");
-        } catch (const tpy::ValueError& __e) {
+        } catch (tpy::ValueError& __e) {
             tpy::print(__e.message);
         }
     } catch (...) {
@@ -669,7 +669,7 @@ except ValueError as e:
 ```cpp
 try {
     operation();
-} catch (const tpy::ValueError& __e) {
+} catch (tpy::ValueError& __e) {
     log(__e.message);
     throw;  // C++ re-throw
 }

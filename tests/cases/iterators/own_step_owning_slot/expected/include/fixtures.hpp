@@ -74,7 +74,7 @@ struct Bag {
 
     Bag() = default;
 
-    __gen_Bag___iter__ __iter__() const;
+    __gen_Bag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.Bag";
 };
 
@@ -110,7 +110,7 @@ struct TokBag {
 
     TokBag() = default;
 
-    __gen_TokBag___iter__ __iter__() const;
+    __gen_TokBag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "fixtures.TokBag";
 };
 
@@ -170,7 +170,7 @@ struct __gen_make : public ::tpy::next_iter_mixin<__gen_make, Cell> {
 // def __iter__(self) -> Iterator[Own[Cell]]:
 struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, Cell> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -182,7 +182,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, Ce
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(const Bag& __self)
+    __gen_Bag___iter__(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -194,14 +194,14 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, Ce
     }
 };
 
-inline __gen_Bag___iter__ Bag::__iter__() const {
+inline __gen_Bag___iter__ Bag::__iter__() {
     return __gen_Bag___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[Own[Tok]]:
 struct __gen_TokBag___iter__ : public ::tpy::next_iter_mixin<__gen_TokBag___iter__, Tok> {
     ::tpy::frame_state __state;
-    const TokBag& __self;
+    TokBag& __self;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -213,7 +213,7 @@ struct __gen_TokBag___iter__ : public ::tpy::next_iter_mixin<__gen_TokBag___iter
         S_DONE = 3,
     };
 
-    __gen_TokBag___iter__(const TokBag& __self)
+    __gen_TokBag___iter__(TokBag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -225,7 +225,7 @@ struct __gen_TokBag___iter__ : public ::tpy::next_iter_mixin<__gen_TokBag___iter
     }
 };
 
-inline __gen_TokBag___iter__ TokBag::__iter__() const {
+inline __gen_TokBag___iter__ TokBag::__iter__() {
     return __gen_TokBag___iter__(*this);
 }
 

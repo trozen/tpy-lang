@@ -24,7 +24,7 @@ struct Sink {
     Sink() = default;
 
     // def put(self, p: Ptr[None]) -> int32:
-    int32_t put(void* p) const;
+    int32_t put(void* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 
 // def put(self, p: Ptr[None]) -> int32:
 //     return int32(20)
-inline int32_t Sink::put(void* p) const {
+inline int32_t Sink::put(void* p) {
     return 20;
 }
 void __tpy_init();

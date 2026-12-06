@@ -19,7 +19,7 @@ struct __gen_gen;
 struct __gen_gen_rows;
 
 // def ns(xs: list[Row]) -> int32:
-int32_t ns(const std::vector<Row>& xs);
+int32_t ns(std::vector<Row>& xs);
 // def grow(xs: list[Row]) -> None:
 void grow(std::vector<Row>& xs);
 // def ro(xs: readonly[list[Row]]) -> int32:
@@ -33,15 +33,15 @@ int32_t maybe(std::vector<Row>* xs);
 // def sp(xs: Span[Row]) -> int32:
 int32_t sp(std::span<Row> xs);
 // def pins(xs: list[Pin]) -> int32:
-int32_t pins(const std::vector<Pin>& xs);
+int32_t pins(std::vector<Pin>& xs);
 // def keep(xs: Own[list[Row]]) -> Own[list[Row]]:
 std::vector<Row> keep(std::vector<Row>&& xs);
 // def fd(m: dict[str, Row]) -> None:
 void fd(::tpy::ordered_map<std::string, Row>& m);
 // def fs(s: set[int32]) -> int32:
-int32_t fs(const ::tpy::ordered_set<int32_t>& s);
+int32_t fs(::tpy::ordered_set<int32_t>& s);
 // def nsi(xs: list[int32]) -> int32:
-int32_t nsi(const std::vector<int32_t>& xs);
+int32_t nsi(std::vector<int32_t>& xs);
 // def gen() -> Iterator[int32]:
 __gen_gen gen();
 // def gen_rows() -> Iterator[list[Row]]:

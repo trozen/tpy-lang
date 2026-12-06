@@ -107,9 +107,9 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def printed(p: Plain) -> str:
-std::string printed(const Plain& p);
+std::string printed(Plain& p);
 // def printed_any(q: Q) -> str:
-std::string printed_any(const ::tpyapp::other::Q& q);
+std::string printed_any(::tpyapp::other::Q& q);
 // def get_n() -> Num:
 Num get_n();
 // def free_function() -> None:
@@ -123,7 +123,7 @@ void match_arm(Color c);
 // def default_text() -> None:
 void default_text();
 // def alias(j: J) -> None:
-void alias(const J& j);
+void alias(J& j);
 // def union_member(u: Num | str, v: Color | int32) -> None:
 void union_member(const ::tpy::Union<Num, std::string>& u, const ::tpy::Union<Color, int32_t>& v);
 // def nested() -> None:
@@ -174,7 +174,7 @@ struct Holder {
     Holder();
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -259,7 +259,7 @@ inline Holder::Holder()
 // def show(self) -> None:
 //     # method: enum fields through print, f-string and repr
 //     print("method", self.c, self.n, f"{self.c}|{self.n}", repr(self.c), repr(self.n))  # tpyc: ok
-inline void Holder::show() const {
+inline void Holder::show() {
     std::cout << "method" << " " << this->c << " " << this->n << " " << std::format("{}|{}", ::tpy::__str__(this->c), static_cast<int>(this->n)) << " " << std::string(::tpy::repr_of(this->c)) << " " << std::string(::tpy::repr_of(this->n)) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

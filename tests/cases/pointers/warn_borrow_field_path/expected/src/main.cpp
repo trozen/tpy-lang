@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //     h.point = Point(9, 9)  # tpyc: warning(/while borrowed/)
 //     print(h.point.x)
 void ptr_to_field() {
-    Holder h = Holder(Point(1, 2));
+    Holder h = Holder(::tpy::as_mut_lvalue(Point(1, 2)));
     Point* ptr = &h.point;
     h.point = Point(9, 9);
     std::cout << h.point.x << "\n" << ::tpy::check_signals;
@@ -25,7 +25,7 @@ void ptr_to_field() {
 //     # but there's no mutation of h.point here, only a read.
 //     print(ptr.x)
 void ptr_to_field_no_conflict() {
-    Holder h = Holder(Point(1, 2));
+    Holder h = Holder(::tpy::as_mut_lvalue(Point(1, 2)));
     Point* ptr = &h.point;
     std::cout << ptr->x << "\n" << ::tpy::check_signals;
 }

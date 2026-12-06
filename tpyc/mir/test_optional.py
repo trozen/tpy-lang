@@ -273,7 +273,7 @@ def test_a_derived_record_payload_is_borrowed() -> None:
 class Child(Cell):
     pass
 
-def admitted(a: Child | None) -> int32:
+def admitted(a: readonly[Child] | None) -> int32:
     if a is not None:
         return a.value
     return 0

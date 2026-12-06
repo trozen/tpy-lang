@@ -19,15 +19,15 @@ inline constexpr std::string_view __name__ = "part_base";
 
 // def make_c[T](x: T) -> Own[C[T]]:
 template<typename T>
-C<::tpy::class_arg_t<T>> make_c(::tpy::param_val_or_ref_t<T> x);
+C<T> make_c(::tpy::param_val_or_ref_t<T> x);
 // def mixed(t: Pair[int32, Own[P]]) -> int32:  # tpyc: ok
-int32_t mixed(const Pair<int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& t);
+int32_t mixed(Pair<int32_t, ::tpy::own_arg<::tpyapp::fixtures::P>>& t);
 // def main() -> None:
 void main();
 
 template<typename A, typename B>
 struct Pair {
-    using variant_type = ::tpy::Union<C<::tpy::class_arg_t<A>>, std::vector<::tpy::storage_t<B>>, std::vector<Pair<::tpy::class_arg_t<A>, ::tpy::class_arg_t<B>>>>;
+    using variant_type = ::tpy::Union<C<A>, std::vector<::tpy::storage_t<B>>, std::vector<Pair<A, B>>>;
     variant_type value;
 
     Pair() requires std::default_initializable<variant_type> = default;
@@ -66,7 +66,7 @@ struct C {
 
     // @classmethod
     // def build(cls, f: Callable[[], Own[T]]) -> Own[C[T]]:
-    static C<::tpy::class_arg_t<T>> build(const std::function<::tpy::storage_t<T>()>& f);
+    static C<T> build(const std::function<::tpy::storage_t<T>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "part_base.C";
 };
 
@@ -102,8 +102,8 @@ inline ::tpy::val_or_ref_t<T> C<T>::get() {
 //     c.items.append(f())
 //     return c
 template<typename T>
-inline C<::tpy::class_arg_t<T>> C<T>::build(const std::function<::tpy::storage_t<T>()>& f) {
-    C<::tpy::class_arg_t<T>> c = C<::tpy::class_arg_t<T>>();
+inline C<T> C<T>::build(const std::function<::tpy::storage_t<T>()>& f) {
+    C<T> c = C<T>();
     c.items.push_back(f());
     return c;
 }
@@ -113,8 +113,8 @@ inline C<::tpy::class_arg_t<T>> C<T>::build(const std::function<::tpy::storage_t
 //     c.items.append(x)  # tpyc: warning(/may copy T into owned storage/)
 //     return c
 template<typename T>
-C<::tpy::class_arg_t<T>> make_c(::tpy::param_val_or_ref_t<T> x) {
-    C<::tpy::class_arg_t<T>> c = C<::tpy::class_arg_t<T>>();
+C<T> make_c(::tpy::param_val_or_ref_t<T> x) {
+    C<T> c = C<T>();
     c.items.push_back(::tpy::param_consume<T>(x));
     return c;
 }

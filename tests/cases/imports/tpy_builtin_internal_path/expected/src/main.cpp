@@ -47,7 +47,7 @@ namespace tpyapp::main {
 //     for x in copy_iter(xs):  # tpyc: ok
 //         total += x
 //     return total
-int32_t sum_copied(const std::vector<int32_t>& xs) {
+int32_t sum_copied(std::vector<int32_t>& xs) {
     int32_t total = 0;
     {
         auto __src_0 = ::tpy::copy_iter(xs);
@@ -96,7 +96,7 @@ void main() {
     Holder<int32_t> h = Holder<int32_t>(7);
     std::cout << h.dup() << "\n" << ::tpy::check_signals;
     std::cout << h.dup_via_module() << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::sum_copied({1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_copied(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::consume() << "\n" << ::tpy::check_signals;
     std::optional<Color> c = ::tpy::EnumUtil<Color>::try_parse("RED");
     std::cout << ::tpy::print_bool((c.has_value())) << "\n" << ::tpy::check_signals;

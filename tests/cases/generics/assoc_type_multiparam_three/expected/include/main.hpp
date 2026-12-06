@@ -45,13 +45,13 @@ struct Rec {
     explicit Rec(const ::tpy::BigInt& x, std::string_view y, bool z);
 
     // def a(self) -> int:
-    ::tpy::BigInt a() const;
+    ::tpy::BigInt a();
 
     // def b(self) -> str:
-    std::string b() const;
+    std::string b();
 
     // def c(self) -> bool:
-    bool c() const;
+    bool c();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rec";
 };
 
@@ -72,19 +72,19 @@ inline Rec::Rec(const ::tpy::BigInt& x, std::string_view y, bool z)
 
 // def a(self) -> int:
 //     return self.x
-inline ::tpy::BigInt Rec::a() const {
+inline ::tpy::BigInt Rec::a() {
     return this->x;
 }
 
 // def b(self) -> str:
 //     return self.y
-inline std::string Rec::b() const {
+inline std::string Rec::b() {
     return this->y;
 }
 
 // def c(self) -> bool:
 //     return self.z
-inline bool Rec::c() const {
+inline bool Rec::c() {
     return this->z;
 }
 // def get_a[A, B, C, T: Triple[A, B, C]](t: T) -> A:      # tpyc: ok

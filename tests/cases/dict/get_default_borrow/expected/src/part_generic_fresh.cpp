@@ -18,7 +18,7 @@ int32_t read_b(bool v) {
 
 // def read_p(p: P) -> int32:
 //     return p.n
-int32_t read_p(const P& p) {
+int32_t read_p(P& p) {
     return p.n;
 }
 
@@ -41,7 +41,7 @@ void bump_p(P& p) {
 // def entry_i(c: dict[str, int32 | None], k: str) -> int32:
 //     e = c[k]
 //     return -1 if e is None else e
-int32_t entry_i(const ::tpy::ordered_map<std::string, std::optional<int32_t>>& c, std::string_view k) {
+int32_t entry_i(::tpy::ordered_map<std::string, std::optional<int32_t>>& c, std::string_view k) {
     std::optional<int32_t> e = ::tpy::__getitem__(c, k);
     return (((!e.has_value())) ? (-1) : ((*e)));
 }
@@ -49,8 +49,8 @@ int32_t entry_i(const ::tpy::ordered_map<std::string, std::optional<int32_t>>& c
 // def entry_n(po: dict[str, P | None], k: str) -> int32:
 //     e = po[k]
 //     return -1 if e is None else e.n
-int32_t entry_n(const ::tpy::ordered_map<std::string, std::optional<P>>& po, std::string_view k) {
-    const P* e = ::tpy::optional_to_ptr(::tpy::__getitem__(po, k));
+int32_t entry_n(::tpy::ordered_map<std::string, std::optional<P>>& po, std::string_view k) {
+    P* e = ::tpy::optional_to_ptr(::tpy::__getitem__(po, k));
     return (((e == nullptr)) ? (-1) : (e->n));
 }
 
@@ -135,14 +135,14 @@ void main() {
     std::cout << "fresh_lambda int" << " " << ::tpy::print_bool(::tpyapp::part_generic_fresh::lam<int32_t>(c, "a")) << " " << ::tpy::print_bool(::tpyapp::part_generic_fresh::lam<int32_t>(c, "n")) << "\n" << ::tpy::check_signals;
     std::cout << "fresh_lambda bool" << " " << ::tpy::print_bool(::tpyapp::part_generic_fresh::lam<bool>(cb, "a")) << " " << ::tpy::print_bool(::tpyapp::part_generic_fresh::lam<bool>(cb, "n")) << "\n" << ::tpy::check_signals;
     std::cout << "fresh_lambda P" << " " << ::tpy::print_bool(::tpyapp::part_generic_fresh::lam<P>(po, "a")) << " " << ::tpy::print_bool(::tpyapp::part_generic_fresh::lam<P>(po, "n")) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_lent int" << " " << ::tpyapp::part_generic_fresh::lent<int32_t>(::tpy::ordered_map<std::string, int32_t>({{"a", 2}}), "a", 5, read_i) << " " << ::tpyapp::part_generic_fresh::lent<int32_t>(::tpy::ordered_map<std::string, int32_t>({{"a", 2}}), "z", 5, read_i) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_lent bool" << " " << ::tpyapp::part_generic_fresh::lent<bool>(::tpy::ordered_map<std::string, bool>({{"a", false}}), "a", true, read_b) << " " << ::tpyapp::part_generic_fresh::lent<bool>(::tpy::ordered_map<std::string, bool>({{"a", false}}), "z", true, read_b) << "\n" << ::tpy::check_signals;
-    std::cout << "fresh_lent P" << " " << ::tpyapp::part_generic_fresh::lent<P>(::tpy::ordered_map<std::string, P>({{"a", P(4)}}), "a", ::tpy::as_mut_lvalue(P(1)), read_p) << " " << ::tpyapp::part_generic_fresh::lent<P>(::tpy::ordered_map<std::string, P>({{"a", P(4)}}), "z", ::tpy::as_mut_lvalue(P(1)), read_p) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_lent int" << " " << ::tpyapp::part_generic_fresh::lent<int32_t>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 2}})), "a", 5, read_i) << " " << ::tpyapp::part_generic_fresh::lent<int32_t>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 2}})), "z", 5, read_i) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_lent bool" << " " << ::tpyapp::part_generic_fresh::lent<bool>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, bool>({{"a", false}})), "a", true, read_b) << " " << ::tpyapp::part_generic_fresh::lent<bool>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, bool>({{"a", false}})), "z", true, read_b) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh_lent P" << " " << ::tpyapp::part_generic_fresh::lent<P>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, P>({{"a", P(4)}})), "a", ::tpy::as_mut_lvalue(P(1)), read_p) << " " << ::tpyapp::part_generic_fresh::lent<P>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, P>({{"a", P(4)}})), "z", ::tpy::as_mut_lvalue(P(1)), read_p) << "\n" << ::tpy::check_signals;
     std::vector<std::string> ws = std::vector<std::string>{};
-    ::tpyapp::part_generic_fresh::walk<std::string>(::tpy::ordered_map<std::string, std::string>({{"a", "one beyond the small string buffer"}}), "four beyond the small string buffer", {"z", "a", "z"}, ws);
+    ::tpyapp::part_generic_fresh::walk<std::string>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"a", "one beyond the small string buffer"}})), "four beyond the small string buffer", ::tpy::as_mut_lvalue(std::vector<std::string>{"z", "a", "z"}), ws);
     std::cout << "fresh_self str" << " " << ::tpy::__getitem__(ws, 0) << " " << "|" << " " << ::tpy::__getitem__(ws, 1) << " " << "|" << " " << ::tpy::__getitem__(ws, 2) << "\n" << ::tpy::check_signals;
     std::vector<Holder<std::string>> wh = std::vector<Holder<std::string>>{};
-    ::tpyapp::part_generic_fresh::walk<Holder<std::string>>(::tpy::ordered_map<std::string, Holder<std::string>>({{"a", Holder<std::string>("one beyond the small string buffer")}}), ::tpy::as_mut_lvalue(Holder<std::string>("four beyond the small string buffer")), {"z", "a", "z"}, wh);
+    ::tpyapp::part_generic_fresh::walk<Holder<std::string>>(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Holder<std::string>>({{"a", Holder<std::string>("one beyond the small string buffer")}})), ::tpy::as_mut_lvalue(Holder<std::string>("four beyond the small string buffer")), ::tpy::as_mut_lvalue(std::vector<std::string>{"z", "a", "z"}), wh);
     std::cout << "fresh_self Holder" << " " << ::tpy::print_optional_val(::tpy::__getitem__(wh, 0).val) << " " << "|" << " " << ::tpy::print_optional_val(::tpy::__getitem__(wh, 1).val) << " " << "|" << " " << ::tpy::print_optional_val(::tpy::__getitem__(wh, 2).val) << "\n" << ::tpy::check_signals;
 }
 

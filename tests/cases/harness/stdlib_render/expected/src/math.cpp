@@ -45,7 +45,7 @@ double log(double x, double base) {
 //     for c in coords[1:]:
 //         result = _hypot2(result, c)
 //     return result
-double hypot(::tpy::varargs<const double> coords) {
+double hypot(::tpy::varargs<double> coords) {
     if ((::tpy::__len__(coords) == 0)) {
         return 0.0;
     }
@@ -126,7 +126,7 @@ double degrees(double x) {
 //             return 1
 //         result = _gcd2(result, x)
 //     return result
-::tpy::BigInt gcd(::tpy::varargs<const ::tpy::BigInt> ints) {
+::tpy::BigInt gcd(::tpy::varargs<::tpy::BigInt> ints) {
     if ((::tpy::__len__(ints) == 0)) {
         return ::tpy::BigInt(0);
     }
@@ -162,7 +162,7 @@ double degrees(double x) {
 //         if result < 0:
 //             result = -result
 //     return result
-::tpy::BigInt lcm(::tpy::varargs<const ::tpy::BigInt> ints) {
+::tpy::BigInt lcm(::tpy::varargs<::tpy::BigInt> ints) {
     if ((::tpy::__len__(ints) == 0)) {
         return ::tpy::BigInt(1);
     }

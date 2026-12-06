@@ -33,10 +33,10 @@ struct Tracer {
     explicit Tracer(std::string_view label);
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tracer";
 };
 
@@ -120,13 +120,13 @@ inline Tracer::Tracer(std::string_view label) : label(label) {}
 
 // def __enter__(self) -> None:
 //     print(f"enter {self.label}")
-inline void Tracer::__enter__() const {
+inline void Tracer::__enter__() {
     std::cout << std::format("enter {}", this->label) << "\n" << ::tpy::check_signals;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print(f"exit {self.label}")
-inline void Tracer::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Tracer::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << std::format("exit {}", this->label) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

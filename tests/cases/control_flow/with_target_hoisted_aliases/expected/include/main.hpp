@@ -29,7 +29,7 @@ struct Logger {
     Logger& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Logger";
 };
 
@@ -51,7 +51,7 @@ inline Logger& Logger::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("exit sees tag:", self.tag)
-inline void Logger::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Logger::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "exit sees tag:" << " " << this->tag << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

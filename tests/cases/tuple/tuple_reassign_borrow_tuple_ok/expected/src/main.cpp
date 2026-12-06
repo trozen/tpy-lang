@@ -17,7 +17,7 @@ namespace tpyapp::main {
 // def main() -> None:
 //     print(f(Holder(Box(5)), Holder(Box(7))))
 void main() {
-    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Holder(Box(::tpy::BigInt(5)))), ::tpy::as_mut_lvalue(Holder(Box(::tpy::BigInt(7))))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(5))))), ::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(7)))))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

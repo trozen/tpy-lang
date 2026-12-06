@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     n2: Numbers = Numbers(items)
 //     print(n2.sum())  # 60
 void main() {
-    Numbers n1 = Numbers({1, 2, 3, 4, 5});
+    Numbers n1 = Numbers(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3, 4, 5}));
     std::cout << n1.sum() << "\n" << ::tpy::check_signals;
     std::vector<int32_t> items = {10, 20, 30};
     Numbers n2 = Numbers(items);

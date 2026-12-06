@@ -28,10 +28,10 @@ struct Q {
     Q();
 
     // def add(self, e: E = E.B, *, c: int32) -> int32:
-    int32_t add(::tpyapp::z_peer::E e, int32_t c) const;
+    int32_t add(::tpyapp::z_peer::E e, int32_t c);
 
     // def add_trailing(self, e: E = E.B) -> int32:
-    int32_t add_trailing(::tpyapp::z_peer::E e) const;
+    int32_t add_trailing(::tpyapp::z_peer::E e);
     static constexpr std::string_view __tpy_class_name__ = "a_user.Q";
 };
 

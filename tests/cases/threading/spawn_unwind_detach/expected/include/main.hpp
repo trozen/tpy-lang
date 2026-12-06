@@ -37,7 +37,7 @@ struct Slow {
     Slow() = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slow";
 };
 
@@ -52,7 +52,7 @@ struct Owner {
     Owner() = default;
 
     // def fail(self) -> None:
-    void fail() const;
+    void fail();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owner";
 };
 
@@ -110,7 +110,7 @@ struct __gen_holds_handle : public ::tpy::next_iter_mixin<__gen_holds_handle, in
 // def run(self) -> int32:
 //     time.sleep(0.05)
 //     return 7
-inline int32_t Slow::run() const {
+inline int32_t Slow::run() {
     ::tpy::time_sleep(0.05);
     return 7;
 }
@@ -119,7 +119,7 @@ inline int32_t Slow::run() const {
 //     h = spawn(Slow())
 //     raise ValueError("method boom")  # tpyc: ok -- unwinds past h
 //     h.detach()
-inline void Owner::fail() const {
+inline void Owner::fail() {
     ::tpystd::tpy::thread::JoinHandle<int32_t> h = ::tpystd::tpy::thread::spawn<int32_t, Slow>(Slow());
     throw ::tpy::ValueError("method boom");
     h.detach();

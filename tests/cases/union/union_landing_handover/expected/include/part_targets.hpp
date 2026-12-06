@@ -30,11 +30,11 @@ inline constexpr std::string_view __name__ = "part_targets";
 struct __gen_gen_union;
 
 // def loop_unpack(xs: list[tuple[VSub, int32]]) -> VBase | int32:
-::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack(const std::vector<std::tuple<::tpyapp::part_subclass::VSub, int32_t>>& xs);
+::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack(std::vector<std::tuple<::tpyapp::part_subclass::VSub, int32_t>>& xs);
 // def loop_unpack_zip(xs: list[VSub], ns: list[int32]) -> VBase | int32:
-::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack_zip(const std::vector<::tpyapp::part_subclass::VSub>& xs, const std::vector<int32_t>& ns);
+::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack_zip(std::vector<::tpyapp::part_subclass::VSub>& xs, std::vector<int32_t>& ns);
 // def loop_unpack_ref(xs: list[tuple[RSub, int32]]) -> Own[RBase | int32]:
-::tpy::Union<::tpyapp::part_values::RBase, int32_t> loop_unpack_ref(const std::vector<std::tuple<::tpyapp::part_values::RSub, int32_t>>& xs);
+::tpy::Union<::tpyapp::part_values::RBase, int32_t> loop_unpack_ref(std::vector<std::tuple<::tpyapp::part_values::RSub, int32_t>>& xs);
 // def loops() -> None:
 void loops();
 // def except_target() -> Own[EBase | int32]:

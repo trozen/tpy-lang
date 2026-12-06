@@ -40,9 +40,9 @@ int32_t bump(Tree& t) {
 //     if isinstance(t, A):
 //         return t.n
 //     return 0
-int32_t peek(const Tree& t) {
+int32_t peek(Tree& t) {
     if (std::holds_alternative<A>(t.value)) {
-        const auto& __t = std::get<A>(t.value);
+        auto& __t = std::get<A>(t.value);
         return __t.n;
     }
     return 0;

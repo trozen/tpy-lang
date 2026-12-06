@@ -32,7 +32,7 @@ struct Rect;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def classify(s: Shape) -> str:
-std::string classify(const Shape& s);
+std::string classify(Shape& s);
 // def main() -> None:
 void main();
 
@@ -46,7 +46,7 @@ struct Square {
     explicit Square(const ::tpy::BigInt& side);
 
     // def area(self) -> int:
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Square";
 };
 
@@ -67,7 +67,7 @@ struct Rect {
     explicit Rect(const ::tpy::BigInt& w, const ::tpy::BigInt& h);
 
     // def area(self) -> int:
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rect";
 };
 
@@ -102,7 +102,7 @@ inline Square::Square(const ::tpy::BigInt& side) : side(side) {}
 
 // def area(self) -> int:
 //     return self.side * self.side
-inline ::tpy::BigInt Square::area() const {
+inline ::tpy::BigInt Square::area() {
     return ((this->side) * (this->side));
 }
 
@@ -115,7 +115,7 @@ inline Rect::Rect(const ::tpy::BigInt& w, const ::tpy::BigInt& h)
 
 // def area(self) -> int:
 //     return self.w * self.h
-inline ::tpy::BigInt Rect::area() const {
+inline ::tpy::BigInt Rect::area() {
     return ((this->w) * (this->h));
 }
 void __tpy_init();

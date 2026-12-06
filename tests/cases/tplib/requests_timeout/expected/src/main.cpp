@@ -47,7 +47,7 @@ void main() {
         try {
             ::tpyapp::main::_hang_request();
             std::cout << "NO TIMEOUT" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::tplib::requests::Timeout& __exc_e) {
+        } catch (::tpystd::tplib::requests::Timeout& __exc_e) {
             std::cout << "timeout msg ok:" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e)).find("timed out") != std::string::npos)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -55,7 +55,7 @@ void main() {
         try {
             ::tpyapp::main::_hang_request();
             std::cout << "NO TIMEOUT" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpystd::tplib::requests::RequestException& __exc_e_2) {
+        } catch (::tpystd::tplib::requests::RequestException& __exc_e_2) {
             std::cout << "caught as base:" << " " << ::tpy::print_bool((std::string(::tpy::__str__(__exc_e_2)).find("timed out") != std::string::npos)) << "\n" << ::tpy::check_signals;
         }
     }

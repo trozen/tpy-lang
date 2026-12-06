@@ -54,7 +54,7 @@ void _check_fd(int64_t fd);
 // def tcgetattr(fd: int64) -> Own[TermAttributes]:
 TermAttributes tcgetattr(int64_t fd);
 // def tcsetattr(fd: int64, when: int32, attributes: TermAttributes) -> None:
-void tcsetattr(int64_t fd, int32_t when, const TermAttributes& attributes);
+void tcsetattr(int64_t fd, int32_t when, TermAttributes& attributes);
 
 // class error(Exception):
 struct error : ::tpy::Exception {

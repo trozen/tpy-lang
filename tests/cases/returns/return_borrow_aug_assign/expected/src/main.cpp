@@ -42,7 +42,7 @@ void test_iter_aug_assign_warns() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         ::tpy::list_extend(data, std::array<Point, 1>{Point(5, 6)});
         break;
     }

@@ -12,7 +12,7 @@ struct Foo;
 inline constexpr std::string_view __name__ = "pkg_a";
 
 // def name_of(x: Foo) -> str:
-std::string name_of(const Foo& x);
+std::string name_of(Foo& x);
 
 // class Foo:
 struct Foo {

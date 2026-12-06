@@ -57,7 +57,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
 
 
 // def gen(xs: list[int32], brk: int32) -> Iterator[int32]:
-__gen_gen gen(const std::vector<int32_t>& xs, int32_t brk) {
+__gen_gen gen(std::vector<int32_t>& xs, int32_t brk) {
     return __gen_gen(xs, brk);
 }
 
@@ -71,7 +71,7 @@ __gen_gen gen(const std::vector<int32_t>& xs, int32_t brk) {
 void main() {
     std::cout << "no break:" << "\n" << ::tpy::check_signals;
     {
-        std::vector<int32_t> __tmp_1 = {1, 2, 3};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
         auto __src_0 = ::tpyapp::main::gen(__tmp_1, 99);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -83,7 +83,7 @@ void main() {
     }
     std::cout << "break:" << "\n" << ::tpy::check_signals;
     {
-        std::vector<int32_t> __tmp_2 = {1, 2, 3};
+        std::vector<int32_t> __tmp_2 = std::vector<int32_t>{1, 2, 3};
         auto __src_2 = ::tpyapp::main::gen(__tmp_2, 2);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {

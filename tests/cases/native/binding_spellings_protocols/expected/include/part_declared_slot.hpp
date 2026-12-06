@@ -30,11 +30,11 @@ struct __gen_held;
 struct __gen_gen;
 
 // def total(b: NBox) -> int32:
-int32_t total(const NBox& b);
+int32_t total(NBox& b);
 // def items(b: NBox) -> Iterator[int32]:
-__gen_items items(const NBox& b);
+__gen_items items(NBox& b);
 // def held(b: NBox) -> Iterator[int32]:
-__gen_held held(const NBox& b);
+__gen_held held(NBox& b);
 // def written(b: NBox) -> int32:
 int32_t written(NBox& b);
 // def marker_written(b: NBox) -> int32:
@@ -75,7 +75,7 @@ inline std::ostream& operator<<(std::ostream& os, const NBox& obj) {
 // def items(b: NBox) -> Iterator[int32]:
 struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
     ::tpy::frame_state __state;
-    const NBox& b;
+    NBox& b;
     int32_t x;
     using __for_src_0_t = decltype((b));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -89,7 +89,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_items(const NBox& b)
+    __gen_items(NBox& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -104,7 +104,7 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 // def held(b: NBox) -> Iterator[int32]:
 struct __gen_held : public ::tpy::next_iter_mixin<__gen_held, int32_t> {
     ::tpy::frame_state __state;
-    const NBox& b;
+    NBox& b;
     int32_t _;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -117,7 +117,7 @@ struct __gen_held : public ::tpy::next_iter_mixin<__gen_held, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_held(const NBox& b)
+    __gen_held(NBox& b)
         : __state(S_INITIAL),
           b(b) {}
 

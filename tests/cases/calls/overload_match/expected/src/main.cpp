@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // @overload
 // def area(shape: Circle) -> float: ...
-double area__Circle(const Circle& shape) {
+double area__Circle(Circle& shape) {
     auto& __match_subject_1 = shape;
     {
         auto r = __match_subject_1.radius;
@@ -17,7 +17,7 @@ double area__Circle(const Circle& shape) {
 
 // @overload
 // def area(shape: Square) -> float: ...
-double area__Square(const Square& shape) {
+double area__Square(Square& shape) {
     auto& __match_subject_1 = shape;
     {
         auto s = __match_subject_1.side;

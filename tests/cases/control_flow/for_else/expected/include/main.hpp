@@ -10,7 +10,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def search_break(items: list[int32], target: int32) -> None:
-void search_break(const std::vector<int32_t>& items, int32_t target);
+void search_break(std::vector<int32_t>& items, int32_t target);
 // def no_break() -> None:
 void no_break();
 // def with_continue() -> None:

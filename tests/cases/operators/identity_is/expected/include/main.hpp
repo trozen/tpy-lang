@@ -40,20 +40,20 @@ struct __coro_async_pos;
 // def glob() -> A:
 A& glob();
 // def walk(cur: Ptr[Node], target: Node) -> bool:
-bool walk(Node* cur, const Node& target);
+bool walk(Node* cur, Node& target);
 // def find(xs: list[A], n: int) -> A | None:
 A* find(std::vector<A>& xs, const ::tpy::BigInt& n);
 // def as_base(b: Base, d: Derived) -> bool:  # tpyc: mir(uncovered /unsupported expression/)
-bool as_base(const Base& b, const Derived& d);
+bool as_base(Base& b, Derived& d);
 // def echo(a: A) -> Iterator[A]:
 __gen_echo echo(A& a);
 // def gen_pos(a: A, b: A, c: A) -> Iterator[bool]:
-__gen_gen_pos gen_pos(const A& a, const A& b, const A& c);
+__gen_gen_pos gen_pos(A& a, A& b, A& c);
 // async def async_pos(a: A, b: A) -> bool:
-__coro_async_pos async_pos(const A& a, const A& b);
+__coro_async_pos async_pos(A& a, A& b);
 // @error_return(Missing)
 // def er_pos(a: A, b: A) -> bool:
-std::expected<bool, Missing> er_pos(const A& a, const A& b);
+std::expected<bool, Missing> er_pos(A& a, A& b);
 // def free_fn() -> None:
 void free_fn();
 // def method_fn() -> None:
@@ -63,18 +63,18 @@ void container_fn();
 // def same_ptr(p: Ptr[A], q: Ptr[A]) -> bool:
 bool same_ptr(A* p, A* q);
 // def arr_first(a: Array[int32, 2]) -> int32:
-int32_t arr_first(const std::array<int32_t, 2>& a);
+int32_t arr_first(std::array<int32_t, 2>& a);
 // def literal_fn(ys: list[int], d: dict[str, float], wide: list[int32],
 //                fset: set[float]) -> None:
-void literal_fn(const std::vector<::tpy::BigInt>& ys, const ::tpy::ordered_map<std::string, double>& d, const std::vector<int32_t>& wide, const ::tpy::ordered_set<double>& fset);
+void literal_fn(std::vector<::tpy::BigInt>& ys, ::tpy::ordered_map<std::string, double>& d, std::vector<int32_t>& wide, ::tpy::ordered_set<double>& fset);
 // def nested_fn(a: Array[Array[int32, 2], 2]) -> None:
-void nested_fn(const std::array<std::array<int32_t, 2>, 2>& a);
+void nested_fn(std::array<std::array<int32_t, 2>, 2>& a);
 // def none_pair_fn(xs: list[int] | None, ys: list[int]) -> None:
-void none_pair_fn(const std::vector<::tpy::BigInt>* xs, const std::vector<::tpy::BigInt>& ys);
+void none_pair_fn(std::vector<::tpy::BigInt>* xs, std::vector<::tpy::BigInt>& ys);
 // def as_right(r: Right, b: Both) -> bool:
-bool as_right(const Right& r, const Both& b);
+bool as_right(Right& r, Both& b);
 // def ro_same(r: readonly[A], a: A) -> bool:
-bool ro_same(const A& r, const A& a);
+bool ro_same(const A& r, A& a);
 // def objects_fn() -> None:
 void objects_fn();
 // def closure_narrow_fn() -> None:
@@ -82,7 +82,7 @@ void closure_narrow_fn();
 // def first_ptr(xs: list[A]) -> Ptr[A]:
 A* first_ptr(std::vector<A>& xs);
 // def via_ptr(h: Ptr[Holder], a: A) -> bool:
-bool via_ptr(Holder* h, const A& a);
+bool via_ptr(Holder* h, A& a);
 // def kid_via_ptr(h: Ptr[Holder]) -> A | None:
 A* kid_via_ptr(Holder* h);
 // def kid_or_none(h: Ptr[Holder]) -> A | None:
@@ -90,11 +90,11 @@ A* kid_or_none(Holder* h);
 // def kid_or_none_ro(h: Ptr[readonly[Holder]]) -> readonly[A] | None:
 const A* kid_or_none_ro(const Holder* h);
 // def chain_value(o: Outer) -> int:
-::tpy::BigInt chain_value(const Outer& o);
+::tpy::BigInt chain_value(Outer& o);
 // def ptr_self(p: Ptr[A]) -> bool:
 bool ptr_self(A* p);
 // def via_chain(o: readonly[Outer], a: A) -> bool:
-bool via_chain(const Outer& o, const A& a);
+bool via_chain(const Outer& o, A& a);
 // def ptr_fn() -> None:
 void ptr_fn();
 // def optional_fn() -> None:
@@ -102,7 +102,7 @@ void optional_fn();
 // def derived_fn() -> None:
 void derived_fn();
 // def same_rc(x: Rc[A], y: Rc[A]) -> bool:
-bool same_rc(const ::tpystd::tplib::rc::Rc<A>& x, const ::tpystd::tplib::rc::Rc<A>& y);
+bool same_rc(::tpystd::tplib::rc::Rc<A>& x, ::tpystd::tplib::rc::Rc<A>& y);
 // def rc_fn() -> None:
 void rc_fn();
 // def positions_fn(tag: int) -> None:
@@ -120,7 +120,7 @@ struct A {
     explicit A(const ::tpy::BigInt& n);
 
     // def same(self, other: A) -> bool:
-    bool same(const A& other) const;
+    bool same(A& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -181,10 +181,10 @@ struct Outer {
     Outer();
 
     // def has(self, a: A) -> bool:
-    bool has(const A& a) const;
+    bool has(A& a);
 
     // def kid_is_kid(self) -> bool:
-    bool kid_is_kid() const;
+    bool kid_is_kid();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -200,7 +200,7 @@ struct Pair {
 
     // def __init__(self, a: A, b: A) -> None:
     Pair() = default;
-    explicit Pair(const A& a, const A& b);
+    explicit Pair(A& a, A& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -293,7 +293,7 @@ struct Res {
     Res& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Res";
 };
 
@@ -344,8 +344,8 @@ inline std::ostream& operator<<(std::ostream& os, const Both& obj) {
 struct __coro_async_pos {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const A& a;
-    const A& b;
+    A& a;
+    A& b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -354,7 +354,7 @@ struct __coro_async_pos {
         S_DONE = 2,
     };
 
-    __coro_async_pos(const A& a, const A& b)
+    __coro_async_pos(A& a, A& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a),
@@ -394,9 +394,9 @@ struct __gen_echo : public ::tpy::next_iter_mixin<__gen_echo, ::tpy::val_or_ref<
 // def gen_pos(a: A, b: A, c: A) -> Iterator[bool]:
 struct __gen_gen_pos : public ::tpy::next_iter_mixin<__gen_gen_pos, bool> {
     ::tpy::frame_state __state;
-    const A& a;
-    const A& b;
-    const A& c;
+    A& a;
+    A& b;
+    A& c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -405,7 +405,7 @@ struct __gen_gen_pos : public ::tpy::next_iter_mixin<__gen_gen_pos, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen_pos(const A& a, const A& b, const A& c)
+    __gen_gen_pos(A& a, A& b, A& c)
         : __state(S_INITIAL),
           a(a),
           b(b),
@@ -427,7 +427,7 @@ inline A::A(const ::tpy::BigInt& n) : n(n) {}
 // # method: the receiver against an argument
 // def same(self, other: A) -> bool:
 //     return self is other  # tpyc: ok
-inline bool A::same(const A& other) const {
+inline bool A::same(A& other) {
     return ::tpy::same_object(this, &(other));
 }
 
@@ -469,7 +469,7 @@ inline Outer::Outer() : h(Holder()) {}
 //     if self.h.kid is not None:
 //         return self.h.kid is a  # tpyc: ok
 //     return False
-inline bool Outer::has(const A& a) const {
+inline bool Outer::has(A& a) {
     if ((this->h.kid.has_value())) {
         return ::tpy::same_object(::tpy::optional_to_ptr(this->h.kid), &(a));
     }
@@ -480,7 +480,7 @@ inline bool Outer::has(const A& a) const {
 //     if self.h.kid is not None:
 //         return self.h.kid is self.h.kid  # tpyc: ok
 //     return False
-inline bool Outer::kid_is_kid() const {
+inline bool Outer::kid_is_kid() {
     if ((this->h.kid.has_value())) {
         return ::tpy::same_object(::tpy::optional_to_ptr(this->h.kid), ::tpy::optional_to_ptr(this->h.kid));
     }
@@ -490,7 +490,7 @@ inline bool Outer::kid_is_kid() const {
 // # constructor: two parameters
 // def __init__(self, a: A, b: A) -> None:
 //     self.same = a is b  # tpyc: ok
-inline Pair::Pair(const A& a, const A& b) : same(::tpy::same_object(&(a), &(b))) {}
+inline Pair::Pair(A& a, A& b) : same(::tpy::same_object(&(a), &(b))) {}
 
 // def __init__(self) -> None:
 //     self.x = 1
@@ -520,7 +520,7 @@ inline Res& Res::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Res::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Res::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:

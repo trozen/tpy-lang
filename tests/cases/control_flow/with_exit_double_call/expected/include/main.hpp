@@ -22,10 +22,10 @@ struct Suppressor {
     Suppressor() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Suppressor";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Suppressor& obj) {
 
 // def __enter__(self) -> int:
 //     return 1
-inline ::tpy::BigInt Suppressor::__enter__() const {
+inline ::tpy::BigInt Suppressor::__enter__() {
     return ::tpy::BigInt(1);
 }
 
@@ -47,7 +47,7 @@ inline ::tpy::BigInt Suppressor::__enter__() const {
 //         return True
 //     print("exit normal")
 //     return False
-inline bool Suppressor::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Suppressor::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val != nullptr)) {
         std::cout << std::format("exit suppress: {}", std::string(::tpy::__str__((*exc_val)))) << "\n" << ::tpy::check_signals;
         return true;

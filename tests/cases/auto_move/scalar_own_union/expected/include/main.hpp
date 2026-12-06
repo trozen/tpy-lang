@@ -17,7 +17,7 @@ int32_t describe(::tpy::Union<A, B>&& u);
 // def pick(flag: bool) -> Own[A | B]:
 ::tpy::Union<A, B> pick(bool flag);
 // def borrow_union(u: A | B) -> int32:
-int32_t borrow_union(::tpy::Union<const A*, const B*> u);
+int32_t borrow_union(::tpy::Union<A*, B*> u);
 // def forward_to_borrow(u: Own[A | B]) -> int32:
 int32_t forward_to_borrow(::tpy::Union<A, B>&& u);
 // def test_body_isinstance_narrowing() -> None:

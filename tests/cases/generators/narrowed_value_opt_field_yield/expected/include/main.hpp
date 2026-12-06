@@ -30,17 +30,17 @@ struct Box {
     Box() = default;
     explicit Box(std::optional<int32_t> v);
 
-    __gen_Box_gen_field gen_field() const;
+    __gen_Box_gen_field gen_field();
 
-    __gen_Box_gen_reassign gen_reassign() const;
+    __gen_Box_gen_reassign gen_reassign();
 
-    __gen_Box_gen_reguard gen_reguard() const;
+    __gen_Box_gen_reguard gen_reguard();
 
-    __gen_Box_gen_local_bind gen_local_bind() const;
+    __gen_Box_gen_local_bind gen_local_bind();
 
-    __gen_Box_gen_try_body gen_try_body() const;
+    __gen_Box_gen_try_body gen_try_body();
 
-    __gen_Box_gen_local_bind_loop gen_local_bind_loop() const;
+    __gen_Box_gen_local_bind_loop gen_local_bind_loop();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -52,7 +52,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // def gen_field(self) -> Iterator[int32]:
 struct __gen_Box_gen_field : public ::tpy::next_iter_mixin<__gen_Box_gen_field, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -62,7 +62,7 @@ struct __gen_Box_gen_field : public ::tpy::next_iter_mixin<__gen_Box_gen_field, 
         S_DONE = 4,
     };
 
-    __gen_Box_gen_field(const Box& __self)
+    __gen_Box_gen_field(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -74,14 +74,14 @@ struct __gen_Box_gen_field : public ::tpy::next_iter_mixin<__gen_Box_gen_field, 
     }
 };
 
-inline __gen_Box_gen_field Box::gen_field() const {
+inline __gen_Box_gen_field Box::gen_field() {
     return __gen_Box_gen_field(*this);
 }
 
 // def gen_reassign(self) -> Iterator[int32]:
 struct __gen_Box_gen_reassign : public ::tpy::next_iter_mixin<__gen_Box_gen_reassign, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     int32_t q;
 
     enum : int32_t {
@@ -91,7 +91,7 @@ struct __gen_Box_gen_reassign : public ::tpy::next_iter_mixin<__gen_Box_gen_reas
         S_DONE = 3,
     };
 
-    __gen_Box_gen_reassign(const Box& __self)
+    __gen_Box_gen_reassign(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -103,14 +103,14 @@ struct __gen_Box_gen_reassign : public ::tpy::next_iter_mixin<__gen_Box_gen_reas
     }
 };
 
-inline __gen_Box_gen_reassign Box::gen_reassign() const {
+inline __gen_Box_gen_reassign Box::gen_reassign() {
     return __gen_Box_gen_reassign(*this);
 }
 
 // def gen_reguard(self) -> Iterator[int32]:
 struct __gen_Box_gen_reguard : public ::tpy::next_iter_mixin<__gen_Box_gen_reguard, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -122,7 +122,7 @@ struct __gen_Box_gen_reguard : public ::tpy::next_iter_mixin<__gen_Box_gen_regua
         S_DONE = 6,
     };
 
-    __gen_Box_gen_reguard(const Box& __self)
+    __gen_Box_gen_reguard(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -134,14 +134,14 @@ struct __gen_Box_gen_reguard : public ::tpy::next_iter_mixin<__gen_Box_gen_regua
     }
 };
 
-inline __gen_Box_gen_reguard Box::gen_reguard() const {
+inline __gen_Box_gen_reguard Box::gen_reguard() {
     return __gen_Box_gen_reguard(*this);
 }
 
 // def gen_local_bind(self) -> Iterator[int32]:
 struct __gen_Box_gen_local_bind : public ::tpy::next_iter_mixin<__gen_Box_gen_local_bind, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     std::optional<int32_t> v;
 
     enum : int32_t {
@@ -153,7 +153,7 @@ struct __gen_Box_gen_local_bind : public ::tpy::next_iter_mixin<__gen_Box_gen_lo
         S_DONE = 5,
     };
 
-    __gen_Box_gen_local_bind(const Box& __self)
+    __gen_Box_gen_local_bind(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -165,14 +165,14 @@ struct __gen_Box_gen_local_bind : public ::tpy::next_iter_mixin<__gen_Box_gen_lo
     }
 };
 
-inline __gen_Box_gen_local_bind Box::gen_local_bind() const {
+inline __gen_Box_gen_local_bind Box::gen_local_bind() {
     return __gen_Box_gen_local_bind(*this);
 }
 
 // def gen_try_body(self) -> Iterator[int32]:
 struct __gen_Box_gen_try_body : public ::tpy::next_iter_mixin<__gen_Box_gen_try_body, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -185,7 +185,7 @@ struct __gen_Box_gen_try_body : public ::tpy::next_iter_mixin<__gen_Box_gen_try_
         S_DONE = 7,
     };
 
-    __gen_Box_gen_try_body(const Box& __self)
+    __gen_Box_gen_try_body(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -197,14 +197,14 @@ struct __gen_Box_gen_try_body : public ::tpy::next_iter_mixin<__gen_Box_gen_try_
     }
 };
 
-inline __gen_Box_gen_try_body Box::gen_try_body() const {
+inline __gen_Box_gen_try_body Box::gen_try_body() {
     return __gen_Box_gen_try_body(*this);
 }
 
 // def gen_local_bind_loop(self) -> Iterator[int32]:
 struct __gen_Box_gen_local_bind_loop : public ::tpy::next_iter_mixin<__gen_Box_gen_local_bind_loop, int32_t> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     std::optional<int32_t> v;
     int32_t _i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -219,7 +219,7 @@ struct __gen_Box_gen_local_bind_loop : public ::tpy::next_iter_mixin<__gen_Box_g
         S_DONE = 5,
     };
 
-    __gen_Box_gen_local_bind_loop(const Box& __self)
+    __gen_Box_gen_local_bind_loop(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -231,7 +231,7 @@ struct __gen_Box_gen_local_bind_loop : public ::tpy::next_iter_mixin<__gen_Box_g
     }
 };
 
-inline __gen_Box_gen_local_bind_loop Box::gen_local_bind_loop() const {
+inline __gen_Box_gen_local_bind_loop Box::gen_local_bind_loop() {
     return __gen_Box_gen_local_bind_loop(*this);
 }
 

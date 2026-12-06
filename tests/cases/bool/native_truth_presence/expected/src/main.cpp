@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def count_rows(ps: list[Ptr[Row]]) -> int32:
 //     # a pointer to a binding no truth operation takes (a C array): non-null
 //     return len(list(filter(None, ps)))  # tpyc: ok
-int32_t count_rows(const std::vector<::Row*>& ps) {
+int32_t count_rows(std::vector<::Row*>& ps) {
     return ::tpy::__len__(::tpy::construct<std::vector<::Row*>>((static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(ps))));
 }
 
@@ -23,7 +23,7 @@ bool ptr_bags(::Bags* p) {
 //     # a generic list subclass binding: the list's truth at the instance's
 //     # type argument, plain and Optional
 //     print("MyVec[int32]:", bool(v), not v, bool(o))  # tpyc: ok
-void generic_bags(const ::MyVec<int32_t>& v, const ::MyVec<int32_t>* o) {
+void generic_bags(::MyVec<int32_t>& v, ::MyVec<int32_t>* o) {
     std::cout << "MyVec[int32]:" << " " << ::tpy::print_bool(::tpy::truthy(static_cast<const std::vector<int32_t>&>(v))) << " " << ::tpy::print_bool((!(::tpy::truthy(static_cast<const std::vector<int32_t>&>(v))))) << " " << ::tpy::print_bool(::tpy::truthy(static_cast<const std::vector<int32_t>*>(o))) << "\n" << ::tpy::check_signals;
 }
 
@@ -33,13 +33,13 @@ void generic_bags(const ::MyVec<int32_t>& v, const ::MyVec<int32_t>* o) {
 //     for x in xs:
 //         out.append(bool(x))  # tpyc: ok
 //     print(label, out, [bool(x) for x in xs])
-void stored_bags(std::string_view label, const std::vector<std::optional<::Bags>>& xs) {
+void stored_bags(std::string_view label, std::vector<std::optional<::Bags>>& xs) {
     std::vector<bool> out = std::vector<bool>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         out.push_back(::tpy::truthy(static_cast<const std::vector<int32_t>*>(::tpy::optional_to_ptr(x))));
     }
     std::cout << label << " " << ::tpy::ListPrinter(out) << " " << ::tpy::ListPrinter(({
@@ -49,7 +49,7 @@ void stored_bags(std::string_view label, const std::vector<std::optional<::Bags>
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& x = *__beg_1;
+            auto&& x = *__beg_1;
             __result.push_back(::tpy::truthy(static_cast<const std::vector<int32_t>*>(::tpy::optional_to_ptr(x))));
         }
         std::move(__result);
@@ -106,7 +106,7 @@ int32_t count_present(::Opaque* p) {
 //     print("no dunder:", bool(v), not v, 1 if v else 0, bool(v or 0),
 //           len([1 for x in vs if x]), bool(o), bool(p),
 //           bool(a), bool(l), "if" if l else "else", bool(s), not s)
-void positions(const ::IntVec& v, const ::IntVec* o, ::IntVec* p, const std::vector<::IntVec>& vs, const ::Lit& l, const SubLit& s) {
+void positions(::IntVec& v, ::IntVec* o, ::IntVec* p, std::vector<::IntVec>& vs, ::Lit& l, SubLit& s) {
     ::tpy::Any a = ::tpy::make_any(v, [](const ::IntVec& __truth_8) -> bool { return true; });
     std::cout << "no dunder:" << " " << ::tpy::print_bool((static_cast<void>(v), true)) << " " << ::tpy::print_bool((!((static_cast<void>(v), true)))) << " " << (((static_cast<void>(v), true)) ? (1) : (0)) << " " << ::tpy::print_bool(((static_cast<void>(v), true) || false)) << " " << ::tpy::__len__(({
         std::vector<int32_t> __result;
@@ -115,7 +115,7 @@ void positions(const ::IntVec& v, const ::IntVec* o, ::IntVec* p, const std::vec
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& x = *__beg_0;
+            auto&& x = *__beg_0;
             if ((static_cast<void>(x), true)) {
                 __result.push_back(1);
             }
@@ -166,8 +166,8 @@ void positions(const ::IntVec& v, const ::IntVec* o, ::IntVec* p, const std::vec
 void main() {
     ::IntVec v = ::IntVec();
     std::vector<::IntVec> vs = {::IntVec(), ::IntVec()};
-    ::tpyapp::main::positions(v, &(v), &v, vs, ::Lit(), SubLit());
-    std::cout << "no dunder map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::IntVec& __tpy_fa0) -> bool { return (static_cast<void>(__tpy_fa0), true); }, vs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::positions(v, &(v), &v, vs, ::tpy::as_mut_lvalue(::Lit()), ::tpy::as_mut_lvalue(SubLit()));
+    std::cout << "no dunder map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::IntVec& __tpy_fa0) -> bool { return (static_cast<void>(__tpy_fa0), true); }, vs))) << "\n" << ::tpy::check_signals;
     if ((static_cast<void>(v), true)) {
         std::cout << "no dunder if: true" << "\n" << ::tpy::check_signals;
     }

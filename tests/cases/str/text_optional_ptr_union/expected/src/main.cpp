@@ -54,7 +54,7 @@ A* g_ptr{};
 //     print(f"free: {x} {f} {b} {s} {o} {xs}")  # tpyc: ok
 //     print(f"free: {x!r} {f!r} {b!r} {s!r} {o!r}")  # tpyc: ok
 //     print(f"free: [{x!s:>6}] [{s!s:<4}]")  # tpyc: ok
-void free(std::optional<int32_t> x, std::optional<double> f, std::optional<bool> b, std::optional<std::string_view> s, const A* o, const std::vector<int32_t>* xs) {
+void free(std::optional<int32_t> x, std::optional<double> f, std::optional<bool> b, std::optional<std::string_view> s, A* o, std::vector<int32_t>* xs) {
     std::cout << std::format("free: {} {} {} {} {} {}", ::tpy::__str__(x), ::tpy::__str__(f), ::tpy::__str__(b), ::tpy::__str__(s), ::tpy::__str__(o), ::tpy::__str__(xs)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("free: {} {} {} {} {}", ::tpy::repr_of(x), ::tpy::repr_of(f), ::tpy::repr_of(b), ::tpy::repr_of(s), ::tpy::repr_of(o)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("free: [{:>6}] [{:<4}]", ::tpy::__str__(x), ::tpy::__str__(s)) << "\n" << ::tpy::check_signals;
@@ -94,7 +94,7 @@ void write_through(A* p) {
 //     print(f"union: {u} {r} {n} {u!r} {n!r}")  # tpyc: ok
 //     # `!s` states that the spec pads the text: no warning.
 //     print(f"union: [{u!s:.2}]")  # tpyc: ok
-void unions(const ::tpy::Union<double, std::string>& u, ::tpy::Union<const A*, const B*> r, const ::tpy::Union<std::monostate, int32_t, std::string>& n) {
+void unions(const ::tpy::Union<double, std::string>& u, ::tpy::Union<A*, B*> r, const ::tpy::Union<std::monostate, int32_t, std::string>& n) {
     std::cout << std::format("union: {} {} {} {} {}", ::tpy::__str__(u), ::tpy::__str__(r), ::tpy::__str__(n), ::tpy::repr_of(u), ::tpy::repr_of(n)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("union: [{:.2}]", ::tpy::__str__(u)) << "\n" << ::tpy::check_signals;
 }
@@ -156,7 +156,7 @@ void payloads(std::optional<::tpy::String> s, const ::tpy::Union<A*, int32_t>& u
 //     print(f"held: {o}")  # tpyc: warning(/F has __format__, which TPy does not call/)
 //     print(f"held: {p}")  # tpyc: warning(/F has __format__, which TPy does not call/)
 //     print(f"held: {u}")  # tpyc: warning(/F has __format__, which TPy does not call/)
-void held_format(const F* o, F* p, ::tpy::Union<const F*, const int32_t*> u) {
+void held_format(F* o, F* p, ::tpy::Union<F*, int32_t*> u) {
     std::cout << std::format("held: {}", ::tpy::__str__(o)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("held: {}", ::tpy::__str__(p)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("held: {}", ::tpy::__str__(u)) << "\n" << ::tpy::check_signals;
@@ -184,7 +184,7 @@ void ptr_tree(Tree* t) {
 // def inherited_format(g: G | None) -> None:
 //     # An inherited __format__ held by an Optional warns as well.
 //     print(f"inherit: {g}")  # tpyc: warning(/G has __format__, which TPy does not call/)
-void inherited_format(const G* g) {
+void inherited_format(G* g) {
     std::cout << std::format("inherit: {}", ::tpy::__str__(g)) << "\n" << ::tpy::check_signals;
 }
 
@@ -202,7 +202,7 @@ void none_param(std::monostate n) {
 //     print(f"[{data:>8}]")  # tpyc: warning(/format spec on bytes pads its str\(\) text/)
 //     print(f"[{anything:>8}]")  # tpyc: warning(/format spec on Any pads its str\(\) text/)
 //     print(f"[{None:>5}]")  # tpyc: warning(/format spec on None pads its str\(\) text/)
-void spec_warnings(const B& r, ::tpy::BytesView data, ::tpy::Any anything) {
+void spec_warnings(B& r, ::tpy::BytesView data, ::tpy::Any anything) {
     std::cout << std::format("[{:>8}]", ::tpy::__str__(r)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("[{:>8}]", ::tpy::__str__(data)) << "\n" << ::tpy::check_signals;
     std::cout << std::format("[{:>8}]", ::tpy::__str__(anything)) << "\n" << ::tpy::check_signals;
@@ -263,7 +263,7 @@ std::expected<std::string, Negative> checked(std::optional<int32_t> x) {
 // def misc(c: Color | None, tree: Tree, anything: Any) -> None:
 //     # Bare None, an Optional enum, a recursive alias, Any.
 //     print(f"misc: {None} {c} {tree} {anything} {None!r}")  # tpyc: ok
-void misc(std::optional<Color> c, const Tree& tree, ::tpy::Any anything) {
+void misc(std::optional<Color> c, Tree& tree, ::tpy::Any anything) {
     std::cout << std::format("misc: None {} {} {} None", ::tpy::__str__(c), ::tpy::__str__(tree), anything) << "\n" << ::tpy::check_signals;
 }
 
@@ -359,8 +359,8 @@ void main() {
     ::tpyapp::main::null_ptrs(static_cast<A*>(nullptr), static_cast<double*>(nullptr));
     ::tpyapp::main::write_through(&a);
     std::cout << std::format("write: {}", ::tpy::__str__(a)) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::unions(::tpy::Union<double, std::string>(3.14159), ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(2)))}, ::tpy::Union<std::monostate, int32_t, std::string>(std::monostate{}));
-    ::tpyapp::main::unions(::tpy::Union<double, std::string>(std::in_place_type<std::string>, "abc"), ::tpy::Union<const A*, const B*>{&(a)}, ::tpy::Union<std::monostate, int32_t, std::string>(5));
+    ::tpyapp::main::unions(::tpy::Union<double, std::string>(3.14159), ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(2)))}, ::tpy::Union<std::monostate, int32_t, std::string>(std::monostate{}));
+    ::tpyapp::main::unions(::tpy::Union<double, std::string>(std::in_place_type<std::string>, "abc"), ::tpy::Union<A*, B*>{&(a)}, ::tpy::Union<std::monostate, int32_t, std::string>(5));
     ::tpyapp::main::spec_text(::tpy::Union<double, std::string>(std::in_place_type<std::string>, "abc"));
     std::vector<int32_t> nums = {4, 5};
     ::tpyapp::main::spans(::tpy::as_mut_span(nums));
@@ -430,7 +430,7 @@ void main() {
     Tree tree = std::vector<Tree>{1, std::vector<Tree>{2, 3}};
     ::tpy::Any anything = ::tpy::make_any(::tpy::BigInt(5));
     ::tpyapp::main::misc(Color::GREEN, tree, anything);
-    ::tpyapp::main::misc(std::nullopt, 4, anything);
+    ::tpyapp::main::misc(std::nullopt, ::tpy::as_mut_lvalue(Tree(4)), anything);
     std::optional<int32_t> nothing = std::nullopt;
     std::cout << "generic:" << " " << ::tpyapp::main::generic<int32_t>(4) << " " << ::tpyapp::main::generic<A>(a) << " " << ::tpyapp::main::generic<std::optional<int32_t>>(nothing) << "\n" << ::tpy::check_signals;
     std::cout << D("q", std::nullopt) << "\n" << ::tpy::check_signals;
@@ -443,7 +443,7 @@ void main() {
     ::tpyapp::main::payloads(std::nullopt, ::tpy::Union<A*, int32_t>(static_cast<A*>(nullptr)));
     ::tpyapp::main::payloads(std::nullopt, ::tpy::Union<A*, int32_t>(6));
     F fmt = F();
-    ::tpyapp::main::held_format(&(fmt), &fmt, ::tpy::Union<const F*, const int32_t*>{&(fmt)});
+    ::tpyapp::main::held_format(&(fmt), &fmt, ::tpy::Union<F*, int32_t*>{&(fmt)});
     ::tpyapp::main::generic_print<double>(&f, f);
     ::tpyapp::main::generic_print<bool>(&t, t);
     ::tpyapp::main::generic_print<int8_t>(&i, i);

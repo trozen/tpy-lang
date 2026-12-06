@@ -27,13 +27,13 @@ extern std::vector<::tpy::Union<Spot, int32_t>>* spots;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def spot(u: Spot | int32) -> int32:
-int32_t spot(::tpy::Union<const Spot*, const int32_t*> u);
+int32_t spot(::tpy::Union<Spot*, int32_t*> u);
 // def first(h: Holder) -> Node | int32:
 ::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> first(::tpyapp::fixtures::Holder& h);
 // def make(k: int32) -> Own[Node | int32]:
 ::tpy::Union<::tpyapp::fixtures::Node, int32_t> make(int32_t k);
 // def field_val(h: Holder) -> int32:
-int32_t field_val(const ::tpyapp::fixtures::Holder& h);
+int32_t field_val(::tpyapp::fixtures::Holder& h);
 // def param_ro(u: Node | int32, n: Node) -> int32:
 int32_t param_ro(::tpy::Union<::tpyapp::fixtures::Node*, int32_t*> u, ::tpyapp::fixtures::Node& n);
 // def main() -> None:

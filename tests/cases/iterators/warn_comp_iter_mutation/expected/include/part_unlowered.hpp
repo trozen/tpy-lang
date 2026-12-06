@@ -23,7 +23,7 @@ void printed(std::vector<int32_t>& xs, bool big);
 // def array_comp(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /unsupported record initializer/)
 int32_t array_comp(std::vector<int32_t>& xs, bool big);
 // def walrus_pre(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /unsupported metadata/)
-int32_t walrus_pre(const std::vector<int32_t>& xs, bool big);
+int32_t walrus_pre(std::vector<int32_t>& xs, bool big);
 // def in_try(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /unsupported statement/)
 int32_t in_try(std::vector<int32_t>& xs, bool big);
 // def in_with(xs: list[int32], big: bool) -> int32:  # tpyc: mir(uncovered /unsupported statement/)

@@ -30,6 +30,7 @@ forms none bound: False False
 forms chain none bound: False False
 forms member: True False 8
 forms exception: True False
+forms caught exception: True False
 forms stop iteration: True False
 forms list operands: True False 2
 forms user same_object: True False False

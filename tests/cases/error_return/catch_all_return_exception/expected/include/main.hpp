@@ -17,7 +17,7 @@ inline constexpr std::string_view __name__ = "__main__";
 std::expected<int32_t, ParseError> parse_digit(std::string_view s);
 // @error_return(NotFound)
 // def lookup(items: list[int32], target: int32) -> int32:
-std::expected<int32_t, NotFound> lookup(const std::vector<int32_t>& items, int32_t target);
+std::expected<int32_t, NotFound> lookup(std::vector<int32_t>& items, int32_t target);
 // def main() -> None:
 void main();
 

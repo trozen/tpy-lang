@@ -9,7 +9,7 @@ namespace {
 // print("adapters rows genexpr", total(x * 2 for x in xs))  # tpyc: ok
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -22,7 +22,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_1_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -45,7 +45,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_1_frame::__next__() 
 }
 
 // print("adapters rows genexpr", total(x * 2 for x in xs))  # tpyc: ok
-__genexpr_main_1_frame __genexpr_main_1(const std::array<int32_t, 3>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<int32_t, 3>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 
@@ -94,7 +94,7 @@ __genexpr_main_2_frame __genexpr_main_2(std::array<R, 2>& __src) {
 // print("adapters infer tuple genexpr", count_pairs((a, a) for a in xs))  # tpyc: ok
 struct __genexpr_main_3_frame : public ::tpy::next_iter_mixin<__genexpr_main_3_frame, std::tuple<int32_t, int32_t>> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t a;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -107,7 +107,7 @@ struct __genexpr_main_3_frame : public ::tpy::next_iter_mixin<__genexpr_main_3_f
         S_DONE = 3,
     };
 
-    __genexpr_main_3_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_3_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -129,14 +129,14 @@ std::expected<std::tuple<int32_t, int32_t>, ::tpy::StopIteration> __genexpr_main
 }
 
 // print("adapters infer tuple genexpr", count_pairs((a, a) for a in xs))  # tpyc: ok
-__genexpr_main_3_frame __genexpr_main_3(const std::array<int32_t, 3>& __src) {
+__genexpr_main_3_frame __genexpr_main_3(std::array<int32_t, 3>& __src) {
     return __genexpr_main_3_frame(__src);
 }
 
 // print("adapters fixed genexpr", total_fixed(x * 2 for x in xs))  # tpyc: ok
 struct __genexpr_main_4_frame : public ::tpy::next_iter_mixin<__genexpr_main_4_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -149,7 +149,7 @@ struct __genexpr_main_4_frame : public ::tpy::next_iter_mixin<__genexpr_main_4_f
         S_DONE = 3,
     };
 
-    __genexpr_main_4_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_4_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -172,14 +172,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_4_frame::__next__() 
 }
 
 // print("adapters fixed genexpr", total_fixed(x * 2 for x in xs))  # tpyc: ok
-__genexpr_main_4_frame __genexpr_main_4(const std::array<int32_t, 3>& __src) {
+__genexpr_main_4_frame __genexpr_main_4(std::array<int32_t, 3>& __src) {
     return __genexpr_main_4_frame(__src);
 }
 
 // print("adapters steps genexpr", sum_steps(x * 2 for x in xs))  # tpyc: ok
 struct __genexpr_main_5_frame : public ::tpy::next_iter_mixin<__genexpr_main_5_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -192,7 +192,7 @@ struct __genexpr_main_5_frame : public ::tpy::next_iter_mixin<__genexpr_main_5_f
         S_DONE = 3,
     };
 
-    __genexpr_main_5_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_5_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -215,14 +215,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_5_frame::__next__() 
 }
 
 // print("adapters steps genexpr", sum_steps(x * 2 for x in xs))  # tpyc: ok
-__genexpr_main_5_frame __genexpr_main_5(const std::array<int32_t, 3>& __src) {
+__genexpr_main_5_frame __genexpr_main_5(std::array<int32_t, 3>& __src) {
     return __genexpr_main_5_frame(__src);
 }
 
 // print("adapters stepper genexpr", first((x * 3 for x in xs), 0))  # tpyc: ok
 struct __genexpr_main_6_frame : public ::tpy::next_iter_mixin<__genexpr_main_6_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -235,7 +235,7 @@ struct __genexpr_main_6_frame : public ::tpy::next_iter_mixin<__genexpr_main_6_f
         S_DONE = 3,
     };
 
-    __genexpr_main_6_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_6_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -259,14 +259,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_6_frame::__next__() 
 }
 
 // print("adapters stepper genexpr", first((x * 3 for x in xs), 0))  # tpyc: ok
-__genexpr_main_6_frame __genexpr_main_6(const std::array<int32_t, 3>& __src) {
+__genexpr_main_6_frame __genexpr_main_6(std::array<int32_t, 3>& __src) {
     return __genexpr_main_6_frame(__src);
 }
 
 // print("adapters ctor genexpr", Acc(x for x in xs).v)  # tpyc: ok
 struct __genexpr_main_7_frame : public ::tpy::next_iter_mixin<__genexpr_main_7_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -279,7 +279,7 @@ struct __genexpr_main_7_frame : public ::tpy::next_iter_mixin<__genexpr_main_7_f
         S_DONE = 3,
     };
 
-    __genexpr_main_7_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_main_7_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -302,7 +302,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_7_frame::__next__() 
 }
 
 // print("adapters ctor genexpr", Acc(x for x in xs).v)  # tpyc: ok
-__genexpr_main_7_frame __genexpr_main_7(const std::array<int32_t, 3>& __src) {
+__genexpr_main_7_frame __genexpr_main_7(std::array<int32_t, 3>& __src) {
     return __genexpr_main_7_frame(__src);
 }
 

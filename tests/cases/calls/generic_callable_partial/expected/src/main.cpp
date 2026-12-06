@@ -18,8 +18,8 @@ int32_t inc(int32_t x) {
 //     print("or:", first_len(d0 or {"b": []}))
 //     # An `and` select likewise.
 //     print("and:", first_len(d0 and {"z": []}))
-void selects(bool c, const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d0) {
-    std::cout << "select:" << " " << ::tpyapp::main::first_len<std::string>(((c) ? (::tpy::ordered_map<std::string, std::vector<int32_t>>({{"a", {}}})) : (::tpy::ordered_map<std::string, std::vector<int32_t>>({{"b", {1}}})))) << "\n" << ::tpy::check_signals;
+void selects(bool c, ::tpy::ordered_map<std::string, std::vector<int32_t>>& d0) {
+    std::cout << "select:" << " " << ::tpyapp::main::first_len<std::string>(::tpy::as_mut_lvalue(((c) ? (::tpy::ordered_map<std::string, std::vector<int32_t>>({{"a", {}}})) : (::tpy::ordered_map<std::string, std::vector<int32_t>>({{"b", {1}}}))))) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<std::string, std::vector<int32_t>>> __select_slot_1;
     std::cout << "or:" << " " << ::tpyapp::main::first_len<std::string>((::tpy::truthy(d0) ? d0 : __select_slot_1.emplace(::tpy::ordered_map<std::string, std::vector<int32_t>>({{"b", {}}})))) << "\n" << ::tpy::check_signals;
     std::optional<::tpy::ordered_map<std::string, std::vector<int32_t>>> __select_slot_2;
@@ -49,8 +49,8 @@ void main() {
     Holder<int32_t> h = Holder<int32_t>([](int32_t x) -> int32_t { return (::tpy::mul_check<int32_t>(x, 10)); });
     Holder<int32_t> h2 = Holder<int32_t>(inc);
     std::cout << "constructor:" << " " << h.v << " " << h2.v << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::selects(true, ::tpy::ordered_map<std::string, std::vector<int32_t>>());
-    ::tpyapp::main::selects(false, ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"a", {1}}, {"c", {}}}));
+    ::tpyapp::main::selects(true, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::vector<int32_t>>()));
+    ::tpyapp::main::selects(false, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::vector<int32_t>>({{"a", {1}}, {"c", {}}})));
     std::cout << "markers:" << " " << ::tpyapp::main::sent<int32_t>([](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, 1)); }) << " " << ::tpyapp::main::sent<int32_t>(inc) << " " << ::tpyapp::main::synced<int32_t>([](int32_t x) -> int32_t { return (::tpy::mul_check<int32_t>(x, 2)); }) << " " << ::tpyapp::main::synced<int32_t>(inc) << "\n" << ::tpy::check_signals;
     std::cout << "composite:" << " " << ::tpyapp::main::built<int32_t>([](int32_t x) -> ::tpy::ordered_map<int32_t, std::vector<int32_t>> { return ::tpy::ordered_map<int32_t, std::vector<int32_t>>({{x, {}}}); }) << "\n" << ::tpy::check_signals;
     std::cout << "nested:" << " " << ::tpyapp::main::paired<int32_t>([](int32_t x) -> std::tuple<int32_t, std::function<int32_t(int32_t)>> { return std::tuple<int32_t, std::function<int32_t(int32_t)>>{x, [](int32_t y) -> int32_t { return (::tpy::add_check<int32_t>(y, 1)); }}; }) << "\n" << ::tpy::check_signals;

@@ -23,10 +23,10 @@ struct A {
     explicit A(int32_t v);
 
     // def go(self) -> int32:
-    int32_t go() const;
+    int32_t go();
 
     // def twice(self) -> int32:
-    int32_t twice() const;
+    int32_t twice();
     static constexpr std::string_view __tpy_class_name__ = "a.A";
 };
 

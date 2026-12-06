@@ -40,7 +40,7 @@ struct Holder {
 
     // def __init__(self, n: Node | None) -> None:
     Holder() = default;
-    explicit Holder(const Node* n);
+    explicit Holder(Node* n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -57,7 +57,7 @@ inline Node::Node(const ::tpy::BigInt& v) : v(v) {}
 // def __init__(self, n: Node | None) -> None:
 //     self.found = n.v if n is not None else -1
 //     self.present = n is not None
-inline Holder::Holder(const Node* n)
+inline Holder::Holder(Node* n)
     : found((((n != nullptr)) ? (n->v) : (::tpy::BigInt(-1)))),
       present((n != nullptr)) {}
 void __tpy_init();

@@ -72,7 +72,7 @@ __gen_gen gen();
 // def nth(i: int32) -> Iterator[list[int32]]:
 __gen_nth nth(int32_t i);
 // def gen_l(xs: list[int32]) -> Iterator[list[int32]]:
-__gen_gen_l gen_l(const std::vector<int32_t>& xs);
+__gen_gen_l gen_l(std::vector<int32_t>& xs);
 // def gen_gt[T](t: T) -> Iterator[list[int32]]:
 template <typename T>
 __gen_gen_gt<T> gen_gt(::tpy::param_val_or_ref_t<T> t);
@@ -90,7 +90,7 @@ struct View {
 
     View() = default;
 
-    __gen_View___iter__ __iter__() const;
+    __gen_View___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.View";
 };
 
@@ -105,7 +105,7 @@ struct GV {
 
     GV() = default;
 
-    __gen_GV___iter__<T> __iter__() const;
+    __gen_GV___iter__<T> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.GV";
 };
 
@@ -162,7 +162,7 @@ struct Separate {
     Separate() = default;
 
     // def __iter__(self) -> Own[It]:
-    It __iter__() const;
+    It __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Separate";
 };
 
@@ -176,7 +176,7 @@ struct PtView {
 
     PtView() = default;
 
-    __gen_PtView___iter__ __iter__() const;
+    __gen_PtView___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PtView";
 };
 
@@ -191,7 +191,7 @@ struct SpanView {
     SpanView() = default;
 
     // def __iter__(self) -> SpanIter[Pt]:
-    ::tpy::SpanIter<::tpyapp::fixtures::Pt> __iter__() const;
+    ::tpy::SpanIter<::tpyapp::fixtures::Pt> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.SpanView";
 };
 
@@ -239,7 +239,7 @@ struct KeyView {
 
     KeyView() = default;
 
-    __gen_KeyView___iter__ __iter__() const;
+    __gen_KeyView___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.KeyView";
 };
 
@@ -254,7 +254,7 @@ struct Driver {
     Driver() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Driver";
 };
 
@@ -350,7 +350,7 @@ struct __gen_nth : public ::tpy::next_iter_mixin<__gen_nth, ::tpy::val_or_ref<st
 // def gen_l(xs: list[int32]) -> Iterator[list[int32]]:
 struct __gen_gen_l : public ::tpy::next_iter_mixin<__gen_gen_l, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -363,7 +363,7 @@ struct __gen_gen_l : public ::tpy::next_iter_mixin<__gen_gen_l, ::tpy::val_or_re
         S_DONE = 3,
     };
 
-    __gen_gen_l(const std::vector<int32_t>& xs)
+    __gen_gen_l(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -462,7 +462,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
 // def __iter__(self) -> Iterator[list[int32]]:
 struct __gen_View___iter__ : public ::tpy::next_iter_mixin<__gen_View___iter__, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const View& __self;
+    View& __self;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -475,7 +475,7 @@ struct __gen_View___iter__ : public ::tpy::next_iter_mixin<__gen_View___iter__, 
         S_DONE = 3,
     };
 
-    __gen_View___iter__(const View& __self)
+    __gen_View___iter__(View& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -487,7 +487,7 @@ struct __gen_View___iter__ : public ::tpy::next_iter_mixin<__gen_View___iter__, 
     }
 };
 
-inline __gen_View___iter__ View::__iter__() const {
+inline __gen_View___iter__ View::__iter__() {
     return __gen_View___iter__(*this);
 }
 
@@ -495,7 +495,7 @@ inline __gen_View___iter__ View::__iter__() const {
 template <typename T>
 struct __gen_GV___iter__ : public ::tpy::next_iter_mixin<__gen_GV___iter__<T>, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const GV<T>& __self;
+    GV<T>& __self;
     using __for_src_0_t = decltype(((*G)));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -508,7 +508,7 @@ struct __gen_GV___iter__ : public ::tpy::next_iter_mixin<__gen_GV___iter__<T>, :
         S_DONE = 3,
     };
 
-    __gen_GV___iter__(const GV<T>& __self)
+    __gen_GV___iter__(GV<T>& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -551,14 +551,14 @@ std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIteration> __g
 
 
 template <typename T>
-inline __gen_GV___iter__<T> GV<T>::__iter__() const {
+inline __gen_GV___iter__<T> GV<T>::__iter__() {
     return __gen_GV___iter__<T>(*this);
 }
 
 // def __iter__(self) -> Iterator[Pt]:
 struct __gen_PtView___iter__ : public ::tpy::next_iter_mixin<__gen_PtView___iter__, ::tpy::val_or_ref<::tpyapp::fixtures::Pt>> {
     ::tpy::frame_state __state;
-    const PtView& __self;
+    PtView& __self;
     using __for_src_0_t = decltype(((*GP)));
     ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -571,7 +571,7 @@ struct __gen_PtView___iter__ : public ::tpy::next_iter_mixin<__gen_PtView___iter
         S_DONE = 3,
     };
 
-    __gen_PtView___iter__(const PtView& __self)
+    __gen_PtView___iter__(PtView& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -583,14 +583,14 @@ struct __gen_PtView___iter__ : public ::tpy::next_iter_mixin<__gen_PtView___iter
     }
 };
 
-inline __gen_PtView___iter__ PtView::__iter__() const {
+inline __gen_PtView___iter__ PtView::__iter__() {
     return __gen_PtView___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[Key]:
 struct __gen_KeyView___iter__ : public ::tpy::next_iter_mixin<__gen_KeyView___iter__, ::tpy::val_or_ref<Key>> {
     ::tpy::frame_state __state;
-    const KeyView& __self;
+    KeyView& __self;
     using __for_src_0_t = decltype(((*GK)));
     ::tpy::begin_elem_t<__for_src_0_t>* k = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -603,7 +603,7 @@ struct __gen_KeyView___iter__ : public ::tpy::next_iter_mixin<__gen_KeyView___it
         S_DONE = 3,
     };
 
-    __gen_KeyView___iter__(const KeyView& __self)
+    __gen_KeyView___iter__(KeyView& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -615,7 +615,7 @@ struct __gen_KeyView___iter__ : public ::tpy::next_iter_mixin<__gen_KeyView___it
     }
 };
 
-inline __gen_KeyView___iter__ KeyView::__iter__() const {
+inline __gen_KeyView___iter__ KeyView::__iter__() {
     return __gen_KeyView___iter__(*this);
 }
 
@@ -662,13 +662,13 @@ inline std::expected<::tpy::val_or_ref<std::vector<int32_t>>, ::tpy::StopIterati
 
 // def __iter__(self) -> Own[It]:
 //     return It()
-inline It Separate::__iter__() const {
+inline It Separate::__iter__() {
     return It();
 }
 
 // def __iter__(self) -> SpanIter[Pt]:
 //     return GA.__iter__()
-inline ::tpy::SpanIter<::tpyapp::fixtures::Pt> SpanView::__iter__() const {
+inline ::tpy::SpanIter<::tpyapp::fixtures::Pt> SpanView::__iter__() {
     return GA->__iter__();
 }
 
@@ -693,7 +693,7 @@ inline ::tpy::BigInt Key::__hash__() const {
 //     reset()
 //     bump(View())  # tpyc: warning(/copies list\[int32\] elements/)
 //     print("method", G)
-inline void Driver::run() const {
+inline void Driver::run() {
     ::tpyapp::main::reset();
     auto __tmp_1 = View();
     ::tpyapp::fixtures::bump(__tmp_1);

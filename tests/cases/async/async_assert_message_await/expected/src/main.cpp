@@ -101,7 +101,7 @@ __coro_go go(int32_t x) {
             __sub_1.reset();
             __state = S_JOIN_0;
             continue;
-        } catch (const ::tpy::AssertionError& __exc_e) {
+        } catch (::tpy::AssertionError& __exc_e) {
             __sub_1.reset();
             std::cout << "caught" << " " << __exc_e << "\n" << ::tpy::check_signals;
             __state = S_JOIN_0;

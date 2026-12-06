@@ -18,8 +18,8 @@ void comprehensions(std::string_view name) {
     std::array<int32_t, 2> xs = ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
         int32_t i = int32_t(__i_0);
         ::tpy::String __tmp_1 = (::tpy::str_concat(name, std::string(::tpy::__str__(i))));
-        std::array<const std::string_view, 2> __tmp_2{name, __tmp_1};
-        return ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_2));
+        std::array<std::string_view, 2> __tmp_2{name, __tmp_1};
+        return ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_2));
     });
     std::cout << "comp" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> ys = ({
@@ -82,8 +82,8 @@ std::expected<int32_t, E> checked(std::string_view name, int32_t n) {
     bool ok = ((n > 0) && (TPY_SLOT_FILL(__tmp_1, ({ auto __er_1 = ::tpyapp::part_positions::er_val((::tpy::sub_check<int32_t>(n, 2))); if (!__er_1.has_value()) return ::tpy::make_unexpected(std::move(__er_1.error())); ::tpy::unwrap_ref_move(*__er_1); })), (((*__tmp_1) ? (*__tmp_1) : 4) > 1)));
     std::cout << "er-guard" << " " << ::tpy::print_bool(ok) << "\n" << ::tpy::check_signals;
     ::tpy::String __tmp_2 = (::tpy::str_concat(name, "-er-long-heap-string-0123456789"));
-    std::array<const std::string_view, 2> __tmp_3{name, __tmp_2};
-    int32_t t = ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_3));
+    std::array<std::string_view, 2> __tmp_3{name, __tmp_2};
+    int32_t t = ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_3));
     if (({ auto&& __r_0 = ::tpyapp::fixtures::mk("er", n); auto&& __cmp_1 = __r_0.p.n; (0 < __cmp_1) && (__cmp_1 < 9); })) {
         return t;
     }
@@ -145,8 +145,8 @@ int32_t conditions(int32_t q, std::string_view name) {
             return 1;
         } else {
             ::tpy::String __tmp_3 = (::tpy::str_concat(name, "-tail"));
-            std::array<const std::string_view, 2> __tmp_4{name, __tmp_3};
-            if ((::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_4)) == q)) {
+            std::array<std::string_view, 2> __tmp_4{name, __tmp_3};
+            if ((::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_4)) == q)) {
                 return 2;
             } else if (({ auto&& __root_0 = ::tpyapp::fixtures::mk("elif-in", 3); auto&& __in_lhs_1 = ::tpy::str_strip(__root_0.name); ((__in_lhs_1 == "a") || (__in_lhs_1 == "b")); })) {
                 return 3;
@@ -232,8 +232,8 @@ void with_try(bool g, std::string_view name, bool boom) {
             ::tpy::elided_slot<__tmp_4_d> __tmp_4;
             w = ((g) ? (TPY_SLOT_FILL(__tmp_3, ::tpyapp::fixtures::side("with-body", 0)), TPY_SLOT_FILL(__tmp_4, (*__tmp_3).n), ((*__tmp_4) ? (*__tmp_4) : 6)) : (0));
             ::tpy::String __tmp_5 = (::tpy::str_concat(name, "-tail-long-heap-string-0123456789"));
-            std::array<const std::string_view, 2> __tmp_6{name, __tmp_5};
-            ::tpyapp::fixtures::show("with-pack", ::tpy::varargs<const std::string_view>(__tmp_6));
+            std::array<std::string_view, 2> __tmp_6{name, __tmp_5};
+            ::tpyapp::fixtures::show("with-pack", ::tpy::varargs<std::string_view>(__tmp_6));
             std::cout << "with" << " " << v << " " << w << "\n" << ::tpy::check_signals;
             goto __with_exit_1;
         } catch (::tpy::BaseException& __exc_1) {
@@ -266,8 +266,8 @@ void with_try(bool g, std::string_view name, bool boom) {
                     ::tpy::elided_slot<__tmp_10_d> __tmp_10;
                     f = ((g) ? (TPY_SLOT_FILL(__tmp_9, ::tpyapp::fixtures::side("finally", 0)), TPY_SLOT_FILL(__tmp_10, (*__tmp_9).n), ((*__tmp_10) ? (*__tmp_10) : 8)) : (0));
                     ::tpy::String __tmp_11 = (::tpy::str_concat(name, "-fin-long-heap-string-0123456789"));
-                    std::array<const std::string_view, 2> __tmp_12{name, __tmp_11};
-                    ::tpyapp::fixtures::show("fin-pack", ::tpy::varargs<const std::string_view>(__tmp_12));
+                    std::array<std::string_view, 2> __tmp_12{name, __tmp_11};
+                    ::tpyapp::fixtures::show("fin-pack", ::tpy::varargs<std::string_view>(__tmp_12));
                     std::cout << "finally" << " " << f << "\n" << ::tpy::check_signals;
                     throw;
                 }
@@ -276,8 +276,8 @@ void with_try(bool g, std::string_view name, bool boom) {
                 ::tpy::elided_slot<__tmp_14_d> __tmp_14;
                 f = ((g) ? (TPY_SLOT_FILL(__tmp_13, ::tpyapp::fixtures::side("finally", 0)), TPY_SLOT_FILL(__tmp_14, (*__tmp_13).n), ((*__tmp_14) ? (*__tmp_14) : 8)) : (0));
                 ::tpy::String __tmp_15 = (::tpy::str_concat(name, "-fin-long-heap-string-0123456789"));
-                std::array<const std::string_view, 2> __tmp_16{name, __tmp_15};
-                ::tpyapp::fixtures::show("fin-pack", ::tpy::varargs<const std::string_view>(__tmp_16));
+                std::array<std::string_view, 2> __tmp_16{name, __tmp_15};
+                ::tpyapp::fixtures::show("fin-pack", ::tpy::varargs<std::string_view>(__tmp_16));
                 std::cout << "finally" << " " << f << "\n" << ::tpy::check_signals;
             }
         } catch (const ::tpy::ValueError&) {
@@ -398,7 +398,7 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& __for_tup_1 = *__beg_2;
+        auto&& __for_tup_1 = *__beg_2;
         int32_t q = std::get<0>(__for_tup_1);
         std::string_view nm = std::get<1>(__for_tup_1);
         int32_t c = ::tpyapp::part_positions::conditions(q, nm);

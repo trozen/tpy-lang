@@ -210,7 +210,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
 
 
 // def gen(ll: list[list[int32]]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<std::vector<int32_t>>& ll) {
+__gen_gen gen(std::vector<std::vector<int32_t>>& ll) {
     return __gen_gen(ll);
 }
 
@@ -286,7 +286,7 @@ __gen_gen gen(const std::vector<std::vector<int32_t>>& ll) {
 
 
 // async def co(ll: list[list[int32]]) -> int32:
-__coro_co co(const std::vector<std::vector<int32_t>>& ll) {
+__coro_co co(std::vector<std::vector<int32_t>>& ll) {
     return __coro_co(ll);
 }
 
@@ -362,7 +362,7 @@ void ptr_param() {
 //     xs = [1, 2]
 //     c = len(xs) > 1
 //     print("other", len(bas[0]), len(t[0]), len(xs if c else make()))  # tpyc: ok
-void other_objects(const std::tuple<const ::tpy::ByteArray*, int32_t>& t) {
+void other_objects(const std::tuple<::tpy::ByteArray*, int32_t>& t) {
     std::vector<::tpy::ByteArray> bas = std::vector<::tpy::ByteArray>{};
     bas.push_back(::tpy::ByteArray(::tpy::bytes_literal("ab", 2)));
     std::vector<int32_t> xs = {1, 2};
@@ -595,7 +595,7 @@ Row& bump(Row& r) {
 
 // def big(r: Row) -> bool:
 //     return r.n > 1
-bool big(const Row& r) {
+bool big(Row& r) {
     return (r.n > 1);
 }
 
@@ -749,14 +749,14 @@ void main() {
     std::vector<std::vector<int32_t>> LL = {{5, 6}, {7}};
     std::cout << "ctor" << " " << C(LL).total << "\n" << ::tpy::check_signals;
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen(LL))) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<int32_t>> __tmp_1 = {{1, 2}, {3, 4}};
+    std::vector<std::vector<int32_t>> __tmp_1 = std::vector<std::vector<int32_t>>{{1, 2}, {3, 4}};
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::co(__tmp_1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::comprehension();
     std::cout << "closure" << " " << ::tpyapp::main::closure() << "\n" << ::tpy::check_signals;
     ::tpyapp::main::qualified();
     ::tpyapp::main::ptr_param();
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("xyz", 3));
-    ::tpyapp::main::other_objects(std::tuple<const ::tpy::ByteArray*, int32_t>{&(ba), 1});
+    ::tpyapp::main::other_objects(std::tuple<::tpy::ByteArray*, int32_t>{&(ba), 1});
     ::tpyapp::main::warn_loop();
     ::tpyapp::main::warn_stored();
     std::vector<std::vector<int32_t>> __tmp_2 = std::vector<std::vector<int32_t>>{{1, 2}, {3}};

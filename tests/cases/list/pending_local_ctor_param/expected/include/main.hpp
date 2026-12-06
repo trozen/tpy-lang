@@ -91,7 +91,7 @@ struct DataError : ::tpy::Exception {
 
     // def __init__(self, xs: list[int32]):
     DataError() = default;
-    explicit DataError(const std::vector<int32_t>& xs);
+    explicit DataError(std::vector<int32_t>& xs);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<DataError>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -120,7 +120,7 @@ inline SetHolder::SetHolder(::tpy::ordered_set<int32_t>&& s) : s(std::move(s)) {
 // def __init__(self, xs: list[int32]):
 //     super().__init__()
 //     self.n = len(xs)
-inline DataError::DataError(const std::vector<int32_t>& xs)
+inline DataError::DataError(std::vector<int32_t>& xs)
     : ::tpy::Exception(""),
       n(::tpy::__len__(xs)) {}
 

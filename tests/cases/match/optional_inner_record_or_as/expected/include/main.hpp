@@ -12,7 +12,7 @@ struct Leaf;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(x: Leaf | None) -> int32:
-int32_t pick(const Leaf* x);
+int32_t pick(Leaf* x);
 // def main() -> None:
 void main();
 

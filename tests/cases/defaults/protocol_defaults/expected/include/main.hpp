@@ -42,10 +42,10 @@ struct Impl {
     explicit Impl(int32_t value);
 
     // def call(self, extra: int32 = int32(0)) -> int32:
-    int32_t call(int32_t extra = 0) const;
+    int32_t call(int32_t extra = 0);
 
     // def process(self, x: int32, scale: int32 = int32(1)) -> int32:
-    int32_t process(int32_t x, int32_t scale = 1) const;
+    int32_t process(int32_t x, int32_t scale = 1);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Impl";
 };
 
@@ -61,13 +61,13 @@ inline Impl::Impl(int32_t value) : value(value) {}
 
 // def call(self, extra: int32 = int32(0)) -> int32:
 //     return self.value + extra
-inline int32_t Impl::call(int32_t extra) const {
+inline int32_t Impl::call(int32_t extra) {
     return (::tpy::add_check<int32_t>(this->value, extra));
 }
 
 // def process(self, x: int32, scale: int32 = int32(1)) -> int32:
 //     return x * scale + self.value
-inline int32_t Impl::process(int32_t x, int32_t scale) const {
+inline int32_t Impl::process(int32_t x, int32_t scale) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, scale)), this->value));
 }
 // def use_callable(c: Callable) -> None:

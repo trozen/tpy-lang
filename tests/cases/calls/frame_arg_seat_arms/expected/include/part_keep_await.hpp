@@ -36,7 +36,7 @@ __coro_use_opt use_opt(Src* s);
 // def peek(s: Src) -> int32:
 int32_t peek(Src& s);
 // async def co_tup(t: tuple[int32, Src]) -> int32:
-__coro_co_tup co_tup(std::tuple<int32_t, const Src*> t);
+__coro_co_tup co_tup(std::tuple<int32_t, Src*> t);
 // async def co_g[T](x: T) -> T:
 template <typename T>
 __coro_co_g<T> co_g(::tpy::param_val_or_ref_t<T> x);
@@ -122,7 +122,7 @@ struct __coro_use_opt {
 struct __coro_co_tup {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    std::tuple<int32_t, const Src*> t;
+    std::tuple<int32_t, Src*> t;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -131,7 +131,7 @@ struct __coro_co_tup {
         S_DONE = 2,
     };
 
-    __coro_co_tup(std::tuple<int32_t, const Src*> t_)
+    __coro_co_tup(std::tuple<int32_t, Src*> t_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           t(t_) {}

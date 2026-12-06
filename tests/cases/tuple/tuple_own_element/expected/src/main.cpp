@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def make_pair(p: Point) -> tuple[int32, Own[Point]]:
 //     return (int32(42), copy(p))
-std::tuple<int32_t, Point> make_pair(const Point& p) {
+std::tuple<int32_t, Point> make_pair(Point& p) {
     return std::tuple<int32_t, Point>{42, Point(p)};
 }
 
@@ -25,7 +25,7 @@ void main() {
     auto t = std::tuple<int32_t, Point>{0, std::move(p)};
     std::cout << std::get<0>(t) << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(t) << "\n" << ::tpy::check_signals;
-    std::tuple<int32_t, Point> t2 = ::tpyapp::main::make_pair(Point(10, 20));
+    std::tuple<int32_t, Point> t2 = ::tpyapp::main::make_pair(::tpy::as_mut_lvalue(Point(10, 20)));
     std::cout << std::get<0>(t2) << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(t2) << "\n" << ::tpy::check_signals;
 }

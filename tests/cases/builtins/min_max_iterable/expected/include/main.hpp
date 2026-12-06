@@ -18,9 +18,9 @@ struct __gen_peaks;
 // def squares(n: int) -> Iterator[int]:
 __gen_squares squares(::tpy::BigInt n);
 // def peaks(rows: list[list[int]]) -> Iterator[int]:
-__gen_peaks peaks(const std::vector<std::vector<::tpy::BigInt>>& rows);
+__gen_peaks peaks(std::vector<std::vector<::tpy::BigInt>>& rows);
 // def best_of(words: list[str]) -> str:
-std::string best_of(const std::vector<std::string>& words);
+std::string best_of(std::vector<std::string>& words);
 // def main() -> None:
 void main();
 
@@ -33,7 +33,7 @@ struct Scores {
     Scores();
 
     // def spread(self) -> float:
-    double spread() const;
+    double spread();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scores";
 };
 
@@ -72,7 +72,7 @@ struct __gen_squares : public ::tpy::next_iter_mixin<__gen_squares, ::tpy::BigIn
 // def peaks(rows: list[list[int]]) -> Iterator[int]:
 struct __gen_peaks : public ::tpy::next_iter_mixin<__gen_peaks, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& rows;
+    std::vector<std::vector<::tpy::BigInt>>& rows;
     using __for_src_0_t = decltype((rows));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -85,7 +85,7 @@ struct __gen_peaks : public ::tpy::next_iter_mixin<__gen_peaks, ::tpy::BigInt> {
         S_DONE = 3,
     };
 
-    __gen_peaks(const std::vector<std::vector<::tpy::BigInt>>& rows)
+    __gen_peaks(std::vector<std::vector<::tpy::BigInt>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -105,7 +105,7 @@ inline Scores::Scores() : values(std::vector<double>{4.5, 9.25, 0.5}) {}
 // def spread(self) -> float:
 //     # method: a list field as the iterable
 //     return max(self.values) - min(self.values)  # tpyc: ok
-inline double Scores::spread() const {
+inline double Scores::spread() {
     return ((::tpy::builtin_max<double>(this->values)) - (::tpy::builtin_min<double>(this->values)));
 }
 void __tpy_init();

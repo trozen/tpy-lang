@@ -37,13 +37,13 @@ int32_t local() {
 //     for t in xs:
 //         n += len(t[1])
 //     return n
-int32_t loop_variable(const std::vector<std::tuple<int32_t, std::string>>& xs) {
+int32_t loop_variable(std::vector<std::tuple<int32_t, std::string>>& xs) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& t = *__beg_0;
+        auto&& t = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, ::tpy::__len__(std::get<1>(t)));
     }
     return n;
@@ -71,13 +71,13 @@ void sort(std::vector<std::tuple<int32_t, int32_t>>& xs) {
 // # a tuple key and a set of tuples
 // def tuple_key(d: dict[tuple[int32, int32], int32]) -> int32:  # tpyc: mir(uncovered /unsupported owned-leaf expression type/)
 //     return d[(1, 2)]
-int32_t tuple_key(const ::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d) {
+int32_t tuple_key(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d) {
     return ::tpy::__getitem__(d, std::tuple<int32_t, int32_t>{1, 2});
 }
 
 // def set_member(xs: set[tuple[int32, int32]]) -> bool:  # tpyc: mir(uncovered /unsupported expression/)
 //     return (1, 2) in xs
-bool set_member(const ::tpy::ordered_set<std::tuple<int32_t, int32_t>>& xs) {
+bool set_member(::tpy::ordered_set<std::tuple<int32_t, int32_t>>& xs) {
     return (xs.contains(std::tuple<int32_t, int32_t>{1, 2}));
 }
 
@@ -87,7 +87,7 @@ bool set_member(const ::tpy::ordered_set<std::tuple<int32_t, int32_t>>& xs) {
 //     for k in d:
 //         n += 1
 //     return n
-int32_t tuple_keys(const ::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d) {
+int32_t tuple_keys(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>& d) {
     int32_t n = 0;
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();
@@ -102,7 +102,7 @@ int32_t tuple_keys(const ::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_
 // # a readonly wrapper field's member read
 // def ro_read(r: RO) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return r.r[0]
-int32_t ro_read(const RO& r) {
+int32_t ro_read(RO& r) {
     return std::get<0>(r.r);
 }
 
@@ -140,7 +140,7 @@ void main() {
     std::vector<std::tuple<int32_t, int32_t>> ys = {std::tuple<int32_t, int32_t>{2, 1}, std::tuple<int32_t, int32_t>{1, 2}};
     ::tpyapp::part_refused::sort(ys);
     std::cout << "refused sort" << " " << std::get<0>(::tpy::__getitem__(ys, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << "refused key" << " " << ::tpyapp::part_refused::tuple_key(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>({{std::tuple<int32_t, int32_t>{1, 2}, 3}})) << " " << ::tpy::print_bool(::tpyapp::part_refused::set_member(::tpy::ordered_set<std::tuple<int32_t, int32_t>>({std::tuple<int32_t, int32_t>{1, 2}}))) << "\n" << ::tpy::check_signals;
+    std::cout << "refused key" << " " << ::tpyapp::part_refused::tuple_key(::tpy::as_mut_lvalue(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>({{std::tuple<int32_t, int32_t>{1, 2}, 3}}))) << " " << ::tpy::print_bool(::tpyapp::part_refused::set_member(::tpy::as_mut_lvalue(::tpy::ordered_set<std::tuple<int32_t, int32_t>>({std::tuple<int32_t, int32_t>{1, 2}})))) << "\n" << ::tpy::check_signals;
     Tok t = Tok("t");
     Loaned ld = Loaned(t);
     Nested n = Nested();
@@ -148,7 +148,7 @@ void main() {
     std::vector<RO> rs = {RO()};
     std::cout << "refused ro_read" << " " << ::tpyapp::part_refused::ro_read(::tpy::__getitem__(rs, 0)) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_refused::ro_elements(rs);
-    std::cout << "refused keys" << " " << ::tpyapp::part_refused::tuple_keys(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>({{std::tuple<int32_t, int32_t>{1, 2}, 3}})) << " " << ::tpy::__len__(rs) << "\n" << ::tpy::check_signals;
+    std::cout << "refused keys" << " " << ::tpyapp::part_refused::tuple_keys(::tpy::as_mut_lvalue(::tpy::ordered_map<std::tuple<int32_t, int32_t>, int32_t>({{std::tuple<int32_t, int32_t>{1, 2}, 3}}))) << " " << ::tpy::__len__(rs) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

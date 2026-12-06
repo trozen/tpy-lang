@@ -18,7 +18,7 @@ void test_multiple();
 // def test_numeric_widen() -> None:
 void test_numeric_widen();
 // def takes_set(s: set[int32]) -> None:
-void takes_set(const ::tpy::ordered_set<int32_t>& s);
+void takes_set(::tpy::ordered_set<int32_t>& s);
 // def test_param_context() -> None:
 void test_param_context();
 // def test_param_only() -> None:

@@ -34,10 +34,10 @@ struct Container {
     explicit Container(std::string_view label);
 
     template <typename T>
-    __coro_Container_echo<T> echo(::tpy::param_val_or_ref_t<T> x) const;
+    __coro_Container_echo<T> echo(::tpy::param_val_or_ref_t<T> x);
 
     template <typename T>
-    __coro_Container_labeled<T> labeled(::tpy::param_val_or_ref_t<T> x) const;
+    __coro_Container_labeled<T> labeled(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -51,7 +51,7 @@ template <typename T>
 struct __coro_Container_echo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Container& __self;
+    Container& __self;
     ::tpy::val_or_ref_t<T> x;
 
     enum : int32_t {
@@ -59,7 +59,7 @@ struct __coro_Container_echo {
         S_DONE = 1,
     };
 
-    __coro_Container_echo(const Container& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __coro_Container_echo(Container& __self, ::tpy::param_val_or_ref_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -92,7 +92,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Container_echo<T> Container::echo(::tpy::param_val_or_ref_t<T> x) const {
+inline __coro_Container_echo<T> Container::echo(::tpy::param_val_or_ref_t<T> x) {
     return __coro_Container_echo<T>(*this, ::tpy::param_pass_last<T>(x));
 }
 
@@ -101,7 +101,7 @@ template <typename T>
 struct __coro_Container_labeled {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Container& __self;
+    Container& __self;
     ::tpy::val_or_ref_t<T> x;
 
     enum : int32_t {
@@ -109,7 +109,7 @@ struct __coro_Container_labeled {
         S_DONE = 1,
     };
 
-    __coro_Container_labeled(const Container& __self, ::tpy::param_val_or_ref_t<T> x_)
+    __coro_Container_labeled(Container& __self, ::tpy::param_val_or_ref_t<T> x_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -142,7 +142,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Container_labeled<T> Container::labeled(::tpy::param_val_or_ref_t<T> x) const {
+inline __coro_Container_labeled<T> Container::labeled(::tpy::param_val_or_ref_t<T> x) {
     return __coro_Container_labeled<T>(*this, ::tpy::param_pass_last<T>(x));
 }
 

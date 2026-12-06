@@ -35,11 +35,11 @@ inline constexpr std::string_view __name__ = "part_slots";
 
 // def mko[T](x: T | None) -> Callable[[], None]:
 template<typename T>
-std::function<void()> mko(::tpy::opt_val_or_cptr_t<T> x);
+std::function<void()> mko(::tpy::opt_val_or_ptr_t<T> x);
 // def mkc(x: C | None) -> Callable[[], None]:
-std::function<void()> mkc(const ::tpyapp::fixtures::C* x);
+std::function<void()> mkc(::tpyapp::fixtures::C* x);
 // def mku(x: C | V) -> Callable[[], None]:
-std::function<void()> mku(::tpy::Union<const ::tpyapp::fixtures::C*, const ::tpyapp::fixtures::V*> x);
+std::function<void()> mku(::tpy::Union<::tpyapp::fixtures::C*, ::tpyapp::fixtures::V*> x);
 // def mkb(x: int | None) -> Callable[[], None]:
 std::function<void()> mkb(std::optional<::tpy::BigInt> x);
 // def mkis(x: int32 | str) -> Callable[[], None]:
@@ -49,15 +49,15 @@ std::function<void()> mkoc(std::optional<::tpyapp::fixtures::C> x);
 // def mkpo(x: P1 | None) -> Callable[[], None]:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpyapp::part_slots::P1<T_x>)
-std::function<void()> mkpo(const T_x* x);
+std::function<void()> mkpo(T_x* x);
 // def mkpq(x: P1 | P2 | None) -> Callable[[], None]:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpyapp::part_slots::P1<T_x> || ::tpyapp::part_slots::P2<T_x>)
-std::function<void()> mkpq(const T_x* x);
+std::function<void()> mkpq(T_x* x);
 // def total(t: Tree) -> int:
-::tpy::BigInt total(const Tree& t);
+::tpy::BigInt total(Tree& t);
 // def mkt(x: Tree) -> Callable[[], None]:
-std::function<void()> mkt(const Tree& x);
+std::function<void()> mkt(Tree& x);
 // def mkp(x: P1 | P2) -> Callable[[], None]:
 template<typename T_x>
   requires (::tpyapp::part_slots::P1<T_x> || ::tpyapp::part_slots::P2<T_x>)
@@ -75,7 +75,7 @@ struct A {
     explicit A(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "part_slots.A";
 };
 
@@ -114,7 +114,7 @@ inline A::A(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t A::get() const {
+inline int32_t A::get() {
     return this->n;
 }
 // def mko[T](x: T | None) -> Callable[[], None]:
@@ -122,8 +122,8 @@ inline int32_t A::get() const {
 //         print("opt.T", x)  # the trait's slot is copied, not referenced
 //     return g
 template<typename T>
-std::function<void()> mko(::tpy::opt_val_or_cptr_t<T> x) {
-    auto g = [x]() {
+std::function<void()> mko(::tpy::opt_val_or_ptr_t<T> x) {
+    auto g = [x]() mutable {
         std::cout << "opt.T" << " " << ::tpy::print_optional<::tpy::ValuePrinter<::tpy::storage_t<T>>, ::tpy::storage_t<T>>(x) << "\n" << ::tpy::check_signals;
     };
     return g;
@@ -135,8 +135,8 @@ std::function<void()> mko(::tpy::opt_val_or_cptr_t<T> x) {
 //     return g
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpyapp::part_slots::P1<T_x>)
-std::function<void()> mkpo(const T_x* x) {
-    auto g = [x]() {
+std::function<void()> mkpo(T_x* x) {
+    auto g = [x]() mutable {
         if constexpr (!std::same_as<T_x, std::nullptr_t>) {
             std::cout << "opt.P" << " " << x->get() << "\n" << ::tpy::check_signals;
         }
@@ -150,8 +150,8 @@ std::function<void()> mkpo(const T_x* x) {
 //     return g
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpyapp::part_slots::P1<T_x> || ::tpyapp::part_slots::P2<T_x>)
-std::function<void()> mkpq(const T_x* x) {
-    auto g = [x]() {
+std::function<void()> mkpq(T_x* x) {
+    auto g = [x]() mutable {
         if constexpr ((!std::same_as<T_x, std::nullptr_t> && ::tpyapp::part_slots::P1<std::remove_cvref_t<T_x>>)) {
             std::cout << "opt.PQ" << " " << x->get() << "\n" << ::tpy::check_signals;
         }

@@ -27,7 +27,7 @@ struct Logger {
     Logger();
 
     // def method(self) -> None:
-    void method() const;
+    void method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Logger";
 };
 
@@ -47,7 +47,7 @@ inline Logger::Logger() {
 // def method(self) -> None:
 //     # method
 //     log("method: called")  # tpyc: ok
-inline void Logger::method() const {
+inline void Logger::method() {
     ::tpyapp::fixtures::sink("method: called");
 }
 void __tpy_init();

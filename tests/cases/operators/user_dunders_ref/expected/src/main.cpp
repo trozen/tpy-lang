@@ -7,28 +7,28 @@ namespace tpyapp::main {
 // def add_params(a: Vec, b: Vec) -> Own[Vec]:
 //     # Ref[Vec] + Ref[Vec] via parameter references
 //     return a + b
-Vec add_params(const Vec& a, const Vec& b) {
+Vec add_params(Vec& a, Vec& b) {
     return ((a) + (b));
 }
 
 // def scale_param(v: Vec, s: float) -> Own[Vec]:
 //     # Ref[Vec] * float via parameter reference
 //     return v * s
-Vec scale_param(const Vec& v, double s) {
+Vec scale_param(Vec& v, double s) {
     return ((v) * (s));
 }
 
 // def negate_param(v: Vec) -> Own[Vec]:
 //     # -Ref[Vec] via parameter reference
 //     return -v
-Vec negate_param(const Vec& v) {
+Vec negate_param(Vec& v) {
     return -(v);
 }
 
 // def compare_params(a: Vec, b: Vec) -> bool:
 //     # Ref[Vec] == Ref[Vec]
 //     return a == b
-bool compare_params(const Vec& a, const Vec& b) {
+bool compare_params(Vec& a, Vec& b) {
     return ((a) == (b));
 }
 
@@ -39,7 +39,7 @@ bool compare_params(const Vec& a, const Vec& b) {
 //     m: Vec = seg.midpoint()
 //     print(m.x, m.y)
 void test_field_ops() {
-    Segment seg = Segment(Vec(1.0, 2.0), Vec(4.0, 6.0));
+    Segment seg = Segment(::tpy::as_mut_lvalue(Vec(1.0, 2.0)), ::tpy::as_mut_lvalue(Vec(4.0, 6.0)));
     Vec d = seg.diff();
     std::cout << ::tpy::print_float(d.x) << " " << ::tpy::print_float(d.y) << "\n" << ::tpy::check_signals;
     Vec m = seg.midpoint();
@@ -108,7 +108,7 @@ void test_binop_assign() {
 //     v: Vec = Vec(0.0, 0.0)
 //     v += delta
 //     print(v.x, v.y)
-void test_iadd_ref(const Vec& delta) {
+void test_iadd_ref(Vec& delta) {
     Vec v = Vec(0.0, 0.0);
     v.__iadd__(delta);
     std::cout << ::tpy::print_float(v.x) << " " << ::tpy::print_float(v.y) << "\n" << ::tpy::check_signals;
@@ -125,7 +125,7 @@ void main() {
     ::tpyapp::main::test_param_ops();
     ::tpyapp::main::test_chained();
     ::tpyapp::main::test_binop_assign();
-    ::tpyapp::main::test_iadd_ref(Vec(5.0, 7.0));
+    ::tpyapp::main::test_iadd_ref(::tpy::as_mut_lvalue(Vec(5.0, 7.0)));
 }
 
 // main()

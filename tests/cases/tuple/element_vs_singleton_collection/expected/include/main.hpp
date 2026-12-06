@@ -14,11 +14,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def make_borrow(b: Box) -> tuple[Box, Box]:
 std::tuple<Box*, Box*> make_borrow(Box& b);
 // def singleton_append(b: Box) -> int32:
-int32_t singleton_append(const Box& b);
+int32_t singleton_append(Box& b);
 // def tuple_append(b: Box) -> int32:
 int32_t tuple_append(Box& b);
 // def singleton_dict(b: Box) -> int32:
-int32_t singleton_dict(const Box& b);
+int32_t singleton_dict(Box& b);
 // def tuple_dict(b: Box) -> int32:
 int32_t tuple_dict(Box& b);
 // def main() -> None:

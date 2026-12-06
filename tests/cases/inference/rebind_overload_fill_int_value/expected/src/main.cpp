@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // @dispatch
 // def f32d(d: dict[str, float32]) -> float32:
 //     return d["k"]
-float f32d__dict_str_float32(const ::tpy::ordered_map<std::string, float>& d) {
+float f32d__dict_str_float32(::tpy::ordered_map<std::string, float>& d) {
     return ::tpy::__getitem__(d, "k");
 }
 
@@ -26,7 +26,7 @@ std::string f32d__str(std::string_view s) {
 //     print(z == 1.0)
 void rebind() {
     float z = static_cast<float>(0.5);
-    z = ::tpyapp::main::f32d__dict_str_float32(::tpy::ordered_map<std::string, float>({{"k", 1}}));
+    z = ::tpyapp::main::f32d__dict_str_float32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, float>({{"k", 1}})));
     std::cout << ::tpy::print_bool((z == 1.0)) << "\n" << ::tpy::check_signals;
 }
 

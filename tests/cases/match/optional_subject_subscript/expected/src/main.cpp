@@ -72,7 +72,7 @@ void main() {
     std::cout << "list-none" << " " << ::tpyapp::main::bump(empty) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::optional<Box>> d = ::tpy::ordered_map<std::string, std::optional<Box>>({{"k", Box(2)}});
     std::cout << "dict" << " " << ::tpyapp::main::bump_dict(d) << " " << (((::tpy::__getitem__(d, "k").has_value())) ? (::tpy::none_attr(::tpy::__getitem__(d, "k"), "val").val) : (-1)) << "\n" << ::tpy::check_signals;
-    Holder h = Holder({Box(3), std::nullopt});
+    Holder h = Holder(::tpy::as_mut_lvalue(std::vector<std::optional<Box>>{Box(3), std::nullopt}));
     std::cout << "method" << " " << h.touch() << " " << (((::tpy::__getitem__(h.xs, 0).has_value())) ? (::tpy::none_attr(::tpy::__getitem__(h.xs, 0), "val").val) : (-1)) << "\n" << ::tpy::check_signals;
 }
 

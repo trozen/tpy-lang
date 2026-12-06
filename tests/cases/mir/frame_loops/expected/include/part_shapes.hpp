@@ -26,9 +26,9 @@ __gen_evens evens(int32_t n);
 // def bumped(n: int32) -> Iterator[int32]:  # tpyc: mir(covered)
 __gen_bumped bumped(int32_t n);
 // def total_then(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_total_then total_then(const std::vector<int32_t>& xs);
+__gen_total_then total_then(std::vector<int32_t>& xs);
 // def tail(xs: list[int32], stop: int32) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_tail tail(const std::vector<int32_t>& xs, int32_t stop);
+__gen_tail tail(std::vector<int32_t>& xs, int32_t stop);
 // def until(n: int32, stop: int32) -> Iterator[int32]:  # tpyc: mir(covered)
 __gen_until until(int32_t n, int32_t stop);
 // def main() -> None:
@@ -154,7 +154,7 @@ struct __gen_bumped : public ::tpy::next_iter_mixin<__gen_bumped, int32_t> {
 // def total_then(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(covered)
 struct __gen_total_then : public ::tpy::next_iter_mixin<__gen_total_then, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t total;
     int32_t x;
 
@@ -165,7 +165,7 @@ struct __gen_total_then : public ::tpy::next_iter_mixin<__gen_total_then, int32_
         S_DONE = 3,
     };
 
-    __gen_total_then(const std::vector<int32_t>& xs)
+    __gen_total_then(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -180,7 +180,7 @@ struct __gen_total_then : public ::tpy::next_iter_mixin<__gen_total_then, int32_
 // def tail(xs: list[int32], stop: int32) -> Iterator[int32]:  # tpyc: mir(covered)
 struct __gen_tail : public ::tpy::next_iter_mixin<__gen_tail, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t stop;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -196,7 +196,7 @@ struct __gen_tail : public ::tpy::next_iter_mixin<__gen_tail, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_tail(const std::vector<int32_t>& xs, int32_t stop_)
+    __gen_tail(std::vector<int32_t>& xs, int32_t stop_)
         : __state(S_INITIAL),
           xs(xs),
           stop(std::move(stop_)) {}

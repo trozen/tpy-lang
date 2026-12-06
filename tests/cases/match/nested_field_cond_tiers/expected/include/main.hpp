@@ -38,13 +38,13 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_steps;
 
 // def opt_chain(o: Optional[Outer]) -> str:
-std::string opt_chain(const Outer* o);
+std::string opt_chain(Outer* o);
 // def poly(p: Pet) -> str:
-std::string poly(const Pet& p);
+std::string poly(Pet& p);
 // def record(o: Outer) -> str:
-std::string record(const Outer& o);
+std::string record(Outer& o);
 // def steps(o: Outer) -> Iterator[int32]:
-__gen_steps steps(const Outer& o);
+__gen_steps steps(Outer& o);
 // def main() -> None:
 void main();
 
@@ -140,7 +140,7 @@ struct Kennel {
     explicit Kennel(Outer&& resident);
 
     // def label(self) -> str:
-    std::string label() const;
+    std::string label();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Kennel";
 };
 
@@ -171,7 +171,7 @@ namespace tpyapp::main {
 // def steps(o: Outer) -> Iterator[int32]:
 struct __gen_steps : public ::tpy::next_iter_mixin<__gen_steps, int32_t> {
     ::tpy::frame_state __state;
-    const Outer& o;
+    Outer& o;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -182,7 +182,7 @@ struct __gen_steps : public ::tpy::next_iter_mixin<__gen_steps, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_steps(const Outer& o)
+    __gen_steps(Outer& o)
         : __state(S_INITIAL),
           o(o) {}
 
@@ -233,7 +233,7 @@ inline Kennel::Kennel(Outer&& resident) : resident(std::move(resident)) {}
 //             return "one"
 //         case _:
 //             return "other"
-inline std::string Kennel::label() const {
+inline std::string Kennel::label() {
     auto& __match_subject_1 = this->resident;
     if (__match_subject_1.inner.v == 1) {
         return "one";

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def take_items(c: Container) -> Own[list[Point]]:
 //     return copy(c.items)
-std::vector<Point> take_items(const Container& c) {
+std::vector<Point> take_items(Container& c) {
     return std::vector<Point>(c.items);
 }
 

@@ -13,7 +13,7 @@ __gen_gen_grown gen_grown(std::vector<int32_t>& xs, bool big) {
 
 
 // def gen(xs: list[int32]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_gen gen(const std::vector<int32_t>& xs) {
+__gen_gen gen(std::vector<int32_t>& xs) {
     return __gen_gen(xs);
 }
 
@@ -27,10 +27,10 @@ __gen_gen gen(const std::vector<int32_t>& xs) {
 //     for v in gen_grown([9], False):
 //         print("generator_grown item:", v)
 void main() {
-    Bag b = Bag({4, 5});
+    Bag b = Bag(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5}));
     b.show();
     {
-        std::vector<int32_t> __tmp_1 = {6, 7};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{6, 7};
         auto __src_0 = ::tpyapp::part_positions::gen(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

@@ -29,7 +29,7 @@ __gen_nested_gen nested_gen(bool flag);
 // def destroyed_first() -> None:
 void destroyed_first();
 // def label(s: Src) -> str:
-std::string label(const Src& s);
+std::string label(Src& s);
 // def owned_targets() -> None:
 void owned_targets();
 // def nested_def(c: bool) -> int32:
@@ -66,7 +66,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c);
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_placement.CM";
 };
 
@@ -107,7 +107,7 @@ struct NameMgr {
     NameMgr& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_placement.NameMgr";
 };
 
@@ -152,7 +152,7 @@ struct PtrMgr {
     PtrMgr& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_placement.PtrMgr";
 };
 
@@ -175,7 +175,7 @@ struct Holder {
     ::tpy::val_or_ref_t<T> __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_placement.Holder";
 };
 
@@ -195,10 +195,10 @@ struct StrHolder {
     explicit StrHolder(std::string_view v);
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_placement.StrHolder";
 };
 
@@ -255,7 +255,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     self.name += "!"
-inline void CM::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) {
+inline void CM::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     this->name += "!";
 }
 
@@ -281,7 +281,7 @@ inline NameMgr& NameMgr::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void NameMgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void NameMgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, v: str) -> None:
@@ -319,7 +319,7 @@ inline PtrMgr& PtrMgr::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void PtrMgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void PtrMgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, v: str) -> None:
@@ -328,13 +328,13 @@ inline StrHolder::StrHolder(std::string_view v) : v(v) {}
 
 // def __enter__(self) -> str:
 //     return self.v
-inline std::string StrHolder::__enter__() const {
+inline std::string StrHolder::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void StrHolder::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void StrHolder::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, v: Own[T]) -> None:
@@ -352,7 +352,7 @@ inline ::tpy::val_or_ref_t<T> Holder<T>::__enter__() {
 // def __exit__(self, a, b, c) -> None:
 //     pass
 template<typename T>
-inline void Holder<T>::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Holder<T>::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 void __tpy_init();

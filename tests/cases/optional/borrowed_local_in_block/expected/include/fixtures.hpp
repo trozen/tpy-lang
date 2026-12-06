@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "fixtures";
 // def get(m: M) -> Rec | None:
 Rec* get(M& m);
 // def head(m: M) -> int:
-::tpy::BigInt head(const M& m);
+::tpy::BigInt head(M& m);
 
 // class Rec:
 struct Rec {

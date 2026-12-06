@@ -42,7 +42,7 @@ struct Pet : Tagged {
     Pet() = default;
     explicit Pet(std::string_view nm);
 
-    __gen_Pet_describe describe() const;
+    __gen_Pet_describe describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pet";
 };
 
@@ -87,7 +87,7 @@ namespace tpyapp::main {
 // def describe(self) -> Iterator[str]:
 struct __gen_Pet_describe : public ::tpy::next_iter_mixin<__gen_Pet_describe, std::string> {
     ::tpy::frame_state __state;
-    const Pet& __self;
+    Pet& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -100,7 +100,7 @@ struct __gen_Pet_describe : public ::tpy::next_iter_mixin<__gen_Pet_describe, st
         S_DONE = 7,
     };
 
-    __gen_Pet_describe(const Pet& __self)
+    __gen_Pet_describe(Pet& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -112,7 +112,7 @@ struct __gen_Pet_describe : public ::tpy::next_iter_mixin<__gen_Pet_describe, st
     }
 };
 
-inline __gen_Pet_describe Pet::describe() const {
+inline __gen_Pet_describe Pet::describe() {
     return __gen_Pet_describe(*this);
 }
 

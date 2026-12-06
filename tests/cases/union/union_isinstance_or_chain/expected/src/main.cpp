@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if isinstance(v, A) or isinstance(v, B):
 //         return "hit"
 //     return "miss"
-std::string two_member(::tpy::Union<const A*, const B*> v) {
+std::string two_member(::tpy::Union<A*, B*> v) {
     if (true) {
         return "hit";
     }
@@ -19,11 +19,11 @@ std::string two_member(::tpy::Union<const A*, const B*> v) {
 //         return "ab"
 //     # Past the or-chain's FALSE path `v` is a C: a field only C has.
 //     return "c" + str(v.ctag)  # tpyc: ok
-std::string three_member(::tpy::Union<const A*, const B*, const C*> v) {
-    if ((std::holds_alternative<const A*>(v) || std::holds_alternative<const B*>(v))) {
+std::string three_member(::tpy::Union<A*, B*, C*> v) {
+    if ((std::holds_alternative<A*>(v) || std::holds_alternative<B*>(v))) {
         return "ab";
     }
-    auto& __v = *std::get<const C*>(v);
+    auto& __v = *std::get<C*>(v);
     return (::tpy::str_concat("c", std::string(::tpy::__str__(__v.ctag))));
 }
 
@@ -33,13 +33,13 @@ std::string three_member(::tpy::Union<const A*, const B*, const C*> v) {
 //     if isinstance(v, B) and flag:
 //         return "b-flag"
 //     return "none"
-std::string and_chain(::tpy::Union<const A*, const B*> v, bool flag) {
-    if ((std::holds_alternative<const A*>(v) && flag)) {
-        auto& __v = *std::get<const A*>(v);
+std::string and_chain(::tpy::Union<A*, B*> v, bool flag) {
+    if ((std::holds_alternative<A*>(v) && flag)) {
+        auto& __v = *std::get<A*>(v);
         return "a-flag";
     }
-    if ((std::holds_alternative<const B*>(v) && flag)) {
-        auto& __v = *std::get<const B*>(v);
+    if ((std::holds_alternative<B*>(v) && flag)) {
+        auto& __v = *std::get<B*>(v);
         return "b-flag";
     }
     return "none";
@@ -49,7 +49,7 @@ std::string and_chain(::tpy::Union<const A*, const B*> v, bool flag) {
 //     if not (isinstance(v, A) or isinstance(v, B)):
 //         return "impossible"
 //     return "reachable"
-std::string negated_or(::tpy::Union<const A*, const B*> v) {
+std::string negated_or(::tpy::Union<A*, B*> v) {
     if (false) {
     }
     return "reachable";
@@ -69,15 +69,15 @@ std::string negated_or(::tpy::Union<const A*, const B*> v) {
 //
 //     print(negated_or(A(1)))
 void main() {
-    std::cout << ::tpyapp::main::two_member(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::two_member(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::three_member(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::three_member(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::three_member(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_chain(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_chain(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_chain(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::negated_or(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::two_member(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::two_member(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::three_member(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::three_member(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::three_member(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_chain(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_chain(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_chain(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::negated_or(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

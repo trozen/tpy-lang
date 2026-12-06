@@ -36,16 +36,16 @@ struct Record {
 
     // @overload
     // def get(self, key: Literal["age"]) -> int32: ...
-    int32_t get__lit_age(std::string_view key) const;
+    int32_t get__lit_age(std::string_view key);
 
     // @overload
     // def get(self, key: Literal["name"]) -> str: ...
-    std::string get__lit_name(std::string_view key) const;
+    std::string get__lit_name(std::string_view key);
 
     // @overload
     // def get(self, key: str) -> int32 | str: ...
-    ::tpy::Union<int32_t, std::string> get__str(std::string_view key) const;
-    ::tpy::Union<int32_t, std::string> get(std::string_view key) const;
+    ::tpy::Union<int32_t, std::string> get__str(std::string_view key);
+    ::tpy::Union<int32_t, std::string> get(std::string_view key);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Record";
 };
 
@@ -64,7 +64,7 @@ inline Record::Record(int32_t age, std::string_view name)
 
 // @overload
 // def get(self, key: Literal["age"]) -> int32: ...
-inline int32_t Record::get__lit_age(std::string_view key) const {
+inline int32_t Record::get__lit_age(std::string_view key) {
     if (true) {
         return this->data_age;
     }
@@ -72,7 +72,7 @@ inline int32_t Record::get__lit_age(std::string_view key) const {
 
 // @overload
 // def get(self, key: Literal["name"]) -> str: ...
-inline std::string Record::get__lit_name(std::string_view key) const {
+inline std::string Record::get__lit_name(std::string_view key) {
     if (false) {
     }
     return this->data_name;
@@ -80,14 +80,14 @@ inline std::string Record::get__lit_name(std::string_view key) const {
 
 // @overload
 // def get(self, key: str) -> int32 | str: ...
-inline ::tpy::Union<int32_t, std::string> Record::get__str(std::string_view key) const {
+inline ::tpy::Union<int32_t, std::string> Record::get__str(std::string_view key) {
     if ((key == "age")) {
         return this->data_age;
     }
     return this->data_name;
 }
 
-inline ::tpy::Union<int32_t, std::string> Record::get(std::string_view key) const {
+inline ::tpy::Union<int32_t, std::string> Record::get(std::string_view key) {
     return this->get__str(key);
 }
 void __tpy_init();

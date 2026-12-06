@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return t.v
 //         case _:
 //             return -1
-int32_t head(const Tree& t) {
+int32_t head(Tree& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 0: {
@@ -33,7 +33,7 @@ void main() {
     Tree a = Leaf(42);
     std::vector<Tree> b = {Leaf(1)};
     std::cout << ::tpyapp::main::head(a) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::head(Tree(std::move(b))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::head(::tpy::as_mut_lvalue(Tree(std::move(b)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

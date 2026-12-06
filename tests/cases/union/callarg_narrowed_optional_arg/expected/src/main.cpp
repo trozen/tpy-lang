@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if o is None:
 //         return 0
 //     return o.x
-int32_t take_opt(const A* o) {
+int32_t take_opt(A* o) {
     if ((o == nullptr)) {
         return 0;
     }

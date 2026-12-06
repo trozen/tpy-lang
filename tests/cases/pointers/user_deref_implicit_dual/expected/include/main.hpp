@@ -13,7 +13,7 @@ struct Ref;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def read_only(r: Ref) -> int32:
-int32_t read_only(const Ref& r);
+int32_t read_only(Ref& r);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct Ref {
 
     // def __init__(self, target: Point) -> None:
     Ref() = default;
-    explicit Ref(const Point& target);
+    explicit Ref(Point& target);
 
     // def __deref__(self) -> Point:
     Point& __deref__();
@@ -71,7 +71,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def __init__(self, target: Point) -> None:
 //     self._target = copy(target)
-inline Ref::Ref(const Point& target) : _target(target) {}
+inline Ref::Ref(Point& target) : _target(target) {}
 
 // # Plain `def __deref__` -- no @auto_readonly or @readonly. Implicit path
 // # should produce dual mutable/const overloads because the return type is

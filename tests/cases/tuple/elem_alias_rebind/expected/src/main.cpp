@@ -269,8 +269,8 @@ void del_borrow_call(H& h) {
 //     del a
 //     print("del_max_min", len(x.xs), len(y.xs))
 void del_max_min(Box& x, Box& y) {
-    Box* a = &(::tpy::assert_lent(::tpy::max_key(x, y, [](const Box& b) -> int32_t { return b.n; })));
-    a = &(::tpy::assert_lent(::tpy::min_key(x, y, [](const Box& b) -> int32_t { return b.n; })));
+    Box* a = &(::tpy::assert_lent(::tpy::max_key(x, y, [](Box& b) -> int32_t { return b.n; })));
+    a = &(::tpy::assert_lent(::tpy::min_key(x, y, [](Box& b) -> int32_t { return b.n; })));
     std::cout << "del_max_min" << " " << ::tpy::__len__(x.xs) << " " << ::tpy::__len__(y.xs) << "\n" << ::tpy::check_signals;
 }
 
@@ -311,7 +311,7 @@ void del_tuple_elem(const std::tuple<Box*, int32_t>& p, Box& q) {
 //     g()
 //     del a
 //     print("del_nonlocal", len(q.xs))
-void del_nonlocal(const Box& q) {
+void del_nonlocal(Box& q) {
     Box __slot_1 = Box(1);
     Box* a = &__slot_1;
     auto g = [&a]() {
@@ -428,7 +428,7 @@ void del_nested_elem(Box& q) {
 //     print("del_targets aug", len(q.xs), q.n)
 void del_aug(Box& q) {
     Box& a = q;
-    a.__iadd__(Box(1));
+    a.__iadd__(::tpy::as_mut_lvalue(Box(1)));
     std::cout << "del_targets aug" << " " << ::tpy::__len__(q.xs) << " " << q.n << "\n" << ::tpy::check_signals;
 }
 
@@ -474,7 +474,7 @@ void del_except() {
     {
         try {
             throw BoxErr(4);
-        } catch (const BoxErr& __exc_a) {
+        } catch (BoxErr& __exc_a) {
             n = ::tpy::__len__(__exc_a.xs);
         }
     }
@@ -541,7 +541,7 @@ __coro_coro coro(std::tuple<Box*, int32_t> p) {
 
 
 // def gen_del(ps: list[Box], t: tuple[Box, int32]) -> Iterator[int32]:
-__gen_gen_del gen_del(const std::vector<Box>& ps, std::tuple<const Box*, int32_t> t) {
+__gen_gen_del gen_del(std::vector<Box>& ps, std::tuple<Box*, int32_t> t) {
     return __gen_gen_del(ps, t);
 }
 
@@ -667,7 +667,7 @@ void main() {
     ::tpyapp::main::del_max_min(::tpy::as_mut_lvalue(Box(1)), ::tpy::as_mut_lvalue(Box(2)));
     ::tpyapp::main::del_generic(::tpy::as_mut_lvalue(std::vector<Box>{Box(1)}), ::tpy::as_mut_lvalue(std::vector<Box>{Box(2)}));
     ::tpyapp::main::del_tuple_elem(std::tuple<Box*, int32_t>{&(b), 1}, ::tpy::as_mut_lvalue(Box(2)));
-    ::tpyapp::main::del_nonlocal(Box(2));
+    ::tpyapp::main::del_nonlocal(::tpy::as_mut_lvalue(Box(2)));
     ::tpyapp::main::del_fresh_only(true);
     ::tpyapp::main::del_alias(true);
     ::tpyapp::main::del_keep(true);
@@ -679,7 +679,7 @@ void main() {
     ::tpyapp::main::del_walrus(::tpy::as_mut_lvalue(std::vector<Box>{Box(5)}));
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::coro(std::tuple<Box*, int32_t>{&(b), 1})));
     std::vector<Box> ps = {Box(1), Box(2)};
-    std::cout << "gen_del" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_del(ps, std::tuple<const Box*, int32_t>{&(b), 6}))) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 1).xs) << " " << ::tpy::__len__(b.xs) << "\n" << ::tpy::check_signals;
+    std::cout << "gen_del" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_del(ps, std::tuple<Box*, int32_t>{&(b), 6}))) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 0).xs) << " " << ::tpy::__len__(::tpy::__getitem__(ps, 1).xs) << " " << ::tpy::__len__(b.xs) << "\n" << ::tpy::check_signals;
     std::cout << "gen_except" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_except())) << "\n" << ::tpy::check_signals;
     std::vector<Box> xs = {Box(1)};
     ::tpyapp::main::opt_reseat(xs, xs);

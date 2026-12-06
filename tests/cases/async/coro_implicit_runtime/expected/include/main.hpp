@@ -50,7 +50,7 @@ struct Worker {
 
     Worker() = default;
 
-    __coro_Worker_compute compute(::tpy::BigInt n) const;
+    __coro_Worker_compute compute(::tpy::BigInt n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Worker";
 };
 
@@ -66,7 +66,7 @@ struct Outer {
 
         Inner() = default;
 
-        __coro_2_5_Outer_5_Inner_7_compute compute(::tpy::BigInt n) const;
+        __coro_2_5_Outer_5_Inner_7_compute compute(::tpy::BigInt n);
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Inner";
     };
 
@@ -90,9 +90,9 @@ struct Gate {
 
     Gate() = default;
 
-    __coro_Gate___aenter__ __aenter__() const;
+    __coro_Gate___aenter__ __aenter__();
 
-    __coro_Gate___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Gate___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -105,7 +105,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gate& obj) {
 struct __coro_Worker_compute {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Worker& __self;
+    Worker& __self;
     ::tpy::BigInt n;
 
     enum : int32_t {
@@ -113,7 +113,7 @@ struct __coro_Worker_compute {
         S_DONE = 1,
     };
 
-    __coro_Worker_compute(const Worker& __self, ::tpy::BigInt n_)
+    __coro_Worker_compute(Worker& __self, ::tpy::BigInt n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -127,7 +127,7 @@ struct __coro_Worker_compute {
     }
 };
 
-inline __coro_Worker_compute Worker::compute(::tpy::BigInt n) const {
+inline __coro_Worker_compute Worker::compute(::tpy::BigInt n) {
     return __coro_Worker_compute(*this, n);
 }
 
@@ -135,7 +135,7 @@ inline __coro_Worker_compute Worker::compute(::tpy::BigInt n) const {
 struct __coro_2_5_Outer_5_Inner_7_compute {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Outer::Inner& __self;
+    Outer::Inner& __self;
     ::tpy::BigInt n;
 
     enum : int32_t {
@@ -143,7 +143,7 @@ struct __coro_2_5_Outer_5_Inner_7_compute {
         S_DONE = 1,
     };
 
-    __coro_2_5_Outer_5_Inner_7_compute(const Outer::Inner& __self, ::tpy::BigInt n_)
+    __coro_2_5_Outer_5_Inner_7_compute(Outer::Inner& __self, ::tpy::BigInt n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -157,7 +157,7 @@ struct __coro_2_5_Outer_5_Inner_7_compute {
     }
 };
 
-inline __coro_2_5_Outer_5_Inner_7_compute Outer::Inner::compute(::tpy::BigInt n) const {
+inline __coro_2_5_Outer_5_Inner_7_compute Outer::Inner::compute(::tpy::BigInt n) {
     return __coro_2_5_Outer_5_Inner_7_compute(*this, n);
 }
 
@@ -165,14 +165,14 @@ inline __coro_2_5_Outer_5_Inner_7_compute Outer::Inner::compute(::tpy::BigInt n)
 struct __coro_Gate___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Gate___aenter__(const Gate& __self)
+    __coro_Gate___aenter__(Gate& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -185,7 +185,7 @@ struct __coro_Gate___aenter__ {
     }
 };
 
-inline __coro_Gate___aenter__ Gate::__aenter__() const {
+inline __coro_Gate___aenter__ Gate::__aenter__() {
     return __coro_Gate___aenter__(*this);
 }
 
@@ -193,7 +193,7 @@ inline __coro_Gate___aenter__ Gate::__aenter__() const {
 struct __coro_Gate___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -203,7 +203,7 @@ struct __coro_Gate___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_Gate___aexit__(const Gate& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Gate___aexit__(Gate& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -219,7 +219,7 @@ struct __coro_Gate___aexit__ {
     }
 };
 
-inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Gate___aexit__(*this, et, ev, tb);
 }
 

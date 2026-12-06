@@ -8,7 +8,7 @@ namespace tpyapp::main {
 // def sized(tag: str, xs: list[int32]) -> bool:
 //     print(tag, len(xs))
 //     return True
-bool sized(std::string_view tag, const std::vector<int32_t>& xs) {
+bool sized(std::string_view tag, std::vector<int32_t>& xs) {
     std::cout << tag << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
     return true;
 }
@@ -34,7 +34,7 @@ bool shaped(std::string_view tag, ::tpystd::tplib::box::Box<Shape>& b) {
 //         case int():
 //             print(tag, "int")
 //             return 1
-int32_t show(std::string_view tag, const Value& t) {
+int32_t show(std::string_view tag, Value& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 2: {
@@ -45,7 +45,7 @@ int32_t show(std::string_view tag, const Value& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::show(tag, c));
         }
         return n;
@@ -75,7 +75,7 @@ int32_t show(std::string_view tag, const Value& t) {
 //         case _:
 //             print(tag, "leaf")
 //             return 1
-int32_t leaf_count(std::string_view tag, const Tree<int32_t>& t) {
+int32_t leaf_count(std::string_view tag, Tree<int32_t>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -85,7 +85,7 @@ int32_t leaf_count(std::string_view tag, const Tree<int32_t>& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& child = *__beg_0;
+            auto&& child = *__beg_0;
             total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::leaf_count(tag, child));
         }
         return total;
@@ -109,7 +109,7 @@ Tree<int32_t> make_leaf() {
 // def held(tag: str, o: Outer) -> bool:
 //     print(tag, o.m)
 //     return True
-bool held(std::string_view tag, const Outer& o) {
+bool held(std::string_view tag, Outer& o) {
     std::cout << tag << " " << o.m << "\n" << ::tpy::check_signals;
     return true;
 }
@@ -119,7 +119,7 @@ bool held(std::string_view tag, const Outer& o) {
 //     # the comprehension must see the SHORTENED list.
 //     return flag or (src.pop() >= 0 and sized("comp", [v * 2 for v in src]))
 bool comprehension(std::vector<int32_t>& src, bool flag) {
-    return (flag || ((::tpy::pop_back(src) >= 0) && ::tpyapp::main::sized("comp", ({
+    return (flag || ((::tpy::pop_back(src) >= 0) && ::tpyapp::main::sized("comp", ::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         auto& __obj_0 = src;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -130,7 +130,7 @@ bool comprehension(std::vector<int32_t>& src, bool flag) {
             __result.push_back((::tpy::mul_check<int32_t>(v, 2)));
         }
         std::move(__result);
-    }))));
+    })))));
 }
 
 // def covariant(flag: bool) -> bool:
@@ -154,7 +154,7 @@ bool generic_ref_slot(bool flag) {
 //     # `or` RHS, a list literal at a `list[T]` slot of a generic function.
 //     return flag or listslot("gencont", [1, 2, 3])
 bool generic_container_literal(bool flag) {
-    return (flag || ::tpyapp::main::listslot<int32_t>("gencont", {1, 2, 3}));
+    return (flag || ::tpyapp::main::listslot<int32_t>("gencont", ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})));
 }
 
 // def optptr_container_literal(s: Sink, flag: bool) -> bool:
@@ -169,21 +169,21 @@ bool optptr_container_literal(Sink& s, bool flag) {
 //     # `or` RHS, a list literal at a recursive-union wrapper slot.
 //     return int32(0) if flag else show("rulit", [1, 2, 3])
 int32_t recursive_union_literal(bool flag) {
-    return ((flag) ? (0) : (::tpyapp::main::show("rulit", Value(std::vector<Value>{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)}))));
+    return ((flag) ? (0) : (::tpyapp::main::show("rulit", ::tpy::as_mut_lvalue(Value(std::vector<Value>{::tpy::BigInt(1), ::tpy::BigInt(2), ::tpy::BigInt(3)})))));
 }
 
 // def ru_wrapper_literal(flag: bool) -> int32:
 //     # Ternary arm, a scalar literal at the same wrapper slot.
 //     return int32(0) if flag else show("ruscalar", 9)
 int32_t ru_wrapper_literal(bool flag) {
-    return ((flag) ? (0) : (::tpyapp::main::show("ruscalar", Value(::tpy::BigInt(9)))));
+    return ((flag) ? (0) : (::tpyapp::main::show("ruscalar", ::tpy::as_mut_lvalue(Value(Value(::tpy::BigInt(9)))))));
 }
 
 // def ru_wrapper_ctor(flag: bool) -> int32:
 //     # Ternary arm, a member-record ctor rvalue at the wrapper slot.
 //     return int32(0) if flag else show("ructor", Neg(3))
 int32_t ru_wrapper_ctor(bool flag) {
-    return ((flag) ? (0) : (::tpyapp::main::show("ructor", Value(Neg(3)))));
+    return ((flag) ? (0) : (::tpyapp::main::show("ructor", ::tpy::as_mut_lvalue(Value(Neg(3))))));
 }
 
 // def ru_wrapper_call(flag: bool) -> int32:
@@ -191,14 +191,14 @@ int32_t ru_wrapper_ctor(bool flag) {
 //     # the build print says whether the skipped arm ran it.
 //     return int32(0) if flag else leaf_count("rucall", make_leaf())
 int32_t ru_wrapper_call(bool flag) {
-    return ((flag) ? (0) : (::tpyapp::main::leaf_count("rucall", Tree<int32_t>(::tpyapp::main::make_leaf()))));
+    return ((flag) ? (0) : (::tpyapp::main::leaf_count("rucall", ::tpy::as_mut_lvalue(Tree<int32_t>(::tpyapp::main::make_leaf())))));
 }
 
 // def ctor_mut_rvalue(flag: bool) -> bool:
 //     # `or` RHS, a record rvalue at a MUTATED constructor slot.
 //     return flag or held("ctormut", Outer(Inner(3)))
 bool ctor_mut_rvalue(bool flag) {
-    return (flag || ::tpyapp::main::held("ctormut", Outer(::tpy::as_mut_lvalue(Inner(3)))));
+    return (flag || ::tpyapp::main::held("ctormut", ::tpy::as_mut_lvalue(Outer(::tpy::as_mut_lvalue(Inner(3))))));
 }
 
 // def gen_recv_temp(flag: bool) -> bool:
@@ -206,7 +206,7 @@ bool ctor_mut_rvalue(bool flag) {
 //     # the receiver, so the receiver itself hoists a temp inside the operand.
 //     return flag or sized("genrecv", [v for v in Counter(3).items()])
 bool gen_recv_temp(bool flag) {
-    return (flag || ::tpyapp::main::sized("genrecv", ({
+    return (flag || ::tpyapp::main::sized("genrecv", ::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         {
             Counter __tmp_1 = Counter(3);
@@ -219,13 +219,13 @@ bool gen_recv_temp(bool flag) {
             }
         }
         std::move(__result);
-    })));
+    }))));
 }
 
 // def shown(tag: str, p: Point) -> bool:
 //     print(tag, p.x)
 //     return True
-bool shown(std::string_view tag, const Point& p) {
+bool shown(std::string_view tag, Point& p) {
     std::cout << tag << " " << p.x << "\n" << ::tpy::check_signals;
     return true;
 }
@@ -252,7 +252,7 @@ bool deref_or_rhs(Ref& r, bool flag) {
 //     # Ternary arm: the same deref coercion at the other conditional
 //     # position.
 //     return shown("dereftern", r) if not flag else False
-bool deref_ternary(const Ref& r, bool flag) {
+bool deref_ternary(Ref& r, bool flag) {
     return (((!(flag))) ? (::tpyapp::main::shown("dereftern", r.__deref__())) : (false));
 }
 
@@ -364,12 +364,12 @@ void main() {
     std::cout << "genrecv skipped" << " " << ::tpy::print_bool(k1) << "\n" << ::tpy::check_signals;
     bool k2 = ::tpyapp::main::gen_recv_temp(false);
     std::cout << "genrecv taken" << " " << ::tpy::print_bool(k2) << "\n" << ::tpy::check_signals;
-    Ref m = Ref(Point(7));
+    Ref m = Ref(::tpy::as_mut_lvalue(Point(7)));
     bool m1 = ::tpyapp::main::deref_or_rhs(m, true);
     std::cout << "deref skipped" << " " << ::tpy::print_bool(m1) << "\n" << ::tpy::check_signals;
     bool m2 = ::tpyapp::main::deref_or_rhs(m, false);
     std::cout << "deref taken" << " " << ::tpy::print_bool(m2) << "\n" << ::tpy::check_signals;
-    Ref n = Ref(Point(20));
+    Ref n = Ref(::tpy::as_mut_lvalue(Point(20)));
     bool n1 = ::tpyapp::main::deref_ternary(n, true);
     std::cout << "dereftern skipped" << " " << ::tpy::print_bool(n1) << "\n" << ::tpy::check_signals;
     bool n2 = ::tpyapp::main::deref_ternary(n, false);

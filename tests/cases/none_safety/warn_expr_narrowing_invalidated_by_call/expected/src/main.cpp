@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def opaque(b: Box) -> None:
 //     print(0)
-void opaque(const Box& b) {
+void opaque(Box& b) {
     std::cout << 0 << "\n" << ::tpy::check_signals;
 }
 
@@ -15,7 +15,7 @@ void opaque(const Box& b) {
 //         opaque(b)
 //         return b.value + 1  # tpyc: warning(/Potential None access/)
 //     return 0
-int32_t use_after_call(const Box& b) {
+int32_t use_after_call(Box& b) {
     if ((b.value.has_value())) {
         ::tpyapp::main::opaque(b);
         return (::tpy::add_check<int32_t>(::tpy::none_operand(b.value, "+", "int"), 1));
@@ -29,7 +29,7 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    std::cout << ::tpyapp::main::use_after_call(Box(4)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::use_after_call(::tpy::as_mut_lvalue(Box(4))) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

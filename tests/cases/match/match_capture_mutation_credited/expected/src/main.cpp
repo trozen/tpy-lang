@@ -279,7 +279,7 @@ __coro_async_body async_body(::tpy::Union<Cat*, Counter*> a) {
 //             return c.n
 //         case Cat() as k:
 //             return k.hunger
-int32_t read_only(::tpy::Union<const Cat*, const Counter*> a) {
+int32_t read_only(::tpy::Union<Cat*, Counter*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -298,7 +298,7 @@ int32_t read_only(::tpy::Union<const Cat*, const Counter*> a) {
 
 // def clone_of(c: Counter) -> Own[Counter]:
 //     return Counter(c.n)
-Counter clone_of(const Counter& c) {
+Counter clone_of(Counter& c) {
     return Counter(c.n);
 }
 
@@ -310,7 +310,7 @@ Counter clone_of(const Counter& c) {
 //             q.n += 1
 //             return q.n
 //     return 0
-int32_t rvalue_subject(const Counter& c) {
+int32_t rvalue_subject(Counter& c) {
     auto __match_subject_1 = ::tpyapp::main::clone_of(c);
     {
         auto& q = __match_subject_1;
@@ -496,7 +496,7 @@ void main() {
     std::cout << "async_body:" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_body(::tpy::Union<Cat*, Counter*>{&(async_ctr)}))) << "\n" << ::tpy::check_signals;
     std::cout << "async_body after:" << " " << async_ctr.n << "\n" << ::tpy::check_signals;
     Counter ro = Counter(80);
-    std::cout << "read_only:" << " " << ::tpyapp::main::read_only(::tpy::Union<const Cat*, const Counter*>{&(ro)}) << " " << ro.n << "\n" << ::tpy::check_signals;
+    std::cout << "read_only:" << " " << ::tpyapp::main::read_only(::tpy::Union<Cat*, Counter*>{&(ro)}) << " " << ro.n << "\n" << ::tpy::check_signals;
     Counter rv = Counter(90);
     std::cout << "rvalue_subject:" << " " << ::tpyapp::main::rvalue_subject(rv) << " " << rv.n << "\n" << ::tpy::check_signals;
     std::cout << "scalar_capture:" << " " << ::tpyapp::main::scalar_capture(100) << "\n" << ::tpy::check_signals;

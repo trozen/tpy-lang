@@ -130,19 +130,19 @@ int32_t chain(Holder& h, bool read) {
 
 
 // def items(xs: list[int32]) -> Iterator[int32]:
-__gen_items items(const std::vector<int32_t>& xs) {
+__gen_items items(std::vector<int32_t>& xs) {
     return __gen_items(xs);
 }
 
 
 // def walrus_rows(rows: list[list[int32]]) -> Iterator[int32]:
-__gen_walrus_rows walrus_rows(const std::vector<std::vector<int32_t>>& rows) {
+__gen_walrus_rows walrus_rows(std::vector<std::vector<int32_t>>& rows) {
     return __gen_walrus_rows(rows);
 }
 
 // def view_of(h: Named) -> StrView:
 //     return h.name
-std::string_view view_of(const Named& h) {
+std::string_view view_of(Named& h) {
     return h.name;
 }
 
@@ -345,7 +345,7 @@ void main() {
     std::cout << "field ctor" << " " << FieldCtor(::tpy::as_mut_lvalue(H())).n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::select_sections(false);
     std::cout << "chain" << " " << ::tpyapp::main::chain(::tpy::as_mut_lvalue(Holder()), false) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<int32_t>> __tmp_1 = {{1, 2}};
+    std::vector<std::vector<int32_t>> __tmp_1 = std::vector<std::vector<int32_t>>{{1, 2}};
     std::cout << "walrus" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::walrus_rows(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "callable" << " " << ::tpyapp::main::callable_view(view_of, false) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::temp_nested("abc");

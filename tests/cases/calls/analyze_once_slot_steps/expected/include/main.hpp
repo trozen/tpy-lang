@@ -31,7 +31,7 @@ std::string wu__uint8(uint8_t x);
 std::string h8(int8_t x);
 // @dispatch
 // def fl(xs: list[int64]) -> str:
-std::string fl__list_int64(const std::vector<int64_t>& xs);
+std::string fl__list_int64(std::vector<int64_t>& xs);
 // @dispatch
 // def fl(xs: str) -> str:
 std::string fl__str(std::string_view xs);
@@ -55,7 +55,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> apply_to(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn, ::tpy::param_val_or_ref_t<T> v);
 // def show[T](xs: list[int32], tag: T) -> int32:
 template<typename T>
-int32_t show(const std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<T> tag);
+int32_t show(std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<T> tag);
 // def steps() -> None:
 void steps();
 // def carriers() -> None:
@@ -80,7 +80,7 @@ template<typename T>
 // def show[T](xs: list[int32], tag: T) -> int32:
 //     return xs[0] * 10 + xs[1]
 template<typename T>
-int32_t show(const std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<T> tag) {
+int32_t show(std::vector<int32_t>& xs, ::tpy::param_val_or_ref_t<T> tag) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpy::__getitem__(xs, 0), 10)), ::tpy::__getitem__(xs, 1)));
 }
 

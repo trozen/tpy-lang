@@ -32,7 +32,7 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& p = *__beg_2;
+        auto&& p = *__beg_2;
         std::cout << p.x << " " << p.y << "\n" << ::tpy::check_signals;
     }
 }

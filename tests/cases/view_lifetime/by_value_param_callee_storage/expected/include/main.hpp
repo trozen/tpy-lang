@@ -65,7 +65,7 @@ struct R {
     R();
 
     // def name_of(self, x: V) -> str:
-    std::string name_of(::tpyapp::fixtures::V x) const;
+    std::string name_of(::tpyapp::fixtures::V x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.R";
 };
 
@@ -280,7 +280,7 @@ inline R::R() : k(1) {}
 // def name_of(self, x: V) -> str:
 //     # Method.
 //     return x.get()  # tpyc: ok
-inline std::string R::name_of(::tpyapp::fixtures::V x) const {
+inline std::string R::name_of(::tpyapp::fixtures::V x) {
     return std::string(x.get());
 }
 

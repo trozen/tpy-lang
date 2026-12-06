@@ -20,7 +20,7 @@ __gen_stepped stepped(int32_t n) {
 
 
 // def sums(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
-__gen_sums sums(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+__gen_sums sums(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     return __gen_sums(pairs);
 }
 
@@ -47,7 +47,7 @@ __gen_limits limits() {
 void main() {
     std::cout << "widened_target:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_refusals::bumped_bytes(::tpy::bytes_literal("ab", 2)))) << "\n" << ::tpy::check_signals;
     std::cout << "range_step:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_refusals::stepped(5))) << "\n" << ::tpy::check_signals;
-    std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
+    std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}};
     std::cout << "tuple_head:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_refusals::sums(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "frame_list:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_refusals::owned())) << "\n" << ::tpy::check_signals;
     std::cout << "global_source:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_refusals::limits())) << "\n" << ::tpy::check_signals;

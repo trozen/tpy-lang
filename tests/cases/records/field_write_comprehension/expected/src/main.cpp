@@ -188,7 +188,7 @@ void main() {
     p.fill(3, 2);
     ::tpy::__getitem__(p.data, 1).push_back(7);
     std::cout << "method" << " " << ::tpy::__len__(p.data) << " " << ::tpy::ListPrinter(::tpy::__getitem__(p.data, 1)) << "\n" << ::tpy::check_signals;
-    Grid g = Grid({3, 2});
+    Grid g = Grid(::tpy::as_mut_lvalue(std::vector<int32_t>{3, 2}));
     ::tpy::__getitem__(g.data, 2).push_back(8);
     std::cout << "ctor_body" << " " << ::tpy::ListPrinter(g.data) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::fill_free(p, 3);

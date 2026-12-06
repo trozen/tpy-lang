@@ -21,10 +21,10 @@ struct IntList {
 
     // def __init__(self, vals: list[int32]) -> None:
     IntList() = default;
-    explicit IntList(const std::vector<int32_t>& vals);
+    explicit IntList(std::vector<int32_t>& vals);
 
     // def __iter__(self: auto_own[Self]) -> auto_own[Iterator[int32]]:
-    auto __iter__() const &;
+    auto __iter__() &;
 
     // def __iter__(self: auto_own[Self]) -> auto_own[Iterator[int32]]:
     auto __iter__() &&;
@@ -39,7 +39,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntList& obj) {
 
 // def __iter__(self: auto_own[Self]) -> auto_own[Iterator[int32]]:
 //     return iter(self.items)
-inline auto IntList::__iter__() const & {
+inline auto IntList::__iter__() & {
     return ::tpy::__iter__(this->items);
 }
 
@@ -51,6 +51,6 @@ inline auto IntList::__iter__() && {
 
 // def __init__(self, vals: list[int32]) -> None:
 //     self.items = vals
-inline IntList::IntList(const std::vector<int32_t>& vals) : items(vals) {}
+inline IntList::IntList(std::vector<int32_t>& vals) : items(vals) {}
 void __tpy_init();
 } // namespace tpyapp::main

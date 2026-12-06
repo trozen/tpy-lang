@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def has(h: Headers, name: str) -> bool:
 //     return hasattr(h, name)
-bool has(const Headers& h, std::string_view name) {
+bool has(Headers& h, std::string_view name) {
     return ({ bool __ok = true; try { (void)(h.__getattr__(name)); } catch (const ::tpy::AttributeError&) { __ok = false; } __ok; });
 }
 

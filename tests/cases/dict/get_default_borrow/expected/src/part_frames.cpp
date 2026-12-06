@@ -85,7 +85,7 @@ __coro_co co(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp
 
 
 // def ro_gen(d: readonly[dict[str, P]], fb: P) -> Iterator[int32]:
-__gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb) {
+__gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
     return __gen_ro_gen(d, fb);
 }
 
@@ -121,7 +121,7 @@ __gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>
 
 
 // async def ro_co(d: readonly[dict[str, P]], fb: P) -> int32:
-__coro_ro_co ro_co(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb) {
+__coro_ro_co ro_co(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb) {
     return __coro_ro_co(d, fb);
 }
 

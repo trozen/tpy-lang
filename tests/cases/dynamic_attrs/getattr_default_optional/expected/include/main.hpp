@@ -20,7 +20,7 @@ struct Bag {
     Bag() = default;
 
     // def __getattr__(self, name: str) -> Optional[str]:
-    std::optional<std::string> __getattr__(std::string_view name) const;
+    std::optional<std::string> __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 //     if name == "host":
 //         return "example.com"
 //     raise AttributeError(name)
-inline std::optional<std::string> Bag::__getattr__(std::string_view name) const {
+inline std::optional<std::string> Bag::__getattr__(std::string_view name) {
     if ((name == "host")) {
         return "example.com";
     }

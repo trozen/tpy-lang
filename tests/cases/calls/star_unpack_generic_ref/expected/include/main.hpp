@@ -13,7 +13,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def take_all[T](*boxes: Box[T]) -> int32:
 template<typename T>
-int32_t take_all(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes);
+int32_t take_all(::tpy::varargs<Box<T>> boxes);
 // def main() -> None:
 void main();
 
@@ -26,7 +26,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
     // non-copyable (@nocopy)
     Box(const Box&) = delete;
     Box& operator=(const Box&) = delete;
@@ -45,7 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def __init__(self, v: T) -> None:
 //     self.val = v
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : val(::tpy::param_consume<T>(v)) {}
 
 // def take_all[T](*boxes: Box[T]) -> int32:
 //     n: int32 = 0
@@ -53,13 +53,13 @@ inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : val(::tpy::param_consume<T
 //         n += 1
 //     return n
 template<typename T>
-int32_t take_all(::tpy::varargs<const Box<::tpy::class_arg_t<T>>> boxes) {
+int32_t take_all(::tpy::varargs<Box<T>> boxes) {
     int32_t n = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, 1);
     }
     return n;

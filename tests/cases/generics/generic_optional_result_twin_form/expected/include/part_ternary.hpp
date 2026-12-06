@@ -32,7 +32,7 @@ template <typename T>
 struct __gen_gen_pick;
 
 // def first_c(xs: list[int32]) -> int32 | None:
-std::optional<int32_t> first_c(const std::vector<int32_t>& xs);
+std::optional<int32_t> first_c(std::vector<int32_t>& xs);
 // def first[T](xs: list[T]) -> T | None:
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
@@ -89,9 +89,9 @@ __gen_gen_pick<T> gen_pick(::tpy::param_val_or_ref_t<T> x, bool c);
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> via_local_ref(::tpy::param_val_or_ref_t<T> x, bool c);
 // def concrete(xs: list[int32], c: bool) -> None:
-void concrete(const std::vector<int32_t>& xs, bool c);
+void concrete(std::vector<int32_t>& xs, bool c);
 // def ret_c(xs: list[int32], c: bool) -> int32 | None:
-std::optional<int32_t> ret_c(const std::vector<int32_t>& xs, bool c);
+std::optional<int32_t> ret_c(std::vector<int32_t>& xs, bool c);
 // def mk_s(n: int32) -> str | None:
 std::optional<std::string> mk_s(int32_t n);
 // def ret_s(n: int32, c: bool) -> str | None:
@@ -100,7 +100,7 @@ std::optional<std::string> ret_s(int32_t n, bool c);
 void at_int(std::vector<int32_t>& xs, bool c);
 // def peek_chosen[T](f: FieldPick[T]) -> bool:
 template<typename T>
-bool peek_chosen(const FieldPick<::tpy::class_arg_t<T>>& f);
+bool peek_chosen(FieldPick<T>& f);
 // def fields(c: C) -> None:
 void fields(::tpyapp::fixtures::C& c);
 // def main() -> None:
@@ -117,7 +117,7 @@ struct Pick {
     explicit Pick(::tpy::param_val_or_ref_t<T> x, bool c);
 
     // def pick(self, x: T, c: bool) -> T | None:
-    ::tpy::opt_val_or_ptr_t<T> pick(::tpy::param_val_or_ref_t<T> x, bool c) const;
+    ::tpy::opt_val_or_ptr_t<T> pick(::tpy::param_val_or_ref_t<T> x, bool c);
     static constexpr std::string_view __tpy_class_name__ = "part_ternary.Pick";
 };
 
@@ -139,7 +139,7 @@ struct FieldPick {
 
     // def __init__(self, o: T | None, p: T | None, c: bool) -> None:
     FieldPick() = default;
-    explicit FieldPick(::tpy::opt_val_or_cptr_t<T> o, ::tpy::opt_val_or_cptr_t<T> p, bool c);
+    explicit FieldPick(::tpy::opt_val_or_ptr_t<T> o, ::tpy::opt_val_or_ptr_t<T> p, bool c);
 
     // def pick(self, c: bool) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> pick(bool c);
@@ -505,7 +505,7 @@ inline Pick<T>::Pick(::tpy::param_val_or_ref_t<T> x, bool c) {
 // def pick(self, x: T, c: bool) -> T | None:
 //     return x if c else None  # a method result  # tpyc: ok
 template<typename T>
-inline ::tpy::opt_val_or_ptr_t<T> Pick<T>::pick(::tpy::param_val_or_ref_t<T> x, bool c) const {
+inline ::tpy::opt_val_or_ptr_t<T> Pick<T>::pick(::tpy::param_val_or_ref_t<T> x, bool c) {
     return ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<T>>(((c) ? (::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x))) : (::tpy::opt_val_or_ptr_t<T>{})));
 }
 
@@ -516,7 +516,7 @@ inline ::tpy::opt_val_or_ptr_t<T> Pick<T>::pick(::tpy::param_val_or_ref_t<T> x, 
 //     self.p = p  # tpyc: warning(/may copy T \| None into field/)
 //     self.c = c
 template<typename T>
-inline FieldPick<T>::FieldPick(::tpy::opt_val_or_cptr_t<T> o, ::tpy::opt_val_or_cptr_t<T> p, bool c)
+inline FieldPick<T>::FieldPick(::tpy::opt_val_or_ptr_t<T> o, ::tpy::opt_val_or_ptr_t<T> p, bool c)
     : o(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(o)),
       p(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(p)),
       c(c) {}
@@ -669,8 +669,8 @@ template<typename T>
 //     r = f.chosen
 //     return r is None
 template<typename T>
-bool peek_chosen(const FieldPick<::tpy::class_arg_t<T>>& f) {
-    ::tpy::opt_val_or_cptr_t<T> r = f.chosen();
+bool peek_chosen(FieldPick<T>& f) {
+    ::tpy::opt_val_or_ptr_t<T> r = f.chosen();
     return (!::tpy::opt_has_value(r));
 }
 

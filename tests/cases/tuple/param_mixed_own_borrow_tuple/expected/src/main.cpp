@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def read_mixed(p: tuple[Own[A], A]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
 //     return p[0].n + p[1].n
-int32_t read_mixed(std::tuple<A, const A*>&& p) {
+int32_t read_mixed(std::tuple<A, A*>&& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p)->n));
 }
 
@@ -15,7 +15,7 @@ int32_t read_mixed(std::tuple<A, const A*>&& p) {
 //     print(read_mixed((A(1), keep)))
 void main() {
     A keep = A(2);
-    std::cout << ::tpyapp::main::read_mixed(std::tuple<A, const A*>{A(1), &(keep)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_mixed(std::tuple<A, A*>{A(1), &(keep)}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

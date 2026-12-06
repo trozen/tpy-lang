@@ -1,6 +1,6 @@
-# Inverse guard: a nested def (and a lambda) that only READ self must not
-# de-const the enclosing method -- the snapshot pins the inferred `const`
-# on both methods, and the lambda/nested-def captures spell `this`.
+# A nested def (and a lambda) that only READ self, in methods not declared
+# @readonly: the snapshot pins both methods non-const and the lambda/nested-def
+# captures spelling `this`.
 from typing import Callable
 from tpy import int32
 

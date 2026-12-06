@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def pair() -> tuple[Own[A | B], int32]:
 std::tuple<::tpy::Union<A, B>, int32_t> pair();
 // def borrow(u: A | B) -> int32:
-int32_t borrow(::tpy::Union<const A*, const B*> u);
+int32_t borrow(::tpy::Union<A*, B*> u);
 // def main() -> None:
 void main();
 

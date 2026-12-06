@@ -270,7 +270,7 @@ std::string or_overlap_folded(int32_t v, bool flag) {
 
 
 // def gen(vals: list[float]) -> Iterator[str]:
-__gen_gen gen(const std::vector<double>& vals) {
+__gen_gen gen(std::vector<double>& vals) {
     return __gen_gen(vals);
 }
 
@@ -487,10 +487,10 @@ void main() {
     std::cout << "or-overlap-folded" << " " << ::tpyapp::main::or_overlap_folded(1, true) << " " << ::tpyapp::main::or_overlap_folded(1, false) << " " << ::tpyapp::main::or_overlap_folded(2, true) << " " << ::tpyapp::main::or_overlap_folded(2, false) << " " << ::tpyapp::main::or_overlap_folded(3, false) << "\n" << ::tpy::check_signals;
     Probe pr = Probe("m");
     P p = P(1.0, 0, false);
-    std::cout << "method-field" << " " << pr.describe(p) << " " << pr.describe(P(0.0, 1, false)) << " " << pr.describe(P(0.0, 0, true)) << " " << pr.describe(P(0.0, 0, false)) << "\n" << ::tpy::check_signals;
+    std::cout << "method-field" << " " << pr.describe(p) << " " << pr.describe(::tpy::as_mut_lvalue(P(0.0, 1, false))) << " " << pr.describe(::tpy::as_mut_lvalue(P(0.0, 0, true))) << " " << pr.describe(::tpy::as_mut_lvalue(P(0.0, 0, false))) << "\n" << ::tpy::check_signals;
     p.f = 9.0;
     std::cout << "method-mutate" << " " << pr.describe(p) << "\n" << ::tpy::check_signals;
-    std::vector<double> __tmp_1 = {1.0, 2.0};
+    std::vector<double> __tmp_1 = std::vector<double>{1.0, 2.0};
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::main::gen(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "with-finally" << " " << ::tpyapp::main::in_with(1) << " " << ::tpyapp::main::in_with(2) << "\n" << ::tpy::check_signals;
     int32_t er1;

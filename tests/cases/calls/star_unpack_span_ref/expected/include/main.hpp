@@ -12,7 +12,7 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take_all(*items: Box) -> int32:
-int32_t take_all(::tpy::varargs<const Box> items);
+int32_t take_all(::tpy::varargs<Box> items);
 // def use(xs: Span[Box]) -> int32:
 int32_t use(std::span<Box> xs);
 // def main() -> None:

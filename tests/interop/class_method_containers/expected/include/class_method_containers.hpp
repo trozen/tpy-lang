@@ -15,25 +15,25 @@ struct Stats {
     int64_t total;
 
     Stats() = default;
-    explicit Stats(const std::vector<int64_t>& seed);
+    explicit Stats(std::vector<int64_t>& seed);
 
-    int64_t add_dict(const ::tpy::ordered_map<std::string, int64_t>& d);
+    int64_t add_dict(::tpy::ordered_map<std::string, int64_t>& d);
 
     void add_span(std::span<const int64_t> xs);
 
-    int64_t span_sum(std::span<int64_t> xs) const;
+    int64_t span_sum(std::span<int64_t> xs);
 
-    std::vector<int64_t> scaled(const std::vector<int64_t>& xs, int64_t k) const;
+    std::vector<int64_t> scaled(std::vector<int64_t>& xs, int64_t k);
 
-    ::tpy::ordered_set<int64_t> uniq(const std::vector<int64_t>& xs) const;
+    ::tpy::ordered_set<int64_t> uniq(std::vector<int64_t>& xs);
 
-    std::tuple<int64_t, std::string> snapshot() const;
+    std::tuple<int64_t, std::string> snapshot();
 
-    std::vector<int64_t> flatten(const ::tpy::ordered_map<std::string, std::vector<int64_t>>& m) const;
+    std::vector<int64_t> flatten(::tpy::ordered_map<std::string, std::vector<int64_t>>& m);
 
-    int64_t absorb(std::vector<int64_t>& xs, int64_t v) const;
+    int64_t absorb(std::vector<int64_t>& xs, int64_t v);
 
-    std::vector<int64_t>& same(std::vector<int64_t>& xs) const;
+    std::vector<int64_t>& same(std::vector<int64_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stats";
 };
 
@@ -43,7 +43,7 @@ inline std::ostream& operator<<(std::ostream& os, const Stats& obj) {
 }
 
 
-inline Stats::Stats(const std::vector<int64_t>& seed) : total(0) {
+inline Stats::Stats(std::vector<int64_t>& seed) : total(0) {
     auto& __obj_0 = seed;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -53,7 +53,7 @@ inline Stats::Stats(const std::vector<int64_t>& seed) : total(0) {
     }
 }
 
-inline int64_t Stats::add_dict(const ::tpy::ordered_map<std::string, int64_t>& d) {
+inline int64_t Stats::add_dict(::tpy::ordered_map<std::string, int64_t>& d) {
     auto __obj_0 = ::tpy::dict_values(d);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -74,7 +74,7 @@ inline void Stats::add_span(std::span<const int64_t> xs) {
     }
 }
 
-inline int64_t Stats::span_sum(std::span<int64_t> xs) const {
+inline int64_t Stats::span_sum(std::span<int64_t> xs) {
     int64_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -86,7 +86,7 @@ inline int64_t Stats::span_sum(std::span<int64_t> xs) const {
     return s;
 }
 
-inline std::vector<int64_t> Stats::scaled(const std::vector<int64_t>& xs, int64_t k) const {
+inline std::vector<int64_t> Stats::scaled(std::vector<int64_t>& xs, int64_t k) {
     std::vector<int64_t> out = std::vector<int64_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -98,7 +98,7 @@ inline std::vector<int64_t> Stats::scaled(const std::vector<int64_t>& xs, int64_
     return out;
 }
 
-inline ::tpy::ordered_set<int64_t> Stats::uniq(const std::vector<int64_t>& xs) const {
+inline ::tpy::ordered_set<int64_t> Stats::uniq(std::vector<int64_t>& xs) {
     ::tpy::ordered_set<int64_t> out = ::tpy::ordered_set<int64_t>();
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -110,17 +110,17 @@ inline ::tpy::ordered_set<int64_t> Stats::uniq(const std::vector<int64_t>& xs) c
     return out;
 }
 
-inline std::tuple<int64_t, std::string> Stats::snapshot() const {
+inline std::tuple<int64_t, std::string> Stats::snapshot() {
     return std::tuple<int64_t, std::string>{this->total, "total"};
 }
 
-inline std::vector<int64_t> Stats::flatten(const ::tpy::ordered_map<std::string, std::vector<int64_t>>& m) const {
+inline std::vector<int64_t> Stats::flatten(::tpy::ordered_map<std::string, std::vector<int64_t>>& m) {
     std::vector<int64_t> out = std::vector<int64_t>{};
     auto __obj_0 = ::tpy::dict_values(m);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& v = *__beg_0;
+        auto&& v = *__beg_0;
         auto& __obj_1 = v;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -132,12 +132,12 @@ inline std::vector<int64_t> Stats::flatten(const ::tpy::ordered_map<std::string,
     return out;
 }
 
-inline int64_t Stats::absorb(std::vector<int64_t>& xs, int64_t v) const {
+inline int64_t Stats::absorb(std::vector<int64_t>& xs, int64_t v) {
     xs.push_back(v);
     return static_cast<int64_t>(::tpy::__len__(xs));
 }
 
-inline std::vector<int64_t>& Stats::same(std::vector<int64_t>& xs) const {
+inline std::vector<int64_t>& Stats::same(std::vector<int64_t>& xs) {
     return xs;
 }
 void __tpy_init();

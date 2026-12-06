@@ -19,7 +19,7 @@ void main() {
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Dog();
     ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     {
-        auto __src_0 = z.voices(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet));
+        auto __src_0 = z.voices(pet);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();

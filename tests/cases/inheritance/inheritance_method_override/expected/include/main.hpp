@@ -26,10 +26,10 @@ struct Shape {
     explicit Shape(std::string_view name);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shape";
 };
 
@@ -48,7 +48,7 @@ struct Square : Shape {
     explicit Square(int32_t side);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Square";
 };
 
@@ -69,7 +69,7 @@ struct Rectangle : Shape {
     explicit Rectangle(int32_t width, int32_t height);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rectangle";
 };
 
@@ -85,13 +85,13 @@ inline Shape::Shape(std::string_view name) : name(name) {}
 
 // def area(self) -> int32:
 //     return 0
-inline int32_t Shape::area() const {
+inline int32_t Shape::area() {
     return 0;
 }
 
 // def describe(self) -> str:
 //     return self.name
-inline std::string Shape::describe() const {
+inline std::string Shape::describe() {
     return this->name;
 }
 
@@ -104,7 +104,7 @@ inline Square::Square(int32_t side)
 
 // def area(self) -> int32:
 //     return self.side * self.side
-inline int32_t Square::area() const {
+inline int32_t Square::area() {
     return (::tpy::mul_check<int32_t>(this->side, this->side));
 }
 
@@ -119,7 +119,7 @@ inline Rectangle::Rectangle(int32_t width, int32_t height)
 
 // def area(self) -> int32:
 //     return self.width * self.height
-inline int32_t Rectangle::area() const {
+inline int32_t Rectangle::area() {
     return (::tpy::mul_check<int32_t>(this->width, this->height));
 }
 void __tpy_init();

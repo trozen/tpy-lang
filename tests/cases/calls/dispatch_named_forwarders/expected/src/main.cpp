@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def via_param(c: Child) -> int32:
 //     return c.m(1)  # tpyc: ok
-int32_t via_param(const Child& c) {
+int32_t via_param(Child& c) {
     return c.m__int32(1);
 }
 
@@ -22,7 +22,7 @@ Child via_own(Child&& c) {
 //     if c is not None:
 //         return c.m(1)  # tpyc: ok
 //     return 0
-int32_t via_opt(const Child* c) {
+int32_t via_opt(Child* c) {
     if ((c != nullptr)) {
         return c->m__int32(1);
     }
@@ -66,7 +66,7 @@ void collisions() {
     std::cout << "redefined:" << " " << r.m__int32(1) << " " << r.m__str("a") << "\n" << ::tpy::check_signals;
     std::cout << "static:" << " " << St::m__int32(3) << " " << St::m__str("ab") << "\n" << ::tpy::check_signals;
     Named n = Named();
-    std::cout << "named:" << " " << n.m__int32(3) << " " << n.m__str("ab") << " " << n.use(m__str()) << "\n" << ::tpy::check_signals;
+    std::cout << "named:" << " " << n.m__int32(3) << " " << n.m__str("ab") << " " << n.use(::tpy::as_mut_lvalue(m__str())) << "\n" << ::tpy::check_signals;
     std::array<P, 3> ps = {P("b"), P("a"), P("c")};
     std::cout << "value:" << " " << ::tpy::ListPrinter(({
         std::vector<std::string> __result;
@@ -101,7 +101,7 @@ void shapes() {
     Box<int16_t> b = Box<int16_t>();
     std::cout << "generic:" << " " << b.put__T(1) << " " << ::tpy::print_bool((::tpy::__len__(b.put__int32(2)) > 0)) << " " << ::tpy::__len__(b.log) << "\n" << ::tpy::check_signals;
     Keeper k = Keeper();
-    std::cout << "bases:" << " " << k.m__Mammal(Mammal()) << " " << k.m__Pet(Pet()) << "\n" << ::tpy::check_signals;
+    std::cout << "bases:" << " " << k.m__Mammal(::tpy::as_mut_lvalue(Mammal())) << " " << k.m__Pet(::tpy::as_mut_lvalue(Pet())) << "\n" << ::tpy::check_signals;
     Mix mx = Mix();
     std::cout << "receiver:" << " " << mx.m__int32(static_cast<int32_t>(1)) << " " << mx.m__int32(5) << " " << mx.n << "\n" << ::tpy::check_signals;
     std::string_view v = "ab";

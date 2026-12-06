@@ -23,3 +23,5 @@ none ne True False
 nocopy True False
 value members True False
 mutate through borrow 2 False
+mixed order True True True True False True False True
+mixed order after 12 3

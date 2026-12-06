@@ -15,13 +15,13 @@ struct Tagged;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def nested_param(x: Box[Box[str]] | Box[Box[int32]]) -> str:
-std::string nested_param(::tpy::Union<const Box<Box<int32_t>>*, const Box<Box<std::string>>*> x);
+std::string nested_param(::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> x);
 // def union_subj_union_field(x: int32 | Container) -> str:
-std::string union_subj_union_field(::tpy::Union<const Container*, const int32_t*> x);
+std::string union_subj_union_field(::tpy::Union<Container*, int32_t*> x);
 // def union_field_param(o: Outer) -> str:
-std::string union_field_param(const Outer& o);
+std::string union_field_param(Outer& o);
 // def double_union(items: list[Tagged]) -> None:
-void double_union(const std::vector<Tagged>& items);
+void double_union(std::vector<Tagged>& items);
 // def main() -> None:
 void main();
 
@@ -66,7 +66,7 @@ struct Outer {
 
     // def __init__(self, item: Box[str] | Box[int32]) -> None:
     Outer() = default;
-    explicit Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> item);
+    explicit Outer(::tpy::Union<Box<int32_t>*, Box<std::string>*> item);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -100,7 +100,7 @@ inline Container::Container(const ::tpy::Union<int32_t, std::string>& value) : v
 
 // def __init__(self, item: Box[str] | Box[int32]) -> None:
 //     self.item = item
-inline Outer::Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> item) : item(::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>>, ::tpy::uc::deref_all>(item)) {}
+inline Outer::Outer(::tpy::Union<Box<int32_t>*, Box<std::string>*> item) : item(::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>>, ::tpy::uc::deref_all>(item)) {}
 
 // def __init__(self, label: str, inner: str | int32) -> None:
 //     self.label = label

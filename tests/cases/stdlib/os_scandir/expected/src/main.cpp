@@ -93,7 +93,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& e = *__beg_0;
+        auto&& e = *__beg_0;
         rows.push_back((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat(e.name, ":")), std::string(::tpy::__str__(e.is_dir())))), "/")), std::string(::tpy::__str__(e.is_file())))), "/")), std::string(::tpy::__str__(e.is_symlink())))));
         if ((e.name == "f.txt")) {
             size = e.stat().st_size;
@@ -115,7 +115,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& _ = *__beg_2;
+            auto&& _ = *__beg_2;
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }

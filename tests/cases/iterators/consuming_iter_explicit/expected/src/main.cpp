@@ -20,7 +20,7 @@ void test_last_use() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        auto&& x = ::tpy::unwrap_ref(*__r_1);
         total = ::tpy::add_check<int32_t>(total, x.val);
     }
     std::cout << total << "\n" << ::tpy::check_signals;
@@ -43,7 +43,7 @@ void test_borrowing_not_last_use() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        auto&& x = ::tpy::unwrap_ref(*__r_1);
         total = ::tpy::add_check<int32_t>(total, x.val);
     }
     std::cout << total << "\n" << ::tpy::check_signals;

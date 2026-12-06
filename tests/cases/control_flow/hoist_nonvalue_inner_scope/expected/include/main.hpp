@@ -132,7 +132,7 @@ struct Sq {
     explicit Sq(int32_t s);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sq";
 };
 
@@ -153,7 +153,7 @@ struct Rect {
     explicit Rect(int32_t w, int32_t h);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rect";
 };
 
@@ -172,10 +172,10 @@ struct CM {
     explicit CM(int32_t n);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -249,7 +249,7 @@ inline Sq::Sq(int32_t s) : s(s) {}
 
 // def area(self) -> int32:
 //     return self.s * self.s
-inline int32_t Sq::area() const {
+inline int32_t Sq::area() {
     return (::tpy::mul_check<int32_t>(this->s, this->s));
 }
 
@@ -262,7 +262,7 @@ inline Rect::Rect(int32_t w, int32_t h)
 
 // def area(self) -> int32:
 //     return self.w * self.h
-inline int32_t Rect::area() const {
+inline int32_t Rect::area() {
     return (::tpy::mul_check<int32_t>(this->w, this->h));
 }
 
@@ -272,13 +272,13 @@ inline CM::CM(int32_t n) : n(n) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t CM::__enter__() const {
+inline int32_t CM::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("with_body exit", self.n)
-inline void CM::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void CM::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "with_body exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 

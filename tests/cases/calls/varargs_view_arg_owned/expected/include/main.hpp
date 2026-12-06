@@ -12,11 +12,11 @@ struct Sink;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def joins(a: str, *parts: str) -> str:
-std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts);
+std::string joins(std::string_view a, ::tpy::varargs<std::string> parts);
 // def total_len(a: bytes, *parts: bytes) -> int32:
-int32_t total_len(::tpy::BytesView a, ::tpy::varargs<const ::tpy::Bytes> parts);
+int32_t total_len(::tpy::BytesView a, ::tpy::varargs<::tpy::Bytes> parts);
 // def addall(*nums: int32) -> int32:
-int32_t addall(::tpy::varargs<const int32_t> nums);
+int32_t addall(::tpy::varargs<int32_t> nums);
 // def reassign_view_param(p: str) -> str:
 std::string reassign_view_param(std::string_view __param_p);
 // def from_str_view(sv: StrView) -> str:
@@ -24,7 +24,7 @@ std::string from_str_view(std::string_view sv);
 // def from_bytes_view(bv: BytesView) -> int32:
 int32_t from_bytes_view(::tpy::BytesView bv);
 // def loop_var_into_join(names: list[str]) -> None:
-void loop_var_into_join(const std::vector<std::string>& names);
+void loop_var_into_join(std::vector<std::string>& names);
 // def method_view_vararg(sv: StrView) -> str:
 std::string method_view_vararg(std::string_view sv);
 // def main() -> None:
@@ -36,7 +36,7 @@ struct Sink {
     Sink() = default;
 
     // def joins(self, a: str, *parts: str) -> str:
-    std::string joins(std::string_view a, ::tpy::varargs<const std::string> parts = {}) const;
+    std::string joins(std::string_view a, ::tpy::varargs<std::string> parts = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -51,7 +51,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sink& obj) {
 //     for p in parts:
 //         out = out + p
 //     return out
-inline std::string Sink::joins(std::string_view a, ::tpy::varargs<const std::string> parts) const {
+inline std::string Sink::joins(std::string_view a, ::tpy::varargs<std::string> parts) {
     std::string out = std::string(a);
     auto& __obj_0 = parts;
     auto __beg_0 = __obj_0.begin();

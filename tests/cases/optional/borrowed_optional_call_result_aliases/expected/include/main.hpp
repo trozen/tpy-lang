@@ -38,7 +38,7 @@ std::optional<R> mko();
 // def mkr() -> Own[R]:
 R mkr();
 // def olen(h: H) -> int32:
-int32_t olen(const H& h);
+int32_t olen(H& h);
 // def s_dict_get() -> None:
 void s_dict_get();
 // def s_method(h: H) -> None:
@@ -73,7 +73,7 @@ void s_ternary_sink(std::vector<R>& xs, bool c);
 // def s_append(h: H) -> None:
 void s_append(H& h);
 // def s_own_arg(h: H) -> None:
-void s_own_arg(const H& h);
+void s_own_arg(H& h);
 // def s_own_ret(h: H) -> Own[R]:
 R s_own_ret(H& h);
 // def s_field(h: H, k: K) -> None:
@@ -211,10 +211,10 @@ struct Cm {
     Cm() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -364,13 +364,13 @@ inline C::C(H& h) : r(R()) {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Cm::__enter__() const {
+inline int32_t Cm::__enter__() {
     return 0;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cm::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 // def first[T](xs: list[T]) -> Optional[T]:
 //     if len(xs) > 0:

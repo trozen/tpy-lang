@@ -93,7 +93,7 @@ struct C {
     // def __init__(self) -> None:
     C();
 
-    __gen_C_emit emit(int32_t k) const;
+    __gen_C_emit emit(int32_t k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -243,7 +243,7 @@ struct __gen_own_capture : public ::tpy::next_iter_mixin<__gen_own_capture, int3
 // def emit(self, k: int32) -> Iterator[int32]:
 struct __gen_C_emit : public ::tpy::next_iter_mixin<__gen_C_emit, int32_t> {
     ::tpy::frame_state __state;
-    const C& __self;
+    C& __self;
     int32_t k;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
@@ -256,7 +256,7 @@ struct __gen_C_emit : public ::tpy::next_iter_mixin<__gen_C_emit, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_C_emit(const C& __self, int32_t k_)
+    __gen_C_emit(C& __self, int32_t k_)
         : __state(S_INITIAL),
           __self(__self),
           k(std::move(k_)) {}
@@ -269,7 +269,7 @@ struct __gen_C_emit : public ::tpy::next_iter_mixin<__gen_C_emit, int32_t> {
     }
 };
 
-inline __gen_C_emit C::emit(int32_t k) const {
+inline __gen_C_emit C::emit(int32_t k) {
     return __gen_C_emit(*this, k);
 }
 

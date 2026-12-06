@@ -46,7 +46,7 @@ namespace tpyapp::main {
 void main() {
     Dog d = Dog("Rex");
     ::tpy::Union<std::monostate, Cat*, Dog*> init_pet{&(d)};
-    Shelter s = Shelter(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(init_pet));
+    Shelter s = Shelter(init_pet);
     ::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Cat("Whiskers");
     ::tpy::Union<std::monostate, Cat*, Dog*> new_pet = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::ref<1>, ::tpy::uc::ref<2>>>(__slot_1);
     s.pet = ::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(new_pet);

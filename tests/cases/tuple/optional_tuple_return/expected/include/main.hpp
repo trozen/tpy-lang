@@ -131,7 +131,7 @@ struct Holder {
     std::optional<std::tuple<Box, Box*>> maybe_mixed(bool k);
 
     // def maybe_owned(self, k: bool) -> tuple[Own[Box], int32] | None:
-    std::optional<std::tuple<Box, int32_t>> maybe_owned(bool k) const;
+    std::optional<std::tuple<Box, int32_t>> maybe_owned(bool k);
 
     // @readonly
     // def peek(self, k: bool) -> tuple[readonly[Box], int32] | None:
@@ -207,7 +207,7 @@ inline std::optional<std::tuple<Box, Box*>> Holder::maybe_mixed(bool k) {
 //     if k:
 //         return None  # tpyc: ok
 //     return (Box(self.k * 100), self.k)  # tpyc: ok
-inline std::optional<std::tuple<Box, int32_t>> Holder::maybe_owned(bool k) const {
+inline std::optional<std::tuple<Box, int32_t>> Holder::maybe_owned(bool k) {
     if (k) {
         return std::nullopt;
     }

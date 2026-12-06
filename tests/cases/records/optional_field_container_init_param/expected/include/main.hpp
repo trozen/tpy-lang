@@ -21,7 +21,7 @@ struct Holder {
 
     // def __init__(self, items: Optional[list[int32]]) -> None:
     Holder() = default;
-    explicit Holder(const std::vector<int32_t>* items);
+    explicit Holder(std::vector<int32_t>* items);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 //         self.items = items
 //     else:
 //         self.items = []
-inline Holder::Holder(const std::vector<int32_t>* items) {
+inline Holder::Holder(std::vector<int32_t>* items) {
     if ((items != nullptr)) {
         this->items = (*items);
     } else {

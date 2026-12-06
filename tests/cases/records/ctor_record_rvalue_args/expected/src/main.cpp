@@ -18,11 +18,11 @@ Inner make_inner(int32_t v) {
 //     e = Outer(HolderConst(Inner(5)))
 //     print(a.x, b.x, c.x, d.x, e.y)
 void main() {
-    HolderConst a = HolderConst(Inner(1));
+    HolderConst a = HolderConst(::tpy::as_mut_lvalue(Inner(1)));
     HolderMut b = HolderMut(::tpy::as_mut_lvalue(Inner(2)));
-    HolderConst c = HolderConst(::tpyapp::main::make_inner(3));
+    HolderConst c = HolderConst(::tpy::as_mut_lvalue(::tpyapp::main::make_inner(3)));
     HolderMut d = HolderMut(::tpy::as_mut_lvalue(::tpyapp::main::make_inner(4)));
-    Outer e = Outer(HolderConst(Inner(5)));
+    Outer e = Outer(::tpy::as_mut_lvalue(HolderConst(::tpy::as_mut_lvalue(Inner(5)))));
     std::cout << a.x << " " << b.x << " " << c.x << " " << d.x << " " << e.y << "\n" << ::tpy::check_signals;
 }
 

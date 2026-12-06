@@ -33,25 +33,25 @@ void test(std::string_view tag, const std::function<bool()>& f) {
 
 // def opt_attr(v: Attr | None) -> bool:
 //     return bool(v)  # tpyc: ok
-bool opt_attr(const Attr* v) {
+bool opt_attr(Attr* v) {
     return ((v != nullptr) && ::tpy::truth_raise("'int32' object is not callable"));
 }
 
 // def union_attr(v: Ok | Attr) -> bool:
 //     return bool(v)  # tpyc: ok
-bool union_attr(::tpy::Union<const Attr*, const Ok*> v) {
-    return ((std::holds_alternative<const Attr*>(v)) ? (::tpy::truth_raise("'int32' object is not callable")) : ((*std::get<const Ok*>(v)).__bool__()));
+bool union_attr(::tpy::Union<Attr*, Ok*> v) {
+    return ((std::holds_alternative<Attr*>(v)) ? (::tpy::truth_raise("'int32' object is not callable")) : ((*std::get<Ok*>(v)).__bool__()));
 }
 
 // def opt_prop(v: Prop | None) -> bool:
 //     return bool(v)
-bool opt_prop(const Prop* v) {
+bool opt_prop(Prop* v) {
     return ((v != nullptr) && ({ (void)(v->__bool__()); ::tpy::truth_raise("'bool' object is not callable"); }));
 }
 
 // def elems(xs: list[Void]) -> bool:
 //     return any(xs)  # tpyc: ok
-bool elems(const std::vector<Void>& xs) {
+bool elems(std::vector<Void>& xs) {
     return ::tpy::builtin_any(xs);
 }
 
@@ -77,13 +77,13 @@ bool boxed(::tpy::Any a) {
 void main() {
     ::tpyapp::part_raising::test("raising opt none", []() -> bool { return ::tpyapp::part_raising::opt_attr(nullptr); });
     ::tpyapp::part_raising::test("raising opt attr", []() -> bool { return ::tpyapp::part_raising::opt_attr(&::tpy::as_mut_lvalue(Attr())); });
-    ::tpyapp::part_raising::test("raising union ok", []() -> bool { return ::tpyapp::part_raising::union_attr(::tpy::Union<const Attr*, const Ok*>{&(::tpy::as_mut_lvalue(Ok()))}); });
-    ::tpyapp::part_raising::test("raising union attr", []() -> bool { return ::tpyapp::part_raising::union_attr(::tpy::Union<const Attr*, const Ok*>{&(::tpy::as_mut_lvalue(Attr()))}); });
+    ::tpyapp::part_raising::test("raising union ok", []() -> bool { return ::tpyapp::part_raising::union_attr(::tpy::Union<Attr*, Ok*>{&(::tpy::as_mut_lvalue(Ok()))}); });
+    ::tpyapp::part_raising::test("raising union attr", []() -> bool { return ::tpyapp::part_raising::union_attr(::tpy::Union<Attr*, Ok*>{&(::tpy::as_mut_lvalue(Attr()))}); });
     ::tpyapp::part_raising::test("raising opt prop none", []() -> bool { return ::tpyapp::part_raising::opt_prop(nullptr); });
     ::tpyapp::part_raising::test("raising opt prop", []() -> bool { return ::tpyapp::part_raising::opt_prop(&::tpy::as_mut_lvalue(Prop())); });
-    ::tpyapp::part_raising::test("raising elems", []() -> bool { return ::tpyapp::part_raising::elems({Void()}); });
+    ::tpyapp::part_raising::test("raising elems", []() -> bool { return ::tpyapp::part_raising::elems(::tpy::as_mut_lvalue(std::vector<Void>{Void()})); });
     ::tpy::Any a = ::tpy::make_any(Void(), [](const Void& __truth_6) -> bool { return ({ (void)(__truth_6.__bool__()); ::tpy::truth_raise("__bool__ should return bool, returned NoneType"); }); });
-    ::tpyapp::part_raising::test("raising box", [a]() -> bool { return ::tpyapp::part_raising::boxed(a); });
+    ::tpyapp::part_raising::test("raising box", [a]() mutable -> bool { return ::tpyapp::part_raising::boxed(a); });
     ::tpyapp::part_raising::test("raising callable prop", []() -> bool { return (CallProp().__bool__())(); });
 }
 

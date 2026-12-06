@@ -357,7 +357,7 @@ void dunder_identity__KeyEcho_dealloc(PyObject *self) {
 
 PyObject *dunder_identity__KeyEcho__getitem_slot(PyObject *self, PyObject *key) {
     try {
-        const ::tpyapp::dunder_identity::Node &__key = *::tpy::interop::instance_payload<::tpyapp::dunder_identity::Node>(key, (::tpy::cpy::PyTypeObject *)dunder_identity__type_Node);
+        ::tpyapp::dunder_identity::Node &__key = *::tpy::interop::instance_payload<::tpyapp::dunder_identity::Node>(key, (::tpy::cpy::PyTypeObject *)dunder_identity__type_Node);
         auto &__r = reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::KeyEcho> *>(self)->p->__getitem__(__key);
         if (&__r == &__key) { Py_IncRef(key); return key; }
         if (::tpy::interop::within_payload(&__r, &(*reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::KeyEcho> *>(self)->p), sizeof((*reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::KeyEcho> *>(self)->p))))
@@ -457,7 +457,7 @@ PyObject *dunder_identity__Acc__add_slot(PyObject *a, PyObject *b) {
     try {
         if (Py_TYPE(a) == (::tpy::cpy::PyTypeObject *)dunder_identity__type_Acc || PyType_IsSubtype(Py_TYPE(a), (::tpy::cpy::PyTypeObject *)dunder_identity__type_Acc) != 0) {
             try {
-                const ::tpyapp::dunder_identity::Acc &__other = *::tpy::interop::instance_payload<::tpyapp::dunder_identity::Acc>(b, (::tpy::cpy::PyTypeObject *)dunder_identity__type_Acc);
+                ::tpyapp::dunder_identity::Acc &__other = *::tpy::interop::instance_payload<::tpyapp::dunder_identity::Acc>(b, (::tpy::cpy::PyTypeObject *)dunder_identity__type_Acc);
                 auto &__r = reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::Acc> *>(a)->p->__add__(__other);
                 if (&__r == &(*reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::Acc> *>(a)->p)) { Py_IncRef(a); return a; }
                 if (&__r == &__other) { Py_IncRef(b); return b; }
@@ -579,7 +579,7 @@ PyObject *dunder_identity__RoPick__add_slot(PyObject *a, PyObject *b) {
     try {
         if (Py_TYPE(a) == (::tpy::cpy::PyTypeObject *)dunder_identity__type_RoPick || PyType_IsSubtype(Py_TYPE(a), (::tpy::cpy::PyTypeObject *)dunder_identity__type_RoPick) != 0) {
             try {
-                const ::tpyapp::dunder_identity::RoPick &__other = *::tpy::interop::instance_payload<::tpyapp::dunder_identity::RoPick>(b, (::tpy::cpy::PyTypeObject *)dunder_identity__type_RoPick);
+                ::tpyapp::dunder_identity::RoPick &__other = *::tpy::interop::instance_payload<::tpyapp::dunder_identity::RoPick>(b, (::tpy::cpy::PyTypeObject *)dunder_identity__type_RoPick);
                 auto &__r = reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::RoPick> *>(a)->p->__add__(__other);
                 if (&__r == &(*reinterpret_cast<::tpy::interop::Instance<::tpyapp::dunder_identity::RoPick> *>(a)->p)) { Py_IncRef(a); return a; }
                 if (&__r == &__other) { Py_IncRef(b); return b; }

@@ -43,9 +43,9 @@ Cnt& cur(Src& s);
 // def flips(f: bool, other: Cnt) -> Iterator[int32]:
 __gen_flips flips(bool f, Cnt& other);
 // def walk(b: Box) -> Iterator[int32]:
-__gen_walk walk(const Box& b);
+__gen_walk walk(Box& b);
 // async def co(b: Box) -> int32:
-__coro_co co(const Box& b);
+__coro_co co(Box& b);
 // def one(t: Own[Task[int32]]) -> Own[list[Task[int32]]]:
 std::vector<::tpystd::asyncio::_executor::Task<int32_t>> one(::tpystd::asyncio::_executor::Task<int32_t>&& t);
 // async def handed_on() -> int32:
@@ -124,7 +124,7 @@ struct Keep {
     Keep& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat.Keep";
 };
 
@@ -275,7 +275,7 @@ struct __coro_awaited_head {
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Box& b;
+    Box& b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -284,7 +284,7 @@ struct __coro_co {
         S_DONE = 2,
     };
 
-    __coro_co(const Box& b)
+    __coro_co(Box& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b) {}
@@ -423,7 +423,7 @@ struct __gen_flips : public ::tpy::next_iter_mixin<__gen_flips, int32_t> {
 // def walk(b: Box) -> Iterator[int32]:
 struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Box& b;
+    Box& b;
     int32_t x;
     using __for_src_0_t = decltype((b.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -436,7 +436,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_walk(const Box& b)
+    __gen_walk(Box& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -499,7 +499,7 @@ inline Keep& Keep::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Keep::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Keep::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, b: Own[Box]) -> None:

@@ -63,6 +63,8 @@ _SELFCHECKS = [
      "element-returning min/max hand back a lending source's own element, a copy otherwise; size and storage checks"),
     ("test_min_max_key_forms.cpp",
      "min/max with key return the operand: T& off non-const operands, const T& off a const one"),
+    ("test_node_index.cpp",
+     "dict/set lend K& off a mutable container; a key changed while stored never leaves a stale index entry; hashes and __eq__ as CPython calls them"),
     ("test_dict_get_default_forms.cpp",
      "dict.get(key, default) returns the stored value or the default itself over reference types, by value otherwise"),
     ("test_assert_lent.cpp",

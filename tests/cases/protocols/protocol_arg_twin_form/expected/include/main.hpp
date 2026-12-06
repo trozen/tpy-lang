@@ -42,7 +42,7 @@ struct __coro_coros;
 
 // def text(v: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string text(const T_v& v);
+std::string text(T_v&& v);
 // def rebind(p: HasN) -> int32:
 template<HasN T_p>
 int32_t rebind(T_p&& p);
@@ -77,10 +77,10 @@ std::optional<A> make_none();
 ::tpy::Union<A, B> make_uni();
 // def reseat(v: Stringable, h: H) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string reseat(const T_v& v, H& h);
+std::string reseat(T_v&& v, H& h);
 // def touch(v: Stringable, h: H) -> str:
 template<::tpystd::tpy::Stringable T_v>
-std::string touch(const T_v& v, H& h);
+std::string touch(T_v&& v, H& h);
 // def free_field() -> None:
 void free_field();
 // def method() -> None:
@@ -151,7 +151,7 @@ struct H {
     H();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -198,7 +198,7 @@ struct VBox {
 
     // def take(self, p: HasN) -> int32:
     template<HasN T_p>
-    int32_t take(T_p&& p) const;
+    int32_t take(T_p&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.VBox";
 };
 
@@ -372,7 +372,7 @@ struct __coro_coros {
     ::tpy::frame_slot<::tpy::Union<A, B>> __head_arg_1;
     std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::optional_to_ptr((*h).o)))>>> __sub_0;
     std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::optional_to_ptr(std::declval<std::optional<A>&>())))>>> __sub_1;
-    std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::declval<::tpy::Union<A, B>&>())))>>> __sub_2;
+    std::optional<__coro_atext<::tpy::await_arg_capture_t<decltype((::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::declval<::tpy::Union<A, B>&>())))>>> __sub_2;
     std::optional<__coro_arebind<::tpy::await_arg_capture_t<decltype((auto(v)))>>> __sub_3;
     std::optional<__coro_arebind<::tpy::await_arg_capture_t<decltype((auto(V(2))))>>> __sub_4;
 
@@ -547,7 +547,7 @@ inline H::H() : o(A(1)) {}
 // def run(self) -> None:
 //     # method: the field read through self.
 //     print("method", text(self.o))  # tpyc: ok
-inline void H::run() const {
+inline void H::run() {
     std::cout << "method" << " " << ::tpyapp::main::text(::tpy::optional_to_ptr(this->o)) << "\n" << ::tpy::check_signals;
 }
 
@@ -587,14 +587,14 @@ inline K::K(V v)
 // def take(self, p: HasN) -> int32:
 //     return p.get() + self.v.n
 template<HasN T_p>
-inline int32_t VBox::take(T_p&& p) const {
+inline int32_t VBox::take(T_p&& p) {
     return (::tpy::add_check<int32_t>(p.get(), this->v.n));
 }
 
 // def text(v: Stringable) -> str:
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string text(const T_v& v) {
+std::string text(T_v&& v) {
     return std::string(::tpy::__str__(v));
 }
 // # `HasN.get` is not @readonly, so each of these callees writes `p`.
@@ -628,7 +628,7 @@ int32_t rebind_cb(T_p&& p, __F0&& cb) {
 //     h.o = A(9)
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string reseat(const T_v& v, H& h) {
+std::string reseat(T_v&& v, H& h) {
     h.o = A(9);
     return std::string(::tpy::__str__(v));
 }
@@ -637,7 +637,7 @@ std::string reseat(const T_v& v, H& h) {
 //         h.o.n = 7
 //     return str(v)
 template<::tpystd::tpy::Stringable T_v>
-std::string touch(const T_v& v, H& h) {
+std::string touch(T_v&& v, H& h) {
     if ((h.o.has_value())) {
         (*h.o).n = 7;
     }

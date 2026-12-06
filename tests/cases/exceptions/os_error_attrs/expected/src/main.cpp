@@ -45,21 +45,21 @@ void main() {
     {
         try {
             ::tpyapp::main::fail(true);
-        } catch (const ::tpy::OSError& __exc_e) {
+        } catch (::tpy::OSError& __exc_e) {
             std::cout << __exc_e.error_number << " " << __exc_e.strerror_text << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::fail(false);
-        } catch (const DeviceError& __exc_e_2) {
+        } catch (DeviceError& __exc_e_2) {
             std::cout << __exc_e_2.error_number << " " << __exc_e_2.strerror_text << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpyapp::main::fail(false);
-        } catch (const ::tpy::OSError& __exc_e_3) {
+        } catch (::tpy::OSError& __exc_e_3) {
             std::cout << __exc_e_3.error_number << " " << __exc_e_3.strerror_text << "\n" << ::tpy::check_signals;
         }
     }

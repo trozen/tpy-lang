@@ -27,7 +27,7 @@ struct __gen_walrus;
 struct __gen_walrus_arg;
 
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s);
+__gen_gen gen(Src& s);
 // def peek(it: Iterator[int32]) -> int32:
 template<::tpystd::typing::Iterator<int32_t> T_it>
 int32_t peek(T_it&& it);
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const Src& obj) {
 // def gen(s: Src) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
     int32_t x;
     using __for_src_0_t = decltype((s.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -70,7 +70,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Src& s)
+    __gen_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 

@@ -21,9 +21,9 @@ std::string mk(int32_t k);
 // def setbuf(b: Buf, k: int32) -> None:
 void setbuf(Buf& b, int32_t k);
 // def size(t: Tok) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t size(const Tok& t);
+int32_t size(Tok& t);
 // def first(t: Tok) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-std::string_view first(const Tok& t);
+std::string_view first(Tok& t);
 // def pick(a: Tok, b: Tok, flag: bool) -> Tok:  # tpyc: mir(certified) mir_summary(known)
 Tok& pick(Tok& a, Tok& b, bool flag);
 // def alias_replaced(k: int32, flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
@@ -35,7 +35,7 @@ void sibling_view(R& p, bool flag);
 // def sibling_copy(p: R) -> None:  # tpyc: mir(covered)
 void sibling_copy(R& p);
 // def aliased_params(a: R, b: R, flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
-void aliased_params(const R& a, R& b, bool flag);
+void aliased_params(R& a, R& b, bool flag);
 // def temporary_source(k: int32, flag: bool) -> None:  # tpyc: mir(conflict /scope_end/)
 void temporary_source(int32_t k, bool flag);
 // def static_source(k: int32) -> None:  # tpyc: mir(covered)
@@ -47,9 +47,9 @@ int32_t callee_reads_late(int32_t k, bool flag);
 // def callee_replaces(k: int32, flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void callee_replaces(int32_t k, bool flag);
 // def late_read(t: Tok, b: Buf, flag: bool) -> StrView:  # tpyc: mir(conflict /replacement/)
-std::string_view late_read(const Tok& t, Buf& b, bool flag);
+std::string_view late_read(Tok& t, Buf& b, bool flag);
 // def alias_late(t: Tok, b: Buf, flag: bool) -> StrView:  # tpyc: mir(conflict /replacement/)
-std::string_view alias_late(const Tok& t, Buf& b, bool flag);
+std::string_view alias_late(Tok& t, Buf& b, bool flag);
 // def loop_alias(t: Tok, b: Buf, n: int32, flag: bool) -> None:  # tpyc: mir(conflict /replacement/)
 void loop_alias(Tok& t, Buf& b, int32_t n, bool flag);
 // def pick_late(a: Tok, b: Tok, buf: Buf, flag: bool) -> StrView:  # tpyc: mir(conflict /replacement/)
@@ -65,13 +65,13 @@ int32_t consume(Tok&& t);
 // def in_list(name: str) -> int32:  # tpyc: mir(uncovered /^container holds a borrow$/)
 int32_t in_list(std::string_view name);
 // def maybe(t: Tok | None) -> int32:  # tpyc: mir(uncovered /^wrapper holds a borrow$/)
-int32_t maybe(const Tok* t);
+int32_t maybe(Tok* t);
 // def paired(t: Tok) -> int32:  # tpyc: mir(uncovered /^wrapper holds a borrow$/)
 int32_t paired(Tok& t);
 // def deferred(name: str, flag: bool) -> int32:  # tpyc: mir(covered)
 int32_t deferred(std::string_view name, bool flag);
 // def selected(owner: Tok, a: str, flag: bool) -> int32:  # tpyc: mir(certified)
-int32_t selected(const Tok& owner, std::string_view a, bool flag);
+int32_t selected(Tok& owner, std::string_view a, bool flag);
 // def branch(k: int32, flag: bool) -> None:  # tpyc: mir(covered)
 void branch(int32_t k, bool flag);
 // def refill_two(k: int32, flag: bool) -> int32:  # tpyc: mir(covered)
@@ -93,7 +93,7 @@ struct Tok {
     explicit Tok(std::string_view s, int32_t n);
 
     // def text(self) -> StrView:  # tpyc: mir(covered) mir_summary(known)
-    std::string_view text() const;
+    std::string_view text();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tok";
 };
 
@@ -202,7 +202,7 @@ inline Tok::Tok(std::string_view s, int32_t n)
 // # method: the receiver's stored loan is the result's origin
 // def text(self) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     return self.s
-inline std::string_view Tok::text() const {
+inline std::string_view Tok::text() {
     return this->s;
 }
 

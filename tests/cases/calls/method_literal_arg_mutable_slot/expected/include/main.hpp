@@ -51,31 +51,31 @@ struct K {
     K();
 
     // def fill(self, xs: list[int32]) -> int32:
-    int32_t fill(std::vector<int32_t>& xs) const;
+    int32_t fill(std::vector<int32_t>& xs);
 
     // def fill_recs(self, rs: list[Rec]) -> int32:
-    int32_t fill_recs(std::vector<Rec>& rs) const;
+    int32_t fill_recs(std::vector<Rec>& rs);
 
     // def fill_dict(self, d: dict[str, int32]) -> int32:
-    int32_t fill_dict(::tpy::ordered_map<std::string, int32_t>& d) const;
+    int32_t fill_dict(::tpy::ordered_map<std::string, int32_t>& d);
 
     // def fill_set(self, s: set[int32]) -> int32:
-    int32_t fill_set(::tpy::ordered_set<int32_t>& s) const;
+    int32_t fill_set(::tpy::ordered_set<int32_t>& s);
 
     // def fill_nested(self, rows: list[list[int32]]) -> int32:
-    int32_t fill_nested(std::vector<std::vector<int32_t>>& rows) const;
+    int32_t fill_nested(std::vector<std::vector<int32_t>>& rows);
 
     // def pick(self, xs: list[int32]) -> list[int32]:
-    std::vector<int32_t>& pick(std::vector<int32_t>& xs) const;
+    std::vector<int32_t>& pick(std::vector<int32_t>& xs);
 
     // def stash(self, xs: list[int32]) -> list[int32]:
-    std::vector<int32_t>& stash(const std::vector<int32_t>& xs);
+    std::vector<int32_t>& stash(std::vector<int32_t>& xs);
 
     // def total(self, xs: list[int32]) -> int32:
-    int32_t total(const std::vector<int32_t>& xs) const;
+    int32_t total(std::vector<int32_t>& xs);
 
     // def ro(self, xs: readonly[list[int32]]) -> int32:
-    int32_t ro(const std::vector<int32_t>& xs) const;
+    int32_t ro(const std::vector<int32_t>& xs);
 
     // @staticmethod
     // def fill_static(xs: list[int32]) -> int32:
@@ -107,7 +107,7 @@ inline K::K()
 // def fill(self, xs: list[int32]) -> int32:
 //     xs.append(9)
 //     return len(xs)
-inline int32_t K::fill(std::vector<int32_t>& xs) const {
+inline int32_t K::fill(std::vector<int32_t>& xs) {
     xs.push_back(9);
     return ::tpy::__len__(xs);
 }
@@ -115,7 +115,7 @@ inline int32_t K::fill(std::vector<int32_t>& xs) const {
 // def fill_recs(self, rs: list[Rec]) -> int32:
 //     rs.append(Rec(9))
 //     return rs[0].x + len(rs)
-inline int32_t K::fill_recs(std::vector<Rec>& rs) const {
+inline int32_t K::fill_recs(std::vector<Rec>& rs) {
     rs.push_back(Rec(9));
     return (::tpy::add_check<int32_t>(::tpy::__getitem__(rs, 0).x, ::tpy::__len__(rs)));
 }
@@ -123,7 +123,7 @@ inline int32_t K::fill_recs(std::vector<Rec>& rs) const {
 // def fill_dict(self, d: dict[str, int32]) -> int32:
 //     d["z"] = 9
 //     return len(d)
-inline int32_t K::fill_dict(::tpy::ordered_map<std::string, int32_t>& d) const {
+inline int32_t K::fill_dict(::tpy::ordered_map<std::string, int32_t>& d) {
     ::tpy::__setitem__(d, "z", 9);
     return ::tpy::__len__(d);
 }
@@ -131,7 +131,7 @@ inline int32_t K::fill_dict(::tpy::ordered_map<std::string, int32_t>& d) const {
 // def fill_set(self, s: set[int32]) -> int32:
 //     s.add(9)
 //     return len(s)
-inline int32_t K::fill_set(::tpy::ordered_set<int32_t>& s) const {
+inline int32_t K::fill_set(::tpy::ordered_set<int32_t>& s) {
     s.insert(9);
     return ::tpy::__len__(s);
 }
@@ -139,7 +139,7 @@ inline int32_t K::fill_set(::tpy::ordered_set<int32_t>& s) const {
 // def fill_nested(self, rows: list[list[int32]]) -> int32:
 //     rows.append([9])
 //     return len(rows)
-inline int32_t K::fill_nested(std::vector<std::vector<int32_t>>& rows) const {
+inline int32_t K::fill_nested(std::vector<std::vector<int32_t>>& rows) {
     rows.push_back(std::vector<int32_t>{9});
     return ::tpy::__len__(rows);
 }
@@ -148,7 +148,7 @@ inline int32_t K::fill_nested(std::vector<std::vector<int32_t>>& rows) const {
 // # body writes through it
 // def pick(self, xs: list[int32]) -> list[int32]:
 //     return xs
-inline std::vector<int32_t>& K::pick(std::vector<int32_t>& xs) const {
+inline std::vector<int32_t>& K::pick(std::vector<int32_t>& xs) {
     return xs;
 }
 
@@ -157,18 +157,18 @@ inline std::vector<int32_t>& K::pick(std::vector<int32_t>& xs) const {
 // def stash(self, xs: list[int32]) -> list[int32]:
 //     self.items.extend(xs)
 //     return self.items
-inline std::vector<int32_t>& K::stash(const std::vector<int32_t>& xs) {
+inline std::vector<int32_t>& K::stash(std::vector<int32_t>& xs) {
     ::tpy::list_extend(this->items, xs);
     return this->items;
 }
 
-// # reads only: the slot is const-inferred and keeps the in-place render
+// # reads only, not declared readonly: the slot is mutable and hoists too
 // def total(self, xs: list[int32]) -> int32:
 //     s = 0
 //     for v in xs:
 //         s += v
 //     return s
-inline int32_t K::total(const std::vector<int32_t>& xs) const {
+inline int32_t K::total(std::vector<int32_t>& xs) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -182,7 +182,7 @@ inline int32_t K::total(const std::vector<int32_t>& xs) const {
 
 // def ro(self, xs: readonly[list[int32]]) -> int32:
 //     return len(xs)
-inline int32_t K::ro(const std::vector<int32_t>& xs) const {
+inline int32_t K::ro(const std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 

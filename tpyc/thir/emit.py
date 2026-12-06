@@ -1788,8 +1788,6 @@ def _emit_tuple_target(out: TextIO, indent: str, stmt: THIRTupleUnpack,
         out.write(f"{indent}{stmt.tuple_decl_cpp} {name}{{{', '.join(inits)}}};\n")
 
 
-
-
 def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRName):
         # `deref`: a pointer-local read in a value position (a record call
@@ -2182,9 +2180,10 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
         with state.temps.statement_block():
             body = _emit_expr(e.body, state)
             prelude = "".join(f"{line} " for line in state.temps.flush_lines())
+        spec = " mutable" if e.mutable else ""
         if e.ret_cpp is None:
-            return f"{e.capture_cpp}({params}) {{ {prelude}{body}; }}"
-        return (f"{e.capture_cpp}({params}) -> {e.ret_cpp} "
+            return f"{e.capture_cpp}({params}){spec} {{ {prelude}{body}; }}"
+        return (f"{e.capture_cpp}({params}){spec} -> {e.ret_cpp} "
                 f"{{ {prelude}return {body}; }}")
     if isinstance(e, THIRPrintChain):
         # The void-lambda body chain: the plain-print segments (default
@@ -2492,8 +2491,9 @@ def _emit_nested_def(out: TextIO, stmt: THIRNestedDef, indent_level: int,
     # reset (the emit-state half of nested_def_emission_scope).
     indent = INDENT * indent_level
     ret = f" -> {stmt.ret_cpp}" if stmt.ret_cpp is not None else ""
+    spec = " mutable" if stmt.mutable else ""
     out.write(f"{indent}auto {stmt.name} = {stmt.capture_cpp}"
-              f"({', '.join(stmt.params_cpp)}){ret} {{\n")
+              f"({', '.join(stmt.params_cpp)}){spec}{ret} {{\n")
     saved = (state.finally_frames, state.return_cpp, state.loop_depth,
              state.switch_depth, state.loop_break_labels,
              state.loop_else_labels,
@@ -3370,7 +3370,9 @@ def _emit_try_except(out: TextIO, stmt: THIRTry, level: int,
         if h.cpp_type is None:
             out.write(" catch (...) {\n")
         elif h.binding:
-            out.write(f" catch (const {h.cpp_type}& {h.binding_cpp}) {{\n")
+            # The bound exception is an ordinary variable the handler may
+            # write or pass to a mutable parameter.
+            out.write(f" catch ({h.cpp_type}& {h.binding_cpp}) {{\n")
         else:
             out.write(f" catch (const {h.cpp_type}&) {{\n")
         # A bare `raise` in a throw-tier handler re-throws even when the
@@ -4666,8 +4668,9 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
                   f"*{_emit_expr(stmt.cast, state)};\n")
     elif isinstance(stmt, THIRAnyNarrowAlias):
         # The Any-narrowing extraction: explicit type, not auto&.
-        out.write(f"{indent}const {stmt.member_cpp}& {stmt.alias} = "
-                  f"std::any_cast<const {stmt.member_cpp}&>"
+        const_pfx = "const " if stmt.is_const else ""
+        out.write(f"{indent}{const_pfx}{stmt.member_cpp}& {stmt.alias} = "
+                  f"std::any_cast<{const_pfx}{stmt.member_cpp}&>"
                   f"({stmt.subject_cpp}.value);\n")
     elif isinstance(stmt, THIRAssert):
         if stmt.always_holds:

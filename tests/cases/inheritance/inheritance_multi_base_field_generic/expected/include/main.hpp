@@ -54,10 +54,10 @@ struct Combined : Box<int32_t>, Label {
     explicit Combined(int32_t n, std::string_view s);
 
     // def n_plus(self, delta: int32) -> int32:
-    int32_t n_plus(int32_t delta) const;
+    int32_t n_plus(int32_t delta);
 
     // def combined(self) -> str:
-    std::string combined() const;
+    std::string combined();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Combined";
 };
 
@@ -80,14 +80,14 @@ inline Combined::Combined(int32_t n, std::string_view s)
 // def n_plus(self, delta: int32) -> int32:
 //     v = Box.value  # tpyc: type(int32)
 //     return v + delta
-inline int32_t Combined::n_plus(int32_t delta) const {
+inline int32_t Combined::n_plus(int32_t delta) {
     int32_t v = this->Box<int32_t>::value;
     return (::tpy::add_check<int32_t>(v, delta));
 }
 
 // def combined(self) -> str:
 //     return Label.value + "=" + str(Box.value)
-inline std::string Combined::combined() const {
+inline std::string Combined::combined() {
     return (::tpy::str_concat((::tpy::str_concat(this->Label::value, "=")), std::string(::tpy::__str__(this->Box<int32_t>::value))));
 }
 void __tpy_init();

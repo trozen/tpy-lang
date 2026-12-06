@@ -28,7 +28,7 @@ struct Message {
     explicit Message(std::string_view text);
 
     // def to_string(self) -> str:
-    std::string to_string() const;
+    std::string to_string();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Message";
 };
 
@@ -44,7 +44,7 @@ inline Message::Message(std::string_view text) : text(text) {}
 
 // def to_string(self) -> str:
 //     return self.text
-inline std::string Message::to_string() const {
+inline std::string Message::to_string() {
     return this->text;
 }
 // def show(p: Printable) -> None:

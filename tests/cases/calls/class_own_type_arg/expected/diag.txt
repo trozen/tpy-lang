@@ -47,8 +47,8 @@ part_pending.py:83: warning: may copy A into owned storage if not a value type; 
 part_pending.py:93: warning: may copy B into owned storage if not a value type; use copy() to make this explicit
 part_pending.py:96: warning: may copy B into owned storage if not a value type; use copy() to make this explicit
 part_pending.py:166: warning: copies P into owned storage; use copy() to make this explicit
-part_scopes.py:17: warning: lambda at line 17 may keep its own copy of 'x'; changes made after it is created may not be seen
-part_scopes.py:10: warning: lambda at line 10 may keep its own copy of 'x'; changes made after it is created may not be seen
+part_scopes.py:17: warning: lambda at line 17 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_scopes.py:10: warning: lambda at line 10 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_scopes.py:24: warning: copies P into owned storage in 'Keep.__init__' (part_scopes.py:17); use copy() to make this explicit
 main.py:27: warning: copies P into owned storage in 'Box.get' (fixtures.py:33); use copy() to make this explicit
 main.py:27: warning: copies P into owned storage in 'Box.push_v' (fixtures.py:40); use copy() to make this explicit

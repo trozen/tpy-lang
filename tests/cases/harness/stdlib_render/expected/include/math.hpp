@@ -25,7 +25,7 @@ inline constexpr double nan = std::numeric_limits<double>::quiet_NaN();
 // def log(x: float, base: float) -> float:
 double log(double x, double base);
 // def hypot(*coords: float) -> float:
-double hypot(::tpy::varargs<const double> coords);
+double hypot(::tpy::varargs<double> coords);
 // def radians(x: float) -> float:
 double radians(double x);
 // def degrees(x: float) -> float:
@@ -33,9 +33,9 @@ double degrees(double x);
 // def _gcd2(a: int, b: int) -> int:
 ::tpy::BigInt _gcd2(const ::tpy::BigInt& __param_a, const ::tpy::BigInt& __param_b);
 // def gcd(*ints: int) -> int:
-::tpy::BigInt gcd(::tpy::varargs<const ::tpy::BigInt> ints);
+::tpy::BigInt gcd(::tpy::varargs<::tpy::BigInt> ints);
 // def lcm(*ints: int) -> int:
-::tpy::BigInt lcm(::tpy::varargs<const ::tpy::BigInt> ints);
+::tpy::BigInt lcm(::tpy::varargs<::tpy::BigInt> ints);
 // def factorial(n: int) -> int:
 ::tpy::BigInt factorial(const ::tpy::BigInt& n);
 // def isqrt(n: int) -> int:

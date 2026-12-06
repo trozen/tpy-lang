@@ -90,7 +90,7 @@ void invalidation(PList& l) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         l.push_back(P(p.n));
     }
     P& e = ::tpy::__getitem__(l, 0);
@@ -133,14 +133,14 @@ void iter_override_consumers() {
 // # an Optional subclass is truthy by the dunder its MRO resolves
 // def opt_truth(o: LBare | None, h: HasLen | None, s: LenSub | None) -> None:
 //     print("opt-truth", "y" if o else "n", "y" if h else "n", "y" if s else "n", not o, not s)  # tpyc: ok
-void opt_truth(const ::tpyapp::part_init::LBare* o, const HasLen* h, const LenSub* s) {
+void opt_truth(::tpyapp::part_init::LBare* o, HasLen* h, LenSub* s) {
     std::cout << "opt-truth" << " " << ((::tpy::truthy(o)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((((h != nullptr) && ::tpy::len_truth(h->__len__()))) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((((s != nullptr) && ::tpy::len_truth(s->__len__()))) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ::tpy::print_bool((!(::tpy::truthy(o)))) << " " << ::tpy::print_bool((!(((s != nullptr) && ::tpy::len_truth(s->__len__()))))) << "\n" << ::tpy::check_signals;
 }
 
 // # an Optional set / dict subclass is truthy by its length: None, empty, non-empty
 // def opt_truth_kinds(s: SBare | None, d: DBare | None) -> None:
 //     print("opt-kinds", "y" if s else "n", "y" if d else "n", not s, not d)  # tpyc: ok
-void opt_truth_kinds(const ::tpyapp::part_init::SBare* s, const ::tpyapp::part_init::DBare* d) {
+void opt_truth_kinds(::tpyapp::part_init::SBare* s, ::tpyapp::part_init::DBare* d) {
     std::cout << "opt-kinds" << " " << ((::tpy::truthy(s)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ((::tpy::truthy(d)) ? (std::string_view("y")) : (std::string_view("n"))) << " " << ::tpy::print_bool((!(::tpy::truthy(s)))) << " " << ::tpy::print_bool((!(::tpy::truthy(d)))) << "\n" << ::tpy::check_signals;
 }
 

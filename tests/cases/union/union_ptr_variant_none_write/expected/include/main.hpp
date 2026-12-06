@@ -16,13 +16,13 @@ inline constexpr std::string_view __name__ = "__main__";
 // def clear(h: Holder) -> None:
 void clear(Holder& h);
 // def copy_field(dst: Holder, src: Holder) -> None:
-void copy_field(Holder& dst, const Holder& src);
+void copy_field(Holder& dst, Holder& src);
 // def cycle(v: A | B | None) -> A | B | None:
 ::tpy::Union<std::monostate, A*, B*> cycle(::tpy::Union<std::monostate, A*, B*> v);
 // def pick_none() -> A | B | None:
 ::tpy::Union<std::monostate, A*, B*> pick_none();
 // def describe(h: Holder) -> str:
-std::string describe(const Holder& h);
+std::string describe(Holder& h);
 // def main() -> None:
 void main();
 
@@ -65,7 +65,7 @@ struct Holder {
 
     // def __init__(self, u: A | B | None) -> None:
     Holder() = default;
-    explicit Holder(::tpy::Union<std::monostate, const A*, const B*> u);
+    explicit Holder(::tpy::Union<std::monostate, A*, B*> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -85,6 +85,6 @@ inline B::B(int32_t y) : y(y) {}
 
 // def __init__(self, u: A | B | None) -> None:
 //     self.u = u  # tpyc: warning(/copies/)
-inline Holder::Holder(::tpy::Union<std::monostate, const A*, const B*> u) : u(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(u)) {}
+inline Holder::Holder(::tpy::Union<std::monostate, A*, B*> u) : u(::tpy::union_convert<::tpy::Union<::std::monostate, ::tpyapp::main::A, ::tpyapp::main::B>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::deref<1>, ::tpy::uc::deref<2>>>(u)) {}
 void __tpy_init();
 } // namespace tpyapp::main

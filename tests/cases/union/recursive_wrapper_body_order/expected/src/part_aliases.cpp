@@ -6,25 +6,25 @@ namespace tpyapp::part_aliases {
 
 // def count(t: Tree) -> int32:
 //     return 1
-int32_t count(const Tree& t) {
+int32_t count(Tree& t) {
     return 1;
 }
 
 // def deep(t: Deep) -> int32:
 //     return 2
-int32_t deep(const Deep& t) {
+int32_t deep(Deep& t) {
     return 2;
 }
 
 // def generic(t: GT[int32]) -> int32:
 //     return 3
-int32_t generic(const GT<int32_t>& t) {
+int32_t generic(GT<int32_t>& t) {
     return 3;
 }
 
 // def before(t: Before) -> int32:
 //     return 5
-int32_t before(const Before& t) {
+int32_t before(Before& t) {
     return 5;
 }
 
@@ -32,9 +32,9 @@ int32_t before(const Before& t) {
 //     if isinstance(t, str):
 //         return 4
 //     return 0
-int32_t outer(const Outer& t) {
+int32_t outer(Outer& t) {
     if (std::holds_alternative<std::string>(t.value)) {
-        const auto& __t = std::get<std::string>(t.value);
+        auto& __t = std::get<std::string>(t.value);
         return 4;
     }
     return 0;
@@ -54,19 +54,19 @@ int32_t call(const std::function<int32_t(int32_t)>& f, int32_t x) {
 
 // def size(t: T) -> int32:
 //     return len(t)
-int32_t size(const std::vector<::tpy::Union<int32_t, std::string>>& t) {
+int32_t size(std::vector<::tpy::Union<int32_t, std::string>>& t) {
     return ::tpy::__len__(t);
 }
 
 // def take(x: View) -> int32:
 //     return x.n
-int32_t take(const ::tpyapp::part_item::Item& x) {
+int32_t take(::tpyapp::part_item::Item& x) {
     return x.n;
 }
 
 // def take_late(x: Shadowed) -> int32:
 //     return x.n
-int32_t take_late(const ::tpyapp::part_item::Item& x) {
+int32_t take_late(::tpyapp::part_item::Item& x) {
     return x.n;
 }
 
@@ -87,17 +87,17 @@ int32_t take_late(const ::tpyapp::part_item::Item& x) {
 //     print("alias constraint:", w.n)  # tpyc: ok
 void main() {
     std::vector<std::string> names = {"a", "b"};
-    std::cout << "alias:" << " " << ::tpyapp::part_aliases::count(Tree(std::move(names))) << "\n" << ::tpy::check_signals;
-    std::cout << "alias chain:" << " " << ::tpyapp::part_aliases::deep(7) << "\n" << ::tpy::check_signals;
-    std::cout << "alias generic:" << " " << ::tpyapp::part_aliases::generic(7) << "\n" << ::tpy::check_signals;
-    std::cout << "alias wrapper:" << " " << ::tpyapp::part_aliases::outer(Outer(static_cast<std::string>("x"))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias:" << " " << ::tpyapp::part_aliases::count(::tpy::as_mut_lvalue(Tree(std::move(names)))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias chain:" << " " << ::tpyapp::part_aliases::deep(::tpy::as_mut_lvalue(Deep(7))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias generic:" << " " << ::tpyapp::part_aliases::generic(::tpy::as_mut_lvalue(GT<int32_t>(7))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias wrapper:" << " " << ::tpyapp::part_aliases::outer(::tpy::as_mut_lvalue(Outer(static_cast<std::string>("x")))) << "\n" << ::tpy::check_signals;
     std::vector<Inner> inner = {static_cast<std::string>("y")};
-    std::cout << "alias wrapper list:" << " " << ::tpyapp::part_aliases::outer(Outer(std::move(inner))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias wrapper list:" << " " << ::tpyapp::part_aliases::outer(::tpy::as_mut_lvalue(Outer(std::move(inner)))) << "\n" << ::tpy::check_signals;
     std::vector<std::string> later = {"c"};
-    std::cout << "alias before:" << " " << ::tpyapp::part_aliases::before(Before(std::move(later))) << "\n" << ::tpy::check_signals;
+    std::cout << "alias before:" << " " << ::tpyapp::part_aliases::before(::tpy::as_mut_lvalue(Before(std::move(later)))) << "\n" << ::tpy::check_signals;
     std::cout << "alias callable:" << " " << ::tpyapp::part_aliases::call(double_, 6) << "\n" << ::tpy::check_signals;
-    std::cout << "alias param:" << " " << ::tpyapp::part_aliases::size({1, static_cast<std::string>("z")}) << "\n" << ::tpy::check_signals;
-    std::cout << "alias import:" << " " << ::tpyapp::part_aliases::take(::tpyapp::part_item::Item(43)) << " " << ::tpyapp::part_aliases::take_late(::tpyapp::part_item::Item(44)) << "\n" << ::tpy::check_signals;
+    std::cout << "alias param:" << " " << ::tpyapp::part_aliases::size(::tpy::as_mut_lvalue(std::vector<::tpy::Union<int32_t, std::string>>{1, static_cast<std::string>("z")})) << "\n" << ::tpy::check_signals;
+    std::cout << "alias import:" << " " << ::tpyapp::part_aliases::take(::tpy::as_mut_lvalue(::tpyapp::part_item::Item(43))) << " " << ::tpyapp::part_aliases::take_late(::tpy::as_mut_lvalue(::tpyapp::part_item::Item(44))) << "\n" << ::tpy::check_signals;
     Checked<Holder<Tree>> w = Checked<Holder<Tree>>();
     std::cout << "alias constraint:" << " " << w.n << "\n" << ::tpy::check_signals;
 }

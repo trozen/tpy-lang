@@ -21,7 +21,7 @@ void keep_both(std::tuple<A, A>&& p, std::vector<A>& into);
 // def read_owned(p: tuple[Own[A], Own[A]]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
 int32_t read_owned(std::tuple<A, A>&& p);
 // def read_borrow(p: tuple[A, A]) -> int32:  # tpyc: ok
-int32_t read_borrow(const std::tuple<const A*, const A*>& p);
+int32_t read_borrow(const std::tuple<A*, A*>& p);
 // def read_nocopy(p: tuple[Own[B], Own[B]]) -> int32:  # tpyc: ok
 int32_t read_nocopy(std::tuple<B, B>&& p);
 // def drop_one(p: tuple[Own[A], Own[A]], into: list[A]) -> int32:  # tpyc: warning(/Own\[A\] element 1 of tuple param 'p' is never consumed \(unpacked into 'b'/)
@@ -29,7 +29,7 @@ int32_t drop_one(std::tuple<A, A>&& p, std::vector<A>& into);
 // def drop_on_branch(p: tuple[Own[A], Own[A]], c: bool, into: list[A]) -> None:  # tpyc: warning(/element 1 of tuple param 'p' is never consumed/)
 void drop_on_branch(std::tuple<A, A>&& p, bool c, std::vector<A>& into);
 // def mixed(p: tuple[Own[A], A]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
-int32_t mixed(std::tuple<A, const A*>&& p);
+int32_t mixed(std::tuple<A, A*>&& p);
 // def through_local(x: Own[A], into: list[A]) -> None:  # tpyc: ok
 void through_local(A&& x, std::vector<A>& into);
 // def consume_all(p: tuple[Own[A], Own[A]], into: list[A]) -> None:  # tpyc: ok

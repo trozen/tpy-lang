@@ -22,19 +22,19 @@ struct Sink {
     explicit Sink(int64_t n);
 
     // def push(self, xs: list[int64]) -> None:  # tpyc: warning(/method 'push': list parameter 'xs' is copied in.*not visible to the caller/)
-    void push(std::vector<int64_t>& xs) const;
+    void push(std::vector<int64_t>& xs);
 
     // def fill(self, d: dict[str, int64]) -> None:  # tpyc: warning(/method 'fill': dict parameter 'd' is copied in.*not visible to the caller/)
-    void fill(::tpy::ordered_map<std::string, int64_t>& d) const;
+    void fill(::tpy::ordered_map<std::string, int64_t>& d);
 
     // def toggle(self, s: set[int64]) -> None:  # tpyc: warning(/method 'toggle': set parameter 's' is copied in.*not visible to the caller/)
-    void toggle(::tpy::ordered_set<int64_t>& s) const;
+    void toggle(::tpy::ordered_set<int64_t>& s);
 
     // def scale(self, xs: Span[int64]) -> None:  # tpyc: warning(/method 'scale': Span parameter 'xs' is copied in.*not visible to the caller/)
-    void scale(std::span<int64_t> xs) const;
+    void scale(std::span<int64_t> xs);
 
     // def read_only(self, xs: list[int64]) -> int64:  # tpyc: ok
-    int64_t read_only(const std::vector<int64_t>& xs) const;
+    int64_t read_only(std::vector<int64_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sink";
 };
 
@@ -50,26 +50,26 @@ inline Sink::Sink(int64_t n) : n(n) {}
 
 // def push(self, xs: list[int64]) -> None:  # tpyc: warning(/method 'push': list parameter 'xs' is copied in.*not visible to the caller/)
 //     xs.append(self.n)
-inline void Sink::push(std::vector<int64_t>& xs) const {
+inline void Sink::push(std::vector<int64_t>& xs) {
     xs.push_back(this->n);
 }
 
 // def fill(self, d: dict[str, int64]) -> None:  # tpyc: warning(/method 'fill': dict parameter 'd' is copied in.*not visible to the caller/)
 //     d["k"] = self.n
-inline void Sink::fill(::tpy::ordered_map<std::string, int64_t>& d) const {
+inline void Sink::fill(::tpy::ordered_map<std::string, int64_t>& d) {
     ::tpy::__setitem__(d, "k", this->n);
 }
 
 // def toggle(self, s: set[int64]) -> None:  # tpyc: warning(/method 'toggle': set parameter 's' is copied in.*not visible to the caller/)
 //     s.add(self.n)
-inline void Sink::toggle(::tpy::ordered_set<int64_t>& s) const {
+inline void Sink::toggle(::tpy::ordered_set<int64_t>& s) {
     s.insert(this->n);
 }
 
 // def scale(self, xs: Span[int64]) -> None:  # tpyc: warning(/method 'scale': Span parameter 'xs' is copied in.*not visible to the caller/)
 //     for i in range(len(xs)):
 //         xs[i] = xs[i] * 2
-inline void Sink::scale(std::span<int64_t> xs) const {
+inline void Sink::scale(std::span<int64_t> xs) {
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
         xs[static_cast<std::size_t>(i)] = (::tpy::mul_check<int64_t>(xs[static_cast<std::size_t>(i)], 2));
@@ -81,7 +81,7 @@ inline void Sink::scale(std::span<int64_t> xs) const {
 //     for x in xs:
 //         s += x
 //     return s
-inline int64_t Sink::read_only(const std::vector<int64_t>& xs) const {
+inline int64_t Sink::read_only(std::vector<int64_t>& xs) {
     int64_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();

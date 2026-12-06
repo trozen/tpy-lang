@@ -28,7 +28,7 @@ bool plain_truth(::tpyapp::fixtures::Plain* p);
 void basics();
 // def ptr_truthy(p: Representable) -> bool:
 template<::tpystd::tpy::Representable T_p>
-bool ptr_truthy(const T_p& p);
+bool ptr_truthy(T_p&& p);
 // def backings() -> None:
 void backings();
 // def explicit_arg(p: Ptr[ArgFlag]) -> bool:
@@ -52,7 +52,7 @@ void int_positions();
 // def box_ptr(p: Ptr[Ix]) -> Any:
 ::tpy::Any box_ptr(Ix* p);
 // def box_opt(o: Ix | None) -> Any:
-::tpy::Any box_opt(const Ix* o);
+::tpy::Any box_opt(Ix* o);
 // def fields() -> None:
 void fields();
 // def main() -> None:
@@ -106,7 +106,7 @@ struct PtrHolder {
     explicit PtrHolder(::tpyapp::fixtures::Flag* p);
 
     // def explicit_call(self) -> bool:
-    bool explicit_call() const;
+    bool explicit_call();
     static constexpr std::string_view __tpy_class_name__ = "part_ptr.PtrHolder";
 };
 
@@ -144,7 +144,7 @@ inline PtrHolder::PtrHolder(::tpyapp::fixtures::Flag* p) : p(p) {}
 // def explicit_call(self) -> bool:
 //     # the pointee's own call behind the written null test
 //     return self.p is not None and self.p.__bool__()  # tpyc: ok
-inline bool PtrHolder::explicit_call() const {
+inline bool PtrHolder::explicit_call() {
     return ((this->p != nullptr) && this->p->__bool__());
 }
 
@@ -159,7 +159,7 @@ inline int32_t Ix::__index__() const {
 //         return True
 //     return False
 template<::tpystd::tpy::Representable T_p>
-bool ptr_truthy(const T_p& p) {
+bool ptr_truthy(T_p&& p) {
     if constexpr (::tpystd::tpy::Truthy<std::remove_cvref_t<T_p>>) {
         return true;
     }

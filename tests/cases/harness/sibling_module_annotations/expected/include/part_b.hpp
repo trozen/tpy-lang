@@ -14,7 +14,7 @@ extern std::string G;
 inline constexpr std::string_view __name__ = "part_b";
 
 // def total(xs: list[int32]) -> int32:  # tpyc: mir(covered)
-int32_t total(const std::vector<int32_t>& xs);
+int32_t total(std::vector<int32_t>& xs);
 // def make(v: int32) -> Own[Box]:  # tpyc: mir(covered)
 Box make(int32_t v);
 // def width(s: str) -> int32:  # tpyc: mir(covered) mir_summary(known)

@@ -52,7 +52,7 @@ struct Base {
     Base() = default;
 
     // def code(self, pet: Cat | Dog) -> int:
-    ::tpy::BigInt code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*> pet) const;
+    ::tpy::BigInt code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -69,17 +69,17 @@ struct GBox {
 
     // def __init__(self, v: T) -> None:
     GBox() = default;
-    explicit GBox(::tpy::param_val_or_cref_t<T> v);
+    explicit GBox(::tpy::param_val_or_ref_t<T> v);
 
     // @dispatch
     // def ov(self, x: str) -> int:
-    ::tpy::BigInt ov__str(std::string_view x) const;
-    ::tpy::BigInt ov(std::string_view x) const;
+    ::tpy::BigInt ov__str(std::string_view x);
+    ::tpy::BigInt ov(std::string_view x);
 
     // @dispatch
     // def ov(self, x: bool) -> int:
-    ::tpy::BigInt ov__bool(bool x) const;
-    ::tpy::BigInt ov(bool x) const;
+    ::tpy::BigInt ov__bool(bool x);
+    ::tpy::BigInt ov(bool x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox";
 };
 
@@ -111,7 +111,7 @@ struct Sub : Base {
     Sub() = default;
 
     // def code(self, pet: Cat | Dog) -> int:
-    ::tpy::BigInt code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*> pet) const;
+    ::tpy::BigInt code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sub";
 };
 
@@ -168,12 +168,12 @@ struct __gen_gen_codes : public ::tpy::next_iter_mixin<__gen_gen_codes, ::tpy::B
 //     if isinstance(pet, Dog):
 //         return pet.age
 //     return pet.lives
-inline ::tpy::BigInt Base::code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*> pet) const {
-    if (std::holds_alternative<const ::tpyapp::pets::Dog*>(pet)) {
-        auto& __pet = *std::get<const ::tpyapp::pets::Dog*>(pet);
+inline ::tpy::BigInt Base::code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet) {
+    if (std::holds_alternative<::tpyapp::pets::Dog*>(pet)) {
+        auto& __pet = *std::get<::tpyapp::pets::Dog*>(pet);
         return __pet.age;
     }
-    auto& __pet = *std::get<const ::tpyapp::pets::Cat*>(pet);
+    auto& __pet = *std::get<::tpyapp::pets::Cat*>(pet);
     return __pet.lives;
 }
 
@@ -189,25 +189,25 @@ inline ::tpy::BigInt Holder::take_list(std::vector<::tpy::BigInt>& xs) {
 // def code(self, pet: Cat | Dog) -> int:
 //     # super: a union rvalue at the parent's read-only slot.
 //     return super().code(Dog(4)) + 100  # tpyc: ok
-inline ::tpy::BigInt Sub::code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*> pet) const {
-    return ((this->Base::code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(4))))})) + (::tpy::BigInt(100)));
+inline ::tpy::BigInt Sub::code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*> pet) {
+    return ((this->Base::code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(4))))})) + (::tpy::BigInt(100)));
 }
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline GBox<T>::GBox(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline GBox<T>::GBox(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @dispatch
 // def ov(self, x: str) -> int:
 //     return len(x)
 template<typename T>
-inline ::tpy::BigInt GBox<T>::ov__str(std::string_view x) const {
+inline ::tpy::BigInt GBox<T>::ov__str(std::string_view x) {
     return ::tpy::BigInt(::tpy::__len__(x));
 }
 
 template<typename T>
-inline ::tpy::BigInt GBox<T>::ov(std::string_view x) const {
+inline ::tpy::BigInt GBox<T>::ov(std::string_view x) {
     return this->ov__str(x);
 }
 
@@ -215,12 +215,12 @@ inline ::tpy::BigInt GBox<T>::ov(std::string_view x) const {
 // def ov(self, x: bool) -> int:
 //     return 7
 template<typename T>
-inline ::tpy::BigInt GBox<T>::ov__bool(bool x) const {
+inline ::tpy::BigInt GBox<T>::ov__bool(bool x) {
     return ::tpy::BigInt(7);
 }
 
 template<typename T>
-inline ::tpy::BigInt GBox<T>::ov(bool x) const {
+inline ::tpy::BigInt GBox<T>::ov(bool x) {
     return this->ov__bool(x);
 }
 

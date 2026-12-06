@@ -801,7 +801,7 @@ void nested_break() {
 //     for x in xs:
 //         y = P(2)
 //     print("zero_trip_for", len(y.xs))
-void zero_trip_for(const std::vector<int32_t>& xs) {
+void zero_trip_for(std::vector<int32_t>& xs) {
     P __slot_1 = P(1);
     P* y = &__slot_1;
     P __tmp_1 = (*y);
@@ -988,7 +988,7 @@ void iterable_consumed() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         std::vector<P> __tmp_1 = xs;
         int32_t n = ::tpyapp::main::take_list(std::move(__tmp_1));
         std::cout << "iterable_consumed" << " " << n << " " << ::tpy::__len__(x.xs) << "\n" << ::tpy::check_signals;
@@ -1008,7 +1008,7 @@ int32_t iterable_consumed_return() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         std::vector<P> __tmp_1 = xs;
         return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpyapp::main::take_list(std::move(__tmp_1)), 10)), ::tpy::__len__(x.xs)));
     }
@@ -1030,7 +1030,7 @@ void alias_iterable_consumed() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         std::vector<P> __tmp_1 = xs;
         int32_t n = ::tpyapp::main::take_list(std::move(__tmp_1));
         std::cout << "alias_iterable_consumed" << " " << n << " " << ::tpy::__len__(x.xs) << "\n" << ::tpy::check_signals;
@@ -1192,7 +1192,7 @@ void main() {
     ::tpyapp::main::with_target_break();
     ::tpyapp::main::with_break();
     ::tpyapp::main::nested_break();
-    ::tpyapp::main::zero_trip_for(std::vector<int32_t>{});
+    ::tpyapp::main::zero_trip_for(::tpy::as_mut_lvalue(std::vector<int32_t>{}));
     ::tpyapp::main::zero_trip_while(0);
     ::tpyapp::main::while_true_rebind();
     std::cout << "gen_break" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_break())) << "\n" << ::tpy::check_signals;

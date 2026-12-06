@@ -49,7 +49,7 @@ __match_end_2:;
         continue;
     }
     case S_RESUME_0: {  // after: yield v
-        auto& __a = *std::get<const Cat*>(a);
+        auto& __a = *std::get<Cat*>(a);
         __state = S_RESUME_1;
         return (::tpy::add_check<int32_t>(v, 1));
     }
@@ -66,7 +66,7 @@ __match_end_2:;
 
 
 // def guarded(a: Cat | Dog) -> Iterator[int32]:
-__gen_guarded guarded(::tpy::Union<const Cat*, const Dog*> a) {
+__gen_guarded guarded(::tpy::Union<Cat*, Dog*> a) {
     return __gen_guarded(a);
 }
 
@@ -127,19 +127,19 @@ __match_end_2:;
 
 
 // def guarded_cond(a: Cat | Dog, flag: bool) -> Iterator[int32]:
-__gen_guarded_cond guarded_cond(::tpy::Union<const Cat*, const Dog*> a, bool flag) {
+__gen_guarded_cond guarded_cond(::tpy::Union<Cat*, Dog*> a, bool flag) {
     return __gen_guarded_cond(a, flag);
 }
 
 
 // def nested(h: Holder) -> Iterator[int32]:
-__gen_nested nested(const Holder& h) {
+__gen_nested nested(Holder& h) {
     return __gen_nested(h);
 }
 
 
 // def nested_shadow(h: Holder) -> Iterator[int32]:
-__gen_nested_shadow nested_shadow(const Holder& h) {
+__gen_nested_shadow nested_shadow(Holder& h) {
     return __gen_nested_shadow(h);
 }
 
@@ -186,7 +186,7 @@ __gen_nested_shadow nested_shadow(const Holder& h) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        auto& __a = *std::get<const Cat*>(a);
+        auto& __a = *std::get<Cat*>(a);
         __state = S_DONE;
         int32_t __tpy_async_ret = v;
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -198,7 +198,7 @@ __gen_nested_shadow nested_shadow(const Holder& h) {
 
 
 // async def a_guarded(a: Cat | Dog) -> int32:
-__coro_a_guarded a_guarded(::tpy::Union<const Cat*, const Dog*> a) {
+__coro_a_guarded a_guarded(::tpy::Union<Cat*, Dog*> a) {
     return __coro_a_guarded(a);
 }
 
@@ -209,7 +209,7 @@ __coro_a_guarded a_guarded(::tpy::Union<const Cat*, const Dog*> a) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(::tpy::Union<const Cat*, const Dog*>{&(__head_arg_0.emplace(Cat(5)))});
+        __sub_0.emplace(::tpy::Union<Cat*, Dog*>{&(__head_arg_0.emplace(Cat(5)))});
         __state = S_RESUME_0;
         continue;
     }
@@ -219,7 +219,7 @@ __coro_a_guarded a_guarded(::tpy::Union<const Cat*, const Dog*> a) {
         __await_lift_0 = std::move(__r0).value();
         __sub_0.reset();
         std::cout << __await_lift_0 << "\n" << ::tpy::check_signals;
-        __sub_1.emplace(::tpy::Union<const Cat*, const Dog*>{&(__head_arg_1.emplace(Dog(1)))});
+        __sub_1.emplace(::tpy::Union<Cat*, Dog*>{&(__head_arg_1.emplace(Dog(1)))});
         __state = S_RESUME_1;
         continue;
     }
@@ -260,7 +260,7 @@ __coro_amain amain() {
 void main() {
     {
         Cat __tmp_1 = Cat(5);
-        auto __src_0 = ::tpyapp::main::guarded(::tpy::Union<const Cat*, const Dog*>{&(__tmp_1)});
+        auto __src_0 = ::tpyapp::main::guarded(::tpy::Union<Cat*, Dog*>{&(__tmp_1)});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -271,7 +271,7 @@ void main() {
     }
     {
         Dog __tmp_2 = Dog(9);
-        auto __src_2 = ::tpyapp::main::guarded(::tpy::Union<const Cat*, const Dog*>{&(__tmp_2)});
+        auto __src_2 = ::tpyapp::main::guarded(::tpy::Union<Cat*, Dog*>{&(__tmp_2)});
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -282,7 +282,7 @@ void main() {
     }
     {
         Cat __tmp_3 = Cat(9);
-        auto __src_4 = ::tpyapp::main::guarded_cond(::tpy::Union<const Cat*, const Dog*>{&(__tmp_3)}, true);
+        auto __src_4 = ::tpyapp::main::guarded_cond(::tpy::Union<Cat*, Dog*>{&(__tmp_3)}, true);
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
             auto __r_5 = __itr_4.__next__();
@@ -293,7 +293,7 @@ void main() {
     }
     {
         Dog __tmp_4 = Dog(2);
-        auto __src_6 = ::tpyapp::main::guarded_cond(::tpy::Union<const Cat*, const Dog*>{&(__tmp_4)}, true);
+        auto __src_6 = ::tpyapp::main::guarded_cond(::tpy::Union<Cat*, Dog*>{&(__tmp_4)}, true);
         auto&& __itr_6 = ::tpy::__iter__(__src_6);
         for (;;) {
             auto __r_7 = __itr_6.__next__();
@@ -304,7 +304,7 @@ void main() {
     }
     {
         Cat __tmp_5 = Cat(3);
-        Holder __tmp_6 = Holder(::tpy::Union<const Cat*, const Dog*>{&(__tmp_5)});
+        Holder __tmp_6 = Holder(::tpy::Union<Cat*, Dog*>{&(__tmp_5)});
         auto __src_8 = ::tpyapp::main::nested(__tmp_6);
         auto&& __itr_8 = ::tpy::__iter__(__src_8);
         for (;;) {
@@ -316,7 +316,7 @@ void main() {
     }
     {
         Cat __tmp_7 = Cat(7);
-        Holder __tmp_8 = Holder(::tpy::Union<const Cat*, const Dog*>{&(__tmp_7)});
+        Holder __tmp_8 = Holder(::tpy::Union<Cat*, Dog*>{&(__tmp_7)});
         auto __src_10 = ::tpyapp::main::nested_shadow(__tmp_8);
         auto&& __itr_10 = ::tpy::__iter__(__src_10);
         for (;;) {

@@ -26,9 +26,9 @@ struct Source {
     Source() = default;
     explicit Source(int32_t base);
 
-    __gen_Source_windowed windowed(const std::vector<int32_t>& xs) const;
+    __gen_Source_windowed windowed(std::vector<int32_t>& xs);
 
-    __gen_Source_doubled doubled() const;
+    __gen_Source_doubled doubled();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -40,8 +40,8 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // def windowed(self, xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Source_windowed : public ::tpy::next_iter_mixin<__gen_Source_windowed, int32_t> {
     ::tpy::frame_state __state;
-    const Source& __self;
-    const std::vector<int32_t>& xs;
+    Source& __self;
+    std::vector<int32_t>& xs;
     int32_t i;
 
     enum : int32_t {
@@ -54,7 +54,7 @@ struct __gen_Source_windowed : public ::tpy::next_iter_mixin<__gen_Source_window
         S_DONE = 6,
     };
 
-    __gen_Source_windowed(const Source& __self, const std::vector<int32_t>& xs)
+    __gen_Source_windowed(Source& __self, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -84,14 +84,14 @@ struct __gen_Source_windowed : public ::tpy::next_iter_mixin<__gen_Source_window
     }
 };
 
-inline __gen_Source_windowed Source::windowed(const std::vector<int32_t>& xs) const {
+inline __gen_Source_windowed Source::windowed(std::vector<int32_t>& xs) {
     return __gen_Source_windowed(*this, xs);
 }
 
 // def doubled(self) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Source_doubled : public ::tpy::next_iter_mixin<__gen_Source_doubled, int32_t> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -100,7 +100,7 @@ struct __gen_Source_doubled : public ::tpy::next_iter_mixin<__gen_Source_doubled
         S_DONE = 3,
     };
 
-    __gen_Source_doubled(const Source& __self)
+    __gen_Source_doubled(Source& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -112,7 +112,7 @@ struct __gen_Source_doubled : public ::tpy::next_iter_mixin<__gen_Source_doubled
     }
 };
 
-inline __gen_Source_doubled Source::doubled() const {
+inline __gen_Source_doubled Source::doubled() {
     return __gen_Source_doubled(*this);
 }
 

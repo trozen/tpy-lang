@@ -17,19 +17,19 @@ JsonValue g_dict;
 //             if d > result:
 //                 result = d
 //         return result + 1
-int32_t depth(const Tree& t) {
+int32_t depth(Tree& t) {
     if (std::holds_alternative<Leaf>(t.value)) {
-        const auto& __t = std::get<Leaf>(t.value);
+        auto& __t = std::get<Leaf>(t.value);
         return 0;
     } else {
-        const auto& __t = std::get<std::vector<Tree>>(t.value);
+        auto& __t = std::get<std::vector<Tree>>(t.value);
         int32_t result = 0;
         auto& __src_0 = __t;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& child = ::tpy::unwrap_ref(*__r_1);
+            auto&& child = ::tpy::unwrap_ref(*__r_1);
             int32_t d = ::tpyapp::main::depth(child);
             if ((d > result)) {
                 result = d;
@@ -49,19 +49,19 @@ int32_t depth(const Tree& t) {
 //             if d > result:
 //                 result = d
 //         return result + 1
-::tpy::BigInt int_depth(const IntTree& t) {
+::tpy::BigInt int_depth(IntTree& t) {
     if (std::holds_alternative<::tpy::BigInt>(t.value)) {
-        const auto& __t = std::get<::tpy::BigInt>(t.value);
+        auto& __t = std::get<::tpy::BigInt>(t.value);
         return ::tpy::BigInt(0);
     } else {
-        const auto& __t = std::get<std::vector<IntTree>>(t.value);
+        auto& __t = std::get<std::vector<IntTree>>(t.value);
         ::tpy::BigInt result = ::tpy::BigInt(0);
         auto& __src_0 = __t;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& child = ::tpy::unwrap_ref(*__r_1);
+            auto&& child = ::tpy::unwrap_ref(*__r_1);
             ::tpy::BigInt d = ::tpyapp::main::int_depth(child);
             if ((d > result)) {
                 result = d;
@@ -81,15 +81,15 @@ int32_t depth(const Tree& t) {
 //         for k in v:
 //             result = result + 1
 //         return result
-::tpy::BigInt json_keys(const JsonValue& v) {
+::tpy::BigInt json_keys(JsonValue& v) {
     if (std::holds_alternative<std::string>(v.value)) {
-        const auto& __v = std::get<std::string>(v.value);
+        auto& __v = std::get<std::string>(v.value);
         return ::tpy::BigInt(0);
     } else if (std::holds_alternative<::tpy::BigInt>(v.value)) {
-        const auto& __v = std::get<::tpy::BigInt>(v.value);
+        auto& __v = std::get<::tpy::BigInt>(v.value);
         return ::tpy::BigInt(0);
     } else {
-        const auto& __v = std::get<::tpy::ordered_map<std::string, JsonValue>>(v.value);
+        auto& __v = std::get<::tpy::ordered_map<std::string, JsonValue>>(v.value);
         int32_t result = 0;
         auto& __src_0 = __v;
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -150,16 +150,16 @@ void main() {
     std::cout << ::tpyapp::main::depth(y) << "\n" << ::tpy::check_signals;
     std::vector<Tree> zs = {Leaf(1), std::vector<Tree>{Leaf(2), Leaf(3)}};
     std::cout << ::tpyapp::main::depth(::tpy::__getitem__(zs, 1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::depth(Tree(std::vector<Tree>{Leaf(10), std::vector<Tree>{Leaf(20), Leaf(30)}})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::depth(Tree(std::vector<Tree>{Leaf(1), std::vector<Tree>{Leaf(2), std::vector<Tree>{Leaf(3), Leaf(4)}}})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::depth(::tpy::as_mut_lvalue(Tree(std::vector<Tree>{Leaf(10), std::vector<Tree>{Leaf(20), Leaf(30)}}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::depth(::tpy::as_mut_lvalue(Tree(std::vector<Tree>{Leaf(1), std::vector<Tree>{Leaf(2), std::vector<Tree>{Leaf(3), Leaf(4)}}}))) << "\n" << ::tpy::check_signals;
     IntTree a = std::vector<IntTree>{::tpy::BigInt(1), std::vector<IntTree>{::tpy::BigInt(2), ::tpy::BigInt(3)}};
     std::cout << ::tpyapp::main::int_depth(a) << "\n" << ::tpy::check_signals;
     IntTree b = std::vector<IntTree>{::tpy::BigInt(1), std::vector<IntTree>{::tpy::BigInt(2), std::vector<IntTree>{::tpy::BigInt(3)}}};
     std::cout << ::tpyapp::main::int_depth(b) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::int_depth(IntTree(std::vector<IntTree>{::tpy::BigInt(10), std::vector<IntTree>{::tpy::BigInt(20), ::tpy::BigInt(30)}})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::int_depth(::tpy::as_mut_lvalue(IntTree(std::vector<IntTree>{::tpy::BigInt(10), std::vector<IntTree>{::tpy::BigInt(20), ::tpy::BigInt(30)}}))) << "\n" << ::tpy::check_signals;
     JsonValue d = ::tpy::ordered_map<std::string, JsonValue>({{"a", ::tpy::BigInt(1)}, {"b", ::tpy::ordered_map<std::string, JsonValue>({{"c", ::tpy::BigInt(2)}, {"d", ::tpy::BigInt(3)}})}});
     std::cout << ::tpyapp::main::json_keys(d) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::json_keys(JsonValue(::tpy::ordered_map<std::string, JsonValue>({{"x", ::tpy::BigInt(1)}, {"y", ::tpy::ordered_map<std::string, JsonValue>({{"z", ::tpy::BigInt(2)}})}}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::json_keys(::tpy::as_mut_lvalue(JsonValue(::tpy::ordered_map<std::string, JsonValue>({{"x", ::tpy::BigInt(1)}, {"y", ::tpy::ordered_map<std::string, JsonValue>({{"z", ::tpy::BigInt(2)}})}})))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__str__(x) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__str__(a) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__str__(d) << "\n" << ::tpy::check_signals;

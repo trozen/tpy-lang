@@ -44,7 +44,7 @@ void handler_finally(N& a, bool c);
 // def len_range(xs: list[int32], ys: list[int32], c: bool) -> None:
 void len_range(std::vector<int32_t>& xs, std::vector<int32_t>& ys, bool c);
 // def len_range_unrelated(xs: list[int32]) -> None:
-void len_range_unrelated(const std::vector<int32_t>& xs);
+void len_range_unrelated(std::vector<int32_t>& xs);
 // def local_root(c: bool) -> None:
 void local_root(bool c);
 // def direct(a: N) -> None:
@@ -68,7 +68,7 @@ void kept_non_none(N& a);
 // def kept_non_none_name(a: N, k: int) -> None:
 void kept_non_none_name(N& a, const ::tpy::BigInt& k);
 // def kept_unrelated(a: N) -> None:
-void kept_unrelated(const N& a);
+void kept_unrelated(N& a);
 // def kept_sibling(a: N) -> None:
 void kept_sibling(N& a);
 // def kept_cyclic(head: L) -> None:
@@ -76,13 +76,13 @@ void kept_cyclic(L& head);
 // def queued_deref(h: Holder, q: Ptr[P], c: bool) -> None:
 void queued_deref(Holder& h, P* q, bool c);
 // def plain_bind(a: N) -> None:
-void plain_bind(const N& a);
+void plain_bind(N& a);
 // def everyday_loop(cfg: N, items: list[Item]) -> None:
-void everyday_loop(const N& cfg, std::vector<Item>& items);
+void everyday_loop(N& cfg, std::vector<Item>& items);
 // def ptr_hop_kept(a: L) -> None:
-void ptr_hop_kept(const L& a);
+void ptr_hop_kept(L& a);
 // def walk_rebind_kept(head: L, cfg: N) -> None:
-void walk_rebind_kept(L& head, const N& cfg);
+void walk_rebind_kept(L& head, N& cfg);
 // def copy_int(a: N) -> None:
 void copy_int(N& a);
 // def copy_str(k: S) -> None:
@@ -96,7 +96,7 @@ void sub_object(N& a, N& b, bool c);
 // def and_alias(a: N, b: N) -> None:
 void and_alias(N& a, N& b);
 // def unpack(a: N, b: N) -> None:
-void unpack(N& a, const N& b);
+void unpack(N& a, N& b);
 // def with_target(a: N) -> None:
 void with_target(N& a);
 // def match_capture(a: N) -> None:
@@ -108,9 +108,9 @@ void loop_receiver_ternary(N& a, N& b, bool c);
 // def loop_kwarg_alias(a: N, b: N, c: bool) -> None:
 void loop_kwarg_alias(N& a, N& b, bool c);
 // def kept_call_unrelated(a: N, b: N) -> None:
-void kept_call_unrelated(const N& a, N& b);
+void kept_call_unrelated(N& a, N& b);
 // def kept_try_unrelated(a: N) -> None:
-void kept_try_unrelated(const N& a);
+void kept_try_unrelated(N& a);
 // def kept_try_alias_non_none(a: N, c: bool) -> None:
 void kept_try_alias_non_none(N& a, bool c);
 // def no_fact_created(a: N) -> None:
@@ -152,7 +152,7 @@ struct N {
     N& __enter__();
 
     // def __exit__(self, et: None, ev: None, tb: None) -> None:
-    void __exit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    void __exit__(std::monostate et, std::monostate ev, std::monostate tb);
 
     // def self_alias(self, other: "N", c: bool) -> None:
     void self_alias(N& other, bool c);
@@ -276,7 +276,7 @@ inline N& N::__enter__() {
 
 // def __exit__(self, et: None, ev: None, tb: None) -> None:
 //     pass
-inline void N::__exit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline void N::__exit__(std::monostate et, std::monostate ev, std::monostate tb) {
 }
 
 // # method: the alias's root is `self`

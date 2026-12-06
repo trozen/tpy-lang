@@ -244,6 +244,33 @@ def _statement_fresh(s: Source) -> bool:
                          and s.held in (Held.FRESH, Held.VALUE))
 
 
+def _reference_param_plan(expr: THIRExpr, s: Source, slot: 'Slot',
+                          st: TpyType, types) -> 'Plan | None':
+    """THE row of a parameter binding its argument by reference -- a `T&`,
+    and a trait's `param_val_or_ref_t<T>` at a reference instantiation. A
+    mutable reference binds no prvalue: the value is
+    lent as an lvalue for the call (`as_mut_lvalue`), as is any value no
+    storage outlives the statement, and a fresh value the compound
+    statement keeps is held there. A borrowed result names an object, which
+    the reference binds as it is: a held copy would take the callee's
+    writes, which the object never sees (sema refuses a readonly result
+    there). None: the caller's next arm decides."""
+    if slot.lifetime is not SlotLifetime.FULL_EXPRESSION:
+        return None
+    kept = slot.retained and _statement_fresh(s)
+    held = Plan(expr, Effect.MATERIALIZE, storage_request=StorageRequest(
+        held_object_type(expr, st, types)))
+    if s.prvalue and not slot.const:
+        return held
+    if _lendable(s):
+        return None
+    if kept:
+        return held
+    if slot.const or s.held is Held.BORROWED:
+        return None
+    return held
+
+
 def _copy_declared(s: Source, under: Source) -> bool:
     """Whether sema declared a copy of the whole read (`copy()` spells it
     or its record copies it whole)."""
@@ -2538,21 +2565,15 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             # `T` is its borrow form: a pointer at the caller's object.
             return _to_pointer(expr, s, st, rt_whole, types,
                                const=slot.const, lifetime=slot.lifetime)
-        if (slot.lifetime is SlotLifetime.FULL_EXPRESSION
-                and (not slot.const
-                     or (slot.retained and _statement_fresh(s)))
-                and not _lendable(s) and not st.is_value_type()
-                and not contains_type_param(st)):
-            # A parameter's trait binds a reference-typed instantiation
-            # by mutable reference, which binds no temporary: it is lent
-            # storage held for the call -- as is a fresh value its
-            # statement keeps. A value-typed instantiation is taken by value
-            # (`param_val_or_ref_t<std::string>` owns its copy), so its
-            # statement holds nothing, where the monomorphic twin's `str`
-            # parameter is a view whose owner is held.
-            return Plan(expr, Effect.MATERIALIZE,
-                        storage_request=StorageRequest(
-                            held_object_type(expr, st, types)))
+        # A value-typed instantiation is taken by value
+        # (`param_val_or_ref_t<std::string>` owns its copy), so its
+        # statement holds nothing, where the monomorphic twin's `str`
+        # parameter is a view whose owner is held; at a still-open `T` a
+        # lent lvalue would be copied at a value instantiation.
+        if not st.is_value_type() and not contains_type_param(st):
+            lent = _reference_param_plan(expr, s, slot, st, types)
+            if lent is not None:
+                return lent
         # An open `-> T` result (`val_or_ref_t<T>`, `Send[T]` / `Sync[T]`
         # included): a reference at a reference `T`.
         open_result_t = _open_val_or_ref_result(slot, st)
@@ -2652,16 +2673,15 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
                 return built
             return Plan(built.expr, Effect.MATERIALIZE, copied=built.copied,
                         storage_request=StorageRequest(st))
-        if slot.lifetime is SlotLifetime.FULL_EXPRESSION and not _lendable(s):
+        lent = _reference_param_plan(expr, s, slot, st, types)
+        if lent is not None:
+            return lent
+        if (slot.lifetime is SlotLifetime.FULL_EXPRESSION
+                and not _lendable(s)):
             # A parameter holds its argument for the call only, and a
-            # temporary lives that long: a `const T&` binds it as it is, a
-            # mutable `T&` binds no rvalue and lends storage held for the
-            # call -- as does a fresh value its statement keeps.
-            if slot.const and not (slot.retained and _statement_fresh(s)):
-                return Plan(expr, Effect.PASS)
-            return Plan(expr, Effect.MATERIALIZE,
-                        storage_request=StorageRequest(
-                            held_object_type(expr, st, types)))
+            # temporary lives that long: a `const T&` binds it as it is,
+            # as any reference binds the object a borrowed result names.
+            return Plan(expr, Effect.PASS)
         if not _lendable(s):
             # Only storage known to outlive the statement binds: a value
             # that dies with it -- or whose lifetime nothing states --

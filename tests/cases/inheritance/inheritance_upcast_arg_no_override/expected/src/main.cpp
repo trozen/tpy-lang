@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def name_of(a: Animal) -> str:
 //     return a.describe()
-std::string name_of(const Animal& a) {
+std::string name_of(Animal& a) {
     return a.describe();
 }
 

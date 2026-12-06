@@ -19,9 +19,9 @@ struct __gen_retoken_literal;
 struct __gen_Bag___iter__;
 
 // def doubled(items: list[int32]) -> Iterator[int32]:  # tpyc: mir(incomplete /suspension: loan of caller storage held across a suspension/)
-__gen_doubled doubled(const std::vector<int32_t>& items);
+__gen_doubled doubled(std::vector<int32_t>& items);
 // def retoken(t: Tok, b: Buf) -> Iterator[int32]:  # tpyc: mir(incomplete /suspension: loan of caller storage held across a suspension/)
-__gen_retoken retoken(Tok& t, const Buf& b);
+__gen_retoken retoken(Tok& t, Buf& b);
 // def retoken_literal(t: Tok) -> Iterator[int32]:  # tpyc: mir(covered)
 __gen_retoken_literal retoken_literal(Tok& t);
 // def main() -> None:
@@ -35,7 +35,7 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
-    __gen_Bag___iter__ __iter__() const;
+    __gen_Bag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_gate.Bag";
 };
 
@@ -82,7 +82,7 @@ inline std::ostream& operator<<(std::ostream& os, const Buf& obj) {
 // def doubled(items: list[int32]) -> Iterator[int32]:  # tpyc: mir(incomplete /suspension: loan of caller storage held across a suspension/)
 struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& items;
+    std::vector<int32_t>& items;
     int32_t x;
     using __for_src_0_t = decltype((items));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -95,7 +95,7 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_doubled(const std::vector<int32_t>& items)
+    __gen_doubled(std::vector<int32_t>& items)
         : __state(S_INITIAL),
           items(items) {}
 
@@ -111,7 +111,7 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
 struct __gen_retoken : public ::tpy::next_iter_mixin<__gen_retoken, int32_t> {
     ::tpy::frame_state __state;
     Tok& t;
-    const Buf& b;
+    Buf& b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -120,7 +120,7 @@ struct __gen_retoken : public ::tpy::next_iter_mixin<__gen_retoken, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_retoken(Tok& t, const Buf& b)
+    __gen_retoken(Tok& t, Buf& b)
         : __state(S_INITIAL),
           t(t),
           b(b) {}
@@ -160,7 +160,7 @@ struct __gen_retoken_literal : public ::tpy::next_iter_mixin<__gen_retoken_liter
 // def __iter__(self) -> Iterator[int32]:  # tpyc: mir(incomplete /suspension: loan of caller storage held across a suspension/)
 struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -173,7 +173,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(const Bag& __self)
+    __gen_Bag___iter__(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -185,7 +185,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
     }
 };
 
-inline __gen_Bag___iter__ Bag::__iter__() const {
+inline __gen_Bag___iter__ Bag::__iter__() {
     return __gen_Bag___iter__(*this);
 }
 

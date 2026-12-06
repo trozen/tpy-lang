@@ -41,19 +41,19 @@ void show2(const std::tuple<std::string, std::string>& pair) {
 //     print(defpath)
 //     print(devnull)
 void main() {
-    std::array<const std::string, 2> __tmp_1{"lib", "foo.py"};
-    std::cout << ::tpystd::os::path::join("/usr", ::tpy::varargs<const std::string>(__tmp_1)) << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 2> __tmp_2{"/etc", "x"};
-    std::cout << ::tpystd::os::path::join("/usr", ::tpy::varargs<const std::string>(__tmp_2)) << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 1> __tmp_3{"b"};
-    std::cout << ::tpystd::os::path::join("a", ::tpy::varargs<const std::string>(__tmp_3)) << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 1> __tmp_4{"b"};
-    std::cout << ::tpystd::os::path::join("a/", ::tpy::varargs<const std::string>(__tmp_4)) << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 1> __tmp_5{"b"};
-    std::cout << ::tpystd::os::path::join("", ::tpy::varargs<const std::string>(__tmp_5)) << "\n" << ::tpy::check_signals;
-    std::array<const std::string, 1> __tmp_6{""};
-    std::cout << ::tpystd::os::path::join("a", ::tpy::varargs<const std::string>(__tmp_6)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpystd::os::path::join("/single", ::tpy::varargs<const std::string>()) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 2> __tmp_1{"lib", "foo.py"};
+    std::cout << ::tpystd::os::path::join("/usr", ::tpy::varargs<std::string>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 2> __tmp_2{"/etc", "x"};
+    std::cout << ::tpystd::os::path::join("/usr", ::tpy::varargs<std::string>(__tmp_2)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 1> __tmp_3{"b"};
+    std::cout << ::tpystd::os::path::join("a", ::tpy::varargs<std::string>(__tmp_3)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 1> __tmp_4{"b"};
+    std::cout << ::tpystd::os::path::join("a/", ::tpy::varargs<std::string>(__tmp_4)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 1> __tmp_5{"b"};
+    std::cout << ::tpystd::os::path::join("", ::tpy::varargs<std::string>(__tmp_5)) << "\n" << ::tpy::check_signals;
+    std::array<std::string, 1> __tmp_6{""};
+    std::cout << ::tpystd::os::path::join("a", ::tpy::varargs<std::string>(__tmp_6)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpystd::os::path::join("/single", ::tpy::varargs<std::string>()) << "\n" << ::tpy::check_signals;
     auto __obj_0 = {"/a/b", "a/b", "a", "/", "//", "a/", "", "/a/b/"};
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

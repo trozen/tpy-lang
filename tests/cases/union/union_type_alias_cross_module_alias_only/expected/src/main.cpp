@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def describe(s: Shape) -> str:
 //     return "shape"
-std::string describe(::tpy::Union<const ::tpyapp::shapes::Circle*, const ::tpyapp::shapes::Rect*> s) {
+std::string describe(::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> s) {
     return "shape";
 }
 

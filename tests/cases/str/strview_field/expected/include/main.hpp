@@ -24,7 +24,7 @@ struct Wrapper {
     explicit Wrapper(std::string_view sv);
 
     // def get(self) -> StrView:
-    std::string_view get() const;
+    std::string_view get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -40,7 +40,7 @@ inline Wrapper::Wrapper(std::string_view sv) : sv(sv) {}
 
 // def get(self) -> StrView:
 //     return self.sv
-inline std::string_view Wrapper::get() const {
+inline std::string_view Wrapper::get() {
     return this->sv;
 }
 void __tpy_init();

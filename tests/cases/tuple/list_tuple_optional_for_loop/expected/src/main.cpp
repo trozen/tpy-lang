@@ -9,9 +9,9 @@ namespace tpyapp::main {
 //     if a is None or b is None:
 //         return int32(0)
 //     return a.x + b.x
-int32_t f(const std::tuple<const T*, const T*>& t) {
-    const T* a = std::get<0>(t);
-    const T* b = std::get<1>(t);
+int32_t f(const std::tuple<T*, T*>& t) {
+    T* a = std::get<0>(t);
+    T* b = std::get<1>(t);
     if (((a == nullptr) || (b == nullptr))) {
         return 0;
     }
@@ -32,7 +32,7 @@ void main() {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& it = *__beg_0;
-        std::cout << ::tpyapp::main::f(std::tuple<const T*, const T*>{::tpy::optional_to_ptr(std::get<0>(it)), ::tpy::optional_to_ptr(std::get<1>(it))}) << "\n" << ::tpy::check_signals;
+        std::cout << ::tpyapp::main::f(std::tuple<T*, T*>{::tpy::optional_to_ptr(std::get<0>(it)), ::tpy::optional_to_ptr(std::get<1>(it))}) << "\n" << ::tpy::check_signals;
     }
 }
 

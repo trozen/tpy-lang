@@ -47,7 +47,7 @@ struct Alphabet {
     explicit Alphabet(const ::tpy::BigInt& base);
 
     // def letter(self, k: int) -> str:
-    std::string letter(const ::tpy::BigInt& k) const;
+    std::string letter(const ::tpy::BigInt& k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Alphabet";
 };
 
@@ -64,7 +64,7 @@ inline Alphabet::Alphabet(const ::tpy::BigInt& base) : base(base) {}
 // def letter(self, k: int) -> str:
 //     # Method: chr at int (BigInt).
 //     return chr(self.base + k)  # tpyc: ok
-inline std::string Alphabet::letter(const ::tpy::BigInt& k) const {
+inline std::string Alphabet::letter(const ::tpy::BigInt& k) {
     return std::string(::tpy::char_to_str(::tpy::chr((((this->base) + (k))).to_fixed_check<int32_t>())));
 }
 void __tpy_init();

@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //             return "string: " + v
 //         case Box(value=Box(value=int32() as n)):
 //             return "number: " + str(n)
-std::string nested_param(::tpy::Union<const Box<Box<int32_t>>*, const Box<Box<std::string>>*> x) {
+std::string nested_param(::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -37,7 +37,7 @@ std::string nested_param(::tpy::Union<const Box<Box<int32_t>>*, const Box<Box<st
 //         case Container(value=int32() as n):
 //             return "number: " + str(n)
 //     return ""  # unreachable in practice; sema flags the match as non-exhaustive
-std::string union_subj_union_field(::tpy::Union<const Container*, const int32_t*> x) {
+std::string union_subj_union_field(::tpy::Union<Container*, int32_t*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -73,7 +73,7 @@ std::string union_subj_union_field(::tpy::Union<const Container*, const int32_t*
 //             return "number: " + str(n)
 //         case _:
 //             return "other"
-std::string union_field_param(const Outer& o) {
+std::string union_field_param(Outer& o) {
     auto& __match_subject_1 = o;
     if (std::holds_alternative<Box<std::string>>(__match_subject_1.item)) {
         auto& __field_match_subject_1_item = std::get<Box<std::string>>(__match_subject_1.item);
@@ -98,12 +98,12 @@ std::string union_field_param(const Outer& o) {
 //                 print("number: " + str(n))
 //             case _:
 //                 print("other")
-void double_union(const std::vector<Tagged>& items) {
+void double_union(std::vector<Tagged>& items) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& t = *__beg_0;
+        auto&& t = *__beg_0;
         auto& __match_subject_1 = t;
         if (__match_subject_1.label == "s" && std::holds_alternative<std::string>(__match_subject_1.inner)) {
             auto& s = std::get<std::string>(__match_subject_1.inner);
@@ -150,19 +150,19 @@ void main() {
     ::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> a1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>, ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>> __slot_2 = Box<Box<int32_t>>(Box<int32_t>(42));
     ::tpy::Union<Box<Box<int32_t>>*, Box<Box<std::string>>*> a2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::ref_all>(__slot_2);
-    std::cout << ::tpyapp::main::nested_param(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, const ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::pass_all>(a1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::nested_param(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>*, const ::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>*>, ::tpy::uc::pass_all>(a2)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::nested_param(a1) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::nested_param(a2) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Container, ::std::int32_t> __slot_3 = Container(::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "world"));
     ::tpy::Union<Container*, int32_t*> b1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Container*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<::tpyapp::main::Container, ::std::int32_t> __slot_4 = Container(::tpy::Union<int32_t, std::string>(7));
     ::tpy::Union<Container*, int32_t*> b2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Container*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_4);
     ::tpy::Union<::tpyapp::main::Container, ::std::int32_t> __slot_5 = 99;
     ::tpy::Union<Container*, int32_t*> b3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Container*, ::std::int32_t*>, ::tpy::uc::ref_all>(__slot_5);
-    std::cout << ::tpyapp::main::union_subj_union_field(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Container*, const ::std::int32_t*>, ::tpy::uc::pass_all>(b1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::union_subj_union_field(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Container*, const ::std::int32_t*>, ::tpy::uc::pass_all>(b2)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::union_subj_union_field(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Container*, const ::std::int32_t*>, ::tpy::uc::pass_all>(b3)) << "\n" << ::tpy::check_signals;
-    Outer c1 = Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<std::string>("abc")))});
-    Outer c2 = Outer(::tpy::Union<const Box<int32_t>*, const Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<int32_t>(10)))});
+    std::cout << ::tpyapp::main::union_subj_union_field(b1) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::union_subj_union_field(b2) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::union_subj_union_field(b3) << "\n" << ::tpy::check_signals;
+    Outer c1 = Outer(::tpy::Union<Box<int32_t>*, Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<std::string>("abc")))});
+    Outer c2 = Outer(::tpy::Union<Box<int32_t>*, Box<std::string>*>{&(::tpy::as_mut_lvalue(Box<int32_t>(10)))});
     std::cout << ::tpyapp::main::union_field_param(c1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::union_field_param(c2) << "\n" << ::tpy::check_signals;
     std::vector<Tagged> items = {Tagged("s", ::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "hi")), Tagged("n", ::tpy::Union<int32_t, std::string>(5)), Tagged("?", ::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "x"))};

@@ -45,7 +45,7 @@ struct __enum_Shade {
 
 
     // def flip(self) -> str:
-    std::string flip() const;
+    std::string flip();
 
     // @staticmethod
     // def loudest() -> "Shade":
@@ -61,7 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const __enum_Shade& obj) {
 
 // def flip(self) -> str:
 //     return "tones:" + self.name
-inline std::string __enum_Shade::flip() const {
+inline std::string __enum_Shade::flip() {
     return (::tpy::str_concat("tones:", ::tpy::EnumUtil<Shade>::name(self)));
 }
 

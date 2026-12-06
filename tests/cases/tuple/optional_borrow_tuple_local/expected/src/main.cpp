@@ -19,8 +19,8 @@ std::tuple<::tpy::BigInt, Box> make_pair(const ::tpy::BigInt& v) {
 //         t[1].val = 99  # tpyc: ok
 //     return h2.pair[1].val  # 99 -- aliased, not the original 7
 ::tpy::BigInt alias_storage() {
-    Holder h = Holder(Box(::tpy::BigInt(5)));
-    Holder h2 = Holder(Box(::tpy::BigInt(7)));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(5))));
+    Holder h2 = Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(7))));
     std::optional<std::tuple<::tpy::BigInt, Box*>> t = std::optional<std::tuple<::tpy::BigInt, Box*>>{std::tuple<::tpy::BigInt, Box*>{std::get<0>(h.pair), &(std::get<1>(h.pair))}};
     t = std::optional<std::tuple<::tpy::BigInt, Box*>>{std::tuple<::tpy::BigInt, Box*>{std::get<0>(h2.pair), &(std::get<1>(h2.pair))}};
     if ((t.has_value())) {
@@ -132,14 +132,14 @@ void alias_after_owning_call(Holder& h) {
 //     print(reowned(5))  # 5 + 50 = 55 -- re-owned, no spurious copy warning
 void main() {
     std::cout << ::tpyapp::main::alias_storage() << "\n" << ::tpy::check_signals;
-    Holder h3 = Holder(Box(::tpy::BigInt(3)));
+    Holder h3 = Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(3))));
     ::tpyapp::main::alias_after_owning_call(h3);
     std::cout << std::get<1>(h3.pair).val << "\n" << ::tpy::check_signals;
-    Holder h4 = Holder(Box(::tpy::BigInt(1)));
+    Holder h4 = Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(1))));
     std::cout << ::tpyapp::main::conditional(h4, true) << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(h4.pair).val << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::conditional(h4, false) << "\n" << ::tpy::check_signals;
-    Holder h5 = Holder(Box(::tpy::BigInt(2)));
+    Holder h5 = Holder(::tpy::as_mut_lvalue(Box(::tpy::BigInt(2))));
     std::cout << ::tpyapp::main::branch_declared(h5, true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::branch_declared(h5, false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::reowned(::tpy::BigInt(5)) << "\n" << ::tpy::check_signals;

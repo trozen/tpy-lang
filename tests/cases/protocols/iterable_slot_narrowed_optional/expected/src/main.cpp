@@ -30,7 +30,7 @@ int32_t local_name() {
 //     if maybe is None:
 //         return -1
 //     return total(maybe)  # tpyc: ok
-int32_t param_name(const std::vector<int32_t>* maybe) {
+int32_t param_name(std::vector<int32_t>* maybe) {
     if ((maybe == nullptr)) {
         return -1;
     }
@@ -40,7 +40,7 @@ int32_t param_name(const std::vector<int32_t>* maybe) {
 // # free function: the plain container name, which stays bare.
 // def plain(xs: list[int32]) -> int32:
 //     return total(xs)  # tpyc: ok
-int32_t plain(const std::vector<int32_t>& xs) {
+int32_t plain(std::vector<int32_t>& xs) {
     return ::tpyapp::main::total(xs);
 }
 
@@ -68,7 +68,7 @@ int32_t mutate_through(std::vector<int32_t>* maybe) {
 void main() {
     std::cout << "local" << " " << ::tpyapp::main::local_name() << "\n" << ::tpy::check_signals;
     std::cout << "param" << " " << ::tpyapp::main::param_name(&::tpy::as_mut_lvalue(std::vector<int32_t>{4, 5})) << " " << ::tpyapp::main::param_name(nullptr) << "\n" << ::tpy::check_signals;
-    std::cout << "plain" << " " << ::tpyapp::main::plain({8, 9}) << "\n" << ::tpy::check_signals;
+    std::cout << "plain" << " " << ::tpyapp::main::plain(::tpy::as_mut_lvalue(std::vector<int32_t>{8, 9})) << "\n" << ::tpy::check_signals;
     std::cout << "mutate" << " " << ::tpyapp::main::mutate_through(&::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << Reader("r").sum_of(&::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20})) << "\n" << ::tpy::check_signals;
 }

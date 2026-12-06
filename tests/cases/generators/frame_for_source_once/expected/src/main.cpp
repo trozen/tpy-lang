@@ -70,7 +70,7 @@ __gen_own_call_src own_call_src() {
 
 
 // def copy_src(cells: list[Cell]) -> Iterator[str]:
-__gen_copy_src copy_src(const std::vector<Cell>& cells) {
+__gen_copy_src copy_src(std::vector<Cell>& cells) {
     return __gen_copy_src(cells);
 }
 
@@ -88,7 +88,7 @@ __gen_slice_mut_src slice_mut_src() {
 
 
 // def slice_const_src(cells: list[Cell]) -> Iterator[str]:
-__gen_slice_const_src slice_const_src(const std::vector<Cell>& cells) {
+__gen_slice_const_src slice_const_src(std::vector<Cell>& cells) {
     return __gen_slice_const_src(cells);
 }
 
@@ -218,7 +218,7 @@ __coro_async_accessor async_accessor(Bag& b) {
 
 
 // async def async_slice(cells: list[Cell]) -> int32:
-__coro_async_slice async_slice(const std::vector<Cell>& cells) {
+__coro_async_slice async_slice(std::vector<Cell>& cells) {
     return __coro_async_slice(cells);
 }
 
@@ -227,7 +227,7 @@ namespace {
 // return sum(v * 2 for v in xs)  # tpyc: ok
 struct __genexpr_gx_named_1_frame : public ::tpy::next_iter_mixin<__genexpr_gx_named_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 3>& __src;
+    std::array<int32_t, 3>& __src;
     int32_t v;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -240,7 +240,7 @@ struct __genexpr_gx_named_1_frame : public ::tpy::next_iter_mixin<__genexpr_gx_n
         S_DONE = 3,
     };
 
-    __genexpr_gx_named_1_frame(const std::array<int32_t, 3>& __src)
+    __genexpr_gx_named_1_frame(std::array<int32_t, 3>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -263,7 +263,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_gx_named_1_frame::__next_
 }
 
 // return sum(v * 2 for v in xs)  # tpyc: ok
-__genexpr_gx_named_1_frame __genexpr_gx_named_1(const std::array<int32_t, 3>& __src) {
+__genexpr_gx_named_1_frame __genexpr_gx_named_1(std::array<int32_t, 3>& __src) {
     return __genexpr_gx_named_1_frame(__src);
 }
 
@@ -438,7 +438,7 @@ int32_t gx_accessor(Bag& b) {
 
 
 // def zip_names_src(xs: list[int32], ys: list[int32]) -> Iterator[int32]:
-__gen_zip_names_src zip_names_src(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+__gen_zip_names_src zip_names_src(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     return __gen_zip_names_src(xs, ys);
 }
 
@@ -456,13 +456,13 @@ __gen_reversed_temp_src reversed_temp_src() {
 
 
 // def genexpr_src(xs: list[int32]) -> Iterator[int32]:
-__gen_genexpr_src genexpr_src(const std::vector<int32_t>& xs) {
+__gen_genexpr_src genexpr_src(std::vector<int32_t>& xs) {
     return __gen_genexpr_src(xs);
 }
 
 
 // def genexpr_capture_src(xs: list[int32], k: int32) -> Iterator[int32]:
-__gen_genexpr_capture_src genexpr_capture_src(const std::vector<int32_t>& xs, int32_t k) {
+__gen_genexpr_capture_src genexpr_capture_src(std::vector<int32_t>& xs, int32_t k) {
     return __gen_genexpr_capture_src(xs, k);
 }
 
@@ -480,13 +480,13 @@ __gen_const_method_src const_method_src(const Bag& b) {
 
 
 // def ternary_params_src(xs: list[Cell], ys: list[Cell], flag: bool) -> Iterator[int32]:
-__gen_ternary_params_src ternary_params_src(const std::vector<Cell>& xs, const std::vector<Cell>& ys, bool flag) {
+__gen_ternary_params_src ternary_params_src(std::vector<Cell>& xs, std::vector<Cell>& ys, bool flag) {
     return __gen_ternary_params_src(xs, ys, flag);
 }
 
 
 // def delegate_proto_src(xs: list[int32]) -> Iterator[int32]:
-__gen_delegate_proto_src delegate_proto_src(const std::vector<int32_t>& xs) {
+__gen_delegate_proto_src delegate_proto_src(std::vector<int32_t>& xs) {
     return __gen_delegate_proto_src(xs);
 }
 
@@ -504,7 +504,7 @@ __gen_nested_src nested_src(std::vector<Row>& rows) {
 
 // def take(seed: Cell, n: int32) -> Own[list[Cell]]:
 //     return [Cell(seed.v + i) for i in range(n)]
-std::vector<Cell> take(const Cell& seed, int32_t n) {
+std::vector<Cell> take(Cell& seed, int32_t n) {
     return ({
         std::vector<Cell> __result;
         int32_t __stop_0 = n;
@@ -524,7 +524,7 @@ __gen_arg_temp_src arg_temp_src() {
 
 
 // def nested_combinator_src(xs: list[int32]) -> Iterator[int32]:
-__gen_nested_combinator_src nested_combinator_src(const std::vector<int32_t>& xs) {
+__gen_nested_combinator_src nested_combinator_src(std::vector<int32_t>& xs) {
     return __gen_nested_combinator_src(xs);
 }
 
@@ -660,7 +660,7 @@ __coro_async_combinator_temp async_combinator_temp() {
 
 
 // async def async_zip(xs: list[int32], ys: list[int32]) -> int32:
-__coro_async_zip async_zip(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+__coro_async_zip async_zip(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     return __coro_async_zip(xs, ys);
 }
 
@@ -720,7 +720,7 @@ __coro_async_zip async_zip(const std::vector<int32_t>& xs, const std::vector<int
 
 
 // async def async_genexpr(xs: list[int32]) -> int32:
-__coro_async_genexpr async_genexpr(const std::vector<int32_t>& xs) {
+__coro_async_genexpr async_genexpr(std::vector<int32_t>& xs) {
     return __coro_async_genexpr(xs);
 }
 
@@ -845,7 +845,7 @@ void main() {
     ::tpyapp::main::drain(__tmp_8);
     auto __tmp_9 = ::tpyapp::main::slice_mut_src();
     ::tpyapp::main::drain(__tmp_9);
-    std::vector<Cell> __tmp_10 = {Cell(1), Cell(2), Cell(3)};
+    std::vector<Cell> __tmp_10 = std::vector<Cell>{Cell(1), Cell(2), Cell(3)};
     auto __tmp_11 = ::tpyapp::main::slice_const_src(__tmp_10);
     ::tpyapp::main::drain(__tmp_11);
     auto __tmp_12 = ::tpyapp::main::ternary_lvalues_src(true);
@@ -860,31 +860,31 @@ void main() {
     ::tpyapp::main::drain(__tmp_16);
     Bag b3 = Bag();
     std::cout << "async_accessor" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_accessor(b3))) << " " << "calls" << " " << b3.calls << "\n" << ::tpy::check_signals;
-    std::vector<Cell> __tmp_17 = {Cell(1), Cell(2), Cell(3)};
+    std::vector<Cell> __tmp_17 = std::vector<Cell>{Cell(1), Cell(2), Cell(3)};
     std::cout << "async_slice" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_slice(__tmp_17))) << "\n" << ::tpy::check_signals;
     std::cout << "gx_named" << " " << ::tpyapp::main::gx_named() << "\n" << ::tpy::check_signals;
     std::cout << "gx_own_call" << " " << ::tpyapp::main::gx_own_call() << "\n" << ::tpy::check_signals;
     Bag b4 = Bag();
     std::cout << "gx_accessor" << " " << ::tpyapp::main::gx_accessor(b4) << " " << "calls" << " " << b4.calls << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_18 = {1, 2, 3};
-    std::vector<int32_t> __tmp_19 = {10, 20};
+    std::vector<int32_t> __tmp_18 = std::vector<int32_t>{1, 2, 3};
+    std::vector<int32_t> __tmp_19 = std::vector<int32_t>{10, 20};
     std::cout << "zip_names" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::zip_names_src(__tmp_18, __tmp_19))) << "\n" << ::tpy::check_signals;
     auto __tmp_20 = ::tpyapp::main::enumerate_cells_src();
     ::tpyapp::main::drain(__tmp_20);
     auto __tmp_21 = ::tpyapp::main::reversed_temp_src();
     ::tpyapp::main::drain(__tmp_21);
-    std::vector<int32_t> __tmp_22 = {1, 2, 3};
+    std::vector<int32_t> __tmp_22 = std::vector<int32_t>{1, 2, 3};
     std::cout << "genexpr" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::genexpr_src(__tmp_22))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_23 = {1, 2, 3};
+    std::vector<int32_t> __tmp_23 = std::vector<int32_t>{1, 2, 3};
     std::cout << "genexpr_capture" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::genexpr_capture_src(__tmp_23, 10))) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, Cell> rd = ::tpy::ordered_map<std::string, Cell>({{"a", Cell(5)}, {"b", Cell(6)}});
     std::cout << "readonly_view" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::readonly_view_src(rd))) << "\n" << ::tpy::check_signals;
     Bag b5 = Bag();
     std::cout << "const_method" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::const_method_src(b5))) << "\n" << ::tpy::check_signals;
-    std::vector<Cell> __tmp_24 = {Cell(1)};
-    std::vector<Cell> __tmp_25 = {Cell(2)};
+    std::vector<Cell> __tmp_24 = std::vector<Cell>{Cell(1)};
+    std::vector<Cell> __tmp_25 = std::vector<Cell>{Cell(2)};
     std::cout << "ternary_params" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::ternary_params_src(__tmp_24, __tmp_25, false))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_26 = {1, 2};
+    std::vector<int32_t> __tmp_26 = std::vector<int32_t>{1, 2};
     std::cout << "delegate_proto" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::delegate_proto_src(__tmp_26))) << "\n" << ::tpy::check_signals;
     Holder h = Holder(3);
     std::cout << "iter_object" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::iter_object_src(h))) << " " << "gets" << " " << h.gets << " " << "left" << " " << h.it.n << "\n" << ::tpy::check_signals;
@@ -894,7 +894,7 @@ void main() {
     std::cout << "nested after" << " " << ::tpy::__getitem__(::tpy::__getitem__(rows, 1).cells, 1).v << "\n" << ::tpy::check_signals;
     Bag b6 = Bag();
     {
-        std::vector<int32_t> __tmp_28 = {5, 6};
+        std::vector<int32_t> __tmp_28 = std::vector<int32_t>{5, 6};
         auto __src_2 = b6.pairs(__tmp_28);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
@@ -907,7 +907,7 @@ void main() {
     std::cout << "method_zip after" << " " << ::tpy::__getitem__(b6.cells, 0).v << " " << ::tpy::__getitem__(b6.cells, 1).v << "\n" << ::tpy::check_signals;
     auto __tmp_29 = ::tpyapp::main::arg_temp_src();
     ::tpyapp::main::drain(__tmp_29);
-    std::vector<int32_t> __tmp_30 = {1, 2};
+    std::vector<int32_t> __tmp_30 = std::vector<int32_t>{1, 2};
     std::cout << "nested_combinator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::nested_combinator_src(__tmp_30))) << "\n" << ::tpy::check_signals;
     std::cout << "combinator_temp" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::combinator_temp_src())) << "\n" << ::tpy::check_signals;
     auto __tmp_31 = ::tpyapp::main::str_literal_src();
@@ -918,22 +918,22 @@ void main() {
     std::cout << "shared_var" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::shared_var_src(__tmp_32))) << "\n" << ::tpy::check_signals;
     std::cout << "own_param_iter" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::own_param_iter_src(Holder(2)))) << "\n" << ::tpy::check_signals;
     std::cout << "async_combinator_temp" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_combinator_temp())) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_33 = {1, 2};
-    std::vector<int32_t> __tmp_34 = {3, 4};
+    std::vector<int32_t> __tmp_33 = std::vector<int32_t>{1, 2};
+    std::vector<int32_t> __tmp_34 = std::vector<int32_t>{3, 4};
     std::cout << "async_zip" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_zip(__tmp_33, __tmp_34))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_35 = {1, 2};
+    std::vector<int32_t> __tmp_35 = std::vector<int32_t>{1, 2};
     std::cout << "async_genexpr" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_genexpr(__tmp_35))) << "\n" << ::tpy::check_signals;
 }
 
 
 // for v in (x * 2 for x in xs):  # tpyc: ok
-__genexpr_genexpr_src_4_frame __genexpr_genexpr_src_4(const std::vector<int32_t>& __src) {
+__genexpr_genexpr_src_4_frame __genexpr_genexpr_src_4(std::vector<int32_t>& __src) {
     return __genexpr_genexpr_src_4_frame(__src);
 }
 
 
 // for v in (x * 3 for x in xs):  # tpyc: ok
-__genexpr_async_genexpr_6_frame __genexpr_async_genexpr_6(const std::vector<int32_t>& __src) {
+__genexpr_async_genexpr_6_frame __genexpr_async_genexpr_6(std::vector<int32_t>& __src) {
     return __genexpr_async_genexpr_6_frame(__src);
 }
 

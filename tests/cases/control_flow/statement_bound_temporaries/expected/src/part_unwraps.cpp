@@ -81,7 +81,7 @@ std::expected<int32_t, E> b_gen(bool g, int32_t a, int32_t n) {
 //     # const: C++ picks the const overload, the query spells no type.
 //     c = (h.count(n) or 5) if g else 0  # tpyc: ok
 //     return str(c) + "/" + ((h.label(n) or "d") if g else "e")  # tpyc: ok
-std::expected<std::string, E> b_const(bool g, const H& h, int32_t n) {
+std::expected<std::string, E> b_const(bool g, H& h, int32_t n) {
     TPY_SLOT_TYPE(__tmp_1_d, ::tpy::unwrapped_t_of(h.count(n)));
     ::tpy::elided_slot<__tmp_1_d> __tmp_1;
     int32_t c = ((g) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_4 = h.count(n); if (!__er_4.has_value()) return ::tpy::make_unexpected(std::move(__er_4.error())); ::tpy::unwrap_ref_move(*__er_4); })), ((*__tmp_1) ? (*__tmp_1) : 5)) : (0));
@@ -125,8 +125,8 @@ int32_t named_goto(bool g, int32_t goto_) {
 void er_root(int32_t n) {
     int32_t r;
     {
-        std::array<const std::string_view, 1> __tmp_1{::tpyapp::fixtures::head(::tpyapp::fixtures::mk("unwraps-root", ({ auto __er_8 = ::tpyapp::part_unwraps::er_i(n); if (!__er_8.has_value()) goto __except_7; ::tpy::unwrap_ref_move(*__er_8); })).name)};
-        r = ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_1));
+        std::array<std::string_view, 1> __tmp_1{::tpyapp::fixtures::head(::tpyapp::fixtures::mk("unwraps-root", ({ auto __er_8 = ::tpyapp::part_unwraps::er_i(n); if (!__er_8.has_value()) goto __except_7; ::tpy::unwrap_ref_move(*__er_8); })).name)};
+        r = ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_1));
         std::cout << "unwraps-root" << " " << r << "\n" << ::tpy::check_signals;
         goto __after_try_7;
         // except E:
@@ -149,8 +149,8 @@ void er_dunder(int32_t n) {
     Bag bag = Bag();
     int32_t r;
     {
-        std::array<const std::string_view, 1> __tmp_1{::tpyapp::fixtures::head(::tpyapp::fixtures::mk("unwraps-dunder", ((({ auto __er_10 = bag.__contains__(n); if (!__er_10.has_value()) goto __except_9; ::tpy::unwrap_ref_move(*__er_10); })) ? (1) : (2))).name)};
-        r = ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_1));
+        std::array<std::string_view, 1> __tmp_1{::tpyapp::fixtures::head(::tpyapp::fixtures::mk("unwraps-dunder", ((({ auto __er_10 = bag.__contains__(n); if (!__er_10.has_value()) goto __except_9; ::tpy::unwrap_ref_move(*__er_10); })) ? (1) : (2))).name)};
+        r = ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_1));
         std::cout << "unwraps-dunder" << " " << r << "\n" << ::tpy::check_signals;
         goto __after_try_9;
         // except E:

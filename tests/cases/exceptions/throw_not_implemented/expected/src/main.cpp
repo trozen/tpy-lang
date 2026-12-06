@@ -21,7 +21,7 @@ void main() {
     {
         try {
             ::tpyapp::main::stub();
-        } catch (const ::tpy::NotImplementedError& __exc_e) {
+        } catch (::tpy::NotImplementedError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

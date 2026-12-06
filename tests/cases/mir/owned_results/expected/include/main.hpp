@@ -25,7 +25,7 @@ Named make_named(std::string_view s);
 // def make_local(n: int32) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
 Point make_local(int32_t n);
 // def duplicate(p: Point) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
-Point duplicate(const Point& p);
+Point duplicate(Point& p);
 // def pick(flag: bool, n: int32) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
 Point pick(bool flag, int32_t n);
 // def forward(n: int32) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
@@ -39,7 +39,7 @@ int32_t use_result(int32_t n);
 // def use_temp(n: int32) -> int32:  # tpyc: mir(certified) mir_summary(known)
 int32_t use_temp(int32_t n);
 // def spawn_temp(pool: Pool) -> int32:  # tpyc: mir(certified)
-int32_t spawn_temp(const Pool& pool);
+int32_t spawn_temp(Pool& pool);
 // def reseat(n: int32) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t reseat(int32_t n);
 // def collect(n: int32) -> int32:  # tpyc: mir(covered)
@@ -47,13 +47,13 @@ int32_t collect(int32_t n);
 // def named_caller(s: str) -> int32:  # tpyc: mir(covered)
 int32_t named_caller(std::string_view s);
 // def spawned(pool: Pool) -> int32:  # tpyc: mir(covered)
-int32_t spawned(const Pool& pool);
+int32_t spawned(Pool& pool);
 // def take(p: Own[Point]) -> int32:  # tpyc: warning(/never consumed/) mir(covered) mir_summary(known)
 int32_t take(Point&& p);
 // def give(n: int32) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t give(int32_t n);
 // def read(p: Point) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t read(const Point& p);
+int32_t read(Point& p);
 // def lend_temp(n: int32) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t lend_temp(int32_t n);
 // def maybe(flag: bool, n: int32) -> int32:  # tpyc: mir(uncovered /^unsupported record initializer$/)
@@ -121,7 +121,7 @@ struct Pool {
     Pool();
 
     // def spawn(self, n: int32) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
-    Point spawn(int32_t n) const;
+    Point spawn(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pool";
 };
 
@@ -154,7 +154,7 @@ struct PinHolder {
 
     // def __init__(self, p: Pinned) -> None:  # tpyc: mir(covered)
     PinHolder() = default;
-    explicit PinHolder(const Pinned& p);
+    explicit PinHolder(Pinned& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PinHolder";
 };
 
@@ -193,7 +193,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -256,7 +256,7 @@ inline Pool::Pool() : ps(std::vector<Point>{}) {}
 // # method: a result built from the receiver's fields
 // def spawn(self, n: int32) -> Own[Point]:  # tpyc: mir(covered) mir_summary(known)
 //     return Point(n, len(self.ps))
-inline Point Pool::spawn(int32_t n) const {
+inline Point Pool::spawn(int32_t n) {
     return Point(n, ::tpy::__len__(this->ps));
 }
 
@@ -267,7 +267,7 @@ inline Pinned::Pinned(int32_t x) : x(x) {}
 // # constructor: a @nomove member initialized by copy is built in place, never moved
 // def __init__(self, p: Pinned) -> None:  # tpyc: mir(covered)
 //     self.p = copy(p)
-inline PinHolder::PinHolder(const Pinned& p) : p(p) {}
+inline PinHolder::PinHolder(Pinned& p) : p(p) {}
 
 // def __init__(self, a: int32) -> None:
 //     self.a = a
@@ -287,7 +287,7 @@ inline void Holder::put(int32_t n) {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -46,8 +46,8 @@ void arg_chain() {
 
 // def dominant(u: A | B | AB) -> None:
 //     print("records-dominant", isinstance(u, AB))
-void dominant(::tpy::Union<const A*, const AB*, const B*> u) {
-    std::cout << "records-dominant" << " " << ::tpy::print_bool(std::holds_alternative<const AB*>(u)) << "\n" << ::tpy::check_signals;
+void dominant(::tpy::Union<A*, AB*, B*> u) {
+    std::cout << "records-dominant" << " " << ::tpy::print_bool(std::holds_alternative<AB*>(u)) << "\n" << ::tpy::check_signals;
 }
 
 // # operator dunder at a pointer-variant parameter: a union value is passed
@@ -64,16 +64,16 @@ void dominant(::tpy::Union<const A*, const AB*, const B*> u) {
 //     leaf.n = 12
 //     print("records-operand-object-after", a + leaf)  # tpyc: ok
 //     a += leaf  # tpyc: ok
-void operators(::tpy::Union<const Base*, const Mid*> x) {
+void operators(::tpy::Union<Base*, Mid*> x) {
     Acc a = Acc();
-    std::cout << "records-operand" << " " << ((a) + (x)) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<const Base*, const Mid*> u = x;
-    std::cout << "records-operand-alias" << " " << ((a) + (u)) << "\n" << ::tpy::check_signals;
+    std::cout << "records-operand" << " " << ((a) + (::tpy::union_convert<::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*>, ::tpy::uc::pass_all>(x))) << "\n" << ::tpy::check_signals;
+    ::tpy::Union<Base*, Mid*> u = x;
+    std::cout << "records-operand-alias" << " " << ((a) + (::tpy::union_convert<::tpy::Union<const ::tpyapp::part_records::Base*, const ::tpyapp::part_records::Mid*>, ::tpy::uc::pass_all>(u))) << "\n" << ::tpy::check_signals;
     Leaf leaf = Leaf(::tpy::BigInt(9));
     std::cout << "records-operand-object" << " " << ((a) + (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(leaf))})) << "\n" << ::tpy::check_signals;
     leaf.n = ::tpy::BigInt(12);
     std::cout << "records-operand-object-after" << " " << ((a) + (::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(leaf))})) << "\n" << ::tpy::check_signals;
-    a.__iadd__(::tpy::Union<const Base*, const Mid*>{&(static_cast<const Mid&>(leaf))});
+    a.__iadd__(::tpy::Union<Base*, Mid*>{&(static_cast<Mid&>(leaf))});
 }
 
 // # field stores: from a global, from a ternary's fresh arm, from a reseated
@@ -91,8 +91,8 @@ void operators(::tpy::Union<const Base*, const Mid*> x) {
 //     c = Cat(2)
 //     p.u = c  # tpyc: ok
 //     print("records-store-local", p.has_cat())
-void stores(bool flag, const Cat& c2) {
-    Pen p = Pen(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(5))))});
+void stores(bool flag, Cat& c2) {
+    Pen p = Pen(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(5))))});
     p.u = (*g_cat);
     std::cout << "records-store-global" << " " << ::tpy::print_bool(p.has_cat()) << "\n" << ::tpy::check_signals;
     p.u = Dog(::tpy::BigInt(6));
@@ -130,9 +130,9 @@ void main() {
     ::tpyapp::part_records::needle();
     ::tpyapp::part_records::local_chain();
     ::tpyapp::part_records::arg_chain();
-    ::tpyapp::part_records::dominant(::tpy::Union<const A*, const AB*, const B*>{&(static_cast<const AB&>(::tpy::as_mut_lvalue(ABLeaf())))});
-    ::tpyapp::part_records::stores(true, Cat(::tpy::BigInt(3)));
-    ::tpyapp::part_records::operators(::tpy::Union<const Base*, const Mid*>{&(::tpy::as_mut_lvalue(Mid(::tpy::BigInt(17))))});
+    ::tpyapp::part_records::dominant(::tpy::Union<A*, AB*, B*>{&(static_cast<AB&>(::tpy::as_mut_lvalue(ABLeaf())))});
+    ::tpyapp::part_records::stores(true, ::tpy::as_mut_lvalue(Cat(::tpy::BigInt(3))));
+    ::tpyapp::part_records::operators(::tpy::Union<Base*, Mid*>{&(::tpy::as_mut_lvalue(Mid(::tpy::BigInt(17))))});
 }
 
 // g_cat: Cat = Cat(10)

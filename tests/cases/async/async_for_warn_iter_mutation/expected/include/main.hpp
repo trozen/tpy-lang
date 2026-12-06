@@ -83,7 +83,7 @@ struct Source {
     explicit Source(const ::tpy::BigInt& limit);
 
     // def __aiter__(self) -> Own[SrcIter]:
-    SrcIter __aiter__() const;
+    SrcIter __aiter__();
 
     // def push(self, x: int) -> None:
     void push(const ::tpy::BigInt& x);
@@ -519,7 +519,7 @@ inline Source::Source(const ::tpy::BigInt& limit)
 
 // def __aiter__(self) -> Own[SrcIter]:
 //     return SrcIter(self.limit)
-inline SrcIter Source::__aiter__() const {
+inline SrcIter Source::__aiter__() {
     return SrcIter(this->limit);
 }
 

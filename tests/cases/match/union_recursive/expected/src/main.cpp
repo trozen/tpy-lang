@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return "leaf=" + str(v)
 //         case _:
 //             return "branch"
-std::string describe(const Tree& t) {
+std::string describe(Tree& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 0: {
@@ -34,7 +34,7 @@ void main() {
     Tree a = Leaf(::tpy::BigInt(42));
     std::vector<Tree> b = {Leaf(::tpy::BigInt(1)), Leaf(::tpy::BigInt(2))};
     std::cout << ::tpyapp::main::describe(a) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(Tree(std::move(b))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::as_mut_lvalue(Tree(std::move(b)))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

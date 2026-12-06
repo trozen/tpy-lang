@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def is_def(o: Pod | None) -> bool:
 //     return o is not None
-bool is_def(const Pod* o) {
+bool is_def(Pod* o) {
     return (o != nullptr);
 }
 

@@ -14,7 +14,7 @@ struct Holder;
 inline constexpr std::string_view __name__ = "ra";
 
 // def peek(c: rb.Counter) -> int32:
-int32_t peek(const ::tpyapp::rb::Counter& c);
+int32_t peek(::tpyapp::rb::Counter& c);
 // def fill(xs: list[int32]) -> None:
 void fill(std::vector<int32_t>& xs);
 // def one() -> int32:
@@ -30,7 +30,7 @@ struct Holder {
     explicit Holder(int32_t n);
 
     // def total(self) -> int32:
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "ra.Holder";
 };
 

@@ -31,7 +31,7 @@ struct Counter {
     Counter& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -79,7 +79,7 @@ inline Counter& Counter::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("exit sees", self.n)
-inline void Counter::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Counter::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "exit sees" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

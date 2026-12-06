@@ -10,7 +10,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def ranged(xs: list[int32], idx: list[int32]) -> None:
-void ranged(const std::vector<int32_t>& xs, const std::vector<int32_t>& idx);
+void ranged(std::vector<int32_t>& xs, std::vector<int32_t>& idx);
 // def main() -> None:
 void main();
 

@@ -14,7 +14,7 @@ struct FancyCounter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def combine(a: Counter, b: Counter) -> int32:
-int32_t combine(Counter& a, const Counter& b);
+int32_t combine(Counter& a, Counter& b);
 // def narrowed_receiver(v: Counter | Label) -> int32:
 int32_t narrowed_receiver(::tpy::Union<Counter*, Label*> v);
 // def inherited(f: FancyCounter, k: int32) -> int32:
@@ -35,13 +35,13 @@ struct Counter {
     void bump();
 
     // def add_from(self, other: "Counter") -> None:
-    void add_from(const Counter& other);
+    void add_from(Counter& other);
 
     // def diff(self, other: "Counter") -> int32:
-    int32_t diff(const Counter& other) const;
+    int32_t diff(Counter& other);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -93,19 +93,19 @@ inline void Counter::bump() {
 
 // def add_from(self, other: "Counter") -> None:
 //     self.value += other.value
-inline void Counter::add_from(const Counter& other) {
+inline void Counter::add_from(Counter& other) {
     this->value = ::tpy::add_check<int32_t>(this->value, other.value);
 }
 
 // def diff(self, other: "Counter") -> int32:
 //     return self.value - other.value
-inline int32_t Counter::diff(const Counter& other) const {
+inline int32_t Counter::diff(Counter& other) {
     return (::tpy::sub_check<int32_t>(this->value, other.value));
 }
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Counter::get() const {
+inline int32_t Counter::get() {
     return this->value;
 }
 

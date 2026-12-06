@@ -24,7 +24,7 @@ struct Greeter {
 
     Greeter() = default;
 
-    __coro_Greeter_run run() const;
+    __coro_Greeter_run run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Greeter";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Greeter& obj) {
 struct __coro_Greeter_run {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Greeter& __self;
+    Greeter& __self;
     std::string_view view;
     std::string owned;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -48,7 +48,7 @@ struct __coro_Greeter_run {
         S_DONE = 2,
     };
 
-    __coro_Greeter_run(const Greeter& __self)
+    __coro_Greeter_run(Greeter& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -61,7 +61,7 @@ struct __coro_Greeter_run {
     }
 };
 
-inline __coro_Greeter_run Greeter::run() const {
+inline __coro_Greeter_run Greeter::run() {
     return __coro_Greeter_run(*this);
 }
 

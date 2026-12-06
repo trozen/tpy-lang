@@ -21,10 +21,10 @@ struct Numbers {
 
     // def __init__(self, items: list[int32]) -> None:
     Numbers() = default;
-    explicit Numbers(const std::vector<int32_t>& items);
+    explicit Numbers(std::vector<int32_t>& items);
 
     // def sum(self) -> int32:
-    int32_t sum() const;
+    int32_t sum();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Numbers";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Numbers& obj) {
 
 // def __init__(self, items: list[int32]) -> None:
 //     self.data = items
-inline Numbers::Numbers(const std::vector<int32_t>& items) : data(items) {}
+inline Numbers::Numbers(std::vector<int32_t>& items) : data(items) {}
 
 // def sum(self) -> int32:
 //     total: int32 = 0
@@ -45,7 +45,7 @@ inline Numbers::Numbers(const std::vector<int32_t>& items) : data(items) {}
 //         total += self.data[i]
 //         i += 1
 //     return total
-inline int32_t Numbers::sum() const {
+inline int32_t Numbers::sum() {
     int32_t total = 0;
     int32_t i = 0;
     while ((i < ::tpy::__len__(this->data))) {

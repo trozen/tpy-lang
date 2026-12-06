@@ -56,7 +56,7 @@ void transfer_replace(bool flag) {
 // def write_copy(a: Tok, b: Tok, s: str) -> Own[Tok]:  # tpyc: mir(covered) mir_summary(known)
 //     a.s = s
 //     return copy(b)
-::tpyapp::fixtures::Tok write_copy(::tpyapp::fixtures::Tok& a, const ::tpyapp::fixtures::Tok& b, std::string_view s) {
+::tpyapp::fixtures::Tok write_copy(::tpyapp::fixtures::Tok& a, ::tpyapp::fixtures::Tok& b, std::string_view s) {
     a.s = s;
     return ::tpyapp::fixtures::Tok(b);
 }
@@ -86,7 +86,7 @@ void alias_result(bool flag) {
 // def put_read(a: Tok, b: Tok, s: str) -> StrView:  # tpyc: mir(covered) mir_summary(known)
 //     a.s = s
 //     return b.s
-std::string_view put_read(::tpyapp::fixtures::Tok& a, const ::tpyapp::fixtures::Tok& b, std::string_view s) {
+std::string_view put_read(::tpyapp::fixtures::Tok& a, ::tpyapp::fixtures::Tok& b, std::string_view s) {
     a.s = s;
     return b.s;
 }
@@ -152,7 +152,7 @@ std::string store_return(::tpyapp::fixtures::Tok& t, std::string_view s) {
 
 // def keep_return(t: Tok, s: str) -> str:  # tpyc: mir(covered) mir_summary(known)
 //     return mk(10)
-std::string keep_return(const ::tpyapp::fixtures::Tok& t, std::string_view s) {
+std::string keep_return(::tpyapp::fixtures::Tok& t, std::string_view s) {
     return ::tpyapp::fixtures::mk(10);
 }
 

@@ -7,13 +7,13 @@ namespace tpyapp::part_loop_frame {
 
 
 // def items(xs: PeekRows) -> Iterator[int32]:
-__gen_items items(const ::tpyapp::part_protocols::PeekRows& xs) {
+__gen_items items(::tpyapp::part_protocols::PeekRows& xs) {
     return __gen_items(xs);
 }
 
 
 // def touch_items(xs: TouchRows) -> Iterator[int32]:
-__gen_touch_items touch_items(const TouchRows& xs) {
+__gen_touch_items touch_items(TouchRows& xs) {
     return __gen_touch_items(xs);
 }
 
@@ -31,7 +31,7 @@ __gen_outer_ctor outer_ctor(TouchRows& xs) {
 
 
 // def outer_readonly(xs: PeekRows) -> Iterator[int32]:
-__gen_outer_readonly outer_readonly(const ::tpyapp::part_protocols::PeekRows& xs) {
+__gen_outer_readonly outer_readonly(::tpyapp::part_protocols::PeekRows& xs) {
     return __gen_outer_readonly(xs);
 }
 

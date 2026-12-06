@@ -156,10 +156,10 @@ struct PtrMgr {
     explicit PtrMgr(Src& s);
 
     // def __enter__(self) -> Src:
-    Src& __enter__() const;
+    Src& __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_keep_fields.PtrMgr";
 };
 
@@ -529,13 +529,13 @@ inline PtrMgr::PtrMgr(Src& s) {
 
 // def __enter__(self) -> Src:
 //     return self.p
-inline Src& PtrMgr::__enter__() const {
+inline Src& PtrMgr::__enter__() {
     return ::tpy::deref_check(this->p);
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void PtrMgr::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void PtrMgr::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 // def consume(g: Iterator[Src]) -> int32:
 //     total = 0

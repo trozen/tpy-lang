@@ -54,7 +54,7 @@ struct Rec {
     explicit Rec(int32_t x);
 
     // def ping(self) -> int32:
-    int32_t ping() const;
+    int32_t ping();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Rec";
 };
 
@@ -87,10 +87,10 @@ struct KList {
 
     // def __init__(self, p: list[int32]) -> None:
     KList() = default;
-    explicit KList(const std::vector<int32_t>& p);
+    explicit KList(std::vector<int32_t>& p);
 
     // def ping(self) -> int32:
-    int32_t ping() const;
+    int32_t ping();
     static constexpr std::string_view __tpy_class_name__ = "__main__.KList";
 };
 
@@ -109,7 +109,7 @@ struct KMut {
     explicit KMut(std::vector<int32_t>& p);
 
     // def ping(self) -> int32:
-    int32_t ping() const;
+    int32_t ping();
     static constexpr std::string_view __tpy_class_name__ = "__main__.KMut";
 };
 
@@ -125,10 +125,10 @@ struct KRec {
 
     // def __init__(self, p: Rec) -> None:
     KRec() = default;
-    explicit KRec(const Rec& p);
+    explicit KRec(Rec& p);
 
     // def ping(self) -> int32:
-    int32_t ping() const;
+    int32_t ping();
     static constexpr std::string_view __tpy_class_name__ = "__main__.KRec";
 };
 
@@ -144,10 +144,10 @@ struct KOpt {
 
     // def __init__(self, p: Optional[Rec]) -> None:
     KOpt() = default;
-    explicit KOpt(const Rec* p);
+    explicit KOpt(Rec* p);
 
     // def ping(self) -> int32:
-    int32_t ping() const;
+    int32_t ping();
     static constexpr std::string_view __tpy_class_name__ = "__main__.KOpt";
 };
 
@@ -182,7 +182,7 @@ inline Rec::Rec(int32_t x) : x(x) {}
 
 // def ping(self) -> int32:
 //     return self.x
-inline int32_t Rec::ping() const {
+inline int32_t Rec::ping() {
     return this->x;
 }
 
@@ -195,11 +195,11 @@ inline W::W()
 
 // def __init__(self, p: list[int32]) -> None:
 //     self.tag = len(p)
-inline KList::KList(const std::vector<int32_t>& p) : tag(::tpy::__len__(p)) {}
+inline KList::KList(std::vector<int32_t>& p) : tag(::tpy::__len__(p)) {}
 
 // def ping(self) -> int32:
 //     return self.tag
-inline int32_t KList::ping() const {
+inline int32_t KList::ping() {
     return this->tag;
 }
 
@@ -213,27 +213,27 @@ inline KMut::KMut(std::vector<int32_t>& p) {
 
 // def ping(self) -> int32:
 //     return self.tag
-inline int32_t KMut::ping() const {
+inline int32_t KMut::ping() {
     return this->tag;
 }
 
 // def __init__(self, p: Rec) -> None:
 //     self.tag = p.x
-inline KRec::KRec(const Rec& p) : tag(p.x) {}
+inline KRec::KRec(Rec& p) : tag(p.x) {}
 
 // def ping(self) -> int32:
 //     return self.tag
-inline int32_t KRec::ping() const {
+inline int32_t KRec::ping() {
     return this->tag;
 }
 
 // def __init__(self, p: Optional[Rec]) -> None:
 //     self.tag = 0 if p is None else p.x
-inline KOpt::KOpt(const Rec* p) : tag((((p == nullptr)) ? (0) : (p->x))) {}
+inline KOpt::KOpt(Rec* p) : tag((((p == nullptr)) ? (0) : (p->x))) {}
 
 // def ping(self) -> int32:
 //     return self.tag
-inline int32_t KOpt::ping() const {
+inline int32_t KOpt::ping() {
     return this->tag;
 }
 void __tpy_init();

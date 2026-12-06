@@ -28,7 +28,7 @@ struct __gen_Src_gen;
 // def val_scalar() -> Iterator[int32]:
 __gen_val_scalar val_scalar();
 // def val_str(words: list[str]) -> Iterator[int]:
-__gen_val_str val_str(const std::vector<std::string>& words);
+__gen_val_str val_str(std::vector<std::string>& words);
 // def make_pair(i: int32) -> tuple[int32, int32]:
 std::tuple<int32_t, int32_t> make_pair(int32_t i);
 // def val_tuple() -> Iterator[int32]:
@@ -40,7 +40,7 @@ __gen_borrow_alias borrow_alias(std::vector<std::vector<int32_t>>& rows);
 // def pick(nodes: list[Node], i: int32) -> Node | None:
 Node* pick(std::vector<Node>& nodes, int32_t i);
 // def value_of(n: Node | None) -> int32:
-int32_t value_of(const Node* n);
+int32_t value_of(Node* n);
 // def opt_ptr(nodes: list[Node]) -> Iterator[int32]:
 __gen_opt_ptr opt_ptr(std::vector<Node>& nodes);
 // def borrow_pair(n: Node) -> tuple[int32, Node]:
@@ -105,7 +105,7 @@ struct Src {
     Src() = default;
     explicit Src(int32_t n);
 
-    __gen_Src_gen gen() const;
+    __gen_Src_gen gen();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Src";
 };
 
@@ -141,7 +141,7 @@ struct __gen_val_scalar : public ::tpy::next_iter_mixin<__gen_val_scalar, int32_
 // def val_str(words: list[str]) -> Iterator[int]:
 struct __gen_val_str : public ::tpy::next_iter_mixin<__gen_val_str, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& words;
+    std::vector<std::string>& words;
     int32_t i;
     std::string s;
 
@@ -153,7 +153,7 @@ struct __gen_val_str : public ::tpy::next_iter_mixin<__gen_val_str, ::tpy::BigIn
         S_DONE = 4,
     };
 
-    __gen_val_str(const std::vector<std::string>& words)
+    __gen_val_str(std::vector<std::string>& words)
         : __state(S_INITIAL),
           words(words) {}
 
@@ -377,7 +377,7 @@ struct __gen_exc_binding_for : public ::tpy::next_iter_mixin<__gen_exc_binding_f
 // def gen(self) -> Iterator[int32]:
 struct __gen_Src_gen : public ::tpy::next_iter_mixin<__gen_Src_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& __self;
+    Src& __self;
     int32_t i;
     int32_t k;
 
@@ -389,7 +389,7 @@ struct __gen_Src_gen : public ::tpy::next_iter_mixin<__gen_Src_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_Src_gen(const Src& __self)
+    __gen_Src_gen(Src& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -401,7 +401,7 @@ struct __gen_Src_gen : public ::tpy::next_iter_mixin<__gen_Src_gen, int32_t> {
     }
 };
 
-inline __gen_Src_gen Src::gen() const {
+inline __gen_Src_gen Src::gen() {
     return __gen_Src_gen(*this);
 }
 

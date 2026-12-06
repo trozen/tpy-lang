@@ -15,11 +15,11 @@ struct Writer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def view_items(items: list[int32]) -> readonly[list[int32]]:  # tpyc: ok
-const std::vector<int32_t>& view_items(const std::vector<int32_t>& items);
+const std::vector<int32_t>& view_items(std::vector<int32_t>& items);
 // def sum_items(items: list[int32]) -> int32:
-int32_t sum_items(const std::vector<int32_t>& items);
+int32_t sum_items(std::vector<int32_t>& items);
 // def first_two(items: list[Point]) -> readonly[tuple[Point, Point]]:  # tpyc: ok
-std::tuple<const Point*, const Point*> first_two(const std::vector<Point>& items);
+std::tuple<const Point*, const Point*> first_two(std::vector<Point>& items);
 // def main() -> None:
 void main();
 
@@ -72,7 +72,7 @@ struct Reader {
     explicit Reader(int32_t x);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -87,10 +87,10 @@ struct Writer {
     Writer() = default;
 
     // def pick(self, a: Point) -> readonly[Point]:  # tpyc: ok
-    const Point& pick(const Point& a) const;
+    const Point& pick(Point& a);
 
     // def touch(self, r: Point) -> readonly[Point]:  # tpyc: ok
-    const Point& touch(Point& r) const;
+    const Point& touch(Point& r);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Writer";
 };
 
@@ -127,29 +127,29 @@ inline void Reg::bump() {
 inline Reader::Reader(int32_t x) : reg(Reg(x)) {}
 
 // # caller position: reading a readonly borrow through a field leaves the
-// # caller's own receiver unmutated, so `read` is still inferred const
+// # caller's own receiver unwritten (`read` is not declared, so not const)
 // def read(self) -> int32:
 //     v = self.reg.view()  # tpyc: ok
 //     return v.x
-inline int32_t Reader::read() const {
+inline int32_t Reader::read() {
     const Point& v = this->reg.view();
     return v.x;
 }
 
-// # param position in an inferred-const method: the readonly return grants
-// # no write, so `a` stays `const Point&`...
+// # param position: the readonly return grants no write, so `a` is recorded
+// # unwritten (`Point&`, as declared)...
 // def pick(self, a: Point) -> readonly[Point]:  # tpyc: ok
 //     return a
-inline const Point& Writer::pick(const Point& a) const {
+inline const Point& Writer::pick(Point& a) {
     return a;
 }
 
-// # ...but the body's own write keeps `r` a mutable `Point&` -- the return
-// # borrow must not erase it
+// # ...but the body's own write records `r` written -- the return borrow
+// # must not erase it
 // def touch(self, r: Point) -> readonly[Point]:  # tpyc: ok
 //     r.x = 1
 //     return r
-inline const Point& Writer::touch(Point& r) const {
+inline const Point& Writer::touch(Point& r) {
     r.x = 1;
     return r;
 }

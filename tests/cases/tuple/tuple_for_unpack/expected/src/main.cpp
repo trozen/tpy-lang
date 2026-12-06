@@ -25,7 +25,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         int32_t n = std::get<0>(__for_tup_0);
         std::string_view s = std::get<1>(__for_tup_0);
         std::cout << n << " " << s << "\n" << ::tpy::check_signals;
@@ -45,7 +45,7 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& __for_tup_2 = *__beg_2;
+        auto&& __for_tup_2 = *__beg_2;
         std::string_view full = std::get<0>(__for_tup_2);
         std::string_view initial = std::get<1>(__for_tup_2);
         std::cout << full << " " << initial << "\n" << ::tpy::check_signals;

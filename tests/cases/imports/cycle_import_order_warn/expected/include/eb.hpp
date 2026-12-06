@@ -41,7 +41,7 @@ struct C {
     C() = default;
 
     // def f(self) -> int:
-    ::tpy::BigInt f() const;
+    ::tpy::BigInt f();
     static constexpr std::string_view __tpy_class_name__ = "eb.C";
 };
 
@@ -58,7 +58,7 @@ struct Holder {
     Holder() = default;
 
     // def m(self, c: "ea.Color" = ea.Color.RED) -> int:  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
-    ::tpy::BigInt m(::tpyapp::ea::Color c) const;
+    ::tpy::BigInt m(::tpyapp::ea::Color c);
     static constexpr std::string_view __tpy_class_name__ = "eb.Holder";
 };
 

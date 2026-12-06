@@ -22,7 +22,7 @@ void takes_list_int32(std::vector<int32_t>& x) {
 
 // def takes_array(x: Array[int32, 3]) -> None:
 //     print(x[0])
-void takes_array(const std::array<int32_t, 3>& x) {
+void takes_array(std::array<int32_t, 3>& x) {
     std::cout << ::tpy::__getitem__(x, 0) << "\n" << ::tpy::check_signals;
 }
 
@@ -49,7 +49,7 @@ void __tpy_init() {
     ::tpyapp::main::takes_list(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>()));
     ::tpyapp::main::takes_list_int32(::tpy::as_mut_lvalue(std::vector<int32_t>()));
     ::tpyapp::main::takes_list(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3}));
-    ::tpyapp::main::takes_array({10, 20, 30});
+    ::tpyapp::main::takes_array(::tpy::as_mut_lvalue(std::array<int32_t, 3>{10, 20, 30}));
 }
 
 } // namespace tpyapp::main

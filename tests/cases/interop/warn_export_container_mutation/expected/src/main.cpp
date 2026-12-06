@@ -28,7 +28,7 @@ void add_one(::tpy::ordered_set<::tpy::BigInt>& s, const ::tpy::BigInt& v) {
 // @export
 // def read_only(s: set[int]) -> int:  # tpyc: ok
 //     return len(s)
-::tpy::BigInt read_only(const ::tpy::ordered_set<::tpy::BigInt>& s) {
+::tpy::BigInt read_only(::tpy::ordered_set<::tpy::BigInt>& s) {
     return ::tpy::BigInt(::tpy::__len__(s));
 }
 

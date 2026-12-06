@@ -215,35 +215,35 @@ int32_t fill_set__str(std::string_view s) {
 // @dispatch
 // def dict_rank(d: dict[str, int32]) -> str:
 //     return "32"
-std::string dict_rank__dict_str_int32(const ::tpy::ordered_map<std::string, int32_t>& d) {
+std::string dict_rank__dict_str_int32(::tpy::ordered_map<std::string, int32_t>& d) {
     return "32";
 }
 
 // @dispatch
 // def dict_rank(d: dict[str, int64]) -> str:
 //     return "64"
-std::string dict_rank__dict_str_int64(const ::tpy::ordered_map<std::string, int64_t>& d) {
+std::string dict_rank__dict_str_int64(::tpy::ordered_map<std::string, int64_t>& d) {
     return "64";
 }
 
 // @dispatch
 // def set_rank(s: set[int64]) -> str:
 //     return "64"
-std::string set_rank__set_int64(const ::tpy::ordered_set<int64_t>& s) {
+std::string set_rank__set_int64(::tpy::ordered_set<int64_t>& s) {
     return "64";
 }
 
 // @dispatch
 // def set_rank(s: set[int32]) -> str:
 //     return "32"
-std::string set_rank__set_int32(const ::tpy::ordered_set<int32_t>& s) {
+std::string set_rank__set_int32(::tpy::ordered_set<int32_t>& s) {
     return "32";
 }
 
 // @dispatch
 // def lit_rows(d: dict[str, list[int64]]) -> int64:
 //     return d["a"][1]
-int64_t lit_rows__dict_str_list_int64(const ::tpy::ordered_map<std::string, std::vector<int64_t>>& d) {
+int64_t lit_rows__dict_str_list_int64(::tpy::ordered_map<std::string, std::vector<int64_t>>& d) {
     return ::tpy::__getitem__(::tpy::__getitem__(d, "a"), 1);
 }
 
@@ -257,7 +257,7 @@ int64_t lit_rows__str(std::string_view d) {
 // @dispatch
 // def lit_keys(d: dict[tuple[int64, int64], int64]) -> int32:
 //     return len(d)
-int32_t lit_keys__dict_tuple_int64_int64_int64(const ::tpy::ordered_map<std::tuple<int64_t, int64_t>, int64_t>& d) {
+int32_t lit_keys__dict_tuple_int64_int64_int64(::tpy::ordered_map<std::tuple<int64_t, int64_t>, int64_t>& d) {
     return ::tpy::__len__(d);
 }
 
@@ -407,7 +407,7 @@ std::string two__list_int64__list_int64(std::vector<int64_t>& xs, std::vector<in
 // @dispatch
 // def two(xs: list[int32], ys: list[int32]) -> str:
 //     return "32"
-std::string two__list_int32__list_int32(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+std::string two__list_int32__list_int32(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     return "32";
 }
 
@@ -421,21 +421,21 @@ std::string gen_or_str__str__str(std::string_view xs, std::string_view v) {
 // @dispatch
 // def view_first(n: int32, xs: list[int64]) -> str:
 //     return "list"
-std::string view_first__int32__list_int64(int32_t n, const std::vector<int64_t>& xs) {
+std::string view_first__int32__list_int64(int32_t n, std::vector<int64_t>& xs) {
     return "list";
 }
 
 // @dispatch
 // def view_first_big(n: int, xs: list[int64]) -> str:
 //     return "list"
-std::string view_first_big__int__list_int64(const ::tpy::BigInt& n, const std::vector<int64_t>& xs) {
+std::string view_first_big__int__list_int64(const ::tpy::BigInt& n, std::vector<int64_t>& xs) {
     return "list";
 }
 
 // @dispatch
 // def joint_views(a: list[int32], b: list[int64]) -> str:
 //     return "storage"
-std::string joint_views__list_int32__list_int64(const std::vector<int32_t>& a, const std::vector<int64_t>& b) {
+std::string joint_views__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b) {
     return "storage";
 }
 
@@ -443,7 +443,7 @@ std::string joint_views__list_int32__list_int64(const std::vector<int32_t>& a, c
 // def joint_wide(a: list[int64], b: list[int64]) -> str:
 //     b.append(7)
 //     return "both int64"
-std::string joint_wide__list_int64__list_int64(const std::vector<int64_t>& a, std::vector<int64_t>& b) {
+std::string joint_wide__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b) {
     b.push_back(7);
     return "both int64";
 }
@@ -451,7 +451,7 @@ std::string joint_wide__list_int64__list_int64(const std::vector<int64_t>& a, st
 // @dispatch
 // def joint_wide(a: list[int32], b: list[int64]) -> str:
 //     return "split"
-std::string joint_wide__list_int32__list_int64(const std::vector<int32_t>& a, const std::vector<int64_t>& b) {
+std::string joint_wide__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b) {
     return "split";
 }
 
@@ -478,7 +478,7 @@ std::string linked__list_int64__list_int64(std::vector<int64_t>& a, std::vector<
 // def linked(a: list[int32], b: list[int64]) -> str:
 //     a.append(1)
 //     return "split"
-std::string linked__list_int32__list_int64(std::vector<int32_t>& a, const std::vector<int64_t>& b) {
+std::string linked__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b) {
     a.push_back(1);
     return "split";
 }
@@ -488,7 +488,7 @@ std::string linked__list_int32__list_int64(std::vector<int32_t>& a, const std::v
 // def two_names(a: list[int64], b: list[int64]) -> str:
 //     a.append(1)
 //     return "lists"
-std::string two_names__list_int64__list_int64(std::vector<int64_t>& a, const std::vector<int64_t>& b) {
+std::string two_names__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b) {
     a.push_back(1);
     return "lists";
 }
@@ -498,7 +498,7 @@ std::string two_names__list_int64__list_int64(std::vector<int64_t>& a, const std
 // def one_way(a: list[int64], b: list[int64]) -> str:
 //     a.append(8)
 //     return "both int64"
-std::string one_way__list_int64__list_int64(std::vector<int64_t>& a, const std::vector<int64_t>& b) {
+std::string one_way__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b) {
     a.push_back(8);
     return "both int64";
 }
@@ -507,7 +507,7 @@ std::string one_way__list_int64__list_int64(std::vector<int64_t>& a, const std::
 // def one_way(a: list[int64], b: list[int32]) -> str:
 //     a.append(7)
 //     return "split"
-std::string one_way__list_int64__list_int32(std::vector<int64_t>& a, const std::vector<int32_t>& b) {
+std::string one_way__list_int64__list_int32(std::vector<int64_t>& a, std::vector<int32_t>& b) {
     a.push_back(7);
     return "split";
 }
@@ -515,42 +515,42 @@ std::string one_way__list_int64__list_int32(std::vector<int64_t>& a, const std::
 // @dispatch
 // def from_view_big(xs: list[int64]) -> str:
 //     return "list64"
-std::string from_view_big__list_int64(const std::vector<int64_t>& xs) {
+std::string from_view_big__list_int64(std::vector<int64_t>& xs) {
     return "list64";
 }
 
 // @dispatch
 // def view_first32(xs: list[int64]) -> str:
 //     return "list64"
-std::string view_first32__list_int64(const std::vector<int64_t>& xs) {
+std::string view_first32__list_int64(std::vector<int64_t>& xs) {
     return "list64";
 }
 
 // @dispatch
 // def view_first64(xs: list[int]) -> str:
 //     return "big"
-std::string view_first64__list_int(const std::vector<::tpy::BigInt>& xs) {
+std::string view_first64__list_int(std::vector<::tpy::BigInt>& xs) {
     return "big";
 }
 
 // @dispatch
 // def gv(xs: list[int64], t: int32) -> str:
 //     return "list64"
-std::string gv__list_int64__int32(const std::vector<int64_t>& xs, int32_t t) {
+std::string gv__list_int64__int32(std::vector<int64_t>& xs, int32_t t) {
     return "list64";
 }
 
 // @dispatch
 // def hv(xs: list[int64], t: int32) -> str:
 //     return "list64"
-std::string hv__list_int64__int32(const std::vector<int64_t>& xs, int32_t t) {
+std::string hv__list_int64__int32(std::vector<int64_t>& xs, int32_t t) {
     return "list64";
 }
 
 // @dispatch
 // def rc_rank(xs: list[int64], f: Callable[[int64], int64]) -> str:
 //     return "list64"
-std::string rc_rank__list_int64__Callable_int64_int64(const std::vector<int64_t>& xs, const std::function<int64_t(int64_t)>& f) {
+std::string rc_rank__list_int64__Callable_int64_int64(std::vector<int64_t>& xs, const std::function<int64_t(int64_t)>& f) {
     return "list64";
 }
 
@@ -598,7 +598,7 @@ std::string lose_array__list_int32__int32(std::vector<int32_t>& xs, int32_t n) {
 // @dispatch
 // def lose_array(xs: Array[int64, 2], n: str) -> str:
 //     return "Array"
-std::string lose_array__Array_int64_2__str(const std::array<int64_t, 2>& xs, std::string_view n) {
+std::string lose_array__Array_int64_2__str(std::array<int64_t, 2>& xs, std::string_view n) {
     return "Array";
 }
 
@@ -987,8 +987,8 @@ void main() {
     std::cout << "dict literal:" << " " << ::tpyapp::main::f_dict__dict_str_int64(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int64_t>({{"a", 1}}))) << " " << ::tpyapp::main::fill_dict__dict_str_float(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, double>({{"k", 1}}))) << " " << ::tpyapp::main::f_dict__dict_str_int64(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int64_t>({{"a", 1}}))) << " " << acc.fill_map__dict_str_float(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, double>({{"k", 1.5}}))) << "\n" << ::tpy::check_signals;
     std::cout << "set literal:" << " " << ::tpyapp::main::f_set__set_int64(::tpy::as_mut_lvalue(::tpy::ordered_set<int64_t>({1, 2}))) << "\n" << ::tpy::check_signals;
     int64_t wide = ::tpyapp::main::a64();
-    std::cout << "literal rank:" << " " << ::tpyapp::main::dict_rank__dict_str_int32(::tpy::ordered_map<std::string, int32_t>({{"a", 1}})) << " " << ::tpyapp::main::set_rank__set_int64(::tpy::ordered_set<int64_t>({1, static_cast<int64_t>(5000000000)})) << " " << ::tpyapp::main::set_rank__set_int64(::tpy::ordered_set<int64_t>({wide})) << "\n" << ::tpy::check_signals;
-    std::cout << "literal parts:" << " " << ::tpyapp::main::lit_rows__dict_str_list_int64(::tpy::ordered_map<std::string, std::vector<int64_t>>({{"a", {1, 2}}})) << " " << ::tpyapp::main::lit_keys__dict_tuple_int64_int64_int64(::tpy::ordered_map<std::tuple<int64_t, int64_t>, int64_t>({{std::tuple<int64_t, int64_t>{1, 2}, 3}})) << "\n" << ::tpy::check_signals;
+    std::cout << "literal rank:" << " " << ::tpyapp::main::dict_rank__dict_str_int32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 1}}))) << " " << ::tpyapp::main::set_rank__set_int64(::tpy::as_mut_lvalue(::tpy::ordered_set<int64_t>({1, static_cast<int64_t>(5000000000)}))) << " " << ::tpyapp::main::set_rank__set_int64(::tpy::as_mut_lvalue(::tpy::ordered_set<int64_t>({wide}))) << "\n" << ::tpy::check_signals;
+    std::cout << "literal parts:" << " " << ::tpyapp::main::lit_rows__dict_str_list_int64(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::vector<int64_t>>({{"a", {1, 2}}}))) << " " << ::tpyapp::main::lit_keys__dict_tuple_int64_int64_int64(::tpy::as_mut_lvalue(::tpy::ordered_map<std::tuple<int64_t, int64_t>, int64_t>({{std::tuple<int64_t, int64_t>{1, 2}, 3}}))) << "\n" << ::tpy::check_signals;
     std::cout << "literal view:" << " " << ::tpy::print_float(::tpy::builtin_max<double>(::tpy::ordered_set<double>({2.5, 1.5}))) << " " << ::tpy::TuplePrinter(::tpy::builtin_max<std::tuple<int32_t, std::string>>(::tpy::ordered_set<std::tuple<int32_t, std::string>>({std::tuple<int32_t, std::string>{1, "a"}, std::tuple<int32_t, std::string>{2, "b"}}))) << " " << ::tpy::print_float(::tpy::builtin_min_key<double>(::tpy::ordered_set<double>({2.5, 1.5}), [](double v) -> double { return -(v); })) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<int32_t, std::vector<int32_t>> sd = ::tpy::ordered_map<int32_t, std::vector<int32_t>>();
     std::cout << "own setdefault:" << " " << ::tpy::__len__(::tpy::dict_setdefault(sd, 1, std::vector<int32_t>{5, 6})) << "\n" << ::tpy::check_signals;

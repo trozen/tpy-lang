@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // @overload
 // def greet(a: Dog) -> str: ...
-std::string greet__Dog(const Dog& a) {
+std::string greet__Dog(Dog& a) {
     bool loud = false;
     std::string_view suffix = ".";
     if (true) {
@@ -16,7 +16,7 @@ std::string greet__Dog(const Dog& a) {
 
 // @overload
 // def greet(a: Cat, loud: bool) -> str: ...
-std::string greet__Cat__bool(const Cat& a, bool loud) {
+std::string greet__Cat__bool(Cat& a, bool loud) {
     std::string_view suffix = ((loud) ? (std::string_view("!")) : (std::string_view(".")));
     if (false) {
     }
@@ -28,9 +28,9 @@ std::string greet__Cat__bool(const Cat& a, bool loud) {
 //     print(greet(Cat(9), True))
 //     print(greet(Cat(3), False))
 void main() {
-    std::cout << ::tpyapp::main::greet__Dog(Dog("rex")) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::greet__Cat__bool(Cat(::tpy::BigInt(9)), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::greet__Cat__bool(Cat(::tpy::BigInt(3)), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::greet__Dog(::tpy::as_mut_lvalue(Dog("rex"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::greet__Cat__bool(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(9))), true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::greet__Cat__bool(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(3))), false) << "\n" << ::tpy::check_signals;
 }
 
 // main()

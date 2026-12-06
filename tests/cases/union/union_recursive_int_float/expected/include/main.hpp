@@ -22,7 +22,7 @@ V make_mixed_list();
 // def make_mixed_dict() -> Own[V]:
 V make_mixed_dict();
 // def kind(v: V) -> str:
-std::string kind(const V& v);
+std::string kind(V& v);
 // def main() -> None:
 void main();
 

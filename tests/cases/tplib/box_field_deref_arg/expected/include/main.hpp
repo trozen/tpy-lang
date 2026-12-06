@@ -36,7 +36,7 @@ struct V3 {
     V3& operator=(V3&&) = default;
 
     // def mul(self, v: "V3") -> Own["V3"]:
-    V3 mul(const V3& v) const;
+    V3 mul(V3& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V3";
 };
 
@@ -60,7 +60,7 @@ struct Material {
     Material& operator=(Material&&) = default;
 
     // def bounce(self, k: float) -> float:
-    double bounce(double k) const;
+    double bounce(double k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Material";
 };
 
@@ -96,7 +96,7 @@ inline V3::V3(double x_) : x(x_) {}
 
 // def mul(self, v: "V3") -> Own["V3"]:
 //     return V3(self.x * v.x)
-inline V3 V3::mul(const V3& v) const {
+inline V3 V3::mul(V3& v) {
     return V3(((this->x) * (v.x)));
 }
 
@@ -106,7 +106,7 @@ inline Material::Material(V3&& color) : color(std::move(color)) {}
 
 // def bounce(self, k: float) -> float:
 //     return self.color.x * k
-inline double Material::bounce(double k) const {
+inline double Material::bounce(double k) {
     return ((this->color.x) * (k));
 }
 

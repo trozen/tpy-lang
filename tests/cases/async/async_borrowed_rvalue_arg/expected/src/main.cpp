@@ -24,13 +24,13 @@ namespace tpyapp::main {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (std::holds_alternative<const Dog*>(a)) {
-            auto& __a = *std::get<const Dog*>(a);
+        if (std::holds_alternative<Dog*>(a)) {
+            auto& __a = *std::get<Dog*>(a);
             __state = S_DONE;
             std::string __tpy_async_ret = __a.name;
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
         }
-        auto& __a = *std::get<const Cat*>(a);
+        auto& __a = *std::get<Cat*>(a);
         __state = S_DONE;
         std::string __tpy_async_ret = "cat";
         return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
@@ -42,7 +42,7 @@ namespace tpyapp::main {
 
 
 // async def via_union(a: Dog | Cat) -> str:
-__coro_via_union via_union(::tpy::Union<const Cat*, const Dog*> a) {
+__coro_via_union via_union(::tpy::Union<Cat*, Dog*> a) {
     return __coro_via_union(a);
 }
 
@@ -111,7 +111,7 @@ __coro_via_optional via_optional(Dog* a) {
 
 
 // async def via_ref(a: Dog) -> str:
-__coro_via_ref via_ref(const Dog& a) {
+__coro_via_ref via_ref(Dog& a) {
     return __coro_via_ref(a);
 }
 
@@ -136,13 +136,13 @@ __coro_via_ref via_ref(const Dog& a) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (std::holds_alternative<const Dog*>(a)) {
-            auto& __a = *std::get<const Dog*>(a);
+        if (std::holds_alternative<Dog*>(a)) {
+            auto& __a = *std::get<Dog*>(a);
             __state = S_DONE;
             std::string __tpy_async_ret = (::tpy::str_concat((::tpy::str_concat(tag, ":")), __a.name));
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
         }
-        auto& __a = *std::get<const Cat*>(a);
+        auto& __a = *std::get<Cat*>(a);
         __state = S_DONE;
         std::string __tpy_async_ret = (::tpy::str_concat(tag, ":cat"));
         return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
@@ -154,7 +154,7 @@ __coro_via_ref via_ref(const Dog& a) {
 
 
 // async def via_mixed(tag: str, a: Dog | Cat) -> str:
-__coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<const Cat*, const Dog*> a) {
+__coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<Cat*, Dog*> a) {
     return __coro_via_mixed(tag, a);
 }
 
@@ -178,7 +178,7 @@ __coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<const Cat*, const 
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __sub_0.emplace(::tpy::Union<const Cat*, const Dog*>{&(__head_arg_0.emplace(Dog("rex")))});
+        __sub_0.emplace(::tpy::Union<Cat*, Dog*>{&(__head_arg_0.emplace(Dog("rex")))});
         __state = S_RESUME_0;
         continue;
     }
@@ -188,7 +188,7 @@ __coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<const Cat*, const 
         __await_lift_0 = std::move(__r0).value();
         __sub_0.reset();
         std::cout << __await_lift_0 << "\n" << ::tpy::check_signals;
-        __sub_1.emplace(::tpy::Union<const Cat*, const Dog*>{&(__head_arg_1.emplace(Cat("tom")))});
+        __sub_1.emplace(::tpy::Union<Cat*, Dog*>{&(__head_arg_1.emplace(Cat("tom")))});
         __state = S_RESUME_1;
         continue;
     }
@@ -239,7 +239,7 @@ __coro_via_mixed via_mixed(std::string_view tag, ::tpy::Union<const Cat*, const 
         __await_lift_5 = std::move(__r5).value();
         __sub_5.reset();
         std::cout << __await_lift_5 << "\n" << ::tpy::check_signals;
-        __sub_6.emplace("tag", ::tpy::Union<const Cat*, const Dog*>{&(__head_arg_4.emplace(Dog("max")))});
+        __sub_6.emplace("tag", ::tpy::Union<Cat*, Dog*>{&(__head_arg_4.emplace(Dog("max")))});
         __state = S_RESUME_6;
         continue;
     }

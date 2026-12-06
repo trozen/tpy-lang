@@ -50,10 +50,10 @@ struct C {
     C() = default;
 
     // def direct(self) -> int32:
-    int32_t direct() const;
+    int32_t direct();
 
     // def at_slot(self) -> int32:
-    int32_t at_slot() const;
+    int32_t at_slot();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -113,7 +113,7 @@ inline P::P(int32_t n) : n(n) {}
 //     p = P(1)
 //     get(p).n += 1
 //     return p.n
-inline int32_t C::direct() const {
+inline int32_t C::direct() {
     auto get = [](P& q) -> P& {
         return q;
     };
@@ -132,7 +132,7 @@ inline int32_t C::direct() const {
 //     p = P(1)
 //     w(p).n += 10
 //     return p.n
-inline int32_t C::at_slot() const {
+inline int32_t C::at_slot() {
     auto get = [](P& q) -> P& {
         return q;
     };

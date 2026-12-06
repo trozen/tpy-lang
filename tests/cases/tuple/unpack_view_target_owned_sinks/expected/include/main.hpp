@@ -28,7 +28,7 @@ std::string first_of(const std::tuple<std::string, std::string>& src);
 // def accumulate(t: tuple[str, str]) -> str:
 std::string accumulate(const std::tuple<std::string, std::string>& t);
 // def collect(pairs: list[tuple[str, int]]) -> int:
-::tpy::BigInt collect(const std::vector<std::tuple<std::string, ::tpy::BigInt>>& pairs);
+::tpy::BigInt collect(std::vector<std::tuple<std::string, ::tpy::BigInt>>& pairs);
 // def main() -> None:
 void main();
 

@@ -26,15 +26,15 @@ struct __coro_async_body;
 struct __gen_Bag___iter__;
 
 // def key_of(p: P) -> int:
-::tpy::BigInt key_of(const P& p);
+::tpy::BigInt key_of(P& p);
 // def bump(p: P) -> None:
 void bump(P& p);
 // def walk(ps: list[P]) -> Iterator[P]:
 __gen_walk walk(std::vector<P>& ps);
 // def fresh(vals: list[int]) -> Iterator[P]:
-__gen_fresh fresh(const std::vector<::tpy::BigInt>& vals);
+__gen_fresh fresh(std::vector<::tpy::BigInt>& vals);
 // def show(tag: str, ps: list[P]) -> None:
-void show(std::string_view tag, const std::vector<P>& ps);
+void show(std::string_view tag, std::vector<P>& ps);
 // def list_fn() -> None:
 void list_fn();
 // def lowest(ps: list[P]) -> int:
@@ -60,7 +60,7 @@ void next_fn();
 // def next_param(ps: list[P], d: P) -> None:
 void next_param(std::vector<P>& ps, P& d);
 // def show_v(p: P) -> int:
-::tpy::BigInt show_v(const P& p);
+::tpy::BigInt show_v(P& p);
 // def bump_ret(p: P) -> int:
 ::tpy::BigInt bump_ret(P& p);
 // def copy_arg_fn() -> None:
@@ -74,15 +74,15 @@ void next_positions();
 // def walk_pq(xs: list[Pq]) -> Iterator[Pq]:
 __gen_walk_pq walk_pq(std::vector<Pq>& xs);
 // def pq_key(x: Pq) -> int:
-::tpy::BigInt pq_key(const Pq& x);
+::tpy::BigInt pq_key(Pq& x);
 // def projected_fn() -> None:
 void projected_fn();
 // def top_any[T: ComparableRef](xs: Iterable[T]) -> Own[T]:
 template<::tpystd::tpy::ComparableRef T, ::tpystd::typing::Iterable<T> T_xs>
-::tpy::own_return_t<T> top_any(const T_xs& xs);
+::tpy::own_return_t<T> top_any(T_xs&& xs);
 // def top_list[T: ComparableRef](xs: list[T]) -> Own[T]:
 template<::tpystd::tpy::ComparableRef T>
-::tpy::own_return_t<T> top_list(const std::vector<::tpy::storage_t<T>>& xs);
+::tpy::own_return_t<T> top_list(std::vector<::tpy::storage_t<T>>& xs);
 // def gen_body(ps: list[P]) -> Iterator[int]:
 __gen_gen_body gen_body(std::vector<P>& ps);
 // async def async_body(ps: list[P]) -> int:
@@ -258,7 +258,7 @@ struct __gen_walk : public ::tpy::next_iter_mixin<__gen_walk, ::tpy::val_or_ref<
 // def fresh(vals: list[int]) -> Iterator[P]:
 struct __gen_fresh : public ::tpy::next_iter_mixin<__gen_fresh, ::tpy::val_or_ref<P>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& vals;
+    std::vector<::tpy::BigInt>& vals;
     ::tpy::BigInt v;
     ::tpy::frame_slot<P> p;
     using __for_src_0_t = decltype((vals));
@@ -272,7 +272,7 @@ struct __gen_fresh : public ::tpy::next_iter_mixin<__gen_fresh, ::tpy::val_or_re
         S_DONE = 3,
     };
 
-    __gen_fresh(const std::vector<::tpy::BigInt>& vals)
+    __gen_fresh(std::vector<::tpy::BigInt>& vals)
         : __state(S_INITIAL),
           vals(vals) {}
 
@@ -450,7 +450,7 @@ inline Pq::Pq(const ::tpy::BigInt& v)
 //     m = max(xs)  # tpyc: warning(/may copy T into local 'm' if not a value type/)
 //     return m
 template<::tpystd::tpy::ComparableRef T, ::tpystd::typing::Iterable<T> T_xs>
-::tpy::own_return_t<T> top_any(const T_xs& xs) {
+::tpy::own_return_t<T> top_any(T_xs&& xs) {
     ::tpy::storage_t<T> m = ::tpy::builtin_max_elem(xs);
     return m;
 }
@@ -460,7 +460,7 @@ template<::tpystd::tpy::ComparableRef T, ::tpystd::typing::Iterable<T> T_xs>
 //     m = max(xs)  # tpyc: warning(/may copy T into local 'm' if not a value type/)
 //     return m
 template<::tpystd::tpy::ComparableRef T>
-::tpy::own_return_t<T> top_list(const std::vector<::tpy::storage_t<T>>& xs) {
+::tpy::own_return_t<T> top_list(std::vector<::tpy::storage_t<T>>& xs) {
     ::tpy::storage_t<T> m = ::tpy::builtin_max_elem(xs);
     return m;
 }

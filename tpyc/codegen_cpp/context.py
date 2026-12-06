@@ -1542,7 +1542,7 @@ class CodeGenContext:
     current_func_params: dict[str, TpyType] = field(default_factory=dict)
     current_type_param_bounds: dict[str, TpyType] = field(default_factory=dict)
     const_ref_params: set[str] = field(default_factory=set)
-    # Param names whose declared const-inferred surface goes deep -- inner
+    # Param names whose declared const surface goes deep -- inner
     # tuple slots, pointer-form Optional inner, etc. Drives body codegen
     # decisions for tuple unpack, alias propagation, call-site lowering.
     # Subset of const_ref_params for ordinary T& params; also includes
@@ -2634,7 +2634,7 @@ class CodeGenContext:
         element addresses derived from it come out `const T*`: an lvalue chain
         (field / subscript, arbitrarily deep) rooted at a const receiver
         (self in a readonly method, const param/local), or a name bound const
-        (const-storage loop var, const-inferred param/local), or a call whose
+        (const-storage loop var, declared-const param/local), or a call whose
         result is const (`call_result_const`) and lends storage: a borrowing
         view, or a reference.
         """

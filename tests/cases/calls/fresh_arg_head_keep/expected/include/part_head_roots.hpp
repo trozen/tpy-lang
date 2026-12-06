@@ -142,13 +142,13 @@ struct CS {
 
     // def __init__(self, s: Src) -> None:
     CS() = default;
-    explicit CS(const Src& s);
+    explicit CS(Src& s);
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_roots.CS";
 };
 
@@ -169,7 +169,7 @@ struct Mgr {
     std::vector<std::string>& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c);
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_roots.Mgr";
 };
 
@@ -203,13 +203,13 @@ struct Pin {
 
     // def __init__(self, xs: list[int32]) -> None:
     Pin() = default;
-    explicit Pin(const std::vector<int32_t>& xs);
+    explicit Pin(std::vector<int32_t>& xs);
 
     // def __enter__(self) -> Self:
     Pin& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_roots.Pin";
 };
 
@@ -435,17 +435,17 @@ inline Src::Src(int32_t n) : xs(std::vector<int32_t>{n, (::tpy::add_check<int32_
 
 // def __init__(self, s: Src) -> None:
 //     self.n = s.xs[0]
-inline CS::CS(const Src& s) : n(::tpy::__getitem__(s.xs, 0)) {}
+inline CS::CS(Src& s) : n(::tpy::__getitem__(s.xs, 0)) {}
 
 // def __enter__(self) -> str:
 //     return "a-long-string-that-defeats-sso-" + str(self.n) * 20
-inline std::string CS::__enter__() const {
+inline std::string CS::__enter__() {
     return (::tpy::str_concat("a-long-string-that-defeats-sso-", (::tpy::str_repeat(std::string(::tpy::__str__(this->n)), 20))));
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void CS::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CS::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -462,7 +462,7 @@ inline std::vector<std::string>& Mgr::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     self.log.append("exit")
-inline void Mgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) {
+inline void Mgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
     this->log.push_back("exit");
 }
 
@@ -478,7 +478,7 @@ inline Mgr& Box::guard_m() {
 
 // def __init__(self, xs: list[int32]) -> None:
 //     self.xs = [xs[0], xs[1]]
-inline Pin::Pin(const std::vector<int32_t>& xs) : xs(std::vector<int32_t>{::tpy::__getitem__(xs, 0), ::tpy::__getitem__(xs, 1)}) {}
+inline Pin::Pin(std::vector<int32_t>& xs) : xs(std::vector<int32_t>{::tpy::__getitem__(xs, 0), ::tpy::__getitem__(xs, 1)}) {}
 
 // def __enter__(self) -> Self:
 //     return self
@@ -488,7 +488,7 @@ inline Pin& Pin::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Pin::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Pin::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 // def ident[T](x: T) -> T:
 //     return x

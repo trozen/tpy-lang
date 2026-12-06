@@ -40,7 +40,7 @@ float rescale(float x, double wide) {
 //         acc = float32(acc + math.sqrt(x) * step)  # tpyc: ok
 //         acc *= 0.5  # tpyc: ok
 //     return acc
-float accumulate(const std::vector<float>& xs, double step) {
+float accumulate(std::vector<float>& xs, double step) {
     float acc = static_cast<float>(0.0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -55,7 +55,7 @@ float accumulate(const std::vector<float>& xs, double step) {
 
 
 // def halves(xs: list[float32], wide: float) -> Iterator[float32]:
-__gen_halves halves(const std::vector<float>& xs, double wide) {
+__gen_halves halves(std::vector<float>& xs, double wide) {
     return __gen_halves(xs, wide);
 }
 

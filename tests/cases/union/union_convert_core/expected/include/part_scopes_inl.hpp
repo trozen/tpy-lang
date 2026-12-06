@@ -22,7 +22,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     }
     case S_RESUME_0: {  // after: yield 1
         __state = S_RESUME_1;
-        return ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::Node*, const ::std::int32_t*>, ::tpy::uc::ref_all>((*u)));
+        return ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::Node*, ::std::int32_t*>, ::tpy::uc::ref_all>((*u)));
     }
     case S_RESUME_1: {  // after: yield show(u)  # frame-slot read passed read-only
         __state = S_DONE;

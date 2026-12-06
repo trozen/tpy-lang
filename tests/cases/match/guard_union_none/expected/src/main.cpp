@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             print("is none")
 //         case _:
 //             print("other")
-void f(::tpy::Union<std::monostate, const A*, const B*> v, bool flag) {
+void f(::tpy::Union<std::monostate, A*, B*> v, bool flag) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -49,10 +49,10 @@ __match_end_2:;
 //     f(None, True)
 //     f(B(), True)
 void main() {
-    ::tpyapp::main::f(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(A()))}, true);
-    ::tpyapp::main::f(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(A()))}, false);
-    ::tpyapp::main::f(::tpy::Union<std::monostate, const A*, const B*>{std::monostate{}}, true);
-    ::tpyapp::main::f(::tpy::Union<std::monostate, const A*, const B*>{&(::tpy::as_mut_lvalue(B()))}, true);
+    ::tpyapp::main::f(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(A()))}, true);
+    ::tpyapp::main::f(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(A()))}, false);
+    ::tpyapp::main::f(::tpy::Union<std::monostate, A*, B*>{std::monostate{}}, true);
+    ::tpyapp::main::f(::tpy::Union<std::monostate, A*, B*>{&(::tpy::as_mut_lvalue(B()))}, true);
 }
 
 // main()

@@ -9,18 +9,18 @@ namespace tpyapp::containers {
 
 inline constexpr std::string_view __name__ = "__main__";
 
-::tpy::BigInt sum_list(const std::vector<::tpy::BigInt>& xs);
-std::vector<::tpy::BigInt> doubled(const std::vector<::tpy::BigInt>& xs);
-::tpy::BigInt total_len(const std::vector<std::string>& words);
-std::vector<std::string> shout(const std::vector<std::string>& words);
-::tpy::BigInt dict_sum(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
-::tpy::ordered_map<std::string, ::tpy::BigInt> histogram(const std::vector<std::string>& words);
-::tpy::BigInt set_size(const ::tpy::ordered_set<::tpy::BigInt>& s);
-::tpy::ordered_set<::tpy::BigInt> to_set(const std::vector<::tpy::BigInt>& xs);
+::tpy::BigInt sum_list(std::vector<::tpy::BigInt>& xs);
+std::vector<::tpy::BigInt> doubled(std::vector<::tpy::BigInt>& xs);
+::tpy::BigInt total_len(std::vector<std::string>& words);
+std::vector<std::string> shout(std::vector<std::string>& words);
+::tpy::BigInt dict_sum(::tpy::ordered_map<std::string, ::tpy::BigInt>& d);
+::tpy::ordered_map<std::string, ::tpy::BigInt> histogram(std::vector<std::string>& words);
+::tpy::BigInt set_size(::tpy::ordered_set<::tpy::BigInt>& s);
+::tpy::ordered_set<::tpy::BigInt> to_set(std::vector<::tpy::BigInt>& xs);
 std::tuple<::tpy::BigInt, std::string> make_pair(const ::tpy::BigInt& n);
 std::tuple<std::string, ::tpy::BigInt> swap(const std::tuple<::tpy::BigInt, std::string>& p);
-std::vector<::tpy::BigInt> flatten(const ::tpy::ordered_map<std::string, std::vector<::tpy::BigInt>>& m);
-std::vector<::tpy::BigInt> byte_lengths(const std::vector<::tpy::Bytes>& chunks);
+std::vector<::tpy::BigInt> flatten(::tpy::ordered_map<std::string, std::vector<::tpy::BigInt>>& m);
+std::vector<::tpy::BigInt> byte_lengths(std::vector<::tpy::Bytes>& chunks);
 ::tpy::BigInt append_to(std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& v);
 
 void __tpy_init();

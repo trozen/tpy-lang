@@ -24,7 +24,7 @@ inline constexpr std::string_view __name__ = "part_head_receivers";
 // def side(n: int32) -> int32:
 int32_t side(int32_t n);
 // def pair(a: int32, xs: list[int32]) -> int32:
-int32_t pair(int32_t a, const std::vector<int32_t>& xs);
+int32_t pair(int32_t a, std::vector<int32_t>& xs);
 // def mkv(n: int32) -> Own[Vec]:
 Vec mkv(int32_t n);
 // def mk() -> Own[H]:
@@ -88,7 +88,7 @@ struct Guard {
     int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_receivers.Guard";
 };
 
@@ -122,7 +122,7 @@ struct H {
     const Guard& guard() const;
 
     // def guard_m(self) -> Guard:
-    Guard& guard_m() const;
+    Guard& guard_m();
 
     // @property
     // def head(self) -> StrView:
@@ -161,10 +161,10 @@ struct CM {
     explicit CM(Src& s);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_receivers.CM";
 };
 
@@ -180,13 +180,13 @@ struct Gate {
 
     // def __init__(self, s: Src) -> None:
     Gate() = default;
-    explicit Gate(const Src& s);
+    explicit Gate(Src& s);
 
     // def __enter__(self) -> "Gate":
     Gate& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_receivers.Gate";
 };
 
@@ -216,7 +216,7 @@ struct PCM {
     PCM& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_head_receivers.PCM";
 };
 
@@ -328,7 +328,7 @@ inline int32_t Guard::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -367,7 +367,7 @@ inline const Guard& H::guard() const {
 
 // def guard_m(self) -> Guard:
 //     return GUARD
-inline Guard& H::guard_m() const {
+inline Guard& H::guard_m() {
     return (*GUARD);
 }
 
@@ -388,18 +388,18 @@ inline CM::CM(Src& s) : s(&s) {}
 
 // def __enter__(self) -> int32:
 //     return len(self.s.xs)
-inline int32_t CM::__enter__() const {
+inline int32_t CM::__enter__() {
     return ::tpy::__len__(::tpy::none_attr(this->s, "xs").xs);
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void CM::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void CM::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, s: Src) -> None:
 //     self.n = s.xs[0]
-inline Gate::Gate(const Src& s) : n(::tpy::__getitem__(s.xs, 0)) {}
+inline Gate::Gate(Src& s) : n(::tpy::__getitem__(s.xs, 0)) {}
 
 // def __enter__(self) -> "Gate":
 //     return self
@@ -409,7 +409,7 @@ inline Gate& Gate::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Gate::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Gate::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -438,7 +438,7 @@ inline PCM& PCM::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void PCM::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void PCM::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, n: int32) -> None:

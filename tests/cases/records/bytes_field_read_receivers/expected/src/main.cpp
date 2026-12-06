@@ -93,7 +93,7 @@ void zap_deep(Outer& x) {
 
 // def peek(x: Outer) -> int32:
 //     return take(x.inner.tag)
-int32_t peek(const Outer& x) {
+int32_t peek(Outer& x) {
     return ::tpyapp::main::take(x.inner.tag);
 }
 
@@ -124,7 +124,7 @@ int32_t peek_ro_one(const Inner& i) {
 //     print("callee readonly", peek_ro(o2), ro)
 //     pv = o3.inner.name  # tpyc: type(str)
 //     print("callee plain", peek(o3), pv)
-void sec_callee(Inner& one, Outer& o, const Outer& o2, const Outer& o3) {
+void sec_callee(Inner& one, Outer& o, Outer& o2, Outer& o3) {
     ::tpy::Bytes v = one.tag;
     std::string s = one.name;
     ::tpyapp::main::zap(one);
@@ -248,7 +248,7 @@ void sec_onehop_method(Inner& i) {
 // def sec_hidden_call(h: Hidden) -> None:
 //     v = h.inner.tag  # tpyc: type(bytes)
 //     print("hidden", v)
-void sec_hidden_call(const Hidden& h) {
+void sec_hidden_call(Hidden& h) {
     ::tpy::Bytes v = h.inner().tag;
     std::cout << "hidden" << " " << ::tpy::BytesPrinter(v) << "\n" << ::tpy::check_signals;
 }
@@ -267,7 +267,7 @@ void sec_readonly_root(const Outer& o) {
 
 
 // def sec_gen(o: Outer) -> Iterator[int32]:
-__gen_sec_gen sec_gen(const Outer& o) {
+__gen_sec_gen sec_gen(Outer& o) {
     return __gen_sec_gen(o);
 }
 
@@ -293,7 +293,7 @@ __gen_sec_gen sec_gen(const Outer& o) {
 //         return take(o.inner.tag)  # tpyc: ok
 //
 //     print("closure", inner_read())
-void sec_blocks(const Outer& o) {
+void sec_blocks(Outer& o) {
     ::tpy::Bytes tg;
     auto __ctx_1 = Gate();
     auto& g = __ctx_1.__enter__();
@@ -344,7 +344,7 @@ void sec_blocks(const Outer& o) {
 // def sec_comp(rows: list[Outer]) -> None:
 //     lens = [take(r.inner.tag) for r in rows]  # tpyc: ok
 //     print("comp", lens)
-void sec_comp(const std::vector<Outer>& rows) {
+void sec_comp(std::vector<Outer>& rows) {
     std::vector<int32_t> lens = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = rows;
@@ -352,7 +352,7 @@ void sec_comp(const std::vector<Outer>& rows) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(::tpyapp::main::take(r.inner.tag));
         }
         std::move(__result);
@@ -386,7 +386,7 @@ void sec_comp(const std::vector<Outer>& rows) {
 void main() {
     ::tpyapp::main::sec_free();
     ::tpyapp::main::sec_chain_write();
-    ::tpyapp::main::sec_callee(::tpy::as_mut_lvalue(Inner(::tpy::bytes_literal_owned("c1", 2), "q1")), ::tpy::as_mut_lvalue(::tpyapp::main::mk()), ::tpyapp::main::mk(), ::tpyapp::main::mk());
+    ::tpyapp::main::sec_callee(::tpy::as_mut_lvalue(Inner(::tpy::bytes_literal_owned("c1", 2), "q1")), ::tpy::as_mut_lvalue(::tpyapp::main::mk()), ::tpy::as_mut_lvalue(::tpyapp::main::mk()), ::tpy::as_mut_lvalue(::tpyapp::main::mk()));
     ::tpyapp::main::sec_one_hop(::tpy::as_mut_lvalue(Inner(::tpy::bytes_literal_owned("o1", 2), "s1")));
     ::tpyapp::main::sec_global();
     ::tpyapp::main::sec_alias(::tpy::as_mut_lvalue(::tpyapp::main::mk()));
@@ -394,12 +394,12 @@ void main() {
     ::tpyapp::main::sec_onehop_alias(::tpy::as_mut_lvalue(Inner(::tpy::bytes_literal_owned("a1", 2), "u1")));
     ::tpyapp::main::sec_onehop_alias_rev(::tpy::as_mut_lvalue(Inner(::tpy::bytes_literal_owned("a2", 2), "u2")));
     ::tpyapp::main::sec_onehop_method(::tpy::as_mut_lvalue(Inner(::tpy::bytes_literal_owned("a3", 2), "u3")));
-    ::tpyapp::main::sec_hidden_call(Hidden(Inner(::tpy::bytes_literal_owned("h1", 2), "r1")));
+    ::tpyapp::main::sec_hidden_call(::tpy::as_mut_lvalue(Hidden(Inner(::tpy::bytes_literal_owned("h1", 2), "r1"))));
     Outer ro_src = ::tpyapp::main::mk();
     ::tpyapp::main::sec_readonly_root(ro_src);
     ::tpy::Bytes got = Runner(::tpyapp::main::mk()).run();
     std::cout << "method ret" << " " << ::tpy::BytesPrinter(got) << "\n" << ::tpy::check_signals;
-    (void)(Snap(::tpyapp::main::mk()));
+    (void)(Snap(::tpy::as_mut_lvalue(::tpyapp::main::mk())));
     Outer o = ::tpyapp::main::mk();
     {
         auto __src_0 = ::tpyapp::main::sec_gen(o);
@@ -411,8 +411,8 @@ void main() {
             std::cout << "gen yield" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    ::tpyapp::main::sec_blocks(::tpyapp::main::mk());
-    ::tpyapp::main::sec_comp({::tpyapp::main::mk(), ::tpyapp::main::mk()});
+    ::tpyapp::main::sec_blocks(::tpy::as_mut_lvalue(::tpyapp::main::mk()));
+    ::tpyapp::main::sec_comp(::tpy::as_mut_lvalue(std::vector<Outer>{::tpyapp::main::mk(), ::tpyapp::main::mk()}));
 }
 
 // GLOB = Inner(b"g1", "g2")

@@ -28,7 +28,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def sum(self) -> int32:
-    int32_t sum() const;
+    int32_t sum();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -44,7 +44,7 @@ struct Ref {
 
     // def __init__(self, target: Point) -> None:
     Ref() = default;
-    explicit Ref(const Point& target);
+    explicit Ref(Point& target);
 
     // @auto_readonly
     // def __deref__(self) -> Point:
@@ -72,7 +72,7 @@ struct Box {
 
     // def __init__(self, inner: Ref) -> None:
     Box() = default;
-    explicit Box(const Ref& inner);
+    explicit Box(Ref& inner);
 
     // @auto_readonly
     // def __deref__(self) -> Ref:
@@ -103,13 +103,13 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def sum(self) -> int32:
 //     return self.x + self.y
-inline int32_t Point::sum() const {
+inline int32_t Point::sum() {
     return (::tpy::add_check<int32_t>(this->x, this->y));
 }
 
 // def __init__(self, target: Point) -> None:
 //     self._target = copy(target)
-inline Ref::Ref(const Point& target) : _target(target) {}
+inline Ref::Ref(Point& target) : _target(target) {}
 
 // @auto_readonly
 // def __deref__(self) -> Point:
@@ -135,7 +135,7 @@ inline auto Ref::operator*() const -> decltype(__deref__()) {
 
 // def __init__(self, inner: Ref) -> None:
 //     self._inner = copy(inner)
-inline Box::Box(const Ref& inner) : _inner(inner) {}
+inline Box::Box(Ref& inner) : _inner(inner) {}
 
 // @auto_readonly
 // def __deref__(self) -> Ref:

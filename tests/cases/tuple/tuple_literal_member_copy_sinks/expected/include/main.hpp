@@ -25,15 +25,15 @@ struct __coro_run_adup;
 // def mk(i: int32) -> tuple[int32, Own[C]]:
 std::tuple<int32_t, C> mk(int32_t i);
 // def show(tag: str, p: tuple[C | None, int32]) -> None:
-void show(std::string_view tag, const std::tuple<const C*, int32_t>& p);
+void show(std::string_view tag, const std::tuple<C*, int32_t>& p);
 // def yield_param(c: C) -> Iterator[tuple[int32, Own[C]]]:
-__gen_yield_param yield_param(const C& c);
+__gen_yield_param yield_param(C& c);
 // def yield_live_local() -> Iterator[tuple[int32, Own[C]]]:
 __gen_yield_live_local yield_live_local();
 // def yield_repack() -> Iterator[tuple[int32, Own[C]]]:
 __gen_yield_repack yield_repack();
 // def yield_mixed(a: C, b: C) -> Iterator[tuple[Own[C], C]]:
-__gen_yield_mixed yield_mixed(const C& a, C& b);
+__gen_yield_mixed yield_mixed(C& a, C& b);
 // def dup() -> tuple[Own[C], Own[C]]:
 std::tuple<C, C> dup();
 // async def adup() -> tuple[Own[C], Own[C]]:
@@ -43,7 +43,7 @@ __coro_run_adup run_adup();
 // def walrus_member() -> None:
 void walrus_member();
 // def walrus_return(c: C) -> Own[C]:
-C walrus_return(const C& c);
+C walrus_return(C& c);
 // def takel(x: Own[list[int32]]) -> int32:
 int32_t takel(std::vector<int32_t>&& x);
 // def container_ternary(k: bool) -> None:
@@ -164,7 +164,7 @@ struct __coro_run_adup {
 // def yield_param(c: C) -> Iterator[tuple[int32, Own[C]]]:
 struct __gen_yield_param : public ::tpy::next_iter_mixin<__gen_yield_param, std::tuple<int32_t, C>> {
     ::tpy::frame_state __state;
-    const C& c;
+    C& c;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -172,7 +172,7 @@ struct __gen_yield_param : public ::tpy::next_iter_mixin<__gen_yield_param, std:
         S_DONE = 2,
     };
 
-    __gen_yield_param(const C& c)
+    __gen_yield_param(C& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -229,7 +229,7 @@ struct __gen_yield_repack : public ::tpy::next_iter_mixin<__gen_yield_repack, st
 // def yield_mixed(a: C, b: C) -> Iterator[tuple[Own[C], C]]:
 struct __gen_yield_mixed : public ::tpy::next_iter_mixin<__gen_yield_mixed, std::tuple<C, C*>> {
     ::tpy::frame_state __state;
-    const C& a;
+    C& a;
     C& b;
 
     enum : int32_t {
@@ -238,7 +238,7 @@ struct __gen_yield_mixed : public ::tpy::next_iter_mixin<__gen_yield_mixed, std:
         S_DONE = 2,
     };
 
-    __gen_yield_mixed(const C& a, C& b)
+    __gen_yield_mixed(C& a, C& b)
         : __state(S_INITIAL),
           a(a),
           b(b) {}

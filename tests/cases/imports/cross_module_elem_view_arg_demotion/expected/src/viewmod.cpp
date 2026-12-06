@@ -12,7 +12,7 @@ void bump(std::vector<std::string>& xs) {
 
 // def touch(xs: list[str]) -> int32:
 //     return len(xs)
-int32_t touch(const std::vector<std::string>& xs) {
+int32_t touch(std::vector<std::string>& xs) {
     return ::tpy::__len__(xs);
 }
 

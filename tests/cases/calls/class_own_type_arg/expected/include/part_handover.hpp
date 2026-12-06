@@ -25,7 +25,7 @@ struct Keep {
     Keep();
 
     // def get_f(self, x: T) -> Callable[[], Own[T]]:
-    std::function<::tpy::storage_t<T>()> get_f(::tpy::param_val_or_cref_t<T> x) const;
+    std::function<::tpy::storage_t<T>()> get_f(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_handover.Keep";
 };
 
@@ -48,8 +48,8 @@ inline Keep<T>::Keep() {
 //         return x  # tpyc: warning(/may copy T into owned storage/)
 //     return inner
 template<typename T>
-inline std::function<::tpy::storage_t<T>()> Keep<T>::get_f(::tpy::param_val_or_cref_t<T> x) const {
-    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() -> ::tpy::own_return_t<T> {
+inline std::function<::tpy::storage_t<T>()> Keep<T>::get_f(::tpy::param_val_or_ref_t<T> x) {
+    auto inner = [__cap_x = ::tpy::capture_slot<::tpy::storage_t<T>, decltype(x)>(::tpy::param_pass_last<T>(x))]() mutable -> ::tpy::own_return_t<T> {
         auto& x = __cap_x.v;
         return ::tpy::param_to_storage<T>(x);
     };

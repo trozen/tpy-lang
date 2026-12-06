@@ -537,7 +537,8 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
         cst = "const " if stmt.is_const else ""
         return [f"{pad}%{stmt.alias} = {cst}&*{_expr(stmt.cast)}"]
     if isinstance(stmt, THIRAnyNarrowAlias):
-        return [f"{pad}%{stmt.alias} = const &any_cast<{stmt.member_cpp}>"
+        cst = "const " if stmt.is_const else ""
+        return [f"{pad}%{stmt.alias} = {cst}&any_cast<{stmt.member_cpp}>"
                 f"(%{stmt.subject_cpp})"]
     if isinstance(stmt, THIRAssert):
         msg = ""

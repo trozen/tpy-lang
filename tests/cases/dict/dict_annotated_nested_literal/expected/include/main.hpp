@@ -48,10 +48,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -85,7 +85,7 @@ struct Reg {
     Reg();
 
     // def grow(self) -> int32:
-    int32_t grow() const;
+    int32_t grow();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reg";
 };
 
@@ -128,12 +128,12 @@ inline Point::Point(int32_t x) : x(x) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // # constructor-ARGUMENT sink: the literal is resolved against the ctor's
@@ -150,7 +150,7 @@ inline Reg::Reg() : table(::tpy::ordered_map<std::string, std::vector<int32_t>>(
 //     local: dict[str, list[int32]] = {"m": [7]}  # tpyc: ok
 //     local["m"].append(8)
 //     return len(local["m"])
-inline int32_t Reg::grow() const {
+inline int32_t Reg::grow() {
     ::tpy::ordered_map<std::string, std::vector<int32_t>> local = ::tpy::ordered_map<std::string, std::vector<int32_t>>({{"m", {7}}});
     ::tpy::__getitem__(local, "m").push_back(8);
     return ::tpy::__len__(::tpy::__getitem__(local, "m"));

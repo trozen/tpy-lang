@@ -88,7 +88,7 @@ void main() {
     auto __beg_3 = __obj_3.begin();
     auto __end_3 = __obj_3.end();
     for (; __beg_3 != __end_3; ++__beg_3) {
-        const auto& __for_tup_0 = *__beg_3;
+        auto&& __for_tup_0 = *__beg_3;
         std::string_view k = std::get<0>(__for_tup_0);
         std::string_view v = std::get<1>(__for_tup_0);
         if (::tpy::str_startswith(k, _PREFIX)) {
@@ -102,7 +102,7 @@ void main() {
     auto __beg_4 = __obj_4.begin();
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
-        const auto& __for_tup_1 = *__beg_4;
+        auto&& __for_tup_1 = *__beg_4;
         std::string_view k = std::get<0>(__for_tup_1);
         std::string_view v = std::get<1>(__for_tup_1);
         if (::tpy::str_startswith(k, _PREFIX)) {

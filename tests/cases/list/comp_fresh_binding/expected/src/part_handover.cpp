@@ -403,12 +403,12 @@ __gen_unions unions() {
 //     if isinstance(x, UA):
 //         return x.n
 //     return x.n
-int32_t value(::tpy::Union<const UA*, const UB*> x) {
-    if (std::holds_alternative<const UA*>(x)) {
-        auto& __x = *std::get<const UA*>(x);
+int32_t value(::tpy::Union<UA*, UB*> x) {
+    if (std::holds_alternative<UA*>(x)) {
+        auto& __x = *std::get<UA*>(x);
         return __x.n;
     }
-    auto& __x = *std::get<const UB*>(x);
+    auto& __x = *std::get<UB*>(x);
     return __x.n;
 }
 
@@ -430,7 +430,7 @@ void union_reads() {
             auto&& __for_tup_15 = ::tpy::unwrap_ref(*__r_1);
             ::tpy::Union<UA*, UB*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::part_handover::UA*, ::tpyapp::part_handover::UB*>, ::tpy::uc::ref_all>(std::get<0>(__for_tup_15));
             ::tpy::BigInt i = std::get<1>(__for_tup_15);
-            std::cout << "ho_union" << " " << ::tpyapp::part_handover::value(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_handover::UA*, const ::tpyapp::part_handover::UB*>, ::tpy::uc::pass_all>(a)) << " " << i << "\n" << ::tpy::check_signals;
+            std::cout << "ho_union" << " " << ::tpyapp::part_handover::value(a) << " " << i << "\n" << ::tpy::check_signals;
         }
     }
     {

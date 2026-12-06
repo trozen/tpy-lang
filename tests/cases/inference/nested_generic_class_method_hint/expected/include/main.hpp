@@ -50,7 +50,7 @@ struct Cat {
     explicit Cat(std::string_view name);
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -71,7 +71,7 @@ struct Container {
 
     // def wrap[U](self, value: Own[U]) -> Own[Rc[U]]:
     template<typename U>
-    ::tpystd::tplib::rc::Rc<::tpy::class_arg_t<U>> wrap(::tpy::own_param_t<U> value) const;
+    ::tpystd::tplib::rc::Rc<U> wrap(::tpy::own_param_t<U> value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -107,7 +107,7 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def greet(self) -> str:
 //     return self.name
-inline std::string Cat::greet() const {
+inline std::string Cat::greet() {
     return this->name;
 }
 
@@ -125,8 +125,8 @@ inline Container<T>::Container(::tpy::own_param_t<T> val) : payload(std::move(va
 //     return Rc.new(value)
 template<typename T>
 template<typename U>
-inline ::tpystd::tplib::rc::Rc<::tpy::class_arg_t<U>> Container<T>::wrap(::tpy::own_param_t<U> value) const {
-    return Rc<::tpy::class_arg_t<U>>::template new_<::tpy::unowned_t<U>>(std::move(value));
+inline ::tpystd::tplib::rc::Rc<U> Container<T>::wrap(::tpy::own_param_t<U> value) {
+    return Rc<U>::template new_<::tpy::unowned_t<U>>(std::move(value));
 }
 
 void __tpy_init();

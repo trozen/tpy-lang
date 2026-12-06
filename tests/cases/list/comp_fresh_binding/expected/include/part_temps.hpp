@@ -15,14 +15,14 @@ inline constexpr std::string_view __name__ = "part_temps";
 // def mk(x: int32) -> Own[Src]:
 Src mk(int32_t x);
 // def val(s: Src) -> int32:
-int32_t val(const Src& s);
+int32_t val(Src& s);
 // def ids(*xs: int32) -> Own[list[int32]]:
-std::vector<int32_t> ids(::tpy::varargs<const int32_t> xs);
+std::vector<int32_t> ids(::tpy::varargs<int32_t> xs);
 // def main() -> None:
 void main();
 // def array_temps(arr: Array[int32, 3], ps: Array[tuple[int32, int32], 2],
 //                 x: int32) -> None:
-void array_temps(const std::array<int32_t, 3>& arr, const std::array<std::tuple<int32_t, int32_t>, 2>& ps, int32_t x);
+void array_temps(std::array<int32_t, 3>& arr, std::array<std::tuple<int32_t, int32_t>, 2>& ps, int32_t x);
 
 // class Src:
 struct Src {

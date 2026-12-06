@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //     for it in items:
 //         n += it.val
 //     return n
-int32_t sum_all(::tpy::varargs<const Box> items) {
+int32_t sum_all(::tpy::varargs<Box> items) {
     int32_t n = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& it = *__beg_0;
+        auto&& it = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, it.val);
     }
     return n;
@@ -23,16 +23,16 @@ int32_t sum_all(::tpy::varargs<const Box> items) {
 
 // def via_field(p: Pair) -> int32:
 //     return sum_all(p.a, p.b)  # tpyc: ok
-int32_t via_field(const Pair& p) {
-    std::array<const Box*, 2> __tmp_1{&p.a, &p.b};
-    return ::tpyapp::main::sum_all(::tpy::varargs<const Box>(__tmp_1));
+int32_t via_field(Pair& p) {
+    std::array<Box*, 2> __tmp_1{&p.a, &p.b};
+    return ::tpyapp::main::sum_all(::tpy::varargs<Box>(__tmp_1));
 }
 
 // def via_subscript(items: list[Box]) -> int32:
 //     return sum_all(items[0], items[1])  # tpyc: ok
-int32_t via_subscript(const std::vector<Box>& items) {
-    std::array<const Box*, 2> __tmp_1{&::tpy::__getitem__(items, 0), &::tpy::__getitem__(items, 1)};
-    return ::tpyapp::main::sum_all(::tpy::varargs<const Box>(__tmp_1));
+int32_t via_subscript(std::vector<Box>& items) {
+    std::array<Box*, 2> __tmp_1{&::tpy::__getitem__(items, 0), &::tpy::__getitem__(items, 1)};
+    return ::tpyapp::main::sum_all(::tpy::varargs<Box>(__tmp_1));
 }
 
 // def main() -> None:

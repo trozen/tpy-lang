@@ -25,7 +25,7 @@ struct Box {
     Box() = default;
     explicit Box(std::optional<std::string_view> v);
 
-    __gen_Box_gen_field gen_field() const;
+    __gen_Box_gen_field gen_field();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // def gen_field(self) -> Iterator[str]:
 struct __gen_Box_gen_field : public ::tpy::next_iter_mixin<__gen_Box_gen_field, std::string> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -47,7 +47,7 @@ struct __gen_Box_gen_field : public ::tpy::next_iter_mixin<__gen_Box_gen_field, 
         S_DONE = 4,
     };
 
-    __gen_Box_gen_field(const Box& __self)
+    __gen_Box_gen_field(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -59,7 +59,7 @@ struct __gen_Box_gen_field : public ::tpy::next_iter_mixin<__gen_Box_gen_field, 
     }
 };
 
-inline __gen_Box_gen_field Box::gen_field() const {
+inline __gen_Box_gen_field Box::gen_field() {
     return __gen_Box_gen_field(*this);
 }
 

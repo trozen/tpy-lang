@@ -1,8 +1,9 @@
 # A rebound pointer tuple bound from a declared read-only source beside a
 # binding owning an element: a binding owning nothing points only into storage
-# the body may write, so a read-only parameter, and the receiver of a
-# '@readonly' method or of an '@auto_readonly' one's const clone, are refused
-# at the binding (BUGS.md#ptr-tuple-repoint-root-rejects).
+# the body may write and nothing replaces, so a read-only parameter, the
+# receiver of a '@readonly' method or of an '@auto_readonly' one's const clone,
+# and a parameter a nested function rebinds are refused at the binding
+# (BUGS.md#ptr-tuple-repoint-root-rejects).
 from tpy import Own, auto_readonly, int32, readonly
 
 
@@ -45,6 +46,20 @@ def readonly_source(h: readonly[H], v: Box) -> None:
     print(t[0].n)
 
 
+def nested_rebound(b: Own[Box] | None) -> None:
+    def clear() -> None:
+        nonlocal b
+        b = None
+
+    t = (Box(1), 1)
+    if b is not None:
+        # nested-rebound-param: 'clear' may replace what 'b' holds.
+        t = (b, 2)  # tpyc: error(/'t' keeps objects of its own in storage of 'nested_rebound', so a binding of it that owns nothing may point only into a parameter's or self's storage for now; here it points into 'b', a parameter a nested function rebinds; bind this value to a name of its own/)
+    clear()
+    print(t[0].n)
+
+
 readonly_source(H(), Box(1))
+nested_rebound(Box(7))
 print(H().readonly_self())
 print(H().auto_self())

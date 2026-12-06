@@ -14,7 +14,7 @@ std::string tag(std::string_view kind, std::string_view value) {
 //     print(fmt)
 //     for p in parts:
 //         print(p)
-void emit(std::string_view fmt, const std::vector<std::string>& parts) {
+void emit(std::string_view fmt, std::vector<std::string>& parts) {
     std::cout << fmt << "\n" << ::tpy::check_signals;
     auto& __obj_0 = parts;
     auto __beg_0 = __obj_0.begin();

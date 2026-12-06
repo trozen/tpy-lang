@@ -19,7 +19,7 @@ void bump(::tpy::Union<A*, B*> u);
 // def bump_counter(u: Counter | A) -> None:
 void bump_counter(::tpy::Union<A*, Counter*> u);
 // def describe(u: A | B | None) -> int32:
-int32_t describe(::tpy::Union<std::monostate, const A*, const B*> u);
+int32_t describe(::tpy::Union<std::monostate, A*, B*> u);
 // def via_param(a: A) -> int32:
 int32_t via_param(A& a);
 // def main() -> None:

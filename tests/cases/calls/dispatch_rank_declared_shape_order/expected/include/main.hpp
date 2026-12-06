@@ -96,7 +96,7 @@ std::string ec__int32(int32_t x);
 // @dispatch
 // def mx[T](x: list[T], y: T) -> str:
 template<typename T>
-std::string mx__list_T__T(const std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y);
+std::string mx__list_T__T(std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y);
 // @dispatch
 // def mx(x: list[int32], y: int32) -> str:
 std::string mx__list_int32__int32(std::vector<int32_t>& x, int32_t y);
@@ -156,7 +156,7 @@ std::string pi__T(::tpy::param_val_or_ref_t<T> x);
 // @dispatch
 // def apply[T](xs: list[Rec], f: Callable[[Rec], T]) -> int32:
 template<typename T>
-int32_t apply__list_Rec__Callable_Rec_T(const std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f);
+int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f);
 // @dispatch
 // def apply(xs: list[Rec], f: Callable[[Rec], int32]) -> int32:
 int32_t apply__list_Rec__Callable_Rec_int32(std::vector<Rec>& xs, const std::function<int32_t(Rec&)>& f);
@@ -224,28 +224,28 @@ std::string cbf__Animal__float32(Animal& x, float y);
 // @dispatch
 // def cpp(x: Named, p: Ptr[Animal]) -> str:
 template<Named T_x>
-std::string cpp__Named__Ptr_Animal(const T_x& x, Animal* p);
+std::string cpp__Named__Ptr_Animal(T_x&& x, Animal* p);
 // @dispatch
 // def cpp(x: Animal, p: Ptr[Animal]) -> str:
-std::string cpp__Animal__Ptr_Animal(const Animal& x, Animal* p);
+std::string cpp__Animal__Ptr_Animal(Animal& x, Animal* p);
 // def cb_via(d: Dog, n: int8) -> str:
 std::string cb_via(Dog& d, int8_t n);
 // @dispatch
 // def cew(xs: Iterable[int64], n: int64) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string cew__Iterable_int64__int64(const T_xs& xs, int64_t n);
+std::string cew__Iterable_int64__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def cew(xs: Iterable[int32], n: int64) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string cew__Iterable_int32__int64(const T_xs& xs, int64_t n);
+std::string cew__Iterable_int32__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def ceg(xs: Iterable[int32], n: int64) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string ceg__Iterable_int32__int64(const T_xs& xs, int64_t n);
+std::string ceg__Iterable_int32__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def ceg[T: AnyFixedInt](xs: Iterable[T], n: int64) -> str:
 template<::tpy::AnyFixedInt T, ::tpystd::typing::Iterable<T> T_xs>
-std::string ceg__Iterable_T__int64(const T_xs& xs, int64_t n);
+std::string ceg__Iterable_T__int64(T_xs&& xs, int64_t n);
 // @dispatch
 // def cgt[T](x: T, n: int64) -> str:
 template<typename T>
@@ -253,7 +253,7 @@ std::string cgt__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n);
 // @dispatch
 // def cgt[T](x: Iterable[T], n: int64) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string cgt__Iterable_T__int64(const T_x& x, int64_t n);
+std::string cgt__Iterable_T__int64(T_x&& x, int64_t n);
 // @dispatch
 // def cls(x: str, n: int64) -> str:
 std::string cls__str__int64(std::string_view x, int64_t n);
@@ -292,7 +292,7 @@ std::string cpt_via(Dog& d, int8_t n);
 // @dispatch
 // def csg[T](x: Iterable[T], n: int64) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string csg__Iterable_T__int64(const T_x& x, int64_t n);
+std::string csg__Iterable_T__int64(T_x&& x, int64_t n);
 // @dispatch
 // def csg[T](x: list[T], n: int64) -> str:
 template<typename T>
@@ -334,16 +334,16 @@ std::string cgl__Animal__int_None(Animal& x, std::optional<::tpy::BigInt> n);
 std::string cgl__Dog__int(Dog& x, const ::tpy::BigInt& n);
 // @dispatch
 // def ctie(x: Dog, y: Animal, z: int64) -> str:
-std::string ctie__Dog__Animal__int64(const Dog& x, Animal& y, int64_t z);
+std::string ctie__Dog__Animal__int64(Dog& x, Animal& y, int64_t z);
 // @dispatch
 // def ctie(x: Animal, y: Dog, z: int64) -> str:
-std::string ctie__Animal__Dog__int64(const Animal& x, Dog& y, int64_t z);
+std::string ctie__Animal__Dog__int64(Animal& x, Dog& y, int64_t z);
 // @dispatch
 // def ccw(xs: list[int32], n: float, trigger: int64) -> str:
-std::string ccw__list_int32__float__int64(const std::vector<int32_t>& xs, double n, int64_t trigger);
+std::string ccw__list_int32__float__int64(std::vector<int32_t>& xs, double n, int64_t trigger);
 // @dispatch
 // def ccw(xs: list[int64], n: int64, trigger: int64) -> str:
-std::string ccw__list_int64__int64__int64(const std::vector<int64_t>& xs, int64_t n, int64_t trigger);
+std::string ccw__list_int64__int64__int64(std::vector<int64_t>& xs, int64_t n, int64_t trigger);
 // @dispatch
 // def cfn(g: Callable[[int32], int32], x: Named, n: int64) -> str:
 template<Named T_x>
@@ -360,10 +360,10 @@ std::string cfb__Callable_int32_int32__T__int64(const std::function<int32_t(int3
 std::string cfb__Callable_int32_int32__Animal__int64(const std::function<int32_t(int32_t)>& g, Animal& x, int64_t n);
 // @dispatch
 // def cli(x: Dog, y: Dog, v: int, n: int64) -> str:
-std::string cli__Dog__Dog__int__int64(const Dog& x, Dog& y, const ::tpy::BigInt& v, int64_t n);
+std::string cli__Dog__Dog__int__int64(Dog& x, Dog& y, const ::tpy::BigInt& v, int64_t n);
 // @dispatch
 // def cli(x: Animal, y: Animal, v: int64, n: int64) -> str:
-std::string cli__Animal__Animal__int64__int64(const Animal& x, Animal& y, int64_t v, int64_t n);
+std::string cli__Animal__Animal__int64__int64(Animal& x, Animal& y, int64_t v, int64_t n);
 // @dispatch
 // def clr(x: float32, n: int64) -> str:
 std::string clr__float32__int64(float x, int64_t n);
@@ -491,13 +491,13 @@ struct Keeper {
 
     // @dispatch
     // def f(self, x: Animal) -> str:
-    std::string f__Animal(Animal& x) const;
-    std::string f(Animal& x) const;
+    std::string f__Animal(Animal& x);
+    std::string f(Animal& x);
 
     // @dispatch
     // def f(self, x: Dog) -> str:
-    std::string f__Dog(Dog& x) const;
-    std::string f(Dog& x) const;
+    std::string f__Dog(Dog& x);
+    std::string f(Dog& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
@@ -599,13 +599,13 @@ struct Walker {
 
     // @dispatch
     // def go(self, x: int) -> str:
-    std::string go__int(const ::tpy::BigInt& x) const;
-    std::string go(const ::tpy::BigInt& x) const;
+    std::string go__int(const ::tpy::BigInt& x);
+    std::string go(const ::tpy::BigInt& x);
 
     // @dispatch
     // def go(self, x: int64) -> str:
-    std::string go__int64(int64_t x) const;
-    std::string go(int64_t x) const;
+    std::string go__int64(int64_t x);
+    std::string go(int64_t x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -622,23 +622,23 @@ struct LitHome {
 
     // @dispatch
     // def mv(self, x: int) -> int:
-    ::tpy::BigInt mv__int(const ::tpy::BigInt& x) const;
-    ::tpy::BigInt mv(const ::tpy::BigInt& x) const;
+    ::tpy::BigInt mv__int(const ::tpy::BigInt& x);
+    ::tpy::BigInt mv(const ::tpy::BigInt& x);
 
     // @dispatch
     // def mv(self, x: bool) -> int:
-    ::tpy::BigInt mv__bool(bool x) const;
-    ::tpy::BigInt mv(bool x) const;
+    ::tpy::BigInt mv__bool(bool x);
+    ::tpy::BigInt mv(bool x);
 
     // @dispatch
     // def opt(self, x: float | None) -> str:
-    std::string opt__float_None(std::optional<double> x) const;
-    std::string opt(std::optional<double> x) const;
+    std::string opt__float_None(std::optional<double> x);
+    std::string opt(std::optional<double> x);
 
     // @dispatch
     // def opt(self, x: int | None) -> str:
-    std::string opt__int_None(std::optional<::tpy::BigInt> x) const;
-    std::string opt(std::optional<::tpy::BigInt> x) const;
+    std::string opt__int_None(std::optional<::tpy::BigInt> x);
+    std::string opt(std::optional<::tpy::BigInt> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.LitHome";
 };
 
@@ -965,13 +965,13 @@ struct OpOptStr {
 
     // @dispatch
     // def m(self, x: bool) -> str:
-    std::string m__bool(bool x) const;
-    std::string m(bool x) const;
+    std::string m__bool(bool x);
+    std::string m(bool x);
 
     // @dispatch
     // def m(self, x: str | None) -> str:
-    std::string m__str_None(std::optional<std::string_view> x) const;
-    std::string m(std::optional<std::string_view> x) const;
+    std::string m__str_None(std::optional<std::string_view> x);
+    std::string m(std::optional<std::string_view> x);
 
     friend int32_t operator+(const OpOptStr& lhs, bool x) {
         return lhs.__add__(x);
@@ -1175,12 +1175,12 @@ inline Keeper::Keeper() {
 // def f(self, x: Animal) -> str:
 //     x.hits += 1
 //     return "animal"
-inline std::string Keeper::f__Animal(Animal& x) const {
+inline std::string Keeper::f__Animal(Animal& x) {
     x.hits = ::tpy::add_check<int32_t>(x.hits, 1);
     return "animal";
 }
 
-inline std::string Keeper::f(Animal& x) const {
+inline std::string Keeper::f(Animal& x) {
     return this->f__Animal(x);
 }
 
@@ -1188,12 +1188,12 @@ inline std::string Keeper::f(Animal& x) const {
 // def f(self, x: Dog) -> str:
 //     x.hits += 10
 //     return "dog"
-inline std::string Keeper::f__Dog(Dog& x) const {
+inline std::string Keeper::f__Dog(Dog& x) {
     x.hits = ::tpy::add_check<int32_t>(x.hits, 10);
     return "dog";
 }
 
-inline std::string Keeper::f(Dog& x) const {
+inline std::string Keeper::f(Dog& x) {
     return this->f__Dog(x);
 }
 
@@ -1244,22 +1244,22 @@ inline Walker::Walker() {
 // @dispatch
 // def go(self, x: int) -> str:
 //     return "int"
-inline std::string Walker::go__int(const ::tpy::BigInt& x) const {
+inline std::string Walker::go__int(const ::tpy::BigInt& x) {
     return "int";
 }
 
-inline std::string Walker::go(const ::tpy::BigInt& x) const {
+inline std::string Walker::go(const ::tpy::BigInt& x) {
     return this->go__int(x);
 }
 
 // @dispatch
 // def go(self, x: int64) -> str:
 //     return "int64"
-inline std::string Walker::go__int64(int64_t x) const {
+inline std::string Walker::go__int64(int64_t x) {
     return "int64";
 }
 
-inline std::string Walker::go(int64_t x) const {
+inline std::string Walker::go(int64_t x) {
     return this->go__int64(x);
 }
 
@@ -1271,44 +1271,44 @@ inline LitHome::LitHome() {
 // @dispatch
 // def mv(self, x: int) -> int:
 //     return 3
-inline ::tpy::BigInt LitHome::mv__int(const ::tpy::BigInt& x) const {
+inline ::tpy::BigInt LitHome::mv__int(const ::tpy::BigInt& x) {
     return ::tpy::BigInt(3);
 }
 
-inline ::tpy::BigInt LitHome::mv(const ::tpy::BigInt& x) const {
+inline ::tpy::BigInt LitHome::mv(const ::tpy::BigInt& x) {
     return this->mv__int(x);
 }
 
 // @dispatch
 // def mv(self, x: bool) -> int:
 //     return 2
-inline ::tpy::BigInt LitHome::mv__bool(bool x) const {
+inline ::tpy::BigInt LitHome::mv__bool(bool x) {
     return ::tpy::BigInt(2);
 }
 
-inline ::tpy::BigInt LitHome::mv(bool x) const {
+inline ::tpy::BigInt LitHome::mv(bool x) {
     return this->mv__bool(x);
 }
 
 // @dispatch
 // def opt(self, x: float | None) -> str:
 //     return "floatopt"
-inline std::string LitHome::opt__float_None(std::optional<double> x) const {
+inline std::string LitHome::opt__float_None(std::optional<double> x) {
     return "floatopt";
 }
 
-inline std::string LitHome::opt(std::optional<double> x) const {
+inline std::string LitHome::opt(std::optional<double> x) {
     return this->opt__float_None(x);
 }
 
 // @dispatch
 // def opt(self, x: int | None) -> str:
 //     return "intopt"
-inline std::string LitHome::opt__int_None(std::optional<::tpy::BigInt> x) const {
+inline std::string LitHome::opt__int_None(std::optional<::tpy::BigInt> x) {
     return "intopt";
 }
 
-inline std::string LitHome::opt(std::optional<::tpy::BigInt> x) const {
+inline std::string LitHome::opt(std::optional<::tpy::BigInt> x) {
     return this->opt__int_None(std::move(x));
 }
 
@@ -1649,22 +1649,22 @@ inline int32_t OpOptStr::__add__(std::optional<std::string_view> x) const {
 // @dispatch
 // def m(self, x: bool) -> str:
 //     return "bool"
-inline std::string OpOptStr::m__bool(bool x) const {
+inline std::string OpOptStr::m__bool(bool x) {
     return "bool";
 }
 
-inline std::string OpOptStr::m(bool x) const {
+inline std::string OpOptStr::m(bool x) {
     return this->m__bool(x);
 }
 
 // @dispatch
 // def m(self, x: str | None) -> str:
 //     return "opt"
-inline std::string OpOptStr::m__str_None(std::optional<std::string_view> x) const {
+inline std::string OpOptStr::m__str_None(std::optional<std::string_view> x) {
     return "opt";
 }
 
-inline std::string OpOptStr::m(std::optional<std::string_view> x) const {
+inline std::string OpOptStr::m(std::optional<std::string_view> x) {
     return this->m__str_None(x);
 }
 
@@ -1863,7 +1863,7 @@ std::string ec__T(::tpy::param_val_or_ref_t<T> x) {
 // def mx[T](x: list[T], y: T) -> str:
 //     return "shape+bare"
 template<typename T>
-std::string mx__list_T__T(const std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y) {
+std::string mx__list_T__T(std::vector<::tpy::storage_t<T>>& x, ::tpy::param_val_or_ref_t<T> y) {
     return "shape+bare";
 }
 // @dispatch
@@ -1914,7 +1914,7 @@ std::string pi__T(::tpy::param_val_or_ref_t<T> x) {
 // def apply[T](xs: list[Rec], f: Callable[[Rec], T]) -> int32:
 //     return len(xs)
 template<typename T>
-int32_t apply__list_Rec__Callable_Rec_T(const std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f) {
+int32_t apply__list_Rec__Callable_Rec_T(std::vector<Rec>& xs, const std::function<::tpy::val_or_ref_t<T>(Rec&)>& f) {
     return ::tpy::__len__(xs);
 }
 // @dispatch
@@ -1947,7 +1947,7 @@ std::string cbf__Named__float32(T_x&& x, float y) {
 //     p.hits += 10
 //     return "proto"
 template<Named T_x>
-std::string cpp__Named__Ptr_Animal(const T_x& x, Animal* p) {
+std::string cpp__Named__Ptr_Animal(T_x&& x, Animal* p) {
     ::tpy::none_attr(p, "hits").hits = ::tpy::add_check<int32_t>(::tpy::none_attr(p, "hits").hits, 10);
     return "proto";
 }
@@ -1955,28 +1955,28 @@ std::string cpp__Named__Ptr_Animal(const T_x& x, Animal* p) {
 // def cew(xs: Iterable[int64], n: int64) -> str:
 //     return "i64"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string cew__Iterable_int64__int64(const T_xs& xs, int64_t n) {
+std::string cew__Iterable_int64__int64(T_xs&& xs, int64_t n) {
     return "i64";
 }
 // @dispatch
 // def cew(xs: Iterable[int32], n: int64) -> str:
 //     return "i32"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string cew__Iterable_int32__int64(const T_xs& xs, int64_t n) {
+std::string cew__Iterable_int32__int64(T_xs&& xs, int64_t n) {
     return "i32";
 }
 // @dispatch
 // def ceg(xs: Iterable[int32], n: int64) -> str:
 //     return "i32"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string ceg__Iterable_int32__int64(const T_xs& xs, int64_t n) {
+std::string ceg__Iterable_int32__int64(T_xs&& xs, int64_t n) {
     return "i32";
 }
 // @dispatch
 // def ceg[T: AnyFixedInt](xs: Iterable[T], n: int64) -> str:
 //     return "generic"
 template<::tpy::AnyFixedInt T, ::tpystd::typing::Iterable<T> T_xs>
-std::string ceg__Iterable_T__int64(const T_xs& xs, int64_t n) {
+std::string ceg__Iterable_T__int64(T_xs&& xs, int64_t n) {
     return "generic";
 }
 // @dispatch
@@ -1990,7 +1990,7 @@ std::string cgt__T__int64(::tpy::param_val_or_ref_t<T> x, int64_t n) {
 // def cgt[T](x: Iterable[T], n: int64) -> str:
 //     return "genproto"
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string cgt__Iterable_T__int64(const T_x& x, int64_t n) {
+std::string cgt__Iterable_T__int64(T_x&& x, int64_t n) {
     return "genproto";
 }
 // @dispatch
@@ -2020,7 +2020,7 @@ std::string cpt__Named__int64(T_x&& x, int64_t n) {
 // def csg[T](x: Iterable[T], n: int64) -> str:
 //     return "genproto"
 template<typename T, ::tpystd::typing::Iterable<T> T_x>
-std::string csg__Iterable_T__int64(const T_x& x, int64_t n) {
+std::string csg__Iterable_T__int64(T_x&& x, int64_t n) {
     return "genproto";
 }
 // @dispatch

@@ -15,27 +15,27 @@ inline constexpr std::string_view __name__ = "part_fresh_positions";
 
 // def in_loop[V](d: dict[str, V | None], ks: list[str], fk: str) -> int32:
 template<typename V>
-int32_t in_loop(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, const std::vector<std::string>& ks, std::string_view fk);
+int32_t in_loop(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::vector<std::string>& ks, std::string_view fk);
 // def loop_alias[V](d: dict[str, V | None], ks: list[str], dflt: V | None,
 //                   rd: Callable[[V], str]) -> str:
 template<typename V>
-std::string loop_alias(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, const std::vector<std::string>& ks, ::tpy::opt_val_or_cptr_t<V> dflt, const std::function<std::string(::tpy::param_val_or_ref_t<V>)>& rd);
+std::string loop_alias(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::vector<std::string>& ks, ::tpy::opt_val_or_ptr_t<V> dflt, const std::function<std::string(::tpy::param_val_or_ref_t<V>)>& rd);
 // def in_closure[V](d: dict[str, V | None], k: str, fk: str) -> bool:
 template<typename V>
-bool in_closure(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk);
+bool in_closure(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk);
 // def in_match[V](d: dict[str, V | None], k: str, fk: str) -> bool:
 template<typename V>
-bool in_match(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk);
+bool in_match(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk);
 // def in_try[V](d: dict[str, V | None], k: str, fk: str) -> bool:
 template<typename V>
-bool in_try(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk);
+bool in_try(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk);
 // def copied[V](x: V, c: bool) -> bool:
 template<typename V>
 bool copied(::tpy::param_val_or_ref_t<V> x, bool c);
 // def use_readonly(r: readonly[P]) -> None:
 void use_readonly(const P& r);
 // def rd(c: C) -> str:
-std::string rd(const C& c);
+std::string rd(C& c);
 // def main() -> None:
 void main();
 
@@ -79,10 +79,10 @@ struct Box {
 
     // def __init__(self, d: dict[str, V | None]) -> None:
     Box() = default;
-    explicit Box(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d);
+    explicit Box(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d);
 
     // def look(self, k: str, fk: str) -> bool:
-    bool look(std::string_view k, std::string_view fk) const;
+    bool look(std::string_view k, std::string_view fk);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_positions.Box";
 };
 
@@ -104,7 +104,7 @@ inline C::C(std::string_view s) : s(s) {}
 // def __init__(self, d: dict[str, V | None]) -> None:
 //     self.d = d  # tpyc: warning(/copies dict\[str, V \| None\] into field/)
 template<typename V>
-inline Box<V>::Box(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d) : d(d) {}
+inline Box<V>::Box(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d) : d(d) {}
 
 // def look(self, k: str, fk: str) -> bool:
 //     dflt = self.d[fk]
@@ -113,8 +113,8 @@ inline Box<V>::Box(const ::tpy::ordered_map<std::string, std::optional<::tpy::st
 //         m = self.d.get(k, dflt)  # tpyc: warning(/may copy V \| None into local 'm'/)
 //     return m is None
 template<typename V>
-inline bool Box<V>::look(std::string_view k, std::string_view fk) const {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(this->d, fk));
+inline bool Box<V>::look(std::string_view k, std::string_view fk) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(this->d, fk));
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     if ((k != "")) {
@@ -134,8 +134,8 @@ inline bool Box<V>::look(std::string_view k, std::string_view fk) const {
 //             n += 1
 //     return n
 template<typename V>
-int32_t in_loop(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, const std::vector<std::string>& ks, std::string_view fk) {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+int32_t in_loop(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::vector<std::string>& ks, std::string_view fk) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
     int32_t n = 0;
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
@@ -165,7 +165,7 @@ int32_t in_loop(const ::tpy::ordered_map<std::string, std::optional<::tpy::stora
 //         prev = m
 //     return out
 template<typename V>
-std::string loop_alias(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, const std::vector<std::string>& ks, ::tpy::opt_val_or_cptr_t<V> dflt, const std::function<std::string(::tpy::param_val_or_ref_t<V>)>& rd) {
+std::string loop_alias(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::vector<std::string>& ks, ::tpy::opt_val_or_ptr_t<V> dflt, const std::function<std::string(::tpy::param_val_or_ref_t<V>)>& rd) {
     ::tpy::opt_val_or_ptr_t<V> prev = ::tpy::opt_val_or_ptr_t<V>{};
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
     std::string out = "";
@@ -194,8 +194,8 @@ std::string loop_alias(const ::tpy::ordered_map<std::string, std::optional<::tpy
 //         return m is None
 //     return inner()
 template<typename V>
-bool in_closure(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+bool in_closure(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     auto inner = [&d, &dflt, &k]() -> bool {
         ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
         std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
@@ -217,8 +217,8 @@ bool in_closure(const ::tpy::ordered_map<std::string, std::optional<::tpy::stora
 //             pass
 //     return m is None
 template<typename V>
-bool in_match(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+bool in_match(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     auto& __match_subject_1 = k;
@@ -238,8 +238,8 @@ bool in_match(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage
 //         print("fresh_try finally")
 //     return m is None
 template<typename V>
-bool in_try(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
-    ::tpy::opt_val_or_cptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_cptr_t<V>>(::tpy::__getitem__(d, fk));
+bool in_try(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k, std::string_view fk) {
+    ::tpy::opt_val_or_ptr_t<V> dflt = ::tpy::to_opt_form<::tpy::opt_val_or_ptr_t<V>>(::tpy::__getitem__(d, fk));
     ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_val_or_ptr_t<V>{};
     std::optional<::tpy::opt_fresh_slot_t<V>> __slot_1;
     {

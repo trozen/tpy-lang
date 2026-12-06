@@ -13,7 +13,7 @@ extern std::vector<Point>* points;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use_without_check(p: Point | None) -> int32:
-int32_t use_without_check(const Point* p);
+int32_t use_without_check(Point* p);
 // def find(pts: list[Point], target: int32) -> Point | None:
 Point* find(std::vector<Point>& pts, int32_t target);
 
@@ -29,7 +29,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def mag(self) -> int32:
-    int32_t mag() const;
+    int32_t mag();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -48,7 +48,7 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def mag(self) -> int32:
 //     return self.x + self.y
-inline int32_t Point::mag() const {
+inline int32_t Point::mag() {
     return (::tpy::add_check<int32_t>(this->x, this->y));
 }
 void __tpy_init();

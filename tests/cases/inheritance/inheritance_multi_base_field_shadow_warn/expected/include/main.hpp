@@ -39,7 +39,7 @@ struct Child : Parent {
     explicit Child(int32_t n);
 
     // def as_pair(self) -> str:
-    std::string as_pair() const;
+    std::string as_pair();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -60,7 +60,7 @@ inline Child::Child(int32_t n)
 
 // def as_pair(self) -> str:
 //     return str(self.token) + "/" + str(Parent.token)
-inline std::string Child::as_pair() const {
+inline std::string Child::as_pair() {
     return (::tpy::str_concat((::tpy::str_concat(std::string(::tpy::__str__(this->token)), "/")), std::string(::tpy::__str__(this->Parent::token))));
 }
 void __tpy_init();

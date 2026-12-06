@@ -36,7 +36,7 @@ void free_fn(int64_t n, int32_t k, int32_t b, int64_t a, uint32_t w, uint8_t u8,
 
 
 // def gen(x: uint64, ks: list[int8]) -> Iterator[uint64]:
-__gen_gen gen(uint64_t x, const std::vector<int8_t>& ks) {
+__gen_gen gen(uint64_t x, std::vector<int8_t>& ks) {
     return __gen_gen(x, ks);
 }
 
@@ -77,7 +77,7 @@ __coro_async_fn async_fn(int8_t x, uint32_t k) {
 // # comprehension: uint32 >> int64 per element
 // def comp(w: uint32, ks: list[int64]) -> Own[list[uint32]]:
 //     return [w >> k for k in ks]  # tpyc: ok
-std::vector<uint32_t> comp(uint32_t w, const std::vector<int64_t>& ks) {
+std::vector<uint32_t> comp(uint32_t w, std::vector<int64_t>& ks) {
     return ({
         std::vector<uint32_t> __result;
         auto& __obj_0 = ks;
@@ -296,10 +296,10 @@ void main() {
     std::cout << "ctor" << " " << bits.word << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << bits.take(4, 8) << " " << bits.word << "\n" << ::tpy::check_signals;
     std::cout << "module" << " " << gs << "\n" << ::tpy::check_signals;
-    std::vector<int8_t> __tmp_1 = {0, 1, 62};
+    std::vector<int8_t> __tmp_1 = std::vector<int8_t>{0, 1, 62};
     std::cout << "gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<uint64_t>>(::tpyapp::main::gen(static_cast<uint64_t>(9223372036854775808ull), __tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "async" << " " << static_cast<int>(::tpystd::asyncio::run<int8_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int8_t>>(::tpyapp::main::async_fn(3, 5)))) << "\n" << ::tpy::check_signals;
-    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp(static_cast<uint32_t>(2147483648), {31, 16, 0})) << "\n" << ::tpy::check_signals;
+    std::cout << "comp" << " " << ::tpy::ListPrinter(::tpyapp::main::comp(static_cast<uint32_t>(2147483648), ::tpy::as_mut_lvalue(std::vector<int64_t>{31, 16, 0}))) << "\n" << ::tpy::check_signals;
     std::cout << "closure" << " " << ::tpyapp::main::closure(3, 20) << "\n" << ::tpy::check_signals;
     std::cout << "cm_body" << " " << ::tpyapp::main::cm_body(-1024, 3) << "\n" << ::tpy::check_signals;
     uint8_t tf = ::tpyapp::main::try_finally(3, 6);

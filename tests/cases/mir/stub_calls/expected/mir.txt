@@ -23,7 +23,7 @@ main::float32_from_int@161:0: covered (storage: no_proof_required), summary: kno
 main::str_key_aug@168:0: covered (storage: no_proof_required), summary: known
 main::grow@172:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::held_len_key@178:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::main@182:0: uncovered (call receiver access disagrees with its binding), summary: opaque (call receiver access disagrees with its binding)
+main::main@182:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 main::Rec.__len__@19:4: covered (storage: no_proof_required), summary: known
 main::Rec.label_len@23:4: covered (storage: no_proof_required), summary: known
 main::Rec.__init__@16:4: covered (storage: no_proof_required), summary: known

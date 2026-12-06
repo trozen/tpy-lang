@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def gen(b: Box) -> Iterator[int]:
-__gen_gen gen(const Box& b);
+__gen_gen gen(Box& b);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct Box {
 
     // def __init__(self, m: Optional[Inner]) -> None:
     Box() = default;
-    explicit Box(const Inner* m);
+    explicit Box(Inner* m);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -54,8 +54,8 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // def gen(b: Box) -> Iterator[int]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Box& b;
-    const Inner* v = nullptr;
+    Box& b;
+    Inner* v = nullptr;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -65,7 +65,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
         S_DONE = 4,
     };
 
-    __gen_gen(const Box& b)
+    __gen_gen(Box& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -84,6 +84,6 @@ inline Inner::Inner(const ::tpy::BigInt& n) : n(n) {}
 
 // def __init__(self, m: Optional[Inner]) -> None:
 //     self.maybe = m
-inline Box::Box(const Inner* m) : maybe(::tpy::ptr_to_optional(m)) {}
+inline Box::Box(Inner* m) : maybe(::tpy::ptr_to_optional(m)) {}
 void __tpy_init();
 } // namespace tpyapp::main

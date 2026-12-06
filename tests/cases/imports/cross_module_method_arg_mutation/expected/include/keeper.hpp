@@ -42,7 +42,7 @@ struct Base {
     Base();
 
     // def bump(self, r: Rec) -> None:
-    void bump(Rec& r) const;
+    void bump(Rec& r);
     static constexpr std::string_view __tpy_class_name__ = "keeper.Base";
 };
 
@@ -73,10 +73,10 @@ struct Factory : Base {
     using Base::Base;
 
     // def touch(self, r: Rec) -> None:
-    void touch(Rec& r) const;
+    void touch(Rec& r);
 
     // def touch_get(self, r: Rec) -> int32:
-    int32_t touch_get(Rec& r) const;
+    int32_t touch_get(Rec& r);
 
     // @staticmethod
     // def stouch(r: Rec) -> None:
@@ -87,7 +87,7 @@ struct Factory : Base {
     static void ctouch(Rec& r);
 
     // def via_super(self, r: Rec) -> None:
-    void via_super(Rec& r) const;
+    void via_super(Rec& r);
     static constexpr std::string_view __tpy_class_name__ = "keeper.Factory";
 };
 
@@ -107,7 +107,7 @@ inline Base::Base() : n(0) {}
 
 // def bump(self, r: Rec) -> None:
 //     r.v += 1
-inline void Base::bump(Rec& r) const {
+inline void Base::bump(Rec& r) {
     r.v = ::tpy::add_check<int32_t>(r.v, 1);
 }
 
@@ -119,18 +119,18 @@ inline Anchor::Anchor(Rec& r) {
     this->seen = r.v;
 }
 
-// # Mutates its ARGUMENT but not self, so auto-const inference marks it
-// # readonly -- the flag a caller must not read as "mutates nothing".
+// # Mutates its ARGUMENT but not self, so the write fact records its receiver
+// # unwritten -- which a caller must not read as "mutates nothing".
 // def touch(self, r: Rec) -> None:
 //     r.v += 1
-inline void Factory::touch(Rec& r) const {
+inline void Factory::touch(Rec& r) {
     r.v = ::tpy::add_check<int32_t>(r.v, 1);
 }
 
 // def touch_get(self, r: Rec) -> int32:
 //     r.v += 1
 //     return r.v
-inline int32_t Factory::touch_get(Rec& r) const {
+inline int32_t Factory::touch_get(Rec& r) {
     r.v = ::tpy::add_check<int32_t>(r.v, 1);
     return r.v;
 }
@@ -151,7 +151,7 @@ inline void Factory::ctouch(Rec& r) {
 
 // def via_super(self, r: Rec) -> None:
 //     super().bump(r)
-inline void Factory::via_super(Rec& r) const {
+inline void Factory::via_super(Rec& r) {
     this->Base::bump(r);
 }
 void __tpy_init();

@@ -23,10 +23,10 @@ struct Buffer {
     void add(std::string_view s);
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
 
     // def dump(self) -> str:
-    std::string dump() const;
+    std::string dump();
     static constexpr std::string_view __tpy_class_name__ = "storage.Buffer";
 };
 
@@ -48,13 +48,13 @@ inline void Buffer::add(std::string_view s) {
 
 // def size(self) -> int32:
 //     return int32(len(self._items))
-inline int32_t Buffer::size() const {
+inline int32_t Buffer::size() {
     return ::tpy::__len__(this->_items);
 }
 
 // def dump(self) -> str:
 //     return "".join(self._items)
-inline std::string Buffer::dump() const {
+inline std::string Buffer::dump() {
     return ::tpy::str_join("", this->_items);
 }
 void __tpy_init();

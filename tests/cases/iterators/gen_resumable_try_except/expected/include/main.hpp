@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_guarded;
 
 // def guarded(xs: list[int]) -> Iterator[int]:
-__gen_guarded guarded(const std::vector<::tpy::BigInt>& xs);
+__gen_guarded guarded(std::vector<::tpy::BigInt>& xs);
 // def main():
 void main();
 
 // def guarded(xs: list[int]) -> Iterator[int]:
 struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -35,7 +35,7 @@ struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, ::tpy::BigIn
         S_DONE = 6,
     };
 
-    __gen_guarded(const std::vector<::tpy::BigInt>& xs)
+    __gen_guarded(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

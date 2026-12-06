@@ -43,7 +43,7 @@ struct Runner {
     explicit Runner(const std::vector<Cell>& xs);
 
     // def change(self, xs: Array[Cell, 2], seed: Cell) -> int32:
-    int32_t change(std::array<Cell, 2>& xs, Cell& seed) const;
+    int32_t change(std::array<Cell, 2>& xs, Cell& seed);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -67,7 +67,7 @@ inline Runner::Runner(const std::vector<Cell>& xs) : result(0) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& cell = *__beg_0;
+        auto&& cell = *__beg_0;
         this->result = cell.value;
     }
 }
@@ -81,7 +81,7 @@ inline Runner::Runner(const std::vector<Cell>& xs) : result(0) {
 //     # Method/Array twin: mutate the retained first slot after exhaustion.
 //     saved.value = 13  # tpyc: ok
 //     return saved.value
-inline int32_t Runner::change(std::array<Cell, 2>& xs, Cell& seed) const {
+inline int32_t Runner::change(std::array<Cell, 2>& xs, Cell& seed) {
     Cell* saved = &(seed);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();

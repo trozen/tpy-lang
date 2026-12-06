@@ -18,7 +18,7 @@ struct __gen_matching;
 // def compare_pairs(a: bytes, v: BytesView, ba: bytearray) -> None:
 void compare_pairs(::tpy::BytesView a, ::tpy::BytesView v, ::tpy::ByteArray& ba);
 // def membership(name: bytes, xs: list[bytes], s: set[bytes], d: dict[bytes, int32]) -> None:
-void membership(::tpy::BytesView name, const std::vector<::tpy::Bytes>& xs, const ::tpy::ordered_set<::tpy::Bytes>& s, const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d);
+void membership(::tpy::BytesView name, std::vector<::tpy::Bytes>& xs, ::tpy::ordered_set<::tpy::Bytes>& s, ::tpy::ordered_map<::tpy::Bytes, int32_t>& d);
 // def view_local(data: bytes) -> None:
 void view_local(::tpy::BytesView data);
 // def sort_bytes(xs: list[bytes]) -> None:
@@ -26,12 +26,12 @@ void sort_bytes(std::vector<::tpy::Bytes>& xs);
 // def hashes(a: bytes) -> None:
 void hashes(::tpy::BytesView a);
 // def matching(names: list[bytes], want: bytes) -> Iterator[bytes]:
-__gen_matching matching(const std::vector<::tpy::Bytes>& names, ::tpy::BytesView want);
+__gen_matching matching(std::vector<::tpy::Bytes>& names, ::tpy::BytesView want);
 // def first_is[T: Comparable](xs: list[T], v: T) -> bool:
 template<::tpystd::tpy::Comparable T>
-bool first_is(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+bool first_is(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def filtered(names: list[bytes]) -> None:
-void filtered(const std::vector<::tpy::Bytes>& names);
+void filtered(std::vector<::tpy::Bytes>& names);
 // def main() -> None:
 void main();
 
@@ -47,10 +47,10 @@ struct Entry {
     explicit Entry(::tpy::BytesView name);
 
     // def is_named(self, other: bytes) -> bool:
-    bool is_named(::tpy::BytesView other) const;
+    bool is_named(::tpy::BytesView other);
 
     // def has_tag(self, tag: bytes) -> bool:
-    bool has_tag(::tpy::BytesView tag) const;
+    bool has_tag(::tpy::BytesView tag);
 
     // def __contains__(self, tag: bytes) -> bool:
     bool __contains__(::tpy::BytesView tag) const;
@@ -101,7 +101,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def matching(names: list[bytes], want: bytes) -> Iterator[bytes]:
 struct __gen_matching : public ::tpy::next_iter_mixin<__gen_matching, ::tpy::Bytes> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::Bytes>& names;
+    std::vector<::tpy::Bytes>& names;
     ::tpy::Bytes want;
     ::tpy::Bytes n;
     using __for_src_0_t = decltype((names));
@@ -116,7 +116,7 @@ struct __gen_matching : public ::tpy::next_iter_mixin<__gen_matching, ::tpy::Byt
         S_DONE = 4,
     };
 
-    __gen_matching(const std::vector<::tpy::Bytes>& names, ::tpy::BytesView want_)
+    __gen_matching(std::vector<::tpy::Bytes>& names, ::tpy::BytesView want_)
         : __state(S_INITIAL),
           names(names),
           want(::tpy::Bytes(want_)) {}
@@ -140,14 +140,14 @@ inline Entry::Entry(::tpy::BytesView name)
 // # method: a bytes field against a bytes param and a literal
 // def is_named(self, other: bytes) -> bool:
 //     return self.name == other or self.name == b"default"  # tpyc: ok
-inline bool Entry::is_named(::tpy::BytesView other) const {
+inline bool Entry::is_named(::tpy::BytesView other) {
     return ((this->name == other) || (this->name == ::tpy::bytes_literal("default", 7)));
 }
 
 // # method: a bytes needle against a set field
 // def has_tag(self, tag: bytes) -> bool:
 //     return tag in self.tags  # tpyc: ok
-inline bool Entry::has_tag(::tpy::BytesView tag) const {
+inline bool Entry::has_tag(::tpy::BytesView tag) {
     return (this->tags.contains(tag));
 }
 
@@ -184,7 +184,7 @@ inline bool Box<T>::__contains__(::tpy::param_val_or_cref_t<T> needle) const {
 // def first_is[T: Comparable](xs: list[T], v: T) -> bool:
 //     return xs[0] == v or xs[0] < v  # tpyc: ok
 template<::tpystd::tpy::Comparable T>
-bool first_is(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+bool first_is(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     return (::tpy::eq(::tpy::__getitem__(xs, 0), v) || (::tpy::__getitem__(xs, 0) < v));
 }
 

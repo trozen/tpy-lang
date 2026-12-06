@@ -12,7 +12,7 @@ struct Config;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def build(label: str, values: list[int32]) -> Own[Config]:
-Config build(std::string_view label, const std::vector<int32_t>& values);
+Config build(std::string_view label, std::vector<int32_t>& values);
 // def make() -> Own[Config]:
 Config make();
 // def sized() -> int32:

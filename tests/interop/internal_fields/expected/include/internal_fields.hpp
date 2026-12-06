@@ -63,13 +63,13 @@ struct Vault {
     Vault(Vault&&) = default;
     Vault& operator=(Vault&&) = default;
 
-    int64_t reveal() const;
+    int64_t reveal();
 
-    int64_t cell_n() const;
+    int64_t cell_n();
 
     void record(int64_t v);
 
-    Entry snapshot() const;
+    Entry snapshot();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Vault";
 };
 
@@ -124,11 +124,11 @@ inline Vault::Vault(int64_t owner, int64_t secret)
       _log(Entry(secret)),
       _cell(Cell(secret)) {}
 
-inline int64_t Vault::reveal() const {
+inline int64_t Vault::reveal() {
     return this->_secret;
 }
 
-inline int64_t Vault::cell_n() const {
+inline int64_t Vault::cell_n() {
     return this->_cell.n;
 }
 
@@ -136,7 +136,7 @@ inline void Vault::record(int64_t v) {
     this->_log.v = v;
 }
 
-inline Entry Vault::snapshot() const {
+inline Entry Vault::snapshot() {
     return Entry(this->_log.v);
 }
 

@@ -103,7 +103,7 @@ int32_t loop_var(H& h0, std::vector<H>& ros, H& m) {
 //     for r in others:
 //         s += r.bp[1].n
 //     return s + t[0].n
-int32_t loop_var_reuse(std::vector<H>& ros, const std::vector<H>& others, H& m) {
+int32_t loop_var_reuse(std::vector<H>& ros, std::vector<H>& others, H& m) {
     std::tuple<Box*, Box*> t = std::tuple<Box*, Box*>{&(std::get<0>(m.bp)), &(std::get<1>(m.bp))};
     int32_t s = 0;
     auto& __obj_0 = ros;
@@ -119,7 +119,7 @@ int32_t loop_var_reuse(std::vector<H>& ros, const std::vector<H>& others, H& m) 
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& r = *__beg_1;
+        auto&& r = *__beg_1;
         s = ::tpy::add_check<int32_t>(s, std::get<1>(r.bp).n);
     }
     return (::tpy::add_check<int32_t>(s, std::get<0>(t)->n));
@@ -326,9 +326,9 @@ int32_t loop_hoisted(std::vector<H>& ros, H& m, bool c) {
 //     print("walrus", (t := rows[0])[0])  # tpyc: ok
 //     m[0][1].n += 1
 //     return t[1].n
-int32_t walrus_const(const std::vector<std::tuple<int32_t, Box>>& rows, std::vector<std::tuple<int32_t, Box>>& m) {
-    std::tuple<int32_t, const Box*> t;
-    std::cout << "walrus" << " " << std::get<0>((t = [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(rows, 0)))) << "\n" << ::tpy::check_signals;
+int32_t walrus_const(std::vector<std::tuple<int32_t, Box>>& rows, std::vector<std::tuple<int32_t, Box>>& m) {
+    std::tuple<int32_t, Box*> t;
+    std::cout << "walrus" << " " << std::get<0>((t = [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(rows, 0)))) << "\n" << ::tpy::check_signals;
     std::get<1>(::tpy::__getitem__(m, 0)).n = ::tpy::add_check<int32_t>(std::get<1>(::tpy::__getitem__(m, 0)).n, 1);
     return std::get<1>(t)->n;
 }

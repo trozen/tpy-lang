@@ -20,9 +20,9 @@ extern ::tpyapp::fixtures::Holder* G;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def none_test(h: Holder) -> None:
-void none_test(const ::tpyapp::fixtures::Holder& h);
+void none_test(::tpyapp::fixtures::Holder& h);
 // def truthy(h: Holder) -> None:
-void truthy(const ::tpyapp::fixtures::Holder& h);
+void truthy(::tpyapp::fixtures::Holder& h);
 // def bind_whole(h: Holder) -> None:
 void bind_whole(::tpyapp::fixtures::Holder& h);
 // def bind_leaf(h: Holder) -> None:

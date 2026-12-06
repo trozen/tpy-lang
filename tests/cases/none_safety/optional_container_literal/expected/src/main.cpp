@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         print(lst[0])
 //     else:
 //         print("None list")
-void take_list(const std::vector<::tpy::BigInt>* lst) {
+void take_list(std::vector<::tpy::BigInt>* lst) {
     if ((lst != nullptr)) {
         std::cout << ::tpy::__getitem__((*lst), 0) << "\n" << ::tpy::check_signals;
     } else {
@@ -22,7 +22,7 @@ void take_list(const std::vector<::tpy::BigInt>* lst) {
 //         print(len(d))
 //     else:
 //         print("None dict")
-void take_dict(const ::tpy::ordered_map<std::string, int32_t>* d) {
+void take_dict(::tpy::ordered_map<std::string, int32_t>* d) {
     if ((d != nullptr)) {
         std::cout << ::tpy::__len__((*d)) << "\n" << ::tpy::check_signals;
     } else {
@@ -35,7 +35,7 @@ void take_dict(const ::tpy::ordered_map<std::string, int32_t>* d) {
 //         print(len(s))
 //     else:
 //         print("None set")
-void take_set(const ::tpy::ordered_set<int32_t>* s) {
+void take_set(::tpy::ordered_set<int32_t>* s) {
     if ((s != nullptr)) {
         std::cout << ::tpy::__len__((*s)) << "\n" << ::tpy::check_signals;
     } else {

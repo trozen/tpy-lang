@@ -13,8 +13,8 @@ namespace tpyapp::main {
 //                 case Holder(inner=q):
 //                     pass
 //     return h.inner.n
-::tpy::BigInt outer_untouched(const Holder& h, const Holder& g) {
-    const Inner* q;
+::tpy::BigInt outer_untouched(Holder& h, Holder& g) {
+    Inner* q;
     auto& __match_subject_1 = h;
     {
         q = &(__match_subject_1.inner);
@@ -97,10 +97,10 @@ namespace tpyapp::main {
 //     print("as_pattern_mutable:", as_pattern_mutable(h, g), h.inner.n,
 //           g.inner.n)
 void main() {
-    std::cout << "outer_untouched:" << " " << ::tpyapp::main::outer_untouched(Holder(Inner(::tpy::BigInt(1))), Holder(Inner(::tpy::BigInt(2)))) << "\n" << ::tpy::check_signals;
-    std::cout << "reseats_mutable:" << " " << ::tpyapp::main::reseats_mutable(::tpy::as_mut_lvalue(Holder(Inner(::tpy::BigInt(1)))), ::tpy::as_mut_lvalue(Holder(Inner(::tpy::BigInt(2))))) << "\n" << ::tpy::check_signals;
-    Holder h = Holder(Inner(::tpy::BigInt(1)));
-    Holder g = Holder(Inner(::tpy::BigInt(2)));
+    std::cout << "outer_untouched:" << " " << ::tpyapp::main::outer_untouched(::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(1))))), ::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(2)))))) << "\n" << ::tpy::check_signals;
+    std::cout << "reseats_mutable:" << " " << ::tpyapp::main::reseats_mutable(::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(1))))), ::tpy::as_mut_lvalue(Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(2)))))) << "\n" << ::tpy::check_signals;
+    Holder h = Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(1))));
+    Holder g = Holder(::tpy::as_mut_lvalue(Inner(::tpy::BigInt(2))));
     std::cout << "as_pattern_mutable:" << " " << ::tpyapp::main::as_pattern_mutable(h, g) << " " << h.inner.n << " " << g.inner.n << "\n" << ::tpy::check_signals;
 }
 

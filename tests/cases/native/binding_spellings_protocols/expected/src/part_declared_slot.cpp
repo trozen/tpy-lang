@@ -11,7 +11,7 @@ namespace tpyapp::part_declared_slot {
 //         # fields-only protocol, @pure and @readonly: no write reaches `b`
 //         t += x + read_n_pure(b) + read_n_ro(b)  # tpyc: ok
 //     return t
-int32_t total(const NBox& b) {
+int32_t total(NBox& b) {
     int32_t t = 0;
     auto& __obj_0 = b;
     auto __beg_0 = __obj_0.begin();
@@ -25,13 +25,13 @@ int32_t total(const NBox& b) {
 
 
 // def items(b: NBox) -> Iterator[int32]:
-__gen_items items(const NBox& b) {
+__gen_items items(NBox& b) {
     return __gen_items(b);
 }
 
 
 // def held(b: NBox) -> Iterator[int32]:
-__gen_held held(const NBox& b) {
+__gen_held held(NBox& b) {
     return __gen_held(b);
 }
 

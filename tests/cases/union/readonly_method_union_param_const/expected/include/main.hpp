@@ -49,7 +49,7 @@ struct Classifier {
     Classifier();
 
     // def which(self, a: Dog | Cat) -> int:
-    ::tpy::BigInt which(::tpy::Union<const Cat*, const Dog*> a) const;
+    ::tpy::BigInt which(::tpy::Union<Cat*, Dog*> a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Classifier";
 };
 
@@ -78,12 +78,12 @@ inline Classifier::Classifier() {
 //     if isinstance(a, Dog):
 //         return 1
 //     return 2
-inline ::tpy::BigInt Classifier::which(::tpy::Union<const Cat*, const Dog*> a) const {
-    if (std::holds_alternative<const Dog*>(a)) {
-        auto& __a = *std::get<const Dog*>(a);
+inline ::tpy::BigInt Classifier::which(::tpy::Union<Cat*, Dog*> a) {
+    if (std::holds_alternative<Dog*>(a)) {
+        auto& __a = *std::get<Dog*>(a);
         return ::tpy::BigInt(1);
     }
-    auto& __a = *std::get<const Cat*>(a);
+    auto& __a = *std::get<Cat*>(a);
     return ::tpy::BigInt(2);
 }
 void __tpy_init();

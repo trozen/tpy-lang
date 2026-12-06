@@ -8,7 +8,7 @@ namespace tpyapp::ra {
 // # Only reads through `c`: a const reference.
 // def peek(c: rb.Counter) -> int32:
 //     return c.get()
-int32_t peek(const ::tpyapp::rb::Counter& c) {
+int32_t peek(::tpyapp::rb::Counter& c) {
     return c.get();
 }
 
@@ -33,7 +33,7 @@ Holder::Holder(int32_t n) : xs(std::vector<int32_t>{n}) {}
 // # Hands `self.xs` only to rb.count, which reads: a const method.
 // def total(self) -> int32:
 //     return rb.count(self.xs) + 1
-int32_t Holder::total() const {
+int32_t Holder::total() {
     return (::tpy::add_check<int32_t>(::tpyapp::rb::count(this->xs), 1));
 }
 // import rb

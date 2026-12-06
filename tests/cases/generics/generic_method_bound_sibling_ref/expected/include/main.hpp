@@ -31,7 +31,7 @@ struct IntBox {
     explicit IntBox(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntBox";
 };
 
@@ -47,7 +47,7 @@ struct Runner {
 
     // def pick[R, T: Container[R]](self, x: T) -> R:
     template<typename R, Container<R> T>
-    ::tpy::val_or_ref_t<R> pick(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<R> pick(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -63,14 +63,14 @@ inline IntBox::IntBox(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t IntBox::get() const {
+inline int32_t IntBox::get() {
     return this->v;
 }
 
 // def pick[R, T: Container[R]](self, x: T) -> R:
 //     return x.get()
 template<typename R, Container<R> T>
-inline ::tpy::val_or_ref_t<R> Runner::pick(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<R> Runner::pick(::tpy::param_val_or_ref_t<T> x) {
     return x.get();
 }
 

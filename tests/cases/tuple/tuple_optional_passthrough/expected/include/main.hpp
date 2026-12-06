@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def make_pair(a: T, b: T) -> tuple[T | None, T | None]:
 std::tuple<T*, T*> make_pair(T& a, T& b);
 // def consume(p: tuple[T | None, T | None]) -> int32:
-int32_t consume(const std::tuple<const T*, const T*>& p);
+int32_t consume(const std::tuple<T*, T*>& p);
 // def main() -> None:
 void main();
 

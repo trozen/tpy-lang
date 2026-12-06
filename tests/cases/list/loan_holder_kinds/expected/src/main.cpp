@@ -66,7 +66,7 @@ void comp_in_iterable() {
 //     if go:
 //         print("named_like_iterator", __for_iter.v)
 //     print("named_like_iterator", len(xs))
-void named_like_iterator(std::vector<P>& xs, const std::vector<int32_t>& ys, bool go) {
+void named_like_iterator(std::vector<P>& xs, std::vector<int32_t>& ys, bool go) {
     P* __for_iter = &(::tpy::__getitem__(xs, 0));
     auto& __obj_0 = ys;
     auto __beg_0 = __obj_0.begin();
@@ -274,7 +274,7 @@ void slice_store_holder(std::vector<P>& ps, bool go) {
 //     slice_store_holder([P(1), P(2)], False)
 void main() {
     ::tpyapp::main::comp_in_iterable();
-    ::tpyapp::main::named_like_iterator(::tpy::as_mut_lvalue(std::vector<P>{P(1)}), {1, 2}, false);
+    ::tpyapp::main::named_like_iterator(::tpy::as_mut_lvalue(std::vector<P>{P(1)}), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), false);
     ::tpyapp::main::generator_alias();
     ::tpyapp::main::named_like_sink(false);
     ::tpyapp::main::iterating_wording(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), ::tpy::as_mut_lvalue(Box()), false);

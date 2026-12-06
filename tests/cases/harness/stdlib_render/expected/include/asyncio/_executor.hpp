@@ -79,16 +79,16 @@ inline constexpr uint32_t _EPOLLIN = 1;
 
 // def task_from_coro[T](coro: Own[Cancellable[T]]) -> Own[Task[T]]:
 template<typename T>
-Task<::tpy::class_arg_t<T>> task_from_coro(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro);
+Task<T> task_from_coro(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro);
 // def make_executor_owned_task[T](coro: Own[Cancellable[T]]) -> Own[Task[T]]:
 template<typename T>
-Task<::tpy::class_arg_t<T>> make_executor_owned_task(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro);
+Task<T> make_executor_owned_task(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro);
 // def _build_task[T](coro: Own[Cancellable[T]], executor_owned: bool) -> Own[Task[T]]:
 template<typename T>
-Task<::tpy::class_arg_t<T>> _build_task(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, bool executor_owned);
+Task<T> _build_task(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, bool executor_owned);
 // def task_to_any_box[T](task: Task[T]) -> Own[Box[AnyTask]]:
 template<typename T>
-::tpystd::tplib::box::Box<AnyTask> task_to_any_box(Task<::tpy::class_arg_t<T>>& task);
+::tpystd::tplib::box::Box<AnyTask> task_to_any_box(Task<T>& task);
 // def _make_waker(handle: Awaker, task_id: int32,
 //                 generation: int32) -> Waker:
 ::tpystd::coro::Waker _make_waker(::tpystd::coro::Awaker& handle, int32_t task_id, int32_t generation);
@@ -100,14 +100,14 @@ void _set_current_executor(Executor* handle);
 void _clear_current_executor();
 // def _make_any_task_for_test[T](coro: Own[Cancellable[T]]) -> Own[Box[AnyTask]]:
 template<typename T>
-::tpystd::tplib::box::Box<AnyTask> _make_any_task_for_test(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro);
+::tpystd::tplib::box::Box<AnyTask> _make_any_task_for_test(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro);
 
 // @nocopy
 // class TaskState[T]:
 template<typename T>
 struct TaskState {
     // frame: Box[Cancellable[T]] | None
-    std::optional<::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>> frame;
+    std::optional<::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>> frame;
     // result: UninitStorage[T]
     ::tpy::UninitStorage<::tpy::storage_t<T>> result;
     // exc: Box[Throwable] | None
@@ -125,7 +125,7 @@ struct TaskState {
     bool __tpy_owned_ = true;
 
     // def __init__(self, frame: Own[Box[Cancellable[T]]]) -> None:
-    explicit TaskState(::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>&& frame);
+    explicit TaskState(::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>&& frame);
     // non-copyable (@nocopy)
     TaskState(const TaskState&) = delete;
     TaskState& operator=(const TaskState&) = delete;
@@ -163,11 +163,11 @@ inline std::ostream& operator<<(std::ostream& os, const TaskState<T>& obj) {
 template<typename T>
 struct TaskStateView {
     // state: Rc[TaskState[T]]
-    ::tpystd::tplib::rc::Rc<TaskState<::tpy::class_arg_t<T>>> state;
+    ::tpystd::tplib::rc::Rc<TaskState<T>> state;
 
     // def __init__(self, state: Own[Rc[TaskState[T]]]) -> None:
     TaskStateView() = default;
-    explicit TaskStateView(::tpystd::tplib::rc::Rc<TaskState<::tpy::class_arg_t<T>>>&& state);
+    explicit TaskStateView(::tpystd::tplib::rc::Rc<TaskState<T>>&& state);
     // non-copyable (@nocopy)
     TaskStateView(const TaskStateView&) = delete;
     TaskStateView& operator=(const TaskStateView&) = delete;
@@ -193,13 +193,13 @@ inline std::ostream& operator<<(std::ostream& os, const TaskStateView<T>& obj) {
 template<typename T>
 struct Task {
     // _state: Rc[TaskState[T]]
-    ::tpystd::tplib::rc::Rc<TaskState<::tpy::class_arg_t<T>>> _state;
+    ::tpystd::tplib::rc::Rc<TaskState<T>> _state;
     // _waker: Waker
     ::tpystd::coro::Waker _waker;
 
     // def __init__(self, state: Own[Rc[TaskState[T]]]) -> None:
     Task() = default;
-    explicit Task(::tpystd::tplib::rc::Rc<TaskState<::tpy::class_arg_t<T>>>&& state);
+    explicit Task(::tpystd::tplib::rc::Rc<TaskState<T>>&& state);
     // non-copyable (@nocopy)
     Task(const Task&) = delete;
     Task& operator=(const Task&) = delete;
@@ -213,7 +213,7 @@ struct Task {
     void cancel();
 
     // def clone(self) -> Own[Task[T]]:
-    Task<::tpy::class_arg_t<T>> clone();
+    Task<T> clone();
     static constexpr std::string_view __tpy_class_name__ = "asyncio._executor.Task";
 };
 
@@ -913,7 +913,7 @@ inline _ExecutorScope::~_ExecutorScope() {
 //     self.polling = False
 //     self.must_cancel = False
 template<typename T>
-inline TaskState<T>::TaskState(::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>&& frame)
+inline TaskState<T>::TaskState(::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>&& frame)
     : frame(std::move(frame)),
       result(::tpy::UninitStorage<::tpy::storage_t<T>>()),
       exc(std::nullopt),
@@ -1007,7 +1007,7 @@ inline ::tpystd::tpy::Poll<T> TaskState<T>::__poll__(::tpystd::coro::Waker w) {
         this->awaiter = w;
         return ::tpystd::coro::poll_pending<::tpy::unowned_t<T>>();
     }
-    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>* frame = ::tpy::optional_to_ptr(this->frame);
+    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>* frame = ::tpy::optional_to_ptr(this->frame);
     if ((frame == nullptr)) {
         throw ::tpy::RuntimeError("Task: __poll__ on empty TaskState");
     }
@@ -1024,7 +1024,7 @@ inline ::tpystd::tpy::Poll<T> TaskState<T>::__poll__(::tpystd::coro::Waker w) {
                 this->done = true;
             }
             return std::move((*p));
-        } catch (const ::tpy::BaseException& __exc_e) {
+        } catch (::tpy::BaseException& __exc_e) {
             this->_end_poll();
             this->done = true;
             this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
@@ -1058,7 +1058,7 @@ inline bool TaskState<T>::_take_must_cancel(bool ready, ::tpystd::coro::Waker w)
     if (ready) {
         throw ::tpy::CancelledError("");
     }
-    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>* frame = ::tpy::optional_to_ptr(this->frame);
+    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>* frame = ::tpy::optional_to_ptr(this->frame);
     if ((frame != nullptr)) {
         frame->get().cancel();
     }
@@ -1114,7 +1114,7 @@ inline bool TaskState<T>::poll_any(::tpystd::coro::Waker w) {
     if (this->done) {
         return true;
     }
-    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>* frame = ::tpy::optional_to_ptr(this->frame);
+    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>* frame = ::tpy::optional_to_ptr(this->frame);
     if ((frame == nullptr)) {
         return true;
     }
@@ -1134,19 +1134,19 @@ inline bool TaskState<T>::poll_any(::tpystd::coro::Waker w) {
                 return true;
             }
             return false;
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             this->_end_poll();
             this->done = true;
             this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             this->awaiter.wake();
             throw;
-        } catch (const ::tpy::KeyboardInterrupt& __exc_e_2) {
+        } catch (::tpy::KeyboardInterrupt& __exc_e_2) {
             this->_end_poll();
             this->done = true;
             this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e_2.clone());
             this->awaiter.wake();
             throw;
-        } catch (const ::tpy::BaseException& __exc_e_3) {
+        } catch (::tpy::BaseException& __exc_e_3) {
             this->_end_poll();
             this->done = true;
             this->exc = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e_3.clone());
@@ -1174,7 +1174,7 @@ inline void TaskState<T>::cancel_any() {
         this->must_cancel = true;
         return;
     }
-    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>* frame = ::tpy::optional_to_ptr(this->frame);
+    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>* frame = ::tpy::optional_to_ptr(this->frame);
     if ((frame != nullptr)) {
         frame->get().cancel();
     }
@@ -1183,7 +1183,7 @@ inline void TaskState<T>::cancel_any() {
 // def __init__(self, state: Own[Rc[TaskState[T]]]) -> None:
 //     self.state = state
 template<typename T>
-inline TaskStateView<T>::TaskStateView(::tpystd::tplib::rc::Rc<TaskState<::tpy::class_arg_t<T>>>&& state) : state(std::move(state)) {}
+inline TaskStateView<T>::TaskStateView(::tpystd::tplib::rc::Rc<TaskState<T>>&& state) : state(std::move(state)) {}
 
 // def poll_any(self, w: Waker) -> bool:
 //     return self.state.get().poll_any(w)
@@ -1203,7 +1203,7 @@ inline void TaskStateView<T>::cancel_any() {
 //     self._state = state
 //     self._waker = Waker()
 template<typename T>
-inline Task<T>::Task(::tpystd::tplib::rc::Rc<TaskState<::tpy::class_arg_t<T>>>&& state)
+inline Task<T>::Task(::tpystd::tplib::rc::Rc<TaskState<T>>&& state)
     : _state(std::move(state)),
       _waker(::tpystd::coro::Waker()) {}
 
@@ -1254,8 +1254,8 @@ inline void Task<T>::cancel() {
 //     t._waker = self._waker
 //     return t
 template<typename T>
-inline Task<::tpy::class_arg_t<T>> Task<T>::clone() {
-    Task<::tpy::class_arg_t<T>> t = Task<::tpy::class_arg_t<T>>(this->_state.clone());
+inline Task<T> Task<T>::clone() {
+    Task<T> t = Task<T>(this->_state.clone());
     t._waker = this->_waker;
     return t;
 }
@@ -1266,7 +1266,7 @@ inline Task<::tpy::class_arg_t<T>> Task<T>::clone() {
 //     """
 //     return _build_task[T](coro, False)
 template<typename T>
-Task<::tpy::class_arg_t<T>> task_from_coro(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro) {
+Task<T> task_from_coro(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro) {
     return ::tpystd::asyncio::_executor::_build_task<T>(std::move(coro), false);
 }
 // def make_executor_owned_task[T](coro: Own[Cancellable[T]]) -> Own[Task[T]]:
@@ -1274,7 +1274,7 @@ Task<::tpy::class_arg_t<T>> task_from_coro(std::unique_ptr<::tpystd::coro::Cance
 //     spawned via the executor's slot table)."""
 //     return _build_task[T](coro, True)
 template<typename T>
-Task<::tpy::class_arg_t<T>> make_executor_owned_task(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro) {
+Task<T> make_executor_owned_task(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro) {
     return ::tpystd::asyncio::_executor::_build_task<T>(std::move(coro), true);
 }
 // def _build_task[T](coro: Own[Cancellable[T]], executor_owned: bool) -> Own[Task[T]]:
@@ -1283,19 +1283,19 @@ Task<::tpy::class_arg_t<T>> make_executor_owned_task(std::unique_ptr<::tpystd::c
 //     state.executor_owned = executor_owned
 //     return Task[T](Rc.new(state))
 template<typename T>
-Task<::tpy::class_arg_t<T>> _build_task(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro, bool executor_owned) {
-    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> frame = ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>>(std::move(coro));
-    TaskState<::tpy::class_arg_t<T>> state = TaskState<::tpy::class_arg_t<T>>(std::move(frame));
+Task<T> _build_task(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro, bool executor_owned) {
+    ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>> frame = ::tpystd::tplib::box::Box<::tpystd::coro::Cancellable<T>>(std::move(coro));
+    TaskState<T> state = TaskState<T>(std::move(frame));
     state.executor_owned = executor_owned;
-    return Task<::tpy::class_arg_t<T>>(Rc<TaskState<::tpy::class_arg_t<T>>>::template new_<TaskState<::tpy::class_arg_t<T>>>(std::move(state)));
+    return Task<T>(Rc<TaskState<T>>::template new_<TaskState<T>>(std::move(state)));
 }
 // def task_to_any_box[T](task: Task[T]) -> Own[Box[AnyTask]]:
 //     """Mirror a `Task[T]`'s shared state into a `Box[AnyTask]` for the
 //     executor's slot table."""
 //     return Box[AnyTask](TaskStateView[T](task._state.clone()))
 template<typename T>
-::tpystd::tplib::box::Box<AnyTask> task_to_any_box(Task<::tpy::class_arg_t<T>>& task) {
-    return ::tpystd::tplib::box::Box<AnyTask>(::tpy::make_adapter<AnyTask>(TaskStateView<::tpy::class_arg_t<T>>(task._state.clone())));
+::tpystd::tplib::box::Box<AnyTask> task_to_any_box(Task<T>& task) {
+    return ::tpystd::tplib::box::Box<AnyTask>(::tpy::make_adapter<AnyTask>(TaskStateView<T>(task._state.clone())));
 }
 // # Test-only Box[AnyTask] factory: builds a TaskState[T] without
 // # executor registration so tests can drive the executor directly.
@@ -1303,8 +1303,8 @@ template<typename T>
 //     task = make_executor_owned_task[T](coro)
 //     return task_to_any_box[T](task)
 template<typename T>
-::tpystd::tplib::box::Box<AnyTask> _make_any_task_for_test(std::unique_ptr<::tpystd::coro::Cancellable<::tpy::class_arg_t<T>>> coro) {
-    Task<::tpy::class_arg_t<T>> task = ::tpystd::asyncio::_executor::make_executor_owned_task<T>(std::move(coro));
+::tpystd::tplib::box::Box<AnyTask> _make_any_task_for_test(std::unique_ptr<::tpystd::coro::Cancellable<T>> coro) {
+    Task<T> task = ::tpystd::asyncio::_executor::make_executor_owned_task<T>(std::move(coro));
     return ::tpystd::asyncio::_executor::task_to_any_box<T>(task);
 }
 

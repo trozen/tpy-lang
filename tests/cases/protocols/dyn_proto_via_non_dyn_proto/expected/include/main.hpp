@@ -48,10 +48,10 @@ struct Impl {
     Impl() = default;
 
     // def base_method(self) -> str:
-    std::string base_method() const;
+    std::string base_method();
 
     // def mid_method(self) -> int:
-    ::tpy::BigInt mid_method() const;
+    ::tpy::BigInt mid_method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Impl";
 };
 
@@ -82,13 +82,13 @@ namespace tpyapp::main {
 
 // def base_method(self) -> str:
 //     return "base"
-inline std::string Impl::base_method() const {
+inline std::string Impl::base_method() {
     return "base";
 }
 
 // def mid_method(self) -> int:
 //     return 42
-inline ::tpy::BigInt Impl::mid_method() const {
+inline ::tpy::BigInt Impl::mid_method() {
     return ::tpy::BigInt(42);
 }
 void __tpy_init();

@@ -429,8 +429,8 @@ check fails.
 
 **Rule.** A loop variable that aliases its source -- the pointer form, `&(*it)` into a `T*` --
 inherits the source's const-ness. A const-rooted source (a `readonly[...]` container, a `self`
-field under a const-inferred receiver) or a `readonly[T]` element (what sema's auto-readonly flip
-makes the DEFAULT for a `*args` pack the body does not mutate) gives `const T*`. The two wrong
+field under a declared-readonly receiver) or a `readonly[T]` element (a `*xs: readonly[T]` pack,
+or any pack of a `@readonly` / `@pure` callable) gives `const T*`. The two wrong
 answers cost differently: a mutable `T*` is a hard C++ error, and falling back to an owning slot
 compiles by copying the element every iteration where every other path aliases -- the
 `silent-copy-vs-alias` defect in a second costume, in a cell that is the norm rather than a
@@ -441,11 +441,11 @@ yield n.v` -- a resumable frame, like every generator. Wrong: the frame field `N
 against an advance that yields `const Node*` (g++
 `invalid conversion from 'const Node*' to 'Node*'`); equally wrong, `::tpy::frame_slot<Node> n`,
 which compiles and copies. Right: `const Node* n = nullptr;`. Same cell from the other two roots:
-`def each(self) -> Iterator[int32]: for p in self.items:` with a const-inferred receiver, and
-`def sizes(*xs: list[int32])` whose loop over the pack suspends.
+`@readonly def each(self) -> Iterator[int32]: for p in self.items:`, and
+`def sizes(*xs: readonly[list[int32]])` whose loop over the pack suspends.
 
 **Check.** For an iteration whose source is `readonly`, a `self` field under a const receiver, or
-an unmutated `*args` pack, read the loop var's frame field in the emitted C++: a non-const `T*`
+a readonly `*args` pack, read the loop var's frame field in the emitted C++: a non-const `T*`
 is the defect, and so is an owning `frame_slot<T>` the loop's own ADVANCE writes. A
 `frame_slot<T>` that nothing in the body names is not this defect -- a loop whose body does not
 suspend keeps a block-local loop variable and the frame declares an unused slot beside it

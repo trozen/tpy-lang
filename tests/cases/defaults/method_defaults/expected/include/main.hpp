@@ -26,7 +26,7 @@ struct Counter {
     void increment(int32_t amount = 1);
 
     // def display(self, prefix: str = "count") -> None:
-    void display(std::string_view prefix = "count") const;
+    void display(std::string_view prefix = "count");
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -48,7 +48,7 @@ inline void Counter::increment(int32_t amount) {
 
 // def display(self, prefix: str = "count") -> None:
 //     print(f"{prefix}: {self.count}")
-inline void Counter::display(std::string_view prefix) const {
+inline void Counter::display(std::string_view prefix) {
     std::cout << std::format("{}: {}", prefix, this->count) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

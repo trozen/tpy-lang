@@ -44,9 +44,9 @@ K* find(K& k);
 // def write_local(k: K) -> None:
 void write_local(K& k);
 // def write_ptr_field(m: L) -> None:
-void write_ptr_field(const L& m);
+void write_ptr_field(L& m);
 // def write_elem(xs: list[Ptr[K]]) -> None:
-void write_elem(const std::vector<K*>& xs);
+void write_elem(std::vector<K*>& xs);
 // def write_chain(w: W) -> None:
 void write_chain(W& w);
 // def write_nested(w: W, n: int32) -> None:
@@ -88,7 +88,7 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
-    __gen_Bag___iter__ __iter__() const;
+    __gen_Bag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -164,7 +164,7 @@ struct L {
     explicit L(K& k);
 
     // def set(self, v: int32) -> None:
-    void set(int32_t v) const;
+    void set(int32_t v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.L";
 };
 
@@ -213,7 +213,7 @@ struct Mid {
     Mid();
 
     // def empty(self) -> bool:
-    bool empty() const;
+    bool empty();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mid";
 };
 
@@ -287,7 +287,7 @@ struct __gen_gen_writes : public ::tpy::next_iter_mixin<__gen_gen_writes, int32_
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -300,7 +300,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(const Bag& __self)
+    __gen_Bag___iter__(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -312,7 +312,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, in
     }
 };
 
-inline __gen_Bag___iter__ Bag::__iter__() const {
+inline __gen_Bag___iter__ Bag::__iter__() {
     return __gen_Bag___iter__(*this);
 }
 
@@ -389,7 +389,7 @@ inline L::L(K& k) : pk(&k) {
 // def set(self, v: int32) -> None:
 //     # method: the same write off self's Ptr field
 //     self.pk.r = R(v)  # tpyc: ok
-inline void L::set(int32_t v) const {
+inline void L::set(int32_t v) {
     ::tpy::none_attr(this->pk, "r").r = R(v);
 }
 
@@ -407,7 +407,7 @@ inline Mid::Mid() : opt(Inner(4)) {}
 
 // def empty(self) -> bool:
 //     return self.opt is None
-inline bool Mid::empty() const {
+inline bool Mid::empty() {
     return (!this->opt.has_value());
 }
 

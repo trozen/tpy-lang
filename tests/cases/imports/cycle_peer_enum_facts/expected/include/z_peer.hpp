@@ -47,7 +47,7 @@ struct __enum_Tone {
 
 
     // def label(self) -> str:
-    std::string label() const;
+    std::string label();
     static constexpr std::string_view __tpy_class_name__ = "z_peer.__enum_Tone";
 };
 

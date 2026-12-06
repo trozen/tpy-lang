@@ -21,7 +21,7 @@ P mkp(int32_t n) {
 //     for x in xs:
 //         s += x
 //     return s
-int32_t total(const std::vector<int32_t>& xs) {
+int32_t total(std::vector<int32_t>& xs) {
     int32_t s = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -51,7 +51,7 @@ int32_t bump(P& p) {
 
 // def peek(p: P) -> int32:
 //     return p.n
-int32_t peek(const P& p) {
+int32_t peek(P& p) {
     return p.n;
 }
 

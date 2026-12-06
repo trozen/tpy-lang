@@ -72,25 +72,25 @@ void eat_s(std::string s);
 // def eat_l(xs: Own[list[int32]]) -> None:
 void eat_l(std::vector<int32_t>&& xs);
 // def eat_l2(xs: Own[list[int32]], r: list[int32]) -> None:
-void eat_l2(std::vector<int32_t>&& xs, const std::vector<int32_t>& r);
+void eat_l2(std::vector<int32_t>&& xs, std::vector<int32_t>& r);
 // def sink_a(a: Own[A]) -> int32:
 int32_t sink_a(A&& a);
 // def two(a: Own[A], h: HC) -> None:
-void two(A&& a, const HC& h);
+void two(A&& a, HC& h);
 // def two_a(a: Own[A], b: Own[A]) -> None:
 void two_a(A&& a, A&& b);
 // def two_h(h: Own[HC], r: list[int32]) -> None:
-void two_h(HC&& h, const std::vector<int32_t>& r);
+void two_h(HC&& h, std::vector<int32_t>& r);
 // def keep_hc(h: Own[HC]) -> int32:
 int32_t keep_hc(HC&& h);
 // def mkt() -> Own[tuple[A, int32]]:
 std::tuple<A, int32_t> mkt();
 // async def read_l(xs: list[int32]) -> int32:
-__coro_read_l read_l(const std::vector<int32_t>& xs);
+__coro_read_l read_l(std::vector<int32_t>& xs);
 // async def read_a(a: A) -> int32:
-__coro_read_a read_a(const A& a);
+__coro_read_a read_a(A& a);
 // async def work(xs: list[int32]) -> int32:
-__coro_work work(const std::vector<int32_t>& xs);
+__coro_work work(std::vector<int32_t>& xs);
 // def free_fn() -> None:
 void free_fn();
 // def method() -> None:
@@ -175,7 +175,7 @@ void getter();
 // def narrowed() -> None:
 void narrowed();
 // def borrowed_param(h: HC) -> None:
-void borrowed_param(const HC& h);
+void borrowed_param(HC& h);
 // def global_root() -> None:
 void global_root();
 // def inherited_del() -> None:
@@ -355,7 +355,7 @@ struct HC {
     // def pa(self) -> A:
     const A& pa() const;
 
-    __gen_HC_gen gen(std::string_view label) const;
+    __gen_HC_gen gen(std::string_view label);
     static constexpr std::string_view __tpy_class_name__ = "__main__.HC";
 };
 
@@ -422,10 +422,10 @@ struct HW {
     explicit HW(A&& a);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.HW";
 };
 
@@ -636,7 +636,7 @@ struct Keeper {
     Keeper& operator=(Keeper&&) = default;
 
     // def eat(self, nb: Own[NB]) -> None:
-    void eat(NB&& nb) const;
+    void eat(NB&& nb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
@@ -698,7 +698,7 @@ inline std::ostream& operator<<(std::ostream& os, const HDChild& obj) {
 struct __coro_read_l {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -707,7 +707,7 @@ struct __coro_read_l {
         S_DONE = 2,
     };
 
-    __coro_read_l(const std::vector<int32_t>& xs)
+    __coro_read_l(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -724,7 +724,7 @@ struct __coro_read_l {
 struct __coro_read_a {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const A& a;
+    A& a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -733,7 +733,7 @@ struct __coro_read_a {
         S_DONE = 2,
     };
 
-    __coro_read_a(const A& a)
+    __coro_read_a(A& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a) {}
@@ -750,7 +750,7 @@ struct __coro_read_a {
 struct __coro_work {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -759,7 +759,7 @@ struct __coro_work {
         S_DONE = 2,
     };
 
-    __coro_work(const std::vector<int32_t>& xs)
+    __coro_work(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -966,7 +966,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 // def gen(self, label: str) -> Iterator[int32]:
 struct __gen_HC_gen : public ::tpy::next_iter_mixin<__gen_HC_gen, int32_t> {
     ::tpy::frame_state __state;
-    const HC& __self;
+    HC& __self;
     std::string label;
 
     enum : int32_t {
@@ -977,7 +977,7 @@ struct __gen_HC_gen : public ::tpy::next_iter_mixin<__gen_HC_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_HC_gen(const HC& __self, std::string_view label_)
+    __gen_HC_gen(HC& __self, std::string_view label_)
         : __state(S_INITIAL),
           __self(__self),
           label(std::string(label_)) {}
@@ -1006,7 +1006,7 @@ struct __gen_HC_gen : public ::tpy::next_iter_mixin<__gen_HC_gen, int32_t> {
     }
 };
 
-inline __gen_HC_gen HC::gen(std::string_view label) const {
+inline __gen_HC_gen HC::gen(std::string_view label) {
     return __gen_HC_gen(*this, label);
 }
 
@@ -1153,13 +1153,13 @@ inline HW::HW(A&& a) : a(std::move(a)) {}
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t HW::__enter__() const {
+inline int32_t HW::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("named_with exit", self.a.t)
-inline void HW::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void HW::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "named_with exit" << " " << this->a.t << "\n" << ::tpy::check_signals;
 }
 
@@ -1254,7 +1254,7 @@ inline Keeper::Keeper(NB&& nb) : nb(std::move(nb)) {}
 
 // def eat(self, nb: Own[NB]) -> None:
 //     print("method", nb.n)
-inline void Keeper::eat(NB&& nb) const {
+inline void Keeper::eat(NB&& nb) {
     std::cout << "method" << " " << nb.n << "\n" << ::tpy::check_signals;
 }
 

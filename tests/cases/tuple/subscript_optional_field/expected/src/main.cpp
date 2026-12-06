@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def first_n(t: tuple[int32, Leaf | None]) -> int32:
 //     return t[1].n  # tpyc: warning(/Potential None access/)
-int32_t first_n(const std::tuple<int32_t, const Leaf*>& t) {
+int32_t first_n(const std::tuple<int32_t, Leaf*>& t) {
     return ::tpy::none_attr(std::get<1>(t), "n").n;
 }
 
@@ -15,7 +15,7 @@ int32_t first_n(const std::tuple<int32_t, const Leaf*>& t) {
 //     print(first_n((1, leaf)))
 void main() {
     Leaf leaf = Leaf(7);
-    std::cout << ::tpyapp::main::first_n(std::tuple<int32_t, const Leaf*>{1, &(leaf)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::first_n(std::tuple<int32_t, Leaf*>{1, &(leaf)}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

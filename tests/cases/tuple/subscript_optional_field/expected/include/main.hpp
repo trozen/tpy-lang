@@ -12,7 +12,7 @@ struct Leaf;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first_n(t: tuple[int32, Leaf | None]) -> int32:
-int32_t first_n(const std::tuple<int32_t, const Leaf*>& t);
+int32_t first_n(const std::tuple<int32_t, Leaf*>& t);
 // def main() -> None:
 void main();
 

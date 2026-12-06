@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def head_literal(xs: list[int]) -> Own[list[int]]:
 //     return [2] + [el for el in xs if el]  # tpyc: ok
-std::vector<::tpy::BigInt> head_literal(const std::vector<::tpy::BigInt>& xs) {
+std::vector<::tpy::BigInt> head_literal(std::vector<::tpy::BigInt>& xs) {
     return (::tpy::list_concat(std::vector<::tpy::BigInt>{2}, ({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;
@@ -25,7 +25,7 @@ std::vector<::tpy::BigInt> head_literal(const std::vector<::tpy::BigInt>& xs) {
 
 // def tail_literal(xs: list[int]) -> Own[list[int]]:
 //     return [el for el in xs if el] + [2]  # tpyc: ok
-std::vector<::tpy::BigInt> tail_literal(const std::vector<::tpy::BigInt>& xs) {
+std::vector<::tpy::BigInt> tail_literal(std::vector<::tpy::BigInt>& xs) {
     return (::tpy::list_concat(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;
@@ -44,7 +44,7 @@ std::vector<::tpy::BigInt> tail_literal(const std::vector<::tpy::BigInt>& xs) {
 
 // def both_comps(xs: list[int]) -> Own[list[int]]:
 //     return [el for el in xs] + [el * 2 for el in xs]  # tpyc: ok
-std::vector<::tpy::BigInt> both_comps(const std::vector<::tpy::BigInt>& xs) {
+std::vector<::tpy::BigInt> both_comps(std::vector<::tpy::BigInt>& xs) {
     return (::tpy::list_concat(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;

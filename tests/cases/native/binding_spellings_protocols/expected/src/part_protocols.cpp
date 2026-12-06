@@ -50,7 +50,7 @@ int32_t narrowed_twin(::tpy::Union<GrowRows*, PeekRows*> xs) {
 //         v = bind_peek(xs)  # tpyc: warning(/Passing borrowed container 'xs'/)
 //         return v + next(it, 0)
 //     return 0
-int32_t narrowed_opt_bind(const PeekRows* xs) {
+int32_t narrowed_opt_bind(PeekRows* xs) {
     if ((xs != nullptr)) {
         auto it = ::tpy::__iter__((*xs));
         int32_t v = ::peek_twice((*xs));
@@ -65,7 +65,7 @@ int32_t narrowed_opt_bind(const PeekRows* xs) {
 //     # (BUGS.md#borrow-warning-binding-reads-signature)
 //     v = bind_peek(xs)  # tpyc: warning(/Passing borrowed container 'xs'/)
 //     return v + next(it, 0)
-int32_t plain_bind(const PeekRows& xs) {
+int32_t plain_bind(PeekRows& xs) {
     auto it = ::tpy::__iter__(xs);
     int32_t v = ::peek_twice(xs);
     return (::tpy::add_check<int32_t>(v, ::tpy::next_or(it, 0)));
@@ -76,7 +76,7 @@ int32_t plain_bind(const PeekRows& xs) {
 //     # the twin writes `p` through its protocol: warned, as the binding is
 //     v = twin_peek(xs)  # tpyc: warning(/Passing borrowed container 'xs'/)
 //     return v + next(it, 0)
-int32_t plain_twin(const PeekRows& xs) {
+int32_t plain_twin(PeekRows& xs) {
     auto it = ::tpy::__iter__(xs);
     int32_t v = ::tpyapp::part_protocols::twin_peek(xs);
     return (::tpy::add_check<int32_t>(v, ::tpy::next_or(it, 0)));
@@ -85,13 +85,13 @@ int32_t plain_twin(const PeekRows& xs) {
 // def fresh_bind(r: Item) -> int32:
 //     # a top-level `Self` result: `r` stays const
 //     return bind_fresh(r)  # tpyc: ok
-int32_t fresh_bind(const Item& r) {
+int32_t fresh_bind(Item& r) {
     return ::own_size(r);
 }
 
 // def fresh_twin(r: Item) -> int32:
 //     return twin_fresh(r)
-int32_t fresh_twin(const Item& r) {
+int32_t fresh_twin(Item& r) {
     return ::tpyapp::part_protocols::twin_fresh(r);
 }
 
@@ -100,14 +100,14 @@ int32_t fresh_twin(const Item& r) {
 //     # twin's `p.maybe()` through the protocol fails the C++ build today,
 //     # BUGS.md#protocol-self-optional-result-concept)
 //     return bind_maybe(r)  # tpyc: ok
-int32_t maybe_bind(const Item& r) {
+int32_t maybe_bind(Item& r) {
     return ::opt_size(r);
 }
 
 
 // def twin_dyn(p: DynPeeks) -> int32:
 //     return p.peek()
-int32_t twin_dyn(const DynPeeks& p) {
+int32_t twin_dyn(DynPeeks& p) {
     return p.peek();
 }
 
@@ -121,7 +121,7 @@ int32_t dyn_bind(DynPeeks& p) {
 
 // def dyn_twin(p: DynPeeks) -> int32:
 //     return twin_dyn(p)
-int32_t dyn_twin(const DynPeeks& p) {
+int32_t dyn_twin(DynPeeks& p) {
     return ::tpyapp::part_protocols::twin_dyn(p);
 }
 
@@ -135,7 +135,7 @@ int32_t opt_twin(Cup& c) {
 // def either_twin(c: Cup) -> int32:
 //     # the twin's body reads nothing: `c` is const
 //     return twin_either(c)
-int32_t either_twin(const Cup& c) {
+int32_t either_twin(Cup& c) {
     return ::tpyapp::part_protocols::twin_either(c);
 }
 
@@ -145,7 +145,7 @@ int32_t either_twin(const Cup& c) {
 //     # (BUGS.md#borrow-warning-binding-reads-signature)
 //     n = sum_iterable(xs)  # tpyc: warning(/Passing borrowed container 'xs'/)
 //     return n + next(it, 0)
-int32_t list_arg(const std::vector<int32_t>& xs) {
+int32_t list_arg(std::vector<int32_t>& xs) {
     auto it = ::tpy::__iter__(xs);
     int32_t n = ::sum_iterable(xs);
     return (::tpy::add_check<int32_t>(n, ::tpy::next_or(it, 0)));
@@ -254,11 +254,11 @@ void main() {
     r.v = 5;
     std::cout << "protocols: item after" << " " << r.v << " " << ::tpyapp::part_protocols::fresh_twin(r) << "\n" << ::tpy::check_signals;
     Cup c = Cup(3);
-    std::cout << "protocols: dyn" << " " << ::tpyapp::part_protocols::dyn_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynPeeks, Cup>{c})) << " " << ::tpyapp::part_protocols::dyn_twin(::tpy::RefAdapter<DynPeeks, Cup>{c}) << "\n" << ::tpy::check_signals;
+    std::cout << "protocols: dyn" << " " << ::tpyapp::part_protocols::dyn_bind(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynPeeks, Cup>{c})) << " " << ::tpyapp::part_protocols::dyn_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynPeeks, Cup>{c})) << "\n" << ::tpy::check_signals;
     std::cout << "protocols: opt" << " " << ::tpyapp::part_protocols::opt_twin(c) << "\n" << ::tpy::check_signals;
     std::cout << "protocols: either" << " " << ::tpyapp::part_protocols::either_twin(c) << "\n" << ::tpy::check_signals;
     c.v = 6;
-    std::cout << "protocols: cup after" << " " << c.v << " " << ::tpyapp::part_protocols::dyn_twin(::tpy::RefAdapter<DynPeeks, Cup>{c}) << "\n" << ::tpy::check_signals;
+    std::cout << "protocols: cup after" << " " << c.v << " " << ::tpyapp::part_protocols::dyn_twin(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynPeeks, Cup>{c})) << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import native

@@ -33,14 +33,14 @@ std::string key(std::vector<int32_t>& events);
 // def arg(events: list[int32]) -> int32:
 int32_t arg(std::vector<int32_t>& events);
 // def generate(app: App) -> Iterator[int32]:
-__gen_generate generate(const App& app);
+__gen_generate generate(App& app);
 // async def async_read(app: App) -> int32:
-__coro_async_read async_read(const App& app);
+__coro_async_read async_read(App& app);
 // def mutate_then_read(app: App, values: list[int32]):
-void mutate_then_read(const App& app, std::vector<int32_t>& values);
+void mutate_then_read(App& app, std::vector<int32_t>& values);
 // @error_return(Failure)
 // def error_return_read(app: App) -> int32:
-std::expected<int32_t, Failure> error_return_read(const App& app);
+std::expected<int32_t, Failure> error_return_read(App& app);
 // def main():
 void main();
 
@@ -67,7 +67,7 @@ struct App {
     int32_t read() const;
 
     // def write(self, values: list[int32]) -> int32:
-    int32_t write(std::vector<int32_t>& values) const;
+    int32_t write(std::vector<int32_t>& values);
 
     // @property
     // def selected(self) -> list[Callable[[int32], int32]]:
@@ -107,10 +107,10 @@ struct Generic {
 
     // def __init__(self, fn: Callable[[T], T]):
     Generic() = default;
-    explicit Generic(std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)> fn);
+    explicit Generic(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn);
 
     // def invoke(self, x: T) -> T:
-    ::tpy::val_or_ref_t<T> invoke(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> invoke(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Generic";
 };
 
@@ -136,14 +136,14 @@ inline std::ostream& operator<<(std::ostream& os, const Failure& obj) {
 struct __coro_async_read {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const App& app;
+    App& app;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_async_read(const App& app)
+    __coro_async_read(App& app)
         : __state(S_INITIAL),
           __cancel_pending(false),
           app(app) {}
@@ -159,7 +159,7 @@ struct __coro_async_read {
 // def generate(app: App) -> Iterator[int32]:
 struct __gen_generate : public ::tpy::next_iter_mixin<__gen_generate, int32_t> {
     ::tpy::frame_state __state;
-    const App& app;
+    App& app;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -168,7 +168,7 @@ struct __gen_generate : public ::tpy::next_iter_mixin<__gen_generate, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_generate(const App& app)
+    __gen_generate(App& app)
         : __state(S_INITIAL),
           app(app) {}
 
@@ -210,7 +210,7 @@ inline int32_t App::read() const {
 
 // def write(self, values: list[int32]) -> int32:
 //     return touch(values)
-inline int32_t App::write(std::vector<int32_t>& values) const {
+inline int32_t App::write(std::vector<int32_t>& values) {
     return ::tpyapp::main::touch(values);
 }
 
@@ -241,12 +241,12 @@ inline Holder::Holder() : app(App()) {}
 // def __init__(self, fn: Callable[[T], T]):
 //     self.callbacks = [fn]
 template<typename T>
-inline Generic<T>::Generic(std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)> fn) : callbacks(std::vector<std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>>{fn}) {}
+inline Generic<T>::Generic(const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& fn) : callbacks(std::vector<std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>>{fn}) {}
 
 // def invoke(self, x: T) -> T:
 //     return self.callbacks[0](x)  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Generic<T>::invoke(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> Generic<T>::invoke(::tpy::param_val_or_ref_t<T> x) {
     return (::tpy::__getitem__(this->callbacks, 0))(::tpy::param_pass_last<T>(x));
 }
 

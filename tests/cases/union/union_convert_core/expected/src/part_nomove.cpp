@@ -8,12 +8,12 @@ namespace tpyapp::part_nomove {
 //     if isinstance(u, P1):
 //         return u.v
 //     return u.v
-int32_t val(::tpy::Union<const P1*, const P2*> u) {
-    if (std::holds_alternative<const P1*>(u)) {
-        auto& __u = *std::get<const P1*>(u);
+int32_t val(::tpy::Union<P1*, P2*> u) {
+    if (std::holds_alternative<P1*>(u)) {
+        auto& __u = *std::get<P1*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const P2*>(u);
+    auto& __u = *std::get<P2*>(u);
     return __u.v;
 }
 
@@ -21,12 +21,12 @@ int32_t val(::tpy::Union<const P1*, const P2*> u) {
 //     if isinstance(u, Node):
 //         return u.v
 //     return u.v
-int32_t node_val(::tpy::Union<const Node*, const P2*> u) {
-    if (std::holds_alternative<const Node*>(u)) {
-        auto& __u = *std::get<const Node*>(u);
+int32_t node_val(::tpy::Union<Node*, P2*> u) {
+    if (std::holds_alternative<Node*>(u)) {
+        auto& __u = *std::get<Node*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const P2*>(u);
+    auto& __u = *std::get<P2*>(u);
     return __u.v;
 }
 
@@ -87,11 +87,11 @@ void app_mixed(std::vector<::tpy::Union<Node, P2>>& xs, int32_t k) {
 //     print("nomove_mixed", len(ns), node_val(ns[0]))
 void main() {
     std::vector<::tpy::Union<P1, P2>> ys = ::tpyapp::part_nomove::lit(4);
-    std::cout << "nomove_return" << " " << ::tpyapp::part_nomove::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_nomove::P1*, const ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_nomove::mk(3)))) << "\n" << ::tpy::check_signals;
-    std::cout << "nomove_sinks" << " " << ::tpyapp::part_nomove::val(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_nomove::P1*, const ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "nomove_return" << " " << ::tpyapp::part_nomove::val(::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(::tpy::as_mut_lvalue(::tpyapp::part_nomove::mk(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << "nomove_sinks" << " " << ::tpyapp::part_nomove::val(::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::P1*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ys, 0))) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<Node, P2>> ns = std::vector<::tpy::Union<Node, P2>>{};
     ::tpyapp::part_nomove::app_mixed(ns, 5);
-    std::cout << "nomove_mixed" << " " << ::tpy::__len__(ns) << " " << ::tpyapp::part_nomove::node_val(::tpy::union_convert<::tpy::Union<const ::tpyapp::part_nomove::Node*, const ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ns, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << "nomove_mixed" << " " << ::tpy::__len__(ns) << " " << ::tpyapp::part_nomove::node_val(::tpy::union_convert<::tpy::Union<::tpyapp::part_nomove::Node*, ::tpyapp::part_nomove::P2*>, ::tpy::uc::ref_all>(::tpy::__getitem__(ns, 0))) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

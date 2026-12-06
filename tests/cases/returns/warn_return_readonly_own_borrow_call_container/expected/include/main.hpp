@@ -23,10 +23,10 @@ struct Holder {
     Holder();
 
     // def grab(self) -> readonly[Own[list[int32]]]:
-    std::vector<int32_t> grab() const;
+    std::vector<int32_t> grab();
 
     // def grab_copy(self) -> readonly[Own[list[int32]]]:
-    std::vector<int32_t> grab_copy() const;
+    std::vector<int32_t> grab_copy();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -42,13 +42,13 @@ inline Holder::Holder() : items(std::vector<int32_t>{1, 2}) {}
 
 // def grab(self) -> readonly[Own[list[int32]]]:
 //     return self.items  # tpyc: warning(/copies list\[int32\] into owned storage/)
-inline std::vector<int32_t> Holder::grab() const {
+inline std::vector<int32_t> Holder::grab() {
     return std::vector<int32_t>(this->items);
 }
 
 // def grab_copy(self) -> readonly[Own[list[int32]]]:
 //     return copy(self.items)  # tpyc: ok
-inline std::vector<int32_t> Holder::grab_copy() const {
+inline std::vector<int32_t> Holder::grab_copy() {
     return std::vector<int32_t>(this->items);
 }
 void __tpy_init();

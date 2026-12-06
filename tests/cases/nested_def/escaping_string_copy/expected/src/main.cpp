@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //     return greet
 std::function<void()> make_greeter(std::string_view name) {
     ::tpy::String owned_name = ::tpy::String(name);
-    auto greet = [owned_name]() {
+    auto greet = [owned_name]() mutable {
         std::cout << (::tpy::str_concat("Hello, ", owned_name)) << "\n" << ::tpy::check_signals;
     };
     std::cout << owned_name << "\n" << ::tpy::check_signals;

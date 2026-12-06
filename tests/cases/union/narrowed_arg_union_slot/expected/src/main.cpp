@@ -355,12 +355,12 @@ int32_t walrus(::tpy::Union<A*, B*> v) {
 //     if isinstance(v, A):
 //         return peek(v)  # tpyc: ok
 //     return -1
-int32_t readonly_slot(::tpy::Union<const A*, const B*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+int32_t readonly_slot(::tpy::Union<A*, B*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         return ::tpyapp::main::peek(::tpy::Union<const A*, const B*>{&(__v)});
     }
-    auto& __v = *std::get<const B*>(v);
+    auto& __v = *std::get<B*>(v);
     return -1;
 }
 
@@ -371,13 +371,13 @@ int32_t readonly_slot(::tpy::Union<const A*, const B*> v) {
 //         if isinstance(e, A):
 //             k = k + peek(e)  # tpyc: ok
 //     return k
-int32_t loop_var(const std::vector<::tpy::Union<A, B>>& xs) {
+int32_t loop_var(std::vector<::tpy::Union<A, B>>& xs) {
     int32_t k = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& e = *__beg_0;
+        auto&& e = *__beg_0;
         if (std::holds_alternative<A>(e)) {
             auto& __e = std::get<A>(e);
             k = (::tpy::add_check<int32_t>(k, ::tpyapp::main::peek(::tpy::Union<const A*, const B*>{&(__e)})));
@@ -406,12 +406,12 @@ int32_t ctor_slot(::tpy::Union<A*, B*> v) {
 //     if isinstance(v, A):
 //         return str_total(v)  # tpyc: ok
 //     return -2
-int32_t str_member(::tpy::Union<const A*, const std::string*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
-        return ::tpyapp::main::str_total(::tpy::Union<const A*, const std::string*>{&(__v)});
+int32_t str_member(::tpy::Union<A*, std::string*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
+        return ::tpyapp::main::str_total(::tpy::Union<A*, std::string*>{&(__v)});
     }
-    auto& __v = *std::get<const std::string*>(v);
+    auto& __v = *std::get<std::string*>(v);
     return -2;
 }
 
@@ -419,12 +419,12 @@ int32_t str_member(::tpy::Union<const A*, const std::string*> v) {
 //     if isinstance(u, A):
 //         return u.n
 //     return -3
-int32_t str_total(::tpy::Union<const A*, const std::string*> u) {
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+int32_t str_total(::tpy::Union<A*, std::string*> u) {
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         return __u.n;
     }
-    auto& __u = *std::get<const std::string*>(u);
+    auto& __u = *std::get<std::string*>(u);
     return -3;
 }
 
@@ -435,28 +435,28 @@ int32_t str_total(::tpy::Union<const A*, const std::string*> u) {
 //     if isinstance(u, A):
 //         return u.n
 //     return -1
-int32_t total(::tpy::Union<const A*, const B*> u) {
-    if (std::holds_alternative<const A*>(u)) {
-        auto& __u = *std::get<const A*>(u);
+int32_t total(::tpy::Union<A*, B*> u) {
+    if (std::holds_alternative<A*>(u)) {
+        auto& __u = *std::get<A*>(u);
         return __u.n;
     }
-    auto& __u = *std::get<const B*>(u);
+    auto& __u = *std::get<B*>(u);
     return -1;
 }
 
 // # free function: a const-bound member-typed name at the deep-const slot
 // def const_member(a: A) -> int32:
 //     return total(a)  # tpyc: ok
-int32_t const_member(const A& a) {
-    return ::tpyapp::main::total(::tpy::Union<const A*, const B*>{&(a)});
+int32_t const_member(A& a) {
+    return ::tpyapp::main::total(::tpy::Union<A*, B*>{&(a)});
 }
 
 // # constructor CALL arg: the ctor loop threads the callee verdict the free
 // # loop threads
 // def ctor_call_arg(a: A) -> int32:
 //     return Tally(a).k  # tpyc: ok
-int32_t ctor_call_arg(const A& a) {
-    return Tally(::tpy::Union<const A*, const B*>{&(a)}).k;
+int32_t ctor_call_arg(A& a) {
+    return Tally(::tpy::Union<A*, B*>{&(a)}).k;
 }
 
 // # Own[union] name forward: the source is the STORAGE variant, so the lift is
@@ -464,7 +464,7 @@ int32_t ctor_call_arg(const A& a) {
 // def own_forward(u: Own[A | B]) -> int32:  # tpyc: warning(/never consumed/)
 //     return total(u)  # tpyc: ok
 int32_t own_forward(::tpy::Union<A, B>&& u) {
-    return ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u));
+    return ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(u));
 }
 
 // # loop variable over list[A | B]: a storage binding as well, un-narrowed
@@ -473,21 +473,21 @@ int32_t own_forward(::tpy::Union<A, B>&& u) {
 //     for e in xs:
 //         k = k + total(e)  # tpyc: ok
 //     return k
-int32_t loop_const(const std::vector<::tpy::Union<A, B>>& xs) {
+int32_t loop_const(std::vector<::tpy::Union<A, B>>& xs) {
     int32_t k = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& e = *__beg_0;
-        k = (::tpy::add_check<int32_t>(k, ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(e))));
+        auto&& e = *__beg_0;
+        k = (::tpy::add_check<int32_t>(k, ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(e))));
     }
     return k;
 }
 
 
 // def gen_total(v: A | B) -> Iterator[int32]:
-__gen_gen_total gen_total(::tpy::Union<const A*, const B*> v) {
+__gen_gen_total gen_total(::tpy::Union<A*, B*> v) {
     return __gen_gen_total(v);
 }
 
@@ -519,7 +519,7 @@ __gen_gen_total gen_total(::tpy::Union<const A*, const B*> v) {
 
 
 // async def async_total(v: A | B) -> int32:
-__coro_async_total async_total(::tpy::Union<const A*, const B*> v) {
+__coro_async_total async_total(::tpy::Union<A*, B*> v) {
     return __coro_async_total(v);
 }
 
@@ -530,14 +530,14 @@ __coro_async_total async_total(::tpy::Union<const A*, const B*> v) {
 //     for e in xs:
 //         k = k + r.read(e)  # tpyc: ok
 //     return k
-int32_t loop_method(const std::vector<::tpy::Union<A, B>>& xs, const Reader& r) {
+int32_t loop_method(std::vector<::tpy::Union<A, B>>& xs, Reader& r) {
     int32_t k = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& e = *__beg_0;
-        k = (::tpy::add_check<int32_t>(k, r.read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(e))));
+        auto&& e = *__beg_0;
+        k = (::tpy::add_check<int32_t>(k, r.read(::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(e))));
     }
     return k;
 }
@@ -550,13 +550,13 @@ int32_t loop_method(const std::vector<::tpy::Union<A, B>>& xs, const Reader& r) 
 //             return u.n
 //         return -1
 //     return inner()
-int32_t closure_narrow(::tpy::Union<const A*, const B*> u) {
+int32_t closure_narrow(::tpy::Union<A*, B*> u) {
     auto inner = [&u]() -> int32_t {
-        if (std::holds_alternative<const A*>(u)) {
-            auto& __u = *std::get<const A*>(u);
+        if (std::holds_alternative<A*>(u)) {
+            auto& __u = *std::get<A*>(u);
             return __u.n;
         }
-        auto& __u = *std::get<const B*>(u);
+        auto& __u = *std::get<B*>(u);
         return -1;
     };
     return inner();
@@ -567,7 +567,7 @@ int32_t closure_narrow(::tpy::Union<const A*, const B*> u) {
 //     def inner() -> int32:
 //         return total(u)  # tpyc: ok
 //     return inner()
-int32_t closure_forward(::tpy::Union<const A*, const B*> u) {
+int32_t closure_forward(::tpy::Union<A*, B*> u) {
     auto inner = [&u]() -> int32_t {
         return ::tpyapp::main::total(u);
     };
@@ -582,13 +582,13 @@ int32_t closure_forward(::tpy::Union<const A*, const B*> u) {
 //     return total(u)  # tpyc: ok
 int32_t wrap_then_mutate(::tpy::Union<A*, B*> u) {
     ::tpyapp::main::bump(u);
-    return ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(u));
+    return ::tpyapp::main::total(u);
 }
 
 // # inverse: both ends non-mutating, so the forward needs no conversion at all
 // def forward_union(u: A | B) -> int32:
 //     return total(u)  # tpyc: ok
-int32_t forward_union(::tpy::Union<const A*, const B*> u) {
+int32_t forward_union(::tpy::Union<A*, B*> u) {
     return ::tpyapp::main::total(u);
 }
 
@@ -698,7 +698,7 @@ int32_t vu_peek(const ::tpy::Union<double, int32_t>& u) {
 //     if isinstance(v, int32):
 //         return box.go(v)  # tpyc: ok
 //     return -1
-int32_t value_union_method(const ::tpy::Union<double, int32_t>& v, const VuBox& box) {
+int32_t value_union_method(const ::tpy::Union<double, int32_t>& v, VuBox& box) {
     if (std::holds_alternative<int32_t>(v)) {
         const auto& __v = std::get<int32_t>(v);
         return box.go(__v);
@@ -856,7 +856,7 @@ int32_t assign_narrowed() {
         __sub_1.reset();
         std::cout << "async-match" << " " << __await_lift_1 << " " << (*u).n << "\n" << ::tpy::check_signals;
         w.emplace(A(240));
-        __sub_2.emplace(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>((*w)));
+        __sub_2.emplace(::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>((*w)));
         __state = S_RESUME_2;
         continue;
     }
@@ -1048,22 +1048,22 @@ void main() {
     A j = A(90);
     std::cout << "walrus" << " " << ::tpyapp::main::walrus(::tpy::Union<A*, B*>{&(j)}) << " " << j.n << "\n" << ::tpy::check_signals;
     A k = A(100);
-    std::cout << "readonly" << " " << ::tpyapp::main::readonly_slot(::tpy::Union<const A*, const B*>{&(k)}) << " " << k.n << "\n" << ::tpy::check_signals;
+    std::cout << "readonly" << " " << ::tpyapp::main::readonly_slot(::tpy::Union<A*, B*>{&(k)}) << " " << k.n << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, B>> xs = {A(1), A(2)};
     std::cout << "loop-var" << " " << ::tpyapp::main::loop_var(xs) << "\n" << ::tpy::check_signals;
     A p = A(110);
     std::cout << "ctor-slot" << " " << ::tpyapp::main::ctor_slot(::tpy::Union<A*, B*>{&(p)}) << " " << p.n << "\n" << ::tpy::check_signals;
     A q = A(120);
-    std::cout << "str-member" << " " << ::tpyapp::main::str_member(::tpy::Union<const A*, const std::string*>{&(q)}) << "\n" << ::tpy::check_signals;
+    std::cout << "str-member" << " " << ::tpyapp::main::str_member(::tpy::Union<A*, std::string*>{&(q)}) << "\n" << ::tpy::check_signals;
     A cm = A(210);
-    std::cout << "const-member" << " " << ::tpyapp::main::const_member(cm) << " " << Reader(1000).read(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << "\n" << ::tpy::check_signals;
+    std::cout << "const-member" << " " << ::tpyapp::main::const_member(cm) << " " << Reader(1000).read(mv) << "\n" << ::tpy::check_signals;
     std::cout << "ctor-call-arg" << " " << ::tpyapp::main::ctor_call_arg(cm) << " " << ::tpyapp::main::own_forward(A(220)) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::Union<A, B>> cxs = {A(1), A(2)};
-    std::cout << "loop-const" << " " << ::tpyapp::main::loop_const(cxs) << " " << ::tpyapp::main::loop_method(cxs, Reader(1000)) << "\n" << ::tpy::check_signals;
-    std::cout << "closure" << " " << ::tpyapp::main::closure_narrow(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << " " << ::tpyapp::main::closure_forward(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(mv)) << "\n" << ::tpy::check_signals;
+    std::cout << "loop-const" << " " << ::tpyapp::main::loop_const(cxs) << " " << ::tpyapp::main::loop_method(cxs, ::tpy::as_mut_lvalue(Reader(1000))) << "\n" << ::tpy::check_signals;
+    std::cout << "closure" << " " << ::tpyapp::main::closure_narrow(mv) << " " << ::tpyapp::main::closure_forward(mv) << "\n" << ::tpy::check_signals;
     int32_t gt3 = 0;
     {
-        auto __src_4 = ::tpyapp::main::gen_total(::tpy::Union<const A*, const B*>{&(cm)});
+        auto __src_4 = ::tpyapp::main::gen_total(::tpy::Union<A*, B*>{&(cm)});
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
             auto __r_5 = __itr_4.__next__();
@@ -1075,7 +1075,7 @@ void main() {
     std::cout << "gen-const" << " " << gt3 << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::A, ::tpyapp::main::B> __slot_2 = A(230);
     ::tpy::Union<A*, B*> wm = ::tpy::union_convert<::tpy::Union<::tpyapp::main::A*, ::tpyapp::main::B*>, ::tpy::uc::ref_all>(__slot_2);
-    std::cout << "as-const" << " " << ::tpyapp::main::wrap_then_mutate(wm) << " " << ::tpyapp::main::forward_union(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(wm)) << " " << ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::pass_all>(wm)) << "\n" << ::tpy::check_signals;
+    std::cout << "as-const" << " " << ::tpyapp::main::wrap_then_mutate(wm) << " " << ::tpyapp::main::forward_union(wm) << " " << ::tpyapp::main::total(wm) << "\n" << ::tpy::check_signals;
     A s = A(130);
     ::tpy::Union<A*, B*> ret = ::tpyapp::main::pick_isinstance(::tpy::Union<A*, B*>{&(s)});
     s.n = (::tpy::add_check<int32_t>(s.n, 1));

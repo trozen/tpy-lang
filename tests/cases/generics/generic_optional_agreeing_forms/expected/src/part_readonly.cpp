@@ -14,9 +14,9 @@ namespace tpyapp::part_readonly {
 //     r2 = r.clone()  # tpyc: ok
 //     print("ro rc", r2.get().n)
 void ro(const C& c, const ::tpystd::tplib::rc::Rc<C>& r) {
-    Keep<C> k = Keep<C>(c);
+    Keep<const C> k = Keep<const C>(c);
     std::cout << "ro concrete" << " " << k.v.n << " " << k.get().n << "\n" << ::tpy::check_signals;
-    Empty<C> e = Empty<C>();
+    Empty<const C> e = Empty<const C>();
     std::cout << "ro empty" << " " << ::tpy::__len__(e.items) << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpyapp::part_readonly::gen<const C>(c);
@@ -24,11 +24,11 @@ void ro(const C& c, const ::tpystd::tplib::rc::Rc<C>& r) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& x = ::tpy::unwrap_ref(*__r_1);
+            auto&& x = ::tpy::unwrap_ref(*__r_1);
             std::cout << "ro gen" << " " << x.n << "\n" << ::tpy::check_signals;
         }
     }
-    ::tpystd::tplib::rc::Rc<C> r2 = r.clone();
+    ::tpystd::tplib::rc::Rc<const C> r2 = r.clone();
     std::cout << "ro rc" << " " << r2.get().n << "\n" << ::tpy::check_signals;
 }
 

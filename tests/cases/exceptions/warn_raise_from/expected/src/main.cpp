@@ -27,11 +27,11 @@ void main() {
             {
                 try {
                     throw ::tpy::ValueError("inner");
-                } catch (const ::tpy::ValueError& __exc_e) {
+                } catch (::tpy::ValueError& __exc_e) {
                     throw ::tpy::RuntimeError("outer");
                 }
             }
-        } catch (const ::tpy::RuntimeError& __exc_r) {
+        } catch (::tpy::RuntimeError& __exc_r) {
             std::cout << "caught" << " " << __exc_r << "\n" << ::tpy::check_signals;
         }
     }
@@ -44,7 +44,7 @@ void main() {
                     throw ::tpy::RuntimeError("clean");
                 }
             }
-        } catch (const ::tpy::RuntimeError& __exc_r2) {
+        } catch (::tpy::RuntimeError& __exc_r2) {
             std::cout << "caught" << " " << __exc_r2 << "\n" << ::tpy::check_signals;
         }
     }

@@ -18,7 +18,7 @@ void main() {
 
 // def count(xs: list[int32]) -> int32:
 //     return len(xs)
-int32_t count(const std::vector<int32_t>& xs) {
+int32_t count(std::vector<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 

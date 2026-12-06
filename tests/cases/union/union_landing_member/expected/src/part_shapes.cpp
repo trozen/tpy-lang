@@ -56,7 +56,7 @@ void overload_pair(int64_t n) {
 
 // def tw(v: W) -> bool:
 //     return isinstance(v, uint8)
-bool tw(const W& v) {
+bool tw(W& v) {
     return std::holds_alternative<uint8_t>(v.value);
 }
 
@@ -74,15 +74,15 @@ W make_w() {
 //     print("shapes-wrapper-decl", tw(b))
 //     print("shapes-wrapper-ret", tw(make_w()))
 void wrapper() {
-    std::cout << "shapes-wrapper-arg" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tw(W(static_cast<int16_t>(5)))) << "\n" << ::tpy::check_signals;
+    std::cout << "shapes-wrapper-arg" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tw(::tpy::as_mut_lvalue(W(W(static_cast<int16_t>(5)))))) << "\n" << ::tpy::check_signals;
     W b = static_cast<int16_t>(5);
     std::cout << "shapes-wrapper-decl" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tw(b)) << "\n" << ::tpy::check_signals;
-    std::cout << "shapes-wrapper-ret" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tw(::tpyapp::part_shapes::make_w())) << "\n" << ::tpy::check_signals;
+    std::cout << "shapes-wrapper-ret" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tw(::tpy::as_mut_lvalue(W(::tpyapp::part_shapes::make_w())))) << "\n" << ::tpy::check_signals;
 }
 
 // def tu(tag: str, v: U) -> None:
 //     print(tag, isinstance(v, int64))
-void tu(std::string_view tag, const U& v) {
+void tu(std::string_view tag, U& v) {
     std::cout << tag << " " << ::tpy::print_bool(std::holds_alternative<int64_t>(v.value)) << "\n" << ::tpy::check_signals;
 }
 
@@ -100,7 +100,7 @@ void tu(std::string_view tag, const U& v) {
 //     xs[0] = 5  # tpyc: ok
 //     print("shapes-wrapper-store-list", tw(xs[0]))
 void wrapper_store() {
-    ::tpyapp::part_shapes::tu("shapes-wrapper-store-arg", U(static_cast<int64_t>(5)));
+    ::tpyapp::part_shapes::tu("shapes-wrapper-store-arg", ::tpy::as_mut_lvalue(U(static_cast<int64_t>(5))));
     ::tpy::ordered_map<std::string, U> ds = ::tpy::ordered_map<std::string, U>();
     ::tpy::__setitem__(ds, "a", static_cast<int64_t>(5));
     ::tpyapp::part_shapes::tu("shapes-wrapper-store", ::tpy::__getitem__(ds, "a"));
@@ -157,7 +157,7 @@ void pointer_tuple(uint32_t c, Ref& r, Ref& q) {
 
 // def tn(v: N) -> bool:
 //     return isinstance(v, str)
-bool tn(const N& v) {
+bool tn(N& v) {
     return std::holds_alternative<std::string>(v.value);
 }
 
@@ -187,13 +187,13 @@ void narrow(const ::tpy::BigInt& n) {
     ::tpy::Union<int8_t, std::string> r = ::tpyapp::part_shapes::narrow_make();
     std::cout << "shapes-narrow-ret" << " " << ::tpy::print_bool(std::holds_alternative<std::string>(r)) << "\n" << ::tpy::check_signals;
     (void)(NarrowField());
-    std::cout << "shapes-narrow-alias" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tn(N(static_cast<int8_t>(3)))) << "\n" << ::tpy::check_signals;
+    std::cout << "shapes-narrow-alias" << " " << ::tpy::print_bool(::tpyapp::part_shapes::tn(::tpy::as_mut_lvalue(N(N(static_cast<int8_t>(3)))))) << "\n" << ::tpy::check_signals;
 }
 
 // def pack(*xs: int16 | int64) -> None:
 //     for x in xs:
 //         print("shapes-pack", isinstance(x, int64))
-void pack(::tpy::varargs<const ::tpy::Union<int16_t, int64_t>> xs) {
+void pack(::tpy::varargs<::tpy::Union<int16_t, int64_t>> xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -207,8 +207,8 @@ void pack(::tpy::varargs<const ::tpy::Union<int16_t, int64_t>> xs) {
 // def star() -> None:
 //     pack(int8(1), int64(2))  # tpyc: ok
 void star() {
-    std::array<const ::tpy::Union<int16_t, int64_t>, 2> __tmp_1{static_cast<int16_t>(1), static_cast<int64_t>(2)};
-    ::tpyapp::part_shapes::pack(::tpy::varargs<const ::tpy::Union<int16_t, int64_t>>(__tmp_1));
+    std::array<::tpy::Union<int16_t, int64_t>, 2> __tmp_1{static_cast<int16_t>(1), static_cast<int64_t>(2)};
+    ::tpyapp::part_shapes::pack(::tpy::varargs<::tpy::Union<int16_t, int64_t>>(__tmp_1));
 }
 
 // # a float32 value already the member converts to nothing

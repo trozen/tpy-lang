@@ -42,7 +42,7 @@ struct C {
     C();
 
     // def f(self) -> str:
-    std::string f() const;
+    std::string f();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -58,7 +58,7 @@ struct W {
     W();
 
     // def walk(self) -> int:
-    ::tpy::BigInt walk() const;
+    ::tpy::BigInt walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
@@ -75,7 +75,7 @@ inline C::C() {
 
 // def f(self) -> str:
 //     return "yes"
-inline std::string C::f() const {
+inline std::string C::f() {
     return "yes";
 }
 
@@ -86,7 +86,7 @@ inline W::W() {
 
 // def walk(self) -> int:
 //     return 4
-inline ::tpy::BigInt W::walk() const {
+inline ::tpy::BigInt W::walk() {
     return ::tpy::BigInt(4);
 }
 // def check(x: Child | Walker) -> str:

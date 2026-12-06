@@ -41,7 +41,7 @@ __genexpr_via_genexpr_1_frame<T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F
 template<typename T>
 struct Outer {
     // b: Box[T]
-    ::tpyapp::fixtures::Box<::tpy::class_arg_t<T>> b;
+    ::tpyapp::fixtures::Box<T> b;
 
     // def __init__(self, v: T) -> None:
     Outer() = default;
@@ -67,7 +67,7 @@ struct Gen {
 
     // def __init__(self, v: T) -> None:
     Gen() = default;
-    explicit Gen(::tpy::param_val_or_cref_t<T> v);
+    explicit Gen(::tpy::param_val_or_ref_t<T> v);
 
     // def one(self, x: T) -> int32:
     int32_t one(::tpy::param_val_or_ref_t<T> x);
@@ -94,14 +94,14 @@ struct Lot {
 
     // def __init__(self, v: T) -> None:
     Lot() = default;
-    explicit Lot(::tpy::param_val_or_cref_t<T> v);
+    explicit Lot(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
 
     // @staticmethod
     // def first(f: Callable[[], T], xs: list[T]) -> int32:
-    static int32_t first(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::vector<::tpy::storage_t<T>>& xs);
+    static int32_t first(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_formations.Lot";
 };
 
@@ -191,14 +191,14 @@ __genexpr_via_genexpr_1_frame<T, F_self> __genexpr_via_genexpr_1(int32_t __r0, F
 // def __init__(self, v: T) -> None:
 //     self.b = Box[T](v)
 template<typename T>
-inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : b(::tpyapp::fixtures::Box<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v))) {}
+inline Outer<T>::Outer(::tpy::param_val_or_ref_t<T> v) : b(::tpyapp::fixtures::Box<T>(::tpy::param_pass_last<T>(v))) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 //     self.items = []
 //     self._p = Ptr()
 template<typename T>
-inline Gen<T>::Gen(::tpy::param_val_or_cref_t<T> v)
+inline Gen<T>::Gen(::tpy::param_val_or_ref_t<T> v)
     : v(::tpy::param_consume<T>(v)),
       items(std::vector<::tpy::storage_t<T>>{}),
       _p(static_cast<::tpy::storage_t<T>*>(nullptr)) {}
@@ -231,7 +231,7 @@ inline void Gen<T>::via_ptr() {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Lot<T>::Lot(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Lot<T>::Lot(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
@@ -244,7 +244,7 @@ inline ::tpy::val_or_ref_t<T> Lot<T>::get() {
 // def first(f: Callable[[], T], xs: list[T]) -> int32:
 //     return len(xs)
 template<typename T>
-inline int32_t Lot<T>::first(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::vector<::tpy::storage_t<T>>& xs) {
+inline int32_t Lot<T>::first(const std::function<::tpy::val_or_ref_t<T>()>& f, std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::__len__(xs);
 }
 

@@ -37,9 +37,9 @@ std::vector<DirEntry> scandir(std::string_view path) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& entry = *__beg_0;
-        std::array<const std::string, 1> __tmp_1{std::get<0>(entry)};
-        out.push_back(DirEntry(std::get<0>(entry), ::tpystd::os::path::join(path, ::tpy::varargs<const std::string>(__tmp_1)), std::get<1>(entry)));
+        auto&& entry = *__beg_0;
+        std::array<std::string, 1> __tmp_1{std::get<0>(entry)};
+        out.push_back(DirEntry(std::get<0>(entry), ::tpystd::os::path::join(path, ::tpy::varargs<std::string>(__tmp_1)), std::get<1>(entry)));
     }
     return out;
 }
@@ -163,8 +163,8 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
     case S_RESUME_1: {  // after: yield (cur, dirnames, filenames)
         i = (::tpy::sub_check<int32_t>(::tpy::__len__((*dirnames)), 1));
         while ((i >= 0)) {
-            std::array<const std::string, 1> __tmp_2{::tpy::__getitem__((*dirnames), i)};
-            child = ::tpystd::os::path::join(cur, ::tpy::varargs<const std::string>(__tmp_2));
+            std::array<std::string, 1> __tmp_2{::tpy::__getitem__((*dirnames), i)};
+            child = ::tpystd::os::path::join(cur, ::tpy::varargs<std::string>(__tmp_2));
             if ((followlinks || (!(::tpy::stdlib::os::path_islink(child))))) {
                 (*stack).push_back(std::move(child));
             }
@@ -213,7 +213,7 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& be = *__beg_0;
+            auto&& be = *__beg_0;
             bis_dir = false;
             {
                 try {
@@ -233,8 +233,8 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
         (*bstack).push_back(_WalkEmit(bcur, ::tpy::construct<std::vector<std::string>>((*bdirnames)), std::move((*bfilenames))));
         bi = (::tpy::sub_check<int32_t>(::tpy::__len__((*bdirnames)), 1));
         while ((bi >= 0)) {
-            std::array<const std::string, 1> __tmp_5{::tpy::__getitem__((*bdirnames), bi)};
-            bchild = ::tpystd::os::path::join(bcur, ::tpy::varargs<const std::string>(__tmp_5));
+            std::array<std::string, 1> __tmp_5{::tpy::__getitem__((*bdirnames), bi)};
+            bchild = ::tpystd::os::path::join(bcur, ::tpy::varargs<std::string>(__tmp_5));
             if ((followlinks || (!(::tpy::stdlib::os::path_islink(bchild))))) {
                 (*bstack).push_back(_WalkExpand(bchild));
             }
@@ -248,7 +248,7 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
             bentries.emplace(::tpystd::os::scandir(bcur));
             __state = S_JOIN_2;
             continue;
-        } catch (const ::tpy::OSError& __exc_berr) {
+        } catch (::tpy::OSError& __exc_berr) {
             if ((onerror.has_value())) {
                 onerror.value()(__exc_berr);
             }
@@ -263,7 +263,7 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& e = *__beg_1;
+            auto&& e = *__beg_1;
             is_dir = false;
             {
                 try {
@@ -288,7 +288,7 @@ std::expected<std::tuple<std::string, std::vector<std::string>*, std::vector<std
             entries.emplace(::tpystd::os::scandir(cur));
             __state = S_JOIN_4;
             continue;
-        } catch (const ::tpy::OSError& __exc_err) {
+        } catch (::tpy::OSError& __exc_err) {
             if ((onerror.has_value())) {
                 onerror.value()(__exc_err);
             }

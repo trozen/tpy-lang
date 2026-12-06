@@ -39,7 +39,7 @@ struct Greeter {
     Greeter() = default;
 
     // def hello(self) -> str:
-    std::string hello() const;
+    std::string hello();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Greeter";
 };
 
@@ -79,7 +79,7 @@ inline Base::Base(int32_t x) : x(x) {}
 
 // def hello(self) -> str:
 //     return "hi"
-inline std::string Greeter::hello() const {
+inline std::string Greeter::hello() {
     return "hi";
 }
 void __tpy_init();

@@ -35,7 +35,7 @@ struct SortedPair {
 
     // def __init__(self, a: T, b: T) -> None:
     SortedPair() = default;
-    explicit SortedPair(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b);
+    explicit SortedPair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SortedPair";
 };
 
@@ -51,7 +51,7 @@ struct DefaultPairFactory {
     DefaultPairFactory() = default;
 
     // def make_pair(self, a: int32, b: int32) -> Own[SortedPair[int32]]:
-    SortedPair<int32_t> make_pair(int32_t a, int32_t b) const;
+    SortedPair<int32_t> make_pair(int32_t a, int32_t b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.DefaultPairFactory";
 };
 
@@ -63,7 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const DefaultPairFactory& obj)
 
 // def make_pair(self, a: int32, b: int32) -> Own[SortedPair[int32]]:
 //     return SortedPair[int32](a, b)
-inline SortedPair<int32_t> DefaultPairFactory::make_pair(int32_t a, int32_t b) const {
+inline SortedPair<int32_t> DefaultPairFactory::make_pair(int32_t a, int32_t b) {
     return SortedPair<int32_t>(a, b);
 }
 
@@ -75,7 +75,7 @@ inline SortedPair<int32_t> DefaultPairFactory::make_pair(int32_t a, int32_t b) c
 //         self.first = b
 //         self.second = a
 template<::tpystd::tpy::Comparable T>
-inline SortedPair<T>::SortedPair(::tpy::param_val_or_cref_t<T> a, ::tpy::param_val_or_cref_t<T> b) {
+inline SortedPair<T>::SortedPair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
     if ((a < b)) {
         this->first = ::tpy::param_consume<T>(a);
         this->second = ::tpy::param_consume<T>(b);

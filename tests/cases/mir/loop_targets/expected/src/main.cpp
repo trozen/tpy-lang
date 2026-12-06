@@ -92,7 +92,7 @@ void grow_from_slice(std::vector<int32_t>& items) {
 //     for k in d:
 //         for c in k:
 //             k = k + "z"  # tpyc: warning(/frees the old value of 'k'/)
-void nested_respell(const ::tpy::ordered_map<std::string, int32_t>& d) {
+void nested_respell(::tpy::ordered_map<std::string, int32_t>& d) {
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -139,7 +139,7 @@ std::string keys_after_pop(::tpy::ordered_map<std::string, int32_t>& d) {
 //     for z in xs:  # tpyc: ok
 //         t = t + z
 //     return t
-::tpy::BigInt sum_ints(const std::vector<::tpy::BigInt>& xs) {
+::tpy::BigInt sum_ints(std::vector<::tpy::BigInt>& xs) {
     ::tpy::BigInt t = ::tpy::BigInt(0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -166,7 +166,7 @@ std::string keys_after_pop(::tpy::ordered_map<std::string, int32_t>& d) {
 //         w = w + "."
 //         n += len(w)
 //     return n
-int32_t set_keys(const ::tpy::ordered_set<std::string>& ws) {
+int32_t set_keys(::tpy::ordered_set<std::string>& ws) {
     int32_t n = 0;
     auto& __obj_0 = ws;
     auto __beg_0 = __obj_0.begin();
@@ -272,7 +272,7 @@ int32_t sum_bytes(::tpy::BytesView b) {
 //     for x in items[1:3]:  # tpyc: ok
 //         n += x
 //     return n
-int32_t sum_slice(const std::vector<int32_t>& items) {
+int32_t sum_slice(std::vector<int32_t>& items) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::list_slice(items, ::tpy::BasicSlice{1, 3});
     auto __beg_0 = __obj_0.begin();
@@ -286,7 +286,7 @@ int32_t sum_slice(const std::vector<int32_t>& items) {
 
 
 // def lengths(d: dict[str, int32]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_lengths lengths(const ::tpy::ordered_map<std::string, int32_t>& d) {
+__gen_lengths lengths(::tpy::ordered_map<std::string, int32_t>& d) {
     return __gen_lengths(d);
 }
 
@@ -675,7 +675,7 @@ void record_span_hazard(std::vector<Cell>& xs) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& c = *__beg_0;
+        auto&& c = *__beg_0;
         xs.push_back(Cell(9));
     }
 }
@@ -715,14 +715,14 @@ void main() {
     Words w = Words("abc");
     std::cout << "keys_then_pop:" << " " << w.keys_then_pop() << " " << w.s << "\n" << ::tpy::check_signals;
     std::cout << "keys_after_pop:" << " " << ::tpyapp::main::keys_after_pop(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"a", 1}, {"b", 2}}))) << "\n" << ::tpy::check_signals;
-    std::cout << "sum_ints:" << " " << ::tpyapp::main::sum_ints({1, 2, 3}) << "\n" << ::tpy::check_signals;
-    std::cout << "set_keys:" << " " << ::tpyapp::main::set_keys(::tpy::ordered_set<std::string>({"x"})) << "\n" << ::tpy::check_signals;
+    std::cout << "sum_ints:" << " " << ::tpyapp::main::sum_ints(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << "set_keys:" << " " << ::tpyapp::main::set_keys(::tpy::as_mut_lvalue(::tpy::ordered_set<std::string>({"x"}))) << "\n" << ::tpy::check_signals;
     int32_t n = ::tpyapp::main::count_chars("ab");
     std::cout << "count_chars:" << " " << n << "\n" << ::tpy::check_signals;
     std::cout << "reseat_view:" << " " << ::tpyapp::main::reseat_view("abc", "z") << "\n" << ::tpy::check_signals;
     std::cout << "param_after:" << " " << ::tpyapp::main::param_after("ab") << "\n" << ::tpy::check_signals;
     std::cout << "sum_bytes:" << " " << ::tpyapp::main::sum_bytes(::tpy::bytes_literal("abc", 3)) << "\n" << ::tpy::check_signals;
-    std::cout << "sum_slice:" << " " << ::tpyapp::main::sum_slice({1, 2, 3, 4}) << "\n" << ::tpy::check_signals;
+    std::cout << "sum_slice:" << " " << ::tpyapp::main::sum_slice(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3, 4})) << "\n" << ::tpy::check_signals;
     {
         ::tpy::ordered_map<std::string, int32_t> __tmp_1 = ::tpy::ordered_map<std::string, int32_t>({{"ab", 1}, {"c", 2}});
         auto __src_0 = ::tpyapp::main::lengths(__tmp_1);

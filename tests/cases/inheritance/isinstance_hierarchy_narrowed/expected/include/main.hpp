@@ -15,9 +15,9 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def upcast_in_branch(x: Dog | Cat) -> bool:
-bool upcast_in_branch(::tpy::Union<const Cat*, const Dog*> x);
+bool upcast_in_branch(::tpy::Union<Cat*, Dog*> x);
 // def downcast_in_branch(x: Dog | Cat) -> bool:
-bool downcast_in_branch(::tpy::Union<const Cat*, const Dog*> x);
+bool downcast_in_branch(::tpy::Union<Cat*, Dog*> x);
 // def main() -> None:
 void main();
 

@@ -40,7 +40,7 @@ std::string feed(::tpy::Union<std::monostate, Cat*, Dog*> a) {
 //         case Dog() | None | _:
 //             return "any"
 //     return "unreached"
-std::string only_wildcard_covers(::tpy::Union<std::monostate, const Dog*, const Fox*> a) {
+std::string only_wildcard_covers(::tpy::Union<std::monostate, Dog*, Fox*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     default: {
@@ -68,8 +68,8 @@ void main() {
     std::cout << ::tpyapp::main::feed(c) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::feed(::tpy::Union<std::monostate, Cat*, Dog*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
     std::cout << (*std::get<Cat*>(c)).hunger << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::only_wildcard_covers(::tpy::Union<std::monostate, const Dog*, const Fox*>{&(::tpy::as_mut_lvalue(Fox(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::only_wildcard_covers(::tpy::Union<std::monostate, const Dog*, const Fox*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::only_wildcard_covers(::tpy::Union<std::monostate, Dog*, Fox*>{&(::tpy::as_mut_lvalue(Fox(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::only_wildcard_covers(::tpy::Union<std::monostate, Dog*, Fox*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

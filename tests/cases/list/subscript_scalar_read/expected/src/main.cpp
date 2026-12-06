@@ -6,25 +6,25 @@ namespace tpyapp::main {
 
 // def first(items: list[int32]) -> int32:
 //     return items[0]
-int32_t first(const std::vector<int32_t>& items) {
+int32_t first(std::vector<int32_t>& items) {
     return ::tpy::__getitem__(items, 0);
 }
 
 // def at(items: list[int32], i: int32) -> int32:
 //     return items[i]
-int32_t at(const std::vector<int32_t>& items, int32_t i) {
+int32_t at(std::vector<int32_t>& items, int32_t i) {
     return ::tpy::__getitem__(items, i);
 }
 
 // def sum_two(items: list[int32], i: int32, j: int32) -> int32:
 //     return items[i] + items[j]
-int32_t sum_two(const std::vector<int32_t>& items, int32_t i, int32_t j) {
+int32_t sum_two(std::vector<int32_t>& items, int32_t i, int32_t j) {
     return (::tpy::add_check<int32_t>(::tpy::__getitem__(items, i), ::tpy::__getitem__(items, j)));
 }
 
 // def dget(d: dict[int32, int32], k: int32) -> int32:
 //     return d[k]
-int32_t dget(const ::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
+int32_t dget(::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
     return ::tpy::__getitem__(d, k);
 }
 

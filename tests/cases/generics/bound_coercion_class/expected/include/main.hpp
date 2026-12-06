@@ -31,7 +31,7 @@ struct Animal {
     explicit Animal(int32_t code);
 
     // def base_code(self) -> int32:
-    int32_t base_code() const;
+    int32_t base_code();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -59,7 +59,7 @@ inline Animal::Animal(int32_t code) : code(code) {}
 
 // def base_code(self) -> int32:
 //     return self.code
-inline int32_t Animal::base_code() const {
+inline int32_t Animal::base_code() {
     return this->code;
 }
 // def as_animal[U: Animal](p: Ptr[U]) -> Ptr[Animal]:

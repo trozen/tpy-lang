@@ -254,7 +254,7 @@ void main() {
     {
         try {
             throw ::nb::GErr(std::string_view("y"), 6);
-        } catch (const ::nb::GErr& __exc_g) {
+        } catch (::nb::GErr& __exc_g) {
             std::cout << "group-raise" << " " << std::string(::tpy::__str__(__exc_g)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -296,7 +296,7 @@ void main() {
     {
         try {
             throw ::nb::GEx<int32_t>(3, 5);
-        } catch (const ::tpy::Exception& __exc_gx) {
+        } catch (::tpy::Exception& __exc_gx) {
             std::cout << "generic-raise" << " " << std::string(::tpy::__str__(__exc_gx)) << "\n" << ::tpy::check_signals;
         }
     }

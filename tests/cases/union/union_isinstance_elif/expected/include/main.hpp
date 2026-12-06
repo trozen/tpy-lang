@@ -14,7 +14,7 @@ struct Triangle;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def area(s: Circle | Rect | Triangle) -> float:
-double area(::tpy::Union<const Circle*, const Rect*, const Triangle*> s);
+double area(::tpy::Union<Circle*, Rect*, Triangle*> s);
 // def main() -> None:
 void main();
 

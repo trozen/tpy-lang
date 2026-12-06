@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             for child in branches:
 //                 total += branch_count(child)
 //             return total
-int32_t branch_count(const Tree<std::monostate>& t) {
+int32_t branch_count(Tree<std::monostate>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 0: {
@@ -26,7 +26,7 @@ int32_t branch_count(const Tree<std::monostate>& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& child = *__beg_0;
+            auto&& child = *__beg_0;
             total = ::tpy::add_check<int32_t>(total, ::tpyapp::main::branch_count(child));
         }
         return total;
@@ -61,7 +61,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& child = *__beg_0;
+            auto&& child = *__beg_0;
             auto& __match_subject_2 = child;
             switch (__match_subject_2.value.index()) {
             case 0: {

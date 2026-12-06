@@ -11,7 +11,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def three_params[T](a: T, b: T = T(), c: T = T()) -> None:
 template<typename T>
-void three_params(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b = T{}, ::tpy::param_val_or_ref_t<T> c = T{});
+void three_params(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b, ::tpy::param_val_or_ref_t<T> c);
 // def main() -> None:
 void main();
 

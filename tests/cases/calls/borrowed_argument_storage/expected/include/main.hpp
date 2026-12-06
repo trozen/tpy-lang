@@ -13,9 +13,9 @@ struct Caller;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def observe(cell: Cell) -> readonly[Cell]:
-const Cell& observe(const Cell& cell);
+const Cell& observe(Cell& cell);
 // def choose(flag: bool, first: Cell, second: Cell) -> readonly[Cell]:
-const Cell& choose(bool flag, const Cell& first, const Cell& second);
+const Cell& choose(bool flag, Cell& first, Cell& second);
 // def payload(value: int32) -> int32:
 int32_t payload(int32_t value);
 // def fixed():
@@ -43,7 +43,7 @@ struct Cell {
     Cell& operator=(Cell&&) = default;
 
     // def inspect(self, value: int32) -> int32:
-    int32_t inspect(int32_t value) const;
+    int32_t inspect(int32_t value);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -78,7 +78,7 @@ inline Cell::Cell(int32_t value) : value(value) {}
 //     c = Cell(value)
 //     saved = observe(c)
 //     return saved.value + self.value
-inline int32_t Cell::inspect(int32_t value) const {
+inline int32_t Cell::inspect(int32_t value) {
     Cell c = Cell(value);
     const Cell& saved = ::tpyapp::main::observe(c);
     return (::tpy::add_check<int32_t>(saved.value, this->value));

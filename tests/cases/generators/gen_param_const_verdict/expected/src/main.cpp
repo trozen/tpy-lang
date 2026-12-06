@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 
 // def ro(xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_ro ro(const std::vector<int32_t>& xs) {
+__gen_ro ro(std::vector<int32_t>& xs) {
     return __gen_ro(xs);
 }
 
@@ -19,7 +19,7 @@ __gen_ro ro(const std::vector<int32_t>& xs) {
 //     for v in ro(xs):
 //         t += v
 //     return t
-int32_t drive_ro(const std::vector<int32_t>& xs) {
+int32_t drive_ro(std::vector<int32_t>& xs) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpyapp::main::ro(xs);
@@ -105,7 +105,7 @@ __coro_achain_hop achain_hop(Shelf& s) {
 
 
 // def alias_ro(ds: list[Depot]) -> Iterator[int32]:  # tpyc: ok
-__gen_alias_ro alias_ro(const std::vector<Depot>& ds) {
+__gen_alias_ro alias_ro(std::vector<Depot>& ds) {
     return __gen_alias_ro(ds);
 }
 
@@ -182,13 +182,13 @@ __gen_to_mut_callee to_mut_callee(std::vector<int32_t>& xs) {
 
 
 // def items_ro(d: dict[int32, int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_items_ro items_ro(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+__gen_items_ro items_ro(::tpy::ordered_map<int32_t, int32_t>& d) {
     return __gen_items_ro(d);
 }
 
 
 // def values_ro(d: dict[int32, int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_values_ro values_ro(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+__gen_values_ro values_ro(::tpy::ordered_map<int32_t, int32_t>& d) {
     return __gen_values_ro(d);
 }
 
@@ -199,7 +199,7 @@ __gen_values_ro values_ro(const ::tpy::ordered_map<int32_t, int32_t>& d) {
 //     for b in values_ro(d):
 //         t += b
 //     return t
-int32_t drive_views(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+int32_t drive_views(::tpy::ordered_map<int32_t, int32_t>& d) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpyapp::main::items_ro(d);
@@ -226,7 +226,7 @@ int32_t drive_views(const ::tpy::ordered_map<int32_t, int32_t>& d) {
 
 
 // def match_ro(b: Box) -> Iterator[int32]:  # tpyc: ok
-__gen_match_ro match_ro(const Box& b) {
+__gen_match_ro match_ro(Box& b) {
     return __gen_match_ro(b);
 }
 
@@ -235,7 +235,7 @@ __gen_match_ro match_ro(const Box& b) {
 //     for v in match_ro(b):
 //         t += v
 //     return t
-int32_t drive_match(const Box& b) {
+int32_t drive_match(Box& b) {
     int32_t t = 0;
     {
         auto __src_0 = ::tpyapp::main::match_ro(b);
@@ -295,7 +295,7 @@ int32_t drive_match(const Box& b) {
 
 
 // async def aro(xs: list[int32]) -> int32:  # tpyc: ok
-__coro_aro aro(const std::vector<int32_t>& xs) {
+__coro_aro aro(std::vector<int32_t>& xs) {
     return __coro_aro(xs);
 }
 
@@ -324,7 +324,7 @@ __coro_aro aro(const std::vector<int32_t>& xs) {
 
 
 // async def drive_aro(xs: list[int32]) -> int32:
-__coro_drive_aro drive_aro(const std::vector<int32_t>& xs) {
+__coro_drive_aro drive_aro(std::vector<int32_t>& xs) {
     return __coro_drive_aro(xs);
 }
 
@@ -333,7 +333,7 @@ __coro_drive_aro drive_aro(const std::vector<int32_t>& xs) {
 //     for v in g.scan(ys):
 //         t += v
 //     return t
-int32_t drive_scan(const Bag& g, const std::vector<int32_t>& ys) {
+int32_t drive_scan(Bag& g, std::vector<int32_t>& ys) {
     int32_t t = 0;
     {
         auto __src_0 = g.scan(ys);
@@ -467,10 +467,10 @@ void main() {
     }
     ::tpy::ordered_map<int32_t, int32_t> d = ::tpy::ordered_map<int32_t, int32_t>({{1, 10}, {2, 20}});
     std::cout << "views" << " " << ::tpyapp::main::drive_views(d) << "\n" << ::tpy::check_signals;
-    std::cout << "match" << " " << ::tpyapp::main::drive_match(Box(7, true)) << "\n" << ::tpy::check_signals;
-    std::cout << "match none" << " " << ::tpyapp::main::drive_match(Box(7, false)) << "\n" << ::tpy::check_signals;
+    std::cout << "match" << " " << ::tpyapp::main::drive_match(::tpy::as_mut_lvalue(Box(7, true))) << "\n" << ::tpy::check_signals;
+    std::cout << "match none" << " " << ::tpyapp::main::drive_match(::tpy::as_mut_lvalue(Box(7, false))) << "\n" << ::tpy::check_signals;
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::drive_aro(xs))) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << ::tpyapp::main::drive_scan(Bag(100), xs) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << ::tpyapp::main::drive_scan(::tpy::as_mut_lvalue(Bag(100)), xs) << "\n" << ::tpy::check_signals;
 }
 
 

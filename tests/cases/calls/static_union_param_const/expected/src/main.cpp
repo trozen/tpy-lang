@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return v.x
 //         case Other():
 //             return v.y
-int32_t free_read(::tpy::Union<const Other*, const R*> v) {
+int32_t free_read(::tpy::Union<Other*, R*> v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -36,8 +36,8 @@ int32_t free_read(::tpy::Union<const Other*, const R*> v) {
 void main() {
     R r = R(1);
     Other o = Other(2);
-    std::cout << "free_read" << " " << ::tpyapp::main::free_read(::tpy::Union<const Other*, const R*>{&(r)}) << " " << ::tpyapp::main::free_read(::tpy::Union<const Other*, const R*>{&(o)}) << "\n" << ::tpy::check_signals;
-    std::cout << "static_read" << " " << K::read(::tpy::Union<const Other*, const R*>{&(r)}) << " " << K::read(::tpy::Union<const Other*, const R*>{&(o)}) << "\n" << ::tpy::check_signals;
+    std::cout << "free_read" << " " << ::tpyapp::main::free_read(::tpy::Union<Other*, R*>{&(r)}) << " " << ::tpyapp::main::free_read(::tpy::Union<Other*, R*>{&(o)}) << "\n" << ::tpy::check_signals;
+    std::cout << "static_read" << " " << K::read(::tpy::Union<Other*, R*>{&(r)}) << " " << K::read(::tpy::Union<Other*, R*>{&(o)}) << "\n" << ::tpy::check_signals;
     K::bump(::tpy::Union<Other*, R*>{&(r)});
     K::bump(::tpy::Union<Other*, R*>{&(o)});
     std::cout << "static_bump" << " " << r.x << " " << o.y << "\n" << ::tpy::check_signals;

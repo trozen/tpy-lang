@@ -27,7 +27,7 @@ Owner make(std::string_view s);
 // def pick(p: P) -> P:
 ::tpyapp::fixtures::P& pick(::tpyapp::fixtures::P& p);
 // def take_owner(o: Owner) -> StrView:
-std::string_view take_owner(const Owner& o);
+std::string_view take_owner(Owner& o);
 // def mkp(n: int32) -> Own[P]:
 ::tpyapp::fixtures::P mkp(int32_t n);
 // def bump2(a: P, b: P) -> P:
@@ -72,7 +72,7 @@ struct H {
     H();
 
     // def pick(self, t: str) -> StrView:
-    std::string_view pick(std::string_view t) const;
+    std::string_view pick(std::string_view t);
     static constexpr std::string_view __tpy_class_name__ = "part_roots.H";
 };
 
@@ -93,7 +93,7 @@ struct Owner {
     explicit Owner(std::string_view s);
 
     // def get_name(self) -> StrView:
-    std::string_view get_name() const;
+    std::string_view get_name();
     static constexpr std::string_view __tpy_class_name__ = "part_roots.Owner";
 };
 
@@ -115,7 +115,7 @@ inline H::H() : s((::tpy::str_repeat("h", 40))) {}
 //     if len(t) < 3:
 //         return self.s
 //     return t
-inline std::string_view H::pick(std::string_view t) const {
+inline std::string_view H::pick(std::string_view t) {
     if ((::tpy::__len__(t) < 3)) {
         return this->s;
     }
@@ -131,7 +131,7 @@ inline Owner::Owner(std::string_view s)
 
 // def get_name(self) -> StrView:
 //     return self.name
-inline std::string_view Owner::get_name() const {
+inline std::string_view Owner::get_name() {
     return this->name;
 }
 void __tpy_init();

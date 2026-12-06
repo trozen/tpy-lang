@@ -16,7 +16,7 @@ std::tuple<int32_t, int32_t> make(int32_t n);
 // def from_call(n: int32) -> int32:
 int32_t from_call(int32_t n);
 // def from_field(h: Holder) -> int32:
-int32_t from_field(const Holder& h);
+int32_t from_field(Holder& h);
 // def main() -> None:
 void main();
 

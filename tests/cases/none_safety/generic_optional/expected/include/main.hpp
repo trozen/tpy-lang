@@ -24,13 +24,13 @@ struct Container {
 
     // def __init__(self, val: T | None):
     Container() = default;
-    explicit Container(::tpy::opt_val_or_cptr_t<T> val);
+    explicit Container(::tpy::opt_val_or_ptr_t<T> val);
 
     // def get(self) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> get();
 
     // def set(self, val: T | None) -> None:
-    void set(::tpy::opt_val_or_cptr_t<T> val);
+    void set(::tpy::opt_val_or_ptr_t<T> val);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -44,7 +44,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
 // def __init__(self, val: T | None):
 //     self._val = val
 template<typename T>
-inline Container<T>::Container(::tpy::opt_val_or_cptr_t<T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val)) {}
+inline Container<T>::Container(::tpy::opt_val_or_ptr_t<T> val) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val)) {}
 
 // def get(self) -> T | None:
 //     return self._val
@@ -56,7 +56,7 @@ inline ::tpy::opt_val_or_ptr_t<T> Container<T>::get() {
 // def set(self, val: T | None) -> None:
 //     self._val = val
 template<typename T>
-inline void Container<T>::set(::tpy::opt_val_or_cptr_t<T> val) {
+inline void Container<T>::set(::tpy::opt_val_or_ptr_t<T> val) {
     this->_val = ::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(val);
 }
 

@@ -30,7 +30,7 @@ __gen_wrap wrap(int32_t n);
 template <typename T, ::tpystd::typing::Iterator<T> T_it>
 __gen_take_iter<T, T_it> take_iter(T_it&& it, int32_t n);
 // def doubled(xs: list[int32]) -> Iterator[int32]:
-__gen_doubled doubled(const std::vector<int32_t>& xs);
+__gen_doubled doubled(std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -303,7 +303,7 @@ __gen_take_iter<T, T_it> take_iter(T_it&& it, int32_t n) {
 // def doubled(xs: list[int32]) -> Iterator[int32]:
 struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -316,7 +316,7 @@ struct __gen_doubled : public ::tpy::next_iter_mixin<__gen_doubled, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_doubled(const std::vector<int32_t>& xs)
+    __gen_doubled(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

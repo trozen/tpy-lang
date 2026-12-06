@@ -39,7 +39,7 @@ struct Person {
 
     // def __init__(self, name: str, addr: Address) -> None:
     Person() = default;
-    explicit Person(std::string_view name, const Address& addr);
+    explicit Person(std::string_view name, Address& addr);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Person";
 };
 
@@ -52,7 +52,7 @@ inline std::ostream& operator<<(std::ostream& os, const Person& obj) {
 // def __init__(self, name: str, addr: Address) -> None:
 //     self.name = name
 //     self.addr = copy(addr)
-inline Person::Person(std::string_view name, const Address& addr)
+inline Person::Person(std::string_view name, Address& addr)
     : name(name),
       addr(addr) {}
 void __tpy_init();

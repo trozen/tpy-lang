@@ -12,7 +12,7 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(items: list[P]) -> readonly[tuple[P, P]]:
-std::tuple<const P*, const P*> pick(const std::vector<P>& items);
+std::tuple<const P*, const P*> pick(std::vector<P>& items);
 // def main() -> None:
 void main();
 

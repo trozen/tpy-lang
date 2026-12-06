@@ -119,7 +119,7 @@ struct Counter {
     explicit Counter(int32_t limit);
 
     // def count(self) -> int32:
-    int32_t count() const;
+    int32_t count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 

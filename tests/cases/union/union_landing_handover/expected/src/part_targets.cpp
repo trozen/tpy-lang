@@ -16,7 +16,7 @@ std::string L;
 //     for v, n in xs:
 //         return v  # tpyc: warning(/narrows 'VSub'/)
 //     return 0
-::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack(const std::vector<std::tuple<::tpyapp::part_subclass::VSub, int32_t>>& xs) {
+::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack(std::vector<std::tuple<::tpyapp::part_subclass::VSub, int32_t>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -33,7 +33,7 @@ std::string L;
 //     for v, n in zip(xs, ns):
 //         return v  # tpyc: warning(/narrows 'VSub'/)
 //     return 0
-::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack_zip(const std::vector<::tpyapp::part_subclass::VSub>& xs, const std::vector<int32_t>& ns) {
+::tpy::Union<::tpyapp::part_subclass::VBase, int32_t> loop_unpack_zip(std::vector<::tpyapp::part_subclass::VSub>& xs, std::vector<int32_t>& ns) {
     {
         auto __src_0 = ::tpy::builtin_zip(xs, ns);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -55,13 +55,13 @@ std::string L;
 //     for r, n in xs:
 //         return r  # tpyc: warning(/narrows 'RSub'/) warning(/copies RSub/)
 //     return 0
-::tpy::Union<::tpyapp::part_values::RBase, int32_t> loop_unpack_ref(const std::vector<std::tuple<::tpyapp::part_values::RSub, int32_t>>& xs) {
+::tpy::Union<::tpyapp::part_values::RBase, int32_t> loop_unpack_ref(std::vector<std::tuple<::tpyapp::part_values::RSub, int32_t>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& __for_tup_2 = *__beg_0;
-        const auto& r = std::get<0>(__for_tup_2);
+        auto& r = std::get<0>(__for_tup_2);
         int32_t n = std::get<1>(__for_tup_2);
         return static_cast<const ::tpyapp::part_values::RBase&>(r);
     }
@@ -87,7 +87,7 @@ void loops() {
     ::tpyapp::part_subclass::show_v("targets-loop-unpack", ::tpyapp::part_targets::loop_unpack(xs));
     std::cout << "targets-loop-unpack-kept" << " " << std::get<0>(::tpy::__getitem__(xs, 0)).s << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::part_subclass::VSub> ys = {::tpyapp::part_subclass::VSub(L)};
-    ::tpyapp::part_subclass::show_v("targets-loop-unpack-zip", ::tpyapp::part_targets::loop_unpack_zip(ys, {1}));
+    ::tpyapp::part_subclass::show_v("targets-loop-unpack-zip", ::tpyapp::part_targets::loop_unpack_zip(ys, ::tpy::as_mut_lvalue(std::vector<int32_t>{1})));
     std::cout << "targets-loop-unpack-zip-kept" << " " << ::tpy::__getitem__(ys, 0).s << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<::tpyapp::part_values::RSub, int32_t>> rs = ::tpy::make_vector<std::tuple<::tpyapp::part_values::RSub, int32_t>>(std::tuple<::tpyapp::part_values::RSub, int32_t>{::tpyapp::part_values::RSub(), 1});
     ::tpy::Union<::tpyapp::part_values::RBase, ::std::int32_t> __slot_1 = ::tpyapp::part_targets::loop_unpack_ref(rs);
@@ -115,7 +115,7 @@ void loops() {
     {
         try {
             throw ESub(L);
-        } catch (const ESub& __exc_e) {
+        } catch (ESub& __exc_e) {
             return static_cast<const EBase&>(__exc_e);
         }
     }

@@ -31,7 +31,7 @@ std::tuple<P, int32_t> mkp(int32_t i);
 // def mkq(i: int32) -> tuple[Own[P | Q | None], int32]:
 std::tuple<::tpy::Union<std::monostate, P, Q>, int32_t> mkq(int32_t i);
 // def show(tag: str, p: P | None) -> None:
-void show(std::string_view tag, const P* p);
+void show(std::string_view tag, P* p);
 // def bump(p: P | None) -> None:
 void bump(P* p);
 // def take(p: Own[P | None]) -> None:  # tpyc: warning(/never consumed/)
@@ -126,10 +126,10 @@ struct H {
     explicit H(int32_t i);
 
     // def mko(self, i: int32) -> tuple[Own[P | None], int32]:
-    std::tuple<std::optional<P>, int32_t> mko(int32_t i) const;
+    std::tuple<std::optional<P>, int32_t> mko(int32_t i);
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -149,7 +149,7 @@ inline Q::Q(int32_t n) : n(n) {}
 
 // def mko(self, i: int32) -> tuple[Own[P | None], int32]:
 //     return (P(i), i)
-inline std::tuple<std::optional<P>, int32_t> H::mko(int32_t i) const {
+inline std::tuple<std::optional<P>, int32_t> H::mko(int32_t i) {
     return std::tuple<std::optional<P>, int32_t>{P(i), i};
 }
 void __tpy_init();

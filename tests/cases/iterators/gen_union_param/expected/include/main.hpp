@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_describe;
 
 // def describe(a: Dog | Cat) -> Iterator[str]:
-__gen_describe describe(::tpy::Union<const Cat*, const Dog*> a);
+__gen_describe describe(::tpy::Union<Cat*, Dog*> a);
 // def main() -> None:
 void main();
 
@@ -29,7 +29,7 @@ struct Dog {
     explicit Dog(std::string_view name);
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -48,7 +48,7 @@ struct Cat {
     explicit Cat(std::string_view name);
 
     // def sound(self) -> str:
-    std::string sound() const;
+    std::string sound();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -60,7 +60,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cat& obj) {
 // def describe(a: Dog | Cat) -> Iterator[str]:
 struct __gen_describe : public ::tpy::next_iter_mixin<__gen_describe, std::string> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -71,7 +71,7 @@ struct __gen_describe : public ::tpy::next_iter_mixin<__gen_describe, std::strin
         S_DONE = 5,
     };
 
-    __gen_describe(::tpy::Union<const Cat*, const Dog*> a_)
+    __gen_describe(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           a(a_) {}
 
@@ -90,7 +90,7 @@ inline Dog::Dog(std::string_view name) : name(name) {}
 
 // def sound(self) -> str:
 //     return "woof"
-inline std::string Dog::sound() const {
+inline std::string Dog::sound() {
     return "woof";
 }
 
@@ -100,7 +100,7 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def sound(self) -> str:
 //     return "meow"
-inline std::string Cat::sound() const {
+inline std::string Cat::sound() {
     return "meow";
 }
 void __tpy_init();

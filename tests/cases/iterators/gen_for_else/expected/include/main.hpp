@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def gen(items: list[int32], limit: int32) -> Iterator[int32]:
-__gen_gen gen(const std::vector<int32_t>& items, int32_t limit);
+__gen_gen gen(std::vector<int32_t>& items, int32_t limit);
 // def main():
 void main();
 
 // def gen(items: list[int32], limit: int32) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& items;
+    std::vector<int32_t>& items;
     int32_t limit;
     int32_t x;
     using __for_src_0_t = decltype((items));
@@ -37,7 +37,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 7,
     };
 
-    __gen_gen(const std::vector<int32_t>& items, int32_t limit_)
+    __gen_gen(std::vector<int32_t>& items, int32_t limit_)
         : __state(S_INITIAL),
           items(items),
           limit(std::move(limit_)) {}

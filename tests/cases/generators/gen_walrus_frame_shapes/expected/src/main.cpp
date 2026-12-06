@@ -13,7 +13,7 @@ __gen_val_scalar val_scalar() {
 
 
 // def val_str(words: list[str]) -> Iterator[int]:
-__gen_val_str val_str(const std::vector<std::string>& words) {
+__gen_val_str val_str(std::vector<std::string>& words) {
     return __gen_val_str(words);
 }
 
@@ -56,7 +56,7 @@ Node* pick(std::vector<Node>& nodes, int32_t i) {
 //     if n is not None:
 //         return n.v
 //     return -9
-int32_t value_of(const Node* n) {
+int32_t value_of(Node* n) {
     if ((n != nullptr)) {
         return n->v;
     }
@@ -154,7 +154,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_exc_binding::__next__() {
         try {
             __state = S_RESUME_1;
             return ::tpyapp::main::raiser(i);
-        } catch (const Boom& __exc_err) {
+        } catch (Boom& __exc_err) {
             std::cout << "caught" << " " << caught.emplace(__exc_err).msg << "\n" << ::tpy::check_signals;
             __state = S_RESUME_2;
             return 0;
@@ -217,7 +217,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_exc_binding_for::__next__() {
         try {
             __state = S_RESUME_1;
             return ::tpyapp::main::raiser(i);
-        } catch (const Boom& __exc_err) {
+        } catch (Boom& __exc_err) {
             std::cout << "caught" << " " << caught.emplace(__exc_err).msg << "\n" << ::tpy::check_signals;
             __state = S_RESUME_2;
             return 0;
@@ -284,7 +284,7 @@ void main() {
         }
     }
     {
-        std::vector<std::string> __tmp_1 = {"alpha", "be"};
+        std::vector<std::string> __tmp_1 = std::vector<std::string>{"alpha", "be"};
         auto __src_2 = ::tpyapp::main::val_str(__tmp_1);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {

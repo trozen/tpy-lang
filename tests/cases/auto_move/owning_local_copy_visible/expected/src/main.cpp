@@ -19,9 +19,9 @@ std::tuple<Box, Box> make_pair(int32_t n) {
 // def head(h: Pair) -> int32:
 //     a, b = h.pair
 //     return len(a.xs)
-int32_t head(const Pair& h) {
-    const Box& a = std::get<0>(h.pair);
-    const Box& b = std::get<1>(h.pair);
+int32_t head(Pair& h) {
+    Box& a = std::get<0>(h.pair);
+    Box& b = std::get<1>(h.pair);
     return ::tpy::__len__(a.xs);
 }
 
@@ -133,7 +133,7 @@ void comp_receiver() {
 //     b = Box(1)
 //     print("comp_bare outer", b.xs)
 //     return [b for b in ws]  # tpyc: warning(/copies Box into owned storage; use copy\(\) to make this explicit$/)
-std::vector<Box> comp_bare(const std::vector<Box>& ws) {
+std::vector<Box> comp_bare(std::vector<Box>& ws) {
     Box b = Box(1);
     std::cout << "comp_bare outer" << " " << ::tpy::ListPrinter(b.xs) << "\n" << ::tpy::check_signals;
     return ({
@@ -143,7 +143,7 @@ std::vector<Box> comp_bare(const std::vector<Box>& ws) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& b = *__beg_0;
+            auto&& b = *__beg_0;
             __result.push_back(b);
         }
         std::move(__result);
@@ -153,7 +153,7 @@ std::vector<Box> comp_bare(const std::vector<Box>& ws) {
 // # comprehension: the variable over a borrowed list passed to an `Own` parameter
 // def comp_arg(ws: list[Box]) -> Own[list[Box]]:
 //     return [take(b) for b in ws]  # tpyc: warning(/copies Box into owned storage; use copy\(\) to make this explicit$/)
-std::vector<Box> comp_arg(const std::vector<Box>& ws) {
+std::vector<Box> comp_arg(std::vector<Box>& ws) {
     return ({
         std::vector<Box> __result;
         auto& __obj_0 = ws;
@@ -161,7 +161,7 @@ std::vector<Box> comp_arg(const std::vector<Box>& ws) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& b = *__beg_0;
+            auto&& b = *__beg_0;
             Box __tmp_1 = b;
             __result.push_back(::tpyapp::main::take(std::move(__tmp_1)));
         }

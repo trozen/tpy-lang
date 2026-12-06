@@ -68,7 +68,7 @@ void iterator_class() {
             for (;;) {
                 auto __r_1 = __itr_0.__next__();
                 if (!__r_1.has_value()) break;
-                const auto& r = ::tpy::unwrap_ref(*__r_1);
+                auto&& r = ::tpy::unwrap_ref(*__r_1);
                 __result.push_back(r.v);
             }
         }
@@ -164,7 +164,7 @@ void consuming_for() {
         for (;;) {
             auto __r_3 = __itr_2.__next__();
             if (!__r_3.has_value()) break;
-            const auto& q = ::tpy::unwrap_ref(*__r_3);
+            auto&& q = ::tpy::unwrap_ref(*__r_3);
             __result.push_back(q.v);
         }
         std::move(__result);

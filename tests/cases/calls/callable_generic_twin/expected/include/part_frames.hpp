@@ -38,7 +38,7 @@ template <typename T, typename F_f>
 __gen_gen_rebind<T, F_f> gen_rebind(F_f&& f, ::tpy::param_val_or_ref_t<T> a);
 // def gen_make[T](f: Fn[[], T], seen: list[T]) -> Iterator[T]:
 template <typename T, typename F_f>
-__gen_gen_make<T, F_f> gen_make(F_f&& f, const std::vector<::tpy::storage_t<T>>& seen);
+__gen_gen_make<T, F_f> gen_make(F_f&& f, std::vector<::tpy::storage_t<T>>& seen);
 // def gen_branch[T](f: Fn[[T], T], a: T, c: bool) -> Iterator[T]:
 template <typename T, typename F_f>
 __gen_gen_branch<T, F_f> gen_branch(F_f&& f, ::tpy::param_val_or_ref_t<T> a, bool c);
@@ -214,7 +214,7 @@ template <typename T, typename F_f>
 struct __gen_gen_make : public ::tpy::next_iter_mixin<__gen_gen_make<T, F_f>, ::tpy::yield_slot_t<T>> {
     ::tpy::frame_state __state;
     F_f f;
-    const std::vector<::tpy::storage_t<T>>& seen;
+    std::vector<::tpy::storage_t<T>>& seen;
     ::tpy::unowned_t<T>* y = nullptr;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f0;
     std::optional<::tpy::storage_t<T>> __ptr_slot_f1;
@@ -226,7 +226,7 @@ struct __gen_gen_make : public ::tpy::next_iter_mixin<__gen_gen_make<T, F_f>, ::
         S_DONE = 3,
     };
 
-    __gen_gen_make(F_f&& f_, const std::vector<::tpy::storage_t<T>>& seen)
+    __gen_gen_make(F_f&& f_, std::vector<::tpy::storage_t<T>>& seen)
         : __state(S_INITIAL),
           f(std::forward<F_f>(f_)),
           seen(seen) {}
@@ -271,7 +271,7 @@ std::expected<::tpy::yield_slot_t<T>, ::tpy::StopIteration> __gen_gen_make<T, F_
 
 // def gen_make[T](f: Fn[[], T], seen: list[T]) -> Iterator[T]:
 template <typename T, typename F_f>
-__gen_gen_make<T, F_f> gen_make(F_f&& f, const std::vector<::tpy::storage_t<T>>& seen) {
+__gen_gen_make<T, F_f> gen_make(F_f&& f, std::vector<::tpy::storage_t<T>>& seen) {
     return __gen_gen_make<T, F_f>(std::forward<F_f>(f), seen);
 }
 

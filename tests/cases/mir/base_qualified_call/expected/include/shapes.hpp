@@ -22,10 +22,10 @@ struct Shape {
     explicit Shape(const ::tpy::BigInt& w);
 
     // def area(self) -> int:
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
 
     // def scaled(self, k: int) -> int:
-    ::tpy::BigInt scaled(const ::tpy::BigInt& k) const;
+    ::tpy::BigInt scaled(const ::tpy::BigInt& k);
     static constexpr std::string_view __tpy_class_name__ = "shapes.Shape";
 };
 
@@ -42,7 +42,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -62,13 +62,13 @@ inline Shape::Shape(const ::tpy::BigInt& w) : w(w) {}
 
 // def area(self) -> int:
 //     return self.w * self.w
-inline ::tpy::BigInt Shape::area() const {
+inline ::tpy::BigInt Shape::area() {
     return ((this->w) * (this->w));
 }
 
 // def scaled(self, k: int) -> int:
 //     return self.w * k
-inline ::tpy::BigInt Shape::scaled(const ::tpy::BigInt& k) const {
+inline ::tpy::BigInt Shape::scaled(const ::tpy::BigInt& k) {
     return ((this->w) * (k));
 }
 
@@ -76,7 +76,7 @@ inline ::tpy::BigInt Shape::scaled(const ::tpy::BigInt& k) const {
 //     # storing a type parameter may copy, which TPy shows
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v

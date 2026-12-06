@@ -12,7 +12,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_SupL_twice::__next__()
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpy::__len__(static_cast<const std::vector<int32_t>&>(__self));
+        return ::tpy::__len__(static_cast<std::vector<int32_t>&>(__self));
     }
     case S_RESUME_0: {  // after: yield super().__len__()  # tpyc: ok
         __state = S_DONE;

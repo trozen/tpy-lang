@@ -30,7 +30,7 @@ std::string rebound(std::string_view __param_s, std::string_view t, bool guard);
 std::string captured(std::string_view __param_s, std::string_view t, bool guard);
 // def subscripts(a: bytes, d: dict[int32, int32], t: tuple[int32, int32, int32],
 //                flag: bool) -> int32:
-int32_t subscripts(::tpy::BytesView a, const ::tpy::ordered_map<int32_t, int32_t>& d, const std::tuple<int32_t, int32_t, int32_t>& t, bool flag);
+int32_t subscripts(::tpy::BytesView a, ::tpy::ordered_map<int32_t, int32_t>& d, const std::tuple<int32_t, int32_t, int32_t>& t, bool flag);
 // def widen(a: int32, b: int64, c: int64, flag: bool, guard: bool) -> int64:
 int64_t widen(int32_t a, int64_t b, int64_t c, bool flag, bool guard);
 // def widen_float(a: int32, b: float, c: float, flag: bool, guard: bool) -> float:
@@ -48,7 +48,7 @@ __gen_gen_names gen_names(std::string_view s, std::string_view t, bool f, bool g
 // def gen_len(s: bytes, t: bytes, guard: bool) -> Iterator[int32]:
 __gen_gen_len gen_len(::tpy::BytesView s, ::tpy::BytesView t, bool guard);
 // def guards(g: bool, d: dict[str, int32]) -> None:
-void guards(bool g, const ::tpy::ordered_map<std::string, int32_t>& d);
+void guards(bool g, ::tpy::ordered_map<std::string, int32_t>& d);
 // def templated[T](a: int32, b: T, g: bool) -> int32:
 template<typename T>
 int32_t templated(int32_t a, ::tpy::param_val_or_ref_t<T> b, bool g);

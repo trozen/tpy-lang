@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def take(row: list[float]) -> int:
 //     return len(row)
-::tpy::BigInt take(const std::vector<double>& row) {
+::tpy::BigInt take(std::vector<double>& row) {
     return ::tpy::BigInt(::tpy::__len__(row));
 }
 
@@ -22,36 +22,36 @@ namespace tpyapp::main {
 void main() {
     Sink s = Sink();
     std::array<double, 3> a = {1.0, 2.0, 3.0};
-    std::cout << s.saverow(({
+    std::cout << s.saverow(::tpy::as_mut_lvalue(({
         std::vector<double> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t i = 0; i < 3; ++i) {
             __result.push_back(((2.0) * (::tpy::__getitem__(a, i))));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << s.count(({
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << s.count(::tpy::as_mut_lvalue(({
         ::tpy::ordered_set<::tpy::BigInt> __result;
         for (int32_t i = 0; i < 4; ++i) {
             __result.insert(::tpy::BigInt((::tpy::mul_check<int32_t>(i, 2))));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << s.index(({
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << s.index(::tpy::as_mut_lvalue(({
         ::tpy::ordered_map<::tpy::BigInt, double> __result;
         for (int32_t i = 0; i < 3; ++i) {
             __result.insert_or_assign(::tpy::BigInt(i), ::tpy::__getitem__(a, i));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::take(({
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::take(::tpy::as_mut_lvalue(({
         std::vector<double> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t i = 0; i < 3; ++i) {
             __result.push_back(((2.0) * (::tpy::__getitem__(a, i))));
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

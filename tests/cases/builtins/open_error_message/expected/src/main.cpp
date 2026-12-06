@@ -17,7 +17,7 @@ void main() {
         try {
             ::tpy::TextFile f = ::tpy::builtin_open(std::string_view("/nonexistent/path/file.txt"));
             f.close();
-        } catch (const ::tpy::FileNotFoundError& __exc_e) {
+        } catch (::tpy::FileNotFoundError& __exc_e) {
             std::cout << __exc_e.message << "\n" << ::tpy::check_signals;
             std::cout << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }

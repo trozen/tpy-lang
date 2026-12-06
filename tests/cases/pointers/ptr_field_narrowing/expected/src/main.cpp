@@ -15,7 +15,7 @@ Node* get_ptr(Node* n) {
 //     if c.node is not None:
 //         return c.node.value  # tpyc: non_null(c.node)
 //     return int32(-1)
-int32_t read_field(const Container& c) {
+int32_t read_field(Container& c) {
     if ((c.node != nullptr)) {
         return c.node->value;
     }
@@ -26,7 +26,7 @@ int32_t read_field(const Container& c) {
 // def read_after_assert(c: Container) -> int32:
 //     assert c.node is not None
 //     return c.node.value  # tpyc: non_null(c.node)
-int32_t read_after_assert(const Container& c) {
+int32_t read_after_assert(Container& c) {
     if (!((c.node != nullptr))) ::tpy::raise_assertion_error();
     return c.node->value;
 }
@@ -36,7 +36,7 @@ int32_t read_after_assert(const Container& c) {
 //     if c.node is None:
 //         return int32(-1)
 //     return c.node.value  # tpyc: non_null(c.node)
-int32_t read_after_early_return(const Container& c) {
+int32_t read_after_early_return(Container& c) {
     if ((c.node == nullptr)) {
         return -1;
     }
@@ -49,7 +49,7 @@ int32_t read_after_early_return(const Container& c) {
 //         get_ptr(c.node)
 //         return c.node.value  # tpyc: non_null(c.node)
 //     return int32(-1)
-int32_t read_after_field_pass(const Container& c) {
+int32_t read_after_field_pass(Container& c) {
     if ((c.node != nullptr)) {
         ::tpyapp::main::get_ptr(c.node);
         return c.node->value;
@@ -60,7 +60,7 @@ int32_t read_after_field_pass(const Container& c) {
 // # Passing the container itself invalidates field narrowing
 // def mutate_container(c: Container) -> None:
 //     pass
-void mutate_container(const Container& c) {
+void mutate_container(Container& c) {
 }
 
 // def read_after_container_pass(c: Container) -> int32:
@@ -68,7 +68,7 @@ void mutate_container(const Container& c) {
 //         mutate_container(c)
 //         return c.node.value  # tpyc: nullable(c.node)
 //     return int32(-1)
-int32_t read_after_container_pass(const Container& c) {
+int32_t read_after_container_pass(Container& c) {
     if ((c.node != nullptr)) {
         ::tpyapp::main::mutate_container(c);
         return ::tpy::none_attr(c.node, "value").value;

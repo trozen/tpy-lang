@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 
 // def gen(c: Bag, a: Item) -> Iterator[int32]:
-__gen_gen gen(const Bag& c, Item& a) {
+__gen_gen gen(Bag& c, Item& a) {
     return __gen_gen(c, a);
 }
 
@@ -45,7 +45,7 @@ __gen_gen gen(const Bag& c, Item& a) {
 
 
 // async def held(c: Bag, a: Item) -> int32:
-__coro_held held(const Bag& c, Item& a) {
+__coro_held held(Bag& c, Item& a) {
     return __coro_held(c, a);
 }
 

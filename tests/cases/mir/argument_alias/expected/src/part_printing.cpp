@@ -12,7 +12,7 @@ int32_t counter{};
 //         if y < 3:
 //             b.append(y + 10)
 //         print("printing two:", y)
-void two(const std::vector<int32_t>& a, std::vector<int32_t>& b) {
+void two(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -37,7 +37,7 @@ void alias_call(std::vector<int32_t>& x) {
 //     for y in a:
 //         b[0] = 50
 //         print("printing two_set:", y)
-void two_set(const std::vector<int32_t>& a, std::vector<int32_t>& b) {
+void two_set(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     auto& __obj_0 = a;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -59,7 +59,7 @@ void set_call(std::vector<int32_t>& x) {
 // # publishes the callee's no-alias obligation to its own callers
 // def forward(a: list[int32], b: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
 //     two(a, b)
-void forward(const std::vector<int32_t>& a, std::vector<int32_t>& b) {
+void forward(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     ::tpyapp::part_printing::two(a, b);
 }
 
@@ -73,7 +73,7 @@ void mid(std::vector<int32_t>& xs) {
 // # the silent twin of `forward`: forwarding to the element-write callee
 // def forward_set(a: list[int32], b: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
 //     two_set(a, b)
-void forward_set(const std::vector<int32_t>& a, std::vector<int32_t>& b) {
+void forward_set(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     ::tpyapp::part_printing::two_set(a, b);
 }
 
@@ -152,14 +152,14 @@ void stderr_caller(int32_t n) {
 // # a record with a user `__str__` printed
 // def show_named(r: Named) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
 //     print(r)
-void show_named(const Named& r) {
+void show_named(Named& r) {
     std::cout << r << "\n" << ::tpy::check_signals;
 }
 
 // def named_caller() -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
 //     show_named(Named(1))
 void named_caller() {
-    ::tpyapp::part_printing::show_named(Named(1));
+    ::tpyapp::part_printing::show_named(::tpy::as_mut_lvalue(Named(1)));
 }
 
 // # A record passed twice: growing `h.items` may move the element `ro.last()` returned.

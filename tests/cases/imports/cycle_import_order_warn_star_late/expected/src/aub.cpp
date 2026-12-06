@@ -7,7 +7,7 @@ namespace tpyapp::aub {
 
 // def f(x: F) -> int:
 //     return x.v
-::tpy::BigInt f(const ::tpyapp::aua::F& x) {
+::tpy::BigInt f(::tpyapp::aua::F& x) {
     return x.v;
 }
 

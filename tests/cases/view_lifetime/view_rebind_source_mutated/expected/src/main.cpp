@@ -11,7 +11,7 @@ std::string PAD;
 //     ys.clear()
 //     ys.append(PAD)
 //     print("straight_line", v)
-void straight_line(const std::vector<std::string>& xs, std::vector<std::string>& ys) {
+void straight_line(std::vector<std::string>& xs, std::vector<std::string>& ys) {
     std::string v = ::tpy::__getitem__(xs, 0);
     v = ::tpy::__getitem__(ys, 0);
     ys.clear();
@@ -42,7 +42,7 @@ void literal_then_element(std::vector<std::string>& ys) {
 //     zs.clear()
 //     zs.append(PAD)
 //     print("compound_source", v)
-void compound_source(bool c, const std::vector<std::string>& xs, const std::vector<std::string>& ys, std::vector<std::string>& zs) {
+void compound_source(bool c, std::vector<std::string>& xs, std::vector<std::string>& ys, std::vector<std::string>& zs) {
     std::string v = ::tpy::__getitem__(xs, 0);
     v = ((c) ? (::tpy::__getitem__(ys, 0)) : (::tpy::__getitem__(zs, 0)));
     zs.clear();
@@ -59,7 +59,7 @@ void compound_source(bool c, const std::vector<std::string>& xs, const std::vect
 //     ys.clear()
 //     ys.append(PAD)
 //     print("if_arms", v)
-void if_arms(int32_t k, const std::vector<std::string>& xs, std::vector<std::string>& ys) {
+void if_arms(int32_t k, std::vector<std::string>& xs, std::vector<std::string>& ys) {
     std::string v;
     if ((k == 1)) {
         v = ::tpy::__getitem__(xs, 0);
@@ -81,7 +81,7 @@ void if_arms(int32_t k, const std::vector<std::string>& xs, std::vector<std::str
 //     ys.clear()
 //     ys.append(PAD)
 //     print("match_arms", v)
-void match_arms(int32_t k, const std::vector<std::string>& xs, std::vector<std::string>& ys) {
+void match_arms(int32_t k, std::vector<std::string>& xs, std::vector<std::string>& ys) {
     std::string v;
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
@@ -134,7 +134,7 @@ void try_handler(int32_t k, std::vector<std::string>& xs) {
 //     ys.clear()
 //     ys.append(b"ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ")
 //     print("bytes_face", v)
-void bytes_face(const std::vector<::tpy::Bytes>& xs, std::vector<::tpy::Bytes>& ys) {
+void bytes_face(std::vector<::tpy::Bytes>& xs, std::vector<::tpy::Bytes>& ys) {
     ::tpy::Bytes v = ::tpy::__getitem__(xs, 0);
     v = ::tpy::__getitem__(ys, 0);
     ys.clear();
@@ -148,7 +148,7 @@ void bytes_face(const std::vector<::tpy::Bytes>& xs, std::vector<::tpy::Bytes>& 
 //     # the same form as the mutating sections above.
 //     v = ys[0]
 //     print("no_mutation", v)
-void no_mutation(const std::vector<std::string>& xs, const std::vector<std::string>& ys) {
+void no_mutation(std::vector<std::string>& xs, std::vector<std::string>& ys) {
     std::string v = ::tpy::__getitem__(xs, 0);
     v = ::tpy::__getitem__(ys, 0);
     std::cout << "no_mutation" << " " << v << "\n" << ::tpy::check_signals;
@@ -165,15 +165,15 @@ void no_mutation(const std::vector<std::string>& xs, const std::vector<std::stri
 //     bytes_face([b"a" * 40], [b"h" * 40])
 //     no_mutation(["a" * 40], ["i" * 40])
 void main() {
-    ::tpyapp::main::straight_line({(::tpy::str_repeat("a", 40))}, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("b", 40))}));
+    ::tpyapp::main::straight_line(::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("a", 40))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("b", 40))}));
     ::tpyapp::main::literal_then_element(::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("c", 40))}));
-    ::tpyapp::main::compound_source(false, {(::tpy::str_repeat("a", 40))}, {(::tpy::str_repeat("b", 40))}, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("k", 40))}));
-    ::tpyapp::main::if_arms(2, {(::tpy::str_repeat("a", 40))}, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("d", 40))}));
-    ::tpyapp::main::match_arms(2, {(::tpy::str_repeat("a", 40))}, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("e", 40))}));
+    ::tpyapp::main::compound_source(false, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("a", 40))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("b", 40))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("k", 40))}));
+    ::tpyapp::main::if_arms(2, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("a", 40))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("d", 40))}));
+    ::tpyapp::main::match_arms(2, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("a", 40))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("e", 40))}));
     ::tpyapp::main::try_handler(1, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("f", 40))}));
     Holder().method();
-    ::tpyapp::main::bytes_face({(::tpy::bytes_repeat(::tpy::bytes_literal("a", 1), 40))}, ::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{(::tpy::bytes_repeat(::tpy::bytes_literal("h", 1), 40))}));
-    ::tpyapp::main::no_mutation({(::tpy::str_repeat("a", 40))}, {(::tpy::str_repeat("i", 40))});
+    ::tpyapp::main::bytes_face(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{(::tpy::bytes_repeat(::tpy::bytes_literal("a", 1), 40))}), ::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{(::tpy::bytes_repeat(::tpy::bytes_literal("h", 1), 40))}));
+    ::tpyapp::main::no_mutation(::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("a", 40))}), ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("i", 40))}));
 }
 
 // PAD = "Z" * 40

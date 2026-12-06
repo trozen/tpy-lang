@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 // def key_of(p: P) -> int:
 //     return p.v
-::tpy::BigInt key_of(const P& p) {
+::tpy::BigInt key_of(P& p) {
     return p.v;
 }
 
@@ -27,13 +27,13 @@ __gen_walk walk(std::vector<P>& ps) {
 
 
 // def fresh(vals: list[int]) -> Iterator[P]:
-__gen_fresh fresh(const std::vector<::tpy::BigInt>& vals) {
+__gen_fresh fresh(std::vector<::tpy::BigInt>& vals) {
     return __gen_fresh(vals);
 }
 
 // def show(tag: str, ps: list[P]) -> None:
 //     print(tag, [p.v for p in ps])
-void show(std::string_view tag, const std::vector<P>& ps) {
+void show(std::string_view tag, std::vector<P>& ps) {
     std::cout << tag << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = ps;
@@ -41,7 +41,7 @@ void show(std::string_view tag, const std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(p.v);
         }
         std::move(__result);
@@ -209,19 +209,19 @@ void iter_fn() {
 //     z = next(g2, d0)  # tpyc: warning(/copies P/)
 //     print("rebind next", x.v, y.v, z.v)
 void rebind_fn() {
-    std::vector<::tpy::BigInt> __tmp_1 = {3, 9, 4};
+    std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{3, 9, 4};
     P a = ::tpy::builtin_max_elem_key(::tpyapp::main::fresh(__tmp_1), key_of);
-    std::vector<::tpy::BigInt> __tmp_2 = {3, 9, 4};
+    std::vector<::tpy::BigInt> __tmp_2 = std::vector<::tpy::BigInt>{3, 9, 4};
     P b = ::tpy::builtin_max_elem(::tpyapp::main::fresh(__tmp_2));
-    std::vector<::tpy::BigInt> __tmp_3 = {3, 9, 4};
+    std::vector<::tpy::BigInt> __tmp_3 = std::vector<::tpy::BigInt>{3, 9, 4};
     P c = ::tpy::builtin_min_elem_key(::tpyapp::main::fresh(__tmp_3), key_of);
-    std::vector<::tpy::BigInt> __tmp_4 = {5, 1, 8};
+    std::vector<::tpy::BigInt> __tmp_4 = std::vector<::tpy::BigInt>{5, 1, 8};
     __gen_fresh g = ::tpyapp::main::fresh(__tmp_4);
     P d = ::tpy::builtin_max_elem_key(g, key_of);
     std::cout << "rebind" << " " << a.v << " " << b.v << " " << c.v << " " << d.v << "\n" << ::tpy::check_signals;
     P e = ::tpy::builtin_max_elem_key(Counter(::tpy::BigInt(3)), key_of);
     std::cout << "self iterator" << " " << e.v << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::BigInt> __tmp_5 = {10, 20, 30};
+    std::vector<::tpy::BigInt> __tmp_5 = std::vector<::tpy::BigInt>{10, 20, 30};
     __gen_fresh g2 = ::tpyapp::main::fresh(__tmp_5);
     P d0 = P(::tpy::BigInt(0));
     P x = ::tpy::next_or(g2, d0);
@@ -266,7 +266,7 @@ void fresh_fn() {
 //     print("rows", rows)
 void rows_fn() {
     std::vector<std::vector<::tpy::BigInt>> rows = {{1}, {1, 2, 3}, {1, 2}};
-    std::vector<::tpy::BigInt>& longest = ::tpy::assert_lent(::tpy::builtin_max_elem_key(rows, [](const std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }));
+    std::vector<::tpy::BigInt>& longest = ::tpy::assert_lent(::tpy::builtin_max_elem_key(rows, [](std::vector<::tpy::BigInt>& r) -> int32_t { return ::tpy::__len__(r); }));
     longest.push_back(0);
     std::cout << "rows" << " " << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
 }
@@ -312,7 +312,7 @@ void next_param(std::vector<P>& ps, P& d) {
 
 // def show_v(p: P) -> int:
 //     return p.v
-::tpy::BigInt show_v(const P& p) {
+::tpy::BigInt show_v(P& p) {
     return p.v;
 }
 
@@ -339,7 +339,7 @@ void next_param(std::vector<P>& ps, P& d) {
 //     print("arg copy", r, w)
 void copy_arg_fn() {
     std::vector<P> ps = {P(::tpy::BigInt(3)), P(::tpy::BigInt(9)), P(::tpy::BigInt(2))};
-    ::tpy::BigInt r = ::tpyapp::main::show_v(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of));
+    ::tpy::BigInt r = ::tpyapp::main::show_v(::tpy::as_mut_lvalue(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of)));
     ::tpy::BigInt c = ::tpyapp::main::bump_ret(::tpy::as_mut_lvalue(P(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of))));
     P(::tpy::builtin_max_elem_key(::tpyapp::main::walk(ps), key_of)).inc();
     std::cout << "explicit copy" << " " << c << " " << ::tpy::ListPrinter(({
@@ -349,7 +349,7 @@ void copy_arg_fn() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(p.v);
         }
         std::move(__result);
@@ -406,7 +406,7 @@ void next_positions() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             __result.push_back(p.v);
         }
         std::move(__result);
@@ -431,7 +431,7 @@ __gen_walk_pq walk_pq(std::vector<Pq>& xs) {
 
 // def pq_key(x: Pq) -> int:
 //     return x.v
-::tpy::BigInt pq_key(const Pq& x) {
+::tpy::BigInt pq_key(Pq& x) {
     return x.v;
 }
 
@@ -578,7 +578,7 @@ void main() {
     ::tpyapp::main::copy_arg_fn();
     ::tpyapp::main::dict_values_fn();
     ::tpyapp::main::projected_fn();
-    std::cout << "generic" << " " << ::tpyapp::main::top_any<P>(std::array<P, 2>{P(::tpy::BigInt(3)), P(::tpy::BigInt(8))}).v << " " << ::tpyapp::main::top_list<P>({P(::tpy::BigInt(4)), P(::tpy::BigInt(6))}).v << "\n" << ::tpy::check_signals;
+    std::cout << "generic" << " " << ::tpyapp::main::top_any<P>(::tpy::as_mut_lvalue(std::array<P, 2>{P(::tpy::BigInt(3)), P(::tpy::BigInt(8))})).v << " " << ::tpyapp::main::top_list<P>(::tpy::as_mut_lvalue(std::vector<P>{P(::tpy::BigInt(4)), P(::tpy::BigInt(6))})).v << "\n" << ::tpy::check_signals;
     ::tpyapp::main::next_positions();
     {
         auto __src_0 = ::tpyapp::main::gen_body(ps);

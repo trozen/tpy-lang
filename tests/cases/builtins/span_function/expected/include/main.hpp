@@ -13,10 +13,10 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def span_len(x: Spannable[int32]) -> int32:
 template<::tpystd::tpy::Spannable<int32_t> T_x>
-int32_t span_len(const T_x& x);
+int32_t span_len(T_x&& x);
 // def span_sum(x: Spannable[int32]) -> int32:
 template<::tpystd::tpy::Spannable<int32_t> T_x>
-int32_t span_sum(const T_x& x);
+int32_t span_sum(T_x&& x);
 // def total(sp: Span[readonly[int32]]) -> int32:
 int32_t total(std::span<const int32_t> sp);
 // def main() -> None:
@@ -71,7 +71,7 @@ inline std::span<const int32_t> Buffer::__span__() const {
 // def span_len(x: Spannable[int32]) -> int32:
 //     return len(span(x))
 template<::tpystd::tpy::Spannable<int32_t> T_x>
-int32_t span_len(const T_x& x) {
+int32_t span_len(T_x&& x) {
     return ::tpy::__len__(::tpy::as_span(x));
 }
 // def span_sum(x: Spannable[int32]) -> int32:
@@ -80,7 +80,7 @@ int32_t span_len(const T_x& x) {
 //         total += v
 //     return total
 template<::tpystd::tpy::Spannable<int32_t> T_x>
-int32_t span_sum(const T_x& x) {
+int32_t span_sum(T_x&& x) {
     int32_t total = 0;
     auto __obj_0 = ::tpy::as_span(x);
     auto __beg_0 = __obj_0.begin();

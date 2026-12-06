@@ -1846,6 +1846,9 @@ class THIRLambda(THIRExpr):
     closure_id: THIRClosureIdentity | None = None
     # None is unavailable; () proves no captures, not absence of global effects.
     captures: tuple[THIRCapture, ...] | None = None
+    # A by-value capture is the closure's own copy, which the body may call
+    # a mutable member on: the call operator is not `const`.
+    mutable: bool = False
 
 
 @dataclass(frozen=True)
@@ -3833,15 +3836,17 @@ class THIRAnyNarrowAlias(THIRStmt):
     """The Any-narrowing extraction alias (D15), the Any sibling of
     `THIRNarrowAlias`:
 
-        const T& __v = std::any_cast<const T&>(v.value);
+        [const ]T& __v = std::any_cast<[const ]T&>(v.value);
 
     declared at branch entry; reads of the narrowed subject inside the
     alias's scope lower to `THIRName(alias)`; the outer Any cell survives
-    unchanged. The type is spelled explicitly, not `auto&`. Never carries a
+    unchanged. The type is spelled explicitly, not `auto&`. `is_const` is
+    the subject's access, as `THIRDynNarrowAlias.is_const`. Never carries a
     source comment."""
     alias: str
     subject_cpp: str
     member_cpp: str
+    is_const: bool = True
 
 
 @dataclass(frozen=True)
@@ -4025,6 +4030,8 @@ class THIRNestedDef(THIRStmt):
     # The body's first lines: the alias binding each storage-captured
     # parameter's name to the value the capture list holds.
     capture_prologue: tuple[str, ...] = ()
+    # Holds a by-value or moved capture (`THIRLambda.mutable`).
+    mutable: bool = False
 
 
 @dataclass(frozen=True)

@@ -51,7 +51,7 @@ bool flag() {
 
 // def take_any(v: list[int8] | list[int64]) -> None:
 //     pass
-void take_any(::tpy::Union<const std::vector<int64_t>*, const std::vector<int8_t>*> v) {
+void take_any(::tpy::Union<std::vector<int64_t>*, std::vector<int8_t>*> v) {
 }
 
 // def grow(*xs: list[int64]) -> None:
@@ -262,7 +262,7 @@ void first_binding() {
 //     print("fn.union", xs, xs[-1] + 1)
 void union_param() {
     std::vector<int64_t> xs = {1, 2};
-    ::tpyapp::main::take_any(::tpy::Union<const std::vector<int64_t>*, const std::vector<int8_t>*>{&(xs)});
+    ::tpyapp::main::take_any(::tpy::Union<std::vector<int64_t>*, std::vector<int8_t>*>{&(xs)});
     xs.push_back(::tpyapp::main::w64());
     std::cout << "fn.union" << " " << ::tpy::ListPrinter(xs) << " " << (::tpy::add_check<int64_t>(::tpy::__getitem__(xs, -1), 1)) << "\n" << ::tpy::check_signals;
 }
@@ -474,7 +474,7 @@ void raise_arg() {
     {
         try {
             throw Wide(zs);
-        } catch (const Wide& __exc_e) {
+        } catch (Wide& __exc_e) {
             std::cout << "raise" << " " << __exc_e.total << " " << ::tpy::ListPrinter(zs) << " " << n << "\n" << ::tpy::check_signals;
         }
     }

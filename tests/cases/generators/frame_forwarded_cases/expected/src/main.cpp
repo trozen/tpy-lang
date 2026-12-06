@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 
 // def filtered(xs: list[int32], k: int32) -> Iterator[int32]:
-__gen_filtered filtered(const std::vector<int32_t>& xs, int32_t k) {
+__gen_filtered filtered(std::vector<int32_t>& xs, int32_t k) {
     return __gen_filtered(xs, k);
 }
 
@@ -83,7 +83,7 @@ void __gen_in_try::__finally_0() {
 }
 
 // def in_try(xs: list[int32]) -> Iterator[int32]:
-__gen_in_try in_try(const std::vector<int32_t>& xs) {
+__gen_in_try in_try(std::vector<int32_t>& xs) {
     return __gen_in_try(xs);
 }
 
@@ -162,7 +162,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_in_with::__next__() {
 
 
 // def in_with(xs: list[int32]) -> Iterator[int32]:
-__gen_in_with in_with(const std::vector<int32_t>& xs) {
+__gen_in_with in_with(std::vector<int32_t>& xs) {
     return __gen_in_with(xs);
 }
 
@@ -223,7 +223,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_in_match::__next__() {
 
 
 // def in_match(xs: list[int32]) -> Iterator[int32]:
-__gen_in_match in_match(const std::vector<int32_t>& xs) {
+__gen_in_match in_match(std::vector<int32_t>& xs) {
     return __gen_in_match(xs);
 }
 
@@ -317,7 +317,7 @@ void __gen_break_continue::__finally_0() {
 }
 
 // def break_continue(xs: list[int32]) -> Iterator[int32]:
-__gen_break_continue break_continue(const std::vector<int32_t>& xs) {
+__gen_break_continue break_continue(std::vector<int32_t>& xs) {
     return __gen_break_continue(xs);
 }
 
@@ -393,7 +393,7 @@ void __gen_return_in_finally::__finally_0() {
 }
 
 // def return_in_finally(xs: list[int32]) -> Iterator[int32]:
-__gen_return_in_finally return_in_finally(const std::vector<int32_t>& xs) {
+__gen_return_in_finally return_in_finally(std::vector<int32_t>& xs) {
     return __gen_return_in_finally(xs);
 }
 
@@ -467,7 +467,7 @@ void __gen_abandoned::__finally_0() {
 }
 
 // def abandoned(xs: list[int32]) -> Iterator[int32]:
-__gen_abandoned abandoned(const std::vector<int32_t>& xs) {
+__gen_abandoned abandoned(std::vector<int32_t>& xs) {
     return __gen_abandoned(xs);
 }
 
@@ -654,7 +654,7 @@ void __gen_stop_in_region::__finally_0() {
 }
 
 // def stop_in_region(xs: list[int32]) -> Iterator[int32]:
-__gen_stop_in_region stop_in_region(const std::vector<int32_t>& xs) {
+__gen_stop_in_region stop_in_region(std::vector<int32_t>& xs) {
     return __gen_stop_in_region(xs);
 }
 
@@ -710,7 +710,7 @@ __gen_stop_in_region stop_in_region(const std::vector<int32_t>& xs) {
 
 
 // async def async_loop(xs: list[int32]) -> int32:
-__coro_async_loop async_loop(const std::vector<int32_t>& xs) {
+__coro_async_loop async_loop(std::vector<int32_t>& xs) {
     return __coro_async_loop(xs);
 }
 
@@ -806,7 +806,7 @@ void __coro_async_try_loop::__finally_0() {
 }
 
 // async def async_try_loop(xs: list[int32]) -> int32:
-__coro_async_try_loop async_try_loop(const std::vector<int32_t>& xs) {
+__coro_async_try_loop async_try_loop(std::vector<int32_t>& xs) {
     return __coro_async_try_loop(xs);
 }
 
@@ -814,7 +814,7 @@ __coro_async_try_loop async_try_loop(const std::vector<int32_t>& xs) {
 //     for v in abandoned(xs):
 //         return v
 //     return -1
-int32_t take_first(const std::vector<int32_t>& xs) {
+int32_t take_first(std::vector<int32_t>& xs) {
     {
         auto __src_0 = ::tpyapp::main::abandoned(xs);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

@@ -25,7 +25,7 @@ struct Box {
     Box() = default;
     explicit Box(std::optional<std::string_view> v);
 
-    __gen_Box_gen_reassigned gen_reassigned() const;
+    __gen_Box_gen_reassigned gen_reassigned();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box& obj) {
 // def gen_reassigned(self) -> Iterator[str]:
 struct __gen_Box_gen_reassigned : public ::tpy::next_iter_mixin<__gen_Box_gen_reassigned, std::string> {
     ::tpy::frame_state __state;
-    const Box& __self;
+    Box& __self;
     std::string q;
 
     enum : int32_t {
@@ -47,7 +47,7 @@ struct __gen_Box_gen_reassigned : public ::tpy::next_iter_mixin<__gen_Box_gen_re
         S_DONE = 3,
     };
 
-    __gen_Box_gen_reassigned(const Box& __self)
+    __gen_Box_gen_reassigned(Box& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -59,7 +59,7 @@ struct __gen_Box_gen_reassigned : public ::tpy::next_iter_mixin<__gen_Box_gen_re
     }
 };
 
-inline __gen_Box_gen_reassigned Box::gen_reassigned() const {
+inline __gen_Box_gen_reassigned Box::gen_reassigned() {
     return __gen_Box_gen_reassigned(*this);
 }
 

@@ -12,7 +12,7 @@ struct Error;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def check(n: int32, e: Error) -> int32:
-int32_t check(int32_t n, const Error& e);
+int32_t check(int32_t n, Error& e);
 // def main() -> None:
 void main();
 

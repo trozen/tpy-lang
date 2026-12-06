@@ -119,7 +119,7 @@ P& tfirst(const std::tuple<P*, int32_t>& t) {
 // # getter, free function: a str element as a view
 // def name_of(names: list[str], i: int32) -> StrView:  # tpyc: mir_summary(known)
 //     return names[i]
-std::string_view name_of(const std::vector<std::string>& names, int32_t i) {
+std::string_view name_of(std::vector<std::string>& names, int32_t i) {
     return ::tpy::__getitem__(names, i);
 }
 
@@ -354,7 +354,7 @@ void live_outer_clear(std::vector<std::vector<P>>& rows) {
 //     a = nested(rows, 0, 0)  # tpyc: mir_borrows(a, rows[elements][elements])
 //     rows.append(copy(row))  # tpyc: warning(/may move the elements of 'rows', but 'a' still refers to them/)
 //     print(a.x)
-void live_outer_append(std::vector<std::vector<P>>& rows, const std::vector<P>& row) {
+void live_outer_append(std::vector<std::vector<P>>& rows, std::vector<P>& row) {
     P& a = ::tpyapp::main::nested(rows, 0, 0);
     rows.push_back(std::vector<P>(row));
     std::cout << a.x << "\n" << ::tpy::check_signals;
@@ -454,8 +454,8 @@ void live_values(std::vector<::tpy::ordered_map<std::string, std::vector<P>>>& d
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
-        const P& a = ::tpy::__getitem__(row, 0);
+        auto&& row = *__beg_0;
+        P& a = ::tpy::__getitem__(row, 0);
         ::tpy::__getitem__(::tpy::__getitem__(ds, 0), "a").push_back(P(5));
         std::cout << a.x << "\n" << ::tpy::check_signals;
     }
@@ -905,7 +905,7 @@ void own_write_tuple_target(G& g) {
 // def getter_only_leaf(h: H) -> None:  # tpyc: mir(covered)
 //     v: StrView = h.name_at(0)  # tpyc: ok
 //     print("getter_only_leaf", v)
-void getter_only_leaf(const H& h) {
+void getter_only_leaf(H& h) {
     std::string_view v = h.name_at(0);
     std::cout << "getter_only_leaf" << " " << v << "\n" << ::tpy::check_signals;
 }
@@ -971,7 +971,7 @@ void main() {
     ::tpyapp::main::own_write_free(::tpy::as_mut_lvalue(std::vector<P>{P(1)}));
     ::tpyapp::main::own_write_field_target(::tpy::as_mut_lvalue(G()), ::tpy::as_mut_lvalue(K()));
     ::tpyapp::main::own_write_tuple_target(::tpy::as_mut_lvalue(G()));
-    ::tpyapp::main::getter_only_leaf(H());
+    ::tpyapp::main::getter_only_leaf(::tpy::as_mut_lvalue(H()));
     ::tpyapp::main::owned_copy(::tpy::as_mut_lvalue(H()));
 }
 

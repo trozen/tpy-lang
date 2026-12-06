@@ -116,7 +116,7 @@ __coro_caller caller() {
         __state = S_DONE;  // until a yield sets where to resume
         __with_ctx_0.emplace(Count(::tpy::BigInt(7)));
         n = (*__with_ctx_0).__enter__();
-        __with_ctx_1.emplace(Cb([n = n]() -> ::tpy::BigInt { return n; }));
+        __with_ctx_1.emplace(Cb([n = n]() mutable -> ::tpy::BigInt { return n; }));
         result = (*__with_ctx_1).__enter__();
         __state = S_JOIN_0;
         continue;
@@ -236,7 +236,7 @@ __coro_later_item_lambda later_item_lambda() {
 
 
 // async def comp_hides_body_hoist(rows: list[int]) -> None:
-__coro_comp_hides_body_hoist comp_hides_body_hoist(const std::vector<::tpy::BigInt>& rows) {
+__coro_comp_hides_body_hoist comp_hides_body_hoist(std::vector<::tpy::BigInt>& rows) {
     return __coro_comp_hides_body_hoist(rows);
 }
 
@@ -247,7 +247,7 @@ __coro_comp_hides_body_hoist comp_hides_body_hoist(const std::vector<::tpy::BigI
 void main() {
     std::cout << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::caller())) << "\n" << ::tpy::check_signals;
     std::cout << "later_item:" << " " << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::later_item_lambda())) << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::BigInt> __tmp_1 = {5, 6};
+    std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{5, 6};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::comp_hides_body_hoist(__tmp_1)));
 }
 

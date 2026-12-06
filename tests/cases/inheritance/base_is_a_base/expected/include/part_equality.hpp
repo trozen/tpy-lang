@@ -40,12 +40,12 @@ void eq_override();
 void plain_equatable();
 // def ne_generic[U: Equatable](a: list[U], b: list[U]) -> bool:
 template<::tpystd::tpy::Equatable U>
-bool ne_generic(const std::vector<::tpy::storage_t<U>>& a, const std::vector<::tpy::storage_t<U>>& b);
+bool ne_generic(std::vector<::tpy::storage_t<U>>& a, std::vector<::tpy::storage_t<U>>& b);
 // def generic_eq() -> None:
 void generic_eq();
 // def native_callees(xs: list[Pt], s: set[Pt], m: dict[Pt, int32],
 //                    nested: list[list[int32]], plain: list[int32]) -> None:
-void native_callees(const std::vector<Pt>& xs, ::tpy::ordered_set<Pt>& s, const ::tpy::ordered_map<Pt, int32_t>& m, const std::vector<std::vector<int32_t>>& nested, const std::vector<int32_t>& plain);
+void native_callees(std::vector<Pt>& xs, ::tpy::ordered_set<Pt>& s, ::tpy::ordered_map<Pt, int32_t>& m, std::vector<std::vector<int32_t>>& nested, std::vector<int32_t>& plain);
 // def cross_needle() -> None:
 void cross_needle();
 // def explicit_contains() -> None:
@@ -147,9 +147,9 @@ struct EqGL : std::vector<::tpy::storage_t<T>> {
     explicit EqGL(std::vector<::tpy::storage_t<T>> __base) : std::vector<::tpy::storage_t<T>>(std::move(__base)) {}
 
     // def __eq__(self, other: "EqGL[T]") -> bool:
-    bool __eq__(const EqGL<::tpy::class_arg_t<T>>& other) const;
+    bool __eq__(const EqGL<T>& other) const;
 
-    friend decltype(auto) operator==(const EqGL& lhs, const EqGL<::tpy::class_arg_t<T>>& other) {
+    friend decltype(auto) operator==(const EqGL& lhs, const EqGL<T>& other) {
         return lhs.__eq__(other);
     }
 
@@ -382,7 +382,7 @@ inline ::tpy::BigInt NoPt::__hash__() const {
 // def __eq__(self, other: "EqGL[T]") -> bool:
 //     return False
 template<typename T>
-inline bool EqGL<T>::__eq__(const EqGL<::tpy::class_arg_t<T>>& other) const {
+inline bool EqGL<T>::__eq__(const EqGL<T>& other) const {
     return false;
 }
 
@@ -390,7 +390,7 @@ inline bool EqGL<T>::__eq__(const EqGL<::tpy::class_arg_t<T>>& other) const {
 //     # an open element type resolves `list.__ne__` as a concrete one does
 //     return a != b  # tpyc: ok
 template<::tpystd::tpy::Equatable U>
-bool ne_generic(const std::vector<::tpy::storage_t<U>>& a, const std::vector<::tpy::storage_t<U>>& b) {
+bool ne_generic(std::vector<::tpy::storage_t<U>>& a, std::vector<::tpy::storage_t<U>>& b) {
     return (::tpy::container_ne(a, b));
 }
 

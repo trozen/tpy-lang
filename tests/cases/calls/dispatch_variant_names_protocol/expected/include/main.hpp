@@ -40,7 +40,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // @dispatch
 // def describe(x: Dog) -> str:
-std::string describe__Dog(const Dog& x);
+std::string describe__Dog(Dog& x);
 // @dispatch
 // def describe(x: Animal) -> str:
 template<Animal T_x>
@@ -66,7 +66,7 @@ std::string count__Iterable_int(T_v&& v);
 // @dispatch
 // def count(v: HasLen) -> str:
 template<HasLen T_v>
-std::string count__HasLen(const T_v& v);
+std::string count__HasLen(T_v&& v);
 // def protocol_section() -> None:
 void protocol_section();
 // def main() -> None:
@@ -240,7 +240,7 @@ std::string count__Iterable_int(T_v&& v) {
 // def count(v: HasLen) -> str:
 //     return "sized " + str(len(v))
 template<HasLen T_v>
-std::string count__HasLen(const T_v& v) {
+std::string count__HasLen(T_v&& v) {
     return (::tpy::str_concat("sized ", std::string(::tpy::__str__(::tpy::__len__(v)))));
 }
 

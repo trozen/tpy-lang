@@ -16,7 +16,7 @@ namespace tpyapp::main {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         s.emplace(Shelter());
-        __sub_0.emplace((*s), ::tpy::Union<const Cat*, const Dog*>{&(__head_arg_0.emplace(Dog()))});
+        __sub_0.emplace((*s), ::tpy::Union<Cat*, Dog*>{&(__head_arg_0.emplace(Dog()))});
         __state = S_RESUME_0;
         continue;
     }
@@ -26,7 +26,7 @@ namespace tpyapp::main {
         __await_lift_0 = std::move(__r0).value();
         __sub_0.reset();
         std::cout << __await_lift_0 << "\n" << ::tpy::check_signals;
-        __sub_1.emplace((*s), ::tpy::Union<const Cat*, const Dog*>{&(__head_arg_1.emplace(Cat()))});
+        __sub_1.emplace((*s), ::tpy::Union<Cat*, Dog*>{&(__head_arg_1.emplace(Cat()))});
         __state = S_RESUME_1;
         continue;
     }
@@ -71,13 +71,13 @@ __coro_main main() {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<std::string>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (std::holds_alternative<const Dog*>(a)) {
-            auto& __a = *std::get<const Dog*>(a);
+        if (std::holds_alternative<Dog*>(a)) {
+            auto& __a = *std::get<Dog*>(a);
             __state = S_DONE;
             std::string __tpy_async_ret = "dog";
             return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));
         }
-        auto& __a = *std::get<const Cat*>(a);
+        auto& __a = *std::get<Cat*>(a);
         __state = S_DONE;
         std::string __tpy_async_ret = "cat";
         return ::tpystd::tpy::Poll<std::string>::ready(std::move(__tpy_async_ret));

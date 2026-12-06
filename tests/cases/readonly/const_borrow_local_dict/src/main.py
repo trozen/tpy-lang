@@ -1,5 +1,5 @@
-# A reference-type borrow-local from a const dict `__getitem__`/`.get()` off an inferred-const
-# receiver must bind `const T&`/`const T*`; a mutating method keeps the mutable forms.
+# A reference-type borrow-local from a dict field's `__getitem__`/`.get()` follows the
+# receiver's declared form: undeclared receivers bind `T&`/`T*`, reading or writing.
 class Cookie:
     value: int
     def __init__(self, v: int) -> None:
@@ -13,11 +13,11 @@ class Jar:
     def add(self, name: str, v: int) -> None:
         self.store[name] = Cookie(v)
 
-    def peek(self, name: str) -> int:       # inferred const receiver; subscript-on-field
+    def peek(self, name: str) -> int:       # reads only, receiver not const; subscript-on-field
         c = self.store[name]
         return c.value
 
-    def peek_get(self, name: str) -> int:   # inferred const receiver; `.get()` -> const Cookie*
+    def peek_get(self, name: str) -> int:   # reads only, receiver not const; `.get()` -> Cookie*
         c = self.store.get(name)
         if c is not None:
             return c.value

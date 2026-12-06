@@ -12,7 +12,7 @@ struct Maker;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def from_param(ex: Maker) -> float:
-double from_param(const Maker& ex);
+double from_param(Maker& ex);
 // def from_local() -> float:
 double from_local();
 // def main() -> None:
@@ -24,7 +24,7 @@ struct Maker {
     Maker() = default;
 
     // def native_global(self, v: str) -> float:
-    double native_global(std::string_view v) const;
+    double native_global(std::string_view v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Maker& obj) {
 
 // def native_global(self, v: str) -> float:
 //     return 7.5
-inline double Maker::native_global(std::string_view v) const {
+inline double Maker::native_global(std::string_view v) {
     return 7.5;
 }
 void __tpy_init();

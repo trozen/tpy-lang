@@ -25,7 +25,7 @@ void compare_pairs(::tpy::BytesView a, ::tpy::BytesView v, ::tpy::ByteArray& ba)
 //     print("list", name in xs, b"zz" in xs)  # tpyc: ok
 //     print("set", name in s, name not in s, b"zz" in s)  # tpyc: ok
 //     print("dict", name in d, b"zz" not in d, name in d.keys())  # tpyc: ok
-void membership(::tpy::BytesView name, const std::vector<::tpy::Bytes>& xs, const ::tpy::ordered_set<::tpy::Bytes>& s, const ::tpy::ordered_map<::tpy::Bytes, int32_t>& d) {
+void membership(::tpy::BytesView name, std::vector<::tpy::Bytes>& xs, ::tpy::ordered_set<::tpy::Bytes>& s, ::tpy::ordered_map<::tpy::Bytes, int32_t>& d) {
     std::cout << "tuple" << " " << ::tpy::print_bool(((name == ::tpy::bytes_literal("PLAYPAL", 7)) || (name == ::tpy::bytes_literal("COLORMAP", 8)))) << " " << ::tpy::print_bool((!((name == ::tpy::bytes_literal("PLAYPAL", 7)) || (name == ::tpy::bytes_literal("COLORMAP", 8))))) << "\n" << ::tpy::check_signals;
     std::cout << "list" << " " << ::tpy::print_bool(::tpy::seq_contains(xs, name)) << " " << ::tpy::print_bool(::tpy::seq_contains(xs, ::tpy::bytes_literal("zz", 2))) << "\n" << ::tpy::check_signals;
     std::cout << "set" << " " << ::tpy::print_bool((s.contains(name))) << " " << ::tpy::print_bool((!(s.contains(name)))) << " " << ::tpy::print_bool((s.contains(::tpy::bytes_literal("zz", 2)))) << "\n" << ::tpy::check_signals;
@@ -61,7 +61,7 @@ void hashes(::tpy::BytesView a) {
 
 
 // def matching(names: list[bytes], want: bytes) -> Iterator[bytes]:
-__gen_matching matching(const std::vector<::tpy::Bytes>& names, ::tpy::BytesView want) {
+__gen_matching matching(std::vector<::tpy::Bytes>& names, ::tpy::BytesView want) {
     return __gen_matching(names, want);
 }
 
@@ -69,7 +69,7 @@ __gen_matching matching(const std::vector<::tpy::Bytes>& names, ::tpy::BytesView
 // def filtered(names: list[bytes]) -> None:
 //     kept = [n for n in names if n != b"skip" and n in (b"a", b"b")]  # tpyc: ok
 //     print("comp", kept)
-void filtered(const std::vector<::tpy::Bytes>& names) {
+void filtered(std::vector<::tpy::Bytes>& names) {
     std::vector<::tpy::Bytes> kept = ({
         std::vector<::tpy::Bytes> __result;
         auto& __obj_0 = names;
@@ -119,12 +119,12 @@ void main() {
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("a", 1));
     ::tpyapp::main::compare_pairs(::tpy::bytes_literal("a", 1), ::tpy::bytes_literal("a", 1), ba);
     std::cout << "alias" << " " << ::tpy::ByteArrayPrinter(ba) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::membership(::tpy::bytes_literal("COLORMAP", 8), {::tpy::bytes_literal_owned("COLORMAP", 8), ::tpy::bytes_literal_owned("x", 1)}, ::tpy::ordered_set<::tpy::Bytes>({::tpy::bytes_literal_owned("COLORMAP", 8)}), ::tpy::ordered_map<::tpy::Bytes, int32_t>({{::tpy::bytes_literal_owned("COLORMAP", 8), 1}}));
+    ::tpyapp::main::membership(::tpy::bytes_literal("COLORMAP", 8), ::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("COLORMAP", 8), ::tpy::bytes_literal_owned("x", 1)}), ::tpy::as_mut_lvalue(::tpy::ordered_set<::tpy::Bytes>({::tpy::bytes_literal_owned("COLORMAP", 8)})), ::tpy::as_mut_lvalue(::tpy::ordered_map<::tpy::Bytes, int32_t>({{::tpy::bytes_literal_owned("COLORMAP", 8), 1}})));
     ::tpyapp::main::view_local(::tpy::bytes_literal("abc", 3));
     ::tpyapp::main::sort_bytes(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("c", 1), ::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("b", 1)}));
     ::tpyapp::main::hashes(::tpy::bytes_literal("hello", 5));
     {
-        std::vector<::tpy::Bytes> __tmp_1 = {::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("COLORMAP", 8), ::tpy::bytes_literal_owned("b", 1)};
+        std::vector<::tpy::Bytes> __tmp_1 = std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("COLORMAP", 8), ::tpy::bytes_literal_owned("b", 1)};
         auto __src_0 = ::tpyapp::main::matching(__tmp_1, ::tpy::bytes_literal("b", 1));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -134,8 +134,8 @@ void main() {
             std::cout << "gen" << " " << ::tpy::BytesPrinter(m) << "\n" << ::tpy::check_signals;
         }
     }
-    ::tpyapp::main::filtered({::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("skip", 4), ::tpy::bytes_literal_owned("c", 1)});
-    std::cout << "generic" << " " << ::tpy::print_bool(::tpyapp::main::first_is<::tpy::Bytes>({::tpy::bytes_literal_owned("b", 1), ::tpy::bytes_literal_owned("c", 1)}, ::tpy::bytes_literal("b", 1))) << " " << ::tpy::print_bool(::tpyapp::main::first_is<::tpy::Bytes>({::tpy::bytes_literal_owned("b", 1)}, ::tpy::bytes_literal("a", 1))) << " " << ::tpy::print_bool(::tpyapp::main::first_is<std::string>({"x"}, "y")) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::filtered(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("a", 1), ::tpy::bytes_literal_owned("skip", 4), ::tpy::bytes_literal_owned("c", 1)}));
+    std::cout << "generic" << " " << ::tpy::print_bool(::tpyapp::main::first_is<::tpy::Bytes>(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("b", 1), ::tpy::bytes_literal_owned("c", 1)}), ::tpy::bytes_literal("b", 1))) << " " << ::tpy::print_bool(::tpyapp::main::first_is<::tpy::Bytes>(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("b", 1)}), ::tpy::bytes_literal("a", 1))) << " " << ::tpy::print_bool(::tpyapp::main::first_is<std::string>(::tpy::as_mut_lvalue(std::vector<std::string>{"x"}), "y")) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -91,7 +91,7 @@ struct Holder {
 
     // def __init__(self, v: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> v);
+    explicit Holder(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -110,7 +110,7 @@ struct Driver {
     Driver();
 
     // def via_method(self, p: NPt) -> int32:  # tpyc: ok
-    int32_t via_method(NPt& p) const;
+    int32_t via_method(NPt& p);
 
     // def via_self(self) -> int32:  # tpyc: ok
     int32_t via_self();
@@ -228,13 +228,13 @@ inline Driver::Driver() : seen(0) {}
 // # method
 // def via_method(self, p: NPt) -> int32:  # tpyc: ok
 //     return take(p)
-inline int32_t Driver::via_method(NPt& p) const {
+inline int32_t Driver::via_method(NPt& p) {
     return ::tpyapp::main::take<NPt>(p);
 }
 
-// # the RECEIVER at the slot: `self` binds the same mutable borrow, so this
-// # method cannot be inferred const -- a `const Driver&` would not bind
-// # `param_val_or_ref_t<Driver>` -- and its callers keep a mutable `Driver&`
+// # the RECEIVER at the slot: `self` binds the same mutable borrow, so the
+// # write fact records this receiver written -- a `const Driver&` would not
+// # bind `param_val_or_ref_t<Driver>` -- and its callers keep a mutable `Driver&`
 // def via_self(self) -> int32:  # tpyc: ok
 //     me = self
 //     return take(me)
@@ -250,7 +250,7 @@ inline Wrap::Wrap(Pt& v) : Holder<Pt>(v) {}
 // def __init__(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
 
 // # The subject: a generic body that only READS still needs a mutable borrow,
 // # because `param_val_or_ref_t<T>` has no const form.

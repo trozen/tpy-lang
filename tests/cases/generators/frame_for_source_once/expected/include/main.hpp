@@ -88,13 +88,13 @@ __gen_property_src property_src(Bag& b);
 // def own_call_src() -> Iterator[str]:
 __gen_own_call_src own_call_src();
 // def copy_src(cells: list[Cell]) -> Iterator[str]:
-__gen_copy_src copy_src(const std::vector<Cell>& cells);
+__gen_copy_src copy_src(std::vector<Cell>& cells);
 // def literal_src() -> Iterator[str]:
 __gen_literal_src literal_src();
 // def slice_mut_src() -> Iterator[str]:
 __gen_slice_mut_src slice_mut_src();
 // def slice_const_src(cells: list[Cell]) -> Iterator[str]:
-__gen_slice_const_src slice_const_src(const std::vector<Cell>& cells);
+__gen_slice_const_src slice_const_src(std::vector<Cell>& cells);
 // def ternary_lvalues_src(flag: bool) -> Iterator[str]:
 __gen_ternary_lvalues_src ternary_lvalues_src(bool flag);
 // def ternary_temps_src(flag: bool) -> Iterator[str]:
@@ -108,7 +108,7 @@ __gen_gen_call_src gen_call_src();
 // async def async_accessor(b: Bag) -> int32:
 __coro_async_accessor async_accessor(Bag& b);
 // async def async_slice(cells: list[Cell]) -> int32:
-__coro_async_slice async_slice(const std::vector<Cell>& cells);
+__coro_async_slice async_slice(std::vector<Cell>& cells);
 // def gx_named() -> int32:
 int32_t gx_named();
 // def gx_own_call() -> int32:
@@ -116,36 +116,36 @@ int32_t gx_own_call();
 // def gx_accessor(b: Bag) -> int32:
 int32_t gx_accessor(Bag& b);
 // def zip_names_src(xs: list[int32], ys: list[int32]) -> Iterator[int32]:
-__gen_zip_names_src zip_names_src(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+__gen_zip_names_src zip_names_src(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def enumerate_cells_src() -> Iterator[str]:
 __gen_enumerate_cells_src enumerate_cells_src();
 // def reversed_temp_src() -> Iterator[str]:
 __gen_reversed_temp_src reversed_temp_src();
 // def genexpr_src(xs: list[int32]) -> Iterator[int32]:
-__gen_genexpr_src genexpr_src(const std::vector<int32_t>& xs);
+__gen_genexpr_src genexpr_src(std::vector<int32_t>& xs);
 // def genexpr_capture_src(xs: list[int32], k: int32) -> Iterator[int32]:
-__gen_genexpr_capture_src genexpr_capture_src(const std::vector<int32_t>& xs, int32_t k);
+__gen_genexpr_capture_src genexpr_capture_src(std::vector<int32_t>& xs, int32_t k);
 // def readonly_view_src(d: readonly[dict[str, Cell]]) -> Iterator[int32]:
 __gen_readonly_view_src readonly_view_src(const ::tpy::ordered_map<std::string, Cell>& d);
 // def const_method_src(b: readonly[Bag]) -> Iterator[int32]:
 __gen_const_method_src const_method_src(const Bag& b);
 // def ternary_params_src(xs: list[Cell], ys: list[Cell], flag: bool) -> Iterator[int32]:
-__gen_ternary_params_src ternary_params_src(const std::vector<Cell>& xs, const std::vector<Cell>& ys, bool flag);
+__gen_ternary_params_src ternary_params_src(std::vector<Cell>& xs, std::vector<Cell>& ys, bool flag);
 // def doubled(items: Iterable[int32]) -> Iterator[int32]:
 template <::tpystd::typing::Iterable<int32_t> T_items>
 __gen_doubled<T_items> doubled(T_items&& items);
 // def delegate_proto_src(xs: list[int32]) -> Iterator[int32]:
-__gen_delegate_proto_src delegate_proto_src(const std::vector<int32_t>& xs);
+__gen_delegate_proto_src delegate_proto_src(std::vector<int32_t>& xs);
 // def iter_object_src(h: Holder) -> Iterator[int32]:
 __gen_iter_object_src iter_object_src(Holder& h);
 // def nested_src(rows: list[Row]) -> Iterator[str]:
 __gen_nested_src nested_src(std::vector<Row>& rows);
 // def take(seed: Cell, n: int32) -> Own[list[Cell]]:
-std::vector<Cell> take(const Cell& seed, int32_t n);
+std::vector<Cell> take(Cell& seed, int32_t n);
 // def arg_temp_src() -> Iterator[str]:
 __gen_arg_temp_src arg_temp_src();
 // def nested_combinator_src(xs: list[int32]) -> Iterator[int32]:
-__gen_nested_combinator_src nested_combinator_src(const std::vector<int32_t>& xs);
+__gen_nested_combinator_src nested_combinator_src(std::vector<int32_t>& xs);
 // def combinator_temp_src() -> Iterator[int32]:
 __gen_combinator_temp_src combinator_temp_src();
 // def str_literal_src() -> Iterator[str]:
@@ -161,21 +161,21 @@ __gen_own_param_iter_src own_param_iter_src(Holder h);
 // async def async_combinator_temp() -> int32:
 __coro_async_combinator_temp async_combinator_temp();
 // async def async_zip(xs: list[int32], ys: list[int32]) -> int32:
-__coro_async_zip async_zip(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+__coro_async_zip async_zip(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // async def async_genexpr(xs: list[int32]) -> int32:
-__coro_async_genexpr async_genexpr(const std::vector<int32_t>& xs);
+__coro_async_genexpr async_genexpr(std::vector<int32_t>& xs);
 // def drain(it: Iterator[str]) -> None:
 template<::tpystd::typing::Iterator<std::string> T_it>
 void drain(T_it&& it);
 // def main() -> None:
 void main();
 // for v in (x * 2 for x in xs):  # tpyc: ok
-__genexpr_genexpr_src_4_frame __genexpr_genexpr_src_4(const std::vector<int32_t>& __src);
+__genexpr_genexpr_src_4_frame __genexpr_genexpr_src_4(std::vector<int32_t>& __src);
 // for v in (x + k for x in xs if x > 1):  # tpyc: ok
 template <typename F_k>
-__genexpr_genexpr_capture_src_5_frame<F_k> __genexpr_genexpr_capture_src_5(const std::vector<int32_t>& __src, F_k&& k);
+__genexpr_genexpr_capture_src_5_frame<F_k> __genexpr_genexpr_capture_src_5(std::vector<int32_t>& __src, F_k&& k);
 // for v in (x * 3 for x in xs):  # tpyc: ok
-__genexpr_async_genexpr_6_frame __genexpr_async_genexpr_6(const std::vector<int32_t>& __src);
+__genexpr_async_genexpr_6_frame __genexpr_async_genexpr_6(std::vector<int32_t>& __src);
 
 // class Cell:
 struct Cell {
@@ -224,7 +224,7 @@ struct Bag {
     // def items_m(self) -> list[Cell]:
     const std::vector<Cell>& items_m() const;
 
-    __gen_Bag_pairs pairs(const std::vector<int32_t>& ys);
+    __gen_Bag_pairs pairs(std::vector<int32_t>& ys);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -371,7 +371,7 @@ struct __coro_async_accessor {
 struct __coro_async_slice {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     int32_t total;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::list_slice(cells, ::tpy::BasicSlice{1, std::nullopt})))>;
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
@@ -387,7 +387,7 @@ struct __coro_async_slice {
         S_DONE = 3,
     };
 
-    __coro_async_slice(const std::vector<Cell>& cells)
+    __coro_async_slice(std::vector<Cell>& cells)
         : __state(S_INITIAL),
           __cancel_pending(false),
           cells(cells) {}
@@ -437,8 +437,8 @@ struct __coro_async_combinator_temp {
 struct __coro_async_zip {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
-    const std::vector<int32_t>& ys;
+    std::vector<int32_t>& xs;
+    std::vector<int32_t>& ys;
     int32_t total;
     int32_t a;
     int32_t b;
@@ -455,7 +455,7 @@ struct __coro_async_zip {
         S_DONE = 3,
     };
 
-    __coro_async_zip(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys)
+    __coro_async_zip(std::vector<int32_t>& xs, std::vector<int32_t>& ys)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -659,7 +659,7 @@ struct __gen_own_call_src : public ::tpy::next_iter_mixin<__gen_own_call_src, st
 // def copy_src(cells: list[Cell]) -> Iterator[str]:
 struct __gen_copy_src : public ::tpy::next_iter_mixin<__gen_copy_src, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::vector<Cell>(cells)))>;
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -674,7 +674,7 @@ struct __gen_copy_src : public ::tpy::next_iter_mixin<__gen_copy_src, std::strin
         S_DONE = 4,
     };
 
-    __gen_copy_src(const std::vector<Cell>& cells)
+    __gen_copy_src(std::vector<Cell>& cells)
         : __state(S_INITIAL),
           cells(cells) {}
 
@@ -744,7 +744,7 @@ struct __gen_slice_mut_src : public ::tpy::next_iter_mixin<__gen_slice_mut_src, 
 // def slice_const_src(cells: list[Cell]) -> Iterator[str]:
 struct __gen_slice_const_src : public ::tpy::next_iter_mixin<__gen_slice_const_src, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::list_slice(cells, ::tpy::BasicSlice{1, std::nullopt})))>;
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -759,7 +759,7 @@ struct __gen_slice_const_src : public ::tpy::next_iter_mixin<__gen_slice_const_s
         S_DONE = 4,
     };
 
-    __gen_slice_const_src(const std::vector<Cell>& cells)
+    __gen_slice_const_src(std::vector<Cell>& cells)
         : __state(S_INITIAL),
           cells(cells) {}
 
@@ -920,8 +920,8 @@ struct __gen_gen_call_src : public ::tpy::next_iter_mixin<__gen_gen_call_src, st
 // def zip_names_src(xs: list[int32], ys: list[int32]) -> Iterator[int32]:
 struct __gen_zip_names_src : public ::tpy::next_iter_mixin<__gen_zip_names_src, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
-    const std::vector<int32_t>& ys;
+    std::vector<int32_t>& xs;
+    std::vector<int32_t>& ys;
     std::tuple<int32_t, int32_t> __for_tup_1;
     int32_t a;
     int32_t b;
@@ -936,7 +936,7 @@ struct __gen_zip_names_src : public ::tpy::next_iter_mixin<__gen_zip_names_src, 
         S_DONE = 3,
     };
 
-    __gen_zip_names_src(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys)
+    __gen_zip_names_src(std::vector<int32_t>& xs, std::vector<int32_t>& ys)
         : __state(S_INITIAL),
           xs(xs),
           ys(ys) {}
@@ -1064,8 +1064,8 @@ struct __gen_const_method_src : public ::tpy::next_iter_mixin<__gen_const_method
 // def ternary_params_src(xs: list[Cell], ys: list[Cell], flag: bool) -> Iterator[int32]:
 struct __gen_ternary_params_src : public ::tpy::next_iter_mixin<__gen_ternary_params_src, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Cell>& xs;
-    const std::vector<Cell>& ys;
+    std::vector<Cell>& xs;
+    std::vector<Cell>& ys;
     bool flag;
     using __for_src_0_t = decltype((((flag) ? (xs) : (ys))));
     ::tpy::begin_elem_t<__for_src_0_t>* c = nullptr;
@@ -1079,7 +1079,7 @@ struct __gen_ternary_params_src : public ::tpy::next_iter_mixin<__gen_ternary_pa
         S_DONE = 3,
     };
 
-    __gen_ternary_params_src(const std::vector<Cell>& xs, const std::vector<Cell>& ys, bool flag_)
+    __gen_ternary_params_src(std::vector<Cell>& xs, std::vector<Cell>& ys, bool flag_)
         : __state(S_INITIAL),
           xs(xs),
           ys(ys),
@@ -1166,7 +1166,7 @@ __gen_doubled<T_items> doubled(T_items&& items) {
 // def delegate_proto_src(xs: list[int32]) -> Iterator[int32]:
 struct __gen_delegate_proto_src : public ::tpy::next_iter_mixin<__gen_delegate_proto_src, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::doubled(xs)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -1180,7 +1180,7 @@ struct __gen_delegate_proto_src : public ::tpy::next_iter_mixin<__gen_delegate_p
         S_DONE = 4,
     };
 
-    __gen_delegate_proto_src(const std::vector<int32_t>& xs)
+    __gen_delegate_proto_src(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -1284,7 +1284,7 @@ struct __gen_arg_temp_src : public ::tpy::next_iter_mixin<__gen_arg_temp_src, st
 // def nested_combinator_src(xs: list[int32]) -> Iterator[int32]:
 struct __gen_nested_combinator_src : public ::tpy::next_iter_mixin<__gen_nested_combinator_src, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::tuple<int32_t, int32_t> __for_tup_3;
     int32_t i;
     int32_t v;
@@ -1299,7 +1299,7 @@ struct __gen_nested_combinator_src : public ::tpy::next_iter_mixin<__gen_nested_
         S_DONE = 3,
     };
 
-    __gen_nested_combinator_src(const std::vector<int32_t>& xs)
+    __gen_nested_combinator_src(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -1489,7 +1489,7 @@ struct __gen_own_param_iter_src : public ::tpy::next_iter_mixin<__gen_own_param_
 // for v in (x * 2 for x in xs):  # tpyc: ok
 struct __genexpr_genexpr_src_4_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_src_4_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1502,7 +1502,7 @@ struct __genexpr_genexpr_src_4_frame : public ::tpy::next_iter_mixin<__genexpr_g
         S_DONE = 3,
     };
 
-    __genexpr_genexpr_src_4_frame(const std::vector<int32_t>& __src)
+    __genexpr_genexpr_src_4_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1517,7 +1517,7 @@ struct __genexpr_genexpr_src_4_frame : public ::tpy::next_iter_mixin<__genexpr_g
 // def genexpr_src(xs: list[int32]) -> Iterator[int32]:
 struct __gen_genexpr_src : public ::tpy::next_iter_mixin<__gen_genexpr_src, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::__genexpr_genexpr_src_4(xs)))>;
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -1532,7 +1532,7 @@ struct __gen_genexpr_src : public ::tpy::next_iter_mixin<__gen_genexpr_src, int3
         S_DONE = 3,
     };
 
-    __gen_genexpr_src(const std::vector<int32_t>& xs)
+    __gen_genexpr_src(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -1548,7 +1548,7 @@ struct __gen_genexpr_src : public ::tpy::next_iter_mixin<__gen_genexpr_src, int3
 template <typename F_k>
 struct __genexpr_genexpr_capture_src_5_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_capture_src_5_frame<F_k>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_k k;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -1563,7 +1563,7 @@ struct __genexpr_genexpr_capture_src_5_frame : public ::tpy::next_iter_mixin<__g
         S_DONE = 4,
     };
 
-    __genexpr_genexpr_capture_src_5_frame(const std::vector<int32_t>& __src, F_k&& k_)
+    __genexpr_genexpr_capture_src_5_frame(std::vector<int32_t>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1591,14 +1591,14 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_genexpr_capture_src_5_fra
 
 // for v in (x + k for x in xs if x > 1):  # tpyc: ok
 template <typename F_k>
-__genexpr_genexpr_capture_src_5_frame<F_k> __genexpr_genexpr_capture_src_5(const std::vector<int32_t>& __src, F_k&& k) {
+__genexpr_genexpr_capture_src_5_frame<F_k> __genexpr_genexpr_capture_src_5(std::vector<int32_t>& __src, F_k&& k) {
     return __genexpr_genexpr_capture_src_5_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
 // def genexpr_capture_src(xs: list[int32], k: int32) -> Iterator[int32]:
 struct __gen_genexpr_capture_src : public ::tpy::next_iter_mixin<__gen_genexpr_capture_src, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t k;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::__genexpr_genexpr_capture_src_5(xs, k)))>;
@@ -1614,7 +1614,7 @@ struct __gen_genexpr_capture_src : public ::tpy::next_iter_mixin<__gen_genexpr_c
         S_DONE = 3,
     };
 
-    __gen_genexpr_capture_src(const std::vector<int32_t>& xs, int32_t k_)
+    __gen_genexpr_capture_src(std::vector<int32_t>& xs, int32_t k_)
         : __state(S_INITIAL),
           xs(xs),
           k(std::move(k_)) {}
@@ -1630,7 +1630,7 @@ struct __gen_genexpr_capture_src : public ::tpy::next_iter_mixin<__gen_genexpr_c
 // for v in (x * 3 for x in xs):  # tpyc: ok
 struct __genexpr_async_genexpr_6_frame : public ::tpy::next_iter_mixin<__genexpr_async_genexpr_6_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1643,7 +1643,7 @@ struct __genexpr_async_genexpr_6_frame : public ::tpy::next_iter_mixin<__genexpr
         S_DONE = 3,
     };
 
-    __genexpr_async_genexpr_6_frame(const std::vector<int32_t>& __src)
+    __genexpr_async_genexpr_6_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1659,7 +1659,7 @@ struct __genexpr_async_genexpr_6_frame : public ::tpy::next_iter_mixin<__genexpr
 struct __coro_async_genexpr {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t total;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::__genexpr_async_genexpr_6(xs)))>;
@@ -1677,7 +1677,7 @@ struct __coro_async_genexpr {
         S_DONE = 4,
     };
 
-    __coro_async_genexpr(const std::vector<int32_t>& xs)
+    __coro_async_genexpr(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -1742,7 +1742,7 @@ inline __gen_Bag_walk Bag::walk() {
 struct __gen_Bag_pairs : public ::tpy::next_iter_mixin<__gen_Bag_pairs, std::string> {
     ::tpy::frame_state __state;
     Bag& __self;
-    const std::vector<int32_t>& ys;
+    std::vector<int32_t>& ys;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_zip(__self.cells, ys)))>;
     ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>* __for_tup_0 = nullptr;
     ::tpy::step_elem_member_t<0, ::tpy::step_elem_t<::tpy::iter_next_t<__for_src_0_t>>>* c = nullptr;
@@ -1757,7 +1757,7 @@ struct __gen_Bag_pairs : public ::tpy::next_iter_mixin<__gen_Bag_pairs, std::str
         S_DONE = 3,
     };
 
-    __gen_Bag_pairs(Bag& __self, const std::vector<int32_t>& ys)
+    __gen_Bag_pairs(Bag& __self, std::vector<int32_t>& ys)
         : __state(S_INITIAL),
           __self(__self),
           ys(ys) {}
@@ -1770,7 +1770,7 @@ struct __gen_Bag_pairs : public ::tpy::next_iter_mixin<__gen_Bag_pairs, std::str
     }
 };
 
-inline __gen_Bag_pairs Bag::pairs(const std::vector<int32_t>& ys) {
+inline __gen_Bag_pairs Bag::pairs(std::vector<int32_t>& ys) {
     return __gen_Bag_pairs(*this, ys);
 }
 

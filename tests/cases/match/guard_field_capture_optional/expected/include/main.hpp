@@ -12,7 +12,7 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def f(p: Point | None) -> None:
-void f(const Point* p);
+void f(Point* p);
 // def main() -> None:
 void main();
 

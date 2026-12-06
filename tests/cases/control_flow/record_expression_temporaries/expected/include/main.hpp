@@ -51,7 +51,7 @@ struct Runner {
     explicit Runner(int32_t value);
 
     // def read(self, flag: bool) -> int32:
-    int32_t read(bool flag) const;
+    int32_t read(bool flag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -77,7 +77,7 @@ inline Runner::Runner(int32_t value) : value(0) {
 //     # The local result outlives either receiver temporary.
 //     result = Cell(self.value).value if flag else Cell(9).value  # tpyc: ok
 //     return result
-inline int32_t Runner::read(bool flag) const {
+inline int32_t Runner::read(bool flag) {
     int32_t result = ((flag) ? (Cell(this->value).value) : (Cell(9).value));
     return result;
 }

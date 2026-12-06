@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //     print(args.bias)
 //     print(args.gain)
 void main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"2.5", "--gain", "1.25"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"2.5", "--gain", "1.25"}));
     if (!((args.gain.has_value()))) ::tpy::raise_assertion_error();
     std::cout << ::tpy::print_float(static_cast<double>(args.scale)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::print_float(static_cast<double>(args.bias)) << "\n" << ::tpy::check_signals;
@@ -29,7 +29,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["2.5", "--gain", "1.25"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     float scale = static_cast<float>(0);
     float bias = static_cast<float>(0.5);
     std::optional<float> gain = std::nullopt;

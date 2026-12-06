@@ -224,7 +224,7 @@ void lambda_param_vs_slot_global() {
 //         return k(Holder(4)) + t(0)
 //     return k(p) + t(3)
 int32_t lambda_param_vs_opt_param(Holder* p) {
-    std::function<int32_t(Holder&)> k = [](const Holder& p) -> int32_t { return p.v; };
+    std::function<int32_t(Holder&)> k = [](Holder& p) -> int32_t { return p.v; };
     std::function<int32_t(int32_t)> t = [](int32_t p) -> int32_t { return ((p) ? (1) : (0)); };
     if ((p == nullptr)) {
         return (::tpy::add_check<int32_t>(k(::tpy::as_mut_lvalue(Holder(4))), t(0)));
@@ -277,7 +277,7 @@ void block_binders() {
         {
             try {
                 throw ::tpy::ValueError("boom");
-            } catch (const ::tpy::ValueError& __exc_err) {
+            } catch (::tpy::ValueError& __exc_err) {
                 std::cout << "except:" << " " << __exc_err << "\n" << ::tpy::check_signals;
             }
         }
@@ -314,7 +314,7 @@ int32_t __gen_gen::double_(int32_t step) {
 }
 
 // def gen(rs: list[Holder]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<Holder>& rs) {
+__gen_gen gen(std::vector<Holder>& rs) {
     return __gen_gen(rs);
 }
 
@@ -351,9 +351,9 @@ void reads_only() {
 //         print("narrowed:", get(), own(1))
 //     else:
 //         print("narrowed: none")
-void narrowed(const Holder* o) {
+void narrowed(Holder* o) {
     if ((o != nullptr)) {
-        std::function<int32_t()> get = [o]() -> int32_t { return o->v; };
+        std::function<int32_t()> get = [o]() mutable -> int32_t { return o->v; };
         auto own = [](int32_t o) -> int32_t {
             return (::tpy::add_check<int32_t>(o, 1));
         };
@@ -573,7 +573,7 @@ void main() {
     K().m();
     std::cout << "enum_method:" << " " << __enum_Tone{Tone::LOW}.bump() << " " << __enum_Tone{Tone::HIGH}.bump() << "\n" << ::tpy::check_signals;
     {
-        std::vector<Holder> __tmp_1 = {Holder(1), Holder(3)};
+        std::vector<Holder> __tmp_1 = std::vector<Holder>{Holder(1), Holder(3)};
         auto __src_0 = ::tpyapp::main::gen(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

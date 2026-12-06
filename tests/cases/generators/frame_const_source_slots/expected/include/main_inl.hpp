@@ -145,7 +145,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_items_ref::__next__() 
             __state = S_DONE;
             return ::tpy::make_unexpected(::tpy::StopIteration{});
         }
-        { auto&& __for_step_0 = *((*__for_it_0))++; __for_tup_1 = std::tuple<int32_t, const Box*>{std::get<0>(__for_step_0), &(std::get<1>(__for_step_0))}; }
+        { auto&& __for_step_0 = *((*__for_it_0))++; __for_tup_1 = std::tuple<int32_t, Box*>{std::get<0>(__for_step_0), &(std::get<1>(__for_step_0))}; }
         k = std::get<0>(__for_tup_1);
         b = &(::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_1))));
         __state = S_RESUME_0;
@@ -189,7 +189,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_deep_items::__next__()
             __state = S_JOIN_0;
             continue;
         }
-        { auto&& __for_step_1 = *((*__for_it_1))++; __for_tup_2 = std::tuple<int32_t, const std::vector<int32_t>*>{std::get<0>(__for_step_1), &(std::get<1>(__for_step_1))}; }
+        { auto&& __for_step_1 = *((*__for_it_1))++; __for_tup_2 = std::tuple<int32_t, std::vector<int32_t>*>{std::get<0>(__for_step_1), &(std::get<1>(__for_step_1))}; }
         k = std::get<0>(__for_tup_2);
         vs = &(::tpy::unwrap_ref(::tpy::tuple_elem_ref(std::get<1>(__for_tup_2))));
         __state = S_RESUME_0;

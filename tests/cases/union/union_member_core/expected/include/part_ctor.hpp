@@ -13,9 +13,9 @@ struct Sub;
 inline constexpr std::string_view __name__ = "part_ctor";
 
 // def peek(x: Base | int32) -> int32:
-int32_t peek(::tpy::Union<const Base*, const int32_t*> x);
+int32_t peek(::tpy::Union<Base*, int32_t*> x);
 // def peek_twin(x: Base) -> int32:
-int32_t peek_twin(const Base& x);
+int32_t peek_twin(Base& x);
 // def own_union(n: int32) -> Own[Base | int32]:
 ::tpy::Union<Base, int32_t> own_union(int32_t n);
 // def main() -> None:
@@ -28,7 +28,7 @@ struct Base {
 
     // def __init__(self, src: "Sub") -> None:
     Base() = default;
-    explicit Base(const Sub& src);
+    explicit Base(Sub& src);
     static constexpr std::string_view __tpy_class_name__ = "part_ctor.Base";
 };
 
@@ -54,7 +54,7 @@ inline std::ostream& operator<<(std::ostream& os, const Sub& obj) {
 
 // def __init__(self, src: "Sub") -> None:
 //     self.n = src.n + 1000
-inline Base::Base(const Sub& src) : n((::tpy::add_check<int32_t>(src.n, 1000))) {}
+inline Base::Base(Sub& src) : n((::tpy::add_check<int32_t>(src.n, 1000))) {}
 
 // # the subclass sets its fields itself
 // def __init__(self, n: int32) -> None:  # tpyc: warning(/does not call/)

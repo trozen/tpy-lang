@@ -12,7 +12,7 @@ template<typename T> struct Tree;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def count(t: Tree[int32]) -> int32:
-int32_t count(const Tree<int32_t>& t);
+int32_t count(Tree<int32_t>& t);
 // def pair(t: Tree[int32]) -> tuple[Tree[int32], int32]:
 std::tuple<Tree<int32_t>&, int32_t> pair(Tree<int32_t>& t);
 // def main() -> None:
@@ -20,7 +20,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;

@@ -18,9 +18,9 @@ std::tuple<T*, T*> g_partial{};
 //         print(b.x)
 //     else:
 //         print("None")
-void consume(const std::tuple<const T*, const T*>& p) {
-    const T* a = std::get<0>(p);
-    const T* b = std::get<1>(p);
+void consume(const std::tuple<T*, T*>& p) {
+    T* a = std::get<0>(p);
+    T* b = std::get<1>(p);
     if ((a != nullptr)) {
         std::cout << a->x << "\n" << ::tpy::check_signals;
     } else {

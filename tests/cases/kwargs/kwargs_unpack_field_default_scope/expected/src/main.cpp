@@ -44,13 +44,13 @@ namespace tpyapp::main {
 
 // def opts(**kw: Unpack[Opts]) -> int32:
 //     return kw["level"].value * 10 + kw["n"]
-int32_t opts(const Opts& kw) {
+int32_t opts(Opts& kw) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(static_cast<int32_t>(kw.level), 10)), kw.n));
 }
 
 // def pair(**kw: Unpack[Pair]) -> None:
 //     print("gap", kw["a"], kw["b"])
-void pair(const Pair& kw) {
+void pair(Pair& kw) {
     std::cout << "gap" << " " << kw.a << " " << kw.b << "\n" << ::tpy::check_signals;
 }
 
@@ -59,8 +59,8 @@ void pair(const Pair& kw) {
 //     # A later field passed: the earlier one takes its default.
 //     pair(b=9)  # tpyc: ok
 void main(int32_t E) {
-    std::cout << ::tpyapp::main::opts(Opts(E, E::B)) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::pair(Pair(2, 9));
+    std::cout << ::tpyapp::main::opts(::tpy::as_mut_lvalue(Opts(E, E::B))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::main::pair(::tpy::as_mut_lvalue(Pair(2, 9)));
 }
 
 // # A TypedDict field default naming an enum member is the member it names

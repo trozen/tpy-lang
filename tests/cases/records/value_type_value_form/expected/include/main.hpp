@@ -122,7 +122,7 @@ __gen_pair_seconds pair_seconds(int32_t n);
 // def days(d: date, n: int32) -> Iterator[int32]:
 __gen_days days(::tpystd::datetime::date d, int32_t n);
 // def columns(xs: list[Coord]) -> Iterator[int32]:
-__gen_columns columns(const std::vector<Coord>& xs);
+__gen_columns columns(std::vector<Coord>& xs);
 // def flips(c: Coord) -> Iterator[Coord]:
 __gen_flips flips(Coord c);
 // def maybe_columns(n: int32) -> Iterator[int32]:
@@ -275,7 +275,7 @@ struct Pair {
 
     // def __init__(self, first: T, second: T) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second);
+    explicit Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -547,7 +547,7 @@ struct Measured {
     Measured();
     template<typename T_s = std::nullptr_t>
   requires (std::same_as<T_s, std::nullptr_t> || Sized<T_s>)
-    explicit Measured(const T_s* s = nullptr, int32_t k = 1);
+    explicit Measured(T_s* s = nullptr, int32_t k = 1);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Measured";
 };
 
@@ -690,7 +690,7 @@ struct Holder {
     explicit Holder(Coord c);
 
     // def get_maybe(self) -> Coord | None:
-    std::optional<Coord> get_maybe() const;
+    std::optional<Coord> get_maybe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -726,13 +726,13 @@ struct Walker {
     Walker();
 
     // def stepped(self, d: int32) -> Coord:
-    Coord stepped(int32_t d) const;
+    Coord stepped(int32_t d);
 
     // def at(self) -> Coord:
-    Coord at() const;
+    Coord at();
 
     // def visual(self, i: int32) -> Coord:
-    Coord visual(int32_t i) const;
+    Coord visual(int32_t i);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -750,7 +750,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -1232,7 +1232,7 @@ struct __gen_days : public ::tpy::next_iter_mixin<__gen_days, int32_t> {
 // def columns(xs: list[Coord]) -> Iterator[int32]:
 struct __gen_columns : public ::tpy::next_iter_mixin<__gen_columns, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Coord>& xs;
+    std::vector<Coord>& xs;
     Coord c{};
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1245,7 +1245,7 @@ struct __gen_columns : public ::tpy::next_iter_mixin<__gen_columns, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_columns(const std::vector<Coord>& xs)
+    __gen_columns(std::vector<Coord>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -1686,7 +1686,7 @@ inline Holder::Holder(Coord c)
 // # method: return of the whole optional field
 // def get_maybe(self) -> Coord | None:
 //     return self.maybe  # tpyc: ok
-inline std::optional<Coord> Holder::get_maybe() const {
+inline std::optional<Coord> Holder::get_maybe() {
     return this->maybe;
 }
 
@@ -1706,7 +1706,7 @@ inline Walker::Walker()
 //     c = self.pos
 //     c = Coord(c.column + d, c.row)
 //     return c  # tpyc: ok
-inline Coord Walker::stepped(int32_t d) const {
+inline Coord Walker::stepped(int32_t d) {
     Coord c = this->pos;
     c = Coord((::tpy::add_check<int32_t>(c.column, d)), c.row);
     return c;
@@ -1715,14 +1715,14 @@ inline Coord Walker::stepped(int32_t d) const {
 // # method: return of a plain field
 // def at(self) -> Coord:
 //     return self.pos  # tpyc: ok
-inline Coord Walker::at() const {
+inline Coord Walker::at() {
     return this->pos;
 }
 
 // # method: return of an element's field
 // def visual(self, i: int32) -> Coord:
 //     return self.frames[i].visual  # tpyc: ok
-inline Coord Walker::visual(int32_t i) const {
+inline Coord Walker::visual(int32_t i) {
     return ::tpy::__getitem__(this->frames, i).visual;
 }
 
@@ -1734,7 +1734,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, s: str) -> None:
@@ -1770,7 +1770,7 @@ inline TagChild::TagChild(int32_t k)
 //     self.first = first
 //     self.second = second
 template<::tpy::ValueType T>
-inline Pair<T>::Pair(::tpy::param_val_or_cref_t<T> first, ::tpy::param_val_or_cref_t<T> second)
+inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref_t<T> second)
     : first(::tpy::param_consume<T>(first)),
       second(::tpy::param_consume<T>(second)) {}
 
@@ -1796,7 +1796,7 @@ inline Gauge<T>::Gauge(int32_t k) : k(k) {}
 //         self.n = k
 template<typename T_s>
   requires (std::same_as<T_s, std::nullptr_t> || Sized<T_s>)
-inline Measured::Measured(const T_s* s, int32_t k) {
+inline Measured::Measured(T_s* s, int32_t k) {
     std::cout << "measured init" << " " << k << "\n" << ::tpy::check_signals;
     if constexpr (!std::same_as<T_s, std::nullptr_t>) {
         this->n = (::tpy::add_check<int32_t>(s->size(), k));

@@ -86,7 +86,7 @@ struct IBase {
 
     // def __init__(self, src: "IDer") -> None:
     IBase() = default;
-    explicit IBase(const IDer& src);
+    explicit IBase(IDer& src);
     static constexpr std::string_view __tpy_class_name__ = "__main__.IBase";
 };
 
@@ -101,10 +101,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -135,7 +135,7 @@ struct Owner {
     explicit Owner(bool f);
 
     // def at_method(self, f: bool) -> int32:
-    int32_t at_method(bool f) const;
+    int32_t at_method(bool f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Owner";
 };
 
@@ -188,7 +188,7 @@ struct GDer : Base {
 
     // def __init__(self, n: int32, extra: T) -> None:
     GDer() = default;
-    explicit GDer(int32_t n, ::tpy::param_val_or_cref_t<T> extra);
+    explicit GDer(int32_t n, ::tpy::param_val_or_ref_t<T> extra);
     // copyable via __copy__
     GDer(const GDer& other);
     GDer& operator=(const GDer& other);
@@ -196,7 +196,7 @@ struct GDer : Base {
     GDer& operator=(GDer&&) = default;
 
     // def __copy__(self) -> Own["GDer[T]"]:
-    GDer<::tpy::class_arg_t<T>> __copy__() const;
+    GDer<T> __copy__() const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.GDer";
 };
 
@@ -227,17 +227,17 @@ inline Base::Base(int32_t n) : n(n) {}
 
 // def __init__(self, src: "IDer") -> None:
 //     self.n = src.n + 1000
-inline IBase::IBase(const IDer& src) : n((::tpy::add_check<int32_t>(src.n, 1000))) {}
+inline IBase::IBase(IDer& src) : n((::tpy::add_check<int32_t>(src.n, 1000))) {}
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, f: bool) -> None:
@@ -263,7 +263,7 @@ inline Owner::Owner(bool f) : m(0) {
 //     else:
 //         return 0
 //     return b.n
-inline int32_t Owner::at_method(bool f) const {
+inline int32_t Owner::at_method(bool f) {
     std::optional<Base> b;
     if (f) {
         b = static_cast<Base&&>(Der(8));
@@ -305,7 +305,7 @@ inline IDer::IDer(int32_t n) : IBase() {
 //     super().__init__(n)
 //     self.extra = extra
 template<typename T>
-inline GDer<T>::GDer(int32_t n, ::tpy::param_val_or_cref_t<T> extra)
+inline GDer<T>::GDer(int32_t n, ::tpy::param_val_or_ref_t<T> extra)
     : Base(n),
       extra(::tpy::param_consume<T>(extra)) {}
 
@@ -321,9 +321,9 @@ inline GDer<T>& GDer<T>::operator=(const GDer& other) {
 //     print("generic copy hook")
 //     return GDer(self.n + 100, copy(self.extra))
 template<typename T>
-inline GDer<::tpy::class_arg_t<T>> GDer<T>::__copy__() const {
+inline GDer<T> GDer<T>::__copy__() const {
     std::cout << "generic copy hook" << "\n" << ::tpy::check_signals;
-    return GDer<::tpy::class_arg_t<T>>((::tpy::add_check<int32_t>(this->n, 100)), ::tpy::param_pass<T>(::tpy::storage_t<T>(this->extra)));
+    return GDer<T>((::tpy::add_check<int32_t>(this->n, 100)), ::tpy::param_pass<T>(::tpy::storage_t<T>(this->extra)));
 }
 
 void __tpy_init();

@@ -37,7 +37,7 @@ __gen_peephole_while peephole_while(std::optional<int32_t> v) {
 
 
 // def frame_local(b: Box) -> Iterator[int32]:
-__gen_frame_local frame_local(const Box& b) {
+__gen_frame_local frame_local(Box& b) {
     return __gen_frame_local(b);
 }
 

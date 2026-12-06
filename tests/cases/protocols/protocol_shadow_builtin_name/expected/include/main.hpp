@@ -59,7 +59,7 @@ struct Widget {
     explicit Widget(int32_t val);
 
     // def compare_to(self) -> int32:
-    int32_t compare_to() const;
+    int32_t compare_to();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Widget";
 };
 
@@ -75,7 +75,7 @@ inline Widget::Widget(int32_t val) : val(val) {}
 
 // def compare_to(self) -> int32:
 //     return self.val
-inline int32_t Widget::compare_to() const {
+inline int32_t Widget::compare_to() {
     return this->val;
 }
 // def use_user_comparable(x: Comparable) -> int32:

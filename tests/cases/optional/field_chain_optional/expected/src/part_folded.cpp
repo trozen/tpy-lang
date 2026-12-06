@@ -10,7 +10,7 @@ namespace tpyapp::part_folded {
 //     if t.outer.inner.value is not None:  # tpyc: ok
 //         return t.outer.inner.value
 //     return 0
-int32_t two_link_none_test(const Top& t) {
+int32_t two_link_none_test(Top& t) {
     if ((t.outer.inner.value.has_value())) {
         return (*t.outer.inner.value);
     }
@@ -22,7 +22,7 @@ int32_t two_link_none_test(const Top& t) {
 //     if t.inner is not None and t.inner.value is not None:  # tpyc: ok
 //         return t.inner.value
 //     return 0
-int32_t optional_intermediate(const OptTop& t) {
+int32_t optional_intermediate(OptTop& t) {
     if (((t.inner.has_value()) && ((*t.inner).value.has_value()))) {
         return (*(*t.inner).value);
     }
@@ -60,8 +60,8 @@ int32_t walrus_alias(Holder& h) {
 //         print("gen_walrus", m.slot.item.v)
 //     print("walrus_alias", walrus_alias(Holder()))
 void main() {
-    std::cout << "two_link" << " " << ::tpyapp::part_folded::two_link_none_test(Top(Outer(Value(5)))) << " " << ::tpyapp::part_folded::two_link_none_test(Top(Outer(Value(std::nullopt)))) << "\n" << ::tpy::check_signals;
-    std::cout << "opt_intermediate" << " " << ::tpyapp::part_folded::optional_intermediate(OptTop(Value(6))) << "\n" << ::tpy::check_signals;
+    std::cout << "two_link" << " " << ::tpyapp::part_folded::two_link_none_test(::tpy::as_mut_lvalue(Top(Outer(Value(5))))) << " " << ::tpyapp::part_folded::two_link_none_test(::tpy::as_mut_lvalue(Top(Outer(Value(std::nullopt))))) << "\n" << ::tpy::check_signals;
+    std::cout << "opt_intermediate" << " " << ::tpyapp::part_folded::optional_intermediate(::tpy::as_mut_lvalue(OptTop(Value(6)))) << "\n" << ::tpy::check_signals;
     Mid m = Mid();
     m.slot.item = std::nullopt;
     {

@@ -1,0 +1,21 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::tag_it@25:0: covered (storage: no_proof_required), summary: known
+fixtures::tags@30:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+fixtures::K.val@12:4: covered (storage: no_proof_required), summary: known
+fixtures::K.bump@15:4: covered (storage: no_proof_required), summary: known
+fixtures::K.__hash__@18:4: covered (storage: no_proof_required), summary: known
+fixtures::K.__eq__@21:4: covered (storage: no_proof_required)
+fixtures::K.__init__@8:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@9:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_readonly::__tpy_init: uncovered (module initialization)
+part_readonly::read_all@22:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_readonly::main@37:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_readonly::R.val@12:4: covered (storage: no_proof_required), summary: known
+part_readonly::R.__hash__@15:4: covered (storage: no_proof_required), summary: known
+part_readonly::R.__eq__@18:4: covered (storage: no_proof_required)
+part_readonly::R.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_stored_hash::__tpy_init: uncovered (module initialization)
+part_stored_hash::changed_set@8:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_stored_hash::changed_dict@18:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_stored_hash::main@28:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)

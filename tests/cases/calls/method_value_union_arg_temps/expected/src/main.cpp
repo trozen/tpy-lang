@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     r = a.tag(k)
 //     r = a.tag(f)
 //     return r
-int32_t use(const A& a, int32_t k, double f) {
+int32_t use(A& a, int32_t k, double f) {
     int32_t r = a.tag(::tpy::Union<double, int32_t>(k));
     r = a.tag(::tpy::Union<double, int32_t>(f));
     return r;
@@ -17,14 +17,14 @@ int32_t use(const A& a, int32_t k, double f) {
 
 // def use_inherited(c: Child, k: int32) -> int32:
 //     return c.tag(k)
-int32_t use_inherited(const Child& c, int32_t k) {
+int32_t use_inherited(Child& c, int32_t k) {
     return c.tag(::tpy::Union<double, int32_t>(k));
 }
 
 // def use_lit(a: A) -> int32:
 //     # A coerced literal needs no temp.
 //     return a.tag(5)
-int32_t use_lit(const A& a) {
+int32_t use_lit(A& a) {
     return a.tag(::tpy::Union<double, int32_t>(5));
 }
 
@@ -37,7 +37,7 @@ int32_t use_lit(const A& a) {
 void main() {
     A a = A(10);
     std::cout << ::tpyapp::main::use(a, 2, 0.5) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::use_inherited(Child(3), 4) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::use_inherited(::tpy::as_mut_lvalue(Child(3)), 4) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::use_lit(a) << "\n" << ::tpy::check_signals;
     std::cout << a.outer() << "\n" << ::tpy::check_signals;
 }

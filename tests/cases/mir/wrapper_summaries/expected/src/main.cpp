@@ -20,12 +20,12 @@ void write_uni(::tpy::Union<P*, Q*> u) {
 //     if isinstance(u, P):
 //         return u.v
 //     return u.v + 100
-int32_t read_uni(::tpy::Union<const P*, const Q*> u) {
-    if (std::holds_alternative<const P*>(u)) {
-        auto& __u = *std::get<const P*>(u);
+int32_t read_uni(::tpy::Union<P*, Q*> u) {
+    if (std::holds_alternative<P*>(u)) {
+        auto& __u = *std::get<P*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const Q*>(u);
+    auto& __u = *std::get<Q*>(u);
     return (::tpy::add_check<int32_t>(__u.v, 100));
 }
 
@@ -72,7 +72,7 @@ void mixed(const std::tuple<const Cell*, Cell*>& t) {
 int32_t pass_uni(::tpy::Union<P*, Q*> u, P& p) {
     ::tpyapp::main::write_uni(u);
     ::tpyapp::main::write_uni(::tpy::Union<P*, Q*>{&(p)});
-    return (::tpy::add_check<int32_t>(::tpyapp::main::read_uni(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::Q*>, ::tpy::uc::pass_all>(u)), ::tpyapp::main::read_uni(::tpy::Union<const P*, const Q*>{&(p)})));
+    return (::tpy::add_check<int32_t>(::tpyapp::main::read_uni(u), ::tpyapp::main::read_uni(::tpy::Union<P*, Q*>{&(p)})));
 }
 
 // # caller: tuple literals lent in place, a record name in each record member
@@ -80,7 +80,7 @@ int32_t pass_uni(::tpy::Union<P*, Q*> u, P& p) {
 //     write_tup((p, 1))  # the tuple literal under test
 //     mixed((c, d))
 //     return tup_scalar((p.v, 2))
-int32_t pass_tup(P& p, const Cell& c, Cell& d) {
+int32_t pass_tup(P& p, Cell& c, Cell& d) {
     ::tpyapp::main::write_tup(std::tuple<P*, int32_t>{&(p), 1});
     ::tpyapp::main::mixed(std::tuple<const Cell*, Cell*>{&(c), &(d)});
     return ::tpyapp::main::tup_scalar(std::tuple<int32_t, int32_t>{p.v, 2});
@@ -90,7 +90,7 @@ int32_t pass_tup(P& p, const Cell& c, Cell& d) {
 // def scal(h: H, q: Q) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = Q(5)
 //     return q.v
-int32_t scal(H& h, const Q& q) {
+int32_t scal(H& h, Q& q) {
     h.q = Q(5);
     return q.v;
 }
@@ -98,7 +98,7 @@ int32_t scal(H& h, const Q& q) {
 // def tup(h: H, t: tuple[Q, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = Q(5)
 //     return t[0].v
-int32_t tup(H& h, const std::tuple<const Q*, int32_t>& t) {
+int32_t tup(H& h, const std::tuple<Q*, int32_t>& t) {
     h.q = Q(5);
     return std::get<0>(t)->v;
 }
@@ -108,13 +108,13 @@ int32_t tup(H& h, const std::tuple<const Q*, int32_t>& t) {
 //     if isinstance(u, Q):
 //         return u.v
 //     return 0
-int32_t uni(H& h, ::tpy::Union<const P*, const Q*> u) {
+int32_t uni(H& h, ::tpy::Union<P*, Q*> u) {
     h.q = Q(5);
-    if (std::holds_alternative<const Q*>(u)) {
-        auto& __u = *std::get<const Q*>(u);
+    if (std::holds_alternative<Q*>(u)) {
+        auto& __u = *std::get<Q*>(u);
         return __u.v;
     }
-    auto& __u = *std::get<const P*>(u);
+    auto& __u = *std::get<P*>(u);
     return 0;
 }
 
@@ -123,7 +123,7 @@ int32_t uni(H& h, ::tpy::Union<const P*, const Q*> u) {
 //     if isinstance(u, H):
 //         u.q = Q(5)
 //     return q.v
-int32_t wuni(::tpy::Union<H*, P*> u, const Q& q) {
+int32_t wuni(::tpy::Union<H*, P*> u, Q& q) {
     if (std::holds_alternative<H*>(u)) {
         auto& __u = *std::get<H*>(u);
         __u.q = Q(5);
@@ -142,7 +142,7 @@ int32_t alias_scal(H& h) {
 // def alias_tup(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 //     return tup(h, (h.q, 1))  # tpyc: warning(/^argument 'h\.q' is what 'tup' modifies through parameter 'h' while it still uses 't'; pass a copy bound to a local \('v = copy\(h\.q\)'\) or restructure so the call does not hand over both$/)
 int32_t alias_tup(H& h) {
-    return ::tpyapp::main::tup(h, std::tuple<const Q*, int32_t>{&(h.q), 1});
+    return ::tpyapp::main::tup(h, std::tuple<Q*, int32_t>{&(h.q), 1});
 }
 
 // # aliasing caller: a named tuple's member
@@ -160,7 +160,7 @@ int32_t alias_named_tup(H& h) {
 //     return uni(h, q)  # tpyc: warning(/^argument 'q' is what 'uni' modifies through parameter 'h' while it still uses 'u'; pass a copy bound to a local \('v = copy\(q\)'\) or restructure so the call does not hand over both$/)
 int32_t alias_uni(H& h) {
     Q& q = h.q;
-    return ::tpyapp::main::uni(h, ::tpy::Union<const P*, const Q*>{&(q)});
+    return ::tpyapp::main::uni(h, ::tpy::Union<P*, Q*>{&(q)});
 }
 
 // # aliasing caller: the written place reached through the union member's selector
@@ -193,8 +193,8 @@ int32_t alias_two(H& h) {
 //     q = a.q
 //     b.q = Q(5)
 //     return q.v
-int32_t heldscalar(const H& a, H& b) {
-    const Q& q = a.q;
+int32_t heldscalar(H& a, H& b) {
+    Q& q = a.q;
     b.q = Q(5);
     return q.v;
 }
@@ -206,17 +206,17 @@ int32_t heldscalar(const H& a, H& b) {
 //             b.q = Q(5)
 //         return q.v
 //     return 0
-int32_t heldunion(::tpy::Union<const H*, const P*> a, ::tpy::Union<H*, P*> b) {
-    if (std::holds_alternative<const H*>(a)) {
-        auto& __a = *std::get<const H*>(a);
-        const Q& q = __a.q;
+int32_t heldunion(::tpy::Union<H*, P*> a, ::tpy::Union<H*, P*> b) {
+    if (std::holds_alternative<H*>(a)) {
+        auto& __a = *std::get<H*>(a);
+        Q& q = __a.q;
         if (std::holds_alternative<H*>(b)) {
             auto& __b = *std::get<H*>(b);
             __b.q = Q(5);
         }
         return q.v;
     }
-    auto& __a = *std::get<const P*>(a);
+    auto& __a = *std::get<P*>(a);
     return 0;
 }
 
@@ -226,10 +226,10 @@ int32_t heldunion(::tpy::Union<const H*, const P*> a, ::tpy::Union<H*, P*> b) {
 //     q = ah.q
 //     bh.q = Q(5)
 //     return q.v
-int32_t heldtuple(const std::tuple<const H*, int32_t>& a, const std::tuple<H*, int32_t>& b) {
-    const H& ah = (*std::get<0>(a));
+int32_t heldtuple(const std::tuple<H*, int32_t>& a, const std::tuple<H*, int32_t>& b) {
+    H& ah = (*std::get<0>(a));
     H& bh = (*std::get<0>(b));
-    const Q& q = ah.q;
+    Q& q = ah.q;
     bh.q = Q(5);
     return q.v;
 }
@@ -245,7 +245,7 @@ int32_t same_scalar(H& h) {
 // def same_union(u: H | P) -> int32:  # tpyc: mir(conflict /argument_alias/)
 //     return heldunion(u, u)  # tpyc: warning(/^argument 'u' contains 'u\.q', which 'heldunion' modifies through parameter 'b' while it still uses 'a'; pass a copy bound to a local \('v = copy\(u\)'\) or restructure so the call does not hand over both$/)
 int32_t same_union(::tpy::Union<H*, P*> u) {
-    return ::tpyapp::main::heldunion(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::H*, const ::tpyapp::main::P*>, ::tpy::uc::pass_all>(u), u);
+    return ::tpyapp::main::heldunion(u, u);
 }
 
 // # aliasing caller: a named tuple passed twice; the written place is spelled through the member
@@ -258,14 +258,14 @@ int32_t same_tuple(const std::tuple<H*, int32_t>& t) {
 // # non-aliasing twins: the other argument is storage the callee does not replace
 // def apart_scal(h: H, q: Q) -> int32:
 //     return scal(h, q)  # tpyc: ok
-int32_t apart_scal(H& h, const Q& q) {
+int32_t apart_scal(H& h, Q& q) {
     return ::tpyapp::main::scal(h, q);
 }
 
 // def apart_tup(h: H, q: Q) -> int32:
 //     return tup(h, (q, 1))  # tpyc: ok
-int32_t apart_tup(H& h, const Q& q) {
-    return ::tpyapp::main::tup(h, std::tuple<const Q*, int32_t>{&(q), 1});
+int32_t apart_tup(H& h, Q& q) {
+    return ::tpyapp::main::tup(h, std::tuple<Q*, int32_t>{&(q), 1});
 }
 
 // def apart_named_tup(h: H, q: Q) -> int32:
@@ -278,13 +278,13 @@ int32_t apart_named_tup(H& h, Q& q) {
 
 // def apart_uni(h: H, q: Q) -> int32:
 //     return uni(h, q)  # tpyc: ok
-int32_t apart_uni(H& h, const Q& q) {
-    return ::tpyapp::main::uni(h, ::tpy::Union<const P*, const Q*>{&(q)});
+int32_t apart_uni(H& h, Q& q) {
+    return ::tpyapp::main::uni(h, ::tpy::Union<P*, Q*>{&(q)});
 }
 
 // def apart_written_member(h: H, q: Q) -> int32:
 //     return wuni(h, q)  # tpyc: ok
-int32_t apart_written_member(H& h, const Q& q) {
+int32_t apart_written_member(H& h, Q& q) {
     return ::tpyapp::main::wuni(::tpy::Union<H*, P*>{&(h)}, q);
 }
 
@@ -302,26 +302,26 @@ int32_t apart_two(H& h, Q& q) {
 //     q = Q(2)
 //     return two((h, q))  # tpyc: ok
 int32_t apart_two_local() {
-    H h = H(Q(1));
+    H h = H(::tpy::as_mut_lvalue(Q(1)));
     Q q = Q(2);
     return ::tpyapp::main::two(std::tuple<H*, Q*>{&(h), &(q)});
 }
 
 // def apart_scalar_twin(a: H, b: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     return heldscalar(a, b)  # tpyc: ok
-int32_t apart_scalar_twin(const H& a, H& b) {
+int32_t apart_scalar_twin(H& a, H& b) {
     return ::tpyapp::main::heldscalar(a, b);
 }
 
 // def apart_union(u: H | P, w: H | P) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     return heldunion(u, w)  # tpyc: ok
-int32_t apart_union(::tpy::Union<const H*, const P*> u, ::tpy::Union<H*, P*> w) {
+int32_t apart_union(::tpy::Union<H*, P*> u, ::tpy::Union<H*, P*> w) {
     return ::tpyapp::main::heldunion(u, w);
 }
 
 // def apart_tuple_twin(t: tuple[H, int32], w: tuple[H, int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     return heldtuple(t, w)  # tpyc: ok
-int32_t apart_tuple_twin(const std::tuple<const H*, int32_t>& t, const std::tuple<H*, int32_t>& w) {
+int32_t apart_tuple_twin(const std::tuple<H*, int32_t>& t, const std::tuple<H*, int32_t>& w) {
     return ::tpyapp::main::heldtuple(t, w);
 }
 
@@ -333,14 +333,14 @@ int32_t apart_tuple_twin(const std::tuple<const H*, int32_t>& t, const std::tupl
 int32_t fixed_uni(H& h) {
     Q& q = h.q;
     Q v = Q(q);
-    return ::tpyapp::main::uni(h, ::tpy::Union<const P*, const Q*>{&(v)});
+    return ::tpyapp::main::uni(h, ::tpy::Union<P*, Q*>{&(v)});
 }
 
 // # the remedy same_union's warning names, applied: the union's copy bound first
 // def fixed_union(u: H | P) -> int32:
 //     v = copy(u)
 //     return heldunion(u, v)  # tpyc: ok
-int32_t fixed_union(::tpy::Union<const H*, const P*> u) {
+int32_t fixed_union(::tpy::Union<H*, P*> u) {
     ::tpy::Union<::tpyapp::main::H, ::tpyapp::main::P> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H, ::tpyapp::main::P>, ::tpy::uc::deref_all>(u);
     ::tpy::Union<H*, P*> v = ::tpy::union_convert<::tpy::Union<::tpyapp::main::H*, ::tpyapp::main::P*>, ::tpy::uc::ref_all>(__slot_1);
     return ::tpyapp::main::heldunion(u, v);
@@ -350,7 +350,7 @@ int32_t fixed_union(::tpy::Union<const H*, const P*> u) {
 // def fixed_tuple(t: tuple[H, int32]) -> int32:
 //     v = copy(t[0])
 //     return heldtuple(t, (v, t[1]))  # tpyc: ok
-int32_t fixed_tuple(const std::tuple<const H*, int32_t>& t) {
+int32_t fixed_tuple(const std::tuple<H*, int32_t>& t) {
     H v = H((*std::get<0>(t)));
     return ::tpyapp::main::heldtuple(t, std::tuple<H*, int32_t>{&(v), std::get<1>(t)});
 }
@@ -359,7 +359,7 @@ int32_t fixed_tuple(const std::tuple<const H*, int32_t>& t) {
 // def tup1(h: H, t: tuple[Q]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     h.q = Q(5)
 //     return t[0].v
-int32_t tup1(H& h, const std::tuple<const Q*>& t) {
+int32_t tup1(H& h, const std::tuple<Q*>& t) {
     h.q = Q(5);
     return std::get<0>(t)->v;
 }
@@ -403,23 +403,23 @@ void main() {
     Q q = Q(3);
     std::cout << "pass_uni_q" << " " << ::tpyapp::main::pass_uni(::tpy::Union<P*, Q*>{&(q)}, ::tpy::as_mut_lvalue(P(4))) << " " << q.v << "\n" << ::tpy::check_signals;
     Cell d = Cell(0);
-    std::cout << "pass_tup" << " " << ::tpyapp::main::pass_tup(p, Cell(9), d) << " " << p.v << " " << d.v << "\n" << ::tpy::check_signals;
+    std::cout << "pass_tup" << " " << ::tpyapp::main::pass_tup(p, ::tpy::as_mut_lvalue(Cell(9)), d) << " " << p.v << " " << d.v << "\n" << ::tpy::check_signals;
     p.bump();
     std::cout << "bump" << " " << p.v << "\n" << ::tpy::check_signals;
     std::cout << "scalar_uni" << " " << ::tpyapp::main::scalar_uni(::tpy::Union<bool, int32_t>(3)) << " " << ::tpyapp::main::scalar_uni(::tpy::Union<bool, int32_t>(true)) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_scal" << " " << ::tpyapp::main::apart_scal(::tpy::as_mut_lvalue(H(Q(7))), Q(8)) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_tup" << " " << ::tpyapp::main::apart_tup(::tpy::as_mut_lvalue(H(Q(7))), Q(9)) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_named_tup" << " " << ::tpyapp::main::apart_named_tup(::tpy::as_mut_lvalue(H(Q(7))), ::tpy::as_mut_lvalue(Q(10))) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_uni" << " " << ::tpyapp::main::apart_uni(::tpy::as_mut_lvalue(H(Q(7))), Q(11)) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_written_member" << " " << ::tpyapp::main::apart_written_member(::tpy::as_mut_lvalue(H(Q(7))), Q(13)) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_two" << " " << ::tpyapp::main::apart_two(::tpy::as_mut_lvalue(H(Q(7))), ::tpy::as_mut_lvalue(Q(16))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_scal" << " " << ::tpyapp::main::apart_scal(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(7)))), ::tpy::as_mut_lvalue(Q(8))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_tup" << " " << ::tpyapp::main::apart_tup(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(7)))), ::tpy::as_mut_lvalue(Q(9))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_named_tup" << " " << ::tpyapp::main::apart_named_tup(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(7)))), ::tpy::as_mut_lvalue(Q(10))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_uni" << " " << ::tpyapp::main::apart_uni(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(7)))), ::tpy::as_mut_lvalue(Q(11))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_written_member" << " " << ::tpyapp::main::apart_written_member(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(7)))), ::tpy::as_mut_lvalue(Q(13))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_two" << " " << ::tpyapp::main::apart_two(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(7)))), ::tpy::as_mut_lvalue(Q(16))) << "\n" << ::tpy::check_signals;
     std::cout << "apart_two_local" << " " << ::tpyapp::main::apart_two_local() << "\n" << ::tpy::check_signals;
-    std::cout << "apart_scalar_twin" << " " << ::tpyapp::main::apart_scalar_twin(H(Q(17)), ::tpy::as_mut_lvalue(H(Q(18)))) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_union" << " " << ::tpyapp::main::apart_union(::tpy::Union<const H*, const P*>{&(::tpy::as_mut_lvalue(H(Q(14))))}, ::tpy::Union<H*, P*>{&(::tpy::as_mut_lvalue(H(Q(15))))}) << "\n" << ::tpy::check_signals;
-    std::cout << "apart_tuple_twin" << " " << ::tpyapp::main::apart_tuple_twin([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const H*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<H, int32_t>{H(Q(19)), 1}), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<H*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<H, int32_t>{H(Q(20)), 2})) << "\n" << ::tpy::check_signals;
-    std::cout << "fixed_uni" << " " << ::tpyapp::main::fixed_uni(::tpy::as_mut_lvalue(H(Q(21)))) << "\n" << ::tpy::check_signals;
-    std::cout << "fixed_union" << " " << ::tpyapp::main::fixed_union(::tpy::Union<const H*, const P*>{&(::tpy::as_mut_lvalue(H(Q(22))))}) << "\n" << ::tpy::check_signals;
-    std::cout << "fixed_tuple" << " " << ::tpyapp::main::fixed_tuple([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const H*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<H, int32_t>{H(Q(23)), 1})) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_scalar_twin" << " " << ::tpyapp::main::apart_scalar_twin(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(17)))), ::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(18))))) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_union" << " " << ::tpyapp::main::apart_union(::tpy::Union<H*, P*>{&(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(14)))))}, ::tpy::Union<H*, P*>{&(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(15)))))}) << "\n" << ::tpy::check_signals;
+    std::cout << "apart_tuple_twin" << " " << ::tpyapp::main::apart_tuple_twin([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<H*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<H, int32_t>{H(::tpy::as_mut_lvalue(Q(19))), 1}), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<H*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<H, int32_t>{H(::tpy::as_mut_lvalue(Q(20))), 2})) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed_uni" << " " << ::tpyapp::main::fixed_uni(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(21))))) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed_union" << " " << ::tpyapp::main::fixed_union(::tpy::Union<H*, P*>{&(::tpy::as_mut_lvalue(H(::tpy::as_mut_lvalue(Q(22)))))}) << "\n" << ::tpy::check_signals;
+    std::cout << "fixed_tuple" << " " << ::tpyapp::main::fixed_tuple([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<H*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<H, int32_t>{H(::tpy::as_mut_lvalue(Q(23))), 1})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

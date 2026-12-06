@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def connect(**kwargs: Unpack[Options]) -> None:
 //     print(kwargs["host"])
 //     print(kwargs["port"])
-void connect(const Options& kwargs) {
+void connect(Options& kwargs) {
     std::cout << kwargs.host << "\n" << ::tpy::check_signals;
     std::cout << kwargs.port << "\n" << ::tpy::check_signals;
 }

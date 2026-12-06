@@ -12,25 +12,25 @@ bool module_eq{};
 
 // def mixed_list_eq(xs: list[Mixed], ys: list[Mixed]) -> bool:  # free function
 //     return xs == ys  # tpyc: ok
-bool mixed_list_eq(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+bool mixed_list_eq(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     return (xs == ys);
 }
 
 // def pet_list_eq(xs: list[Pet], ys: list[Pet]) -> bool:  # free function
 //     return xs == ys  # tpyc: ok
-bool pet_list_eq(const std::vector<Pet>& xs, const std::vector<Pet>& ys) {
+bool pet_list_eq(std::vector<Pet>& xs, std::vector<Pet>& ys) {
     return (xs == ys);
 }
 
 // def tag_list_ne(xs: list[Labelled], ys: list[Labelled]) -> bool:  # free function
 //     return xs != ys  # tpyc: ok
-bool tag_list_ne(const std::vector<Labelled>& xs, const std::vector<Labelled>& ys) {
+bool tag_list_ne(std::vector<Labelled>& xs, std::vector<Labelled>& ys) {
     return (::tpy::container_ne(xs, ys));
 }
 
 
 // def gen_eq(xs: list[Mixed], ys: list[Mixed]) -> Iterator[bool]:  # generator
-__gen_gen_eq gen_eq(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+__gen_gen_eq gen_eq(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     return __gen_gen_eq(xs, ys);
 }
 
@@ -39,7 +39,7 @@ __gen_gen_eq gen_eq(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) 
 //         return xs == ys  # tpyc: ok
 //
 //     return inner()
-bool in_closure(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+bool in_closure(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     auto inner = [&xs, &ys]() -> bool {
         return (xs == ys);
     };
@@ -64,14 +64,14 @@ bool in_closure(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
 
 
 // async def in_async(xs: list[Mixed], ys: list[Mixed]) -> bool:  # async
-__coro_in_async in_async(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+__coro_in_async in_async(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     return __coro_in_async(xs, ys);
 }
 
 // def in_with(xs: list[Mixed], ys: list[Mixed]) -> bool:  # with body
 //     with Guard():
 //         return xs == ys  # tpyc: ok
-bool in_with(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+bool in_with(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     bool __fin_ran_1 = false;
@@ -96,7 +96,7 @@ bool in_with(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
 //         return xs == ys  # tpyc: ok
 //     finally:
 //         pass
-bool in_try(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+bool in_try(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     {
         bool __fin_ran_2 = false;
         try {
@@ -114,7 +114,7 @@ bool in_try(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
 // @error_return(Boom)
 // def in_error_return(xs: list[Mixed], ys: list[Mixed]) -> bool:  # @error_return
 //     return xs == ys  # tpyc: ok
-std::expected<bool, Boom> in_error_return(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+std::expected<bool, Boom> in_error_return(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     return (xs == ys);
 }
 
@@ -125,7 +125,7 @@ std::expected<bool, Boom> in_error_return(const std::vector<Mixed>& xs, const st
 //             return xs == ys  # tpyc: ok
 //         case _:
 //             return False
-bool in_match(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+bool in_match(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     int32_t tag = 1;
     auto& __match_subject_1 = tag;
     switch (__match_subject_1) {
@@ -146,7 +146,7 @@ bool in_match(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
 // def in_comprehension(xs: list[Mixed], ys: list[Mixed]) -> int32:  # comprehension
 //     flags = [xs == ys for _ in [1, 2]]  # tpyc: ok
 //     return len(flags) if flags[0] else 0
-int32_t in_comprehension(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+int32_t in_comprehension(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     std::vector<bool> flags = ({
         std::vector<bool> __result;
         auto __obj_0 = {1, 2};
@@ -165,7 +165,7 @@ int32_t in_comprehension(const std::vector<Mixed>& xs, const std::vector<Mixed>&
 // def nullable_eq(xs: list[Dog | Cat | None],
 //                 ys: list[Dog | Cat | None]) -> bool:  # nullable alternatives
 //     return xs == ys  # tpyc: ok
-bool nullable_eq(const std::vector<::tpy::Union<std::monostate, Cat, Dog>>& xs, const std::vector<::tpy::Union<std::monostate, Cat, Dog>>& ys) {
+bool nullable_eq(std::vector<::tpy::Union<std::monostate, Cat, Dog>>& xs, std::vector<::tpy::Union<std::monostate, Cat, Dog>>& ys) {
     return (xs == ys);
 }
 
@@ -174,13 +174,13 @@ bool nullable_eq(const std::vector<::tpy::Union<std::monostate, Cat, Dog>>& xs, 
 //     if isinstance(p, Dog):
 //         return p.n
 //     return -1
-int32_t crate_pet_n(const Crate& c) {
-    ::tpy::Union<const Cat*, const Dog*> p = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(c.pet);
-    if (std::holds_alternative<const Dog*>(p)) {
-        auto& __p = *std::get<const Dog*>(p);
+int32_t crate_pet_n(Crate& c) {
+    ::tpy::Union<Cat*, Dog*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(c.pet);
+    if (std::holds_alternative<Dog*>(p)) {
+        auto& __p = *std::get<Dog*>(p);
         return __p.n;
     }
-    auto& __p = *std::get<const Cat*>(p);
+    auto& __p = *std::get<Cat*>(p);
     return -1;
 }
 
@@ -204,13 +204,13 @@ void bump_first(std::vector<Pet>& xs) {
 //     if isinstance(e, Dog):
 //         return e.n
 //     return -1
-int32_t first_n(const std::vector<Pet>& xs) {
-    ::tpy::Union<const Cat*, const Dog*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
-    if (std::holds_alternative<const Dog*>(e)) {
-        auto& __e = *std::get<const Dog*>(e);
+int32_t first_n(std::vector<Pet>& xs) {
+    ::tpy::Union<Cat*, Dog*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
+    if (std::holds_alternative<Dog*>(e)) {
+        auto& __e = *std::get<Dog*>(e);
         return __e.n;
     }
-    auto& __e = *std::get<const Cat*>(e);
+    auto& __e = *std::get<Cat*>(e);
     return -1;
 }
 
@@ -240,7 +240,7 @@ int32_t first_n(const std::vector<Pet>& xs) {
 
 
 // async def amain(xs: list[Mixed], ys: list[Mixed]) -> None:
-__coro_amain amain(const std::vector<Mixed>& xs, const std::vector<Mixed>& ys) {
+__coro_amain amain(std::vector<Mixed>& xs, std::vector<Mixed>& ys) {
     return __coro_amain(xs, ys);
 }
 
@@ -353,7 +353,7 @@ void main() {
     std::vector<::tpy::Union<std::monostate, Cat, Dog>> nn2 = {std::monostate{}};
     std::vector<::tpy::Union<std::monostate, Cat, Dog>> nd = {Dog(1)};
     std::cout << "nullable" << " " << ::tpy::print_bool(::tpyapp::main::nullable_eq(nn1, nn2)) << " " << ::tpy::print_bool(::tpyapp::main::nullable_eq(nn1, nd)) << "\n" << ::tpy::check_signals;
-    std::cout << "field" << " " << ::tpyapp::main::crate_pet_n(Crate(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(7)))})) << "\n" << ::tpy::check_signals;
+    std::cout << "field" << " " << ::tpyapp::main::crate_pet_n(::tpy::as_mut_lvalue(Crate(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(7)))}))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::bump_first(d1);
     std::cout << "mutate through element" << " " << ::tpyapp::main::first_n(d1) << " " << ::tpy::print_bool(::tpyapp::main::pet_list_eq(d1, d2)) << "\n" << ::tpy::check_signals;
 }

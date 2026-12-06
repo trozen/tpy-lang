@@ -58,11 +58,11 @@ struct ArgBag {
 
     ArgBag() = default;
 
-    __gen_ArgBag___iter____int32 __iter____int32(int32_t mode) const;
-    __gen_ArgBag___iter____int32 __iter__(int32_t mode) const;
+    __gen_ArgBag___iter____int32 __iter____int32(int32_t mode);
+    __gen_ArgBag___iter____int32 __iter__(int32_t mode);
 
-    __gen_ArgBag___iter____noargs __iter____noargs() const;
-    __gen_ArgBag___iter____noargs __iter__() const;
+    __gen_ArgBag___iter____noargs __iter____noargs();
+    __gen_ArgBag___iter____noargs __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_step_member.ArgBag";
 };
 
@@ -134,7 +134,7 @@ struct DefaultIter {
 
     DefaultIter() = default;
 
-    __gen_DefaultIter___iter__ __iter__(int32_t ignored = 0) const;
+    __gen_DefaultIter___iter__ __iter__(int32_t ignored = 0);
     static constexpr std::string_view __tpy_class_name__ = "part_step_member.DefaultIter";
 };
 
@@ -202,7 +202,7 @@ inline std::ostream& operator<<(std::ostream& os, const TupleSpan& obj) {
 // def __iter__(self, mode: int32) -> Iterator[Own[Cell]]:
 struct __gen_ArgBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_ArgBag___iter____int32, Cell> {
     ::tpy::frame_state __state;
-    const ArgBag& __self;
+    ArgBag& __self;
     int32_t mode;
 
     enum : int32_t {
@@ -211,7 +211,7 @@ struct __gen_ArgBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_ArgBag
         S_DONE = 2,
     };
 
-    __gen_ArgBag___iter____int32(const ArgBag& __self, int32_t mode_)
+    __gen_ArgBag___iter____int32(ArgBag& __self, int32_t mode_)
         : __state(S_INITIAL),
           __self(__self),
           mode(std::move(mode_)) {}
@@ -224,11 +224,11 @@ struct __gen_ArgBag___iter____int32 : public ::tpy::next_iter_mixin<__gen_ArgBag
     }
 };
 
-inline __gen_ArgBag___iter____int32 ArgBag::__iter____int32(int32_t mode) const {
+inline __gen_ArgBag___iter____int32 ArgBag::__iter____int32(int32_t mode) {
     return __gen_ArgBag___iter____int32(*this, mode);
 }
 
-inline __gen_ArgBag___iter____int32 ArgBag::__iter__(int32_t mode) const {
+inline __gen_ArgBag___iter____int32 ArgBag::__iter__(int32_t mode) {
     return __gen_ArgBag___iter____int32(*this, mode);
 }
 
@@ -236,7 +236,7 @@ inline __gen_ArgBag___iter____int32 ArgBag::__iter__(int32_t mode) const {
 // def __iter__(self) -> Iterator[Cell]:
 struct __gen_ArgBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_ArgBag___iter____noargs, ::tpy::val_or_ref<Cell>> {
     ::tpy::frame_state __state;
-    const ArgBag& __self;
+    ArgBag& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -244,7 +244,7 @@ struct __gen_ArgBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_ArgBa
         S_DONE = 2,
     };
 
-    __gen_ArgBag___iter____noargs(const ArgBag& __self)
+    __gen_ArgBag___iter____noargs(ArgBag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -256,18 +256,18 @@ struct __gen_ArgBag___iter____noargs : public ::tpy::next_iter_mixin<__gen_ArgBa
     }
 };
 
-inline __gen_ArgBag___iter____noargs ArgBag::__iter____noargs() const {
+inline __gen_ArgBag___iter____noargs ArgBag::__iter____noargs() {
     return __gen_ArgBag___iter____noargs(*this);
 }
 
-inline __gen_ArgBag___iter____noargs ArgBag::__iter__() const {
+inline __gen_ArgBag___iter____noargs ArgBag::__iter__() {
     return __gen_ArgBag___iter____noargs(*this);
 }
 
 // def __iter__(self, ignored: int32 = 0) -> Iterator[Cell]:
 struct __gen_DefaultIter___iter__ : public ::tpy::next_iter_mixin<__gen_DefaultIter___iter__, ::tpy::val_or_ref<Cell>> {
     ::tpy::frame_state __state;
-    const DefaultIter& __self;
+    DefaultIter& __self;
     int32_t ignored;
 
     enum : int32_t {
@@ -276,7 +276,7 @@ struct __gen_DefaultIter___iter__ : public ::tpy::next_iter_mixin<__gen_DefaultI
         S_DONE = 2,
     };
 
-    __gen_DefaultIter___iter__(const DefaultIter& __self, int32_t ignored_ = 0)
+    __gen_DefaultIter___iter__(DefaultIter& __self, int32_t ignored_ = 0)
         : __state(S_INITIAL),
           __self(__self),
           ignored(std::move(ignored_)) {}
@@ -289,7 +289,7 @@ struct __gen_DefaultIter___iter__ : public ::tpy::next_iter_mixin<__gen_DefaultI
     }
 };
 
-inline __gen_DefaultIter___iter__ DefaultIter::__iter__(int32_t ignored) const {
+inline __gen_DefaultIter___iter__ DefaultIter::__iter__(int32_t ignored) {
     return __gen_DefaultIter___iter__(*this, ignored);
 }
 

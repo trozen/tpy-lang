@@ -78,10 +78,10 @@ struct Parrot {
     Parrot() = default;
 
     // def make_noise(self) -> str:
-    std::string make_noise() const;
+    std::string make_noise();
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Parrot";
 };
 
@@ -141,13 +141,13 @@ inline std::string Dog::name() {
 
 // def make_noise(self) -> str:
 //     return "Squawk"
-inline std::string Parrot::make_noise() const {
+inline std::string Parrot::make_noise() {
     return "Squawk";
 }
 
 // def name(self) -> str:
 //     return "Polly"
-inline std::string Parrot::name() const {
+inline std::string Parrot::name() {
     return "Polly";
 }
 void __tpy_init();

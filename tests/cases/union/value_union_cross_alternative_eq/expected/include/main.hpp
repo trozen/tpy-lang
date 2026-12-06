@@ -110,31 +110,31 @@ bool u_i64_ge(const ::tpy::Union<double, int64_t>& a, const ::tpy::Union<double,
 // def u_readonly(a: readonly[int32 | float64], b: readonly[int32 | float64]) -> bool:
 bool u_readonly(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b);
 // def list_eq(xs: list[int32 | float64], ys: list[int32 | float64]) -> bool:
-bool list_eq(const std::vector<::tpy::Union<double, int32_t>>& xs, const std::vector<::tpy::Union<double, int32_t>>& ys);
+bool list_eq(std::vector<::tpy::Union<double, int32_t>>& xs, std::vector<::tpy::Union<double, int32_t>>& ys);
 // def append_float(xs: list[int32 | float64]) -> None:
 void append_float(std::vector<::tpy::Union<double, int32_t>>& xs);
 // def list_of_tuple_eq(xs: list[tuple[int32 | float64, int32]],
 //                      ys: list[tuple[int32 | float64, int32]]) -> bool:
-bool list_of_tuple_eq(const std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& xs, const std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& ys);
+bool list_of_tuple_eq(std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& xs, std::vector<std::tuple<::tpy::Union<double, int32_t>, int32_t>>& ys);
 // def dict_eq(ds: dict[str, int32 | float64],
 //             es: dict[str, int32 | float64]) -> bool:
-bool dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& ds, const ::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& es);
+bool dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& ds, ::tpy::ordered_map<std::string, ::tpy::Union<double, int32_t>>& es);
 // def array_eq(a: Array[int32 | float64, 2], b: Array[int32 | float64, 2]) -> bool:
-bool array_eq(const std::array<::tpy::Union<double, int32_t>, 2>& a, const std::array<::tpy::Union<double, int32_t>, 2>& b);
+bool array_eq(std::array<::tpy::Union<double, int32_t>, 2>& a, std::array<::tpy::Union<double, int32_t>, 2>& b);
 // def tree_eq(a: Tree[int32 | float64], b: Tree[int32 | float64]) -> bool:
-bool tree_eq(const Tree<::tpy::Union<double, int32_t>>& a, const Tree<::tpy::Union<double, int32_t>>& b);
+bool tree_eq(Tree<::tpy::Union<double, int32_t>>& a, Tree<::tpy::Union<double, int32_t>>& b);
 // def v_list_eq(xs: list[V], ys: list[V]) -> bool:
-bool v_list_eq(const std::vector<V>& xs, const std::vector<V>& ys);
+bool v_list_eq(std::vector<V>& xs, std::vector<V>& ys);
 // def drop_last_v(xs: list[V]) -> None:
 void drop_last_v(std::vector<V>& xs);
 // def shape_list_eq(xs: list[Shape], ys: list[Shape]) -> bool:
-bool shape_list_eq(const std::vector<::tpy::Union<Circle, Square>>& xs, const std::vector<::tpy::Union<Circle, Square>>& ys);
+bool shape_list_eq(std::vector<::tpy::Union<Circle, Square>>& xs, std::vector<::tpy::Union<Circle, Square>>& ys);
 // def shape_dict_eq(a: dict[str, Shape], b: dict[str, Shape]) -> bool:
-bool shape_dict_eq(const ::tpy::ordered_map<std::string, ::tpy::Union<Circle, Square>>& a, const ::tpy::ordered_map<std::string, ::tpy::Union<Circle, Square>>& b);
+bool shape_dict_eq(::tpy::ordered_map<std::string, ::tpy::Union<Circle, Square>>& a, ::tpy::ordered_map<std::string, ::tpy::Union<Circle, Square>>& b);
 // def clear_shapes(xs: list[Shape]) -> None:
 void clear_shapes(std::vector<::tpy::Union<Circle, Square>>& xs);
 // def shape_tree_eq(xs: list[ShapeTree], ys: list[ShapeTree]) -> bool:
-bool shape_tree_eq(const std::vector<ShapeTree>& xs, const std::vector<ShapeTree>& ys);
+bool shape_tree_eq(std::vector<ShapeTree>& xs, std::vector<ShapeTree>& ys);
 // def u_lt(a: int32 | float64, b: int32 | float64) -> bool:
 bool u_lt(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b);
 // def u_le(a: int32 | float64, b: int32 | float64) -> bool:
@@ -162,7 +162,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -205,7 +205,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -224,7 +224,7 @@ struct Holder {
     explicit Holder(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b);
 
     // def method(self, a: int32 | float64, b: int32 | float64) -> bool:  # method
-    bool method(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b) const;
+    bool method(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -558,7 +558,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, a: int32 | float64, b: int32 | float64):
@@ -567,7 +567,7 @@ inline Holder::Holder(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union
 
 // def method(self, a: int32 | float64, b: int32 | float64) -> bool:  # method
 //     return a == b  # tpyc: ok
-inline bool Holder::method(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b) const {
+inline bool Holder::method(const ::tpy::Union<double, int32_t>& a, const ::tpy::Union<double, int32_t>& b) {
     return (a == b);
 }
 

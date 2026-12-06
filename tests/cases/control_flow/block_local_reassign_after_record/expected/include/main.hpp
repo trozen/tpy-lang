@@ -20,7 +20,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def in_try_body() -> int:
 ::tpy::BigInt in_try_body();
 // def loop_var_rebind(points: list[Point]) -> int:
-::tpy::BigInt loop_var_rebind(const std::vector<Point>& points);
+::tpy::BigInt loop_var_rebind(std::vector<Point>& points);
 // def main() -> None:
 void main();
 

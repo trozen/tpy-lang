@@ -105,7 +105,7 @@ std::string _basic_auth_header(std::string_view user, std::string_view password)
 //     if combined != "":
 //         target = target + "?" + combined
 //     return target
-std::string _merge_query(std::string_view path, std::string_view query, const ::tpy::ordered_map<std::string, std::string>* params) {
+std::string _merge_query(std::string_view path, std::string_view query, ::tpy::ordered_map<std::string, std::string>* params) {
     std::string target = std::string(path);
     if ((target == "")) {
         target = "/";
@@ -158,7 +158,7 @@ std::string _escape_header_param(std::string_view value) {
 //         body += f.content + b"\r\n"
 //     body += b"--" + bnd + b"--\r\n"
 //     return bytes(body)
-::tpy::Bytes _multipart_body(const ::tpy::ordered_map<std::string, std::string>* data, const ::tpy::ordered_map<std::string, FileField>& files) {
+::tpy::Bytes _multipart_body(::tpy::ordered_map<std::string, std::string>* data, ::tpy::ordered_map<std::string, FileField>& files) {
     ::tpy::Bytes bnd = ::tpy::bytes_from_str(_MULTIPART_BOUNDARY);
     ::tpy::ByteArray body = ::tpy::ByteArray();
     if ((data != nullptr)) {
@@ -177,7 +177,7 @@ std::string _escape_header_param(std::string_view value) {
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
         std::string k = *__beg_1;
-        const FileField& f = ::tpy::__getitem__(files, k);
+        FileField& f = ::tpy::__getitem__(files, k);
         ::tpy::bytearray_iadd(body, (::tpy::bytes_concat((::tpy::bytes_concat(::tpy::bytes_literal("--", 2), bnd)), ::tpy::bytes_literal("\r\n", 2))));
         ::tpy::bytearray_iadd(body, (::tpy::bytes_concat((::tpy::bytes_concat((::tpy::bytes_concat((::tpy::bytes_concat(::tpy::bytes_literal("Content-Disposition: form-data; name=\"", 38), ::tpy::bytes_from_str(::tpystd::tplib::requests::_escape_header_param(k)))), ::tpy::bytes_literal("\"; filename=\"", 13))), ::tpy::bytes_from_str(::tpystd::tplib::requests::_escape_header_param(f.filename)))), ::tpy::bytes_literal("\"\r\n", 3))));
         ::tpy::bytearray_iadd(body, (::tpy::bytes_concat((::tpy::bytes_concat(::tpy::bytes_literal("Content-Type: ", 14), ::tpy::bytes_from_str(f.content_type))), ::tpy::bytes_literal("\r\n\r\n", 4))));
@@ -218,7 +218,7 @@ std::string _escape_header_param(std::string_view value) {
 //     if json is not None:
 //         return (dumps(json).encode(), "application/json")
 //     return (None, None)
-std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>> _encode_body(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpy::ordered_map<std::string, FileField>* files, const ::tpystd::json::JsonValue* json) {
+std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>> _encode_body(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpy::ordered_map<std::string, FileField>* files, ::tpystd::json::JsonValue* json) {
     if (((files != nullptr) && (::tpy::__len__((*files)) > 0))) {
         ::tpy::ordered_map<std::string, std::string>* form = nullptr;
         if ((((!std::holds_alternative<std::monostate>(data)) && std::holds_alternative<::tpy::ordered_map<std::string, std::string>*>(data)) && (::tpy::__len__((*std::get<::tpy::ordered_map<std::string, std::string>*>(data))) > 0))) {
@@ -272,14 +272,14 @@ std::tuple<std::optional<::tpy::Bytes>, std::optional<std::string>> _encode_body
 //     if content_type is not None and "Content-Type" not in out:
 //         out["Content-Type"] = content_type
 //     return out
-::tpy::ordered_map<std::string, std::string> _prepare_headers(const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<std::string_view> content_type) {
+::tpy::ordered_map<std::string, std::string> _prepare_headers(::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<std::string_view> content_type) {
     ::tpy::ordered_map<std::string, std::string> out = ::tpy::ordered_map<std::string, std::string>();
     if ((headers != nullptr)) {
         auto __obj_0 = ::tpy::dict_items((*headers));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& kv = *__beg_0;
+            auto&& kv = *__beg_0;
             ::tpy::__setitem__(out, std::get<0>(kv), std::get<1>(kv));
         }
     }
@@ -390,7 +390,7 @@ void _drop_body_headers(::tpy::ordered_map<std::string, std::string>& headers) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& kv = *__beg_0;
+        auto&& kv = *__beg_0;
         std::string low = ::tpy::str_lower(std::get<0>(kv));
         if (((((low == "content-type") || (low == "content-length")) || (low == "transfer-encoding")) || (low == "content-encoding"))) {
             to_drop.push_back(std::get<0>(kv));
@@ -459,7 +459,7 @@ std::string _rebuild_method(std::string_view method, int32_t status) {
         try {
             conn.__deref__().request(method, target, body, &(hdrs));
             return conn.__deref__().getresponse();
-        } catch (const ::tpystd::ssl::SSLError& __exc_e) {
+        } catch (::tpystd::ssl::SSLError& __exc_e) {
             conn.__deref__().close();
             throw SSLError((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("TLS error for ", url)), ": ")), std::string(::tpy::__str__(__exc_e)))));
         } catch (const ::tpy::TimeoutError&) {
@@ -561,7 +561,7 @@ std::string _rebuild_method(std::string_view method, int32_t status) {
 //     if will_close:
 //         conn.close()
 //     return Response(status, reason, url, out_headers, content, resp_cookies)
-Response _request_on(::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>& conn, std::string_view method, std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpy::ordered_map<std::string, FileField>* files, const ::tpystd::json::JsonValue* json, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, const CookieJar& send_cookies, bool stream, bool follow) {
+Response _request_on(::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>& conn, std::string_view method, std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpy::ordered_map<std::string, FileField>* files, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, CookieJar& send_cookies, bool stream, bool follow) {
     ::tpystd::urllib::parse::SplitResult parts = ::tpystd::urllib::parse::urlsplit(url);
     std::string target = ::tpystd::tplib::requests::_merge_query(parts.path, parts.query, params);
     std::optional<std::string> host = parts.hostname();
@@ -615,7 +615,7 @@ Response _request_on(::tpystd::tplib::box::Box<::tpystd::http::client::_Connecti
     {
         try {
             content = resp.read();
-        } catch (const ::tpystd::ssl::SSLError& __exc_e) {
+        } catch (::tpystd::ssl::SSLError& __exc_e) {
             conn.__deref__().close();
             throw SSLError((::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("TLS error for ", url)), ": ")), std::string(::tpy::__str__(__exc_e)))));
         } catch (const ::tpy::TimeoutError&) {
@@ -764,7 +764,7 @@ std::string _pool_key(std::string_view url, const ::tpy::Union<bool, std::string
 //     s = Session()
 //     return s.request(method, url, params, data, json, headers, auth, timeout,
 //                      allow_redirects, verify, cookies, files, stream)
-Response request(std::string_view method, std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpystd::json::JsonValue* json, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, const ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
+Response request(std::string_view method, std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
     Session s = Session();
     return s.request(method, url, params, data, json, headers, auth, timeout, allow_redirects, verify, cookies, files, stream);
 }
@@ -779,7 +779,7 @@ Response request(std::string_view method, std::string_view url, const ::tpy::ord
 //         stream: bool = False) -> Own[Response]:
 //     return request("GET", url, params, None, None, headers, auth, timeout,
 //                    allow_redirects, verify, cookies, None, stream)
-Response get(std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, bool stream) {
+Response get(std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, bool stream) {
     return ::tpystd::tplib::requests::request("GET", url, params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{std::monostate{}}, nullptr, headers, auth, timeout, allow_redirects, verify, cookies, nullptr, stream);
 }
 
@@ -793,7 +793,7 @@ Response get(std::string_view url, const ::tpy::ordered_map<std::string, std::st
 //          stream: bool = False) -> Own[Response]:
 //     return request("HEAD", url, params, None, None, headers, auth, timeout,
 //                    allow_redirects, verify, cookies, None, stream)
-Response head(std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, bool stream) {
+Response head(std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, bool stream) {
     return ::tpystd::tplib::requests::request("HEAD", url, params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{std::monostate{}}, nullptr, headers, auth, timeout, allow_redirects, verify, cookies, nullptr, stream);
 }
 
@@ -811,7 +811,7 @@ Response head(std::string_view url, const ::tpy::ordered_map<std::string, std::s
 //          ) -> Own[Response]:
 //     return request("POST", url, params, data, json, headers, auth, timeout,
 //                    allow_redirects, verify, cookies, files, stream)
-Response post(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpystd::json::JsonValue* json, const ::tpy::ordered_map<std::string, std::string>* params, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, const ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
+Response post(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
     return ::tpystd::tplib::requests::request("POST", url, params, data, json, headers, auth, timeout, allow_redirects, verify, cookies, files, stream);
 }
 
@@ -829,7 +829,7 @@ Response post(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, 
 //         ) -> Own[Response]:
 //     return request("PUT", url, params, data, json, headers, auth, timeout,
 //                    allow_redirects, verify, cookies, files, stream)
-Response put(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpystd::json::JsonValue* json, const ::tpy::ordered_map<std::string, std::string>* params, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, const ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
+Response put(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
     return ::tpystd::tplib::requests::request("PUT", url, params, data, json, headers, auth, timeout, allow_redirects, verify, cookies, files, stream);
 }
 
@@ -847,7 +847,7 @@ Response put(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, :
 //           ) -> Own[Response]:
 //     return request("PATCH", url, params, data, json, headers, auth, timeout,
 //                    allow_redirects, verify, cookies, files, stream)
-Response patch(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpystd::json::JsonValue* json, const ::tpy::ordered_map<std::string, std::string>* params, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, const ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
+Response patch(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
     return ::tpystd::tplib::requests::request("PATCH", url, params, data, json, headers, auth, timeout, allow_redirects, verify, cookies, files, stream);
 }
 
@@ -861,7 +861,7 @@ Response patch(std::string_view url, ::tpy::Union<std::monostate, ::tpy::Bytes*,
 //            stream: bool = False) -> Own[Response]:
 //     return request("DELETE", url, params, None, None, headers, auth, timeout,
 //                    allow_redirects, verify, cookies, None, stream)
-Response delete_(std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, bool stream) {
+Response delete_(std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, bool stream) {
     return ::tpystd::tplib::requests::request("DELETE", url, params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{std::monostate{}}, nullptr, headers, auth, timeout, allow_redirects, verify, cookies, nullptr, stream);
 }
 
@@ -1419,7 +1419,7 @@ Session::Session()
 //     if resp._raw is None:
 //         self._pool[key] = fresh
 //     return resp
-Response Session::_send_for_hop(std::string_view method, std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpy::ordered_map<std::string, FileField>* files, const ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>& headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, int32_t hop, const CookieJar& send_cookies, const ::tpy::Union<bool, std::string>& verify, bool stream, bool follow) {
+Response Session::_send_for_hop(std::string_view method, std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpy::ordered_map<std::string, FileField>* files, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>& headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, int32_t hop, CookieJar& send_cookies, const ::tpy::Union<bool, std::string>& verify, bool stream, bool follow) {
     if (((hop == 0) && (this->_connection.has_value()))) {
         {
             bool __fin_ran_1 = false;
@@ -1519,7 +1519,7 @@ Response Session::_send_for_hop(std::string_view method, std::string_view url, c
 //     return self._hop(new_method, next_url, None, data, files, json, headers,
 //                      next_auth, timeout, history, hop + 1, True,
 //                      send_cookies, verify, stream)
-Response Session::_hop(std::string_view method, std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpy::ordered_map<std::string, FileField>* files, const ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>& headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, std::vector<Response>&& history, int32_t hop, bool follow, CookieJar& send_cookies, const ::tpy::Union<bool, std::string>& verify, bool stream) {
+Response Session::_hop(std::string_view method, std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpy::ordered_map<std::string, FileField>* files, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>& headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, std::vector<Response>&& history, int32_t hop, bool follow, CookieJar& send_cookies, const ::tpy::Union<bool, std::string>& verify, bool stream) {
     Response resp = this->_send_for_hop(method, url, params, data, files, json, headers, auth, timeout, hop, send_cookies, verify, stream, follow);
     this->cookies.update(resp.cookies);
     send_cookies.update(resp.cookies);
@@ -1586,7 +1586,7 @@ Response Session::_hop(std::string_view method, std::string_view url, const ::tp
 //     return self._hop(method, url, merged_params, data, files, json,
 //                      merged_headers, use_auth, timeout, history, 0,
 //                      allow_redirects, send_cookies, verify, stream)
-Response Session::request(std::string_view method, std::string_view url, const ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, const ::tpystd::json::JsonValue* json, const ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, const ::tpy::ordered_map<std::string, std::string>* cookies, const ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
+Response Session::request(std::string_view method, std::string_view url, ::tpy::ordered_map<std::string, std::string>* params, ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> data, ::tpystd::json::JsonValue* json, ::tpy::ordered_map<std::string, std::string>* headers, std::optional<std::tuple<std::string, std::string>> auth, std::optional<double> timeout, bool allow_redirects, const ::tpy::Union<bool, std::string>& verify, ::tpy::ordered_map<std::string, std::string>* cookies, ::tpy::ordered_map<std::string, FileField>* files, bool stream) {
     ::tpy::ordered_map<std::string, std::string> merged_headers = this->_merge_headers(headers);
     ::tpy::ordered_map<std::string, std::string> merged_params = this->_merge_params(params);
     std::optional<std::tuple<std::string, std::string>> use_auth = auth;
@@ -1617,7 +1617,7 @@ Response Session::request(std::string_view method, std::string_view url, const :
 //     for k in self._pool:
 //         self._pool[k].close()
 //     self._pool.clear()
-void Session::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) {
+void Session::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((this->_connection.has_value())) {
         (*this->_connection).__deref__().close();
         this->_connection = std::nullopt;

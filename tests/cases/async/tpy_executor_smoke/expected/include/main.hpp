@@ -55,7 +55,7 @@ struct CancellableForever {
     CancellableForever();
 
     // def __poll__(self, waker: Waker) -> Own[Poll[None]]:
-    ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker waker) const;
+    ::tpystd::tpy::Poll<std::monostate> __poll__(::tpystd::coro::Waker waker);
 
     // def cancel(self) -> None:
     void cancel();
@@ -122,7 +122,7 @@ inline CancellableForever::CancellableForever() : __cancel_pending(false) {}
 //     if self.__cancel_pending:
 //         raise CancelledError()
 //     return poll_pending[None]()
-inline ::tpystd::tpy::Poll<std::monostate> CancellableForever::__poll__(::tpystd::coro::Waker waker) const {
+inline ::tpystd::tpy::Poll<std::monostate> CancellableForever::__poll__(::tpystd::coro::Waker waker) {
     if (this->__cancel_pending) {
         throw ::tpy::CancelledError("");
     }

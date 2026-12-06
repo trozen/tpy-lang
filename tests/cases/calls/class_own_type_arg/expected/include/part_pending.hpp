@@ -21,28 +21,28 @@ inline constexpr std::string_view __name__ = "part_pending";
 
 // def make_duo[T](f: Callable[[], T]) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_duo(const std::function<::tpy::val_or_ref_t<T>()>& f);
+Duo<T, int32_t> make_duo(const std::function<::tpy::val_or_ref_t<T>()>& f);
 // def make_duo_fb[T](f: Callable[[], T]) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_duo_fb(const std::function<::tpy::val_or_ref_t<T>()>& f);
+Duo<T, int32_t> make_duo_fb(const std::function<::tpy::val_or_ref_t<T>()>& f);
 // def make_duo_bf[T](f: Callable[[], T]) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_duo_bf(const std::function<::tpy::val_or_ref_t<T>()>& f);
+Duo<T, int32_t> make_duo_bf(const std::function<::tpy::val_or_ref_t<T>()>& f);
 // def make_lf[T](c: Cell[T], xs: list[T]) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_lf(const Cell<::tpy::class_arg_t<T>>& c, std::vector<::tpy::storage_t<T>>& xs);
+Duo<T, int32_t> make_lf(Cell<T>& c, std::vector<::tpy::storage_t<T>>& xs);
 // def make_fl[T](c: Cell[T], xs: list[T]) -> Own[Duo[T, int32]]:
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_fl(const Cell<::tpy::class_arg_t<T>>& c, std::vector<::tpy::storage_t<T>>& xs);
+Duo<T, int32_t> make_fl(Cell<T>& c, std::vector<::tpy::storage_t<T>>& xs);
 // def lone_list[T](xs: list[T]) -> Own[Acc[T, int32]]:
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> lone_list(std::vector<::tpy::storage_t<T>>& xs);
+Acc<T, int32_t> lone_list(std::vector<::tpy::storage_t<T>>& xs);
 // def storage_fl[T](c: Cell[T], x: T) -> Own[Acc[T, int32]]:
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> storage_fl(const Cell<::tpy::class_arg_t<T>>& c, ::tpy::param_val_or_ref_t<T> x);
+Acc<T, int32_t> storage_fl(Cell<T>& c, ::tpy::param_val_or_ref_t<T> x);
 // def storage_lf[T](c: Cell[T], x: T) -> Own[Acc[T, int32]]:
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> storage_lf(const Cell<::tpy::class_arg_t<T>>& c, ::tpy::param_val_or_ref_t<T> x);
+Acc<T, int32_t> storage_lf(Cell<T>& c, ::tpy::param_val_or_ref_t<T> x);
 // def mixed_bf[T](f: Callable[[], T], g: Callable[[], Own[T]]) -> None:
 template<typename T>
 void mixed_bf(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<::tpy::storage_t<T>()>& g);
@@ -51,7 +51,7 @@ template<typename T>
 void mixed_fb(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<::tpy::storage_t<T>()>& g);
 // def take_twice[T](c: Cell[T], x: T) -> Own[Acc[T, int32]]:
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> take_twice(const Cell<::tpy::class_arg_t<T>>& c, ::tpy::param_val_or_ref_t<T> x);
+Acc<T, int32_t> take_twice(Cell<T>& c, ::tpy::param_val_or_ref_t<T> x);
 // def mk42() -> int32:
 int32_t mk42();
 // def main_settle() -> None:
@@ -67,7 +67,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_pending.Cell";
 };
 
@@ -95,10 +95,10 @@ struct Duo {
     void add_b(::tpy::param_val_or_ref_t<B> y);
 
     // def take_list(self, xs: list[A]) -> None:
-    void take_list(std::vector<::tpy::storage_t<A>>& xs) const;
+    void take_list(std::vector<::tpy::storage_t<A>>& xs);
 
     // def finish(self, c: Cell[A], y: B) -> None:
-    void finish(const Cell<::tpy::class_arg_t<A>>& c, ::tpy::param_val_or_ref_t<B> y);
+    void finish(Cell<A>& c, ::tpy::param_val_or_ref_t<B> y);
     static constexpr std::string_view __tpy_class_name__ = "part_pending.Duo";
 };
 
@@ -123,13 +123,13 @@ struct Acc {
     void take(::tpy::param_val_or_ref_t<A> x);
 
     // def take_list(self, xs: list[A]) -> None:
-    void take_list(std::vector<::tpy::storage_t<A>>& xs) const;
+    void take_list(std::vector<::tpy::storage_t<A>>& xs);
 
     // def call(self, f: Callable[[], A]) -> None:
-    void call(std::function<::tpy::val_or_ref_t<A>()> f) const;
+    void call(const std::function<::tpy::val_or_ref_t<A>()>& f);
 
     // def finish(self, c: Cell[A], y: B) -> None:
-    void finish(const Cell<::tpy::class_arg_t<A>>& c, ::tpy::param_val_or_ref_t<B> y);
+    void finish(Cell<A>& c, ::tpy::param_val_or_ref_t<B> y);
 
     // def pin(self, y: B) -> None:
     void pin(::tpy::param_val_or_ref_t<B> y);
@@ -146,7 +146,7 @@ inline std::ostream& operator<<(std::ostream& os, const Acc<A, B>& obj) {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self) -> None:
 //     self.f = None
@@ -173,14 +173,14 @@ inline void Duo<A, B>::add_b(::tpy::param_val_or_ref_t<B> y) {
 // def take_list(self, xs: list[A]) -> None:
 //     xs.clear()
 template<typename A, typename B>
-inline void Duo<A, B>::take_list(std::vector<::tpy::storage_t<A>>& xs) const {
+inline void Duo<A, B>::take_list(std::vector<::tpy::storage_t<A>>& xs) {
     xs.clear();
 }
 
 // def finish(self, c: Cell[A], y: B) -> None:
 //     self.b.append(y)  # tpyc: warning(/may copy B into owned storage/)
 template<typename A, typename B>
-inline void Duo<A, B>::finish(const Cell<::tpy::class_arg_t<A>>& c, ::tpy::param_val_or_ref_t<B> y) {
+inline void Duo<A, B>::finish(Cell<A>& c, ::tpy::param_val_or_ref_t<B> y) {
     this->b.push_back(::tpy::param_consume<B>(y));
 }
 
@@ -202,7 +202,7 @@ inline void Acc<A, B>::take(::tpy::param_val_or_ref_t<A> x) {
 // def take_list(self, xs: list[A]) -> None:
 //     xs.clear()
 template<typename A, typename B>
-inline void Acc<A, B>::take_list(std::vector<::tpy::storage_t<A>>& xs) const {
+inline void Acc<A, B>::take_list(std::vector<::tpy::storage_t<A>>& xs) {
     xs.clear();
 }
 
@@ -210,7 +210,7 @@ inline void Acc<A, B>::take_list(std::vector<::tpy::storage_t<A>>& xs) const {
 //     x = f()
 //     print("pending-mixed", x)
 template<typename A, typename B>
-inline void Acc<A, B>::call(std::function<::tpy::val_or_ref_t<A>()> f) const {
+inline void Acc<A, B>::call(const std::function<::tpy::val_or_ref_t<A>()>& f) {
     ::tpy::val_or_ref_t<A> x = f();
     std::cout << "pending-mixed" << " " << ::tpy::ValuePrinter(x) << "\n" << ::tpy::check_signals;
 }
@@ -218,7 +218,7 @@ inline void Acc<A, B>::call(std::function<::tpy::val_or_ref_t<A>()> f) const {
 // def finish(self, c: Cell[A], y: B) -> None:
 //     self.b.append(y)  # tpyc: warning(/may copy B into owned storage/)
 template<typename A, typename B>
-inline void Acc<A, B>::finish(const Cell<::tpy::class_arg_t<A>>& c, ::tpy::param_val_or_ref_t<B> y) {
+inline void Acc<A, B>::finish(Cell<A>& c, ::tpy::param_val_or_ref_t<B> y) {
     this->b.push_back(::tpy::param_consume<B>(y));
 }
 
@@ -235,8 +235,8 @@ inline void Acc<A, B>::pin(::tpy::param_val_or_ref_t<B> y) {
 //     d.set_f(f)
 //     return d
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_duo(const std::function<::tpy::val_or_ref_t<T>()>& f) {
-    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
+Duo<T, int32_t> make_duo(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+    Duo<T, int32_t> d = Duo<T, int32_t>();
     d.set_f(f);
     return d;
 }
@@ -246,8 +246,8 @@ Duo<::tpy::class_arg_t<T>, int32_t> make_duo(const std::function<::tpy::val_or_r
 //     d.add_b(7)
 //     return d
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_duo_fb(const std::function<::tpy::val_or_ref_t<T>()>& f) {
-    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
+Duo<T, int32_t> make_duo_fb(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+    Duo<T, int32_t> d = Duo<T, int32_t>();
     d.set_f(f);
     d.add_b(7);
     return d;
@@ -258,8 +258,8 @@ Duo<::tpy::class_arg_t<T>, int32_t> make_duo_fb(const std::function<::tpy::val_o
 //     d.set_f(f)
 //     return d
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_duo_bf(const std::function<::tpy::val_or_ref_t<T>()>& f) {
-    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
+Duo<T, int32_t> make_duo_bf(const std::function<::tpy::val_or_ref_t<T>()>& f) {
+    Duo<T, int32_t> d = Duo<T, int32_t>();
     d.add_b(7);
     d.set_f(f);
     return d;
@@ -271,8 +271,8 @@ Duo<::tpy::class_arg_t<T>, int32_t> make_duo_bf(const std::function<::tpy::val_o
 //     d.finish(c, 7)  # tpyc: ok
 //     return d
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_lf(const Cell<::tpy::class_arg_t<T>>& c, std::vector<::tpy::storage_t<T>>& xs) {
-    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
+Duo<T, int32_t> make_lf(Cell<T>& c, std::vector<::tpy::storage_t<T>>& xs) {
+    Duo<T, int32_t> d = Duo<T, int32_t>();
     d.take_list(xs);
     d.finish(c, 7);
     return d;
@@ -283,8 +283,8 @@ Duo<::tpy::class_arg_t<T>, int32_t> make_lf(const Cell<::tpy::class_arg_t<T>>& c
 //     d.take_list(xs)
 //     return d
 template<typename T>
-Duo<::tpy::class_arg_t<T>, int32_t> make_fl(const Cell<::tpy::class_arg_t<T>>& c, std::vector<::tpy::storage_t<T>>& xs) {
-    Duo<::tpy::class_arg_t<T>, int32_t> d = Duo<::tpy::class_arg_t<T>, int32_t>();
+Duo<T, int32_t> make_fl(Cell<T>& c, std::vector<::tpy::storage_t<T>>& xs) {
+    Duo<T, int32_t> d = Duo<T, int32_t>();
     d.finish(c, 7);
     d.take_list(xs);
     return d;
@@ -295,8 +295,8 @@ Duo<::tpy::class_arg_t<T>, int32_t> make_fl(const Cell<::tpy::class_arg_t<T>>& c
 //     d.take_list(xs)  # tpyc: ok
 //     return d
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> lone_list(std::vector<::tpy::storage_t<T>>& xs) {
-    Acc<::tpy::class_arg_t<T>, int32_t> d = Acc<::tpy::class_arg_t<T>, int32_t>();
+Acc<T, int32_t> lone_list(std::vector<::tpy::storage_t<T>>& xs) {
+    Acc<T, int32_t> d = Acc<T, int32_t>();
     d.take_list(xs);
     return d;
 }
@@ -309,9 +309,9 @@ Acc<::tpy::class_arg_t<T>, int32_t> lone_list(std::vector<::tpy::storage_t<T>>& 
 //     d.take_list(b.items)  # tpyc: ok
 //     return d
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> storage_fl(const Cell<::tpy::class_arg_t<T>>& c, ::tpy::param_val_or_ref_t<T> x) {
-    ::tpyapp::fixtures::Box<::tpy::storage_t<T>> b = ::tpyapp::fixtures::Box<::tpy::storage_t<T>>(x);
-    Acc<::tpy::class_arg_t<T>, int32_t> d = Acc<::tpy::class_arg_t<T>, int32_t>();
+Acc<T, int32_t> storage_fl(Cell<T>& c, ::tpy::param_val_or_ref_t<T> x) {
+    ::tpyapp::fixtures::Box<::tpy::unowned_t<T>> b = ::tpyapp::fixtures::Box<::tpy::unowned_t<T>>(x);
+    Acc<T, int32_t> d = Acc<T, int32_t>();
     d.finish(c, 7);
     d.take_list(b.items);
     return d;
@@ -323,9 +323,9 @@ Acc<::tpy::class_arg_t<T>, int32_t> storage_fl(const Cell<::tpy::class_arg_t<T>>
 //     d.finish(c, 7)  # tpyc: ok
 //     return d
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> storage_lf(const Cell<::tpy::class_arg_t<T>>& c, ::tpy::param_val_or_ref_t<T> x) {
-    ::tpyapp::fixtures::Box<::tpy::storage_t<T>> b = ::tpyapp::fixtures::Box<::tpy::storage_t<T>>(x);
-    Acc<::tpy::class_arg_t<T>, int32_t> d = Acc<::tpy::class_arg_t<T>, int32_t>();
+Acc<T, int32_t> storage_lf(Cell<T>& c, ::tpy::param_val_or_ref_t<T> x) {
+    ::tpyapp::fixtures::Box<::tpy::unowned_t<T>> b = ::tpyapp::fixtures::Box<::tpy::unowned_t<T>>(x);
+    Acc<T, int32_t> d = Acc<T, int32_t>();
     d.take_list(b.items);
     d.finish(c, 7);
     return d;
@@ -338,7 +338,7 @@ Acc<::tpy::class_arg_t<T>, int32_t> storage_lf(const Cell<::tpy::class_arg_t<T>>
 //     d.pin(7)
 template<typename T>
 void mixed_bf(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<::tpy::storage_t<T>()>& g) {
-    Acc<::tpy::class_arg_t<T>, int32_t> d = Acc<::tpy::class_arg_t<T>, int32_t>();
+    Acc<T, int32_t> d = Acc<T, int32_t>();
     d.call(f);
     d.call(g);
     d.pin(7);
@@ -350,7 +350,7 @@ void mixed_bf(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::funct
 //     d.pin(7)
 template<typename T>
 void mixed_fb(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<::tpy::storage_t<T>()>& g) {
-    Acc<::tpy::class_arg_t<T>, int32_t> d = Acc<::tpy::class_arg_t<T>, int32_t>();
+    Acc<T, int32_t> d = Acc<T, int32_t>();
     d.call(g);
     d.call(f);
     d.pin(7);
@@ -364,8 +364,8 @@ void mixed_fb(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::funct
 //     d.finish(c, 7)
 //     return d
 template<typename T>
-Acc<::tpy::class_arg_t<T>, int32_t> take_twice(const Cell<::tpy::class_arg_t<T>>& c, ::tpy::param_val_or_ref_t<T> x) {
-    Acc<::tpy::class_arg_t<T>, int32_t> d = Acc<::tpy::class_arg_t<T>, int32_t>();
+Acc<T, int32_t> take_twice(Cell<T>& c, ::tpy::param_val_or_ref_t<T> x) {
+    Acc<T, int32_t> d = Acc<T, int32_t>();
     d.take(::tpy::param_pass<T>(x));
     d.take(::tpy::param_pass_last<T>(x));
     d.finish(c, 7);

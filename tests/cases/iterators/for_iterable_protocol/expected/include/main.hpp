@@ -53,7 +53,7 @@ struct Counter {
     explicit Counter(int32_t start, int32_t limit);
 
     // def __iter__(self) -> Own[CounterIter]:
-    CounterIter __iter__() const;
+    CounterIter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -94,7 +94,7 @@ inline Counter::Counter(int32_t start, int32_t limit)
 
 // def __iter__(self) -> Own[CounterIter]:
 //     return CounterIter(self.start, self.limit)
-inline CounterIter Counter::__iter__() const {
+inline CounterIter Counter::__iter__() {
     return CounterIter(this->start, this->limit);
 }
 // def sum_items(items: Iterable[int32]) -> int32:

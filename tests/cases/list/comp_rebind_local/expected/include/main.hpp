@@ -95,10 +95,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -118,7 +118,7 @@ struct C {
     C();
 
     // def bump(self, ys: list[int32]) -> int32:
-    int32_t bump(const std::vector<int32_t>& ys) const;
+    int32_t bump(std::vector<int32_t>& ys);
 
     // def bump_field(self) -> None:
     void bump_field();
@@ -162,12 +162,12 @@ inline P::P(int32_t v) : v(v) {}
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -201,7 +201,7 @@ inline C::C() {
 //     xs: list[int32] = [1, 2, 3]
 //     xs = [x + ys[0] for x in xs]  # tpyc: ok
 //     return xs[0]
-inline int32_t C::bump(const std::vector<int32_t>& ys) const {
+inline int32_t C::bump(std::vector<int32_t>& ys) {
     std::vector<int32_t> __slot_1 = {1, 2, 3};
     std::vector<int32_t>* xs = &__slot_1;
     std::optional<std::vector<int32_t>> __slot_2;

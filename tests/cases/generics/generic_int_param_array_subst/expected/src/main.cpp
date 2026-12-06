@@ -10,7 +10,7 @@ std::array<int32_t, 3>* arr_global{};
 //     print(arr[0])
 //     print(arr[1])
 //     print(arr[2])
-void use_array(const std::array<int32_t, 3>& arr) {
+void use_array(std::array<int32_t, 3>& arr) {
     std::cout << ::tpy::__getitem__(arr, 0) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__(arr, 1) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__getitem__(arr, 2) << "\n" << ::tpy::check_signals;

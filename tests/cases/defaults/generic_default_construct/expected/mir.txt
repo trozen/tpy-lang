@@ -1,4 +1,10 @@
 main::__tpy_init: uncovered (module initialization)
-main::make_default@20:0: uncovered (generic body)
-main::main@23:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
-main::Noisy.__init__@11:4: uncovered (missing record layout)
+main::make_default@22:0: uncovered (generic body)
+main::main@25:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::Noisy.__init__@13:4: uncovered (missing record layout)
+part_reference_t::__tpy_init: uncovered (module initialization)
+part_reference_t::bump_default@23:0: uncovered (generic body)
+part_reference_t::main@33:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_reference_t::Cell.bump@18:4: covered (storage: no_proof_required), summary: known
+part_reference_t::Cell.__init__@15:4: covered (storage: no_proof_required), summary: known
+part_reference_t::Keep.__init__@29:4: uncovered (generic constructor)

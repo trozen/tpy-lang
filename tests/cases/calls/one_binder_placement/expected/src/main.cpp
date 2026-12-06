@@ -51,7 +51,7 @@ std::string pad__int32__int32(int32_t n, int32_t width) {
 // @dispatch
 // def apply_to(xs: list[int32], *, fn: Callable[[int32], int32]) -> int32:
 //     return fn(xs[0])
-int32_t apply_to__list_int32__Callable_int32_int32(const std::vector<int32_t>& xs, const std::function<int32_t(int32_t)>& fn) {
+int32_t apply_to__list_int32__Callable_int32_int32(std::vector<int32_t>& xs, const std::function<int32_t(int32_t)>& fn) {
     return fn(::tpy::__getitem__(xs, 0));
 }
 
@@ -78,13 +78,13 @@ std::string conv__Callable_str_str__str(const std::function<std::string(std::str
 
 // def region(x: int32, /, **kw: Unpack[Opts]) -> str:
 //     return f"region {x} {kw['x']}"
-std::string region(int32_t x, const Opts& kw) {
+std::string region(int32_t x, Opts& kw) {
     return std::format("region {} {}", x, kw.x);
 }
 
 // def rest(*args: int32, **kw: Unpack[Rest]) -> str:
 //     return f"rest {len(args)} {kw['args']}"
-std::string rest(::tpy::varargs<const int32_t> args, const Rest& kw) {
+std::string rest(::tpy::varargs<int32_t> args, Rest& kw) {
     return std::format("rest {} {}", ::tpy::__len__(args), kw.args);
 }
 
@@ -128,11 +128,11 @@ void free_function() {
     std::cout << "fn" << " " << ::tpyapp::main::tagged__str__T<int32_t>("k", 5) << " " << ::tpyapp::main::tagged__int32(4) << "\n" << ::tpy::check_signals;
     std::cout << "fn" << " " << ::tpyapp::main::choose__T<int32_t>(v) << " " << ::tpyapp::main::choose__T<int32_t>(v) << "\n" << ::tpy::check_signals;
     std::cout << "fn" << " " << ::tpyapp::main::pad__str__int32("a") << " " << ::tpyapp::main::pad__int32__int32(5, 7) << "\n" << ::tpy::check_signals;
-    std::cout << "fn" << " " << ::tpyapp::main::apply_to__list_int32__Callable_int32_int32({4}, [](int32_t n) -> int32_t { return (::tpy::add_check<int32_t>(n, 1)); }) << " " << ::tpyapp::main::apply_to__str__Callable_int32_int32("ab", [](int32_t n) -> int32_t { return (::tpy::mul_check<int32_t>(n, 10)); }) << "\n" << ::tpy::check_signals;
+    std::cout << "fn" << " " << ::tpyapp::main::apply_to__list_int32__Callable_int32_int32(::tpy::as_mut_lvalue(std::vector<int32_t>{4}), [](int32_t n) -> int32_t { return (::tpy::add_check<int32_t>(n, 1)); }) << " " << ::tpyapp::main::apply_to__str__Callable_int32_int32("ab", [](int32_t n) -> int32_t { return (::tpy::mul_check<int32_t>(n, 10)); }) << "\n" << ::tpy::check_signals;
     std::cout << "fn" << " " << ::tpyapp::main::conv__Callable_int32_int32__int32([](int32_t n) -> int32_t { return (::tpy::add_check<int32_t>(n, 1)); }, 3) << " " << ::tpyapp::main::conv__Callable_str_str__str([](std::string_view s) -> std::string { return (::tpy::str_concat(s, "b")); }, "a") << "\n" << ::tpy::check_signals;
-    std::cout << "fn" << " " << ::tpyapp::main::region(1, Opts(2)) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 2> __tmp_1{1, 2};
-    std::cout << "fn" << " " << ::tpyapp::main::rest(::tpy::varargs<const int32_t>(__tmp_1), Rest(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "fn" << " " << ::tpyapp::main::region(1, ::tpy::as_mut_lvalue(Opts(2))) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 2> __tmp_1{1, 2};
+    std::cout << "fn" << " " << ::tpyapp::main::rest(::tpy::varargs<int32_t>(__tmp_1), ::tpy::as_mut_lvalue(Rest(3))) << "\n" << ::tpy::check_signals;
     std::cout << "fn" << " " << ::tpyapp::main::half__float(static_cast<double>(3)) << " " << ::tpyapp::main::half__float(static_cast<double>(3)) << "\n" << ::tpy::check_signals;
 }
 
@@ -152,9 +152,9 @@ void free_function() {
 void method() {
     Shape s = Shape();
     std::cout << "method" << " " << s.grow__int32(2) << " " << s.grow__str("big") << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << s.conf__int32__Opts(1, Opts(2)) << " " << s.conf__str("z") << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << s.fconf__float__Opts(1.0, Opts(2)) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << s.opt__int32__Maybe(3, Maybe(std::nullopt)) << " " << s.opt__int32__Maybe(3, Maybe(1)) << " " << s.opt__str("w") << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << s.conf__int32__Opts(1, ::tpy::as_mut_lvalue(Opts(2))) << " " << s.conf__str("z") << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << s.fconf__float__Opts(1.0, ::tpy::as_mut_lvalue(Opts(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << s.opt__int32__Maybe(3, ::tpy::as_mut_lvalue(Maybe(std::nullopt))) << " " << s.opt__int32__Maybe(3, ::tpy::as_mut_lvalue(Maybe(1))) << " " << s.opt__str("w") << "\n" << ::tpy::check_signals;
 }
 
 // def protocol() -> None:

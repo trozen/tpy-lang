@@ -12,9 +12,9 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def show(p: tuple[Point | None, int32]) -> None:
-void show(const std::tuple<const Point*, int32_t>& p);
+void show(const std::tuple<Point*, int32_t>& p);
 // def show2(p: tuple[Point | None, Point | None]) -> None:
-void show2(const std::tuple<const Point*, const Point*>& p);
+void show2(const std::tuple<Point*, Point*>& p);
 // def main() -> None:
 void main();
 

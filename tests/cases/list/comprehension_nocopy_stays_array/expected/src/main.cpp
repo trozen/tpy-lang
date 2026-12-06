@@ -20,11 +20,11 @@ void bump_all(std::array<Handle, 4>& hs) {
 // def doubled(hs: Array[Handle, 4]) -> None:
 //     ys = [Handle(h.v * 2) for h in hs]  # tpyc: type(/Array\[Handle, 4\]/)
 //     print(ys[0].v, ys[3].v)
-void doubled(const std::array<Handle, 4>& hs) {
+void doubled(std::array<Handle, 4>& hs) {
     std::array<Handle, 4> ys = ({
         auto& __obj_0 = hs;
         ::tpy::array_from_index<Handle, 4>([&](std::size_t __i_0) -> Handle {
-            const auto& h = __obj_0[__i_0];
+            auto&& h = __obj_0[__i_0];
             return Handle((::tpy::mul_check<int32_t>(h.v, 2)));
         });
     });
@@ -50,7 +50,7 @@ void main() {
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
-        const auto& h = *__beg_1;
+        auto&& h = *__beg_1;
         total = ::tpy::add_check<int32_t>(total, h.v);
     }
     std::cout << total << "\n" << ::tpy::check_signals;
@@ -101,7 +101,7 @@ void unannotated_source() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& c = *__beg_1;
+            auto&& c = *__beg_1;
             __result.push_back(Counter((::tpy::add_check<int32_t>(c.n, 5))));
         }
         std::move(__result);

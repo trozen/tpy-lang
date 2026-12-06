@@ -51,7 +51,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_per_pass::__next__() {
                     auto __beg_0 = __obj_0.begin();
                     auto __end_0 = __obj_0.end();
                     for (; __beg_0 != __end_0; ++__beg_0) {
-                        const auto& x = *__beg_0;
+                        auto&& x = *__beg_0;
                         __result.push_back(x.v);
                     }
                 }
@@ -100,7 +100,7 @@ __gen_per_pass per_pass(int32_t k) {
 
 
 // async def work(s: Src) -> int32:
-__coro_work work(const Src& s) {
+__coro_work work(Src& s) {
     return __coro_work(s);
 }
 

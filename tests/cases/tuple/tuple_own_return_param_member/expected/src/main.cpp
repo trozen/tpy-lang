@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def f(b: Box) -> tuple[Own[Box], int32]:
 //     pair = (copy(b), 0)   # tpyc: ok
 //     return pair
-std::tuple<Box, int32_t> f(const Box& b) {
+std::tuple<Box, int32_t> f(Box& b) {
     auto pair = std::tuple<Box, int32_t>{Box(b), 0};
     return pair;
 }

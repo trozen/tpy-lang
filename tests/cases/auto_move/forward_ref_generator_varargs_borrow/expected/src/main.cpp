@@ -70,8 +70,8 @@ namespace tpyapp::main {
 void main() {
     std::vector<int32_t> a = {1, 2, 3};
     std::vector<int32_t> b = {4};
-    std::array<const std::vector<int32_t>*, 2> __tmp_1{&a, &b};
-    __gen_gen g = ::tpyapp::main::gen(::tpy::varargs<const std::vector<int32_t>>(__tmp_1));
+    std::array<std::vector<int32_t>*, 2> __tmp_1{&a, &b};
+    __gen_gen g = ::tpyapp::main::gen(::tpy::varargs<std::vector<int32_t>>(__tmp_1));
     std::vector<int32_t> __tmp_2 = a;
     std::cout << "gen:" << " " << ::tpyapp::main::drop(std::move(__tmp_2)) << "\n" << ::tpy::check_signals;
     auto& __src_0 = g;
@@ -94,8 +94,8 @@ void main() {
     std::vector<int32_t> e = {1, 2};
     std::vector<int32_t> f = {3};
     std::vector<int32_t> h = {4, 5, 6, 7};
-    std::array<const std::vector<int32_t>*, 2> __tmp_5{&e, &f};
-    __gen_kwgen gk = ::tpyapp::main::kwgen(::tpy::varargs<const std::vector<int32_t>>(__tmp_5), h);
+    std::array<std::vector<int32_t>*, 2> __tmp_5{&e, &f};
+    __gen_kwgen gk = ::tpyapp::main::kwgen(::tpy::varargs<std::vector<int32_t>>(__tmp_5), h);
     std::vector<int32_t> __tmp_6 = h;
     std::cout << "kwonly:" << " " << ::tpyapp::main::drop(std::move(__tmp_6)) << "\n" << ::tpy::check_signals;
     auto& __src_2 = gk;
@@ -109,8 +109,8 @@ void main() {
     std::vector<int32_t> p = {1, 2};
     std::vector<int32_t> q = {3};
     std::vector<int32_t> s = {9};
-    std::array<const std::vector<int32_t>*, 2> __tmp_7{&p, &q};
-    __gen_kwgen gp = ::tpyapp::main::kwgen(::tpy::varargs<const std::vector<int32_t>>(__tmp_7), s);
+    std::array<std::vector<int32_t>*, 2> __tmp_7{&p, &q};
+    __gen_kwgen gp = ::tpyapp::main::kwgen(::tpy::varargs<std::vector<int32_t>>(__tmp_7), s);
     std::vector<int32_t> __tmp_8 = p;
     std::cout << "kwpack:" << " " << ::tpyapp::main::drop(std::move(__tmp_8)) << "\n" << ::tpy::check_signals;
     auto& __src_4 = gp;
@@ -141,13 +141,13 @@ void main() {
 
 
 // def gen(*xs: list[int32]) -> Iterator[int32]:
-__gen_gen gen(::tpy::varargs<const std::vector<int32_t>> xs) {
+__gen_gen gen(::tpy::varargs<std::vector<int32_t>> xs) {
     return __gen_gen(xs);
 }
 
 
 // def kwgen(*xs: list[int32], extra: list[int32]) -> Iterator[int32]:
-__gen_kwgen kwgen(::tpy::varargs<const std::vector<int32_t>> xs, const std::vector<int32_t>& extra) {
+__gen_kwgen kwgen(::tpy::varargs<std::vector<int32_t>> xs, std::vector<int32_t>& extra) {
     return __gen_kwgen(xs, extra);
 }
 
@@ -195,12 +195,12 @@ int32_t drop(std::vector<int32_t>&& xs) {
 //     for v in g:
 //         total += v
 //     return total + n
-int32_t Caller::run() const {
+int32_t Caller::run() {
     std::vector<int32_t> a = {1, 2, 3};
     std::vector<int32_t> b = {4};
     Collector c = Collector();
-    std::array<const std::vector<int32_t>*, 2> __tmp_1{&a, &b};
-    __gen_Collector_sizes g = c.sizes(::tpy::varargs<const std::vector<int32_t>>(__tmp_1));
+    std::array<std::vector<int32_t>*, 2> __tmp_1{&a, &b};
+    __gen_Collector_sizes g = c.sizes(::tpy::varargs<std::vector<int32_t>>(__tmp_1));
     std::vector<int32_t> __tmp_2 = a;
     int32_t n = ::tpyapp::main::drop(std::move(__tmp_2));
     int32_t total = 0;

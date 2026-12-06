@@ -31,7 +31,7 @@ void constructions() {
     {
         try {
             throw AppError("boom");
-        } catch (const AppError& __exc_e) {
+        } catch (AppError& __exc_e) {
             std::cout << "members: subclass" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

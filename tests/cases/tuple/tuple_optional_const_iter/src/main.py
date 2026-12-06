@@ -1,8 +1,8 @@
-# Const-source iteration of list[tuple[T | None, ...]] passed to a
-# const-inferred consumer. Pre-fix this failed at C++ compile because
-# the borrow conversion to tuple<T*, T*> rejected the const T* from
-# iterating a const-bound source. The fix: const-inference on consume's
-# tuple param, plus matching const slots through the conversion helper.
+# Iteration of a list[tuple[T | None, ...]] field passed to a read-only
+# consumer: each element converts to the borrow form tuple<T*, T*> through
+# optional_to_ptr per element, and destructuring binds `T*` targets (no
+# slot is declared readonly, so none is const). Both the whole-element
+# loop and the destructuring loop are covered.
 #
 # list.append takes per-element ownership (Own[T] with T = tuple), so each
 # literal element is moved at last use -- explicit copy() preserves the
@@ -28,12 +28,12 @@ class Holder:
         self.pairs = []
 
     def show_all_iter(self) -> None:
-        # for it in self.pairs: ... -- const list iter, calls consume
+        # for it in self.pairs: ... -- field list iter, calls consume
         for it in self.pairs:
             consume(it)
 
     def show_all_unpack(self) -> None:
-        # for a, b in self.pairs: ... -- destructure direct from const source
+        # for a, b in self.pairs: ... -- destructure direct from the field
         for a, b in self.pairs:
             if a is not None:
                 print(a.x)

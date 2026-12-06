@@ -61,7 +61,7 @@ void bump_dict_elem_field(::tpy::ordered_map<int32_t, Shelf>& table, int32_t k);
 // def bump_loop_var_root(shelves: list[Shelf]) -> None:
 void bump_loop_var_root(std::vector<Shelf>& shelves);
 // def alias_read(ds: list[Depot]) -> int32:
-int32_t alias_read(const std::vector<Depot>& ds);
+int32_t alias_read(std::vector<Depot>& ds);
 // def alias_write(ds: list[Depot]) -> None:
 void alias_write(std::vector<Depot>& ds);
 // def bump_ptr_root(g: Ptr[Shelf]) -> None:
@@ -200,7 +200,7 @@ struct Tally {
 
     // def __init__(self, d: Depot) -> None:
     Tally() = default;
-    explicit Tally(const Depot& d);
+    explicit Tally(Depot& d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
@@ -323,13 +323,13 @@ inline void Depot::bump_flat() {
 //     sh = d.shelf
 //     for p in sh.rows[0]:  # tpyc: ok
 //         self.total = self.total + p.x
-inline Tally::Tally(const Depot& d) : total(0) {
-    const Shelf& sh = d.shelf;
+inline Tally::Tally(Depot& d) : total(0) {
+    Shelf& sh = d.shelf;
     auto& __obj_0 = ::tpy::__getitem__(sh.rows, 0);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         this->total = (::tpy::add_check<int32_t>(this->total, p.x));
     }
 }

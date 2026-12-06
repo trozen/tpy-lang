@@ -18,15 +18,15 @@ struct __gen_gen;
 struct __coro_coro;
 
 // def nested_range(pairs: list[tuple[int32, int32]]) -> int32:
-int32_t nested_range(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+int32_t nested_range(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def nested_container(pairs: list[tuple[int32, int32]]) -> int32:
-int32_t nested_container(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+int32_t nested_container(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def plain_local(pairs: list[tuple[int32, int32]]) -> int32:
-int32_t plain_local(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+int32_t plain_local(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def gen(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+__gen_gen gen(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // async def coro(pairs: list[tuple[int32, int32]]) -> int32:
-__coro_coro coro(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+__coro_coro coro(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def main() -> None:
 void main();
 
@@ -40,7 +40,7 @@ struct Runner {
     explicit Runner(int32_t base);
 
     // def run(self, pairs: list[tuple[int32, int32]]) -> int32:
-    int32_t run(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+    int32_t run(std::vector<std::tuple<int32_t, int32_t>>& pairs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -53,7 +53,7 @@ inline std::ostream& operator<<(std::ostream& os, const Runner& obj) {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::tuple<int32_t, int32_t>>& pairs;
+    std::vector<std::tuple<int32_t, int32_t>>& pairs;
     int32_t i;
     int32_t j;
     std::tuple<int32_t, int32_t> __for_tup_5;
@@ -69,7 +69,7 @@ struct __coro_coro {
         S_DONE = 3,
     };
 
-    __coro_coro(const std::vector<std::tuple<int32_t, int32_t>>& pairs)
+    __coro_coro(std::vector<std::tuple<int32_t, int32_t>>& pairs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           pairs(pairs) {}
@@ -85,7 +85,7 @@ struct __coro_coro {
 // def gen(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, int32_t>>& pairs;
+    std::vector<std::tuple<int32_t, int32_t>>& pairs;
     int32_t i;
     std::tuple<int32_t, int32_t> __for_tup_4;
     int32_t j;
@@ -101,7 +101,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs)
+    __gen_gen(std::vector<std::tuple<int32_t, int32_t>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 
@@ -124,7 +124,7 @@ inline Runner::Runner(int32_t base) : base(base) {}
 //     for i, j in pairs:  # tpyc: ok
 //         self.base += j
 //     return self.base + i
-inline int32_t Runner::run(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+inline int32_t Runner::run(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     int32_t i = 0;
     auto& __obj_0 = pairs;
     auto __beg_0 = __obj_0.begin();

@@ -18,7 +18,7 @@ bool odd(int32_t v) {
 
 // def node_pos(n: Node) -> bool:
 //     return n.v > 0
-bool node_pos(const Node& n) {
+bool node_pos(Node& n) {
     return (n.v > 0);
 }
 
@@ -217,7 +217,7 @@ void main() {
         auto __beg_11 = __obj_11.begin();
         auto __end_11 = __obj_11.end();
         for (; __beg_11 != __end_11; ++__beg_11) {
-            const auto& p = *__beg_11;
+            auto&& p = *__beg_11;
             __result.push_back(p.v);
         }
         std::move(__result);
@@ -228,7 +228,7 @@ void main() {
         auto __beg_12 = __obj_12.begin();
         auto __end_12 = __obj_12.end();
         for (; __beg_12 != __end_12; ++__beg_12) {
-            const auto& q = *__beg_12;
+            auto&& q = *__beg_12;
             __result.push_back(q.v);
         }
         std::move(__result);
@@ -254,7 +254,7 @@ void main() {
         auto __beg_14 = __obj_14.begin();
         auto __end_14 = __obj_14.end();
         for (; __beg_14 != __end_14; ++__beg_14) {
-            const auto& r = *__beg_14;
+            auto&& r = *__beg_14;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -278,7 +278,7 @@ void main() {
         auto __beg_16 = __obj_16.begin();
         auto __end_16 = __obj_16.end();
         for (; __beg_16 != __end_16; ++__beg_16) {
-            const auto& t = *__beg_16;
+            auto&& t = *__beg_16;
             __result.push_back(t.v);
         }
         std::move(__result);
@@ -318,7 +318,7 @@ void main() {
         auto __beg_19 = __obj_19.begin();
         auto __end_19 = __obj_19.end();
         for (; __beg_19 != __end_19; ++__beg_19) {
-            const auto& u = *__beg_19;
+            auto&& u = *__beg_19;
             __result.push_back(u.v);
         }
         std::move(__result);

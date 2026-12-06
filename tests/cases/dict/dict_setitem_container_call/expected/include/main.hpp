@@ -40,7 +40,7 @@ struct Source {
     explicit Source(int32_t seed);
 
     // def rows(self) -> Own[list[int32]]:
-    std::vector<int32_t> rows() const;
+    std::vector<int32_t> rows();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -56,7 +56,7 @@ inline Source::Source(int32_t seed) : seed(seed) {}
 
 // def rows(self) -> Own[list[int32]]:
 //     return [self.seed, self.seed + 1]
-inline std::vector<int32_t> Source::rows() const {
+inline std::vector<int32_t> Source::rows() {
     return std::vector<int32_t>{this->seed, (::tpy::add_check<int32_t>(this->seed, 1))};
 }
 void __tpy_init();

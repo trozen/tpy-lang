@@ -14,13 +14,13 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def two_member(v: A | B) -> str:
-std::string two_member(::tpy::Union<const A*, const B*> v);
+std::string two_member(::tpy::Union<A*, B*> v);
 // def three_member(v: A | B | C) -> str:
-std::string three_member(::tpy::Union<const A*, const B*, const C*> v);
+std::string three_member(::tpy::Union<A*, B*, C*> v);
 // def and_chain(v: A | B, flag: bool) -> str:
-std::string and_chain(::tpy::Union<const A*, const B*> v, bool flag);
+std::string and_chain(::tpy::Union<A*, B*> v, bool flag);
 // def negated_or(v: A | B) -> str:
-std::string negated_or(::tpy::Union<const A*, const B*> v);
+std::string negated_or(::tpy::Union<A*, B*> v);
 // def main() -> None:
 void main();
 

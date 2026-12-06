@@ -1101,7 +1101,7 @@ void main() {
         for (;;) {
             auto __r_44 = __itr_43.__next__();
             if (!__r_44.has_value()) break;
-            const auto& us = ::tpy::unwrap_ref(*__r_44);
+            auto&& us = ::tpy::unwrap_ref(*__r_44);
             if (std::holds_alternative<std::string>(us)) {
                 auto& __us = std::get<std::string>(us);
                 std::cout << "union_str" << " " << ::tpy::__str__(__us) << "\n" << ::tpy::check_signals;

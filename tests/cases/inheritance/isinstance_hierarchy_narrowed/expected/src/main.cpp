@@ -9,12 +9,12 @@ namespace tpyapp::main {
 //     if isinstance(x, Dog):
 //         return isinstance(x, Animal)
 //     return False
-bool upcast_in_branch(::tpy::Union<const Cat*, const Dog*> x) {
-    if (std::holds_alternative<const Dog*>(x)) {
-        auto& __x = *std::get<const Dog*>(x);
+bool upcast_in_branch(::tpy::Union<Cat*, Dog*> x) {
+    if (std::holds_alternative<Dog*>(x)) {
+        auto& __x = *std::get<Dog*>(x);
         return true;
     }
-    auto& __x = *std::get<const Cat*>(x);
+    auto& __x = *std::get<Cat*>(x);
     return false;
 }
 
@@ -23,12 +23,12 @@ bool upcast_in_branch(::tpy::Union<const Cat*, const Dog*> x) {
 //     if isinstance(x, Dog):
 //         return isinstance(x, Puppy)  # tpyc: warning(/descendant type 'Puppy'/)
 //     return False
-bool downcast_in_branch(::tpy::Union<const Cat*, const Dog*> x) {
-    if (std::holds_alternative<const Dog*>(x)) {
-        auto& __x = *std::get<const Dog*>(x);
+bool downcast_in_branch(::tpy::Union<Cat*, Dog*> x) {
+    if (std::holds_alternative<Dog*>(x)) {
+        auto& __x = *std::get<Dog*>(x);
         return false;
     }
-    auto& __x = *std::get<const Cat*>(x);
+    auto& __x = *std::get<Cat*>(x);
     return false;
 }
 
@@ -36,8 +36,8 @@ bool downcast_in_branch(::tpy::Union<const Cat*, const Dog*> x) {
 //     print(upcast_in_branch(Dog("Rex", "lab")))
 //     print(downcast_in_branch(Dog("Rex", "lab")))
 void main() {
-    std::cout << ::tpy::print_bool(::tpyapp::main::upcast_in_branch(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex", "lab")))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpyapp::main::downcast_in_branch(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex", "lab")))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::upcast_in_branch(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex", "lab")))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::downcast_in_branch(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex", "lab")))})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

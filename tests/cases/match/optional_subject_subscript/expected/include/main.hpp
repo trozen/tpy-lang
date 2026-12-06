@@ -42,7 +42,7 @@ struct Holder {
 
     // def __init__(self, xs: list[Box | None]) -> None:
     Holder() = default;
-    explicit Holder(const std::vector<std::optional<Box>>& xs);
+    explicit Holder(std::vector<std::optional<Box>>& xs);
 
     // def touch(self) -> str:
     std::string touch();
@@ -61,7 +61,7 @@ inline Box::Box(int32_t val) : val(val) {}
 
 // def __init__(self, xs: list[Box | None]) -> None:
 //     self.xs = xs
-inline Holder::Holder(const std::vector<std::optional<Box>>& xs) : xs(xs) {}
+inline Holder::Holder(std::vector<std::optional<Box>>& xs) : xs(xs) {}
 
 // # method: the element subject off a field receiver.
 // def touch(self) -> str:

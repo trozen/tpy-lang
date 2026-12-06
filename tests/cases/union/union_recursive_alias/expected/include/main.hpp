@@ -12,7 +12,7 @@ struct Tree;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def depth(t: Tree) -> int:
-::tpy::BigInt depth(const Tree& t);
+::tpy::BigInt depth(Tree& t);
 // def main() -> None:
 void main();
 

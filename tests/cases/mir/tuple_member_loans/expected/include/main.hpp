@@ -64,7 +64,7 @@ struct M {
     M();
 
     // def meth(self) -> int32:  # tpyc: mir(certified)
-    int32_t meth() const;
+    int32_t meth();
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -98,7 +98,7 @@ inline M::M() : n(0) {}
 //     r = t[0]
 //     r.v = 3
 //     return t[0].v
-inline int32_t M::meth() const {
+inline int32_t M::meth() {
     auto t = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(1), 2};
     ::tpyapp::fixtures::P& r = std::get<0>(t);
     r.v = 3;

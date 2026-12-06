@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def accept_opt(p: Point | None) -> None:
 //     if p is not None:
 //         print(p.x)
-void accept_opt(const Point* p) {
+void accept_opt(Point* p) {
     if ((p != nullptr)) {
         std::cout << p->x << "\n" << ::tpy::check_signals;
     }

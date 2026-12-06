@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //     for b in items:
 //         n += b.val
 //     return n
-int32_t take_all(::tpy::varargs<const Box> items) {
+int32_t take_all(::tpy::varargs<Box> items) {
     int32_t n = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, b.val);
     }
     return n;
@@ -24,7 +24,7 @@ int32_t take_all(::tpy::varargs<const Box> items) {
 // def use(xs: Span[Box]) -> int32:
 //     return take_all(*xs)
 int32_t use(std::span<Box> xs) {
-    return ::tpyapp::main::take_all(::tpy::varargs<const Box>(xs));
+    return ::tpyapp::main::take_all(::tpy::varargs<Box>(xs));
 }
 
 // def main() -> None:

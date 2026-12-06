@@ -172,7 +172,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_handler_return::__n
             try {
                 try {
                     ::tpyapp::part_resumable::risky(c);
-                } catch (const ::tpy::ValueError& __exc_x) {
+                } catch (::tpy::ValueError& __exc_x) {
                     std::cout << "gen_handler_return handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                     __fin_ran_9 = true;
                     x = 33;
@@ -346,7 +346,7 @@ __coro_coro coro(bool c) {
             try {
                 try {
                     ::tpyapp::part_resumable::risky(c);
-                } catch (const ::tpy::ValueError& __exc_x) {
+                } catch (::tpy::ValueError& __exc_x) {
                     std::cout << "coro_handler_return handler" << " " << __exc_x << "\n" << ::tpy::check_signals;
                     ::tpy::BigInt __tpy_async_ret_0 = ::tpy::BigInt(1);
                     __fin_ran_11 = true;

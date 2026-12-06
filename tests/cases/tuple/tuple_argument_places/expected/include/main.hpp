@@ -30,11 +30,11 @@ int32_t sink(std::vector<Box>& keep, Box&& b);
 // def take_opt(t: Own[tuple[P | None, P | None]]) -> int32:
 int32_t take_opt(std::tuple<std::optional<P>, std::optional<P>> t);
 // def nested_borrow(t: tuple[int32, tuple[int32, Box]]) -> int32:
-int32_t nested_borrow(const std::tuple<int32_t, std::tuple<int32_t, const Box*>>& t);
+int32_t nested_borrow(const std::tuple<int32_t, std::tuple<int32_t, Box*>>& t);
 // def nested_own(t: Own[tuple[int32, tuple[int32, Box]]]) -> int32:
 int32_t nested_own(std::tuple<int32_t, std::tuple<int32_t, Box>> t);
 // def flat_borrow(t: tuple[int32, Box]) -> int32:
-int32_t flat_borrow(const std::tuple<int32_t, const Box*>& t);
+int32_t flat_borrow(const std::tuple<int32_t, Box*>& t);
 // def local_last_use(xs: list[tuple[Box, int32]]) -> int32:
 int32_t local_last_use(std::vector<std::tuple<Box, int32_t>>& xs);
 // def local_live(xs: list[tuple[Box, int32]]) -> int32:
@@ -48,9 +48,9 @@ void append_own(std::vector<std::tuple<Box, int32_t>>& xs, std::tuple<Box, int32
 // def mixed_call(xs: list[tuple[Box, Box]], b: Box) -> int32:
 int32_t mixed_call(std::vector<std::tuple<Box, Box>>& xs, Box& b);
 // def field_read(xs: list[tuple[Box, int32]], h: H) -> int32:
-int32_t field_read(std::vector<std::tuple<Box, int32_t>>& xs, const H& h);
+int32_t field_read(std::vector<std::tuple<Box, int32_t>>& xs, H& h);
 // def literal(xs: list[tuple[Box, int32]], b: Box, q: Own[Box]) -> int32:
-int32_t literal(std::vector<std::tuple<Box, int32_t>>& xs, const Box& b, Box&& q);
+int32_t literal(std::vector<std::tuple<Box, int32_t>>& xs, Box& b, Box&& q);
 // def borrowed_local(xs: list[tuple[Box, int32]], b: Box) -> int32:
 int32_t borrowed_local(std::vector<std::tuple<Box, int32_t>>& xs, Box& b);
 // def element_last_use(ks: list[Box], p: tuple[Own[Box], int32]) -> int32:
@@ -60,13 +60,13 @@ int32_t element_live(std::vector<Box>& ks, std::tuple<Box, int32_t>&& p);
 // def amp_slot() -> int32:
 int32_t amp_slot();
 // def optional_member(o: P | None) -> int32:
-int32_t optional_member(const P* o);
+int32_t optional_member(P* o);
 // def nested(c: Box) -> int32:
-int32_t nested(const Box& c);
+int32_t nested(Box& c);
 // def const_borrow(c: Box) -> int32:
-int32_t const_borrow(const Box& c);
+int32_t const_borrow(Box& c);
 // def ctor_sources(h: H) -> int32:
-int32_t ctor_sources(const H& h);
+int32_t ctor_sources(H& h);
 // def ctor_element(p: tuple[Own[Box], int32]) -> Own[KB]:
 KB ctor_element(std::tuple<Box, int32_t>&& p);
 // def bigint_name(h: HN, d: dict[int32, tuple[Box, int]], b: Box) -> None:
@@ -177,7 +177,7 @@ struct Holder {
     Holder();
 
     // def mixed_element(self, ks: list[Box], p: tuple[Own[Box], Box]) -> int32:
-    int32_t mixed_element(std::vector<Box>& ks, std::tuple<Box, const Box*>&& p) const;
+    int32_t mixed_element(std::vector<Box>& ks, std::tuple<Box, Box*>&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -218,7 +218,7 @@ inline Holder::Holder() : k(1) {}
 
 // def mixed_element(self, ks: list[Box], p: tuple[Own[Box], Box]) -> int32:
 //     return sink(ks, p[0]) + self.k  # tpyc: ok
-inline int32_t Holder::mixed_element(std::vector<Box>& ks, std::tuple<Box, const Box*>&& p) const {
+inline int32_t Holder::mixed_element(std::vector<Box>& ks, std::tuple<Box, Box*>&& p) {
     return (::tpy::add_check<int32_t>(::tpyapp::main::sink(ks, std::move(std::get<0>(p))), this->k));
 }
 void __tpy_init();

@@ -183,7 +183,7 @@ void main() {
         for (;;) {
             auto __r_21 = __itr_20.__next__();
             if (!__r_21.has_value()) break;
-            const auto& t = ::tpy::unwrap_ref(*__r_21);
+            auto&& t = ::tpy::unwrap_ref(*__r_21);
             std::cout << "gen-pair-str" << " " << std::get<0>(t) << " " << std::get<1>(t) << "\n" << ::tpy::check_signals;
         }
     }

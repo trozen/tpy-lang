@@ -30,7 +30,7 @@ void bump_pairs(T_source&& source);
 // def take(i: int32, x: Own[list[int32]]) -> Own[list[int32]]:
 std::vector<int32_t> take(int32_t i, std::vector<int32_t>&& x);
 // def keep(x: list[int32]) -> bool:
-bool keep(const std::vector<int32_t>& x);
+bool keep(std::vector<int32_t>& x);
 
 // @nocopy
 // class Tag:

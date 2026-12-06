@@ -173,7 +173,7 @@ namespace tpyapp::main {
 //     buf = io.StringIO()
 //     print(p, file=buf)
 //     return buf.getvalue()
-std::string printed(const Plain& p) {
+std::string printed(Plain& p) {
     ::tpystd::io::StringIO buf = ::tpystd::io::StringIO();
     ::tpy::as_ostream(buf) << p << "\n" << ::tpy::check_signals;
     return buf.getvalue();
@@ -183,7 +183,7 @@ std::string printed(const Plain& p) {
 //     buf = io.StringIO()
 //     print(q, file=buf)
 //     return buf.getvalue()
-std::string printed_any(const ::tpyapp::other::Q& q) {
+std::string printed_any(::tpyapp::other::Q& q) {
     ::tpystd::io::StringIO buf = ::tpystd::io::StringIO();
     ::tpy::as_ostream(buf) << q << "\n" << ::tpy::check_signals;
     return buf.getvalue();
@@ -276,7 +276,7 @@ void default_text() {
 // def alias(j: J) -> None:
 //     # recursive alias: a str member is unquoted under str(), quoted under repr
 //     print("alias", j, f"{j}", f"{j!r}")  # tpyc: ok
-void alias(const J& j) {
+void alias(J& j) {
     std::cout << "alias" << " " << ::tpy::__str__(j) << " " << std::format("{}", ::tpy::__str__(j)) << " " << std::format("{}", ::tpy::repr_of(j)) << "\n" << ::tpy::check_signals;
 }
 
@@ -384,8 +384,8 @@ void main() {
     ::tpyapp::main::match_arm(Color::RED);
     ::tpyapp::main::match_arm(Color::GREEN);
     ::tpyapp::main::default_text();
-    ::tpyapp::main::alias(J(static_cast<std::string>("hi")));
-    ::tpyapp::main::alias(J(std::vector<J>{static_cast<std::string>("a"), std::vector<J>{static_cast<std::string>("b")}}));
+    ::tpyapp::main::alias(::tpy::as_mut_lvalue(J(static_cast<std::string>("hi"))));
+    ::tpyapp::main::alias(::tpy::as_mut_lvalue(J(std::vector<J>{static_cast<std::string>("a"), std::vector<J>{static_cast<std::string>("b")}})));
     ::tpyapp::main::union_member(::tpy::Union<Num, std::string>(Num::ONE), ::tpy::Union<Color, int32_t>(Color::RED));
     ::tpyapp::main::union_member(::tpy::Union<Num, std::string>(std::in_place_type<std::string>, "s"), ::tpy::Union<Color, int32_t>(7));
     ::tpyapp::main::nested();

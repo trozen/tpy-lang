@@ -10,7 +10,7 @@ namespace tpyapp::part_shapes {
 //     r = [t[0] + t[1] for t in pairs]  # tpyc: ok
 //     t[0].x += 10
 //     print("storage_tuple", r, t[0].x, t[1].x)
-void storage_tuple(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+void storage_tuple(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     auto t = std::tuple<Box, Box>{Box(1), Box(2)};
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
@@ -31,7 +31,7 @@ void storage_tuple(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
 // def opt_tuple(t: Optional[tuple[int32, int32]],
 //               xs: list[tuple[int32, int32]]) -> None:
 //     print("opt_tuple", [t[0] for t in xs], t is None)  # tpyc: ok
-void opt_tuple(std::optional<std::tuple<int32_t, int32_t>> t, const std::vector<std::tuple<int32_t, int32_t>>& xs) {
+void opt_tuple(std::optional<std::tuple<int32_t, int32_t>> t, std::vector<std::tuple<int32_t, int32_t>>& xs) {
     std::cout << "opt_tuple" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -88,7 +88,7 @@ int32_t narrowed32(const ::tpy::Union<int32_t, std::string>& v) {
 //         print("dog", [p + 1 for p in xs], p.n)  # tpyc: ok
 //         p.n += 1
 //         print("dog_after", p.n)
-void dog(::tpy::Union<Dog*, ::tpy::BigInt*> p, const std::vector<::tpy::BigInt>& xs) {
+void dog(::tpy::Union<Dog*, ::tpy::BigInt*> p, std::vector<::tpy::BigInt>& xs) {
     if (std::holds_alternative<Dog*>(p)) {
         auto& __p = *std::get<Dog*>(p);
         std::cout << "dog" << " " << ::tpy::ListPrinter(({
@@ -113,9 +113,9 @@ void dog(::tpy::Union<Dog*, ::tpy::BigInt*> p, const std::vector<::tpy::BigInt>&
 //         # A lambda parameter hides the isinstance-narrowed name.
 //         f: Callable[[int], int] = lambda p: p + 1  # tpyc: ok
 //         print("dog_lambda", f(1), p.n)
-void dog_lambda(::tpy::Union<const Dog*, const ::tpy::BigInt*> p) {
-    if (std::holds_alternative<const Dog*>(p)) {
-        auto& __p = *std::get<const Dog*>(p);
+void dog_lambda(::tpy::Union<Dog*, ::tpy::BigInt*> p) {
+    if (std::holds_alternative<Dog*>(p)) {
+        auto& __p = *std::get<Dog*>(p);
         std::function<::tpy::BigInt(const ::tpy::BigInt&)> f = [](const ::tpy::BigInt& p) -> ::tpy::BigInt { return ((p) + (::tpy::BigInt(1))); };
         std::cout << "dog_lambda" << " " << f(::tpy::BigInt(1)) << " " << __p.n << "\n" << ::tpy::check_signals;
     }
@@ -148,14 +148,14 @@ __gen_bytes_pairs bytes_pairs() {
 //     zb = [b for b, n in bytes_pairs()]  # tpyc: ok
 //     tbl = [(b, n) for b, n in bps]  # tpyc: ok
 //     print("step_view_bytes", tb, zb, tbl)
-void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, const std::vector<std::tuple<::tpy::Bytes, int32_t>>& bps) {
+void step_view_tuple(std::vector<std::tuple<std::string, int32_t>>& ps, std::vector<std::tuple<::tpy::Bytes, int32_t>>& bps) {
     std::vector<std::tuple<std::string, int32_t>> t = ({
         std::vector<std::tuple<std::string, int32_t>> __result;
         auto __obj_0 = ::tpyapp::part_shapes::str_pairs();
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_0 = *__beg_0;
+            auto&& __for_tup_0 = *__beg_0;
             std::string s = std::get<0>(__for_tup_0);
             int32_t n = std::get<1>(__for_tup_0);
             __result.push_back(std::tuple<std::string, int32_t>{s, n});
@@ -168,7 +168,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __for_tup_1 = *__beg_1;
+            auto&& __for_tup_1 = *__beg_1;
             std::string s = std::get<0>(__for_tup_1);
             int32_t n = std::get<1>(__for_tup_1);
             __result.insert_or_assign(n, std::tuple<std::string, int32_t>{s, n});
@@ -181,7 +181,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& __for_tup_2 = *__beg_2;
+            auto&& __for_tup_2 = *__beg_2;
             std::string s = std::get<0>(__for_tup_2);
             int32_t n = std::get<1>(__for_tup_2);
             __result.push_back(s);
@@ -195,7 +195,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __for_tup_3 = *__beg_3;
+            auto&& __for_tup_3 = *__beg_3;
             std::string_view s = std::get<0>(__for_tup_3);
             int32_t n = std::get<1>(__for_tup_3);
             __result.push_back(std::tuple<std::string, int32_t>{std::string(s), n});
@@ -209,7 +209,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& __for_tup_4 = *__beg_4;
+            auto&& __for_tup_4 = *__beg_4;
             ::tpy::Bytes b = std::get<0>(__for_tup_4);
             int32_t n = std::get<1>(__for_tup_4);
             __result.push_back(std::tuple<::tpy::Bytes, int32_t>{b, n});
@@ -222,7 +222,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
         auto __beg_5 = __obj_5.begin();
         auto __end_5 = __obj_5.end();
         for (; __beg_5 != __end_5; ++__beg_5) {
-            const auto& __for_tup_5 = *__beg_5;
+            auto&& __for_tup_5 = *__beg_5;
             ::tpy::Bytes b = std::get<0>(__for_tup_5);
             int32_t n = std::get<1>(__for_tup_5);
             __result.push_back(b);
@@ -236,7 +236,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
         auto __beg_6 = __obj_6.begin();
         auto __end_6 = __obj_6.end();
         for (; __beg_6 != __end_6; ++__beg_6) {
-            const auto& __for_tup_6 = *__beg_6;
+            auto&& __for_tup_6 = *__beg_6;
             ::tpy::BytesView b = std::get<0>(__for_tup_6);
             int32_t n = std::get<1>(__for_tup_6);
             __result.push_back(std::tuple<::tpy::Bytes, int32_t>{::tpy::Bytes(b), n});
@@ -256,7 +256,7 @@ void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, co
 //         s = "world"
 //         r = [0]
 //     print("view_hoist", s, r)
-void view_hoist(bool flag, const std::vector<std::tuple<std::string, int32_t>>& pairs) {
+void view_hoist(bool flag, std::vector<std::tuple<std::string, int32_t>>& pairs) {
     std::optional<std::vector<int32_t>> __slot_1;
     std::optional<std::vector<int32_t>> __slot_2;
     std::vector<int32_t>* r;
@@ -270,7 +270,7 @@ void view_hoist(bool flag, const std::vector<std::tuple<std::string, int32_t>>& 
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& __for_tup_7 = *__beg_0;
+                auto&& __for_tup_7 = *__beg_0;
                 std::string_view s = std::get<0>(__for_tup_7);
                 int32_t n = std::get<1>(__for_tup_7);
                 __result.push_back(::tpy::__len__(s));
@@ -297,7 +297,7 @@ void rec_self_shadow(std::vector<Box>& v) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& v = *__beg_0;
+            auto&& v = *__beg_0;
             __result.push_back(v.x);
         }
         std::move(__result);
@@ -321,7 +321,7 @@ void rec_self_shadow(std::vector<Box>& v) {
 //     print("opt_tuple_elem", [n for n, b in a], [b is None for n, b in a],
 //           [q is None for q, x in c], [q is None for q, k in u],
 //           [b.x for b, n in out if b is not None])
-void opt_tuple_elem(const Box* p, const std::vector<int32_t>& xs, const std::vector<std::tuple<std::optional<Box>, int32_t>>& ps) {
+void opt_tuple_elem(Box* p, std::vector<int32_t>& xs, std::vector<std::tuple<std::optional<Box>, int32_t>>& ps) {
     std::vector<std::tuple<int32_t, std::optional<Box>>> a = ({
         std::vector<std::tuple<int32_t, std::optional<Box>>> __result;
         auto& __obj_0 = ps;
@@ -330,7 +330,7 @@ void opt_tuple_elem(const Box* p, const std::vector<int32_t>& xs, const std::vec
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& __for_tup_8 = *__beg_0;
-            const Box* b = ::tpy::optional_to_ptr(std::get<0>(__for_tup_8));
+            Box* b = ::tpy::optional_to_ptr(std::get<0>(__for_tup_8));
             int32_t n = std::get<1>(__for_tup_8);
             __result.push_back(std::tuple<int32_t, std::optional<Box>>{n, ::tpy::ptr_to_optional(b)});
         }
@@ -355,7 +355,7 @@ void opt_tuple_elem(const Box* p, const std::vector<int32_t>& xs, const std::vec
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
         auto&& __for_tup_9 = *__beg_2;
-        const Box* b = ::tpy::optional_to_ptr(std::get<0>(__for_tup_9));
+        Box* b = ::tpy::optional_to_ptr(std::get<0>(__for_tup_9));
         int32_t n = std::get<1>(__for_tup_9);
         out.push_back(std::tuple<std::optional<Box>, int32_t>{::tpy::ptr_to_optional(b), n});
     }
@@ -497,7 +497,7 @@ void inferred_generic(std::vector<Cell<int32_t>>& cs, const ::tpy::BigInt& big) 
 
 // def str_param(s: str, xs: list[str]) -> None:
 //     print("str_param", [s + "!" for s in xs], s)  # tpyc: ok
-void str_param(std::string_view s, const std::vector<std::string>& xs) {
+void str_param(std::string_view s, std::vector<std::string>& xs) {
     std::cout << "str_param" << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::String> __result;
         auto& __obj_0 = xs;
@@ -524,7 +524,7 @@ void ro_param(const Box& b, std::vector<Box>& bs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& b = *__beg_0;
+            auto&& b = *__beg_0;
             __result.push_back(b.x);
         }
         std::move(__result);
@@ -540,7 +540,7 @@ void ro_param(const Box& b, std::vector<Box>& bs) {
 //     s = [a.x for a in ps]  # tpyc: ok
 //     a.x += 50
 //     print("rebound", s, a.x)
-void rebound(bool k, const std::vector<Box>& ps) {
+void rebound(bool k, std::vector<Box>& ps) {
     Box __slot_1 = Box(1);
     Box* a = &__slot_1;
     std::optional<Box> __slot_2;
@@ -554,7 +554,7 @@ void rebound(bool k, const std::vector<Box>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& a = *__beg_0;
+            auto&& a = *__beg_0;
             __result.push_back(a.x);
         }
         std::move(__result);
@@ -566,7 +566,7 @@ void rebound(bool k, const std::vector<Box>& ps) {
 // def opt_elem(opts: list[Optional[int]]) -> None:
 //     # No hide: a not-None filter narrows the element as a for filter would.
 //     print("opt_elem", [v + 1 for v in opts if v is not None])  # tpyc: ok
-void opt_elem(const std::vector<std::optional<::tpy::BigInt>>& opts) {
+void opt_elem(std::vector<std::optional<::tpy::BigInt>>& opts) {
     std::cout << "opt_elem" << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = opts;
@@ -594,7 +594,7 @@ void opt_elem(const std::vector<std::optional<::tpy::BigInt>>& opts) {
 //     print("dup_two_clauses", [x * 2 + j for x, x in [(1, 2)] for j in range(2)])  # tpyc: ok
 //     d["k"].x = 9
 //     print("after_heads", d["k"].x, k)
-void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::ordered_map<std::string, Box>& d) {
+void heads(std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::ordered_map<std::string, Box>& d) {
     std::string_view k = "outer";
     std::cout << "str_head" << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::String> __result;
@@ -603,7 +603,7 @@ void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::or
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_17 = *__beg_0;
+            auto&& __for_tup_17 = *__beg_0;
             std::string_view k = std::get<0>(__for_tup_17);
             int32_t n = std::get<1>(__for_tup_17);
             __result.push_back((::tpy::str_concat(k, "!")));
@@ -617,9 +617,9 @@ void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::or
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __for_tup_18 = *__beg_1;
+            auto&& __for_tup_18 = *__beg_1;
             std::string_view k = std::get<0>(__for_tup_18);
-            const auto& c = std::get<1>(__for_tup_18);
+            auto& c = std::get<1>(__for_tup_18);
             __result.push_back((::tpy::add_check<int32_t>(::tpy::__len__(k), c.x)));
         }
         std::move(__result);
@@ -628,9 +628,9 @@ void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::or
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& __for_tup_19 = *__beg_2;
+        auto&& __for_tup_19 = *__beg_2;
         std::string_view k1 = std::get<0>(__for_tup_19);
-        const auto& c1 = std::get<1>(__for_tup_19);
+        auto& c1 = std::get<1>(__for_tup_19);
         std::cout << "for_head" << " " << (::tpy::add_check<int32_t>(::tpy::__len__(k1), c1.x)) << "\n" << ::tpy::check_signals;
     }
     std::cout << "dup_head" << " " << ::tpy::ListPrinter(({
@@ -640,7 +640,7 @@ void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::or
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __for_tup_20 = *__beg_3;
+            auto&& __for_tup_20 = *__beg_3;
             int32_t x = std::get<1>(__for_tup_20);
             __result.push_back(x);
         }
@@ -673,7 +673,7 @@ void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::or
 //     print("array_source", [v + 1 for v in src], v)  # tpyc: ok
 //     ps = [(1, 2), (3, 4)]
 //     print("array_unpack", [v + w for v, w in ps], v)  # tpyc: ok
-void forms(int32_t v, const std::vector<int32_t>& xs) {
+void forms(int32_t v, std::vector<int32_t>& xs) {
     std::cout << "set" << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(({
         ::tpy::ordered_set<int32_t> __result;
         auto& __obj_0 = xs;
@@ -739,7 +739,7 @@ __gen_gen_pairs gen_pairs(std::vector<Box>& ps) {
 
 // def tuple_step(t: tuple[Optional[Box], int32]) -> int32:
 //     return t[1] if t[0] is not None else -1
-int32_t tuple_step(const std::tuple<const Box*, int32_t>& t) {
+int32_t tuple_step(const std::tuple<Box*, int32_t>& t) {
     return (((std::get<0>(t) != nullptr)) ? (std::get<1>(t)) : (-1));
 }
 
@@ -810,26 +810,26 @@ void pointer_tuple_head(std::vector<Box>& bs) {
 void main() {
     ::tpyapp::part_shapes::pointer_tuple_head(::tpy::as_mut_lvalue(std::vector<Box>{Box(5), Box(6)}));
     ::tpyapp::part_shapes::gen_storage_tuple(::tpy::as_mut_lvalue(std::vector<Box>{Box(1), Box(2)}));
-    ::tpyapp::part_shapes::storage_tuple({std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}});
-    ::tpyapp::part_shapes::opt_tuple(std::tuple<int32_t, int32_t>{9, 9}, {std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}});
-    ::tpyapp::part_shapes::opt_tuple(std::nullopt, {std::tuple<int32_t, int32_t>{5, 6}});
+    ::tpyapp::part_shapes::storage_tuple(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}}));
+    ::tpyapp::part_shapes::opt_tuple(std::tuple<int32_t, int32_t>{9, 9}, ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}}));
+    ::tpyapp::part_shapes::opt_tuple(std::nullopt, ::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{5, 6}}));
     std::cout << "narrowed" << " " << ::tpyapp::part_shapes::narrowed(::tpy::Union<::tpy::BigInt, std::string>(::tpy::BigInt(7))) << " " << ::tpyapp::part_shapes::narrowed(::tpy::Union<::tpy::BigInt, std::string>(std::in_place_type<std::string>, "a")) << "\n" << ::tpy::check_signals;
     std::cout << "narrowed32" << " " << ::tpyapp::part_shapes::narrowed32(::tpy::Union<int32_t, std::string>(7)) << " " << ::tpyapp::part_shapes::narrowed32(::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "a")) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_shapes::dog(::tpy::Union<Dog*, ::tpy::BigInt*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))}, {1, 2});
-    ::tpyapp::part_shapes::dog_lambda(::tpy::Union<const Dog*, const ::tpy::BigInt*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(2))))});
-    ::tpyapp::part_shapes::step_view_tuple({std::tuple<std::string, int32_t>{"ab", 1}, std::tuple<std::string, int32_t>{"c", 2}}, {std::tuple<::tpy::Bytes, int32_t>{::tpy::bytes_literal_owned("ab", 2), 1}, std::tuple<::tpy::Bytes, int32_t>{::tpy::bytes_literal_owned("c", 1), 2}});
-    ::tpyapp::part_shapes::view_hoist(true, {std::tuple<std::string, int32_t>{"abc", 1}, std::tuple<std::string, int32_t>{"de", 2}});
+    ::tpyapp::part_shapes::dog(::tpy::Union<Dog*, ::tpy::BigInt*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))}, ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
+    ::tpyapp::part_shapes::dog_lambda(::tpy::Union<Dog*, ::tpy::BigInt*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(2))))});
+    ::tpyapp::part_shapes::step_view_tuple(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, int32_t>>{std::tuple<std::string, int32_t>{"ab", 1}, std::tuple<std::string, int32_t>{"c", 2}}), ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::Bytes, int32_t>>{std::tuple<::tpy::Bytes, int32_t>{::tpy::bytes_literal_owned("ab", 2), 1}, std::tuple<::tpy::Bytes, int32_t>{::tpy::bytes_literal_owned("c", 1), 2}}));
+    ::tpyapp::part_shapes::view_hoist(true, ::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, int32_t>>{std::tuple<std::string, int32_t>{"abc", 1}, std::tuple<std::string, int32_t>{"de", 2}}));
     ::tpyapp::part_shapes::rec_self_shadow(::tpy::as_mut_lvalue(std::vector<Box>{Box(1), Box(2)}));
-    ::tpyapp::part_shapes::opt_tuple_elem(&::tpy::as_mut_lvalue(Box(5)), {1}, {std::tuple<std::optional<Box>, int32_t>{Box(1), 1}, std::tuple<std::optional<Box>, int32_t>{std::nullopt, 2}});
-    ::tpyapp::part_shapes::opt_tuple_elem(nullptr, {1}, {std::tuple<std::optional<Box>, int32_t>{std::nullopt, 3}});
+    ::tpyapp::part_shapes::opt_tuple_elem(&::tpy::as_mut_lvalue(Box(5)), ::tpy::as_mut_lvalue(std::vector<int32_t>{1}), ::tpy::as_mut_lvalue(std::vector<std::tuple<std::optional<Box>, int32_t>>{std::tuple<std::optional<Box>, int32_t>{Box(1), 1}, std::tuple<std::optional<Box>, int32_t>{std::nullopt, 2}}));
+    ::tpyapp::part_shapes::opt_tuple_elem(nullptr, ::tpy::as_mut_lvalue(std::vector<int32_t>{1}), ::tpy::as_mut_lvalue(std::vector<std::tuple<std::optional<Box>, int32_t>>{std::tuple<std::optional<Box>, int32_t>{std::nullopt, 3}}));
     ::tpyapp::part_shapes::own_opt_tuple_elem();
     ::tpyapp::part_shapes::inferred_generic(::tpy::as_mut_lvalue(std::vector<Cell<int32_t>>{Cell<int32_t>()}), ::tpy::BigInt(5));
-    ::tpyapp::part_shapes::str_param("s", {"a", "b"});
+    ::tpyapp::part_shapes::str_param("s", ::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b"}));
     ::tpyapp::part_shapes::ro_param(Box(3), ::tpy::as_mut_lvalue(std::vector<Box>{Box(4)}));
-    ::tpyapp::part_shapes::rebound(true, {Box(7), Box(8)});
-    ::tpyapp::part_shapes::opt_elem({1, std::nullopt, 3});
-    ::tpyapp::part_shapes::heads({std::tuple<std::string, int32_t>{"a", 1}, std::tuple<std::string, int32_t>{"b", 2}}, ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Box>({{"k", Box(3)}})));
-    ::tpyapp::part_shapes::forms(1, {1, 2});
+    ::tpyapp::part_shapes::rebound(true, ::tpy::as_mut_lvalue(std::vector<Box>{Box(7), Box(8)}));
+    ::tpyapp::part_shapes::opt_elem(::tpy::as_mut_lvalue(std::vector<std::optional<::tpy::BigInt>>{1, std::nullopt, 3}));
+    ::tpyapp::part_shapes::heads(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, int32_t>>{std::tuple<std::string, int32_t>{"a", 1}, std::tuple<std::string, int32_t>{"b", 2}}), ::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, Box>({{"k", Box(3)}})));
+    ::tpyapp::part_shapes::forms(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
 }
 
 void __tpy_init() {

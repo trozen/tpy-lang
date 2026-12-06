@@ -39,7 +39,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // @dispatch
 // def wrap[T](x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
 template<typename T>
-::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> wrap__Own_Box_T(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x);
+::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x);
 // @dispatch
 // def wrap(x: str) -> Own[Rc[Box[str]]]:
 ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<std::string>> wrap__str(std::string_view x);
@@ -56,7 +56,7 @@ struct Dog {
     explicit Dog(std::string_view label);
 
     // def name(self) -> StrView:
-    std::string_view name() const;
+    std::string_view name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -91,15 +91,15 @@ inline Dog::Dog(std::string_view label) : label(label) {}
 
 // def name(self) -> StrView:
 //     return self.label
-inline std::string_view Dog::name() const {
+inline std::string_view Dog::name() {
     return this->label;
 }
 // @dispatch
 // def wrap[T](x: Own[Box[T]]) -> Own[Rc[Box[T]]]:
 //     return Rc.new(x)
 template<typename T>
-::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>> wrap__Own_Box_T(::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>&& x) {
-    return Rc<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>::template new_<::tpystd::tplib::box::Box<::tpy::class_arg_t<T>>>(std::move(x));
+::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<T>> wrap__Own_Box_T(::tpystd::tplib::box::Box<T>&& x) {
+    return Rc<::tpystd::tplib::box::Box<T>>::template new_<::tpystd::tplib::box::Box<T>>(std::move(x));
 }
 
 void __tpy_init();

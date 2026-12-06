@@ -66,7 +66,7 @@ struct Light {
     explicit Light(Color color);
 
     // def rank(self, k: bool) -> int32:
-    int32_t rank(bool k) const;
+    int32_t rank(bool k);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Light";
 };
 
@@ -118,7 +118,7 @@ inline Light::Light(Color color) : color(color) {}
 //             return 2
 //         case _:
 //             return 3
-inline int32_t Light::rank(bool k) const {
+inline int32_t Light::rank(bool k) {
     auto& __match_subject_1 = this->color;
     {
         if (k) {

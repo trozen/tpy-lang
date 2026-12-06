@@ -13,7 +13,7 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def f(a: Cat) -> int:
-::tpy::BigInt f(const Cat& a);
+::tpy::BigInt f(Cat& a);
 // def main():
 void main();
 
@@ -40,7 +40,7 @@ struct Cat {
 
     // def __init__(self, x: Pet) -> None:
     Cat() = default;
-    explicit Cat(const Pet& x);
+    explicit Cat(Pet& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -56,6 +56,6 @@ inline Pet::Pet(const ::tpy::BigInt& h) : hp(h) {}
 
 // def __init__(self, x: Pet) -> None:
 //     self.pet = x
-inline Cat::Cat(const Pet& x) : pet(x) {}
+inline Cat::Cat(Pet& x) : pet(x) {}
 void __tpy_init();
 } // namespace tpyapp::main

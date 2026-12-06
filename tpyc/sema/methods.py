@@ -13,6 +13,7 @@ from ..typesys import (
     ElementEffect,
     TpyType, NominalType, OwnType, OptionalType, PendingListType, PendingSetType,
     SuperType, TypeParamRef, FunctionInfo, protocol_param_infos, VOID, is_protocol_type,
+    make_readonly,
     PtrType, ReadonlyType, unwrap_readonly,
     PendingGenericInstanceType, IntLiteralType, CallableType, unwrap_ref_type, unwrap_qualifiers, unwrap_send_sync, is_any_int_type,
     unwrap_own, ConcreteCoroType, receiver_lends_handle,
@@ -177,7 +178,7 @@ class MethodAnalyzer:
         if record is None:
             return False
         overloads = record.get_method_overloads(method_name)
-        return bool(overloads) and all(m.emits_const for m in overloads)
+        return bool(overloads) and all(m.receiver_unwritten for m in overloads)
 
     def prepares(self, obj_type: TpyType) -> bool:
         """Whether a call on a receiver of `obj_type` takes a container
@@ -1873,7 +1874,7 @@ class MethodAnalyzer:
                     expr,
                 )
             # All params in return type are resolved, substitute
-            return_type = self.type_ops.substitute_call_result(return_type, info.inferred)
+            return_type = self.type_ops.callee_result(method, info.inferred)
 
         # The call keeps the pending signature, committed as any call is
         # (a re-dispatched one commits against its resolved receiver above):
@@ -2076,7 +2077,9 @@ class MethodAnalyzer:
             info.expr, info.record_info, info.inferred,
             receive=False, commit=True, kwargs_region=info.kwargs_region)
 
-    def _analyze_typed_dict_get(self, expr: TpyMethodCall, record_info, obj_type: TpyType) -> TpyType:
+    def _analyze_typed_dict_get(self, expr: TpyMethodCall, record_info,
+                                obj_type: TpyType,
+                                is_readonly_receiver: bool) -> TpyType:
         """Analyze td.get("key") or td.get("key", default) on a TypedDict."""
         if len(expr.args) < 1 or len(expr.args) > 2:
             raise self.ctx.error(
@@ -2113,12 +2116,16 @@ class MethodAnalyzer:
                         f"default value for TypedDict.get()", loc=expr.args[1].loc,
                         source_expr=expr.args[1],
                         boundary=param_boundary(expr, 1))
-                    return inner_type
+                    result_type = inner_type
+                # Don't double-wrap: total=True Optional[T] field is already Optional
+                elif isinstance(inner_type, OptionalType):
+                    result_type = inner_type
                 else:
-                    # Don't double-wrap: total=True Optional[T] field is already Optional
-                    if isinstance(inner_type, OptionalType):
-                        return inner_type
-                    return OptionalType(inner_type)
+                    result_type = OptionalType(inner_type)
+                # A readonly TypedDict's field reads as readonly, as its
+                # subscript does.
+                return (make_readonly(result_type) if is_readonly_receiver
+                        else result_type)
         raise self.ctx.error(
             f"TypedDict '{obj_type.name}' has no key '{key}'", key_expr)
 
@@ -2131,7 +2138,8 @@ class MethodAnalyzer:
             return None
         # TypedDict: td.get("key") / td.get("key", default)
         if record_info.is_typed_dict and expr.method == "get":
-            return self._analyze_typed_dict_get(expr, record_info, obj_type)
+            return self._analyze_typed_dict_get(expr, record_info, obj_type,
+                                                is_readonly_receiver)
         overloads, inherited_subst = self.protocols.lookup_record_method_overloads(
             record_info, expr.method)
         if not overloads:

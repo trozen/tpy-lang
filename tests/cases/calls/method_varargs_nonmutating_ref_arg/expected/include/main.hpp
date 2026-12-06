@@ -43,10 +43,10 @@ struct Pile {
     Pile() = default;
 
     // def total(self, *boxes: Box) -> int32:
-    int32_t total(::tpy::varargs<const Box> boxes = {}) const;
+    int32_t total(::tpy::varargs<Box> boxes = {});
 
     // def via_param(self, b: Box, c: Box) -> int32:
-    int32_t via_param(const Box& b, const Box& c) const;
+    int32_t via_param(Box& b, Box& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 
@@ -65,13 +65,13 @@ inline Box::Box(int32_t v) : val(v) {}
 //     for b in boxes:
 //         n += b.val
 //     return n
-inline int32_t Pile::total(::tpy::varargs<const Box> boxes) const {
+inline int32_t Pile::total(::tpy::varargs<Box> boxes) {
     int32_t n = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, b.val);
     }
     return n;
@@ -79,9 +79,9 @@ inline int32_t Pile::total(::tpy::varargs<const Box> boxes) const {
 
 // def via_param(self, b: Box, c: Box) -> int32:
 //     return self.total(b, c)  # tpyc: ok
-inline int32_t Pile::via_param(const Box& b, const Box& c) const {
-    std::array<const Box*, 2> __tmp_1{&b, &c};
-    return this->total(::tpy::varargs<const Box>(__tmp_1));
+inline int32_t Pile::via_param(Box& b, Box& c) {
+    std::array<Box*, 2> __tmp_1{&b, &c};
+    return this->total(::tpy::varargs<Box>(__tmp_1));
 }
 void __tpy_init();
 } // namespace tpyapp::main

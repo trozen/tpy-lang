@@ -46,7 +46,7 @@ struct IntBox {
     IntBox() = default;
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.IntBox";
 };
 
@@ -61,7 +61,7 @@ struct StrBox {
     StrBox() = default;
 
     // def get(self) -> str:
-    std::string get() const;
+    std::string get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.StrBox";
 };
 
@@ -92,13 +92,13 @@ namespace tpyapp::main {
 
 // def get(self) -> int32:
 //     return 5
-inline int32_t IntBox::get() const {
+inline int32_t IntBox::get() {
     return 5;
 }
 
 // def get(self) -> str:
 //     return "hi"
-inline std::string StrBox::get() const {
+inline std::string StrBox::get() {
     return "hi";
 }
 void __tpy_init();

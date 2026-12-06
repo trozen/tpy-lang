@@ -16,9 +16,9 @@ namespace tpyapp::main {
 //     print(a2.name)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 a1 = ::tpyapp::main::__tpy_builder_argparse_parse_1(std::vector<std::string>{});
+    __tpy_builder_argparse_args_1 a1 = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     std::cout << a1.name << "\n" << ::tpy::check_signals;
-    __tpy_builder_argparse_args_2 a2 = ::tpyapp::main::__tpy_builder_argparse_parse_2({"alice"});
+    __tpy_builder_argparse_args_2 a2 = ::tpyapp::main::__tpy_builder_argparse_parse_2(::tpy::as_mut_lvalue(std::vector<std::string>{"alice"}));
     std::cout << a2.name << "\n" << ::tpy::check_signals;
     return 0;
 }
@@ -30,7 +30,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // a1 = parser.parse_args([])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::string name = "anon";
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [name]";
     int32_t __tpy_argparse_h = 0;
@@ -65,7 +65,7 @@ void __tpy_builder_argparse_help_2() {
 }
 
 // a2 = parser2.parse_args(["alice"])
-__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_2 __tpy_builder_argparse_parse_2(std::vector<std::string>& argv) {
     std::string name = "anon";
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [name]";
     int32_t __tpy_argparse_h = 0;

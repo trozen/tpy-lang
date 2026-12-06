@@ -66,7 +66,7 @@ struct SimpleList {
     void add(::tpy::own_param_t<T> value);
 
     // def __iter__(self) -> Own[StorageIter[T, N]]:
-    StorageIter<::tpy::class_arg_t<T>, N> __iter__();
+    StorageIter<T, N> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.SimpleList";
 };
 
@@ -153,8 +153,8 @@ inline void SimpleList<T, N>::add(::tpy::own_param_t<T> value) {
 // def __iter__(self) -> Own[StorageIter[T, N]]:
 //     return StorageIter[T, N](self._storage, self._size)
 template<typename T, std::size_t N>
-inline StorageIter<::tpy::class_arg_t<T>, N> SimpleList<T, N>::__iter__() {
-    return StorageIter<::tpy::class_arg_t<T>, N>(&this->_storage, this->_size);
+inline StorageIter<T, N> SimpleList<T, N>::__iter__() {
+    return StorageIter<T, N>(&this->_storage, this->_size);
 }
 
 void __tpy_init();

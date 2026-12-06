@@ -7,7 +7,6 @@
 
 namespace tpyapp::part_moves {
 
-struct Base;
 struct A;
 struct B;
 struct V;
@@ -18,10 +17,6 @@ struct Relocate;
 
 inline constexpr std::string_view __name__ = "part_moves";
 
-// def ptr_union(x: Base | V) -> str:
-std::string ptr_union(::tpy::Union<const Base*, const V*> x);
-// def lend_narrowed(u: V | str) -> str:
-std::string lend_narrowed(const ::tpy::Union<V, std::string>& u);
 // def captured_narrowed(k: int32) -> None:
 void captured_narrowed(int32_t k);
 // def captured_narrowed_rec(k: int32) -> None:
@@ -53,25 +48,9 @@ std::tuple<::tpy::Union<A, int32_t>, int32_t> rec_copied(int32_t k);
 // def rec_copied_twin(k: int32) -> tuple[Own[A], int32]:
 std::tuple<A, int32_t> rec_copied_twin(int32_t k);
 // def show(tag: str, u: A | int32, n: int32) -> None:
-void show(std::string_view tag, ::tpy::Union<const A*, const int32_t*> u, int32_t n);
+void show(std::string_view tag, ::tpy::Union<A*, int32_t*> u, int32_t n);
 // def main() -> None:
 void main();
-
-// class Base:
-struct Base {
-    // n: int32
-    int32_t n;
-
-    // def __init__(self, n: int32) -> None:
-    Base() = default;
-    explicit Base(int32_t n);
-    static constexpr std::string_view __tpy_class_name__ = "part_moves.Base";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const Base& obj) {
-    ::tpy::print_object_default(os, Base::__tpy_class_name__, obj);
-    return os;
-}
 
 // class A:
 struct A {
@@ -156,7 +135,7 @@ struct CBase {
 
     // def __init__(self, src: "CSub") -> None:
     CBase() = default;
-    explicit CBase(const CSub& src);
+    explicit CBase(CSub& src);
     static constexpr std::string_view __tpy_class_name__ = "part_moves.CBase";
 };
 
@@ -205,10 +184,6 @@ inline std::ostream& operator<<(std::ostream& os, const CSub& obj) {
 
 
 // def __init__(self, n: int32) -> None:
-//     self.n = n
-inline Base::Base(int32_t n) : n(n) {}
-
-// def __init__(self, n: int32) -> None:
 //     self.xs = [n]
 inline A::A(int32_t n) : xs(std::vector<int32_t>{n}) {}
 
@@ -227,7 +202,7 @@ inline NC::NC(int32_t n) : xs(std::vector<int32_t>{n}) {}
 // def __init__(self, src: "CSub") -> None:
 //     print("ran-base-init", src.n)
 //     self.n = src.n + 1000
-inline CBase::CBase(const CSub& src) {
+inline CBase::CBase(CSub& src) {
     std::cout << "ran-base-init" << " " << src.n << "\n" << ::tpy::check_signals;
     this->n = (::tpy::add_check<int32_t>(src.n, 1000));
 }

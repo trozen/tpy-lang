@@ -322,7 +322,7 @@ void record_elems() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& q = *__beg_0;
+            auto&& q = *__beg_0;
             __result.push_back(P((::tpy::add_check<int32_t>(q.v, 1))));
         }
         std::move(__result);
@@ -537,7 +537,7 @@ namespace {
 // xs = list(x + 1 for x in xs)  # tpyc: ok
 struct __genexpr_call_rebinds_1_frame : public ::tpy::next_iter_mixin<__genexpr_call_rebinds_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -550,7 +550,7 @@ struct __genexpr_call_rebinds_1_frame : public ::tpy::next_iter_mixin<__genexpr_
         S_DONE = 3,
     };
 
-    __genexpr_call_rebinds_1_frame(const std::vector<int32_t>& __src)
+    __genexpr_call_rebinds_1_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -572,7 +572,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_call_rebinds_1_frame::__n
 }
 
 // xs = list(x + 1 for x in xs)  # tpyc: ok
-__genexpr_call_rebinds_1_frame __genexpr_call_rebinds_1(const std::vector<int32_t>& __src) {
+__genexpr_call_rebinds_1_frame __genexpr_call_rebinds_1(std::vector<int32_t>& __src) {
     return __genexpr_call_rebinds_1_frame(__src);
 }
 
@@ -638,7 +638,7 @@ void main() {
     ::tpyapp::main::str_elems();
     ::tpyapp::main::tuple_elems();
     ::tpyapp::main::record_elems();
-    std::cout << "method_local:" << " " << C().bump({10}) << "\n" << ::tpy::check_signals;
+    std::cout << "method_local:" << " " << C().bump(::tpy::as_mut_lvalue(std::vector<int32_t>{10})) << "\n" << ::tpy::check_signals;
     std::cout << "ctor_local:" << " " << C().n << "\n" << ::tpy::check_signals;
     C c = C();
     c.bump_field();

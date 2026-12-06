@@ -205,7 +205,7 @@ JsonValue loads(std::string_view s) {
 // # ----------------------------------------------------------------------
 // # dumps
 // # ----------------------------------------------------------------------
-// def _write_value(v: JsonValue, w: JsonWriter, sort_keys: bool) -> None:
+// def _write_value(v: readonly[JsonValue], w: JsonWriter, sort_keys: bool) -> None:
 //     match v:
 //         case None:
 //             w.write_null()
@@ -268,7 +268,7 @@ void _write_value(const JsonValue& v, ::tpystd::tplib::json::writer::JsonWriter&
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& item = *__beg_0;
+            auto&& item = *__beg_0;
             ::tpystd::json::_write_value(item, w, sort_keys);
         }
         w.array_end();
@@ -293,7 +293,7 @@ void _write_value(const JsonValue& v, ::tpystd::tplib::json::writer::JsonWriter&
     }
 }
 
-// def dumps(obj: JsonValue, *, indent: int32 = 0, sort_keys: bool = False) -> str:
+// def dumps(obj: readonly[JsonValue], *, indent: int32 = 0, sort_keys: bool = False) -> str:
 //     """Serialize a JsonValue to a JSON-formatted str.
 //
 //     indent: non-zero turns on pretty-printing with that many spaces per level.

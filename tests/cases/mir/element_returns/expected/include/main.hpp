@@ -48,7 +48,7 @@ P& pick(std::vector<P>& xs, bool c);
 // def tfirst(t: tuple[P, int32]) -> P:  # tpyc: mir_summary(known)
 P& tfirst(const std::tuple<P*, int32_t>& t);
 // def name_of(names: list[str], i: int32) -> StrView:  # tpyc: mir_summary(known)
-std::string_view name_of(const std::vector<std::string>& names, int32_t i);
+std::string_view name_of(std::vector<std::string>& names, int32_t i);
 // def local_first(xs: list[P]) -> P:  # tpyc: mir_summary(known)
 P& local_first(std::vector<P>& xs);
 // def local_row(rows: list[list[int32]], i: int32) -> list[int32]:  # tpyc: mir_summary(known)
@@ -92,7 +92,7 @@ void live_inner_store(std::vector<std::vector<P>>& rows);
 // def live_outer_clear(rows: list[list[P]]) -> None:  # tpyc: mir(conflict /replacement/)
 void live_outer_clear(std::vector<std::vector<P>>& rows);
 // def live_outer_append(rows: list[list[P]], row: list[P]) -> None:  # tpyc: mir(conflict /replacement/)
-void live_outer_append(std::vector<std::vector<P>>& rows, const std::vector<P>& row);
+void live_outer_append(std::vector<std::vector<P>>& rows, std::vector<P>& row);
 // def live_span_nested() -> None:  # tpyc: mir(conflict /replacement/)
 void live_span_nested();
 // def live_span_direct() -> None:  # tpyc: mir(conflict /replacement/)
@@ -186,7 +186,7 @@ void own_write_field_target(G& g, K& k);
 // def own_write_tuple_target(g: G) -> None:  # tpyc: mir(uncovered /missing or invalid layout fact/)
 void own_write_tuple_target(G& g);
 // def getter_only_leaf(h: H) -> None:  # tpyc: mir(covered)
-void getter_only_leaf(const H& h);
+void getter_only_leaf(H& h);
 // def owned_copy(h: H) -> None:  # tpyc: mir(covered)
 void owned_copy(H& h);
 // def main() -> None:
@@ -289,7 +289,7 @@ struct H {
     P& at(int32_t i);
 
     // def name_at(self, i: int32) -> StrView:  # tpyc: mir_summary(known)
-    std::string_view name_at(int32_t i) const;
+    std::string_view name_at(int32_t i);
 
     // @property
     // def head(self) -> P:  # tpyc: mir_summary(known)
@@ -404,7 +404,7 @@ inline P& H::at(int32_t i) {
 // # getter, method: a str element of a list field, as a view
 // def name_at(self, i: int32) -> StrView:  # tpyc: mir_summary(known)
 //     return self.names[i]
-inline std::string_view H::name_at(int32_t i) const {
+inline std::string_view H::name_at(int32_t i) {
     return ::tpy::__getitem__(this->names, i);
 }
 

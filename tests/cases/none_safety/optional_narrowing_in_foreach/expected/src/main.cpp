@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //     for item in items:
 //         total = total + item
 //     return total
-int32_t sum_items(const std::vector<int32_t>& items, std::optional<int32_t> bonus) {
+int32_t sum_items(std::vector<int32_t>& items, std::optional<int32_t> bonus) {
     int32_t total = 0;
     if ((bonus.has_value())) {
         auto& __obj_0 = items;
@@ -42,7 +42,7 @@ int32_t sum_items(const std::vector<int32_t>& items, std::optional<int32_t> bonu
 //     for item in items:
 //         total = total + item + x
 //     return total
-int32_t assert_then_loop(std::optional<int32_t> x, const std::vector<int32_t>& items) {
+int32_t assert_then_loop(std::optional<int32_t> x, std::vector<int32_t>& items) {
     if (!((x.has_value()))) ::tpy::raise_assertion_error();
     int32_t total = 0;
     auto& __obj_0 = items;
@@ -64,9 +64,9 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    std::cout << ::tpyapp::main::sum_items({1, 2, 3}, 10) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::sum_items({1, 2, 3}, std::nullopt) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::assert_then_loop(5, {1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_items(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}), 10) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_items(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}), std::nullopt) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::assert_then_loop(5, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
 }
 
 } // namespace tpyapp::main

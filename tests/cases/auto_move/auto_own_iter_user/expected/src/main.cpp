@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         print(x)
 void main() {
-    IntList xs = IntList({10, 20, 30});
+    IntList xs = IntList(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20, 30}));
     int32_t total = 0;
     auto& __src_0 = xs;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

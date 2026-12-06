@@ -25,7 +25,7 @@ void mutate_ref(Ref& r) {
 //     mutate_ref(r)
 //     print(read_ref(r))
 void main() {
-    Ref r = Ref(Point(10, 20));
+    Ref r = Ref(::tpy::as_mut_lvalue(Point(10, 20)));
     std::cout << ::tpyapp::main::read_ref(r) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::mutate_ref(r);
     std::cout << ::tpyapp::main::read_ref(r) << "\n" << ::tpy::check_signals;

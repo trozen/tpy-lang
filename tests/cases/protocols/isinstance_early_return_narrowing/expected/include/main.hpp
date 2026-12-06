@@ -33,37 +33,37 @@ struct CM;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def bare_negative(p: Pet) -> str:
-std::string bare_negative(const Pet& p);
+std::string bare_negative(Pet& p);
 // def bare_raise(p: Pet) -> str:
-std::string bare_raise(const Pet& p);
+std::string bare_raise(Pet& p);
 // def bare_const(p: readonly[Pet]) -> str:
 std::string bare_const(const Pet& p);
 // def optional_negative(p: Optional[Pet]) -> str:
-std::string optional_negative(const Pet* p);
+std::string optional_negative(Pet* p);
 // def positive_then_more(p: Pet) -> str:
-std::string positive_then_more(const Pet& p);
+std::string positive_then_more(Pet& p);
 // def sequential_negative(p: Pet) -> str:
-std::string sequential_negative(const Pet& p);
+std::string sequential_negative(Pet& p);
 // def triple_chain(p: Pet) -> str:
-std::string triple_chain(const Pet& p);
+std::string triple_chain(Pet& p);
 // def assert_then_assert(p: Pet) -> str:
-std::string assert_then_assert(const Pet& p);
+std::string assert_then_assert(Pet& p);
 // def assert_then_early_return(p: Pet) -> str:
-std::string assert_then_early_return(const Pet& p);
+std::string assert_then_early_return(Pet& p);
 // def sibling_vars(p: Pet, q: Pet) -> str:
-std::string sibling_vars(const Pet& p, const Pet& q);
+std::string sibling_vars(Pet& p, Pet& q);
 // def narrow_in_for_body(p: Pet, n: int) -> str:
-std::string narrow_in_for_body(const Pet& p, const ::tpy::BigInt& n);
+std::string narrow_in_for_body(Pet& p, const ::tpy::BigInt& n);
 // def narrow_in_while_body(p: Pet) -> str:
-std::string narrow_in_while_body(const Pet& p);
+std::string narrow_in_while_body(Pet& p);
 // def narrow_in_try_body(p: Pet) -> str:
-std::string narrow_in_try_body(const Pet& p);
+std::string narrow_in_try_body(Pet& p);
 // def narrow_in_match_case(p: Pet, label: int) -> str:
-std::string narrow_in_match_case(const Pet& p, const ::tpy::BigInt& label);
+std::string narrow_in_match_case(Pet& p, const ::tpy::BigInt& label);
 // def narrow_in_with_body(p: Pet) -> str:
-std::string narrow_in_with_body(const Pet& p);
+std::string narrow_in_with_body(Pet& p);
 // def safe_raise(p: Pet) -> str:
-std::string safe_raise(const Pet& p);
+std::string safe_raise(Pet& p);
 // def main() -> None:
 void main();
 
@@ -96,7 +96,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, et, exc_val, etb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* exc_val, std::monostate etb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* exc_val, std::monostate etb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -212,7 +212,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, et, exc_val, etb) -> None:
 //     pass
-inline void CM::__exit__(std::monostate et, const ::tpy::BaseException* exc_val, std::monostate etb) const {
+inline void CM::__exit__(std::monostate et, ::tpy::BaseException* exc_val, std::monostate etb) {
 }
 
 // def __init__(self, n: str) -> None:

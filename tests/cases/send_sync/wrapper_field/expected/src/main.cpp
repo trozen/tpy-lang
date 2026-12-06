@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def run_handler(h: Handler) -> None:
 //     h.cb(1)
-void run_handler(const Handler& h) {
+void run_handler(Handler& h) {
     h.cb(1);
 }
 

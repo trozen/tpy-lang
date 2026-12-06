@@ -14,9 +14,9 @@ using ::tpystd::tplib::box::Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def is_small(b: Box[int32]) -> bool:
-bool is_small(const ::tpystd::tplib::box::Box<int32_t>& b);
+bool is_small(::tpystd::tplib::box::Box<int32_t>& b);
 // def score(b: Box[int32]) -> int32:
-int32_t score(const ::tpystd::tplib::box::Box<int32_t>& b);
+int32_t score(::tpystd::tplib::box::Box<int32_t>& b);
 // def array_comp() -> None:
 void array_comp();
 // def list_comp(n: int32) -> None:

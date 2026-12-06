@@ -52,7 +52,7 @@ V make_mixed_dict() {
 //             return "list"
 //         case dict() as d:
 //             return "dict"
-std::string kind(const V& v) {
+std::string kind(V& v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.value.index()) {
     case 0: {

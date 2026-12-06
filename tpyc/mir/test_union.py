@@ -326,13 +326,14 @@ def sample(a: int32 | bool, b: int32 | bool) -> int32:
     _assert_rejects_at(reasons, "body:stmt.var_decl", "decl.narrowed_rebind")
 
 
-def _sample(statements: str) -> str:
-    return SOURCE + "\ndef sample(a: Cell, base: Cell | Other) -> int32:\n" + statements + "    return 0\n"
+def _sample(statements: str, record: str = "Cell") -> str:
+    return SOURCE + f"\ndef sample(a: {record}, base: Cell | Other) -> int32:\n" + statements + "    return 0\n"
 
 
 def test_existing_record_member_construction_gate_is_preserved() -> None:
-    # A union DECLARATION from a record member is still refused by the lowering.
-    _, reasons = _strict_reject(_sample("    current: Cell | Other = a\n"))
+    # A union DECLARATION from a readonly record member is still refused by the
+    # lowering; an undeclared `a` is a mutable loan and lowers.
+    _, reasons = _strict_reject(_sample("    current: Cell | Other = a\n", "readonly[Cell]"))
     _assert_rejects_at(reasons, "body:stmt.var_decl", "decl.ptr_union_source")
 
 

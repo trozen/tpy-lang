@@ -6,14 +6,14 @@ namespace tpyapp::main {
 
 // def check_and(p: Pet, threshold: int32) -> bool:
 //     return isinstance(p, Dog) and len(p.bark()) > threshold
-bool check_and(const Pet& p, int32_t threshold) {
-    return (::tpy::isinstance_any_of<const Dog>(p) && (::tpy::__len__((*static_cast<const Dog*>(&p)).bark()) > threshold));
+bool check_and(Pet& p, int32_t threshold) {
+    return (::tpy::isinstance_any_of<Dog>(p) && (::tpy::__len__((*static_cast<Dog*>(&p)).bark()) > threshold));
 }
 
 // def main() -> None:
 //     print(check_and(Dog(), 2), check_and(Dog(), 9), check_and(Pet(), 0))
 void main() {
-    std::cout << ::tpy::print_bool(::tpyapp::main::check_and(Dog(), 2)) << " " << ::tpy::print_bool(::tpyapp::main::check_and(Dog(), 9)) << " " << ::tpy::print_bool(::tpyapp::main::check_and(Pet(), 0)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::check_and(::tpy::as_mut_lvalue(Dog()), 2)) << " " << ::tpy::print_bool(::tpyapp::main::check_and(::tpy::as_mut_lvalue(Dog()), 9)) << " " << ::tpy::print_bool(::tpyapp::main::check_and(::tpy::as_mut_lvalue(Pet()), 0)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -23,7 +23,7 @@ struct __coro_coro;
 // def mk2(p: P) -> tuple[P, P]:
 std::tuple<P*, P*> mk2(P& p);
 // def show(tag: str, ys: list[tuple[P, P]]) -> None:
-void show(std::string_view tag, const std::vector<std::tuple<P, P>>& ys);
+void show(std::string_view tag, std::vector<std::tuple<P, P>>& ys);
 // def lit_local(p: P) -> Own[list[tuple[P, P]]]:
 std::vector<std::tuple<P, P>> lit_local(P& p);
 // def call_local(p: P) -> Own[list[tuple[P, P]]]:
@@ -100,7 +100,7 @@ struct Keeper {
     explicit Keeper(P& p);
 
     // def again(self, p: P) -> Own[list[tuple[P, P]]]:
-    std::vector<std::tuple<P, P>> again(P& p) const;
+    std::vector<std::tuple<P, P>> again(P& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Keeper";
 };
 
@@ -115,10 +115,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -204,20 +204,20 @@ inline Keeper::Keeper(P& p) {
 //     t = mk2(p)
 //     # method
 //     return [t]  # tpyc: warning(/copies P into .*tuple element 0/) warning(/copies P into .*tuple element 1/)
-inline std::vector<std::tuple<P, P>> Keeper::again(P& p) const {
+inline std::vector<std::tuple<P, P>> Keeper::again(P& p) {
     auto t = ::tpyapp::main::mk2(p);
     return ::tpy::make_vector<std::tuple<P, P>>(std::tuple<P, P>{(*std::get<0>(t)), (*std::get<1>(t))});
 }
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     c = Child({"key": "value"})
 //     print(c.key)
 void main() {
-    Child c = Child(::tpy::ordered_map<std::string, std::string>({{"key", "value"}}));
+    Child c = Child(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, std::string>({{"key", "value"}})));
     std::cout << c.__getattr__("key") << "\n" << ::tpy::check_signals;
 }
 

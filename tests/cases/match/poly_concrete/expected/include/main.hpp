@@ -30,7 +30,7 @@ struct Snake;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def classify(a: Animal) -> str:
-std::string classify(const Animal& a);
+std::string classify(Animal& a);
 // def main() -> None:
 void main();
 

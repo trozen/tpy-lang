@@ -37,7 +37,7 @@ struct __coro_Plain_co;
 
 // @dispatch
 // def tw(w: Wipe[int32]) -> int32:
-int32_t tw__Wipe_int32(const Wipe<int32_t>& w);
+int32_t tw__Wipe_int32(Wipe<int32_t>& w);
 // @dispatch
 // def tw(w: str) -> int32:
 int32_t tw__str(std::string_view w);
@@ -123,7 +123,7 @@ struct Self2 {
     void put(::tpy::param_val_or_ref_t<T> v);
 
     // def fresh(self) -> int32:
-    int32_t fresh() const;
+    int32_t fresh();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Self2";
 };
 
@@ -144,11 +144,11 @@ struct Plain {
     Plain();
 
     // def method(self) -> None:
-    void method() const;
+    void method();
 
     // def gen[U](self, u: U) -> None:
     template<typename U>
-    void gen(::tpy::param_val_or_ref_t<U> u) const;
+    void gen(::tpy::param_val_or_ref_t<U> u);
 
     // @staticmethod
     // def stat() -> None:
@@ -159,7 +159,7 @@ struct Plain {
     static void clsm();
 
     // def nested(self) -> None:
-    void nested() const;
+    void nested();
 
     // @auto_readonly
     // def ar(self) -> int32:
@@ -169,45 +169,45 @@ struct Plain {
     // def ar(self) -> int32:
     int32_t ar() const;
 
-    __gen_Plain_genm genm() const;
+    __gen_Plain_genm genm();
 
-    __coro_Plain_co co() const;
+    __coro_Plain_co co();
 
     // def comp(self, xs: list[int32]) -> None:
-    void comp(std::vector<int32_t>& xs) const;
+    void comp(std::vector<int32_t>& xs);
 
     // def disp(self, xs: list[int32]) -> None:
-    void disp(std::vector<int32_t>& xs) const;
+    void disp(std::vector<int32_t>& xs);
 
     // def alias(self) -> Own[Bag[int32]]:
-    ::tpyapp::bags::Bag<int32_t> alias() const;
+    ::tpyapp::bags::Bag<int32_t> alias();
 
     // def reexported(self) -> Own[Cell[int32]]:
-    ::tpyapp::bags::Cell<int32_t> reexported() const;
+    ::tpyapp::bags::Cell<int32_t> reexported();
 
     // def take(self, s: Sack[int32]) -> int32:
-    int32_t take(const ::tpyapp::bags::Bag<int32_t>& s) const;
+    int32_t take(::tpyapp::bags::Bag<int32_t>& s);
 
     // def alias_typed(self) -> None:
-    void alias_typed() const;
+    void alias_typed();
 
     // def bounded(self) -> None:
-    void bounded() const;
+    void bounded();
 
     // def int_param(self) -> None:
-    void int_param() const;
+    void int_param();
 
     // def borrow(self) -> None:
-    void borrow() const;
+    void borrow();
 
     // def tried(self) -> None:
-    void tried() const;
+    void tried();
 
     // def mutated(self, xs: list[int32]) -> None:
-    void mutated(std::vector<int32_t>& xs) const;
+    void mutated(std::vector<int32_t>& xs);
 
     // def explicit(self) -> None:
-    void explicit_() const;
+    void explicit_();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -220,7 +220,7 @@ inline std::ostream& operator<<(std::ostream& os, const Plain& obj) {
 struct __coro_Plain_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Plain& __self;
+    Plain& __self;
     ::tpy::frame_slot<::tpyapp::bags::Bag<int32_t>> b;
 
     enum : int32_t {
@@ -228,7 +228,7 @@ struct __coro_Plain_co {
         S_DONE = 1,
     };
 
-    __coro_Plain_co(const Plain& __self)
+    __coro_Plain_co(Plain& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -241,14 +241,14 @@ struct __coro_Plain_co {
     }
 };
 
-inline __coro_Plain_co Plain::co() const {
+inline __coro_Plain_co Plain::co() {
     return __coro_Plain_co(*this);
 }
 
 // def genm(self) -> Iterator[int32]:
 struct __gen_Plain_genm : public ::tpy::next_iter_mixin<__gen_Plain_genm, int32_t> {
     ::tpy::frame_state __state;
-    const Plain& __self;
+    Plain& __self;
     ::tpy::frame_slot<::tpyapp::bags::Bag<int32_t>> b;
 
     enum : int32_t {
@@ -257,7 +257,7 @@ struct __gen_Plain_genm : public ::tpy::next_iter_mixin<__gen_Plain_genm, int32_
         S_DONE = 2,
     };
 
-    __gen_Plain_genm(const Plain& __self)
+    __gen_Plain_genm(Plain& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -269,7 +269,7 @@ struct __gen_Plain_genm : public ::tpy::next_iter_mixin<__gen_Plain_genm, int32_
     }
 };
 
-inline __gen_Plain_genm Plain::genm() const {
+inline __gen_Plain_genm Plain::genm() {
     return __gen_Plain_genm(*this);
 }
 
@@ -300,7 +300,7 @@ inline Plain::Plain() : n(3) {
 //     b = Bag()  # tpyc: ok
 //     b.put(1)
 //     print("method", b.items)
-inline void Plain::method() const {
+inline void Plain::method() {
     ::tpyapp::bags::Bag<int32_t> b = ::tpyapp::bags::Bag<int32_t>();
     b.put(1);
     std::cout << "method" << " " << ::tpy::ListPrinter(b.items) << "\n" << ::tpy::check_signals;
@@ -336,7 +336,7 @@ inline void Plain::clsm() {
 //         b.put(3)
 //         print("nested", b.items)
 //     inner()
-inline void Plain::nested() const {
+inline void Plain::nested() {
     auto inner = []() {
         ::tpyapp::bags::Bag<int32_t> b = ::tpyapp::bags::Bag<int32_t>();
         b.put(3);
@@ -372,10 +372,10 @@ inline int32_t Plain::ar() const {
 // def comp(self, xs: list[int32]) -> None:
 //     rs = [tw(Wipe(xs)) for _ in range(2)]  # tpyc: ok
 //     print("comp", rs, xs)
-inline void Plain::comp(std::vector<int32_t>& xs) const {
+inline void Plain::comp(std::vector<int32_t>& xs) {
     std::array<int32_t, 2> rs = ::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
         int32_t _ = int32_t(__i_0);
-        return ::tpyapp::main::tw__Wipe_int32(Wipe<int32_t>(xs));
+        return ::tpyapp::main::tw__Wipe_int32(::tpy::as_mut_lvalue(Wipe<int32_t>(xs)));
     });
     std::cout << "comp" << " " << ::tpy::ListPrinter(rs) << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
@@ -384,8 +384,8 @@ inline void Plain::comp(std::vector<int32_t>& xs) const {
 // def disp(self, xs: list[int32]) -> None:
 //     r = tw(Wipe(xs))  # tpyc: ok
 //     print("disp", r, xs)
-inline void Plain::disp(std::vector<int32_t>& xs) const {
-    int32_t r = ::tpyapp::main::tw__Wipe_int32(Wipe<int32_t>(xs));
+inline void Plain::disp(std::vector<int32_t>& xs) {
+    int32_t r = ::tpyapp::main::tw__Wipe_int32(::tpy::as_mut_lvalue(Wipe<int32_t>(xs)));
     std::cout << "disp" << " " << r << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
 }
 
@@ -394,7 +394,7 @@ inline void Plain::disp(std::vector<int32_t>& xs) const {
 //     s = Sack()  # tpyc: ok
 //     s.put(6)
 //     return s
-inline ::tpyapp::bags::Bag<int32_t> Plain::alias() const {
+inline ::tpyapp::bags::Bag<int32_t> Plain::alias() {
     ::tpyapp::bags::Bag<int32_t> s = ::tpyapp::bags::Bag<int32_t>();
     s.put(6);
     return s;
@@ -405,7 +405,7 @@ inline ::tpyapp::bags::Bag<int32_t> Plain::alias() const {
 // def reexported(self) -> Own[Cell[int32]]:
 //     c = Cell2(4)  # tpyc: ok
 //     return c
-inline ::tpyapp::bags::Cell<int32_t> Plain::reexported() const {
+inline ::tpyapp::bags::Cell<int32_t> Plain::reexported() {
     ::tpyapp::bags::Cell<int32_t> c = ::tpyapp::bags::Cell<int32_t>(4);
     return c;
 }
@@ -414,7 +414,7 @@ inline ::tpyapp::bags::Cell<int32_t> Plain::reexported() const {
 // # the parameter completes the construction
 // def take(self, s: Sack[int32]) -> int32:
 //     return len(s.items)
-inline int32_t Plain::take(const ::tpyapp::bags::Bag<int32_t>& s) const {
+inline int32_t Plain::take(::tpyapp::bags::Bag<int32_t>& s) {
     return ::tpy::__len__(s.items);
 }
 
@@ -423,7 +423,7 @@ inline int32_t Plain::take(const ::tpyapp::bags::Bag<int32_t>& s) const {
 //     n = self.take(s)
 //     s.put(2)
 //     print("alias typed", n, s.items)
-inline void Plain::alias_typed() const {
+inline void Plain::alias_typed() {
     ::tpyapp::bags::Bag<int32_t> s = ::tpyapp::bags::Bag<int32_t>();
     int32_t n = this->take(s);
     s.put(2);
@@ -435,7 +435,7 @@ inline void Plain::alias_typed() const {
 //     k = K2()  # tpyc: ok
 //     k.put("x")
 //     print("bounded", len(k.keys))
-inline void Plain::bounded() const {
+inline void Plain::bounded() {
     ::tpyapp::bags::Keyed<std::string> k = ::tpyapp::bags::Keyed<std::string>();
     k.put("x");
     std::cout << "bounded" << " " << ::tpy::__len__(k.keys) << "\n" << ::tpy::check_signals;
@@ -447,7 +447,7 @@ inline void Plain::bounded() const {
 //     x = Array[int32, 2]()
 //     m = M(x)  # tpyc: ok
 //     print("int param", len(m.a))
-inline void Plain::int_param() const {
+inline void Plain::int_param() {
     std::array<int32_t, 2> x = std::array<int32_t, 2>();
     ::tpyapp::bags::Mat<int32_t, 2> m = ::tpyapp::bags::Mat<int32_t, 2>(x);
     std::cout << "int param" << " " << ::tpy::__len__(m.a) << "\n" << ::tpy::check_signals;
@@ -462,7 +462,7 @@ inline void Plain::int_param() const {
 //     w = Clear(xs)  # tpyc: warning(/Passing borrowed container 'xs' to non-readonly parameter 'xs'/)
 //     w.put(1)
 //     print("borrow", n, len(xs))
-inline void Plain::borrow() const {
+inline void Plain::borrow() {
     std::vector<Sink> xs = {Sink(1)};
     Sink& e = ::tpy::__getitem__(xs, 0);
     int32_t n = e.n;
@@ -479,7 +479,7 @@ inline void Plain::borrow() const {
 //         print("try", b.items)
 //     finally:
 //         print("try done")
-inline void Plain::tried() const {
+inline void Plain::tried() {
     std::optional<::tpyapp::bags::Bag<int32_t>> b;
     {
         try {
@@ -501,7 +501,7 @@ inline void Plain::tried() const {
 //     xs.append(9)
 //     w.put(1)
 //     print("mutated inside", xs, len(w.items))
-inline void Plain::mutated(std::vector<int32_t>& xs) const {
+inline void Plain::mutated(std::vector<int32_t>& xs) {
     Wipe<int32_t> w = Wipe<int32_t>(xs);
     xs.push_back(9);
     w.put(1);
@@ -513,7 +513,7 @@ inline void Plain::mutated(std::vector<int32_t>& xs) const {
 //     b = Bag[int32]()
 //     b.put(1)
 //     print("explicit", b.items)
-inline void Plain::explicit_() const {
+inline void Plain::explicit_() {
     ::tpyapp::bags::Bag<int32_t> b = ::tpyapp::bags::Bag<int32_t>();
     b.put(1);
     std::cout << "explicit" << " " << ::tpy::ListPrinter(b.items) << "\n" << ::tpy::check_signals;
@@ -554,7 +554,7 @@ inline int32_t Wipe<T>::local_cls(std::vector<int32_t>& xs) {
 //     return tw(cls(xs))  # tpyc: ok
 template<typename T>
 inline int32_t Wipe<T>::ranked_cls(std::vector<int32_t>& xs) {
-    return ::tpyapp::main::tw__Wipe_int32(Wipe<int32_t>(xs));
+    return ::tpyapp::main::tw__Wipe_int32(::tpy::as_mut_lvalue(Wipe<int32_t>(xs)));
 }
 
 // def __init__(self, xs: list[Sink]) -> None:
@@ -591,7 +591,7 @@ inline void Self2<T>::put(::tpy::param_val_or_ref_t<T> v) {
 //     o.put("x")
 //     return len(o.items)
 template<typename T>
-inline int32_t Self2<T>::fresh() const {
+inline int32_t Self2<T>::fresh() {
     Self2<std::string> o = Self2<std::string>();
     o.put("x");
     return ::tpy::__len__(o.items);
@@ -603,8 +603,8 @@ inline int32_t Self2<T>::fresh() const {
 //     b.put(u)
 //     print("gen", len(b.items))
 template<typename U>
-inline void Plain::gen(::tpy::param_val_or_ref_t<U> u) const {
-    ::tpyapp::bags::Bag<::tpy::class_arg_t<U>> b = ::tpyapp::bags::Bag<::tpy::class_arg_t<U>>();
+inline void Plain::gen(::tpy::param_val_or_ref_t<U> u) {
+    ::tpyapp::bags::Bag<U> b = ::tpyapp::bags::Bag<U>();
     b.put(::tpy::param_pass_last<U>(u));
     std::cout << "gen" << " " << ::tpy::__len__(b.items) << "\n" << ::tpy::check_signals;
 }

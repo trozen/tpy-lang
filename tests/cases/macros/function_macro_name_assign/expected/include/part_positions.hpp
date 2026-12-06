@@ -46,7 +46,7 @@ struct K {
 
     // @to_assign
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "part_positions.K";
 };
 
@@ -92,7 +92,7 @@ inline K::K() : k(1) {}
 //     r_b = opt(self.k)
 //     r_b = None  # tpyc: ok
 //     print("method:", r_b)
-inline void K::run() const {
+inline void K::run() {
     std::optional<int32_t> r_b = ::tpyapp::fixtures::opt(this->k);
     r_b = std::nullopt;
     std::cout << "method:" << " " << ::tpy::print_optional_val(r_b) << "\n" << ::tpy::check_signals;

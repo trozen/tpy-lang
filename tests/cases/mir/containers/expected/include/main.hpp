@@ -18,9 +18,9 @@ struct Tag;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def total(xs: list[int32]) -> int32:  # tpyc: mir(covered)
-int32_t total(const std::vector<int32_t>& xs);
+int32_t total(std::vector<int32_t>& xs);
 // def first(ps: list[Point]) -> int32:  # tpyc: mir(covered)
-int32_t first(const std::vector<Point>& ps);
+int32_t first(std::vector<Point>& ps);
 // def grow(ps: list[Point]) -> None:  # tpyc: mir(covered) mir_summary(known)
 void grow(std::vector<Point>& ps);
 // def grow_if(ps: list[Point], flag: bool) -> None:  # tpyc: mir(covered) mir_summary(known)
@@ -62,9 +62,9 @@ int32_t field_iter_callee(Bag& r, bool flag);
 // def field_callee_after_iter(r: Bag) -> int32:  # tpyc: mir(covered)
 int32_t field_callee_after_iter(Bag& r);
 // def copy_into(src: list[int32], out: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/)
-void copy_into(const std::vector<int32_t>& src, std::vector<int32_t>& out);
+void copy_into(std::vector<int32_t>& src, std::vector<int32_t>& out);
 // def copy_count(src: list[int32], out: list[int32]) -> None:  # tpyc: mir(covered)
-void copy_count(const std::vector<int32_t>& src, std::vector<int32_t>& out);
+void copy_count(std::vector<int32_t>& src, std::vector<int32_t>& out);
 // def last_row(rows: list[str], flag: bool) -> int:  # tpyc: mir(conflict /replacement/)
 ::tpy::BigInt last_row(std::vector<std::string>& rows, bool flag);
 // def last_row_read_first(rows: list[str]) -> int:  # tpyc: mir(covered)
@@ -72,7 +72,7 @@ void copy_count(const std::vector<int32_t>& src, std::vector<int32_t>& out);
 // def own() -> int32:  # tpyc: mir(covered)
 int32_t own();
 // def tail(xs: list[int32]) -> Span[readonly[int32]]:  # tpyc: mir(covered) mir_summary(known)
-std::span<const int32_t> tail(const std::vector<int32_t>& xs);
+std::span<const int32_t> tail(std::vector<int32_t>& xs);
 // def span_first(s: Span[int32]) -> int32:  # tpyc: mir(covered)
 int32_t span_first(std::span<int32_t> s);
 // def span_sum(s: Span[int32]) -> int32:  # tpyc: mir(covered)
@@ -90,27 +90,27 @@ std::vector<int32_t> make(int32_t n);
 // def items_of(b: Bag) -> list[int32]:  # tpyc: mir(covered) mir_summary(known)
 std::vector<int32_t>& items_of(Bag& b);
 // def count_keys(d: dict[str, int32]) -> int32:  # tpyc: mir(covered)
-int32_t count_keys(const ::tpy::ordered_map<std::string, int32_t>& d);
+int32_t count_keys(::tpy::ordered_map<std::string, int32_t>& d);
 // def keys_view(d: dict[str, int32]) -> int:  # tpyc: mir(covered)
-::tpy::BigInt keys_view(const ::tpy::ordered_map<std::string, int32_t>& d);
+::tpy::BigInt keys_view(::tpy::ordered_map<std::string, int32_t>& d);
 // def values_len(d: dict[str, int32]) -> int:  # tpyc: mir(covered)
-::tpy::BigInt values_len(const ::tpy::ordered_map<std::string, int32_t>& d);
+::tpy::BigInt values_len(::tpy::ordered_map<std::string, int32_t>& d);
 // def items_len(d: dict[str, int32]) -> int:  # tpyc: mir(covered)
-::tpy::BigInt items_len(const ::tpy::ordered_map<std::string, int32_t>& d);
+::tpy::BigInt items_len(::tpy::ordered_map<std::string, int32_t>& d);
 // def items_iter(d: dict[str, int32]) -> int32:  # tpyc: mir(uncovered /^missing or invalid native iteration facts$/)
-int32_t items_iter(const ::tpy::ordered_map<std::string, int32_t>& d);
+int32_t items_iter(::tpy::ordered_map<std::string, int32_t>& d);
 // def set_total(s: set[int32]) -> int32:  # tpyc: mir(covered)
-int32_t set_total(const ::tpy::ordered_set<int32_t>& s);
+int32_t set_total(::tpy::ordered_set<int32_t>& s);
 // def arr_first(a: Array[int32, 3]) -> int32:  # tpyc: mir(covered)
-int32_t arr_first(const std::array<int32_t, 3>& a);
+int32_t arr_first(std::array<int32_t, 3>& a);
 // def holds(vs: list[StrView]) -> int32:  # tpyc: mir(uncovered /^container holds a borrow$/)
-int32_t holds(const std::vector<std::string_view>& vs);
+int32_t holds(std::vector<std::string_view>& vs);
 // def comp(xs: list[int32]) -> Own[list[int32]]:  # tpyc: mir(covered)
-std::vector<int32_t> comp(const std::vector<int32_t>& xs);
+std::vector<int32_t> comp(std::vector<int32_t>& xs);
 // def extend_it(xs: list[int32], ys: list[int32]) -> None:  # tpyc: mir(uncovered /^stub declares no contract$/)
-void extend_it(std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+void extend_it(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // def nested(xss: list[list[int32]]) -> int32:  # tpyc: mir(covered)
-int32_t nested(const std::vector<std::vector<int32_t>>& xss);
+int32_t nested(std::vector<std::vector<int32_t>>& xss);
 // def rack_items(r: Rack, flag: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t rack_items(Rack& r, bool flag);
 // def rack_rec(r: Rack, flag: bool) -> int32:  # tpyc: mir(conflict /replacement/)
@@ -150,10 +150,10 @@ struct Bag {
     void push(int32_t v);
 
     // def total(self) -> int32:  # tpyc: mir(covered)
-    int32_t total() const;
+    int32_t total();
 
     // def plus_span(self, s: Span[int32]) -> int32:  # tpyc: mir(covered)
-    int32_t plus_span(std::span<int32_t> s) const;
+    int32_t plus_span(std::span<int32_t> s);
 
     // def view_items(self) -> list[int32]:  # tpyc: mir(covered) mir_summary(known)
     std::vector<int32_t>& view_items();
@@ -228,10 +228,10 @@ struct Shelf {
 
     // def __init__(self, items: list[int32]) -> None:  # tpyc: mir(covered)
     Shelf() = default;
-    explicit Shelf(const std::vector<int32_t>& items);
+    explicit Shelf(std::vector<int32_t>& items);
 
     // def refill(self, data: list[int32]) -> None:  # tpyc: mir_summary(known)
-    void refill(const std::vector<int32_t>& data);
+    void refill(std::vector<int32_t>& data);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
@@ -282,7 +282,7 @@ inline void Bag::push(int32_t v) {
 //     for v in self.items:
 //         t += v
 //     return t
-inline int32_t Bag::total() const {
+inline int32_t Bag::total() {
     int32_t t = 0;
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
@@ -300,7 +300,7 @@ inline int32_t Bag::total() const {
 //     for v in s:
 //         t += v
 //     return t
-inline int32_t Bag::plus_span(std::span<int32_t> s) const {
+inline int32_t Bag::plus_span(std::span<int32_t> s) {
     int32_t t = ::tpy::__len__(this->items);
     auto& __obj_0 = s;
     auto __beg_0 = __obj_0.begin();
@@ -380,12 +380,12 @@ inline Rack::Rack()
 
 // def __init__(self, items: list[int32]) -> None:  # tpyc: mir(covered)
 //     self.items = copy(items)
-inline Shelf::Shelf(const std::vector<int32_t>& items) : items(items) {}
+inline Shelf::Shelf(std::vector<int32_t>& items) : items(items) {}
 
 // def refill(self, data: list[int32]) -> None:  # tpyc: mir_summary(known)
 //     self.items = copy(data)  # tpyc: mir_write(self.items)
 //     self.items = copy(data)
-inline void Shelf::refill(const std::vector<int32_t>& data) {
+inline void Shelf::refill(std::vector<int32_t>& data) {
     this->items = std::vector<int32_t>(data);
     this->items = std::vector<int32_t>(data);
 }

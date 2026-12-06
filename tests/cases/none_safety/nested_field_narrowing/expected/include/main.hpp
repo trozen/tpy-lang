@@ -13,9 +13,9 @@ struct Outer;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def get_value(o: Outer) -> int:
-::tpy::BigInt get_value(const Outer& o);
+::tpy::BigInt get_value(Outer& o);
 // def get_value_truthy(o: Outer) -> int:
-::tpy::BigInt get_value_truthy(const Outer& o);
+::tpy::BigInt get_value_truthy(Outer& o);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct Outer {
 
     // def __init__(self, inner: Inner) -> None:
     Outer() = default;
-    explicit Outer(const Inner& inner);
+    explicit Outer(Inner& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
 };
 
@@ -58,6 +58,6 @@ inline Inner::Inner(std::optional<::tpy::BigInt> value) : value(value) {}
 
 // def __init__(self, inner: Inner) -> None:
 //     self.inner = inner
-inline Outer::Outer(const Inner& inner) : inner(inner) {}
+inline Outer::Outer(Inner& inner) : inner(inner) {}
 void __tpy_init();
 } // namespace tpyapp::main

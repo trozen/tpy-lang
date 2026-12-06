@@ -76,7 +76,7 @@ void fn_field(H& h);
 // def fn_subscript(ps: list[tuple[A, int32]]) -> None:
 void fn_subscript(std::vector<std::tuple<A, int32_t>>& ps);
 // def fn_index_written(ps: list[tuple[int32, int32]]) -> None:
-void fn_index_written(const std::vector<std::tuple<int32_t, int32_t>>& ps);
+void fn_index_written(std::vector<std::tuple<int32_t, int32_t>>& ps);
 // def fn_root_written(root: Node) -> None:
 void fn_root_written(Node& root);
 // def fn_call(h: H) -> None:
@@ -149,9 +149,9 @@ void head_own_iter();
 // def head_user_next() -> None:
 void head_user_next();
 // def head_copy_iter(xs: list[tuple[A, int32]]) -> None:
-void head_copy_iter(const std::vector<std::tuple<A, int32_t>>& xs);
+void head_copy_iter(std::vector<std::tuple<A, int32_t>>& xs);
 // def head_combinators(ys: list[A], ns: list[int32], d: dict[str, A]) -> None:
-void head_combinators(std::vector<A>& ys, const std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d);
+void head_combinators(std::vector<A>& ys, std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d);
 // def head_optional(xs: list[tuple[A | None, int32]]) -> None:
 void head_optional(std::vector<std::tuple<std::optional<A>, int32_t>>& xs);
 // def head_literal() -> None:
@@ -185,7 +185,7 @@ void comp_whole();
 // def comp_elem() -> None:
 void comp_elem();
 // def n_of(xs: list[A]) -> int32:
-int32_t n_of(const std::vector<A>& xs);
+int32_t n_of(std::vector<A>& xs);
 // def comp_lent(xs: list[tuple[Own[A], int32]]) -> None:
 void comp_lent(std::vector<std::tuple<A, int32_t>>& xs);
 // def comp_scalar_lent(ys: list[Own[A]]) -> None:
@@ -199,13 +199,13 @@ void comp_nested();
 // def comp_own_iter() -> None:
 void comp_own_iter();
 // def comp_combinators(ys: list[A], ns: list[int32], d: dict[str, A]) -> None:
-void comp_combinators(std::vector<A>& ys, const std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d);
+void comp_combinators(std::vector<A>& ys, std::vector<int32_t>& ns, ::tpy::ordered_map<std::string, A>& d);
 // def comp_optional(xs: list[tuple[A | None, int32]]) -> None:
 void comp_optional(std::vector<std::tuple<std::optional<A>, int32_t>>& xs);
 // def opt_bump(o: A | None, k: int32) -> int32:
 int32_t opt_bump(A* o, int32_t k);
 // def comp_values(ps: list[tuple[str, int32]]) -> None:
-void comp_values(const std::vector<std::tuple<std::string, int32_t>>& ps);
+void comp_values(std::vector<std::tuple<std::string, int32_t>>& ps);
 // def comp_array(arr: Array[tuple[A, int32], 2]) -> None:
 void comp_array(std::array<std::tuple<A, int32_t>, 2>& arr);
 // def gen_scalar() -> Iterator[Own[A]]:
@@ -221,9 +221,9 @@ void comp_literal_local();
 // def gen_b() -> Iterator[tuple[Own[B], int32]]:
 __gen_gen_b gen_b();
 // def head_call_iter(bs: list[B], ns: list[int32]) -> None:
-void head_call_iter(std::vector<B>& bs, const std::vector<int32_t>& ns);
+void head_call_iter(std::vector<B>& bs, std::vector<int32_t>& ns);
 // def head_call_iter_sink(bs: list[B]) -> None:
-void head_call_iter_sink(const std::vector<B>& bs);
+void head_call_iter_sink(std::vector<B>& bs);
 // def lend_a(a: A) -> Iterator[tuple[A, int32]]:
 __gen_lend_a lend_a(A& a);
 // def gen_head_param(it: Iterator[tuple[A, int32]]) -> Iterator[int32]:
@@ -237,11 +237,11 @@ void comp_owned_optional();
 void walrus_ptr(std::vector<std::tuple<A, int32_t>>& xs);
 // def open_t[T](ps: list[tuple[T, int32]], first: T) -> int32:
 template<typename T>
-int32_t open_t(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<T> first);
+int32_t open_t(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<T> first);
 // def open_composite_rebind[T](ps: list[tuple[GCell[T], int32]],
 //                              q: GCell[T]) -> int32:
 template<typename T>
-int32_t open_composite_rebind(std::vector<std::tuple<GCell<::tpy::class_arg_t<T>>, int32_t>>& ps, GCell<::tpy::class_arg_t<T>>& q);
+int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GCell<T>& q);
 // def readonly_else_rebind[T](xs: readonly[list[tuple[T, int32]]],
 //                             y: readonly[T]) -> readonly[T]:
 template<typename T>
@@ -252,7 +252,7 @@ void wrapper_elem(Tree<int32_t>& s);
 void combinators_owning();
 // def gen_head_cells(d: dict[str, A], opts: list[tuple[A | None, int32]],
 //                    qs: list[tuple[A, int32]]) -> Iterator[int32]:
-__gen_gen_head_cells gen_head_cells(::tpy::ordered_map<std::string, A>& d, const std::vector<std::tuple<std::optional<A>, int32_t>>& opts, const std::vector<std::tuple<A, int32_t>>& qs);
+__gen_gen_head_cells gen_head_cells(::tpy::ordered_map<std::string, A>& d, std::vector<std::tuple<std::optional<A>, int32_t>>& opts, std::vector<std::tuple<A, int32_t>>& qs);
 // def genexpr_cells(d: dict[str, A], opts: list[tuple[A | None, int32]]) -> None:
 void genexpr_cells(::tpy::ordered_map<std::string, A>& d, std::vector<std::tuple<std::optional<A>, int32_t>>& opts);
 // def comp_twice_ref(ps: list[tuple[A, A]]) -> None:
@@ -262,7 +262,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -337,7 +337,7 @@ struct H {
     void bump();
 
     // def peek(self) -> int32:
-    int32_t peek() const;
+    int32_t peek();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -380,10 +380,10 @@ struct Cm {
     Cm() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -1189,8 +1189,8 @@ __gen_gen_head_param<T_it> gen_head_param(T_it&& it) {
 struct __gen_gen_head_cells : public ::tpy::next_iter_mixin<__gen_gen_head_cells, int32_t> {
     ::tpy::frame_state __state;
     ::tpy::ordered_map<std::string, A>& d;
-    const std::vector<std::tuple<std::optional<A>, int32_t>>& opts;
-    const std::vector<std::tuple<A, int32_t>>& qs;
+    std::vector<std::tuple<std::optional<A>, int32_t>>& opts;
+    std::vector<std::tuple<A, int32_t>>& qs;
     std::tuple<std::string, A*> __for_tup_57;
     std::string k;
     A* a = nullptr;
@@ -1224,7 +1224,7 @@ struct __gen_gen_head_cells : public ::tpy::next_iter_mixin<__gen_gen_head_cells
         S_DONE = 9,
     };
 
-    __gen_gen_head_cells(::tpy::ordered_map<std::string, A>& d, const std::vector<std::tuple<std::optional<A>, int32_t>>& opts, const std::vector<std::tuple<A, int32_t>>& qs)
+    __gen_gen_head_cells(::tpy::ordered_map<std::string, A>& d, std::vector<std::tuple<std::optional<A>, int32_t>>& opts, std::vector<std::tuple<A, int32_t>>& qs)
         : __state(S_INITIAL),
           d(d),
           opts(opts),
@@ -1270,8 +1270,8 @@ inline void H::bump() {
 // def peek(self) -> int32:
 //     x, n = self.t  # tpyc: ok
 //     return x.v + n
-inline int32_t H::peek() const {
-    const A& x = std::get<0>(this->t);
+inline int32_t H::peek() {
+    A& x = std::get<0>(this->t);
     int32_t n = std::get<1>(this->t);
     return (::tpy::add_check<int32_t>(x.v, n));
 }
@@ -1290,13 +1290,13 @@ inline C::C(const std::tuple<A*, int32_t>& t) {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Cm::__enter__() const {
+inline int32_t Cm::__enter__() {
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Cm::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, v: int32) -> None:
@@ -1361,14 +1361,14 @@ inline GCell<T>::GCell(::tpy::own_param_t<T> v)
 //     keep = [first]  # tpyc: warning(/may copy T into owned storage/)
 //     return s + len(keep)
 template<typename T>
-int32_t open_t(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<T> first) {
+int32_t open_t(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, ::tpy::param_val_or_ref_t<T> first) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& __for_tup_52 = *__beg_0;
-        const auto& x = std::get<0>(__for_tup_52);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((std::get<0>(__for_tup_52)))&&> x = std::get<0>(__for_tup_52);
         int32_t n = std::get<1>(__for_tup_52);
         s = ::tpy::add_check<int32_t>(s, n);
     }
@@ -1385,7 +1385,7 @@ int32_t open_t(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ps, 
 //         s += n
 //     return s
 template<typename T>
-int32_t open_composite_rebind(std::vector<std::tuple<GCell<::tpy::class_arg_t<T>>, int32_t>>& ps, GCell<::tpy::class_arg_t<T>>& q) {
+int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GCell<T>& q) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();

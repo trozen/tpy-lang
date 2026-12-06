@@ -29,7 +29,7 @@ int32_t emit() {
 // def display_leaf(xs: list[int32]) -> bool:
 //     # a list display operand is built only when the test reaches it
 //     return bool(xs or [emit()])  # tpyc: ok
-bool display_leaf(const std::vector<int32_t>& xs) {
+bool display_leaf(std::vector<int32_t>& xs) {
     std::optional<std::vector<int32_t>> __select_slot_1;
     return ::tpy::truthy((::tpy::truthy(xs) ? xs : __select_slot_1.emplace(std::vector<int32_t>{::tpyapp::part_builtin_tested::emit()})));
 }
@@ -52,14 +52,14 @@ bool str_call_or(bool empty, std::string_view other) {
 // def group_arms(a: A, b: A, f: bool) -> bool:
 //     # each arm a group: the test jumps inside the arm it takes
 //     return bool((a or b) if f else (b or a))  # tpyc: ok
-bool group_arms(const A& a, const A& b, bool f) {
+bool group_arms(A& a, A& b, bool f) {
     return ((f) ? ((a.__bool__() || b.__bool__())) : ((b.__bool__() || a.__bool__())));
 }
 
 // def ternary_arms(a: A, b: A, f: bool, g: bool) -> bool:
 //     # nested ternary arms, each tested arm by arm
 //     return bool((a if g else b) if f else (b if g else a))  # tpyc: ok
-bool ternary_arms(const A& a, const A& b, bool f, bool g) {
+bool ternary_arms(A& a, A& b, bool f, bool g) {
     return ((f) ? (((g) ? (a.__bool__()) : (b.__bool__()))) : (((g) ? (b.__bool__()) : (a.__bool__()))));
 }
 
@@ -98,12 +98,12 @@ bool cmp_inside(int32_t __cmp_0) {
 void main() {
     std::cout << "tested scalar" << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::scalar_ternary(4, 0, true)) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::scalar_ternary(4, 0, false)) << "\n" << ::tpy::check_signals;
     std::cout << "tested str literal" << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::str_or_literal("")) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::str_or_literal("x")) << "\n" << ::tpy::check_signals;
-    bool d = ::tpyapp::part_builtin_tested::display_leaf(std::vector<int32_t>{});
-    std::cout << "tested display" << " " << ::tpy::print_bool(d) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::display_leaf({1})) << "\n" << ::tpy::check_signals;
+    bool d = ::tpyapp::part_builtin_tested::display_leaf(::tpy::as_mut_lvalue(std::vector<int32_t>{}));
+    std::cout << "tested display" << " " << ::tpy::print_bool(d) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::display_leaf(::tpy::as_mut_lvalue(std::vector<int32_t>{1}))) << "\n" << ::tpy::check_signals;
     std::cout << "tested str call" << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::str_call_or(true, "")) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::str_call_or(true, "q")) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::str_call_or(false, "")) << "\n" << ::tpy::check_signals;
-    bool g = ::tpyapp::part_builtin_tested::group_arms(A("a", false), A("b", true), true);
+    bool g = ::tpyapp::part_builtin_tested::group_arms(::tpy::as_mut_lvalue(A("a", false)), ::tpy::as_mut_lvalue(A("b", true)), true);
     std::cout << "tested group arms" << " " << ::tpy::print_bool(g) << "\n" << ::tpy::check_signals;
-    bool t = ::tpyapp::part_builtin_tested::ternary_arms(A("a", false), A("b", true), true, true);
+    bool t = ::tpyapp::part_builtin_tested::ternary_arms(::tpy::as_mut_lvalue(A("a", false)), ::tpy::as_mut_lvalue(A("b", true)), true, true);
     std::cout << "tested ternary arms" << " " << ::tpy::print_bool(t) << "\n" << ::tpy::check_signals;
     std::cout << "tested cmp name" << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::cmp_named(5)) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::cmp_named(2)) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::cmp_inside(1)) << " " << ::tpy::print_bool(::tpyapp::part_builtin_tested::cmp_inside(4)) << "\n" << ::tpy::check_signals;
 }

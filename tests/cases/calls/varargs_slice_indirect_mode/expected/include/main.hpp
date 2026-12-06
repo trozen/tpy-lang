@@ -12,7 +12,7 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_tail(*items: Box) -> int32:  # tpyc: ok
-int32_t sum_tail(::tpy::varargs<const Box> items);
+int32_t sum_tail(::tpy::varargs<Box> items);
 // def main() -> None:
 void main();
 

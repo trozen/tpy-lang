@@ -12,7 +12,7 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def make_pair(p: Point) -> tuple[int32, Own[Point]]:
-std::tuple<int32_t, Point> make_pair(const Point& p);
+std::tuple<int32_t, Point> make_pair(Point& p);
 // def main() -> None:
 void main();
 

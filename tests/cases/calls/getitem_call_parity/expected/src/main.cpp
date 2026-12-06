@@ -14,7 +14,7 @@ Shell* SHELL{};
 //         case Item() as it:
 //             return it.n
 //     return 0
-int32_t capture_read(const Bag& c) {
+int32_t capture_read(Bag& c) {
     auto& __match_subject_1 = c.__getitem__(0);
     {
         auto& it = __match_subject_1;
@@ -127,7 +127,7 @@ __coro_agen agen(Bag& c) {
 
 
 // def gen_match(c: Bag) -> Iterator[str]:
-__gen_gen_match gen_match(const Bag& c) {
+__gen_gen_match gen_match(Bag& c) {
     return __gen_gen_match(c);
 }
 
@@ -371,7 +371,7 @@ void plain_getter(Bag& c, bool f) {
 //             return "ten"
 //         case _:
 //             return "other"
-std::string classify(const Bag& c, int32_t i) {
+std::string classify(Bag& c, int32_t i) {
     auto& __match_subject_1 = c.__getitem__(i).n;
     switch (__match_subject_1) {
     case 10: {
@@ -390,7 +390,7 @@ std::string classify(const Bag& c, int32_t i) {
 //             return "ten"
 //         case _:
 //             return "other"
-std::string classify_sub(const Bag& c, int32_t i) {
+std::string classify_sub(Bag& c, int32_t i) {
     auto& __match_subject_1 = c[i].n;
     switch (__match_subject_1) {
     case 10: {

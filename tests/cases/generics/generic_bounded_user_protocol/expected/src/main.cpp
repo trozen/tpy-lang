@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     num = h.get_item()
 //     print(num.add(5))  # Should print 15
 void main() {
-    Holder<MyNumber> h = Holder<MyNumber>(MyNumber(10));
+    Holder<MyNumber> h = Holder<MyNumber>(::tpy::as_mut_lvalue(MyNumber(10)));
     MyNumber& num = h.get_item();
     std::cout << num.add(5) << "\n" << ::tpy::check_signals;
 }

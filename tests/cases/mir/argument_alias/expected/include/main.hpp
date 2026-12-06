@@ -34,11 +34,11 @@ struct __gen_gen_caller;
 // def bump(h: H, k: int32) -> int32:
 int32_t bump(H& h, int32_t k);
 // def walk(src: list[int32], dst: list[int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t walk(const std::vector<int32_t>& src, std::vector<int32_t>& dst);
+int32_t walk(std::vector<int32_t>& src, std::vector<int32_t>& dst);
 // def alias_int(xs: list[int]) -> int:  # tpyc: mir(conflict /argument_alias/)
 ::tpy::BigInt alias_int(std::vector<::tpy::BigInt>& xs);
 // def other_int(dst: list[int], src: list[int]) -> int:  # tpyc: mir(conflict /alias_obligation/)
-::tpy::BigInt other_int(std::vector<::tpy::BigInt>& dst, const std::vector<::tpy::BigInt>& src);
+::tpy::BigInt other_int(std::vector<::tpy::BigInt>& dst, std::vector<::tpy::BigInt>& src);
 // def propagated(xs: list[int]) -> int:  # tpyc: mir(conflict /argument_alias/)
 ::tpy::BigInt propagated(std::vector<::tpy::BigInt>& xs);
 // def local_copy(xs: list[int]) -> int:  # tpyc: mir(covered)
@@ -56,13 +56,13 @@ int32_t receiver_field(H& h);
 // def receiver_slice(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t receiver_slice(H& h);
 // def other_field(h: H, g: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t other_field(H& h, const H& g);
+int32_t other_field(H& h, H& g);
 // def str_local(h: H) -> int32:  # tpyc: mir(covered)
 int32_t str_local(H& h);
 // def list_copy(xs: list[int32]) -> int32:  # tpyc: mir(uncovered /unsupported metadata: cpp_template/)
 int32_t list_copy(std::vector<int32_t>& xs);
 // def alias_external(left: Line, right: Line) -> bool:  # tpyc: mir(conflict /alias_obligation/)
-bool alias_external(const Line& left, Line& right);
+bool alias_external(Line& left, Line& right);
 // def one_line(ln: Line) -> bool:  # tpyc: mir(conflict /argument_alias/)
 bool one_line(Line& ln);
 // def merge_self(a: Counter) -> None:  # tpyc: mir(conflict /argument_alias/)
@@ -90,9 +90,9 @@ __gen_gen_caller gen_caller(std::vector<::tpy::BigInt>& xs);
 // def renamed(xs: list[int]) -> int:  # tpyc: mir(conflict /argument_alias/)
 ::tpy::BigInt renamed(std::vector<::tpy::BigInt>& xs);
 // def line_copy(ln: Line) -> bool:  # tpyc: mir(covered)
-bool line_copy(const Line& ln);
+bool line_copy(Line& ln);
 // def pick(c: bool, a: list[Cell], b: list[Cell]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t pick(bool c, std::vector<Cell>& a, const std::vector<Cell>& b);
+int32_t pick(bool c, std::vector<Cell>& a, std::vector<Cell>& b);
 // def caller(xs: list[Cell]) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t caller(std::vector<Cell>& xs);
 // def put(ps: list[Named], value: str) -> int32:  # tpyc: mir(conflict /alias_obligation/)
@@ -156,7 +156,7 @@ struct Line {
 
     // def __init__(self, a: Point) -> None:
     Line() = default;
-    explicit Line(const Point& a);
+    explicit Line(Point& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Line";
 };
 
@@ -174,7 +174,7 @@ struct Counter {
     Counter();
 
     // def merge_from(self, other: "Counter") -> None:  # tpyc: mir(conflict /alias_obligation/)
-    void merge_from(const Counter& other);
+    void merge_from(Counter& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -208,7 +208,7 @@ struct Holder {
 
     // def __init__(self, inner: R) -> None:
     Holder() = default;
-    explicit Holder(const R& inner);
+    explicit Holder(R& inner);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -338,7 +338,7 @@ inline Point::Point(int32_t x, std::string_view name)
 
 // def __init__(self, a: Point) -> None:
 //     self.a = copy(a)
-inline Line::Line(const Point& a) : a(a) {}
+inline Line::Line(Point& a) : a(a) {}
 
 // def __init__(self) -> None:
 //     self.items = []
@@ -347,7 +347,7 @@ inline Counter::Counter() : items(std::vector<int32_t>{}) {}
 // def merge_from(self, other: "Counter") -> None:  # tpyc: mir(conflict /alias_obligation/)
 //     for x in other.items:
 //         self.items.append(x)
-inline void Counter::merge_from(const Counter& other) {
+inline void Counter::merge_from(Counter& other) {
     auto& __obj_0 = other.items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -366,7 +366,7 @@ inline R::R(std::string_view buf, std::string_view s)
 
 // def __init__(self, inner: R) -> None:
 //     self.inner = copy(inner)
-inline Holder::Holder(const R& inner) : inner(inner) {}
+inline Holder::Holder(R& inner) : inner(inner) {}
 
 // def __init__(self) -> None:
 //     self.xs = [1]

@@ -101,7 +101,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -119,7 +119,7 @@ struct Walker {
     Walker() = default;
     explicit Walker(std::string_view tag);
 
-    __gen_Walker_walk walk() const;
+    __gen_Walker_walk walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -141,7 +141,7 @@ struct Seen {
     Seen& __enter__();
 
     // def __exit__(self, t: None, v: BaseException | None, tb: None) -> None:
-    void __exit__(std::monostate t, const ::tpy::BaseException* v, std::monostate tb) const;
+    void __exit__(std::monostate t, ::tpy::BaseException* v, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Seen";
 };
 
@@ -163,7 +163,7 @@ struct Boom {
     Boom& __enter__();
 
     // def __exit__(self, t: None, v: BaseException | None, tb: None) -> None:
-    void __exit__(std::monostate t, const ::tpy::BaseException* v, std::monostate tb) const;
+    void __exit__(std::monostate t, ::tpy::BaseException* v, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Boom";
 };
 
@@ -1067,7 +1067,7 @@ struct __gen_noisy_items : public ::tpy::next_iter_mixin<__gen_noisy_items, ::tp
 // def walk(self) -> Iterator[int32]:
 struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Walker& __self;
+    Walker& __self;
     int32_t v;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::src(__self.tag)))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -1084,7 +1084,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
         S_DONE = 7,
     };
 
-    __gen_Walker_walk(const Walker& __self)
+    __gen_Walker_walk(Walker& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1113,7 +1113,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
     }
 };
 
-inline __gen_Walker_walk Walker::walk() const {
+inline __gen_Walker_walk Walker::walk() {
     return __gen_Walker_walk(*this);
 }
 
@@ -1126,7 +1126,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("with exit")
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "with exit" << "\n" << ::tpy::check_signals;
 }
 
@@ -1146,8 +1146,8 @@ inline Seen& Seen::__enter__() {
 
 // def __exit__(self, t: None, v: BaseException | None, tb: None) -> None:
 //     print(self.tag, "exit none", v is None, "index", isinstance(v, IndexError))
-inline void Seen::__exit__(std::monostate t, const ::tpy::BaseException* v, std::monostate tb) const {
-    std::cout << this->tag << " " << "exit none" << " " << ::tpy::print_bool((v == nullptr)) << " " << "index" << " " << ::tpy::print_bool(::tpy::isinstance_any_of<const ::tpy::IndexError>(v)) << "\n" << ::tpy::check_signals;
+inline void Seen::__exit__(std::monostate t, ::tpy::BaseException* v, std::monostate tb) {
+    std::cout << this->tag << " " << "exit none" << " " << ::tpy::print_bool((v == nullptr)) << " " << "index" << " " << ::tpy::print_bool(::tpy::isinstance_any_of<::tpy::IndexError>(v)) << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, tag: str) -> None:
@@ -1163,7 +1163,7 @@ inline Boom& Boom::__enter__() {
 // def __exit__(self, t: None, v: BaseException | None, tb: None) -> None:
 //     print(self.tag, "boom exit none", v is None)
 //     raise IndexError("i")
-inline void Boom::__exit__(std::monostate t, const ::tpy::BaseException* v, std::monostate tb) const {
+inline void Boom::__exit__(std::monostate t, ::tpy::BaseException* v, std::monostate tb) {
     std::cout << this->tag << " " << "boom exit none" << " " << ::tpy::print_bool((v == nullptr)) << "\n" << ::tpy::check_signals;
     throw ::tpy::IndexError("i");
 }
@@ -1201,7 +1201,7 @@ void drain(T_g&& g) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& _ = ::tpy::unwrap_ref(*__r_1);
+        auto&& _ = ::tpy::unwrap_ref(*__r_1);
     }
 }
 // def show(tag: str, g: Iterator[int32]) -> None:

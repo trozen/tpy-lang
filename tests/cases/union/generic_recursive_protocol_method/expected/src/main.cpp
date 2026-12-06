@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //             return n
 //         case _:
 //             return 1
-int32_t leaf_count(const Tree<int32_t>& t) {
+int32_t leaf_count(Tree<int32_t>& t) {
     auto& __match_subject_1 = t;
     switch (__match_subject_1.value.index()) {
     case 1: {
@@ -23,7 +23,7 @@ int32_t leaf_count(const Tree<int32_t>& t) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::leaf_count(c));
         }
         return n;

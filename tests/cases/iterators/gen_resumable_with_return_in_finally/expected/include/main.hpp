@@ -34,7 +34,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -151,7 +151,7 @@ inline CM& CM::__enter__() {
 // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
 //     print(f"exit {self.name}")
 //     return False
-inline bool CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << std::format("exit {}", this->name) << "\n" << ::tpy::check_signals;
     return false;
 }

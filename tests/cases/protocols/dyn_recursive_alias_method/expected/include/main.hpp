@@ -44,7 +44,7 @@ struct LeafCounter {
     LeafCounter() = default;
 
     // def count(self, t: Tree[int]) -> int32:
-    int32_t count(const ::tpyapp::treelib::Tree<::tpy::BigInt>& t) const;
+    int32_t count(::tpyapp::treelib::Tree<::tpy::BigInt>& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.LeafCounter";
 };
 
@@ -75,7 +75,7 @@ namespace tpyapp::main {
 
 // def count(self, t: Tree[int]) -> int32:
 //     return leaf_count(t)
-inline int32_t LeafCounter::count(const ::tpyapp::treelib::Tree<::tpy::BigInt>& t) const {
+inline int32_t LeafCounter::count(::tpyapp::treelib::Tree<::tpy::BigInt>& t) {
     return ::tpyapp::treelib::leaf_count<::tpy::BigInt>(t);
 }
 void __tpy_init();

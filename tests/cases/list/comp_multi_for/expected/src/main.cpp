@@ -22,7 +22,7 @@ namespace {
 // print("free sum", sum(x for row in rows if len(row) > 1 for x in row if x > 1))  # tpyc: ok
 struct __genexpr_free_5_frame : public ::tpy::next_iter_mixin<__genexpr_free_5_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -42,7 +42,7 @@ struct __genexpr_free_5_frame : public ::tpy::next_iter_mixin<__genexpr_free_5_f
         S_DONE = 6,
     };
 
-    __genexpr_free_5_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr_free_5_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -103,7 +103,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_free_5_frame::__nex
 }
 
 // print("free sum", sum(x for row in rows if len(row) > 1 for x in row if x > 1))  # tpyc: ok
-__genexpr_free_5_frame __genexpr_free_5(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr_free_5_frame __genexpr_free_5(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr_free_5_frame(__src);
 }
 
@@ -183,7 +183,7 @@ __genexpr_free_6_frame __genexpr_free_6(int32_t __r0) {
 // for c in (c for w in words for c in w):  # tpyc: ok
 struct __genexpr_free_7_frame : public ::tpy::next_iter_mixin<__genexpr_free_7_frame, char> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& __src;
+    std::vector<std::string>& __src;
     char c;
     std::string w;
     using __for_src_0_t = decltype((__src));
@@ -201,7 +201,7 @@ struct __genexpr_free_7_frame : public ::tpy::next_iter_mixin<__genexpr_free_7_f
         S_DONE = 4,
     };
 
-    __genexpr_free_7_frame(const std::vector<std::string>& __src)
+    __genexpr_free_7_frame(std::vector<std::string>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -250,7 +250,7 @@ std::expected<char, ::tpy::StopIteration> __genexpr_free_7_frame::__next__() {
 }
 
 // for c in (c for w in words for c in w):  # tpyc: ok
-__genexpr_free_7_frame __genexpr_free_7(const std::vector<std::string>& __src) {
+__genexpr_free_7_frame __genexpr_free_7(std::vector<std::string>& __src) {
     return __genexpr_free_7_frame(__src);
 }
 
@@ -433,7 +433,7 @@ __genexpr_free_9_frame __genexpr_free_9(int32_t __r0) {
 //     print("free unpack", list(f"{s}{n * k}" for k in range(1, 3) for n, s in tagged if n >= k))  # tpyc: ok
 //     # free function: `_` bound by two clauses is a throwaway, not a reuse
 //     print("free underscore", sum(1 for _ in range(2) for _ in range(3)))  # tpyc: ok
-void free(const std::vector<std::vector<::tpy::BigInt>>& rows, const std::vector<std::string>& words, const std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged) {
+void free(std::vector<std::vector<::tpy::BigInt>>& rows, std::vector<std::string>& words, std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged) {
     std::cout << "free sum" << " " << ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr_free_5(rows)) << "\n" << ::tpy::check_signals;
     std::cout << "free list" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::__genexpr_free_6(3))) << "\n" << ::tpy::check_signals;
     {
@@ -574,7 +574,7 @@ void bump_nested() {
 
 
 // def gen(rows: list[list[int]]) -> Iterator[int]:
-__gen_gen gen(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+__gen_gen gen(std::vector<std::vector<::tpy::BigInt>>& rows) {
     return __gen_gen(rows);
 }
 
@@ -606,7 +606,7 @@ __gen_gen gen(const std::vector<std::vector<::tpy::BigInt>>& rows) {
 
 
 // async def work(rows: list[list[int]]) -> int:
-__coro_work work(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+__coro_work work(std::vector<std::vector<::tpy::BigInt>>& rows) {
     return __coro_work(rows);
 }
 
@@ -616,7 +616,7 @@ namespace {
 template <typename F_b_list>
 struct __genexpr_captured_13_frame : public ::tpy::next_iter_mixin<__genexpr_captured_13_frame<F_b_list>, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& __src;
+    std::vector<::tpy::BigInt>& __src;
     F_b_list b_list;
     ::tpy::BigInt b;
     ::tpy::BigInt a;
@@ -635,7 +635,7 @@ struct __genexpr_captured_13_frame : public ::tpy::next_iter_mixin<__genexpr_cap
         S_DONE = 4,
     };
 
-    __genexpr_captured_13_frame(const std::vector<::tpy::BigInt>& __src, F_b_list&& b_list_)
+    __genexpr_captured_13_frame(std::vector<::tpy::BigInt>& __src, F_b_list&& b_list_)
         : __state(S_INITIAL),
           __src(__src),
           b_list(std::forward<F_b_list>(b_list_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -688,7 +688,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_captured_13_frame<F
 
 // for v in (a + b for a in a_list for b in b_list):  # tpyc: ok
 template <typename F_b_list>
-__genexpr_captured_13_frame<F_b_list> __genexpr_captured_13(const std::vector<::tpy::BigInt>& __src, F_b_list&& b_list) {
+__genexpr_captured_13_frame<F_b_list> __genexpr_captured_13(std::vector<::tpy::BigInt>& __src, F_b_list&& b_list) {
     return __genexpr_captured_13_frame<F_b_list>(__src, std::forward<F_b_list>(b_list));
 }
 
@@ -696,7 +696,7 @@ __genexpr_captured_13_frame<F_b_list> __genexpr_captured_13(const std::vector<::
 template <typename F_b_list>
 struct __genexpr_inner_14_frame : public ::tpy::next_iter_mixin<__genexpr_inner_14_frame<F_b_list>, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& __src;
+    std::vector<::tpy::BigInt>& __src;
     F_b_list b_list;
     ::tpy::BigInt b;
     ::tpy::BigInt a;
@@ -715,7 +715,7 @@ struct __genexpr_inner_14_frame : public ::tpy::next_iter_mixin<__genexpr_inner_
         S_DONE = 4,
     };
 
-    __genexpr_inner_14_frame(const std::vector<::tpy::BigInt>& __src, F_b_list&& b_list_)
+    __genexpr_inner_14_frame(std::vector<::tpy::BigInt>& __src, F_b_list&& b_list_)
         : __state(S_INITIAL),
           __src(__src),
           b_list(std::forward<F_b_list>(b_list_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -767,7 +767,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_inner_14_frame<F_b_
 
 // return sum(a * b for a in a_list for b in b_list)  # tpyc: ok
 template <typename F_b_list>
-__genexpr_inner_14_frame<F_b_list> __genexpr_inner_14(const std::vector<::tpy::BigInt>& __src, F_b_list&& b_list) {
+__genexpr_inner_14_frame<F_b_list> __genexpr_inner_14(std::vector<::tpy::BigInt>& __src, F_b_list&& b_list) {
     return __genexpr_inner_14_frame<F_b_list>(__src, std::forward<F_b_list>(b_list));
 }
 
@@ -817,7 +817,7 @@ namespace {
 template <typename F_h>
 struct __genexpr_captured_places_15_frame : public ::tpy::next_iter_mixin<__genexpr_captured_places_15_frame<F_h>, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 2>& __src;
+    std::array<int32_t, 2>& __src;
     F_h h;
     ::tpy::BigInt y;
     int32_t x;
@@ -836,7 +836,7 @@ struct __genexpr_captured_places_15_frame : public ::tpy::next_iter_mixin<__gene
         S_DONE = 4,
     };
 
-    __genexpr_captured_places_15_frame(const std::array<int32_t, 2>& __src, F_h&& h_)
+    __genexpr_captured_places_15_frame(std::array<int32_t, 2>& __src, F_h&& h_)
         : __state(S_INITIAL),
           __src(__src),
           h(std::forward<F_h>(h_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -889,7 +889,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_captured_places_15_
 
 // for v in (x + y for x in a for y in h.items):  # tpyc: ok
 template <typename F_h>
-__genexpr_captured_places_15_frame<F_h> __genexpr_captured_places_15(const std::array<int32_t, 2>& __src, F_h&& h) {
+__genexpr_captured_places_15_frame<F_h> __genexpr_captured_places_15(std::array<int32_t, 2>& __src, F_h&& h) {
     return __genexpr_captured_places_15_frame<F_h>(__src, std::forward<F_h>(h));
 }
 
@@ -897,7 +897,7 @@ __genexpr_captured_places_15_frame<F_h> __genexpr_captured_places_15(const std::
 template <typename F_bs>
 struct __genexpr_captured_places_16_frame : public ::tpy::next_iter_mixin<__genexpr_captured_places_16_frame<F_bs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 2>& __src;
+    std::array<int32_t, 2>& __src;
     F_bs bs;
     int32_t y;
     int32_t x;
@@ -916,7 +916,7 @@ struct __genexpr_captured_places_16_frame : public ::tpy::next_iter_mixin<__gene
         S_DONE = 4,
     };
 
-    __genexpr_captured_places_16_frame(const std::array<int32_t, 2>& __src, F_bs&& bs_)
+    __genexpr_captured_places_16_frame(std::array<int32_t, 2>& __src, F_bs&& bs_)
         : __state(S_INITIAL),
           __src(__src),
           bs(std::forward<F_bs>(bs_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -968,7 +968,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_captured_places_16_frame<
 
 // for w in (x + y for x in a for y in bs[0]):  # tpyc: ok
 template <typename F_bs>
-__genexpr_captured_places_16_frame<F_bs> __genexpr_captured_places_16(const std::array<int32_t, 2>& __src, F_bs&& bs) {
+__genexpr_captured_places_16_frame<F_bs> __genexpr_captured_places_16(std::array<int32_t, 2>& __src, F_bs&& bs) {
     return __genexpr_captured_places_16_frame<F_bs>(__src, std::forward<F_bs>(bs));
 }
 
@@ -976,7 +976,7 @@ __genexpr_captured_places_16_frame<F_bs> __genexpr_captured_places_16(const std:
 template <typename F_bs>
 struct __genexpr_captured_places_17_frame : public ::tpy::next_iter_mixin<__genexpr_captured_places_17_frame<F_bs>, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 1>& __src;
+    std::array<int32_t, 1>& __src;
     F_bs bs;
     int32_t y;
     int32_t x;
@@ -995,7 +995,7 @@ struct __genexpr_captured_places_17_frame : public ::tpy::next_iter_mixin<__gene
         S_DONE = 4,
     };
 
-    __genexpr_captured_places_17_frame(const std::array<int32_t, 1>& __src, F_bs&& bs_)
+    __genexpr_captured_places_17_frame(std::array<int32_t, 1>& __src, F_bs&& bs_)
         : __state(S_INITIAL),
           __src(__src),
           bs(std::forward<F_bs>(bs_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1049,7 +1049,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_captured_places_17_frame<
 
 // for u in (x + y for x in ix for y in bs[x]):  # tpyc: ok
 template <typename F_bs>
-__genexpr_captured_places_17_frame<F_bs> __genexpr_captured_places_17(const std::array<int32_t, 1>& __src, F_bs&& bs) {
+__genexpr_captured_places_17_frame<F_bs> __genexpr_captured_places_17(std::array<int32_t, 1>& __src, F_bs&& bs) {
     return __genexpr_captured_places_17_frame<F_bs>(__src, std::forward<F_bs>(bs));
 }
 
@@ -1130,7 +1130,7 @@ namespace {
 template <typename F_b_list>
 struct __genexpr_kept_18_frame : public ::tpy::next_iter_mixin<__genexpr_kept_18_frame<F_b_list>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_b_list b_list;
     int32_t b;
     int32_t a;
@@ -1149,7 +1149,7 @@ struct __genexpr_kept_18_frame : public ::tpy::next_iter_mixin<__genexpr_kept_18
         S_DONE = 4,
     };
 
-    __genexpr_kept_18_frame(const std::vector<int32_t>& __src, F_b_list&& b_list_)
+    __genexpr_kept_18_frame(std::vector<int32_t>& __src, F_b_list&& b_list_)
         : __state(S_INITIAL),
           __src(__src),
           b_list(std::forward<F_b_list>(b_list_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1202,7 +1202,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_kept_18_frame<F_b_list>::
 
 // g = relay(a + b for a in xs for b in b_list)  # tpyc: ok
 template <typename F_b_list>
-__genexpr_kept_18_frame<F_b_list> __genexpr_kept_18(const std::vector<int32_t>& __src, F_b_list&& b_list) {
+__genexpr_kept_18_frame<F_b_list> __genexpr_kept_18(std::vector<int32_t>& __src, F_b_list&& b_list) {
     return __genexpr_kept_18_frame<F_b_list>(__src, std::forward<F_b_list>(b_list));
 }
 
@@ -1217,7 +1217,7 @@ __genexpr_kept_18_frame<F_b_list> __genexpr_kept_18(const std::vector<int32_t>& 
 //         print("kept", v)
 //     b_list = [5]
 //     print("kept rebound after", b_list)
-void kept(const std::vector<int32_t>& xs) {
+void kept(std::vector<int32_t>& xs) {
     std::vector<int32_t> __slot_1 = {10, 20};
     std::vector<int32_t>* b_list = &__slot_1;
     auto __tmp_1 = ::tpyapp::main::__genexpr_kept_18(xs, (*b_list));
@@ -1240,7 +1240,7 @@ namespace {
 // print("genexpr try", sum(x for row in rows for x in row if x > 1))  # tpyc: ok
 struct __genexpr_genexpr_positions_19_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_positions_19_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* row = nullptr;
@@ -1259,7 +1259,7 @@ struct __genexpr_genexpr_positions_19_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 5,
     };
 
-    __genexpr_genexpr_positions_19_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr_genexpr_positions_19_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1314,14 +1314,14 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_genexpr_positions_1
 }
 
 // print("genexpr try", sum(x for row in rows for x in row if x > 1))  # tpyc: ok
-__genexpr_genexpr_positions_19_frame __genexpr_genexpr_positions_19(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr_genexpr_positions_19_frame __genexpr_genexpr_positions_19(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr_genexpr_positions_19_frame(__src);
 }
 
 // f: Callable[[list[list[int]]], int] = lambda rs: sum(x for r in rs for x in r)  # tpyc: ok
 struct __genexpr_genexpr_positions_20_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_positions_20_frame, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::begin_elem_t<__for_src_0_t>* r = nullptr;
@@ -1339,7 +1339,7 @@ struct __genexpr_genexpr_positions_20_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 4,
     };
 
-    __genexpr_genexpr_positions_20_frame(const std::vector<std::vector<::tpy::BigInt>>& __src)
+    __genexpr_genexpr_positions_20_frame(std::vector<std::vector<::tpy::BigInt>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1388,7 +1388,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_genexpr_positions_2
 }
 
 // f: Callable[[list[list[int]]], int] = lambda rs: sum(x for r in rs for x in r)  # tpyc: ok
-__genexpr_genexpr_positions_20_frame __genexpr_genexpr_positions_20(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr_genexpr_positions_20_frame __genexpr_genexpr_positions_20(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr_genexpr_positions_20_frame(__src);
 }
 
@@ -1396,7 +1396,7 @@ __genexpr_genexpr_positions_20_frame __genexpr_genexpr_positions_20(const std::v
 template <typename F_k>
 struct __genexpr_genexpr_positions_21_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_positions_21_frame<F_k>, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<::tpy::BigInt>>& __src;
+    std::vector<std::vector<::tpy::BigInt>>& __src;
     F_k k;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
@@ -1415,7 +1415,7 @@ struct __genexpr_genexpr_positions_21_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 4,
     };
 
-    __genexpr_genexpr_positions_21_frame(const std::vector<std::vector<::tpy::BigInt>>& __src, F_k&& k_)
+    __genexpr_genexpr_positions_21_frame(std::vector<std::vector<::tpy::BigInt>>& __src, F_k&& k_)
         : __state(S_INITIAL),
           __src(__src),
           k(std::forward<F_k>(k_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1467,14 +1467,14 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __genexpr_genexpr_positions_2
 
 // print("genexpr in elem", [sum(x * k for r in rows for x in r) for k in range(1, 3)])  # tpyc: ok
 template <typename F_k>
-__genexpr_genexpr_positions_21_frame<F_k> __genexpr_genexpr_positions_21(const std::vector<std::vector<::tpy::BigInt>>& __src, F_k&& k) {
+__genexpr_genexpr_positions_21_frame<F_k> __genexpr_genexpr_positions_21(std::vector<std::vector<::tpy::BigInt>>& __src, F_k&& k) {
     return __genexpr_genexpr_positions_21_frame<F_k>(__src, std::forward<F_k>(k));
 }
 
 // print("filter genexpr", [x for row in rows if any(x > 1 for x in row) for x in row])  # tpyc: ok
 struct __genexpr_genexpr_positions_22_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_positions_22_frame, bool> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& __src;
+    std::vector<::tpy::BigInt>& __src;
     ::tpy::BigInt x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1487,7 +1487,7 @@ struct __genexpr_genexpr_positions_22_frame : public ::tpy::next_iter_mixin<__ge
         S_DONE = 3,
     };
 
-    __genexpr_genexpr_positions_22_frame(const std::vector<::tpy::BigInt>& __src)
+    __genexpr_genexpr_positions_22_frame(std::vector<::tpy::BigInt>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1511,7 +1511,7 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_genexpr_positions_22_frame::
 }
 
 // print("filter genexpr", [x for row in rows if any(x > 1 for x in row) for x in row])  # tpyc: ok
-__genexpr_genexpr_positions_22_frame __genexpr_genexpr_positions_22(const std::vector<::tpy::BigInt>& __src) {
+__genexpr_genexpr_positions_22_frame __genexpr_genexpr_positions_22(std::vector<::tpy::BigInt>& __src) {
     return __genexpr_genexpr_positions_22_frame(__src);
 }
 
@@ -1544,7 +1544,7 @@ void genexpr_positions(std::vector<std::vector<::tpy::BigInt>>& rows) {
         }
         std::cout << "genexpr finally" << "\n" << ::tpy::check_signals;
     }
-    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> f = [](const std::vector<std::vector<::tpy::BigInt>>& rs) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr_genexpr_positions_20(rs)); };
+    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> f = [](std::vector<std::vector<::tpy::BigInt>>& rs) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(::tpyapp::main::__genexpr_genexpr_positions_20(rs)); };
     std::cout << "genexpr lambda" << " " << f(rows) << "\n" << ::tpy::check_signals;
     std::cout << "genexpr in elem" << " " << ::tpy::ListPrinter(::tpy::array_from_index<::tpy::BigInt, 2>([&](std::size_t __i_0) -> ::tpy::BigInt {
         int32_t k = 1 + int32_t(__i_0);
@@ -1558,7 +1558,7 @@ void genexpr_positions(std::vector<std::vector<::tpy::BigInt>>& rows) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& r = *__beg_2;
+            auto&& r = *__beg_2;
             auto& __obj_3 = r;
             auto __beg_3 = __obj_3.begin();
             auto __end_3 = __obj_3.end();
@@ -1576,7 +1576,7 @@ void genexpr_positions(std::vector<std::vector<::tpy::BigInt>>& rows) {
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& row = *__beg_4;
+            auto&& row = *__beg_4;
             if (::tpy::builtin_any(::tpyapp::main::__genexpr_genexpr_positions_22(row))) {
                 auto& __obj_5 = row;
                 auto __beg_5 = __obj_5.begin();
@@ -1626,7 +1626,7 @@ bool grow_cs(std::vector<C>& cs) {
 // def keep(row: list[int]) -> bool:
 //     print("lc keep", len(row))
 //     return len(row) != 2
-bool keep(const std::vector<::tpy::BigInt>& row) {
+bool keep(std::vector<::tpy::BigInt>& row) {
     std::cout << "lc keep" << " " << ::tpy::__len__(row) << "\n" << ::tpy::check_signals;
     return (::tpy::__len__(row) != 2);
 }
@@ -1634,7 +1634,7 @@ bool keep(const std::vector<::tpy::BigInt>& row) {
 // def inner_src(row: list[int]) -> Own[list[int]]:
 //     print("lc inner_src", len(row))
 //     return [v for v in row]
-std::vector<::tpy::BigInt> inner_src(const std::vector<::tpy::BigInt>& row) {
+std::vector<::tpy::BigInt> inner_src(std::vector<::tpy::BigInt>& row) {
     std::cout << "lc inner_src" << " " << ::tpy::__len__(row) << "\n" << ::tpy::check_signals;
     return ({
         std::vector<::tpy::BigInt> __result;
@@ -1691,14 +1691,14 @@ std::vector<::tpy::BigInt> inner_src(const std::vector<::tpy::BigInt>& row) {
 //     m = 0
 //     spans = [y for row in grid if (m := len(row)) > 1 for y in range(m)]  # tpyc: ok
 //     print("lc walrus outer", spans, m)
-void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vector<std::string>& words, const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& ps, const std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged) {
+void lc_free(std::vector<std::vector<::tpy::BigInt>>& grid, std::vector<std::string>& words, std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& ps, std::vector<std::tuple<::tpy::BigInt, std::string>>& tagged) {
     std::cout << "lc flat" << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = grid;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             auto& __obj_1 = row;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -1715,7 +1715,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& row = *__beg_2;
+            auto&& row = *__beg_2;
             if (::tpyapp::main::keep(row)) {
                 auto __obj_3 = ::tpyapp::main::inner_src(row);
                 auto __beg_3 = __obj_3.begin();
@@ -1737,7 +1737,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& row = *__beg_4;
+            auto&& row = *__beg_4;
             auto& __obj_5 = row;
             auto __beg_5 = __obj_5.begin();
             auto __end_5 = __obj_5.end();
@@ -1756,7 +1756,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
             auto __beg_7 = __obj_7.begin();
             auto __end_7 = __obj_7.end();
             for (; __beg_7 != __end_7; ++__beg_7) {
-                const auto& __for_tup_1 = *__beg_7;
+                auto&& __for_tup_1 = *__beg_7;
                 ::tpy::BigInt n = std::get<0>(__for_tup_1);
                 std::string_view s = std::get<1>(__for_tup_1);
                 if ((n >= k)) {
@@ -1772,7 +1772,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_8 = __obj_8.begin();
         auto __end_8 = __obj_8.end();
         for (; __beg_8 != __end_8; ++__beg_8) {
-            const auto& row = *__beg_8;
+            auto&& row = *__beg_8;
             auto& __obj_9 = row;
             auto __beg_9 = __obj_9.begin();
             auto __end_9 = __obj_9.end();
@@ -1835,14 +1835,14 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_18 = __obj_18.begin();
         auto __end_18 = __obj_18.end();
         for (; __beg_18 != __end_18; ++__beg_18) {
-            const auto& __for_tup_2 = *__beg_18;
+            auto&& __for_tup_2 = *__beg_18;
             ::tpy::BigInt a = std::get<0>(__for_tup_2);
             ::tpy::BigInt b = std::get<1>(__for_tup_2);
             auto& __obj_19 = ps;
             auto __beg_19 = __obj_19.begin();
             auto __end_19 = __obj_19.end();
             for (; __beg_19 != __end_19; ++__beg_19) {
-                const auto& __for_tup_3 = *__beg_19;
+                auto&& __for_tup_3 = *__beg_19;
                 ::tpy::BigInt p = std::get<0>(__for_tup_3);
                 ::tpy::BigInt q = std::get<1>(__for_tup_3);
                 if ((a != p)) {
@@ -1858,7 +1858,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_20 = __obj_20.begin();
         auto __end_20 = __obj_20.end();
         for (; __beg_20 != __end_20; ++__beg_20) {
-            const auto& _ = *__beg_20;
+            auto&& _ = *__beg_20;
             auto& __obj_21 = words;
             auto __beg_21 = __obj_21.begin();
             auto __end_21 = __obj_21.end();
@@ -1876,7 +1876,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_22 = __obj_22.begin();
         auto __end_22 = __obj_22.end();
         for (; __beg_22 != __end_22; ++__beg_22) {
-            const auto& row = *__beg_22;
+            auto&& row = *__beg_22;
             auto& __obj_23 = row;
             auto __beg_23 = __obj_23.begin();
             auto __end_23 = __obj_23.end();
@@ -1894,7 +1894,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_24 = __obj_24.begin();
         auto __end_24 = __obj_24.end();
         for (; __beg_24 != __end_24; ++__beg_24) {
-            const auto& row = *__beg_24;
+            auto&& row = *__beg_24;
             if ((::tpy::__len__(row) == 1)) {
                 ::tpy::BigInt __stop_25 = ::tpy::__getitem__(row, 0);
                 for (::tpy::BigInt y = 0; y < __stop_25; ++y) {
@@ -1914,7 +1914,7 @@ void lc_free(const std::vector<std::vector<::tpy::BigInt>>& grid, const std::vec
         auto __beg_26 = __obj_26.begin();
         auto __end_26 = __obj_26.end();
         for (; __beg_26 != __end_26; ++__beg_26) {
-            const auto& row = *__beg_26;
+            auto&& row = *__beg_26;
             if (((m = ::tpy::__len__(row)) > 1)) {
                 int32_t __stop_27 = m;
                 for (int32_t y = 0; y < __stop_27; ++y) {
@@ -2039,7 +2039,7 @@ void lc_walrus_source() {
 //     print("lc holder two", [__comp_tup[1] + __comp_tup_1[0] + a * p for a, b in pairs for p, q in pairs])  # tpyc: ok
 //     # a dict comprehension over two unpacking clauses
 //     print("lc holder dict", {a: __comp_tup_1[1] + q for a, b in pairs for p, q in pairs})  # tpyc: ok
-void lc_holder_names(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& pairs) {
+void lc_holder_names(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& pairs) {
     std::tuple<int32_t, int32_t> __comp_tup = std::tuple<int32_t, int32_t>{10, 20};
     std::tuple<int32_t, int32_t> __comp_tup_1 = std::tuple<int32_t, int32_t>{30, 40};
     std::cout << "lc holder single" << " " << ::tpy::ListPrinter(({
@@ -2049,7 +2049,7 @@ void lc_holder_names(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_4 = *__beg_0;
+            auto&& __for_tup_4 = *__beg_0;
             ::tpy::BigInt a = std::get<0>(__for_tup_4);
             ::tpy::BigInt b = std::get<1>(__for_tup_4);
             __result.push_back(((::tpy::BigInt(std::get<0>(__comp_tup))) + (a)));
@@ -2062,14 +2062,14 @@ void lc_holder_names(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __for_tup_5 = *__beg_1;
+            auto&& __for_tup_5 = *__beg_1;
             ::tpy::BigInt a = std::get<0>(__for_tup_5);
             ::tpy::BigInt b = std::get<1>(__for_tup_5);
             auto& __obj_2 = pairs;
             auto __beg_2 = __obj_2.begin();
             auto __end_2 = __obj_2.end();
             for (; __beg_2 != __end_2; ++__beg_2) {
-                const auto& __for_tup_6 = *__beg_2;
+                auto&& __for_tup_6 = *__beg_2;
                 ::tpy::BigInt p = std::get<0>(__for_tup_6);
                 ::tpy::BigInt q = std::get<1>(__for_tup_6);
                 __result.push_back(((::tpy::BigInt((::tpy::add_check<int32_t>(std::get<1>(__comp_tup), std::get<0>(__comp_tup_1))))) + (((a) * (p)))));
@@ -2083,14 +2083,14 @@ void lc_holder_names(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __for_tup_7 = *__beg_3;
+            auto&& __for_tup_7 = *__beg_3;
             ::tpy::BigInt a = std::get<0>(__for_tup_7);
             ::tpy::BigInt b = std::get<1>(__for_tup_7);
             auto& __obj_4 = pairs;
             auto __beg_4 = __obj_4.begin();
             auto __end_4 = __obj_4.end();
             for (; __beg_4 != __end_4; ++__beg_4) {
-                const auto& __for_tup_8 = *__beg_4;
+                auto&& __for_tup_8 = *__beg_4;
                 ::tpy::BigInt p = std::get<0>(__for_tup_8);
                 ::tpy::BigInt q = std::get<1>(__for_tup_8);
                 __result.insert_or_assign(a, ((::tpy::BigInt(std::get<1>(__comp_tup_1))) + (q)));
@@ -2112,14 +2112,14 @@ void lc_holder_names(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>
 //     print("lc optional", [c.n if c is not None else -1 for row in opts for c in row])  # tpyc: ok
 //     # free function: a combinator over the outer var, unpacked
 //     print("lc zip", [x * y for row in a for x, y in zip(row, b)])  # tpyc: ok
-void lc_sources(const std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, const std::vector<::tpy::ordered_map<std::string, ::tpy::BigInt>>& ds, const std::vector<std::vector<std::optional<C>>>& opts, const std::vector<std::vector<::tpy::BigInt>>& a, const std::vector<::tpy::BigInt>& b) {
+void lc_sources(std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, std::vector<::tpy::ordered_map<std::string, ::tpy::BigInt>>& ds, std::vector<std::vector<std::optional<C>>>& opts, std::vector<std::vector<::tpy::BigInt>>& a, std::vector<::tpy::BigInt>& b) {
     std::cout << "lc storage tuple" << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = pairs;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& t = *__beg_0;
+            auto&& t = *__beg_0;
             ::tpy::BigInt __stop_1 = std::get<1>(t);
             for (::tpy::BigInt k = 0; k < __stop_1; ++k) {
                 __result.push_back(((((std::get<0>(t).n) * (::tpy::BigInt(10)))) + (k)));
@@ -2133,12 +2133,12 @@ void lc_sources(const std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, const st
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& d = *__beg_2;
+            auto&& d = *__beg_2;
             auto __obj_3 = ::tpy::dict_items(d);
             auto __beg_3 = __obj_3.begin();
             auto __end_3 = __obj_3.end();
             for (; __beg_3 != __end_3; ++__beg_3) {
-                const auto& __for_tup_9 = *__beg_3;
+                auto&& __for_tup_9 = *__beg_3;
                 std::string_view k = std::get<0>(__for_tup_9);
                 ::tpy::BigInt v = std::get<1>(__for_tup_9);
                 __result.push_back((::tpy::str_concat(k, std::string(::tpy::__str__(v)))));
@@ -2152,7 +2152,7 @@ void lc_sources(const std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, const st
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& d = *__beg_4;
+            auto&& d = *__beg_4;
             auto __obj_5 = ::tpy::dict_values(d);
             auto __beg_5 = __obj_5.begin();
             auto __end_5 = __obj_5.end();
@@ -2169,12 +2169,12 @@ void lc_sources(const std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, const st
         auto __beg_6 = __obj_6.begin();
         auto __end_6 = __obj_6.end();
         for (; __beg_6 != __end_6; ++__beg_6) {
-            const auto& row = *__beg_6;
+            auto&& row = *__beg_6;
             auto& __obj_7 = row;
             auto __beg_7 = __obj_7.begin();
             auto __end_7 = __obj_7.end();
             for (; __beg_7 != __end_7; ++__beg_7) {
-                const auto& c = *__beg_7;
+                auto&& c = *__beg_7;
                 __result.push_back((((c.has_value())) ? ((*c).n) : (::tpy::BigInt(-1))));
             }
         }
@@ -2186,12 +2186,12 @@ void lc_sources(const std::vector<std::tuple<C, ::tpy::BigInt>>& pairs, const st
         auto __beg_8 = __obj_8.begin();
         auto __end_8 = __obj_8.end();
         for (; __beg_8 != __end_8; ++__beg_8) {
-            const auto& row = *__beg_8;
+            auto&& row = *__beg_8;
             auto __obj_9 = ::tpy::builtin_zip(row, b);
             auto __beg_9 = __obj_9.begin();
             auto __end_9 = __obj_9.end();
             for (; __beg_9 != __end_9; ++__beg_9) {
-                const auto& __for_tup_10 = *__beg_9;
+                auto&& __for_tup_10 = *__beg_9;
                 ::tpy::BigInt x = std::get<0>(__for_tup_10);
                 ::tpy::BigInt y = std::get<1>(__for_tup_10);
                 __result.push_back(((x) * (y)));
@@ -2272,7 +2272,7 @@ void lc_src_temps() {
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
-                    const auto& c = *__beg_3;
+                    auto&& c = *__beg_3;
                     if (((both = ((c.n) + (x))) > 0)) {
                         __result.push_back(c.n);
                     }
@@ -2311,7 +2311,7 @@ void lc_src_temps() {
             auto __beg_7 = __obj_7.begin();
             auto __end_7 = __obj_7.end();
             for (; __beg_7 != __end_7; ++__beg_7) {
-                const auto& c = *__beg_7;
+                auto&& c = *__beg_7;
                 __result.push_back(((c.n) + (::tpy::BigInt(k))));
             }
         }
@@ -2410,7 +2410,7 @@ void lc_range_bounds() {
                     auto __beg_2 = __obj_2.begin();
                     auto __end_2 = __obj_2.end();
                     for (; __beg_2 != __end_2; ++__beg_2) {
-                        const auto& c = *__beg_2;
+                        auto&& c = *__beg_2;
                         __result.push_back(c.n);
                     }
                 }
@@ -2425,7 +2425,7 @@ void lc_range_bounds() {
                     auto __beg_3 = __obj_3.begin();
                     auto __end_3 = __obj_3.end();
                     for (; __beg_3 != __end_3; ++__beg_3) {
-                        const auto& c = *__beg_3;
+                        auto&& c = *__beg_3;
                         __result.push_back(c.n);
                     }
                 }
@@ -2447,7 +2447,7 @@ void lc_range_bounds() {
             auto __beg_5 = __obj_5.begin();
             auto __end_5 = __obj_5.end();
             for (; __beg_5 != __end_5; ++__beg_5) {
-                const auto& c = *__beg_5;
+                auto&& c = *__beg_5;
                 __result.push_back(c.n);
             }
         }
@@ -2465,7 +2465,7 @@ void lc_range_bounds() {
             auto __beg_7 = __obj_7.begin();
             auto __end_7 = __obj_7.end();
             for (; __beg_7 != __end_7; ++__beg_7) {
-                const auto& c = *__beg_7;
+                auto&& c = *__beg_7;
                 __result.push_back(c.n);
             }
         }
@@ -2483,7 +2483,7 @@ void lc_range_bounds() {
             auto __beg_9 = __obj_9.begin();
             auto __end_9 = __obj_9.end();
             for (; __beg_9 != __end_9; ++__beg_9) {
-                const auto& c = *__beg_9;
+                auto&& c = *__beg_9;
                 __result.push_back(c.n);
             }
         }
@@ -2498,7 +2498,7 @@ void lc_range_bounds() {
             auto __beg_10 = __obj_10.begin();
             auto __end_10 = __obj_10.end();
             for (; __beg_10 != __end_10; ++__beg_10) {
-                const auto& c = *__beg_10;
+                auto&& c = *__beg_10;
                 __result.push_back(c.n);
             }
         }
@@ -2535,7 +2535,7 @@ __gen_lc_gen_src lc_gen_src() {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& c = *__beg_0;
+                    auto&& c = *__beg_0;
                     for (int32_t k = 0; k < 1; ++k) {
                         __result.push_back(((c.n) + (::tpy::BigInt(k))));
                     }
@@ -2868,7 +2868,7 @@ void lc_owned() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& w = *__beg_2;
+            auto&& w = *__beg_2;
             __result.push_back(w.id);
         }
         std::move(__result);
@@ -2911,7 +2911,7 @@ void lc_owned_outer() {
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
             for (; __beg_1 != __end_1; ++__beg_1) {
-                const auto& c = *__beg_1;
+                auto&& c = *__beg_1;
                 __result.push_back(c.n);
             }
         }
@@ -2929,7 +2929,7 @@ void lc_owned_outer() {
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
-                    const auto& c = *__beg_3;
+                    auto&& c = *__beg_3;
                     if ((((c.n) % (::tpy::BigInt(2))) == 0)) {
                         __result.push_back(c.n);
                     }
@@ -2950,7 +2950,7 @@ void lc_owned_outer() {
                 auto __beg_5 = __obj_5.begin();
                 auto __end_5 = __obj_5.end();
                 for (; __beg_5 != __end_5; ++__beg_5) {
-                    const auto& c = *__beg_5;
+                    auto&& c = *__beg_5;
                     __result.push_back(c.n);
                 }
             }
@@ -2970,7 +2970,7 @@ void lc_owned_outer() {
                 auto __beg_7 = __obj_7.begin();
                 auto __end_7 = __obj_7.end();
                 for (; __beg_7 != __end_7; ++__beg_7) {
-                    const auto& c = *__beg_7;
+                    auto&& c = *__beg_7;
                     __result.push_back(((c.n) + (::tpy::BigInt(k))));
                 }
             }
@@ -3007,7 +3007,7 @@ void lc_owned_outer() {
             auto __beg_11 = __obj_11.begin();
             auto __end_11 = __obj_11.end();
             for (; __beg_11 != __end_11; ++__beg_11) {
-                const auto& c = *__beg_11;
+                auto&& c = *__beg_11;
                 __result.insert_or_assign(c.n, ::tpy::__len__(cs));
             }
         }
@@ -3024,7 +3024,7 @@ void lc_owned_outer() {
             auto __beg_13 = __obj_13.begin();
             auto __end_13 = __obj_13.end();
             for (; __beg_13 != __end_13; ++__beg_13) {
-                const auto& c = *__beg_13;
+                auto&& c = *__beg_13;
                 __result.insert(c.n);
             }
         }
@@ -3041,7 +3041,7 @@ void lc_owned_outer() {
             auto __beg_15 = __obj_15.begin();
             auto __end_15 = __obj_15.end();
             for (; __beg_15 != __end_15; ++__beg_15) {
-                const auto& c = *__beg_15;
+                auto&& c = *__beg_15;
                 __result.push_back(c.n);
             }
         }
@@ -3071,7 +3071,7 @@ void lc_owned_outer() {
         auto __beg_18 = __obj_18.begin();
         auto __end_18 = __obj_18.end();
         for (; __beg_18 != __end_18; ++__beg_18) {
-            const auto& w = *__beg_18;
+            auto&& w = *__beg_18;
             __result.push_back(w.id);
         }
         std::move(__result);
@@ -3096,7 +3096,7 @@ void lc_owned_outer() {
         auto __beg_21 = __obj_21.begin();
         auto __end_21 = __obj_21.end();
         for (; __beg_21 != __end_21; ++__beg_21) {
-            const auto& r = *__beg_21;
+            auto&& r = *__beg_21;
             __result.push_back(::tpy::__len__(r));
         }
         std::move(__result);
@@ -3133,7 +3133,7 @@ void own_for_stmt() {
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
-                    const auto& c = *__beg_3;
+                    auto&& c = *__beg_3;
                     __result.push_back(c.n);
                 }
                 std::move(__result);
@@ -3164,7 +3164,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_own_gen::__next__() {
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& c = *__beg_1;
+                    auto&& c = *__beg_1;
                     __result.push_back(c.n);
                 }
             }
@@ -3244,7 +3244,7 @@ __gen_own_gen own_gen(::tpy::BigInt n) {
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& c = *__beg_1;
+                    auto&& c = *__beg_1;
                     __result.push_back(c.n);
                 }
             }
@@ -3262,7 +3262,7 @@ __gen_own_gen own_gen(::tpy::BigInt n) {
                 auto __beg_4 = __obj_4.begin();
                 auto __end_4 = __obj_4.end();
                 for (; __beg_4 != __end_4; ++__beg_4) {
-                    const auto& d = *__beg_4;
+                    auto&& d = *__beg_4;
                     total = (total) + (d.n);
                 }
             }
@@ -3319,7 +3319,7 @@ void own_positions(const ::tpy::BigInt& k) {
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& c = *__beg_1;
+                    auto&& c = *__beg_1;
                     if ((c.n != k)) {
                         __result.push_back(c.n);
                     }
@@ -3343,7 +3343,7 @@ void own_positions(const ::tpy::BigInt& k) {
                     auto __beg_3 = __obj_3.begin();
                     auto __end_3 = __obj_3.end();
                     for (; __beg_3 != __end_3; ++__beg_3) {
-                        const auto& c = *__beg_3;
+                        auto&& c = *__beg_3;
                         __result.push_back(c.n);
                     }
                 }
@@ -3369,7 +3369,7 @@ void own_positions(const ::tpy::BigInt& k) {
                 auto __beg_5 = __obj_5.begin();
                 auto __end_5 = __obj_5.end();
                 for (; __beg_5 != __end_5; ++__beg_5) {
-                    const auto& c = *__beg_5;
+                    auto&& c = *__beg_5;
                     __result.push_back(c.n);
                 }
             }
@@ -3397,7 +3397,7 @@ void own_positions(const ::tpy::BigInt& k) {
                 auto __beg_7 = __obj_7.begin();
                 auto __end_7 = __obj_7.end();
                 for (; __beg_7 != __end_7; ++__beg_7) {
-                    const auto& c = *__beg_7;
+                    auto&& c = *__beg_7;
                     __result.push_back(((c.n) + (k)));
                 }
             }
@@ -3416,7 +3416,7 @@ void own_positions(const ::tpy::BigInt& k) {
             auto __beg_9 = __obj_9.begin();
             auto __end_9 = __obj_9.end();
             for (; __beg_9 != __end_9; ++__beg_9) {
-                const auto& c = *__beg_9;
+                auto&& c = *__beg_9;
                 __result.push_back(c.n);
             }
         }
@@ -3448,14 +3448,14 @@ void own_main() {
 // def lc_copy(grid: list[list[int]]) -> None:
 //     # a reference element is copied once per inner iteration, and says so
 //     print("lc copy", [row for row in grid for _ in range(2)])  # tpyc: warning(/copies/)
-void lc_copy(const std::vector<std::vector<::tpy::BigInt>>& grid) {
+void lc_copy(std::vector<std::vector<::tpy::BigInt>>& grid) {
     std::cout << "lc copy" << " " << ::tpy::ListPrinter(({
         std::vector<std::vector<::tpy::BigInt>> __result;
         auto& __obj_0 = grid;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             for (int32_t _ = 0; _ < 2; ++_) {
                 __result.push_back(row);
             }
@@ -3494,12 +3494,12 @@ void lc_bump() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& row = *__beg_2;
+            auto&& row = *__beg_2;
             auto& __obj_3 = row;
             auto __beg_3 = __obj_3.begin();
             auto __end_3 = __obj_3.end();
             for (; __beg_3 != __end_3; ++__beg_3) {
-                const auto& c = *__beg_3;
+                auto&& c = *__beg_3;
                 __result.push_back(c.n);
             }
         }
@@ -3522,7 +3522,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_lc_gen::__next__() {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& row = *__beg_0;
+                auto&& row = *__beg_0;
                 auto& __obj_1 = row;
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
@@ -3558,7 +3558,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_lc_gen::__next__() {
 
 
 // def lc_gen(rows: list[list[int]]) -> Iterator[int]:
-__gen_lc_gen lc_gen(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+__gen_lc_gen lc_gen(std::vector<std::vector<::tpy::BigInt>>& rows) {
     return __gen_lc_gen(rows);
 }
 
@@ -3586,7 +3586,7 @@ __gen_lc_gen lc_gen(const std::vector<std::vector<::tpy::BigInt>>& rows) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         auto& __obj_1 = row;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -3608,7 +3608,7 @@ __gen_lc_gen lc_gen(const std::vector<std::vector<::tpy::BigInt>>& rows) {
 
 
 // async def lc_async(rows: list[list[int]]) -> int:
-__coro_lc_async lc_async(const std::vector<std::vector<::tpy::BigInt>>& rows) {
+__coro_lc_async lc_async(std::vector<std::vector<::tpy::BigInt>>& rows) {
     return __coro_lc_async(rows);
 }
 
@@ -3653,7 +3653,7 @@ void lc_nested() {
 //         print("lc try", [x for row in grid for x in row if x % 2 == 1])  # tpyc: ok
 //     finally:
 //         print("lc finally")
-void lc_try(const std::vector<std::vector<::tpy::BigInt>>& grid) {
+void lc_try(std::vector<std::vector<::tpy::BigInt>>& grid) {
     {
         try {
             std::cout << "lc try" << " " << ::tpy::ListPrinter(({
@@ -3662,7 +3662,7 @@ void lc_try(const std::vector<std::vector<::tpy::BigInt>>& grid) {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& row = *__beg_0;
+                    auto&& row = *__beg_0;
                     auto& __obj_1 = row;
                     auto __beg_1 = __obj_1.begin();
                     auto __end_1 = __obj_1.end();
@@ -3687,7 +3687,7 @@ void lc_try(const std::vector<std::vector<::tpy::BigInt>>& grid) {
 //     with Ctx():
 //         # with body
 //         print("lc with", {x: len(row) for row in grid for x in row})  # tpyc: ok
-void lc_with(const std::vector<std::vector<::tpy::BigInt>>& grid) {
+void lc_with(std::vector<std::vector<::tpy::BigInt>>& grid) {
     auto __ctx_2 = Ctx();
     __ctx_2.__enter__();
     try {
@@ -3697,7 +3697,7 @@ void lc_with(const std::vector<std::vector<::tpy::BigInt>>& grid) {
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& row = *__beg_0;
+                auto&& row = *__beg_0;
                 auto& __obj_1 = row;
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
@@ -3727,14 +3727,14 @@ void lc_with(const std::vector<std::vector<::tpy::BigInt>>& grid) {
 //     if len(flat) % 2 == 1:
 //         raise Odd()
 //     return len(flat)
-std::expected<::tpy::BigInt, Odd> lc_err(const std::vector<std::vector<::tpy::BigInt>>& grid) {
+std::expected<::tpy::BigInt, Odd> lc_err(std::vector<std::vector<::tpy::BigInt>>& grid) {
     std::vector<::tpy::BigInt> flat = ({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = grid;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             auto& __obj_1 = row;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -3758,7 +3758,7 @@ std::expected<::tpy::BigInt, Odd> lc_err(const std::vector<std::vector<::tpy::Bi
 //             print("lc match", [x for row in grid for x in row if x != k])  # tpyc: ok
 //         case _:
 //             print("lc match other")
-void lc_match(const std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::BigInt& k) {
+void lc_match(std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::BigInt& k) {
     auto& __match_subject_1 = k;
     if (__match_subject_1 == 1) {
         std::cout << "lc match" << " " << ::tpy::ListPrinter(({
@@ -3767,7 +3767,7 @@ void lc_match(const std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& row = *__beg_0;
+                auto&& row = *__beg_0;
                 auto& __obj_1 = row;
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
@@ -3790,13 +3790,13 @@ void lc_match(const std::vector<std::vector<::tpy::BigInt>>& grid, const ::tpy::
 //     total: Callable[[list[list[int]]], int] = lambda rows: sum([x for row in rows for x in row if x > 1])  # tpyc: ok
 //     print("lc lambda", total(grid))
 void lc_lambda(std::vector<std::vector<::tpy::BigInt>>& grid) {
-    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> total = [](const std::vector<std::vector<::tpy::BigInt>>& rows) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(({
+    std::function<::tpy::BigInt(std::vector<std::vector<::tpy::BigInt>>&)> total = [](std::vector<std::vector<::tpy::BigInt>>& rows) -> ::tpy::BigInt { return ::tpy::builtin_sum_bigint(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = rows;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& row = *__beg_0;
+            auto&& row = *__beg_0;
             auto& __obj_1 = row;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -3854,19 +3854,19 @@ void lc_main() {
     ::tpy::BigInt async_n = ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::lc_async_src()));
     std::cout << "lc async src" << " " << async_n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::lc_ranges(::tpy::BigInt(10), ::tpy::BigInt(4), ::tpy::BigInt(0));
-    ::tpyapp::main::lc_free(grid, {"ab", "c"}, {std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}, std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(3), ::tpy::BigInt(4)}}, {std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(1), "a"}, std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(2), "b"}});
+    ::tpyapp::main::lc_free(grid, ::tpy::as_mut_lvalue(std::vector<std::string>{"ab", "c"}), ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>{std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}, std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(3), ::tpy::BigInt(4)}}), ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, std::string>>{std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(1), "a"}, std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(2), "b"}}));
     ::tpyapp::main::lc_walrus_source();
-    ::tpyapp::main::lc_holder_names({std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}, std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(3), ::tpy::BigInt(4)}});
-    ::tpyapp::main::lc_sources({std::tuple<C, ::tpy::BigInt>{C(::tpy::BigInt(1)), ::tpy::BigInt(2)}, std::tuple<C, ::tpy::BigInt>{C(::tpy::BigInt(2)), ::tpy::BigInt(1)}}, {::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", ::tpy::BigInt(1)}}), ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"b", ::tpy::BigInt(2)}, {"c", ::tpy::BigInt(3)}})}, {{C(::tpy::BigInt(1)), std::nullopt}, {C(::tpy::BigInt(5))}}, {{1, 2}, {3}}, {10, 20});
+    ::tpyapp::main::lc_holder_names(::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>{std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}, std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(3), ::tpy::BigInt(4)}}));
+    ::tpyapp::main::lc_sources(::tpy::as_mut_lvalue(std::vector<std::tuple<C, ::tpy::BigInt>>{std::tuple<C, ::tpy::BigInt>{C(::tpy::BigInt(1)), ::tpy::BigInt(2)}, std::tuple<C, ::tpy::BigInt>{C(::tpy::BigInt(2)), ::tpy::BigInt(1)}}), ::tpy::as_mut_lvalue(std::vector<::tpy::ordered_map<std::string, ::tpy::BigInt>>{::tpy::ordered_map<std::string, ::tpy::BigInt>({{"a", ::tpy::BigInt(1)}}), ::tpy::ordered_map<std::string, ::tpy::BigInt>({{"b", ::tpy::BigInt(2)}, {"c", ::tpy::BigInt(3)}})}), ::tpy::as_mut_lvalue(std::vector<std::vector<std::optional<C>>>{{C(::tpy::BigInt(1)), std::nullopt}, {C(::tpy::BigInt(5))}}), ::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{10, 20}));
     ::tpyapp::main::lc_grow();
     ::tpyapp::main::lc_owned();
-    ::tpyapp::main::lc_copy({{1}, {2}});
+    ::tpyapp::main::lc_copy(::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1}, {2}}));
     ::tpyapp::main::lc_bump();
     std::cout << "lc method" << " " << ::tpy::ListPrinter(Grid().crossed_list()) << "\n" << ::tpy::check_signals;
     std::cout << "lc ctor" << " " << ::tpy::ListPrinter(Pairs(::tpy::BigInt(3)).pairs) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<::tpy::BigInt>> __tmp_1 = {{1, 2}, {3}};
+    std::vector<std::vector<::tpy::BigInt>> __tmp_1 = std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}};
     std::cout << "lc generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::lc_gen(__tmp_1))) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<::tpy::BigInt>> __tmp_2 = {{1, 2}, {3}};
+    std::vector<std::vector<::tpy::BigInt>> __tmp_2 = std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}};
     std::cout << "lc async" << " " << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::lc_async(__tmp_2))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::lc_nested();
     ::tpyapp::main::lc_try(grid);
@@ -3902,7 +3902,7 @@ void lc_main() {
 //     lc_main()
 //     own_main()
 void main() {
-    ::tpyapp::main::free({{1, 2}, {3, 4, 5}, {6}}, {"ab", "c"}, {std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(1), "a"}, std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(2), "b"}});
+    ::tpyapp::main::free(::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3, 4, 5}, {6}}), ::tpy::as_mut_lvalue(std::vector<std::string>{"ab", "c"}), ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::BigInt, std::string>>{std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(1), "a"}, std::tuple<::tpy::BigInt, std::string>{::tpy::BigInt(2), "b"}}));
     Grid g = Grid();
     std::cout << "method total" << " " << g.total() << "\n" << ::tpy::check_signals;
     std::cout << "method crossed" << " " << ::tpy::ListPrinter(g.crossed()) << "\n" << ::tpy::check_signals;
@@ -3910,13 +3910,13 @@ void main() {
     std::cout << "bump sum" << " " << ::tpyapp::main::bump_all(grid) << "\n" << ::tpy::check_signals;
     std::cout << "bump seen" << " " << ::tpy::__getitem__(::tpy::__getitem__(grid, 0), 0).n << " " << ::tpy::__getitem__(::tpy::__getitem__(grid, 0), 1).n << " " << ::tpy::__getitem__(::tpy::__getitem__(grid, 1), 0).n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::bump_nested();
-    std::vector<std::vector<::tpy::BigInt>> __tmp_1 = {{1, 2}, {3}};
+    std::vector<std::vector<::tpy::BigInt>> __tmp_1 = std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}};
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen(__tmp_1))) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<::tpy::BigInt>> __tmp_2 = {{1, 2}, {3}};
+    std::vector<std::vector<::tpy::BigInt>> __tmp_2 = std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}};
     std::cout << "async" << " " << ::tpystd::asyncio::run<::tpy::BigInt>(::tpy::make_adapter<::tpystd::coro::Cancellable<::tpy::BigInt>>(::tpyapp::main::work(__tmp_2))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::captured();
     ::tpyapp::main::captured_places(::tpy::BigInt(1000));
-    ::tpyapp::main::kept({1, 2});
+    ::tpyapp::main::kept(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::genexpr_positions(::tpy::as_mut_lvalue(std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}}));
     ::tpyapp::main::lc_main();
     ::tpyapp::main::own_main();
@@ -3924,25 +3924,25 @@ void main() {
 
 
 // return sum(x for row in self.rows for x in row)  # tpyc: ok
-__genexpr_total_2_frame __genexpr_total_2(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr_total_2_frame __genexpr_total_2(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr_total_2_frame(__src);
 }
 
 
 // self.total = sum(x for row in rows for x in row)  # tpyc: ok
-__genexpr___init___4_frame __genexpr___init___4(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr___init___4_frame __genexpr___init___4(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr___init___4_frame(__src);
 }
 
 
 // for v in (x + 1 for row in rows for x in row if x > 1):  # tpyc: ok
-__genexpr_gen_11_frame __genexpr_gen_11(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr_gen_11_frame __genexpr_gen_11(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr_gen_11_frame(__src);
 }
 
 
 // return sum(x * 2 for row in rows for x in row)  # tpyc: ok
-__genexpr_work_12_frame __genexpr_work_12(const std::vector<std::vector<::tpy::BigInt>>& __src) {
+__genexpr_work_12_frame __genexpr_work_12(std::vector<std::vector<::tpy::BigInt>>& __src) {
     return __genexpr_work_12_frame(__src);
 }
 
@@ -4063,7 +4063,7 @@ void __tpy_init() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& lc_row = *__beg_0;
+            auto&& lc_row = *__beg_0;
             auto& __obj_1 = lc_row;
             auto __beg_1 = __obj_1.begin();
             auto __end_1 = __obj_1.end();
@@ -4103,7 +4103,7 @@ void __tpy_init() {
             auto __beg_6 = __obj_6.begin();
             auto __end_6 = __obj_6.end();
             for (; __beg_6 != __end_6; ++__beg_6) {
-                const auto& c = *__beg_6;
+                auto&& c = *__beg_6;
                 for (int32_t j = 0; j < 2; ++j) {
                     __result.push_back(c.n);
                 }
@@ -4122,7 +4122,7 @@ void __tpy_init() {
             auto __beg_9 = __obj_9.begin();
             auto __end_9 = __obj_9.end();
             for (; __beg_9 != __end_9; ++__beg_9) {
-                const auto& c = *__beg_9;
+                auto&& c = *__beg_9;
                 __result.push_back(c.n);
             }
         }

@@ -49,7 +49,7 @@ struct Dog : Pet {
     std::string name() override;
 
     // def bark(self) -> str:
-    std::string bark() const;
+    std::string bark();
 
     // @property
     // def loud(self) -> str:
@@ -72,7 +72,7 @@ struct Cat {
     explicit Cat(std::string_view label);
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -109,7 +109,7 @@ inline std::string Dog::name() {
 
 // def bark(self) -> str:
 //     return "woof"
-inline std::string Dog::bark() const {
+inline std::string Dog::bark() {
     return "woof";
 }
 
@@ -126,7 +126,7 @@ inline Cat::Cat(std::string_view label) : label(label) {}
 
 // def name(self) -> str:
 //     return self.label
-inline std::string Cat::name() const {
+inline std::string Cat::name() {
     return this->label;
 }
 void __tpy_init();

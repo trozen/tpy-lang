@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def bump_all(hs: Array[Handle, 4]) -> None:
 void bump_all(std::array<Handle, 4>& hs);
 // def doubled(hs: Array[Handle, 4]) -> None:
-void doubled(const std::array<Handle, 4>& hs);
+void doubled(std::array<Handle, 4>& hs);
 // def main() -> None:
 void main();
 // def mutating_elem() -> None:

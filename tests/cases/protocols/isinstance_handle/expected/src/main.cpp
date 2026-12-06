@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     print("box:", isinstance(b, Dog))  # tpyc: warning(/tests the 'Box\[Pet\]' handle, never a 'Dog'; to test the object it holds, use isinstance\(p := deref\(b\), Dog\)/)
 //     print("box:", isinstance(b, Box))  # tpyc: ok
 //     print("box:", isinstance(bp, Point))  # tpyc: warning(/tests the 'Box\[Point\]' handle/)
-void box_handle(const ::tpystd::tplib::box::Box<Pet>& b, const ::tpystd::tplib::box::Box<Point>& bp) {
+void box_handle(::tpystd::tplib::box::Box<Pet>& b, ::tpystd::tplib::box::Box<Point>& bp) {
     std::cout << "box:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
     std::cout << "box:" << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
     std::cout << "box:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
@@ -19,7 +19,7 @@ void box_handle(const ::tpystd::tplib::box::Box<Pet>& b, const ::tpystd::tplib::
 //     print("rc:", isinstance(rc, Dog))  # tpyc: warning(/tests the 'Rc\[Pet\]' handle, never a 'Dog'/)
 //     # The handle's own class is what isinstance tests.
 //     print("rc:", isinstance(rc, Rc))  # tpyc: ok
-void rc_handle(const ::tpystd::tplib::rc::Rc<Pet>& rc) {
+void rc_handle(::tpystd::tplib::rc::Rc<Pet>& rc) {
     std::cout << "rc:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
     std::cout << "rc:" << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
 }
@@ -28,7 +28,7 @@ void rc_handle(const ::tpystd::tplib::rc::Rc<Pet>& rc) {
 //     print("arc:", isinstance(a, Point))  # tpyc: warning(/tests the 'Arc\[Point\]' handle/)
 //     print("arc:", isinstance(a, Arc))  # tpyc: ok
 //     print("arc:", isinstance(ap, Dog))  # tpyc: warning(/tests the 'Arc\[Pet\]' handle, never a 'Dog'/)
-void arc_handle(const ::tpystd::tplib::arc::Arc<Point>& a, const ::tpystd::tplib::arc::Arc<Pet>& ap) {
+void arc_handle(::tpystd::tplib::arc::Arc<Point>& a, ::tpystd::tplib::arc::Arc<Pet>& ap) {
     std::cout << "arc:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
     std::cout << "arc:" << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
     std::cout << "arc:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
@@ -37,14 +37,14 @@ void arc_handle(const ::tpystd::tplib::arc::Arc<Point>& a, const ::tpystd::tplib
 // def weak_handle(w: Weak[Pet]) -> None:
 //     # A Weak has no __deref__: an ordinary class, tested as one.
 //     print("weak:", isinstance(w, Dog), isinstance(w, Weak))  # tpyc: ok
-void weak_handle(const ::tpystd::tplib::rc::Weak<Pet>& w) {
+void weak_handle(::tpystd::tplib::rc::Weak<Pet>& w) {
     std::cout << "weak:" << " " << ::tpy::print_bool(false) << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
 }
 
 // def weak_subclass(ws: WeakSub) -> None:
 //     # A subclass of a handle without __deref__ is tested as itself too.
 //     print("weak_subclass:", isinstance(ws, Dog), isinstance(ws, Weak))  # tpyc: ok
-void weak_subclass(const WeakSub& ws) {
+void weak_subclass(WeakSub& ws) {
     std::cout << "weak_subclass:" << " " << ::tpy::print_bool(false) << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
 }
 
@@ -52,7 +52,7 @@ void weak_subclass(const WeakSub& ws) {
 //     # The WeakSub holds one more weak reference to rc's cell.
 //     rc._cell.incr_weak()
 //     return WeakSub(rc._cell, rc._payload)
-WeakSub make_weak_sub(const ::tpystd::tplib::rc::Rc<Pet>& rc) {
+WeakSub make_weak_sub(::tpystd::tplib::rc::Rc<Pet>& rc) {
     ::tpy::none_attr(rc._cell, "incr_weak").incr_weak();
     return WeakSub(rc._cell, rc._payload);
 }
@@ -118,10 +118,10 @@ void deref_record(::tpystd::tplib::box::Box<Point>& b) {
 //             print("match_get:", d.bark())
 //         case _:
 //             print("match_get: other")
-void match_get(const ::tpystd::tplib::box::Box<Pet>& b) {
+void match_get(::tpystd::tplib::box::Box<Pet>& b) {
     auto& __match_subject_1 = b.get();
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         auto& d = __case_0;
         std::cout << "match_get:" << " " << d.bark() << "\n" << ::tpy::check_signals;
     } else {
@@ -213,11 +213,11 @@ std::string rebind_handle() {
 //             print("match_local:", d.bark())
 //         case _:
 //             print("match_local: other")
-void match_local(const ::tpystd::tplib::box::Box<Pet>& b) {
-    const Pet* p = &b.get();
+void match_local(::tpystd::tplib::box::Box<Pet>& b) {
+    Pet* p = &b.get();
     auto& __match_subject_1 = (*p);
-    if (const Dog* __mpoly_0 = dynamic_cast<const Dog*>(&__match_subject_1)) {
-        const Dog& __case_0 = *__mpoly_0;
+    if (Dog* __mpoly_0 = dynamic_cast<Dog*>(&__match_subject_1)) {
+        Dog& __case_0 = *__mpoly_0;
         auto& d = __case_0;
         std::cout << "match_local:" << " " << d.bark() << "\n" << ::tpy::check_signals;
     } else {
@@ -253,14 +253,14 @@ void match_call_mutates(Holder& h) {
 //     p = ob.get()
 //     if isinstance(p, Dog):  # tpyc: ok
 //         print("optional_box:", p.bark())
-void optional_box(const ::tpystd::tplib::box::Box<Pet>* ob) {
+void optional_box(::tpystd::tplib::box::Box<Pet>* ob) {
     if ((ob == nullptr)) {
         std::cout << "optional_box: none" << "\n" << ::tpy::check_signals;
         return;
     }
     std::cout << "optional_box:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
-    const Pet* p = &ob->get();
-    if (const Dog* __p_ptr = dynamic_cast<const Dog*>(p); (__p_ptr != nullptr)) {
+    Pet* p = &ob->get();
+    if (Dog* __p_ptr = dynamic_cast<Dog*>(p); (__p_ptr != nullptr)) {
         std::cout << "optional_box:" << " " << (*__p_ptr).bark() << "\n" << ::tpy::check_signals;
     }
 }
@@ -268,14 +268,14 @@ void optional_box(const ::tpystd::tplib::box::Box<Pet>* ob) {
 // def upgrade_method(h: Hound) -> None:
 //     # A method named `upgrade` makes no class a handle.
 //     print("upgrade:", isinstance(h, Animal))  # tpyc: ok
-void upgrade_method(const Hound& h) {
+void upgrade_method(Hound& h) {
     std::cout << "upgrade:" << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
 }
 
 // def user_deref(h: Handle) -> None:
 //     print("user_deref:", isinstance(h, Handle))  # tpyc: ok
 //     print("user_deref:", isinstance(h, Point))  # tpyc: warning(/tests the 'Handle' handle, never a 'Point'/)
-void user_deref(const Handle& h) {
+void user_deref(Handle& h) {
     std::cout << "user_deref:" << " " << ::tpy::print_bool(true) << "\n" << ::tpy::check_signals;
     std::cout << "user_deref:" << " " << ::tpy::print_bool(false) << "\n" << ::tpy::check_signals;
 }
@@ -335,10 +335,10 @@ void main() {
     ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
     ::tpyapp::main::rc_handle(rc);
     ::tpystd::tplib::arc::Arc<Pet> ap = Arc<Pet>::new_<Dog>(Dog());
-    ::tpyapp::main::arc_handle(Arc<Point>::new_<Point>(Point(::tpy::BigInt(2))), ap);
+    ::tpyapp::main::arc_handle(::tpy::as_mut_lvalue(Arc<Point>::new_<Point>(Point(::tpy::BigInt(2)))), ap);
     ::tpystd::tplib::rc::Weak<Pet> w = rc.downgrade();
     ::tpyapp::main::weak_handle(w);
-    ::tpyapp::main::weak_subclass(::tpyapp::main::make_weak_sub(rc));
+    ::tpyapp::main::weak_subclass(::tpy::as_mut_lvalue(::tpyapp::main::make_weak_sub(rc)));
     ::tpyapp::main::arc_payload(ap);
     Pet* q2 = &ap.get();
     if (Dog* __q2_ptr = dynamic_cast<Dog*>(q2); (__q2_ptr != nullptr)) {
@@ -367,8 +367,8 @@ void main() {
     ::tpyapp::main::match_call_mutates(::tpy::as_mut_lvalue(Holder(::tpystd::tplib::box::Box<Dog>(Dog()))));
     ::tpyapp::main::optional_box(nullptr);
     ::tpyapp::main::optional_box(&(b));
-    ::tpyapp::main::upgrade_method(Hound());
-    ::tpyapp::main::user_deref(Handle(Point(::tpy::BigInt(3))));
+    ::tpyapp::main::upgrade_method(::tpy::as_mut_lvalue(Hound()));
+    ::tpyapp::main::user_deref(::tpy::as_mut_lvalue(Handle(Point(::tpy::BigInt(3)))));
     Point pt = Point(::tpy::BigInt(4));
     ::tpyapp::main::ptr_object(&pt);
 }

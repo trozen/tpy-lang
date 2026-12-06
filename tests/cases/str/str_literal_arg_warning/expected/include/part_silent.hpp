@@ -24,7 +24,7 @@ std::string f__int64(int64_t x);
 // @dispatch
 // def f(x: Stringable) -> str:
 template<::tpystd::tpy::Stringable T_x>
-std::string f__Stringable(const T_x& x);
+std::string f__Stringable(T_x&& x);
 // def main() -> None:
 void main();
 
@@ -38,7 +38,7 @@ std::string gs(::tpy::param_val_or_ref_t<T> x) {
 // def f(x: Stringable) -> str:
 //     return "Stringable"
 template<::tpystd::tpy::Stringable T_x>
-std::string f__Stringable(const T_x& x) {
+std::string f__Stringable(T_x&& x) {
     return "Stringable";
 }
 

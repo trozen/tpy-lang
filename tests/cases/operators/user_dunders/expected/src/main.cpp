@@ -65,7 +65,7 @@ void test_sub_mul() {
 //     print(v.y)
 void test_iadd() {
     Vec2 v = Vec2(1, 2);
-    v.__iadd__(Vec2(3, 4));
+    v.__iadd__(::tpy::as_mut_lvalue(Vec2(3, 4)));
     std::cout << v.x << "\n" << ::tpy::check_signals;
     std::cout << v.y << "\n" << ::tpy::check_signals;
 }
@@ -77,7 +77,7 @@ void test_iadd() {
 //     print(v.y)
 void test_isub() {
     Vec2 v = Vec2(10, 20);
-    v.__isub__(Vec2(3, 5));
+    v.__isub__(::tpy::as_mut_lvalue(Vec2(3, 5)));
     std::cout << v.x << "\n" << ::tpy::check_signals;
     std::cout << v.y << "\n" << ::tpy::check_signals;
 }

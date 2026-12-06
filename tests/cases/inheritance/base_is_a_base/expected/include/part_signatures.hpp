@@ -45,7 +45,7 @@ struct ChooseBase {
 
     // def choose[U](self, value: U) -> U:
     template<typename U>
-    ::tpy::val_or_ref_t<U> choose(::tpy::param_val_or_ref_t<U> value) const;
+    ::tpy::val_or_ref_t<U> choose(::tpy::param_val_or_ref_t<U> value);
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.ChooseBase";
 };
 
@@ -96,9 +96,9 @@ inline std::ostream& operator<<(std::ostream& os, const StaticPlain& obj) {
 
 // class FutSub[U](Future[U]):
 template<typename U>
-struct FutSub : ::tpystd::asyncio::Future<::tpy::class_arg_t<U>> {
+struct FutSub : ::tpystd::asyncio::Future<U> {
 
-    using ::tpystd::asyncio::Future<::tpy::class_arg_t<U>>::Future;
+    using ::tpystd::asyncio::Future<U>::Future;
     FutSub() = default;
     // non-copyable
     FutSub(const FutSub&) = delete;
@@ -173,7 +173,7 @@ inline std::ostream& operator<<(std::ostream& os, const StaticSub& obj) {
 
 // class StaticGS[U](StaticG[U]):
 template<typename U>
-struct StaticGS : StaticG<::tpy::class_arg_t<U>> {
+struct StaticGS : StaticG<U> {
 
     StaticGS() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_signatures.StaticGS";
@@ -233,7 +233,7 @@ struct __coro_awaited_poll {
 // def choose[U](self, value: U) -> U:
 //     return value
 template<typename U>
-inline ::tpy::val_or_ref_t<U> ChooseBase::choose(::tpy::param_val_or_ref_t<U> value) const {
+inline ::tpy::val_or_ref_t<U> ChooseBase::choose(::tpy::param_val_or_ref_t<U> value) {
     return ::tpy::param_to_return<U>(::tpy::param_handoff<U>(value));
 }
 

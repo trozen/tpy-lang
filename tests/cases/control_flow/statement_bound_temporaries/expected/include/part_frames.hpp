@@ -37,12 +37,12 @@ __gen_gen gen(std::string_view name, std::string_view fb);
 // def junk(s: str) -> str:
 std::string junk(std::string_view s);
 // def gen_opt(xs: list[str], s: str | None) -> Iterator[str]:
-__gen_gen_opt gen_opt(const std::vector<std::string>& xs, std::optional<std::string_view> s);
+__gen_gen_opt gen_opt(std::vector<std::string>& xs, std::optional<std::string_view> s);
 // def items(xs: readonly[list[int32]]) -> Iterator[int32]:
 __gen_items items(const std::vector<int32_t>& xs);
 // def nested(a: list[int32], b: list[int32],
 //            c: list[int32]) -> Iterator[int32]:
-__gen_nested nested(const std::vector<int32_t>& a, const std::vector<int32_t>& b, const std::vector<int32_t>& c);
+__gen_nested nested(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector<int32_t>& c);
 // def pickp(n: int32, p: P) -> tuple[P, int32]:
 std::tuple<::tpyapp::fixtures::P*, int32_t> pickp(int32_t n, ::tpyapp::fixtures::P& p);
 // def gen_unpack(p: P, flag: bool) -> Iterator[int32]:
@@ -52,9 +52,9 @@ __coro_asv asv(std::string_view s);
 // async def work(k: int32) -> int32:
 __coro_work work(int32_t k);
 // async def co_opt(xs: list[str], s: str | None) -> str:
-__coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::string_view> s);
+__coro_co_opt co_opt(std::vector<std::string>& xs, std::optional<std::string_view> s);
 // async def co(xs: list[str], n: int32) -> None:
-__coro_co co(const std::vector<std::string>& xs, int32_t n);
+__coro_co co(std::vector<std::string>& xs, int32_t n);
 // def main() -> None:
 void main();
 
@@ -114,7 +114,7 @@ struct __coro_work {
 struct __coro_co_opt {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::string>& xs;
+    std::vector<std::string>& xs;
     std::optional<std::string> s;
     std::string r;
     std::optional<__coro_asv> __sub_0;
@@ -125,7 +125,7 @@ struct __coro_co_opt {
         S_DONE = 2,
     };
 
-    __coro_co_opt(const std::vector<std::string>& xs, std::optional<std::string_view> s_)
+    __coro_co_opt(std::vector<std::string>& xs, std::optional<std::string_view> s_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -143,7 +143,7 @@ struct __coro_co_opt {
 struct __coro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<std::string>& xs;
+    std::vector<std::string>& xs;
     int32_t n;
     std::string r1;
     std::string r2;
@@ -169,7 +169,7 @@ struct __coro_co {
         S_DONE = 5,
     };
 
-    __coro_co(const std::vector<std::string>& xs, int32_t n_)
+    __coro_co(std::vector<std::string>& xs, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs),
@@ -242,7 +242,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, std::string_view> {
 // def gen_opt(xs: list[str], s: str | None) -> Iterator[str]:
 struct __gen_gen_opt : public ::tpy::next_iter_mixin<__gen_gen_opt, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& xs;
+    std::vector<std::string>& xs;
     std::optional<std::string> s;
     std::string_view x;
     std::string j;
@@ -258,7 +258,7 @@ struct __gen_gen_opt : public ::tpy::next_iter_mixin<__gen_gen_opt, std::string>
         S_DONE = 4,
     };
 
-    __gen_gen_opt(const std::vector<std::string>& xs, std::optional<std::string_view> s_)
+    __gen_gen_opt(std::vector<std::string>& xs, std::optional<std::string_view> s_)
         : __state(S_INITIAL),
           xs(xs),
           s(s_ ? std::make_optional(std::string(*s_)) : std::nullopt) {}
@@ -303,9 +303,9 @@ struct __gen_items : public ::tpy::next_iter_mixin<__gen_items, int32_t> {
 //            c: list[int32]) -> Iterator[int32]:
 struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& a;
-    const std::vector<int32_t>& b;
-    const std::vector<int32_t>& c;
+    std::vector<int32_t>& a;
+    std::vector<int32_t>& b;
+    std::vector<int32_t>& c;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_frames::items((::tpy::truthy(std::declval<std::remove_reference_t<decltype(((::tpy::truthy(a) ? a : b)))>&>()) ? std::declval<std::remove_reference_t<decltype(((::tpy::truthy(a) ? a : b)))>&>() : c))))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -318,7 +318,7 @@ struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_nested(const std::vector<int32_t>& a, const std::vector<int32_t>& b, const std::vector<int32_t>& c)
+    __gen_nested(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector<int32_t>& c)
         : __state(S_INITIAL),
           a(a),
           b(b),

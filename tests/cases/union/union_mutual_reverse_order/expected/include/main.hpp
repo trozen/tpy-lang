@@ -18,7 +18,7 @@ struct BinOp;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def eval_expr(e: Expr) -> int:
-::tpy::BigInt eval_expr(const Expr& e);
+::tpy::BigInt eval_expr(Expr& e);
 // def main() -> None:
 void main();
 

@@ -319,12 +319,15 @@ to bind an explicit `Ptr[T]` *local variable* (or interop with native
 code) and need to materialise the pointer yourself; you will almost
 certainly never need it.
 
-### 5.7 `readonly[T]` -- mostly compiler-inferred
+### 5.7 `readonly[T]` -- opt-in, never inferred
 
-The compiler infers const-ness automatically from your code's mutation
-patterns (non-mutating parameters become const-ref, etc.). You write
-`readonly[T]` explicitly in two situations:
+A parameter or method is `const` only where you declare it: `readonly[T]`
+on a parameter, `@readonly` on a method. An undeclared one is a mutable
+reference whatever its body does -- still no copy. You write `readonly[T]`
+or `@readonly` explicitly in three situations:
 
+- **Accepting readonly values**: a `readonly[T]` value passes only to a
+  `readonly[T]` parameter and calls only `@readonly` methods.
 - **C++ interop signatures**, where the mapping to `const T*` /
   `std::span<const T>` must be explicit.
 - **Communicating intent on spans or pointers**: `Span[readonly[T]]`,
@@ -332,7 +335,8 @@ patterns (non-mutating parameters become const-ref, etc.). You write
 
 If you do write `@readonly` on a method, its return type is taken
 literally: returning the object's own storage needs `-> readonly[T]`
-(the compiler says so). In pure-TPy code you rarely write either by hand.
+(the compiler says so). In pure-TPy code that never holds a readonly
+value you rarely write either by hand.
 
 ### 5.8 Advanced: consuming iteration
 

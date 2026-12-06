@@ -34,9 +34,9 @@ void store_elem(std::vector<std::vector<int32_t>>& rows);
 // def store_value(t: dict[str, list[int32]]) -> None:  # tpyc: mir(conflict /replacement/)
 void store_value(::tpy::ordered_map<std::string, std::vector<int32_t>>& t);
 // def grow_outer(rows: list[list[int32]], row: list[int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t grow_outer(std::vector<std::vector<int32_t>>& rows, const std::vector<int32_t>& row);
+int32_t grow_outer(std::vector<std::vector<int32_t>>& rows, std::vector<int32_t>& row);
 // def keep(rows: list[list[int32]], names: list[str]) -> int32:  # tpyc: mir(covered)
-int32_t keep(std::vector<std::vector<int32_t>>& rows, const std::vector<std::string>& names);
+int32_t keep(std::vector<std::vector<int32_t>>& rows, std::vector<std::string>& names);
 // def alias_call(rows: list[list[int32]]) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t alias_call(std::vector<std::vector<int32_t>>& rows);
 // def grow_rows(rows: list[list[int32]]) -> None:  # tpyc: mir(covered) mir_summary(known)
@@ -54,9 +54,9 @@ void clean_keys(::tpy::ordered_map<std::string, std::vector<int32_t>>& t);
 // def set_inner(rows: list[list[int32]]) -> None:  # tpyc: mir(covered)
 void set_inner(std::vector<std::vector<int32_t>>& rows);
 // def walk_rows(xs: list[list[int32]]) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t walk_rows(const std::vector<std::vector<int32_t>>& xs);
+int32_t walk_rows(std::vector<std::vector<int32_t>>& xs);
 // def walk_keys(d: dict[str, list[int32]]) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t walk_keys(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
+int32_t walk_keys(::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
 // def array_rows(a: Array[list[int32], 2]) -> int32:  # tpyc: mir(covered)
 int32_t array_rows(std::array<std::vector<int32_t>, 2>& a);
 // def bag_grow(bags: list[Bag]) -> int32:  # tpyc: mir(covered)
@@ -68,9 +68,9 @@ int32_t span_rows(std::span<std::vector<int32_t>> s);
 // def dict_values(t: dict[str, list[int32]], flag: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t dict_values(::tpy::ordered_map<std::string, std::vector<int32_t>>& t, bool flag);
 // def value_rows(d: dict[str, list[int32]]) -> int32:  # tpyc: mir(covered)
-int32_t value_rows(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
+int32_t value_rows(::tpy::ordered_map<std::string, std::vector<int32_t>>& d);
 // def toks(ts: list[list[Tok]]) -> int32:  # tpyc: mir(covered)
-int32_t toks(const std::vector<std::vector<Tok>>& ts);
+int32_t toks(std::vector<std::vector<Tok>>& ts);
 // def caller_outer(rows: list[list[int32]]) -> int32:  # tpyc: mir(covered)
 int32_t caller_outer(std::vector<std::vector<int32_t>>& rows);
 // def literal_rows() -> int32:  # tpyc: mir(covered)
@@ -80,7 +80,7 @@ int32_t element_sources(std::vector<std::vector<int32_t>>& rows);
 // def grow_one(row: list[int32]) -> None:
 void grow_one(std::vector<int32_t>& row);
 // def gen_total(rows: list[list[int32]]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_gen_total gen_total(const std::vector<std::vector<int32_t>>& rows);
+__gen_gen_total gen_total(std::vector<std::vector<int32_t>>& rows);
 // def pick(rows: list[list[int32]]) -> list[int32]:  # tpyc: mir(covered) mir_summary(known)
 std::vector<int32_t>& pick(std::vector<std::vector<int32_t>>& rows);
 // def picked(rows: list[list[int32]]) -> int32:  # tpyc: mir(conflict /replacement/)
@@ -100,7 +100,7 @@ std::vector<int32_t>& value_of(::tpy::ordered_map<std::string, std::vector<int32
 // def value_kept(t: dict[str, list[int32]]) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t value_kept(::tpy::ordered_map<std::string, std::vector<int32_t>>& t);
 // def joined_inner(f: bool, a: list[list[int32]], b: list[list[int32]]) -> int32:
-int32_t joined_inner(bool f, std::vector<std::vector<int32_t>>& a, const std::vector<std::vector<int32_t>>& b);
+int32_t joined_inner(bool f, std::vector<std::vector<int32_t>>& a, std::vector<std::vector<int32_t>>& b);
 // def main() -> None:
 void main();
 
@@ -210,7 +210,7 @@ struct Grid {
 
     // def __init__(self, rows: list[list[int32]]) -> None:  # tpyc: mir(covered)
     Grid() = default;
-    explicit Grid(const std::vector<std::vector<int32_t>>& rows);
+    explicit Grid(std::vector<std::vector<int32_t>>& rows);
 
     // def widen(self) -> None:  # tpyc: mir(covered)
     void widen();
@@ -225,7 +225,7 @@ inline std::ostream& operator<<(std::ostream& os, const Grid& obj) {
 // def gen_total(rows: list[list[int32]]) -> Iterator[int32]:  # tpyc: mir(covered)
 struct __gen_gen_total : public ::tpy::next_iter_mixin<__gen_gen_total, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::vector<int32_t>>& rows;
+    std::vector<std::vector<int32_t>>& rows;
     int32_t n;
     ::tpy::frame_slot<std::vector<int32_t>> row;
 
@@ -235,7 +235,7 @@ struct __gen_gen_total : public ::tpy::next_iter_mixin<__gen_gen_total, int32_t>
         S_DONE = 2,
     };
 
-    __gen_gen_total(const std::vector<std::vector<int32_t>>& rows)
+    __gen_gen_total(std::vector<std::vector<int32_t>>& rows)
         : __state(S_INITIAL),
           rows(rows) {}
 
@@ -281,7 +281,7 @@ inline Tok::Tok(int32_t n) : n(n) {}
 //     self.rows = rows  # tpyc: warning(/copies list\[list\[int32\]\] into field/)
 //     for row in self.rows:
 //         row.append(0)
-inline Grid::Grid(const std::vector<std::vector<int32_t>>& rows) : rows(rows) {
+inline Grid::Grid(std::vector<std::vector<int32_t>>& rows) : rows(rows) {
     auto& __obj_0 = this->rows;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

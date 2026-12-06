@@ -155,11 +155,6 @@ template<typename T> using readonly_arg_t = std::conditional_t<
     is_value_type<std::remove_const_t<unowned_t<T>>>::value,
     std::remove_const_t<unowned_t<T>>, const unowned_t<T>>;
 
-// An open `T` as a generic class's type argument: the class at
-// `T := readonly[C]` is the twin's `Hold[readonly[C]]`, `Hold<C>`, while
-// `own_arg<X>` stays part of the class's identity (`Hold[Own[P]]`).
-template<typename T> using class_arg_t = std::remove_const_t<T>;
-
 template<typename T>
 inline constexpr bool is_own_arg_v = detail::is_own_arg<T>;
 
@@ -382,6 +377,14 @@ namespace detail {
     // generic slot at one of them takes that form too, so it neither copies
     // where the twin borrows nor differs from it. `String`'s row lives in
     // buffer_types.hpp, next to `tpy::String`.
+    // A pointer (`Ptr[T]`) is a value its hand-written twin passes and
+    // returns by value (`A*`): a generic slot at it does the same, so a
+    // fresh pointer binds it and a closure captures the pointer, not the
+    // caller's variable holding it.
+    template<typename T> struct val_or_ref_impl<T*>       { using type = T*; };
+    template<typename T> struct val_or_cref_impl<T*>      { using type = T*; };
+    template<typename T> struct param_val_or_ref_impl<T*> { using type = T*; };
+
     template<> struct param_val_or_ref_impl<BigInt> {
         using type = const BigInt&;
     };
@@ -709,7 +712,7 @@ template <class T, class Src>
 decltype(auto) param_to_assign(Src&& s) {
     if constexpr (is_own_arg_v<T>) {
         return param_to_assign<storage_t<T>>(std::forward<Src>(s));
-    } else if constexpr (std::is_assignable_v<T&, Src&&>) {
+    } else if constexpr (std::is_assignable_v<storage_t<T>&, Src&&>) {
         return std::forward<Src>(s);
     } else {
         return param_to_storage<T>(std::forward<Src>(s));
@@ -816,11 +819,19 @@ decltype(auto) open_local_handoff(Src&& s) {
 // `T = Own[X]` that parameter owns (`X&&` / `X`), so a read that is not its
 // last use hands over a copy (warned at the instantiating call); at any other
 // `T` the read passes through unchanged, which a by-value parameter copies
-// and a reference one borrows, as at the twin's parameter.
+// and a reference one borrows, as at the twin's parameter. A fresh value at
+// a mutable reference parameter is lent as an lvalue for the call, as the
+// twin's `as_mut_lvalue` argument is: it lives to the end of the call's
+// full expression.
 template <class T, class Src>
 decltype(auto) param_pass(Src&& s) {
     if constexpr (is_own_arg_v<T>) {
         return param_to_storage<storage_t<T>>(std::forward<Src>(s));
+    } else if constexpr (!std::is_lvalue_reference_v<Src>
+                         && std::is_lvalue_reference_v<param_val_or_ref_t<T>>
+                         && !std::is_const_v<std::remove_reference_t<
+                             param_val_or_ref_t<T>>>) {
+        return static_cast<std::remove_reference_t<Src>&>(s);
     } else {
         return std::forward<Src>(s);
     }

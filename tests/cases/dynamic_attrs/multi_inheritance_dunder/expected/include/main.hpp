@@ -23,10 +23,10 @@ struct WithGetattr {
 
     // def __init__(self, store: dict[str, str]) -> None:
     WithGetattr() = default;
-    explicit WithGetattr(const ::tpy::ordered_map<std::string, std::string>& store);
+    explicit WithGetattr(::tpy::ordered_map<std::string, std::string>& store);
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithGetattr";
 };
 
@@ -41,7 +41,7 @@ struct Mixin {
     Mixin() = default;
 
     // def helper(self) -> str:
-    std::string helper() const;
+    std::string helper();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mixin";
 };
 
@@ -55,7 +55,7 @@ struct Combined : WithGetattr, Mixin {
 
     // def __init__(self, store: dict[str, str]) -> None:
     Combined() = default;
-    explicit Combined(const ::tpy::ordered_map<std::string, std::string>& store);
+    explicit Combined(::tpy::ordered_map<std::string, std::string>& store);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Combined";
 };
 
@@ -67,23 +67,23 @@ inline std::ostream& operator<<(std::ostream& os, const Combined& obj) {
 
 // def __init__(self, store: dict[str, str]) -> None:
 //     self._store = store
-inline WithGetattr::WithGetattr(const ::tpy::ordered_map<std::string, std::string>& store) : _store(store) {}
+inline WithGetattr::WithGetattr(::tpy::ordered_map<std::string, std::string>& store) : _store(store) {}
 
 // def __getattr__(self, name: str) -> str:
 //     return self._store[name]
-inline std::string WithGetattr::__getattr__(std::string_view name) const {
+inline std::string WithGetattr::__getattr__(std::string_view name) {
     return ::tpy::__getitem__(this->_store, name);
 }
 
 // def helper(self) -> str:
 //     return "mixin"
-inline std::string Mixin::helper() const {
+inline std::string Mixin::helper() {
     return "mixin";
 }
 
 // def __init__(self, store: dict[str, str]) -> None:
 //     super().__init__(store)
-inline Combined::Combined(const ::tpy::ordered_map<std::string, std::string>& store)
+inline Combined::Combined(::tpy::ordered_map<std::string, std::string>& store)
     : WithGetattr(store),
       Mixin() {}
 void __tpy_init();

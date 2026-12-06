@@ -19,7 +19,7 @@ __gen_own_gen own_gen() {
 
 // def pair(a: int, rs: list[int]) -> int:
 //     return a + len(rs)
-::tpy::BigInt pair(const ::tpy::BigInt& a, const std::vector<::tpy::BigInt>& rs) {
+::tpy::BigInt pair(const ::tpy::BigInt& a, std::vector<::tpy::BigInt>& rs) {
     return ((a) + (::tpy::BigInt(::tpy::__len__(rs))));
 }
 
@@ -34,9 +34,9 @@ __gen_own_gen own_gen() {
 //     h: Callable[[], int] = lambda: len([ys for ys in rows])  # tpyc: warning(/copies the object 'rows'/)
 //     ys.append(3)
 //     print("capture", h(), ys)
-void capture(const std::vector<::tpy::BigInt>& rows) {
+void capture(std::vector<::tpy::BigInt>& rows) {
     std::vector<int32_t> ys = {1, 2};
-    std::function<::tpy::BigInt()> h = [rows]() -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
+    std::function<::tpy::BigInt()> h = [rows]() mutable -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = rows;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -84,8 +84,8 @@ void nested_def(std::vector<::tpy::BigInt>& rows) {
 // def source_capture(rows: list[int]) -> None:
 //     f: Callable[[], int] = lambda: len([r for r in rows])  # tpyc: warning(/copies the object 'rows'/)
 //     print("source_capture", f())
-void source_capture(const std::vector<::tpy::BigInt>& rows) {
-    std::function<::tpy::BigInt()> f = [rows]() -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
+void source_capture(std::vector<::tpy::BigInt>& rows) {
+    std::function<::tpy::BigInt()> f = [rows]() mutable -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = rows;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
@@ -105,7 +105,7 @@ void source_capture(const std::vector<::tpy::BigInt>& rows) {
 //         return len([z for r in rows for z in zs])  # tpyc: ok
 //     zs.append(7)
 //     print("clause1_capture", g())
-void clause1_capture(const std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs) {
+void clause1_capture(std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs) {
     auto g = [&rows, &zs]() -> ::tpy::BigInt {
         return ::tpy::BigInt(::tpy::__len__(({
             std::vector<::tpy::BigInt> __result;
@@ -136,8 +136,8 @@ void clause1_capture(const std::vector<::tpy::BigInt>& rows, std::vector<::tpy::
 //     print("clause1_lambda", f())
 //     zs.append(7)
 //     print("clause1_after", zs)
-void clause1_lambda(const std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs) {
-    std::function<::tpy::BigInt()> f = [rows, zs]() -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
+void clause1_lambda(std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs) {
+    std::function<::tpy::BigInt()> f = [rows, zs]() mutable -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = rows;
         auto __beg_0 = __obj_0.begin();
@@ -188,20 +188,20 @@ void self_consume() {
 //     b = B(9)
 //     # take(b) is the outer b's last use; the comprehension's b is its own.
 //     print("same_stmt", pair(take(b), [b.get() for b in bs]))  # tpyc: ok
-void same_stmt(const std::vector<B>& bs) {
+void same_stmt(std::vector<B>& bs) {
     B b = B(::tpy::BigInt(9));
-    std::cout << "same_stmt" << " " << ::tpyapp::part_closures::pair(::tpyapp::part_closures::take(std::move(b)), ({
+    std::cout << "same_stmt" << " " << ::tpyapp::part_closures::pair(::tpyapp::part_closures::take(std::move(b)), ::tpy::as_mut_lvalue(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = bs;
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& b = *__beg_0;
+            auto&& b = *__beg_0;
             __result.push_back(b.get());
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
 }
 
 // def own_tuple(k: int) -> None:
@@ -244,8 +244,8 @@ void lambda_leak(std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& a = *__beg_0;
-            __result.push_back([a]() -> ::tpy::BigInt { return a.x; });
+            auto&& a = *__beg_0;
+            __result.push_back([a]() mutable -> ::tpy::BigInt { return a.x; });
         }
         std::move(__result);
     });
@@ -282,7 +282,7 @@ void inner_take() {
 //         keep.append(r)  # tpyc: ok
 //     keep[0].v = 5
 //     print("loop_move", [r.v for r in keep], [r.v for r in ys])
-void loop_move(const std::vector<R>& ys) {
+void loop_move(std::vector<R>& ys) {
     std::array<R, 2> xs = {R(::tpy::BigInt(1)), R(::tpy::BigInt(2))};
     std::vector<R> keep = std::vector<R>{};
     auto __obj_0 = ::tpy::own_iter(std::move(xs));
@@ -301,7 +301,7 @@ void loop_move(const std::vector<R>& ys) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& r = *__beg_1;
+            auto&& r = *__beg_1;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -312,7 +312,7 @@ void loop_move(const std::vector<R>& ys) {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& r = *__beg_2;
+            auto&& r = *__beg_2;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -329,7 +329,7 @@ void loop_move(const std::vector<R>& ys) {
 void lambda_param_consumed(std::vector<Bx>& ws) {
     Bx b = Bx(::tpy::BigInt(2));
     ::tpy::BigInt old = std::move(b).finish();
-    ::tpy::BigInt n = ::tpyapp::part_closures::ap([](const Bx& b) -> ::tpy::BigInt { return ((b.n) + (::tpy::BigInt(1))); }, ::tpy::__getitem__(ws, 0));
+    ::tpy::BigInt n = ::tpyapp::part_closures::ap([](Bx& b) -> ::tpy::BigInt { return ((b.n) + (::tpy::BigInt(1))); }, ::tpy::__getitem__(ws, 0));
     ::tpy::__getitem__(ws, 0).n = (::tpy::__getitem__(ws, 0).n) + (::tpy::BigInt(5));
     std::cout << "lambda_param_consumed" << " " << old << " " << n << " " << ::tpy::__getitem__(ws, 0).n << "\n" << ::tpy::check_signals;
 }
@@ -356,7 +356,7 @@ void head_capture(::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_0 = *__beg_0;
+            auto&& __for_tup_0 = *__beg_0;
             std::string_view k = std::get<0>(__for_tup_0);
             ::tpy::BigInt v = std::get<1>(__for_tup_0);
             __result.push_back(::tpy::__len__(k));
@@ -370,7 +370,7 @@ void head_capture(::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __for_tup_1 = *__beg_1;
+            auto&& __for_tup_1 = *__beg_1;
             ::tpy::BytesView b = std::get<0>(__for_tup_1);
             ::tpy::BigInt v = std::get<1>(__for_tup_1);
             __result.push_back(::tpy::__len__(b));
@@ -385,10 +385,10 @@ void head_capture(::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& __for_tup_2 = *__beg_2;
+            auto&& __for_tup_2 = *__beg_2;
             std::string k = std::get<0>(__for_tup_2);
             ::tpy::BigInt v = std::get<1>(__for_tup_2);
-            __result.push_back([k]() -> std::string { return k; });
+            __result.push_back([k]() mutable -> std::string { return k; });
         }
         std::move(__result);
     });
@@ -399,10 +399,10 @@ void head_capture(::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& __for_tup_3 = *__beg_3;
+            auto&& __for_tup_3 = *__beg_3;
             std::string k = std::get<0>(__for_tup_3);
             ::tpy::BigInt n = std::get<1>(__for_tup_3);
-            __result.push_back([k]() -> std::string { return k; });
+            __result.push_back([k]() mutable -> std::string { return k; });
         }
         std::move(__result);
     });
@@ -428,17 +428,17 @@ __gen_str_pairs str_pairs(::tpy::BigInt n) {
 //           [len(f()) for f in fs], fs[-1](), len(junk))
 //     # Over a list the uncaptured head stays a view of the element.
 //     print("head_list_view", [len(k) for k, n in ps])  # tpyc: ok
-void head_gen_capture(const std::vector<std::tuple<std::string, ::tpy::BigInt>>& ps) {
+void head_gen_capture(std::vector<std::tuple<std::string, ::tpy::BigInt>>& ps) {
     std::vector<std::function<std::string()>> fs = ({
         std::vector<std::function<std::string()>> __result;
         auto __obj_0 = ::tpyapp::part_closures::str_pairs(::tpy::BigInt(3));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& __for_tup_4 = *__beg_0;
+            auto&& __for_tup_4 = *__beg_0;
             std::string k = std::get<0>(__for_tup_4);
             ::tpy::BigInt n = std::get<1>(__for_tup_4);
-            __result.push_back([k]() -> std::string { return k; });
+            __result.push_back([k]() mutable -> std::string { return k; });
         }
         std::move(__result);
     });
@@ -476,7 +476,7 @@ void head_gen_capture(const std::vector<std::tuple<std::string, ::tpy::BigInt>>&
         auto __beg_4 = __obj_4.begin();
         auto __end_4 = __obj_4.end();
         for (; __beg_4 != __end_4; ++__beg_4) {
-            const auto& __for_tup_5 = *__beg_4;
+            auto&& __for_tup_5 = *__beg_4;
             std::string_view k = std::get<0>(__for_tup_5);
             ::tpy::BigInt n = std::get<1>(__for_tup_5);
             __result.push_back(::tpy::__len__(k));
@@ -516,7 +516,7 @@ R hold(R&& r) {
 //     # The variable's consume is not the hidden Own parameter's.
 //     xs = [hold(p) for p in ps]  # tpyc: warning(/copies R into owned storage/)
 //     return len(xs)
-::tpy::BigInt own_param(R&& p, const std::vector<R>& ps) {
+::tpy::BigInt own_param(R&& p, std::vector<R>& ps) {
     std::vector<R> xs = ({
         std::vector<R> __result;
         auto& __obj_0 = ps;
@@ -524,7 +524,7 @@ R hold(R&& r) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& p = *__beg_0;
+            auto&& p = *__beg_0;
             R __tmp_1 = p;
             __result.push_back(::tpyapp::part_closures::hold(std::move(__tmp_1)));
         }
@@ -536,7 +536,7 @@ R hold(R&& r) {
 // def own_param_twin(p: Own[R], ps: list[R]) -> int:  # tpyc: warning(/param 'p' is never consumed/)
 //     xs = [hold(q) for q in ps]  # tpyc: warning(/copies R into owned storage/)
 //     return len(xs)
-::tpy::BigInt own_param_twin(R&& p, const std::vector<R>& ps) {
+::tpy::BigInt own_param_twin(R&& p, std::vector<R>& ps) {
     std::vector<R> xs = ({
         std::vector<R> __result;
         auto& __obj_0 = ps;
@@ -544,7 +544,7 @@ R hold(R&& r) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& q = *__beg_0;
+            auto&& q = *__beg_0;
             R __tmp_1 = q;
             __result.push_back(::tpyapp::part_closures::hold(std::move(__tmp_1)));
         }
@@ -558,7 +558,7 @@ R hold(R&& r) {
 //     # The variable is no alias of the Own parameter: its consume is its own.
 //     xs = [hold(q) for q in ps]  # tpyc: warning(/copies R into owned storage/)
 //     return len(xs)
-::tpy::BigInt own_alias(R&& p, const std::vector<R>& ps) {
+::tpy::BigInt own_alias(R&& p, std::vector<R>& ps) {
     R q = std::move(p);
     std::vector<R> xs = ({
         std::vector<R> __result;
@@ -567,7 +567,7 @@ R hold(R&& r) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& q = *__beg_0;
+            auto&& q = *__beg_0;
             R __tmp_1 = q;
             __result.push_back(::tpyapp::part_closures::hold(std::move(__tmp_1)));
         }
@@ -673,7 +673,7 @@ void for_head_move() {
 //     b = B(9)
 //     n = take(b)
 //     print("consumed", n, [b.get() for b in bs])  # tpyc: ok
-void consumed(const std::vector<B>& bs) {
+void consumed(std::vector<B>& bs) {
     B b = B(::tpy::BigInt(9));
     ::tpy::BigInt n = ::tpyapp::part_closures::take(std::move(b));
     std::cout << "consumed" << " " << n << " " << ::tpy::ListPrinter(({
@@ -683,7 +683,7 @@ void consumed(const std::vector<B>& bs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& b = *__beg_0;
+            auto&& b = *__beg_0;
             __result.push_back(b.get());
         }
         std::move(__result);
@@ -717,10 +717,10 @@ void consumed(const std::vector<B>& bs) {
 //                  [("a" * 30, 1), ("b" * 30, 2)], [(b"ab", 1), (b"c", 2)])
 //     head_gen_capture([("a" * 30, 1), ("bb", 2)])
 void main() {
-    ::tpyapp::part_closures::capture({5});
+    ::tpyapp::part_closures::capture(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5}));
     ::tpyapp::part_closures::nested_def(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5}));
-    ::tpyapp::part_closures::source_capture({5});
-    ::tpyapp::part_closures::clause1_capture({1, 2}, ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3}));
+    ::tpyapp::part_closures::source_capture(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{5}));
+    ::tpyapp::part_closures::clause1_capture(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3}));
     ::tpyapp::part_closures::demote(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{10}}));
     std::vector<B> bs = ::tpy::make_vector<B>(B(::tpy::BigInt(1)), B(::tpy::BigInt(2)));
     ::tpyapp::part_closures::consumed(bs);
@@ -729,16 +729,16 @@ void main() {
     ::tpyapp::part_closures::for_head_move();
     ::tpy::__getitem__(rs, 0).v = ::tpy::BigInt(7);
     std::cout << "own_param_after" << " " << ::tpy::__getitem__(rs, 0).v << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_closures::clause1_lambda({1, 2}, ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3}));
+    ::tpyapp::part_closures::clause1_lambda(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}), ::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3}));
     ::tpyapp::part_closures::self_consume();
     ::tpyapp::part_closures::same_stmt(bs);
     ::tpyapp::part_closures::own_tuple(::tpy::BigInt(1));
     ::tpyapp::part_closures::lambda_leak(::tpy::as_mut_lvalue(std::vector<P>{P(::tpy::BigInt(1)), P(::tpy::BigInt(2))}));
     ::tpyapp::part_closures::inner_take();
-    ::tpyapp::part_closures::loop_move({R(::tpy::BigInt(4))});
+    ::tpyapp::part_closures::loop_move(::tpy::as_mut_lvalue(std::vector<R>{R(::tpy::BigInt(4))}));
     ::tpyapp::part_closures::lambda_param_consumed(::tpy::as_mut_lvalue(std::vector<Bx>{Bx(::tpy::BigInt(1))}));
     ::tpyapp::part_closures::head_capture(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, ::tpy::BigInt>({{"alpha-long-key-0000000000000000", ::tpy::BigInt(1)}, {"beta-long-key-11111111111111111", ::tpy::BigInt(2)}})), ::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, ::tpy::BigInt>>{std::tuple<std::string, ::tpy::BigInt>{(::tpy::str_repeat("a", 30)), ::tpy::BigInt(1)}, std::tuple<std::string, ::tpy::BigInt>{(::tpy::str_repeat("b", 30)), ::tpy::BigInt(2)}}), ::tpy::as_mut_lvalue(std::vector<std::tuple<::tpy::Bytes, ::tpy::BigInt>>{std::tuple<::tpy::Bytes, ::tpy::BigInt>{::tpy::bytes_literal_owned("ab", 2), ::tpy::BigInt(1)}, std::tuple<::tpy::Bytes, ::tpy::BigInt>{::tpy::bytes_literal_owned("c", 1), ::tpy::BigInt(2)}}));
-    ::tpyapp::part_closures::head_gen_capture({std::tuple<std::string, ::tpy::BigInt>{(::tpy::str_repeat("a", 30)), ::tpy::BigInt(1)}, std::tuple<std::string, ::tpy::BigInt>{"bb", ::tpy::BigInt(2)}});
+    ::tpyapp::part_closures::head_gen_capture(::tpy::as_mut_lvalue(std::vector<std::tuple<std::string, ::tpy::BigInt>>{std::tuple<std::string, ::tpy::BigInt>{(::tpy::str_repeat("a", 30)), ::tpy::BigInt(1)}, std::tuple<std::string, ::tpy::BigInt>{"bb", ::tpy::BigInt(2)}}));
 }
 
 void __tpy_init() {

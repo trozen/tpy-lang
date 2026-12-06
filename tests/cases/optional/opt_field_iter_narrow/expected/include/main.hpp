@@ -29,16 +29,16 @@ struct Holder {
     Holder();
 
     // def scan_dict(self) -> int32:
-    int32_t scan_dict() const;
+    int32_t scan_dict();
 
     // def sum_list(self) -> int32:
-    int32_t sum_list() const;
+    int32_t sum_list();
 
     // def sum_set(self) -> int32:
-    int32_t sum_set() const;
+    int32_t sum_set();
 
     // def count_str(self) -> int32:
-    int32_t count_str() const;
+    int32_t count_str();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -66,7 +66,7 @@ inline Holder::Holder()
 //             if k == "transfer-encoding-extension":
 //                 n += 1
 //     return n
-inline int32_t Holder::scan_dict() const {
+inline int32_t Holder::scan_dict() {
     int32_t n = 0;
     if ((this->d.has_value())) {
         auto& __obj_0 = (*this->d);
@@ -88,7 +88,7 @@ inline int32_t Holder::scan_dict() const {
 //         for x in self.lst:
 //             n += x
 //     return n
-inline int32_t Holder::sum_list() const {
+inline int32_t Holder::sum_list() {
     int32_t n = 0;
     if ((this->lst.has_value())) {
         auto& __obj_0 = (*this->lst);
@@ -108,7 +108,7 @@ inline int32_t Holder::sum_list() const {
 //         for x in self.st:
 //             n += x
 //     return n
-inline int32_t Holder::sum_set() const {
+inline int32_t Holder::sum_set() {
     int32_t n = 0;
     if ((this->st.has_value())) {
         auto& __obj_0 = (*this->st);
@@ -128,7 +128,7 @@ inline int32_t Holder::sum_set() const {
 //         for c in self.s:
 //             n += 1
 //     return n
-inline int32_t Holder::count_str() const {
+inline int32_t Holder::count_str() {
     int32_t n = 0;
     if ((this->s.has_value())) {
         auto& __obj_0 = (*this->s);

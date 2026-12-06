@@ -47,12 +47,12 @@ B mk(bool v) {
 //         print("property", t)
 //     except TypeError:
 //         print("property TypeError")
-void test_all(B& b, const B* o, const H& h, ::tpy::Union<const B*, const L*> u, const std::vector<B>& ls) {
+void test_all(B& b, B* o, H& h, ::tpy::Union<B*, L*> u, std::vector<B>& ls) {
     std::cout << "name" << " " << ((b.__bool__()) ? (1) : (0)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     std::cout << "borrowed opt" << " " << ((((o != nullptr) && o->__bool__())) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::cout << "storage field" << " " << ((((h.o.has_value()) && (*h.o).__bool__())) ? (1) : (0)) << "\n" << ::tpy::check_signals;
-    std::cout << "union" << " " << ((((std::holds_alternative<const B*>(u)) ? ((*std::get<const B*>(u)).__bool__()) : (::tpy::len_truth((*std::get<const L*>(u)).__len__())))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
-    std::cout << "call opt" << " " << ((([](const B* __truth_16) -> bool { return ((__truth_16 != nullptr) && __truth_16->__bool__()); })(::tpyapp::main::opt(b))) ? (1) : (0)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ((((std::holds_alternative<B*>(u)) ? ((*std::get<B*>(u)).__bool__()) : (::tpy::len_truth((*std::get<L*>(u)).__len__())))) ? (1) : (0)) << "\n" << ::tpy::check_signals;
+    std::cout << "call opt" << " " << ((([](B* __truth_16) -> bool { return ((__truth_16 != nullptr) && __truth_16->__bool__()); })(::tpyapp::main::opt(b))) ? (1) : (0)) << " " << ::tpy::__getitem__((*calls), 0) << "\n" << ::tpy::check_signals;
     std::cout << "call own" << " " << ((::tpyapp::main::mk(true).__bool__()) ? (1) : (0)) << "\n" << ::tpy::check_signals;
     std::cout << "varargs" << " " << ::tpy::print_bool(Var().__bool__(::tpy::varargs<const int32_t>())) << "\n" << ::tpy::check_signals;
     std::optional<B> __select_slot_1;
@@ -67,7 +67,7 @@ void test_all(B& b, const B* o, const H& h, ::tpy::Union<const B*, const L*> u, 
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -93,7 +93,7 @@ void test_all(B& b, const B* o, const H& h, ::tpy::Union<const B*, const L*> u, 
 //     positions_main()
 //     fixed_main()
 void main() {
-    ::tpyapp::main::test_all(::tpy::as_mut_lvalue(B(false)), &::tpy::as_mut_lvalue(B(true)), H(), ::tpy::Union<const B*, const L*>{&(::tpy::as_mut_lvalue(L(0)))}, {B(false), B(false)});
+    ::tpyapp::main::test_all(::tpy::as_mut_lvalue(B(false)), &::tpy::as_mut_lvalue(B(true)), ::tpy::as_mut_lvalue(H()), ::tpy::Union<B*, L*>{&(::tpy::as_mut_lvalue(L(0)))}, ::tpy::as_mut_lvalue(std::vector<B>{B(false), B(false)}));
     ::tpyapp::part_unions::main();
     ::tpyapp::part_raising::main();
     ::tpyapp::part_selects::main();

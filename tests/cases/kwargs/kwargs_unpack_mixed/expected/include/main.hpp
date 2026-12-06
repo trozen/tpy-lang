@@ -12,7 +12,7 @@ struct Options;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def connect(host: str, **kwargs: Unpack[Options]) -> None:
-void connect(std::string_view host, const Options& kwargs);
+void connect(std::string_view host, Options& kwargs);
 // def main() -> None:
 void main();
 

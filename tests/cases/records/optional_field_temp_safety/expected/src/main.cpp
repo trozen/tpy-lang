@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     h = Holder()
 //     h.value = copy(p)
 //     return copy(h)  # tpyc: warning(/unnecessary copy/)
-Holder make_holder(const Point& p) {
+Holder make_holder(Point& p) {
     Holder h = Holder();
     h.value = Point(p);
     return Holder(h);

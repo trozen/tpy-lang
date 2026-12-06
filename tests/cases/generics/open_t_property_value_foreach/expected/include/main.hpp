@@ -15,11 +15,11 @@ struct __gen_chars;
 struct __gen_chars_m;
 
 // def chars(c: Cell[str]) -> Iterator[int32]:
-__gen_chars chars(const Cell<std::string>& c);
+__gen_chars chars(Cell<std::string>& c);
 // def chars_m(c: Cell[str]) -> Iterator[int32]:
 __gen_chars_m chars_m(Cell<std::string>& c);
 // def decl(c: Cell[str]) -> None:
-void decl(const Cell<std::string>& c);
+void decl(Cell<std::string>& c);
 // def main() -> None:
 void main();
 
@@ -31,7 +31,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
 
     // @property
     // def payload(self) -> T:
@@ -55,7 +55,7 @@ inline std::ostream& operator<<(std::ostream& os, const Cell<T>& obj) {
 // def chars(c: Cell[str]) -> Iterator[int32]:
 struct __gen_chars : public ::tpy::next_iter_mixin<__gen_chars, int32_t> {
     ::tpy::frame_state __state;
-    const Cell<std::string>& c;
+    Cell<std::string>& c;
     int32_t n;
     char ch;
     using __for_src_0_t = ::tpy::for_source_t<decltype((c.payload()))>;
@@ -70,7 +70,7 @@ struct __gen_chars : public ::tpy::next_iter_mixin<__gen_chars, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_chars(const Cell<std::string>& c)
+    __gen_chars(Cell<std::string>& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -118,7 +118,7 @@ struct __gen_chars_m : public ::tpy::next_iter_mixin<__gen_chars_m, int32_t> {
 //     # the store is a copy the compiler cannot prove away
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // @property
 // def payload(self) -> T:

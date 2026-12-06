@@ -22,19 +22,19 @@ struct __gen_gen;
 struct __coro_co;
 
 // def make_key(r: Rec) -> Own[Key]:
-Key make_key(const Rec& r);
+Key make_key(Rec& r);
 // def helper(r: Rec) -> int32:
-int32_t helper(const Rec& r);
+int32_t helper(Rec& r);
 // def ns(rs: list[Rec]) -> Own[list[int32]]:
-std::vector<int32_t> ns(const std::vector<Rec>& rs);
+std::vector<int32_t> ns(std::vector<Rec>& rs);
 // def free(rs: list[Rec]) -> None:
 void free(std::vector<Rec>& rs);
 // def gen(rs: list[Rec]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<Rec>& rs);
+__gen_gen gen(std::vector<Rec>& rs);
 // async def co(rs: list[Rec]) -> int32:
 __coro_co co(std::vector<Rec>& rs);
 // def comp(rss: list[list[Rec]]) -> None:
-void comp(const std::vector<std::vector<Rec>>& rss);
+void comp(std::vector<std::vector<Rec>>& rss);
 // def main() -> None:
 void main();
 
@@ -48,7 +48,7 @@ struct Rec {
     explicit Rec(int32_t n);
 
     // def score(self) -> int32:
-    int32_t score() const;
+    int32_t score();
 
     // def __lt__(self, o: Rec) -> bool:
     bool __lt__(const Rec& o) const;
@@ -71,7 +71,7 @@ struct Key {
 
     // def __init__(self, r: Rec) -> None:
     Key() = default;
-    explicit Key(const Rec& r);
+    explicit Key(Rec& r);
 
     // def __lt__(self, o: Key) -> bool:
     bool __lt__(const Key& o) const;
@@ -137,10 +137,10 @@ struct __coro_co {
 // def gen(rs: list[Rec]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<Rec>& rs;
-    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& q) -> Key { return Key(q); })))>;
+    std::vector<Rec>& rs;
+    using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& q) -> Key { return Key(q); })))>;
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
-    using __for_src_1_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })))>;
+    using __for_src_1_t = ::tpy::for_source_t<decltype((::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(rs, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })))>;
     ::tpy::begin_elem_t<__for_src_1_t>* y = nullptr;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -158,7 +158,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_gen(const std::vector<Rec>& rs)
+    __gen_gen(std::vector<Rec>& rs)
         : __state(S_INITIAL),
           rs(rs) {}
 
@@ -177,7 +177,7 @@ inline Rec::Rec(int32_t n) : n(n) {}
 
 // def score(self) -> int32:
 //     return -self.n
-inline int32_t Rec::score() const {
+inline int32_t Rec::score() {
     return ::tpy::neg_check<int32_t>(this->n);
 }
 
@@ -189,7 +189,7 @@ inline bool Rec::__lt__(const Rec& o) const {
 
 // def __init__(self, r: Rec) -> None:
 //     self.k = -r.n
-inline Key::Key(const Rec& r) : k(::tpy::neg_check<int32_t>(r.n)) {}
+inline Key::Key(Rec& r) : k(::tpy::neg_check<int32_t>(r.n)) {}
 
 // def __lt__(self, o: Key) -> bool:
 //     return self.k < o.k
@@ -211,9 +211,9 @@ inline Holder::Holder() : rs(std::vector<Rec>{Rec(1), Rec(3), Rec(2)}) {}
 inline void Holder::show() {
     Rec& a = ::tpy::__getitem__(this->rs, 0);
     Rec& b = ::tpy::__getitem__(this->rs, 1);
-    std::cout << "method sorted_lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->rs, [](const Rec& r) -> Key { return Key(r); }))) << "\n" << ::tpy::check_signals;
-    std::cout << "method sorted_cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->rs, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); }))) << "\n" << ::tpy::check_signals;
-    std::cout << "method min_cls" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](const Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
+    std::cout << "method sorted_lam" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->rs, [](Rec& r) -> Key { return Key(r); })))) << "\n" << ::tpy::check_signals;
+    std::cout << "method sorted_cls" << " " << ::tpy::ListPrinter(::tpyapp::main::ns(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<Rec>>(this->rs, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })))) << "\n" << ::tpy::check_signals;
+    std::cout << "method min_cls" << " " << ::tpy::assert_lent(::tpy::min_key(a, b, [](Rec& __tpy_fa0) -> Key { return Key(__tpy_fa0); })).n << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();
 } // namespace tpyapp::main

@@ -36,7 +36,7 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> held_ref(std::vector<::tpy::storage_t<T>>& xs);
 // def nested_copy[T](v: T, o: T | None) -> bool:
 template<typename T>
-bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_cptr_t<T> o);
+bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_ptr_t<T> o);
 // def none_first[T](x: T) -> bool:
 template<typename T>
 bool none_first(::tpy::param_val_or_ref_t<T> x);
@@ -45,10 +45,10 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> none_first_ref(::tpy::param_val_or_ref_t<T> x);
 // def gen_for[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
 template <typename T>
-__gen_gen_for<T> gen_for(const std::vector<std::optional<::tpy::storage_t<T>>>& xs);
+__gen_gen_for<T> gen_for(std::vector<std::optional<::tpy::storage_t<T>>>& xs);
 // def gen_loop_decl[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
 template <typename T>
-__gen_gen_loop_decl<T> gen_loop_decl(const std::vector<std::optional<::tpy::storage_t<T>>>& xs);
+__gen_gen_loop_decl<T> gen_loop_decl(std::vector<std::optional<::tpy::storage_t<T>>>& xs);
 // def gen_decl[T](o: T | None) -> Iterator[bool]:
 template <typename T>
 __gen_gen_decl<T> gen_decl(::tpy::opt_val_or_ptr_t<T> o);
@@ -100,7 +100,7 @@ inline std::ostream& operator<<(std::ostream& os, const D& obj) {
 template <typename T>
 struct __gen_gen_for : public ::tpy::next_iter_mixin<__gen_gen_for<T>, bool> {
     ::tpy::frame_state __state;
-    const std::vector<std::optional<::tpy::storage_t<T>>>& xs;
+    std::vector<std::optional<::tpy::storage_t<T>>>& xs;
     std::optional<::tpy::storage_t<T>> x;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -113,7 +113,7 @@ struct __gen_gen_for : public ::tpy::next_iter_mixin<__gen_gen_for<T>, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen_for(const std::vector<std::optional<::tpy::storage_t<T>>>& xs)
+    __gen_gen_for(std::vector<std::optional<::tpy::storage_t<T>>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -156,7 +156,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_for<T>::__next__() {
 
 // def gen_for[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
 template <typename T>
-__gen_gen_for<T> gen_for(const std::vector<std::optional<::tpy::storage_t<T>>>& xs) {
+__gen_gen_for<T> gen_for(std::vector<std::optional<::tpy::storage_t<T>>>& xs) {
     return __gen_gen_for<T>(xs);
 }
 
@@ -164,7 +164,7 @@ __gen_gen_for<T> gen_for(const std::vector<std::optional<::tpy::storage_t<T>>>& 
 template <typename T>
 struct __gen_gen_loop_decl : public ::tpy::next_iter_mixin<__gen_gen_loop_decl<T>, bool> {
     ::tpy::frame_state __state;
-    const std::vector<std::optional<::tpy::storage_t<T>>>& xs;
+    std::vector<std::optional<::tpy::storage_t<T>>>& xs;
     std::optional<::tpy::storage_t<T>> p;
     using __for_src_0_t = decltype((xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -178,7 +178,7 @@ struct __gen_gen_loop_decl : public ::tpy::next_iter_mixin<__gen_gen_loop_decl<T
         S_DONE = 4,
     };
 
-    __gen_gen_loop_decl(const std::vector<std::optional<::tpy::storage_t<T>>>& xs)
+    __gen_gen_loop_decl(std::vector<std::optional<::tpy::storage_t<T>>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -228,7 +228,7 @@ std::expected<bool, ::tpy::StopIteration> __gen_gen_loop_decl<T>::__next__() {
 
 // def gen_loop_decl[T: ValueType](xs: list[T | None]) -> Iterator[bool]:
 template <typename T>
-__gen_gen_loop_decl<T> gen_loop_decl(const std::vector<std::optional<::tpy::storage_t<T>>>& xs) {
+__gen_gen_loop_decl<T> gen_loop_decl(std::vector<std::optional<::tpy::storage_t<T>>>& xs) {
     return __gen_gen_loop_decl<T>(xs);
 }
 
@@ -426,9 +426,9 @@ template<typename T>
 //         return p is None
 //     return g()
 template<typename T>
-bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_cptr_t<T> o) {
+bool nested_copy(::tpy::param_val_or_ref_t<T> v, ::tpy::opt_val_or_ptr_t<T> o) {
     auto g = [&o]() -> bool {
-        ::tpy::opt_val_or_cptr_t<T> p = o;
+        ::tpy::opt_val_or_ptr_t<T> p = o;
         return (!::tpy::opt_has_value(p));
     };
     return g();

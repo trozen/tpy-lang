@@ -12,13 +12,13 @@ inline constexpr std::string_view __name__ = "__main__";
 // @type_param_default(T=DefaultInt)
 // def tag[T](xs: Iterable[T]) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string tag(const T_xs& xs);
+std::string tag(T_xs&& xs);
 // def pick_or[T](xs: Iterable[T], fallback: T) -> T:
 template<typename T, ::tpystd::typing::Iterable<T> T_xs>
 ::tpy::val_or_ref_t<T> pick_or(T_xs&& xs, ::tpy::param_val_or_ref_t<T> fallback);
 // def pair[T](xs: Iterable[T], ys: Iterable[T]) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_xs, ::tpystd::typing::Iterable<T> T_ys>
-std::string pair(const T_xs& xs, const T_ys& ys);
+std::string pair(T_xs&& xs, T_ys&& ys);
 // def main() -> None:
 void main();
 
@@ -27,7 +27,7 @@ void main();
 // def tag[T](xs: Iterable[T]) -> str:
 //     return "ok"
 template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string tag(const T_xs& xs) {
+std::string tag(T_xs&& xs) {
     return "ok";
 }
 // # Multi-arg generic: empty xs gives UnknownElement; `fallback` then pins
@@ -54,7 +54,7 @@ template<typename T, ::tpystd::typing::Iterable<T> T_xs>
 // def pair[T](xs: Iterable[T], ys: Iterable[T]) -> str:
 //     return "ok"
 template<typename T, ::tpystd::typing::Iterable<T> T_xs, ::tpystd::typing::Iterable<T> T_ys>
-std::string pair(const T_xs& xs, const T_ys& ys) {
+std::string pair(T_xs&& xs, T_ys&& ys) {
     return "ok";
 }
 

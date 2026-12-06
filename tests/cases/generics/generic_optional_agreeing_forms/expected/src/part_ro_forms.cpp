@@ -113,8 +113,8 @@ void reseat_ro(const C& r, const C& s, C& m) {
 //     b.ts.append(t)
 //     print("form alias", len(b.ts))
 void alias_ro() {
-    Box<C> b = Box<C>();
-    Tree<C> t = C("LEAF");
+    Box<const C> b = Box<const C>();
+    Tree<const C> t = C("LEAF");
     b.ts.push_back(std::move(t));
     std::cout << "form alias" << " " << ::tpy::__len__(b.ts) << "\n" << ::tpy::check_signals;
 }
@@ -145,15 +145,9 @@ void callable_ro(const C& c) {
     std::cout << "form callable ident class" << " " << ::tpy::print_bool(::tpyapp::part_ro_forms::cb_ident<C>(m, f)) << "\n" << ::tpy::check_signals;
 }
 
-// def bound_ro(c: readonly[C]) -> None:
-//     print("form bound", look(c))  # a bound `T` the body never writes through  # tpyc: ok
-void bound_ro(const C& c) {
-    std::cout << "form bound" << " " << ::tpyapp::part_ro_forms::look<const C>(c) << "\n" << ::tpy::check_signals;
-}
-
 // def ident_ro(c: C) -> readonly[C]:
 //     return c
-const C& ident_ro(const C& c) {
+const C& ident_ro(C& c) {
     return c;
 }
 
@@ -178,7 +172,7 @@ void map_ro(std::vector<C>& cs) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& c = ::tpy::unwrap_ref(*__r_1);
+            auto&& c = ::tpy::unwrap_ref(*__r_1);
             std::cout << "form map ro" << " " << std::string(::tpy::__str__(c)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -223,7 +217,6 @@ void map_open() {
 //     alias_ro()
 //     nested_ro(C("ORIGINAL"))
 //     callable_ro(C("ORIGINAL"))
-//     bound_ro(C("ORIGINAL"))
 //     map_ro([C("ORIGINAL"), C("B")])
 //     map_open()
 //     e = C("ORIGINAL")
@@ -240,7 +233,6 @@ void main() {
     ::tpyapp::part_ro_forms::alias_ro();
     ::tpyapp::part_ro_forms::nested_ro(C("ORIGINAL"));
     ::tpyapp::part_ro_forms::callable_ro(C("ORIGINAL"));
-    ::tpyapp::part_ro_forms::bound_ro(C("ORIGINAL"));
     ::tpyapp::part_ro_forms::map_ro(::tpy::as_mut_lvalue(std::vector<C>{C("ORIGINAL"), C("B")}));
     ::tpyapp::part_ro_forms::map_open();
     C e = C("ORIGINAL");

@@ -7,14 +7,14 @@ namespace tpyapp::main {
 // def print_point(p: Point) -> None:
 //     print(p.x)
 //     print(p.y)
-void print_point(const Point& p) {
+void print_point(Point& p) {
     std::cout << p.x << "\n" << ::tpy::check_signals;
     std::cout << p.y << "\n" << ::tpy::check_signals;
 }
 
 // def get_sum(p: Point) -> int32:
 //     return p.x + p.y
-int32_t get_sum(const Point& p) {
+int32_t get_sum(Point& p) {
     return (::tpy::add_check<int32_t>(p.x, p.y));
 }
 

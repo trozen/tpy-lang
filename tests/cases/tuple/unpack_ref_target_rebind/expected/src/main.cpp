@@ -358,7 +358,7 @@ void unwritten_param(const std::tuple<Cell*, int32_t>& t, Cell& q) {
 //         c = q  # tpyc: ok
 //         c.n = 82
 //     print("unwritten_zip", cs[0].n, ds[0].n, q.n)
-void unwritten_zip(std::vector<Cell>& cs, const std::vector<Cell>& ds, Cell& q) {
+void unwritten_zip(std::vector<Cell>& cs, std::vector<Cell>& ds, Cell& q) {
     {
         auto __src_0 = ::tpy::builtin_zip(cs, ds);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -637,7 +637,7 @@ void main() {
     ::tpyapp::main::try_except(::tpy::as_mut_lvalue(Cell(1)), ::tpy::as_mut_lvalue(Cell(8)));
     ::tpyapp::main::two_loops();
     ::tpyapp::main::unwritten_param([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Cell*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Cell, int32_t>{Cell(1), 2}), ::tpy::as_mut_lvalue(Cell(8)));
-    ::tpyapp::main::unwritten_zip(::tpy::as_mut_lvalue(std::vector<Cell>{Cell(1)}), {Cell(2)}, ::tpy::as_mut_lvalue(Cell(8)));
+    ::tpyapp::main::unwritten_zip(::tpy::as_mut_lvalue(std::vector<Cell>{Cell(1)}), ::tpy::as_mut_lvalue(std::vector<Cell>{Cell(2)}), ::tpy::as_mut_lvalue(Cell(8)));
     ::tpyapp::main::with_as(::tpy::as_mut_lvalue(Cell(1)), ::tpy::as_mut_lvalue(Ctx(8)));
     Cell bb = Cell(1);
     Cell bq = Cell(8);

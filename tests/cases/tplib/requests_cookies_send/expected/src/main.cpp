@@ -21,7 +21,7 @@ namespace tpyapp::main {
 //     sent = b.recv(65536)
 //     b.close()
 //     return sent
-::tpy::Bytes _send(const ::tpy::ordered_map<std::string, std::string>* headers, const ::tpy::ordered_map<std::string, std::string>* cookies) {
+::tpy::Bytes _send(::tpy::ordered_map<std::string, std::string>* headers, ::tpy::ordered_map<std::string, std::string>* cookies) {
     auto __tup_1 = ::tpystd::socket::socketpair();
     auto&& a = std::move(std::get<0>(__tup_1));
     auto&& b = std::move(std::get<1>(__tup_1));

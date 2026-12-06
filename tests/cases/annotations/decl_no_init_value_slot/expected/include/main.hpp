@@ -84,7 +84,7 @@ struct Reader {
     explicit Reader(int32_t seed);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -154,7 +154,7 @@ inline Reader::Reader(int32_t seed) : seed(seed) {}
 //     t: tuple[int32, int32]  # tpyc: ok
 //     t = (self.seed, 2)
 //     return t[0]
-inline int32_t Reader::read() const {
+inline int32_t Reader::read() {
     std::tuple<int32_t, int32_t> t;
     t = std::tuple<int32_t, int32_t>{this->seed, 2};
     return std::get<0>(t);

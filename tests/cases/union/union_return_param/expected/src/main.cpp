@@ -16,14 +16,14 @@ namespace tpyapp::main {
 //     if isinstance(pet, Cat):
 //         return pet.name
 //     return ""
-std::string get_name(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+std::string get_name(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         return __pet.name;
     }
-    auto& __pet = *std::get<const Cat*>(pet);
+    auto& __pet = *std::get<Cat*>(pet);
     if (true) {
-        auto& __pet = *std::get<const Cat*>(pet);
+        auto& __pet = *std::get<Cat*>(pet);
         return __pet.name;
     }
 }
@@ -42,11 +42,11 @@ void main() {
     Dog d = Dog("Rex", 5);
     ::tpy::Union<Cat*, Dog*> pet{&(d)};
     ::tpy::Union<Cat*, Dog*> result = ::tpyapp::main::identity(pet);
-    std::cout << ::tpyapp::main::get_name(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(result)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::get_name(result) << "\n" << ::tpy::check_signals;
     Cat c = Cat("Whiskers", 9);
     ::tpy::Union<Cat*, Dog*> pet2{&(c)};
     ::tpy::Union<Cat*, Dog*> result2 = ::tpyapp::main::identity(pet2);
-    std::cout << ::tpyapp::main::get_name(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(result2)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::get_name(result2) << "\n" << ::tpy::check_signals;
 }
 
 // main()

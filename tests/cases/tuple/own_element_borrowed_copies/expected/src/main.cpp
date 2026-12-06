@@ -83,7 +83,7 @@ std::tuple<P*, P> ret_literal(P& p) {
 // # return: a whole Own[tuple[...]] literal
 // def ret_whole(p: P) -> Own[tuple[P, P]]:
 //     return (p, p)  # tpyc: warning(/tuple element 0\)/) warning(/tuple element 1\)/)
-std::tuple<P, P> ret_whole(const P& p) {
+std::tuple<P, P> ret_whole(P& p) {
     return std::tuple<P, P>{P(p), P(p)};
 }
 
@@ -99,7 +99,7 @@ std::tuple<P, P> ret_whole_name(P& p) {
 // # return: an element nested in an inner tuple
 // def ret_nested(p: P) -> tuple[int32, tuple[int32, Own[P]]]:
 //     return (1, (2, p))  # tpyc: warning(/copies P into owned storage \(tuple element 1\.1\)/)
-std::tuple<int32_t, std::tuple<int32_t, P>> ret_nested(const P& p) {
+std::tuple<int32_t, std::tuple<int32_t, P>> ret_nested(P& p) {
     return std::tuple<int32_t, std::tuple<int32_t, P>>{1, std::tuple<int32_t, P>{2, P(p)}};
 }
 
@@ -141,7 +141,7 @@ std::tuple<P, int32_t> ret_call_local(P& p) {
 // # return: a tuple parameter by name
 // def ret_param(t: tuple[P, int32]) -> tuple[Own[P], int32]:
 //     return t  # tpyc: warning(/copies P into owned storage \(tuple element 0\)/)
-std::tuple<P, int32_t> ret_param(const std::tuple<const P*, int32_t>& t) {
+std::tuple<P, int32_t> ret_param(const std::tuple<P*, int32_t>& t) {
     return std::tuple<P, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
 }
 
@@ -150,7 +150,7 @@ std::tuple<P, int32_t> ret_param(const std::tuple<const P*, int32_t>& t) {
 //     for pair in ps:
 //         return pair  # tpyc: warning(/copies P into owned storage \(tuple element 0\)/)
 //     return (P(0), 0)
-std::tuple<P, int32_t> ret_loop_var(const std::vector<std::tuple<P, int32_t>>& ps) {
+std::tuple<P, int32_t> ret_loop_var(std::vector<std::tuple<P, int32_t>>& ps) {
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -219,7 +219,7 @@ std::tuple<std::vector<int32_t>, std::vector<int32_t>> ret_finally() {
 //     q, _ = inner()
 //     q.xs.append(8)
 //     return len(p.xs)
-int32_t ret_closure(const P& p) {
+int32_t ret_closure(P& p) {
     auto inner = [&p]() -> std::tuple<P, int32_t> {
         return std::tuple<P, int32_t>{P(p), 0};
     };
@@ -235,7 +235,7 @@ int32_t ret_closure(const P& p) {
 //             return (p, 1)  # tpyc: warning(/copies P into owned storage \(tuple element 0\)/)
 //         case _:
 //             return (P(0), 0)
-std::tuple<P, int32_t> ret_match(const P& p, int32_t k) {
+std::tuple<P, int32_t> ret_match(P& p, int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 1: {
@@ -266,7 +266,7 @@ std::tuple<P, int32_t> ret_match(const P& p, int32_t k) {
 
 
 // async def ret_async(p: P) -> tuple[Own[P], int32]:
-__coro_ret_async ret_async(const P& p) {
+__coro_ret_async ret_async(P& p) {
     return __coro_ret_async(p);
 }
 
@@ -298,25 +298,25 @@ __coro_ret_async_name ret_async_name(P& p) {
 // # literal members
 // def arg_params(p: P, q: P) -> int32:
 //     return take((p, q))  # tpyc: warning(/argument 't' tuple element 0\)/) warning(/argument 't' tuple element 1\)/)
-int32_t arg_params(const P& p, const P& q) {
+int32_t arg_params(P& p, P& q) {
     return ::tpyapp::main::take(std::tuple<P, P>{P(p), P(q)});
 }
 
 // def arg_fields(h: Holder) -> int32:
 //     return take((h.a, h.b))  # tpyc: warning(/argument 't' tuple element 0\)/) warning(/argument 't' tuple element 1\)/)
-int32_t arg_fields(const Holder& h) {
+int32_t arg_fields(Holder& h) {
     return ::tpyapp::main::take(std::tuple<P, P>{P(h.a), P(h.b)});
 }
 
 // def arg_subscripts(items: list[P]) -> int32:
 //     return take((items[0], items[1]))  # tpyc: warning(/argument 't' tuple element 0\)/) warning(/argument 't' tuple element 1\)/)
-int32_t arg_subscripts(const std::vector<P>& items) {
+int32_t arg_subscripts(std::vector<P>& items) {
     return ::tpyapp::main::take(std::tuple<P, P>{P(::tpy::__getitem__(items, 0)), P(::tpy::__getitem__(items, 1))});
 }
 
 // def arg_fields_optional(h: Holder) -> int32:
 //     return take_opt((h.a, h.b))  # tpyc: warning(/argument 't' tuple element 0\)/) warning(/argument 't' tuple element 1\)/)
-int32_t arg_fields_optional(const Holder& h) {
+int32_t arg_fields_optional(Holder& h) {
     return ::tpyapp::main::take_opt(std::tuple<std::optional<P>, std::optional<P>>{P(h.a), P(h.b)});
 }
 
@@ -338,7 +338,7 @@ int32_t arg_name(P& p) {
 // # a tuple parameter warns once for the whole tuple at an argument
 // def arg_param_name(t: tuple[P, int32]) -> int32:
 //     return sink(t)  # tpyc: warning(/copies tuple\[P, int32\] into owned storage/)
-int32_t arg_param_name(const std::tuple<const P*, int32_t>& t) {
+int32_t arg_param_name(const std::tuple<P*, int32_t>& t) {
     return ::tpyapp::main::sink(std::tuple<P, int32_t>{(*std::get<0>(t)), std::get<1>(t)});
 }
 
@@ -391,7 +391,7 @@ __coro_arg_async_name arg_async_name(P& p) {
 // # argument: a container insert, from a literal, a local and a parameter
 // def insert_literal(xs: list[tuple[P, P]], p: P) -> None:
 //     xs.append((p, p))  # tpyc: warning(/argument 'object' tuple element 0\)/) warning(/argument 'object' tuple element 1\)/)
-void insert_literal(std::vector<std::tuple<P, P>>& xs, const P& p) {
+void insert_literal(std::vector<std::tuple<P, P>>& xs, P& p) {
     xs.push_back(std::tuple<P, P>{P(p), P(p)});
 }
 
@@ -405,7 +405,7 @@ void insert_name(std::vector<std::tuple<P, P>>& xs, P& p) {
 
 // def insert_param(xs: list[tuple[P, P]], t: tuple[P, P]) -> None:
 //     xs.append(t)  # tpyc: warning(/tuple element 0\)/) warning(/tuple element 1\)/)
-void insert_param(std::vector<std::tuple<P, P>>& xs, const std::tuple<const P*, const P*>& t) {
+void insert_param(std::vector<std::tuple<P, P>>& xs, const std::tuple<P*, P*>& t) {
     xs.push_back(std::tuple<P, P>{(*std::get<0>(t)), (*std::get<1>(t))});
 }
 
@@ -429,7 +429,7 @@ void insert_call_local(std::vector<std::tuple<P, P>>& xs, P& p) {
 //     if len(p.xs) > 100:
 //         raise Big
 //     return take((p, p))  # tpyc: warning(/argument 't' tuple element 0\)/) warning(/argument 't' tuple element 1\)/)
-std::expected<int32_t, Big> arg_error_return(const P& p) {
+std::expected<int32_t, Big> arg_error_return(P& p) {
     if ((::tpy::__len__(p.xs) > 100)) {
         return ::tpy::make_unexpected(Big{});
     }
@@ -439,7 +439,7 @@ std::expected<int32_t, Big> arg_error_return(const P& p) {
 // def arg_with(p: P) -> int32:
 //     with Cm():
 //         return take((p, p))  # tpyc: warning(/argument 't' tuple element 0\)/) warning(/argument 't' tuple element 1\)/)
-int32_t arg_with(const P& p) {
+int32_t arg_with(P& p) {
     auto __ctx_1 = Cm();
     __ctx_1.__enter__();
     bool __fin_ran_2 = false;
@@ -481,20 +481,20 @@ P take_elem(std::tuple<P, int32_t>&& t) {
 
 
 // def gen_own(p: P) -> Iterator[tuple[Own[P], int32]]:
-__gen_gen_own gen_own(const P& p) {
+__gen_gen_own gen_own(P& p) {
     return __gen_gen_own(p);
 }
 
 // # argument: a field and a container element at an Own element slot
 // def arg_field_elem(hp: PairBox) -> int32:
 //     return sink(hp.pair)  # tpyc: warning(/copies P into owned storage \(tuple element 0\)/)
-int32_t arg_field_elem(const PairBox& hp) {
+int32_t arg_field_elem(PairBox& hp) {
     return ::tpyapp::main::sink(auto(hp.pair));
 }
 
 // def arg_subscript_elem(ps: list[tuple[P, int32]]) -> int32:
 //     return sink(ps[0])  # tpyc: warning(/copies P into owned storage \(tuple element 0\)/)
-int32_t arg_subscript_elem(const std::vector<std::tuple<P, int32_t>>& ps) {
+int32_t arg_subscript_elem(std::vector<std::tuple<P, int32_t>>& ps) {
     return ::tpyapp::main::sink(auto(::tpy::__getitem__(ps, 0)));
 }
 
@@ -753,7 +753,7 @@ void main() {
     auto&& cl = std::move(std::get<0>(__tup_6));
     cl.xs.push_back(5);
     std::cout << "ret_call_local" << " " << ::tpy::__len__(a.xs) << " " << ::tpy::__len__(cl.xs) << "\n" << ::tpy::check_signals;
-    auto __tup_7 = ::tpyapp::main::ret_param(std::tuple<const P*, int32_t>{&(a), 1});
+    auto __tup_7 = ::tpyapp::main::ret_param(std::tuple<P*, int32_t>{&(a), 1});
     auto&& rp = std::move(std::get<0>(__tup_7));
     rp.xs.push_back(5);
     std::cout << "ret_param" << " " << ::tpy::__len__(a.xs) << " " << ::tpy::__len__(rp.xs) << "\n" << ::tpy::check_signals;
@@ -803,7 +803,7 @@ void main() {
     std::vector<P> zs = {P(5), P(6)};
     std::cout << "arg_subscripts" << " " << ::tpyapp::main::arg_subscripts(zs) << " " << ::tpy::__len__(::tpy::__getitem__(zs, 0).xs) << "\n" << ::tpy::check_signals;
     std::cout << "arg_name" << " " << ::tpyapp::main::arg_name(a) << " " << ::tpy::__len__(a.xs) << "\n" << ::tpy::check_signals;
-    std::cout << "arg_param_name" << " " << ::tpyapp::main::arg_param_name(std::tuple<const P*, int32_t>{&(a), 1}) << " " << ::tpy::__len__(a.xs) << "\n" << ::tpy::check_signals;
+    std::cout << "arg_param_name" << " " << ::tpyapp::main::arg_param_name(std::tuple<P*, int32_t>{&(a), 1}) << " " << ::tpy::__len__(a.xs) << "\n" << ::tpy::check_signals;
     std::cout << "arg_call_local" << " " << ::tpyapp::main::arg_call_local(a) << " " << ::tpy::__len__(a.xs) << "\n" << ::tpy::check_signals;
     std::cout << "arg_method_local" << " " << ::tpyapp::main::arg_method_local(hd) << " " << ::tpy::__len__(hd.a.xs) << "\n" << ::tpy::check_signals;
     std::cout << "arg_fields_optional" << " " << ::tpyapp::main::arg_fields_optional(hd) << " " << ::tpy::__len__(hd.a.xs) << "\n" << ::tpy::check_signals;
@@ -822,7 +822,7 @@ void main() {
     std::vector<std::tuple<P, P>> xs = std::vector<std::tuple<P, P>>{};
     ::tpyapp::main::insert_literal(xs, a);
     ::tpyapp::main::insert_name(xs, a);
-    ::tpyapp::main::insert_param(xs, std::tuple<const P*, const P*>{&(a), &(b)});
+    ::tpyapp::main::insert_param(xs, std::tuple<P*, P*>{&(a), &(b)});
     ::tpyapp::main::insert_call_local(xs, a);
     a.xs.push_back(42);
     auto& __obj_3 = xs;

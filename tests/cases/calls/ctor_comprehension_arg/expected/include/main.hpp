@@ -25,9 +25,9 @@ inline constexpr std::string_view __name__ = "__main__";
 // def take_own(data: Own[list[bytes]]) -> Own[list[bytes]]:
 std::vector<::tpy::Bytes> take_own(std::vector<::tpy::Bytes>&& data);
 // def use_flat(f: Flat) -> int32:
-int32_t use_flat(const Flat& f);
+int32_t use_flat(Flat& f);
 // def ctor_borrow(d: dict[bytes, bytes]) -> None:
-void ctor_borrow(const ::tpy::ordered_map<::tpy::Bytes, ::tpy::Bytes>& d);
+void ctor_borrow(::tpy::ordered_map<::tpy::Bytes, ::tpy::Bytes>& d);
 // def ctor_mutated_slot() -> None:
 void ctor_mutated_slot();
 // def ctor_set_dict() -> None:
@@ -69,7 +69,7 @@ struct Flat {
 
     // def __init__(self, data: list[bytes]) -> None:
     Flat() = default;
-    explicit Flat(const std::vector<::tpy::Bytes>& data);
+    explicit Flat(std::vector<::tpy::Bytes>& data);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Flat";
 };
 
@@ -120,7 +120,7 @@ struct Tally {
 
     // def __init__(self, d: dict[str, int32], s: set[int32]) -> None:
     Tally() = default;
-    explicit Tally(const ::tpy::ordered_map<std::string, int32_t>& d, const ::tpy::ordered_set<int32_t>& s);
+    explicit Tally(::tpy::ordered_map<std::string, int32_t>& d, ::tpy::ordered_set<int32_t>& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tally";
 };
 
@@ -135,10 +135,10 @@ struct CM {
     CM() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -181,7 +181,7 @@ inline std::ostream& operator<<(std::ostream& os, const Site& obj) {
 
 // def __init__(self, data: list[bytes]) -> None:
 //     self.n = len(data)
-inline Flat::Flat(const std::vector<::tpy::Bytes>& data) : n(::tpy::__len__(data)) {}
+inline Flat::Flat(std::vector<::tpy::Bytes>& data) : n(::tpy::__len__(data)) {}
 
 // def __init__(self, data: list[bytes]) -> None:
 //     data.append(b"z")
@@ -203,17 +203,17 @@ inline void Keep::reset(std::vector<::tpy::Bytes>&& data) {
 
 // def __init__(self, d: dict[str, int32], s: set[int32]) -> None:
 //     self.n = len(d) + len(s)
-inline Tally::Tally(const ::tpy::ordered_map<std::string, int32_t>& d, const ::tpy::ordered_set<int32_t>& s) : n((::tpy::add_check<int32_t>(::tpy::__len__(d), ::tpy::__len__(s)))) {}
+inline Tally::Tally(::tpy::ordered_map<std::string, int32_t>& d, ::tpy::ordered_set<int32_t>& s) : n((::tpy::add_check<int32_t>(::tpy::__len__(d), ::tpy::__len__(s)))) {}
 
 // def __enter__(self) -> int32:
 //     return 2
-inline int32_t CM::__enter__() const {
+inline int32_t CM::__enter__() {
     return 2;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void CM::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void CM::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // # Constructor body (a local decl, not the field initializer itself).
@@ -221,7 +221,7 @@ inline void CM::__exit__(std::monostate et, const ::tpy::BaseException* ev, std:
 //     f = Flat([bytes([i]) for i in range(k)])  # tpyc: ok
 //     self.n = f.n
 inline Site::Site(int32_t k) {
-    Flat f = Flat(({
+    Flat f = Flat(::tpy::as_mut_lvalue(({
         std::vector<::tpy::Bytes> __result;
         int32_t __stop_0 = k;
         if (__stop_0 > 0) __result.reserve(static_cast<size_t>(__stop_0));
@@ -229,7 +229,7 @@ inline Site::Site(int32_t k) {
             __result.push_back(::tpy::bytes_from_int_iterable(std::array<int32_t, 1>{i}));
         }
         std::move(__result);
-    }));
+    })));
     this->n = f.n;
 }
 
@@ -238,7 +238,7 @@ inline Site::Site(int32_t k) {
 //     f = Flat([bytes([i]) for i in range(k)])  # tpyc: ok
 //     self.n += f.n
 inline void Site::bump(int32_t k) {
-    Flat f = Flat(({
+    Flat f = Flat(::tpy::as_mut_lvalue(({
         std::vector<::tpy::Bytes> __result;
         int32_t __stop_0 = k;
         if (__stop_0 > 0) __result.reserve(static_cast<size_t>(__stop_0));
@@ -246,7 +246,7 @@ inline void Site::bump(int32_t k) {
             __result.push_back(::tpy::bytes_from_int_iterable(std::array<int32_t, 1>{i}));
         }
         std::move(__result);
-    }));
+    })));
     this->n = ::tpy::add_check<int32_t>(this->n, f.n);
 }
 void __tpy_init();

@@ -12,7 +12,7 @@ struct P;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def shrink(ps: list[P], p: P) -> int:
-::tpy::BigInt shrink(std::vector<P>& ps, const P& p);
+::tpy::BigInt shrink(std::vector<P>& ps, P& p);
 // def main() -> None:
 void main();
 

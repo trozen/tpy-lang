@@ -202,7 +202,7 @@ void main() {
     std::cout << "g_int" << " " << pgi->v() << "\n" << ::tpy::check_signals;
     ::tpyapp::main::via_g_int_ptr(&gi);
     std::cout << "g_int_ptr" << " " << gi.v() << "\n" << ::tpy::check_signals;
-    G<Inner> gr = G<Inner>(Inner(0));
+    G<Inner> gr = G<Inner>(::tpy::as_mut_lvalue(Inner(0)));
     gr.set_v(Inner(12));
     G<Inner>* pgr = &gr;
     std::cout << "g_rec" << " " << pgr->v().n << "\n" << ::tpy::check_signals;

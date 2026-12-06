@@ -60,7 +60,7 @@ struct Cell {
     int32_t read() const;
 
     // def inferred_read(self) -> int32:
-    int32_t inferred_read() const;
+    int32_t inferred_read();
 
     // def nested(self) -> None:
     void nested();
@@ -321,8 +321,8 @@ inline int32_t Cell::read() const {
 //     # Inferred readonly receiver has the same alias representation.
 //     me = self  # tpyc: ok
 //     return me.n
-inline int32_t Cell::inferred_read() const {
-    const Cell& me = (*this);
+inline int32_t Cell::inferred_read() {
+    Cell& me = (*this);
     return me.n;
 }
 

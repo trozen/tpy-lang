@@ -13,7 +13,7 @@ struct Other;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(w: Wrapper | Other) -> str:
-std::string describe(::tpy::Union<const Other*, const Wrapper*> w);
+std::string describe(::tpy::Union<Other*, Wrapper*> w);
 // def main() -> None:
 void main();
 

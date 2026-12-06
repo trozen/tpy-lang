@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //                 pass
 //             return before + v     # 9 + 3
 //     return -1
-::tpy::BigInt use_for(const Cat& a) {
+::tpy::BigInt use_for(Cat& a) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {
@@ -38,7 +38,7 @@ namespace tpyapp::main {
 //             v += 100
 //             return v              # 9 + 100
 //     return -1
-::tpy::BigInt use_aug(const Cat& a) {
+::tpy::BigInt use_aug(Cat& a) {
     ::tpy::BigInt v;
     auto& __match_subject_1 = a;
     {

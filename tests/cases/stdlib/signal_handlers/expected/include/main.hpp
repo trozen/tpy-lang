@@ -56,21 +56,21 @@ struct __coro_failing_task;
 struct __coro_awaits_task;
 
 // def count(signum: int, frame: FrameType | None) -> None:
-void count(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void count(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def on_usr1(signum: int, frame: FrameType | None) -> None:
-void on_usr1(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void on_usr1(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def on_term(signum: int, frame: FrameType | None) -> None:
-void on_term(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void on_term(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def on_hup(signum: int, frame: FrameType | None) -> None:
-void on_hup(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void on_hup(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def on_int(signum: int, frame: FrameType | None) -> None:
-void on_int(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void on_int(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def raises_stop(signum: int, frame: FrameType | None) -> None:
-void raises_stop(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void raises_stop(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def second(signum: int, frame: FrameType | None) -> None:
-void second(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void second(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def first(signum: int, frame: FrameType | None) -> None:
-void first(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void first(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // def runs_before_return() -> None:
 void runs_before_return();
 // def exit_in_handler() -> None:
@@ -108,13 +108,13 @@ __coro_sigint_twice sigint_twice();
 // def in_asyncio_user_sigint() -> None:
 void in_asyncio_user_sigint();
 // def on_int_run(signum: int, frame: FrameType | None) -> None:
-void on_int_run(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void on_int_run(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // async def resets_sigint() -> int32:
 __coro_resets_sigint resets_sigint();
 // def in_asyncio_resets_sigint() -> None:
 void in_asyncio_resets_sigint();
 // def on_int_kept(signum: int, frame: FrameType | None) -> None:
-void on_int_kept(const ::tpy::BigInt& signum, const ::tpystd::types::FrameType* frame);
+void on_int_kept(const ::tpy::BigInt& signum, ::tpystd::types::FrameType* frame);
 // async def cancelled_then_sets() -> int32:
 __coro_cancelled_then_sets cancelled_then_sets();
 // def in_asyncio_keeps_user_sigint() -> None:
@@ -216,7 +216,7 @@ struct Napper {
     Napper() = default;
 
     // def run(self) -> int32:
-    int32_t run() const;
+    int32_t run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Napper";
 };
 
@@ -231,7 +231,7 @@ struct Installer {
     Installer() = default;
 
     // def run(self) -> str:
-    std::string run() const;
+    std::string run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Installer";
 };
 
@@ -966,7 +966,7 @@ inline Dropper::~Dropper() {
 // def run(self) -> int32:
 //     time.sleep(0.2)
 //     return 7
-inline int32_t Napper::run() const {
+inline int32_t Napper::run() {
     ::tpy::time_sleep(0.2);
     return 7;
 }
@@ -977,11 +977,11 @@ inline int32_t Napper::run() const {
 //     except ValueError as e:
 //         return "ValueError: " + str(e)
 //     return "installed (WRONG)"
-inline std::string Installer::run() const {
+inline std::string Installer::run() {
     {
         try {
             ::tpystd::signal::signal(::tpy_const_sigusr1, count);
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             return (::tpy::str_concat("ValueError: ", std::string(::tpy::__str__(__exc_e))));
         }
     }

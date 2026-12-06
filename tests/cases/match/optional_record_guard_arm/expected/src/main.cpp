@@ -12,7 +12,7 @@ namespace tpyapp::main {
 //             return "flag"
 //         case _:
 //             return "box"
-std::string flagged(const Box* o, bool flag) {
+std::string flagged(Box* o, bool flag) {
     auto& __match_subject_1 = o;
     if (__match_subject_1 == nullptr) {
         return "none";

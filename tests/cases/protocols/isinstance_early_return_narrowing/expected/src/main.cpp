@@ -11,12 +11,12 @@ namespace tpyapp::main {
 //         return "non-dog"
 //     narrowed = p  # tpyc: type(Dog)
 //     return narrowed.bark()
-std::string bare_negative(const Pet& p) {
-    if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+std::string bare_negative(Pet& p) {
+    if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
         return "non-dog";
     }
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    const Dog& narrowed = __p;
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    Dog& narrowed = __p;
     return narrowed.bark();
 }
 
@@ -26,12 +26,12 @@ std::string bare_negative(const Pet& p) {
 //         raise ValueError("expected Dog")
 //     narrowed = p  # tpyc: type(Dog)
 //     return narrowed.bark()
-std::string bare_raise(const Pet& p) {
-    if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+std::string bare_raise(Pet& p) {
+    if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
         throw ::tpy::ValueError("expected Dog");
     }
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    const Dog& narrowed = __p;
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    Dog& narrowed = __p;
     return narrowed.bark();
 }
 
@@ -60,12 +60,12 @@ std::string bare_const(const Pet& p) {
 //         return "none-or-non-dog"
 //     narrowed = p  # tpyc: type(Dog)
 //     return narrowed.bark()
-std::string optional_negative(const Pet* p) {
-    if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+std::string optional_negative(Pet* p) {
+    if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
         return "none-or-non-dog";
     }
-    const Dog& __p = *dynamic_cast<const Dog*>(p);
-    const Dog& narrowed = __p;
+    Dog& __p = *dynamic_cast<Dog*>(p);
+    Dog& narrowed = __p;
     return narrowed.bark();
 }
 
@@ -76,8 +76,8 @@ std::string optional_negative(const Pet* p) {
 //     if isinstance(p, Dog):  # tpyc: ok
 //         return "DOG: " + p.bark()
 //     return "pet: " + p.name()
-std::string positive_then_more(const Pet& p) {
-    if (const Dog* __p_ptr = dynamic_cast<const Dog*>(&p); (__p_ptr != nullptr)) {
+std::string positive_then_more(Pet& p) {
+    if (Dog* __p_ptr = dynamic_cast<Dog*>(&p); (__p_ptr != nullptr)) {
         return (::tpy::str_concat("DOG: ", (*__p_ptr).bark()));
     }
     return (::tpy::str_concat("pet: ", p.name()));
@@ -96,17 +96,17 @@ std::string positive_then_more(const Pet& p) {
 //         return "DOG: " + nd.bark()
 //     nw = p  # tpyc: type(WatchDog)
 //     return "WATCH: " + nw.alert()
-std::string sequential_negative(const Pet& p) {
-    if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+std::string sequential_negative(Pet& p) {
+    if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
         return "non-dog";
     }
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    const Dog& nd = __p;
-    if ((!(::tpy::isinstance_any_of<const WatchDog>(p)))) {
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    Dog& nd = __p;
+    if ((!(::tpy::isinstance_any_of<WatchDog>(p)))) {
         return (::tpy::str_concat("DOG: ", nd.bark()));
     }
-    const WatchDog& __p_2 = *dynamic_cast<const WatchDog*>(&p);
-    const WatchDog& nw = __p_2;
+    WatchDog& __p_2 = *dynamic_cast<WatchDog*>(&p);
+    WatchDog& nw = __p_2;
     return (::tpy::str_concat("WATCH: ", nw.alert()));
 }
 
@@ -121,20 +121,20 @@ std::string sequential_negative(const Pet& p) {
 //         return "watch only"
 //     g = p  # tpyc: type(GuardDog)
 //     return "guard: " + g.patrol()
-std::string triple_chain(const Pet& p) {
-    if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+std::string triple_chain(Pet& p) {
+    if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
         return "non-dog";
     }
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    if ((!(::tpy::isinstance_any_of<const WatchDog>(p)))) {
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    if ((!(::tpy::isinstance_any_of<WatchDog>(p)))) {
         return "dog only";
     }
-    const WatchDog& __p_2 = *dynamic_cast<const WatchDog*>(&p);
-    if ((!(::tpy::isinstance_any_of<const GuardDog>(p)))) {
+    WatchDog& __p_2 = *dynamic_cast<WatchDog*>(&p);
+    if ((!(::tpy::isinstance_any_of<GuardDog>(p)))) {
         return "watch only";
     }
-    const GuardDog& __p_3 = *dynamic_cast<const GuardDog*>(&p);
-    const GuardDog& g = __p_3;
+    GuardDog& __p_3 = *dynamic_cast<GuardDog*>(&p);
+    GuardDog& g = __p_3;
     return (::tpy::str_concat("guard: ", g.patrol()));
 }
 
@@ -147,12 +147,12 @@ std::string triple_chain(const Pet& p) {
 //     assert isinstance(p, WatchDog)  # tpyc: ok
 //     w = p  # tpyc: type(WatchDog)
 //     return "ASSERT-WATCH: " + w.alert()
-std::string assert_then_assert(const Pet& p) {
-    if (!(::tpy::isinstance_any_of<const Dog>(p))) ::tpy::raise_assertion_error();
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    if (!(::tpy::isinstance_any_of<const WatchDog>(p))) ::tpy::raise_assertion_error();
-    const WatchDog& __p_2 = *dynamic_cast<const WatchDog*>(&p);
-    const WatchDog& w = __p_2;
+std::string assert_then_assert(Pet& p) {
+    if (!(::tpy::isinstance_any_of<Dog>(p))) ::tpy::raise_assertion_error();
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    if (!(::tpy::isinstance_any_of<WatchDog>(p))) ::tpy::raise_assertion_error();
+    WatchDog& __p_2 = *dynamic_cast<WatchDog*>(&p);
+    WatchDog& w = __p_2;
     return (::tpy::str_concat("ASSERT-WATCH: ", w.alert()));
 }
 
@@ -165,14 +165,14 @@ std::string assert_then_assert(const Pet& p) {
 //         return "ASSERT-DOG: " + p.bark()
 //     w = p  # tpyc: type(WatchDog)
 //     return "ASSERT-EARLY-WATCH: " + w.alert()
-std::string assert_then_early_return(const Pet& p) {
-    if (!(::tpy::isinstance_any_of<const Dog>(p))) ::tpy::raise_assertion_error();
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    if ((!(::tpy::isinstance_any_of<const WatchDog>(p)))) {
+std::string assert_then_early_return(Pet& p) {
+    if (!(::tpy::isinstance_any_of<Dog>(p))) ::tpy::raise_assertion_error();
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    if ((!(::tpy::isinstance_any_of<WatchDog>(p)))) {
         return (::tpy::str_concat("ASSERT-DOG: ", __p.bark()));
     }
-    const WatchDog& __p_2 = *dynamic_cast<const WatchDog*>(&p);
-    const WatchDog& w = __p_2;
+    WatchDog& __p_2 = *dynamic_cast<WatchDog*>(&p);
+    WatchDog& w = __p_2;
     return (::tpy::str_concat("ASSERT-EARLY-WATCH: ", w.alert()));
 }
 
@@ -191,19 +191,19 @@ std::string assert_then_early_return(const Pet& p) {
 //     if not isinstance(q, Dog):  # tpyc: ok
 //         return "p watch / q non-dog"
 //     return "p watch / q dog: " + q.bark()
-std::string sibling_vars(const Pet& p, const Pet& q) {
-    if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+std::string sibling_vars(Pet& p, Pet& q) {
+    if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
         return "p non-dog";
     }
-    const Dog& __p = *dynamic_cast<const Dog*>(&p);
-    if ((!(::tpy::isinstance_any_of<const WatchDog>(p)))) {
+    Dog& __p = *dynamic_cast<Dog*>(&p);
+    if ((!(::tpy::isinstance_any_of<WatchDog>(p)))) {
         return (::tpy::str_concat("p dog: ", __p.bark()));
     }
-    const WatchDog& __p_2 = *dynamic_cast<const WatchDog*>(&p);
-    if ((!(::tpy::isinstance_any_of<const Dog>(q)))) {
+    WatchDog& __p_2 = *dynamic_cast<WatchDog*>(&p);
+    if ((!(::tpy::isinstance_any_of<Dog>(q)))) {
         return "p watch / q non-dog";
     }
-    const Dog& __q = *dynamic_cast<const Dog*>(&q);
+    Dog& __q = *dynamic_cast<Dog*>(&q);
     return (::tpy::str_concat("p watch / q dog: ", __q.bark()));
 }
 
@@ -219,14 +219,14 @@ std::string sibling_vars(const Pet& p, const Pet& q) {
 //             return "non-dog in for"
 //         last = p.bark()
 //     return "for done: " + last + " / " + p.name()
-std::string narrow_in_for_body(const Pet& p, const ::tpy::BigInt& n) {
+std::string narrow_in_for_body(Pet& p, const ::tpy::BigInt& n) {
     std::string last = "";
     ::tpy::BigInt __stop_0 = n;
     for (::tpy::BigInt _ = 0; _ < __stop_0; ++_) {
-        if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+        if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
             return "non-dog in for";
         }
-        const Dog& __p = *dynamic_cast<const Dog*>(&p);
+        Dog& __p = *dynamic_cast<Dog*>(&p);
         last = __p.bark();
     }
     return (::tpy::str_concat((::tpy::str_concat((::tpy::str_concat("for done: ", last)), " / ")), p.name()));
@@ -246,13 +246,13 @@ std::string narrow_in_for_body(const Pet& p, const ::tpy::BigInt& n) {
 //         count += 1
 //     # narrowed_vars[p] restored to pre-loop state
 //     return "loop done: " + p.name()
-std::string narrow_in_while_body(const Pet& p) {
+std::string narrow_in_while_body(Pet& p) {
     int32_t count = 0;
     while ((count < 1)) {
-        if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+        if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
             return "non-dog in loop";
         }
-        const Dog& __p = *dynamic_cast<const Dog*>(&p);
+        Dog& __p = *dynamic_cast<Dog*>(&p);
         count = ::tpy::add_check<int32_t>(count, 1);
     }
     return (::tpy::str_concat("loop done: ", p.name()));
@@ -270,13 +270,13 @@ std::string narrow_in_while_body(const Pet& p) {
 //     except ValueError:
 //         # narrowed_vars restored before this scope -- p reads through Pet
 //         return "EXC: " + p.name()
-std::string narrow_in_try_body(const Pet& p) {
+std::string narrow_in_try_body(Pet& p) {
     {
         try {
-            if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+            if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
                 throw ::tpy::ValueError("not a dog");
             }
-            const Dog& __p = *dynamic_cast<const Dog*>(&p);
+            Dog& __p = *dynamic_cast<Dog*>(&p);
             return (::tpy::str_concat("TRY-DOG: ", __p.bark()));
         } catch (const ::tpy::ValueError&) {
             return (::tpy::str_concat("EXC: ", p.name()));
@@ -299,19 +299,19 @@ std::string narrow_in_try_body(const Pet& p) {
 //             return "case2 dog2: " + p.bark()
 //         case _:
 //             return "default: " + p.name()
-std::string narrow_in_match_case(const Pet& p, const ::tpy::BigInt& label) {
+std::string narrow_in_match_case(Pet& p, const ::tpy::BigInt& label) {
     auto& __match_subject_1 = label;
     if (__match_subject_1 == 1) {
-        if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+        if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
             return "case1 non-dog";
         }
-        const Dog& __p = *dynamic_cast<const Dog*>(&p);
+        Dog& __p = *dynamic_cast<Dog*>(&p);
         return (::tpy::str_concat("case1 dog: ", __p.bark()));
     } else if (__match_subject_1 == 2) {
-        if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+        if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
             return "case2 non-dog";
         }
-        const Dog& __p = *dynamic_cast<const Dog*>(&p);
+        Dog& __p = *dynamic_cast<Dog*>(&p);
         return (::tpy::str_concat("case2 dog2: ", __p.bark()));
     } else {
         return (::tpy::str_concat("default: ", p.name()));
@@ -329,19 +329,19 @@ std::string narrow_in_match_case(const Pet& p, const ::tpy::BigInt& label) {
 //         result = "WITH-DOG: " + p.bark()
 //     # narrowed_vars restored after with-body; p reads through Pet here
 //     return result + " / pet: " + p.name()
-std::string narrow_in_with_body(const Pet& p) {
+std::string narrow_in_with_body(Pet& p) {
     ::tpy::String result;
     auto __ctx_1 = CM();
     __ctx_1.__enter__();
     bool __fin_ran_1 = false;
     try {
-        if ((!(::tpy::isinstance_any_of<const Dog>(p)))) {
+        if ((!(::tpy::isinstance_any_of<Dog>(p)))) {
             std::string __tpy_ret_0 = "with non-dog";
             __fin_ran_1 = true;
             __ctx_1.__exit__({}, nullptr, {});
             return __tpy_ret_0;
         }
-        const Dog& __p = *dynamic_cast<const Dog*>(&p);
+        Dog& __p = *dynamic_cast<Dog*>(&p);
         result = (::tpy::str_concat("WITH-DOG: ", __p.bark()));
         goto __with_exit_1;
     } catch (::tpy::BaseException& __exc_1) {
@@ -364,11 +364,11 @@ std::string narrow_in_with_body(const Pet& p) {
 //         return bare_raise(p)
 //     except ValueError as e:
 //         return "caught: " + str(e)
-std::string safe_raise(const Pet& p) {
+std::string safe_raise(Pet& p) {
     {
         try {
             return ::tpyapp::main::bare_raise(p);
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             return (::tpy::str_concat("caught: ", std::string(::tpy::__str__(__exc_e))));
         }
     }

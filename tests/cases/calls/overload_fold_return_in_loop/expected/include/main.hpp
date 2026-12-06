@@ -36,22 +36,22 @@ struct __gen_nums;
 
 // @overload
 // def in_loop(v: A, k: int) -> int: ...
-::tpy::BigInt in_loop__A__int(const A& v, const ::tpy::BigInt& k);
+::tpy::BigInt in_loop__A__int(A& v, const ::tpy::BigInt& k);
 // @overload
 // def in_loop(v: B, k: int) -> int: ...
-::tpy::BigInt in_loop__B__int(const B& v, const ::tpy::BigInt& k);
+::tpy::BigInt in_loop__B__int(B& v, const ::tpy::BigInt& k);
 // @overload
 // def in_branch(v: A, gate: bool) -> int: ...
-::tpy::BigInt in_branch__A__bool(const A& v, bool gate);
+::tpy::BigInt in_branch__A__bool(A& v, bool gate);
 // @overload
 // def in_branch(v: B, gate: bool) -> int: ...
-::tpy::BigInt in_branch__B__bool(const B& v, bool gate);
+::tpy::BigInt in_branch__B__bool(B& v, bool gate);
 // @overload
 // def toplevel(v: A) -> int: ...
-::tpy::BigInt toplevel__A(const A& v);
+::tpy::BigInt toplevel__A(A& v);
 // @overload
 // def toplevel(v: B) -> int: ...
-::tpy::BigInt toplevel__B(const B& v);
+::tpy::BigInt toplevel__B(B& v);
 // def nums() -> Iterator[int]:
 __gen_nums nums();
 // @overload
@@ -73,7 +73,7 @@ void bump(A& a);
 ::tpy::BigInt match_fold__A(A& v);
 // @overload
 // def match_fold(v: B) -> int: ...
-::tpy::BigInt match_fold__B(const B& v);
+::tpy::BigInt match_fold__B(B& v);
 // @overload
 // def partly(x: int, k: int) -> int: ...
 ::tpy::BigInt partly__int__int(const ::tpy::BigInt& x, const ::tpy::BigInt& k);
@@ -88,10 +88,10 @@ void bump(A& a);
 ::tpy::BigInt walrus_elif__str__int(std::string_view x, const ::tpy::BigInt& k);
 // @overload
 // def match_decl(v: A) -> int: ...
-::tpy::BigInt match_decl__A(const A& v);
+::tpy::BigInt match_decl__A(A& v);
 // @overload
 // def match_decl(v: B) -> int: ...
-::tpy::BigInt match_decl__B(const B& v);
+::tpy::BigInt match_decl__B(B& v);
 // @overload
 // def raises(x: int) -> int: ...
 ::tpy::BigInt raises__int(const ::tpy::BigInt& x);
@@ -155,7 +155,7 @@ struct Sq {
     explicit Sq(const ::tpy::BigInt& n);
 
     // def area(self) -> int:
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sq";
 };
 
@@ -219,7 +219,7 @@ inline Sq::Sq(const ::tpy::BigInt& n) : n(n) {}
 
 // def area(self) -> int:
 //     return self.n * self.n
-inline ::tpy::BigInt Sq::area() const {
+inline ::tpy::BigInt Sq::area() {
     return ((this->n) * (this->n));
 }
 void __tpy_init();

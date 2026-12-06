@@ -29,12 +29,12 @@ template <typename T, ::tpystd::typing::Iterable<T> T_xs>
 struct __gen_my_filter;
 
 // def gen(xs: list[Bag]) -> Iterator[bool]:
-__gen_gen gen(const std::vector<::tpyapp::fixtures::Bag>& xs);
+__gen_gen gen(std::vector<::tpyapp::fixtures::Bag>& xs);
 // async def coro(f: Flag) -> bool:
-__coro_coro coro(const ::tpyapp::fixtures::Flag& f);
+__coro_coro coro(::tpyapp::fixtures::Flag& f);
 // @error_return(E)
 // def checked(f: Flag) -> bool:
-std::expected<bool, E> checked(const ::tpyapp::fixtures::Flag& f);
+std::expected<bool, E> checked(::tpyapp::fixtures::Flag& f);
 // def positions() -> None:
 void positions();
 // def apply(fn: Callable[[int32], bool], v: int32) -> bool:
@@ -57,7 +57,7 @@ __gen_my_filter<T, T_xs> my_filter(T_xs&& xs);
 void lazy_twins();
 // def is_some[T](x: T | None) -> bool:
 template<typename T>
-bool is_some(::tpy::opt_val_or_cptr_t<T> x);
+bool is_some(::tpy::opt_val_or_ptr_t<T> x);
 // def ptr_twins() -> None:
 void ptr_twins();
 // def truth_of[T](x: T) -> bool:
@@ -87,11 +87,11 @@ struct Probe {
 
     // def __init__(self, f: Flag) -> None:
     Probe() = default;
-    explicit Probe(const ::tpyapp::fixtures::Flag& f);
+    explicit Probe(::tpyapp::fixtures::Flag& f);
 
     // def test[T](self, x: T) -> bool:
     template<typename T>
-    bool test(::tpy::param_val_or_cref_t<T> x) const;
+    bool test(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_generics_positions.Probe";
 };
 
@@ -109,7 +109,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "part_generics_positions.Guard";
 };
 
@@ -122,7 +122,7 @@ inline std::ostream& operator<<(std::ostream& os, const Guard& obj) {
 struct __coro_coro {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::tpyapp::fixtures::Flag& f;
+    ::tpyapp::fixtures::Flag& f;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -131,7 +131,7 @@ struct __coro_coro {
         S_DONE = 2,
     };
 
-    __coro_coro(const ::tpyapp::fixtures::Flag& f)
+    __coro_coro(::tpyapp::fixtures::Flag& f)
         : __state(S_INITIAL),
           __cancel_pending(false),
           f(f) {}
@@ -147,7 +147,7 @@ struct __coro_coro {
 // def gen(xs: list[Bag]) -> Iterator[bool]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
     ::tpy::frame_state __state;
-    const std::vector<::tpyapp::fixtures::Bag>& xs;
+    std::vector<::tpyapp::fixtures::Bag>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* b = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -160,7 +160,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen(const std::vector<::tpyapp::fixtures::Bag>& xs)
+    __gen_gen(std::vector<::tpyapp::fixtures::Bag>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -248,7 +248,7 @@ __gen_my_filter<T, T_xs> my_filter(T_xs&& xs) {
 // def __init__(self, f: Flag) -> None:
 //     # constructor
 //     self.on = bool(f)  # tpyc: ok
-inline Probe::Probe(const ::tpyapp::fixtures::Flag& f) : on(f.__bool__()) {}
+inline Probe::Probe(::tpyapp::fixtures::Flag& f) : on(f.__bool__()) {}
 
 // def __enter__(self) -> "Guard":
 //     return self
@@ -258,14 +258,14 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def test[T](self, x: T) -> bool:
 //     # a generic method
 //     return bool(x)  # tpyc: ok
 template<typename T>
-inline bool Probe::test(::tpy::param_val_or_cref_t<T> x) const {
+inline bool Probe::test(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::truthy(x);
 }
 
@@ -282,7 +282,7 @@ bool my_all(T_xs&& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         if ((!(::tpy::truthy(x)))) {
             return false;
         }
@@ -301,7 +301,7 @@ bool my_any(T_xs&& xs) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         if (::tpy::truthy(x)) {
             return true;
         }
@@ -332,7 +332,7 @@ std::string open_forms(::tpy::param_val_or_ref_t<T> x, ::tpy::param_val_or_ref_t
 // def is_some[T](x: T | None) -> bool:
 //     return x is not None
 template<typename T>
-bool is_some(::tpy::opt_val_or_cptr_t<T> x) {
+bool is_some(::tpy::opt_val_or_ptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def truth_of[T](x: T) -> bool:

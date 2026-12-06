@@ -1,4 +1,30 @@
 main::__tpy_init: uncovered (module initialization)
-main::take@11:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::free_fn@14:0: covered (storage: no_proof_required), summary: known
-main::main@17:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::take@14:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::free_fn@17:0: covered (storage: no_proof_required), summary: known
+main::main@20:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_sync_reads::__tpy_init: uncovered (module initialization)
+part_sync_reads::look@17:0: covered (storage: no_proof_required), summary: known
+part_sync_reads::order@40:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_sync_reads::invoke_bool@44:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_sync_reads::invoke@48:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_sync_reads::read_p@52:0: covered (storage: no_proof_required), summary: known
+part_sync_reads::inc@56:0: covered (storage: no_proof_required), summary: known
+part_sync_reads::run@60:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_sync_reads::main@82:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_sync_reads::Q.__lt__@27:4: covered (storage: no_proof_required)
+part_sync_reads::Q.__gt__@30:4: covered (storage: no_proof_required)
+part_sync_reads::Q.__neg__@33:4: covered (storage: no_proof_required)
+part_sync_reads::Q.__abs__@36:4: covered (storage: no_proof_required), summary: known
+part_sync_reads::P.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_sync_reads::Q.__init__@24:4: covered (storage: no_proof_required), summary: known
+part_sync_shadow::__tpy_init: uncovered (module initialization)
+part_sync_shadow::use@36:0: uncovered (unsupported parameter type)
+part_sync_shadow::invoke@40:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_sync_shadow::invoke_b@44:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_sync_shadow::order@48:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_sync_shadow::main@52:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_sync_shadow::P.bump@14:4: covered (storage: no_proof_required), summary: known
+part_sync_shadow::R.__lt__@25:4: covered (storage: no_proof_required)
+part_sync_shadow::P.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_sync_shadow::R.__init__@22:4: covered (storage: no_proof_required), summary: known
+part_sync_shadow::S.__init__@32:4: covered (storage: no_proof_required), summary: known

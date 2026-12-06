@@ -80,7 +80,7 @@ struct Echo {
     int32_t write(std::string_view text);
 
     // def flush(self) -> None:
-    void flush() const;
+    void flush();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Echo";
 };
 
@@ -101,7 +101,7 @@ struct Record {
     int32_t write(std::string_view text);
 
     // def flush(self) -> None:
-    void flush() const;
+    void flush();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Record";
 };
 
@@ -116,7 +116,7 @@ struct Worker {
     Worker() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Worker";
 };
 
@@ -208,7 +208,7 @@ inline int32_t Echo::write(std::string_view text) {
 
 // def flush(self) -> None:
 //     pass
-inline void Echo::flush() const {
+inline void Echo::flush() {
 }
 
 // def __init__(self) -> None:
@@ -225,13 +225,13 @@ inline int32_t Record::write(std::string_view text) {
 
 // def flush(self) -> None:
 //     pass
-inline void Record::flush() const {
+inline void Record::flush() {
 }
 
 // def run(self) -> None:
 //     # Not the interrupt target: this print writes and never raises.
 //     print("thread: worker line printed")  # tpyc: ok
-inline void Worker::run() const {
+inline void Worker::run() {
     std::cout << "thread: worker line printed" << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

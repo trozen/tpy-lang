@@ -42,7 +42,7 @@ struct Labelled : ::tpy::Exception {
 
     // def __init__(self, prefix: str, t: Tagged) -> None:
     Labelled() = default;
-    explicit Labelled(std::string_view prefix, const Tagged& t);
+    explicit Labelled(std::string_view prefix, Tagged& t);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<Labelled>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -106,7 +106,7 @@ inline Tagged::Tagged(int32_t n)
 // def __init__(self, prefix: str, t: Tagged) -> None:
 //     # A field read of a record param is a scalar operand like any other.
 //     super().__init__(prefix + "-" + str(t.n))
-inline Labelled::Labelled(std::string_view prefix, const Tagged& t) : ::tpy::Exception((::tpy::str_concat((::tpy::str_concat(prefix, "-")), std::string(::tpy::__str__(t.n))))) {}
+inline Labelled::Labelled(std::string_view prefix, Tagged& t) : ::tpy::Exception((::tpy::str_concat((::tpy::str_concat(prefix, "-")), std::string(::tpy::__str__(t.n))))) {}
 
 // def __init__(self, n: int32) -> None:
 //     # The conversion standing alone, with no concat around it.

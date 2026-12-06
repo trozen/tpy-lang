@@ -23,11 +23,11 @@ inline constexpr std::string_view __name__ = "part_members";
 // @dispatch
 // def select(x: Tagged, n: float) -> int32:
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t select__Tagged__float(const T_x& x, double n);
+int32_t select__Tagged__float(T_x&& x, double n);
 // @dispatch
 // def select(x: Reader, n: int32) -> int32:
 template<::tpyapp::fixtures::Reader T_x>
-int32_t select__Reader__int32(const T_x& x, int32_t n);
+int32_t select__Reader__int32(T_x&& x, int32_t n);
 // def main() -> None:
 void main();
 
@@ -39,16 +39,16 @@ struct Picker {
     // @dispatch
     // def pick(self, x: Tagged, n: float) -> int32:
     template<::tpyapp::fixtures::Tagged T_x>
-    int32_t pick__Tagged__float(const T_x& x, double n) const;
+    int32_t pick__Tagged__float(T_x&& x, double n);
     template<::tpyapp::fixtures::Tagged T_x>
-    int32_t pick(const T_x& x, double n) const;
+    int32_t pick(T_x&& x, double n);
 
     // @dispatch
     // def pick(self, x: Reader, n: int32) -> int32:
     template<::tpyapp::fixtures::Reader T_x>
-    int32_t pick__Reader__int32(const T_x& x, int32_t n) const;
+    int32_t pick__Reader__int32(T_x&& x, int32_t n);
     template<::tpyapp::fixtures::Reader T_x>
-    int32_t pick(const T_x& x, int32_t n) const;
+    int32_t pick(T_x&& x, int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "part_members.Picker";
 };
 
@@ -63,7 +63,7 @@ struct Base {
     Base() = default;
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "part_members.Base";
 };
 
@@ -94,7 +94,7 @@ struct Sub : Base {
     Sub() = default;
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "part_members.Sub";
 };
 
@@ -119,7 +119,7 @@ inline std::ostream& operator<<(std::ostream& os, const SealedSub& obj) {
 // # Writes nothing, but not declared readonly.
 // def read(self) -> int32:
 //     return 3
-inline int32_t Base::read() const {
+inline int32_t Base::read() {
     return 3;
 }
 
@@ -132,7 +132,7 @@ inline int32_t SealedBase::read() const {
 
 // def tag(self) -> int32:
 //     return 4
-inline int32_t Sub::tag() const {
+inline int32_t Sub::tag() {
     return 4;
 }
 
@@ -140,12 +140,12 @@ inline int32_t Sub::tag() const {
 // def pick(self, x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_x>
-inline int32_t Picker::pick__Tagged__float(const T_x& x, double n) const {
+inline int32_t Picker::pick__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 
 template<::tpyapp::fixtures::Tagged T_x>
-inline int32_t Picker::pick(const T_x& x, double n) const {
+inline int32_t Picker::pick(T_x&& x, double n) {
     return this->pick__Tagged__float(x, n);
 }
 
@@ -153,12 +153,12 @@ inline int32_t Picker::pick(const T_x& x, double n) const {
 // def pick(self, x: Reader, n: int32) -> int32:
 //     return 1
 template<::tpyapp::fixtures::Reader T_x>
-inline int32_t Picker::pick__Reader__int32(const T_x& x, int32_t n) const {
+inline int32_t Picker::pick__Reader__int32(T_x&& x, int32_t n) {
     return 1;
 }
 
 template<::tpyapp::fixtures::Reader T_x>
-inline int32_t Picker::pick(const T_x& x, int32_t n) const {
+inline int32_t Picker::pick(T_x&& x, int32_t n) {
     return this->pick__Reader__int32(x, n);
 }
 
@@ -166,14 +166,14 @@ inline int32_t Picker::pick(const T_x& x, int32_t n) const {
 // def select(x: Tagged, n: float) -> int32:
 //     return 2
 template<::tpyapp::fixtures::Tagged T_x>
-int32_t select__Tagged__float(const T_x& x, double n) {
+int32_t select__Tagged__float(T_x&& x, double n) {
     return 2;
 }
 // @dispatch
 // def select(x: Reader, n: int32) -> int32:
 //     return 1
 template<::tpyapp::fixtures::Reader T_x>
-int32_t select__Reader__int32(const T_x& x, int32_t n) {
+int32_t select__Reader__int32(T_x&& x, int32_t n) {
     return 1;
 }
 

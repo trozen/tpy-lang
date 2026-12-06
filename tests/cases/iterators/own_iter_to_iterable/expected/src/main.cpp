@@ -29,7 +29,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& it = *__beg_0;
+        auto&& it = *__beg_0;
         std::cout << it.key << " " << it.tag << "\n" << ::tpy::check_signals;
     }
     std::vector<Item> src = {Item(5, 50)};
@@ -42,7 +42,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& k = *__beg_1;
+            auto&& k = *__beg_1;
             __result.push_back(k.tag);
         }
         std::move(__result);

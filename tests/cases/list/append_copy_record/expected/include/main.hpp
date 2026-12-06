@@ -12,7 +12,7 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def stash(items: list[Point], p: Point) -> None:
-void stash(std::vector<Point>& items, const Point& p);
+void stash(std::vector<Point>& items, Point& p);
 // def main() -> None:
 void main();
 

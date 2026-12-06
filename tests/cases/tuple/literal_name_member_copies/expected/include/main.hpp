@@ -60,7 +60,7 @@ struct Maker {
     Maker();
 
     // def rep(self) -> tuple[tuple[Own[A], int32], tuple[Own[A], int32]]:
-    std::tuple<std::tuple<A, int32_t>, std::tuple<A, int32_t>> rep() const;
+    std::tuple<std::tuple<A, int32_t>, std::tuple<A, int32_t>> rep();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maker";
 };
 
@@ -150,7 +150,7 @@ inline Maker::Maker() : n(0) {}
 // def rep(self) -> tuple[tuple[Own[A], int32], tuple[Own[A], int32]]:
 //     t = (A(1), 2)
 //     return (t, t)  # tpyc: warning(/tuple element 0\.0/) warning(/tuple element 1\.0/)
-inline std::tuple<std::tuple<A, int32_t>, std::tuple<A, int32_t>> Maker::rep() const {
+inline std::tuple<std::tuple<A, int32_t>, std::tuple<A, int32_t>> Maker::rep() {
     auto t = std::tuple<A, int32_t>{A(1), 2};
     return std::tuple<std::tuple<A, int32_t>, std::tuple<A, int32_t>>{t, t};
 }

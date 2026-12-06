@@ -1,10 +1,10 @@
-# Auto-readonly must NOT mark a method const when it mutates self through a
-# local alias of a self field. Two shapes:
+# A method that mutates self through a local alias of a self field records its
+# receiver written. Two shapes:
 #   local = self.field; local.mutating_method()
 #   local = self.field; local.get().mutating_method()
 # and the chain itself: self.lent().mutating_method().
-# If wrongly inferred const, the C++ build fails (e.g. Box.get() on const
-# self returns const Mutating&, can't dispatch the non-const protocol method).
+# None is declared readonly, so the C++ receivers stay non-const; the output
+# pins that each write reaches self.
 from typing import Optional, Protocol
 from tpy import int32, dynamic, Own
 from tplib.box import Box

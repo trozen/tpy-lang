@@ -57,8 +57,8 @@ void main() {
     std::vector<int32_t> c = {3, 6, 8};
     std::vector<int32_t> r1 = std::vector<int32_t>{};
     {
-        std::array<const std::vector<int32_t>*, 3> __tmp_1{&a, &b, &c};
-        auto __src_0 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_1));
+        std::array<std::vector<int32_t>*, 3> __tmp_1{&a, &b, &c};
+        auto __src_0 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_1));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -71,8 +71,8 @@ void main() {
     std::vector<int32_t> empty = std::vector<int32_t>{};
     std::vector<int32_t> r2 = std::vector<int32_t>{};
     {
-        std::array<const std::vector<int32_t>*, 3> __tmp_2{&empty, &b, &empty};
-        auto __src_2 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_2));
+        std::array<std::vector<int32_t>*, 3> __tmp_2{&empty, &b, &empty};
+        auto __src_2 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_2));
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();
@@ -84,8 +84,8 @@ void main() {
     std::cout << ::tpy::ListPrinter(r2) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> r2b = std::vector<int32_t>{};
     {
-        std::array<const std::vector<int32_t>*, 2> __tmp_3{&empty, &empty};
-        auto __src_4 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_3));
+        std::array<std::vector<int32_t>*, 2> __tmp_3{&empty, &empty};
+        auto __src_4 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_3));
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {
             auto __r_5 = __itr_4.__next__();
@@ -98,8 +98,8 @@ void main() {
     std::vector<int32_t> one = {5};
     std::vector<int32_t> r3 = std::vector<int32_t>{};
     {
-        std::array<const std::vector<int32_t>*, 1> __tmp_4{&one};
-        auto __src_6 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_4));
+        std::array<std::vector<int32_t>*, 1> __tmp_4{&one};
+        auto __src_6 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_4));
         auto&& __itr_6 = ::tpy::__iter__(__src_6);
         for (;;) {
             auto __r_7 = __itr_6.__next__();
@@ -113,8 +113,8 @@ void main() {
     std::vector<int32_t> d2 = {1, 2};
     std::vector<int32_t> r4 = std::vector<int32_t>{};
     {
-        std::array<const std::vector<int32_t>*, 2> __tmp_5{&d1, &d2};
-        auto __src_8 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_5));
+        std::array<std::vector<int32_t>*, 2> __tmp_5{&d1, &d2};
+        auto __src_8 = ::tpystd::heapq::merge<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_5));
         auto&& __itr_8 = ::tpy::__iter__(__src_8);
         for (;;) {
             auto __r_9 = __itr_8.__next__();
@@ -124,17 +124,17 @@ void main() {
         }
     }
     std::cout << ::tpy::ListPrinter(r4) << "\n" << ::tpy::check_signals;
-    std::array<const std::vector<int32_t>*, 3> __tmp_6{&a, &b, &c};
-    std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpystd::heapq::merge<int32_t>(::tpy::varargs<const std::vector<int32_t>>(__tmp_6)))) << "\n" << ::tpy::check_signals;
+    std::array<std::vector<int32_t>*, 3> __tmp_6{&a, &b, &c};
+    std::cout << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpystd::heapq::merge<int32_t>(::tpy::varargs<std::vector<int32_t>>(__tmp_6)))) << "\n" << ::tpy::check_signals;
     std::vector<Item> ia = {Item(1, 10), Item(4, 40)};
     std::vector<Item> ib = {Item(2, 20), Item(3, 30)};
-    std::array<const std::vector<Item>*, 2> __tmp_7{&ia, &ib};
-    std::vector<Item> merged = ::tpy::construct<std::vector<Item>>(::tpystd::heapq::merge<Item>(::tpy::varargs<const std::vector<Item>>(__tmp_7)));
+    std::array<std::vector<Item>*, 2> __tmp_7{&ia, &ib};
+    std::vector<Item> merged = ::tpy::construct<std::vector<Item>>(::tpystd::heapq::merge<Item>(::tpy::varargs<std::vector<Item>>(__tmp_7)));
     auto& __obj_10 = merged;
     auto __beg_10 = __obj_10.begin();
     auto __end_10 = __obj_10.end();
     for (; __beg_10 != __end_10; ++__beg_10) {
-        const auto& it = *__beg_10;
+        auto&& it = *__beg_10;
         std::cout << it.key << " " << it.tag << "\n" << ::tpy::check_signals;
     }
 }

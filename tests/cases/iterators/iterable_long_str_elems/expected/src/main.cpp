@@ -12,7 +12,7 @@ std::string NEEDLE;
 //             if s == NEEDLE:
 //                 hits += 1
 //     return hits
-::tpy::BigInt narrow_list_hits(const std::vector<std::string>* xs) {
+::tpy::BigInt narrow_list_hits(std::vector<std::string>* xs) {
     int32_t hits = 0;
     if ((xs != nullptr)) {
         auto& __src_0 = (*xs);
@@ -36,7 +36,7 @@ std::string NEEDLE;
 //             if s == NEEDLE:
 //                 hits += 1
 //     return hits
-::tpy::BigInt narrow_set_hits(const ::tpy::ordered_set<std::string>* xs) {
+::tpy::BigInt narrow_set_hits(::tpy::ordered_set<std::string>* xs) {
     int32_t hits = 0;
     if ((xs != nullptr)) {
         auto& __src_0 = (*xs);

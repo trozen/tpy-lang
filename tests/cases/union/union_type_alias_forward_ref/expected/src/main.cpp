@@ -9,14 +9,14 @@ namespace tpyapp::main {
 //         return "circle"
 //     assert isinstance(s, Rect)
 //     return "rect"
-std::string describe(::tpy::Union<const Circle*, const Rect*> s) {
-    if (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+std::string describe(::tpy::Union<Circle*, Rect*> s) {
+    if (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         return "circle";
     }
-    auto& __s = *std::get<const Rect*>(s);
+    auto& __s = *std::get<Rect*>(s);
     if (!(true)) ::tpy::raise_assertion_error();
-    auto& __s_2 = *std::get<const Rect*>(s);
+    auto& __s_2 = *std::get<Rect*>(s);
     return "rect";
 }
 
@@ -30,8 +30,8 @@ void main() {
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_2 = Rect(3);
     ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(r) << "\n" << ::tpy::check_signals;
 }
 
 // main()

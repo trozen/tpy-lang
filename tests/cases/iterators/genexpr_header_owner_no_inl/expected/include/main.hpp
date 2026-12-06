@@ -13,16 +13,16 @@ struct __genexpr_proto_1_frame;
 
 // def proto(it: Iterable[int32], xs: list[int32]) -> int32:
 template<::tpystd::typing::Iterable<int32_t> T_it>
-int32_t proto(T_it&& it, const std::vector<int32_t>& xs);
+int32_t proto(T_it&& it, std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 // t = sum(x * 2 for x in xs)  # tpyc: ok
-__genexpr_proto_1_frame __genexpr_proto_1(const std::vector<int32_t>& __src);
+__genexpr_proto_1_frame __genexpr_proto_1(std::vector<int32_t>& __src);
 
 // t = sum(x * 2 for x in xs)  # tpyc: ok
 struct __genexpr_proto_1_frame : public ::tpy::next_iter_mixin<__genexpr_proto_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -35,7 +35,7 @@ struct __genexpr_proto_1_frame : public ::tpy::next_iter_mixin<__genexpr_proto_1
         S_DONE = 3,
     };
 
-    __genexpr_proto_1_frame(const std::vector<int32_t>& __src)
+    __genexpr_proto_1_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -54,7 +54,7 @@ struct __genexpr_proto_1_frame : public ::tpy::next_iter_mixin<__genexpr_proto_1
 //         t += v
 //     return t
 template<::tpystd::typing::Iterable<int32_t> T_it>
-int32_t proto(T_it&& it, const std::vector<int32_t>& xs) {
+int32_t proto(T_it&& it, std::vector<int32_t>& xs) {
     int32_t t = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_proto_1(xs));
     auto& __src_0 = it;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

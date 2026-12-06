@@ -53,7 +53,7 @@ struct W {
     explicit W(std::string_view s);
 
     // def view(self) -> StrView:
-    std::string_view view() const;
+    std::string_view view();
     static constexpr std::string_view __tpy_class_name__ = "part_plan_fresh_receivers.W";
 };
 
@@ -116,7 +116,7 @@ template <typename T, ::tpystd::typing::Iterable<T> T_it>
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& x = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
             out += (::tpy::str_concat(std::string(::tpy::__str__(x)), "|"));
         }
         __state = S_DONE;
@@ -339,7 +339,7 @@ inline W::W(std::string_view s) : s(s) {}
 
 // def view(self) -> StrView:
 //     return self.s[1:]
-inline std::string_view W::view() const {
+inline std::string_view W::view() {
     return ::tpy::str_slice(this->s, ::tpy::BasicSlice{1, std::nullopt});
 }
 // def joined(it: Iterator[str]) -> str:

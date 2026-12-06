@@ -406,7 +406,7 @@ struct Bumper {
     explicit Bumper(Rec& r);
 
     // def bump(self, r: Rec) -> None:
-    void bump(Rec& r) const;
+    void bump(Rec& r);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bumper";
 };
 
@@ -433,10 +433,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -761,19 +761,19 @@ inline Bumper::Bumper(Rec& r) {
 
 // def bump(self, r: Rec) -> None:
 //     r.x += 100
-inline void Bumper::bump(Rec& r) const {
+inline void Bumper::bump(Rec& r) {
     r.x = ::tpy::add_check<int32_t>(r.x, 100);
 }
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return 1;
 }
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Guard::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

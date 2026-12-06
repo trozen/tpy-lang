@@ -33,7 +33,7 @@ struct Counter {
     Counter() = default;
     explicit Counter(const ::tpy::BigInt& base);
 
-    __coro_Counter_bump bump(::tpy::BigInt n) const;
+    __coro_Counter_bump bump(::tpy::BigInt n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 struct __coro_Counter_bump {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Counter& __self;
+    Counter& __self;
     ::tpy::BigInt n;
 
     enum : int32_t {
@@ -54,7 +54,7 @@ struct __coro_Counter_bump {
         S_DONE = 1,
     };
 
-    __coro_Counter_bump(const Counter& __self, ::tpy::BigInt n_)
+    __coro_Counter_bump(Counter& __self, ::tpy::BigInt n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -68,7 +68,7 @@ struct __coro_Counter_bump {
     }
 };
 
-inline __coro_Counter_bump Counter::bump(::tpy::BigInt n) const {
+inline __coro_Counter_bump Counter::bump(::tpy::BigInt n) {
     return __coro_Counter_bump(*this, n);
 }
 

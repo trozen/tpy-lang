@@ -19,13 +19,13 @@ std::string junk(std::string_view s) {
 
 
 // def gen_names(xs: list[str], ws: list[str], zs: list[str]) -> Iterator[str]:
-__gen_gen_names gen_names(const std::vector<std::string>& xs, const std::vector<std::string>& ws, const std::vector<std::string>& zs) {
+__gen_gen_names gen_names(std::vector<std::string>& xs, std::vector<std::string>& ws, std::vector<std::string>& zs) {
     return __gen_gen_names(xs, ws, zs);
 }
 
 
 // def gen_tern(xs: list[str], s: str, f: bool) -> Iterator[str]:
-__gen_gen_tern gen_tern(const std::vector<std::string>& xs, std::string_view s, bool f) {
+__gen_gen_tern gen_tern(std::vector<std::string>& xs, std::string_view s, bool f) {
     return __gen_gen_tern(xs, s, f);
 }
 
@@ -33,7 +33,7 @@ __gen_gen_tern gen_tern(const std::vector<std::string>& xs, std::string_view s, 
 //     # Function: the ternary copies the `str` parameter beside an element.
 //     v = asv_plain((s if f else xs[0]) or xs[1])  # tpyc: ok
 //     print("lowered-plain-tern", v)
-void plain_tern(const std::vector<std::string>& xs, std::string_view s, bool f) {
+void plain_tern(std::vector<std::string>& xs, std::string_view s, bool f) {
     auto&& __tmp_1 = ((f) ? (std::string(s)) : (::tpy::__getitem__(xs, 0)));
     std::string v = ::tpyapp::part_lowered::asv_plain((::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpy::__getitem__(xs, 1)));
     std::cout << "lowered-plain-tern" << " " << v << "\n" << ::tpy::check_signals;
@@ -60,7 +60,7 @@ int64_t widen(int32_t a, int64_t b, int64_t c, bool flag, bool guard) {
 //         # A captured `str` parameter copied beside an element.
 //         return ((xs[0] or s) or zs[0]) if guard else "none"  # tpyc: ok
 //     return inner()
-std::string captured(const std::vector<std::string>& xs, std::string_view s, const std::vector<std::string>& zs, bool guard) {
+std::string captured(std::vector<std::string>& xs, std::string_view s, std::vector<std::string>& zs, bool guard) {
     auto inner = [&guard, &s, &xs, &zs]() -> std::string {
         TPY_SLOT_TYPE(__tmp_1_d, ::tpy::__getitem__(xs, 0));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
@@ -75,7 +75,7 @@ std::string captured(const std::vector<std::string>& xs, std::string_view s, con
 //     if s is not None:
 //         # A narrowed `str | None` parameter beside an element.
 //         print("lowered-narrowed", ((xs[0] or s) or zs[0]) if guard else "none")  # tpyc: ok
-void narrowed(const std::vector<std::string>& xs, std::optional<std::string_view> s, const std::vector<std::string>& zs, bool guard) {
+void narrowed(std::vector<std::string>& xs, std::optional<std::string_view> s, std::vector<std::string>& zs, bool guard) {
     if ((s.has_value())) {
         TPY_SLOT_TYPE(__tmp_1_d, ::tpy::__getitem__(xs, 0));
         ::tpy::elided_slot<__tmp_1_d> __tmp_1;
@@ -173,7 +173,7 @@ std::expected<int32_t, ::tpyapp::part_unwraps::E> inner_or(bool g, int32_t n) {
 // def elem(g: bool, n: int32, xs: list[str]) -> str:
 //     # In a subscript index; the element is bound by reference, no copy.
 //     return (xs[er_i(n)] or "d") if g else "e"  # tpyc: ok
-std::expected<std::string, ::tpyapp::part_unwraps::E> elem(bool g, int32_t n, const std::vector<std::string>& xs) {
+std::expected<std::string, ::tpyapp::part_unwraps::E> elem(bool g, int32_t n, std::vector<std::string>& xs) {
     auto&& __tmp_1 = ::tpy::__getitem__(xs, ({ auto __er_7 = ::tpyapp::part_unwraps::er_i(n); if (!__er_7.has_value()) return ::tpy::make_unexpected(std::move(__er_7.error())); ::tpy::unwrap_ref_move(*__er_7); }));
     return ((g) ? ((::tpy::truthy(__tmp_1) ? __tmp_1 : std::string(std::string_view("d")))) : ("e"));
 }
@@ -277,7 +277,7 @@ int32_t tpl_unlikely(bool g, int32_t x) {
 //     for x in xs:
 //         total += (stop_neg(x) or 9) if g else 3  # tpyc: ok
 //     return total
-int32_t tpl_break(bool g, const std::vector<int32_t>& xs) {
+int32_t tpl_break(bool g, std::vector<int32_t>& xs) {
     int32_t total = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -332,7 +332,7 @@ std::expected<std::string, ::tpyapp::part_unwraps::E> case_c(int32_t k, int32_t 
         return std::string(::tpy::__str__(({ auto __er_17 = ::tpyapp::part_lowered::inner_or(true, n); if (!__er_17.has_value()) return ::tpy::make_unexpected(std::move(__er_17.error())); ::tpy::unwrap_ref_move(*__er_17); })));
     }
     if ((k == 4)) {
-        return ::tpyapp::part_lowered::elem(true, n, {(::tpy::str_repeat("a", 40)), ""});
+        return ::tpyapp::part_lowered::elem(true, n, ::tpy::as_mut_lvalue(std::vector<std::string>{(::tpy::str_repeat("a", 40)), ""}));
     }
     if ((k == 5)) {
         return std::string(::tpy::__str__(({ auto __er_18 = ::tpyapp::part_lowered::pick_big(true, x, ::tpy::BigInt(4), n); if (!__er_18.has_value()) return ::tpy::make_unexpected(std::move(__er_18.error())); ::tpy::unwrap_ref_move(*__er_18); })));
@@ -395,9 +395,9 @@ std::expected<std::string, ::tpyapp::part_unwraps::E> case_c(int32_t k, int32_t 
 void main() {
     std::string_view long_s = "param-long-heap-string-0123456789abcdef";
     {
-        std::vector<std::string> __tmp_1 = {""};
-        std::vector<std::string> __tmp_2 = {""};
-        std::vector<std::string> __tmp_3 = {"zlong-heap-string-0123456789abcdefgh"};
+        std::vector<std::string> __tmp_1 = std::vector<std::string>{""};
+        std::vector<std::string> __tmp_2 = std::vector<std::string>{""};
+        std::vector<std::string> __tmp_3 = std::vector<std::string>{"zlong-heap-string-0123456789abcdefgh"};
         auto __src_0 = ::tpyapp::part_lowered::gen_names(__tmp_1, __tmp_2, __tmp_3);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -426,10 +426,10 @@ void main() {
         ::tpyapp::part_lowered::plain_tern(xs, long_s, f);
     }
     std::cout << "lowered-widen" << " " << ::tpyapp::part_lowered::widen(1, 2, 3, true, true) << " " << ::tpyapp::part_lowered::widen(0, 2, 3, true, true) << " " << ::tpyapp::part_lowered::widen(1, 2, 3, false, false) << "\n" << ::tpy::check_signals;
-    std::cout << "lowered-captured" << " " << ::tpyapp::part_lowered::captured({"", "q"}, "param", {"z"}, true) << " " << ::tpyapp::part_lowered::captured({"x"}, "param", {"z"}, false) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_lowered::narrowed({"", "q"}, long_s, {"z"}, true);
-    ::tpyapp::part_lowered::narrowed({"e"}, long_s, {"z"}, false);
-    ::tpyapp::part_lowered::narrowed({"e"}, "", {"z"}, false);
+    std::cout << "lowered-captured" << " " << ::tpyapp::part_lowered::captured(::tpy::as_mut_lvalue(std::vector<std::string>{"", "q"}), "param", ::tpy::as_mut_lvalue(std::vector<std::string>{"z"}), true) << " " << ::tpyapp::part_lowered::captured(::tpy::as_mut_lvalue(std::vector<std::string>{"x"}), "param", ::tpy::as_mut_lvalue(std::vector<std::string>{"z"}), false) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_lowered::narrowed(::tpy::as_mut_lvalue(std::vector<std::string>{"", "q"}), long_s, ::tpy::as_mut_lvalue(std::vector<std::string>{"z"}), true);
+    ::tpyapp::part_lowered::narrowed(::tpy::as_mut_lvalue(std::vector<std::string>{"e"}), long_s, ::tpy::as_mut_lvalue(std::vector<std::string>{"z"}), false);
+    ::tpyapp::part_lowered::narrowed(::tpy::as_mut_lvalue(std::vector<std::string>{"e"}), "", ::tpy::as_mut_lvalue(std::vector<std::string>{"z"}), false);
     std::cout << "lowered-wide" << " " << ::tpyapp::part_lowered::wide(::tpy::BigInt(2), ::tpy::BigInt(3), true) << " " << ::tpyapp::part_lowered::wide(::tpy::BigInt(2), ::tpy::BigInt(3), false) << "\n" << ::tpy::check_signals;
     ::tpy::BigInt x = ::tpy::BigInt::from_str("123456789012345678901234");
     auto __obj_5 = {1, -1, 0};
@@ -468,7 +468,7 @@ void main() {
         std::cout << "unwraps-c nested skip raised" << "\n" << ::tpy::check_signals;
         __after_try_28:;
     }
-    std::cout << "unwraps-c tpl" << " " << ::tpyapp::part_lowered::tpl(true, 0) << " " << ::tpyapp::part_lowered::tpl(false, 0) << " " << ::tpyapp::part_lowered::tpl_unlikely(true, 0) << " " << ::tpyapp::part_lowered::tpl_unlikely(false, 0) << " " << ::tpyapp::part_lowered::tpl_break(true, {0, 0}) << " " << ::tpyapp::part_lowered::tpl_break(false, {0}) << "\n" << ::tpy::check_signals;
+    std::cout << "unwraps-c tpl" << " " << ::tpyapp::part_lowered::tpl(true, 0) << " " << ::tpyapp::part_lowered::tpl(false, 0) << " " << ::tpyapp::part_lowered::tpl_unlikely(true, 0) << " " << ::tpyapp::part_lowered::tpl_unlikely(false, 0) << " " << ::tpyapp::part_lowered::tpl_break(true, ::tpy::as_mut_lvalue(std::vector<int32_t>{0, 0})) << " " << ::tpyapp::part_lowered::tpl_break(false, ::tpy::as_mut_lvalue(std::vector<int32_t>{0})) << "\n" << ::tpy::check_signals;
 }
 
 // from tpy.extern import cpp_template

@@ -2,8 +2,8 @@
  * TurboPython Runtime - Ordered Set
  *
  * Hash set that preserves insertion order (matching Python's set implementation).
- * Combines std::unordered_set for O(1) lookup with an intrusive doubly-linked
- * list for insertion-order iteration.
+ * An intrusive doubly-linked list of nodes owns the elements in insertion
+ * order; a `node_index` (node_index.hpp) finds a node by value.
  */
 
 #pragma once
@@ -14,11 +14,11 @@
 #include <functional>
 #include <initializer_list>
 #include <type_traits>
-#include <unordered_map>
 #include <utility>
 
 #include "core.hpp"
 #include "lookup_key.hpp"
+#include "node_index.hpp"
 #include "own_iter.hpp"
 
 namespace tpy {
@@ -27,11 +27,15 @@ template<typename T>
 class ordered_set {
     struct Node {
         T value;
+        // The element's hash when it was inserted (CPython's entry hash).
+        std::size_t hash = 0;
         Node* prev = nullptr;
         Node* next = nullptr;
 
         template<typename U>
         explicit Node(U&& v) : value(std::forward<U>(v)) {}
+
+        const T& index_key() const { return value; }
     };
 
 public:
@@ -51,9 +55,15 @@ public:
         using iterator_category = std::forward_iterator_tag;
         using difference_type = std::ptrdiff_t;
         using value_type = T;
-        using reference = const T&;
+        // A mutable set lends its elements mutably, as CPython does (see
+        // ordered_map's key iterator).
+        using reference = std::conditional_t<IsConst, const T&, T&>;
 
-        const T& operator*() const { return node_->value; }
+        reference operator*() const { return node_->value; }
+
+        // The element's hash when it was inserted: an operation consulting
+        // another set looks the element up by it, as CPython does.
+        std::size_t stored_hash() const { return node_->hash; }
 
         iterator_impl& operator++() { node_ = node_->next; return *this; }
         iterator_impl operator++(int) { auto tmp = *this; node_ = node_->next; return tmp; }
@@ -70,32 +80,34 @@ public:
     ordered_set() = default;
 
     ordered_set(std::initializer_list<T> init) {
-        for (auto& v : init) {
-            insert(v);
+        try {
+            for (auto& v : init) {
+                insert(v);
+            }
+        } catch (...) {
+            clear();
+            throw;
         }
     }
 
     ordered_set(const ordered_set& other) {
-        for (auto* n = other.head_; n != nullptr; n = n->next) {
-            insert(n->value);
-        }
+        copy_from(other);
     }
 
     ordered_set(ordered_set&& other) noexcept
-        : table_(std::move(other.table_))
+        : index_(std::move(other.index_))
         , head_(other.head_)
         , tail_(other.tail_)
     {
+        other.index_.clear();
         other.head_ = nullptr;
         other.tail_ = nullptr;
     }
 
     ordered_set& operator=(const ordered_set& other) {
         if (this != &other) {
-            clear();
-            for (auto* n = other.head_; n != nullptr; n = n->next) {
-                insert(n->value);
-            }
+            ordered_set copy(other);
+            *this = std::move(copy);
         }
         return *this;
     }
@@ -103,9 +115,10 @@ public:
     ordered_set& operator=(ordered_set&& other) noexcept {
         if (this != &other) {
             clear();
-            table_ = std::move(other.table_);
+            index_ = std::move(other.index_);
             head_ = other.head_;
             tail_ = other.tail_;
+            other.index_.clear();
             other.head_ = nullptr;
             other.tail_ = nullptr;
         }
@@ -118,31 +131,61 @@ public:
 
     // -- Capacity ------------------------------------------------------------
 
-    int32_t size() const { return static_cast<int32_t>(table_.size()); }
-    bool empty() const { return table_.empty(); }
+    int32_t size() const { return static_cast<int32_t>(index_.size()); }
+    bool empty() const { return index_.empty(); }
 
     // -- Modifiers -----------------------------------------------------------
 
     bool insert(const T& value) {
-        auto it = table_.find(value);
-        if (it != table_.end()) return false;
-        auto* node = new Node(value);
-        link_back(node);
-        table_.emplace(value, node);
+        std::size_t h = key_hash_value(value);
+        if (index_.find(h, value) != nullptr) return false;
+        add_node(new Node(value), h);
         return true;
     }
 
     bool insert(T&& value) {
-        auto it = table_.find(value);
-        if (it != table_.end()) return false;
-        auto* node = new Node(std::move(value));
-        link_back(node);
-        table_.emplace(node->value, node);
+        std::size_t h = key_hash_value(value);
+        if (index_.find(h, value) != nullptr) return false;
+        add_node(new Node(std::move(value)), h);
         return true;
     }
 
     bool erase(const T& value) {
-        return erase_found(table_.find(value));
+        return erase_node(index_.find(key_hash_value(value), value));
+    }
+
+    // By the node, never by its value: the element may have changed since
+    // it was inserted.
+    template<bool IsConst>
+    void erase(iterator_impl<IsConst> pos) {
+        erase_node(const_cast<Node*>(pos.node_));
+    }
+
+    // An element another set holds, with the hash that set stored for it
+    // (`stored_hash`): set algebra between sets never rehashes an element.
+    template<typename U>
+        requires std::same_as<std::remove_cvref_t<U>, T>
+    bool insert_entry(U&& value, std::size_t hash) {
+        if (index_.find(hash, value) != nullptr) return false;
+        add_node(new Node(std::forward<U>(value)), hash);
+        return true;
+    }
+
+    // An element of another set appended without a lookup: CPython merges a
+    // set into an empty one (`set(s)`, `set().update(s)`) entry by entry
+    // without comparing, so elements made equal while stored all stay.
+    template<typename U>
+        requires std::same_as<std::remove_cvref_t<U>, T>
+    void append_entry(U&& value, std::size_t hash) {
+        add_node(new Node(std::forward<U>(value)), hash);
+    }
+
+    bool erase_entry(const T& value, std::size_t hash) {
+        return erase_node(index_.find(hash, value));
+    }
+
+    bool contains_entry(const T& value, std::size_t hash) const {
+        return index_.find(hash, value) != nullptr;
     }
 
     // `s.discard(k)` / `s.remove(k)` with the key in its read form: the
@@ -150,14 +193,13 @@ public:
     template<typename U>
         requires lookup_key_for<T, U>
     bool erase(const U& value) {
-        return erase_found(table_.find(value));
+        return erase_node(index_.find(key_hash_value(value), value));
     }
 
     template<typename U>
         requires (std_integer<T> && std_integer<U> && !std::same_as<T, U>)
     bool erase(const U& value) {
-        return std::in_range<T>(value)
-            && erase_found(table_.find(static_cast<T>(value)));
+        return std::in_range<T>(value) && erase(static_cast<T>(value));
     }
 
     void clear() {
@@ -167,7 +209,7 @@ public:
             delete n;
             n = next;
         }
-        table_.clear();
+        index_.clear();
         head_ = nullptr;
         tail_ = nullptr;
     }
@@ -175,7 +217,7 @@ public:
     // -- Lookup --------------------------------------------------------------
 
     bool contains(const T& value) const {
-        return table_.find(value) != table_.end();
+        return index_.find(key_hash_value(value), value) != nullptr;
     }
 
     // Heterogeneous key (e.g. a std::string_view against a std::string
@@ -189,7 +231,7 @@ public:
                   || requires(const ValArg& v) { T(v); })
     bool contains(const ValArg& value) const {
         if constexpr (lookup_key_for<T, ValArg>) {
-            return table_.find(value) != table_.end();
+            return index_.find(key_hash_value(value), value) != nullptr;
         } else if constexpr (std_integer<T> && std_integer<ValArg>) {
             // Out of T's range is absent; converting would wrap onto a
             // stored element (int8_t(300) == 44).
@@ -223,16 +265,13 @@ public:
     // -- Python __iter__() support -------------------------------------------
 
     // Defined in set_ops.hpp (needs native_iterator template)
+    inline auto __iter__();
     inline auto __iter__() const;
 
     // -- Comparison (order-independent, matching Python) ---------------------
 
     bool operator==(const ordered_set& other) const {
-        if (table_.size() != other.table_.size()) return false;
-        for (auto* n = head_; n != nullptr; n = n->next) {
-            if (!other.contains(n->value)) return false;
-        }
-        return true;
+        return index_.size() == other.index_.size() && *this <= other;
     }
 
     bool operator!=(const ordered_set& other) const {
@@ -241,15 +280,16 @@ public:
 
     // Python set comparison: <= means subset, < means strict subset, etc.
     bool operator<=(const ordered_set& other) const {
-        if (table_.size() > other.table_.size()) return false;
+        if (index_.size() > other.index_.size()) return false;
         for (auto* n = head_; n != nullptr; n = n->next) {
-            if (!other.contains(n->value)) return false;
+            // Probed with the stored hash, as CPython's set comparison does.
+            if (other.index_.find(n->hash, n->value) == nullptr) return false;
         }
         return true;
     }
 
     bool operator<(const ordered_set& other) const {
-        return table_.size() < other.table_.size() && *this <= other;
+        return index_.size() < other.index_.size() && *this <= other;
     }
 
     bool operator>=(const ordered_set& other) const {
@@ -264,19 +304,42 @@ public:
 
     const T& front() const { return head_->value; }
 
+    // By the node, never by its value: the element may have changed since
+    // it was inserted.
     void pop_front() {
-        Node* node = head_;
-        table_.erase(node->value);
-        unlink(node);
-        delete node;
+        erase_node(head_);
     }
 
 private:
-    template<typename It>
-    bool erase_found(It it) {
-        if (it == table_.end()) return false;
-        Node* node = it->second;
-        table_.erase(it);
+    // Indexes and links a new node whose value was found absent under `hash`.
+    void add_node(Node* node, std::size_t hash) {
+        node->hash = hash;
+        try {
+            index_.insert(node);
+        } catch (...) {
+            delete node;
+            throw;
+        }
+        link_back(node);
+    }
+
+    // Every source node in order, each with its stored hash: the copy hashes
+    // nothing and compares nothing, as CPython's set copy.
+    void copy_from(const ordered_set& other) {
+        index_.reserve(other.index_.size());
+        try {
+            for (auto* n = other.head_; n != nullptr; n = n->next) {
+                append_entry(n->value, n->hash);
+            }
+        } catch (...) {
+            clear();
+            throw;
+        }
+    }
+
+    bool erase_node(Node* node) {
+        if (node == nullptr) return false;
+        index_.erase(node);
         unlink(node);
         delete node;
         return true;
@@ -308,11 +371,9 @@ private:
 
     template<typename> friend struct OwnIterSet;
 
-    // Transparent hash + equality: a lookup answers a key in the read
-    // form (a `std::string_view` against stored `std::string`s) without
-    // building a T. `key_hash_value` puts every spelling of one value in
-    // one hash domain, which is what makes that lookup find anything.
-    std::unordered_map<T, Node*, key_hash, key_equal> table_;
+    // `key_hash_value` puts every spelling of one value in one hash domain,
+    // which is what lets a read-form key find a stored element.
+    detail::node_index<Node, T> index_;
     Node* head_ = nullptr;
     Node* tail_ = nullptr;
 };
@@ -372,8 +433,10 @@ struct OwnIterSet {
     };
 
     // NativeIterable: range-based iteration with move semantics.
-    // Do not mix range-based (begin/end) and __next__-based iteration on the
-    // same instance -- both advance shared state and the result is undefined.
+    // begin() starts at the stored position and a range traversal never
+    // advances it; only __next__ does. So a traversal after a range one
+    // reads the elements that one moved out
+    // (BUGS.md#own-iter-drain-reuse-moved-from).
     move_iter begin() { return move_iter(pos); }
     move_iter end()   { return move_iter(nullptr); }
 

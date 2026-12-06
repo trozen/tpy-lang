@@ -13,7 +13,7 @@ __gen_wrap wrap(int32_t n) {
 
 
 // def doubled(xs: list[int32]) -> Iterator[int32]:
-__gen_doubled doubled(const std::vector<int32_t>& xs) {
+__gen_doubled doubled(std::vector<int32_t>& xs) {
     return __gen_doubled(xs);
 }
 
@@ -86,7 +86,7 @@ void main() {
     std::cout << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         {
-            std::vector<int32_t> __tmp_4 = {1, 2, 3};
+            std::vector<int32_t> __tmp_4 = std::vector<int32_t>{1, 2, 3};
             auto __obj_5 = ::tpyapp::main::doubled(__tmp_4);
             auto __beg_5 = __obj_5.begin();
             auto __end_5 = __obj_5.end();

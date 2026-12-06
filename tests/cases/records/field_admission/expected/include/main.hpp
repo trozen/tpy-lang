@@ -47,7 +47,7 @@ struct __coro_Box_async_writes;
 
 // def holder_writes(s: Optional[str], text: str, n: int32,
 //                   pairs: list[tuple[int, str]]) -> None:
-void holder_writes(std::optional<std::string_view> s, std::string_view text, int32_t n, const std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs);
+void holder_writes(std::optional<std::string_view> s, std::string_view text, int32_t n, std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs);
 // def make_buf(n: int32) -> Own[bytearray]:
 ::tpy::ByteArray make_buf(int32_t n);
 // def make_list(n: int32) -> Own[list[int32]]:
@@ -59,13 +59,13 @@ void show_cb(int32_t n);
 // def pick(a: int32) -> int32:
 int32_t pick(int32_t a);
 // def count(xs: list[int32]) -> int32:
-int32_t count(const std::vector<int32_t>& xs);
+int32_t count(std::vector<int32_t>& xs);
 // def mk(xs: list[int32]) -> Own[list[int32]]:
-std::vector<int32_t> mk(const std::vector<int32_t>& xs);
+std::vector<int32_t> mk(std::vector<int32_t>& xs);
 // def union_tag(x: UA | UB) -> int32:
-int32_t union_tag(::tpy::Union<const UA*, const UB*> x);
+int32_t union_tag(::tpy::Union<UA*, UB*> x);
 // def opt_loop_param(o: Optional[int32], xs: list[Optional[int32]]) -> None:
-void opt_loop_param(std::optional<int32_t> o, const std::vector<std::optional<int32_t>>& xs);
+void opt_loop_param(std::optional<int32_t> o, std::vector<std::optional<int32_t>>& xs);
 // def view_of_borrow() -> None:
 void view_of_borrow();
 // def nested_writes(p: Own[str], t: tuple[int, int32] | None,
@@ -138,12 +138,12 @@ struct Box {
     explicit Box(const ::tpy::Union<int32_t, std::string>& e);
 
     // def show(self, label: str) -> None:
-    void show(std::string_view label) const;
+    void show(std::string_view label);
 
     // def method_writes(self, s: Optional[str], b: Optional[bytes], text: str,
     //                   n: int32, wide: int64, pairs: list[tuple[int, str]],
     //                   ps: list[P], inner: Inner, flag: bool) -> None:
-    void method_writes(std::optional<std::string_view> s, std::optional<::tpy::BytesView> b, std::string_view text, int32_t n, int64_t wide, const std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs, std::vector<P>& ps, const Inner& inner, bool flag);
+    void method_writes(std::optional<std::string_view> s, std::optional<::tpy::BytesView> b, std::string_view text, int32_t n, int64_t wide, std::vector<std::tuple<::tpy::BigInt, std::string>>& pairs, std::vector<P>& ps, Inner& inner, bool flag);
 
     __gen_Box_gen_writes gen_writes(std::optional<std::string_view> s, std::string_view text, int32_t n);
 
@@ -163,7 +163,7 @@ struct Flat {
 
     // def __init__(self, data: list[bytes]) -> None:
     Flat() = default;
-    explicit Flat(const std::vector<::tpy::Bytes>& data);
+    explicit Flat(std::vector<::tpy::Bytes>& data);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Flat";
 };
 
@@ -239,7 +239,7 @@ struct Src {
 
     // def __init__(self, cb: Callable[[int32], None], v: Own[P]) -> None:
     Src() = default;
-    explicit Src(std::function<void(int32_t)> cb, P&& v);
+    explicit Src(const std::function<void(int32_t)>& cb, P&& v);
 
     // def peek(self) -> P:
     P& peek();
@@ -383,13 +383,13 @@ struct Placed {
 
     // def __init__(self, n: int32, a: int32, src: list[int32]) -> None:
     Placed() = default;
-    explicit Placed(int32_t n, int32_t a, const std::vector<int32_t>& src);
+    explicit Placed(int32_t n, int32_t a, std::vector<int32_t>& src);
 
     // def fill(self) -> None:
     void fill();
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Placed";
 };
 
@@ -448,7 +448,7 @@ struct Closed {
     explicit Closed(std::optional<Pt> pt, int32_t k, int32_t a, std::string_view t, ::tpy::BytesView tb, bool c);
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Closed";
 };
 
@@ -515,10 +515,10 @@ struct SpanHolder {
 
     // def __init__(self, sp: Span[int32], sps: list[Span[int32]]) -> None:
     SpanHolder() = default;
-    explicit SpanHolder(std::span<int32_t> sp, const std::vector<std::span<int32_t>>& sps);
+    explicit SpanHolder(std::span<int32_t> sp, std::vector<std::span<int32_t>>& sps);
 
     // def reset(self, sp: Span[int32], sps: list[Span[int32]]) -> None:
-    void reset(std::span<int32_t> sp, const std::vector<std::span<int32_t>>& sps);
+    void reset(std::span<int32_t> sp, std::vector<std::span<int32_t>>& sps);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SpanHolder";
 };
 
@@ -534,7 +534,7 @@ struct OptHolder {
 
     // def __init__(self, o: Optional[int32], xs: list[Optional[int32]]) -> None:
     OptHolder() = default;
-    explicit OptHolder(std::optional<int32_t> o, const std::vector<std::optional<int32_t>>& xs);
+    explicit OptHolder(std::optional<int32_t> o, std::vector<std::optional<int32_t>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptHolder";
 };
 
@@ -791,20 +791,20 @@ inline Inner::Inner(std::optional<std::string_view> tag) : tag(tag ? std::make_o
 // def show(self, label: str) -> None:
 //     print(label, self.tag, self.raw, self.either, self.pair, self.xs,
 //           self.p.v, self.op is None, self.n64)
-inline void Box::show(std::string_view label) const {
+inline void Box::show(std::string_view label) {
     std::cout << label << " " << ::tpy::print_optional_val(this->tag) << " " << ::tpy::print_optional_val<::tpy::BytesPrinter, ::tpy::Bytes>(this->raw) << " " << ::tpy::__str__(this->either) << " " << ::tpy::TuplePrinter(this->pair) << " " << ::tpy::ListPrinter(this->xs) << " " << this->p.v << " " << ::tpy::print_bool((!this->op.has_value())) << " " << ::tpy::print_optional_val(this->n64) << "\n" << ::tpy::check_signals;
 }
 
 // def __init__(self, data: list[bytes]) -> None:
 //     self.n = len(data)
-inline Flat::Flat(const std::vector<::tpy::Bytes>& data) : n(::tpy::__len__(data)) {}
+inline Flat::Flat(std::vector<::tpy::Bytes>& data) : n(::tpy::__len__(data)) {}
 
 // def __init__(self) -> None:
 //     self.ba = None
 //     self.flat = Flat([b"a"])
 inline Keep::Keep()
     : ba(std::nullopt),
-      flat(Flat({::tpy::bytes_literal_owned("a", 1)})) {}
+      flat(Flat(::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("a", 1)}))) {}
 
 // def load(self, src: bytes) -> None:
 //     # method: a converting construction into an Optional reference slot.
@@ -815,14 +815,14 @@ inline Keep::Keep()
 //     print("method.adjacent", self.ba, self.flat.n)
 inline void Keep::load(::tpy::BytesView src) {
     this->ba = ::tpy::ByteArray(src);
-    this->flat = Flat(({
+    this->flat = Flat(::tpy::as_mut_lvalue(({
         std::vector<::tpy::Bytes> __result;
         if (5 > 0) __result.reserve(static_cast<size_t>(5));
         for (int32_t i = 0; i < 5; ++i) {
             __result.push_back(::tpy::bytes_from_int_iterable(std::array<int32_t, 1>{i}));
         }
         std::move(__result);
-    }));
+    })));
     std::cout << "method.adjacent" << " " << ::tpy::print_optional_val<::tpy::ByteArrayPrinter, ::tpy::ByteArray>(this->ba) << " " << this->flat.n << "\n" << ::tpy::check_signals;
 }
 
@@ -856,7 +856,7 @@ inline Q::Q(int32_t w) : w(w) {}
 // def __init__(self, cb: Callable[[int32], None], v: Own[P]) -> None:
 //     self.cb = cb
 //     self.v = v
-inline Src::Src(std::function<void(int32_t)> cb, P&& v)
+inline Src::Src(const std::function<void(int32_t)>& cb, P&& v)
     : cb(cb),
       v(std::move(v)) {}
 
@@ -915,14 +915,14 @@ inline UB::UB(int32_t v) : v(v) {}
 //     self.xs = [count([1, 2]), 3]  # tpyc: ok
 //     print("method.literal_arg_temp", self.xs)
 inline void Placed::fill() {
-    this->xs = {::tpyapp::main::count({1, 2}), 3};
+    this->xs = {::tpyapp::main::count(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})), 3};
     std::cout << "method.literal_arg_temp" << " " << ::tpy::ListPrinter(this->xs) << "\n" << ::tpy::check_signals;
 }
 
 // def show(self) -> None:
 //     print("ctor.placed", self.ks, self.ys, self.n, self.n2, self.t,
 //           self.zs, self.u)
-inline void Placed::show() const {
+inline void Placed::show() {
     std::cout << "ctor.placed" << " " << ::tpy::ListPrinter(this->ks) << " " << ::tpy::ListPrinter(this->ys) << " " << this->n << " " << this->n2 << " " << ::tpy::TuplePrinter(this->t) << " " << ::tpy::ListPrinter(this->zs) << " " << this->u << "\n" << ::tpy::check_signals;
 }
 
@@ -942,7 +942,7 @@ inline std::string Pt::__str__() const {
 //         print("ctor.closed_pt", pt.x)
 //     print("ctor.closed_union", self.u)
 //     print("ctor.closed", self.r, self.v, self.s, self.bs, self.b2, self.b3)
-inline void Closed::show() const {
+inline void Closed::show() {
     std::optional<Pt> pt = this->pt;
     if ((pt.has_value())) {
         std::cout << "ctor.closed_pt" << " " << (*pt).x << "\n" << ::tpy::check_signals;
@@ -990,7 +990,7 @@ inline void ViewSlots::set(int32_t k) {
 //     # write is pinned at compile time by its `# tpyc: ok`.
 //     for sp in sps:
 //         self.sp = sp  # tpyc: ok
-inline SpanHolder::SpanHolder(std::span<int32_t> sp, const std::vector<std::span<int32_t>>& sps) : sp(sp) {
+inline SpanHolder::SpanHolder(std::span<int32_t> sp, std::vector<std::span<int32_t>>& sps) : sp(sp) {
     auto& __obj_0 = sps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -1005,7 +1005,7 @@ inline SpanHolder::SpanHolder(std::span<int32_t> sp, const std::vector<std::span
 //     # method: the same.
 //     for sp in sps:
 //         self.sp = sp  # tpyc: ok
-inline void SpanHolder::reset(std::span<int32_t> sp, const std::vector<std::span<int32_t>>& sps) {
+inline void SpanHolder::reset(std::span<int32_t> sp, std::vector<std::span<int32_t>>& sps) {
     this->sp = sp;
     auto& __obj_0 = sps;
     auto __beg_0 = __obj_0.begin();
@@ -1022,7 +1022,7 @@ inline void SpanHolder::reset(std::span<int32_t> sp, const std::vector<std::span
 //     for o in xs:
 //         pass
 //     self.o = o  # tpyc: ok
-inline OptHolder::OptHolder(std::optional<int32_t> o, const std::vector<std::optional<int32_t>>& xs) {
+inline OptHolder::OptHolder(std::optional<int32_t> o, std::vector<std::optional<int32_t>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

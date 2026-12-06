@@ -12,7 +12,7 @@ Rec* get(M& m) {
 
 // def head(m: M) -> int:
 //     return m.items[0].n
-::tpy::BigInt head(const M& m) {
+::tpy::BigInt head(M& m) {
     return ::tpy::__getitem__(m.items, 0).n;
 }
 

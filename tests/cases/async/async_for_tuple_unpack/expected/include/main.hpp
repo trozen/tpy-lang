@@ -19,7 +19,7 @@ struct __coro_main;
 struct __coro_PairIter___anext__;
 
 // async def sum_squares(p: Pairs) -> int:
-__coro_sum_squares sum_squares(const Pairs& p);
+__coro_sum_squares sum_squares(Pairs& p);
 // async def main() -> None:
 __coro_main main();
 
@@ -53,7 +53,7 @@ struct Pairs {
     explicit Pairs(const ::tpy::BigInt& limit);
 
     // def __aiter__(self) -> Own[PairIter]:
-    PairIter __aiter__() const;
+    PairIter __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pairs";
 };
 
@@ -94,7 +94,7 @@ inline __coro_PairIter___anext__ PairIter::__anext__() {
 struct __coro_sum_squares {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Pairs& p;
+    Pairs& p;
     ::tpy::BigInt total;
     ::tpy::BigInt k;
     ::tpy::BigInt sq;
@@ -111,7 +111,7 @@ struct __coro_sum_squares {
         S_DONE = 5,
     };
 
-    __coro_sum_squares(const Pairs& p)
+    __coro_sum_squares(Pairs& p)
         : __state(S_INITIAL),
           __cancel_pending(false),
           p(p) {}
@@ -164,7 +164,7 @@ inline Pairs::Pairs(const ::tpy::BigInt& limit) : limit(limit) {}
 
 // def __aiter__(self) -> Own[PairIter]:
 //     return PairIter(self.limit)
-inline PairIter Pairs::__aiter__() const {
+inline PairIter Pairs::__aiter__() {
     return PairIter(this->limit);
 }
 void __tpy_init();

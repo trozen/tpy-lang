@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def gen(pairs: list[tuple[Optional[P], Optional[P]]]) -> Iterator[int32]:  # tpyc: ok
-__gen_gen gen(const std::vector<std::tuple<std::optional<P>, std::optional<P>>>& pairs);
+__gen_gen gen(std::vector<std::tuple<std::optional<P>, std::optional<P>>>& pairs);
 // def main() -> None:
 void main();
 
@@ -37,7 +37,7 @@ inline std::ostream& operator<<(std::ostream& os, const P& obj) {
 // def gen(pairs: list[tuple[Optional[P], Optional[P]]]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<std::optional<P>, std::optional<P>>>& pairs;
+    std::vector<std::tuple<std::optional<P>, std::optional<P>>>& pairs;
     std::tuple<std::optional<P>, std::optional<P>> __for_tup_0;
     P* a = nullptr;
     P* b = nullptr;
@@ -55,7 +55,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 6,
     };
 
-    __gen_gen(const std::vector<std::tuple<std::optional<P>, std::optional<P>>>& pairs)
+    __gen_gen(std::vector<std::tuple<std::optional<P>, std::optional<P>>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 

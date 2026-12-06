@@ -21,13 +21,13 @@ struct Container {
     Container() = default;
 
     // def get_double(self) -> int32:
-    int32_t get_double() const;
+    int32_t get_double();
 
     // def get_plus_one(self) -> int32:
-    int32_t get_plus_one() const;
+    int32_t get_plus_one();
 
     // def get_minus_five(self) -> int32:
-    int32_t get_minus_five() const;
+    int32_t get_minus_five();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -41,21 +41,21 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T, N>& obj) {
 // def get_double(self) -> int32:
 //     return int32(N * 2)
 template<typename T, std::size_t N>
-inline int32_t Container<T, N>::get_double() const {
+inline int32_t Container<T, N>::get_double() {
     return (::tpy::mul_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 2));
 }
 
 // def get_plus_one(self) -> int32:
 //     return int32(N + 1)
 template<typename T, std::size_t N>
-inline int32_t Container<T, N>::get_plus_one() const {
+inline int32_t Container<T, N>::get_plus_one() {
     return (::tpy::add_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 1));
 }
 
 // def get_minus_five(self) -> int32:
 //     return int32(N - 5)
 template<typename T, std::size_t N>
-inline int32_t Container<T, N>::get_minus_five() const {
+inline int32_t Container<T, N>::get_minus_five() {
     return (::tpy::sub_check<int32_t>(::tpy::int_cast_check<int32_t>(N), 5));
 }
 

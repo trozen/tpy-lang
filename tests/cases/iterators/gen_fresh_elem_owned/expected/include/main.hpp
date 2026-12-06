@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_collect;
 
 // def collect(src: Fresh) -> Iterator[int32]:
-__gen_collect collect(const Fresh& src);
+__gen_collect collect(Fresh& src);
 // def main() -> None:
 void main();
 
@@ -62,7 +62,7 @@ struct Fresh {
     Fresh() = default;
 
     // def __iter__(self) -> Own[Counter]:
-    Counter __iter__() const;
+    Counter __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Fresh";
 };
 
@@ -74,7 +74,7 @@ inline std::ostream& operator<<(std::ostream& os, const Fresh& obj) {
 // def collect(src: Fresh) -> Iterator[int32]:
 struct __gen_collect : public ::tpy::next_iter_mixin<__gen_collect, int32_t> {
     ::tpy::frame_state __state;
-    const Fresh& src;
+    Fresh& src;
     int32_t last;
     using __for_src_0_t = decltype((src));
     using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
@@ -90,7 +90,7 @@ struct __gen_collect : public ::tpy::next_iter_mixin<__gen_collect, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_collect(const Fresh& src)
+    __gen_collect(Fresh& src)
         : __state(S_INITIAL),
           src(src) {}
 
@@ -126,7 +126,7 @@ inline std::expected<Node, ::tpy::StopIteration> Counter::__next__() {
 
 // def __iter__(self) -> Own[Counter]:
 //     return Counter()
-inline Counter Fresh::__iter__() const {
+inline Counter Fresh::__iter__() {
     return Counter();
 }
 void __tpy_init();

@@ -50,7 +50,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> ret(::tpy::param_val_or_ref_t<T> x);
 // def keep[T](x: T) -> Own[Hold[T]]:
 template<typename T>
-Hold<::tpy::class_arg_t<T>> keep(::tpy::param_val_or_ref_t<T> x);
+Hold<T> keep(::tpy::param_val_or_ref_t<T> x);
 // def gen[T](x: T) -> Iterator[T]:
 template <typename T>
 __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x);
@@ -78,7 +78,7 @@ struct Hold {
 
     // def __init__(self, v: T) -> None:
     Hold() = default;
-    explicit Hold(::tpy::param_val_or_cref_t<T> v);
+    explicit Hold(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_moves.Hold";
 };
 
@@ -94,7 +94,7 @@ struct VSink {
     VSink() = default;
 
     // def put(self, x: V) -> int32:
-    int32_t put(::tpyapp::fixtures::V x) const;
+    int32_t put(::tpyapp::fixtures::V x);
     static constexpr std::string_view __tpy_class_name__ = "part_moves.VSink";
 };
 
@@ -260,7 +260,7 @@ __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> x) {
 
 // def put(self, x: V) -> int32:
 //     return len(x.s)
-inline int32_t VSink::put(::tpyapp::fixtures::V x) const {
+inline int32_t VSink::put(::tpyapp::fixtures::V x) {
     return ::tpy::__len__(x.s);
 }
 
@@ -268,7 +268,7 @@ inline int32_t VSink::put(::tpyapp::fixtures::V x) const {
 //     # the hedged copy warning is for a reference `T`; a value one copies
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Hold<T>::Hold(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Hold<T>::Hold(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def ret[T](x: T) -> T:
 //     return x
@@ -280,8 +280,8 @@ template<typename T>
 //     # the last use passes the value to the constructor (a copy, as the twin's)
 //     return Hold(x)
 template<typename T>
-Hold<::tpy::class_arg_t<T>> keep(::tpy::param_val_or_ref_t<T> x) {
-    return Hold<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(x));
+Hold<T> keep(::tpy::param_val_or_ref_t<T> x) {
+    return Hold<T>(::tpy::param_pass_last<T>(x));
 }
 // def rebind[T: ValueType](x: T, y: T) -> T:
 //     # reassigned parameter: the prologue copy takes the parameter over

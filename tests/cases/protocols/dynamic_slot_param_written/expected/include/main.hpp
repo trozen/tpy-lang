@@ -68,9 +68,9 @@ double maybe_of(Mat& m, Ray* ray);
 // def tilt_of(m: Mat, ray: Ray) -> float:
 double tilt_of(Mat& m, Ray& ray);
 // def peek_of(m: Mat, ray: Ray) -> float:
-double peek_of(Mat& m, const Ray& ray);
+double peek_of(Mat& m, Ray& ray);
 // def plain_of(p: Plain, ray: Ray) -> float:
-double plain_of(const Plain& p, const Ray& ray);
+double plain_of(Plain& p, Ray& ray);
 // def gen(m: Mat, ray: Ray) -> Iterator[float]:
 __gen_gen gen(Mat& m, Ray& ray);
 // def main() -> None:
@@ -130,7 +130,7 @@ struct Plain {
     Plain();
 
     // def bounce(self, ray: Ray) -> float:
-    double bounce(const Ray& ray) const;
+    double bounce(Ray& ray);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -279,7 +279,7 @@ inline Plain::Plain() {
 
 // def bounce(self, ray: Ray) -> float:
 //     return ray.d
-inline double Plain::bounce(const Ray& ray) const {
+inline double Plain::bounce(Ray& ray) {
     return ray.d;
 }
 

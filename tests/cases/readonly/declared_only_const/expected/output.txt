@@ -1,0 +1,46 @@
+list 1 5 [2, 2, 2, 2]
+list after [2, 9, 1, 5]
+gen 2 6 [0, 0, 0]
+operands 1 3 2 2 1
+operands after 8 3
+operands keys 8 1
+sorted [1, 2] [1, 1] [2, 1]
+except field 2
+except alias 14
+except isinstance True
+except gen 1
+except gen 15
+closure write 2
+closure read 7
+closure sync 7
+closure step 11 12
+ro key gen 5 20
+ro key field 20 5
+ro key mutable 21
+box index False True
+union lend 2 0
+v ro 6
+v after 5
+v copy 5 9
+rebind list [(1, 2), (3, 4)] [1, 'x']
+rebind keys {(1, 2)} True {(1, 2): 0}
+rebind method 5
+rebind method 3
+rebind method after [(1, 2), (3, 4)]
+rebind head closure [((1, 2), 3)]
+refers [P(11), Q(2)]
+pure free 1 [2] 3
+pure members 4 5
+pure reads 6 7 12 0 7 7
+pure after 7 7 7 14
+pure fresh [7, 7, 1] 7
+async 2 2
+inplace 8
+big loop 100000000000000000001
+tuple loop 3
+value member [4]
+bound readonly 6
+ptr pack 2
+fixed call 2
+fixed capture 2 3
+fixed filter 7 3

@@ -23,7 +23,7 @@ struct Gauge {
     Gauge() = default;
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "native_lib.Gauge";
 };
 
@@ -58,7 +58,7 @@ namespace tpyapp::native_lib {
 // # No field: what a binding may write of a `Gauge` is its members'.
 // def read(self) -> int32:
 //     return 4
-inline int32_t Gauge::read() const {
+inline int32_t Gauge::read() {
     return 4;
 }
 

@@ -117,7 +117,7 @@ void sec_match();
 // def sec_method_local() -> None:
 void sec_method_local();
 // def sec_mutable_name(ba: bytearray, ba2: bytearray) -> None:
-void sec_mutable_name(const ::tpy::ByteArray& ba, ::tpy::ByteArray& ba2);
+void sec_mutable_name(::tpy::ByteArray& ba, ::tpy::ByteArray& ba2);
 // def sec_select_rebound_param(a: str, b: str, c: bytes, d: bytes) -> None:
 void sec_select_rebound_param(std::string_view a, std::string_view __param_b, ::tpy::BytesView c, ::tpy::BytesView __param_d);
 // def sec_loop_order(n: int32) -> None:
@@ -205,7 +205,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -255,7 +255,7 @@ struct BaHolder {
 
     // def __init__(self, ba: bytearray) -> None:
     BaHolder() = default;
-    explicit BaHolder(const ::tpy::ByteArray& ba);
+    explicit BaHolder(::tpy::ByteArray& ba);
     static constexpr std::string_view __tpy_class_name__ = "__main__.BaHolder";
 };
 
@@ -289,7 +289,7 @@ struct BaMeth {
 
     // def __init__(self, ba: bytearray) -> None:
     BaMeth() = default;
-    explicit BaMeth(const ::tpy::ByteArray& ba);
+    explicit BaMeth(::tpy::ByteArray& ba);
 
     // def meth(self) -> None:
     void meth();
@@ -384,7 +384,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -398,7 +398,7 @@ inline P::P(int32_t n)
 //     # scaffolding: a field stores its own bytearray, so the parameter is
 //     # copied in -- the warning says so and is not under test.
 //     self.ba = ba
-inline BaHolder::BaHolder(const ::tpy::ByteArray& ba) : ba(ba) {}
+inline BaHolder::BaHolder(::tpy::ByteArray& ba) : ba(ba) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.u = (mk_s(n), Rec(n))
@@ -409,7 +409,7 @@ inline PS::PS(int32_t n)
 
 // def __init__(self, ba: bytearray) -> None:
 //     self.ba = ba  # copies into the field (the warning is the scaffolding's)
-inline BaMeth::BaMeth(const ::tpy::ByteArray& ba) : ba(ba) {}
+inline BaMeth::BaMeth(::tpy::ByteArray& ba) : ba(ba) {}
 
 // def meth(self) -> None:
 //     # a bytearray name bound from a field is a reference into the field, so

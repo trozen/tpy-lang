@@ -32,7 +32,7 @@ struct Counter {
     explicit Counter(int32_t v);
 
     // def do_nothing(self) -> None:
-    void do_nothing() const;
+    void do_nothing();
 
     // def maybe_increment(self, flag: int32) -> None:
     void maybe_increment(int32_t flag);
@@ -51,7 +51,7 @@ inline Counter::Counter(int32_t v) : value(v) {}
 
 // def do_nothing(self) -> None:
 //     pass
-inline void Counter::do_nothing() const {
+inline void Counter::do_nothing() {
 }
 
 // def maybe_increment(self, flag: int32) -> None:

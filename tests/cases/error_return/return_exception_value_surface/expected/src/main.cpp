@@ -181,7 +181,7 @@ std::expected<int32_t, ParseError> parse_logged(std::string_view s) {
 //         if x % 2 == 0:
 //             return x
 //     raise StopIteration
-std::expected<int32_t, ::tpy::StopIteration> first_even(const std::vector<int32_t>& xs) {
+std::expected<int32_t, ::tpy::StopIteration> first_even(std::vector<int32_t>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -297,7 +297,7 @@ void main() {
     {
         std::optional<::tpy::StopIteration> __err_opt_13;
         {
-            auto __try_tmp_14 = ::tpyapp::main::first_even({1, 3});
+            auto __try_tmp_14 = ::tpyapp::main::first_even(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 3}));
             if (!__try_tmp_14.has_value()) { __err_opt_13 = std::move(__try_tmp_14.error()); goto __except_13; }
             v_builtin = ::tpy::unwrap_ref_move(*__try_tmp_14);
         }

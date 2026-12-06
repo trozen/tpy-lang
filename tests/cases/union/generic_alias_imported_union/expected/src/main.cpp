@@ -8,12 +8,12 @@ namespace tpyapp::main {
 //     if isinstance(e, A):
 //         return "A"
 //     return "B"
-std::string describe(::tpy::Union<const ::tpyapp::lib::A*, const ::tpyapp::lib::B*> e) {
-    if (std::holds_alternative<const ::tpyapp::lib::A*>(e)) {
-        auto& __e = *std::get<const ::tpyapp::lib::A*>(e);
+std::string describe(::tpy::Union<::tpyapp::lib::A*, ::tpyapp::lib::B*> e) {
+    if (std::holds_alternative<::tpyapp::lib::A*>(e)) {
+        auto& __e = *std::get<::tpyapp::lib::A*>(e);
         return "A";
     }
-    auto& __e = *std::get<const ::tpyapp::lib::B*>(e);
+    auto& __e = *std::get<::tpyapp::lib::B*>(e);
     return "B";
 }
 
@@ -21,8 +21,8 @@ std::string describe(::tpy::Union<const ::tpyapp::lib::A*, const ::tpyapp::lib::
 //     print(describe(A(int32(1))))
 //     print(describe(B(int32(2))))
 void main() {
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const ::tpyapp::lib::A*, const ::tpyapp::lib::B*>{&(::tpy::as_mut_lvalue(::tpyapp::lib::A(1)))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const ::tpyapp::lib::A*, const ::tpyapp::lib::B*>{&(::tpy::as_mut_lvalue(::tpyapp::lib::B(2)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<::tpyapp::lib::A*, ::tpyapp::lib::B*>{&(::tpy::as_mut_lvalue(::tpyapp::lib::A(1)))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<::tpyapp::lib::A*, ::tpyapp::lib::B*>{&(::tpy::as_mut_lvalue(::tpyapp::lib::B(2)))}) << "\n" << ::tpy::check_signals;
 }
 
 // from lib import Either, A, B

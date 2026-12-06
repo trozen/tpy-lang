@@ -21,9 +21,9 @@ bool tuple_contains(int32_t x);
 // def tuple_miss(x: int32) -> bool:
 bool tuple_miss(int32_t x);
 // def record_self(a: A) -> int:
-::tpy::BigInt record_self(const A& a);
+::tpy::BigInt record_self(A& a);
 // def record_other(a: A) -> int:
-::tpy::BigInt record_other(const A& a);
+::tpy::BigInt record_other(A& a);
 // def negate(x: int32) -> bool:
 bool negate(int32_t x);
 // def compound(x: int32, flag: bool) -> bool:

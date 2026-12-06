@@ -15,7 +15,7 @@ std::string fmt__int(const ::tpy::BigInt& value) {
 
 // @overload
 // def fmt(value: int, tag: Tag) -> str: ...  # tpyc: ok
-std::string fmt__int__Tag(const ::tpy::BigInt& value, const Tag& tag) {
+std::string fmt__int__Tag(const ::tpy::BigInt& value, Tag& tag) {
     if (false) {
     }
     return (::tpy::str_concat((::tpy::str_concat(tag.name, "=")), std::string(::tpy::__str__(value))));
@@ -26,7 +26,7 @@ std::string fmt__int__Tag(const ::tpy::BigInt& value, const Tag& tag) {
 //     print(fmt(42, Tag("temp")))
 void main() {
     std::cout << ::tpyapp::main::fmt__int(::tpy::BigInt(42)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::fmt__int__Tag(::tpy::BigInt(42), Tag("temp")) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::fmt__int__Tag(::tpy::BigInt(42), ::tpy::as_mut_lvalue(Tag("temp"))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

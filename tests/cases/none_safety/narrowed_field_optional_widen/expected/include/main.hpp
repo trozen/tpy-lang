@@ -13,10 +13,10 @@ struct T;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def is_def(o: Pod | None) -> bool:
-bool is_def(const Pod* o);
+bool is_def(Pod* o);
 // def is_def_gen[U](o: U | None) -> bool:
 template<typename U>
-bool is_def_gen(::tpy::opt_val_or_cptr_t<U> o);
+bool is_def_gen(::tpy::opt_val_or_ptr_t<U> o);
 // def take(t: T) -> Pod | None:
 Pod* take(T& t);
 // def main() -> None:
@@ -65,7 +65,7 @@ inline T::T() : o(std::nullopt) {}
 //     # arg (whose analyzed type is Ref-wrapped), not U=Ref[Pod] -> val_or_ref.
 //     return o is not None
 template<typename U>
-bool is_def_gen(::tpy::opt_val_or_cptr_t<U> o) {
+bool is_def_gen(::tpy::opt_val_or_ptr_t<U> o) {
     return (::tpy::opt_has_value(o));
 }
 

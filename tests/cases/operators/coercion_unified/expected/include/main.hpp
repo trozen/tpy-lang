@@ -22,7 +22,7 @@ void take_ptr(Point* p);
 // def take_const_ptr(p: Ptr[readonly[Point]]) -> int32:
 int32_t take_const_ptr(const Point* p);
 // def take_point(p: Point) -> int32:
-int32_t take_point(const Point& p);
+int32_t take_point(Point& p);
 // def take_span(s: Span[int32]) -> int32:
 int32_t take_span(std::span<int32_t> s);
 // def return_bigint_as_int32() -> int32:

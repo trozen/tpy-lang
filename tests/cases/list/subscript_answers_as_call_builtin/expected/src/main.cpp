@@ -407,7 +407,7 @@ void keys() {
 //     # String and BytesView receivers.
 //     print("recv views", sg[0], sg[1:], bv[0])  # tpyc: ok
 //     proven(st, bs, ba, arr, sv, sg, bv, args[0], args[1])
-void receivers(::tpy::varargs<const int32_t> args) {
+void receivers(::tpy::varargs<int32_t> args) {
     std::string_view st = "hello";
     ::tpy::BytesView bs = ::tpy::bytes_literal("bytes", 5);
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("abc", 3));
@@ -422,8 +422,8 @@ void receivers(::tpy::varargs<const int32_t> args) {
     ::tpy::__setitem__(sp, 0, 9);
     std::cout << "recv" << " " << ::tpy::__getitem__(st, 1) << " " << ::tpy::str_slice(st, ::tpy::BasicSlice{1, 3}) << " " << static_cast<int>(::tpy::bytes_getitem(bs, 0)) << " " << ::tpy::BytesPrinter(::tpy::bytes_slice(bs, ::tpy::BasicSlice{1, 3})) << " " << static_cast<int>(::tpy::bytes_getitem(ba, 0)) << " " << ::tpy::ByteArrayPrinter(ba) << " " << ::tpy::__getitem__(arr, 2) << " " << ::tpy::__getitem__(sp, 0) << " " << ::tpy::__getitem__(sv, 0) << " " << ::tpy::str_slice(sv, ::tpy::BasicSlice{1, std::nullopt}) << " " << ::tpy::__getitem__(args, 0) << " " << ::tpy::__getitem__(args, 2) << "\n" << ::tpy::check_signals;
     std::cout << "recv views" << " " << ::tpy::__getitem__(sg, 0) << " " << ::tpy::str_slice(sg, ::tpy::BasicSlice{1, std::nullopt}) << " " << static_cast<int>(::tpy::bytes_getitem(bv, 0)) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 2> __tmp_1{::tpy::__getitem__(args, 0), ::tpy::__getitem__(args, 1)};
-    ::tpyapp::main::proven(st, bs, ba, arr, sv, sg, bv, ::tpy::varargs<const int32_t>(__tmp_1));
+    std::array<int32_t, 2> __tmp_1{::tpy::__getitem__(args, 0), ::tpy::__getitem__(args, 1)};
+    ::tpyapp::main::proven(st, bs, ba, arr, sv, sg, bv, ::tpy::varargs<int32_t>(__tmp_1));
 }
 
 // def proven(st: str, bs: bytes, ba: bytearray, arr: Array[int32, 3],
@@ -455,7 +455,7 @@ void receivers(::tpy::varargs<const int32_t> args) {
 //     for k in range(len(sp)):
 //         sp[k] = sp[k] + 1  # tpyc: bounds_safe(sp)
 //     print("proven", vowels, n, ba, arr[0], arr[2])
-void proven(std::string_view st, ::tpy::BytesView bs, ::tpy::ByteArray& ba, std::array<int32_t, 3>& arr, std::string_view sv, const ::tpy::String& sg, ::tpy::BytesView bv, ::tpy::varargs<const int32_t> args) {
+void proven(std::string_view st, ::tpy::BytesView bs, ::tpy::ByteArray& ba, std::array<int32_t, 3>& arr, std::string_view sv, const ::tpy::String& sg, ::tpy::BytesView bv, ::tpy::varargs<int32_t> args) {
     std::span<int32_t> sp = ::tpy::as_mut_span(arr);
     int32_t vowels = 0;
     int32_t __stop_0 = ::tpy::__len__(st);
@@ -558,7 +558,7 @@ int32_t first_ro(const std::vector<P>& xs, const ::tpy::ordered_map<std::string,
 // def opt_reads(xs: list[int32] | None, d: dict[str, int32] | None) -> int32:
 //     # An Optional receiver, checked at the access.
 //     return xs[0] + d["a"]  # tpyc: warning(/None/) warning(/None/)
-int32_t opt_reads(const std::vector<int32_t>* xs, const ::tpy::ordered_map<std::string, int32_t>* d) {
+int32_t opt_reads(std::vector<int32_t>* xs, ::tpy::ordered_map<std::string, int32_t>* d) {
     return (::tpy::add_check<int32_t>(::tpy::__getitem__(::tpy::none_item(xs), 0), ::tpy::__getitem__(::tpy::none_item(d), "a")));
 }
 
@@ -712,7 +712,7 @@ void pending() {
 //     # A record read takes the key and receiver its explicit call does: a
 //     # tuple key, a record key, an element receiver, a ternary receiver.
 //     print("record keys", g[1, 2], q[p], gs[0]["ab"], (a if flag else b)["t"])
-void record_keys(bool flag, const Named& a, const Named& b) {
+void record_keys(bool flag, Named& a, Named& b) {
     Grid g = Grid();
     ByP q = ByP();
     P p = P(4);
@@ -824,8 +824,8 @@ void popped_keys() {
 void main() {
     ::tpyapp::main::positions();
     ::tpyapp::main::keys();
-    std::array<const int32_t, 3> __tmp_1{4, 5, 6};
-    ::tpyapp::main::receivers(::tpy::varargs<const int32_t>(__tmp_1));
+    std::array<int32_t, 3> __tmp_1{4, 5, 6};
+    ::tpyapp::main::receivers(::tpy::varargs<int32_t>(__tmp_1));
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("ab", 2));
     ::tpy::ByteArray back = ::tpyapp::main::own_first(std::move(ba));
     std::cout << "own back" << " " << ::tpy::ByteArrayPrinter(back) << "\n" << ::tpy::check_signals;
@@ -836,7 +836,7 @@ void main() {
     ::tpyapp::main::side_effects();
     ::tpyapp::main::nested(true);
     ::tpyapp::main::pending();
-    ::tpyapp::main::record_keys(false, Named(1), Named(5));
+    ::tpyapp::main::record_keys(false, ::tpy::as_mut_lvalue(Named(1)), ::tpy::as_mut_lvalue(Named(5)));
     ::tpyapp::main::explicit_calls();
     ::tpyapp::main::union_store();
     ::tpyapp::main::popped_keys();

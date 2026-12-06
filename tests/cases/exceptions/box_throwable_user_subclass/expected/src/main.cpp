@@ -20,12 +20,12 @@ void main() {
     {
         try {
             throw ParseError("unexpected token", 42);
-        } catch (const ::tpy::BaseException& __exc_e) {
+        } catch (::tpy::BaseException& __exc_e) {
             stored = ::tpystd::tplib::box::Box<::tpy::Throwable>(__exc_e.clone());
             {
                 try {
                     (*stored).__deref__().__raise__();
-                } catch (const ParseError& __exc_pe) {
+                } catch (ParseError& __exc_pe) {
                     std::cout << "caught as ParseError:" << " " << __exc_pe.message << " " << __exc_pe.line << "\n" << ::tpy::check_signals;
                 } catch (const ::tpy::BaseException&) {
                     std::cout << "caught as BaseException -- slicing!" << "\n" << ::tpy::check_signals;

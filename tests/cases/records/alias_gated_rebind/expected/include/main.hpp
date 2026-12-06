@@ -208,7 +208,7 @@ struct Walker {
     Walker() = default;
     explicit Walker(int32_t x);
 
-    __gen_Walker_walk walk() const;
+    __gen_Walker_walk walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Walker";
 };
 
@@ -240,7 +240,7 @@ struct Runner {
     Runner() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -255,10 +255,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -348,7 +348,7 @@ struct __gen_gen_drop : public ::tpy::next_iter_mixin<__gen_gen_drop, int32_t> {
 // def walk(self) -> Iterator[int32]:
 struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int32_t> {
     ::tpy::frame_state __state;
-    const Walker& __self;
+    Walker& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -357,7 +357,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
         S_DONE = 3,
     };
 
-    __gen_Walker_walk(const Walker& __self)
+    __gen_Walker_walk(Walker& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -369,7 +369,7 @@ struct __gen_Walker_walk : public ::tpy::next_iter_mixin<__gen_Walker_walk, int3
     }
 };
 
-inline __gen_Walker_walk Walker::walk() const {
+inline __gen_Walker_walk Walker::walk() {
     return __gen_Walker_walk(*this);
 }
 
@@ -480,7 +480,7 @@ inline Built::Built() {
 //     p = Point(50)  # tpyc: ok
 //     alias.bump()
 //     print("method:", alias.x, p.x)
-inline void Runner::run() const {
+inline void Runner::run() {
     Point __slot_1 = Point(11);
     Point* p = &__slot_1;
     Point& alias = (*p);
@@ -492,12 +492,12 @@ inline void Runner::run() const {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Guard::__enter__() const {
+inline void Guard::__enter__() {
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

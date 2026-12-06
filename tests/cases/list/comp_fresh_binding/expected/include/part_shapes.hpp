@@ -21,32 +21,32 @@ template <typename T, ::tpystd::typing::Iterable<T> T_xs>
 struct __gen_enum_boxes;
 
 // def storage_tuple(pairs: list[tuple[int32, int32]]) -> None:
-void storage_tuple(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+void storage_tuple(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def opt_tuple(t: Optional[tuple[int32, int32]],
 //               xs: list[tuple[int32, int32]]) -> None:
-void opt_tuple(std::optional<std::tuple<int32_t, int32_t>> t, const std::vector<std::tuple<int32_t, int32_t>>& xs);
+void opt_tuple(std::optional<std::tuple<int32_t, int32_t>> t, std::vector<std::tuple<int32_t, int32_t>>& xs);
 // def narrowed(v: int | str) -> int:
 ::tpy::BigInt narrowed(const ::tpy::Union<::tpy::BigInt, std::string>& v);
 // def narrowed32(v: int32 | str) -> int32:
 int32_t narrowed32(const ::tpy::Union<int32_t, std::string>& v);
 // def dog(p: Dog | int, xs: list[int]) -> None:
-void dog(::tpy::Union<Dog*, ::tpy::BigInt*> p, const std::vector<::tpy::BigInt>& xs);
+void dog(::tpy::Union<Dog*, ::tpy::BigInt*> p, std::vector<::tpy::BigInt>& xs);
 // def dog_lambda(p: Dog | int) -> None:
-void dog_lambda(::tpy::Union<const Dog*, const ::tpy::BigInt*> p);
+void dog_lambda(::tpy::Union<Dog*, ::tpy::BigInt*> p);
 // def str_pairs() -> Iterator[tuple[str, int32]]:
 __gen_str_pairs str_pairs();
 // def bytes_pairs() -> Iterator[tuple[bytes, int32]]:
 __gen_bytes_pairs bytes_pairs();
 // def step_view_tuple(ps: list[tuple[str, int32]],
 //                     bps: list[tuple[bytes, int32]]) -> None:
-void step_view_tuple(const std::vector<std::tuple<std::string, int32_t>>& ps, const std::vector<std::tuple<::tpy::Bytes, int32_t>>& bps);
+void step_view_tuple(std::vector<std::tuple<std::string, int32_t>>& ps, std::vector<std::tuple<::tpy::Bytes, int32_t>>& bps);
 // def view_hoist(flag: bool, pairs: list[tuple[str, int32]]) -> None:
-void view_hoist(bool flag, const std::vector<std::tuple<std::string, int32_t>>& pairs);
+void view_hoist(bool flag, std::vector<std::tuple<std::string, int32_t>>& pairs);
 // def rec_self_shadow(v: list[Box]) -> None:
 void rec_self_shadow(std::vector<Box>& v);
 // def opt_tuple_elem(p: Optional[Box], xs: list[int32],
 //                    ps: list[tuple[Optional[Box], int32]]) -> None:
-void opt_tuple_elem(const Box* p, const std::vector<int32_t>& xs, const std::vector<std::tuple<std::optional<Box>, int32_t>>& ps);
+void opt_tuple_elem(Box* p, std::vector<int32_t>& xs, std::vector<std::tuple<std::optional<Box>, int32_t>>& ps);
 // def own_box_pairs() -> Iterator[Own[tuple[Optional[Box], int32]]]:
 __gen_own_box_pairs own_box_pairs();
 // def own_opt_tuple_elem() -> None:
@@ -54,21 +54,21 @@ void own_opt_tuple_elem();
 // def inferred_generic(cs: list[Cell[int32]], big: int) -> None:
 void inferred_generic(std::vector<Cell<int32_t>>& cs, const ::tpy::BigInt& big);
 // def str_param(s: str, xs: list[str]) -> None:
-void str_param(std::string_view s, const std::vector<std::string>& xs);
+void str_param(std::string_view s, std::vector<std::string>& xs);
 // def ro_param(b: readonly[Box], bs: list[Box]) -> None:
 void ro_param(const Box& b, std::vector<Box>& bs);
 // def rebound(k: bool, ps: list[Box]) -> None:
-void rebound(bool k, const std::vector<Box>& ps);
+void rebound(bool k, std::vector<Box>& ps);
 // def opt_elem(opts: list[Optional[int]]) -> None:
-void opt_elem(const std::vector<std::optional<::tpy::BigInt>>& opts);
+void opt_elem(std::vector<std::optional<::tpy::BigInt>>& opts);
 // def heads(pairs: list[tuple[str, int32]], d: dict[str, Box]) -> None:
-void heads(const std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::ordered_map<std::string, Box>& d);
+void heads(std::vector<std::tuple<std::string, int32_t>>& pairs, ::tpy::ordered_map<std::string, Box>& d);
 // def forms(v: int32, xs: list[int32]) -> None:
-void forms(int32_t v, const std::vector<int32_t>& xs);
+void forms(int32_t v, std::vector<int32_t>& xs);
 // def gen_pairs(ps: list[Box]) -> Iterator[tuple[Optional[Box], int32]]:
 __gen_gen_pairs gen_pairs(std::vector<Box>& ps);
 // def tuple_step(t: tuple[Optional[Box], int32]) -> int32:
-int32_t tuple_step(const std::tuple<const Box*, int32_t>& t);
+int32_t tuple_step(const std::tuple<Box*, int32_t>& t);
 // def gen_storage_tuple(ps: list[Box]) -> None:
 void gen_storage_tuple(std::vector<Box>& ps);
 // def enum_boxes[T](xs: Iterable[T]) -> Iterator[tuple[int32, T]]:

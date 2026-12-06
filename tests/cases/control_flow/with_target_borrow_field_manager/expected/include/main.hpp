@@ -49,7 +49,7 @@ struct Holder {
     Box* __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -68,10 +68,10 @@ struct Named {
     explicit Named(std::string_view name);
 
     // def __enter__(self) -> StrView:
-    std::string_view __enter__() const;
+    std::string_view __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Named";
 };
 
@@ -125,7 +125,7 @@ inline Box* Holder::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Holder::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Holder::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, name: str):
@@ -134,13 +134,13 @@ inline Named::Named(std::string_view name) : name(name) {}
 
 // def __enter__(self) -> StrView:
 //     return self.name
-inline std::string_view Named::__enter__() const {
+inline std::string_view Named::__enter__() {
     return this->name;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Named::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Named::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

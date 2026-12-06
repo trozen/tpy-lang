@@ -15,7 +15,7 @@ void clear(H& h) {
 //     if h.p is not None:
 //         return h.p.x
 //     return 0
-int32_t read(const H& h) {
+int32_t read(H& h) {
     if ((h.p.has_value())) {
         return (*h.p).x;
     }

@@ -46,7 +46,7 @@ from ..parse import (
     TpyCall, TpyCallLike, TpyMethodCall, TpyFieldAccess, TpyStrLiteral, TpyName, TpyFunction, TpyExpr,
     TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral, TpyNoneLiteral, TpyUnaryOp,
     TpyBinOp, TpyTupleLiteral, TpyTypeParamConstruct, TpyCoerce, TpyLambda,
-    TpyDictLiteral, TpySetLiteral, lambda_of,
+    TpyDictLiteral, TpySetLiteral,
     TpyVarargPack, TpyStarUnpack, TpyFString, TpyFStringValue,
     TpyGeneratorExpression, TpyStmt, TupleElemCapture,
     TpyArrayLiteral, TpyListRepeat, TpyListComprehension,
@@ -101,12 +101,12 @@ from .list_elem import without_mutable_twins
 from .call_writes import (
     caller_protocol_param, commit_call_writes, forwards_protocol_param,
 )
-from .context import CallOperands
+from .context import CallOperands, CapturedWrite
 from .loop_frames import call_parts
 from .int_narrowing import proven_cast, same_type_conversion, site_value_range
 from .storage_walk import (Ask, MarkRequest, StorageKey, Use, mark_roots,
                            path_key, pointee_root, receiver_leaves,
-                           storage_roots)
+                           slot_lent_roots, storage_roots)
 from .dead_arms import (Relation, class_relation, queue_disjoint_check,
                         truthy_operands)
 from .receiver_calls import (call_mutates_receiver, consumer_decides,
@@ -121,7 +121,7 @@ from .elem_paths import owned_slot_paths
 from .compatibility import ArgParam, InferredSlot, TupleSink
 from .landings import Boundary, boundary_of, param_boundary
 from .defining_module import defined_in_library
-from .protocols import (
+from .protocols import (readonly_receiver_of, 
     readonly_fill_note, dynamic_dispatch_type_conforms, handle_payload_may_be,
     is_runtime_checkable, protocol_methods,
 )
@@ -129,6 +129,7 @@ from .dyn_erasure import erased_source
 from .type_ops import (ConstraintOrigin, InferenceBindings, ReturnSeed, _fills_none_arm, partial_substitute, resolve_inferred_type_arg, settle_inferred,
                        seeded_arg_hint, open_type_hint)
 from .expressions import star_source_element_type
+from .capture_copies import nested_def_param_written
 from .slot_hint import ClassMember, SlotHint
 from .pending_num import (bare_slot, literal_entries, pending_leaves, receives_pending,
                           strip_int, value_family)
@@ -228,16 +229,18 @@ def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
 def construct_type_param_defaults(args: list[TpyExpr], filled: list[int],
                                   callee: FunctionInfo,
                                   subst: 'dict[str, TpyType | int]',
-                                  ctx: 'SemanticContext') -> None:
+                                  ctx: 'SemanticContext',
+                                  analyze: 'Callable[[TpyExpr, TpyType], object]'
+                                  ) -> None:
     """Rewrite each `T()` default filled at the positions `filled` of the
-    `args` of a call to a binding (`emits_cpp_defaults` False) as the
-    construction a caller writes for the class `callee` binds `T` to
-    (`int32()`), dispatched on that class's binding as a filled constructor
-    default is (`DefaultReferent.ctor`). A callee TPy declares takes the `T()` form
-    itself (`T{}` at its instantiation); a `T` bound to anything but a plain
-    class keeps it too (BUGS.md#native-default-union-container-fill-rejects)."""
-    if callee.emits_cpp_defaults:
-        return
+    `args` of a call as the construction a caller writes for the class
+    `callee` binds `T` to (`Cell()`), dispatched on that class's binding as
+    a filled constructor default is (`DefaultReferent.ctor`), so the omitted
+    argument is lent, seated or moved as the written one is. A `T` bound to
+    anything but a plain class keeps the `T()` form, a fresh value of the
+    instantiation: it is analyzed against that binding (`analyze`), not
+    against its slot, so its type is what it constructs (a `T | None` slot
+    then converts it as it does a written `T` value)."""
     for i in filled:
         arg = args[i]
         if not isinstance(arg, TpyTypeParamConstruct):
@@ -247,12 +250,14 @@ def construct_type_param_defaults(args: list[TpyExpr], filled: list[int],
             # A str / bytes local whose storage is not decided yet binds the
             # class it holds, as inference reads it (`_infer_arg_types`).
             bound = bound.family.owned_type
-        if not isinstance(bound, NominalType) or bound.type_args:
-            continue
-        record = ctx.registry.get_record_for_type(bound)
-        if record is None:
-            continue
-        args[i] = TpyCall(class_callee(record, arg.loc), [], loc=arg.loc)
+        bound = unwrap_readonly(bound) if isinstance(bound, TpyType) else bound
+        record = (ctx.registry.get_record_for_type(bound)
+                  if isinstance(bound, NominalType) and not bound.type_args
+                  else None)
+        if record is not None:
+            args[i] = TpyCall(class_callee(record, arg.loc), [], loc=arg.loc)
+        elif isinstance(bound, TpyType):
+            analyze(arg, bound)
 
 
 def class_callee(record: RecordInfo,
@@ -476,7 +481,7 @@ def resolve_cpp_template_type_params(
             template = substitute_cpp_ret(template, result_type)
         if type_params:
             template = expand_type_placeholders(
-                template, type_params, ArgPos.CLASS)
+                template, type_params, ArgPos.STORAGE)
     if template == fi.cpp_template:
         return fi
     return dc_replace(fi, cpp_template=template, canonical_fi=fi.root)
@@ -637,7 +642,8 @@ def defaults_to_fill(binding: ArgBinding,
     needed = [i for i in open_slots
               if position[i] is not None
               or not default_emittable_at(slots, i, callee.is_method,
-                                          callee.emits_cpp_defaults)]
+                                          callee.emits_cpp_defaults,
+                                          initializes=callee.initializes_type)]
     if not needed:
         return ()
     fill = tuple(i for i in open_slots if i <= needed[-1])
@@ -937,6 +943,11 @@ class CallAnalyzer:
         # A method called on a call's COPY result: an error once Phase 2
         # says the method writes its receiver. Entry: (callee, copy call, site).
         self.pending_copy_receiver_calls: list = []
+        # A callback a borrow-declared call runs on each element it walks,
+        # where the call holds a copy of each element: an error once Phase 2
+        # says the callback writes its parameter. Entry: (call, the binding,
+        # its parameter label, the callback argument).
+        self.pending_copied_element_callbacks: list = []
         # Deferred match-arm subject-mutation checks: a method call on the
         # subject root/prefix whose readonly verdict (and thus whether it may
         # reassign the borrowed subject storage) only settles in Phase 2.
@@ -1047,7 +1058,7 @@ class CallAnalyzer:
         self.pending_copy_receiver_calls.clear()
         for fi, lost, site in pending:
             root = fi.root
-            if fi.emitted_const:
+            if fi.receiver_kept_unwritten:
                 continue
             if root.direct_self_mutated is not None and not root.self_mutated:
                 continue
@@ -1075,7 +1086,7 @@ class CallAnalyzer:
             if arm in warned_arms:
                 continue
             fi = mcall.resolved_function_info
-            if fi is not None and not fi.emits_const:
+            if fi is not None and not fi.receiver_unwritten:
                 warned_arms.add(arm)
                 self.ctx.warning(
                     f"'{subj_str}' may be mutated by '{mcall.method}()' in this "
@@ -1218,7 +1229,8 @@ class CallAnalyzer:
                 args.append(arg)
                 owners.append(i)
                 filled.append(len(args) - 1)
-        construct_type_param_defaults(args, filled, callee, subst, self.ctx)
+        construct_type_param_defaults(args, filled, callee, subst, self.ctx,
+                                      self.expr.analyze_expr_with_hint)
         return fill
 
     def fill_positional_call(self, call: TpyCallLike, callee: FunctionInfo,
@@ -1601,6 +1613,8 @@ class CallAnalyzer:
             expr.result_form = ResultForm.REFERENCE_VALUE
         expr.copy_observable = (expr.result_form.is_fresh
                                 and not all(v.fresh for v in verdicts))
+        if any(v.copies for v in verdicts):
+            self._defer_copied_element_callbacks(expr, fi)
         if expr.result_form is ResultForm.COPY:
             # The call itself makes the copy: there is none of a
             # non-copyable element to make.
@@ -1617,6 +1631,73 @@ class CallAnalyzer:
         if not read_only and expr.result_form is not ResultForm.COPY:
             self._mark_borrow_result_operands_written(fi, lent)
         return expr.result_form is not ResultForm.COPY and read_only
+
+    def _defer_copied_element_callbacks(self, expr: TpyCallLike,
+                                        fi: FunctionInfo) -> None:
+        """A call whose element source is walked into copies
+        (`_LentVerdict.copies`) runs a callback parameter taking that
+        element -- `min(walk(ps), key=f)` -- on its copy, so a callback
+        that writes its parameter writes the copy where CPython writes the
+        element. Whether it writes is final after Phase 2."""
+        if not committed(expr):
+            return
+        element = unwrap_qualifiers(fi.root.return_type)
+        params = fi.root.params
+        for idx, arg in expr.binding.committed_evidence(expr):
+            if not 0 <= idx < len(params):
+                continue
+            slot = unwrap_qualifiers(params[idx].type)
+            if not (isinstance(slot, CallableType) and slot.param_types):
+                continue
+            taken = slot.param_types[0]
+            if (isinstance(unwrap_ref_type(taken), ReadonlyType)
+                    or unwrap_qualifiers(taken) != element):
+                continue
+            self.pending_copied_element_callbacks.append(
+                (expr, fi, params[idx].name, peel_coerce(arg)))
+
+    def resolve_pending_copied_element_callbacks(self) -> None:
+        """Refuse the deferred element callbacks that write, or may write,
+        their parameter: a function by its final facts, a lambda by its
+        parameter site, a nested def by its write record. Any other
+        callable value may write what it is handed, unless its declared
+        parameter is readonly."""
+        pending = self.pending_copied_element_callbacks[:]
+        self.pending_copied_element_callbacks.clear()
+        seen = IdentitySet()
+        for call, fi, label, arg in pending:
+            if call in seen:
+                continue
+            # A callable whose parameter is declared readonly cannot write
+            # what it is handed, whatever it is or its facts say.
+            arg_type = self.ctx.get_expr_type(arg)
+            if arg_type is not None:
+                arg_type = unwrap_qualifiers(arg_type)
+            if (isinstance(arg_type, CallableType) and arg_type.param_types
+                    and isinstance(unwrap_ref_type(arg_type.param_types[0]),
+                                   ReadonlyType)):
+                continue
+            ref = getattr(arg, "function_ref_info", None)
+            writes = "may write"
+            if isinstance(arg, TpyLambda):
+                if not (arg.param_sites and arg.param_sites[0].written):
+                    continue
+                what, writes = f"the {label} lambda", "writes"
+            elif ref is not None:
+                nested = nested_def_param_written(self.ctx, ref, 0)
+                if not (param_may_be_written(ref, 0) if nested is None
+                        else nested):
+                    continue
+                what = f"{label} '{ref.name}'"
+                if nested is not None or ref.root.mutated_params is not None:
+                    writes = "writes"
+            else:
+                what = f"this {label}"
+            seen.add(call)
+            raise self.ctx.error(
+                f"{what} {writes} its argument, but '{fi.name}' calls it on "
+                f"a copy of each element of this source; iterate a list, or "
+                f"make the {label} read only", call)
 
     def _mark_borrow_result_operands_written(
             self, fi: FunctionInfo, lent: list[LendSource]) -> None:
@@ -4407,7 +4488,7 @@ class CallAnalyzer:
         # receiver's own call.
         receiver_targets: list[tuple[int, bool, bool]] = []
         receiver_bindings: list[object] = []
-        receiver_captured: list[tuple[str, bool, bool]] = []
+        receiver_captured: list[CapturedWrite] = []
         if isinstance(expr, TpyMethodCall):
             if expr.super_parent_type is not None:
                 idx = self.ctx.self_receiver_index()
@@ -5149,16 +5230,6 @@ class CallAnalyzer:
             member=member)
         return self.expr.analyze_expr_with_hint(arg, fn_hint)
 
-    @staticmethod
-    def _mark_key_lambda(key_arg: TpyExpr | None) -> None:
-        """Give the key lambda -- spelled, or the one a class name at the key
-        slot stands for -- const params: min/max call the key on `const T&`.
-        Marked once the call resolved, since a class name's lambda only
-        exists after its (possibly repeated) contextual analysis."""
-        lam = lambda_of(key_arg) if key_arg is not None else None
-        if isinstance(lam, TpyLambda):
-            lam.readonly_params = True
-
     def _resolve_call_overloads(
         self,
         expr: TpyCall,
@@ -5474,6 +5545,25 @@ class CallAnalyzer:
                         *binding.import_source)
                 return None
         return self.ctx.registry.get_function(expr.name) or None
+
+    def _raise_readonly_bound_miss(self, func: FunctionInfo, expr: TpyCall,
+                                   arg_types: 'list[TpyType | None]',
+                                   slots: 'list[int | None]') -> None:
+        """Refuse call `expr` whose arguments bind a type parameter to a
+        readonly reference its bound's members cannot run on
+        (`ProtocolChecker.at_readonly_receiver`): the bound's refusal,
+        naming the member as the concrete call on it does."""
+        unchecked = self.type_ops.infer_type_params_for_function(
+            func, arg_types, expected_return_type=self.expr.slot_hint_for(expr),
+            slots=slots, check_bounds=False)
+        if unchecked is None or not any(
+                readonly_receiver_of(t) is not None
+                for t in unchecked.values() if isinstance(t, TpyType)):
+            return
+        message = type_param_bound_error(
+            unchecked, func.type_param_bounds or {}, func.name, self.protocols)
+        if message is not None:
+            raise self.ctx.error(message, expr)
 
     def _raise_disagreement(self, func: FunctionInfo, expr: TpyCall,
                             evidence: 'list[tuple[int | None, TpyExpr]]'
@@ -6450,11 +6540,11 @@ class CallAnalyzer:
         default the call's parameter `param_indices[i]`.
         Returns the argument types received."""
         probing = not self.step_commits(call)
-        # A callee Phase 2 inferred const may still write its argument
-        # (inference reads `self` only), so only a declared one waives
-        # the readonly restore -- and only one whose readonly is the whole
-        # callable's, not the receiver's alone (its parameters keep their
-        # own `readonly[...]`).
+        # A callee whose receiver Phase 2 finds unwritten may still write its
+        # argument (the write fact reads `self` only), so only a declared one
+        # waives the readonly restore -- and only one whose readonly is the
+        # whole callable's, not the receiver's alone (its parameters keep
+        # their own `readonly[...]`).
         readonly = declared is not None and declared.declares_whole_readonly
         value_ptr = declared is not None and declared.value_ptr_coercion
         if scope is not None and scope.scored and declared is not None:
@@ -6695,6 +6785,11 @@ class CallAnalyzer:
                 and i < len(declared_types) else ptype)
         readonly_slot = self._readonly_slot(declared, check_ptype)
         self.ctx.settle_operand(arg, readonly_slot)
+        if given is None and isinstance(arg, TpyTypeParamConstruct):
+            # A filled `T()` was analyzed against T's binding when it was
+            # filled (`construct_type_param_defaults`): it constructs that
+            # type, which the slot converts.
+            given = self.ctx.get_expr_type(arg)
         if given is not None:
             arg_type = given
         else:
@@ -6939,10 +7034,6 @@ class CallAnalyzer:
                                scope=scope, builtin_form=True)
             self._validate_lvalue_params(expr)
             self.commit_facts(expr, matched)
-            key = next((i for i, p in enumerate(matched.params)
-                        if p.name == "key"), None)
-            self._mark_key_lambda(cand.binding.expr(key, src)
-                                  if key is not None else None)
             if result.matched_origin is not None:
                 expr.representational_subst_params = (
                     self.type_ops.compute_representational_subst_params(
@@ -6951,8 +7042,7 @@ class CallAnalyzer:
                     self.ctx.record_own_copy_instantiation(overload.root,
                                                            type_subst,
                                                            at=expr)
-                ret = self.type_ops.substitute_call_result(
-                    overload.return_type, subst)
+                ret = self.type_ops.callee_result(overload, subst)
                 if isinstance(overload.return_type, UnionType):
                     orig_count = len(overload.return_type.members)
                     resolved_count = len(ret.members) if isinstance(ret, UnionType) else 1
@@ -7012,6 +7102,11 @@ class CallAnalyzer:
                         declared_readonly=callee.declared_readonly,
                         is_builtin_function=True,
                     )
+                    # Recorded as the `x.__abs__()` it runs, on `x`, as a
+                    # unary operator's dunder is (`_commit_unaryop`).
+                    self.commit_facts(
+                        expr, callee, CallOperands(callee, operand, []),
+                        receiver=operand, receiver_type=inner)
                     return ret
 
         # No matching overload found - try to give a helpful error.
@@ -7721,6 +7816,7 @@ class CallAnalyzer:
             )
             if type_subst is None:
                 self._raise_disagreement(func, expr, evidence)
+                self._raise_readonly_bound_miss(func, expr, arg_types, slots)
                 # TODO: replace qualified_name check with @compiler_check decorator
                 if func.qualified_name == "tpy.unsafe.unsafe_cast" and len(arg_types) == 1:
                     self._unsafe_cast_diagnostics(expr, arg_types[0])
@@ -7776,8 +7872,7 @@ class CallAnalyzer:
             fresh_own="note_lend")
 
         # Resolve return type
-        resolved_return = self.type_ops.substitute_call_result(
-            func.return_type, final_subst)
+        resolved_return = self.type_ops.callee_result(func, final_subst)
 
         # Detect duplicate union members after generic substitution:
         # e.g. T | U | str with T=U=int32 would emit std::variant<int, int, str> (ill-formed)
@@ -8570,12 +8665,15 @@ class CallAnalyzer:
             # the callable takes `T&` and may write through it. The resize
             # mark lands on the root parameter even when only an element is
             # handed over, which over-warns
-            # (BUGS.md#callable-arg-structure-effect-depth).
-            mark_roots(self.ctx, storage_roots(
-                expr.args[i], Use.POINTEE, self.ctx.get_expr_type,
-                MayLend(self.ctx)),
-                MarkRequest(through_field=True, structural=True,
-                            loop_vars=True))
+            # (BUGS.md#callable-arg-structure-effect-depth). Only what the
+            # slot lends writable is marked: a tuple literal lends each
+            # borrowing element.
+            roots = slot_lent_roots(
+                expr.args[i], ptype, Use.POINTEE, self.ctx.get_expr_type,
+                MayLend(self.ctx), write_only=True)
+            mark_roots(self.ctx, roots,
+                       MarkRequest(through_field=True, structural=True,
+                                   loop_vars=True, via=label))
         return return_type
 
     # -- Call-site macro expansion --

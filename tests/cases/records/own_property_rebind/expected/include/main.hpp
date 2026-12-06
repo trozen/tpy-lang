@@ -12,13 +12,13 @@ struct Src;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def prop_moved(s: Src) -> None:
-void prop_moved(const Src& s);
+void prop_moved(Src& s);
 // def meth_moved(s: Src) -> None:
-void meth_moved(const Src& s);
+void meth_moved(Src& s);
 // def prop_aliased(s: Src) -> None:
-void prop_aliased(const Src& s);
+void prop_aliased(Src& s);
 // def meth_aliased(s: Src) -> None:
-void meth_aliased(const Src& s);
+void meth_aliased(Src& s);
 // def main() -> None:
 void main();
 
@@ -35,7 +35,7 @@ struct Src {
     std::vector<int32_t> own() const;
 
     // def own_m(self) -> Own[list[int32]]:
-    std::vector<int32_t> own_m() const;
+    std::vector<int32_t> own_m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Src";
 };
 
@@ -72,7 +72,7 @@ inline std::vector<int32_t> Src::own() const {
 //     for x in self._xs:
 //         out.append(x)
 //     return out
-inline std::vector<int32_t> Src::own_m() const {
+inline std::vector<int32_t> Src::own_m() {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = this->_xs;
     auto __beg_0 = __obj_0.begin();

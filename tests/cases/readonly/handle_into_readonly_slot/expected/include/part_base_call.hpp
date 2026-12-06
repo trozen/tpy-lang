@@ -60,13 +60,13 @@ struct Child : Store {
     using Store::Store;
 
     // def via_self(self) -> int32:
-    int32_t via_self() const;
+    int32_t via_self();
 
     // def via_super(self) -> int32:
-    int32_t via_super() const;
+    int32_t via_super();
 
     // def via_base(self) -> int32:
-    int32_t via_base() const;
+    int32_t via_base();
     static constexpr std::string_view __tpy_class_name__ = "part_base_call.Child";
 };
 
@@ -101,24 +101,24 @@ inline const Cell& Store::get() const {
 // def via_self(self) -> int32:
 //     p = self.get()  # tpyc: ok
 //     return p.v
-inline int32_t Child::via_self() const {
-    const Cell& p = this->get();
+inline int32_t Child::via_self() {
+    Cell& p = this->get();
     return p.v;
 }
 
 // def via_super(self) -> int32:
 //     p = super().get()  # tpyc: ok
 //     return p.v
-inline int32_t Child::via_super() const {
-    const Cell& p = this->Store::get();
+inline int32_t Child::via_super() {
+    Cell& p = this->Store::get();
     return p.v;
 }
 
 // def via_base(self) -> int32:
 //     p = Store.get(self)  # tpyc: ok
 //     return p.v
-inline int32_t Child::via_base() const {
-    const Cell& p = this->Store::get();
+inline int32_t Child::via_base() {
+    Cell& p = this->Store::get();
     return p.v;
 }
 void __tpy_init();

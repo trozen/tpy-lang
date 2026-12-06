@@ -93,7 +93,7 @@ int32_t element(std::vector<::tpyapp::fixtures::H>& hs) {
 
 
 // def gen_payload(h: H) -> Iterator[int32]:  # tpyc: mir(uncovered /unsupported hoisted value/)
-__gen_gen_payload gen_payload(const ::tpyapp::fixtures::H& h) {
+__gen_gen_payload gen_payload(::tpyapp::fixtures::H& h) {
     return __gen_gen_payload(h);
 }
 

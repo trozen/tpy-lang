@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //         case Test(filter_=f):
 //             if f is not None:
 //                 print("filter=" + f)
-void describe(::tpy::Union<const Build*, const Test*> s) {
+void describe(::tpy::Union<Build*, Test*> s) {
     auto& __match_subject_1 = s;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -46,10 +46,10 @@ void describe(::tpy::Union<const Build*, const Test*> s) {
 //     describe(Test("smoke"))
 //     describe(Test(None))
 void main() {
-    ::tpyapp::main::describe(::tpy::Union<const Build*, const Test*>{&(::tpy::as_mut_lvalue(Build("release", "4")))});
-    ::tpyapp::main::describe(::tpy::Union<const Build*, const Test*>{&(::tpy::as_mut_lvalue(Build(std::nullopt, "1")))});
-    ::tpyapp::main::describe(::tpy::Union<const Build*, const Test*>{&(::tpy::as_mut_lvalue(Test("smoke")))});
-    ::tpyapp::main::describe(::tpy::Union<const Build*, const Test*>{&(::tpy::as_mut_lvalue(Test(std::nullopt)))});
+    ::tpyapp::main::describe(::tpy::Union<Build*, Test*>{&(::tpy::as_mut_lvalue(Build("release", "4")))});
+    ::tpyapp::main::describe(::tpy::Union<Build*, Test*>{&(::tpy::as_mut_lvalue(Build(std::nullopt, "1")))});
+    ::tpyapp::main::describe(::tpy::Union<Build*, Test*>{&(::tpy::as_mut_lvalue(Test("smoke")))});
+    ::tpyapp::main::describe(::tpy::Union<Build*, Test*>{&(::tpy::as_mut_lvalue(Test(std::nullopt)))});
 }
 
 // main()

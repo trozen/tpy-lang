@@ -33,7 +33,7 @@ struct Value {
     explicit Value(int32_t x);
 
     // def duplicate(self) -> Own[Value]:
-    Value duplicate() const;
+    Value duplicate();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Value";
 };
 
@@ -49,7 +49,7 @@ inline Value::Value(int32_t x) : x(x) {}
 
 // def duplicate(self) -> Own[Value]:
 //     return Value(self.x * 2)
-inline Value Value::duplicate() const {
+inline Value Value::duplicate() {
     return Value((::tpy::mul_check<int32_t>(this->x, 2)));
 }
 // def double_it(d: Duplicable) -> None:

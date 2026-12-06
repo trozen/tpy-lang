@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def gen(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+__gen_gen gen(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def main() -> None:
 void main();
 
 // def gen(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<int32_t, int32_t>>& pairs;
+    std::vector<std::tuple<int32_t, int32_t>>& pairs;
     int32_t total;
     std::tuple<int32_t, int32_t> __for_tup_0;
     int32_t a;
@@ -36,7 +36,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs)
+    __gen_gen(std::vector<std::tuple<int32_t, int32_t>>& pairs)
         : __state(S_INITIAL),
           pairs(pairs) {}
 

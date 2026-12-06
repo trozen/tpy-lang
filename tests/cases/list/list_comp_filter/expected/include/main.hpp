@@ -13,7 +13,7 @@ extern std::vector<int32_t>* built;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def keep(p: Probe) -> bool:
-bool keep(const Probe& p);
+bool keep(Probe& p);
 // def main() -> None:
 void main();
 

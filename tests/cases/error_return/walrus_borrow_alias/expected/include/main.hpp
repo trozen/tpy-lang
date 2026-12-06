@@ -21,7 +21,7 @@ void in_while(H& h);
 // def in_if(h: H) -> None:
 void in_if(H& h);
 // def readonly_walrus(h: H) -> None:
-void readonly_walrus(const H& h);
+void readonly_walrus(H& h);
 // def make() -> Own[list[int32]]:
 std::vector<int32_t> make();
 // def owned_walrus() -> None:
@@ -58,7 +58,7 @@ struct H {
 
     // @error_return(E)
     // def poke(self) -> int32:
-    std::expected<int32_t, E> poke() const;
+    std::expected<int32_t, E> poke();
 
     // @error_return(E)
     // def er_view(self) -> list[int32]:
@@ -92,7 +92,7 @@ inline const std::vector<int32_t>& H::rview() const {
 // @error_return(E)
 // def poke(self) -> int32:
 //     return 1
-inline std::expected<int32_t, E> H::poke() const {
+inline std::expected<int32_t, E> H::poke() {
     return 1;
 }
 

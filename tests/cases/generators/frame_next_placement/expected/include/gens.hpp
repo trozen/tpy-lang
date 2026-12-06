@@ -18,9 +18,9 @@ struct __gen_echoed;
 struct __gen_Bag_evens;
 
 // def squares(n: int32, skip: list[int32]) -> Iterator[int32]:
-__gen_squares squares(int32_t n, const std::vector<int32_t>& skip);
+__gen_squares squares(int32_t n, std::vector<int32_t>& skip);
 // def guarded(xs: list[int32], log: list[str]) -> Iterator[int32]:
-__gen_guarded guarded(const std::vector<int32_t>& xs, std::vector<std::string>& log);
+__gen_guarded guarded(std::vector<int32_t>& xs, std::vector<std::string>& log);
 // def echoed(n: int32) -> Iterator[int32]:
 __gen_echoed echoed(int32_t n);
 
@@ -61,7 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 struct __gen_squares : public ::tpy::next_iter_mixin<__gen_squares, int32_t> {
     ::tpy::frame_state __state;
     int32_t n;
-    const std::vector<int32_t>& skip;
+    std::vector<int32_t>& skip;
     int32_t i;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -74,7 +74,7 @@ struct __gen_squares : public ::tpy::next_iter_mixin<__gen_squares, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_squares(int32_t n_, const std::vector<int32_t>& skip)
+    __gen_squares(int32_t n_, std::vector<int32_t>& skip)
         : __state(S_INITIAL),
           n(std::move(n_)),
           skip(skip) {}
@@ -90,7 +90,7 @@ struct __gen_squares : public ::tpy::next_iter_mixin<__gen_squares, int32_t> {
 // def guarded(xs: list[int32], log: list[str]) -> Iterator[int32]:
 struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     std::vector<std::string>& log;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -106,7 +106,7 @@ struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_guarded(const std::vector<int32_t>& xs, std::vector<std::string>& log)
+    __gen_guarded(std::vector<int32_t>& xs, std::vector<std::string>& log)
         : __state(S_INITIAL),
           xs(xs),
           log(log) {}

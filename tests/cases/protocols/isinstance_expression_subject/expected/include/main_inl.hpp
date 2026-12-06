@@ -16,30 +16,30 @@ inline std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_union_gen::__nex
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        if (std::holds_alternative<const A*>(u)) {
-            auto& __u = *std::get<const A*>(u);
+        if (std::holds_alternative<A*>(u)) {
+            auto& __u = *std::get<A*>(u);
             __state = S_RESUME_0;
             return ::tpy::BigInt(1);
         } else {
-            auto& __u = *std::get<const B*>(u);
+            auto& __u = *std::get<B*>(u);
             __state = S_JOIN_0;
             continue;
         }
     }
     case S_RESUME_0: {  // after: yield 1
-        auto& __u = *std::get<const A*>(u);
+        auto& __u = *std::get<A*>(u);
         __state = S_RESUME_1;
         return __u.a;
     }
     case S_RESUME_2: {  // after: yield v.b
-        auto& __v = *std::get<const B*>(v);
+        auto& __v = *std::get<B*>(v);
         __state = S_DONE;
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
     case S_RESUME_1:  // after: yield u.a
     case S_JOIN_0: {
-        if (!(std::holds_alternative<const B*>(v))) ::tpy::raise_assertion_error();
-        auto& __v = *std::get<const B*>(v);
+        if (!(std::holds_alternative<B*>(v))) ::tpy::raise_assertion_error();
+        auto& __v = *std::get<B*>(v);
         __state = S_RESUME_2;
         return __v.b;
     }

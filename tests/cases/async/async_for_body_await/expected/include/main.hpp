@@ -22,7 +22,7 @@ struct __coro_Counter___anext__;
 // async def doubled(n: int) -> int:
 __coro_doubled doubled(::tpy::BigInt n);
 // async def total(c: Counts) -> int:
-__coro_total total(const Counts& c);
+__coro_total total(Counts& c);
 // async def main() -> None:
 __coro_main main();
 
@@ -56,7 +56,7 @@ struct Counts {
     explicit Counts(const ::tpy::BigInt& limit);
 
     // def __aiter__(self) -> Own[Counter]:
-    Counter __aiter__() const;
+    Counter __aiter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counts";
 };
 
@@ -121,7 +121,7 @@ struct __coro_doubled {
 struct __coro_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Counts& c;
+    Counts& c;
     ::tpy::BigInt s;
     ::tpy::BigInt x;
     ::tpy::BigInt __await_lift_0;
@@ -139,7 +139,7 @@ struct __coro_total {
         S_DONE = 6,
     };
 
-    __coro_total(const Counts& c)
+    __coro_total(Counts& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
@@ -192,7 +192,7 @@ inline Counts::Counts(const ::tpy::BigInt& limit) : limit(limit) {}
 
 // def __aiter__(self) -> Own[Counter]:
 //     return Counter(self.limit)
-inline Counter Counts::__aiter__() const {
+inline Counter Counts::__aiter__() {
     return Counter(this->limit);
 }
 void __tpy_init();

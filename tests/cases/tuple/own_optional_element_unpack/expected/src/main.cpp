@@ -57,7 +57,7 @@ std::tuple<::tpy::Union<std::monostate, P, Q>, int32_t> mkq(int32_t i) {
 //         print(tag, "None")
 //     else:
 //         print(tag, p.n)
-void show(std::string_view tag, const P* p) {
+void show(std::string_view tag, P* p) {
     if ((p == nullptr)) {
         std::cout << tag << " " << "None" << "\n" << ::tpy::check_signals;
     } else {
@@ -628,7 +628,7 @@ H::H(int32_t i) {
 //     bump(o)
 //     show("method", o)
 //     print("method", k, len(filler))
-void H::run() const {
+void H::run() {
     auto __tup_1 = ::tpyapp::main::mko(2);
     P* o = ::tpy::optional_to_ptr(std::get<0>(__tup_1));
     int32_t k = std::get<1>(__tup_1);

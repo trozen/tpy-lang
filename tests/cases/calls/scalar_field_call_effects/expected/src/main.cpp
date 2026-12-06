@@ -44,7 +44,7 @@ void both(Cell& left, Cell& right) {
 //     setter(writer, 10)
 //     # An inferred-readonly parameter can observe writes through another alias.
 //     return reader.value
-int32_t observe(Cell& writer, const Cell& reader) {
+int32_t observe(Cell& writer, Cell& reader) {
     ::tpyapp::main::setter(writer, 10);
     return reader.value;
 }

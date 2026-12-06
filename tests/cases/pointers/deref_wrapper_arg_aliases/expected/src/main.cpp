@@ -37,7 +37,7 @@ int32_t show_ro(const P& p) {
 
 // def n_of(r: R) -> int32:
 //     return r._p.n
-int32_t n_of(const R& r) {
+int32_t n_of(R& r) {
     return r._p.n;
 }
 

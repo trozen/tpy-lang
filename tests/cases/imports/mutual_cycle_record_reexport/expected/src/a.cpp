@@ -8,7 +8,7 @@ namespace tpyapp::a {
 
 // def make_b(self) -> Own[BType]:
 //     return BType()
-::tpyapp::b::BType AType::make_b() const {
+::tpyapp::b::BType AType::make_b() {
     return ::tpyapp::b::BType();
 }
 // from b import BType

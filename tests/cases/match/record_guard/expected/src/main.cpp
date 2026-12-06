@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //         case _:
 //             return "other"
 //     return ""
-std::string guarded(const Point& p) {
+std::string guarded(Point& p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1.x == 0 && __match_subject_1.y == 0) {
         return "origin";
@@ -38,7 +38,7 @@ std::string guarded(const Point& p) {
 //         case _:
 //             return "other"
 //     return ""
-std::string or_pattern(const Point& p) {
+std::string or_pattern(Point& p) {
     auto& __match_subject_1 = p;
     if ((__match_subject_1.x == 0 && __match_subject_1.y == 0) || (__match_subject_1.x == 1 && __match_subject_1.y == 1)) {
         return "special";
@@ -57,12 +57,12 @@ std::string or_pattern(const Point& p) {
 //     print(or_pattern(Point(int32(1), int32(1))))
 //     print(or_pattern(Point(int32(2), int32(3))))
 void main() {
-    std::cout << ::tpyapp::main::guarded(Point(0, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::guarded(Point(5, 3)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::guarded(Point(-1, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_pattern(Point(0, 0)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_pattern(Point(1, 1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_pattern(Point(2, 3)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::guarded(::tpy::as_mut_lvalue(Point(0, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::guarded(::tpy::as_mut_lvalue(Point(5, 3))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::guarded(::tpy::as_mut_lvalue(Point(-1, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_pattern(::tpy::as_mut_lvalue(Point(0, 0))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_pattern(::tpy::as_mut_lvalue(Point(1, 1))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_pattern(::tpy::as_mut_lvalue(Point(2, 3))) << "\n" << ::tpy::check_signals;
 }
 
 // # match/case on concrete record with guards and or-patterns

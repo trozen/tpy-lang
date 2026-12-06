@@ -8,19 +8,19 @@ namespace tpyapp::b {
 
 // def quoted(x: "a.Item") -> int:  # tpyc: ok
 //     return x.n
-::tpy::BigInt quoted(const ::tpyapp::a::Item& x) {
+::tpy::BigInt quoted(::tpyapp::a::Item& x) {
     return x.n;
 }
 
 // def quoted_leaf(xs: list["a.Item"]) -> int:  # tpyc: ok
 //     return len(xs)
-::tpy::BigInt quoted_leaf(const std::vector<::tpyapp::a::Item>& xs) {
+::tpy::BigInt quoted_leaf(std::vector<::tpyapp::a::Item>& xs) {
     return ::tpy::BigInt(::tpy::__len__(xs));
 }
 
 // def bound_early(t: a.Three) -> int:  # tpyc: ok
 //     return t.k
-::tpy::BigInt bound_early(const ::tpyapp::t2::B& t) {
+::tpy::BigInt bound_early(::tpyapp::t2::B& t) {
     return t.k;
 }
 
@@ -31,7 +31,7 @@ namespace tpyapp::b {
 void show(::tpyapp::a::Item& it) {
     std::vector<::tpyapp::a::Item> items = {::tpyapp::a::Item(::tpy::BigInt(2)), ::tpyapp::a::Item(::tpy::BigInt(3))};
     it.n = (it.n) + (::tpy::BigInt(10));
-    std::cout << "b:" << " " << ::tpyapp::b::quoted(it) << " " << ::tpyapp::b::quoted_leaf(items) << " " << ::tpyapp::b::bound_early(::tpyapp::t2::B(::tpy::BigInt(7))) << "\n" << ::tpy::check_signals;
+    std::cout << "b:" << " " << ::tpyapp::b::quoted(it) << " " << ::tpyapp::b::quoted_leaf(items) << " " << ::tpyapp::b::bound_early(::tpy::as_mut_lvalue(::tpyapp::t2::B(::tpy::BigInt(7)))) << "\n" << ::tpy::check_signals;
 }
 
 // # Reads of the suspended `a` that CPython does not evaluate at import, and

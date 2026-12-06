@@ -32,7 +32,7 @@ void main();
 
 template<typename T>
 struct Tree {
-    using variant_type = ::tpy::Union<::tpyapp::fixtures::C<::tpy::class_arg_t<T>>, std::vector<Tree<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpyapp::fixtures::C<T>, std::vector<Tree<T>>>;
     variant_type value;
 
     Tree() requires std::default_initializable<variant_type> = default;
@@ -67,7 +67,7 @@ struct Later {
     ::tpy::val_or_ref_t<T> get();
 
     // def peek_own(self, other: Later[Own[P]]) -> int32:  # tpyc: warning(/copies P into owned storage in 'Later.get' \(part_restored.py:24\)/)
-    int32_t peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other) const;
+    int32_t peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other);
     static constexpr std::string_view __tpy_class_name__ = "part_restored.Later";
 };
 
@@ -118,7 +118,7 @@ inline ::tpy::val_or_ref_t<T> Later<T>::get() {
 //     h.n = 9
 //     return other.items[0].n
 template<typename T>
-inline int32_t Later<T>::peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other) const {
+inline int32_t Later<T>::peek_own(Later<::tpy::own_arg<::tpyapp::fixtures::P>>& other) {
     ::tpyapp::fixtures::P h = other.get();
     h.n = 9;
     return ::tpy::__getitem__(other.items, 0).n;

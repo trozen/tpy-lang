@@ -37,7 +37,7 @@ void main() {
     std::cout << "field" << " " << rc2.get().get().ping() << "\n" << ::tpy::check_signals;
     ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>> rc3 = Rc<::tpystd::tplib::box::Box<DynP>>::new_<::tpystd::tplib::box::Box<DynP>>(::tpystd::tplib::box::Box<DynP>(::tpy::make_adapter<DynP>(KRec(w.rec))));
     std::cout << "rec_field" << " " << rc3.get().get().ping() << "\n" << ::tpy::check_signals;
-    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>> rc4 = Rc<::tpystd::tplib::box::Box<DynP>>::new_<::tpystd::tplib::box::Box<DynP>>(::tpystd::tplib::box::Box<DynP>(::tpy::make_adapter<DynP>(KList({1, 2, 3, 4}))));
+    ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>> rc4 = Rc<::tpystd::tplib::box::Box<DynP>>::new_<::tpystd::tplib::box::Box<DynP>>(::tpystd::tplib::box::Box<DynP>(::tpy::make_adapter<DynP>(KList(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3, 4})))));
     std::cout << "literal" << " " << rc4.get().get().ping() << "\n" << ::tpy::check_signals;
     Rec r = Rec(5);
     ::tpystd::tplib::rc::Rc<::tpystd::tplib::box::Box<DynP>> rc5 = Rc<::tpystd::tplib::box::Box<DynP>>::new_<::tpystd::tplib::box::Box<DynP>>(::tpystd::tplib::box::Box<DynP>(::tpy::make_adapter<DynP>(KOpt(&(r)))));

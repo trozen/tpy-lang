@@ -14,7 +14,7 @@ namespace tpyapp::main {
 // def contract(r: Ring[Cell], k: int32) -> int32:
 //     # The contract-declaring record: an element read renders its binding.
 //     return r[k].n  # tpyc: ok
-int32_t contract(const ::ne::Ring<::ne::Cell>& r, int32_t k) {
+int32_t contract(::ne::Ring<::ne::Cell>& r, int32_t k) {
     return r.at(k).n;
 }
 
@@ -24,7 +24,7 @@ int32_t contract(const ::ne::Ring<::ne::Cell>& r, int32_t k) {
 //         # A read proven in range renders the `unchecked_get` twin.
 //         t += r[j].n  # tpyc: bounds_safe(r)
 //     return t
-int32_t total(const ::ne::Ring<::ne::Cell>& r) {
+int32_t total(::ne::Ring<::ne::Cell>& r) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(r);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -100,7 +100,7 @@ void frozen_bump(::ne::Ring<::ne::Cell>& r) {
 //         # proof measured, so the checked binding renders.
 //         t += r[j].n  # tpyc: bounds_safe(r)
 //     return t
-int32_t renamed_total(const ::ne::Ring<::ne::Cell>& r) {
+int32_t renamed_total(::ne::Ring<::ne::Cell>& r) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(r);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -116,7 +116,7 @@ int32_t renamed_total(const ::ne::Ring<::ne::Cell>& r) {
 //         # `len(r)` runs: the twin renders.
 //         t += r[j].n  # tpyc: bounds_safe(r)
 //     return t
-int32_t inherited_total(const ::ne::Ring<ne::Cell>& r) {
+int32_t inherited_total(::ne::Ring<ne::Cell>& r) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(r);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -131,7 +131,7 @@ int32_t inherited_total(const ::ne::Ring<ne::Cell>& r) {
 //         # An inherited renamed `__len__`: no twin, the checked binding.
 //         t += r[j].n  # tpyc: bounds_safe(r)
 //     return t
-int32_t inherited_renamed_total(const ::ne::Ring<ne::Cell>& r) {
+int32_t inherited_renamed_total(::ne::Ring<ne::Cell>& r) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(r);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -164,7 +164,7 @@ int32_t grown_total(::ne::Ring<::ne::Cell>& r) {
 //         # Bounded by another ring's length: the checked binding renders.
 //         t += r[j].n  # tpyc: bounds_checked(r)
 //     return t
-int32_t other_len_total(const ::ne::Ring<::ne::Cell>& r, const ::ne::Ring<::ne::Cell>& s) {
+int32_t other_len_total(::ne::Ring<::ne::Cell>& r, ::ne::Ring<::ne::Cell>& s) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(s);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -176,7 +176,7 @@ int32_t other_len_total(const ::ne::Ring<::ne::Cell>& r, const ::ne::Ring<::ne::
 // def plain(p: Plain[Cell], k: int32) -> int32:
 //     # The record declaring nothing: its read is the call it is.
 //     return p[k].n  # tpyc: ok
-int32_t plain(const ::ne::Ring<::ne::Cell>& p, int32_t k) {
+int32_t plain(::ne::Ring<::ne::Cell>& p, int32_t k) {
     return p.at(k).n;
 }
 
@@ -186,7 +186,7 @@ int32_t plain(const ::ne::Ring<::ne::Cell>& p, int32_t k) {
 //         # In range, but no contract is declared: still the call.
 //         t += p[j].n  # tpyc: ok
 //     return t
-int32_t plain_total(const ::ne::Ring<::ne::Cell>& p) {
+int32_t plain_total(::ne::Ring<::ne::Cell>& p) {
     int32_t t = 0;
     int32_t __stop_0 = ::tpy::__len__(p);
     for (int32_t j = 0; j < __stop_0; ++j) {
@@ -211,7 +211,7 @@ void plain_store(::ne::Ring<int32_t>& p, int32_t k) {
 //     x = p[k]  # tpyc: ok
 //     print("plain_read", x)
 //     return p[k]  # tpyc: ok
-int32_t plain_read(const ::ne::Ring<int32_t>& p, int32_t k) {
+int32_t plain_read(::ne::Ring<int32_t>& p, int32_t k) {
     int32_t x = p.at(k);
     std::cout << "plain_read" << " " << x << "\n" << ::tpy::check_signals;
     return p.at(k);
@@ -302,12 +302,12 @@ void main() {
     std::cout << "frozen_total" << " " << ::tpyapp::main::frozen_total(f) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::frozen_bump(f);
     std::cout << "frozen_bump" << " " << f.at(0).n << "\n" << ::tpy::check_signals;
-    std::cout << "renamed_total" << " " << ::tpyapp::main::renamed_total(::ne::cell_renamed(4)) << "\n" << ::tpy::check_signals;
-    std::cout << "inherited_total" << " " << ::tpyapp::main::inherited_total(::ne::cell_inherits_len(2)) << "\n" << ::tpy::check_signals;
-    std::cout << "inherited_renamed_total" << " " << ::tpyapp::main::inherited_renamed_total(::ne::cell_inherits_renamed(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "renamed_total" << " " << ::tpyapp::main::renamed_total(::tpy::as_mut_lvalue(::ne::cell_renamed(4))) << "\n" << ::tpy::check_signals;
+    std::cout << "inherited_total" << " " << ::tpyapp::main::inherited_total(::tpy::as_mut_lvalue(::ne::cell_inherits_len(2))) << "\n" << ::tpy::check_signals;
+    std::cout << "inherited_renamed_total" << " " << ::tpyapp::main::inherited_renamed_total(::tpy::as_mut_lvalue(::ne::cell_inherits_renamed(3))) << "\n" << ::tpy::check_signals;
     ::ne::Ring<::ne::Cell> g = ::ne::cell_ring(2);
     std::cout << "grown_total" << " " << ::tpyapp::main::grown_total(g) << " " << ::tpy::__len__(g) << "\n" << ::tpy::check_signals;
-    std::cout << "other_len_total" << " " << ::tpyapp::main::other_len_total(r, ::ne::cell_ring(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "other_len_total" << " " << ::tpyapp::main::other_len_total(r, ::tpy::as_mut_lvalue(::ne::cell_ring(3))) << "\n" << ::tpy::check_signals;
     ::ne::Ring<int32_t> q = ::ne::int_plain(1);
     ::tpyapp::main::plain_store(q, 0);
     std::cout << "plain_store" << " " << q.at(0) << "\n" << ::tpy::check_signals;

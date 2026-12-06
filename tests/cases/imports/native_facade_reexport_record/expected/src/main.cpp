@@ -6,14 +6,14 @@ namespace tpyapp::main {
 
 // def use(c: Counter) -> int32:
 //     return c.n
-int32_t use(const ::repro_rec::pkg::types::Counter& c) {
+int32_t use(::repro_rec::pkg::types::Counter& c) {
     return c.n;
 }
 
 // def main() -> None:
 //     print(use(Counter(int32(42))))
 void main() {
-    std::cout << ::tpyapp::main::use(::repro_rec::pkg::types::Counter(42)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::use(::tpy::as_mut_lvalue(::repro_rec::pkg::types::Counter(42))) << "\n" << ::tpy::check_signals;
 }
 
 // # Native_module facade re-exporting a *record* (not just a variable).

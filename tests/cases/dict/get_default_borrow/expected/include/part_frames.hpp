@@ -28,9 +28,9 @@ __gen_gen gen(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyap
 // async def co(d: dict[str, P], fb: P) -> int32:
 __coro_co co(::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def ro_gen(d: readonly[dict[str, P]], fb: P) -> Iterator[int32]:
-__gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb);
+__gen_ro_gen ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // async def ro_co(d: readonly[dict[str, P]], fb: P) -> int32:
-__coro_ro_co ro_co(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb);
+__coro_ro_co ro_co(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb);
 // def owned_empty_gen(wd: dict[str, W]) -> Iterator[int32]:
 __gen_owned_empty_gen owned_empty_gen(::tpy::ordered_map<std::string, ::tpyapp::fixtures::W>& wd);
 // def owned_gen(d: dict[str, P], fb: P) -> Iterator[int32]:
@@ -76,7 +76,7 @@ struct __coro_ro_co {
     ::tpy::frame_state __state;
     bool __cancel_pending;
     const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d;
-    const ::tpyapp::fixtures::P& fb;
+    ::tpyapp::fixtures::P& fb;
     const ::tpyapp::fixtures::P* v = nullptr;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -86,7 +86,7 @@ struct __coro_ro_co {
         S_DONE = 2,
     };
 
-    __coro_ro_co(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb)
+    __coro_ro_co(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb)
         : __state(S_INITIAL),
           __cancel_pending(false),
           d(d),
@@ -133,7 +133,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
 struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen, int32_t> {
     ::tpy::frame_state __state;
     const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d;
-    const ::tpyapp::fixtures::P& fb;
+    ::tpyapp::fixtures::P& fb;
     const ::tpyapp::fixtures::P* v = nullptr;
     const ::tpyapp::fixtures::P* w = nullptr;
     const ::tpyapp::fixtures::P* r = nullptr;
@@ -147,7 +147,7 @@ struct __gen_ro_gen : public ::tpy::next_iter_mixin<__gen_ro_gen, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, const ::tpyapp::fixtures::P& fb)
+    __gen_ro_gen(const ::tpy::ordered_map<std::string, ::tpyapp::fixtures::P>& d, ::tpyapp::fixtures::P& fb)
         : __state(S_INITIAL),
           d(d),
           fb(fb) {}

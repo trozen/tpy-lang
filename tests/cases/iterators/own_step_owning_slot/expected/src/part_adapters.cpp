@@ -31,8 +31,8 @@ void main() {
     std::cout << "named copy_iter" << " " << ::tpyapp::fixtures::take(ci) << " " << ::tpyapp::fixtures::take(ci) << " " << ::tpy::__len__(ys) << " " << ::tpy::__getitem__(ys, 0).v << "\n" << ::tpy::check_signals;
     std::vector<Key> ka = {Key(1), Key(3)};
     std::vector<Key> kb = {Key(2)};
-    std::array<const std::vector<Key>*, 2> __tmp_1{&ka, &kb};
-    std::vector<Key> merged = ::tpyapp::part_adapters::keep_keys(::tpystd::heapq::merge<Key>(::tpy::varargs<const std::vector<Key>>(__tmp_1)));
+    std::array<std::vector<Key>*, 2> __tmp_1{&ka, &kb};
+    std::vector<Key> merged = ::tpyapp::part_adapters::keep_keys(::tpystd::heapq::merge<Key>(::tpy::varargs<std::vector<Key>>(__tmp_1)));
     std::cout << "merge owning" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = merged;
@@ -40,7 +40,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& k = *__beg_0;
+            auto&& k = *__beg_0;
             __result.push_back(k.v);
         }
         std::move(__result);

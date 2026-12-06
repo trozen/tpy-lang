@@ -239,7 +239,7 @@ struct ViewCell {
 
     // def __init__(self, v: T) -> None:
     ViewCell() = default;
-    explicit ViewCell(::tpy::param_val_or_cref_t<T> v);
+    explicit ViewCell(::tpy::param_val_or_ref_t<T> v);
 
     // def __getitem__(self, i: int32) -> T:
     ::tpy::val_or_ref_t<T> __getitem__(int32_t i);
@@ -642,7 +642,7 @@ inline ViewHolder HolderBag::operator[](int32_t i) const {
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<typename T>
-inline ViewCell<T>::ViewCell(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline ViewCell<T>::ViewCell(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __getitem__(self, i: int32) -> T:
 //     return self.v

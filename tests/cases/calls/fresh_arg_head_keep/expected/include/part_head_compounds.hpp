@@ -56,7 +56,7 @@ struct Mgr {
     Mgr& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_compounds.Mgr";
 };
 
@@ -72,7 +72,7 @@ struct Copying {
     bool __tpy_owned_ = true;
 
     // def __init__(self, src: list[int32]) -> None:
-    explicit Copying(const std::vector<int32_t>& src);
+    explicit Copying(std::vector<int32_t>& src);
     Copying(const Copying&) = delete;
     Copying& operator=(const Copying&) = delete;
     Copying(Copying&& other) noexcept;
@@ -85,7 +85,7 @@ struct Copying {
     Copying& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_compounds.Copying";
 };
 
@@ -101,13 +101,13 @@ struct Grow {
 
     // def __init__(self, src: list[int32]) -> None:
     Grow() = default;
-    explicit Grow(const std::vector<int32_t>& src);
+    explicit Grow(std::vector<int32_t>& src);
 
     // def __enter__(self) -> Self:
     Grow& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_compounds.Grow";
 };
 
@@ -135,7 +135,7 @@ struct Pinned {
     Pinned& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_compounds.Pinned";
 };
 
@@ -157,7 +157,7 @@ struct Grid {
     Grid& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_head_compounds.Grid";
 };
 
@@ -298,13 +298,13 @@ inline Mgr& Mgr::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Mgr::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Mgr::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, src: list[int32]) -> None:
 //     self.t = src.copy()
 //     self.t.append(len(src))
-inline Copying::Copying(const std::vector<int32_t>& src) : t(::tpy::list_copy(src)) {
+inline Copying::Copying(std::vector<int32_t>& src) : t(::tpy::list_copy(src)) {
     this->t.push_back(::tpy::__len__(src));
 }
 
@@ -334,13 +334,13 @@ inline Copying& Copying::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Copying::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Copying::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, src: list[int32]) -> None:
 //     self.t = src.copy()
 //     self.t.append(len(src))
-inline Grow::Grow(const std::vector<int32_t>& src) : t(::tpy::list_copy(src)) {
+inline Grow::Grow(std::vector<int32_t>& src) : t(::tpy::list_copy(src)) {
     this->t.push_back(::tpy::__len__(src));
 }
 
@@ -352,7 +352,7 @@ inline Grow& Grow::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Grow::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Grow::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -367,7 +367,7 @@ inline Pinned& Pinned::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Pinned::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Pinned::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -385,7 +385,7 @@ inline Grid& Grid::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void Grid::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void Grid::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 void __tpy_init();
 } // namespace tpyapp::part_head_compounds

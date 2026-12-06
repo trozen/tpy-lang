@@ -63,7 +63,7 @@ struct Row {
     explicit Row(std::string_view a, std::string_view b);
 
     // def show(self, d: str) -> None:
-    void show(std::string_view d) const;
+    void show(std::string_view d);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Row";
 };
 
@@ -148,7 +148,7 @@ inline Row::Row(std::string_view a, std::string_view b)
 // def show(self, d: str) -> None:
 //     print("method:", end=" ")
 //     print(self.a, self.b, sep=d + ">")  # tpyc: ok
-inline void Row::show(std::string_view d) const {
+inline void Row::show(std::string_view d) {
     std::cout << "method:" << " " << ::tpy::check_signals;
     const auto& __tmp_1 = (::tpy::str_concat(d, ">"));
     std::cout << this->a << __tmp_1 << this->b << "\n" << ::tpy::check_signals;

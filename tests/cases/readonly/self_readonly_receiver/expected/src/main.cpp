@@ -72,7 +72,7 @@ void main() {
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& x = *__beg_2;
+        auto&& x = *__beg_2;
         x.fill(acc);
     }
     std::cout << "loop:" << " " << ::tpy::ListPrinter(acc) << "\n" << ::tpy::check_signals;

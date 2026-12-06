@@ -17,7 +17,7 @@ std::tuple<A*, int32_t> mk(A& a);
 // def mixed(a: A) -> tuple[Own[A], A]:
 std::tuple<A, A*> mixed(A& a);
 // def fresh(a: A) -> tuple[Own[A], int32]:
-std::tuple<A, int32_t> fresh(const A& a);
+std::tuple<A, int32_t> fresh(A& a);
 // def take_elem(p: tuple[Own[A], int32]) -> Own[A]:
 A take_elem(std::tuple<A, int32_t>&& p);
 // def sink(p: Own[A]) -> Own[A]:
@@ -29,7 +29,7 @@ int32_t captured(std::tuple<A, int32_t> p);
 // def select_owned(c: bool, a: A) -> int32:
 int32_t select_owned(bool c, A& a);
 // def owning_call(a: A) -> int32:
-int32_t owning_call(const A& a);
+int32_t owning_call(A& a);
 // def remedy(a: A) -> Own[tuple[A, int32]]:
 std::tuple<A, int32_t> remedy(A& a);
 // def captured_remedy() -> None:
@@ -37,9 +37,9 @@ void captured_remedy();
 // def keep_both(q: tuple[Own[A], Own[A]]) -> Own[list[tuple[A, A]]]:
 std::vector<std::tuple<A, A>> keep_both(std::tuple<A, A>&& q);
 // def append_param(p: tuple[Own[A], A]) -> Own[list[tuple[A, A]]]:
-std::vector<std::tuple<A, A>> append_param(std::tuple<A, const A*>&& p);
+std::vector<std::tuple<A, A>> append_param(std::tuple<A, A*>&& p);
 // def forward_param(p: tuple[Own[A], A]) -> Own[list[tuple[A, A]]]:
-std::vector<std::tuple<A, A>> forward_param(std::tuple<A, const A*>&& p);
+std::vector<std::tuple<A, A>> forward_param(std::tuple<A, A*>&& p);
 // def append_mixed_local(a: A) -> Own[list[tuple[A, A]]]:
 std::vector<std::tuple<A, A>> append_mixed_local(A& a);
 // def main() -> None:

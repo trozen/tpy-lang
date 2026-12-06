@@ -155,7 +155,7 @@ from ...type_def_registry import (
     type_def_of,
 )
 from ...sema.numeric_lattice import widen_numeric_types
-from ..param_contract import forced_param_const, slot_deep_const
+from ..param_contract import slot_deep_const
 from ...coercions import (BIGINT_NARROW, OPTIONAL_STR_TO_STRVIEW,
                            OPTIONAL_STRVIEW_TO_STR, Coercion, CoercionContext,
                           IDENTITY_STR_COERCIONS,
@@ -173,14 +173,13 @@ from ...value_category import (storage_ref_getter, storage_ref_getter_read,
     frame_temp_arg_source,
     is_rvalue_source,
     materializing_temp_source,
-    peel_coerce,
+    peel_coerce, CONTAINER_LITERAL_NODES,
 )
 from ...sema.decl_types import declared_bound_type
 from ...codegen_cpp.forms import reads_storage_form_optional
 from ...typesys import union_borrow_form
 from ...codegen_cpp import emit_prims
 from ...codegen_cpp.numeric_literals import target_less_int_literal_type
-from ...codegen_cpp.param_const import decide_param_const
 from ...codegen_cpp.types import (resolve_pending_container,
                                    resolve_tuple_pending,
                                    resolve_view_storage)
@@ -1552,7 +1551,8 @@ def _any_narrow_fact(members: tuple[TpyType, ...],
     ft = facts.get(var)
     if ft is None or isinstance(ft, UnionType) or is_void_like_type(ft):
         return None
-    return ft if any(m == ft for m in members) else None
+    # Sema narrows an Any to the readonly view of the check member.
+    return ft if any(m == unwrap_readonly(ft) for m in members) else None
 
 
 def _any_narrow_facts_ok(members: tuple[TpyType, ...],
@@ -1565,7 +1565,7 @@ def _any_narrow_facts_ok(members: tuple[TpyType, ...],
             return False
         if not (isinstance(ft, (UnionType, AnyType))
                 or is_void_like_type(ft)
-                or any(m == ft for m in members)):
+                or any(m == unwrap_readonly(ft) for m in members)):
             return False
     return True
 
@@ -7671,7 +7671,7 @@ def _owning_fi(func: TpyFunction, analyzer,
     """The registry FunctionInfo a callable's param verdicts live on: the one
     registered from `func`'s body -- on the owning record for a method, in
     the function registry otherwise -- the one codegen's signature reads
-    (`_get_method_mutated_params`)."""
+    (`param_consts`)."""
     if record_name is not None:
         return body_method_info(analyzer.registry.get_record(record_name), func)
     return body_function_info(analyzer.registry, func)
@@ -7692,7 +7692,7 @@ def _param_const_verdict(name: str, func: TpyFunction, analyzer,
     FunctionInfo). A method's FunctionInfo
     lives on the owning record (`record_name`), a free function's in the
     function registry -- the same lookup codegen's
-    `_get_method_mutated_params` uses (`_owning_fi`)."""
+    `param_consts` uses (`_owning_fi`)."""
     return param_in_verdict(_owning_fi(func, analyzer, record_name), func, name, attr)
 
 def _param_is_deep_const(name: str, func: TpyFunction, analyzer,
@@ -7703,7 +7703,7 @@ def _param_is_deep_const(name: str, func: TpyFunction, analyzer,
     (`::tpy::Union<const A*, const B*>`) in the signature and every
     narrowed-member spelling. The separate name is the QUESTION, not a
     second set: `_param_is_const_at` asks the same verdict for the signature
-    spelling and adds the inplace-dunder force."""
+    spelling."""
     return _param_const_verdict(name, func, analyzer, record_name,
                                 "const_borrow_params")
 
@@ -7731,13 +7731,8 @@ def _param_is_const_at(name: str, func: TpyFunction, fi: 'FunctionInfo | None') 
     inferred set exact. The verdict set is None when Phase-2 has not run --
     unreachable for an admitted function (Phase-1 always sets
     `mutated_params`), so the resulting not-const is a safe default, not a
-    divergence. A constructor and an in-place dunder (`__iadd__` ...) take
-    the FORCED const-params verdict instead (`forced_param_const`, which
-    sema's `const_borrow_params` does not record). The binding table's parameter record
-    carries the answer (`BindingRepr.const`)."""
-    forced = _forced_const_at(name, func, fi) if name != "self" else None
-    if forced is not None:
-        return forced
+    divergence. The binding table's parameter record carries the answer
+    (`BindingRepr.const`)."""
     return param_in_verdict(fi, func, name, "const_borrow_params")
 
 def param_passing(name: str, typ: TpyType, func: TpyFunction, fi: 'FunctionInfo | None') -> ParamPassing:
@@ -7757,15 +7752,6 @@ def _ptr_pointee_is_readonly(name: str, func: TpyFunction) -> bool:
         return False
     bare = unwrap_send_sync(unwrap_ref_type(ptype))
     return is_readonly_ptr(bare)
-
-def _forced_const_at(name: str, func: TpyFunction, fi: 'FunctionInfo | None') -> 'bool | None':
-    """Param `name`'s forced const verdict (`forced_param_const`, read
-    off `fi`): None unless `func` forces its parameters const."""
-    ptype = next((t for n, t in func.params if n == name), None)
-    idx = next((i for i, (n, _) in enumerate(func.params) if n == name), None)
-    if ptype is None or idx is None:
-        return None
-    return forced_param_const(fi, idx, ptype)
 
 def _const_borrow_name(name: str, lc, *, const_locals: bool = False) -> bool:
     """The const-borrow-source verdict for a bare name, and the ONLY one:
@@ -8014,34 +8000,6 @@ def _union_compare_pair(lt: TpyType | None, rt: TpyType | None) -> bool:
           if rt is not None else None)
     return isinstance(lb, RecursiveAliasInstanceType) and lb == rb
 
-def _ptr_union_borrow_const(name: str, declared: dict[str, TpyType],
-                            lc) -> 'bool | None':
-    """Whether a borrow-form union NAME is bound with CONST pointees, or None
-    when the name is not bound as a borrow form at all.
-
-    Once two operands share a union type, the pointee const-ness is the whole
-    remaining difference between their renders -- `::tpy::Union<const A*,
-    const B*>` against `::tpy::Union<A*, B*>`, with no conversion either
-    way. Three sources give the const one: a `readonly[...]` annotation, a
-    param the callable only discriminates (`const_borrow_params`), and a
-    local lifted out of a const source (`union_convert` into the read
-    borrow, recorded at
-    the decl in `const_locals`).
-
-    Those three are the same three `emit_prims.seed_param_locals` seeds
-    `const_indirect_locals` from, which is why this combinator has to move
-    with that one: a fourth const source added there and not here would let a
-    mixed pair through as a compare that does not build."""
-    if not lc.binding(name).union_borrow:
-        return None
-    dt = declared.get(name)
-    return bool(
-        lc.binding(name).const
-        or (dt is not None
-            and isinstance(unwrap_ref_type(unwrap_send_sync(dt)),
-                           ReadonlyType))
-        or lc.binding(name).deep_const)
-
 def _ptr_union_compare_pair(e: TpyBinOp, lt: TpyType | None,
                             rt: TpyType | None, lc, declared: dict,
                             analyzer) -> bool:
@@ -8050,22 +8008,18 @@ def _ptr_union_compare_pair(e: TpyBinOp, lt: TpyType | None,
     which owns Python's rule through the pointee (its `__eq__`, or identity
     when it defines none -- the answer only a borrow position can give).
 
-    Both operands must be bound as the borrow form AND render the SAME C++
-    type. One union type has three borrow renders here -- the storage form a
-    comprehension loop variable binds, the mutable borrow, and the
-    const-pointee read borrow -- and none of them converts to another, so a
-    pair admitted on the TPy type alone emits a compare that does not build.
-    Requiring the renders to agree leaves every mixed pair rejecting exactly
-    where it rejected before (`BUGS.md#ref-union-loop-var-vs-borrow-compare`
-    covers the loop-variable one)."""
+    Both operands must be bound as the borrow form. The mutable and the
+    const-pointee read borrow compare with each other at every operator (the
+    runtime's mixed-form operators). The storage
+    form a comprehension loop variable binds converts to neither, so it
+    keeps rejecting (`BUGS.md#ref-union-loop-var-vs-borrow-compare`)."""
     pu = _eligible_ptr_union_wide(lt, analyzer)
     if pu is None or pu != _eligible_ptr_union_wide(rt, analyzer):
         return False
     if not (isinstance(e.left, TpyName) and isinstance(e.right, TpyName)):
         return False
-    l_const = _ptr_union_borrow_const(e.left.name, declared, lc)
-    return l_const is not None and l_const == _ptr_union_borrow_const(
-        e.right.name, declared, lc)
+    return (lc.binding(e.left.name).union_borrow
+            and lc.binding(e.right.name).union_borrow)
 
 def _container_compare_pair(op: str, lt: TpyType | None,
                             rt: TpyType | None, analyzer) -> bool:
@@ -9440,28 +9394,30 @@ def _ru_wrapper_member_name_arg(a: TpyExpr, ptype: 'TpyType | None',
 
 def _ru_wrapper_scalar_literal_arg(a: TpyExpr, ptype: 'TpyType | None',
                                    analyzer) -> 'UnionType | None':
-    """A scalar / str / bytes / bool LITERAL into a wrapper-union slot
-    (`show(42)` on `Value = int | str | Neg` -> `Value __tmp_N = 42;` +
-    the bare temp name) -- the literal sibling of
-    `_ru_wrapper_member_name_arg`. The union-arg render's value branch renders
-    the init against the arg's OWN sema type, which for a literal is its
-    target-less spelling, and hoists it with `create_typed`. Literals only:
-    a name or call source brings `_maybe_move` / deref questions the
-    neighbouring rows own."""
+    """A fresh value at a wrapper-union slot (`show(42)` on `Value = int |
+    str | Neg`, sema's coercion of it included): a temporary of the full
+    expression, which a mutable parameter is lent. A name and a container
+    literal (its elements fold into the wrapper, `_ru_container_literal_ok`)
+    are the neighbouring rows'."""
     ut = _ru_wrapper_arg_slot(ptype)
     if ut is None:
         return None
-    if not isinstance(a, (TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-                          TpyStrLiteral, TpyBytesLiteral)):
-        return None
-    at = analyzer.get_expr_type(a)
-    # `already_union` routes a union-typed / same-alias / generic-instance
-    # source elsewhere (bare, no temp); a literal can only be one of those
-    # through a sema coerce.
-    if at is None or isinstance(at, (UnionType, AliasRef,
-                                     RecursiveAliasInstanceType)):
+    src = peel_coerce(a)
+    if (not is_rvalue_source(analyzer, src)
+            or isinstance(src, CONTAINER_LITERAL_NODES)):
         return None
     return ut
+
+
+def _ru_wrapper_member_value(a: TpyExpr, analyzer) -> bool:
+    """Whether a fresh argument at a wrapper slot is a value of a MEMBER
+    type as it stands (no coercion, not already the union), which the
+    wrapper is built from inline."""
+    if peel_coerce(a) is not a:
+        return False
+    at = analyzer.get_expr_type(a)
+    return at is not None and not isinstance(
+        at, (UnionType, AliasRef, RecursiveAliasInstanceType))
 
 
 def _ru_wrapper_own_literal_arg(a: TpyExpr, ptype: 'TpyType | None',

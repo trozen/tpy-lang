@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //         print(nums[i])
 //         i += 1
 //     print("---")
-void print_list(const std::vector<int32_t>& nums) {
+void print_list(std::vector<int32_t>& nums) {
     int32_t i = 0;
     while ((i < ::tpy::__len__(nums))) {
         std::cout << nums[static_cast<std::size_t>(i)] << "\n" << ::tpy::check_signals;

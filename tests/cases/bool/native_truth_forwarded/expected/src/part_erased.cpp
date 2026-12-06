@@ -6,7 +6,7 @@ namespace tpyapp::part_erased {
 
 // def dyn_truth(x: DynBool) -> bool:
 //     return bool(x)
-bool dyn_truth(const DynBool& x) {
+bool dyn_truth(DynBool& x) {
     return ::tpy::__bool__(x);
 }
 
@@ -61,7 +61,7 @@ void main() {
     ::mixed::Mixed m = ::mixed::Mixed(false);
     std::cout << "open T operator bool:" << " " << ::tpy::print_bool(static_cast<bool>(m.is_on())) << " " << ::tpy::print_bool(::tpyapp::part_erased::truth_of<::mixed::Mixed>(m)) << "\n" << ::tpy::check_signals;
     std::vector<::mixed::Mixed> ms = {::mixed::Mixed(false), ::mixed::Mixed(true)};
-    std::cout << "generic filter(None):" << " " << ::tpyapp::part_erased::keep<::mixed::Mixed>(ms) << " " << ::tpyapp::part_erased::keep<::Dual>({::Dual(false), ::Dual(true)}) << "\n" << ::tpy::check_signals;
+    std::cout << "generic filter(None):" << " " << ::tpyapp::part_erased::keep<::mixed::Mixed>(ms) << " " << ::tpyapp::part_erased::keep<::Dual>(::tpy::as_mut_lvalue(std::vector<::Dual>{::Dual(false), ::Dual(true)})) << "\n" << ::tpy::check_signals;
     std::vector<::mixed::Mixed> plain = {::mixed::Mixed(false), ::mixed::Mixed(true)};
     std::cout << "generic filter(None), second binding:" << " " << ::tpyapp::part_erased::keep<::mixed::Mixed>(plain) << "\n" << ::tpy::check_signals;
     ::tpy::Any a = ::tpyapp::part_erased::box<::mixed::Mixed>(m);
@@ -76,7 +76,7 @@ void main() {
     std::vector<::Flag> fs = {::Flag(false)};
     std::cout << "generic any / all:" << " " << ::tpy::print_bool(::tpy::builtin_any(fs)) << " " << ::tpy::print_bool(::tpyapp::part_erased::any_of<::Flag>(fs)) << " " << ::tpy::print_bool(::tpy::builtin_all(fs)) << " " << ::tpy::print_bool(::tpyapp::part_erased::all_of<::Flag>(fs)) << "\n" << ::tpy::check_signals;
     ::Dual2 d = ::Dual2(false);
-    std::cout << "dynamic adapter:" << " " << ::tpy::print_bool(static_cast<bool>(d.value())) << " " << ::tpy::print_bool(::tpyapp::part_erased::dyn_truth(::tpy::RefAdapter<DynBool, ::Dual2>{d})) << "\n" << ::tpy::check_signals;
+    std::cout << "dynamic adapter:" << " " << ::tpy::print_bool(static_cast<bool>(d.value())) << " " << ::tpy::print_bool(::tpyapp::part_erased::dyn_truth(::tpy::as_mut_lvalue(::tpy::RefAdapter<DynBool, ::Dual2>{d}))) << "\n" << ::tpy::check_signals;
     std::vector<::ConvOverBool> cs = {::ConvOverBool(false)};
     std::cout << "generic filter(None), operator bool:" << " " << ::tpyapp::part_erased::keep<::ConvOverBool>(cs) << "\n" << ::tpy::check_signals;
     std::vector<::IntFreeHost> hs = {::IntFreeHost(0), ::IntFreeHost(2)};

@@ -64,7 +64,7 @@ struct Holder {
     explicit Holder(const std::tuple<::tpy::Bytes, int32_t>& f);
 
     // def first(self) -> bytes:
-    ::tpy::Bytes first() const;
+    ::tpy::Bytes first();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -137,7 +137,7 @@ inline Holder::Holder(const std::tuple<::tpy::Bytes, int32_t>& f) : f(f) {}
 // def first(self) -> bytes:
 //     # method: a field tuple element read returned from a method.
 //     return self.f[0]  # tpyc: ok
-inline ::tpy::Bytes Holder::first() const {
+inline ::tpy::Bytes Holder::first() {
     return std::get<0>(this->f);
 }
 void __tpy_init();

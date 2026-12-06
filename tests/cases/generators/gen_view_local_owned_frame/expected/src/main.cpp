@@ -19,13 +19,13 @@ __gen_unpack_across_yield unpack_across_yield() {
 
 
 // def dict_keys(d: dict[str, int32]) -> Iterator[str]:
-__gen_dict_keys dict_keys(const ::tpy::ordered_map<std::string, int32_t>& d) {
+__gen_dict_keys dict_keys(::tpy::ordered_map<std::string, int32_t>& d) {
     return __gen_dict_keys(d);
 }
 
 
 // def blob_slices(blobs: list[bytes]) -> Iterator[int32]:
-__gen_blob_slices blob_slices(const std::vector<::tpy::Bytes>& blobs) {
+__gen_blob_slices blob_slices(std::vector<::tpy::Bytes>& blobs) {
     return __gen_blob_slices(blobs);
 }
 
@@ -68,7 +68,7 @@ void main() {
         }
     }
     {
-        std::vector<::tpy::Bytes> __tmp_1 = {::tpy::bytes_literal_owned("xy", 2), ::tpy::bytes_literal_owned("z", 1)};
+        std::vector<::tpy::Bytes> __tmp_1 = std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("xy", 2), ::tpy::bytes_literal_owned("z", 1)};
         auto __src_4 = ::tpyapp::main::blob_slices(__tmp_1);
         auto&& __itr_4 = ::tpy::__iter__(__src_4);
         for (;;) {

@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def size(x: list[int32]) -> int32:
 //     return len(x)
-int32_t size(const std::vector<int32_t>& x) {
+int32_t size(std::vector<int32_t>& x) {
     return ::tpy::__len__(x);
 }
 

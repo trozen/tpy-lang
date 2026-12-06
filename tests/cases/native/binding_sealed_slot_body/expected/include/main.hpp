@@ -29,7 +29,7 @@ template<::tpystd::typing::Sized T_x>
 int32_t via_native(T_x&& x);
 // def via_readonly(x: Sized) -> int32:
 template<::tpystd::typing::Sized T_x>
-int32_t via_readonly(const T_x& x);
+int32_t via_readonly(T_x&& x);
 // def via_bodied(x: Sized) -> int32:
 template<::tpystd::typing::Sized T_x>
 int32_t via_bodied(T_x&& x);
@@ -44,7 +44,7 @@ int32_t call_template(std::vector<std::string>& xs);
 // def call_native(xs: list[str]) -> int32:
 int32_t call_native(std::vector<std::string>& xs);
 // def call_readonly(xs: list[str]) -> int32:
-int32_t call_readonly(const std::vector<std::string>& xs);
+int32_t call_readonly(std::vector<std::string>& xs);
 // def call_bodied(xs: list[str]) -> int32:
 int32_t call_bodied(std::vector<std::string>& xs);
 // def call_method(xs: list[str]) -> int32:
@@ -54,14 +54,14 @@ int32_t call_self_method(std::vector<std::string>& xs);
 // def call_generic(xs: list[str]) -> int32:
 int32_t call_generic(std::vector<std::string>& xs);
 // def call_binding(xs: list[str]) -> int32:
-int32_t call_binding(const std::vector<std::string>& xs);
+int32_t call_binding(std::vector<std::string>& xs);
 // def gen_caller(xs: list[str]) -> Iterator[int32]:
 __gen_gen_caller gen_caller(std::vector<std::string>& xs);
 // def closure_caller(xs: list[str]) -> int32:
 int32_t closure_caller(std::vector<std::string>& xs);
 // def emit(o: Out, row: list[str]) -> None:
 template<Out T_o>
-void emit(T_o&& o, const std::vector<std::string>& row);
+void emit(T_o&& o, std::vector<std::string>& row);
 // def main() -> None:
 void main();
 
@@ -75,11 +75,11 @@ struct Wrapper {
 
     // def clear(self, x: Sized) -> None:
     template<::tpystd::typing::Sized T_x>
-    void clear(T_x&& x) const;
+    void clear(T_x&& x);
 
     // def via_self(self, x: Sized) -> int32:
     template<::tpystd::typing::Sized T_x>
-    int32_t via_self(T_x&& x) const;
+    int32_t via_self(T_x&& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -147,7 +147,7 @@ inline void Tally::put(std::string_view s) {
 // def clear(self, x: Sized) -> None:
 //     clear_any(x)
 template<::tpystd::typing::Sized T_x>
-inline void Wrapper::clear(T_x&& x) const {
+inline void Wrapper::clear(T_x&& x) {
     (x.clear());
 }
 
@@ -155,7 +155,7 @@ inline void Wrapper::clear(T_x&& x) const {
 //     clear_any(x)
 //     return len(x)
 template<::tpystd::typing::Sized T_x>
-inline int32_t Wrapper::via_self(T_x&& x) const {
+inline int32_t Wrapper::via_self(T_x&& x) {
     (x.clear());
     return ::tpy::__len__(x);
 }
@@ -180,7 +180,7 @@ int32_t via_native(T_x&& x) {
 //     look(x)
 //     return len(x)
 template<::tpystd::typing::Sized T_x>
-int32_t via_readonly(const T_x& x) {
+int32_t via_readonly(T_x&& x) {
     (static_cast<void>(x));
     return ::tpy::__len__(x);
 }
@@ -215,7 +215,7 @@ int32_t via_generic(::tpy::param_val_or_ref_t<T> x) {
 //     for s in row:
 //         o.put(s)  # tpyc: ok
 template<Out T_o>
-void emit(T_o&& o, const std::vector<std::string>& row) {
+void emit(T_o&& o, std::vector<std::string>& row) {
     auto& __obj_0 = row;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

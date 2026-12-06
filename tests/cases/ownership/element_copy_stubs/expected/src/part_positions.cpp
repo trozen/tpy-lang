@@ -7,13 +7,13 @@ namespace tpyapp::part_positions {
 
 // def count(xs: list[B]) -> int32:
 //     return len(xs)
-int32_t count(const std::vector<B>& xs) {
+int32_t count(std::vector<B>& xs) {
     return ::tpy::__len__(xs);
 }
 
 
 // def gen(xs: list[B]) -> Iterator[Own[list[B]]]:
-__gen_gen gen(const std::vector<B>& xs) {
+__gen_gen gen(std::vector<B>& xs) {
     return __gen_gen(xs);
 }
 
@@ -54,14 +54,14 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
-            __result.push_back(::tpyapp::part_positions::count((::tpy::list_concat(x, x))));
+            auto&& x = *__beg_2;
+            __result.push_back(::tpyapp::part_positions::count(::tpy::as_mut_lvalue((::tpy::list_concat(x, x)))));
         }
         std::move(__result);
     });
     std::cout << "comprehension:" << " " << ::tpy::ListPrinter(lens) << "\n" << ::tpy::check_signals;
     auto inner = [&xs]() -> int32_t {
-        return ::tpyapp::part_positions::count(::tpy::list_stepped_slice(xs, ::tpy::Slice{std::nullopt, std::nullopt, 2}));
+        return ::tpyapp::part_positions::count(::tpy::as_mut_lvalue(::tpy::list_stepped_slice(xs, ::tpy::Slice{std::nullopt, std::nullopt, 2})));
     };
     std::cout << "closure:" << " " << inner() << "\n" << ::tpy::check_signals;
 }

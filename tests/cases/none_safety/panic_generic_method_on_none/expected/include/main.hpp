@@ -12,7 +12,7 @@ struct Bag;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def generic_on_optional(b: Bag | None) -> int32:
-int32_t generic_on_optional(const Bag* b);
+int32_t generic_on_optional(Bag* b);
 // def main() -> None:
 void main();
 
@@ -27,7 +27,7 @@ struct Bag {
 
     // def conv[T](self, x: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> conv(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> conv(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -44,7 +44,7 @@ inline Bag::Bag(int32_t n) : n(n) {}
 // def conv[T](self, x: T) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Bag::conv(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> Bag::conv(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 

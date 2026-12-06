@@ -15,13 +15,13 @@ struct P2;
 inline constexpr std::string_view __name__ = "part_last_use";
 
 // def dup_v(u: Dup | Leaf) -> int32:
-int32_t dup_v(::tpy::Union<const Dup*, const Leaf*> u);
+int32_t dup_v(::tpy::Union<Dup*, Leaf*> u);
 // def append_hook(xs: list[Dup | Leaf], k: int32) -> None:
 void append_hook(std::vector<::tpy::Union<Dup, Leaf>>& xs, int32_t k);
 // def append_hook_scalar(xs: list[Dup], k: int32) -> None:
 void append_hook_scalar(std::vector<Dup>& xs, int32_t k);
 // def p_val(u: P1 | P2) -> int32:
-int32_t p_val(::tpy::Union<const P1*, const P2*> u);
+int32_t p_val(::tpy::Union<P1*, P2*> u);
 // def append_nomove(xs: list[P1 | P2], k: int32) -> None:
 void append_nomove(std::vector<::tpy::Union<P1, P2>>& xs, int32_t k);
 // def main() -> None:

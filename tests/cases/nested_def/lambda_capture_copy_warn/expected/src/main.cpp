@@ -29,7 +29,7 @@ int32_t call_now(const std::function<int32_t()>& f) {
 //     print("local:", read())
 void local() {
     std::vector<int32_t> xs = {1, 2};
-    std::function<int32_t()> read = [xs]() -> int32_t { return ::tpy::__len__(xs); };
+    std::function<int32_t()> read = [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
     xs.push_back(3);
     std::cout << "local:" << " " << read() << "\n" << ::tpy::check_signals;
 }
@@ -47,7 +47,7 @@ void alias_elem(std::vector<::tpyapp::fixtures::P>& ps) {
     std::vector<int32_t> xs = {1, 2};
     std::vector<int32_t>& ys = xs;
     ::tpyapp::fixtures::P& p = ::tpy::__getitem__(ps, 0);
-    std::function<int32_t()> read = [p, ys]() -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(ys), p.n)); };
+    std::function<int32_t()> read = [p, ys]() mutable -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(ys), p.n)); };
     xs.push_back(3);
     ::tpy::__getitem__(ps, 0).n = 5;
     std::cout << "alias_elem:" << " " << read() << "\n" << ::tpy::check_signals;
@@ -56,8 +56,8 @@ void alias_elem(std::vector<::tpyapp::fixtures::P>& ps) {
 // # param: a borrowed reference parameter
 // def param(xs: list[int32]) -> Callable[[], int32]:
 //     return lambda: len(xs)  # tpyc: warning(/copies the object 'xs'/)
-std::function<int32_t()> param(const std::vector<int32_t>& xs) {
-    return [xs]() -> int32_t { return ::tpy::__len__(xs); };
+std::function<int32_t()> param(std::vector<int32_t>& xs) {
+    return [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
 }
 
 // # own_param: an Own[T] parameter the lambda copies rather than moves
@@ -66,7 +66,7 @@ std::function<int32_t()> param(const std::vector<int32_t>& xs) {
 //     xs.append(3)
 //     return f
 std::function<int32_t()> own_param(std::vector<int32_t>&& xs) {
-    std::function<int32_t()> f = [xs]() -> int32_t { return ::tpy::__len__(xs); };
+    std::function<int32_t()> f = [xs]() mutable -> int32_t { return ::tpy::__len__(xs); };
     xs.push_back(3);
     return f;
 }
@@ -84,9 +84,9 @@ std::function<int32_t()> own_param(std::vector<int32_t>&& xs) {
 std::function<int32_t()> ret_store_arg(Holder& h) {
     std::vector<int32_t> xs = {1};
     std::vector<std::function<int32_t()>> fs = std::vector<std::function<int32_t()>>{};
-    fs.push_back([xs]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 10)); });
-    h.keep([xs]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 100)); });
-    std::function<int32_t()> out = [xs]() -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 1000)); };
+    fs.push_back([xs]() mutable -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 10)); });
+    h.keep([xs]() mutable -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 100)); });
+    std::function<int32_t()> out = [xs]() mutable -> int32_t { return (::tpy::mul_check<int32_t>(::tpy::__len__(xs), 1000)); };
     xs.push_back(2);
     std::cout << "store:" << " " << (::tpy::__getitem__(fs, 0))() << "\n" << ::tpy::check_signals;
     return out;
@@ -104,7 +104,7 @@ void comp() {
         std::vector<std::function<int32_t()>> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
         for (int32_t i = 0; i < 2; ++i) {
-            __result.push_back([i, xs]() -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(xs), i)); });
+            __result.push_back([i, xs]() mutable -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(xs), i)); });
         }
         std::move(__result);
     });
@@ -116,7 +116,7 @@ void comp() {
 // def curried() -> Callable[[list[int32]], Callable[[], int32]]:
 //     return lambda zs: (lambda: len(zs))  # tpyc: warning(/lambda at line 103 copies the object 'zs'/)
 std::function<std::function<int32_t()>(std::vector<int32_t>&)> curried() {
-    return [](const std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() -> int32_t { return ::tpy::__len__(zs); }; };
+    return [](std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() mutable -> int32_t { return ::tpy::__len__(zs); }; };
 }
 
 // # block / loop: a loop-body local, the loop target and an outer value local
@@ -137,11 +137,11 @@ void block(std::vector<::tpyapp::fixtures::P>& ps) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& q = *__beg_0;
-        const ::tpyapp::fixtures::P& snap = q;
+        auto&& q = *__beg_0;
+        ::tpyapp::fixtures::P& snap = q;
         k = ::tpy::add_check<int32_t>(k, 1);
-        fs.push_back([k, snap]() -> int32_t { return (::tpy::add_check<int32_t>(snap.n, (::tpy::mul_check<int32_t>(k, 100)))); });
-        fs.push_back([q]() -> int32_t { return q.n; });
+        fs.push_back([k, snap]() mutable -> int32_t { return (::tpy::add_check<int32_t>(snap.n, (::tpy::mul_check<int32_t>(k, 100)))); });
+        fs.push_back([q]() mutable -> int32_t { return q.n; });
     }
     ::tpy::__getitem__(ps, 0).n = 9;
     std::cout << "block:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << (::tpy::__getitem__(fs, 2))() << " " << (::tpy::__getitem__(fs, 3))() << "\n" << ::tpy::check_signals;
@@ -261,7 +261,7 @@ void __tpy_init() {
         std::vector<std::function<int32_t()>> __result;
         if (2 > 0) __result.reserve(static_cast<size_t>(2));
         for (int32_t i = 0; i < 2; ++i) {
-            __result.push_back([i]() -> int32_t { return i; });
+            __result.push_back([i]() mutable -> int32_t { return i; });
         }
         std::move(__result);
     });
@@ -275,13 +275,13 @@ void __tpy_init() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& q = *__beg_1;
-            __result.push_back([q]() -> int32_t { return q.n; });
+            auto&& q = *__beg_1;
+            __result.push_back([q]() mutable -> int32_t { return q.n; });
         }
         std::move(__result);
     });
     mod_gs = &__global_slot_3;
-    mod_curry = [](const std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() -> int32_t { return ::tpy::__len__(zs); }; };
+    mod_curry = [](std::vector<int32_t>& zs) -> std::function<int32_t()> { return [zs]() mutable -> int32_t { return ::tpy::__len__(zs); }; };
     static std::vector<int32_t> __global_slot_4 = {1};
     mod_zs = &__global_slot_4;
     mod_read = mod_curry((*mod_zs));
@@ -292,18 +292,18 @@ void __tpy_init() {
     mod_bfs = &__global_slot_5;
     for (int32_t mod_i = 0; mod_i < 2; ++mod_i) {
         ::tpyapp::fixtures::P mod_x = ::tpyapp::fixtures::P(mod_i);
-        mod_bfs->push_back([mod_x]() -> int32_t { return mod_x.n; });
+        mod_bfs->push_back([mod_x]() mutable -> int32_t { return mod_x.n; });
         mod_x.n = (::tpy::add_check<int32_t>(10, mod_i));
     }
     static std::vector<std::function<int32_t()>> __global_slot_6 = std::vector<std::function<int32_t()>>{};
     mod_vfs = &__global_slot_6;
     for (int32_t mod_j = 0; mod_j < 2; ++mod_j) {
         int32_t mod_v = (::tpy::mul_check<int32_t>(mod_j, 10));
-        mod_vfs->push_back([mod_v]() -> int32_t { return mod_v; });
+        mod_vfs->push_back([mod_v]() mutable -> int32_t { return mod_v; });
     }
     if ((::tpy::__len__((*mod_bfs)) > 0)) {
         ::tpyapp::fixtures::P mod_y = ::tpyapp::fixtures::P(1);
-        std::function<int32_t()> mod_yf = [mod_y]() -> int32_t { return mod_y.n; };
+        std::function<int32_t()> mod_yf = [mod_y]() mutable -> int32_t { return mod_y.n; };
         mod_y.n = 5;
         std::cout << "module_block:" << " " << (::tpy::__getitem__((*mod_bfs), 0))() << " " << (::tpy::__getitem__((*mod_bfs), 1))() << " " << (::tpy::__getitem__((*mod_vfs), 0))() << " " << (::tpy::__getitem__((*mod_vfs), 1))() << " " << mod_yf() << "\n" << ::tpy::check_signals;
     }

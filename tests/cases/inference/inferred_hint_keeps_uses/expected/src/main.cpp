@@ -12,7 +12,7 @@ double G{};
 // @dispatch
 // def tot3(d: dict[str, float]) -> float:
 //     return 1.5 + len(d)
-double tot3__dict_str_float(const ::tpy::ordered_map<std::string, double>& d) {
+double tot3__dict_str_float(::tpy::ordered_map<std::string, double>& d) {
     return ((1.5) + static_cast<double>(::tpy::__len__(d)));
 }
 
@@ -26,7 +26,7 @@ std::string tot3__str(std::string_view s) {
 // @dispatch
 // def tots(s: set[float]) -> float:
 //     return 1.5 + len(s)
-double tots__set_float(const ::tpy::ordered_set<double>& s) {
+double tots__set_float(::tpy::ordered_set<double>& s) {
     return ((1.5) + static_cast<double>(::tpy::__len__(s)));
 }
 
@@ -54,7 +54,7 @@ std::string keep__str(std::string_view s) {
 // @dispatch
 // def usebag(b: Bag[float]) -> float:
 //     return 1.5 + len(b.xs)
-double usebag__Bag_float(const Bag<double>& b) {
+double usebag__Bag_float(Bag<double>& b) {
     return ((1.5) + static_cast<double>(::tpy::__len__(b.xs)));
 }
 
@@ -68,7 +68,7 @@ std::string usebag__str(std::string_view s) {
 // @dispatch
 // def ub(b: Bag2[float]) -> float:
 //     return 1.5
-double ub__Bag2_float(const Bag2<double>& b) {
+double ub__Bag2_float(Bag2<double>& b) {
     return 1.5;
 }
 
@@ -82,7 +82,7 @@ std::string ub__str(std::string_view s) {
 // @dispatch
 // def f32d(d: dict[str, float32]) -> float32:
 //     return d["k"]
-float f32d__dict_str_float32(const ::tpy::ordered_map<std::string, float>& d) {
+float f32d__dict_str_float32(::tpy::ordered_map<std::string, float>& d) {
     return ::tpy::__getitem__(d, "k");
 }
 
@@ -116,7 +116,7 @@ std::string twice__str(std::string_view v) {
 // @dispatch
 // def tot2(xs: list[float]) -> float:
 //     return 1.5 if len(xs) == 0 else xs[0]
-double tot2__list_float(const std::vector<double>& xs) {
+double tot2__list_float(std::vector<double>& xs) {
     return (((::tpy::__len__(xs) == 0)) ? (1.5) : (::tpy::__getitem__(xs, 0)));
 }
 
@@ -173,7 +173,7 @@ double ret_float(int32_t a, bool c) {
 //     # A rebind of an annotated local converts.
 //     x = a  # tpyc: ok
 //     print("annotated_rebind", x / 2)
-void declared_slots(const std::vector<int32_t>& ints, int32_t a) {
+void declared_slots(std::vector<int32_t>& ints, int32_t a) {
     std::vector<double> ys = ({
         std::vector<double> __result;
         auto& __obj_0 = ints;
@@ -286,7 +286,7 @@ void nested_empty(std::vector<std::vector<double>>& xss) {
 //     # round with ndigits returns a float.
 //     x = round(2.7, 1)  # tpyc: ok
 //     print("round_ndigits", x)
-void float_values(std::vector<double>& xs, const std::vector<double>& fs) {
+void float_values(std::vector<double>& xs, std::vector<double>& fs) {
     std::vector<double>* ys = &(xs);
     std::optional<std::vector<double>> __slot_1;
     ys = &*(__slot_1 = ({
@@ -344,7 +344,7 @@ void global_slot(int32_t a) {
 
 
 // def gen_body(fs: list[float]) -> Iterator[float]:
-__gen_gen_body gen_body(const std::vector<double>& fs) {
+__gen_gen_body gen_body(std::vector<double>& fs) {
     return __gen_gen_body(fs);
 }
 
@@ -371,7 +371,7 @@ __gen_gen_body gen_body(const std::vector<double>& fs) {
 
 
 // async def async_body(fs: list[float]) -> float:
-__coro_async_body async_body(const std::vector<double>& fs) {
+__coro_async_body async_body(std::vector<double>& fs) {
     return __coro_async_body(fs);
 }
 
@@ -555,7 +555,7 @@ __genexpr_overload_args_pick_1_frame<std::invoke_result_t<F_make>> __genexpr_ove
 //     print("args_pick_genexpr", g)
 void overload_args_pick(int32_t n) {
     double y = 0.5;
-    y = ::tpyapp::main::tot2__list_float(::tpyapp::main::empty_list<double>(3));
+    y = ::tpyapp::main::tot2__list_float(::tpy::as_mut_lvalue(::tpyapp::main::empty_list<double>(3)));
     std::cout << "args_pick_nested" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     float x = static_cast<float>(0.5);
     x = ::tpyapp::main::width_h__float32(static_cast<float>(0.25));
@@ -609,33 +609,33 @@ void overload_args_pick(int32_t n) {
 //     print("fill_float32_width", z)
 void overload_fills() {
     double y = 0.5;
-    y = ::tpyapp::main::tot3__dict_str_float(::tpy::ordered_map<std::string, double>());
+    y = ::tpyapp::main::tot3__dict_str_float(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, double>()));
     std::cout << "fill_empty_dict" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
-    y = ::tpyapp::main::tots__set_float(::tpy::ordered_set<double>());
+    y = ::tpyapp::main::tots__set_float(::tpy::as_mut_lvalue(::tpy::ordered_set<double>()));
     std::cout << "fill_empty_set" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     y = ::tpyapp::main::keep__float(::tpyapp::main::call0<double>([]() -> double { return 2.5; }));
     std::cout << "fill_lambda_generic" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     y = ::tpyapp::main::keep__float(::tpyapp::main::call0<double>([]() -> double { return static_cast<double>(2); }));
     std::cout << "fill_lambda_int_return" << " " << ::tpy::print_float((::tpy::truediv(y, 2))) << "\n" << ::tpy::check_signals;
-    y = ::tpyapp::main::usebag__Bag_float(Bag<double>());
+    y = ::tpyapp::main::usebag__Bag_float(::tpy::as_mut_lvalue(Bag<double>()));
     std::cout << "fill_record_ctor" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
-    y = ::tpyapp::main::ub__Bag2_float(Bag2<double>());
+    y = ::tpyapp::main::ub__Bag2_float(::tpy::as_mut_lvalue(Bag2<double>()));
     std::cout << "fill_record_no_init" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     Rec r = Rec(1);
-    y = ::tpyapp::main::tot2__list_float(::tpyapp::main::peek<double>(r, ::tpyapp::main::empty_list<double>(3)));
+    y = ::tpyapp::main::tot2__list_float(::tpy::as_mut_lvalue(::tpyapp::main::peek<double>(r, ::tpyapp::main::empty_list<double>(3))));
     std::cout << "fill_nested_generic" << " " << ::tpy::print_float(y) << " " << r.v << "\n" << ::tpy::check_signals;
-    y = ::tpyapp::main::tot2__list_float(Maker().make_list<double>(3));
+    y = ::tpyapp::main::tot2__list_float(::tpy::as_mut_lvalue(Maker().make_list<double>(3)));
     std::cout << "fill_generic_method" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
-    y = ::tpyapp::main::keep__float(::tpyapp::main::tot3__dict_str_float(::tpy::ordered_map<std::string, double>()));
+    y = ::tpyapp::main::keep__float(::tpyapp::main::tot3__dict_str_float(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, double>())));
     std::cout << "fill_nested_overload" << " " << ::tpy::print_float(y) << "\n" << ::tpy::check_signals;
     float z = static_cast<float>(0.5);
-    z = ::tpyapp::main::f32d__dict_str_float32(::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.25)}}));
+    z = ::tpyapp::main::f32d__dict_str_float32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, float>({{"k", static_cast<float>(0.25)}})));
     std::cout << "fill_float32_width" << " " << ::tpy::print_float(static_cast<double>(z)) << "\n" << ::tpy::check_signals;
 }
 
 // def pack(*xs: int) -> Own[list[int]]:
 //     return [x for x in xs]
-std::vector<::tpy::BigInt> pack(::tpy::varargs<const ::tpy::BigInt> xs) {
+std::vector<::tpy::BigInt> pack(::tpy::varargs<::tpy::BigInt> xs) {
     return ({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;
@@ -676,20 +676,20 @@ void main() {
     ::tpyapp::main::overload_args_pick(7);
     ::tpyapp::main::overload_fills();
     PackUser().run();
-    ::tpyapp::main::declared_slots({3}, 3);
+    ::tpyapp::main::declared_slots(::tpy::as_mut_lvalue(std::vector<int32_t>{3}), 3);
     ::tpyapp::main::nonlocal_slot(3);
     ::tpyapp::main::nested_declared(::tpy::as_mut_lvalue(std::vector<double>{1.5}), 3);
     ::tpyapp::main::float32_width();
     ::tpyapp::main::lambda_params([](double x) -> double { return x; });
     ::tpyapp::main::generic_t(::tpy::as_mut_lvalue(std::vector<double>{1.5}));
     ::tpyapp::main::nested_empty(::tpy::as_mut_lvalue(std::vector<std::vector<double>>{{1.5}}));
-    ::tpyapp::main::float_values(::tpy::as_mut_lvalue(std::vector<double>{1.5}), {2.5});
-    Holder().rebind(::tpy::as_mut_lvalue(std::vector<double>{1.5}), {0.5});
+    ::tpyapp::main::float_values(::tpy::as_mut_lvalue(std::vector<double>{1.5}), ::tpy::as_mut_lvalue(std::vector<double>{2.5}));
+    Holder().rebind(::tpy::as_mut_lvalue(std::vector<double>{1.5}), ::tpy::as_mut_lvalue(std::vector<double>{0.5}));
     ::tpyapp::main::int_hint_round(1000000000000.0);
     ::tpyapp::main::generic_method(::tpy::as_mut_lvalue(std::vector<double>{1.5}));
     ::tpyapp::main::global_slot(3);
     {
-        std::vector<double> __tmp_1 = {1.5};
+        std::vector<double> __tmp_1 = std::vector<double>{1.5};
         auto __src_0 = ::tpyapp::main::gen_body(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -699,7 +699,7 @@ void main() {
             std::cout << "generator" << " " << ::tpy::print_float(v) << "\n" << ::tpy::check_signals;
         }
     }
-    std::vector<double> __tmp_2 = {1.5};
+    std::vector<double> __tmp_2 = std::vector<double>{1.5};
     std::cout << "async" << " " << ::tpy::print_float(::tpystd::asyncio::run<double>(::tpy::make_adapter<::tpystd::coro::Cancellable<double>>(::tpyapp::main::async_body(__tmp_2)))) << "\n" << ::tpy::check_signals;
 }
 

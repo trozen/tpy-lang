@@ -24,7 +24,7 @@ struct C2 {
     C2() = default;
 
     // def f(self) -> int:
-    ::tpy::BigInt f() const;
+    ::tpy::BigInt f();
     static constexpr std::string_view __tpy_class_name__ = "fe.C2";
 };
 

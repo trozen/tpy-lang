@@ -463,11 +463,11 @@ inline std::expected<std::function<int32_t(int32_t)>, ::tpy::StopIteration> __ge
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return [n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); };
+        return [n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); };
     }
     case S_RESUME_0: {  // after: yield lambda x: x + n  # tpyc: ok
         __state = S_RESUME_1;
-        return [n = n](int32_t x) -> int32_t { return (::tpy::add_check<int32_t>(x, n)); };
+        return [n = n](int32_t x) mutable -> int32_t { return (::tpy::add_check<int32_t>(x, n)); };
     }
     case S_RESUME_1: {  // after: yield lambda x: x + n
         __state = S_DONE;

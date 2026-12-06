@@ -25,7 +25,7 @@ std::vector<::tpy::BigInt> make_bigints() {
 
 // def accept_wide(items: list[int64]) -> None:
 //     print(items)
-void accept_wide(const std::vector<int64_t>& items) {
+void accept_wide(std::vector<int64_t>& items) {
     std::cout << ::tpy::ListPrinter(items) << "\n" << ::tpy::check_signals;
 }
 
@@ -115,7 +115,7 @@ void main() {
         std::move(__result);
     });
     std::cout << ::tpy::ListPrinter(big_pos) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::accept_wide(({
+    ::tpyapp::main::accept_wide(::tpy::as_mut_lvalue(({
         std::vector<int64_t> __result;
         auto& __obj_4 = items;
         __result.reserve(static_cast<std::size_t>(__obj_4.size()));
@@ -126,7 +126,7 @@ void main() {
             __result.push_back(static_cast<int64_t>(x));
         }
         std::move(__result);
-    }));
+    })));
     std::vector<int32_t> same = ({
         std::vector<int32_t> __result;
         auto& __obj_5 = items;

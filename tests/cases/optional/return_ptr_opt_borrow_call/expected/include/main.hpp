@@ -90,10 +90,10 @@ struct Host {
     Host();
 
     // def via_method(self, b: B) -> Optional[R]:
-    R* via_method(B& b) const;
+    R* via_method(B& b);
 
     // def via_container(self, b: B) -> Optional[list[int32]]:
-    std::vector<int32_t>* via_container(B& b) const;
+    std::vector<int32_t>* via_container(B& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Host";
 };
 
@@ -199,14 +199,14 @@ inline Host::Host() : n(0) {}
 // # record method, method-call source off a PARAMETER
 // def via_method(self, b: B) -> Optional[R]:
 //     return b.opt_m()  # tpyc: ok
-inline R* Host::via_method(B& b) const {
+inline R* Host::via_method(B& b) {
     return b.opt_m();
 }
 
 // # record method, Optional[container] result
 // def via_container(self, b: B) -> Optional[list[int32]]:
 //     return b.opt_list_m()  # tpyc: ok
-inline std::vector<int32_t>* Host::via_container(B& b) const {
+inline std::vector<int32_t>* Host::via_container(B& b) {
     return b.opt_list_m();
 }
 void __tpy_init();

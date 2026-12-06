@@ -12,7 +12,7 @@ Node* addr(Node& n) {
 
 // def rewrap(h: Handle) -> Own[Handle]:
 //     return Handle(h.p)
-Handle rewrap(const Handle& h) {
+Handle rewrap(Handle& h) {
     return Handle(h.p);
 }
 

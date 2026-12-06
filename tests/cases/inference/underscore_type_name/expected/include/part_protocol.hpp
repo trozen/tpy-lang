@@ -24,7 +24,7 @@ struct Two {
     Two() = default;
 
     // def size(self) -> int32:
-    int32_t size() const;
+    int32_t size();
     static constexpr std::string_view __tpy_class_name__ = "part_protocol.Two";
 };
 
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Two& obj) {
 
 // def size(self) -> int32:
 //     return 2
-inline int32_t Two::size() const {
+inline int32_t Two::size() {
     return 2;
 }
 // def measure(s: _) -> int32:

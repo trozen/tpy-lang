@@ -50,7 +50,6 @@ pick 4 4
 ctor-ptr 5 5
 ctor-own 6 6
 tuple-twin 2 2 s
-moves-narrowed v
 moves-captured c3 c3 c3
 moves-narrowed-finally f4
 moves-narrowed-finally f4

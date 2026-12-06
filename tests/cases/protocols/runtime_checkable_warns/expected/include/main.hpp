@@ -38,14 +38,14 @@ template<typename T_x>
 std::string user(T_x&& x);
 // def stub(x: Sized) -> str:
 template<::tpystd::typing::Sized T_x>
-std::string stub(const T_x& x);
+std::string stub(T_x&& x);
 // def equatable(x: Sized) -> str:
 template<::tpystd::typing::Sized T_x>
-std::string equatable(const T_x& x);
+std::string equatable(T_x&& x);
 // def eq_row(x: Eq | Walker) -> str:
 template<typename T_x>
   requires (Eq<T_x> || Walker<T_x>)
-std::string eq_row(const T_x& x);
+std::string eq_row(T_x&& x);
 // def main() -> None:
 void main();
 
@@ -56,7 +56,7 @@ struct Dog {
     Dog();
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -72,7 +72,7 @@ struct Cat {
     Cat();
 
     // def walk(self) -> int32:
-    int32_t walk() const;
+    int32_t walk();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -93,7 +93,7 @@ struct Checker {
     // def pick(self, x: Speaker | Walker) -> Span[auto_readonly[int32]]:
     template<typename T_x>
   requires (Speaker<T_x> || Walker<T_x>)
-    std::span<int32_t> pick(const T_x& x);
+    std::span<int32_t> pick(T_x&& x);
 
     // @auto_readonly
     // def pick(self, x: Speaker | Walker) -> Span[auto_readonly[int32]]:
@@ -116,7 +116,7 @@ inline Dog::Dog() {
 
 // def speak(self) -> str:
 //     return "woof"
-inline std::string Dog::speak() const {
+inline std::string Dog::speak() {
     return "woof";
 }
 
@@ -127,7 +127,7 @@ inline Cat::Cat() {
 
 // def walk(self) -> int32:
 //     return 4
-inline int32_t Cat::walk() const {
+inline int32_t Cat::walk() {
     return 4;
 }
 
@@ -143,7 +143,7 @@ inline Checker::Checker() : data(std::vector<int32_t>{7, 8}) {}
 //     return self.data
 template<typename T_x>
   requires (Speaker<T_x> || Walker<T_x>)
-inline std::span<int32_t> Checker::pick(const T_x& x) {
+inline std::span<int32_t> Checker::pick(T_x&& x) {
     if constexpr (Speaker<std::remove_cvref_t<T_x>>) {
         return ::tpy::as_mut_span(this->data);
     }
@@ -190,7 +190,7 @@ std::string user(T_x&& x) {
 //         return "hashable"
 //     return "unhashable"
 template<::tpystd::typing::Sized T_x>
-std::string stub(const T_x& x) {
+std::string stub(T_x&& x) {
     if constexpr (::tpystd::tpy::Hashable<std::remove_cvref_t<T_x>>) {
         return "hashable";
     }
@@ -202,7 +202,7 @@ std::string stub(const T_x& x) {
 //         return "eq"
 //     return "noeq"
 template<::tpystd::typing::Sized T_x>
-std::string equatable(const T_x& x) {
+std::string equatable(T_x&& x) {
     if constexpr (::tpystd::tpy::Equatable<std::remove_cvref_t<T_x>>) {
         return "eq";
     }
@@ -216,7 +216,7 @@ std::string equatable(const T_x& x) {
 //     return "eq no"
 template<typename T_x>
   requires (Eq<T_x> || Walker<T_x>)
-std::string eq_row(const T_x& x) {
+std::string eq_row(T_x&& x) {
     if constexpr (Eq<std::remove_cvref_t<T_x>>) {
         return "eq yes";
     }

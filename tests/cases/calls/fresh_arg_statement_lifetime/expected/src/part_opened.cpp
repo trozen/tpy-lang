@@ -18,7 +18,7 @@ int32_t take_union(const ::tpy::Union<std::monostate, std::string_view, int32_t>
 
 // def check(a: Pup | Cat) -> bool:
 //     return True
-bool check(::tpy::Union<const Cat*, const Pup*> a) {
+bool check(::tpy::Union<Cat*, Pup*> a) {
     return true;
 }
 
@@ -39,7 +39,7 @@ std::tuple<bool, std::tuple<int32_t, int32_t>> ret(int32_t k) {
 std::string classify(const ::tpy::BigInt& n) {
     auto& __match_subject_1 = n;
     if (__match_subject_1 == 1) {
-        if ((::tpyapp::pets::code(::tpy::Union<const ::tpyapp::pets::Cat*, const ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(4))))}) > 3)) {
+        if ((::tpyapp::pets::code(::tpy::Union<::tpyapp::pets::Cat*, ::tpyapp::pets::Dog*>{&(::tpy::as_mut_lvalue(::tpyapp::pets::Dog(::tpy::BigInt(4))))}) > 3)) {
             return "big";
         }
     }
@@ -90,9 +90,9 @@ void main() {
     bool ok = std::get<0>(__tup_1);
     std::tuple<int32_t, int32_t> inner = std::get<1>(__tup_1);
     std::cout << "opened return" << " " << ::tpy::print_bool(ok) << " " << std::get<0>(inner) << " " << std::get<1>(inner) << "\n" << ::tpy::check_signals;
-    std::cout << "opened ternary" << " " << ::tpy::print_bool((((n > 0)) ? (::tpyapp::part_opened::check(::tpy::Union<const Cat*, const Pup*>{&(::tpy::as_mut_lvalue(Pup(&::tpy::as_mut_lvalue(Collar(2)))))})) : (false))) << "\n" << ::tpy::check_signals;
+    std::cout << "opened ternary" << " " << ::tpy::print_bool((((n > 0)) ? (::tpyapp::part_opened::check(::tpy::Union<Cat*, Pup*>{&(::tpy::as_mut_lvalue(Pup(&::tpy::as_mut_lvalue(Collar(2)))))})) : (false))) << "\n" << ::tpy::check_signals;
     Tracer tr = Tracer();
-    std::function<std::string()> f = [tr]() -> std::string { return tr.run(::tpy::as_mut_lvalue(Chrome())); };
+    std::function<std::string()> f = [tr]() mutable -> std::string { return tr.run(::tpy::as_mut_lvalue(Chrome())); };
     std::cout << "opened lambda" << " " << f() << "\n" << ::tpy::check_signals;
 }
 

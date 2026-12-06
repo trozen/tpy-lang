@@ -12,8 +12,8 @@ namespace tpyapp::main {
 void main() {
     {
         try {
-            throw BErr(::tpy::as_mut_lvalue(Bag({1, 2})));
-        } catch (const BErr& __exc_e) {
+            throw BErr(::tpy::as_mut_lvalue(Bag(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}))));
+        } catch (BErr& __exc_e) {
             std::cout << __exc_e.total << "\n" << ::tpy::check_signals;
         }
     }

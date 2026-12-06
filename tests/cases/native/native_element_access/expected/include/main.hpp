@@ -12,9 +12,9 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def contract(r: Ring[Cell], k: int32) -> int32:
-int32_t contract(const ::ne::Ring<::ne::Cell>& r, int32_t k);
+int32_t contract(::ne::Ring<::ne::Cell>& r, int32_t k);
 // def total(r: Ring[Cell]) -> int32:
-int32_t total(const ::ne::Ring<::ne::Cell>& r);
+int32_t total(::ne::Ring<::ne::Cell>& r);
 // def readonly_total(r: readonly[Ring[Cell]]) -> int32:
 int32_t readonly_total(const ::ne::Ring<::ne::Cell>& r);
 // def setn(c: Cell, v: int32) -> None:
@@ -26,23 +26,23 @@ int32_t frozen_total(const ::ne::Ring<::ne::Cell>& r);
 // def frozen_bump(r: Frozen[Cell]) -> None:
 void frozen_bump(::ne::Ring<::ne::Cell>& r);
 // def renamed_total(r: Renamed[Cell]) -> int32:
-int32_t renamed_total(const ::ne::Ring<::ne::Cell>& r);
+int32_t renamed_total(::ne::Ring<::ne::Cell>& r);
 // def inherited_total(r: InheritsLen) -> int32:
-int32_t inherited_total(const ::ne::Ring<ne::Cell>& r);
+int32_t inherited_total(::ne::Ring<ne::Cell>& r);
 // def inherited_renamed_total(r: InheritsRenamed) -> int32:
-int32_t inherited_renamed_total(const ::ne::Ring<ne::Cell>& r);
+int32_t inherited_renamed_total(::ne::Ring<ne::Cell>& r);
 // def grown_total(r: Ring[Cell]) -> int32:
 int32_t grown_total(::ne::Ring<::ne::Cell>& r);
 // def other_len_total(r: Ring[Cell], s: Ring[Cell]) -> int32:
-int32_t other_len_total(const ::ne::Ring<::ne::Cell>& r, const ::ne::Ring<::ne::Cell>& s);
+int32_t other_len_total(::ne::Ring<::ne::Cell>& r, ::ne::Ring<::ne::Cell>& s);
 // def plain(p: Plain[Cell], k: int32) -> int32:
-int32_t plain(const ::ne::Ring<::ne::Cell>& p, int32_t k);
+int32_t plain(::ne::Ring<::ne::Cell>& p, int32_t k);
 // def plain_total(p: Plain[Cell]) -> int32:
-int32_t plain_total(const ::ne::Ring<::ne::Cell>& p);
+int32_t plain_total(::ne::Ring<::ne::Cell>& p);
 // def plain_store(p: Plain[int32], k: int32) -> None:
 void plain_store(::ne::Ring<int32_t>& p, int32_t k);
 // def plain_read(p: Plain[int32], k: int32) -> int32:
-int32_t plain_read(const ::ne::Ring<int32_t>& p, int32_t k);
+int32_t plain_read(::ne::Ring<int32_t>& p, int32_t k);
 // def keys_del(m: Keys, key: str) -> None:
 void keys_del(::ne::Keys& m, std::string_view key);
 // def keys_read_store(m: Keys, key: str) -> None:

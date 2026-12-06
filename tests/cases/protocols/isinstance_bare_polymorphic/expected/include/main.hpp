@@ -31,15 +31,15 @@ struct Bird;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def speak(p: Pet) -> str:
-std::string speak(const Pet& p);
+std::string speak(Pet& p);
 // def kind(p: Pet) -> str:
-std::string kind(const Pet& p);
+std::string kind(Pet& p);
 // def classify_const(p: readonly[Pet]) -> str:
 std::string classify_const(const Pet& p);
 // def assert_dog(p: Pet) -> str:
-std::string assert_dog(const Pet& p);
+std::string assert_dog(Pet& p);
 // def short_circuit(p: Pet, threshold: int32) -> bool:
-bool short_circuit(const Pet& p, int32_t threshold);
+bool short_circuit(Pet& p, int32_t threshold);
 // def main() -> None:
 void main();
 

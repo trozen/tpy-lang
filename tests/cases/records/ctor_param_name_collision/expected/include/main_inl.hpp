@@ -12,7 +12,7 @@ inline std::expected<bool, ::tpy::StopIteration> __gen_g::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return std::holds_alternative<const A*>(v);
+        return std::holds_alternative<A*>(v);
     }
     case S_RESUME_0: {  // after: yield isinstance(v, A)
         __state = S_DONE;

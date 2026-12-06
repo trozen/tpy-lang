@@ -130,7 +130,7 @@ int32_t peek(Src& s) {
 
 
 // async def co_tup(t: tuple[int32, Src]) -> int32:
-__coro_co_tup co_tup(std::tuple<int32_t, const Src*> t) {
+__coro_co_tup co_tup(std::tuple<int32_t, Src*> t) {
     return __coro_co_tup(t);
 }
 

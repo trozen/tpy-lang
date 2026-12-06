@@ -31,7 +31,7 @@ int32_t key(const ::tpyapp::provider::Cell& c);
 // def token_key(t: readonly[Token]) -> int32:
 int32_t token_key(const Token& t);
 // def bag_key(b: PlainBag) -> int32:
-int32_t bag_key(const ::tpyapp::provider::PlainBag& b);
+int32_t bag_key(::tpyapp::provider::PlainBag& b);
 // def winners() -> None:
 void winners();
 // def builtins_ro(xs: readonly[list[int32]], r: readonly[Row]) -> None:
@@ -146,7 +146,7 @@ struct OverridingBag : ::tpyapp::provider::CellBag {
     using ::tpyapp::provider::CellBag::CellBag;
 
     // def __iter__(self) -> SpanIter[readonly[Cell]]:
-    ::tpy::SpanIter<const ::tpyapp::provider::Cell> __iter__() const;
+    ::tpy::SpanIter<const ::tpyapp::provider::Cell> __iter__();
     static constexpr std::string_view __tpy_class_name__ = "part_stdlib.OverridingBag";
 };
 
@@ -257,7 +257,7 @@ inline ::tpy::SpanIter<const Token> TokenBag::__iter__() const {
 // # Its own plain `__iter__` replaces the declared one it inherits.
 // def __iter__(self) -> SpanIter[readonly[Cell]]:
 //     return SpanIter(self.__span__())
-inline ::tpy::SpanIter<const ::tpyapp::provider::Cell> OverridingBag::__iter__() const {
+inline ::tpy::SpanIter<const ::tpyapp::provider::Cell> OverridingBag::__iter__() {
     return ::tpy::SpanIter<const ::tpyapp::provider::Cell>(this->__span__());
 }
 

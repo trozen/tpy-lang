@@ -17,19 +17,19 @@ extern int32_t counter;
 inline constexpr std::string_view __name__ = "part_printing";
 
 // def two(a: list[int32], b: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/)
-void two(const std::vector<int32_t>& a, std::vector<int32_t>& b);
+void two(std::vector<int32_t>& a, std::vector<int32_t>& b);
 // def alias_call(x: list[int32]) -> None:  # tpyc: mir(conflict /argument_alias/)
 void alias_call(std::vector<int32_t>& x);
 // def two_set(a: list[int32], b: list[int32]) -> None:
-void two_set(const std::vector<int32_t>& a, std::vector<int32_t>& b);
+void two_set(std::vector<int32_t>& a, std::vector<int32_t>& b);
 // def set_call(x: list[int32]) -> None:  # tpyc: mir(covered)
 void set_call(std::vector<int32_t>& x);
 // def forward(a: list[int32], b: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-void forward(const std::vector<int32_t>& a, std::vector<int32_t>& b);
+void forward(std::vector<int32_t>& a, std::vector<int32_t>& b);
 // def mid(xs: list[int32]) -> None:  # tpyc: mir(conflict /argument_alias/)
 void mid(std::vector<int32_t>& xs);
 // def forward_set(a: list[int32], b: list[int32]) -> None:  # tpyc: mir(conflict /alias_obligation/) mir_summary(known)
-void forward_set(const std::vector<int32_t>& a, std::vector<int32_t>& b);
+void forward_set(std::vector<int32_t>& a, std::vector<int32_t>& b);
 // def fwd_set_call(w: list[int32]) -> None:  # tpyc: mir(covered)
 void fwd_set_call(std::vector<int32_t>& w);
 // def show_global() -> None:  # tpyc: mir(covered) mir_summary(known)
@@ -51,7 +51,7 @@ void to_stderr(int32_t n);
 // def stderr_caller(n: int32) -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
 void stderr_caller(int32_t n);
 // def show_named(r: Named) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
-void show_named(const Named& r);
+void show_named(Named& r);
 // def named_caller() -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
 void named_caller();
 // def ro_two(ro: readonly[Box], h: Box, grow: bool) -> None:
@@ -71,7 +71,7 @@ struct Loud {
     explicit Loud(int32_t n);
 
     // def say(self) -> None:  # tpyc: mir(covered) mir_summary(known)
-    void say() const;
+    void say();
     static constexpr std::string_view __tpy_class_name__ = "part_printing.Loud";
 };
 
@@ -158,7 +158,7 @@ inline Loud::Loud(int32_t n) : n(n) {
 // # a printing method: known
 // def say(self) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     print("printing say:", self.n)
-inline void Loud::say() const {
+inline void Loud::say() {
     std::cout << "printing say:" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 

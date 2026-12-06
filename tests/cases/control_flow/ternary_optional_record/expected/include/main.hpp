@@ -16,7 +16,7 @@ Point* get_or_none(bool flag, Point& p);
 // def pick(flag: bool, a: Optional[Point], b: Optional[Point]) -> Optional[Point]:
 Point* pick(bool flag, Point* a, Point* b);
 // def narrowed_field(p: Optional[Point]) -> int:
-::tpy::BigInt narrowed_field(const Point* p);
+::tpy::BigInt narrowed_field(Point* p);
 // def main() -> None:
 void main();
 

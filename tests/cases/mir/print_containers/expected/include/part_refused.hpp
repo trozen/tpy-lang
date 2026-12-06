@@ -37,23 +37,23 @@ struct Shown;
 inline constexpr std::string_view __name__ = "part_refused";
 
 // def plain_list(ps: list[Plain], show: bool) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-void plain_list(const std::vector<Plain>& ps, bool show);
+void plain_list(std::vector<Plain>& ps, bool show);
 // def shown_list(ps: list[Shown]) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-void shown_list(const std::vector<Shown>& ps);
+void shown_list(std::vector<Shown>& ps);
 // def enum_list(cs: list[Color], show: bool) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-void enum_list(const std::vector<Color>& cs, bool show);
+void enum_list(std::vector<Color>& cs, bool show);
 // def record_arg(p: Shown) -> None:  # tpyc: mir(uncovered /print argument needs a scalar leaf/)
-void record_arg(const Shown& p);
+void record_arg(Shown& p);
 // def nested_record(ps: list[tuple[int32, Shown]]) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-void nested_record(const std::vector<std::tuple<int32_t, Shown>>& ps);
+void nested_record(std::vector<std::tuple<int32_t, Shown>>& ps);
 // def repr_method(ps: list[Shown]) -> str:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-std::string repr_method(const std::vector<Shown>& ps);
+std::string repr_method(std::vector<Shown>& ps);
 // def str_call(ps: list[Shown]) -> str:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-std::string str_call(const std::vector<Shown>& ps);
+std::string str_call(std::vector<Shown>& ps);
 // def repr_call(ps: list[Shown]) -> str:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-std::string repr_call(const std::vector<Shown>& ps);
+std::string repr_call(std::vector<Shown>& ps);
 // def optional_list(xs: list[int32 | None]) -> None:  # tpyc: mir(uncovered /formatting not shown to run only runtime code/)
-void optional_list(const std::vector<std::optional<int32_t>>& xs);
+void optional_list(std::vector<std::optional<int32_t>>& xs);
 // def main() -> None:
 void main();
 

@@ -26,7 +26,7 @@ struct Engine {
     Engine() = default;
 
     // def run(self, flags: uint32 = NOFLAG, limit: int32 = DEFAULT_LIMIT) -> int32:
-    int32_t run(uint32_t flags = ::tpyapp::main::NOFLAG, int32_t limit = ::tpyapp::main::DEFAULT_LIMIT) const;
+    int32_t run(uint32_t flags = ::tpyapp::main::NOFLAG, int32_t limit = ::tpyapp::main::DEFAULT_LIMIT);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Engine";
 };
 
@@ -38,7 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Engine& obj) {
 
 // def run(self, flags: uint32 = NOFLAG, limit: int32 = DEFAULT_LIMIT) -> int32:
 //     return limit + int32(flags)
-inline int32_t Engine::run(uint32_t flags, int32_t limit) const {
+inline int32_t Engine::run(uint32_t flags, int32_t limit) {
     return (::tpy::add_check<int32_t>(limit, ::tpy::int_cast_check<int32_t>(flags)));
 }
 void __tpy_init();

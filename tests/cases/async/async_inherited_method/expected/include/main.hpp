@@ -28,7 +28,7 @@ struct Pet {
 
     Pet() = default;
 
-    __coro_Pet_feed feed(int32_t n) const;
+    __coro_Pet_feed feed(int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pet";
 };
 
@@ -53,7 +53,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
 struct __coro_Pet_feed {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Pet& __self;
+    Pet& __self;
     int32_t n;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -63,7 +63,7 @@ struct __coro_Pet_feed {
         S_DONE = 2,
     };
 
-    __coro_Pet_feed(const Pet& __self, int32_t n_)
+    __coro_Pet_feed(Pet& __self, int32_t n_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -77,7 +77,7 @@ struct __coro_Pet_feed {
     }
 };
 
-inline __coro_Pet_feed Pet::feed(int32_t n) const {
+inline __coro_Pet_feed Pet::feed(int32_t n) {
     return __coro_Pet_feed(*this, n);
 }
 

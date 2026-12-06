@@ -31,7 +31,7 @@ void touch_pending(std::vector<int32_t>& xs) {
 // @dispatch
 // def takes_wipe(w: Wipe[int32]) -> int32:
 //     return 1
-int32_t takes_wipe__Wipe_int32(const Wipe<int32_t>& w) {
+int32_t takes_wipe__Wipe_int32(Wipe<int32_t>& w) {
     return 1;
 }
 
@@ -70,7 +70,7 @@ void deferred_borrow_operand() {
     std::vector<Sink> xs = {Sink(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{}))};
     Sink& e = ::tpy::__getitem__(xs, 0);
     int32_t n = e.n;
-    int32_t r = ::tpyapp::main::takes_wipe__Wipe_int32(Wipe<int32_t>(xs));
+    int32_t r = ::tpyapp::main::takes_wipe__Wipe_int32(::tpy::as_mut_lvalue(Wipe<int32_t>(xs)));
     std::cout << "deferred borrow operand:" << " " << n << " " << ::tpy::__len__(xs) << " " << r << "\n" << ::tpy::check_signals;
 }
 
@@ -246,7 +246,7 @@ int32_t touch(std::vector<Sink>& xs) {
 // @dispatch
 // def takes_kwc(c: KwC[int32]) -> int32:
 //     return 1
-int32_t takes_kwc__KwC_int32(const KwC<int32_t>& c) {
+int32_t takes_kwc__KwC_int32(KwC<int32_t>& c) {
     return 1;
 }
 
@@ -264,7 +264,7 @@ int32_t takes_kwc__str(std::string_view c) {
 //     c.put(1)
 //     KwC[int32](n=b.n)
 //     print("routed keyword:", kw_bump(n=b.n), b.n)
-void routed_keyword(const Box& b) {
+void routed_keyword(Box& b) {
     KwC<int32_t> c = KwC<int32_t>(::tpy::as_mut_lvalue(Num(b.n)));
     c.put(1);
     (void)(KwC<int32_t>(::tpy::as_mut_lvalue(Num(b.n))));
@@ -377,7 +377,7 @@ void region_loop() {
 void region_operand() {
     std::vector<Sink> xs = {Sink(1, ::tpy::as_mut_lvalue(std::vector<int32_t>{})), Sink(2, ::tpy::as_mut_lvalue(std::vector<int32_t>{}))};
     Sink& e = ::tpy::__getitem__(xs, 0);
-    int32_t r = ::tpyapp::main::takes_kwc__KwC_int32(KwC<int32_t>(::tpy::as_mut_lvalue(Num(::tpyapp::main::touch(xs)))));
+    int32_t r = ::tpyapp::main::takes_kwc__KwC_int32(::tpy::as_mut_lvalue(KwC<int32_t>(::tpy::as_mut_lvalue(Num(::tpyapp::main::touch(xs))))));
     std::cout << "region operand:" << " " << e.n << " " << ::tpy::__len__(xs) << " " << r << "\n" << ::tpy::check_signals;
 }
 
@@ -539,7 +539,7 @@ void main() {
     std::cout << "kw gap param:" << " " << ::tpy::__len__(qs) << " " << ::tpy::__len__(rs) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::kw_gap_call(qs, rs);
     std::cout << "kw gap call:" << " " << ::tpy::__len__(qs) << " " << ::tpy::__len__(rs) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::routed_keyword(Box(3));
+    ::tpyapp::main::routed_keyword(::tpy::as_mut_lvalue(Box(3)));
     ::tpyapp::main::region_borrow();
     ::tpyapp::main::region_operand();
     {
@@ -560,7 +560,7 @@ void main() {
     std::cout << "generic method lambda:" << " " << Ap().ap<int32_t, int32_t>([](int32_t v) -> int32_t { return (::tpy::add_check<int32_t>(v, 1)); }, 5) << "\n" << ::tpy::check_signals;
     G<std::string> g = G<std::string>("x", 3);
     std::cout << "generic ctor kwonly:" << " " << g.a << " " << g.b << "\n" << ::tpy::check_signals;
-    std::cout << "ctor kwargs:" << " " << K(Opt(3)).n << "\n" << ::tpy::check_signals;
+    std::cout << "ctor kwargs:" << " " << K(::tpy::as_mut_lvalue(Opt(3))).n << "\n" << ::tpy::check_signals;
     std::cout << "generic ctor lambda:" << " " << Cb<int32_t>([](int32_t v) -> int32_t { return (::tpy::add_check<int32_t>(v, 1)); }, 5).r << "\n" << ::tpy::check_signals;
     std::cout << "generic ctor fn:" << " " << Cb<int32_t>(twice, 5).r << "\n" << ::tpy::check_signals;
     std::cout << "generic ctor fixed lambda:" << " " << CbFixed<int32_t>([](int32_t v) -> int32_t { return (::tpy::add_check<int32_t>(v, 1)); }, 1).r << "\n" << ::tpy::check_signals;

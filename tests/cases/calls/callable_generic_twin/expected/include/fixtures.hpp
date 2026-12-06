@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "fixtures";
 // def identity(p: P) -> P:
 P& identity(P& p);
 // def mk(p: P) -> Own[P]:
-P mk(const P& p);
+P mk(P& p);
 // def bigger(a: P, b: P) -> P:
 P& bigger(P& a, P& b);
 // def add(a: int32, b: int32) -> int32:

@@ -32,10 +32,10 @@ struct Mgr {
     Mgr() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, a: None, b: None, c: None) -> None:
-    void __exit__(std::monostate a, std::monostate b, std::monostate c) const;
+    void __exit__(std::monostate a, std::monostate b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mgr";
 };
 
@@ -47,12 +47,12 @@ inline std::ostream& operator<<(std::ostream& os, const Mgr& obj) {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Mgr::__enter__() const {
+inline void Mgr::__enter__() {
 }
 
 // def __exit__(self, a: None, b: None, c: None) -> None:
 //     pass
-inline void Mgr::__exit__(std::monostate a, std::monostate b, std::monostate c) const {
+inline void Mgr::__exit__(std::monostate a, std::monostate b, std::monostate c) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

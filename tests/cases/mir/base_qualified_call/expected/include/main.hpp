@@ -39,13 +39,13 @@ struct Text {
     explicit Text(std::string_view s);
 
     // def view(self) -> str:
-    std::string view() const;
+    std::string view();
 
     // def tag(self, k: int) -> int:
-    ::tpy::BigInt tag(const ::tpy::BigInt& k) const;
+    ::tpy::BigInt tag(const ::tpy::BigInt& k);
 
     // def pad(self, k: int = 3) -> int:
-    ::tpy::BigInt pad(const ::tpy::BigInt& k = ::tpy::BigInt(3)) const;
+    ::tpy::BigInt pad(const ::tpy::BigInt& k = ::tpy::BigInt(3));
     static constexpr std::string_view __tpy_class_name__ = "__main__.Text";
 };
 
@@ -60,16 +60,16 @@ struct Bold : Text {
     using Text::Text;
 
     // def view(self) -> str:  # tpyc: mir(covered)
-    std::string view() const;
+    std::string view();
 
     // def plain(self) -> str:  # tpyc: mir(covered)
-    std::string plain() const;
+    std::string plain();
 
     // def tagged(self) -> int:  # tpyc: mir(covered)
-    ::tpy::BigInt tagged() const;
+    ::tpy::BigInt tagged();
 
     // def padded(self) -> int:  # tpyc: mir(uncovered /unsupported owned-leaf expression/)
-    ::tpy::BigInt padded() const;
+    ::tpy::BigInt padded();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bold";
 };
 
@@ -86,47 +86,47 @@ inline Text::Text(std::string_view s) : s(s) {}
 // def view(self) -> str:
 //     # the str field is returned by copy, which TPy shows
 //     return self.s  # tpyc: warning(/returns a copy of str field 'self.s'/)
-inline std::string Text::view() const {
+inline std::string Text::view() {
     return this->s;
 }
 
 // def tag(self, k: int) -> int:
 //     return k + len(self.s)
-inline ::tpy::BigInt Text::tag(const ::tpy::BigInt& k) const {
+inline ::tpy::BigInt Text::tag(const ::tpy::BigInt& k) {
     return ((k) + (::tpy::BigInt(::tpy::__len__(this->s))));
 }
 
 // def pad(self, k: int = 3) -> int:
 //     return k + len(self.s)
-inline ::tpy::BigInt Text::pad(const ::tpy::BigInt& k) const {
+inline ::tpy::BigInt Text::pad(const ::tpy::BigInt& k) {
     return ((k) + (::tpy::BigInt(::tpy::__len__(this->s))));
 }
 
 // # method: `super().m()` renders `this->Text::view()`
 // def view(self) -> str:  # tpyc: mir(covered)
 //     return "*" + super().view() + "*"
-inline std::string Bold::view() const {
+inline std::string Bold::view() {
     return (::tpy::str_concat((::tpy::str_concat("*", this->Text::view())), "*"));
 }
 
 // # unbound: `Base.m(self)` renders the same qualified call
 // def plain(self) -> str:  # tpyc: mir(covered)
 //     return Text.view(self)
-inline std::string Bold::plain() const {
+inline std::string Bold::plain() {
     return this->Text::view();
 }
 
 // # with args: both spellings beside the ordinary `self.m()` call
 // def tagged(self) -> int:  # tpyc: mir(covered)
 //     return super().tag(2) + Text.tag(self, 3) + self.tag(4)
-inline ::tpy::BigInt Bold::tagged() const {
+inline ::tpy::BigInt Bold::tagged() {
     return ((((this->Text::tag(::tpy::BigInt(2))) + (this->Text::tag(::tpy::BigInt(3))))) + (this->tag(::tpy::BigInt(4))));
 }
 
 // # default-filled: the omitted argument is filled at the call (MIR verdict pinned)
 // def padded(self) -> int:  # tpyc: mir(uncovered /unsupported owned-leaf expression/)
 //     return super().pad() + Text.pad(self)
-inline ::tpy::BigInt Bold::padded() const {
+inline ::tpy::BigInt Bold::padded() {
     return ((this->Text::pad()) + (this->Text::pad()));
 }
 void __tpy_init();

@@ -32,7 +32,7 @@ int32_t free_container(H& h) {
 //     j = h.own_peek().jar  # tpyc: ok
 //     j.x = 5
 //     return h.mid.jar.x
-int32_t free_own_receiver(const H& h) {
+int32_t free_own_receiver(H& h) {
     Jar j = h.own_peek().jar;
     j.x = 5;
     return h.mid.jar.x;
@@ -49,7 +49,7 @@ int32_t free_own_receiver(const H& h) {
 void main() {
     std::cout << "freerecord" << " " << ::tpyapp::main::free_record(::tpy::as_mut_lvalue(H(1))) << "\n" << ::tpy::check_signals;
     std::cout << "freecontainer" << " " << ::tpyapp::main::free_container(::tpy::as_mut_lvalue(H(1))) << "\n" << ::tpy::check_signals;
-    std::cout << "freeown" << " " << ::tpyapp::main::free_own_receiver(H(1)) << "\n" << ::tpy::check_signals;
+    std::cout << "freeown" << " " << ::tpyapp::main::free_own_receiver(::tpy::as_mut_lvalue(H(1))) << "\n" << ::tpy::check_signals;
     std::cout << "ctor" << " " << Reader(::tpy::as_mut_lvalue(H(1))).v << "\n" << ::tpy::check_signals;
     H h = H(3);
     Reader r = Reader(h);

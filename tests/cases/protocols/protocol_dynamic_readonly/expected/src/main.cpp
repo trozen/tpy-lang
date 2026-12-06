@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def greet(pet: Pet) -> None:
 //     print(pet.name())
-void greet(const Pet& pet) {
+void greet(Pet& pet) {
     std::cout << pet.name() << "\n" << ::tpy::check_signals;
 }
 
@@ -25,8 +25,8 @@ void main() {
     __slot_2.emplace(Cat());
     pet = &*__slot_2;
     std::cout << pet->name() << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::greet(Dog{Dog()});
-    ::tpyapp::main::greet(::tpy::Adapter<Pet, Cat>{Cat()});
+    ::tpyapp::main::greet(::tpy::as_mut_lvalue(Dog{Dog()}));
+    ::tpyapp::main::greet(::tpy::as_mut_lvalue(::tpy::Adapter<Pet, Cat>{Cat()}));
 }
 
 // main()

@@ -76,7 +76,7 @@ __genexpr_main_1_frame<std::invoke_result_t<F_make>> __genexpr_main_1(std::in_pl
 // print(sorted(list(x * 2 for x in nums)))
 struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::array<int32_t, 5>& __src;
+    std::array<int32_t, 5>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -89,7 +89,7 @@ struct __genexpr_main_2_frame : public ::tpy::next_iter_mixin<__genexpr_main_2_f
         S_DONE = 3,
     };
 
-    __genexpr_main_2_frame(const std::array<int32_t, 5>& __src)
+    __genexpr_main_2_frame(std::array<int32_t, 5>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -111,7 +111,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_2_frame::__next__() 
 }
 
 // print(sorted(list(x * 2 for x in nums)))
-__genexpr_main_2_frame __genexpr_main_2(const std::array<int32_t, 5>& __src) {
+__genexpr_main_2_frame __genexpr_main_2(std::array<int32_t, 5>& __src) {
     return __genexpr_main_2_frame(__src);
 }
 

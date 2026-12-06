@@ -66,14 +66,14 @@ void main() {
     {
         try {
             std::cout << ::tpy::print_float((::tpy::truediv(big, d))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::OverflowError& __exc_ex) {
+        } catch (::tpy::OverflowError& __exc_ex) {
             std::cout << "overflow:" << " " << __exc_ex << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             std::cout << ::tpy::print_float((::tpy::truediv(tiny, z))) << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ZeroDivisionError& __exc_ex_2) {
+        } catch (::tpy::ZeroDivisionError& __exc_ex_2) {
             std::cout << "zerodiv:" << " " << __exc_ex_2 << "\n" << ::tpy::check_signals;
         }
     }

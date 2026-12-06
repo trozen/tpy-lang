@@ -12,25 +12,25 @@ const R* mod_rec{};
 
 // def fget(h: H) -> readonly[Optional[R]]:
 //     return h._opt
-const R* fget(const H& h) {
+const R* fget(H& h) {
     return ::tpy::optional_to_ptr(h._opt);
 }
 
 // def relay_method(h: H) -> readonly[Optional[R]]:
 //     return h.get()  # tpyc: ok
-const R* relay_method(const H& h) {
+const R* relay_method(H& h) {
     return h.get();
 }
 
 // def relay_free(h: H) -> readonly[Optional[R]]:
 //     return fget(h)  # tpyc: ok
-const R* relay_free(const H& h) {
+const R* relay_free(H& h) {
     return ::tpyapp::main::fget(h);
 }
 
 // @overload
 // def pick(h: H, k: int32) -> readonly[Optional[R]]: ...
-const R* pick__H__int32(const H& h, int32_t k) {
+const R* pick__H__int32(H& h, int32_t k) {
     if (false) {
     }
     return ::tpy::optional_to_ptr(h._opt);
@@ -38,7 +38,7 @@ const R* pick__H__int32(const H& h, int32_t k) {
 
 // @overload
 // def pick(h: H, k: str) -> readonly[Optional[R]]: ...
-const R* pick__H__str(const H& h, std::string_view k) {
+const R* pick__H__str(H& h, std::string_view k) {
     if (true) {
         return ::tpy::optional_to_ptr(h._alt);
     }

@@ -41,7 +41,7 @@ Bag mk();
 __gen_words words();
 // def show(xs: Iterable[str]) -> None:
 template<::tpystd::typing::Iterable<std::string> T_xs>
-void show(const T_xs& xs);
+void show(T_xs&& xs);
 // def proto_comp(xs: Iterable[int32]) -> Own[list[int32]]:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
 std::vector<int32_t> proto_comp(T_xs&& xs);
@@ -56,12 +56,12 @@ std::vector<int32_t> param_comp(RBag& rb);
 // def ro_comp(b: readonly[Bag]) -> Own[list[str]]:
 std::vector<std::string> ro_comp(const Bag& b);
 // def gen_body(b: Bag) -> Iterator[int32]:
-__gen_gen_body gen_body(const Bag& b);
+__gen_gen_body gen_body(Bag& b);
 // def gen_protocol(xs: Iterable[str]) -> Iterator[int32]:
 template <::tpystd::typing::Iterable<std::string> T_xs>
 __gen_gen_protocol<T_xs> gen_protocol(T_xs&& xs);
 // async def async_body(b: Bag) -> int32:
-__coro_async_body async_body(const Bag& b);
+__coro_async_body async_body(Bag& b);
 // def main() -> None:
 void main();
 
@@ -114,7 +114,7 @@ struct GBag {
     // def __init__(self) -> None:
     GBag();
 
-    __gen_GBag___iter__ __iter__() const;
+    __gen_GBag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBag";
 };
 
@@ -169,7 +169,7 @@ struct PBag {
     PBag();
 
     // def __iter__(self) -> Iterator[tuple[str, int32]]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.PBag";
 };
 
@@ -213,7 +213,7 @@ struct Tx {
     void end();
 
     // def __iter__(self) -> Iterator[str]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tx";
 };
 
@@ -233,13 +233,13 @@ struct Window {
     Window();
 
     // def begin(self) -> int32 | None:
-    std::optional<int32_t> begin() const;
+    std::optional<int32_t> begin();
 
     // def end(self) -> int32 | None:
-    std::optional<int32_t> end() const;
+    std::optional<int32_t> end();
 
     // def __iter__(self) -> Iterator[str]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Window";
 };
 
@@ -257,7 +257,7 @@ struct Ints {
     Ints();
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ints";
 };
 
@@ -299,16 +299,16 @@ struct Holder {
     Holder();
 
     // def values(self) -> Own[list[str]]:
-    std::vector<std::string> values() const;
+    std::vector<std::string> values();
 
     // def any_a(self) -> bool:
-    bool any_a() const;
+    bool any_a();
 
     // def listed(self) -> Own[list[str]]:
-    std::vector<std::string> listed() const;
+    std::vector<std::string> listed();
 
     // def make(self) -> Own[Bag]:
-    Bag make() const;
+    Bag make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -326,13 +326,13 @@ struct Letters {
     Letters() = default;
     explicit Letters(std::vector<std::string>&& chars);
 
-    __gen_Letters___iter__ __iter__() const;
+    __gen_Letters___iter__ __iter__();
 
     // def upper(self) -> Own[list[str]]:
-    std::vector<std::string> upper() const;
+    std::vector<std::string> upper();
 
     // def listed(self) -> Own[list[str]]:
-    std::vector<std::string> listed() const;
+    std::vector<std::string> listed();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Letters";
 };
 
@@ -345,7 +345,7 @@ inline std::ostream& operator<<(std::ostream& os, const Letters& obj) {
 struct __coro_async_body {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Bag& b;
+    Bag& b;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -354,7 +354,7 @@ struct __coro_async_body {
         S_DONE = 2,
     };
 
-    __coro_async_body(const Bag& b)
+    __coro_async_body(Bag& b)
         : __state(S_INITIAL),
           __cancel_pending(false),
           b(b) {}
@@ -391,7 +391,7 @@ struct __gen_words : public ::tpy::next_iter_mixin<__gen_words, std::string> {
 // def gen_body(b: Bag) -> Iterator[int32]:
 struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& b;
+    Bag& b;
     ::tpy::frame_slot<std::vector<int32_t>> vs;
 
     enum : int32_t {
@@ -401,7 +401,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen_body(const Bag& b)
+    __gen_gen_body(Bag& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -494,7 +494,7 @@ __gen_gen_protocol<T_xs> gen_protocol(T_xs&& xs) {
 // def __iter__(self) -> Iterator[int32]:
 struct __gen_GBag___iter__ : public ::tpy::next_iter_mixin<__gen_GBag___iter__, int32_t> {
     ::tpy::frame_state __state;
-    const GBag& __self;
+    GBag& __self;
     int32_t x;
     using __for_src_0_t = decltype((__self.items));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -507,7 +507,7 @@ struct __gen_GBag___iter__ : public ::tpy::next_iter_mixin<__gen_GBag___iter__, 
         S_DONE = 3,
     };
 
-    __gen_GBag___iter__(const GBag& __self)
+    __gen_GBag___iter__(GBag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -519,14 +519,14 @@ struct __gen_GBag___iter__ : public ::tpy::next_iter_mixin<__gen_GBag___iter__, 
     }
 };
 
-inline __gen_GBag___iter__ GBag::__iter__() const {
+inline __gen_GBag___iter__ GBag::__iter__() {
     return __gen_GBag___iter__(*this);
 }
 
 // def __iter__(self) -> Iterator[str]:
 struct __gen_Letters___iter__ : public ::tpy::next_iter_mixin<__gen_Letters___iter__, std::string> {
     ::tpy::frame_state __state;
-    const Letters& __self;
+    Letters& __self;
     std::string c;
     using __for_src_0_t = decltype((__self.chars));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -539,7 +539,7 @@ struct __gen_Letters___iter__ : public ::tpy::next_iter_mixin<__gen_Letters___it
         S_DONE = 3,
     };
 
-    __gen_Letters___iter__(const Letters& __self)
+    __gen_Letters___iter__(Letters& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -551,7 +551,7 @@ struct __gen_Letters___iter__ : public ::tpy::next_iter_mixin<__gen_Letters___it
     }
 };
 
-inline __gen_Letters___iter__ Letters::__iter__() const {
+inline __gen_Letters___iter__ Letters::__iter__() {
     return __gen_Letters___iter__(*this);
 }
 
@@ -575,25 +575,25 @@ inline auto RBag::__iter__() {
 
 // def __iter__(self) -> Iterator[tuple[str, int32]]:
 //     return iter(self.items)
-inline auto PBag::__iter__() const {
+inline auto PBag::__iter__() {
     return ::tpy::__iter__(this->items);
 }
 
 // def __iter__(self) -> Iterator[str]:
 //     return iter(self.names)
-inline auto Tx::__iter__() const {
+inline auto Tx::__iter__() {
     return ::tpy::__iter__(this->names);
 }
 
 // def __iter__(self) -> Iterator[str]:
 //     return iter(self.names)
-inline auto Window::__iter__() const {
+inline auto Window::__iter__() {
     return ::tpy::__iter__(this->names);
 }
 
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.items)
-inline auto Ints::__iter__() const {
+inline auto Ints::__iter__() {
     return ::tpy::__iter__(this->items);
 }
 
@@ -689,13 +689,13 @@ inline Window::Window()
 // # begin/end returning an Optional are not an iterator pair either.
 // def begin(self) -> int32 | None:
 //     return self.lo
-inline std::optional<int32_t> Window::begin() const {
+inline std::optional<int32_t> Window::begin() {
     return this->lo;
 }
 
 // def end(self) -> int32 | None:
 //     return None
-inline std::optional<int32_t> Window::end() const {
+inline std::optional<int32_t> Window::end() {
     return std::nullopt;
 }
 
@@ -710,7 +710,7 @@ inline Holder::Holder() : bag(Bag()) {}
 // def values(self) -> Own[list[str]]:
 //     # method: a comprehension over a field
 //     return [s + "?" for s in self.bag]  # tpyc: ok
-inline std::vector<std::string> Holder::values() const {
+inline std::vector<std::string> Holder::values() {
     return ({
         std::vector<std::string> __result;
         auto& __src_0 = this->bag;
@@ -729,7 +729,7 @@ inline std::vector<std::string> Holder::values() const {
 //     # method: a comprehension over a field, handed to any() (a generator
 //     # expression is rejected: BUGS.md#genexpr-over-user-iterable)
 //     return any([s == "a" for s in self.bag])  # tpyc: ok
-inline bool Holder::any_a() const {
+inline bool Holder::any_a() {
     return ::tpy::builtin_any(({
         std::vector<bool> __result;
         auto& __src_0 = this->bag;
@@ -747,13 +747,13 @@ inline bool Holder::any_a() const {
 // def listed(self) -> Own[list[str]]:
 //     # method: list() over a field
 //     return list(self.bag)
-inline std::vector<std::string> Holder::listed() const {
+inline std::vector<std::string> Holder::listed() {
     return ::tpy::construct<std::vector<std::string>>(this->bag);
 }
 
 // def make(self) -> Own[Bag]:
 //     return Bag()
-inline Bag Holder::make() const {
+inline Bag Holder::make() {
     return Bag();
 }
 
@@ -764,7 +764,7 @@ inline Letters::Letters(std::vector<std::string>&& chars) : chars(std::move(char
 // def upper(self) -> Own[list[str]]:
 //     # method: a comprehension over `self`
 //     return [c.upper() for c in self]  # tpyc: ok
-inline std::vector<std::string> Letters::upper() const {
+inline std::vector<std::string> Letters::upper() {
     return ({
         std::vector<std::string> __result;
         auto& __src_0 = (*this);
@@ -782,7 +782,7 @@ inline std::vector<std::string> Letters::upper() const {
 // def listed(self) -> Own[list[str]]:
 //     # method: list() over `self`
 //     return list(self)  # tpyc: ok
-inline std::vector<std::string> Letters::listed() const {
+inline std::vector<std::string> Letters::listed() {
     return ::tpy::construct<std::vector<std::string>>((*this));
 }
 
@@ -795,7 +795,7 @@ inline Box<T>::Box(std::vector<::tpy::storage_t<T>>&& items) : items(std::move(i
 //     # an Iterable param handed to list()
 //     print("show", list(xs))
 template<::tpystd::typing::Iterable<std::string> T_xs>
-void show(const T_xs& xs) {
+void show(T_xs&& xs) {
     std::cout << "show" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(xs)) << "\n" << ::tpy::check_signals;
 }
 // def proto_comp(xs: Iterable[int32]) -> Own[list[int32]]:

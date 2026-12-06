@@ -12,10 +12,10 @@ struct H;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-// def read_ref(h: H | None) -> int:      # h inferred const H*; REF_ALIAS off narrowed h
-::tpy::BigInt read_ref(const H* h);
+// def read_ref(h: H | None) -> int:      # h is H* (not declared readonly); REF_ALIAS off narrowed h
+::tpy::BigInt read_ref(H* h);
 // def read_opt(h: H | None) -> int:      # OPTIONAL_TO_PTR lift off narrowed h
-::tpy::BigInt read_opt(const H* h);
+::tpy::BigInt read_opt(H* h);
 // def bump(h: H | None) -> None:         # inverse: mutates through the borrow-local -> non-const
 void bump(H* h);
 // def main() -> None:

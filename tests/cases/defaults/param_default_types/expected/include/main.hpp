@@ -74,10 +74,10 @@ struct Box {
     Box();
 
     // def scale(self, by: int32 = 2) -> int32:
-    int32_t scale(int32_t by = 2) const;
+    int32_t scale(int32_t by = 2);
 
     // def stepped(self, by: int64 = STEP) -> int64:
-    int64_t stepped(int64_t by = ::tpyapp::main::STEP) const;
+    int64_t stepped(int64_t by = ::tpyapp::main::STEP);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -94,7 +94,7 @@ inline Box::Box() {
 
 // def scale(self, by: int32 = 2) -> int32:
 //     return self.n * by
-inline int32_t Box::scale(int32_t by) const {
+inline int32_t Box::scale(int32_t by) {
     return (::tpy::mul_check<int32_t>(this->n, by));
 }
 
@@ -103,7 +103,7 @@ inline int32_t Box::scale(int32_t by) const {
 //     # default slot, so a misaligned check would compare STEP against the
 //     # receiver's type and reject this.
 //     return int64(self.n) + by
-inline int64_t Box::stepped(int64_t by) const {
+inline int64_t Box::stepped(int64_t by) {
     return (::tpy::add_check<int64_t>(::tpy::int_cast_check<int64_t>(this->n), by));
 }
 void __tpy_init();

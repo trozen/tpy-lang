@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in items:
 //         s = s + x
 //     return s
-int32_t total(const std::vector<int32_t>& items) {
+int32_t total(std::vector<int32_t>& items) {
     int32_t s = 0;
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
@@ -27,7 +27,7 @@ int32_t total(const std::vector<int32_t>& items) {
 //         if xs[i] > 0:
 //             n = n + 1
 //     return n
-int32_t count_pos(const std::vector<int32_t>& xs) {
+int32_t count_pos(std::vector<int32_t>& xs) {
     int32_t n = 0;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
@@ -43,7 +43,7 @@ int32_t count_pos(const std::vector<int32_t>& xs) {
 //     for k in d:
 //         s = s + k
 //     return s
-int32_t keysum(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+int32_t keysum(::tpy::ordered_map<int32_t, int32_t>& d) {
     int32_t s = 0;
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();

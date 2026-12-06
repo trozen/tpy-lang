@@ -53,10 +53,10 @@ struct __coro_bump_async;
 
 // def show(v: DynValued) -> None:
 void show(DynValued& v);
-// def read_counter(c: Counter) -> int32:  # c.get() is inferred const -- c is const
-int32_t read_counter(const Counter& c);
-// def read_holder(h: Holder) -> int32:    # h.inner.get() -- h is const
-int32_t read_holder(const Holder& h);
+// def read_counter(c: Counter) -> int32:  # c.get() leaves c unwritten -- c is not const
+int32_t read_counter(Counter& c);
+// def read_holder(h: Holder) -> int32:    # h.inner.get() -- h unwritten, not const
+int32_t read_holder(Holder& h);
 // def bump_counter(c: Counter) -> None:   # c.increment() writes -- c stays mutable
 void bump_counter(Counter& c);
 // def read_valued(v: Valued) -> int32:    # value() is kept non-const -- v stays mutable
@@ -68,7 +68,7 @@ __gen_bump_gen bump_gen(Counter& c);
 // async def bump_async(c: Counter) -> int32:
 __coro_bump_async bump_async(Counter& c);
 // def use_static(k: Calc) -> int32:      # a staticmethod through k writes nothing -- k is const
-int32_t use_static(const Calc& k);
+int32_t use_static(Calc& k);
 // def main() -> None:
 void main();
 
@@ -86,11 +86,11 @@ struct Counter {
     // def increment_twice(self) -> None:  # delegates to self.increment() -- must NOT be const
     void increment_twice();
 
-    // def get(self) -> int32:             # only reads -- inferred const
-    int32_t get() const;
+    // def get(self) -> int32:             # only reads -- receiver unwritten, not const
+    int32_t get();
 
-    // def is_zero(self) -> bool:          # only reads -- inferred const
-    bool is_zero() const;
+    // def is_zero(self) -> bool:          # only reads -- receiver unwritten, not const
+    bool is_zero();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -113,8 +113,8 @@ struct Box {
     // def push_default(self) -> None:    # calls self.push() -- must NOT be const
     void push_default();
 
-    // def size(self) -> int32:           # only reads -- inferred const
-    int32_t size() const;
+    // def size(self) -> int32:           # only reads -- receiver unwritten, not const
+    int32_t size();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -137,8 +137,8 @@ struct SortableBox {
     // def sort_items(self) -> None:                  # self.field.method() -- must NOT be const
     void sort_items();
 
-    // def get_first(self) -> int32:                  # only reads -- inferred const
-    int32_t get_first() const;
+    // def get_first(self) -> int32:                  # only reads -- receiver unwritten, not const
+    int32_t get_first();
     static constexpr std::string_view __tpy_class_name__ = "__main__.SortableBox";
 };
 
@@ -157,7 +157,7 @@ struct Inner {
     explicit Inner(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def set(self, v: int32) -> None:
     void set(int32_t v);
@@ -179,11 +179,11 @@ struct Outer {
     // def __init__(self) -> None:
     Outer();
 
-    // def sum_items(self) -> int32:                  # for-each + readonly method -- inferred const
-    int32_t sum_items() const;
+    // def sum_items(self) -> int32:                  # for-each + readonly method -- receiver unwritten
+    int32_t sum_items();
 
-    // def get_extra(self) -> int32:                  # field.method() readonly -- inferred const
-    int32_t get_extra() const;
+    // def get_extra(self) -> int32:                  # field.method() readonly -- receiver unwritten
+    int32_t get_extra();
 
     // def mutate_extra(self) -> None:                # field.method() mutating -- must NOT be const
     void mutate_extra();
@@ -203,8 +203,8 @@ struct WithOpt {
     // def __init__(self) -> None:
     WithOpt();
 
-    // def get_child_value(self) -> int32:            # Optional field + readonly -- inferred const
-    int32_t get_child_value() const;
+    // def get_child_value(self) -> int32:            # Optional field + readonly -- receiver unwritten
+    int32_t get_child_value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithOpt";
 };
 
@@ -253,7 +253,7 @@ struct Bumper {
     Bumper() = default;
 
     // def bump(self, c: Counter) -> None:
-    void bump(Counter& c) const;
+    void bump(Counter& c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bumper";
 };
 
@@ -368,15 +368,15 @@ inline void Counter::increment_twice() {
     this->increment();
 }
 
-// def get(self) -> int32:             # only reads -- inferred const
+// def get(self) -> int32:             # only reads -- receiver unwritten, not const
 //     return self.count
-inline int32_t Counter::get() const {
+inline int32_t Counter::get() {
     return this->count;
 }
 
-// def is_zero(self) -> bool:          # only reads -- inferred const
+// def is_zero(self) -> bool:          # only reads -- receiver unwritten, not const
 //     return self.count == 0
-inline bool Counter::is_zero() const {
+inline bool Counter::is_zero() {
     return (this->count == 0);
 }
 
@@ -396,9 +396,9 @@ inline void Box::push_default() {
     this->push(0);
 }
 
-// def size(self) -> int32:           # only reads -- inferred const
+// def size(self) -> int32:           # only reads -- receiver unwritten, not const
 //     return len(self.items)
-inline int32_t Box::size() const {
+inline int32_t Box::size() {
     return ::tpy::__len__(this->items);
 }
 
@@ -420,9 +420,9 @@ inline void SortableBox::sort_items() {
     ::tpy::sort_in_place(this->items);
 }
 
-// def get_first(self) -> int32:                  # only reads -- inferred const
+// def get_first(self) -> int32:                  # only reads -- receiver unwritten, not const
 //     return self.items[0]
-inline int32_t SortableBox::get_first() const {
+inline int32_t SortableBox::get_first() {
     return ::tpy::__getitem__(this->items, 0);
 }
 
@@ -432,7 +432,7 @@ inline Inner::Inner(int32_t v) : value(v) {}
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Inner::get() const {
+inline int32_t Inner::get() {
     return this->value;
 }
 
@@ -449,26 +449,26 @@ inline Outer::Outer()
     : items(std::vector<Inner>{Inner(1), Inner(2)}),
       extra(Inner(3)) {}
 
-// def sum_items(self) -> int32:                  # for-each + readonly method -- inferred const
+// def sum_items(self) -> int32:                  # for-each + readonly method -- receiver unwritten
 //     total = 0
 //     for item in self.items:
 //         total += item.get()
 //     return total
-inline int32_t Outer::sum_items() const {
+inline int32_t Outer::sum_items() {
     int32_t total = 0;
     auto& __obj_0 = this->items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& item = *__beg_0;
+        auto&& item = *__beg_0;
         total = ::tpy::add_check<int32_t>(total, item.get());
     }
     return total;
 }
 
-// def get_extra(self) -> int32:                  # field.method() readonly -- inferred const
+// def get_extra(self) -> int32:                  # field.method() readonly -- receiver unwritten
 //     return self.extra.get()
-inline int32_t Outer::get_extra() const {
+inline int32_t Outer::get_extra() {
     return this->extra.get();
 }
 
@@ -482,13 +482,13 @@ inline void Outer::mutate_extra() {
 //     self.child = Inner(5)
 inline WithOpt::WithOpt() : child(Inner(5)) {}
 
-// def get_child_value(self) -> int32:            # Optional field + readonly -- inferred const
+// def get_child_value(self) -> int32:            # Optional field + readonly -- receiver unwritten
 //     c = self.child
 //     if c is not None:
 //         return c.get()
 //     return 0
-inline int32_t WithOpt::get_child_value() const {
-    const Inner* c = ::tpy::optional_to_ptr(this->child);
+inline int32_t WithOpt::get_child_value() {
+    Inner* c = ::tpy::optional_to_ptr(this->child);
     if ((c != nullptr)) {
         return c->get();
     }
@@ -511,7 +511,7 @@ inline Holder::Holder() : inner(Inner(9)) {}
 
 // def bump(self, c: Counter) -> None:
 //     c.increment()
-inline void Bumper::bump(Counter& c) const {
+inline void Bumper::bump(Counter& c) {
     c.increment();
 }
 

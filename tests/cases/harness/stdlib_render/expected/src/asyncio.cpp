@@ -108,7 +108,7 @@ void _register_timer_at(double deadline_seconds, ::tpystd::coro::Waker waker) {
 //     if executor is None:
 //         raise KeyboardInterrupt()
 //     executor.on_sigint()
-void _on_sigint(int32_t signum, const ::tpystd::types::FrameType* frame) {
+void _on_sigint(int32_t signum, ::tpystd::types::FrameType* frame) {
     ::tpystd::asyncio::_executor::Executor* executor = ::tpystd::asyncio::_executor::_get_current_executor();
     if ((executor == nullptr)) {
         throw ::tpy::KeyboardInterrupt("");

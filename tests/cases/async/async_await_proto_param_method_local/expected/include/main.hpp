@@ -34,7 +34,7 @@ struct Runner {
     Runner() = default;
 
     template <::tpystd::typing::Iterable<int32_t> T_extra>
-    __coro_Runner_go<T_extra> go(T_extra&& extra) const;
+    __coro_Runner_go<T_extra> go(T_extra&& extra);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Runner";
 };
 
@@ -125,7 +125,7 @@ template <::tpystd::typing::Iterable<int32_t> T_extra>
 struct __coro_Runner_go {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Runner& __self;
+    Runner& __self;
     T_extra extra;
     ::tpy::frame_slot<std::vector<int32_t>> local;
     std::optional<__coro_consume<::tpy::await_arg_capture_t<decltype(((*local)))>>> __sub_0;
@@ -138,7 +138,7 @@ struct __coro_Runner_go {
         S_DONE = 3,
     };
 
-    __coro_Runner_go(const Runner& __self, T_extra&& extra_)
+    __coro_Runner_go(Runner& __self, T_extra&& extra_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -190,7 +190,7 @@ template <::tpystd::typing::Iterable<int32_t> T_extra>
 
 
 template <::tpystd::typing::Iterable<int32_t> T_extra>
-inline __coro_Runner_go<T_extra> Runner::go(T_extra&& extra) const {
+inline __coro_Runner_go<T_extra> Runner::go(T_extra&& extra) {
     return __coro_Runner_go<T_extra>(*this, std::forward<T_extra>(extra));
 }
 

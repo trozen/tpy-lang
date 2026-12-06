@@ -8,7 +8,7 @@ namespace tpyapp::gauge {
 // # The peer's record beside its enums in the forward declarations.
 // def reading_v(r: sig.Reading) -> int32:
 //     return r.v  # tpyc: ok
-int32_t reading_v(const ::tpyapp::sig::Reading& r) {
+int32_t reading_v(::tpyapp::sig::Reading& r) {
     return r.v;
 }
 

@@ -12,13 +12,13 @@ namespace tpyapp::main {
 //     print(args.h, args.count)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"-h", "--count", "3"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"-h", "--count", "3"}));
     std::cout << ::tpy::print_bool(args.h) << " " << args.count << "\n" << ::tpy::check_signals;
     return 0;
 }
 
 // args = parser.parse_args(["-h", "--count", "3"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     bool h = false;
     ::tpy::BigInt count = ::tpy::BigInt(1);
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [--count COUNT]";

@@ -35,7 +35,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -109,7 +109,7 @@ inline Holder::Holder() {
 //     v = json.loads("[]")  # tpyc: ok
 //     v = json.loads("[4]")
 //     print("method", json.dumps(v))
-inline void Holder::run() const {
+inline void Holder::run() {
     ::tpystd::json::JsonValue v = ::tpystd::json::loads("[]");
     v = ::tpystd::json::loads("[4]");
     std::cout << "method" << " " << ::tpystd::json::dumps(v, 0, false) << "\n" << ::tpy::check_signals;

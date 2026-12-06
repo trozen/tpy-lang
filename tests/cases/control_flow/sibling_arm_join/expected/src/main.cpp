@@ -139,7 +139,7 @@ void widen_existing(bool c, int64_t big) {
 //             print("capture_types", v + 1)
 //         case Dog(nick=v):  # tpyc: ok
 //             print("capture_types", v + "!")
-void capture_types(::tpy::Union<const Cat*, const Dog*> a) {
+void capture_types(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -165,7 +165,7 @@ void capture_types(::tpy::Union<const Cat*, const Dog*> a) {
 //         case _:
 //             v = 0  # tpyc: ok
 //     print("capture_or_stmt", v)
-void capture_or_stmt(::tpy::Union<const Cat*, const Dog*> a) {
+void capture_or_stmt(::tpy::Union<Cat*, Dog*> a) {
     int32_t v;
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
@@ -505,10 +505,10 @@ void main() {
     ::tpyapp::main::none_if(false);
     ::tpyapp::main::widen_existing(true, static_cast<int64_t>(10000000000));
     ::tpyapp::main::widen_existing(false, static_cast<int64_t>(10000000000));
-    ::tpyapp::main::capture_types(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(9)))});
-    ::tpyapp::main::capture_types(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("rex")))});
-    ::tpyapp::main::capture_or_stmt(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(9)))});
-    ::tpyapp::main::capture_or_stmt(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("rex")))});
+    ::tpyapp::main::capture_types(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(9)))});
+    ::tpyapp::main::capture_types(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("rex")))});
+    ::tpyapp::main::capture_or_stmt(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(9)))});
+    ::tpyapp::main::capture_or_stmt(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("rex")))});
     {
         auto __src_0 = ::tpyapp::main::gen_arms(1, static_cast<int64_t>(10000000000));
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

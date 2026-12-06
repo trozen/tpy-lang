@@ -10,13 +10,13 @@ namespace tpyapp::main {
 //             return "int+flag"
 //         return "dog+flag"
 //     return "skip"
-std::string test_and_flag(::tpy::Union<std::monostate, const Dog*, const int32_t*> v, bool flag) {
+std::string test_and_flag(::tpy::Union<std::monostate, Dog*, int32_t*> v, bool flag) {
     if (((!std::holds_alternative<std::monostate>(v)) && flag)) {
-        if (std::holds_alternative<const int32_t*>(v)) {
-            auto& __v = *std::get<const int32_t*>(v);
+        if (std::holds_alternative<int32_t*>(v)) {
+            auto& __v = *std::get<int32_t*>(v);
             return "int+flag";
         }
-        auto& __v = *std::get<const Dog*>(v);
+        auto& __v = *std::get<Dog*>(v);
         return "dog+flag";
     }
     return "skip";
@@ -26,9 +26,9 @@ std::string test_and_flag(::tpy::Union<std::monostate, const Dog*, const int32_t
 //     if v is not None and isinstance(v, int32):
 //         return "int"
 //     return "other"
-std::string test_and_isinstance(::tpy::Union<std::monostate, const Dog*, const int32_t*> v) {
-    if (((!std::holds_alternative<std::monostate>(v)) && std::holds_alternative<const int32_t*>(v))) {
-        auto& __v = *std::get<const int32_t*>(v);
+std::string test_and_isinstance(::tpy::Union<std::monostate, Dog*, int32_t*> v) {
+    if (((!std::holds_alternative<std::monostate>(v)) && std::holds_alternative<int32_t*>(v))) {
+        auto& __v = *std::get<int32_t*>(v);
         return "int";
     }
     return "other";
@@ -38,7 +38,7 @@ std::string test_and_isinstance(::tpy::Union<std::monostate, const Dog*, const i
 //     if v is None or w is None:
 //         return "has none"
 //     return "both present"
-std::string test_or(::tpy::Union<std::monostate, const Dog*, const int32_t*> v, ::tpy::Union<std::monostate, const Dog*, const int32_t*> w) {
+std::string test_or(::tpy::Union<std::monostate, Dog*, int32_t*> v, ::tpy::Union<std::monostate, Dog*, int32_t*> w) {
     if (((std::holds_alternative<std::monostate>(v)) || (std::holds_alternative<std::monostate>(w)))) {
         return "has none";
     }
@@ -56,15 +56,15 @@ std::string test_or(::tpy::Union<std::monostate, const Dog*, const int32_t*> v, 
 //     print(test_or(None, Dog("Rex")))
 //     print(test_or(int32(1), None))
 void main() {
-    std::cout << ::tpyapp::main::test_and_flag(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(1))}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_flag(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(1))}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_flag(::tpy::Union<std::monostate, const Dog*, const int32_t*>{std::monostate{}}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_isinstance(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(5))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_isinstance(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_isinstance(::tpy::Union<std::monostate, const Dog*, const int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_or(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(1))}, ::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_or(::tpy::Union<std::monostate, const Dog*, const int32_t*>{std::monostate{}}, ::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_or(::tpy::Union<std::monostate, const Dog*, const int32_t*>{&(::tpy::as_mut_lvalue(1))}, ::tpy::Union<std::monostate, const Dog*, const int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_flag(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(1))}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_flag(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(1))}, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_flag(::tpy::Union<std::monostate, Dog*, int32_t*>{std::monostate{}}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_isinstance(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(5))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_isinstance(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_isinstance(::tpy::Union<std::monostate, Dog*, int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_or(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(1))}, ::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_or(::tpy::Union<std::monostate, Dog*, int32_t*>{std::monostate{}}, ::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_or(::tpy::Union<std::monostate, Dog*, int32_t*>{&(::tpy::as_mut_lvalue(1))}, ::tpy::Union<std::monostate, Dog*, int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

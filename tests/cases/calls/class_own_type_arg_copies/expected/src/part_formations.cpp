@@ -51,7 +51,7 @@ void genexpr_frame() {
 //     print("static-first", n)
 void static_call() {
     std::function<::tpyapp::fixtures::P()> own_mk = mk;
-    int32_t n = Lot<::tpy::own_arg<::tpyapp::fixtures::P>>::first(own_mk, {::tpyapp::fixtures::P(4)});
+    int32_t n = Lot<::tpy::own_arg<::tpyapp::fixtures::P>>::first(own_mk, ::tpy::as_mut_lvalue(std::vector<::tpyapp::fixtures::P>{::tpyapp::fixtures::P(4)}));
     std::cout << "static-first" << " " << n << "\n" << ::tpy::check_signals;
 }
 

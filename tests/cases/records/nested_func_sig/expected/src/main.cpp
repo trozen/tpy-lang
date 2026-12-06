@@ -50,7 +50,7 @@ Container::Inner make_inner(int32_t v) {
 
 // def take_inner(i: Container.Inner) -> int32:
 //     return i.val
-int32_t take_inner(const Container::Inner& i) {
+int32_t take_inner(Container::Inner& i) {
     return i.val;
 }
 

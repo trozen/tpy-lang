@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def inspect(h: Handle) -> int32:
 //     return h.fd
-int32_t inspect(const Handle& h) {
+int32_t inspect(Handle& h) {
     return h.fd;
 }
 

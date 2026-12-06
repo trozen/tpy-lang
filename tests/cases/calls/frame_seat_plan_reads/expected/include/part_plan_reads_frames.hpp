@@ -64,17 +64,17 @@ int32_t comps();
 // def gen_set_head() -> Iterator[int32]:
 __gen_gen_set_head gen_set_head();
 // async def genexpr_co_head(xs: list[int32]) -> int32:
-__coro_genexpr_co_head genexpr_co_head(const std::vector<int32_t>& xs);
+__coro_genexpr_co_head genexpr_co_head(std::vector<int32_t>& xs);
 // def mk_view(h: Has | None, fallback: readonly[Has]) -> Own[View]:
-View mk_view(const Has* h, const Has& fallback);
+View mk_view(Has* h, const Has& fallback);
 // def walk_view(v: View) -> Iterator[int32]:
-__gen_walk_view walk_view(const View& v);
+__gen_walk_view walk_view(View& v);
 // def adapted() -> Iterator[int32]:
 __gen_adapted adapted();
 // def main() -> None:
 void main();
 // for y in g_it(x * 2 for x in xs):  # tpyc: ok
-__genexpr_genexpr_co_head_1_frame __genexpr_genexpr_co_head_1(const std::vector<int32_t>& __src);
+__genexpr_genexpr_co_head_1_frame __genexpr_genexpr_co_head_1(std::vector<int32_t>& __src);
 
 // class Src:
 struct Src {
@@ -143,7 +143,7 @@ struct View {
     explicit View(const Has* p, bool has);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_frames.View";
 };
 
@@ -389,7 +389,7 @@ struct __gen_gen_set_head : public ::tpy::next_iter_mixin<__gen_gen_set_head, in
 // def walk_view(v: View) -> Iterator[int32]:
 struct __gen_walk_view : public ::tpy::next_iter_mixin<__gen_walk_view, int32_t> {
     ::tpy::frame_state __state;
-    const View& v;
+    View& v;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -398,7 +398,7 @@ struct __gen_walk_view : public ::tpy::next_iter_mixin<__gen_walk_view, int32_t>
         S_DONE = 3,
     };
 
-    __gen_walk_view(const View& v)
+    __gen_walk_view(View& v)
         : __state(S_INITIAL),
           v(v) {}
 
@@ -443,7 +443,7 @@ struct __gen_adapted : public ::tpy::next_iter_mixin<__gen_adapted, int32_t> {
 // for y in g_it(x * 2 for x in xs):  # tpyc: ok
 struct __genexpr_genexpr_co_head_1_frame : public ::tpy::next_iter_mixin<__genexpr_genexpr_co_head_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -456,7 +456,7 @@ struct __genexpr_genexpr_co_head_1_frame : public ::tpy::next_iter_mixin<__genex
         S_DONE = 3,
     };
 
-    __genexpr_genexpr_co_head_1_frame(const std::vector<int32_t>& __src)
+    __genexpr_genexpr_co_head_1_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -472,7 +472,7 @@ struct __genexpr_genexpr_co_head_1_frame : public ::tpy::next_iter_mixin<__genex
 struct __coro_genexpr_co_head {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<int32_t>& xs;
+    std::vector<int32_t>& xs;
     int32_t n;
     int32_t y;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::part_plan_reads_frames::g_it(std::declval<__genexpr_genexpr_co_head_1_frame&>())))>;
@@ -489,7 +489,7 @@ struct __coro_genexpr_co_head {
         S_DONE = 4,
     };
 
-    __coro_genexpr_co_head(const std::vector<int32_t>& xs)
+    __coro_genexpr_co_head(std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}
@@ -556,7 +556,7 @@ inline View::View(const Has* p, bool has)
 //     if self.has:
 //         return self.p.first()
 //     return -1
-inline int32_t View::read() const {
+inline int32_t View::read() {
     if (this->has) {
         return ::tpy::none_attr(this->p, "first").first();
     }

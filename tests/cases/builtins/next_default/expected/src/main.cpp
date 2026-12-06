@@ -21,7 +21,7 @@ __gen_counting counting() {
 //     # parameter: the first element, or the fallback for an empty list
 //     it = iter(xs)
 //     return next(it, fallback)  # tpyc: ok
-::tpy::BigInt first_or(const std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& fallback) {
+::tpy::BigInt first_or(std::vector<::tpy::BigInt>& xs, const ::tpy::BigInt& fallback) {
     auto it = ::tpy::__iter__(xs);
     return ::tpy::next_or(it, fallback);
 }
@@ -60,7 +60,7 @@ void main() {
     std::cout << "list:" << " " << ::tpy::next_or(it, -1) << " " << ::tpy::next_or(it, -1) << " " << ::tpy::next_or(it, -1) << " " << ::tpy::next_or(it, -1) << " " << ::tpy::next_or(it, -1) << "\n" << ::tpy::check_signals;
     __gen_letters g = ::tpyapp::main::letters();
     std::cout << "generator:" << " " << ::tpy::next_or(g, "?") << " " << ::tpy::next_or(g, "?") << " " << ::tpy::next_or(g, "?") << "\n" << ::tpy::check_signals;
-    std::cout << "param:" << " " << ::tpyapp::main::first_or({7, 8}, ::tpy::BigInt(0)) << " " << ::tpyapp::main::first_or(std::vector<::tpy::BigInt>{}, ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
+    std::cout << "param:" << " " << ::tpyapp::main::first_or(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{7, 8}), ::tpy::BigInt(0)) << " " << ::tpyapp::main::first_or(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{}), ::tpy::BigInt(0)) << "\n" << ::tpy::check_signals;
     auto __tmp_1 = ::tpyapp::main::counting();
     std::cout << "generator_body:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::pairs(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::array<int32_t, 2> pair = {10, 20};

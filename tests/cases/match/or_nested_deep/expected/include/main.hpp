@@ -15,9 +15,9 @@ struct D;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(x: A | B | C | D) -> str:
-std::string pick(::tpy::Union<const A*, const B*, const C*, const D*> x);
+std::string pick(::tpy::Union<A*, B*, C*, D*> x);
 // def value(x: A | B | C | D) -> int:
-::tpy::BigInt value(::tpy::Union<const A*, const B*, const C*, const D*> x);
+::tpy::BigInt value(::tpy::Union<A*, B*, C*, D*> x);
 // def main() -> None:
 void main();
 

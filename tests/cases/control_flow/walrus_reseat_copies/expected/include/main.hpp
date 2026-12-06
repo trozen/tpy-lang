@@ -13,7 +13,7 @@ struct H;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def size(x: list[int32]) -> int32:
-int32_t size(const std::vector<int32_t>& x);
+int32_t size(std::vector<int32_t>& x);
 // def take(x: Own[list[int32]]) -> Own[list[int32]]:
 std::vector<int32_t> take(std::vector<int32_t>&& x);
 // def borrowed_sink(h: H) -> None:

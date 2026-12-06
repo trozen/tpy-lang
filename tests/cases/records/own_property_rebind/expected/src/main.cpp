@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     v2 = v  # tpyc: ok
 //     v2.append(3)
 //     print("prop_moved", len(v2), len(s.own))
-void prop_moved(const Src& s) {
+void prop_moved(Src& s) {
     std::vector<int32_t> v = s.own();
     std::vector<int32_t> v2 = std::move(v);
     v2.push_back(3);
@@ -22,7 +22,7 @@ void prop_moved(const Src& s) {
 //     v2 = v  # tpyc: ok
 //     v2.append(3)
 //     print("meth_moved", len(v2), len(s.own_m()))
-void meth_moved(const Src& s) {
+void meth_moved(Src& s) {
     std::vector<int32_t> v = s.own_m();
     std::vector<int32_t> v2 = std::move(v);
     v2.push_back(3);
@@ -35,7 +35,7 @@ void meth_moved(const Src& s) {
 //     v2 = v  # tpyc: ok
 //     v2.append(3)
 //     print("prop_aliased", len(v), len(v2))
-void prop_aliased(const Src& s) {
+void prop_aliased(Src& s) {
     std::vector<int32_t> v = s.own();
     std::vector<int32_t>& v2 = v;
     v2.push_back(3);
@@ -47,7 +47,7 @@ void prop_aliased(const Src& s) {
 //     v2 = v  # tpyc: ok
 //     v2.append(3)
 //     print("meth_aliased", len(v), len(v2))
-void meth_aliased(const Src& s) {
+void meth_aliased(Src& s) {
     std::vector<int32_t> v = s.own_m();
     std::vector<int32_t>& v2 = v;
     v2.push_back(3);
@@ -60,10 +60,10 @@ void meth_aliased(const Src& s) {
 //     prop_aliased(Src())
 //     meth_aliased(Src())
 void main() {
-    ::tpyapp::main::prop_moved(Src());
-    ::tpyapp::main::meth_moved(Src());
-    ::tpyapp::main::prop_aliased(Src());
-    ::tpyapp::main::meth_aliased(Src());
+    ::tpyapp::main::prop_moved(::tpy::as_mut_lvalue(Src()));
+    ::tpyapp::main::meth_moved(::tpy::as_mut_lvalue(Src()));
+    ::tpyapp::main::prop_aliased(::tpy::as_mut_lvalue(Src()));
+    ::tpyapp::main::meth_aliased(::tpy::as_mut_lvalue(Src()));
 }
 
 // main()

@@ -4,7 +4,7 @@
 namespace tpyapp::containers {
 
 
-::tpy::BigInt sum_list(const std::vector<::tpy::BigInt>& xs) {
+::tpy::BigInt sum_list(std::vector<::tpy::BigInt>& xs) {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -16,7 +16,7 @@ namespace tpyapp::containers {
     return s;
 }
 
-std::vector<::tpy::BigInt> doubled(const std::vector<::tpy::BigInt>& xs) {
+std::vector<::tpy::BigInt> doubled(std::vector<::tpy::BigInt>& xs) {
     std::vector<::tpy::BigInt> out = std::vector<::tpy::BigInt>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -28,7 +28,7 @@ std::vector<::tpy::BigInt> doubled(const std::vector<::tpy::BigInt>& xs) {
     return out;
 }
 
-::tpy::BigInt total_len(const std::vector<std::string>& words) {
+::tpy::BigInt total_len(std::vector<std::string>& words) {
     int32_t n = 0;
     auto& __obj_0 = words;
     auto __beg_0 = __obj_0.begin();
@@ -40,7 +40,7 @@ std::vector<::tpy::BigInt> doubled(const std::vector<::tpy::BigInt>& xs) {
     return ::tpy::BigInt(n);
 }
 
-std::vector<std::string> shout(const std::vector<std::string>& words) {
+std::vector<std::string> shout(std::vector<std::string>& words) {
     std::vector<std::string> out = std::vector<std::string>{};
     auto& __obj_0 = words;
     auto __beg_0 = __obj_0.begin();
@@ -52,7 +52,7 @@ std::vector<std::string> shout(const std::vector<std::string>& words) {
     return out;
 }
 
-::tpy::BigInt dict_sum(const ::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
+::tpy::BigInt dict_sum(::tpy::ordered_map<std::string, ::tpy::BigInt>& d) {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto __obj_0 = ::tpy::dict_values(d);
     auto __beg_0 = __obj_0.begin();
@@ -64,7 +64,7 @@ std::vector<std::string> shout(const std::vector<std::string>& words) {
     return s;
 }
 
-::tpy::ordered_map<std::string, ::tpy::BigInt> histogram(const std::vector<std::string>& words) {
+::tpy::ordered_map<std::string, ::tpy::BigInt> histogram(std::vector<std::string>& words) {
     ::tpy::ordered_map<std::string, ::tpy::BigInt> h = ::tpy::ordered_map<std::string, ::tpy::BigInt>();
     auto& __obj_0 = words;
     auto __beg_0 = __obj_0.begin();
@@ -76,11 +76,11 @@ std::vector<std::string> shout(const std::vector<std::string>& words) {
     return h;
 }
 
-::tpy::BigInt set_size(const ::tpy::ordered_set<::tpy::BigInt>& s) {
+::tpy::BigInt set_size(::tpy::ordered_set<::tpy::BigInt>& s) {
     return ::tpy::BigInt(::tpy::__len__(s));
 }
 
-::tpy::ordered_set<::tpy::BigInt> to_set(const std::vector<::tpy::BigInt>& xs) {
+::tpy::ordered_set<::tpy::BigInt> to_set(std::vector<::tpy::BigInt>& xs) {
     ::tpy::ordered_set<::tpy::BigInt> out = ::tpy::ordered_set<::tpy::BigInt>();
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -100,13 +100,13 @@ std::tuple<std::string, ::tpy::BigInt> swap(const std::tuple<::tpy::BigInt, std:
     return std::tuple<std::string, ::tpy::BigInt>{std::get<1>(p), std::get<0>(p)};
 }
 
-std::vector<::tpy::BigInt> flatten(const ::tpy::ordered_map<std::string, std::vector<::tpy::BigInt>>& m) {
+std::vector<::tpy::BigInt> flatten(::tpy::ordered_map<std::string, std::vector<::tpy::BigInt>>& m) {
     std::vector<::tpy::BigInt> out = std::vector<::tpy::BigInt>{};
     auto __obj_0 = ::tpy::dict_values(m);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& v = *__beg_0;
+        auto&& v = *__beg_0;
         auto& __obj_1 = v;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -118,7 +118,7 @@ std::vector<::tpy::BigInt> flatten(const ::tpy::ordered_map<std::string, std::ve
     return out;
 }
 
-std::vector<::tpy::BigInt> byte_lengths(const std::vector<::tpy::Bytes>& chunks) {
+std::vector<::tpy::BigInt> byte_lengths(std::vector<::tpy::Bytes>& chunks) {
     std::vector<::tpy::BigInt> out = std::vector<::tpy::BigInt>{};
     auto& __obj_0 = chunks;
     auto __beg_0 = __obj_0.begin();

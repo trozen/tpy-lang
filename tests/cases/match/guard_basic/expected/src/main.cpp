@@ -53,7 +53,7 @@ namespace tpyapp::main {
 //         case _:
 //             return "other"
 //     return ""
-std::string describe(::tpy::Union<const Cat*, const Dog*> a) {
+std::string describe(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -198,7 +198,7 @@ std::string chain_try_finally(const ::tpy::BigInt& n, bool flag) {
 //                 break  # tpyc: ok
 //             case _:
 //                 print("chain_break: saw", x)
-void chain_break(const std::vector<::tpy::BigInt>& xs, bool flag) {
+void chain_break(std::vector<::tpy::BigInt>& xs, bool flag) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -234,7 +234,7 @@ void chain_break(const std::vector<::tpy::BigInt>& xs, bool flag) {
 //             return "fell"
 //         case _:
 //             return "other"
-std::string union_nested_match(::tpy::Union<const Cat*, const Dog*> a, Color c) {
+std::string union_nested_match(::tpy::Union<Cat*, Dog*> a, Color c) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -280,7 +280,7 @@ std::string union_nested_match(::tpy::Union<const Cat*, const Dog*> a, Color c) 
 //             return -1
 //         case _:
 //             return 0
-::tpy::BigInt union_while_true(::tpy::Union<const Cat*, const Dog*> a) {
+::tpy::BigInt union_while_true(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -319,7 +319,7 @@ std::string union_nested_match(::tpy::Union<const Cat*, const Dog*> a, Color c) 
 //             return "fell"
 //         case _:
 //             return "other"
-std::string union_assert_false(::tpy::Union<const Cat*, const Dog*> a) {
+std::string union_assert_false(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -353,12 +353,12 @@ std::string union_assert_false(::tpy::Union<const Cat*, const Dog*> a) {
 //                 print("union_break: next arm")
 //             case _:
 //                 print("union_break: dog")
-void union_break(const std::vector<::tpy::Union<Cat, Dog>>& pets) {
+void union_break(std::vector<::tpy::Union<Cat, Dog>>& pets) {
     auto& __obj_0 = pets;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         auto& __match_subject_1 = p;
         switch (__match_subject_1.index()) {
         case 0: {
@@ -400,7 +400,7 @@ __match_end_2:;
 //         case Cat():
 //             print("switch_while_true: cat")
 //     return 0
-::tpy::BigInt switch_while_true(::tpy::Union<const Cat*, const Dog*> a) {
+::tpy::BigInt switch_while_true(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -433,7 +433,7 @@ __match_end_2:;
 //         case Cat():
 //             print("switch_try_finally: cat")
 //     return "after"
-std::string switch_try_finally(::tpy::Union<const Cat*, const Dog*> a) {
+std::string switch_try_finally(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -473,7 +473,7 @@ std::string switch_try_finally(::tpy::Union<const Cat*, const Dog*> a) {
 //         case PlainN(n=v) if v > 0:  # tpyc: ok
 //             return 2
 //     return 0
-int32_t same_capture(::tpy::Union<const OptN*, const PlainN*> subject, bool flag) {
+int32_t same_capture(::tpy::Union<OptN*, PlainN*> subject, bool flag) {
     auto& __match_subject_1 = subject;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -551,10 +551,10 @@ void main() {
     ::tpy::Union<Cat*, Dog*> c1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_4 = Cat("Luna");
     ::tpy::Union<Cat*, Dog*> c2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_4);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c2)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d1) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(d2) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c1) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c2) << "\n" << ::tpy::check_signals;
     {
         try {
             ::tpyapp::main::chain_raise(::tpy::BigInt(1), true);
@@ -570,32 +570,32 @@ void main() {
     std::cout << "chain_if_else:" << " " << r << "\n" << ::tpy::check_signals;
     r = ::tpyapp::main::chain_try_finally(::tpy::BigInt(1), true);
     std::cout << "chain_try_finally:" << " " << r << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::chain_break({1, 2, 3}, true);
-    r = ::tpyapp::main::union_nested_match(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1), Color::BLUE);
+    ::tpyapp::main::chain_break(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2, 3}), true);
+    r = ::tpyapp::main::union_nested_match(d1, Color::BLUE);
     std::cout << "union_nested_match:" << " " << r << "\n" << ::tpy::check_signals;
-    r = ::tpyapp::main::union_nested_match(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2), Color::RED);
+    r = ::tpyapp::main::union_nested_match(d2, Color::RED);
     std::cout << "union_nested_match:" << " " << r << "\n" << ::tpy::check_signals;
-    ::tpy::BigInt k = ::tpyapp::main::union_while_true(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
+    ::tpy::BigInt k = ::tpyapp::main::union_while_true(d1);
     std::cout << "union_while_true:" << " " << k << "\n" << ::tpy::check_signals;
     {
         try {
-            ::tpyapp::main::union_assert_false(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
+            ::tpyapp::main::union_assert_false(d1);
         } catch (const ::tpy::AssertionError&) {
             std::cout << "union_assert_false: caught" << "\n" << ::tpy::check_signals;
         }
     }
-    r = ::tpyapp::main::union_assert_false(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d2));
+    r = ::tpyapp::main::union_assert_false(d2);
     std::cout << "union_assert_false:" << " " << r << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::union_break({Dog("Buddy"), Cat("Whiskers"), Cat("Luna"), Dog("Rex")});
-    k = ::tpyapp::main::switch_while_true(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
+    ::tpyapp::main::union_break(::tpy::as_mut_lvalue(std::vector<::tpy::Union<Cat, Dog>>{Dog("Buddy"), Cat("Whiskers"), Cat("Luna"), Dog("Rex")}));
+    k = ::tpyapp::main::switch_while_true(d1);
     std::cout << "switch_while_true:" << " " << k << "\n" << ::tpy::check_signals;
-    k = ::tpyapp::main::switch_while_true(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c1));
+    k = ::tpyapp::main::switch_while_true(c1);
     std::cout << "switch_while_true:" << " " << k << "\n" << ::tpy::check_signals;
-    r = ::tpyapp::main::switch_try_finally(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d1));
+    r = ::tpyapp::main::switch_try_finally(d1);
     std::cout << "switch_try_finally:" << " " << r << "\n" << ::tpy::check_signals;
-    r = ::tpyapp::main::switch_try_finally(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c1));
+    r = ::tpyapp::main::switch_try_finally(c1);
     std::cout << "switch_try_finally:" << " " << r << "\n" << ::tpy::check_signals;
-    std::cout << "same_capture:" << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(OptN(3)))}, true) << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(OptN(std::nullopt)))}, false) << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(PlainN(5)))}, false) << " " << ::tpyapp::main::same_capture(::tpy::Union<const OptN*, const PlainN*>{&(::tpy::as_mut_lvalue(PlainN(-1)))}, false) << "\n" << ::tpy::check_signals;
+    std::cout << "same_capture:" << " " << ::tpyapp::main::same_capture(::tpy::Union<OptN*, PlainN*>{&(::tpy::as_mut_lvalue(OptN(3)))}, true) << " " << ::tpyapp::main::same_capture(::tpy::Union<OptN*, PlainN*>{&(::tpy::as_mut_lvalue(OptN(std::nullopt)))}, false) << " " << ::tpyapp::main::same_capture(::tpy::Union<OptN*, PlainN*>{&(::tpy::as_mut_lvalue(PlainN(5)))}, false) << " " << ::tpyapp::main::same_capture(::tpy::Union<OptN*, PlainN*>{&(::tpy::as_mut_lvalue(PlainN(-1)))}, false) << "\n" << ::tpy::check_signals;
 }
 
 // # match/case with guard clauses (if conditions); the terminator sections pin

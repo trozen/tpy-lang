@@ -19,7 +19,7 @@ struct __gen_twice;
 // def identity(p: P) -> P:
 P& identity(P& p);
 // def mk(p: P) -> Own[P]:
-P mk(const P& p);
+P mk(P& p);
 // def mk0() -> Own[P]:
 P mk0();
 // def dup[T](x: T) -> Own[T]:
@@ -120,7 +120,7 @@ struct Ops {
 
     // def take[T](self, x: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> take(::tpy::param_val_or_ref_t<T> x) const;
+    ::tpy::val_or_ref_t<T> take(::tpy::param_val_or_ref_t<T> x);
     static constexpr std::string_view __tpy_class_name__ = "part_store.Ops";
 };
 
@@ -205,7 +205,7 @@ inline N::N(int32_t n) : n(n) {}
 // def take[T](self, x: T) -> T:
 //     return x
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Ops::take(::tpy::param_val_or_ref_t<T> x) const {
+inline ::tpy::val_or_ref_t<T> Ops::take(::tpy::param_val_or_ref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
 }
 

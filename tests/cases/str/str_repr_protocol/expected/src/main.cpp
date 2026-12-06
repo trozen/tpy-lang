@@ -117,18 +117,18 @@ std::string pick2__int64(int64_t v) {
 //         print("free narrowed", str(x), repr(x), text(x))  # tpyc: ok
 //     if o is not None:
 //         print("free narrowed", str(o), text(o))  # tpyc: ok
-void free_fn(std::optional<int32_t> x, const A* o, A* p, const ::tpy::Union<int32_t, std::string>& u, const std::tuple<const A*, int32_t>& t, const std::vector<int32_t>& xs, Holder& h, const J& j, std::string_view sv, const ::tpy::String& s, char c) {
+void free_fn(std::optional<int32_t> x, A* o, A* p, const ::tpy::Union<int32_t, std::string>& u, const std::tuple<A*, int32_t>& t, std::vector<int32_t>& xs, Holder& h, J& j, std::string_view sv, const ::tpy::String& s, char c) {
     std::cout << "free str" << " " << std::string(::tpy::__str__(x)) << " " << std::string(::tpy::__str__(o)) << " " << std::string(::tpy::__str__(p)) << " " << std::string(::tpy::__str__(u)) << " " << std::string(::tpy::__str__(t)) << " " << std::string(::tpy::__str__(xs)) << " " << std::string(::tpy::__str__(j)) << "\n" << ::tpy::check_signals;
     std::cout << "free repr" << " " << std::string(::tpy::repr_of(x)) << " " << std::string(::tpy::repr_of(o)) << " " << std::string(::tpy::repr_of(p)) << " " << std::string(::tpy::repr_of(u)) << " " << std::string(::tpy::repr_of(t)) << " " << std::string(::tpy::repr_of(j)) << "\n" << ::tpy::check_signals;
     std::cout << "free fstr" << " " << std::format("{} {} {} {} {} {} {} {} {}", ::tpy::__str__(x), ::tpy::__str__(o), ::tpy::__str__(p), ::tpy::__str__(u), ::tpy::tuple_to_str(t), ::tpy::list_to_str(xs), ::tpy::__str__(j), ::tpy::repr_of(o), ::tpy::repr_of(u)) << "\n" << ::tpy::check_signals;
     std::cout << "free proto" << " " << ::tpyapp::main::text(auto(x)) << " " << ::tpyapp::main::text(o) << " " << ::tpyapp::main::text(auto(p)) << " " << ::tpyapp::main::text(u) << " " << ::tpyapp::main::text(t) << " " << ::tpyapp::main::rtext(o) << "\n" << ::tpy::check_signals;
     std::cout << "free generic" << " " << ::tpyapp::main::gtext<int32_t>(3) << " " << ::tpyapp::main::gtext<Color>(Color::RED) << " " << ::tpyapp::main::gtext<A>(::tpy::as_mut_lvalue(A(2))) << "\n" << ::tpy::check_signals;
-    std::cout << "free fresh" << " " << ::tpyapp::main::text(std::tuple<int32_t, std::string>{1, "a"}) << " " << ::tpyapp::main::text(A(5)) << " " << std::string(::tpy::__str__(std::tuple<int32_t, std::string>{1, "a"})) << "\n" << ::tpy::check_signals;
+    std::cout << "free fresh" << " " << ::tpyapp::main::text(std::tuple<int32_t, std::string>{1, "a"}) << " " << ::tpyapp::main::text(::tpy::as_mut_lvalue(A(5))) << " " << std::string(::tpy::__str__(std::tuple<int32_t, std::string>{1, "a"})) << "\n" << ::tpy::check_signals;
     std::cout << "free field" << " " << std::string(::tpy::__str__(h.o)) << " " << std::string(::tpy::__str__(h.x)) << " " << std::string(::tpy::repr_of(h.pair)) << " " << ::tpyapp::main::text(::tpy::optional_to_ptr(h.o)) << " " << ::tpyapp::main::text(auto(h.x)) << "\n" << ::tpy::check_signals;
     std::cout << "free call" << " " << std::string(::tpy::__str__(h.get_a())) << " " << std::string(::tpy::repr_of(h.get_a())) << " " << ::tpyapp::main::text(h.get_a()) << "\n" << ::tpy::check_signals;
     std::cout << "free scalars" << " " << std::string(::tpy::__str__(sv)) << " " << std::string(::tpy::__str__(s)) << " " << std::string(::tpy::__str__(c)) << " " << std::string(::tpy::repr_of(c)) << " " << ::tpyapp::main::text(auto(3)) << " " << ::tpyapp::main::text(auto(sv)) << "\n" << ::tpy::check_signals;
     std::cout << "free enum" << " " << std::string(::tpy::__str__(Color::RED)) << " " << std::string(::tpy::repr_of(Color::RED)) << " " << std::string(::tpy::__str__(Num::ONE)) << " " << ::tpyapp::main::text(auto(Num::ONE)) << " " << std::format("{}", ::tpy::__str__(Color::RED)) << " " << ::tpyapp::main::rtext(auto(Color::RED)) << "\n" << ::tpy::check_signals;
-    std::cout << "free record" << " " << std::string(::tpy::__str__(A(1))) << " " << std::string(::tpy::__str__(S())) << " " << ::tpy::print_bool(::tpy::str_startswith(std::string(::tpy::repr_of(S())), "<__main__.S object at 0x")) << " " << ::tpyapp::main::text(S()) << " " << ::tpy::print_bool(::tpy::str_startswith(std::string(::tpy::__str__(Plain())), "<__main__.Plain object at 0x")) << " " << ::tpy::print_bool(::tpy::str_startswith(std::format("{}", ::tpy::__str__(Plain())), "<__main__.Plain object at 0x")) << " " << ::tpy::print_bool(::tpy::str_startswith(std::format("{}", ::tpy::repr_of(Plain())), "<__main__.Plain object at 0x")) << " " << ::tpy::print_bool(::tpy::str_startswith(std::format("{}", ::tpy::__str__(Plain())), "<__main__.Plain object at 0x")) << "\n" << ::tpy::check_signals;
+    std::cout << "free record" << " " << std::string(::tpy::__str__(A(1))) << " " << std::string(::tpy::__str__(S())) << " " << ::tpy::print_bool(::tpy::str_startswith(std::string(::tpy::repr_of(S())), "<__main__.S object at 0x")) << " " << ::tpyapp::main::text(::tpy::as_mut_lvalue(S())) << " " << ::tpy::print_bool(::tpy::str_startswith(std::string(::tpy::__str__(Plain())), "<__main__.Plain object at 0x")) << " " << ::tpy::print_bool(::tpy::str_startswith(std::format("{}", ::tpy::__str__(Plain())), "<__main__.Plain object at 0x")) << " " << ::tpy::print_bool(::tpy::str_startswith(std::format("{}", ::tpy::repr_of(Plain())), "<__main__.Plain object at 0x")) << " " << ::tpy::print_bool(::tpy::str_startswith(std::format("{}", ::tpy::__str__(Plain())), "<__main__.Plain object at 0x")) << "\n" << ::tpy::check_signals;
     std::cout << "free none" << " " << std::string(::tpy::__str__(std::monostate{})) << " " << std::string(::tpy::repr_of(std::monostate{})) << " " << std::string(::tpy::repr_of(true)) << " " << ::tpyapp::main::text(auto(std::monostate{})) << "\n" << ::tpy::check_signals;
     std::array<int32_t, 2> ys = {4, 5};
     std::span<int32_t> sp = std::span<int32_t>(ys);
@@ -199,7 +199,7 @@ __coro_coro coro(int32_t n, ::tpy::Union<int32_t, std::string> u) {
 //     if x is None:
 //         raise Missing
 //     return str(o) + " " + text(x)  # tpyc: ok
-std::expected<std::string, Missing> er(const A* o, std::optional<int32_t> x) {
+std::expected<std::string, Missing> er(A* o, std::optional<int32_t> x) {
     if ((!x.has_value())) {
         return ::tpy::make_unexpected(Missing{});
     }
@@ -234,7 +234,7 @@ std::expected<std::string, Missing> er(const A* o, std::optional<int32_t> x) {
 //         print("error_return", r)
 //     except Missing:
 //         print("error_return raised")
-void positions(const A* o, std::optional<int32_t> x, const ::tpy::Union<int32_t, std::string>& u) {
+void positions(A* o, std::optional<int32_t> x, const ::tpy::Union<int32_t, std::string>& u) {
     Shower().show(o, u);
     std::cout << "ctor" << " " << Built(o, u).label << "\n" << ::tpy::check_signals;
     int32_t n = (((o != nullptr)) ? (o->n) : (0));
@@ -570,7 +570,7 @@ void frames() {
 //     pa = take_ptr(a)
 //     print("generic tuple ptr", gtext((1, "a")), gtext(pa))  # tpyc: ok
 void scalars_generic() {
-    std::cout << "float bool" << " " << ::tpyapp::main::text(auto(1.5)) << " " << ::tpyapp::main::text(auto(true)) << " " << ::tpy::print_bool(::tpy::str_startswith(::tpyapp::main::rtext(Plain()), "<__main__.Plain object at 0x")) << "\n" << ::tpy::check_signals;
+    std::cout << "float bool" << " " << ::tpyapp::main::text(auto(1.5)) << " " << ::tpyapp::main::text(auto(true)) << " " << ::tpy::print_bool(::tpy::str_startswith(::tpyapp::main::rtext(::tpy::as_mut_lvalue(Plain())), "<__main__.Plain object at 0x")) << "\n" << ::tpy::check_signals;
     A a = A(3);
     A* pa = &a;
     std::cout << "generic tuple ptr" << " " << ::tpyapp::main::gtext<std::tuple<int32_t, std::string>>(std::tuple<int32_t, std::string>{1, "a"}) << " " << ::tpyapp::main::gtext<A*>(pa) << "\n" << ::tpy::check_signals;
@@ -596,8 +596,8 @@ void scalars_generic() {
 void main() {
     A a = A(1);
     Holder h = Holder();
-    ::tpyapp::main::free_fn(2, &::tpy::as_mut_lvalue(A(1)), &a, ::tpy::Union<int32_t, std::string>(3), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(4), 5}), {1, 2}, h, J(std::vector<J>{static_cast<std::string>("a"), std::vector<J>{static_cast<std::string>("b")}}), "sv", ::tpy::String("st"), 'c');
-    ::tpyapp::main::free_fn(std::nullopt, nullptr, &a, ::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "u"), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(4), 5}), std::vector<int32_t>{}, h, J(static_cast<std::string>("j")), "", ::tpy::String(""), 'd');
+    ::tpyapp::main::free_fn(2, &::tpy::as_mut_lvalue(A(1)), &a, ::tpy::Union<int32_t, std::string>(3), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(4), 5}), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}), h, ::tpy::as_mut_lvalue(J(std::vector<J>{static_cast<std::string>("a"), std::vector<J>{static_cast<std::string>("b")}})), "sv", ::tpy::String("st"), 'c');
+    ::tpyapp::main::free_fn(std::nullopt, nullptr, &a, ::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "u"), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(4), 5}), ::tpy::as_mut_lvalue(std::vector<int32_t>{}), h, ::tpy::as_mut_lvalue(J(static_cast<std::string>("j"))), "", ::tpy::String(""), 'd');
     std::cout << "holder" << " " << std::string(::tpy::repr_of(h)) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::positions(&::tpy::as_mut_lvalue(A(1)), 2, ::tpy::Union<int32_t, std::string>(3));
     ::tpyapp::main::positions(nullptr, std::nullopt, ::tpy::Union<int32_t, std::string>(std::in_place_type<std::string>, "s"));

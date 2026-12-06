@@ -1,0 +1,16 @@
+set(s) 2 hash 0 eq 0
+s.copy() 2 hash 0 eq 0
+set().update(s) 2 hash 0 eq 0
+s.update(s) 2 hash 0 eq 0
+{k}.update(s) 1 hash 0 eq 2
+set(d) 1 hash 0 eq 1
+set(d.keys()) 1 hash 2 eq 1
+{}.update(d) 2 hash 0 eq 0
+d.update(d) 2 hash 0 eq 0
+{k: v}.update(d) 1 hash 0 eq 2
+set(s) last use 2 hash 0 eq 0
+set(sub) 2 hash 0 eq 0
+set(sub) skips __iter__ [42] [7]
+drain set(own_iter(d)) 2 True True
+drain set(own_iter(s)) 2 True True
+drain reused True True

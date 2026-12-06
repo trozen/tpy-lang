@@ -12,7 +12,7 @@ namespace tpyapp::main {
 // def peek_local(m: M) -> None:
 //     x = m.peek()  # tpyc: ok
 //     x.n += 1
-void peek_local(const M& m) {
+void peek_local(M& m) {
     A& x = m.peek();
     x.n = ::tpy::add_check<int32_t>(x.n, 1);
 }
@@ -20,7 +20,7 @@ void peek_local(const M& m) {
 // def peek_walrus(m: M) -> None:
 //     if (x := m.peek()).n >= 0:  # tpyc: ok
 //         x.n += 1
-void peek_walrus(const M& m) {
+void peek_walrus(M& m) {
     A* x = nullptr;
     if (((x = &(m.peek()), *x).n >= 0)) {
         x->n = ::tpy::add_check<int32_t>(x->n, 1);
@@ -34,7 +34,7 @@ void peek_walrus(const M& m) {
 //             x.n += 1
 //         case _:
 //             pass
-void peek_match(const M& m, int32_t k) {
+void peek_match(M& m, int32_t k) {
     auto& __match_subject_1 = k;
     switch (__match_subject_1) {
     case 0: {
@@ -53,7 +53,7 @@ void peek_match(const M& m, int32_t k) {
 //         x = m.peek()  # tpyc: ok
 //         x.n += 1
 //     inner()
-void peek_closure(const M& m) {
+void peek_closure(M& m) {
     auto inner = [&m]() {
         A& x = m.peek();
         x.n = ::tpy::add_check<int32_t>(x.n, 1);
@@ -67,7 +67,7 @@ void peek_closure(const M& m) {
 //     else:
 //         x = other.peek()
 //     x.n += 1
-void peek_branch(const M& m, const M& other, bool c) {
+void peek_branch(M& m, M& other, bool c) {
     A* x;
     if (c) {
         x = &(m.peek());
@@ -91,9 +91,9 @@ void peek_ro(const M& m) {
 //     x = args[0]  # tpyc: ok
 //     y: A = args[1]  # tpyc: ok
 //     return x.n + y.n
-int32_t va_local(::tpy::varargs<const A> args) {
-    const A& x = ::tpy::__getitem__(args, 0);
-    const A& y = ::tpy::__getitem__(args, 1);
+int32_t va_local(::tpy::varargs<A> args) {
+    A& x = ::tpy::__getitem__(args, 0);
+    A& y = ::tpy::__getitem__(args, 1);
     return (::tpy::add_check<int32_t>(x.n, y.n));
 }
 
@@ -103,8 +103,8 @@ int32_t va_local(::tpy::varargs<const A> args) {
 //     def g() -> int32:
 //         return x.n
 //     return g()
-int32_t va_closure(::tpy::varargs<const A> args) {
-    const A& x = ::tpy::__getitem__(args, 0);
+int32_t va_closure(::tpy::varargs<A> args) {
+    A& x = ::tpy::__getitem__(args, 0);
     auto g = [&x]() -> int32_t {
         return x.n;
     };
@@ -118,14 +118,14 @@ int32_t va_closure(::tpy::varargs<const A> args) {
 //         case _:
 //             x = args[0]  # tpyc: ok
 //             return x.n
-int32_t va_match(::tpy::varargs<const A> args) {
+int32_t va_match(::tpy::varargs<A> args) {
     auto& __match_subject_1 = ::tpy::__getitem__(args, 0).n;
     switch (__match_subject_1) {
     case 0: {
         return -1;
     }
     default: {
-        const A& x = ::tpy::__getitem__(args, 0);
+        A& x = ::tpy::__getitem__(args, 0);
         return x.n;
     }
     }
@@ -135,11 +135,11 @@ int32_t va_match(::tpy::varargs<const A> args) {
 // def va_unpack(*args: A) -> int32:
 //     a, b = args[0], args[1]  # tpyc: ok
 //     return a.n + b.n
-int32_t va_unpack(::tpy::varargs<const A> args) {
-    const A& __unpack_0_0 = ::tpy::__getitem__(args, 0);
-    const A& __unpack_0_1 = ::tpy::__getitem__(args, 1);
-    const A& a = __unpack_0_0;
-    const A& b = __unpack_0_1;
+int32_t va_unpack(::tpy::varargs<A> args) {
+    A& __unpack_0_0 = ::tpy::__getitem__(args, 0);
+    A& __unpack_0_1 = ::tpy::__getitem__(args, 1);
+    A& a = __unpack_0_0;
+    A& b = __unpack_0_1;
     return (::tpy::add_check<int32_t>(a.n, b.n));
 }
 
@@ -170,7 +170,7 @@ void va_write(::tpy::varargs<A> args) {
 //     x = g + 1
 //     y = g + 2
 //     return x + y  # tpyc: ok
-int32_t value_sum(const GV<int32_t>& g) {
+int32_t value_sum(GV<int32_t>& g) {
     int32_t x = ((g) + (1));
     int32_t y = ((g) + (2));
     return (::tpy::add_check<int32_t>(x, y));
@@ -298,7 +298,7 @@ void poke_ro(const V& v) {
 
 
 // async def peek_n(b: RBox[A]) -> int32:
-__coro_peek_n peek_n(const RBox<A>& b) {
+__coro_peek_n peek_n(RBox<A>& b) {
     return __coro_peek_n(b);
 }
 
@@ -341,7 +341,7 @@ void bump_all(const std::vector<A*>& ps) {
 // def bump_list(ps: list[Ptr[A]]) -> None:
 //     for p in ps:
 //         p.n += 1
-void bump_list(const std::vector<A*>& ps) {
+void bump_list(std::vector<A*>& ps) {
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -359,7 +359,7 @@ void bump_list(const std::vector<A*>& ps) {
 //         return x.n
 //     except Err:
 //         return 0
-int32_t bump_or_zero(const M& m) {
+int32_t bump_or_zero(M& m) {
     A* x;
     {
         {
@@ -573,12 +573,12 @@ void main() {
     std::cout << "frozen_optout" << " " << fr.k.n << "\n" << ::tpy::check_signals;
     A a1 = A(1);
     A a2 = A(2);
-    std::array<const A*, 2> __tmp_1{&a1, &a2};
-    std::array<const A*, 2> __tmp_2{&a1, &a2};
-    std::array<const A*, 2> __tmp_3{&a1, &a2};
-    std::array<const A*, 2> __tmp_4{&a1, &a2};
-    std::array<const A*, 2> __tmp_5{&a1, &a2};
-    std::cout << "varargs" << " " << ::tpyapp::main::va_local(::tpy::varargs<const A>(__tmp_1)) << " " << ::tpyapp::main::va_closure(::tpy::varargs<const A>(__tmp_2)) << " " << ::tpyapp::main::va_match(::tpy::varargs<const A>(__tmp_3)) << " " << ::tpyapp::main::va_unpack(::tpy::varargs<const A>(__tmp_4)) << " " << Va().first(::tpy::varargs<const A>(__tmp_5)) << "\n" << ::tpy::check_signals;
+    std::array<A*, 2> __tmp_1{&a1, &a2};
+    std::array<A*, 2> __tmp_2{&a1, &a2};
+    std::array<A*, 2> __tmp_3{&a1, &a2};
+    std::array<A*, 2> __tmp_4{&a1, &a2};
+    std::array<A*, 2> __tmp_5{&a1, &a2};
+    std::cout << "varargs" << " " << ::tpyapp::main::va_local(::tpy::varargs<A>(__tmp_1)) << " " << ::tpyapp::main::va_closure(::tpy::varargs<A>(__tmp_2)) << " " << ::tpyapp::main::va_match(::tpy::varargs<A>(__tmp_3)) << " " << ::tpyapp::main::va_unpack(::tpy::varargs<A>(__tmp_4)) << " " << Va().first(::tpy::varargs<A>(__tmp_5)) << "\n" << ::tpy::check_signals;
     std::array<A*, 2> __tmp_6{&a1, &a2};
     ::tpyapp::main::va_write(::tpy::varargs<A>(__tmp_6));
     std::cout << "varargs_write" << " " << a1.n << " " << a2.n << "\n" << ::tpy::check_signals;
@@ -616,7 +616,7 @@ void main() {
     Stored st = Stored(6);
     st.get().bump();
     std::cout << "stub_get" << " " << st.get().n << "\n" << ::tpy::check_signals;
-    RBox<A> __tmp_7 = RBox<A>(A(5));
+    RBox<A> __tmp_7 = RBox<A>(::tpy::as_mut_lvalue(A(5)));
     std::cout << "async_payload" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::peek_n(__tmp_7))) << "\n" << ::tpy::check_signals;
 }
 
@@ -642,8 +642,8 @@ void main() {
 
 
 // # readonly is shallow through Ptr and Span: const protects the storage that
-// # holds the handle, not what it points at. A method that only writes through
-// # a Ptr / Span field is inferred const; a Ptr[readonly[T]] / Span[readonly[T]]
+// # holds the handle, not what it points at. A @readonly method may write through
+// # a Ptr / Span field; a Ptr[readonly[T]] / Span[readonly[T]]
 // # protects the referent. readonly over a copy holding no reference (a value
 // # instantiation, a handle) is dropped.
 // import asyncio

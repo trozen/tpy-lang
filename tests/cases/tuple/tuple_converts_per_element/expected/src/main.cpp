@@ -55,7 +55,7 @@ std::tuple<A*, int32_t> get_finally(H& h) {
 //     # @error_return body: a parameter at an owning element, the warned copy
 //     # (built, never called: BUGS.md#tuple-result-error-return-bind)
 //     return t  # tpyc: warning(/copies A into owned storage \(tuple element 0\)/)
-std::expected<std::tuple<A, int32_t>, Fail> er_copy(const std::tuple<const A*, int32_t>& t) {
+std::expected<std::tuple<A, int32_t>, Fail> er_copy(const std::tuple<A*, int32_t>& t) {
     return std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
 }
 
@@ -97,7 +97,7 @@ __coro_aget aget(H& h) {
 //     # nested: the inner tuple converts element by element too, the warned
 //     # copy (built, never called: BUGS.md#nested-borrow-tuple-arg-rejects)
 //     return t  # tpyc: warning(/copies A into owned storage \(tuple element 0.0\)/)
-std::tuple<std::tuple<A, int32_t>, int32_t> nest_ret(const std::tuple<std::tuple<const A*, int32_t>, int32_t>& t) {
+std::tuple<std::tuple<A, int32_t>, int32_t> nest_ret(const std::tuple<std::tuple<A*, int32_t>, int32_t>& t) {
     return std::tuple<std::tuple<A, int32_t>, int32_t>{std::tuple<A, int32_t>{(*std::get<0>(std::get<0>(t))), std::get<1>(std::get<0>(t))}, std::get<1>(t)};
 }
 
@@ -113,7 +113,7 @@ std::tuple<A*, int32_t> opt_get(HO& h) {
 //     # Optional leaf of a parameter at an owning element: the warned copy
 //     # (built, never called: BUGS.md#own-optional-leaf-tuple-result-unconsumed)
 //     return t  # tpyc: warning(/copies A \| None into owned storage \(tuple element 0\)/)
-std::tuple<std::optional<A>, int32_t> opt_ret(const std::tuple<const A*, int32_t>& t) {
+std::tuple<std::optional<A>, int32_t> opt_ret(const std::tuple<A*, int32_t>& t) {
     return std::tuple<std::optional<A>, int32_t>{::tpy::ptr_to_optional(std::get<0>(t)), std::get<1>(t)};
 }
 
@@ -135,7 +135,7 @@ std::tuple<std::string, int32_t> first_str() {
 // def first_a(t: tuple[A, int32]) -> tuple[Own[A], int32]:
 //     # its monomorphic twin
 //     return t  # tpyc: warning(/copies A into owned storage \(tuple element 0\)/)
-std::tuple<A, int32_t> first_a(const std::tuple<const A*, int32_t>& t) {
+std::tuple<A, int32_t> first_a(const std::tuple<A*, int32_t>& t) {
     return std::tuple<A, int32_t>{(*std::get<0>(t)), std::get<1>(t)};
 }
 
@@ -505,7 +505,7 @@ C2 take_mixed(std::tuple<C2, B*>&& p) {
 //     b.v += 10
 //     back = d[k][1].v
 //     print("keyed", a, b.v, c.v, back)
-void keyed(const K& k) {
+void keyed(K& k) {
     ::tpy::ordered_map<K, std::tuple<int32_t, A, A>> d = ::tpy::ordered_map<K, std::tuple<int32_t, A, A>>({{k, std::tuple<int32_t, A, A>{3, A(4), A(5)}}});
     int32_t before = ::tpy::__len__((*hashes));
     auto&& __tup_1 = ::tpy::__getitem__(d, k);
@@ -559,25 +559,25 @@ int32_t first_n() {
 
 // def read_loud(t: tuple[int32, Loud]) -> int32:
 //     return t[0] + t[1].v
-int32_t read_loud(const std::tuple<int32_t, const Loud*>& t) {
+int32_t read_loud(const std::tuple<int32_t, Loud*>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t), std::get<1>(t)->v));
 }
 
 // def read_mortal(t: tuple[Mortal, int32]) -> int32:
 //     return t[0].v + t[1]
-int32_t read_mortal(const std::tuple<const Mortal*, int32_t>& t) {
+int32_t read_mortal(const std::tuple<Mortal*, int32_t>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t)->v, std::get<1>(t)));
 }
 
 // def read_a(t: tuple[int32, A]) -> int32:
 //     return t[0] + t[1].v
-int32_t read_a(const std::tuple<int32_t, const A*>& t) {
+int32_t read_a(const std::tuple<int32_t, A*>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t), std::get<1>(t)->v));
 }
 
 // def read_opt(t: tuple[int32, A | None]) -> int32:
 //     return t[0]
-int32_t read_opt(const std::tuple<int32_t, const A*>& t) {
+int32_t read_opt(const std::tuple<int32_t, A*>& t) {
     return std::get<0>(t);
 }
 
@@ -589,7 +589,7 @@ int32_t read_uni(const std::tuple<int32_t, ::tpy::Union<const A*, const B*>>& t)
 
 // def mk_loud(p: tuple[Loud, int32]) -> tuple[Own[Loud], int32]:
 //     return (Loud(p[0].v + p[1]), p[1])
-std::tuple<Loud, int32_t> mk_loud(const std::tuple<const Loud*, int32_t>& p) {
+std::tuple<Loud, int32_t> mk_loud(const std::tuple<Loud*, int32_t>& p) {
     return std::tuple<Loud, int32_t>{Loud((::tpy::add_check<int32_t>(std::get<0>(p)->v, std::get<1>(p)))), std::get<1>(p)};
 }
 
@@ -617,14 +617,14 @@ int32_t held_grow(std::vector<std::tuple<int32_t, A>>& xs) {
 //     # operand to its left grew the list, never ahead of the statement
 //     return (held_grow(xs), read_a(xs[held_ix("held.order")]))  # tpyc: ok
 std::tuple<int32_t, int32_t> held_order(std::vector<std::tuple<int32_t, A>>& xs) {
-    return std::tuple<int32_t, int32_t>{::tpyapp::main::held_grow(xs), ::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, ::tpyapp::main::held_ix("held.order"))))};
+    return std::tuple<int32_t, int32_t>{::tpyapp::main::held_grow(xs), ::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, ::tpyapp::main::held_ix("held.order"))))};
 }
 
 // def held_cond(xs: list[tuple[int32, A]], flag: bool) -> int32:
 //     # ... and only on the arm taken
 //     return read_a(xs[held_ix("held.cond")]) if flag else 9  # tpyc: ok
-int32_t held_cond(const std::vector<std::tuple<int32_t, A>>& xs, bool flag) {
-    return ((flag) ? (::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, ::tpyapp::main::held_ix("held.cond"))))) : (9));
+int32_t held_cond(std::vector<std::tuple<int32_t, A>>& xs, bool flag) {
+    return ((flag) ? (::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, ::tpyapp::main::held_ix("held.cond"))))) : (9));
 }
 
 // def held_key(d: dict[str, tuple[int32, A]], k: str) -> int32:
@@ -670,13 +670,13 @@ std::tuple<Loud, Loud*> mixed_loud(Loud& b) {
 //         n += read_a(xs[i])  # tpyc: bounds_safe(xs)
 //     # ... one that is not is held once, so its bounds check runs once
 //     return n + read_a(xs[j])  # tpyc: bounds_checked(xs)
-int32_t held_bounds(const std::vector<std::tuple<int32_t, A>>& xs, int32_t j) {
+int32_t held_bounds(std::vector<std::tuple<int32_t, A>>& xs, int32_t j) {
     int32_t n = 0;
     int32_t __stop_0 = ::tpy::__len__(xs);
     for (int32_t i = 0; i < __stop_0; ++i) {
-        n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::read_a(std::tuple<int32_t, const A*>{std::get<0>(xs[static_cast<std::size_t>(i)]), &(std::get<1>(xs[static_cast<std::size_t>(i)]))}));
+        n = ::tpy::add_check<int32_t>(n, ::tpyapp::main::read_a(std::tuple<int32_t, A*>{std::get<0>(xs[static_cast<std::size_t>(i)]), &(std::get<1>(xs[static_cast<std::size_t>(i)]))}));
     }
-    return (::tpy::add_check<int32_t>(n, ::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, j)))));
+    return (::tpy::add_check<int32_t>(n, ::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, j)))));
 }
 
 // def match_lent_type(t: tuple[A | B, int32]) -> str:
@@ -805,13 +805,13 @@ void whole_owned() {
 
 // def read_nest(t: tuple[tuple[A, int32], A]) -> int32:
 //     return t[1].v
-int32_t read_nest(const std::tuple<std::tuple<const A*, int32_t>, const A*>& t) {
+int32_t read_nest(const std::tuple<std::tuple<A*, int32_t>, A*>& t) {
     return std::get<1>(t)->v;
 }
 
 
 // def nest_gen(a: A) -> Iterator[int32]:
-__gen_nest_gen nest_gen(const A& a) {
+__gen_nest_gen nest_gen(A& a) {
     return __gen_nest_gen(a);
 }
 
@@ -833,7 +833,7 @@ __gen_nest_gen nest_gen(const A& a) {
         (void)std::move(__r0).value();
         __sub_0.reset();
         __state = S_DONE;
-        int32_t __tpy_async_ret = ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(a), 2}, A(5)}));
+        int32_t __tpy_async_ret = ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<A*, int32_t>, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<A*, int32_t>, A>{std::tuple<A*, int32_t>{&(a), 2}, A(5)}));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -843,7 +843,7 @@ __gen_nest_gen nest_gen(const A& a) {
 
 
 // async def nest_async(a: A) -> int32:
-__coro_nest_async nest_async(const A& a) {
+__coro_nest_async nest_async(A& a) {
     return __coro_nest_async(a);
 }
 
@@ -863,7 +863,7 @@ __coro_nest_async nest_async(const A& a) {
 //     print("nest.lambda", fn(a))
 void nest_literal() {
     A a = A(1);
-    std::cout << "nest.free" << " " << ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(a), 2}, A(3)})) << "\n" << ::tpy::check_signals;
+    std::cout << "nest.free" << " " << ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<A*, int32_t>, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<A*, int32_t>, A>{std::tuple<A*, int32_t>{&(a), 2}, A(3)})) << "\n" << ::tpy::check_signals;
     std::cout << "nest.ctor" << " " << NestCtor(a).n << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpyapp::main::nest_gen(a);
@@ -878,9 +878,9 @@ void nest_literal() {
     std::cout << "nest.async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::nest_async(a))) << "\n" << ::tpy::check_signals;
     std::cout << "nest.comp" << " " << ::tpy::ListPrinter(::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_2) -> int32_t {
         int32_t i = 1 + int32_t(__i_2);
-        return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(a), 2}, A(i)}));
+        return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<A*, int32_t>, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<A*, int32_t>, A>{std::tuple<A*, int32_t>{&(a), 2}, A(i)}));
     })) << "\n" << ::tpy::check_signals;
-    std::function<int32_t(A&)> fn = [](const A& x) -> int32_t { return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(x), 2}, A(6)})); };
+    std::function<int32_t(A&)> fn = [](A& x) -> int32_t { return ::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<A*, int32_t>, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<A*, int32_t>, A>{std::tuple<A*, int32_t>{&(x), 2}, A(6)})); };
     std::cout << "nest.lambda" << " " << fn(a) << "\n" << ::tpy::check_signals;
 }
 
@@ -894,7 +894,7 @@ int32_t read_pair(const std::tuple<A*, A*>& t) {
 
 // def read_pair_ro(t: tuple[A, A]) -> int32:
 //     return t[0].v + t[1].v
-int32_t read_pair_ro(const std::tuple<const A*, const A*>& t) {
+int32_t read_pair_ro(const std::tuple<A*, A*>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t)->v, std::get<1>(t)->v));
 }
 
@@ -905,7 +905,7 @@ int32_t read_pair_ro(const std::tuple<const A*, const A*>& t) {
 //     print("stored.comp", [read_pair_ro(t) for t in xs])  # tpyc: ok
 //     for t in xs:
 //         print("stored.for", read_pair_ro(t))  # tpyc: ok
-void stored_mixed(const std::vector<std::tuple<A, A>>& xs) {
+void stored_mixed(std::vector<std::tuple<A, A>>& xs) {
     std::cout << "stored.comp" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -914,7 +914,7 @@ void stored_mixed(const std::vector<std::tuple<A, A>>& xs) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& t = *__beg_0;
-            __result.push_back(::tpyapp::main::read_pair_ro(std::tuple<const A*, const A*>{&(std::get<0>(t)), &(std::get<1>(t))}));
+            __result.push_back(::tpyapp::main::read_pair_ro(std::tuple<A*, A*>{&(std::get<0>(t)), &(std::get<1>(t))}));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
@@ -923,7 +923,7 @@ void stored_mixed(const std::vector<std::tuple<A, A>>& xs) {
     auto __end_1 = __obj_1.end();
     for (; __beg_1 != __end_1; ++__beg_1) {
         auto&& t = *__beg_1;
-        std::cout << "stored.for" << " " << ::tpyapp::main::read_pair_ro(std::tuple<const A*, const A*>{&(std::get<0>(t)), &(std::get<1>(t))}) << "\n" << ::tpy::check_signals;
+        std::cout << "stored.for" << " " << ::tpyapp::main::read_pair_ro(std::tuple<A*, A*>{&(std::get<0>(t)), &(std::get<1>(t))}) << "\n" << ::tpy::check_signals;
     }
 }
 
@@ -975,8 +975,8 @@ HT make_ht(int32_t n) {
 //     if a is not None:
 //         return a.v + n
 //     return n
-int32_t read_opt_first(const std::tuple<const A*, int32_t>& t) {
-    const A* a = std::get<0>(t);
+int32_t read_opt_first(const std::tuple<A*, int32_t>& t) {
+    A* a = std::get<0>(t);
     int32_t n = std::get<1>(t);
     if ((a != nullptr)) {
         return (::tpy::add_check<int32_t>(a->v, n));
@@ -989,7 +989,7 @@ int32_t read_opt_first(const std::tuple<const A*, int32_t>& t) {
 //     # expression, from the tuple's lambda parameter
 //     print("temp.optional", read_opt_first(make_ht(7).t))  # tpyc: ok
 void temp_optional() {
-    std::cout << "temp.optional" << " " << ::tpyapp::main::read_opt_first([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const A*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpyapp::main::make_ht(7).t)) << "\n" << ::tpy::check_signals;
+    std::cout << "temp.optional" << " " << ::tpyapp::main::read_opt_first([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{::tpy::optional_to_ptr(std::get<0>(__t)), std::get<1>(__t)}; }(::tpyapp::main::make_ht(7).t)) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -1190,7 +1190,7 @@ void main() {
     std::cout << "generic.class" << " " << std::get<0>(g1).v << " " << std::get<1>(g1) << "\n" << ::tpy::check_signals;
     std::tuple<std::string, int32_t> g2 = ::tpyapp::main::first_str();
     std::cout << "generic.str" << " " << std::get<0>(g2) << " " << std::get<1>(g2) << "\n" << ::tpy::check_signals;
-    std::tuple<A, int32_t> g3 = ::tpyapp::main::first_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(8), 9}));
+    std::tuple<A, int32_t> g3 = ::tpyapp::main::first_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(8), 9}));
     std::cout << "generic.twin" << " " << std::get<0>(g3).v << " " << std::get<1>(g3) << "\n" << ::tpy::check_signals;
     std::tuple<A, int32_t> g4 = ::tpyapp::main::own_own<A>([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(10), 11}));
     std::cout << "generic.own" << " " << std::get<0>(g4).v << " " << std::get<1>(g4) << "\n" << ::tpy::check_signals;
@@ -1280,26 +1280,26 @@ void main() {
     std::cout << "frame_seat" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::frame_seat(fa))) << " " << fa.v << "\n" << ::tpy::check_signals;
     A pa = A(7);
     std::cout << "print" << " " << ::tpy::TuplePrinter(std::tuple<A*, int32_t>{&(pa), 1}) << "\n" << ::tpy::check_signals;
-    HOP hop = HOP([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(6), 7}));
+    HOP hop = HOP([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<A*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<A, int32_t>{A(6), 7}));
     std::cout << "ctor.optional" << " " << std::get<1>(hop.o) << "\n" << ::tpy::check_signals;
     B mb = B(2);
     C2 mc = ::tpyapp::main::take_mixed(std::tuple<C2, B*>{C2(1), &(mb)});
     std::cout << "arg.mixed" << " " << mc.n << " " << mb.w << "\n" << ::tpy::check_signals;
     std::cout << "arg.mixed" << " " << ::tpyapp::main::take_mixed([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<C2, B*>{std::move(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<C2, B>{C2(3), B(4)})).n << "\n" << ::tpy::check_signals;
-    int32_t n1 = ::tpyapp::main::read_loud([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Loud*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, Loud>{::tpyapp::main::first_n(), Loud(2)}));
+    int32_t n1 = ::tpyapp::main::read_loud([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Loud*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, Loud>{::tpyapp::main::first_n(), Loud(2)}));
     std::cout << "arg.order" << " " << n1 << "\n" << ::tpy::check_signals;
     bool off = false;
-    bool n2 = (::tpyapp::main::read_loud([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Loud*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, Loud>{::tpyapp::main::first_n(), Loud(3)})) > 0);
+    bool n2 = (::tpyapp::main::read_loud([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Loud*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, Loud>{::tpyapp::main::first_n(), Loud(3)})) > 0);
     std::cout << "arg.or" << " " << ::tpy::print_bool(n2) << "\n" << ::tpy::check_signals;
-    int32_t n3 = ::tpyapp::main::read_mortal([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Mortal*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Mortal, int32_t>{Mortal(1), 2}));
+    int32_t n3 = ::tpyapp::main::read_mortal([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Mortal*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Mortal, int32_t>{Mortal(1), 2}));
     std::cout << "arg.life" << " " << n3 << "\n" << ::tpy::check_signals;
-    std::function<int32_t(int32_t)> lam_c = [](int32_t x) -> int32_t { return ::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, A>{x, A(2)})); };
+    std::function<int32_t(int32_t)> lam_c = [](int32_t x) -> int32_t { return ::tpyapp::main::read_a([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, A>{x, A(2)})); };
     std::cout << "arg.lambda" << " " << lam_c(3) << "\n" << ::tpy::check_signals;
     HL hl = HL();
     std::cout << "arg.ctor" << " " << std::get<0>(hl.p).v << " " << std::get<1>(hl.p) << "\n" << ::tpy::check_signals;
-    std::cout << "arg.optional" << " " << ::tpyapp::main::read_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, A>{1, A(3)})) << "\n" << ::tpy::check_signals;
+    std::cout << "arg.optional" << " " << ::tpyapp::main::read_opt([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<int32_t, A>{1, A(3)})) << "\n" << ::tpy::check_signals;
     std::cout << "arg.union" << " " << ::tpyapp::main::read_uni([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, ::tpy::Union<const A*, const B*>>{std::get<0>(__t), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<1>(__t))}; }(std::tuple<int32_t, ::tpy::Union<A, B>>{1, A(4)})) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::keyed(K(1));
+    ::tpyapp::main::keyed(::tpy::as_mut_lvalue(K(1)));
     std::cout << "own_param.mixed" << " " << ::tpyapp::main::mixed_last(::tpy::as_mut_lvalue(A(10))) << "\n" << ::tpy::check_signals;
     std::vector<std::tuple<B, A>> mx = std::vector<std::tuple<B, A>>{};
     ::tpyapp::main::mixed_ins(::tpy::as_mut_lvalue(A(20)), mx);
@@ -1323,7 +1323,7 @@ void main() {
     std::cout << "held.ctor" << " " << hi.r.v << " " << hj.r.v << " " << std::get<1>(::tpy::__getitem__(zs, 0)).v << "\n" << ::tpy::check_signals;
     HV hv = HV(::tpy::as_mut_lvalue(Loud(3)));
     std::cout << "held.ctor.value" << " " << hv.r.v << "\n" << ::tpy::check_signals;
-    std::cout << "held.bounds" << " " << ::tpyapp::main::held_bounds({std::tuple<int32_t, A>{1, A(2)}, std::tuple<int32_t, A>{3, A(4)}}, 1) << "\n" << ::tpy::check_signals;
+    std::cout << "held.bounds" << " " << ::tpyapp::main::held_bounds(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, A>>{std::tuple<int32_t, A>{1, A(2)}, std::tuple<int32_t, A>{3, A(4)}}), 1) << "\n" << ::tpy::check_signals;
     std::cout << "match.lent" << " " << ::tpyapp::main::match_lent_type([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::Union<const A*, const B*>, int32_t>{::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpy::Union<A, B>, int32_t>{A(5), 1})) << " " << ::tpyapp::main::match_lent_type([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<::tpy::Union<const A*, const B*>, int32_t>{::tpy::union_convert<::tpy::Union<const ::tpyapp::main::A*, const ::tpyapp::main::B*>, ::tpy::uc::ref_all>(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<::tpy::Union<A, B>, int32_t>{B(7), 1})) << "\n" << ::tpy::check_signals;
     {
         auto __src_12 = ::tpyapp::main::frame_select(1);

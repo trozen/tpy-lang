@@ -18,7 +18,7 @@ std::tuple<Box, Box> make_owned() {
 
 // def take(t: tuple[Box, Box]) -> int32:
 //     return t[0].val + t[1].val
-int32_t take(const std::tuple<const Box*, const Box*>& t) {
+int32_t take(const std::tuple<Box*, Box*>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t)->val, std::get<1>(t)->val));
 }
 
@@ -61,7 +61,7 @@ int32_t read_direct(Box& b) {
 //     # A param is not storage-form to begin with, so this shape always worked --
 //     # it is the inverse guarding against the fix over-reaching.
 //     return p[1].val
-int32_t read_param(std::tuple<Box, const Box*>&& p) {
+int32_t read_param(std::tuple<Box, Box*>&& p) {
     return std::get<1>(p)->val;
 }
 
@@ -96,7 +96,7 @@ int32_t method_on_borrow_elem(Box& b) {
 //     return n + b.val
 int32_t pass_whole(Box& b) {
     auto p = ::tpyapp::main::make_mixed(b);
-    int32_t n = ::tpyapp::main::take(std::tuple<const Box*, const Box*>{&(std::get<0>(p)), std::get<1>(p)});
+    int32_t n = ::tpyapp::main::take(std::tuple<Box*, Box*>{&(std::get<0>(p)), std::get<1>(p)});
     std::get<1>(p)->val = 50;
     return (::tpy::add_check<int32_t>(n, b.val));
 }
@@ -234,7 +234,7 @@ void main() {
     std::cout << ::tpyapp::main::read_own_elem(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::write_borrow_elem(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::read_direct(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read_param([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box, const Box*>{std::move(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<Box, Box>{Box(5), Box(6)})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_param([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Box, Box*>{std::move(std::get<0>(__t)), &(std::get<1>(__t))}; }(std::tuple<Box, Box>{Box(5), Box(6)})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::unpack_mixed(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::method_on_borrow_elem(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::pass_whole(::tpy::as_mut_lvalue(Box(7))) << "\n" << ::tpy::check_signals;

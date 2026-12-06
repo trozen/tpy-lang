@@ -8,7 +8,7 @@ namespace tpyapp::kin {
 //     if isinstance(a, Wing):  # tpyc: warning(/isinstance\(\) check against 'Wing' on 'Fin' folds to False .*'Ray' derives both/)
 //         return "wing"
 //     return "fin"
-std::string mi_isinstance(const Fin& a) {
+std::string mi_isinstance(Fin& a) {
     if (false) {
     }
     return "fin";
@@ -20,7 +20,7 @@ std::string mi_isinstance(const Fin& a) {
 //             return "wing"
 //         case _:
 //             return "fin"
-std::string mi_pattern(const Fin& a) {
+std::string mi_pattern(Fin& a) {
     auto& __match_subject_1 = a;
     {
         return "fin";
@@ -32,7 +32,7 @@ std::string mi_pattern(const Fin& a) {
 //     if isinstance(v, Wing):  # tpyc: warning(/isinstance\(\) check against 'Wing' on 'Fin' folds to False .*'Ray' derives both/)
 //         return "wing"
 //     return "other"
-std::string mi_union(::tpy::Union<const Fin*, const int32_t*> v) {
+std::string mi_union(::tpy::Union<Fin*, int32_t*> v) {
     if (false) {
     }
     return "other";

@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def unproven(o: Outer) -> None:
 //     # the checked form: the Optional link is not proven at this read
 //     print("unproven", o.inner.items[0])  # tpyc: warning(/Potential None access/)
-void unproven(const Outer& o) {
+void unproven(Outer& o) {
     std::cout << "unproven" << " " << ::tpy::__getitem__(::tpy::none_attr(o.inner, "items").items, 0) << "\n" << ::tpy::check_signals;
 }
 

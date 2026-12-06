@@ -80,7 +80,7 @@ void __gen_counted::__finally_0() {
 }
 
 // def counted(xs: list[int]) -> Iterator[int]:
-__gen_counted counted(const std::vector<::tpy::BigInt>& xs) {
+__gen_counted counted(std::vector<::tpy::BigInt>& xs) {
     return __gen_counted(xs);
 }
 
@@ -89,7 +89,7 @@ __gen_counted counted(const std::vector<::tpy::BigInt>& xs) {
 //         print(v)
 void main() {
     {
-        std::vector<::tpy::BigInt> __tmp_1 = {1, 2, 99, 3};
+        std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{1, 2, 99, 3};
         auto __src_0 = ::tpyapp::main::counted(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

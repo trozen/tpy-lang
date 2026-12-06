@@ -23,10 +23,10 @@ struct Animal {
     explicit Animal(std::string_view name);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Animal";
 };
 
@@ -45,10 +45,10 @@ struct Dog : Animal {
     explicit Dog(std::string_view name, std::string_view breed);
 
     // def speak(self) -> str:
-    std::string speak() const;
+    std::string speak();
 
     // def full_speak(self) -> str:
-    std::string full_speak() const;
+    std::string full_speak();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -64,13 +64,13 @@ inline Animal::Animal(std::string_view name) : name(name) {}
 
 // def speak(self) -> str:
 //     return "Animal says: ..."
-inline std::string Animal::speak() const {
+inline std::string Animal::speak() {
     return "Animal says: ...";
 }
 
 // def describe(self) -> str:
 //     return self.name
-inline std::string Animal::describe() const {
+inline std::string Animal::describe() {
     return this->name;
 }
 
@@ -83,7 +83,7 @@ inline Dog::Dog(std::string_view name, std::string_view breed)
 
 // def speak(self) -> str:
 //     return "Woof!"
-inline std::string Dog::speak() const {
+inline std::string Dog::speak() {
     return "Woof!";
 }
 
@@ -91,7 +91,7 @@ inline std::string Dog::speak() const {
 //     # Call overridden parent method via super()
 //     parent_speak = super().speak()
 //     return parent_speak
-inline std::string Dog::full_speak() const {
+inline std::string Dog::full_speak() {
     std::string parent_speak = this->Animal::speak();
     return parent_speak;
 }

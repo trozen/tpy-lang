@@ -9,12 +9,12 @@ namespace tpyapp::main {
 //         return 3.14159 * s.radius * s.radius
 //     else:
 //         return s.width * s.height
-double area(::tpy::Union<const Circle*, const Rect*> s) {
-    if (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+double area(::tpy::Union<Circle*, Rect*> s) {
+    if (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         return ((((3.14159) * (__s.radius))) * (__s.radius));
     } else {
-        auto& __s = *std::get<const Rect*>(s);
+        auto& __s = *std::get<Rect*>(s);
         return ((__s.width) * (__s.height));
     }
 }
@@ -27,10 +27,10 @@ double area(::tpy::Union<const Circle*, const Rect*> s) {
 void main() {
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_1 = Circle(5.0);
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
-    std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpyapp::main::area(c)) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_2 = Rect(3.0, 4.0);
     ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
-    std::cout << ::tpy::print_float(::tpyapp::main::area(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_float(::tpyapp::main::area(r)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -16,7 +16,7 @@ struct Bag;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def find(xs: list[I], v: I) -> Optional[I]:
-std::optional<int32_t> find(const std::vector<int32_t>& xs, int32_t v);
+std::optional<int32_t> find(std::vector<int32_t>& xs, int32_t v);
 // def main() -> None:
 void main();
 

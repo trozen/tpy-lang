@@ -29,9 +29,9 @@ struct Math {
     Math() = default;
     explicit Math(int32_t b);
 
-    __coro_Math_double_base double_base() const;
+    __coro_Math_double_base double_base();
 
-    __coro_Math_quad_base quad_base() const;
+    __coro_Math_quad_base quad_base();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Math";
 };
 
@@ -44,14 +44,14 @@ inline std::ostream& operator<<(std::ostream& os, const Math& obj) {
 struct __coro_Math_double_base {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Math& __self;
+    Math& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Math_double_base(const Math& __self)
+    __coro_Math_double_base(Math& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -64,7 +64,7 @@ struct __coro_Math_double_base {
     }
 };
 
-inline __coro_Math_double_base Math::double_base() const {
+inline __coro_Math_double_base Math::double_base() {
     return __coro_Math_double_base(*this);
 }
 
@@ -72,7 +72,7 @@ inline __coro_Math_double_base Math::double_base() const {
 struct __coro_Math_quad_base {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Math& __self;
+    Math& __self;
     int32_t d;
     std::optional<__coro_Math_double_base> __sub_0;
 
@@ -82,7 +82,7 @@ struct __coro_Math_quad_base {
         S_DONE = 2,
     };
 
-    __coro_Math_quad_base(const Math& __self)
+    __coro_Math_quad_base(Math& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -95,7 +95,7 @@ struct __coro_Math_quad_base {
     }
 };
 
-inline __coro_Math_quad_base Math::quad_base() const {
+inline __coro_Math_quad_base Math::quad_base() {
     return __coro_Math_quad_base(*this);
 }
 

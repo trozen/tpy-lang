@@ -17,7 +17,7 @@ namespace tpyapp::main {
 //         i += 1
 //     total = c  # the walrus target's last use: copied, as a declaration's
 //     return total
-int32_t while_rebind_int(const std::vector<int32_t>& xs) {
+int32_t while_rebind_int(std::vector<int32_t>& xs) {
     int32_t i = 0;
     int32_t total = 0;
     int32_t c;
@@ -37,7 +37,7 @@ int32_t while_rebind_int(const std::vector<int32_t>& xs) {
 //     # (BUGS.md#owned-viewfam-local-last-use-copies).
 //     kept = w
 //     return kept
-std::string while_rebind_str(const std::vector<std::string>& xs) {
+std::string while_rebind_str(std::vector<std::string>& xs) {
     int32_t i = 0;
     std::string kept = "";
     ::tpy::String w;
@@ -59,7 +59,7 @@ std::string while_rebind_str(const std::vector<std::string>& xs) {
 //             out += str(c)
 //         print("iter_live", out)
 //     return kept
-std::string iter_live(const std::vector<std::string>& xs) {
+std::string iter_live(std::vector<std::string>& xs) {
     std::string kept = "";
     ::tpy::String x;
     if ((::tpy::__len__((x = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "!")))) > 0)) {
@@ -90,7 +90,7 @@ std::string iter_live(const std::vector<std::string>& xs) {
 //             out += str(c)
 //         print("reversed_live", out)
 //     return kept
-std::string reversed_live(const std::vector<std::string>& xs) {
+std::string reversed_live(std::vector<std::string>& xs) {
     std::string kept = "";
     ::tpy::String x;
     if ((::tpy::__len__((x = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "!")))) > 0)) {
@@ -114,7 +114,7 @@ std::string reversed_live(const std::vector<std::string>& xs) {
 //     if len(xs) == 0:
 //         return None
 //     return xs[0] + "?"
-std::optional<std::string> pick(const std::vector<std::string>& xs) {
+std::optional<std::string> pick(std::vector<std::string>& xs) {
     if ((::tpy::__len__(xs) == 0)) {
         return std::nullopt;
     }
@@ -132,7 +132,7 @@ std::optional<std::string> pick(const std::vector<std::string>& xs) {
 //             out += str(c)
 //         print("opt_iter_live", out)
 //     return kept
-std::string opt_iter_live(const std::vector<std::string>& xs) {
+std::string opt_iter_live(std::vector<std::string>& xs) {
     std::string kept = "";
     std::optional<std::string> w;
     if (((w = ::tpyapp::main::pick(xs)).has_value())) {
@@ -244,7 +244,7 @@ void take_own(std::string s, std::vector<std::string>& out) {
 // def own_arg(xs: list[str], out: list[str]) -> None:
 //     if len(w := xs[0] + "!") > 0:
 //         take_own(w, out)  # tpyc: ok
-void own_arg(const std::vector<std::string>& xs, std::vector<std::string>& out) {
+void own_arg(std::vector<std::string>& xs, std::vector<std::string>& out) {
     ::tpy::String w;
     if ((::tpy::__len__((w = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "!")))) > 0)) {
         ::tpyapp::main::take_own(std::move(w), out);
@@ -255,7 +255,7 @@ void own_arg(const std::vector<std::string>& xs, std::vector<std::string>& out) 
 // def own_append(xs: list[str], out: list[str]) -> None:
 //     if len(w := xs[0] + "#") > 0:
 //         out.append(w)  # tpyc: ok
-void own_append(const std::vector<std::string>& xs, std::vector<std::string>& out) {
+void own_append(std::vector<std::string>& xs, std::vector<std::string>& out) {
     ::tpy::String w;
     if ((::tpy::__len__((w = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "#")))) > 0)) {
         out.push_back(std::move(w));
@@ -392,7 +392,7 @@ void take_any(::tpy::Any v) {
 //     if len(t := xs[0] + "#") > 0:
 //         return t  # tpyc: ok
 //     return 0
-::tpy::Any any_sinks(const std::vector<std::string>& xs) {
+::tpy::Any any_sinks(std::vector<std::string>& xs) {
     ::tpy::String w;
     if ((::tpy::__len__((w = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "!")))) > 0)) {
         ::tpyapp::main::take_any(::tpy::make_any(std::string(w)));
@@ -527,14 +527,14 @@ void main() {
         std::move(__result);
     });
     std::cout << m << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
-    std::cout << "while_rebind" << " " << ::tpyapp::main::while_rebind_int({1, 5}) << " " << ::tpyapp::main::while_rebind_str({"a", "bb"}) << "\n" << ::tpy::check_signals;
-    std::string kept = ::tpyapp::main::iter_live({"ab"});
+    std::cout << "while_rebind" << " " << ::tpyapp::main::while_rebind_int(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 5})) << " " << ::tpyapp::main::while_rebind_str(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "bb"})) << "\n" << ::tpy::check_signals;
+    std::string kept = ::tpyapp::main::iter_live(::tpy::as_mut_lvalue(std::vector<std::string>{"ab"}));
     std::cout << "iter_live kept" << " " << kept << "\n" << ::tpy::check_signals;
-    kept = ::tpyapp::main::reversed_live({"ab"});
+    kept = ::tpyapp::main::reversed_live(::tpy::as_mut_lvalue(std::vector<std::string>{"ab"}));
     std::cout << "reversed_live kept" << " " << kept << "\n" << ::tpy::check_signals;
-    kept = ::tpyapp::main::opt_iter_live({"ab"});
+    kept = ::tpyapp::main::opt_iter_live(::tpy::as_mut_lvalue(std::vector<std::string>{"ab"}));
     std::cout << "opt_iter_live kept" << " " << kept << "\n" << ::tpy::check_signals;
-    kept = Picker().first_live({"cd"});
+    kept = Picker().first_live(::tpy::as_mut_lvalue(std::vector<std::string>{"cd"}));
     std::cout << "method_iter_live kept" << " " << kept << "\n" << ::tpy::check_signals;
     {
         auto __src_1 = ::tpyapp::main::gen_opt(4);
@@ -578,8 +578,8 @@ void main() {
     }
     std::cout << "async_opt" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_opt(6))) << "\n" << ::tpy::check_signals;
     std::vector<std::string> owned = std::vector<std::string>{};
-    ::tpyapp::main::own_arg({"e"}, owned);
-    ::tpyapp::main::own_append({"f"}, owned);
+    ::tpyapp::main::own_arg(::tpy::as_mut_lvalue(std::vector<std::string>{"e"}), owned);
+    ::tpyapp::main::own_append(::tpy::as_mut_lvalue(std::vector<std::string>{"f"}), owned);
     owned.push_back("g");
     std::cout << "own_sinks" << " " << ::tpy::__len__(owned) << " " << ::tpy::__getitem__(owned, 0) << " " << ::tpy::__getitem__(owned, 1) << " " << ::tpy::__getitem__(owned, 2) << "\n" << ::tpy::check_signals;
     std::vector<::tpy::BigInt> bigs = std::vector<::tpy::BigInt>{};
@@ -621,7 +621,7 @@ void main() {
         __after_try_8:;
     }
     std::cout << "opt_value_append" << " " << ::tpy::__len__(opts) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::take_any(::tpyapp::main::any_sinks({"h"}));
+    ::tpyapp::main::take_any(::tpyapp::main::any_sinks(::tpy::as_mut_lvalue(std::vector<std::string>{"h"})));
     std::vector<V> vs = std::vector<V>{};
     ::tpyapp::main::unpack_value(std::tuple<V, int32_t>{V(::tpy::BigInt(9)), 2}, vs);
     std::cout << "unpack_value" << " " << ::tpy::__len__(vs) << " " << ::tpy::__getitem__(vs, 0).n << "\n" << ::tpy::check_signals;
@@ -639,7 +639,7 @@ void main() {
 //             out += str(c)
 //         print("method_iter_live", out)
 //     return kept
-std::string Picker::first_live(const std::vector<std::string>& xs) {
+std::string Picker::first_live(std::vector<std::string>& xs) {
     this->calls = ::tpy::add_check<int32_t>(this->calls, 1);
     std::string kept = "";
     std::optional<std::string> w;

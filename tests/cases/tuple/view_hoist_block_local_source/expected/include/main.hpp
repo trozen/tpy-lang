@@ -75,7 +75,7 @@ std::string_view first(const std::tuple<std::string, ::tpy::BigInt>& t);
 // def lending_operands(flag: bool) -> None:
 void lending_operands(bool flag);
 // def reused_loop_var(ps: list[str]) -> None:
-void reused_loop_var(const std::vector<std::string>& ps);
+void reused_loop_var(std::vector<std::string>& ps);
 // def static_sources(flag: bool) -> None:
 void static_sources(bool flag);
 // def moved_alias(flag: bool) -> None:
@@ -93,15 +93,15 @@ void shadows_global();
 // def qualified_call(s: str) -> None:
 void qualified_call(std::string_view s);
 // def uppers(ws: list[str]) -> Iterator[str]:
-__gen_uppers uppers(const std::vector<std::string>& ws);
+__gen_uppers uppers(std::vector<std::string>& ws);
 // def generator_heads(words: list[str]) -> None:
-void generator_heads(const std::vector<std::string>& words);
+void generator_heads(std::vector<std::string>& words);
 // def implicit_iter_heads() -> None:
 void implicit_iter_heads();
 // def list_param_head(words: list[str]) -> None:
-void list_param_head(const std::vector<std::string>& words);
+void list_param_head(std::vector<std::string>& words);
 // def param_source(p: tuple[str, int], h: H) -> None:
-void param_source(const std::tuple<std::string, ::tpy::BigInt>& p, const H& h);
+void param_source(const std::tuple<std::string, ::tpy::BigInt>& p, H& h);
 // def read_order() -> None:
 void read_order();
 // def loop_durable_source() -> None:
@@ -150,7 +150,7 @@ struct Box {
     Box();
 
     // def hoist(self) -> None:
-    void hoist() const;
+    void hoist();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -172,7 +172,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, kind, value, tb) -> None:
-    void __exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const;
+    void __exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -230,7 +230,7 @@ struct M {
     explicit M(std::string_view n);
 
     // def nv(self) -> StrView:
-    std::string_view nv() const;
+    std::string_view nv();
     static constexpr std::string_view __tpy_class_name__ = "__main__.M";
 };
 
@@ -263,7 +263,7 @@ struct Bag {
     // def __init__(self) -> None:
     Bag();
 
-    __gen_Bag___iter__ __iter__() const;
+    __gen_Bag___iter__ __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -298,7 +298,7 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // def uppers(ws: list[str]) -> Iterator[str]:
 struct __gen_uppers : public ::tpy::next_iter_mixin<__gen_uppers, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& ws;
+    std::vector<std::string>& ws;
     std::string w;
     using __for_src_0_t = decltype((ws));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -311,7 +311,7 @@ struct __gen_uppers : public ::tpy::next_iter_mixin<__gen_uppers, std::string> {
         S_DONE = 3,
     };
 
-    __gen_uppers(const std::vector<std::string>& ws)
+    __gen_uppers(std::vector<std::string>& ws)
         : __state(S_INITIAL),
           ws(ws) {}
 
@@ -326,7 +326,7 @@ struct __gen_uppers : public ::tpy::next_iter_mixin<__gen_uppers, std::string> {
 // def __iter__(self) -> Iterator[str]:
 struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, std::string> {
     ::tpy::frame_state __state;
-    const Bag& __self;
+    Bag& __self;
     std::string x;
     using __for_src_0_t = decltype((__self.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -339,7 +339,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, st
         S_DONE = 3,
     };
 
-    __gen_Bag___iter__(const Bag& __self)
+    __gen_Bag___iter__(Bag& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -351,7 +351,7 @@ struct __gen_Bag___iter__ : public ::tpy::next_iter_mixin<__gen_Bag___iter__, st
     }
 };
 
-inline __gen_Bag___iter__ Bag::__iter__() const {
+inline __gen_Bag___iter__ Bag::__iter__() {
     return __gen_Bag___iter__(*this);
 }
 
@@ -381,7 +381,7 @@ inline Box::Box() {
 //         h = H("method-holder-long-enough-to-defeat-sso-" + str(i))
 //         f = h.name  # tpyc: ok
 //     print("method", f)
-inline void Box::hoist() const {
+inline void Box::hoist() {
     std::string f;
     for (int32_t i = 0; i < 2; ++i) {
         H h = H((::tpy::str_concat("method-holder-long-enough-to-defeat-sso-", std::string(::tpy::__str__(i)))));
@@ -402,7 +402,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, kind, value, tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate kind, const ::tpy::BaseException* value, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate kind, ::tpy::BaseException* value, std::monostate tb) {
 }
 
 // def __init__(self, n: str) -> None:
@@ -421,7 +421,7 @@ inline M::M(std::string_view n) : name(n) {}
 
 // def nv(self) -> StrView:
 //     return self.name
-inline std::string_view M::nv() const {
+inline std::string_view M::nv() {
     return this->name;
 }
 

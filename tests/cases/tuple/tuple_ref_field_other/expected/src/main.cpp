@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def update(h: Holder, p: Point) -> None:
 //     h.data = (copy(p), int32(99))
-void update(Holder& h, const Point& p) {
+void update(Holder& h, Point& p) {
     h.data = std::tuple<Point, int32_t>{Point(p), 99};
 }
 

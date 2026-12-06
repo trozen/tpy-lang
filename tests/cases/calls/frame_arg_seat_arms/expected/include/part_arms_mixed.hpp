@@ -22,9 +22,9 @@ struct __coro_fresh_copy;
 // def gen_src(s: Src) -> Iterator[Src]:
 __gen_gen_src gen_src(Src& s);
 // def take_mixed(out: list[W], p: tuple[Own[W], Src]) -> int32:  # tpyc: warning(/never consumed/)
-int32_t take_mixed(std::vector<W>& out, std::tuple<W, const Src*>&& p);
+int32_t take_mixed(std::vector<W>& out, std::tuple<W, Src*>&& p);
 // def use_mixed(p: tuple[Own[Src], Src]) -> int32:  # tpyc: warning(/never consumed/)
-int32_t use_mixed(std::tuple<Src, const Src*>&& p);
+int32_t use_mixed(std::tuple<Src, Src*>&& p);
 // async def independent() -> int32:
 __coro_independent independent();
 // async def fresh_copy() -> int32:

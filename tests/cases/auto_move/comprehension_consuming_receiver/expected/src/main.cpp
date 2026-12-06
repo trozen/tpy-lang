@@ -25,13 +25,13 @@ Box tag(Box&& b, int32_t n) {
 
 // def first(b: Box) -> int32:
 //     return b.xs[0]
-int32_t first(const Box& b) {
+int32_t first(Box& b) {
     return ::tpy::__getitem__(b.xs, 0);
 }
 
 // def lens(ws: list[Box]) -> Own[list[int32]]:
 //     return [len(w.xs) for w in ws]
-std::vector<int32_t> lens(const std::vector<Box>& ws) {
+std::vector<int32_t> lens(std::vector<Box>& ws) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ws;
@@ -39,7 +39,7 @@ std::vector<int32_t> lens(const std::vector<Box>& ws) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& w = *__beg_0;
+            auto&& w = *__beg_0;
             __result.push_back(::tpy::__len__(w.xs));
         }
         std::move(__result);
@@ -48,7 +48,7 @@ std::vector<int32_t> lens(const std::vector<Box>& ws) {
 
 // def heads(ws: list[Box]) -> Own[list[int32]]:
 //     return [w.xs[0] for w in ws]
-std::vector<int32_t> heads(const std::vector<Box>& ws) {
+std::vector<int32_t> heads(std::vector<Box>& ws) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ws;
@@ -56,7 +56,7 @@ std::vector<int32_t> heads(const std::vector<Box>& ws) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& w = *__beg_0;
+            auto&& w = *__beg_0;
             __result.push_back(::tpy::__getitem__(w.xs, 0));
         }
         std::move(__result);
@@ -65,7 +65,7 @@ std::vector<int32_t> heads(const std::vector<Box>& ws) {
 
 // def dict_heads(d: dict[int32, Box]) -> Own[list[int32]]:
 //     return [d[k].xs[0] for k in d]
-std::vector<int32_t> dict_heads(const ::tpy::ordered_map<int32_t, Box>& d) {
+std::vector<int32_t> dict_heads(::tpy::ordered_map<int32_t, Box>& d) {
     return ({
         std::vector<int32_t> __result;
         auto& __obj_0 = d;
@@ -113,7 +113,7 @@ std::vector<Box> borrowed(std::vector<Box>& ws) {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             auto&& b = *__beg_0;
-            __result.insert(::tpyapp::main::first(Box(b).finish()));
+            __result.insert(::tpyapp::main::first(::tpy::as_mut_lvalue(Box(b).finish())));
         }
         std::move(__result);
     });
@@ -232,7 +232,7 @@ void shadow_for(std::vector<Box>& ws) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         std::vector<Box> rs = ({
             std::vector<Box> __result;
             auto& __obj_1 = ws;
@@ -268,7 +268,7 @@ void loop_owned_arg() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         std::vector<Box> rs = ({
             std::vector<Box> __result;
             auto __obj_1 = ::tpy::own_iter(::tpyapp::main::fresh());

@@ -1,6 +1,6 @@
 # readonly is shallow through Ptr and Span: const protects the storage that
-# holds the handle, not what it points at. A method that only writes through
-# a Ptr / Span field is inferred const; a Ptr[readonly[T]] / Span[readonly[T]]
+# holds the handle, not what it points at. A @readonly method may write through
+# a Ptr / Span field; a Ptr[readonly[T]] / Span[readonly[T]]
 # protects the referent. readonly over a copy holding no reference (a value
 # instantiation, a handle) is dropped.
 import asyncio
@@ -229,8 +229,8 @@ class PBox[T]:
         return q
 
 
-# generic_local: a T local bound off a receiver-following call in a method
-# inferred const binds the const trait, as its monomorphic twin binds const
+# generic_local: a T local bound off a receiver-following call in an undeclared
+# method binds the mutable trait, as its monomorphic twin binds `A&`
 class PHold[T]:
     b: PBox[T]
 

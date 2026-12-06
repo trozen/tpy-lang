@@ -33,7 +33,7 @@ struct Runner {
     Runner();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Runner";
 };
 
@@ -94,7 +94,7 @@ inline Runner::Runner() : r(::Reader()) {}
 // def run(self) -> None:
 //     # method body
 //     print("pos method:", self.r.read("xx"), ext_len("xx"))  # tpyc: ok
-inline void Runner::run() const {
+inline void Runner::run() {
     std::cout << "pos method:" << " " << this->r.read(std::string_view("xx")) << " " << ::ext_len(std::string_view("xx")) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

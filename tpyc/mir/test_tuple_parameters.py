@@ -68,7 +68,7 @@ def copy_tuple(pair: tuple[Cell, int32], other: Cell) -> int32:
     pair[0].value = 24
     other.value = 26
     return saved[0].value
-def readonly_copy(pair: tuple[Cell, int32], other: Cell) -> int32:
+def readonly_copy(pair: readonly[tuple[Cell, int32]], other: Cell) -> int32:
     saved = pair
     other.value = 24
     return saved[0].value
@@ -126,12 +126,14 @@ def test_capture_preserves_shared_identity(artifacts: Artifacts, same: bool) -> 
     assert heap[2][value] == (2 if same else 17)
 
 
-@pytest.mark.parametrize("name,written", [("readonly_capture", 21), ("inferred_readonly", 22)])
-def test_readonly_capture_observes_another_writer(artifacts: Artifacts, name: str, written: int) -> None:
+# An undeclared tuple parameter the body only reads is not made readonly: const is declared only.
+@pytest.mark.parametrize("name,written,readonly", [("readonly_capture", 21, True), ("inferred_readonly", 22, False)])
+def test_readonly_capture_observes_another_writer(artifacts: Artifacts, name: str, written: int,
+                                                  readonly: bool) -> None:
     functions, _ = artifacts
     fn = lower(functions[name])
     value = MIRFieldId(fn.slots[0].shape.elements[0].type, "value")
-    assert next(slot for slot in fn.slots if slot.name == "saved").readonly
+    assert next(slot for slot in fn.slots if slot.name == "saved").readonly is readonly
     assert execute(fn, TupleValue((Reference(1),)), Reference(1), heap={1: {value: 1}}) == written
 
 
@@ -184,7 +186,7 @@ def test_owned_tuple_parameters_remain_uncovered(artifacts: Artifacts, name: str
 
 def test_readonly_auto_copy_keeps_its_source_access(artifacts: Artifacts) -> None:
     functions, _ = artifacts
-    # The `auto` copy of a const-inferred tuple parameter holds the same
+    # The `auto` copy of a declared-readonly tuple parameter holds the same
     # `const Cell*` the parameter does: the copy is a borrow tuple whose
     # one source is const, so its payload fact is readonly and the copy
     # still aliases the parameter's referent.

@@ -8,11 +8,11 @@ namespace tpyapp::main {
 //     if isinstance(v, (A, B)):
 //         return "ab"
 //     return "c"
-std::string basic(::tpy::Union<const A*, const B*, const C*> v) {
-    if (::tpy::holds_any<const A*, const B*>(v)) {
+std::string basic(::tpy::Union<A*, B*, C*> v) {
+    if (::tpy::holds_any<A*, B*>(v)) {
         return "ab";
     }
-    auto& __v = *std::get<const C*>(v);
+    auto& __v = *std::get<C*>(v);
     return "c";
 }
 
@@ -20,9 +20,9 @@ std::string basic(::tpy::Union<const A*, const B*, const C*> v) {
 //     if not isinstance(v, (A, B)):
 //         return v.z
 //     return -1
-::tpy::BigInt negate(::tpy::Union<const A*, const B*, const C*> v) {
-    if ((!(::tpy::holds_any<const A*, const B*>(v)))) {
-        auto& __v = *std::get<const C*>(v);
+::tpy::BigInt negate(::tpy::Union<A*, B*, C*> v) {
+    if ((!(::tpy::holds_any<A*, B*>(v)))) {
+        auto& __v = *std::get<C*>(v);
         return __v.z;
     }
     return ::tpy::BigInt(-1);
@@ -32,8 +32,8 @@ std::string basic(::tpy::Union<const A*, const B*, const C*> v) {
 //     if isinstance(v, (A, B)) and flag:
 //         return "ab-flag"
 //     return "other"
-std::string and_rhs(::tpy::Union<const A*, const B*, const C*> v, bool flag) {
-    if ((::tpy::holds_any<const A*, const B*>(v) && flag)) {
+std::string and_rhs(::tpy::Union<A*, B*, C*> v, bool flag) {
+    if ((::tpy::holds_any<A*, B*>(v) && flag)) {
         return "ab-flag";
     }
     return "other";
@@ -43,11 +43,11 @@ std::string and_rhs(::tpy::Union<const A*, const B*, const C*> v, bool flag) {
 //     if isinstance(v, (A, B)) or flag:
 //         return "maybe"
 //     return "c-no-flag"
-std::string or_lhs(::tpy::Union<const A*, const B*, const C*> v, bool flag) {
-    if ((::tpy::holds_any<const A*, const B*>(v) || flag)) {
+std::string or_lhs(::tpy::Union<A*, B*, C*> v, bool flag) {
+    if ((::tpy::holds_any<A*, B*>(v) || flag)) {
         return "maybe";
     }
-    auto& __v = *std::get<const C*>(v);
+    auto& __v = *std::get<C*>(v);
     return "c-no-flag";
 }
 
@@ -56,9 +56,9 @@ std::string or_lhs(::tpy::Union<const A*, const B*, const C*> v, bool flag) {
 //     if isinstance(v, (A,)):
 //         return "a"
 //     return "not-a"
-std::string single_member_tuple(::tpy::Union<const A*, const B*, const C*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+std::string single_member_tuple(::tpy::Union<A*, B*, C*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         return "a";
     }
     return "not-a";
@@ -70,12 +70,12 @@ std::string single_member_tuple(::tpy::Union<const A*, const B*, const C*> v) {
 //             return "ab"
 //         case _:
 //             return "c"
-std::string match_guard(::tpy::Union<const A*, const B*, const C*> v) {
+std::string match_guard(::tpy::Union<A*, B*, C*> v) {
     auto& __match_subject_1 = v;
     switch (__match_subject_1.index()) {
     default: {
         {
-            if (::tpy::holds_any<const A*, const B*>(v)) {
+            if (::tpy::holds_any<A*, B*>(v)) {
                 return "ab";
             }
         }
@@ -110,22 +110,22 @@ std::string match_guard(::tpy::Union<const A*, const B*, const C*> v) {
 //     print(match_guard(B(2)))
 //     print(match_guard(C(3)))
 void main() {
-    std::cout << ::tpyapp::main::basic(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::basic(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::basic(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::negate(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::negate(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(30))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_rhs(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_rhs(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::and_rhs(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_lhs(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_lhs(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}, true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_lhs(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}, false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::single_member_tuple(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::single_member_tuple(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::match_guard(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::match_guard(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::match_guard(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::basic(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::basic(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::basic(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::negate(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::negate(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(30))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_rhs(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_rhs(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::and_rhs(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_lhs(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_lhs(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_lhs(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::single_member_tuple(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::single_member_tuple(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::match_guard(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::match_guard(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::match_guard(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

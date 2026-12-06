@@ -50,7 +50,7 @@ inline constexpr std::string_view __name__ = "part_optionals_unions";
 struct __gen_held_tests;
 
 // def param(f: Flag | None) -> bool:
-bool param(const ::tpyapp::fixtures::Flag* f);
+bool param(::tpyapp::fixtures::Flag* f);
 // def local(n: int32) -> bool:
 bool local(int32_t n);
 // def get(h: Holder) -> Flag | None:
@@ -58,9 +58,9 @@ bool local(int32_t n);
 // def call_result(h: Holder) -> bool:
 bool call_result(Holder& h);
 // def field(h: Holder) -> bool:
-bool field(const Holder& h);
+bool field(Holder& h);
 // def union(u: Flag | Bag) -> bool:
-bool union_(::tpy::Union<const ::tpyapp::fixtures::Bag*, const ::tpyapp::fixtures::Flag*> u);
+bool union_(::tpy::Union<::tpyapp::fixtures::Bag*, ::tpyapp::fixtures::Flag*> u);
 // def value_union(v: int32 | str) -> bool:
 bool value_union(const ::tpy::Union<int32_t, std::string>& v);
 // def value_union_tests(v: int32 | str) -> str:
@@ -84,17 +84,17 @@ std::string always_true(std::optional<::tpyapp::fixtures::Color> c, std::optiona
 // def enum_members() -> None:
 void enum_members();
 // def box_param(f: Flag | None) -> bool:
-bool box_param(const ::tpyapp::fixtures::Flag* f);
+bool box_param(::tpyapp::fixtures::Flag* f);
 // def any_payloads() -> None:
 void any_payloads();
 // def narrowed_builtin(x: Flag | int32 | bool) -> bool:
-bool narrowed_builtin(::tpy::Union<const ::tpyapp::fixtures::Flag*, const bool*, const int32_t*> x);
+bool narrowed_builtin(::tpy::Union<::tpyapp::fixtures::Flag*, bool*, int32_t*> x);
 // def mk_sz(n: int32) -> Sz | None:
 std::optional<Sz> mk_sz(int32_t n);
 // def mk_vb(v: bool) -> Vb | None:
 std::optional<Vb> mk_vb(bool v);
 // def held_tests(ks: list[int32]) -> Iterator[bool]:
-__gen_held_tests held_tests(const std::vector<int32_t>& ks);
+__gen_held_tests held_tests(std::vector<int32_t>& ks);
 // def value_results() -> None:
 void value_results();
 // def main() -> None:
@@ -107,7 +107,7 @@ struct Holder {
 
     // def __init__(self, f: Flag | None) -> None:
     Holder() = default;
-    explicit Holder(const ::tpyapp::fixtures::Flag* f);
+    explicit Holder(::tpyapp::fixtures::Flag* f);
     static constexpr std::string_view __tpy_class_name__ = "part_optionals_unions.Holder";
 };
 
@@ -171,7 +171,7 @@ namespace tpyapp::part_optionals_unions {
 // def held_tests(ks: list[int32]) -> Iterator[bool]:
 struct __gen_held_tests : public ::tpy::next_iter_mixin<__gen_held_tests, bool> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& ks;
+    std::vector<int32_t>& ks;
     int32_t k;
     using __for_src_0_t = decltype((ks));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -184,7 +184,7 @@ struct __gen_held_tests : public ::tpy::next_iter_mixin<__gen_held_tests, bool> 
         S_DONE = 3,
     };
 
-    __gen_held_tests(const std::vector<int32_t>& ks)
+    __gen_held_tests(std::vector<int32_t>& ks)
         : __state(S_INITIAL),
           ks(ks) {}
 
@@ -200,7 +200,7 @@ struct __gen_held_tests : public ::tpy::next_iter_mixin<__gen_held_tests, bool> 
 // def __init__(self, f: Flag | None) -> None:
 //     # the field holds its own Flag where CPython shares the argument's
 //     self.f = f  # tpyc: warning(/copies Flag \| None into field/)
-inline Holder::Holder(const ::tpyapp::fixtures::Flag* f) : f(::tpy::ptr_to_optional(f)) {}
+inline Holder::Holder(::tpyapp::fixtures::Flag* f) : f(::tpy::ptr_to_optional(f)) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n

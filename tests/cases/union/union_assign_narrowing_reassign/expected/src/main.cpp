@@ -9,12 +9,12 @@ namespace tpyapp::main {
 //         print(s.radius)
 //     else:
 //         print(s.width)
-void check(::tpy::Union<const Circle*, const Rect*> s) {
-    if (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+void check(::tpy::Union<Circle*, Rect*> s) {
+    if (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         std::cout << ::tpy::print_float(__s.radius) << "\n" << ::tpy::check_signals;
     } else {
-        auto& __s = *std::get<const Rect*>(s);
+        auto& __s = *std::get<Rect*>(s);
         std::cout << ::tpy::print_float(__s.width) << "\n" << ::tpy::check_signals;
     }
 }

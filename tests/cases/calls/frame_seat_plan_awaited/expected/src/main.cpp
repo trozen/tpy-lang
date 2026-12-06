@@ -180,7 +180,7 @@ __coro_total total(int32_t n) {
 
 // def start(xs: list[int32], s: str) -> Own[Task[None]]:
 //     return asyncio.create_task(total(len(xs) + len(s)))
-::tpystd::asyncio::_executor::Task<std::monostate> start(const std::vector<int32_t>& xs, std::string_view s) {
+::tpystd::asyncio::_executor::Task<std::monostate> start(std::vector<int32_t>& xs, std::string_view s) {
     return ::tpystd::asyncio::create_task<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::total((::tpy::add_check<int32_t>(::tpy::__len__(xs), ::tpy::__len__(s))))));
 }
 

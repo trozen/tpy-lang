@@ -10,7 +10,7 @@ namespace tpyapp::main {
 // @dispatch
 // def tw(w: Wipe[int32]) -> int32:
 //     return len(w.items) + 10
-int32_t tw__Wipe_int32(const Wipe<int32_t>& w) {
+int32_t tw__Wipe_int32(Wipe<int32_t>& w) {
     return (::tpy::add_check<int32_t>(::tpy::__len__(w.items), 10));
 }
 

@@ -9,7 +9,7 @@ namespace tpyapp::part_arms_receivers {
 
 
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s) {
+__gen_gen gen(Src& s) {
     return __gen_gen(s);
 }
 
@@ -94,7 +94,7 @@ void main() {
     Holder __tmp_1 = Holder(5);
     auto __tmp_2 = ::tpyapp::part_arms_receivers::gen(__tmp_1.s);
     std::cout << "receivers field" << " " << ::tpyapp::part_arms_receivers::consume(__tmp_2) << "\n" << ::tpy::check_signals;
-    Box __tmp_3 = Box(Src(3));
+    Box __tmp_3 = Box(::tpy::as_mut_lvalue(Src(3)));
     auto __tmp_4 = ::tpyapp::part_arms_receivers::gen(__tmp_3.s);
     std::cout << "receivers nested" << " " << ::tpyapp::part_arms_receivers::consume(__tmp_4) << "\n" << ::tpy::check_signals;
     Src __tmp_5 = Src(6);

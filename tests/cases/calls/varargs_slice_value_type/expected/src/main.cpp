@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in nums[1:]:
 //         n += x
 //     return n
-int32_t sum_tail(::tpy::varargs<const int32_t> nums) {
+int32_t sum_tail(::tpy::varargs<int32_t> nums) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::list_slice(nums, ::tpy::BasicSlice{1, std::nullopt});
     auto __beg_0 = __obj_0.begin();
@@ -24,8 +24,8 @@ int32_t sum_tail(::tpy::varargs<const int32_t> nums) {
 // def main() -> None:
 //     print(sum_tail(10, 20, 30, 40))  # 20+30+40 = 90
 void main() {
-    std::array<const int32_t, 4> __tmp_1{10, 20, 30, 40};
-    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<const int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 4> __tmp_1{10, 20, 30, 40};
+    std::cout << ::tpyapp::main::sum_tail(::tpy::varargs<int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

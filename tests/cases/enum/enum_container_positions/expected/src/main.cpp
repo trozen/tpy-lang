@@ -48,7 +48,7 @@ namespace tpyapp::main {
 
 // def weight(m: dict[Color, int64], c: Color) -> int64:
 //     return m[c]                      # enum as a dict key at a subscript read
-int64_t weight(const ::tpy::ordered_map<Color, int64_t>& m, Color c) {
+int64_t weight(::tpy::ordered_map<Color, int64_t>& m, Color c) {
     return ::tpy::__getitem__(m, c);
 }
 
@@ -57,7 +57,7 @@ int64_t weight(const ::tpy::ordered_map<Color, int64_t>& m, Color c) {
 //     for c in cs:
 //         out.add(c)                   # enum as a set element
 //     return int64(len(out))
-int64_t dedup(const std::vector<Color>& cs) {
+int64_t dedup(std::vector<Color>& cs) {
     ::tpy::ordered_set<Color> out = ::tpy::ordered_set<Color>();
     auto& __obj_0 = cs;
     auto __beg_0 = __obj_0.begin();
@@ -84,7 +84,7 @@ int64_t tag_value(const std::tuple<Color, int64_t>& t) {
 void main() {
     ::tpy::ordered_map<Color, int64_t> m = ::tpy::ordered_map<Color, int64_t>({{Color::Red, 10}, {Color::Blue, 30}});
     std::cout << ::tpyapp::main::weight(m, Color::Blue) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::dedup({Color::Red, Color::Green, Color::Red}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::dedup(::tpy::as_mut_lvalue(std::vector<Color>{Color::Red, Color::Green, Color::Red})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::tag_value(std::tuple<Color, int64_t>{Color::Green, 7}) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::tag_value(std::tuple<Color, int64_t>{Color::Red, 7}) << "\n" << ::tpy::check_signals;
 }

@@ -10,7 +10,7 @@ namespace tpyapp::part_bindings {
 //         out[0].v = 9
 //         return out[0].v * 10 + len(o)
 //     return 0
-int32_t from_param(const std::vector<R>* o) {
+int32_t from_param(std::vector<R>* o) {
     if ((o != nullptr)) {
         std::vector<R> out = ::tpyapp::part_bindings::take((*o));
         ::tpy::__getitem__(out, 0).v = 9;
@@ -77,7 +77,7 @@ std::vector<int32_t> self_slice(std::vector<R>& xs) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -109,7 +109,7 @@ void main() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& r = *__beg_0;
+            auto&& r = *__beg_0;
             __result.push_back(r.v);
         }
         std::move(__result);
@@ -121,7 +121,7 @@ void main() {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& r = *__beg_1;
+            auto&& r = *__beg_1;
             __result.push_back(r.v);
         }
         std::move(__result);

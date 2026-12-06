@@ -71,15 +71,15 @@ __gen_each_p each_p(H& h);
 std::tuple<A*, int32_t> get_finally(H& h);
 // @error_return(Fail)
 // def er_copy(t: tuple[A, int32]) -> tuple[Own[A], int32]:
-std::expected<std::tuple<A, int32_t>, Fail> er_copy(const std::tuple<const A*, int32_t>& t);
+std::expected<std::tuple<A, int32_t>, Fail> er_copy(const std::tuple<A*, int32_t>& t);
 // async def aget(h: H) -> int32:
 __coro_aget aget(H& h);
 // def nest_ret(t: tuple[tuple[A, int32], int32]) -> tuple[tuple[Own[A], int32], int32]:
-std::tuple<std::tuple<A, int32_t>, int32_t> nest_ret(const std::tuple<std::tuple<const A*, int32_t>, int32_t>& t);
+std::tuple<std::tuple<A, int32_t>, int32_t> nest_ret(const std::tuple<std::tuple<A*, int32_t>, int32_t>& t);
 // def opt_get(h: HO) -> tuple[A | None, int32]:
 std::tuple<A*, int32_t> opt_get(HO& h);
 // def opt_ret(t: tuple[A | None, int32]) -> tuple[Own[A | None], int32]:
-std::tuple<std::optional<A>, int32_t> opt_ret(const std::tuple<const A*, int32_t>& t);
+std::tuple<std::optional<A>, int32_t> opt_ret(const std::tuple<A*, int32_t>& t);
 // def uni_ret(t: tuple[A | B, int32]) -> tuple[Own[A | B], int32]:
 std::tuple<::tpy::Union<A, B>, int32_t> uni_ret(const std::tuple<::tpy::Union<const A*, const B*>, int32_t>& t);
 // def first[T](t: tuple[T, int32]) -> tuple[Own[T], int32]:
@@ -91,7 +91,7 @@ std::tuple<std::string, int32_t> first_str();
 template<typename T>
 std::tuple<::tpy::storage_t<T>, int32_t> own_own(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& t);
 // def first_a(t: tuple[A, int32]) -> tuple[Own[A], int32]:
-std::tuple<A, int32_t> first_a(const std::tuple<const A*, int32_t>& t);
+std::tuple<A, int32_t> first_a(const std::tuple<A*, int32_t>& t);
 // def cget(h: readonly[H]) -> tuple[readonly[A], int32]:
 std::tuple<const A*, int32_t> cget(const H& h);
 // def pair(a: A) -> tuple[A, int32]:
@@ -144,7 +144,7 @@ __coro_frame_seat frame_seat(A& a);
 // def take_mixed(p: tuple[Own[C2], B]) -> Own[C2]:
 C2 take_mixed(std::tuple<C2, B*>&& p);
 // def keyed(k: K) -> None:
-void keyed(const K& k);
+void keyed(K& k);
 // def mkn(a: A) -> tuple[Own[B], A]:
 std::tuple<B, A*> mkn(A& a);
 // def sinkn(t: tuple[Own[B], Own[A]]) -> int32:  # tpyc: warning(/never consumed/)
@@ -156,17 +156,17 @@ void mixed_ins(A& a, std::vector<std::tuple<B, A>>& xs);
 // def first_n() -> int32:
 int32_t first_n();
 // def read_loud(t: tuple[int32, Loud]) -> int32:
-int32_t read_loud(const std::tuple<int32_t, const Loud*>& t);
+int32_t read_loud(const std::tuple<int32_t, Loud*>& t);
 // def read_mortal(t: tuple[Mortal, int32]) -> int32:
-int32_t read_mortal(const std::tuple<const Mortal*, int32_t>& t);
+int32_t read_mortal(const std::tuple<Mortal*, int32_t>& t);
 // def read_a(t: tuple[int32, A]) -> int32:
-int32_t read_a(const std::tuple<int32_t, const A*>& t);
+int32_t read_a(const std::tuple<int32_t, A*>& t);
 // def read_opt(t: tuple[int32, A | None]) -> int32:
-int32_t read_opt(const std::tuple<int32_t, const A*>& t);
+int32_t read_opt(const std::tuple<int32_t, A*>& t);
 // def read_uni(t: tuple[int32, A | B]) -> int32:
 int32_t read_uni(const std::tuple<int32_t, ::tpy::Union<const A*, const B*>>& t);
 // def mk_loud(p: tuple[Loud, int32]) -> tuple[Own[Loud], int32]:
-std::tuple<Loud, int32_t> mk_loud(const std::tuple<const Loud*, int32_t>& p);
+std::tuple<Loud, int32_t> mk_loud(const std::tuple<Loud*, int32_t>& p);
 // def held_ix(tag: str) -> int32:
 int32_t held_ix(std::string_view tag);
 // def held_grow(xs: list[tuple[int32, A]]) -> int32:
@@ -174,7 +174,7 @@ int32_t held_grow(std::vector<std::tuple<int32_t, A>>& xs);
 // def held_order(xs: list[tuple[int32, A]]) -> tuple[int32, int32]:
 std::tuple<int32_t, int32_t> held_order(std::vector<std::tuple<int32_t, A>>& xs);
 // def held_cond(xs: list[tuple[int32, A]], flag: bool) -> int32:
-int32_t held_cond(const std::vector<std::tuple<int32_t, A>>& xs, bool flag);
+int32_t held_cond(std::vector<std::tuple<int32_t, A>>& xs, bool flag);
 // def held_key(d: dict[str, tuple[int32, A]], k: str) -> int32:
 int32_t held_key(::tpy::ordered_map<std::string, std::tuple<int32_t, A>>& d, std::string_view k);
 // def mut_t(t: tuple[int32, A]) -> int32:
@@ -186,7 +186,7 @@ Loud loud_mixed(std::tuple<Loud, Loud> t);
 // def mixed_loud(b: Loud) -> tuple[Own[Loud], Loud]:
 std::tuple<Loud, Loud*> mixed_loud(Loud& b);
 // def held_bounds(xs: list[tuple[int32, A]], j: int32) -> int32:
-int32_t held_bounds(const std::vector<std::tuple<int32_t, A>>& xs, int32_t j);
+int32_t held_bounds(std::vector<std::tuple<int32_t, A>>& xs, int32_t j);
 // def match_lent_type(t: tuple[A | B, int32]) -> str:
 std::string match_lent_type(const std::tuple<::tpy::Union<const A*, const B*>, int32_t>& t);
 // def mk_ab() -> Own[tuple[A, A | B]]:
@@ -218,19 +218,19 @@ int32_t read_whole(const std::tuple<A*, A*>& t);
 // def whole_owned() -> None:
 void whole_owned();
 // def read_nest(t: tuple[tuple[A, int32], A]) -> int32:
-int32_t read_nest(const std::tuple<std::tuple<const A*, int32_t>, const A*>& t);
+int32_t read_nest(const std::tuple<std::tuple<A*, int32_t>, A*>& t);
 // def nest_gen(a: A) -> Iterator[int32]:
-__gen_nest_gen nest_gen(const A& a);
+__gen_nest_gen nest_gen(A& a);
 // async def nest_async(a: A) -> int32:
-__coro_nest_async nest_async(const A& a);
+__coro_nest_async nest_async(A& a);
 // def nest_literal() -> None:
 void nest_literal();
 // def read_pair(t: tuple[A, A]) -> int32:
 int32_t read_pair(const std::tuple<A*, A*>& t);
 // def read_pair_ro(t: tuple[A, A]) -> int32:
-int32_t read_pair_ro(const std::tuple<const A*, const A*>& t);
+int32_t read_pair_ro(const std::tuple<A*, A*>& t);
 // def stored_mixed(xs: list[tuple[Own[A], A]]) -> None:
-void stored_mixed(const std::vector<std::tuple<A, A>>& xs);
+void stored_mixed(std::vector<std::tuple<A, A>>& xs);
 // def mixed_gen(b: A) -> Iterator[tuple[Own[A], A]]:
 __gen_mixed_gen mixed_gen(A& b);
 // def yielded_mixed() -> None:
@@ -238,7 +238,7 @@ void yielded_mixed();
 // def make_ht(n: int32) -> Own[HT]:
 HT make_ht(int32_t n);
 // def read_opt_first(t: tuple[A | None, int32]) -> int32:
-int32_t read_opt_first(const std::tuple<const A*, int32_t>& t);
+int32_t read_opt_first(const std::tuple<A*, int32_t>& t);
 // def temp_optional() -> None:
 void temp_optional();
 // def main() -> None:
@@ -349,7 +349,7 @@ struct HN {
 
     // def __init__(self, q: tuple[tuple[A, int32], int32]) -> None:
     HN() = default;
-    explicit HN(const std::tuple<std::tuple<const A*, int32_t>, int32_t>& q);
+    explicit HN(const std::tuple<std::tuple<A*, int32_t>, int32_t>& q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.HN";
 };
 
@@ -365,7 +365,7 @@ struct HOP {
 
     // def __init__(self, o: tuple[A | None, int32]) -> None:
     HOP() = default;
-    explicit HOP(const std::tuple<const A*, int32_t>& o);
+    explicit HOP(const std::tuple<A*, int32_t>& o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.HOP";
 };
 
@@ -540,7 +540,7 @@ struct NestCtor {
 
     // def __init__(self, a: A) -> None:
     NestCtor() = default;
-    explicit NestCtor(const A& a);
+    explicit NestCtor(A& a);
     static constexpr std::string_view __tpy_class_name__ = "__main__.NestCtor";
 };
 
@@ -803,7 +803,7 @@ struct __coro_frame_seat {
 struct __coro_nest_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const A& a;
+    A& a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -812,7 +812,7 @@ struct __coro_nest_async {
         S_DONE = 2,
     };
 
-    __coro_nest_async(const A& a)
+    __coro_nest_async(A& a)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a) {}
@@ -1057,7 +1057,7 @@ struct __gen_frame_select : public ::tpy::next_iter_mixin<__gen_frame_select, in
 // def nest_gen(a: A) -> Iterator[int32]:
 struct __gen_nest_gen : public ::tpy::next_iter_mixin<__gen_nest_gen, int32_t> {
     ::tpy::frame_state __state;
-    const A& a;
+    A& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1065,7 +1065,7 @@ struct __gen_nest_gen : public ::tpy::next_iter_mixin<__gen_nest_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_nest_gen(const A& a)
+    __gen_nest_gen(A& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -1141,12 +1141,12 @@ inline Holder::Holder(A& a) : t([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return 
 //     # ctor member-init of a nested parameter, element by element (built,
 //     # never called: BUGS.md#nested-borrow-tuple-arg-rejects)
 //     self.q = q  # tpyc: warning(/copies A into field \(tuple element 0.0\)/)
-inline HN::HN(const std::tuple<std::tuple<const A*, int32_t>, int32_t>& q) : q(std::tuple<std::tuple<A, int32_t>, int32_t>{std::tuple<A, int32_t>{(*std::get<0>(std::get<0>(q))), std::get<1>(std::get<0>(q))}, std::get<1>(q)}) {}
+inline HN::HN(const std::tuple<std::tuple<A*, int32_t>, int32_t>& q) : q(std::tuple<std::tuple<A, int32_t>, int32_t>{std::tuple<A, int32_t>{(*std::get<0>(std::get<0>(q))), std::get<1>(std::get<0>(q))}, std::get<1>(q)}) {}
 
 // def __init__(self, o: tuple[A | None, int32]) -> None:
 //     # ctor member-init of an Optional leaf parameter, element by element
 //     self.o = o  # tpyc: warning(/copies A \| None into field \(tuple element 0\)/)
-inline HOP::HOP(const std::tuple<const A*, int32_t>& o) : o(std::tuple<std::optional<A>, int32_t>{::tpy::ptr_to_optional(std::get<0>(o)), std::get<1>(o)}) {}
+inline HOP::HOP(const std::tuple<A*, int32_t>& o) : o(std::tuple<std::optional<A>, int32_t>{::tpy::ptr_to_optional(std::get<0>(o)), std::get<1>(o)}) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -1219,7 +1219,7 @@ inline Mortal::~Mortal() {
 //     # ctor member-init: the const element lends its temporary in place,
 //     # so the member-init stays (no default construction first)
 //     self.p = mk_loud((Loud(2), 3))  # tpyc: ok
-inline HL::HL() : p(::tpyapp::main::mk_loud([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Loud*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Loud, int32_t>{Loud(2), 3}))) {}
+inline HL::HL() : p(::tpyapp::main::mk_loud([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Loud*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Loud, int32_t>{Loud(2), 3}))) {}
 
 // def __init__(self, xs: list[tuple[int32, A]], i: int32) -> None:
 //     # ctor member-init: a source read by reference binds in the
@@ -1239,7 +1239,7 @@ inline HV::HV(Loud& b) : r(::tpyapp::main::loud_mixed([] TPY_ALWAYS_INLINE_ATTR 
 // def __init__(self, a: A) -> None:
 //     # ctor member-init: a nested literal beside an rvalue element
 //     self.n = read_nest(((a, 2), A(3)))  # tpyc: ok
-inline NestCtor::NestCtor(const A& a) : n(::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<const A*, int32_t>, const A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<const A*, int32_t>, A>{std::tuple<const A*, int32_t>{&(a), 2}, A(3)}))) {}
+inline NestCtor::NestCtor(A& a) : n(::tpyapp::main::read_nest([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<std::tuple<A*, int32_t>, A*>{std::get<0>(__t), &(std::get<1>(__t))}; }(std::tuple<std::tuple<A*, int32_t>, A>{std::tuple<A*, int32_t>{&(a), 2}, A(3)}))) {}
 
 // def __init__(self, n: int32) -> None:
 //     self.t = (A(n), 1)

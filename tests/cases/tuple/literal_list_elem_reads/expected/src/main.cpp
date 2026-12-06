@@ -9,7 +9,7 @@ namespace tpyapp::main {
 
 // def total(t: tuple[int32, Box]) -> int32:
 //     return t[0] + t[1].v
-int32_t total(const std::tuple<int32_t, const Box*>& t) {
+int32_t total(const std::tuple<int32_t, Box*>& t) {
     return (::tpy::add_check<int32_t>(std::get<0>(t), std::get<1>(t)->v));
 }
 
@@ -57,7 +57,7 @@ void unpack_record() {
 //     print("fn.argument_alias", xs[0][1].v)
 void as_argument() {
     std::array<std::tuple<int32_t, Box>, 2> xs = {std::tuple<int32_t, Box>{1, Box(2)}, std::tuple<int32_t, Box>{3, Box(4)}};
-    std::cout << "fn.argument" << " " << ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0))) << " " << ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, -1))) << "\n" << ::tpy::check_signals;
+    std::cout << "fn.argument" << " " << ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0))) << " " << ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, -1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::bump([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)));
     std::cout << "fn.argument_alias" << " " << std::get<1>(::tpy::__getitem__(xs, 0)).v << "\n" << ::tpy::check_signals;
 }
@@ -98,7 +98,7 @@ void float_member() {
 void nested() {
     std::array<std::array<std::tuple<int32_t, Box>, 1>, 2> rows = {{{std::tuple<int32_t, Box>{1, Box(2)}}, {std::tuple<int32_t, Box>{3, Box(4)}}}};
     ::tpyapp::main::bump([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(::tpy::__getitem__(rows, 1), 0)));
-    std::cout << "fn.nested" << " " << ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(::tpy::__getitem__(rows, 1), 0))) << " " << std::get<1>(::tpy::__getitem__(::tpy::__getitem__(rows, 1), 0)).v << "\n" << ::tpy::check_signals;
+    std::cout << "fn.nested" << " " << ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(::tpy::__getitem__(rows, 1), 0))) << " " << std::get<1>(::tpy::__getitem__(::tpy::__getitem__(rows, 1), 0)).v << "\n" << ::tpy::check_signals;
 }
 
 // async def co_reads() -> int32:
@@ -127,7 +127,7 @@ void nested() {
         __sub_0.reset();
         b->v = 5;
         __state = S_DONE;
-        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__((*xs), 0)))));
+        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__((*xs), 0)))));
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
@@ -157,7 +157,7 @@ void closure_reads() {
         int32_t a = std::get<0>(__tup_1);
         Box& b = std::get<1>(__tup_1);
         b.v = 6;
-        return (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)))));
+        return (::tpy::add_check<int32_t>(a, ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, 0)))));
     };
     std::cout << "closure.read" << " " << inner() << " " << std::get<1>(::tpy::__getitem__(xs, 0)).v << "\n" << ::tpy::check_signals;
 }
@@ -171,7 +171,7 @@ void comp_reads() {
     std::array<std::tuple<int32_t, Box>, 2> xs = {std::tuple<int32_t, Box>{1, Box(2)}, std::tuple<int32_t, Box>{3, Box(4)}};
     std::cout << "comp.read" << " " << ::tpy::ListPrinter(::tpy::array_from_index<int32_t, 2>([&](std::size_t __i_0) -> int32_t {
         int32_t i = int32_t(__i_0);
-        return ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, const Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, i)));
+        return ::tpyapp::main::total([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<int32_t, Box*>{std::get<0>(__t), &(std::get<1>(__t))}; }(::tpy::__getitem__(xs, i)));
     })) << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_1 = xs;

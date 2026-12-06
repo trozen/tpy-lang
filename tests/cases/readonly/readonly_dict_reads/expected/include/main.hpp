@@ -34,7 +34,7 @@ struct Bag {
     bool __contains__(::tpy::param_val_or_cref_t<T> key) const;
 
     // def total(self) -> int:
-    ::tpy::BigInt total() const;
+    ::tpy::BigInt total();
 
     ::tpy::BigInt operator[](::tpy::param_val_or_cref_t<T> key) const;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
@@ -63,7 +63,7 @@ inline void Bag<T>::add_all(T_items&& items) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& x = ::tpy::unwrap_ref(*__r_1);
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> x = ::tpy::unwrap_ref(*__r_1);
         ::tpy::__setitem__(this->_data, x, ((::tpy::dict_get_default(this->_data, ::tpy::param_pass<T>(x), ::tpy::BigInt(0))) + (::tpy::BigInt(1))));
     }
 }
@@ -89,13 +89,13 @@ inline bool Bag<T>::__contains__(::tpy::param_val_or_cref_t<T> key) const {
 //         s = s + self._data[k]  # tpyc: ok  -- readonly key from iterating readonly self
 //     return s
 template<::tpystd::tpy::Hashable T>
-inline ::tpy::BigInt Bag<T>::total() const {
+inline ::tpy::BigInt Bag<T>::total() {
     ::tpy::BigInt s = ::tpy::BigInt(0);
     auto& __obj_0 = this->_data;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& k = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> k = *__beg_0;
         s = ((s) + (::tpy::__getitem__(this->_data, k)));
     }
     return s;

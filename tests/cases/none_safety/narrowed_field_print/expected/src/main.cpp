@@ -21,7 +21,7 @@ namespace tpyapp::main {
 //         print(cfg.ratio)
 //     else:
 //         print("no ratio")
-void show_guarded(const Config& cfg) {
+void show_guarded(Config& cfg) {
     if ((cfg.port.has_value())) {
         std::cout << ::tpy::print_optional_val(cfg.port) << "\n" << ::tpy::check_signals;
     } else {
@@ -49,7 +49,7 @@ void show_guarded(const Config& cfg) {
 //         print(cfg.port)
 //     if cfg.name:
 //         print(cfg.name)
-void show_truthy(const Config& cfg) {
+void show_truthy(Config& cfg) {
     if (::tpy::truthy(cfg.port)) {
         std::cout << ::tpy::print_optional_val(cfg.port) << "\n" << ::tpy::check_signals;
     }
@@ -64,10 +64,10 @@ void show_truthy(const Config& cfg) {
 //     show_truthy(Config(42, "hello", None, None))
 //     show_truthy(Config(None, None, None, None))
 void main() {
-    ::tpyapp::main::show_guarded(Config(8080, "test", true, 3.14));
-    ::tpyapp::main::show_guarded(Config(std::nullopt, std::nullopt, std::nullopt, std::nullopt));
-    ::tpyapp::main::show_truthy(Config(42, "hello", std::nullopt, std::nullopt));
-    ::tpyapp::main::show_truthy(Config(std::nullopt, std::nullopt, std::nullopt, std::nullopt));
+    ::tpyapp::main::show_guarded(::tpy::as_mut_lvalue(Config(8080, "test", true, 3.14)));
+    ::tpyapp::main::show_guarded(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt, std::nullopt, std::nullopt)));
+    ::tpyapp::main::show_truthy(::tpy::as_mut_lvalue(Config(42, "hello", std::nullopt, std::nullopt)));
+    ::tpyapp::main::show_truthy(::tpy::as_mut_lvalue(Config(std::nullopt, std::nullopt, std::nullopt, std::nullopt)));
 }
 
 // main()

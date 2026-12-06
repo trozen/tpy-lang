@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         out.append(x)
 //     return out
-std::vector<int32_t> collect_for(const std::vector<int32_t>& xs) {
+std::vector<int32_t> collect_for(std::vector<int32_t>& xs) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -29,7 +29,7 @@ std::vector<int32_t> collect_for(const std::vector<int32_t>& xs) {
 //     for x in xs:
 //         out.append(x)
 //     return out
-std::vector<int64_t> widen_collect(const std::vector<int32_t>& xs) {
+std::vector<int64_t> widen_collect(std::vector<int32_t>& xs) {
     std::vector<int64_t> out = std::vector<int64_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -64,7 +64,7 @@ std::vector<int32_t> collect_while(int32_t n) {
 //         if x % 2 == 0:
 //             out.append(x)  # sole evidence is a conditional append in the loop
 //     return out
-std::vector<int32_t> collect_cond(const std::vector<int32_t>& xs) {
+std::vector<int32_t> collect_cond(std::vector<int32_t>& xs) {
     std::vector<int32_t> out = std::vector<int32_t>{};
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -80,7 +80,7 @@ std::vector<int32_t> collect_cond(const std::vector<int32_t>& xs) {
 
 // def total(ys: list[int32]) -> int32:
 //     return len(ys)
-int32_t total(const std::vector<int32_t>& ys) {
+int32_t total(std::vector<int32_t>& ys) {
     return ::tpy::__len__(ys);
 }
 
@@ -91,7 +91,7 @@ int32_t total(const std::vector<int32_t>& ys) {
 //     for c in src:
 //         out.append(c)
 //     return out
-std::vector<Counter> collect_refs(const std::vector<Counter>& src) {
+std::vector<Counter> collect_refs(std::vector<Counter>& src) {
     std::vector<Counter> out = std::vector<Counter>{};
     auto& __obj_0 = src;
     auto __beg_0 = __obj_0.begin();
@@ -120,11 +120,11 @@ std::vector<Counter> collect_refs(const std::vector<Counter>& src) {
 //     got[0].n = 99
 //     print(got[0].n)
 void main() {
-    std::cout << ::tpy::__len__(::tpyapp::main::collect_for({1, 2, 3})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__(::tpyapp::main::widen_collect({1, 2, 3})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(::tpyapp::main::collect_for(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(::tpyapp::main::widen_collect(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::__len__(::tpyapp::main::collect_while(4)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__(::tpyapp::main::collect_cond({1, 2, 3, 4})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__(::tpyapp::main::generic_collect<int32_t>({5, 6})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(::tpyapp::main::collect_cond(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3, 4}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(::tpyapp::main::generic_collect<int32_t>(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}))) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> acc = std::vector<int32_t>{};
     auto __obj_0 = {10, 20, 30};
     auto __beg_0 = __obj_0.begin();
@@ -134,7 +134,7 @@ void main() {
         acc.push_back(v);
     }
     std::cout << ::tpyapp::main::total(acc) << "\n" << ::tpy::check_signals;
-    std::vector<Counter> got = ::tpyapp::main::collect_refs({Counter(1), Counter(2)});
+    std::vector<Counter> got = ::tpyapp::main::collect_refs(::tpy::as_mut_lvalue(std::vector<Counter>{Counter(1), Counter(2)}));
     ::tpy::__getitem__(got, 0).n = 99;
     std::cout << ::tpy::__getitem__(got, 0).n << "\n" << ::tpy::check_signals;
 }

@@ -21,17 +21,50 @@
 
 namespace tpy {
 
+template<typename K, typename V> class ordered_map;
+
+namespace detail {
+// A dict itself, not a subclass: CPython takes `set(d)`'s stored hashes only
+// for an exact dict and iterates anything else. Only an exact dict keeps
+// them here: an `own_iter` drain of one iterates its keys and rehashes.
+template<typename M, typename T> inline constexpr bool dict_keyed_by_v = false;
+template<typename T, typename V>
+inline constexpr bool dict_keyed_by_v<ordered_map<T, V>, T> = true;
+}  // namespace detail
+
 // -- Constructors -----------------------------------------------------------
 
 // set(native_iterable) -- construct from range. An element the range owns (a
 // container handed over by `own_iter`) is moved in, a lent one copied when
-// it is not already present.
+// it is not already present. The elements of another set go in by the hash
+// that set stored for each, uncompared, as CPython's `set(s)` does.
 template<typename T, std::ranges::input_range R>
 ordered_set<T> set_from_range(R&& range) {
     ordered_set<T> result;
     auto end = std::ranges::end(range);
     for (auto it = std::ranges::begin(range); it != end; ++it) {
-        result.insert(take_or_lend(it));
+        if constexpr (requires { it.stored_hash(); }
+                      && std::is_same_v<std::remove_cvref_t<decltype(*it)>, T>) {
+            result.append_entry(take_or_lend(it), it.stored_hash());
+        } else {
+            result.insert(take_or_lend(it));
+        }
+    }
+    return result;
+}
+
+// set(d) -- the dict's keys go in by the hashes the dict stored, compared as
+// they go in, as CPython's `set(d)` does (`set(d.keys())` iterates a view and
+// rehashes each key, as CPython does). A dict handed over gives up its keys.
+template<typename T, typename M>
+ordered_set<T> set_from_dict(M&& m) {
+    ordered_set<T> result;
+    for (auto it = m.items_begin(); it != m.items_end(); ++it) {
+        if constexpr (std::is_rvalue_reference_v<M&&>) {
+            result.insert_entry(std::move((*it).first), it.stored_hash());
+        } else {
+            result.insert_entry((*it).first, it.stored_hash());
+        }
     }
     return result;
 }
@@ -53,12 +86,33 @@ ordered_set<T> set_collect(Iter&& iter) {
 // `__iter__()` returns.
 template<typename T, typename Arg>
 ordered_set<T> set_construct(Arg&& arg) {
-    auto&& src = ::tpy::handover_range<Arg>(arg);
-    using S = decltype(src);
-    if constexpr (::tpy::native_input_range<std::remove_cvref_t<S>>) {
-        return set_from_range<T>(std::forward<S>(src));
+    using A = std::remove_cvref_t<Arg>;
+    // A set or a set subclass, as CPython's `set(s)` copies the table of any
+    // set without hashing or calling an overriding `__iter__` (its any-set
+    // rule; a dict, below, keeps its stored hashes only when its static C++
+    // type is exact): a set
+    // handed over gives its set part to the result, a lent one is copied.
+    if constexpr (std::derived_from<A, ordered_set<T>>) {
+        if constexpr (hands_over_v<Arg, A>) {
+            return ordered_set<T>(static_cast<ordered_set<T>&&>(arg));
+        } else {
+            return ordered_set<T>(static_cast<const ordered_set<T>&>(arg));
+        }
+    } else if constexpr (detail::dict_keyed_by_v<A, T>) {
+        if constexpr (hands_over_v<Arg, A>) {
+            A owned(std::move(arg));
+            return set_from_dict<T>(std::move(owned));
+        } else {
+            return set_from_dict<T>(arg);
+        }
     } else {
-        return set_collect<T>(::tpy::iter_of(src));
+        auto&& src = ::tpy::handover_range<Arg>(arg);
+        using S = decltype(src);
+        if constexpr (::tpy::native_input_range<std::remove_cvref_t<S>>) {
+            return set_from_range<T>(std::forward<S>(src));
+        } else {
+            return set_collect<T>(::tpy::iter_of(src));
+        }
     }
 }
 
@@ -94,11 +148,16 @@ T set_pop(ordered_set<T>& s) {
 
 // -- Set algebra ------------------------------------------------------------
 
+// Every operation below looks an element of one set up in another, and
+// inserts it, by the hash its own set stored for it (`stored_hash`), as
+// CPython does: an element mutated while stored is found by that hash,
+// never rehashed.
+
 template<typename T>
 ordered_set<T> set_union(const ordered_set<T>& a, const ordered_set<T>& b) {
     ordered_set<T> result(a);
-    for (auto& v : b) {
-        result.insert(v);
+    for (auto it = b.begin(); it != b.end(); ++it) {
+        result.insert_entry(*it, it.stored_hash());
     }
     return result;
 }
@@ -112,8 +171,10 @@ ordered_set<T> set_intersection(const ordered_set<T>& a, const ordered_set<T>& b
     const ordered_set<T>& kept = left ? a : b;
     const ordered_set<T>& probed = left ? b : a;
     ordered_set<T> result;
-    for (auto& v : kept) {
-        if (probed.contains(v)) result.insert(v);
+    for (auto it = kept.begin(); it != kept.end(); ++it) {
+        if (probed.contains_entry(*it, it.stored_hash())) {
+            result.insert_entry(*it, it.stored_hash());
+        }
     }
     return result;
 }
@@ -121,8 +182,10 @@ ordered_set<T> set_intersection(const ordered_set<T>& a, const ordered_set<T>& b
 template<typename T>
 ordered_set<T> set_difference(const ordered_set<T>& a, const ordered_set<T>& b) {
     ordered_set<T> result;
-    for (auto& v : a) {
-        if (!b.contains(v)) result.insert(v);
+    for (auto it = a.begin(); it != a.end(); ++it) {
+        if (!b.contains_entry(*it, it.stored_hash())) {
+            result.insert_entry(*it, it.stored_hash());
+        }
     }
     return result;
 }
@@ -130,22 +193,22 @@ ordered_set<T> set_difference(const ordered_set<T>& a, const ordered_set<T>& b) 
 template<typename T>
 ordered_set<T> set_symmetric_difference(const ordered_set<T>& a, const ordered_set<T>& b) {
     ordered_set<T> result;
-    for (auto& v : a) {
-        if (!b.contains(v)) result.insert(v);
+    for (auto it = a.begin(); it != a.end(); ++it) {
+        if (!b.contains_entry(*it, it.stored_hash())) {
+            result.insert_entry(*it, it.stored_hash());
+        }
     }
-    for (auto& v : b) {
-        if (!a.contains(v)) result.insert(v);
+    for (auto it = b.begin(); it != b.end(); ++it) {
+        if (!a.contains_entry(*it, it.stored_hash())) {
+            result.insert_entry(*it, it.stored_hash());
+        }
     }
     return result;
 }
 
 template<typename T>
 bool set_issubset(const ordered_set<T>& a, const ordered_set<T>& b) {
-    if (a.size() > b.size()) return false;
-    for (auto& v : a) {
-        if (!b.contains(v)) return false;
-    }
-    return true;
+    return a <= b;
 }
 
 template<typename T>
@@ -167,8 +230,8 @@ template<typename T>
 bool set_isdisjoint(const ordered_set<T>& a, const ordered_set<T>& b) {
     const auto& smaller = (a.size() <= b.size()) ? a : b;
     const auto& larger = (a.size() <= b.size()) ? b : a;
-    for (auto& v : smaller) {
-        if (larger.contains(v)) return false;
+    for (auto it = smaller.begin(); it != smaller.end(); ++it) {
+        if (larger.contains_entry(*it, it.stored_hash())) return false;
     }
     return true;
 }
@@ -176,15 +239,22 @@ bool set_isdisjoint(const ordered_set<T>& a, const ordered_set<T>& b) {
 // -- In-place updates -------------------------------------------------------
 
 // `other` may hold narrower elements than `s` (see `dict_update`): each
-// converts losslessly as it goes in.
+// converts losslessly as it goes in, and is hashed as the wider type.
 template<typename T, typename T2>
     requires widens_to_v<T2, T>
 void set_update(ordered_set<T>& s, const ordered_set<T2>& other) {
-    for (auto& v : other) {
+    if constexpr (std::is_same_v<T, T2>) {
+        if (&s == &other) return;  // CPython's `s.update(s)` compares nothing
+    }
+    // Into an empty set the elements transfer uncompared, as CPython's merge
+    // into an empty set does.
+    const bool fresh = s.empty();
+    for (auto it = other.begin(); it != other.end(); ++it) {
         if constexpr (std::is_same_v<T, T2>) {
-            s.insert(v);
+            if (fresh) s.append_entry(*it, it.stored_hash());
+            else s.insert_entry(*it, it.stored_hash());
         } else {
-            s.insert(T(v));
+            s.insert(T(*it));
         }
     }
 }
@@ -194,16 +264,16 @@ void set_update(ordered_set<T>& s, const ordered_set<T2>& other) {
 template<typename T>
 void set_intersection_update(ordered_set<T>& s, const ordered_set<T>& other) {
     for (auto it = s.begin(); it != s.end();) {
-        const T& v = *it++;
-        if (!other.contains(v)) s.erase(v);
+        auto cur = it++;
+        if (!other.contains_entry(*cur, cur.stored_hash())) s.erase(cur);
     }
 }
 
 template<typename T>
 void set_difference_update(ordered_set<T>& s, const ordered_set<T>& other) {
     if (&s == &other) { s.clear(); return; }
-    for (auto& v : other) {
-        s.erase(v);
+    for (auto it = other.begin(); it != other.end(); ++it) {
+        s.erase_entry(*it, it.stored_hash());
     }
 }
 
@@ -213,9 +283,9 @@ void set_symmetric_difference_update(ordered_set<T>& s,
                                      const ordered_set<T2>& other) {
     if constexpr (std::is_same_v<T, T2>) {
         if (&s == &other) { s.clear(); return; }
-        for (auto& v : other) {
-            if (!s.erase(v)) {
-                s.insert(v);
+        for (auto it = other.begin(); it != other.end(); ++it) {
+            if (!s.erase_entry(*it, it.stored_hash())) {
+                s.insert_entry(*it, it.stored_hash());
             }
         }
     } else {
@@ -229,6 +299,11 @@ void set_symmetric_difference_update(ordered_set<T>& s,
 }
 
 // -- ordered_set::__iter__() definition (deferred -- needs native_iterator) -
+
+template<typename T>
+auto ordered_set<T>::__iter__() {
+    return native_iterator<iterator, T>{begin(), end()};
+}
 
 template<typename T>
 auto ordered_set<T>::__iter__() const {

@@ -18,7 +18,7 @@ int32_t via_local(std::vector<Node>& items);
 // def via_param(p: Ptr[Node]) -> None:
 void via_param(Node* p);
 // def via_subscript(ps: list[Ptr[Node]]) -> None:
-void via_subscript(const std::vector<Node*>& ps);
+void via_subscript(std::vector<Node*>& ps);
 // def via_plain() -> int32:
 int32_t via_plain();
 // def main() -> None:

@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     result = w.get_holder()
 //     print(len(result.items()))
 void main() {
-    IntListHolder h = IntListHolder({1, 2, 3});
+    IntListHolder h = IntListHolder(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}));
     Wrapper<IntListHolder> w = Wrapper<IntListHolder>(h);
     IntListHolder& result = w.get_holder();
     std::cout << ::tpy::__len__(result.items()) << "\n" << ::tpy::check_signals;

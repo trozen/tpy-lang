@@ -15,13 +15,13 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_drain;
 
 // def use(s: Snap) -> None:
-void use(const Snap& s);
+void use(Snap& s);
 // def use_annotated(s: Snap) -> None:
-void use_annotated(const Snap& s);
+void use_annotated(Snap& s);
 // def drain(s: Snap) -> Iterator[int32]:
-__gen_drain drain(const Snap& s);
+__gen_drain drain(Snap& s);
 // def use_view(h: Holder) -> None:
-void use_view(const Holder& h);
+void use_view(Holder& h);
 // def main() -> None:
 void main();
 
@@ -38,7 +38,7 @@ struct Snap {
     std::vector<int32_t> snapshot() const;
 
     // def widen(self) -> int32:
-    int32_t widen() const;
+    int32_t widen();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Snap";
 };
 
@@ -69,7 +69,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def drain(s: Snap) -> Iterator[int32]:
 struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain, int32_t> {
     ::tpy::frame_state __state;
-    const Snap& s;
+    Snap& s;
     ::tpy::frame_slot<std::vector<int32_t>> snap;
     int32_t x;
     using __for_src_0_t = decltype(((*snap)));
@@ -83,7 +83,7 @@ struct __gen_drain : public ::tpy::next_iter_mixin<__gen_drain, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_drain(const Snap& s)
+    __gen_drain(Snap& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -123,7 +123,7 @@ inline std::vector<int32_t> Snap::snapshot() const {
 //     mine = self.snapshot  # tpyc: ok
 //     mine.append(9)
 //     return len(mine)
-inline int32_t Snap::widen() const {
+inline int32_t Snap::widen() {
     std::vector<int32_t> mine = this->snapshot();
     mine.push_back(9);
     return ::tpy::__len__(mine);

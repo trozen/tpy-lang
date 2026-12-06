@@ -120,7 +120,7 @@ struct G {
     explicit G(int32_t n);
 
     // def __add__(self, k: int32) -> "Own[G[T]]":
-    G<::tpy::class_arg_t<T>> __add__(int32_t k) const;
+    G<T> __add__(int32_t k) const;
 
     friend decltype(auto) operator+(const G& lhs, int32_t k) {
         return lhs.__add__(k);
@@ -158,7 +158,7 @@ struct Cm {
     Cm& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -174,7 +174,7 @@ struct C {
     C();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -272,7 +272,7 @@ inline Cm& Cm::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.on = False
-inline void Cm::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Cm::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->on = false;
 }
 
@@ -295,7 +295,7 @@ inline C::C() {
 //     # method
 //     a += 10  # tpyc: warning(/falls back to '__add__'.*updated in place/)
 //     print("method", a.n, b.n, a is b)
-inline void C::run() const {
+inline void C::run() {
     V a = V(1);
     V& b = a;
     a = (a) + (10);
@@ -310,8 +310,8 @@ inline G<T>::G(int32_t n) : n(n) {}
 // def __add__(self, k: int32) -> "Own[G[T]]":
 //     return G[T](self.n + k)
 template<typename T>
-inline G<::tpy::class_arg_t<T>> G<T>::__add__(int32_t k) const {
-    return G<::tpy::class_arg_t<T>>((::tpy::add_check<int32_t>(this->n, k)));
+inline G<T> G<T>::__add__(int32_t k) const {
+    return G<T>((::tpy::add_check<int32_t>(this->n, k)));
 }
 
 void __tpy_init();

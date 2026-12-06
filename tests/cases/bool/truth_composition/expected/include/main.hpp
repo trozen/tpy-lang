@@ -22,11 +22,11 @@ struct B;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def union_and(u: A | B) -> bool:
-bool union_and(::tpy::Union<const A*, const B*> u);
+bool union_and(::tpy::Union<A*, B*> u);
 // def optional_and(o: A | None) -> bool:
-bool optional_and(const A* o);
+bool optional_and(A* o);
 // def optional_tested(o: A | None) -> tuple[bool, bool]:
-std::tuple<bool, bool> optional_tested(const A* o);
+std::tuple<bool, bool> optional_tested(A* o);
 // def mk(v: int) -> Own[A] | None:
 std::optional<A> mk(const ::tpy::BigInt& v);
 // def optional_rvalue() -> None:

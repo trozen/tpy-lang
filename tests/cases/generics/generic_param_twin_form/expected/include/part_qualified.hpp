@@ -15,7 +15,14 @@ using ::tpyapp::fixtures::Box;
 using ::tpyapp::fixtures::C;
 using ::tpyapp::fixtures::V;
 
+// class Rich(ReferenceType, Protocol):
+template<typename T>
+concept Rich = requires(::tpy::storage_t<T>& t) {
+    { t.read() } -> std::convertible_to<int32_t>;
+};
+
 template<typename T> struct MutBag;
+struct Reads;
 
 inline constexpr std::string_view __name__ = "part_qualified";
 
@@ -38,6 +45,27 @@ void bump_sync(::tpy::param_val_or_ref_t<T> x, const std::function<void(::tpy::p
 // def ret_ro[T](x: readonly[T]) -> readonly[T]:
 template<typename T>
 ::tpy::val_or_cref_t<T> ret_ro(::tpy::param_val_or_cref_t<T> x);
+// def ref_inner[T: ReferenceType](v: T) -> int32:
+template<::tpy::ReferenceType T>
+int32_t ref_inner(::tpy::param_val_or_ref_t<T> v);
+// def ref_outer[U: ReferenceType](v: readonly[U]) -> int32:
+template<::tpy::ReferenceType U>
+int32_t ref_outer(::tpy::param_val_or_cref_t<U> v);
+// def rich_outer[U: Rich](v: readonly[U]) -> int32:
+template<::tpyapp::part_qualified::Rich U>
+int32_t rich_outer(::tpy::param_val_or_cref_t<U> v);
+// def default_inner[T: Default](v: T) -> int32:
+template<::tpy::Default T>
+int32_t default_inner(::tpy::param_val_or_ref_t<T> v);
+// def default_outer[U: Default](v: readonly[U]) -> int32:
+template<::tpy::Default U>
+int32_t default_outer(::tpy::param_val_or_cref_t<U> v);
+// def fixed_inner[T: AnyFixedInt](v: T) -> int32:
+template<::tpy::AnyFixedInt T>
+int32_t fixed_inner(::tpy::param_val_or_ref_t<T> v);
+// def fixed_outer[U: AnyFixedInt](v: readonly[U]) -> int32:
+template<::tpy::AnyFixedInt U>
+int32_t fixed_outer(::tpy::param_val_or_cref_t<U> v);
 // def pick_send[T](x: Send[T]) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> pick_send(::tpy::param_val_or_ref_t<T> x);
@@ -63,7 +91,7 @@ __coro_co_send<T> co_send(::tpy::param_val_or_ref_t<T> x);
 template <typename T>
 __coro_aret_ro<T> aret_ro(::tpy::param_val_or_cref_t<T> x);
 // async def co_main(c: C) -> None:
-__coro_co_main co_main(const ::tpyapp::fixtures::C& c);
+__coro_co_main co_main(::tpyapp::fixtures::C& c);
 // def main() -> None:
 void main();
 
@@ -87,6 +115,26 @@ struct MutBag {
 template<typename T>
 inline std::ostream& operator<<(std::ostream& os, const MutBag<T>& obj) {
     ::tpy::print_object_default(os, MutBag<T>::__tpy_class_name__, obj);
+    return os;
+}
+
+// class Reads:
+struct Reads {
+    // self.n = n
+    int32_t n;
+
+    // def __init__(self, n: int32) -> None:
+    Reads() = default;
+    explicit Reads(int32_t n);
+
+    // @readonly
+    // def read(self) -> int32:
+    int32_t read() const;
+    static constexpr std::string_view __tpy_class_name__ = "part_qualified.Reads";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Reads& obj) {
+    ::tpy::print_object_default(os, Reads::__tpy_class_name__, obj);
     return os;
 }
 
@@ -201,7 +249,7 @@ __coro_aret_ro<T> aret_ro(::tpy::param_val_or_cref_t<T> x) {
 struct __coro_co_main {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const ::tpyapp::fixtures::C& c;
+    ::tpyapp::fixtures::C& c;
     const ::tpyapp::fixtures::C* r = nullptr;
     ::tpy::frame_slot<::tpyapp::fixtures::C> sc;
     ::tpyapp::fixtures::C* rs = nullptr;
@@ -218,7 +266,7 @@ struct __coro_co_main {
         S_DONE = 4,
     };
 
-    __coro_co_main(const ::tpyapp::fixtures::C& c)
+    __coro_co_main(::tpyapp::fixtures::C& c)
         : __state(S_INITIAL),
           __cancel_pending(false),
           c(c) {}
@@ -283,6 +331,17 @@ __gen_gen_send<T> gen_send(::tpy::param_val_or_ref_t<T> x) {
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
+inline Reads::Reads(int32_t n) : n(n) {}
+
+// @readonly
+// def read(self) -> int32:
+//     return self.n
+inline int32_t Reads::read() const {
+    return this->n;
+}
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
 template<typename T>
 inline MutBag<T>::MutBag(int32_t n) : n(n) {}
 
@@ -322,6 +381,50 @@ void bump_sync(::tpy::param_val_or_ref_t<T> x, const std::function<void(::tpy::p
 template<typename T>
 ::tpy::val_or_cref_t<T> ret_ro(::tpy::param_val_or_cref_t<T> x) {
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(x));
+}
+// def ref_inner[T: ReferenceType](v: T) -> int32:
+//     return 17
+template<::tpy::ReferenceType T>
+int32_t ref_inner(::tpy::param_val_or_ref_t<T> v) {
+    return 17;
+}
+// def ref_outer[U: ReferenceType](v: readonly[U]) -> int32:
+//     return ref_inner(v)  # tpyc: ok
+template<::tpy::ReferenceType U>
+int32_t ref_outer(::tpy::param_val_or_cref_t<U> v) {
+    return ::tpyapp::part_qualified::ref_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+}
+// def rich_outer[U: Rich](v: readonly[U]) -> int32:
+//     # the requirement met is the memberless `ReferenceType`, whatever the
+//     # source bound declares
+//     return ref_inner(v)  # tpyc: ok
+template<::tpyapp::part_qualified::Rich U>
+int32_t rich_outer(::tpy::param_val_or_cref_t<U> v) {
+    return ::tpyapp::part_qualified::ref_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+}
+// def default_inner[T: Default](v: T) -> int32:
+//     return 18
+template<::tpy::Default T>
+int32_t default_inner(::tpy::param_val_or_ref_t<T> v) {
+    return 18;
+}
+// def default_outer[U: Default](v: readonly[U]) -> int32:
+//     return default_inner(v)  # tpyc: ok
+template<::tpy::Default U>
+int32_t default_outer(::tpy::param_val_or_cref_t<U> v) {
+    return ::tpyapp::part_qualified::default_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
+}
+// def fixed_inner[T: AnyFixedInt](v: T) -> int32:
+//     return 19
+template<::tpy::AnyFixedInt T>
+int32_t fixed_inner(::tpy::param_val_or_ref_t<T> v) {
+    return 19;
+}
+// def fixed_outer[U: AnyFixedInt](v: readonly[U]) -> int32:
+//     return fixed_inner(v)  # tpyc: ok
+template<::tpy::AnyFixedInt U>
+int32_t fixed_outer(::tpy::param_val_or_cref_t<U> v) {
+    return ::tpyapp::part_qualified::fixed_inner<::tpy::readonly_arg_t<U>>(::tpy::param_pass_last<U>(v));
 }
 // def pick_send[T](x: Send[T]) -> T:
 //     # a `Send[T]` parameter's direct return, as a bare `T`'s

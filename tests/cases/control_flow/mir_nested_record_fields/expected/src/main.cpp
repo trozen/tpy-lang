@@ -66,7 +66,7 @@ int32_t tuples(Outer& outer) {
 //         return 0
 //     # The nested path is evaluated only after the presence guard succeeds.
 //     return outer.inner.value  # tpyc: ok
-int32_t optional(const Outer* outer) {
+int32_t optional(Outer* outer) {
     if ((outer == nullptr)) {
         return 0;
     }
@@ -77,12 +77,12 @@ int32_t optional(const Outer* outer) {
 //     if isinstance(outer, Outer):
 //         return outer.inner.value  # tpyc: ok
 //     return 0
-int32_t union_(::tpy::Union<const Cell*, const Outer*> outer) {
-    if (std::holds_alternative<const Outer*>(outer)) {
-        auto& __outer = *std::get<const Outer*>(outer);
+int32_t union_(::tpy::Union<Cell*, Outer*> outer) {
+    if (std::holds_alternative<Outer*>(outer)) {
+        auto& __outer = *std::get<Outer*>(outer);
         return __outer.inner.value;
     }
-    auto& __outer = *std::get<const Cell*>(outer);
+    auto& __outer = *std::get<Cell*>(outer);
     return 0;
 }
 
@@ -113,7 +113,7 @@ void main() {
     std::cout << "constructor" << " " << observer.value << " " << a.inner.value << "\n" << ::tpy::check_signals;
     std::cout << "tuple-shapes" << " " << ::tpyapp::main::tuples(a) << "\n" << ::tpy::check_signals;
     std::cout << "optional" << " " << ::tpyapp::main::optional(&(a)) << " " << ::tpyapp::main::optional(nullptr) << "\n" << ::tpy::check_signals;
-    std::cout << "union" << " " << ::tpyapp::main::union_(::tpy::Union<const Cell*, const Outer*>{&(a)}) << " " << ::tpyapp::main::union_(::tpy::Union<const Cell*, const Outer*>{&(::tpy::as_mut_lvalue(Cell(0)))}) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpyapp::main::union_(::tpy::Union<Cell*, Outer*>{&(a)}) << " " << ::tpyapp::main::union_(::tpy::Union<Cell*, Outer*>{&(::tpy::as_mut_lvalue(Cell(0)))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -25,23 +25,23 @@ struct __gen_own_member_pairs;
 // def own_gen() -> Iterator[Own[B]]:
 __gen_own_gen own_gen();
 // def pair(a: int, rs: list[int]) -> int:
-::tpy::BigInt pair(const ::tpy::BigInt& a, const std::vector<::tpy::BigInt>& rs);
+::tpy::BigInt pair(const ::tpy::BigInt& a, std::vector<::tpy::BigInt>& rs);
 // def ap(f: Callable[[Bx], int], b: Bx) -> int:
 ::tpy::BigInt ap(const std::function<::tpy::BigInt(Bx&)>& f, Bx& b);
 // def capture(rows: list[int]) -> None:
-void capture(const std::vector<::tpy::BigInt>& rows);
+void capture(std::vector<::tpy::BigInt>& rows);
 // def nested_def(rows: list[int]) -> None:
 void nested_def(std::vector<::tpy::BigInt>& rows);
 // def source_capture(rows: list[int]) -> None:
-void source_capture(const std::vector<::tpy::BigInt>& rows);
+void source_capture(std::vector<::tpy::BigInt>& rows);
 // def clause1_capture(rows: list[int], zs: list[int]) -> None:
-void clause1_capture(const std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs);
+void clause1_capture(std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs);
 // def clause1_lambda(rows: list[int], zs: list[int]) -> None:
-void clause1_lambda(const std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs);
+void clause1_lambda(std::vector<::tpy::BigInt>& rows, std::vector<::tpy::BigInt>& zs);
 // def self_consume() -> None:
 void self_consume();
 // def same_stmt(bs: list[B]) -> None:
-void same_stmt(const std::vector<B>& bs);
+void same_stmt(std::vector<B>& bs);
 // def own_tuple(k: int) -> None:
 void own_tuple(const ::tpy::BigInt& k);
 // def lambda_leak(ps: list[P]) -> None:
@@ -49,7 +49,7 @@ void lambda_leak(std::vector<P>& ps);
 // def inner_take() -> None:
 void inner_take();
 // def loop_move(ys: list[R]) -> None:
-void loop_move(const std::vector<R>& ys);
+void loop_move(std::vector<R>& ys);
 // def lambda_param_consumed(ws: list[Bx]) -> None:
 void lambda_param_consumed(std::vector<Bx>& ws);
 // def head_capture(d: dict[str, int], ps: list[tuple[str, int]],
@@ -58,17 +58,17 @@ void head_capture(::tpy::ordered_map<std::string, ::tpy::BigInt>& d, std::vector
 // def str_pairs(n: int) -> Iterator[tuple[str, int]]:
 __gen_str_pairs str_pairs(::tpy::BigInt n);
 // def head_gen_capture(ps: list[tuple[str, int]]) -> None:
-void head_gen_capture(const std::vector<std::tuple<std::string, ::tpy::BigInt>>& ps);
+void head_gen_capture(std::vector<std::tuple<std::string, ::tpy::BigInt>>& ps);
 // def demote(rows: list[list[int32]]) -> None:
 void demote(std::vector<std::vector<int32_t>>& rows);
 // def hold(r: Own[R]) -> Own[R]:
 R hold(R&& r);
 // def own_param(p: Own[R], ps: list[R]) -> int:  # tpyc: warning(/param 'p' is never consumed/)
-::tpy::BigInt own_param(R&& p, const std::vector<R>& ps);
+::tpy::BigInt own_param(R&& p, std::vector<R>& ps);
 // def own_param_twin(p: Own[R], ps: list[R]) -> int:  # tpyc: warning(/param 'p' is never consumed/)
-::tpy::BigInt own_param_twin(R&& p, const std::vector<R>& ps);
+::tpy::BigInt own_param_twin(R&& p, std::vector<R>& ps);
 // def own_alias(p: Own[R], ps: list[R]) -> int:  # tpyc: warning(/param 'p' is never consumed/)
-::tpy::BigInt own_alias(R&& p, const std::vector<R>& ps);
+::tpy::BigInt own_alias(R&& p, std::vector<R>& ps);
 // def own_opt_pairs() -> Iterator[Own[tuple[B | None, int]]]:
 __gen_own_opt_pairs own_opt_pairs();
 // def own_rec_pairs() -> Iterator[Own[tuple[B, int]]]:
@@ -78,7 +78,7 @@ __gen_own_member_pairs own_member_pairs();
 // def for_head_move() -> None:
 void for_head_move();
 // def consumed(bs: list[B]) -> None:
-void consumed(const std::vector<B>& bs);
+void consumed(std::vector<B>& bs);
 // def main() -> None:
 void main();
 
@@ -98,7 +98,7 @@ struct B {
     B& operator=(B&&) = default;
 
     // def get(self) -> int:
-    ::tpy::BigInt get() const;
+    ::tpy::BigInt get();
     static constexpr std::string_view __tpy_class_name__ = "part_closures.B";
 };
 
@@ -275,7 +275,7 @@ inline B::B(const ::tpy::BigInt& v) : v(v) {}
 
 // def get(self) -> int:
 //     return self.v
-inline ::tpy::BigInt B::get() const {
+inline ::tpy::BigInt B::get() {
     return this->v;
 }
 

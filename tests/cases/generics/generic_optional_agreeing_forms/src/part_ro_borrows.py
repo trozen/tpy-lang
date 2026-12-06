@@ -13,6 +13,7 @@ class C:
     def __init__(self, n: int32) -> None:
         self.n = n
 
+    @readonly
     def get(self) -> int32:
         return self.n
 

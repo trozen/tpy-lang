@@ -43,26 +43,26 @@ struct __gen_Album_each;
 struct __gen_Grower_each_pack;
 
 // def scalars(*xs: int32) -> Iterator[int32]:  # tpyc: ok
-__gen_scalars scalars(::tpy::varargs<const int32_t> xs);
+__gen_scalars scalars(::tpy::varargs<int32_t> xs);
 // def strings(*ss: str) -> Iterator[int32]:  # tpyc: ok
-__gen_strings strings(::tpy::varargs<const std::string> ss);
+__gen_strings strings(::tpy::varargs<std::string> ss);
 // def merge_shape[T: Comparable](*xs: list[T]) -> Iterator[int32]:  # tpyc: ok
 template <typename T>
-__gen_merge_shape<T> merge_shape(::tpy::varargs<const std::vector<::tpy::storage_t<T>>> xs);
+__gen_merge_shape<T> merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs);
 // def bump(*ps: Point) -> Iterator[int32]:  # tpyc: ok
 __gen_bump bump(::tpy::varargs<Point> ps);
 // def read_pack(*ps: Point) -> Iterator[int32]:  # tpyc: ok
-__gen_read_pack read_pack(::tpy::varargs<const Point> ps);
+__gen_read_pack read_pack(::tpy::varargs<Point> ps);
 // def total_of(*xs: int32) -> int32:
-int32_t total_of(::tpy::varargs<const int32_t> xs);
+int32_t total_of(::tpy::varargs<int32_t> xs);
 // def forward(*xs: int32) -> Iterator[int32]:  # tpyc: ok
-__gen_forward forward(::tpy::varargs<const int32_t> xs);
+__gen_forward forward(::tpy::varargs<int32_t> xs);
 // def indexed(*xs: int32) -> Iterator[int32]:  # tpyc: ok
-__gen_indexed indexed(::tpy::varargs<const int32_t> xs);
+__gen_indexed indexed(::tpy::varargs<int32_t> xs);
 // def in_finally(*xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_in_finally in_finally(::tpy::varargs<const std::vector<int32_t>> xs);
+__gen_in_finally in_finally(::tpy::varargs<std::vector<int32_t>> xs);
 // def in_with(*xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
-__gen_in_with in_with(::tpy::varargs<const std::vector<int32_t>> xs);
+__gen_in_with in_with(::tpy::varargs<std::vector<int32_t>> xs);
 // def readonly_param(ps: readonly[list[Point]]) -> Iterator[int32]:  # tpyc: ok
 __gen_readonly_param readonly_param(const std::vector<Point>& ps);
 // def bump_generic[T: Counter](*xs: T) -> Iterator[int32]:  # tpyc: ok
@@ -108,7 +108,7 @@ struct Trace {
     Trace& __enter__();
 
     // def __exit__(self, exc_type, exc, tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc, std::monostate tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Trace";
 };
 
@@ -126,7 +126,7 @@ struct Collector {
     Collector() = default;
     explicit Collector(int32_t base);
 
-    __gen_Collector_sizes sizes(::tpy::varargs<const std::vector<int32_t>> xs) const;
+    __gen_Collector_sizes sizes(::tpy::varargs<std::vector<int32_t>> xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Collector";
 };
 
@@ -143,7 +143,7 @@ struct Album {
     // def __init__(self) -> None:
     Album();
 
-    __gen_Album_each each() const;
+    __gen_Album_each each();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Album";
 };
 
@@ -161,10 +161,10 @@ struct Grower {
     Grower() = default;
     explicit Grower(int32_t tag);
 
-    __gen_Grower_each_pack each_pack(::tpy::varargs<std::vector<std::vector<int32_t>>> xs) const;
+    __gen_Grower_each_pack each_pack(::tpy::varargs<std::vector<std::vector<int32_t>>> xs);
 
     // def grow_both(self, p: list[list[int32]], q: list[list[int32]]) -> None:  # tpyc: ok
-    void grow_both(std::vector<std::vector<int32_t>>& p, std::vector<std::vector<int32_t>>& q) const;
+    void grow_both(std::vector<std::vector<int32_t>>& p, std::vector<std::vector<int32_t>>& q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Grower";
 };
 
@@ -176,7 +176,7 @@ inline std::ostream& operator<<(std::ostream& os, const Grower& obj) {
 // def scalars(*xs: int32) -> Iterator[int32]:  # tpyc: ok
 struct __gen_scalars : public ::tpy::next_iter_mixin<__gen_scalars, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const int32_t> xs;
+    ::tpy::varargs<int32_t> xs;
     int32_t n;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -191,7 +191,7 @@ struct __gen_scalars : public ::tpy::next_iter_mixin<__gen_scalars, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_scalars(::tpy::varargs<const int32_t> xs_)
+    __gen_scalars(::tpy::varargs<int32_t> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -206,7 +206,7 @@ struct __gen_scalars : public ::tpy::next_iter_mixin<__gen_scalars, int32_t> {
 // def strings(*ss: str) -> Iterator[int32]:  # tpyc: ok
 struct __gen_strings : public ::tpy::next_iter_mixin<__gen_strings, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::string> ss;
+    ::tpy::varargs<std::string> ss;
     int32_t n;
     std::string s;
     using __for_src_0_t = decltype((ss));
@@ -221,7 +221,7 @@ struct __gen_strings : public ::tpy::next_iter_mixin<__gen_strings, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_strings(::tpy::varargs<const std::string> ss_)
+    __gen_strings(::tpy::varargs<std::string> ss_)
         : __state(S_INITIAL),
           ss(std::move(ss_)) {}
 
@@ -237,7 +237,7 @@ struct __gen_strings : public ::tpy::next_iter_mixin<__gen_strings, int32_t> {
 template <typename T>
 struct __gen_merge_shape : public ::tpy::next_iter_mixin<__gen_merge_shape<T>, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::vector<::tpy::storage_t<T>>> xs;
+    ::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs;
     int32_t total;
     int32_t i;
     ::tpy::frame_slot<std::vector<::tpy::storage_t<T>>> s;
@@ -250,7 +250,7 @@ struct __gen_merge_shape : public ::tpy::next_iter_mixin<__gen_merge_shape<T>, i
         S_DONE = 4,
     };
 
-    __gen_merge_shape(::tpy::varargs<const std::vector<::tpy::storage_t<T>>> xs_)
+    __gen_merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -282,7 +282,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_merge_shape<T>::__next__() {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& s = *__beg_0;
+            auto&& s = *__beg_0;
             total = ::tpy::add_check<int32_t>(total, ::tpy::__len__(s));
         }
         i = 0;
@@ -315,7 +315,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_merge_shape<T>::__next__() {
 
 // def merge_shape[T: Comparable](*xs: list[T]) -> Iterator[int32]:  # tpyc: ok
 template <typename T>
-__gen_merge_shape<T> merge_shape(::tpy::varargs<const std::vector<::tpy::storage_t<T>>> xs) {
+__gen_merge_shape<T> merge_shape(::tpy::varargs<std::vector<::tpy::storage_t<T>>> xs) {
     return __gen_merge_shape<T>(xs);
 }
 
@@ -351,7 +351,7 @@ struct __gen_bump : public ::tpy::next_iter_mixin<__gen_bump, int32_t> {
 // def read_pack(*ps: Point) -> Iterator[int32]:  # tpyc: ok
 struct __gen_read_pack : public ::tpy::next_iter_mixin<__gen_read_pack, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const Point> ps;
+    ::tpy::varargs<Point> ps;
     using __for_src_0_t = decltype((ps));
     ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -365,7 +365,7 @@ struct __gen_read_pack : public ::tpy::next_iter_mixin<__gen_read_pack, int32_t>
         S_DONE = 4,
     };
 
-    __gen_read_pack(::tpy::varargs<const Point> ps_)
+    __gen_read_pack(::tpy::varargs<Point> ps_)
         : __state(S_INITIAL),
           ps(std::move(ps_)) {}
 
@@ -380,7 +380,7 @@ struct __gen_read_pack : public ::tpy::next_iter_mixin<__gen_read_pack, int32_t>
 // def forward(*xs: int32) -> Iterator[int32]:  # tpyc: ok
 struct __gen_forward : public ::tpy::next_iter_mixin<__gen_forward, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const int32_t> xs;
+    ::tpy::varargs<int32_t> xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -389,7 +389,7 @@ struct __gen_forward : public ::tpy::next_iter_mixin<__gen_forward, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_forward(::tpy::varargs<const int32_t> xs_)
+    __gen_forward(::tpy::varargs<int32_t> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -404,7 +404,7 @@ struct __gen_forward : public ::tpy::next_iter_mixin<__gen_forward, int32_t> {
 // def indexed(*xs: int32) -> Iterator[int32]:  # tpyc: ok
 struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const int32_t> xs;
+    ::tpy::varargs<int32_t> xs;
     int32_t i;
 
     enum : int32_t {
@@ -415,7 +415,7 @@ struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_indexed(::tpy::varargs<const int32_t> xs_)
+    __gen_indexed(::tpy::varargs<int32_t> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -430,7 +430,7 @@ struct __gen_indexed : public ::tpy::next_iter_mixin<__gen_indexed, int32_t> {
 // def in_finally(*xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_in_finally : public ::tpy::next_iter_mixin<__gen_in_finally, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::vector<int32_t>> xs;
+    ::tpy::varargs<std::vector<int32_t>> xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -446,7 +446,7 @@ struct __gen_in_finally : public ::tpy::next_iter_mixin<__gen_in_finally, int32_
         S_DONE = 6,
     };
 
-    __gen_in_finally(::tpy::varargs<const std::vector<int32_t>> xs_)
+    __gen_in_finally(::tpy::varargs<std::vector<int32_t>> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -477,7 +477,7 @@ struct __gen_in_finally : public ::tpy::next_iter_mixin<__gen_in_finally, int32_
 // def in_with(*xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_in_with : public ::tpy::next_iter_mixin<__gen_in_with, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::varargs<const std::vector<int32_t>> xs;
+    ::tpy::varargs<std::vector<int32_t>> xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -494,7 +494,7 @@ struct __gen_in_with : public ::tpy::next_iter_mixin<__gen_in_with, int32_t> {
         S_DONE = 6,
     };
 
-    __gen_in_with(::tpy::varargs<const std::vector<int32_t>> xs_)
+    __gen_in_with(::tpy::varargs<std::vector<int32_t>> xs_)
         : __state(S_INITIAL),
           xs(std::move(xs_)) {}
 
@@ -772,8 +772,8 @@ struct __gen_each_pack : public ::tpy::next_iter_mixin<__gen_each_pack, ::tpy::v
 // def sizes(self, *xs: list[int32]) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Collector_sizes : public ::tpy::next_iter_mixin<__gen_Collector_sizes, int32_t> {
     ::tpy::frame_state __state;
-    const Collector& __self;
-    ::tpy::varargs<const std::vector<int32_t>> xs;
+    Collector& __self;
+    ::tpy::varargs<std::vector<int32_t>> xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -787,7 +787,7 @@ struct __gen_Collector_sizes : public ::tpy::next_iter_mixin<__gen_Collector_siz
         S_DONE = 4,
     };
 
-    __gen_Collector_sizes(const Collector& __self, ::tpy::varargs<const std::vector<int32_t>> xs_)
+    __gen_Collector_sizes(Collector& __self, ::tpy::varargs<std::vector<int32_t>> xs_)
         : __state(S_INITIAL),
           __self(__self),
           xs(std::move(xs_)) {}
@@ -800,14 +800,14 @@ struct __gen_Collector_sizes : public ::tpy::next_iter_mixin<__gen_Collector_siz
     }
 };
 
-inline __gen_Collector_sizes Collector::sizes(::tpy::varargs<const std::vector<int32_t>> xs) const {
+inline __gen_Collector_sizes Collector::sizes(::tpy::varargs<std::vector<int32_t>> xs) {
     return __gen_Collector_sizes(*this, xs);
 }
 
 // def each(self) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Album_each : public ::tpy::next_iter_mixin<__gen_Album_each, int32_t> {
     ::tpy::frame_state __state;
-    const Album& __self;
+    Album& __self;
     using __for_src_0_t = decltype((__self.items));
     ::tpy::begin_elem_t<__for_src_0_t>* p = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -821,7 +821,7 @@ struct __gen_Album_each : public ::tpy::next_iter_mixin<__gen_Album_each, int32_
         S_DONE = 4,
     };
 
-    __gen_Album_each(const Album& __self)
+    __gen_Album_each(Album& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -833,14 +833,14 @@ struct __gen_Album_each : public ::tpy::next_iter_mixin<__gen_Album_each, int32_
     }
 };
 
-inline __gen_Album_each Album::each() const {
+inline __gen_Album_each Album::each() {
     return __gen_Album_each(*this);
 }
 
 // def each_pack(self, *xs: list[list[int32]]) -> Iterator[list[list[int32]]]:  # tpyc: ok
 struct __gen_Grower_each_pack : public ::tpy::next_iter_mixin<__gen_Grower_each_pack, ::tpy::val_or_ref<std::vector<std::vector<int32_t>>>> {
     ::tpy::frame_state __state;
-    const Grower& __self;
+    Grower& __self;
     ::tpy::varargs<std::vector<std::vector<int32_t>>> xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* s = nullptr;
@@ -854,7 +854,7 @@ struct __gen_Grower_each_pack : public ::tpy::next_iter_mixin<__gen_Grower_each_
         S_DONE = 3,
     };
 
-    __gen_Grower_each_pack(const Grower& __self, ::tpy::varargs<std::vector<std::vector<int32_t>>> xs_)
+    __gen_Grower_each_pack(Grower& __self, ::tpy::varargs<std::vector<std::vector<int32_t>>> xs_)
         : __state(S_INITIAL),
           __self(__self),
           xs(std::move(xs_)) {}
@@ -867,7 +867,7 @@ struct __gen_Grower_each_pack : public ::tpy::next_iter_mixin<__gen_Grower_each_
     }
 };
 
-inline __gen_Grower_each_pack Grower::each_pack(::tpy::varargs<std::vector<std::vector<int32_t>>> xs) const {
+inline __gen_Grower_each_pack Grower::each_pack(::tpy::varargs<std::vector<std::vector<int32_t>>> xs) {
     return __gen_Grower_each_pack(*this, xs);
 }
 
@@ -893,7 +893,7 @@ inline Trace& Trace::__enter__() {
 // def __exit__(self, exc_type, exc, tb) -> bool:
 //     print("with: exit")
 //     return False
-inline bool Trace::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc, std::monostate tb) const {
+inline bool Trace::__exit__(std::monostate exc_type, ::tpy::BaseException* exc, std::monostate tb) {
     std::cout << "with: exit" << "\n" << ::tpy::check_signals;
     return false;
 }
@@ -913,7 +913,7 @@ inline Grower::Grower(int32_t tag) : tag(tag) {}
 // def grow_both(self, p: list[list[int32]], q: list[list[int32]]) -> None:  # tpyc: ok
 //     for v in self.each_pack(p, q):
 //         v.append([self.tag])
-inline void Grower::grow_both(std::vector<std::vector<int32_t>>& p, std::vector<std::vector<int32_t>>& q) const {
+inline void Grower::grow_both(std::vector<std::vector<int32_t>>& p, std::vector<std::vector<int32_t>>& q) {
     {
         std::array<std::vector<std::vector<int32_t>>*, 2> __tmp_1{&p, &q};
         auto __src_0 = this->each_pack(::tpy::varargs<std::vector<std::vector<int32_t>>>(__tmp_1));

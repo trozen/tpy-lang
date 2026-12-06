@@ -33,7 +33,7 @@ void main() {
     std::get<0>(w)->xs.push_back(8);
     std::cout << "tuple-two-lend" << " " << ::tpy::ListPrinter(q.xs) << " " << ::tpy::ListPrinter(std::get<1>(w)->xs) << "\n" << ::tpy::check_signals;
     std::cout << "tuple-plain-own" << " " << ::tpyapp::part_tuple_copy::second<int32_t>(std::tuple<int32_t, int32_t>{3, 1}) << "\n" << ::tpy::check_signals;
-    Box<P> b = Box<P>(P(4));
+    Box<P> b = Box<P>(::tpy::as_mut_lvalue(P(4)));
     b.v.xs.push_back(5);
     std::cout << "tuple-class-own" << " " << ::tpy::__len__(b.v.xs) << "\n" << ::tpy::check_signals;
     std::vector<P> ps = {P(30), P(40)};

@@ -17,13 +17,13 @@ namespace tpyapp::main {
 void main() {
     std::vector<Item> a = {Item(1, 10), Item(2, 20)};
     std::vector<Item> b = {Item(1, 99)};
-    std::array<const std::vector<Item>*, 2> __tmp_1{&a, &b};
-    std::vector<Item> merged = ::tpy::construct<std::vector<Item>>(::tpystd::heapq::merge<Item>(::tpy::varargs<const std::vector<Item>>(__tmp_1)));
+    std::array<std::vector<Item>*, 2> __tmp_1{&a, &b};
+    std::vector<Item> merged = ::tpy::construct<std::vector<Item>>(::tpystd::heapq::merge<Item>(::tpy::varargs<std::vector<Item>>(__tmp_1)));
     auto& __obj_0 = merged;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& it = *__beg_0;
+        auto&& it = *__beg_0;
         std::cout << it.key << " " << it.tag << "\n" << ::tpy::check_signals;
     }
     ::tpy::__getitem__(a, 0).tag = 1000;

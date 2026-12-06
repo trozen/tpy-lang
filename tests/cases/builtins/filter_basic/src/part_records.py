@@ -1,5 +1,5 @@
-# A lambda's parameter over record elements: it binds const when nothing
-# writes through it, so a const-inferred list parameter feeds it.
+# A lambda's parameter over record elements of a list parameter not declared
+# readonly binds the mutable element (`B&`), whether it reads or writes it.
 import asyncio
 from typing import Callable
 from tpy import int32
@@ -31,7 +31,7 @@ def apply(f: Callable[[B], bool], b: B) -> bool:
 
 def over_param(xs: list[B]) -> None:
     # list() of a filter copies each kept element out (the warnings below)
-    # The lambda reads its element only: it takes the const list's element.
+    # The lambda reads its element only: it takes the list's mutable element.
     print("filter", len(list(filter(lambda v: v.__bool__(), xs))))  # tpyc: warning(/copies B elements/)
     print("map", any(map(lambda v: v.__bool__(), xs)))
     print("call", len(list(filter(lambda v: reads(v), xs))))  # tpyc: warning(/copies B elements/)

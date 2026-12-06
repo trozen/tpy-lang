@@ -16,7 +16,7 @@ namespace tpyapp::main {
 //             total += i + j
 //         total += i
 //     return total
-int32_t nested_range(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+int32_t nested_range(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     int32_t total = 0;
     for (int32_t __range_0 = 0; __range_0 < 3; ++__range_0) {
         int32_t i = __range_0;
@@ -42,7 +42,7 @@ int32_t nested_range(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
 //             total += i + j
 //         total += i
 //     return total
-int32_t nested_container(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+int32_t nested_container(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     int32_t total = 0;
     std::vector<int32_t> outer = {7, 8};
     auto& __obj_0 = outer;
@@ -70,7 +70,7 @@ int32_t nested_container(const std::vector<std::tuple<int32_t, int32_t>>& pairs)
 //     for i, j in pairs:  # tpyc: ok
 //         total += i + j
 //     return total + i
-int32_t plain_local(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+int32_t plain_local(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     int32_t i = 100;
     int32_t total = i;
     auto& __obj_0 = pairs;
@@ -87,7 +87,7 @@ int32_t plain_local(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
 
 
 // def gen(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_gen gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+__gen_gen gen(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     return __gen_gen(pairs);
 }
 
@@ -135,7 +135,7 @@ __gen_gen gen(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
 
 
 // async def coro(pairs: list[tuple[int32, int32]]) -> int32:
-__coro_coro coro(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+__coro_coro coro(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     return __coro_coro(pairs);
 }
 

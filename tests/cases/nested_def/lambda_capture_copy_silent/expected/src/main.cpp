@@ -46,7 +46,7 @@ void fn() {
 //     print("typed_arg:", read(xs))
 void typed_arg() {
     std::vector<int32_t> xs = {1};
-    std::function<int32_t(std::vector<int32_t>&)> read = [](const std::vector<int32_t>& ys) -> int32_t { return ::tpy::__len__(ys); };
+    std::function<int32_t(std::vector<int32_t>&)> read = [](std::vector<int32_t>& ys) -> int32_t { return ::tpy::__len__(ys); };
     xs.push_back(2);
     std::cout << "typed_arg:" << " " << read(xs) << "\n" << ::tpy::check_signals;
 }
@@ -58,9 +58,9 @@ void typed_arg() {
 //     def read() -> int32:  # tpyc: ok
 //         return len(snap)
 //     return read
-std::function<int32_t()> snapshot(const std::vector<int32_t>& xs) {
+std::function<int32_t()> snapshot(std::vector<int32_t>& xs) {
     std::vector<int32_t> snap = std::vector<int32_t>(xs);
-    auto read = [snap = std::move(snap)]() -> int32_t {
+    auto read = [snap = std::move(snap)]() mutable -> int32_t {
         return ::tpy::__len__(snap);
     };
     return read;
@@ -72,7 +72,7 @@ std::function<int32_t()> snapshot(const std::vector<int32_t>& xs) {
 //     print("values:", call_now(lambda: k + len(s)))  # tpyc: ok
 void values(std::string_view s) {
     int32_t k = 4;
-    std::cout << "values:" << " " << ::tpyapp::main::call_now([k, s]() -> int32_t { return (::tpy::add_check<int32_t>(k, ::tpy::__len__(s))); }) << "\n" << ::tpy::check_signals;
+    std::cout << "values:" << " " << ::tpyapp::main::call_now([k, s]() mutable -> int32_t { return (::tpy::add_check<int32_t>(k, ::tpy::__len__(s))); }) << "\n" << ::tpy::check_signals;
 }
 
 // # pointer_local: a rebound reference local is held by pointer, so the lambda
@@ -91,7 +91,7 @@ void pointer_local(bool c) {
     if (c) {
         xs = &*(__slot_2 = std::vector<int32_t>{5});
     }
-    std::function<int32_t()> f = [xs]() -> int32_t { return ::tpy::__len__((*xs)); };
+    std::function<int32_t()> f = [xs]() mutable -> int32_t { return ::tpy::__len__((*xs)); };
     xs->push_back(2);
     std::cout << "pointer_local:" << " " << f() << "\n" << ::tpy::check_signals;
 }
@@ -117,7 +117,7 @@ void pointer_def(bool c) {
     if (c) {
         xs = &*(__slot_2 = std::vector<int32_t>{5});
     }
-    auto size = [xs]() -> int32_t {
+    auto size = [xs]() mutable -> int32_t {
         return ::tpy::__len__((*xs));
     };
     fs.push_back(size);
@@ -128,8 +128,8 @@ void pointer_def(bool c) {
 // # optional_param: an Optional reference parameter is a pointer
 // def optional_param(o: P | None) -> Callable[[], int32]:
 //     return lambda: o.n if o is not None else -1  # tpyc: warning(/may keep its own copy of 'o'/)
-std::function<int32_t()> optional_param(const P* o) {
-    return [o]() -> int32_t { return (((o != nullptr)) ? (o->n) : (-1)); };
+std::function<int32_t()> optional_param(P* o) {
+    return [o]() mutable -> int32_t { return (((o != nullptr)) ? (o->n) : (-1)); };
 }
 
 // # borrow_tuple: a tuple of existing records holds pointers to them
@@ -140,7 +140,7 @@ std::function<int32_t()> optional_param(const P* o) {
 //     print("borrow_tuple:", f())
 void borrow_tuple(P& p1, P& p2) {
     auto t = std::tuple<P*, P*>{&(p1), &(p2)};
-    std::function<int32_t()> f = [t]() -> int32_t { return (::tpy::add_check<int32_t>(std::get<0>(t)->n, std::get<1>(t)->n)); };
+    std::function<int32_t()> f = [t]() mutable -> int32_t { return (::tpy::add_check<int32_t>(std::get<0>(t)->n, std::get<1>(t)->n)); };
     p1.n = 10;
     std::cout << "borrow_tuple:" << " " << f() << "\n" << ::tpy::check_signals;
 }
@@ -163,7 +163,7 @@ void hoisted_loop() {
     for (int32_t i = 0; i < 2; ++i) {
         P* x = &*(__slot_2 = P(i));
         keep = x;
-        fs.push_back([x]() -> int32_t { return x->n; });
+        fs.push_back([x]() mutable -> int32_t { return x->n; });
     }
     std::cout << "hoisted_loop:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << keep->n << "\n" << ::tpy::check_signals;
 }
@@ -180,7 +180,7 @@ void hoisted_loop() {
 void ptr_span(std::span<P> xs) {
     P p = P(1);
     P* q = &p;
-    std::function<int32_t()> f = [q, xs]() -> int32_t { return (::tpy::add_check<int32_t>(q->n, ::tpy::__getitem__(xs, 0).n)); };
+    std::function<int32_t()> f = [q, xs]() mutable -> int32_t { return (::tpy::add_check<int32_t>(q->n, ::tpy::__getitem__(xs, 0).n)); };
     p.n = 10;
     ::tpy::__getitem__(xs, 0).n = 20;
     std::cout << "ptr_span:" << " " << f() << "\n" << ::tpy::check_signals;
@@ -190,7 +190,7 @@ void ptr_span(std::span<P> xs) {
 // def optional_cost(k: int | None) -> Callable[[], bool]:
 //     return lambda: k is None  # tpyc: warning(/lambda at line 136 copies 'k' when it is created/)
 std::function<bool()> optional_cost(std::optional<::tpy::BigInt> k) {
-    return [k]() -> bool { return (!k.has_value()); };
+    return [k]() mutable -> bool { return (!k.has_value()); };
 }
 
 // # views: an Optional str parameter and a str literal local are views -- no
@@ -200,7 +200,7 @@ std::function<bool()> optional_cost(std::optional<::tpy::BigInt> k) {
 //     print("views:", call_now(lambda: len(v) + (len(s) if s is not None else 0)))  # tpyc: ok
 void views(std::optional<std::string_view> s) {
     std::string_view v = "abc";
-    std::cout << "views:" << " " << ::tpyapp::main::call_now([s, v]() -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(v), (((s.has_value())) ? (::tpy::__len__((*s))) : (0)))); }) << "\n" << ::tpy::check_signals;
+    std::cout << "views:" << " " << ::tpyapp::main::call_now([s, v]() mutable -> int32_t { return (::tpy::add_check<int32_t>(::tpy::__len__(v), (((s.has_value())) ? (::tpy::__len__((*s))) : (0)))); }) << "\n" << ::tpy::check_signals;
 }
 
 // # rebound_param: a str parameter the body rebinds holds a string of its own,
@@ -214,13 +214,13 @@ std::function<int32_t()> rebound_param(std::string_view __param_s, bool c) {
     if (c) {
         s += "x";
     }
-    return [s]() -> int32_t { return ::tpy::__len__(s); };
+    return [s]() mutable -> int32_t { return ::tpy::__len__(s); };
 }
 
 // def ptr_union(u: P | Q) -> Callable[[], int32]:
 //     return lambda: u.n if isinstance(u, P) else -1  # tpyc: warning(/may keep its own copy of 'u'/)
-std::function<int32_t()> ptr_union(::tpy::Union<const P*, const Q*> u) {
-    return [u]() -> int32_t { return ((std::holds_alternative<const P*>(u)) ? ((*std::get<const P*>(u)).n) : (-1)); };
+std::function<int32_t()> ptr_union(::tpy::Union<P*, Q*> u) {
+    return [u]() mutable -> int32_t { return ((std::holds_alternative<P*>(u)) ? ((*std::get<P*>(u)).n) : (-1)); };
 }
 
 // # loop_optional / outer_slot / outer_slot_rec: an Optional or reference
@@ -240,7 +240,7 @@ void loop_optional() {
     std::optional<P> __slot_2;
     for (int32_t i = 0; i < 2; ++i) {
         p = &*(__slot_2 = P(i));
-        fs.push_back([p]() -> int32_t { return (((p != nullptr)) ? (p->n) : (-1)); });
+        fs.push_back([p]() mutable -> int32_t { return (((p != nullptr)) ? (p->n) : (-1)); });
     }
     std::cout << "loop_optional:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << "\n" << ::tpy::check_signals;
 }
@@ -259,7 +259,7 @@ void outer_slot() {
     std::optional<std::vector<int32_t>> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
         xs = &*(__slot_2 = std::vector<int32_t>{i, i});
-        fs.push_back([xs]() -> int32_t { return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpy::__len__((*xs)), 10)), ::tpy::__getitem__((*xs), 0))); });
+        fs.push_back([xs]() mutable -> int32_t { return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(::tpy::__len__((*xs)), 10)), ::tpy::__getitem__((*xs), 0))); });
     }
     std::cout << "outer_slot:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << (::tpy::__getitem__(fs, 2))() << "\n" << ::tpy::check_signals;
 }
@@ -279,7 +279,7 @@ void outer_slot_rec() {
     std::optional<P> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
         p = &*(__slot_2 = P((::tpy::add_check<int32_t>(i, 1))));
-        fs.push_back([p]() -> int32_t { return p->n; });
+        fs.push_back([p]() mutable -> int32_t { return p->n; });
     }
     p->n = 50;
     std::cout << "outer_slot_rec:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << (::tpy::__getitem__(fs, 2))() << "\n" << ::tpy::check_signals;
@@ -290,7 +290,7 @@ void outer_slot_rec() {
 // def union_param(s: int32 | str) -> Callable[[], bool]:
 //     return lambda: isinstance(s, str)  # tpyc: warning(/copies 's' when it is created/)
 std::function<bool()> union_param(const ::tpy::Union<int32_t, std::string>& s) {
-    return [s]() -> bool { return std::holds_alternative<std::string>(s); };
+    return [s]() mutable -> bool { return std::holds_alternative<std::string>(s); };
 }
 
 // # tuple_cost: a tuple holding an int | None copies the int
@@ -299,7 +299,7 @@ std::function<bool()> union_param(const ::tpy::Union<int32_t, std::string>& s) {
 //     return lambda: t[0] is None  # tpyc: warning(/copies 't' when it is created/)
 std::function<bool()> tuple_cost(std::optional<::tpy::BigInt> k) {
     std::tuple<std::optional<::tpy::BigInt>> t = std::tuple<std::optional<::tpy::BigInt>>(std::move(k));
-    return [t]() -> bool { return (!std::get<0>(t).has_value()); };
+    return [t]() mutable -> bool { return (!std::get<0>(t).has_value()); };
 }
 
 // # union_local: an int | str local copies whichever it holds
@@ -314,7 +314,7 @@ void union_local(bool c) {
     if (c) {
         k = static_cast<std::string>("abc");
     }
-    std::function<bool()> f = [k]() -> bool { return std::holds_alternative<std::string>(k); };
+    std::function<bool()> f = [k]() mutable -> bool { return std::holds_alternative<std::string>(k); };
     std::cout << "union_local:" << " " << ::tpy::print_bool(f()) << "\n" << ::tpy::check_signals;
 }
 
@@ -326,7 +326,7 @@ void union_local(bool c) {
 //     print("callable:", f())
 void callable_cap() {
     std::function<std::vector<int32_t>()> mk = []() -> std::vector<int32_t> { return {1}; };
-    std::function<int32_t()> f = [mk]() -> int32_t { return ::tpy::__len__(mk()); };
+    std::function<int32_t()> f = [mk]() mutable -> int32_t { return ::tpy::__len__(mk()); };
     std::cout << "callable:" << " " << f() << "\n" << ::tpy::check_signals;
 }
 
@@ -340,7 +340,7 @@ void callable_cap() {
 //     return get
 std::function<int32_t()> alias_opt(std::vector<P>& ps, bool c) {
     P* o = ((c) ? (&(::tpy::__getitem__(ps, 0))) : (nullptr));
-    auto get = [o]() -> int32_t {
+    auto get = [o]() mutable -> int32_t {
         return (((o != nullptr)) ? (o->n) : (-1));
     };
     return get;
@@ -415,7 +415,7 @@ void main() {
     ::tpyapp::main::views("de");
     std::cout << "rebound_param:" << " " << (::tpyapp::main::rebound_param("ab", true))() << " " << (::tpyapp::main::rebound_param("ab", false))() << "\n" << ::tpy::check_signals;
     P up = P(1);
-    std::function<int32_t()> uf = ::tpyapp::main::ptr_union(::tpy::Union<const P*, const Q*>{&(up)});
+    std::function<int32_t()> uf = ::tpyapp::main::ptr_union(::tpy::Union<P*, Q*>{&(up)});
     up.n = 8;
     std::cout << "ptr_union:" << " " << uf() << "\n" << ::tpy::check_signals;
     ::tpyapp::main::loop_optional();

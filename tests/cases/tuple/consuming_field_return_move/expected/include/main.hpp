@@ -63,7 +63,7 @@ int32_t take_mut(std::tuple<P, P> t);
 // def keep_t(t: Own[tuple[P, P]]) -> int32:
 int32_t keep_t(std::tuple<P, P> t);
 // def first_len(t: tuple[P, P]) -> int32:
-int32_t first_len(const std::tuple<const P*, const P*>& t);
+int32_t first_len(const std::tuple<P*, P*>& t);
 // def take_both(t: Own[tuple[P, P]]) -> int32:
 int32_t take_both(std::tuple<P, P> t);
 // def take_peek(t: Own[tuple[P, P]], q: Ptr[P]) -> int32:
@@ -71,7 +71,7 @@ int32_t take_peek(std::tuple<P, P> t, P* q);
 // def keep_p(p: Own[P]) -> int32:
 int32_t keep_p(P&& p);
 // def gen_of(p: P) -> Iterator[int32]:
-__gen_gen_of gen_of(const P& p);
+__gen_gen_of gen_of(P& p);
 // def run_twice(f: Callable[[], int32]) -> int32:
 int32_t run_twice(const std::function<int32_t()>& f);
 // def step(g: Iterator[int32]) -> None:
@@ -96,7 +96,7 @@ struct P {
     explicit P(int32_t x);
 
     // def n(self) -> int32:
-    int32_t n() const;
+    int32_t n();
     static constexpr std::string_view __tpy_class_name__ = "__main__.P";
 };
 
@@ -126,10 +126,10 @@ struct Cm {
     Cm() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -148,10 +148,10 @@ struct Held {
     explicit Held(int32_t v);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Held";
 };
 
@@ -200,21 +200,21 @@ struct H {
     H();
 
     // def count(self) -> int32:
-    int32_t count() const;
+    int32_t count();
 
     // @property
     // def first_len(self) -> int32:
     int32_t first_len() const;
 
-    __gen_H_gen gen() const;
+    __gen_H_gen gen();
 
-    __gen_H_labeled_gen labeled_gen(std::string_view label) const;
+    __gen_H_labeled_gen labeled_gen(std::string_view label);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
 
     // def after(self: Own[Self]) -> int32:
     int32_t after() &&;
@@ -283,7 +283,7 @@ struct H {
     int32_t property_in_return() &&;
 
     // def nonscalar_param_in_return(self: Own[Self], o: O) -> int32:
-    int32_t nonscalar_param_in_return(const O& o) &&;
+    int32_t nonscalar_param_in_return(O& o) &&;
 
     // def module_var_in_return(self: Own[Self]) -> int32:
     int32_t module_var_in_return() &&;
@@ -435,7 +435,7 @@ struct Base {
     Base();
 
     // def count(self) -> int32:
-    int32_t count() const;
+    int32_t count();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -577,7 +577,7 @@ struct __coro_run_async {
 // def gen_of(p: P) -> Iterator[int32]:
 struct __gen_gen_of : public ::tpy::next_iter_mixin<__gen_gen_of, int32_t> {
     ::tpy::frame_state __state;
-    const P& p;
+    P& p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -587,7 +587,7 @@ struct __gen_gen_of : public ::tpy::next_iter_mixin<__gen_gen_of, int32_t> {
         S_DONE = 4,
     };
 
-    __gen_gen_of(const P& p)
+    __gen_gen_of(P& p)
         : __state(S_INITIAL),
           p(p) {}
 
@@ -618,7 +618,7 @@ struct __gen_gen_of : public ::tpy::next_iter_mixin<__gen_gen_of, int32_t> {
 // def gen(self) -> Iterator[int32]:
 struct __gen_H_gen : public ::tpy::next_iter_mixin<__gen_H_gen, int32_t> {
     ::tpy::frame_state __state;
-    const H& __self;
+    H& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -629,7 +629,7 @@ struct __gen_H_gen : public ::tpy::next_iter_mixin<__gen_H_gen, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_H_gen(const H& __self)
+    __gen_H_gen(H& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -658,14 +658,14 @@ struct __gen_H_gen : public ::tpy::next_iter_mixin<__gen_H_gen, int32_t> {
     }
 };
 
-inline __gen_H_gen H::gen() const {
+inline __gen_H_gen H::gen() {
     return __gen_H_gen(*this);
 }
 
 // def labeled_gen(self, label: str) -> Iterator[int32]:
 struct __gen_H_labeled_gen : public ::tpy::next_iter_mixin<__gen_H_labeled_gen, int32_t> {
     ::tpy::frame_state __state;
-    const H& __self;
+    H& __self;
     std::string label;
 
     enum : int32_t {
@@ -677,7 +677,7 @@ struct __gen_H_labeled_gen : public ::tpy::next_iter_mixin<__gen_H_labeled_gen, 
         S_DONE = 5,
     };
 
-    __gen_H_labeled_gen(const H& __self, std::string_view label_)
+    __gen_H_labeled_gen(H& __self, std::string_view label_)
         : __state(S_INITIAL),
           __self(__self),
           label(std::string(label_)) {}
@@ -707,7 +707,7 @@ struct __gen_H_labeled_gen : public ::tpy::next_iter_mixin<__gen_H_labeled_gen, 
     }
 };
 
-inline __gen_H_labeled_gen H::labeled_gen(std::string_view label) const {
+inline __gen_H_labeled_gen H::labeled_gen(std::string_view label) {
     return __gen_H_labeled_gen(*this, label);
 }
 
@@ -718,7 +718,7 @@ inline P::P(int32_t x) : xs(std::vector<int32_t>{x}) {}
 
 // def n(self) -> int32:
 //     return len(self.xs)
-inline int32_t P::n() const {
+inline int32_t P::n() {
     return ::tpy::__len__(this->xs);
 }
 
@@ -728,13 +728,13 @@ inline O::O() : p(P(0)) {}
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t Cm::__enter__() const {
+inline int32_t Cm::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Cm::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, v: int32) -> None:
@@ -743,13 +743,13 @@ inline Held::Held(int32_t v) : v(v) {}
 
 // def __enter__(self) -> int32:
 //     return self.v
-inline int32_t Held::__enter__() const {
+inline int32_t Held::__enter__() {
     return this->v;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Held::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Held::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, p: Ptr[P], label: str) -> None:
@@ -793,7 +793,7 @@ inline H::H()
 
 // def count(self) -> int32:
 //     return len(self.a.xs)
-inline int32_t H::count() const {
+inline int32_t H::count() {
     return ::tpy::__len__(this->a.xs);
 }
 
@@ -806,13 +806,13 @@ inline int32_t H::first_len() const {
 
 // def __enter__(self) -> int32:
 //     return 0
-inline int32_t H::__enter__() const {
+inline int32_t H::__enter__() {
     return 0;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("with_self exit", len(self.a.xs))
-inline void H::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void H::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "with_self exit" << " " << ::tpy::__len__(this->a.xs) << "\n" << ::tpy::check_signals;
 }
 
@@ -1116,7 +1116,7 @@ inline int32_t H::property_in_return() && {
 // # receiver the caller handed over, so the fields move
 // def nonscalar_param_in_return(self: Own[Self], o: O) -> int32:
 //     return take_ro((self.a, self.b)) + len(o.p.xs)  # tpyc: ok
-inline int32_t H::nonscalar_param_in_return(const O& o) && {
+inline int32_t H::nonscalar_param_in_return(O& o) && {
     return (::tpy::add_check<int32_t>(::tpyapp::main::take_ro(std::tuple<P, P>{std::move(this->a), std::move(this->b)}), ::tpy::__len__(o.p.xs)));
 }
 
@@ -1569,7 +1569,7 @@ inline int32_t HT::tuple_moves() && {
 //     return n * 10 + first_len(self.pair)
 inline int32_t HT::tuple_clause() && {
     int32_t n = ::tpyapp::main::keep_t(this->pair);
-    return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(n, 10)), ::tpyapp::main::first_len(std::tuple<const P*, const P*>{&(std::get<0>(this->pair)), &(std::get<1>(this->pair))})));
+    return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(n, 10)), ::tpyapp::main::first_len(std::tuple<P*, P*>{&(std::get<0>(this->pair)), &(std::get<1>(this->pair))})));
 }
 
 // def __init__(self) -> None:
@@ -1599,7 +1599,7 @@ inline Base::Base()
 
 // def count(self) -> int32:
 //     return len(self.a.xs)
-inline int32_t Base::count() const {
+inline int32_t Base::count() {
     return ::tpy::__len__(this->a.xs);
 }
 

@@ -48,13 +48,13 @@ struct Line {
 
     // def __init__(self, s: Point):
     Line() = default;
-    explicit Line(const Point& s);
+    explicit Line(Point& s);
 
     // def set_end(self, e: Point) -> None:
-    void set_end(const Point& e);
+    void set_end(Point& e);
 
     // def has_end(self) -> bool:
-    bool has_end() const;
+    bool has_end();
 
     // def get_end(self) -> Point | None:
     Point* get_end();
@@ -77,19 +77,19 @@ inline Point::Point(int32_t x, int32_t y)
 // def __init__(self, s: Point):
 //     self.start = copy(s)
 //     self.end = None
-inline Line::Line(const Point& s)
+inline Line::Line(Point& s)
     : start(s),
       end(std::nullopt) {}
 
 // def set_end(self, e: Point) -> None:
 //     self.end = copy(e)
-inline void Line::set_end(const Point& e) {
+inline void Line::set_end(Point& e) {
     this->end = Point(e);
 }
 
 // def has_end(self) -> bool:
 //     return self.end is not None
-inline bool Line::has_end() const {
+inline bool Line::has_end() {
     return (this->end.has_value());
 }
 

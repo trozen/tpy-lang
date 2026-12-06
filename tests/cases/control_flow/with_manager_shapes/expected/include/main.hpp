@@ -41,10 +41,10 @@ struct Gate {
     explicit Gate(const ::tpy::BigInt& n);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -59,10 +59,10 @@ struct Sup {
     Sup() = default;
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sup";
 };
 
@@ -83,7 +83,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -115,20 +115,20 @@ inline Gate::Gate(const ::tpy::BigInt& n) : n(n) {}
 // def __enter__(self) -> int:
 //     print("enter", self.n)
 //     return self.n
-inline ::tpy::BigInt Gate::__enter__() const {
+inline ::tpy::BigInt Gate::__enter__() {
     std::cout << "enter" << " " << this->n << "\n" << ::tpy::check_signals;
     return this->n;
 }
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     print("exit", self.n)
-inline void Gate::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Gate::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     std::cout << "exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
 // def __enter__(self) -> int:
 //     return 0
-inline ::tpy::BigInt Sup::__enter__() const {
+inline ::tpy::BigInt Sup::__enter__() {
     return ::tpy::BigInt(0);
 }
 
@@ -137,7 +137,7 @@ inline ::tpy::BigInt Sup::__enter__() const {
 //         print("suppressed:", str(exc_val))
 //         return True
 //     return False
-inline bool Sup::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Sup::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val != nullptr)) {
         std::cout << "suppressed:" << " " << std::string(::tpy::__str__((*exc_val))) << "\n" << ::tpy::check_signals;
         return true;
@@ -159,7 +159,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     print("guard exit at", self.depth)
-inline void Guard::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     std::cout << "guard exit at" << " " << this->depth << "\n" << ::tpy::check_signals;
 }
 

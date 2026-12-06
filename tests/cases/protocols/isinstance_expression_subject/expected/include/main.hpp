@@ -115,7 +115,7 @@ void walrus_forms();
 // def call_in_subject() -> None:
 void call_in_subject();
 // def union_gen(u: A | B, v: A | B) -> Iterator[int]:
-__gen_union_gen union_gen(::tpy::Union<const A*, const B*> u, ::tpy::Union<const A*, const B*> v);
+__gen_union_gen union_gen(::tpy::Union<A*, B*> u, ::tpy::Union<A*, B*> v);
 // def tparam_gen[T: Shape](x: T) -> Iterator[bool]:
 template <typename T>
 __gen_tparam_gen<T> tparam_gen(::tpy::param_val_or_ref_t<T> x);
@@ -188,7 +188,7 @@ struct Bird {
     Bird();
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bird";
 };
 
@@ -264,7 +264,7 @@ struct Shelf {
     Shelf();
 
     // def first_is_a(self) -> bool:
-    bool first_is_a() const;
+    bool first_is_a();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
@@ -296,10 +296,10 @@ struct Ctx {
     Ctx();
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
-    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -475,8 +475,8 @@ struct __coro_coro {
 // def union_gen(u: A | B, v: A | B) -> Iterator[int]:
 struct __gen_union_gen : public ::tpy::next_iter_mixin<__gen_union_gen, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const A*, const B*> u;
-    ::tpy::Union<const A*, const B*> v;
+    ::tpy::Union<A*, B*> u;
+    ::tpy::Union<A*, B*> v;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -487,7 +487,7 @@ struct __gen_union_gen : public ::tpy::next_iter_mixin<__gen_union_gen, ::tpy::B
         S_DONE = 5,
     };
 
-    __gen_union_gen(::tpy::Union<const A*, const B*> u_, ::tpy::Union<const A*, const B*> v_)
+    __gen_union_gen(::tpy::Union<A*, B*> u_, ::tpy::Union<A*, B*> v_)
         : __state(S_INITIAL),
           u(u_),
           v(v_) {}
@@ -666,7 +666,7 @@ inline Bird::Bird() {
 
 // def name(self) -> str:
 //     return "bird"
-inline std::string Bird::name() const {
+inline std::string Bird::name() {
     return "bird";
 }
 
@@ -695,7 +695,7 @@ inline Shelf::Shelf() : xs(std::vector<::tpy::Union<A, B>>{A(::tpy::BigInt(1)), 
 // def first_is_a(self) -> bool:
 //     # method: an element of a field
 //     return isinstance(self.xs[0], A)  # tpyc: ok
-inline bool Shelf::first_is_a() const {
+inline bool Shelf::first_is_a() {
     return std::holds_alternative<A>(::tpy::__getitem__(this->xs, 0));
 }
 
@@ -711,13 +711,13 @@ inline Ctx::Ctx() {
 
 // def __enter__(self) -> None:
 //     print("with: enter")
-inline void Ctx::__enter__() const {
+inline void Ctx::__enter__() {
     std::cout << "with: enter" << "\n" << ::tpy::check_signals;
 }
 
 // def __exit__(self, exc_type: None, exc_val: None, exc_tb: None) -> None:
 //     print("with: exit")
-inline void Ctx::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, std::monostate exc_val, std::monostate exc_tb) {
     std::cout << "with: exit" << "\n" << ::tpy::check_signals;
 }
 

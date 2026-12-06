@@ -1,7 +1,7 @@
-# Non-mutating *args: Box body infers the slot as readonly, so codegen emits
-# `varargs<const Box>` and the caller's params can themselves be const-inferred
-# (`Box& b, Box& c` collapses to `const Box& b, const Box& c`). Parallel to
-# the existing non-vararg ref-param auto-const inference.
+# Non-mutating *args not declared readonly: the pack renders `varargs<Box>`
+# and the caller's params forwarding into it stay `Box& b, Box& c`; C++
+# const follows the declaration only. Box is @nocopy, so a copy into the
+# pack would not compile.
 from tpy import int32, nocopy
 
 

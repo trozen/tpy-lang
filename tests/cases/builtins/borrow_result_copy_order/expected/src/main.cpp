@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 // def key_of(p: P) -> int:
 //     return p.v
-::tpy::BigInt key_of(const P& p) {
+::tpy::BigInt key_of(P& p) {
     return p.v;
 }
 

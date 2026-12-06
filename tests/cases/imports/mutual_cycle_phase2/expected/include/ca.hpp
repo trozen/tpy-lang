@@ -12,7 +12,7 @@ namespace tpyapp::ca {
 inline constexpr std::string_view __name__ = "ca";
 
 // def forward(xs: list[int32]) -> int32:
-int32_t forward(const std::vector<int32_t>& xs);
+int32_t forward(std::vector<int32_t>& xs);
 // def one() -> int32:
 int32_t one();
 

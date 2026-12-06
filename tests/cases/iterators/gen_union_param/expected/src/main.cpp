@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def describe(a: Dog | Cat) -> Iterator[str]:
-__gen_describe describe(::tpy::Union<const Cat*, const Dog*> a) {
+__gen_describe describe(::tpy::Union<Cat*, Dog*> a) {
     return __gen_describe(a);
 }
 
@@ -21,7 +21,7 @@ __gen_describe describe(::tpy::Union<const Cat*, const Dog*> a) {
 void main() {
     {
         Dog __tmp_1 = Dog("rex");
-        auto __src_0 = ::tpyapp::main::describe(::tpy::Union<const Cat*, const Dog*>{&(__tmp_1)});
+        auto __src_0 = ::tpyapp::main::describe(::tpy::Union<Cat*, Dog*>{&(__tmp_1)});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -33,7 +33,7 @@ void main() {
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Cat("tom");
     ::tpy::Union<Cat*, Dog*> pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     {
-        auto __src_2 = ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pet));
+        auto __src_2 = ::tpyapp::main::describe(pet);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
         for (;;) {
             auto __r_3 = __itr_2.__next__();

@@ -24,7 +24,7 @@ void free_function();
 // def loop_body() -> None:
 void loop_body();
 // def gen_body(xs: list[int]) -> Iterator[int]:
-__gen_gen_body gen_body(const std::vector<::tpy::BigInt>& xs);
+__gen_gen_body gen_body(std::vector<::tpy::BigInt>& xs);
 // def main() -> None:
 void main();
 
@@ -56,7 +56,7 @@ struct Shelf {
     Shelf();
 
     // def show(self, *extra: int) -> None:
-    void show(::tpy::varargs<const ::tpy::BigInt> extra = {}) const;
+    void show(::tpy::varargs<::tpy::BigInt> extra = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shelf";
 };
 
@@ -92,7 +92,7 @@ struct __gen_countdown : public ::tpy::next_iter_mixin<__gen_countdown, int32_t>
 // def gen_body(xs: list[int]) -> Iterator[int]:
 struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& xs;
+    std::vector<::tpy::BigInt>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -100,7 +100,7 @@ struct __gen_gen_body : public ::tpy::next_iter_mixin<__gen_gen_body, ::tpy::Big
         S_DONE = 2,
     };
 
-    __gen_gen_body(const std::vector<::tpy::BigInt>& xs)
+    __gen_gen_body(std::vector<::tpy::BigInt>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -134,7 +134,7 @@ inline Shelf::Shelf() : items(std::vector<::tpy::BigInt>{10, 20}) {}
 //     print("extra", *extra, sep=",")  # tpyc: ok
 //     tag("method.both")
 //     print(*self.items, *extra)  # tpyc: ok
-inline void Shelf::show(::tpy::varargs<const ::tpy::BigInt> extra) const {
+inline void Shelf::show(::tpy::varargs<::tpy::BigInt> extra) {
     ::tpyapp::main::tag("method.field");
     ::tpy::PrintJoin(std::cout, " ") << ::tpy::PrintEach(this->items) << ::tpy::print_join_end << "\n" << ::tpy::check_signals;
     ::tpyapp::main::tag("method.varargs");

@@ -2383,7 +2383,7 @@ void lent_after_finish() {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& n = ::tpy::unwrap_ref(*__r_1);
+        auto&& n = ::tpy::unwrap_ref(*__r_1);
         ::tpyapp::main::drain(g);
         std::cout << "lent" << " " << n.tag << "\n" << ::tpy::check_signals;
     }

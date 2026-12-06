@@ -76,7 +76,7 @@ struct SupL : std::vector<int32_t> {
     // def __eq__(self, other: "SupL") -> bool:
     bool __eq__(const SupL& other) const;
 
-    __gen_SupL_twice twice() const;
+    __gen_SupL_twice twice();
 
     friend bool operator==(const SupL& lhs, const SupL& other) {
         return lhs.__eq__(other);
@@ -211,7 +211,7 @@ struct SupVBase : SupAddable {
     int32_t __add__(int32_t o) const override;
 
     // def plus(self, o: int32) -> int32:
-    int32_t plus(int32_t o) const;
+    int32_t plus(int32_t o);
 
     friend int32_t operator+(const SupVBase& lhs, int32_t o) {
         return lhs.__add__(o);
@@ -334,7 +334,7 @@ struct SupBoxes : std::vector<SupBox> {
     SupBox& first_unbound();
 
     // def first_n(self) -> int32:
-    int32_t first_n() const;
+    int32_t first_n();
 
     // def pin_first(self) -> None:
     void pin_first();
@@ -409,9 +409,9 @@ struct SupVChild : SupVBase {
     // def __add__(self, o: int32) -> int32:
     int32_t __add__(int32_t o) const override;
 
-    __gen_SupVChild_vals vals() const;
+    __gen_SupVChild_vals vals();
 
-    __coro_SupVChild_aval aval() const;
+    __coro_SupVChild_aval aval();
 
     friend int32_t operator+(const SupVChild& lhs, int32_t o) {
         return lhs.__add__(o);
@@ -447,7 +447,7 @@ namespace tpyapp::part_super {
 struct __coro_SupVChild_aval {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const SupVChild& __self;
+    SupVChild& __self;
     int32_t a;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -457,7 +457,7 @@ struct __coro_SupVChild_aval {
         S_DONE = 2,
     };
 
-    __coro_SupVChild_aval(const SupVChild& __self)
+    __coro_SupVChild_aval(SupVChild& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -470,14 +470,14 @@ struct __coro_SupVChild_aval {
     }
 };
 
-inline __coro_SupVChild_aval SupVChild::aval() const {
+inline __coro_SupVChild_aval SupVChild::aval() {
     return __coro_SupVChild_aval(*this);
 }
 
 // def twice(self) -> Iterator[int32]:
 struct __gen_SupL_twice : public ::tpy::next_iter_mixin<__gen_SupL_twice, int32_t> {
     ::tpy::frame_state __state;
-    const SupL& __self;
+    SupL& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -485,7 +485,7 @@ struct __gen_SupL_twice : public ::tpy::next_iter_mixin<__gen_SupL_twice, int32_
         S_DONE = 2,
     };
 
-    __gen_SupL_twice(const SupL& __self)
+    __gen_SupL_twice(SupL& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -497,14 +497,14 @@ struct __gen_SupL_twice : public ::tpy::next_iter_mixin<__gen_SupL_twice, int32_
     }
 };
 
-inline __gen_SupL_twice SupL::twice() const {
+inline __gen_SupL_twice SupL::twice() {
     return __gen_SupL_twice(*this);
 }
 
 // def vals(self) -> Iterator[int32]:
 struct __gen_SupVChild_vals : public ::tpy::next_iter_mixin<__gen_SupVChild_vals, int32_t> {
     ::tpy::frame_state __state;
-    const SupVChild& __self;
+    SupVChild& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -514,7 +514,7 @@ struct __gen_SupVChild_vals : public ::tpy::next_iter_mixin<__gen_SupVChild_vals
         S_DONE = 4,
     };
 
-    __gen_SupVChild_vals(const SupVChild& __self)
+    __gen_SupVChild_vals(SupVChild& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -526,7 +526,7 @@ struct __gen_SupVChild_vals : public ::tpy::next_iter_mixin<__gen_SupVChild_vals
     }
 };
 
-inline __gen_SupVChild_vals SupVChild::vals() const {
+inline __gen_SupVChild_vals SupVChild::vals() {
     return __gen_SupVChild_vals(*this);
 }
 
@@ -581,7 +581,7 @@ inline int32_t SupVBase::__add__(int32_t o) const {
 
 // def plus(self, o: int32) -> int32:
 //     return o + 2
-inline int32_t SupVBase::plus(int32_t o) const {
+inline int32_t SupVBase::plus(int32_t o) {
     return (::tpy::add_check<int32_t>(o, 2));
 }
 
@@ -636,7 +636,7 @@ inline SupBox& SupBoxes::first_unbound() {
 
 // def first_n(self) -> int32:
 //     return self[0].n
-inline int32_t SupBoxes::first_n() const {
+inline int32_t SupBoxes::first_n() {
     return ::tpy::__getitem__((*this), 0).n;
 }
 

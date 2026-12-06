@@ -18,7 +18,7 @@ void imported(const ::tpyapp::provider::Meter& m, std::vector<int32_t>& out) {
 
 // def stubs(s: readonly[Src], out: list[int32]) -> int32:
 //     return s.put(out)  # tpyc: ok
-int32_t stubs(const Src& s, const std::vector<int32_t>& out) {
+int32_t stubs(const Src& s, std::vector<int32_t>& out) {
     return s.put__list_int32(out);
 }
 
@@ -26,7 +26,7 @@ int32_t stubs(const Src& s, const std::vector<int32_t>& out) {
 // # definition agree on the pack's const.
 // def dyn_total(m: Measure, *xs: Point) -> int32:
 //     return m.size() + xs[0].n  # tpyc: ok
-int32_t dyn_total(const Measure& m, ::tpy::varargs<const Point> xs) {
+int32_t dyn_total(Measure& m, ::tpy::varargs<Point> xs) {
     return (::tpy::add_check<int32_t>(m.size(), ::tpy::__getitem__(xs, 0).n));
 }
 
@@ -81,12 +81,12 @@ void main() {
     std::cout << "self_ro dunder" << " " << s[out] << " " << ::tpy::ListPrinter(out) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> a = {0};
     Point p = Point(7);
-    std::array<const Point*, 1> __tmp_1{&p};
-    std::array<const Point*, 1> __tmp_2{&p};
-    std::cout << "self_ro protocol pack" << " " << ::tpyapp::part_self_ro::total(a, ::tpy::varargs<const Point>(__tmp_1)) << " " << Adder().total(a, ::tpy::varargs<const Point>(__tmp_2)) << "\n" << ::tpy::check_signals;
+    std::array<Point*, 1> __tmp_1{&p};
+    std::array<Point*, 1> __tmp_2{&p};
+    std::cout << "self_ro protocol pack" << " " << ::tpyapp::part_self_ro::total(a, ::tpy::varargs<Point>(__tmp_1)) << " " << Adder().total(a, ::tpy::varargs<Point>(__tmp_2)) << "\n" << ::tpy::check_signals;
     Point __tmp_3 = Point(2);
-    std::array<const Point*, 1> __tmp_4{&__tmp_3};
-    std::cout << "self_ro dynamic pack" << " " << ::tpyapp::part_self_ro::dyn_total(::tpy::Adapter<Measure, Ruler>{Ruler()}, ::tpy::varargs<const Point>(__tmp_4)) << "\n" << ::tpy::check_signals;
+    std::array<Point*, 1> __tmp_4{&__tmp_3};
+    std::cout << "self_ro dynamic pack" << " " << ::tpyapp::part_self_ro::dyn_total(::tpy::as_mut_lvalue(::tpy::Adapter<Measure, Ruler>{Ruler()}), ::tpy::varargs<Point>(__tmp_4)) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> filled = std::vector<int32_t>{};
     ::tpyapp::part_self_ro::fill_ro(Bag(5), filled);
     std::cout << "self_ro pack fill" << " " << ::tpy::ListPrinter(filled) << "\n" << ::tpy::check_signals;

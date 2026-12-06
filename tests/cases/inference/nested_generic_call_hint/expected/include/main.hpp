@@ -49,7 +49,7 @@ struct Cat {
     explicit Cat(std::string_view name);
 
     // def greet(self) -> str:
-    std::string greet() const;
+    std::string greet();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -84,7 +84,7 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 
 // def greet(self) -> str:
 //     return self.name
-inline std::string Cat::greet() const {
+inline std::string Cat::greet() {
     return this->name;
 }
 void __tpy_init();

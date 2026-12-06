@@ -19,7 +19,7 @@ void reseat(std::vector<::tpyapp::fixtures::P>& ps);
 // def rebind_after() -> None:
 void rebind_after();
 // def while_unpack(pairs: list[tuple[int32, int32]]) -> None:
-void while_unpack(const std::vector<std::tuple<int32_t, int32_t>>& pairs);
+void while_unpack(std::vector<std::tuple<int32_t, int32_t>>& pairs);
 // def main() -> None:
 void main();
 

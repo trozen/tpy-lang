@@ -12,7 +12,7 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def positive_x(p: Point) -> bool:
-bool positive_x(const Point& p);
+bool positive_x(Point& p);
 // def main() -> None:
 void main();
 

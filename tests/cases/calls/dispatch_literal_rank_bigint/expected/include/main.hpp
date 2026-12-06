@@ -44,33 +44,33 @@ struct V {
 
     // @dispatch
     // def narrow(self, x: int64) -> str:
-    std::string narrow__int64(int64_t x) const;
-    std::string narrow(int64_t x) const;
+    std::string narrow__int64(int64_t x);
+    std::string narrow(int64_t x);
 
     // @dispatch
     // def narrow(self, x: int16) -> str:
-    std::string narrow__int16(int16_t x) const;
-    std::string narrow(int16_t x) const;
+    std::string narrow__int16(int16_t x);
+    std::string narrow(int16_t x);
 
     // @dispatch
     // def f(self, x: float32) -> float:
-    double f__float32(float x) const;
-    double f(float x) const;
+    double f__float32(float x);
+    double f(float x);
 
     // @dispatch
     // def f(self, x: str) -> float:
-    double f__str(std::string_view x) const;
-    double f(std::string_view x) const;
+    double f__str(std::string_view x);
+    double f(std::string_view x);
 
     // @dispatch
     // def k(self, x: int) -> str:
-    std::string k__int(const ::tpy::BigInt& x) const;
-    std::string k(const ::tpy::BigInt& x) const;
+    std::string k__int(const ::tpy::BigInt& x);
+    std::string k(const ::tpy::BigInt& x);
 
     // @dispatch
     // def k(self, x: float) -> str:
-    std::string k__float(double x) const;
-    std::string k(double x) const;
+    std::string k__float(double x);
+    std::string k(double x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.V";
 };
 
@@ -88,22 +88,22 @@ inline V::V() {
 // @dispatch
 // def narrow(self, x: int64) -> str:
 //     return "int64"
-inline std::string V::narrow__int64(int64_t x) const {
+inline std::string V::narrow__int64(int64_t x) {
     return "int64";
 }
 
-inline std::string V::narrow(int64_t x) const {
+inline std::string V::narrow(int64_t x) {
     return this->narrow__int64(x);
 }
 
 // @dispatch
 // def narrow(self, x: int16) -> str:
 //     return "int16"
-inline std::string V::narrow__int16(int16_t x) const {
+inline std::string V::narrow__int16(int16_t x) {
     return "int16";
 }
 
-inline std::string V::narrow(int16_t x) const {
+inline std::string V::narrow(int16_t x) {
     return this->narrow__int16(x);
 }
 
@@ -111,44 +111,44 @@ inline std::string V::narrow(int16_t x) const {
 // def f(self, x: float32) -> float:
 //     # TPy holds a float32 already; the stand-in rounds here.
 //     return float32(x)
-inline double V::f__float32(float x) const {
+inline double V::f__float32(float x) {
     return static_cast<double>(x);
 }
 
-inline double V::f(float x) const {
+inline double V::f(float x) {
     return this->f__float32(x);
 }
 
 // @dispatch
 // def f(self, x: str) -> float:
 //     return 0.0
-inline double V::f__str(std::string_view x) const {
+inline double V::f__str(std::string_view x) {
     return 0.0;
 }
 
-inline double V::f(std::string_view x) const {
+inline double V::f(std::string_view x) {
     return this->f__str(x);
 }
 
 // @dispatch
 // def k(self, x: int) -> str:
 //     return "int"
-inline std::string V::k__int(const ::tpy::BigInt& x) const {
+inline std::string V::k__int(const ::tpy::BigInt& x) {
     return "int";
 }
 
-inline std::string V::k(const ::tpy::BigInt& x) const {
+inline std::string V::k(const ::tpy::BigInt& x) {
     return this->k__int(x);
 }
 
 // @dispatch
 // def k(self, x: float) -> str:
 //     return "float"
-inline std::string V::k__float(double x) const {
+inline std::string V::k__float(double x) {
     return "float";
 }
 
-inline std::string V::k(double x) const {
+inline std::string V::k(double x) {
     return this->k__float(x);
 }
 void __tpy_init();

@@ -6,13 +6,6 @@
 from tpy import Own, ValueType, int32, copy, nocopy
 
 
-class Base:
-    n: int32
-
-    def __init__(self, n: int32) -> None:
-        self.n = n
-
-
 class A:
     xs: list[int32]
 
@@ -32,20 +25,6 @@ class V(ValueType):
 
     def __init__(self, s: str) -> None:
         self.s = s
-
-
-# narrowed: a narrowed member of a const union parameter is lent to a
-# pointer-variant parameter by its alias's address (`&(__u)`)
-def ptr_union(x: Base | V) -> str:
-    if isinstance(x, Base):
-        return "base"
-    return x.s
-
-
-def lend_narrowed(u: V | str) -> str:
-    if isinstance(u, V):
-        return ptr_union(u)  # tpyc: ok
-    return "none"
 
 
 # narrowed: an `Own` parameter's narrowed member returned as itself or in
@@ -255,7 +234,6 @@ def show(tag: str, u: A | int32, n: int32) -> None:
 
 
 def main() -> None:
-    print("moves-narrowed", lend_narrowed(V("v")))
     captured_narrowed(3)
     nf = narrowed_finally(4)
     if isinstance(nf, V):

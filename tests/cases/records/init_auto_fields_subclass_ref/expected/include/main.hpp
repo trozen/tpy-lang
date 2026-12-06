@@ -34,7 +34,7 @@ struct Bag : Holder {
 
     // def __init__(self, items: list[int]):
     Bag() = default;
-    explicit Bag(const std::vector<::tpy::BigInt>& items);
+    explicit Bag(std::vector<::tpy::BigInt>& items);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -46,7 +46,7 @@ inline std::ostream& operator<<(std::ostream& os, const Bag& obj) {
 
 // def __init__(self, items: list[int]):
 //     self.items = items
-inline Bag::Bag(const std::vector<::tpy::BigInt>& items)
+inline Bag::Bag(std::vector<::tpy::BigInt>& items)
     : Holder(),
       items(items) {}
 void __tpy_init();

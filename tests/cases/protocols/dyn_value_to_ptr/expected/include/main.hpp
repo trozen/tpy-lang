@@ -36,7 +36,7 @@ void make_waker(Awaker& h, int32_t task_id);
 // def _consume(p: Ptr[Awaker], task_id: int32) -> None:
 void _consume(Awaker* p, int32_t task_id);
 // def read_only_take(h: Awaker) -> Ptr[readonly[Awaker]]:
-const Awaker* read_only_take(const Awaker& h);
+const Awaker* read_only_take(Awaker& h);
 // def main() -> None:
 void main();
 

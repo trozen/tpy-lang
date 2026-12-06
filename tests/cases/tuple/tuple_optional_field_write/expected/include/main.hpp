@@ -44,13 +44,13 @@ struct Holder {
     Holder();
 
     // def update(self, p: tuple[T | None, T | None]) -> None:
-    void update(const std::tuple<const T*, const T*>& p);
+    void update(const std::tuple<T*, T*>& p);
 
     // def copy_from_subscript(self, items: list[tuple[T | None, T | None]]) -> None:
-    void copy_from_subscript(const std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items);
+    void copy_from_subscript(std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items);
 
     // def copy_from_field(self, other: 'Holder') -> None:
-    void copy_from_field(const Holder& other);
+    void copy_from_field(Holder& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -81,7 +81,7 @@ struct SubscriptCtor {
 
     // def __init__(self, items: list[tuple[T | None, T | None]]) -> None:
     SubscriptCtor() = default;
-    explicit SubscriptCtor(const std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items);
+    explicit SubscriptCtor(std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items);
     static constexpr std::string_view __tpy_class_name__ = "__main__.SubscriptCtor";
 };
 
@@ -101,7 +101,7 @@ inline Holder::Holder() : pair(std::tuple<std::optional<T>, std::optional<T>>{st
 
 // def update(self, p: tuple[T | None, T | None]) -> None:
 //     self.pair = p  # tpyc: warning(/copies/) warning(/copies/)
-inline void Holder::update(const std::tuple<const T*, const T*>& p) {
+inline void Holder::update(const std::tuple<T*, T*>& p) {
     this->pair = std::tuple<std::optional<T>, std::optional<T>>{::tpy::ptr_to_optional(std::get<0>(p)), ::tpy::ptr_to_optional(std::get<1>(p))};
 }
 
@@ -109,14 +109,14 @@ inline void Holder::update(const std::tuple<const T*, const T*>& p) {
 //     # Source is a subscript -- already storage-form, so the field-write
 //     # is a direct copy (no element-by-element rebuild).
 //     self.pair = items[0]  # tpyc: warning(/copies/) warning(/copies/)
-inline void Holder::copy_from_subscript(const std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items) {
+inline void Holder::copy_from_subscript(std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items) {
     this->pair = ::tpy::__getitem__(items, 0);
 }
 
 // def copy_from_field(self, other: 'Holder') -> None:
 //     # Source is a field -- already storage-form, direct copy.
 //     self.pair = other.pair  # tpyc: warning(/copies/) warning(/copies/)
-inline void Holder::copy_from_field(const Holder& other) {
+inline void Holder::copy_from_field(Holder& other) {
     this->pair = other.pair;
 }
 
@@ -129,6 +129,6 @@ inline GlobalCopier::GlobalCopier() : pair(std::tuple<std::optional<T>, std::opt
 //     # Constructor MIL path: subscript source is already storage-form,
 //     # the field-init should be a direct copy (no redundant wrap).
 //     self.pair = items[0]  # tpyc: warning(/copies/) warning(/copies/)
-inline SubscriptCtor::SubscriptCtor(const std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items) : pair(::tpy::__getitem__(items, 0)) {}
+inline SubscriptCtor::SubscriptCtor(std::vector<std::tuple<std::optional<T>, std::optional<T>>>& items) : pair(::tpy::__getitem__(items, 0)) {}
 void __tpy_init();
 } // namespace tpyapp::main

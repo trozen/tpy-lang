@@ -20,14 +20,14 @@ void const_trip() {
             __result.push_back(i);
         }
         std::move(__result);
-    }))) << " " << ::tpyapp::fixtures::total_l(({
+    }))) << " " << ::tpyapp::fixtures::total_l(::tpy::as_mut_lvalue(({
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t i = 0; i < 3; ++i) {
             __result.push_back(i);
         }
         std::move(__result);
-    })) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
 }
 
 // async def async_body(k: int32) -> int32:
@@ -115,7 +115,7 @@ void spellings(int32_t k) {
     std::cout << "qual producer cond" << " " << ::tpyapp::part_more::count(::tpy::as_mut_lvalue((((k > 0)) ? (::tpystd::os::listdir(".")) : (std::vector<std::string>{"a"})))) << "\n" << ::tpy::check_signals;
     std::vector<int32_t> xs = {1, 2, k};
     ::tpy::ordered_map<int32_t, std::vector<int32_t>> d = ::tpy::ordered_map<int32_t, std::vector<int32_t>>({{3, {4, 5}}, {6, {7}}, {8, {9}}});
-    std::cout << "copy" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::list_copy(xs))) << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::list_copy(xs))) << " " << ::tpyapp::fixtures::total_l(::tpy::list_copy(xs)) << "\n" << ::tpy::check_signals;
+    std::cout << "copy" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::list_copy(xs))) << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::list_copy(xs))) << " " << ::tpyapp::fixtures::total_l(::tpy::as_mut_lvalue(::tpy::list_copy(xs))) << "\n" << ::tpy::check_signals;
     xs.push_back(10);
     std::cout << "copy source" << " " << ::tpy::ListPrinter(xs) << "\n" << ::tpy::check_signals;
     std::cout << "pop" << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::dict_pop(d, 3))) << " " << ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpy::dict_pop(d, 6))) << "\n" << ::tpy::check_signals;

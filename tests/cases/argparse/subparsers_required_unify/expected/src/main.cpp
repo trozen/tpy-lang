@@ -19,14 +19,14 @@ namespace tpyapp::main {
 //     print("x is None: " + str(args.x is None))
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1({"b"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"b"}));
     std::cout << args.cmd << "\n" << ::tpy::check_signals;
     std::cout << (::tpy::str_concat("x is None: ", std::string(::tpy::__str__((!args.x.has_value()))))) << "\n" << ::tpy::check_signals;
     return 0;
 }
 
 // args = parser.parse_args(["b"])
-__tpy_builder_argparse_a_args_1 __tpy_builder_argparse_a_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_a_args_1 __tpy_builder_argparse_a_parse_1(std::vector<std::string>& argv) {
     std::string x = "";
     std::string_view __tpy_argparse_usage = "usage: prog a --x X";
     bool __tpy_argparse_seen_x = false;
@@ -54,7 +54,7 @@ __tpy_builder_argparse_a_args_1 __tpy_builder_argparse_a_parse_1(const std::vect
 }
 
 // args = parser.parse_args(["b"])
-__tpy_builder_argparse_b_args_1 __tpy_builder_argparse_b_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_b_args_1 __tpy_builder_argparse_b_parse_1(std::vector<std::string>& argv) {
     std::optional<std::string> x = std::nullopt;
     std::string_view __tpy_argparse_usage = "usage: prog b [--x X]";
     int32_t __tpy_argparse_i = 0;
@@ -82,7 +82,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["b"])
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::optional<std::string> __tpy_argparse_acc_cmd = std::nullopt;
     std::optional<std::string> __tpy_argparse_flat_x = std::nullopt;
     std::string_view __tpy_argparse_usage = "usage: prog [-h] {a,b} ...";
@@ -99,13 +99,13 @@ __tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<s
         if ((__tpy_argparse_tok == "a")) {
             __tpy_argparse_acc_cmd = "a";
             __tpy_argparse_i = (::tpy::add_check<int32_t>(__tpy_argparse_i, 1));
-            __tpy_builder_argparse_a_args_1 __tpy_argparse_sub_a = ::tpyapp::main::__tpy_builder_argparse_a_parse_1(::tpy::construct<std::vector<std::string>>(::tpy::list_slice(argv, ::tpy::BasicSlice{__tpy_argparse_i, std::nullopt})));
+            __tpy_builder_argparse_a_args_1 __tpy_argparse_sub_a = ::tpyapp::main::__tpy_builder_argparse_a_parse_1(::tpy::as_mut_lvalue(::tpy::construct<std::vector<std::string>>(::tpy::list_slice(argv, ::tpy::BasicSlice{__tpy_argparse_i, std::nullopt}))));
             __tpy_argparse_flat_x = __tpy_argparse_sub_a.x;
             break;
         } else if ((__tpy_argparse_tok == "b")) {
             __tpy_argparse_acc_cmd = "b";
             __tpy_argparse_i = (::tpy::add_check<int32_t>(__tpy_argparse_i, 1));
-            __tpy_builder_argparse_b_args_1 __tpy_argparse_sub_b = ::tpyapp::main::__tpy_builder_argparse_b_parse_1(::tpy::construct<std::vector<std::string>>(::tpy::list_slice(argv, ::tpy::BasicSlice{__tpy_argparse_i, std::nullopt})));
+            __tpy_builder_argparse_b_args_1 __tpy_argparse_sub_b = ::tpyapp::main::__tpy_builder_argparse_b_parse_1(::tpy::as_mut_lvalue(::tpy::construct<std::vector<std::string>>(::tpy::list_slice(argv, ::tpy::BasicSlice{__tpy_argparse_i, std::nullopt}))));
             __tpy_argparse_flat_x = __tpy_argparse_sub_b.x;
             break;
         } else if (::tpy::str_startswith(__tpy_argparse_tok, "-")) {

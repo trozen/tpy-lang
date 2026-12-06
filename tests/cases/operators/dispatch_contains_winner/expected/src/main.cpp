@@ -82,7 +82,7 @@ void generic_class() {
 //     print("generic_function:", r)
 void generic_function() {
     int8_t n8 = 1;
-    bool r = ::tpyapp::main::via<int32_t>(G<int32_t>(), n8);
+    bool r = ::tpyapp::main::via<int32_t>(::tpy::as_mut_lvalue(G<int32_t>()), n8);
     std::cout << "generic_function:" << " " << ::tpy::print_bool(r) << "\n" << ::tpy::check_signals;
 }
 
@@ -209,7 +209,7 @@ void record_needle() {
 //     h = MaybePt()
 //     # An Optional `@nocopy` record needle at a `Pt | None` parameter.
 //     return o in h  # tpyc: ok
-bool optional_check(const Pt* o) {
+bool optional_check(Pt* o) {
     MaybePt h = MaybePt();
     return h.__contains__(o);
 }
@@ -229,7 +229,7 @@ void optional_record() {
 //     nr = p not in b  # tpyc: ok
 //     c = b.__contains__(p)
 //     print("identity:", r, nr, c)
-void identity_check(const Pt& p) {
+void identity_check(Pt& p) {
     Identity b = Identity();
     bool r = b.__contains__(p);
     bool nr = (!(b.__contains__(p)));
@@ -242,7 +242,7 @@ void identity_check(const Pt& p) {
 //     identity_check(Pt(1))
 void identity() {
     ::tpyapp::main::identity_check((*ANCHOR));
-    ::tpyapp::main::identity_check(Pt(1));
+    ::tpyapp::main::identity_check(::tpy::as_mut_lvalue(Pt(1)));
 }
 
 // def pending_list() -> None:
@@ -387,7 +387,7 @@ void tuple_needle() {
 // def generic_needle() -> None:
 //     print("generic_needle:", via_t(OneT[int32](), 1))
 void generic_needle() {
-    std::cout << "generic_needle:" << " " << ::tpy::print_bool(::tpyapp::main::via_t<int32_t>(OneT<int32_t>(), 1)) << "\n" << ::tpy::check_signals;
+    std::cout << "generic_needle:" << " " << ::tpy::print_bool(::tpyapp::main::via_t<int32_t>(::tpy::as_mut_lvalue(OneT<int32_t>()), 1)) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

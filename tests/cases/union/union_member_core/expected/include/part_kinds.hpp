@@ -37,7 +37,7 @@ Tree leaf_tree(int32_t n);
 // def leaf_twin(n: int32) -> Own[Leaf]:
 Leaf leaf_twin(int32_t n);
 // def count(t: Tree) -> int32:
-int32_t count(const Tree& t);
+int32_t count(Tree& t);
 // def v2_len(x: V2) -> int32:
 int32_t v2_len(V2& x);
 // def v2_narrowed(u: int32 | str) -> int32:
@@ -70,7 +70,7 @@ void main();
 
 template<typename T>
 struct Branch {
-    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Branch<::tpy::class_arg_t<T>>>>;
+    using variant_type = ::tpy::Union<::tpy::storage_t<T>, std::vector<Branch<T>>>;
     variant_type value;
 
     Branch() requires std::default_initializable<variant_type> = default;
@@ -118,7 +118,7 @@ struct Acc {
     explicit Acc(int32_t n);
 
     // def __iadd__(self, o: V2) -> "Acc":
-    Acc& __iadd__(const V2& o);
+    Acc& __iadd__(V2& o);
     static constexpr std::string_view __tpy_class_name__ = "part_kinds.Acc";
 };
 
@@ -137,7 +137,7 @@ struct A {
     explicit A(int32_t n);
 
     // def get_n(self) -> int32:
-    int32_t get_n() const;
+    int32_t get_n();
     static constexpr std::string_view __tpy_class_name__ = "part_kinds.A";
 };
 
@@ -236,7 +236,7 @@ inline Acc::Acc(int32_t n) : n(n) {}
 // def __iadd__(self, o: V2) -> "Acc":
 //     self.n += 1
 //     return self
-inline Acc& Acc::__iadd__(const V2& o) {
+inline Acc& Acc::__iadd__(V2& o) {
     this->n = ::tpy::add_check<int32_t>(this->n, 1);
     return (*this);
 }
@@ -247,7 +247,7 @@ inline A::A(int32_t n) : n(n) {}
 
 // def get_n(self) -> int32:
 //     return self.n
-inline int32_t A::get_n() const {
+inline int32_t A::get_n() {
     return this->n;
 }
 

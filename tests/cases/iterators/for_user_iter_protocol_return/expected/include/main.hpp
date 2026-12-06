@@ -23,7 +23,7 @@ struct Stack {
     Stack();
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stack";
 };
 
@@ -35,7 +35,7 @@ inline std::ostream& operator<<(std::ostream& os, const Stack& obj) {
 
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.items)
-inline auto Stack::__iter__() const {
+inline auto Stack::__iter__() {
     return ::tpy::__iter__(this->items);
 }
 

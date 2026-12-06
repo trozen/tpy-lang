@@ -10,7 +10,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def has_items(items: list[int32]) -> bool:
-bool has_items(const std::vector<int32_t>& items);
+bool has_items(std::vector<int32_t>& items);
 // def test(x: int32) -> int32:
 int32_t test(int32_t x);
 // def main() -> None:

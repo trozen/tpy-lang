@@ -10,7 +10,7 @@ namespace {
 // return sum(x for x in u)  # tpyc: ok
 struct __genexpr_total_1_frame : public ::tpy::next_iter_mixin<__genexpr_total_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -23,7 +23,7 @@ struct __genexpr_total_1_frame : public ::tpy::next_iter_mixin<__genexpr_total_1
         S_DONE = 3,
     };
 
-    __genexpr_total_1_frame(const std::vector<int32_t>& __src)
+    __genexpr_total_1_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -45,7 +45,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_total_1_frame::__next__()
 }
 
 // return sum(x for x in u)  # tpyc: ok
-__genexpr_total_1_frame __genexpr_total_1(const std::vector<int32_t>& __src) {
+__genexpr_total_1_frame __genexpr_total_1(std::vector<int32_t>& __src) {
     return __genexpr_total_1_frame(__src);
 }
 
@@ -56,12 +56,12 @@ __genexpr_total_1_frame __genexpr_total_1(const std::vector<int32_t>& __src) {
 //     if isinstance(u, list):
 //         return sum(x for x in u)  # tpyc: ok
 //     return len(u)
-int32_t total(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u) {
-    if (std::holds_alternative<const std::vector<int32_t>*>(u)) {
-        auto& __u = *std::get<const std::vector<int32_t>*>(u);
+int32_t total(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u) {
+    if (std::holds_alternative<std::vector<int32_t>*>(u)) {
+        auto& __u = *std::get<std::vector<int32_t>*>(u);
         return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_total_1(__u));
     }
-    auto& __u = *std::get<const ::tpy::ByteArray*>(u);
+    auto& __u = *std::get<::tpy::ByteArray*>(u);
     return ::tpy::__len__(__u);
 }
 
@@ -71,9 +71,9 @@ int32_t total(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*>
 //     if isinstance(u, list):
 //         return [x * 2 for x in u]  # tpyc: ok
 //     return [0]
-std::vector<int32_t> doubled(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u) {
-    if (std::holds_alternative<const std::vector<int32_t>*>(u)) {
-        auto& __u = *std::get<const std::vector<int32_t>*>(u);
+std::vector<int32_t> doubled(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u) {
+    if (std::holds_alternative<std::vector<int32_t>*>(u)) {
+        auto& __u = *std::get<std::vector<int32_t>*>(u);
         return ({
             std::vector<int32_t> __result;
             auto& __obj_0 = __u;
@@ -87,7 +87,7 @@ std::vector<int32_t> doubled(::tpy::Union<const ::tpy::ByteArray*, const std::ve
             std::move(__result);
         });
     }
-    auto& __u = *std::get<const ::tpy::ByteArray*>(u);
+    auto& __u = *std::get<::tpy::ByteArray*>(u);
     return std::vector<int32_t>{0};
 }
 
@@ -97,7 +97,7 @@ namespace {
 template <typename F_w>
 struct __genexpr_scaled_2_frame : public ::tpy::next_iter_mixin<__genexpr_scaled_2_frame<F_w>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_w w;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -111,7 +111,7 @@ struct __genexpr_scaled_2_frame : public ::tpy::next_iter_mixin<__genexpr_scaled
         S_DONE = 3,
     };
 
-    __genexpr_scaled_2_frame(const std::vector<int32_t>& __src, F_w&& w_)
+    __genexpr_scaled_2_frame(std::vector<int32_t>& __src, F_w&& w_)
         : __state(S_INITIAL),
           __src(__src),
           w(std::forward<F_w>(w_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -136,7 +136,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_scaled_2_frame<F_w>::__ne
 
 // return sum(x * len(w) for x in u)  # tpyc: ok
 template <typename F_w>
-__genexpr_scaled_2_frame<F_w> __genexpr_scaled_2(const std::vector<int32_t>& __src, F_w&& w) {
+__genexpr_scaled_2_frame<F_w> __genexpr_scaled_2(std::vector<int32_t>& __src, F_w&& w) {
     return __genexpr_scaled_2_frame<F_w>(__src, std::forward<F_w>(w));
 }
 
@@ -149,17 +149,17 @@ __genexpr_scaled_2_frame<F_w> __genexpr_scaled_2(const std::vector<int32_t>& __s
 //             return sum(x * len(w) for x in u)  # tpyc: ok
 //         return len(w)
 //     return 0
-int32_t scaled(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u, ::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> w) {
-    if (std::holds_alternative<const std::vector<int32_t>*>(u)) {
-        auto& __u = *std::get<const std::vector<int32_t>*>(u);
-        if (std::holds_alternative<const std::vector<int32_t>*>(w)) {
-            auto& __w = *std::get<const std::vector<int32_t>*>(w);
+int32_t scaled(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u, ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> w) {
+    if (std::holds_alternative<std::vector<int32_t>*>(u)) {
+        auto& __u = *std::get<std::vector<int32_t>*>(u);
+        if (std::holds_alternative<std::vector<int32_t>*>(w)) {
+            auto& __w = *std::get<std::vector<int32_t>*>(w);
             return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_scaled_2(__u, __w));
         }
-        auto& __w = *std::get<const ::tpy::ByteArray*>(w);
+        auto& __w = *std::get<::tpy::ByteArray*>(w);
         return ::tpy::__len__(__w);
     }
-    auto& __u = *std::get<const ::tpy::ByteArray*>(u);
+    auto& __u = *std::get<::tpy::ByteArray*>(u);
     return 0;
 }
 
@@ -226,18 +226,18 @@ __genexpr_ranged_3_frame<F_w> __genexpr_ranged_3(int32_t __r0, F_w&& w) {
 //     if isinstance(w, list):
 //         return sum(i * len(w) for i in range(3))  # tpyc: ok
 //     return 0
-int32_t ranged(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> w) {
-    if (std::holds_alternative<const std::vector<int32_t>*>(w)) {
-        auto& __w = *std::get<const std::vector<int32_t>*>(w);
+int32_t ranged(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> w) {
+    if (std::holds_alternative<std::vector<int32_t>*>(w)) {
+        auto& __w = *std::get<std::vector<int32_t>*>(w);
         return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_ranged_3(3, __w));
     }
-    auto& __w = *std::get<const ::tpy::ByteArray*>(w);
+    auto& __w = *std::get<::tpy::ByteArray*>(w);
     return 0;
 }
 
 
 // def gen(u: list[int32] | bytearray) -> Iterator[int32]:
-__gen_gen gen(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*> u) {
+__gen_gen gen(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u) {
     return __gen_gen(u);
 }
 
@@ -261,12 +261,12 @@ __gen_gen gen(::tpy::Union<const ::tpy::ByteArray*, const std::vector<int32_t>*>
 void main() {
     std::vector<int32_t> xs = {1, 2, 3};
     ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u{&(xs)};
-    std::cout << "total" << " " << ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u)) << "\n" << ::tpy::check_signals;
-    std::cout << "doubled" << " " << ::tpy::ListPrinter(::tpyapp::main::doubled(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u))) << "\n" << ::tpy::check_signals;
-    std::cout << "scaled" << " " << ::tpyapp::main::scaled(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u), ::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u)) << "\n" << ::tpy::check_signals;
-    std::cout << "ranged" << " " << ::tpyapp::main::ranged(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u)) << "\n" << ::tpy::check_signals;
+    std::cout << "total" << " " << ::tpyapp::main::total(u) << "\n" << ::tpy::check_signals;
+    std::cout << "doubled" << " " << ::tpy::ListPrinter(::tpyapp::main::doubled(u)) << "\n" << ::tpy::check_signals;
+    std::cout << "scaled" << " " << ::tpyapp::main::scaled(u, u) << "\n" << ::tpy::check_signals;
+    std::cout << "ranged" << " " << ::tpyapp::main::ranged(u) << "\n" << ::tpy::check_signals;
     {
-        auto __src_0 = ::tpyapp::main::gen(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u));
+        auto __src_0 = ::tpyapp::main::gen(u);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -277,20 +277,20 @@ void main() {
     }
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("ab", 2));
     ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> b{&(ba)};
-    std::cout << "other arm" << " " << ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(b)) << " " << ::tpyapp::main::scaled(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(b), ::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(b)) << " " << ::tpyapp::main::ranged(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(b)) << "\n" << ::tpy::check_signals;
+    std::cout << "other arm" << " " << ::tpyapp::main::total(b) << " " << ::tpyapp::main::scaled(b, b) << " " << ::tpyapp::main::ranged(b) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__(xs, 0, 10);
-    std::cout << "after" << " " << ::tpyapp::main::total(::tpy::union_convert<::tpy::Union<const ::tpy::ByteArray*, const ::std::vector<::std::int32_t>*>, ::tpy::uc::pass_all>(u)) << "\n" << ::tpy::check_signals;
+    std::cout << "after" << " " << ::tpyapp::main::total(u) << "\n" << ::tpy::check_signals;
 }
 
 
 // yield sum(x for x in u)  # tpyc: ok
-__genexpr_gen_4_frame __genexpr_gen_4(const std::vector<int32_t>& __src) {
+__genexpr_gen_4_frame __genexpr_gen_4(std::vector<int32_t>& __src) {
     return __genexpr_gen_4_frame(__src);
 }
 
 
 // yield sum(x + 1 for x in u)
-__genexpr_gen_5_frame __genexpr_gen_5(const std::vector<int32_t>& __src) {
+__genexpr_gen_5_frame __genexpr_gen_5(std::vector<int32_t>& __src) {
     return __genexpr_gen_5_frame(__src);
 }
 

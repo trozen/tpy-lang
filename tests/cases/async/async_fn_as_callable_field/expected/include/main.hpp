@@ -57,14 +57,14 @@ struct Dispatcher {
     // def __init__(self,
     //              cb: Callable[[Own[Conn]], Own[Cancellable[None]]]) -> None:
     Dispatcher() = default;
-    explicit Dispatcher(std::function<std::unique_ptr<::tpystd::coro::Cancellable<std::monostate>>(Conn&&)> cb);
+    explicit Dispatcher(const std::function<std::unique_ptr<::tpystd::coro::Cancellable<std::monostate>>(Conn&&)>& cb);
     // non-copyable (@nocopy)
     Dispatcher(const Dispatcher&) = delete;
     Dispatcher& operator=(const Dispatcher&) = delete;
     Dispatcher(Dispatcher&&) = default;
     Dispatcher& operator=(Dispatcher&&) = default;
 
-    __coro_Dispatcher_run run(int32_t count) const;
+    __coro_Dispatcher_run run(int32_t count);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dispatcher";
 };
 
@@ -77,7 +77,7 @@ inline std::ostream& operator<<(std::ostream& os, const Dispatcher& obj) {
 struct __coro_Dispatcher_run {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Dispatcher& __self;
+    Dispatcher& __self;
     int32_t count;
     ::tpy::frame_slot<std::vector<::tpystd::asyncio::_executor::Task<std::monostate>>> tasks;
     int32_t i;
@@ -94,7 +94,7 @@ struct __coro_Dispatcher_run {
         S_DONE = 3,
     };
 
-    __coro_Dispatcher_run(const Dispatcher& __self, int32_t count_)
+    __coro_Dispatcher_run(Dispatcher& __self, int32_t count_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -108,7 +108,7 @@ struct __coro_Dispatcher_run {
     }
 };
 
-inline __coro_Dispatcher_run Dispatcher::run(int32_t count) const {
+inline __coro_Dispatcher_run Dispatcher::run(int32_t count) {
     return __coro_Dispatcher_run(*this, count);
 }
 
@@ -171,6 +171,6 @@ inline Conn::Conn(int32_t id) : id(id) {}
 // def __init__(self,
 //              cb: Callable[[Own[Conn]], Own[Cancellable[None]]]) -> None:
 //     self._cb = cb
-inline Dispatcher::Dispatcher(std::function<std::unique_ptr<::tpystd::coro::Cancellable<std::monostate>>(Conn&&)> cb) : _cb(cb) {}
+inline Dispatcher::Dispatcher(const std::function<std::unique_ptr<::tpystd::coro::Cancellable<std::monostate>>(Conn&&)>& cb) : _cb(cb) {}
 void __tpy_init();
 } // namespace tpyapp::main

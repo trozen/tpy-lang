@@ -42,7 +42,7 @@ struct Base {
 
     // def __init__(self, p: Payload, opt: Payload | None) -> None:
     Base() = default;
-    explicit Base(const Payload& p, const Payload* opt);
+    explicit Base(Payload& p, Payload* opt);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -56,7 +56,7 @@ struct WithOptional : Base {
 
     // def __init__(self, p: Payload, o: Payload | None) -> None:
     WithOptional() = default;
-    explicit WithOptional(const Payload& p, const Payload* o);
+    explicit WithOptional(Payload& p, Payload* o);
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithOptional";
 };
 
@@ -87,13 +87,13 @@ inline Payload::Payload(int32_t v) : v(v) {}
 // def __init__(self, p: Payload, opt: Payload | None) -> None:
 //     self.p = p  # tpyc: warning(/copies Payload into field/)
 //     self.opt = opt  # tpyc: warning(/copies Payload \| None into field/)
-inline Base::Base(const Payload& p, const Payload* opt)
+inline Base::Base(Payload& p, Payload* opt)
     : p(p),
       opt(::tpy::ptr_to_optional(opt)) {}
 
 // def __init__(self, p: Payload, o: Payload | None) -> None:
 //     super().__init__(p, o)  # the Optional parameter argument
-inline WithOptional::WithOptional(const Payload& p, const Payload* o) : Base(p, o) {}
+inline WithOptional::WithOptional(Payload& p, Payload* o) : Base(p, o) {}
 
 // def __init__(self, q: Own[Payload]) -> None:  # tpyc: warning(/never consumed/)
 //     super().__init__(q, None)  # the Own parameter argument

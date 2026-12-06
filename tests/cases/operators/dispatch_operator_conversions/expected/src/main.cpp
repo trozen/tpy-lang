@@ -40,7 +40,7 @@ C make_c(std::string_view s) {
 //     # literal_value: a `Literal[...]` value converts as its storage type
 //     # does, in every spelling (CPython runs the `int` variants).
 //     print("literal_value:", b * k, b.__mul__(k), BN().mul(k))  # tpyc: ok
-void lit34(int32_t k, const B& b) {
+void lit34(int32_t k, B& b) {
     std::cout << "literal_value:" << " " << ((b).__mul____int(::tpy::BigInt(k))) << " " << (b).__mul____int(::tpy::BigInt(k)) << " " << BN().mul__int(::tpy::BigInt(k)) << "\n" << ::tpy::check_signals;
 }
 
@@ -84,13 +84,13 @@ void lit_slots(int32_t k) {
 
 
 // async def scaled_later(o: Ops, n: int32) -> int32:
-__coro_scaled_later scaled_later(const Ops& o, int32_t n) {
+__coro_scaled_later scaled_later(Ops& o, int32_t n) {
     return __coro_scaled_later(o, n);
 }
 
 
 // def gen(c: C, xs: list[int32]) -> Iterator[bool]:
-__gen_gen gen(const C& c, const std::vector<int32_t>& xs) {
+__gen_gen gen(C& c, std::vector<int32_t>& xs) {
     return __gen_gen(c, xs);
 }
 
@@ -286,7 +286,7 @@ void main() {
         std::move(__result);
     });
     std::cout << "comprehension:" << " " << ::tpy::ListPrinter(hits) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_1 = {1, 2};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
     std::cout << "generator:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpyapp::main::gen(c, __tmp_1))) << "\n" << ::tpy::check_signals;
     auto scale = [&b](int32_t x) -> int32_t {
         return ((b).__mul____int(::tpy::BigInt(x)));

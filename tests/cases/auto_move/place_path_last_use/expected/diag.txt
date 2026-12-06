@@ -6,7 +6,7 @@ main.py:517: warning: copies A into owned storage; use copy() to make this expli
 main.py:523: warning: copies A into owned storage; use copy() to make this explicit
 main.py:523: warning: copies A into owned storage; use copy() to make this explicit
 main.py:530: warning: copies A into owned storage; use copy() to make this explicit
-main.py:535: warning: lambda at line 535 copies the object 'h' refers to when it is created; changes to that object after this are not seen by it (a Python closure sees them)
+main.py:535: warning: lambda at line 535 copies the object 'h' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object)
 main.py:537: warning: copies A into owned storage; use copy() to make this explicit
 main.py:545: warning: copies A into owned storage; use copy() to make this explicit
 main.py:554: warning: copies A into owned storage; use copy() to make this explicit

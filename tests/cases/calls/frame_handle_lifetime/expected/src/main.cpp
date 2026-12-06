@@ -131,7 +131,7 @@ std::string_view head(std::string_view s) {
 
 
 // async def total(s: Src) -> int32:
-__coro_total total(const Src& s) {
+__coro_total total(Src& s) {
     return __coro_total(s);
 }
 

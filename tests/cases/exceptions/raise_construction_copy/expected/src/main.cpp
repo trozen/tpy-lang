@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 // def key_of(p: P) -> int32:
 //     return p.v
-int32_t key_of(const P& p) {
+int32_t key_of(P& p) {
     return p.v;
 }
 
@@ -21,8 +21,8 @@ __gen_walk walk(std::vector<P>& ps) {
 //     p = ps[0]
 //     e = OwnErr(p)  # tpyc: warning(/copies P into owned storage/)
 //     raise e
-void own_twin(const std::vector<P>& ps) {
-    const P& p = ::tpy::__getitem__(ps, 0);
+void own_twin(std::vector<P>& ps) {
+    P& p = ::tpy::__getitem__(ps, 0);
     P __tmp_1 = p;
     OwnErr e = OwnErr(std::move(__tmp_1));
     e.__raise__();
@@ -32,8 +32,8 @@ void own_twin(const std::vector<P>& ps) {
 //     p = ps[0]
 //     # borrowed record into an owning constructor parameter: copied
 //     raise OwnErr(p)  # tpyc: warning(/copies P into owned storage/)
-void own_stmt(const std::vector<P>& ps) {
-    const P& p = ::tpy::__getitem__(ps, 0);
+void own_stmt(std::vector<P>& ps) {
+    P& p = ::tpy::__getitem__(ps, 0);
     P __tmp_1 = p;
     throw OwnErr(std::move(__tmp_1));
 }
@@ -56,7 +56,7 @@ void bump_stmt(std::vector<P>& ps) {
 // def gen_stmt(ys: list[int32]) -> None:
 //     # a generic class's Own slot, its type argument inferred: copied
 //     raise GenOwn(ys)  # tpyc: warning(/copies list\[int32\]/)
-void gen_stmt(const std::vector<int32_t>& ys) {
+void gen_stmt(std::vector<int32_t>& ys) {
     std::vector<int32_t> __tmp_1 = ys;
     throw GenOwn<std::vector<int32_t>>(std::move(__tmp_1));
 }
@@ -75,7 +75,7 @@ void gen_written_stmt() {
         try {
             std::vector<int32_t> __tmp_1 = zs;
             throw GenOwn<std::vector<int32_t>>(std::move(__tmp_1));
-        } catch (const Carrier& __exc_e) {
+        } catch (Carrier& __exc_e) {
             zs.push_back(2);
             std::cout << "gen-written-stmt" << " " << __exc_e.size() << " " << ::tpy::__len__(zs) << "\n" << ::tpy::check_signals;
         }
@@ -117,7 +117,7 @@ void main() {
     {
         try {
             ::tpyapp::main::own_twin(ps);
-        } catch (const OwnErr& __exc_e) {
+        } catch (OwnErr& __exc_e) {
             ::tpy::__getitem__(ps, 0).v = 10;
             std::cout << "own-twin" << " " << __exc_e.p.v << " " << ::tpy::__getitem__(ps, 0).v << "\n" << ::tpy::check_signals;
         }
@@ -126,7 +126,7 @@ void main() {
     {
         try {
             ::tpyapp::main::own_stmt(qs);
-        } catch (const OwnErr& __exc_e_2) {
+        } catch (OwnErr& __exc_e_2) {
             ::tpy::__getitem__(qs, 0).v = 10;
             std::cout << "own-stmt" << " " << __exc_e_2.p.v << " " << ::tpy::__getitem__(qs, 0).v << "\n" << ::tpy::check_signals;
         }
@@ -135,7 +135,7 @@ void main() {
     {
         try {
             ::tpyapp::main::bump_twin(rs);
-        } catch (const Bump& __exc_e_3) {
+        } catch (Bump& __exc_e_3) {
             std::cout << "bump-twin" << " " << __exc_e_3.v << " " << ::tpy::__getitem__(rs, 1).v << "\n" << ::tpy::check_signals;
         }
     }
@@ -143,7 +143,7 @@ void main() {
     {
         try {
             ::tpyapp::main::bump_stmt(ss);
-        } catch (const Bump& __exc_e_4) {
+        } catch (Bump& __exc_e_4) {
             std::cout << "bump-stmt" << " " << __exc_e_4.v << " " << ::tpy::__getitem__(ss, 1).v << "\n" << ::tpy::check_signals;
         }
     }
@@ -151,7 +151,7 @@ void main() {
     {
         try {
             ::tpyapp::main::gen_stmt(ys);
-        } catch (const Carrier& __exc_e_5) {
+        } catch (Carrier& __exc_e_5) {
             ys.push_back(2);
             std::cout << "gen-stmt" << " " << __exc_e_5.size() << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
         }

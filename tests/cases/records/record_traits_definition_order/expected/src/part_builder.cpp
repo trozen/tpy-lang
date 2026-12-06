@@ -10,7 +10,7 @@ namespace tpyapp::part_builder {
 //     args = parser.parse_args(["--count", "5"])  # tpyc: is_send(yes) is_sync(yes)
 //     print("builder:", args.count)
 void main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::part_builder::__tpy_builder_argparse_parse_1({"--count", "5"});
+    __tpy_builder_argparse_args_1 args = ::tpyapp::part_builder::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(std::vector<std::string>{"--count", "5"}));
     std::cout << "builder:" << " " << args.count << "\n" << ::tpy::check_signals;
 }
 
@@ -21,7 +21,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args(["--count", "5"])  # tpyc: is_send(yes) is_sync(yes)
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     ::tpy::BigInt count = ::tpy::BigInt(1);
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [--count COUNT]";
     int32_t __tpy_argparse_h = 0;

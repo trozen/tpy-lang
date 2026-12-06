@@ -227,9 +227,9 @@ void while_cond(::tpyapp::fixtures::Ring& r) {
 //     print("union", h.bb.s, h.a.n)
 void union_(::tpyapp::fixtures::H& h, ::tpy::Union<::tpyapp::fixtures::A*, ::tpyapp::fixtures::B*> p) {
     ::tpy::Union<::tpyapp::fixtures::A*, ::tpyapp::fixtures::B*> x = p;
-    std::cout << "union" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::A*, const ::tpyapp::fixtures::B*>, ::tpy::uc::pass_all>((x = &(h.bb), x))) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpyapp::fixtures::show((x = &(h.bb), x)) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::bump(x);
-    std::cout << "union" << " " << ::tpyapp::fixtures::show(::tpy::union_convert<::tpy::Union<const ::tpyapp::fixtures::A*, const ::tpyapp::fixtures::B*>, ::tpy::uc::pass_all>((x = &(h.a), x))) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpyapp::fixtures::show((x = &(h.a), x)) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::bump(x);
     std::cout << "union" << " " << h.bb.s << " " << h.a.n << "\n" << ::tpy::check_signals;
 }

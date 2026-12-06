@@ -54,7 +54,7 @@ struct H {
 
     // def __init__(self, p: T) -> None:
     H() = default;
-    explicit H(::tpy::param_val_or_cref_t<T> p);
+    explicit H(::tpy::param_val_or_ref_t<T> p);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -105,7 +105,7 @@ struct User {
     User() = default;
 
     // def touch(self, q: Ptr[A]) -> None:
-    void touch(A* q) const;
+    void touch(A* q);
     static constexpr std::string_view __tpy_class_name__ = "__main__.User";
 };
 
@@ -156,7 +156,7 @@ inline Owner::Owner(A* q) : h(H<A*>(q)) {}
 //     # method body
 //     h = H(q)  # tpyc: ok
 //     h.p.v = 30
-inline void User::touch(A* q) const {
+inline void User::touch(A* q) {
     H<A*> h = H<A*>(q);
     ::tpy::none_attr(h.p, "v").v = ::tpy::BigInt(30);
 }
@@ -164,7 +164,7 @@ inline void User::touch(A* q) const {
 // def __init__(self, p: T) -> None:
 //     self.p = p
 template<typename T>
-inline H<T>::H(::tpy::param_val_or_cref_t<T> p) : p(::tpy::param_consume<T>(p)) {}
+inline H<T>::H(::tpy::param_val_or_ref_t<T> p) : p(::tpy::param_consume<T>(p)) {}
 
 // def get(self) -> T:
 //     return self.p

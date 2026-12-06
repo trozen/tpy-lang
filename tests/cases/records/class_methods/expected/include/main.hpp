@@ -30,7 +30,7 @@ struct Counter {
     void add(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
 
     // def reset(self) -> None:
     void reset();
@@ -61,7 +61,7 @@ inline void Counter::add(int32_t n) {
 
 // def get(self) -> int32:
 //     return self.value
-inline int32_t Counter::get() const {
+inline int32_t Counter::get() {
     return this->value;
 }
 

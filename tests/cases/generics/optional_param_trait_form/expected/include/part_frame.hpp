@@ -64,7 +64,7 @@ template <typename T>
 __coro_async_send_ro<T> async_send_ro(::tpy::opt_val_or_cptr_t<T> x);
 // def is_none[T](x: T | None) -> bool:
 template<typename T>
-bool is_none(::tpy::opt_val_or_cptr_t<T> x);
+bool is_none(::tpy::opt_val_or_ptr_t<T> x);
 // def gen_walrus[T](x: T | None) -> Iterator[bool]:
 template <typename T>
 __gen_gen_walrus<T> gen_walrus(::tpy::opt_val_or_ptr_t<T> x);
@@ -707,7 +707,7 @@ __gen_gen_walrus<T> gen_walrus(::tpy::opt_val_or_ptr_t<T> x) {
 // def is_none[T](x: T | None) -> bool:
 //     return x is None
 template<typename T>
-bool is_none(::tpy::opt_val_or_cptr_t<T> x) {
+bool is_none(::tpy::opt_val_or_ptr_t<T> x) {
     return (!::tpy::opt_has_value(x));
 }
 

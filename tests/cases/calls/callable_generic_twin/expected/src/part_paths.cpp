@@ -7,7 +7,7 @@ namespace tpyapp::part_paths {
 // def show(tag: str, q: Q, out: Q) -> None:
 //     out.items.append(5)
 //     print(tag, len(q.items), len(out.items))
-void show(std::string_view tag, const ::tpyapp::fixtures_q::Q& q, ::tpyapp::fixtures_q::Q& out) {
+void show(std::string_view tag, ::tpyapp::fixtures_q::Q& q, ::tpyapp::fixtures_q::Q& out) {
     out.items.push_back(5);
     std::cout << tag << " " << ::tpy::__len__(q.items) << " " << ::tpy::__len__(out.items) << "\n" << ::tpy::check_signals;
 }

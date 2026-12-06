@@ -59,7 +59,7 @@ int32_t view_result(std::string_view s) {
 //     for v in r:
 //         t += v
 //     return t
-int32_t ring_total(const ::ProbeRing<int32_t>& r) {
+int32_t ring_total(::ProbeRing<int32_t>& r) {
     int32_t t = 0;
     auto& __obj_0 = r;
     auto __beg_0 = __obj_0.begin();
@@ -74,7 +74,7 @@ int32_t ring_total(const ::ProbeRing<int32_t>& r) {
 // # user container: a field read through an element
 // def ring_first(r: Ring[Rec]) -> int32:  # tpyc: mir(covered)
 //     return r[0].n
-int32_t ring_first(const ::ProbeRing<Rec>& r) {
+int32_t ring_first(::ProbeRing<Rec>& r) {
     return ::tpy::__getitem__(r, 0).n;
 }
 

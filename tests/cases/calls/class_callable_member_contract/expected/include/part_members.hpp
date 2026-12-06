@@ -29,7 +29,7 @@ struct __coro_Ops_run_async;
 // def call0(f: Callable[[], P]) -> P:
 ::tpyapp::fixtures::P& call0(const std::function<::tpyapp::fixtures::P&()>& f);
 // async def drive(o: Ops[P]) -> None:
-__coro_drive drive(const Ops<::tpyapp::fixtures::P>& o);
+__coro_drive drive(Ops<::tpyapp::fixtures::P>& o);
 // def main() -> None:
 void main();
 
@@ -46,7 +46,7 @@ struct Maybe {
     void set(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
     // def get(self) -> T:
-    ::tpy::val_or_ref_t<T> get() const;
+    ::tpy::val_or_ref_t<T> get();
     static constexpr std::string_view __tpy_class_name__ = "part_members.Maybe";
 };
 
@@ -67,19 +67,19 @@ struct Ops {
     // def __init__(self, f: Callable[[], T],
     //              apply: Callable[[Callable[[], T]], T]) -> None:
     Ops() = default;
-    explicit Ops(std::function<::tpy::val_or_ref_t<T>()> f, std::function<::tpy::val_or_ref_t<T>(const std::function<::tpy::val_or_ref_t<T>()>&)> apply);
+    explicit Ops(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<::tpy::val_or_ref_t<T>(const std::function<::tpy::val_or_ref_t<T>()>&)>& apply);
 
     // @classmethod
     // def run_with(cls, f: Callable[[], T]) -> T:
     static ::tpy::val_or_ref_t<T> run_with(const std::function<::tpy::val_or_ref_t<T>()>& f);
 
     // def get_f(self) -> Callable[[], T]:
-    std::function<::tpy::val_or_ref_t<T>()> get_f() const;
+    std::function<::tpy::val_or_ref_t<T>()> get_f();
 
     // def nested(self) -> T:
-    ::tpy::val_or_ref_t<T> nested() const;
+    ::tpy::val_or_ref_t<T> nested();
 
-    __coro_Ops_run_async<T> run_async() const;
+    __coro_Ops_run_async<T> run_async();
     static constexpr std::string_view __tpy_class_name__ = "part_members.Ops";
 };
 
@@ -94,7 +94,7 @@ template <typename T>
 struct __coro_Ops_run_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Ops<T>& __self;
+    Ops<T>& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -103,7 +103,7 @@ struct __coro_Ops_run_async {
         S_DONE = 2,
     };
 
-    __coro_Ops_run_async(const Ops<T>& __self)
+    __coro_Ops_run_async(Ops<T>& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -144,7 +144,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Ops_run_async<T> Ops<T>::run_async() const {
+inline __coro_Ops_run_async<T> Ops<T>::run_async() {
     return __coro_Ops_run_async<T>(*this);
 }
 
@@ -152,7 +152,7 @@ inline __coro_Ops_run_async<T> Ops<T>::run_async() const {
 struct __coro_drive {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Ops<::tpyapp::fixtures::P>& o;
+    Ops<::tpyapp::fixtures::P>& o;
     ::tpyapp::fixtures::P* a = nullptr;
     std::optional<__coro_Ops_run_async<::tpyapp::fixtures::P>> __sub_0;
 
@@ -162,7 +162,7 @@ struct __coro_drive {
         S_DONE = 2,
     };
 
-    __coro_drive(const Ops<::tpyapp::fixtures::P>& o)
+    __coro_drive(Ops<::tpyapp::fixtures::P>& o)
         : __state(S_INITIAL),
           __cancel_pending(false),
           o(o) {}
@@ -193,7 +193,7 @@ inline void Maybe<T>::set(const std::function<::tpy::val_or_ref_t<T>()>& f) {
 //         raise ValueError("unset")
 //     return self.f()  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Maybe<T>::get() const {
+inline ::tpy::val_or_ref_t<T> Maybe<T>::get() {
     if ((!this->f.has_value())) {
         throw ::tpy::ValueError("unset");
     }
@@ -205,7 +205,7 @@ inline ::tpy::val_or_ref_t<T> Maybe<T>::get() const {
 //     self.f = f
 //     self.apply = apply
 template<typename T>
-inline Ops<T>::Ops(std::function<::tpy::val_or_ref_t<T>()> f, std::function<::tpy::val_or_ref_t<T>(const std::function<::tpy::val_or_ref_t<T>()>&)> apply)
+inline Ops<T>::Ops(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<::tpy::val_or_ref_t<T>(const std::function<::tpy::val_or_ref_t<T>()>&)>& apply)
     : f(f),
       apply(apply) {}
 
@@ -220,14 +220,14 @@ inline ::tpy::val_or_ref_t<T> Ops<T>::run_with(const std::function<::tpy::val_or
 // def get_f(self) -> Callable[[], T]:
 //     return self.f
 template<typename T>
-inline std::function<::tpy::val_or_ref_t<T>()> Ops<T>::get_f() const {
+inline std::function<::tpy::val_or_ref_t<T>()> Ops<T>::get_f() {
     return this->f;
 }
 
 // def nested(self) -> T:
 //     return self.apply(self.f)  # tpyc: ok
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Ops<T>::nested() const {
+inline ::tpy::val_or_ref_t<T> Ops<T>::nested() {
     return (*this).apply(this->f);
 }
 

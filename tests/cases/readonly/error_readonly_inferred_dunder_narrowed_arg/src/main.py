@@ -1,6 +1,6 @@
 # A readonly name narrowed by isinstance stays readonly at the parameter of a
-# dunder only inferred const (in an imported module, so inferred before this
-# call is analyzed): the operator form refuses it as a plain call would.
+# dunder not declared readonly (in an imported module, whose receiver the write
+# fact records unwritten): the operator form refuses it as a plain call would.
 from tpy import readonly
 
 from holder import Holder, Item

@@ -313,7 +313,7 @@ std::tuple<P, int32_t> make_finally(int32_t x) {
 // # a borrowed parameter returned in one is copied, as the bare element is
 // def make_from(q: P) -> tuple[Own[P], int32]:
 //     return (q, 1)  # tpyc: warning(/copies P into owned storage \(tuple element 0\)/)
-std::tuple<P, int32_t> make_from(const P& q) {
+std::tuple<P, int32_t> make_from(P& q) {
     return std::tuple<P, int32_t>{P(q), 1};
 }
 
@@ -395,7 +395,7 @@ std::function<int32_t()> escaping_copy(std::tuple<P, int32_t>&& t) {
     int32_t m = std::get<1>(t);
     if ((n >= 0)) {
         P a2 = P(a);
-        auto g = [a2, n]() -> int32_t {
+        auto g = [a2, n]() mutable -> int32_t {
             return (::tpy::add_check<int32_t>(a2.x, n));
         };
         if (true) {
@@ -403,7 +403,7 @@ std::function<int32_t()> escaping_copy(std::tuple<P, int32_t>&& t) {
         }
         return g;
     }
-    return [n]() -> int32_t { return n; };
+    return [n]() mutable -> int32_t { return n; };
 }
 
 // # a lambda parameter shadowing a rebound non-consuming target is a scope of
@@ -423,7 +423,7 @@ int32_t shadowed(std::tuple<P, int32_t>&& t) {
     int32_t m = std::get<1>(t);
     std::optional<P> __slot_1;
     a = &*(__slot_1 = P(9));
-    std::function<std::function<int32_t()>(P&)> mk = [](const P& a) -> std::function<int32_t()> { return [a]() -> int32_t { return a.x; }; };
+    std::function<std::function<int32_t()>(P&)> mk = [](P& a) -> std::function<int32_t()> { return [a]() mutable -> int32_t { return a.x; }; };
     P q = P(4);
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((mk(q))(), a->x)), n));
 }

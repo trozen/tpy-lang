@@ -57,7 +57,7 @@ __coro_apply apply(std::function<int32_t(int32_t)> f) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        pred = [](const Src& s) -> bool { return (s.n >= 0); };
+        pred = [](Src& s) -> bool { return (s.n >= 0); };
         __sub_0.emplace([](int32_t i) -> int32_t { return ::tpy::__len__(({
             std::vector<int32_t> __result;
             {
@@ -66,7 +66,7 @@ __coro_apply apply(std::function<int32_t(int32_t)> f) {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& s = *__beg_0;
+                    auto&& s = *__beg_0;
                     if (Check(s).check(s)) {
                         __result.push_back(s.n);
                     }
@@ -82,7 +82,7 @@ __coro_apply apply(std::function<int32_t(int32_t)> f) {
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         a = std::move(__r0).value();
         __sub_0.reset();
-        __sub_1.emplace([pred = pred](int32_t i) -> int32_t { return ::tpy::__len__(({
+        __sub_1.emplace([pred = pred](int32_t i) mutable -> int32_t { return ::tpy::__len__(({
             std::vector<int32_t> __result;
             {
                 Src __tmp_2 = Src(i);
@@ -260,7 +260,7 @@ __gen_gen_set_head gen_set_head() {
 
 
 // async def genexpr_co_head(xs: list[int32]) -> int32:
-__coro_genexpr_co_head genexpr_co_head(const std::vector<int32_t>& xs) {
+__coro_genexpr_co_head genexpr_co_head(std::vector<int32_t>& xs) {
     return __coro_genexpr_co_head(xs);
 }
 
@@ -268,7 +268,7 @@ __coro_genexpr_co_head genexpr_co_head(const std::vector<int32_t>& xs) {
 //     if h is None:
 //         return View(fallback, False)
 //     return View(h, True)
-View mk_view(const Has* h, const Has& fallback) {
+View mk_view(Has* h, const Has& fallback) {
     if ((h == nullptr)) {
         return View(&fallback, false);
     }
@@ -277,7 +277,7 @@ View mk_view(const Has* h, const Has& fallback) {
 
 
 // def walk_view(v: View) -> Iterator[int32]:
-__gen_walk_view walk_view(const View& v) {
+__gen_walk_view walk_view(View& v) {
     return __gen_walk_view(v);
 }
 
@@ -297,14 +297,14 @@ void main() {
     std::cout << "frames lambda" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_frames::lambda_apart())) << "\n" << ::tpy::check_signals;
     std::cout << "frames list head" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_frames::list_head())) << "\n" << ::tpy::check_signals;
     std::cout << "frames comps" << " " << ::tpyapp::part_plan_reads_frames::comps() << " " << ::tpy::ListPrinter(::tpy::builtin_sorted<::tpy::storage_t<int32_t>>(::tpyapp::part_plan_reads_frames::gen_set_head())) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_1 = {1, 2, 3};
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2, 3};
     std::cout << "frames genexpr co" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_frames::genexpr_co_head(__tmp_1))) << "\n" << ::tpy::check_signals;
     std::cout << "frames adapted" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_frames::adapted())) << "\n" << ::tpy::check_signals;
 }
 
 
 // for y in g_it(x * 2 for x in xs):  # tpyc: ok
-__genexpr_genexpr_co_head_1_frame __genexpr_genexpr_co_head_1(const std::vector<int32_t>& __src) {
+__genexpr_genexpr_co_head_1_frame __genexpr_genexpr_co_head_1(std::vector<int32_t>& __src) {
     return __genexpr_genexpr_co_head_1_frame(__src);
 }
 

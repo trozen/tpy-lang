@@ -28,13 +28,13 @@ void grow_bytes(::tpy::BytesView b);
 // def grow_from_slice(items: list[int32]) -> None:  # tpyc: mir(conflict /replacement/)
 void grow_from_slice(std::vector<int32_t>& items);
 // def nested_respell(d: dict[str, int32]) -> None:  # tpyc: mir(conflict /replacement/)
-void nested_respell(const ::tpy::ordered_map<std::string, int32_t>& d);
+void nested_respell(::tpy::ordered_map<std::string, int32_t>& d);
 // def keys_after_pop(d: dict[str, int32]) -> str:  # tpyc: mir(covered)
 std::string keys_after_pop(::tpy::ordered_map<std::string, int32_t>& d);
 // def sum_ints(xs: list[int]) -> int:  # tpyc: mir(covered)
-::tpy::BigInt sum_ints(const std::vector<::tpy::BigInt>& xs);
+::tpy::BigInt sum_ints(std::vector<::tpy::BigInt>& xs);
 // def set_keys(ws: set[str]) -> int32:  # tpyc: mir(covered)
-int32_t set_keys(const ::tpy::ordered_set<std::string>& ws);
+int32_t set_keys(::tpy::ordered_set<std::string>& ws);
 // def count_chars(s: str) -> int32:  # tpyc: mir(covered)
 int32_t count_chars(std::string_view s);
 // def reseat_view(s: str, r: str) -> int32:  # tpyc: mir(covered)
@@ -44,9 +44,9 @@ std::string param_after(std::string_view __param_s);
 // def sum_bytes(b: bytes) -> int32:  # tpyc: mir(covered)
 int32_t sum_bytes(::tpy::BytesView b);
 // def sum_slice(items: list[int32]) -> int32:  # tpyc: mir(covered)
-int32_t sum_slice(const std::vector<int32_t>& items);
+int32_t sum_slice(std::vector<int32_t>& items);
 // def lengths(d: dict[str, int32]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_lengths lengths(const ::tpy::ordered_map<std::string, int32_t>& d);
+__gen_lengths lengths(::tpy::ordered_map<std::string, int32_t>& d);
 // def maths(x: float, s: str) -> float:  # tpyc: mir(covered)
 double maths(double x, std::string_view s);
 // def string_hazard(w: String) -> None:  # tpyc: mir(conflict /replacement/)
@@ -143,7 +143,7 @@ inline std::ostream& operator<<(std::ostream& os, const Words& obj) {
 // def lengths(d: dict[str, int32]) -> Iterator[int32]:  # tpyc: mir(covered)
 struct __gen_lengths : public ::tpy::next_iter_mixin<__gen_lengths, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpy::ordered_map<std::string, int32_t>& d;
+    ::tpy::ordered_map<std::string, int32_t>& d;
     int32_t n;
     std::string k;
 
@@ -153,7 +153,7 @@ struct __gen_lengths : public ::tpy::next_iter_mixin<__gen_lengths, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_lengths(const ::tpy::ordered_map<std::string, int32_t>& d)
+    __gen_lengths(::tpy::ordered_map<std::string, int32_t>& d)
         : __state(S_INITIAL),
           d(d) {}
 

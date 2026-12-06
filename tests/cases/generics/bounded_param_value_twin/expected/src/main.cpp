@@ -8,7 +8,7 @@ namespace tpyapp::main {
 
 // def read_cell(c: Cell[str]) -> str:
 //     return c.get()  # tpyc: ok
-std::string read_cell(const Cell<std::string>& c) {
+std::string read_cell(Cell<std::string>& c) {
     return c.get();
 }
 
@@ -99,7 +99,7 @@ void main() {
     std::cout << "fopt" << " " << ::tpy::print_optional_val(::tpyapp::main::fopt<int32_t>(5)) << " " << ::tpy::print_optional_val(::tpyapp::main::fopt<std::string>("s")) << " " << ::tpy::print_optional_val<::tpy::BytesPrinter, ::tpy::Bytes>(::tpyapp::main::fopt<::tpy::Bytes>(::tpy::bytes_literal_owned("b", 1))) << "\n" << ::tpy::check_signals;
     std::cout << "tag" << " " << ::tpy::print_optional_val(Holder<int32_t>(1).tag<int32_t>(3)) << " " << ::tpy::print_optional_val(Holder<int32_t>(1).tag<std::string>("t")) << "\n" << ::tpy::check_signals;
     std::cout << "opt" << " " << ::tpy::print_optional_val(C<int32_t>().opt(4)) << " " << ::tpy::print_optional_val(C<std::string>().opt("o")) << "\n" << ::tpy::check_signals;
-    std::cout << "getter" << " " << ::tpyapp::main::read_cell(Cell<std::string>("g")) << "\n" << ::tpy::check_signals;
+    std::cout << "getter" << " " << ::tpyapp::main::read_cell(::tpy::as_mut_lvalue(Cell<std::string>("g"))) << "\n" << ::tpy::check_signals;
     {
         auto __src_0 = ::tpyapp::main::gen<std::string>("gs");
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

@@ -26,14 +26,14 @@ void bump_opt(T* t) {
 }
 
 // def read_first(p: tuple[T | None, T | None]) -> int32:  # tpyc: ok
-//     # Read-only body -- slots stay const, so the targets bind `const T*`
-//     # and the narrowed one passes into a readonly param.
+//     # Read-only body -- the targets bind `T*` (the param is not declared
+//     # readonly) and the narrowed one passes into a readonly param.
 //     a, _ = p
 //     if a is not None:
 //         return peek(a)
 //     return 0
-int32_t read_first(const std::tuple<const T*, const T*>& p) {
-    const T* a = std::get<0>(p);
+int32_t read_first(const std::tuple<T*, T*>& p) {
+    T* a = std::get<0>(p);
     if ((a != nullptr)) {
         return ::tpyapp::main::peek((*a));
     }
@@ -70,13 +70,13 @@ void apply(const std::tuple<T*, T*>& p) {
 void main() {
     T first = T(1);
     T second = T(2);
-    std::cout << ::tpyapp::main::read_first(std::tuple<const T*, const T*>{&(first), &(second)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_first(std::tuple<T*, T*>{&(first), &(second)}) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::apply(std::tuple<T*, T*>{&(first), &(second)});
     std::cout << first.x << "\n" << ::tpy::check_signals;
     std::cout << second.x << "\n" << ::tpy::check_signals;
     ::tpyapp::main::apply(std::tuple<T*, T*>{&(first), nullptr});
     std::cout << first.x << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read_first(std::tuple<const T*, const T*>{nullptr, &(second)}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_first(std::tuple<T*, T*>{nullptr, &(second)}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -244,7 +244,7 @@ __gen_yield_union yield_union(::tpy::Union<int64_t, std::string> x) {
 // def va(*xs: uint8 | str) -> None:
 //     for x in xs:
 //         print("varargs:", x)
-void va(::tpy::varargs<const ::tpy::Union<std::string, uint8_t>> xs) {
+void va(::tpy::varargs<::tpy::Union<std::string, uint8_t>> xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -540,8 +540,8 @@ void union_render() {
 //     print("tuple:", d.get("a", (0, 0)), d.get("b", (0, 0)))  # tpyc: ok
 void arg_positions() {
     std::cout << "ctor:" << " " << ::tpy::__str__(Cu(::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(3))).x) << " " << ::tpy::__str__(Cu(::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(4))).x) << "\n" << ::tpy::check_signals;
-    std::array<const ::tpy::Union<std::string, uint8_t>, 2> __tmp_1{::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(3)), ::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(4))};
-    ::tpyapp::main::va(::tpy::varargs<const ::tpy::Union<std::string, uint8_t>>(__tmp_1));
+    std::array<::tpy::Union<std::string, uint8_t>, 2> __tmp_1{::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(3)), ::tpy::Union<std::string, uint8_t>(static_cast<uint8_t>(4))};
+    ::tpyapp::main::va(::tpy::varargs<::tpy::Union<std::string, uint8_t>>(__tmp_1));
     std::cout << "await:" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::await_af())) << "\n" << ::tpy::check_signals;
     std::cout << "tuple:" << " " << ::tpyapp::main::tp__tuple_int_int(std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}) << "\n" << ::tpy::check_signals;
     ::tpy::ordered_map<std::string, std::tuple<int32_t, int32_t>> d = ::tpy::ordered_map<std::string, std::tuple<int32_t, int32_t>>({{"b", std::tuple<int32_t, int32_t>{1, 2}}});
@@ -600,7 +600,7 @@ std::string call0(const std::function<std::string()>& f) {
 //     print("lambda:", call0(lambda: v.opt(3) + " " + num(2)))  # tpyc: warning(/copies the object 'v'/)
 void lambda_body() {
     V v = V();
-    std::cout << "lambda:" << " " << ::tpyapp::main::call0([v]() -> std::string { return (::tpy::str_concat((::tpy::str_concat(v.opt__int_None(std::optional<::tpy::BigInt>(::tpy::BigInt(3))), " ")), ::tpyapp::main::num__int(::tpy::BigInt(2)))); }) << "\n" << ::tpy::check_signals;
+    std::cout << "lambda:" << " " << ::tpyapp::main::call0([v]() mutable -> std::string { return (::tpy::str_concat((::tpy::str_concat(v.opt__int_None(std::optional<::tpy::BigInt>(::tpy::BigInt(3))), " ")), ::tpyapp::main::num__int(::tpy::BigInt(2)))); }) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

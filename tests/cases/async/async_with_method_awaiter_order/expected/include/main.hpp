@@ -49,9 +49,9 @@ struct Gate {
     Gate() = default;
     explicit Gate(int32_t n);
 
-    __coro_Gate___aenter__ __aenter__() const;
+    __coro_Gate___aenter__ __aenter__();
 
-    __coro_Gate___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Gate___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Gate";
 };
 
@@ -64,7 +64,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gate& obj) {
 struct __coro_Gate___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -73,7 +73,7 @@ struct __coro_Gate___aenter__ {
         S_DONE = 2,
     };
 
-    __coro_Gate___aenter__(const Gate& __self)
+    __coro_Gate___aenter__(Gate& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -86,7 +86,7 @@ struct __coro_Gate___aenter__ {
     }
 };
 
-inline __coro_Gate___aenter__ Gate::__aenter__() const {
+inline __coro_Gate___aenter__ Gate::__aenter__() {
     return __coro_Gate___aenter__(*this);
 }
 
@@ -94,7 +94,7 @@ inline __coro_Gate___aenter__ Gate::__aenter__() const {
 struct __coro_Gate___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Gate& __self;
+    Gate& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -106,7 +106,7 @@ struct __coro_Gate___aexit__ {
         S_DONE = 2,
     };
 
-    __coro_Gate___aexit__(const Gate& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Gate___aexit__(Gate& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -122,7 +122,7 @@ struct __coro_Gate___aexit__ {
     }
 };
 
-inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Gate___aexit__ Gate::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Gate___aexit__(*this, et, ev, tb);
 }
 

@@ -30,7 +30,7 @@ Leaf make_leaf();
 // def fresh() -> None:
 void fresh();
 // def named(u: Base | Mid) -> None:
-void named(::tpy::Union<const Base*, const Mid*> u);
+void named(::tpy::Union<Base*, Mid*> u);
 // def reflected_aug() -> None:
 void reflected_aug();
 // def reflected_aug_ptr() -> None:

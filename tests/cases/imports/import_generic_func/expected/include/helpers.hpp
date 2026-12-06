@@ -14,7 +14,7 @@ template<typename T>
 ::tpy::val_or_ref_t<T> first(std::vector<::tpy::storage_t<T>>& items);
 // def length[T](items: list[T]) -> int32:
 template<typename T>
-int32_t length(const std::vector<::tpy::storage_t<T>>& items);
+int32_t length(std::vector<::tpy::storage_t<T>>& items);
 
 // def first[T](items: list[T]) -> T:
 //     return items[0]
@@ -25,7 +25,7 @@ template<typename T>
 // def length[T](items: list[T]) -> int32:
 //     return len(items)
 template<typename T>
-int32_t length(const std::vector<::tpy::storage_t<T>>& items) {
+int32_t length(std::vector<::tpy::storage_t<T>>& items) {
     return ::tpy::__len__(items);
 }
 

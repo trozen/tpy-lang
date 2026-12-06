@@ -32,7 +32,7 @@ void arg_select(bool c);
 // def receiver_mutate(c: bool, p: C | None, q: C | None) -> None:
 void receiver_mutate(bool c, C* p, C* q);
 // def receiver_read(c: bool, p: C | None, q: C | None) -> None:
-void receiver_read(bool c, const C* p, const C* q);
+void receiver_read(bool c, C* p, C* q);
 // def receiver_pointer_local(c: bool, a: C, b: C) -> None:
 void receiver_pointer_local(bool c, C& a, C& b);
 // def main() -> None:
@@ -51,7 +51,7 @@ struct C {
     void bump();
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -73,7 +73,7 @@ inline void C::bump() {
 
 // def area(self) -> int32:
 //     return self.n * 2
-inline int32_t C::area() const {
+inline int32_t C::area() {
     return (::tpy::mul_check<int32_t>(this->n, 2));
 }
 void __tpy_init();

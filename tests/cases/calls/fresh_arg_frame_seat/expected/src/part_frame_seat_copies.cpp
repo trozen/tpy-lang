@@ -34,7 +34,7 @@ namespace tpyapp::part_frame_seat_copies {
 
 
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s) {
+__coro_view view(Src& s) {
     return __coro_view(s);
 }
 
@@ -65,7 +65,7 @@ __coro_view view(const Src& s) {
 
 
 // async def owned(s: Src) -> str:
-__coro_owned owned(const Src& s) {
+__coro_owned owned(Src& s) {
     return __coro_owned(s);
 }
 
@@ -114,7 +114,7 @@ __coro_apply apply(std::function<int32_t(int32_t)> f) {
 
 
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s) {
+__gen_gen gen(Src& s) {
     return __gen_gen(s);
 }
 
@@ -151,7 +151,7 @@ __coro_co co(int32_t n) {
 
 
 // def tasks(s: Src) -> Iterator[Own[Task[int32]]]:
-__gen_tasks tasks(const Src& s) {
+__gen_tasks tasks(Src& s) {
     return __gen_tasks(s);
 }
 
@@ -192,7 +192,7 @@ __gen_tasks tasks(const Src& s) {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& s = *__beg_0;
+                    auto&& s = *__beg_0;
                     __result.push_back(::tpy::__getitem__(s.xs, 0));
                 }
                 std::move(__result);
@@ -222,7 +222,7 @@ __gen_tasks tasks(const Src& s) {
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
-                    const auto& x = *__beg_3;
+                    auto&& x = *__beg_3;
                     __result.push_back(x);
                 }
             }
@@ -288,7 +288,7 @@ __coro_copied copied() {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& x = *__beg_0;
+                    auto&& x = *__beg_0;
                     if ((::tpy::__getitem__(x.xs, 0) >= 0)) {
                         __result.push_back(1);
                     }
@@ -304,7 +304,7 @@ __coro_copied copied() {
                 auto __beg_1 = __obj_1.begin();
                 auto __end_1 = __obj_1.end();
                 for (; __beg_1 != __end_1; ++__beg_1) {
-                    const auto& x = *__beg_1;
+                    auto&& x = *__beg_1;
                     auto& __obj_2 = x.xs;
                     auto __beg_2 = __obj_2.begin();
                     auto __end_2 = __obj_2.end();
@@ -324,8 +324,8 @@ __coro_copied copied() {
                 auto __beg_3 = __obj_3.begin();
                 auto __end_3 = __obj_3.end();
                 for (; __beg_3 != __end_3; ++__beg_3) {
-                    const auto& x = *__beg_3;
-                    __result.push_back(::tpyapp::part_frame_seat_copies::call([x]() -> int32_t { return ::tpy::__getitem__(x.xs, 1); }));
+                    auto&& x = *__beg_3;
+                    __result.push_back(::tpyapp::part_frame_seat_copies::call([x]() mutable -> int32_t { return ::tpy::__getitem__(x.xs, 1); }));
                 }
             }
             std::move(__result);
@@ -383,8 +383,8 @@ __coro_in_pass in_pass() {
                 auto __beg_0 = __obj_0.begin();
                 auto __end_0 = __obj_0.end();
                 for (; __beg_0 != __end_0; ++__beg_0) {
-                    const auto& r = *__beg_0;
-                    __result.push_back([r]() -> std::function<int32_t()> { return [r]() -> int32_t { return ::tpy::__getitem__(r.xs, 0); }; });
+                    auto&& r = *__beg_0;
+                    __result.push_back([r]() mutable -> std::function<int32_t()> { return [r]() mutable -> int32_t { return ::tpy::__getitem__(r.xs, 0); }; });
                 }
             }
             std::move(__result);
@@ -684,15 +684,15 @@ int32_t call_first(std::vector<std::function<int32_t()>>&& fs) {
 //     return outer()
 int32_t shadowed() {
     int32_t y = 42;
-    std::function<int32_t()> outer = [y]() -> int32_t { return ::tpyapp::part_frame_seat_copies::call_first(({
+    std::function<int32_t()> outer = [y]() mutable -> int32_t { return ::tpyapp::part_frame_seat_copies::call_first(({
         std::vector<std::function<int32_t()>> __result;
-        auto __obj_0 = {Src(y)};
+        auto __obj_0 = std::array<Src, 1>{Src(y)};
         __result.reserve(static_cast<std::size_t>(__obj_0.size()));
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& y = *__beg_0;
-            __result.push_back([y]() -> int32_t { return ::tpy::__getitem__(y.xs, 0); });
+            auto&& y = *__beg_0;
+            __result.push_back([y]() mutable -> int32_t { return ::tpy::__getitem__(y.xs, 0); });
         }
         std::move(__result);
     })); };

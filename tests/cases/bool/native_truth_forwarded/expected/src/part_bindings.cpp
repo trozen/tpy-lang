@@ -13,7 +13,7 @@ namespace tpyapp::part_bindings {
 //     print("cpp_template:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void lamp_row(const ::Lamp& f, const ::Lamp& t, const ::Lamp* o, ::tpy::Union<const ::Lamp*, const int32_t*> u, ::Lamp* p, const std::vector<::Lamp>& xs) {
+void lamp_row(::Lamp& f, ::Lamp& t, ::Lamp* o, ::tpy::Union<::Lamp*, int32_t*> u, ::Lamp* p, std::vector<::Lamp>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::Lamp& __truth_1) -> bool { return static_cast<bool>(__truth_1.lit); });
     int32_t k = 0;
     {
@@ -22,7 +22,7 @@ void lamp_row(const ::Lamp& f, const ::Lamp& t, const ::Lamp* o, ::tpy::Union<co
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -33,13 +33,13 @@ void lamp_row(const ::Lamp& f, const ::Lamp& t, const ::Lamp* o, ::tpy::Union<co
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.lit)) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>((*o).lit))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::Lamp*>(u)) ? (static_cast<bool>((*std::get<const ::Lamp*>(u)).lit)) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).lit))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>((*o).lit))) << " " << ::tpy::print_bool(((std::holds_alternative<::Lamp*>(u)) ? (static_cast<bool>((*std::get<::Lamp*>(u)).lit)) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).lit))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def crate_row(f: Crate, t: Crate, o: Crate | None, u: Crate | int32,
@@ -51,7 +51,7 @@ void lamp_row(const ::Lamp& f, const ::Lamp& t, const ::Lamp* o, ::tpy::Union<co
 //     print("function=True:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void crate_row(const ::Crate& f, const ::Crate& t, const ::Crate* o, ::tpy::Union<const ::Crate*, const int32_t*> u, ::Crate* p, const std::vector<::Crate>& xs) {
+void crate_row(::Crate& f, ::Crate& t, ::Crate* o, ::tpy::Union<::Crate*, int32_t*> u, ::Crate* p, std::vector<::Crate>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::Crate& __truth_16) -> bool { return ::tpy::len_truth(::crate_count(__truth_16)); });
     int32_t k = 0;
     {
@@ -60,7 +60,7 @@ void crate_row(const ::Crate& f, const ::Crate& t, const ::Crate* o, ::tpy::Unio
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -71,13 +71,13 @@ void crate_row(const ::Crate& f, const ::Crate& t, const ::Crate* o, ::tpy::Unio
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (::tpy::len_truth(::crate_count(x))) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(::crate_count((*o))))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::Crate*>(u)) ? (::tpy::len_truth(::crate_count((*std::get<const ::Crate*>(u))))) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && ::tpy::len_truth(::crate_count(::tpy::deref_check(p))))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(::crate_count((*o))))) << " " << ::tpy::print_bool(((std::holds_alternative<::Crate*>(u)) ? (::tpy::len_truth(::crate_count((*std::get<::Crate*>(u))))) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && ::tpy::len_truth(::crate_count(::tpy::deref_check(p))))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def shelf_row(f: Shelf, t: Shelf, o: Shelf | None, u: Shelf | int32,
@@ -89,7 +89,7 @@ void crate_row(const ::Crate& f, const ::Crate& t, const ::Crate* o, ::tpy::Unio
 //     print("namespace:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void shelf_row(const ::shop::Shelf& f, const ::shop::Shelf& t, const ::shop::Shelf* o, ::tpy::Union<const ::shop::Shelf*, const int32_t*> u, ::shop::Shelf* p, const std::vector<::shop::Shelf>& xs) {
+void shelf_row(::shop::Shelf& f, ::shop::Shelf& t, ::shop::Shelf* o, ::tpy::Union<::shop::Shelf*, int32_t*> u, ::shop::Shelf* p, std::vector<::shop::Shelf>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::shop::Shelf& __truth_31) -> bool { return ::tpy::len_truth(__truth_31.count()); });
     int32_t k = 0;
     {
@@ -98,7 +98,7 @@ void shelf_row(const ::shop::Shelf& f, const ::shop::Shelf& t, const ::shop::She
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -109,13 +109,13 @@ void shelf_row(const ::shop::Shelf& f, const ::shop::Shelf& t, const ::shop::She
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (::tpy::len_truth(x.count())) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(o->count()))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::shop::Shelf*>(u)) ? (::tpy::len_truth((*std::get<const ::shop::Shelf*>(u)).count())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && ::tpy::len_truth(::tpy::deref_check(p).count()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(o->count()))) << " " << ::tpy::print_bool(((std::holds_alternative<::shop::Shelf*>(u)) ? (::tpy::len_truth((*std::get<::shop::Shelf*>(u)).count())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && ::tpy::len_truth(::tpy::deref_check(p).count()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def dflt_row(f: Dflt, t: Dflt, o: Dflt | None, u: Dflt | int32,
@@ -127,7 +127,7 @@ void shelf_row(const ::shop::Shelf& f, const ::shop::Shelf& t, const ::shop::She
 //     print("defaulted arg:", bool(f), bool(t), not f, 1 if t else 0, bool(f or t),
 //           bool(t and f), len([1 for x in xs if x]), bool(o), bool(u), bool(p),
 //           any(xs), all(xs), k, bool(a))
-void dflt_row(const ::Dflt& f, const ::Dflt& t, const ::Dflt* o, ::tpy::Union<const ::Dflt*, const int32_t*> u, ::Dflt* p, const std::vector<::Dflt>& xs) {
+void dflt_row(::Dflt& f, ::Dflt& t, ::Dflt* o, ::tpy::Union<::Dflt*, int32_t*> u, ::Dflt* p, std::vector<::Dflt>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::Dflt& __truth_46) -> bool { return ::tpy::len_truth(__truth_46.count(-2)); });
     int32_t k = 0;
     {
@@ -136,7 +136,7 @@ void dflt_row(const ::Dflt& f, const ::Dflt& t, const ::Dflt* o, ::tpy::Union<co
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -147,13 +147,13 @@ void dflt_row(const ::Dflt& f, const ::Dflt& t, const ::Dflt* o, ::tpy::Union<co
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (::tpy::len_truth(x.count(-2))) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(o->count(-2)))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::Dflt*>(u)) ? (::tpy::len_truth((*std::get<const ::Dflt*>(u)).count(-2))) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && ::tpy::len_truth(::tpy::deref_check(p).count(-2)))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && ::tpy::len_truth(o->count(-2)))) << " " << ::tpy::print_bool(((std::holds_alternative<::Dflt*>(u)) ? (::tpy::len_truth((*std::get<::Dflt*>(u)).count(-2))) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && ::tpy::len_truth(::tpy::deref_check(p).count(-2)))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
 }
 
 // def chandle_row(f: CHandle, t: CHandle, o: CHandle | None, u: CHandle | int32,
@@ -167,9 +167,9 @@ void dflt_row(const ::Dflt& f, const ::Dflt& t, const ::Dflt* o, ::tpy::Union<co
 //           any(xs), all(xs), k, bool(a))
 //     # the explicit call gives a TPy bool too, compared as one
 //     print("  explicit:", f.__bool__() == True, t.__bool__() == True, t.__bool__())
-//     # map(bool) over a const-inferred list parameter
+//     # map(bool) over a list parameter not declared readonly (`CHandle&` elements)
 //     print("  map(bool) over a parameter:", list(map(bool, xs)))
-void chandle_row(const ::CHandle& f, const ::CHandle& t, const ::CHandle* o, ::tpy::Union<const ::CHandle*, const int32_t*> u, ::CHandle* p, const std::vector<::CHandle>& xs) {
+void chandle_row(::CHandle& f, ::CHandle& t, ::CHandle* o, ::tpy::Union<::CHandle*, int32_t*> u, ::CHandle* p, std::vector<::CHandle>& xs) {
     ::tpy::Any a = ::tpy::make_any(f, [](const ::CHandle& __truth_61) -> bool { return static_cast<bool>(__truth_61.is_open()); });
     int32_t k = 0;
     {
@@ -178,7 +178,7 @@ void chandle_row(const ::CHandle& f, const ::CHandle& t, const ::CHandle* o, ::t
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            auto&& _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -189,15 +189,15 @@ void chandle_row(const ::CHandle& f, const ::CHandle& t, const ::CHandle* o, ::t
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& x = *__beg_2;
+            auto&& x = *__beg_2;
             if (static_cast<bool>(x.is_open())) {
                 __result.push_back(1);
             }
         }
         std::move(__result);
-    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->is_open()))) << " " << ::tpy::print_bool(((std::holds_alternative<const ::CHandle*>(u)) ? (static_cast<bool>((*std::get<const ::CHandle*>(u)).is_open())) : (static_cast<bool>((*std::get<const int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).is_open()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
+    })) << " " << ::tpy::print_bool(((o != nullptr) && static_cast<bool>(o->is_open()))) << " " << ::tpy::print_bool(((std::holds_alternative<::CHandle*>(u)) ? (static_cast<bool>((*std::get<::CHandle*>(u)).is_open())) : (static_cast<bool>((*std::get<int32_t*>(u)))))) << " " << ::tpy::print_bool(((p != nullptr) && static_cast<bool>(::tpy::deref_check(p).is_open()))) << " " << ::tpy::print_bool(::tpy::builtin_any(xs)) << " " << ::tpy::print_bool(::tpy::builtin_all(xs)) << " " << k << " " << ::tpy::print_bool(::tpy::truthy(a)) << "\n" << ::tpy::check_signals;
     std::cout << "  explicit:" << " " << ::tpy::print_bool((static_cast<bool>(f.is_open()) == true)) << " " << ::tpy::print_bool((static_cast<bool>(t.is_open()) == true)) << " " << ::tpy::print_bool(static_cast<bool>(t.is_open())) << "\n" << ::tpy::check_signals;
-    std::cout << "  map(bool) over a parameter:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::CHandle& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_open()); }, xs))) << "\n" << ::tpy::check_signals;
+    std::cout << "  map(bool) over a parameter:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::CHandle& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_open()); }, xs))) << "\n" << ::tpy::check_signals;
 }
 
 // def undecorated_row() -> None:
@@ -235,24 +235,24 @@ void undecorated_row() {
 void main() {
     ::Lamp lamp_f = ::Lamp(false);
     std::vector<::Lamp> lamp_xs = {::Lamp(false), ::Lamp(true)};
-    ::tpyapp::part_bindings::lamp_row(lamp_f, ::Lamp(true), &(lamp_f), ::tpy::Union<const ::Lamp*, const int32_t*>{&(lamp_f)}, &lamp_f, lamp_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::Lamp& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.lit); }, lamp_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_bindings::lamp_row(lamp_f, ::tpy::as_mut_lvalue(::Lamp(true)), &(lamp_f), ::tpy::Union<::Lamp*, int32_t*>{&(lamp_f)}, &lamp_f, lamp_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::Lamp& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.lit); }, lamp_xs))) << "\n" << ::tpy::check_signals;
     ::Crate crate_f = ::Crate(0);
     std::vector<::Crate> crate_xs = {::Crate(0), ::Crate(5)};
-    ::tpyapp::part_bindings::crate_row(crate_f, ::Crate(5), &(crate_f), ::tpy::Union<const ::Crate*, const int32_t*>{&(crate_f)}, &crate_f, crate_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::Crate& __tpy_fa0) -> bool { return ::tpy::len_truth(::crate_count(__tpy_fa0)); }, crate_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_bindings::crate_row(crate_f, ::tpy::as_mut_lvalue(::Crate(5)), &(crate_f), ::tpy::Union<::Crate*, int32_t*>{&(crate_f)}, &crate_f, crate_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::Crate& __tpy_fa0) -> bool { return ::tpy::len_truth(::crate_count(__tpy_fa0)); }, crate_xs))) << "\n" << ::tpy::check_signals;
     ::shop::Shelf shelf_f = ::shop::Shelf(0);
     std::vector<::shop::Shelf> shelf_xs = {::shop::Shelf(0), ::shop::Shelf(4)};
-    ::tpyapp::part_bindings::shelf_row(shelf_f, ::shop::Shelf(4), &(shelf_f), ::tpy::Union<const ::shop::Shelf*, const int32_t*>{&(shelf_f)}, &shelf_f, shelf_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::shop::Shelf& __tpy_fa0) -> bool { return ::tpy::len_truth(__tpy_fa0.count()); }, shelf_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_bindings::shelf_row(shelf_f, ::tpy::as_mut_lvalue(::shop::Shelf(4)), &(shelf_f), ::tpy::Union<::shop::Shelf*, int32_t*>{&(shelf_f)}, &shelf_f, shelf_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::shop::Shelf& __tpy_fa0) -> bool { return ::tpy::len_truth(__tpy_fa0.count()); }, shelf_xs))) << "\n" << ::tpy::check_signals;
     ::Dflt dflt_f = ::Dflt(2);
     std::vector<::Dflt> dflt_xs = {::Dflt(2), ::Dflt(3)};
-    ::tpyapp::part_bindings::dflt_row(dflt_f, ::Dflt(3), &(dflt_f), ::tpy::Union<const ::Dflt*, const int32_t*>{&(dflt_f)}, &dflt_f, dflt_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::Dflt& __tpy_fa0) -> bool { return ::tpy::len_truth(__tpy_fa0.count(-2)); }, dflt_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_bindings::dflt_row(dflt_f, ::tpy::as_mut_lvalue(::Dflt(3)), &(dflt_f), ::tpy::Union<::Dflt*, int32_t*>{&(dflt_f)}, &dflt_f, dflt_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::Dflt& __tpy_fa0) -> bool { return ::tpy::len_truth(__tpy_fa0.count(-2)); }, dflt_xs))) << "\n" << ::tpy::check_signals;
     ::CHandle chandle_f = ::CHandle(-1);
     std::vector<::CHandle> chandle_xs = {::CHandle(-1), ::CHandle(3)};
-    ::tpyapp::part_bindings::chandle_row(chandle_f, ::CHandle(3), &(chandle_f), ::tpy::Union<const ::CHandle*, const int32_t*>{&(chandle_f)}, &chandle_f, chandle_xs);
-    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](const ::CHandle& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_open()); }, chandle_xs))) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_bindings::chandle_row(chandle_f, ::tpy::as_mut_lvalue(::CHandle(3)), &(chandle_f), ::tpy::Union<::CHandle*, int32_t*>{&(chandle_f)}, &chandle_f, chandle_xs);
+    std::cout << "  map(bool):" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<bool>>(::tpy::builtin_map<bool>([](::CHandle& __tpy_fa0) -> bool { return static_cast<bool>(__tpy_fa0.is_open()); }, chandle_xs))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_bindings::undecorated_row();
 }
 

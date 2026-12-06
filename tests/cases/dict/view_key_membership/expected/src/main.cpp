@@ -8,25 +8,25 @@ namespace tpyapp::main {
 // # membership, not just a literal -- the heterogeneous contains overload.
 // def dict_has(k: str, d: dict[str, str]) -> bool:
 //     return k in d
-bool dict_has(std::string_view k, const ::tpy::ordered_map<std::string, std::string>& d) {
+bool dict_has(std::string_view k, ::tpy::ordered_map<std::string, std::string>& d) {
     return (d.contains(k));
 }
 
 // def dict_missing(k: str, d: dict[str, str]) -> bool:
 //     return k not in d
-bool dict_missing(std::string_view k, const ::tpy::ordered_map<std::string, std::string>& d) {
+bool dict_missing(std::string_view k, ::tpy::ordered_map<std::string, std::string>& d) {
     return (!(d.contains(k)));
 }
 
 // def set_has(k: str, s: set[str]) -> bool:
 //     return k in s
-bool set_has(std::string_view k, const ::tpy::ordered_set<std::string>& s) {
+bool set_has(std::string_view k, ::tpy::ordered_set<std::string>& s) {
     return (s.contains(k));
 }
 
 // def set_missing(k: str, s: set[str]) -> bool:
 //     return k not in s
-bool set_missing(std::string_view k, const ::tpy::ordered_set<std::string>& s) {
+bool set_missing(std::string_view k, ::tpy::ordered_set<std::string>& s) {
     return (!(s.contains(k)));
 }
 

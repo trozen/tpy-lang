@@ -131,7 +131,7 @@ int32_t function_last_use() {
 //     if c < 1 and (c > 5 or k.put(xs) > 0):  # tpyc: warning(/copies list\[int32\]/)
 //         c += 1
 //     print("nested:", c, len(xs), len(k.got))
-void method_nested(const std::vector<int32_t>& xs) {
+void method_nested(std::vector<int32_t>& xs) {
     K k = K();
     int32_t c = 0;
     std::optional<std::vector<int32_t>> __tmp_1;
@@ -184,7 +184,7 @@ void main() {
     ::tpyapp::main::binding_or_skips(1);
     ::tpyapp::main::function_lhs();
     std::cout << "last_use:" << " " << ::tpyapp::main::function_last_use() << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::method_nested({1, 2});
+    ::tpyapp::main::method_nested(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::membership_while();
     ::tpyapp::part_positions::main();
 }

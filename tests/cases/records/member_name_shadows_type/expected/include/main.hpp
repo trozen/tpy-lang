@@ -97,7 +97,7 @@ struct square {
     explicit square(const ::tpy::BigInt& side);
 
     // def area(self) -> int:
-    ::tpy::BigInt area() const;
+    ::tpy::BigInt area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.square";
 };
 
@@ -116,7 +116,7 @@ struct clock {
     explicit clock(const ::tpy::BigInt& tick);
 
     // def day(self) -> Own[day]:              # method shadows record type `day`
-    ::tpyapp::main::day day() const;
+    ::tpyapp::main::day day();
     static constexpr std::string_view __tpy_class_name__ = "__main__.clock";
 };
 
@@ -135,7 +135,7 @@ struct widget {
     explicit widget(const ::tpy::BigInt& c);
 
     // def kind(self) -> Color:
-    ::tpyapp::main::Color kind() const;
+    ::tpyapp::main::Color kind();
     static constexpr std::string_view __tpy_class_name__ = "__main__.widget";
 };
 
@@ -152,7 +152,7 @@ struct gauge {
     gauge() = default;
 
     // def read(self) -> Own[day]:
-    ::tpyapp::main::day read() const;
+    ::tpyapp::main::day read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.gauge";
 };
 
@@ -167,7 +167,7 @@ struct base {
     base() = default;
 
     // def day(self) -> int:                   # base method `day`...
-    ::tpy::BigInt day() const;
+    ::tpy::BigInt day();
     static constexpr std::string_view __tpy_class_name__ = "__main__.base";
 };
 
@@ -186,7 +186,7 @@ struct factory {
     static ::tpyapp::main::day day();
 
     // def relabel(self, day: day) -> int:     # param typed `day` (also the shadow)
-    ::tpy::BigInt relabel(const ::tpyapp::main::day& day) const;
+    ::tpy::BigInt relabel(::tpyapp::main::day& day);
     static constexpr std::string_view __tpy_class_name__ = "__main__.factory";
 };
 
@@ -201,10 +201,10 @@ struct canvas {
     canvas() = default;
 
     // def shape(self) -> int:                 # method shadows protocol type `shape`
-    ::tpy::BigInt shape() const;
+    ::tpy::BigInt shape();
 
     // def draw(self, s: shape) -> int:        # param typed protocol `shape`
-    ::tpy::BigInt draw(::tpyapp::main::shape& s) const;
+    ::tpy::BigInt draw(::tpyapp::main::shape& s);
     static constexpr std::string_view __tpy_class_name__ = "__main__.canvas";
 };
 
@@ -219,7 +219,7 @@ struct meter {
     meter() = default;
 
     // def build(self) -> Own[day]:            # references type `day`...
-    ::tpyapp::main::day build() const;
+    ::tpyapp::main::day build();
 
     // @property
     // def day(self) -> int:                   # ...property `day` shadows it
@@ -254,7 +254,7 @@ struct printer {
     printer() = default;
 
     // def emit(self) -> Own[day]:
-    day emit() const;
+    day emit();
     static constexpr std::string_view __tpy_class_name__ = "__main__.printer";
 };
 
@@ -273,7 +273,7 @@ struct holder {
     explicit holder(const ::tpy::BigInt& day);
 
     // def boxed(self) -> Own[Box[day]]:
-    ::tpystd::tplib::box::Box<::tpyapp::main::day> boxed() const;
+    ::tpystd::tplib::box::Box<::tpyapp::main::day> boxed();
     static constexpr std::string_view __tpy_class_name__ = "__main__.holder";
 };
 
@@ -288,7 +288,7 @@ struct sub : ::tpyapp::main::base {
     sub() = default;
 
     // def build(self) -> Own[day]:            # ...inherited into sub, shadows `day`
-    ::tpyapp::main::day build() const;
+    ::tpyapp::main::day build();
     static constexpr std::string_view __tpy_class_name__ = "__main__.sub";
 };
 
@@ -305,7 +305,7 @@ struct fsub : ::tpyapp::main::fbase {
     explicit fsub(const ::tpy::BigInt& d);
 
     // def build(self) -> Own[day]:            # inherited field `day` shadows type
-    ::tpyapp::main::day build() const;
+    ::tpyapp::main::day build();
     static constexpr std::string_view __tpy_class_name__ = "__main__.fsub";
 };
 
@@ -344,7 +344,7 @@ inline square::square(const ::tpy::BigInt& side) : side(side) {}
 
 // def area(self) -> int:
 //     return self.side * self.side
-inline ::tpy::BigInt square::area() const {
+inline ::tpy::BigInt square::area() {
     return ((this->side) * (this->side));
 }
 
@@ -354,7 +354,7 @@ inline clock::clock(const ::tpy::BigInt& tick) : tick(tick) {}
 
 // def day(self) -> Own[day]:              # method shadows record type `day`
 //     return day(self.tick)
-inline ::tpyapp::main::day clock::day() const {
+inline ::tpyapp::main::day clock::day() {
     return ::tpyapp::main::day(this->tick);
 }
 
@@ -364,19 +364,19 @@ inline widget::widget(const ::tpy::BigInt& c) : Color(c) {}
 
 // def kind(self) -> Color:
 //     return Color.RED if self.Color == 0 else Color.GREEN
-inline ::tpyapp::main::Color widget::kind() const {
+inline ::tpyapp::main::Color widget::kind() {
     return (((this->Color == 0)) ? (::tpyapp::main::Color::RED) : (::tpyapp::main::Color::GREEN));
 }
 
 // def read(self) -> Own[day]:
 //     return day(9)
-inline ::tpyapp::main::day gauge::read() const {
+inline ::tpyapp::main::day gauge::read() {
     return ::tpyapp::main::day(::tpy::BigInt(9));
 }
 
 // def day(self) -> int:                   # base method `day`...
 //     return 1
-inline ::tpy::BigInt base::day() const {
+inline ::tpy::BigInt base::day() {
     return ::tpy::BigInt(1);
 }
 
@@ -389,25 +389,25 @@ inline ::tpyapp::main::day factory::day() {
 
 // def relabel(self, day: day) -> int:     # param typed `day` (also the shadow)
 //     return day.n
-inline ::tpy::BigInt factory::relabel(const ::tpyapp::main::day& day) const {
+inline ::tpy::BigInt factory::relabel(::tpyapp::main::day& day) {
     return day.n;
 }
 
 // def shape(self) -> int:                 # method shadows protocol type `shape`
 //     return 1
-inline ::tpy::BigInt canvas::shape() const {
+inline ::tpy::BigInt canvas::shape() {
     return ::tpy::BigInt(1);
 }
 
 // def draw(self, s: shape) -> int:        # param typed protocol `shape`
 //     return s.area()
-inline ::tpy::BigInt canvas::draw(::tpyapp::main::shape& s) const {
+inline ::tpy::BigInt canvas::draw(::tpyapp::main::shape& s) {
     return s.area();
 }
 
 // def build(self) -> Own[day]:            # references type `day`...
 //     return day(6)
-inline ::tpyapp::main::day meter::build() const {
+inline ::tpyapp::main::day meter::build() {
     return ::tpyapp::main::day(::tpy::BigInt(6));
 }
 
@@ -427,7 +427,7 @@ inline fbase::fbase(const ::tpy::BigInt& d) : day(d) {}
 // # records. The snapshot is the check.
 // def emit(self) -> Own[day]:
 //     return day(2)
-inline day printer::emit() const {
+inline day printer::emit() {
     return day(::tpy::BigInt(2));
 }
 
@@ -437,13 +437,13 @@ inline holder::holder(const ::tpy::BigInt& day) : day(day) {}
 
 // def boxed(self) -> Own[Box[day]]:
 //     return Box(day(self.day))
-inline ::tpystd::tplib::box::Box<::tpyapp::main::day> holder::boxed() const {
+inline ::tpystd::tplib::box::Box<::tpyapp::main::day> holder::boxed() {
     return ::tpystd::tplib::box::Box<::tpyapp::main::day>(::tpyapp::main::day(this->day));
 }
 
 // def build(self) -> Own[day]:            # ...inherited into sub, shadows `day`
 //     return day(self.day())
-inline ::tpyapp::main::day sub::build() const {
+inline ::tpyapp::main::day sub::build() {
     return ::tpyapp::main::day(this->day());
 }
 
@@ -453,7 +453,7 @@ inline fsub::fsub(const ::tpy::BigInt& d) : ::tpyapp::main::fbase(d) {}
 
 // def build(self) -> Own[day]:            # inherited field `day` shadows type
 //     return day(self.day)
-inline ::tpyapp::main::day fsub::build() const {
+inline ::tpyapp::main::day fsub::build() {
     return ::tpyapp::main::day(this->day);
 }
 void __tpy_init();

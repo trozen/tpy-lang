@@ -24,11 +24,11 @@ struct __coro_async_loop_var;
 // def gen_local(cells: list[Cell]) -> Iterator[int]:
 __gen_gen_local gen_local(std::vector<Cell>& cells);
 // def gen_with(m: Mgr, cells: list[Cell]) -> Iterator[int]:
-__gen_gen_with gen_with(Mgr& m, const std::vector<Cell>& cells);
+__gen_gen_with gen_with(Mgr& m, std::vector<Cell>& cells);
 // def gen_match(s: Cell | int, cells: list[Cell]) -> Iterator[int]:
-__gen_gen_match gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s, const std::vector<Cell>& cells);
+__gen_gen_match gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s, std::vector<Cell>& cells);
 // async def async_local(cells: list[Cell]) -> int:
-__coro_async_local async_local(const std::vector<Cell>& cells);
+__coro_async_local async_local(std::vector<Cell>& cells);
 // async def async_loop_var(rows: list[list[Cell]]) -> int:
 __coro_async_loop_var async_loop_var(std::vector<std::vector<Cell>>& rows);
 // def main() -> None:
@@ -63,7 +63,7 @@ struct Mgr {
     Cell& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Mgr";
 };
 
@@ -76,7 +76,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mgr& obj) {
 struct __coro_async_local {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     ::tpy::frame_slot<Cell> c;
     ::tpy::frame_slot<std::vector<::tpy::BigInt>> ns;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
@@ -87,7 +87,7 @@ struct __coro_async_local {
         S_DONE = 2,
     };
 
-    __coro_async_local(const std::vector<Cell>& cells)
+    __coro_async_local(std::vector<Cell>& cells)
         : __state(S_INITIAL),
           __cancel_pending(false),
           cells(cells) {}
@@ -161,7 +161,7 @@ struct __gen_gen_local : public ::tpy::next_iter_mixin<__gen_gen_local, ::tpy::B
 struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with, ::tpy::BigInt> {
     ::tpy::frame_state __state;
     Mgr& m;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     ::tpy::frame_slot<::tpy::with_enter_t<Mgr>> c;
     Mgr* __with_ctx_0 = nullptr;
 
@@ -175,7 +175,7 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with, ::tpy::Big
         S_DONE = 6,
     };
 
-    __gen_gen_with(Mgr& m, const std::vector<Cell>& cells)
+    __gen_gen_with(Mgr& m, std::vector<Cell>& cells)
         : __state(S_INITIAL),
           m(m),
           cells(cells) {}
@@ -210,7 +210,7 @@ struct __gen_gen_with : public ::tpy::next_iter_mixin<__gen_gen_with, ::tpy::Big
 struct __gen_gen_match : public ::tpy::next_iter_mixin<__gen_gen_match, ::tpy::BigInt> {
     ::tpy::frame_state __state;
     ::tpy::Union<Cell*, ::tpy::BigInt*> s;
-    const std::vector<Cell>& cells;
+    std::vector<Cell>& cells;
     ::tpy::frame_slot<Cell> c;
 
     enum : int32_t {
@@ -222,7 +222,7 @@ struct __gen_gen_match : public ::tpy::next_iter_mixin<__gen_gen_match, ::tpy::B
         S_DONE = 5,
     };
 
-    __gen_gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s_, const std::vector<Cell>& cells)
+    __gen_gen_match(::tpy::Union<Cell*, ::tpy::BigInt*> s_, std::vector<Cell>& cells)
         : __state(S_INITIAL),
           s(s_),
           cells(cells) {}
@@ -252,7 +252,7 @@ inline Cell& Mgr::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Mgr::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Mgr::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

@@ -9,14 +9,14 @@ namespace tpyapp::main {
 //         print(k, v)
 void main() {
     {
-        std::vector<int32_t> __tmp_1 = {1, 2};
-        std::vector<std::string> __tmp_2 = {"a", "b"};
+        std::vector<int32_t> __tmp_1 = std::vector<int32_t>{1, 2};
+        std::vector<std::string> __tmp_2 = std::vector<std::string>{"a", "b"};
         auto __src_0 = ::tpyapp::main::zip_pairs<int32_t, std::string>(__tmp_1, __tmp_2);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
+            auto&& __for_tup_0 = ::tpy::unwrap_ref(*__r_1);
             int32_t k = std::get<0>(__for_tup_0);
             std::string_view v = std::get<1>(__for_tup_0);
             std::cout << k << " " << v << "\n" << ::tpy::check_signals;

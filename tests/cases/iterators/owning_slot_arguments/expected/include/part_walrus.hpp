@@ -69,7 +69,7 @@ struct G {
     G();
 
     template <::tpystd::typing::Iterable<R> T_xs>
-    __gen_G_mgen<T_xs> mgen(T_xs&& xs) const;
+    __gen_G_mgen<T_xs> mgen(T_xs&& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_walrus.G";
 };
 
@@ -239,7 +239,7 @@ __gen_gen<T_xs> gen(T_xs&& xs) {
 template <::tpystd::typing::Iterable<R> T_xs>
 struct __gen_G_mgen : public ::tpy::next_iter_mixin<__gen_G_mgen<T_xs>, int32_t> {
     ::tpy::frame_state __state;
-    const G& __self;
+    G& __self;
     T_xs xs;
     ::tpy::frame_slot<R> x;
     using __for_src_0_t = decltype((xs));
@@ -254,7 +254,7 @@ struct __gen_G_mgen : public ::tpy::next_iter_mixin<__gen_G_mgen<T_xs>, int32_t>
         S_DONE = 3,
     };
 
-    __gen_G_mgen(const G& __self, T_xs&& xs_)
+    __gen_G_mgen(G& __self, T_xs&& xs_)
         : __state(S_INITIAL),
           __self(__self),
           xs(std::forward<T_xs>(xs_)) {}
@@ -299,7 +299,7 @@ std::expected<int32_t, ::tpy::StopIteration> __gen_G_mgen<T_xs>::__next__() {
 
 
 template <::tpystd::typing::Iterable<R> T_xs>
-inline __gen_G_mgen<T_xs> G::mgen(T_xs&& xs) const {
+inline __gen_G_mgen<T_xs> G::mgen(T_xs&& xs) {
     return __gen_G_mgen<T_xs>(*this, std::forward<T_xs>(xs));
 }
 

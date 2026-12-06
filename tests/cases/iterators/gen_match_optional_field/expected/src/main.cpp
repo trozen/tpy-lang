@@ -7,7 +7,7 @@ namespace tpyapp::main {
 
 
 // def gen(b: Box) -> Iterator[int]:
-__gen_gen gen(const Box& b) {
+__gen_gen gen(Box& b) {
     return __gen_gen(b);
 }
 

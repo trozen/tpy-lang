@@ -33,7 +33,7 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> some_for(::tpy::param_val_or_ref_t<T> x);
 // def opt_field_kept[T](o: T | None, ys: list[C]) -> None:
 template<typename T>
-void opt_field_kept(::tpy::opt_val_or_cptr_t<T> o, std::vector<C>& ys);
+void opt_field_kept(::tpy::opt_val_or_ptr_t<T> o, std::vector<C>& ys);
 // def list_kept[T](x: T, ys: list[C]) -> None:
 template<typename T>
 void list_kept(::tpy::param_val_or_ref_t<T> x, std::vector<C>& ys);
@@ -54,7 +54,7 @@ template<typename T>
 void captured(::tpy::param_val_or_ref_t<T> o, std::vector<C>& ys);
 // def hold[T](x: T) -> Own[Hold[T]]:
 template<typename T>
-Hold<::tpy::class_arg_t<T>> hold(::tpy::param_val_or_ref_t<T> x);
+Hold<T> hold(::tpy::param_val_or_ref_t<T> x);
 // def sibling[T](x: T, c: readonly[C], ys: list[C]) -> None:
 template<typename T>
 void sibling(::tpy::param_val_or_ref_t<T> x, const C& c, std::vector<C>& ys);
@@ -109,7 +109,7 @@ struct Keep {
 
     // def __init__(self, v: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_cref_t<T> v);
+    explicit Keep(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_storage.Keep";
 };
 
@@ -127,7 +127,7 @@ struct OptKeep {
 
     // def __init__(self, v: T | None) -> None:
     OptKeep() = default;
-    explicit OptKeep(::tpy::opt_val_or_cptr_t<T> v);
+    explicit OptKeep(::tpy::opt_val_or_ptr_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_storage.OptKeep";
 };
 
@@ -145,7 +145,7 @@ struct Hold {
 
     // def __init__(self, v: T) -> None:
     Hold() = default;
-    explicit Hold(::tpy::param_val_or_cref_t<T> v);
+    explicit Hold(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_storage.Hold";
 };
 
@@ -163,7 +163,7 @@ struct Pair {
 
     // def __init__(self, b: B) -> None:
     Pair() = default;
-    explicit Pair(::tpy::param_val_or_cref_t<B> b);
+    explicit Pair(::tpy::param_val_or_ref_t<B> b);
     static constexpr std::string_view __tpy_class_name__ = "part_ro_storage.Pair";
 };
 
@@ -177,7 +177,7 @@ inline std::ostream& operator<<(std::ostream& os, const Pair<A, B>& obj) {
 template<typename T>
 struct Outer {
     // p: Pair[T, readonly[C]]
-    Pair<::tpy::class_arg_t<T>, C> p;
+    Pair<T, const C> p;
 
     // def __init__(self, c: readonly[C]) -> None:
     Outer() = default;
@@ -294,27 +294,27 @@ inline std::string C::__str__() const {
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: T | None) -> None:
 //     self.v = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline OptKeep<T>::OptKeep(::tpy::opt_val_or_cptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline OptKeep<T>::OptKeep(::tpy::opt_val_or_ptr_t<T> v) : v(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Hold<T>::Hold(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Hold<T>::Hold(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, b: B) -> None:
 //     self.b = b  # tpyc: warning(/may copy B into field/)
 template<typename A, typename B>
-inline Pair<A, B>::Pair(::tpy::param_val_or_cref_t<B> b) : b(::tpy::param_consume<B>(b)) {}
+inline Pair<A, B>::Pair(::tpy::param_val_or_ref_t<B> b) : b(::tpy::param_consume<B>(b)) {}
 
 // def __init__(self, c: readonly[C]) -> None:
 //     self.p = Pair[T, readonly[C]](c)
 template<typename T>
-inline Outer<T>::Outer(const C& c) : p(Pair<::tpy::class_arg_t<T>, C>(c)) {}
+inline Outer<T>::Outer(const C& c) : p(Pair<T, const C>(c)) {}
 
 // def field_kept[T](x: T, ys: list[C]) -> None:
 //     k = Keep(x)  # a class formed at the function's own `T`: `Keep<C>`  # tpyc: ok
@@ -324,8 +324,8 @@ inline Outer<T>::Outer(const C& c) : p(Pair<::tpy::class_arg_t<T>, C>(c)) {}
 //     print("ro field explicit", str(e.v))
 template<typename T>
 void field_kept(::tpy::param_val_or_ref_t<T> x, std::vector<C>& ys) {
-    Keep<::tpy::storage_t<T>> k = Keep<::tpy::storage_t<T>>(x);
-    Keep<::tpy::class_arg_t<T>> e = Keep<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(x));
+    Keep<::tpy::unowned_t<T>> k = Keep<::tpy::unowned_t<T>>(x);
+    Keep<T> e = Keep<T>(::tpy::param_pass_last<T>(x));
     ::tpyapp::part_ro_storage::clobber(ys);
     std::cout << "ro field" << " " << std::string(::tpy::__str__(k.v)) << "\n" << ::tpy::check_signals;
     std::cout << "ro field explicit" << " " << std::string(::tpy::__str__(e.v)) << "\n" << ::tpy::check_signals;
@@ -345,9 +345,9 @@ template<typename T>
 //     if e.v is not None:
 //         print("ro opt field explicit", str(e.v))
 template<typename T>
-void opt_field_kept(::tpy::opt_val_or_cptr_t<T> o, std::vector<C>& ys) {
-    OptKeep<::tpy::storage_t<T>> k = OptKeep<::tpy::storage_t<T>>(o);
-    OptKeep<::tpy::class_arg_t<T>> e = OptKeep<::tpy::class_arg_t<T>>(o);
+void opt_field_kept(::tpy::opt_val_or_ptr_t<T> o, std::vector<C>& ys) {
+    OptKeep<::tpy::unowned_t<T>> k = OptKeep<::tpy::unowned_t<T>>(o);
+    OptKeep<T> e = OptKeep<T>(o);
     ::tpyapp::part_ro_storage::clobber(ys);
     if ((k.v.has_value())) {
         std::cout << "ro opt field" << " " << std::string(::tpy::__str__((*k.v))) << "\n" << ::tpy::check_signals;
@@ -397,7 +397,7 @@ void temp_list(::tpy::param_val_or_ref_t<T> o, std::vector<C>& ys) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         ::tpyapp::part_ro_storage::clobber(ys);
         std::cout << "ro temp list" << " " << std::string(::tpy::__str__(x)) << "\n" << ::tpy::check_signals;
     }
@@ -408,15 +408,15 @@ void temp_list(::tpy::param_val_or_ref_t<T> o, std::vector<C>& ys) {
 //     print("ro capture", f())
 template<typename T>
 void captured(::tpy::param_val_or_ref_t<T> o, std::vector<C>& ys) {
-    std::function<std::string()> f = [o]() -> std::string { return std::string(::tpy::__str__(o)); };
+    std::function<std::string()> f = [o]() mutable -> std::string { return std::string(::tpy::__str__(o)); };
     ::tpyapp::part_ro_storage::clobber(ys);
     std::cout << "ro capture" << " " << f() << "\n" << ::tpy::check_signals;
 }
 // def hold[T](x: T) -> Own[Hold[T]]:
 //     return Hold[T](x)  # the twin's `Hold[readonly[C]]`, returned  # tpyc: ok
 template<typename T>
-Hold<::tpy::class_arg_t<T>> hold(::tpy::param_val_or_ref_t<T> x) {
-    return Hold<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(x));
+Hold<T> hold(::tpy::param_val_or_ref_t<T> x) {
+    return Hold<T>(::tpy::param_pass_last<T>(x));
 }
 // def sibling[T](x: T, c: readonly[C], ys: list[C]) -> None:
 //     a = Outer[T](c)  # `Pair[T, readonly[C]]` beside the open `T`  # tpyc: ok
@@ -424,7 +424,7 @@ Hold<::tpy::class_arg_t<T>> hold(::tpy::param_val_or_ref_t<T> x) {
 //     print("ro sibling", a.p.b.s)
 template<typename T>
 void sibling(::tpy::param_val_or_ref_t<T> x, const C& c, std::vector<C>& ys) {
-    Outer<::tpy::class_arg_t<T>> a = Outer<::tpy::class_arg_t<T>>(c);
+    Outer<T> a = Outer<T>(c);
     ::tpyapp::part_ro_storage::clobber(ys);
     std::cout << "ro sibling" << " " << a.p.b.s << "\n" << ::tpy::check_signals;
 }

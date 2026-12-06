@@ -105,7 +105,7 @@ int32_t dbl(int32_t x) {
 
 
 // async def own_pair(b: Box) -> tuple[int32, Own[Box]]:
-__coro_own_pair own_pair(const Box& b) {
+__coro_own_pair own_pair(Box& b) {
     return __coro_own_pair(b);
 }
 

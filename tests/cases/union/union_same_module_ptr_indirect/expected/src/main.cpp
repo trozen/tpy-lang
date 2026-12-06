@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return "lit=" + str(v)
 //         case _:
 //             return "binop"
-std::string describe(::tpy::Union<const BinOp*, const Lit*> e) {
+std::string describe(::tpy::Union<BinOp*, Lit*> e) {
     auto& __match_subject_1 = e;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -31,7 +31,7 @@ std::string describe(::tpy::Union<const BinOp*, const Lit*> e) {
 void main() {
     ::tpy::Union<::tpyapp::main::BinOp, ::tpyapp::main::Lit> __slot_1 = Lit(::tpy::BigInt(7));
     ::tpy::Union<BinOp*, Lit*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::BinOp*, ::tpyapp::main::Lit*>, ::tpy::uc::ref_all>(__slot_1);
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::BinOp*, const ::tpyapp::main::Lit*>, ::tpy::uc::pass_all>(a)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(a) << "\n" << ::tpy::check_signals;
 }
 
 // main()

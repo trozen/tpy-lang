@@ -232,7 +232,7 @@ std::string unquote_plus(std::string_view s) {
 //     for k in query:
 //         parts.append(quote_plus(k) + "=" + quote_plus(query[k]))
 //     return "&".join(parts)
-std::string urlencode(const ::tpy::ordered_map<std::string, std::string>& query) {
+std::string urlencode(::tpy::ordered_map<std::string, std::string>& query) {
     std::vector<std::string> parts = std::vector<std::string>{};
     auto& __obj_0 = query;
     auto __beg_0 = __obj_0.begin();
@@ -866,7 +866,7 @@ std::vector<std::string> url_split_path_only(std::string_view path) {
 //         k += 1
 //     result.append(segments[n - 1])
 //     return result
-std::vector<std::string> _drop_inner_empties(const std::vector<std::string>& segments) {
+std::vector<std::string> _drop_inner_empties(std::vector<std::string>& segments) {
     int32_t n = ::tpy::__len__(segments);
     if ((n <= 2)) {
         std::vector<std::string> out = std::vector<std::string>{};

@@ -21,9 +21,9 @@ void block_def(std::vector<::tpyapp::fixtures::P>& ps) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& q = *__beg_0;
-        const ::tpyapp::fixtures::P& snap = q;
-        auto get = [snap]() -> int32_t {
+        auto&& q = *__beg_0;
+        ::tpyapp::fixtures::P& snap = q;
+        auto get = [snap]() mutable -> int32_t {
             return snap.n;
         };
         fs.push_back(get);
@@ -47,7 +47,7 @@ void reseat(std::vector<::tpyapp::fixtures::P>& ps) {
     int32_t __stop_0 = ::tpy::__len__(ps);
     for (int32_t i = 0; i < __stop_0; ++i) {
         p = &(ps[static_cast<std::size_t>(i)]);
-        fs.push_back([p]() -> int32_t { return p->n; });
+        fs.push_back([p]() mutable -> int32_t { return p->n; });
     }
     std::cout << "reseat:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << (::tpy::__getitem__(fs, 2))() << "\n" << ::tpy::check_signals;
 }
@@ -66,7 +66,7 @@ void rebind_after() {
     ::tpyapp::fixtures::P* p = &__slot_1;
     std::optional<::tpyapp::fixtures::P> __slot_2;
     for (int32_t i = 0; i < 3; ++i) {
-        fs.push_back([p]() -> int32_t { return p->n; });
+        fs.push_back([p]() mutable -> int32_t { return p->n; });
         if ((i == 1)) {
             p = &*(__slot_2 = ::tpyapp::fixtures::P((::tpy::add_check<int32_t>(i, 10))));
         }
@@ -85,12 +85,12 @@ void rebind_after() {
 //     for a, b in pairs:
 //         fs.append(lambda: a + b)  # tpyc: warning(/'a' is bound again/) warning(/'b' is bound again/)
 //     print("while_unpack:", fs[0](), fs[1](), fs[2](), fs[3]())
-void while_unpack(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+void while_unpack(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     std::vector<std::function<int32_t()>> fs = std::vector<std::function<int32_t()>>{};
     int32_t i = 0;
     while ((i < 2)) {
         int32_t k = (::tpy::mul_check<int32_t>(i, 10));
-        fs.push_back([k]() -> int32_t { return k; });
+        fs.push_back([k]() mutable -> int32_t { return k; });
         i = ::tpy::add_check<int32_t>(i, 1);
     }
     auto& __obj_0 = pairs;
@@ -100,7 +100,7 @@ void while_unpack(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
         auto&& __for_tup_0 = *__beg_0;
         int32_t a = std::get<0>(__for_tup_0);
         int32_t b = std::get<1>(__for_tup_0);
-        fs.push_back([a, b]() -> int32_t { return (::tpy::add_check<int32_t>(a, b)); });
+        fs.push_back([a, b]() mutable -> int32_t { return (::tpy::add_check<int32_t>(a, b)); });
     }
     std::cout << "while_unpack:" << " " << (::tpy::__getitem__(fs, 0))() << " " << (::tpy::__getitem__(fs, 1))() << " " << (::tpy::__getitem__(fs, 2))() << " " << (::tpy::__getitem__(fs, 3))() << "\n" << ::tpy::check_signals;
 }
@@ -114,7 +114,7 @@ void main() {
     ::tpyapp::part_loops::block_def(::tpy::as_mut_lvalue(std::vector<::tpyapp::fixtures::P>{::tpyapp::fixtures::P(1), ::tpyapp::fixtures::P(2)}));
     ::tpyapp::part_loops::reseat(::tpy::as_mut_lvalue(std::vector<::tpyapp::fixtures::P>{::tpyapp::fixtures::P(1), ::tpyapp::fixtures::P(2), ::tpyapp::fixtures::P(3)}));
     ::tpyapp::part_loops::rebind_after();
-    ::tpyapp::part_loops::while_unpack({std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}});
+    ::tpyapp::part_loops::while_unpack(::tpy::as_mut_lvalue(std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{1, 2}, std::tuple<int32_t, int32_t>{3, 4}}));
 }
 
 // from fixtures import P

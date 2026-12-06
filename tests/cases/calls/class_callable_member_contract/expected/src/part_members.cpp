@@ -41,7 +41,7 @@ namespace tpyapp::part_members {
 
 
 // async def drive(o: Ops[P]) -> None:
-__coro_drive drive(const Ops<::tpyapp::fixtures::P>& o) {
+__coro_drive drive(Ops<::tpyapp::fixtures::P>& o) {
     return __coro_drive(o);
 }
 

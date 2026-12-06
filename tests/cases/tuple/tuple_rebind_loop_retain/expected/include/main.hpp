@@ -103,10 +103,10 @@ struct Bag {
 
     // def __init__(self, n: N) -> None:
     Bag() = default;
-    explicit Bag(const N& n);
+    explicit Bag(N& n);
 
     // def __iter__(self) -> Iterator[int32]:
-    auto __iter__() const;
+    auto __iter__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bag";
 };
 
@@ -250,7 +250,7 @@ struct __gen_gen_nested_loop_rebind : public ::tpy::next_iter_mixin<__gen_gen_ne
 
 // def __iter__(self) -> Iterator[int32]:
 //     return iter(self.xs)
-inline auto Bag::__iter__() const {
+inline auto Bag::__iter__() {
     return ::tpy::__iter__(this->xs);
 }
 
@@ -270,7 +270,7 @@ inline NB::NB(int32_t i) : xs(std::vector<Box>{Box(i), Box((::tpy::add_check<int
 //     self.xs = []
 //     for x in n.ns:
 //         self.xs.append(x * 2)
-inline Bag::Bag(const N& n) : xs(std::vector<int32_t>{}) {
+inline Bag::Bag(N& n) : xs(std::vector<int32_t>{}) {
     auto& __obj_0 = n.ns;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

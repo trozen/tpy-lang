@@ -25,7 +25,7 @@ struct Point {
 
     // @classmethod
     // def sum_of(cls, a: Self, b: Self) -> Own[Self]:
-    static Point sum_of(const Point& a, const Point& b);
+    static Point sum_of(Point& a, Point& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -42,7 +42,7 @@ inline Point::Point(int32_t x) : x(x) {}
 // @classmethod
 // def sum_of(cls, a: Self, b: Self) -> Own[Self]:
 //     return cls(a.x + b.x)
-inline Point Point::sum_of(const Point& a, const Point& b) {
+inline Point Point::sum_of(Point& a, Point& b) {
     return Point((::tpy::add_check<int32_t>(a.x, b.x)));
 }
 void __tpy_init();

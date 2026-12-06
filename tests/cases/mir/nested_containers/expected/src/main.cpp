@@ -50,7 +50,7 @@ void silent_nest(std::vector<std::vector<int32_t>>& rows) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& r = *__beg_0;
+        auto&& r = *__beg_0;
         auto& __obj_1 = r;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -120,7 +120,7 @@ void store_value(::tpy::ordered_map<std::string, std::vector<int32_t>>& t) {
 // def grow_outer(rows: list[list[int32]], row: list[int32]) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 //     rows.append([1])
 //     return len(row)
-int32_t grow_outer(std::vector<std::vector<int32_t>>& rows, const std::vector<int32_t>& row) {
+int32_t grow_outer(std::vector<std::vector<int32_t>>& rows, std::vector<int32_t>& row) {
     rows.push_back(std::vector<int32_t>{1});
     return ::tpy::__len__(row);
 }
@@ -129,7 +129,7 @@ int32_t grow_outer(std::vector<std::vector<int32_t>>& rows, const std::vector<in
 // def keep(rows: list[list[int32]], names: list[str]) -> int32:  # tpyc: mir(covered)
 //     rows.append([1])
 //     return len(names)
-int32_t keep(std::vector<std::vector<int32_t>>& rows, const std::vector<std::string>& names) {
+int32_t keep(std::vector<std::vector<int32_t>>& rows, std::vector<std::string>& names) {
     rows.push_back(std::vector<int32_t>{1});
     return ::tpy::__len__(names);
 }
@@ -168,7 +168,7 @@ int32_t caller_inner(std::vector<std::vector<int32_t>>& rows) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         auto& __obj_1 = row;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -220,7 +220,7 @@ void clean_outer(std::vector<std::vector<int32_t>>& rows) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         ::tpy::__getitem__(rows, 0).push_back(9);
     }
 }
@@ -259,13 +259,13 @@ void set_inner(std::vector<std::vector<int32_t>>& rows) {
 //     for row in xs:
 //         n += len(row)
 //     return n
-int32_t walk_rows(const std::vector<std::vector<int32_t>>& xs) {
+int32_t walk_rows(std::vector<std::vector<int32_t>>& xs) {
     int32_t n = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, ::tpy::__len__(row));
     }
     return n;
@@ -277,7 +277,7 @@ int32_t walk_rows(const std::vector<std::vector<int32_t>>& xs) {
 //     for k in d:
 //         n += len(d[k])
 //     return n
-int32_t walk_keys(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
+int32_t walk_keys(::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
     int32_t n = 0;
     auto& __obj_0 = d;
     auto __beg_0 = __obj_0.begin();
@@ -355,7 +355,7 @@ int32_t span_rows(std::span<std::vector<int32_t>> s) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, ::tpy::__len__(row));
     }
     return n;
@@ -377,7 +377,7 @@ int32_t dict_values(::tpy::ordered_map<std::string, std::vector<int32_t>>& t, bo
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         auto& __obj_1 = row;
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
@@ -397,13 +397,13 @@ int32_t dict_values(::tpy::ordered_map<std::string, std::vector<int32_t>>& t, bo
 //     for row in d.values():
 //         n += len(row)
 //     return n
-int32_t value_rows(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
+int32_t value_rows(::tpy::ordered_map<std::string, std::vector<int32_t>>& d) {
     int32_t n = 0;
     auto __obj_0 = ::tpy::dict_values(d);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         n = ::tpy::add_check<int32_t>(n, ::tpy::__len__(row));
     }
     return n;
@@ -412,7 +412,7 @@ int32_t value_rows(const ::tpy::ordered_map<std::string, std::vector<int32_t>>& 
 // # a nested @nocopy element, read in place
 // def toks(ts: list[list[Tok]]) -> int32:  # tpyc: mir(covered)
 //     return ts[0][0].n
-int32_t toks(const std::vector<std::vector<Tok>>& ts) {
+int32_t toks(std::vector<std::vector<Tok>>& ts) {
     return ::tpy::__getitem__(::tpy::__getitem__(ts, 0), 0).n;
 }
 
@@ -429,7 +429,7 @@ int32_t caller_outer(std::vector<std::vector<int32_t>>& rows) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         ::tpyapp::main::grow_rows(rows);
         n = ::tpy::add_check<int32_t>(n, ::tpy::__len__(row));
     }
@@ -467,7 +467,7 @@ void grow_one(std::vector<int32_t>& row) {
 
 
 // def gen_total(rows: list[list[int32]]) -> Iterator[int32]:  # tpyc: mir(covered)
-__gen_gen_total gen_total(const std::vector<std::vector<int32_t>>& rows) {
+__gen_gen_total gen_total(std::vector<std::vector<int32_t>>& rows) {
     return __gen_gen_total(rows);
 }
 
@@ -566,8 +566,8 @@ int32_t value_kept(::tpy::ordered_map<std::string, std::vector<int32_t>>& t) {
 //             a[0].append(1)  # tpyc: warning(/this call may move the elements of an element of 'a', and the iteration over 'x\[0\]' may still walk them/)
 //         t += v
 //     return t
-int32_t joined_inner(bool f, std::vector<std::vector<int32_t>>& a, const std::vector<std::vector<int32_t>>& b) {
-    const std::vector<std::vector<int32_t>>& x = ((f) ? (a) : (b));
+int32_t joined_inner(bool f, std::vector<std::vector<int32_t>>& a, std::vector<std::vector<int32_t>>& b) {
+    std::vector<std::vector<int32_t>>& x = ((f) ? (a) : (b));
     int32_t t = 0;
     auto& __obj_0 = ::tpy::__getitem__(x, 0);
     auto __beg_0 = __obj_0.begin();
@@ -642,7 +642,7 @@ void main() {
     std::cout << "nocopy" << " " << ::tpyapp::main::toks(ts) << "\n" << ::tpy::check_signals;
     std::cout << "summary" << " " << ::tpyapp::main::caller_outer(rows) << " " << ::tpy::ListPrinter(rows) << "\n" << ::tpy::check_signals;
     std::cout << "literal" << " " << ::tpyapp::main::literal_rows() << " " << ::tpyapp::main::element_sources(rows) << " " << ::tpy::ListPrinter(::tpy::__getitem__(rows, 0)) << "\n" << ::tpy::check_signals;
-    Grid g = Grid({{1}});
+    Grid g = Grid(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1}}));
     g.widen();
     std::cout << "ctor" << " " << ::tpy::ListPrinter(g.rows) << "\n" << ::tpy::check_signals;
     std::cout << "gen" << " " << ::tpy::ListPrinter(({
@@ -656,9 +656,9 @@ void main() {
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
-    std::cout << "keep" << " " << ::tpyapp::main::keep(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1}}), {"x", "y"}) << " " << ::tpy::__len__(::tpyapp::main::pick(rows)) << "\n" << ::tpy::check_signals;
+    std::cout << "keep" << " " << ::tpyapp::main::keep(::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1}}), ::tpy::as_mut_lvalue(std::vector<std::string>{"x", "y"})) << " " << ::tpy::__len__(::tpyapp::main::pick(rows)) << "\n" << ::tpy::check_signals;
     std::cout << "same_kept" << " " << ::tpyapp::main::same_kept(rows) << " " << ::tpy::ListPrinter(rows) << " " << ::tpy::__len__(::tpyapp::main::value_of(t)) << "\n" << ::tpy::check_signals;
-    std::cout << "joined_inner" << " " << ::tpyapp::main::joined_inner(true, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), {{3}}) << " " << ::tpyapp::main::joined_inner(false, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), {{3}}) << "\n" << ::tpy::check_signals;
+    std::cout << "joined_inner" << " " << ::tpyapp::main::joined_inner(true, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{3}})) << " " << ::tpyapp::main::joined_inner(false, ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{1, 2}}), ::tpy::as_mut_lvalue(std::vector<std::vector<int32_t>>{{3}})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

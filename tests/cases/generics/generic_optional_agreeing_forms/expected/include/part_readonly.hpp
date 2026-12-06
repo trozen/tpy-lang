@@ -67,7 +67,7 @@ struct Keep {
 
     // def __init__(self, v: T) -> None:
     Keep() = default;
-    explicit Keep(::tpy::param_val_or_cref_t<T> v);
+    explicit Keep(::tpy::param_val_or_ref_t<T> v);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
@@ -155,7 +155,7 @@ inline C::C(int32_t n) : n(n) {}
 // def __init__(self, v: T) -> None:
 //     self.v = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Keep<T>::Keep(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Keep<T>::Keep(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def get(self) -> T:
 //     return self.v
@@ -179,7 +179,7 @@ int32_t ignore(::tpy::param_val_or_ref_t<T> x, const std::function<std::optional
 //     return ignore(x, lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
 template<typename T>
 int32_t outer(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_readonly::ignore<T>(::tpy::param_pass<T>(x), [x]() -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); });
+    return ::tpyapp::part_readonly::ignore<T>(::tpy::param_pass<T>(x), [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); });
 }
 // def is_none_ro[V](x: readonly[V] | None) -> bool:
 //     return x is None

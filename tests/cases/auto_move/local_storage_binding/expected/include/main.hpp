@@ -37,7 +37,7 @@ int32_t closure_collision();
 // def hoisted_loops() -> int32:
 int32_t hoisted_loops();
 // def native_loop(items: list[int32]) -> int32:
-int32_t native_loop(const std::vector<int32_t>& items);
+int32_t native_loop(std::vector<int32_t>& items);
 // def managed() -> int32:
 int32_t managed();
 // def finalized() -> int32:
@@ -162,10 +162,10 @@ struct Manager {
     Manager() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Manager";
 };
 
@@ -342,13 +342,13 @@ inline MoveWrapper::MoveWrapper(int32_t value) : item(Cell(value)) {}
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Manager::__enter__() const {
+inline int32_t Manager::__enter__() {
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("with exit")
-inline void Manager::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Manager::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "with exit" << "\n" << ::tpy::check_signals;
 }
 

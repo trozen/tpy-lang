@@ -15,7 +15,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def addr(n: Node) -> Ptr[Node]:
 Node* addr(Node& n);
 // def rewrap(h: Handle) -> Own[Handle]:
-Handle rewrap(const Handle& h);
+Handle rewrap(Handle& h);
 // def make_handle(n: Node) -> Own[Handle]:
 Handle make_handle(Node& n);
 // def main() -> None:

@@ -14,7 +14,7 @@ struct C;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def f(v: A | B | C) -> int:
-::tpy::BigInt f(::tpy::Union<const A*, const B*, const C*> v);
+::tpy::BigInt f(::tpy::Union<A*, B*, C*> v);
 // def main() -> None:
 void main();
 

@@ -22,7 +22,7 @@ struct Root {
     Root() = default;
 
     // def identify(self) -> str:
-    std::string identify() const;
+    std::string identify();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Root";
 };
 
@@ -49,7 +49,7 @@ struct Leaf : Middle {
     Leaf() = default;
 
     // def delegate(self) -> str:
-    std::string delegate() const;
+    std::string delegate();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Leaf";
 };
 
@@ -61,7 +61,7 @@ inline std::ostream& operator<<(std::ostream& os, const Leaf& obj) {
 
 // def identify(self) -> str:
 //     return "root"
-inline std::string Root::identify() const {
+inline std::string Root::identify() {
     return "root";
 }
 
@@ -69,7 +69,7 @@ inline std::string Root::identify() const {
 //     # Middle does not literally define 'identify'; resolution walks
 //     # Middle's MRO up to Root.
 //     return Middle.identify(self)
-inline std::string Leaf::delegate() const {
+inline std::string Leaf::delegate() {
     return this->Middle::identify();
 }
 void __tpy_init();

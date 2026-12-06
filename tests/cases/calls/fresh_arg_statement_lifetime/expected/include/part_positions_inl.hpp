@@ -14,7 +14,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_gen::__next__() {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
         __state = S_RESUME_0;
-        return ::tpyapp::fixtures::total(::tpyapp::fixtures::mk());
+        return ::tpyapp::fixtures::total(::tpy::as_mut_lvalue(::tpyapp::fixtures::mk()));
     }
     case S_RESUME_0: {  // after: yield total(mk())  # tpyc: ok
         __state = S_RESUME_1;

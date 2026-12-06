@@ -136,7 +136,7 @@ void field_store(int32_t k) {
 //     for s in ss:
 //         tk = Tok(s, 0)  # tpyc: warning(/'s' is freed at the end of this block, and 'tk.s' may still view it and is read on line 82; make 'Tok.s' an owned 'str'$/)
 //     print("loop_var", tk.s[0])
-void loop_var(const std::vector<std::string>& ss) {
+void loop_var(std::vector<std::string>& ss) {
     Tok __slot_1 = Tok("x", 0);
     Tok* tk = &__slot_1;
     std::optional<Tok> __slot_2;
@@ -438,8 +438,8 @@ void cursor_inner(std::vector<int32_t>& a) {
 //             for i in range(4):
 //                 a.append(9)  # tpyc: warning(/this call may move the elements of 'a', and the iteration over 'v' may still walk them/)
 //         print("cursor_joined", x)
-void cursor_joined(std::vector<int32_t>& a, const std::vector<int32_t>& b, bool flag) {
-    const std::vector<int32_t>& v = ((flag) ? (a) : (b));
+void cursor_joined(std::vector<int32_t>& a, std::vector<int32_t>& b, bool flag) {
+    std::vector<int32_t>& v = ((flag) ? (a) : (b));
     bool first = true;
     auto& __obj_0 = v;
     auto __beg_0 = __obj_0.begin();
@@ -526,7 +526,7 @@ void main() {
     ::tpyapp::part_loops::view_local(0);
     ::tpyapp::part_loops::cond_store(2);
     ::tpyapp::part_loops::field_store(0);
-    ::tpyapp::part_loops::loop_var(std::vector<std::string>{});
+    ::tpyapp::part_loops::loop_var(::tpy::as_mut_lvalue(std::vector<std::string>{}));
     ::tpyapp::part_loops::temp_in_loop(0);
     ::tpyapp::part_loops::store_break(0);
     ::tpyapp::part_loops::second_exit(0);
@@ -539,7 +539,7 @@ void main() {
     ::tpyapp::part_loops::local_field_loop(0);
     ::tpyapp::part_loops::external_loop_reset(::tpy::as_mut_lvalue(Buf((::tpy::str_repeat("o", 40)))), 2);
     ::tpyapp::part_loops::cursor_inner(::tpy::as_mut_lvalue(std::vector<int32_t>{}));
-    ::tpyapp::part_loops::cursor_joined(::tpy::as_mut_lvalue(std::vector<int32_t>{1}), {2}, false);
+    ::tpyapp::part_loops::cursor_joined(::tpy::as_mut_lvalue(std::vector<int32_t>{1}), ::tpy::as_mut_lvalue(std::vector<int32_t>{2}), false);
     std::cout << "span_loop" << " " << ::tpyapp::part_loops::span_loop(0) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_loops::spin_then_read(0, false);
 }

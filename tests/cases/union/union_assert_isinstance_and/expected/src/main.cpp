@@ -7,9 +7,9 @@ namespace tpyapp::main {
 // def get_positive_radius(s: Circle | Rect) -> int32:
 //     assert isinstance(s, Circle) and s.radius > int32(0)
 //     return s.radius
-int32_t get_positive_radius(::tpy::Union<const Circle*, const Rect*> s) {
-    if (!((std::holds_alternative<const Circle*>(s) && ((*std::get<const Circle*>(s)).radius > 0)))) ::tpy::raise_assertion_error();
-    auto& __s = *std::get<const Circle*>(s);
+int32_t get_positive_radius(::tpy::Union<Circle*, Rect*> s) {
+    if (!((std::holds_alternative<Circle*>(s) && ((*std::get<Circle*>(s)).radius > 0)))) ::tpy::raise_assertion_error();
+    auto& __s = *std::get<Circle*>(s);
     return __s.radius;
 }
 
@@ -19,7 +19,7 @@ int32_t get_positive_radius(::tpy::Union<const Circle*, const Rect*> s) {
 void main() {
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_1 = Circle(5);
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
-    std::cout << ::tpyapp::main::get_positive_radius(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::get_positive_radius(c) << "\n" << ::tpy::check_signals;
 }
 
 // main()

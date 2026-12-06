@@ -100,7 +100,7 @@ __gen_gen_try gen_try(std::vector<std::tuple<int32_t, Box>>& pairs) {
 
 
 // def gen_value(pairs: list[tuple[int32, int32]]) -> Iterator[int32]:
-__gen_gen_value gen_value(const std::vector<std::tuple<int32_t, int32_t>>& pairs) {
+__gen_gen_value gen_value(std::vector<std::tuple<int32_t, int32_t>>& pairs) {
     return __gen_gen_value(pairs);
 }
 
@@ -118,13 +118,13 @@ __gen_gen_call gen_call(Holder& h) {
 
 
 // def gen_readonly(pairs: list[tuple[int32, Box]]) -> Iterator[int32]:
-__gen_gen_readonly gen_readonly(const std::vector<std::tuple<int32_t, Box>>& pairs) {
+__gen_gen_readonly gen_readonly(std::vector<std::tuple<int32_t, Box>>& pairs) {
     return __gen_gen_readonly(pairs);
 }
 
 
 // def gen_pack(*hs: Holder) -> Iterator[int32]:
-__gen_gen_pack gen_pack(::tpy::varargs<const Holder> hs) {
+__gen_gen_pack gen_pack(::tpy::varargs<Holder> hs) {
     return __gen_gen_pack(hs);
 }
 
@@ -394,7 +394,7 @@ void main() {
         }
     }
     std::cout << "subscript container" << " " << std::get<1>(::tpy::__getitem__(xs, 0)).n << "\n" << ::tpy::check_signals;
-    Holder h = Holder(Box(20));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(20)));
     {
         auto __src_2 = ::tpyapp::main::gen_field(h);
         auto&& __itr_2 = ::tpy::__iter__(__src_2);
@@ -429,7 +429,7 @@ void main() {
     }
     std::cout << "try container" << " " << std::get<1>(::tpy::__getitem__(ys, 0)).n << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = {std::tuple<int32_t, int32_t>{40, 41}};
+        std::vector<std::tuple<int32_t, int32_t>> __tmp_1 = std::vector<std::tuple<int32_t, int32_t>>{std::tuple<int32_t, int32_t>{40, 41}};
         auto __src_8 = ::tpyapp::main::gen_value(__tmp_1);
         auto&& __itr_8 = ::tpy::__iter__(__src_8);
         for (;;) {
@@ -439,7 +439,7 @@ void main() {
             std::cout << "value" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    Holder h2 = Holder(Box(50));
+    Holder h2 = Holder(::tpy::as_mut_lvalue(Box(50)));
     {
         auto __src_10 = ::tpyapp::main::gen_call(h2);
         auto&& __itr_10 = ::tpy::__iter__(__src_10);
@@ -452,7 +452,7 @@ void main() {
     }
     std::cout << "call container" << " " << std::get<1>(h2.pair).n << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::tuple<int32_t, Box>> __tmp_2 = {std::tuple<int32_t, Box>{70, Box(71)}};
+        std::vector<std::tuple<int32_t, Box>> __tmp_2 = std::vector<std::tuple<int32_t, Box>>{std::tuple<int32_t, Box>{70, Box(71)}};
         auto __src_12 = ::tpyapp::main::gen_readonly(__tmp_2);
         auto&& __itr_12 = ::tpy::__iter__(__src_12);
         for (;;) {
@@ -464,10 +464,10 @@ void main() {
     }
     std::vector<std::tuple<int32_t, Box>> zs = ::tpy::make_vector<std::tuple<int32_t, Box>>(std::tuple<int32_t, Box>{60, Box(61)});
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_coro(zs)));
-    Holder ph = Holder(Box(90));
+    Holder ph = Holder(::tpy::as_mut_lvalue(Box(90)));
     {
-        std::array<const Holder*, 1> __tmp_3{&ph};
-        auto __src_14 = ::tpyapp::main::gen_pack(::tpy::varargs<const Holder>(__tmp_3));
+        std::array<Holder*, 1> __tmp_3{&ph};
+        auto __src_14 = ::tpyapp::main::gen_pack(::tpy::varargs<Holder>(__tmp_3));
         auto&& __itr_14 = ::tpy::__iter__(__src_14);
         for (;;) {
             auto __r_15 = __itr_14.__next__();
@@ -488,7 +488,7 @@ void main() {
         }
     }
     std::cout << "pack container" << " " << std::get<1>(ph.pair).n << "\n" << ::tpy::check_signals;
-    std::vector<Holder> chain = {Holder(Box(80))};
+    std::vector<Holder> chain = {Holder(::tpy::as_mut_lvalue(Box(80)))};
     {
         auto __src_18 = ::tpyapp::main::gen_chain(chain);
         auto&& __itr_18 = ::tpy::__iter__(__src_18);
@@ -500,7 +500,7 @@ void main() {
         }
     }
     std::cout << "chain container" << " " << std::get<1>(::tpy::__getitem__(chain, 0).pair).n << "\n" << ::tpy::check_signals;
-    std::vector<Holder> alias = {Holder(Box(90))};
+    std::vector<Holder> alias = {Holder(::tpy::as_mut_lvalue(Box(90)))};
     {
         auto __src_20 = ::tpyapp::main::gen_alias_root(alias);
         auto&& __itr_20 = ::tpy::__iter__(__src_20);
@@ -512,7 +512,7 @@ void main() {
         }
     }
     std::cout << "alias container" << " " << std::get<1>(::tpy::__getitem__(alias, 0).pair).n << "\n" << ::tpy::check_signals;
-    std::vector<Holder> loop = {Holder(Box(100)), Holder(Box(110))};
+    std::vector<Holder> loop = {Holder(::tpy::as_mut_lvalue(Box(100))), Holder(::tpy::as_mut_lvalue(Box(110)))};
     {
         auto __src_22 = ::tpyapp::main::gen_loop_root(loop);
         auto&& __itr_22 = ::tpy::__iter__(__src_22);
@@ -524,7 +524,7 @@ void main() {
         }
     }
     std::cout << "loop container" << " " << std::get<1>(::tpy::__getitem__(loop, 0).pair).n << " " << std::get<1>(::tpy::__getitem__(loop, 1).pair).n << "\n" << ::tpy::check_signals;
-    Grid pro = Grid(Box(140));
+    Grid pro = Grid(::tpy::as_mut_lvalue(Box(140)));
     {
         auto __src_24 = ::tpyapp::main::gen_ptr_ro(&pro);
         auto&& __itr_24 = ::tpy::__iter__(__src_24);
@@ -535,8 +535,8 @@ void main() {
             std::cout << "ptr_ro" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    Grid gro = Grid(Box(150));
-    gro.rows.push_back(Holder(Box(160)));
+    Grid gro = Grid(::tpy::as_mut_lvalue(Box(150)));
+    gro.rows.push_back(Holder(::tpy::as_mut_lvalue(Box(160))));
     {
         auto __src_26 = ::tpyapp::main::gen_loop_ro(gro);
         auto&& __itr_26 = ::tpy::__iter__(__src_26);
@@ -557,7 +557,7 @@ void main() {
             std::cout << "loop_ptr_ro" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
-    Keeper k = Keeper(Box(130));
+    Keeper k = Keeper(::tpy::as_mut_lvalue(Box(130)));
     {
         auto __src_30 = k.gen_ro();
         auto&& __itr_30 = ::tpy::__iter__(__src_30);
@@ -579,7 +579,7 @@ void main() {
         }
     }
     std::cout << "gen_bump container" << " " << std::get<1>(k.h.pair).n << "\n" << ::tpy::check_signals;
-    std::vector<Holder> ws = {Holder(Box(120))};
+    std::vector<Holder> ws = {Holder(::tpy::as_mut_lvalue(Box(120)))};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_coro_chain(ws)));
 }
 

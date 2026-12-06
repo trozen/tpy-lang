@@ -179,32 +179,6 @@ def local_call_operand(xs: list[Box]) -> None:
     print(p[0].n)
 
 
-def binder_param(v: Box, hb: HB) -> None:
-    p = make_mixed(1, v)
-    p = make_mixed(2, v)
-    # binder-param: the match capture below rebinds the parameter 'hb'.
-    p = hb.bp  # tpyc: error(/'p' keeps objects of its own in storage of 'binder_param', so a binding of it that owns nothing may point only into a parameter's or self's storage for now; here it points into 'hb', a parameter 'binder_param' rebinds; bind this value to a name of its own/)
-    match mk(50):
-        case HB() as hb:
-            print(hb.bp[0].n)
-    print(p[0].n, p[1].n)
-
-
-def nonlocal_param(v: Box, t: tuple[Box, Box]) -> None:
-    p = make_mixed(1, v)
-    p = make_mixed(2, v)
-    # nonlocal-param: 'reset' rebinds the parameter 't' through `nonlocal`
-    # (a tuple: a reference-type parameter's rebind is refused).
-    p = t  # tpyc: error(/'p' keeps objects of its own in storage of 'nonlocal_param', so a binding of it that owns nothing may point only into a parameter's or self's storage for now; here it points into 't', a parameter a nested function rebinds; bind this value to a name of its own/)
-
-    def reset() -> None:
-        nonlocal t
-        t = (Box(60), Box(61))  # tpyc: error(/rebinding nonlocal 't' is not supported yet/)
-
-    reset()
-    print(p[0].n, p[1].n)
-
-
 def nonlocal_root(v: Box) -> None:
     w = HB(3)
 
@@ -242,8 +216,6 @@ ternary_arm(Box(3), HB(8), True)
 own_rebound(HB(10), Box(3))
 local_tuple(Box(3))
 local_call_operand([Box(11)])
-binder_param(Box(3), HB(12))
-nonlocal_param(Box(3), (Box(13), Box(14)))
 nonlocal_root(Box(3))
 temporary_root(Box(3))
 print(h.bp[0].n)

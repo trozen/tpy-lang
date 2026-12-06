@@ -39,10 +39,10 @@ int32_t use(Holder& h, bool c) {
 //     print(use(h2, True))    # 9
 //     print(h2.pair[1].val)   # 8 (owning slot mutated, field untouched)
 void main() {
-    Holder h = Holder(Box(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)));
     std::cout << ::tpyapp::main::use(h, false) << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;
-    Holder h2 = Holder(Box(8));
+    Holder h2 = Holder(::tpy::as_mut_lvalue(Box(8)));
     std::cout << ::tpyapp::main::use(h2, true) << "\n" << ::tpy::check_signals;
     std::cout << std::get<1>(h2.pair).val << "\n" << ::tpy::check_signals;
 }

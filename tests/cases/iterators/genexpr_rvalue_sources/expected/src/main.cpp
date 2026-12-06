@@ -206,7 +206,7 @@ int32_t ro_items(const ::tpy::ordered_map<int32_t, int32_t>& d) {
 
 
 // def framegen(xs: list[int32]) -> Iterator[int32]:
-__gen_framegen framegen(const std::vector<int32_t>& xs) {
+__gen_framegen framegen(std::vector<int32_t>& xs) {
     return __gen_framegen(xs);
 }
 
@@ -238,7 +238,7 @@ __gen_framegen framegen(const std::vector<int32_t>& xs) {
 
 
 // async def aio(xs: list[int32]) -> int32:
-__coro_aio aio(const std::vector<int32_t>& xs) {
+__coro_aio aio(std::vector<int32_t>& xs) {
     return __coro_aio(xs);
 }
 
@@ -321,7 +321,7 @@ __genexpr_fallible_11_frame<std::invoke_result_t<F_make>> __genexpr_fallible_11(
 //     if t < 0:
 //         raise Err
 //     return t
-std::expected<int32_t, Err> fallible(const ::tpy::ordered_map<int32_t, int32_t>& d) {
+std::expected<int32_t, Err> fallible(::tpy::ordered_map<int32_t, int32_t>& d) {
     int32_t t = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_fallible_11(std::in_place, [&]() { return ::tpy::dict_values(d); }));
     if ((t < 0)) {
         return ::tpy::make_unexpected(Err{});
@@ -408,7 +408,7 @@ __genexpr_by_match_12_frame<std::invoke_result_t<F_make>> __genexpr_by_match_12(
 //             return sum(x for x in reversed(xs))  # tpyc: ok
 //         case _:
 //             return 0
-int32_t by_match(int32_t n, const std::vector<int32_t>& xs) {
+int32_t by_match(int32_t n, std::vector<int32_t>& xs) {
     auto& __match_subject_1 = n;
     switch (__match_subject_1) {
     case 1: {
@@ -568,7 +568,7 @@ __genexpr_inner_14_frame<std::invoke_result_t<F_make>, F_k> __genexpr_inner_14(s
 //         return sum(v + k for v in d.values())  # tpyc: ok
 //
 //     return inner()
-int32_t closure_pos(const ::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
+int32_t closure_pos(::tpy::ordered_map<int32_t, int32_t>& d, int32_t k) {
     auto inner = [&d, &k]() -> int32_t {
         return ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_inner_14(std::in_place, [&]() { return ::tpy::dict_values(d); }, k));
     };
@@ -1559,7 +1559,7 @@ __genexpr_main_28_frame<std::invoke_result_t<F_make>> __genexpr_main_28(std::in_
 // print("enumerate_genexpr", sum(i * v for i, v in enumerate(x * 2 for x in xs)))  # tpyc: ok
 struct __genexpr_main_29_frame : public ::tpy::next_iter_mixin<__genexpr_main_29_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     int32_t x;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -1572,7 +1572,7 @@ struct __genexpr_main_29_frame : public ::tpy::next_iter_mixin<__genexpr_main_29
         S_DONE = 3,
     };
 
-    __genexpr_main_29_frame(const std::vector<int32_t>& __src)
+    __genexpr_main_29_frame(std::vector<int32_t>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -1596,7 +1596,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_29_frame::__next__()
 }
 
 // print("enumerate_genexpr", sum(i * v for i, v in enumerate(x * 2 for x in xs)))  # tpyc: ok
-__genexpr_main_29_frame __genexpr_main_29(const std::vector<int32_t>& __src) {
+__genexpr_main_29_frame __genexpr_main_29(std::vector<int32_t>& __src) {
     return __genexpr_main_29_frame(__src);
 }
 
@@ -3487,7 +3487,7 @@ void main() {
         auto __beg_2 = __obj_2.begin();
         auto __end_2 = __obj_2.end();
         for (; __beg_2 != __end_2; ++__beg_2) {
-            const auto& n = *__beg_2;
+            auto&& n = *__beg_2;
             __result.push_back(n.val);
         }
         std::move(__result);
@@ -3547,7 +3547,7 @@ void main() {
 
 
 // yield sum(x for x in xs)  # tpyc: ok
-__genexpr_framegen_7_frame __genexpr_framegen_7(const std::vector<int32_t>& __src) {
+__genexpr_framegen_7_frame __genexpr_framegen_7(std::vector<int32_t>& __src) {
     return __genexpr_framegen_7_frame(__src);
 }
 

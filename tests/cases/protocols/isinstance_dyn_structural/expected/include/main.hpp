@@ -61,10 +61,10 @@ struct Cat {
     explicit Cat(std::string_view label);
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
 
     // def purr(self) -> str:
-    std::string purr() const;
+    std::string purr();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cat";
 };
 
@@ -105,13 +105,13 @@ inline Cat::Cat(std::string_view label) : label(label) {}
 
 // def name(self) -> str:
 //     return self.label
-inline std::string Cat::name() const {
+inline std::string Cat::name() {
     return this->label;
 }
 
 // def purr(self) -> str:
 //     return self.label + "-purr"
-inline std::string Cat::purr() const {
+inline std::string Cat::purr() {
     return (::tpy::str_concat(this->label, "-purr"));
 }
 void __tpy_init();

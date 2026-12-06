@@ -1,0 +1,10 @@
+main::__tpy_init: uncovered (module initialization)
+main::look@18:0: covered (storage: no_proof_required), summary: known
+main::free@22:0: uncovered (unsupported parameter type)
+main::loop@37:0: uncovered (unsupported native container element)
+main::compound@48:0: uncovered (unsupported parameter type)
+main::closure@55:0: uncovered (unsupported parameter type)
+main::main@64:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::Q.get@14:4: covered (storage: no_proof_required), summary: known
+main::Holder.method@30:4: uncovered (unsupported parameter type)
+main::Q.__init__@10:4: covered (storage: no_proof_required), summary: known

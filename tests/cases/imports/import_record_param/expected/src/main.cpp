@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def get_radius(c: Circle) -> int32:
 //     return c.radius
-int32_t get_radius(const ::tpyapp::shapes::Circle& c) {
+int32_t get_radius(::tpyapp::shapes::Circle& c) {
     return c.radius;
 }
 

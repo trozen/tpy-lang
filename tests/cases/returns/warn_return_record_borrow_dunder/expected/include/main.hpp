@@ -12,9 +12,9 @@ struct Acc;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def bigger(a: Acc, b: Acc) -> Own[Acc]:
-Acc bigger(const Acc& a, const Acc& b);
+Acc bigger(Acc& a, Acc& b);
 // def bigger_copy(a: Acc, b: Acc) -> Own[Acc]:
-Acc bigger_copy(const Acc& a, const Acc& b);
+Acc bigger_copy(Acc& a, Acc& b);
 // def main() -> None:
 void main();
 

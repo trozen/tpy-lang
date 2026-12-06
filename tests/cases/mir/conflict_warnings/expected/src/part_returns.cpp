@@ -90,7 +90,7 @@ void match_arm(int32_t k, bool flag) {
 //     if flag:
 //         t.adopt(q.s)
 //     return t
-::tpyapp::fixtures::Tok r_held(const ::tpyapp::fixtures::Tok& q, bool flag) {
+::tpyapp::fixtures::Tok r_held(::tpyapp::fixtures::Tok& q, bool flag) {
     std::string buf = ::tpyapp::fixtures::mk("a");
     ::tpyapp::fixtures::Tok t = ::tpyapp::fixtures::Tok(buf, 1);
     if (flag) {
@@ -121,7 +121,7 @@ void match_arm(int32_t k, bool flag) {
 //     t.s = buf
 //     if flag:
 //         t.adopt(q.s)
-void s_held(::tpyapp::fixtures::Tok& t, const ::tpyapp::fixtures::Tok& q, bool flag) {
+void s_held(::tpyapp::fixtures::Tok& t, ::tpyapp::fixtures::Tok& q, bool flag) {
     std::string buf = ::tpyapp::fixtures::mk("a");
     t.s = buf;
     if (flag) {
@@ -155,7 +155,7 @@ void s_held(::tpyapp::fixtures::Tok& t, const ::tpyapp::fixtures::Tok& q, bool f
 //     if flag:
 //         t.adopt(q.s)
 //     return t
-::tpyapp::fixtures::Tok returned_maybe(std::string_view c, bool flag, const ::tpyapp::fixtures::Tok& q) {
+::tpyapp::fixtures::Tok returned_maybe(std::string_view c, bool flag, ::tpyapp::fixtures::Tok& q) {
     ::tpyapp::fixtures::Tok t = ::tpyapp::fixtures::Tok(::tpyapp::part_returns::first(::tpyapp::fixtures::mk(c)), 1);
     std::cout << "returned_maybe" << " " << ::tpy::__getitem__(t.s, 0) << "\n" << ::tpy::check_signals;
     if (flag) {
@@ -182,7 +182,7 @@ void s_held(::tpyapp::fixtures::Tok& t, const ::tpyapp::fixtures::Tok& q, bool f
 // def through_param(t: Tok, xs: list[str]) -> int32:  # tpyc: mir(conflict /replacement/)
 //     xs[0] = mk("z")
 //     return t.n + len(t.s)
-int32_t through_param(const ::tpyapp::fixtures::Tok& t, std::vector<std::string>& xs) {
+int32_t through_param(::tpyapp::fixtures::Tok& t, std::vector<std::string>& xs) {
     ::tpy::__setitem__(xs, 0, ::tpyapp::fixtures::mk("z"));
     return (::tpy::add_check<int32_t>(t.n, ::tpy::__len__(t.s)));
 }
@@ -215,7 +215,7 @@ int32_t dict_insert(::tpy::ordered_map<int32_t, int32_t>& d) {
 // def drop_and_read(xs: list[P], h: Hv) -> bool:  # tpyc: mir_summary(opaque /summary retention/)
 //     xs.append(P(2))
 //     return h.v == "keep"
-bool drop_and_read(std::vector<::tpyapp::fixtures::P>& xs, const Hv& h) {
+bool drop_and_read(std::vector<::tpyapp::fixtures::P>& xs, Hv& h) {
     xs.push_back(::tpyapp::fixtures::P(2));
     return (h.v == "keep");
 }
@@ -271,7 +271,7 @@ int32_t one_object(Box& h, bool flag) {
 // def grow_keep(xs: list[P], p: P) -> int32:  # tpyc: mir_summary(known) mir(conflict /alias_obligation/)
 //     xs.append(P(3))
 //     return p.x
-int32_t grow_keep(std::vector<::tpyapp::fixtures::P>& xs, const ::tpyapp::fixtures::P& p) {
+int32_t grow_keep(std::vector<::tpyapp::fixtures::P>& xs, ::tpyapp::fixtures::P& p) {
     xs.push_back(::tpyapp::fixtures::P(3));
     return p.x;
 }
@@ -322,7 +322,7 @@ void main() {
     }
     ::tpyapp::part_returns::try_body(false);
     ::tpyapp::part_returns::match_arm(1, false);
-    std::cout << "through_param" << " " << ::tpyapp::part_returns::through_param(::tpyapp::fixtures::Tok("ab", 1), ::tpy::as_mut_lvalue(std::vector<std::string>{"c"})) << "\n" << ::tpy::check_signals;
+    std::cout << "through_param" << " " << ::tpyapp::part_returns::through_param(::tpy::as_mut_lvalue(::tpyapp::fixtures::Tok("ab", 1)), ::tpy::as_mut_lvalue(std::vector<std::string>{"c"})) << "\n" << ::tpy::check_signals;
     std::cout << "dict_insert" << " " << ::tpyapp::part_returns::dict_insert(::tpy::as_mut_lvalue(::tpy::ordered_map<int32_t, int32_t>({{1, 1}, {2, 2}}))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_returns::drop_and_read_call();
     ::tpyapp::part_returns::replace_and_read_call();

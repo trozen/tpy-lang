@@ -29,7 +29,7 @@ int32_t grow(std::vector<int32_t>& xs);
 void poke(Box& b);
 // @dispatch
 // def late(r: R) -> int32:
-int32_t late__R(const R& r);
+int32_t late__R(R& r);
 // @dispatch
 // def late(xs: list[int32]) -> int32:
 int32_t late__list_int32(std::vector<int32_t>& xs);
@@ -38,7 +38,7 @@ int32_t late__list_int32(std::vector<int32_t>& xs);
 int32_t early__Bag(Bag& b);
 // @dispatch
 // def early(xs: list[float]) -> int32:
-int32_t early__list_float(const std::vector<double>& xs);
+int32_t early__list_float(std::vector<double>& xs);
 // @dispatch
 // def pick[T](xs: list[T], i: int32) -> T:
 template<typename T>
@@ -97,8 +97,8 @@ struct K {
 
     // @dispatch
     // def take(self, r: R) -> None:
-    void take__R(const R& r);
-    void take(const R& r);
+    void take__R(R& r);
+    void take(R& r);
 
     // @dispatch
     // def take(self, xs: list[float]) -> None:
@@ -107,33 +107,33 @@ struct K {
 
     // @dispatch
     // def look(self, s: str) -> int32:
-    int32_t look__str(std::string_view s) const;
-    int32_t look(std::string_view s) const;
+    int32_t look__str(std::string_view s);
+    int32_t look(std::string_view s);
 
     // @dispatch
     // def look(self, xs: list[float]) -> int32:
-    int32_t look__list_float(const std::vector<double>& xs) const;
-    int32_t look(const std::vector<double>& xs) const;
+    int32_t look__list_float(std::vector<double>& xs);
+    int32_t look(std::vector<double>& xs);
 
     // @dispatch
     // def look_d(self, s: str) -> int32:
-    int32_t look_d__str(std::string_view s) const;
-    int32_t look_d(std::string_view s) const;
+    int32_t look_d__str(std::string_view s);
+    int32_t look_d(std::string_view s);
 
     // @dispatch
     // def look_d(self, d: dict[str, int32]) -> int32:
-    int32_t look_d__dict_str_int32(const ::tpy::ordered_map<std::string, int32_t>& d) const;
-    int32_t look_d(const ::tpy::ordered_map<std::string, int32_t>& d) const;
+    int32_t look_d__dict_str_int32(::tpy::ordered_map<std::string, int32_t>& d);
+    int32_t look_d(::tpy::ordered_map<std::string, int32_t>& d);
 
     // @dispatch
     // def look_s(self, s: str) -> int32:
-    int32_t look_s__str(std::string_view s) const;
-    int32_t look_s(std::string_view s) const;
+    int32_t look_s__str(std::string_view s);
+    int32_t look_s(std::string_view s);
 
     // @dispatch
     // def look_s(self, xs: set[int32]) -> int32:
-    int32_t look_s__set_int32(const ::tpy::ordered_set<int32_t>& xs) const;
-    int32_t look_s(const ::tpy::ordered_set<int32_t>& xs) const;
+    int32_t look_s__set_int32(::tpy::ordered_set<int32_t>& xs);
+    int32_t look_s(::tpy::ordered_set<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -279,11 +279,11 @@ inline K::K() : n(0) {}
 // @dispatch
 // def take(self, r: R) -> None:
 //     self.n = r.n
-inline void K::take__R(const R& r) {
+inline void K::take__R(R& r) {
     this->n = r.n;
 }
 
-inline void K::take(const R& r) {
+inline void K::take(R& r) {
     return this->take__R(r);
 }
 
@@ -303,66 +303,66 @@ inline void K::take(std::vector<double>& xs) {
 // @dispatch
 // def look(self, s: str) -> int32:
 //     return -1
-inline int32_t K::look__str(std::string_view s) const {
+inline int32_t K::look__str(std::string_view s) {
     return -1;
 }
 
-inline int32_t K::look(std::string_view s) const {
+inline int32_t K::look(std::string_view s) {
     return this->look__str(s);
 }
 
 // @dispatch
 // def look(self, xs: list[float]) -> int32:
 //     return len(xs)
-inline int32_t K::look__list_float(const std::vector<double>& xs) const {
+inline int32_t K::look__list_float(std::vector<double>& xs) {
     return ::tpy::__len__(xs);
 }
 
-inline int32_t K::look(const std::vector<double>& xs) const {
+inline int32_t K::look(std::vector<double>& xs) {
     return this->look__list_float(xs);
 }
 
 // @dispatch
 // def look_d(self, s: str) -> int32:
 //     return -1
-inline int32_t K::look_d__str(std::string_view s) const {
+inline int32_t K::look_d__str(std::string_view s) {
     return -1;
 }
 
-inline int32_t K::look_d(std::string_view s) const {
+inline int32_t K::look_d(std::string_view s) {
     return this->look_d__str(s);
 }
 
 // @dispatch
 // def look_d(self, d: dict[str, int32]) -> int32:
 //     return len(d)
-inline int32_t K::look_d__dict_str_int32(const ::tpy::ordered_map<std::string, int32_t>& d) const {
+inline int32_t K::look_d__dict_str_int32(::tpy::ordered_map<std::string, int32_t>& d) {
     return ::tpy::__len__(d);
 }
 
-inline int32_t K::look_d(const ::tpy::ordered_map<std::string, int32_t>& d) const {
+inline int32_t K::look_d(::tpy::ordered_map<std::string, int32_t>& d) {
     return this->look_d__dict_str_int32(d);
 }
 
 // @dispatch
 // def look_s(self, s: str) -> int32:
 //     return -1
-inline int32_t K::look_s__str(std::string_view s) const {
+inline int32_t K::look_s__str(std::string_view s) {
     return -1;
 }
 
-inline int32_t K::look_s(std::string_view s) const {
+inline int32_t K::look_s(std::string_view s) {
     return this->look_s__str(s);
 }
 
 // @dispatch
 // def look_s(self, xs: set[int32]) -> int32:
 //     return len(xs)
-inline int32_t K::look_s__set_int32(const ::tpy::ordered_set<int32_t>& xs) const {
+inline int32_t K::look_s__set_int32(::tpy::ordered_set<int32_t>& xs) {
     return ::tpy::__len__(xs);
 }
 
-inline int32_t K::look_s(const ::tpy::ordered_set<int32_t>& xs) const {
+inline int32_t K::look_s(::tpy::ordered_set<int32_t>& xs) {
     return this->look_s__set_int32(xs);
 }
 

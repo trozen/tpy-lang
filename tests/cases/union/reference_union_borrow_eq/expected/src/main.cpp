@@ -9,13 +9,13 @@ namespace tpyapp::main {
 
 // def eq(a: Pet, b: Pet) -> bool:  # free function param
 //     return a == b  # tpyc: ok
-bool eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool eq(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return (a == b);
 }
 
 // def ne(a: Pet, b: Pet) -> bool:  # free function param
 //     return a != b  # tpyc: ok
-bool ne(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool ne(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return (a != b);
 }
 
@@ -27,7 +27,7 @@ bool ne(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const D
 //     if a <= b and a >= b:  # tpyc: ok
 //         return "eq"
 //     return "?"
-std::string order(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+std::string order(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     if ((a < b)) {
         return "lt";
     }
@@ -42,25 +42,25 @@ std::string order(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat
 
 // def dunder_ne(a: Labelled, b: Labelled) -> bool:  # a declared `__ne__`
 //     return a != b  # tpyc: ok
-bool dunder_ne(::tpy::Union<const Mark*, const Tag*> a, ::tpy::Union<const Mark*, const Tag*> b) {
+bool dunder_ne(::tpy::Union<Mark*, Tag*> a, ::tpy::Union<Mark*, Tag*> b) {
     return (a != b);
 }
 
 // def only_ne(a: Lopsided, b: Lopsided) -> bool:  # `__ne__` without `__eq__`
 //     return a != b  # tpyc: ok
-bool only_ne(::tpy::Union<const OnlyNe*, const Other*> a, ::tpy::Union<const OnlyNe*, const Other*> b) {
+bool only_ne(::tpy::Union<OnlyNe*, Other*> a, ::tpy::Union<OnlyNe*, Other*> b) {
     return (a != b);
 }
 
 // def only_ne_eq(a: Lopsided, b: Lopsided) -> bool:  # the same pair's `==`
 //     return a == b  # tpyc: ok
-bool only_ne_eq(::tpy::Union<const OnlyNe*, const Other*> a, ::tpy::Union<const OnlyNe*, const Other*> b) {
+bool only_ne_eq(::tpy::Union<OnlyNe*, Other*> a, ::tpy::Union<OnlyNe*, Other*> b) {
     return (a == b);
 }
 
 // def opt_ne(a: Pet | None, b: Pet | None) -> bool:  # a None alternative
 //     return a != b  # tpyc: ok
-bool opt_ne(::tpy::Union<std::monostate, const Cat*, const Dog*> a, ::tpy::Union<std::monostate, const Cat*, const Dog*> b) {
+bool opt_ne(::tpy::Union<std::monostate, Cat*, Dog*> a, ::tpy::Union<std::monostate, Cat*, Dog*> b) {
     return (a != b);
 }
 
@@ -69,33 +69,33 @@ bool opt_ne(::tpy::Union<std::monostate, const Cat*, const Dog*> a, ::tpy::Union
 // # spelling, so the pair compares instead of rejecting as a mixed render.
 // def readonly_mixed(a: readonly[Pet], b: Pet) -> bool:  # readonly vs inferred
 //     return a == b  # tpyc: ok
-bool readonly_mixed(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool readonly_mixed(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return (a == b);
 }
 
 // def local_vs_param(xs: list[Pet], u: Pet) -> bool:  # const local vs param
 //     e = xs[0]
 //     return e == u  # tpyc: ok
-bool local_vs_param(const std::vector<Pet>& xs, ::tpy::Union<const Cat*, const Dog*> u) {
-    ::tpy::Union<const Cat*, const Dog*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
+bool local_vs_param(std::vector<Pet>& xs, ::tpy::Union<Cat*, Dog*> u) {
+    ::tpy::Union<Cat*, Dog*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
     return (e == u);
 }
 
 // def anon_eq(a: Anon, b: Anon) -> bool:  # identity fallback
 //     return a == b  # tpyc: ok
-bool anon_eq(::tpy::Union<const Other*, const Plain*> a, ::tpy::Union<const Other*, const Plain*> b) {
+bool anon_eq(::tpy::Union<Other*, Plain*> a, ::tpy::Union<Other*, Plain*> b) {
     return (a == b);
 }
 
 // def anon_ne(a: Anon, b: Anon) -> bool:  # identity fallback, negated
 //     return a != b  # tpyc: ok
-bool anon_ne(::tpy::Union<const Other*, const Plain*> a, ::tpy::Union<const Other*, const Plain*> b) {
+bool anon_ne(::tpy::Union<Other*, Plain*> a, ::tpy::Union<Other*, Plain*> b) {
     return (a != b);
 }
 
 // def held_eq(a: Held, b: Held) -> bool:  # @nocopy alternatives
 //     return a == b  # tpyc: ok
-bool held_eq(::tpy::Union<const Locked*, const Sealed*> a, ::tpy::Union<const Locked*, const Sealed*> b) {
+bool held_eq(::tpy::Union<Locked*, Sealed*> a, ::tpy::Union<Locked*, Sealed*> b) {
     return (a == b);
 }
 
@@ -104,10 +104,10 @@ bool held_eq(::tpy::Union<const Locked*, const Sealed*> a, ::tpy::Union<const Lo
 //     b = xs[1]
 //     c = xs[2]
 //     print("value members", a == b, a == c)  # tpyc: ok
-void mixed_eq(const std::vector<Mixed>& xs) {
-    ::tpy::Union<const Dog*, const double*, const int32_t*> a = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Dog*, const double*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
-    ::tpy::Union<const Dog*, const double*, const int32_t*> b = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Dog*, const double*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1));
-    ::tpy::Union<const Dog*, const double*, const int32_t*> c = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Dog*, const double*, const ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 2));
+void mixed_eq(std::vector<Mixed>& xs) {
+    ::tpy::Union<Dog*, double*, int32_t*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Dog*, double*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
+    ::tpy::Union<Dog*, double*, int32_t*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Dog*, double*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1));
+    ::tpy::Union<Dog*, double*, int32_t*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Dog*, double*, ::std::int32_t*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 2));
     std::cout << "value members" << " " << ::tpy::print_bool((a == b)) << " " << ::tpy::print_bool((a == c)) << "\n" << ::tpy::check_signals;
 }
 
@@ -115,9 +115,9 @@ void mixed_eq(const std::vector<Mixed>& xs) {
 //     a = xs[0]
 //     b = xs[1]
 //     return a == b  # tpyc: ok
-bool elem_eq(const std::vector<Pet>& xs) {
-    ::tpy::Union<const Cat*, const Dog*> a = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
-    ::tpy::Union<const Cat*, const Dog*> b = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1));
+bool elem_eq(std::vector<Pet>& xs) {
+    ::tpy::Union<Cat*, Dog*> a = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 0));
+    ::tpy::Union<Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(::tpy::__getitem__(xs, 1));
     return (a == b);
 }
 
@@ -129,7 +129,7 @@ bool elem_eq(const std::vector<Pet>& xs) {
 // def count_eq(a: Pet, b: Pet) -> int32:  # comprehension
 //     flags = [a == b for _ in [1, 2]]  # tpyc: ok
 //     return len(flags) if flags[0] else 0
-int32_t count_eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+int32_t count_eq(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     std::vector<bool> flags = ({
         std::vector<bool> __result;
         auto __obj_0 = {1, 2};
@@ -147,7 +147,7 @@ int32_t count_eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*
 
 
 // def gen_eq(a: Pet, b: Pet) -> Iterator[bool]:  # generator frame
-__gen_gen_eq gen_eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+__gen_gen_eq gen_eq(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return __gen_gen_eq(a, b);
 }
 
@@ -156,7 +156,7 @@ __gen_gen_eq gen_eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const C
 //         return a == b  # tpyc: ok
 //
 //     return inner()
-bool in_closure(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool in_closure(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     auto inner = [&a, &b]() -> bool {
         return (a == b);
     };
@@ -181,14 +181,14 @@ bool in_closure(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*,
 
 
 // async def in_async(a: Pet, b: Pet) -> bool:  # async
-__coro_in_async in_async(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+__coro_in_async in_async(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return __coro_in_async(a, b);
 }
 
 // def in_with(a: Pet, b: Pet) -> bool:  # with body
 //     with Guard():
 //         return a == b  # tpyc: ok
-bool in_with(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool in_with(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     auto __ctx_1 = Guard();
     __ctx_1.__enter__();
     bool __fin_ran_1 = false;
@@ -213,7 +213,7 @@ bool in_with(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, co
 //         return a == b  # tpyc: ok
 //     finally:
 //         pass
-bool in_try(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool in_try(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     {
         bool __fin_ran_2 = false;
         try {
@@ -231,7 +231,7 @@ bool in_try(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, con
 // @error_return(Boom)
 // def in_error_return(a: Pet, b: Pet) -> bool:  # @error_return
 //     return a == b  # tpyc: ok
-std::expected<bool, Boom> in_error_return(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+std::expected<bool, Boom> in_error_return(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return (a == b);
 }
 
@@ -242,7 +242,7 @@ std::expected<bool, Boom> in_error_return(::tpy::Union<const Cat*, const Dog*> a
 //             return a == b  # tpyc: ok
 //         case _:
 //             return False
-bool in_match(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+bool in_match(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     int32_t tag = 1;
     auto& __match_subject_1 = tag;
     switch (__match_subject_1) {
@@ -295,7 +295,7 @@ void bump(::tpy::Union<Cat*, Dog*> u) {
 
 
 // async def amain(a: Pet, b: Pet) -> None:
-__coro_amain amain(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) {
+__coro_amain amain(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return __coro_amain(a, b);
 }
 
@@ -375,27 +375,28 @@ __coro_amain amain(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Ca
 //
 //     bump(d1)
 //     print("mutate through borrow", d1.n, eq(d1, d2))
+//     part_mixed_order.main()
 void main() {
     Dog d1 = Dog(1);
     Dog d2 = Dog(1);
     Dog d3 = Dog(2);
     Cat c1 = Cat(1);
-    std::cout << "free_fn eq" << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d3)})) << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
-    std::cout << "free_fn ne" << " " << ::tpy::print_bool(::tpyapp::main::ne(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << " " << ::tpy::print_bool(::tpyapp::main::ne(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
-    std::cout << "ordering" << " " << ::tpyapp::main::order(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d3)}) << " " << ::tpyapp::main::order(::tpy::Union<const Cat*, const Dog*>{&(d3)}, ::tpy::Union<const Cat*, const Dog*>{&(d1)}) << " " << ::tpyapp::main::order(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)}) << "\n" << ::tpy::check_signals;
+    std::cout << "free_fn eq" << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d3)})) << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "free_fn ne" << " " << ::tpy::print_bool(::tpyapp::main::ne(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << " " << ::tpy::print_bool(::tpyapp::main::ne(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "ordering" << " " << ::tpyapp::main::order(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d3)}) << " " << ::tpyapp::main::order(::tpy::Union<Cat*, Dog*>{&(d3)}, ::tpy::Union<Cat*, Dog*>{&(d1)}) << " " << ::tpyapp::main::order(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)}) << "\n" << ::tpy::check_signals;
     ::tpy::Union<Cat*, Dog*> pd1{&(d1)};
     ::tpy::Union<Cat*, Dog*> pd2{&(d2)};
     ::tpy::Union<Cat*, Dog*> pc1{&(c1)};
-    Shelter s = Shelter(1, ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd1), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd2));
-    std::cout << "constructor" << " " << ::tpy::print_bool(s.flag) << " " << ::tpy::print_bool(Shelter(1, ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd1), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pc1)).flag) << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << ::tpy::print_bool(s.same(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd1), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd2))) << " " << ::tpy::print_bool(s.same(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd1), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pc1))) << "\n" << ::tpy::check_signals;
+    Shelter s = Shelter(1, pd1, pd2);
+    std::cout << "constructor" << " " << ::tpy::print_bool(s.flag) << " " << ::tpy::print_bool(Shelter(1, pd1, pc1).flag) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << ::tpy::print_bool(s.same(pd1, pd2)) << " " << ::tpy::print_bool(s.same(pd1, pc1)) << "\n" << ::tpy::check_signals;
     std::cout << "readonly method" << " " << ::tpy::print_bool(s.same_ro(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd1), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd2))) << " " << ::tpy::print_bool(s.same_ro(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pd1), ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(pc1))) << "\n" << ::tpy::check_signals;
     std::vector<Pet> xs = {Dog(1), Dog(1)};
     std::vector<Pet> ys = {Dog(1), Cat(1)};
     std::cout << "local" << " " << ::tpy::print_bool(::tpyapp::main::elem_eq(xs)) << " " << ::tpy::print_bool(::tpyapp::main::elem_eq(ys)) << "\n" << ::tpy::check_signals;
-    std::cout << "comprehension" << " " << ::tpyapp::main::count_eq(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)}) << "\n" << ::tpy::check_signals;
+    std::cout << "comprehension" << " " << ::tpyapp::main::count_eq(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)}) << "\n" << ::tpy::check_signals;
     {
-        auto __src_0 = ::tpyapp::main::gen_eq(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)});
+        auto __src_0 = ::tpyapp::main::gen_eq(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)});
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
             auto __r_1 = __itr_0.__next__();
@@ -404,45 +405,46 @@ void main() {
             std::cout << "generator" << " " << ::tpy::print_bool(g) << "\n" << ::tpy::check_signals;
         }
     }
-    std::cout << "closure" << " " << ::tpy::print_bool(::tpyapp::main::in_closure(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
-    std::cout << "with" << " " << ::tpy::print_bool(::tpyapp::main::in_with(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
-    std::cout << "try" << " " << ::tpy::print_bool(::tpyapp::main::in_try(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
+    std::cout << "closure" << " " << ::tpy::print_bool(::tpyapp::main::in_closure(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
+    std::cout << "with" << " " << ::tpy::print_bool(::tpyapp::main::in_with(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
+    std::cout << "try" << " " << ::tpy::print_bool(::tpyapp::main::in_try(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
     {
-        std::cout << "error_return" << " " << ::tpy::print_bool(({ auto __er_2 = ::tpyapp::main::in_error_return(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)}); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); })) << "\n" << ::tpy::check_signals;
+        std::cout << "error_return" << " " << ::tpy::print_bool(({ auto __er_2 = ::tpyapp::main::in_error_return(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)}); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); })) << "\n" << ::tpy::check_signals;
         goto __after_try_1;
         // except Boom:
         __except_1:;
         std::cout << "error_return boom" << "\n" << ::tpy::check_signals;
         __after_try_1:;
     }
-    std::cout << "match" << " " << ::tpy::print_bool(::tpyapp::main::in_match(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
-    ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::amain(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})));
+    std::cout << "match" << " " << ::tpy::print_bool(::tpyapp::main::in_match(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
+    ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::amain(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})));
     Plain p1 = Plain(1);
     Plain p2 = Plain(1);
     Other o1 = Other(1);
-    std::cout << "identity" << " " << ::tpy::print_bool(::tpyapp::main::anon_eq(::tpy::Union<const Other*, const Plain*>{&(p1)}, ::tpy::Union<const Other*, const Plain*>{&(p1)})) << " " << ::tpy::print_bool(::tpyapp::main::anon_eq(::tpy::Union<const Other*, const Plain*>{&(p1)}, ::tpy::Union<const Other*, const Plain*>{&(p2)})) << " " << ::tpy::print_bool(::tpyapp::main::anon_eq(::tpy::Union<const Other*, const Plain*>{&(p1)}, ::tpy::Union<const Other*, const Plain*>{&(o1)})) << "\n" << ::tpy::check_signals;
-    std::cout << "identity ne" << " " << ::tpy::print_bool(::tpyapp::main::anon_ne(::tpy::Union<const Other*, const Plain*>{&(p1)}, ::tpy::Union<const Other*, const Plain*>{&(p1)})) << " " << ::tpy::print_bool(::tpyapp::main::anon_ne(::tpy::Union<const Other*, const Plain*>{&(p1)}, ::tpy::Union<const Other*, const Plain*>{&(p2)})) << "\n" << ::tpy::check_signals;
+    std::cout << "identity" << " " << ::tpy::print_bool(::tpyapp::main::anon_eq(::tpy::Union<Other*, Plain*>{&(p1)}, ::tpy::Union<Other*, Plain*>{&(p1)})) << " " << ::tpy::print_bool(::tpyapp::main::anon_eq(::tpy::Union<Other*, Plain*>{&(p1)}, ::tpy::Union<Other*, Plain*>{&(p2)})) << " " << ::tpy::print_bool(::tpyapp::main::anon_eq(::tpy::Union<Other*, Plain*>{&(p1)}, ::tpy::Union<Other*, Plain*>{&(o1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "identity ne" << " " << ::tpy::print_bool(::tpyapp::main::anon_ne(::tpy::Union<Other*, Plain*>{&(p1)}, ::tpy::Union<Other*, Plain*>{&(p1)})) << " " << ::tpy::print_bool(::tpyapp::main::anon_ne(::tpy::Union<Other*, Plain*>{&(p1)}, ::tpy::Union<Other*, Plain*>{&(p2)})) << "\n" << ::tpy::check_signals;
     Tag t1 = Tag(1);
     Tag t2 = Tag(1);
     Tag t3 = Tag(2);
     Mark m1 = Mark(1);
-    std::cout << "custom_ne" << " " << ::tpy::print_bool(::tpyapp::main::dunder_ne(::tpy::Union<const Mark*, const Tag*>{&(t1)}, ::tpy::Union<const Mark*, const Tag*>{&(t2)})) << " " << ::tpy::print_bool(::tpyapp::main::dunder_ne(::tpy::Union<const Mark*, const Tag*>{&(t1)}, ::tpy::Union<const Mark*, const Tag*>{&(t3)})) << " " << ::tpy::print_bool(::tpyapp::main::dunder_ne(::tpy::Union<const Mark*, const Tag*>{&(t1)}, ::tpy::Union<const Mark*, const Tag*>{&(m1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "custom_ne" << " " << ::tpy::print_bool(::tpyapp::main::dunder_ne(::tpy::Union<Mark*, Tag*>{&(t1)}, ::tpy::Union<Mark*, Tag*>{&(t2)})) << " " << ::tpy::print_bool(::tpyapp::main::dunder_ne(::tpy::Union<Mark*, Tag*>{&(t1)}, ::tpy::Union<Mark*, Tag*>{&(t3)})) << " " << ::tpy::print_bool(::tpyapp::main::dunder_ne(::tpy::Union<Mark*, Tag*>{&(t1)}, ::tpy::Union<Mark*, Tag*>{&(m1)})) << "\n" << ::tpy::check_signals;
     OnlyNe n1 = OnlyNe(1);
     OnlyNe n2 = OnlyNe(1);
-    std::cout << "only_ne" << " " << ::tpy::print_bool(::tpyapp::main::only_ne(::tpy::Union<const OnlyNe*, const Other*>{&(n1)}, ::tpy::Union<const OnlyNe*, const Other*>{&(n2)})) << " " << ::tpy::print_bool(::tpyapp::main::only_ne(::tpy::Union<const OnlyNe*, const Other*>{&(n1)}, ::tpy::Union<const OnlyNe*, const Other*>{&(n1)})) << " " << ::tpy::print_bool(::tpyapp::main::only_ne_eq(::tpy::Union<const OnlyNe*, const Other*>{&(n1)}, ::tpy::Union<const OnlyNe*, const Other*>{&(n2)})) << " " << ::tpy::print_bool(::tpyapp::main::only_ne_eq(::tpy::Union<const OnlyNe*, const Other*>{&(n1)}, ::tpy::Union<const OnlyNe*, const Other*>{&(n1)})) << "\n" << ::tpy::check_signals;
-    std::cout << "readonly mixed" << " " << ::tpy::print_bool(::tpyapp::main::readonly_mixed(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << " " << ::tpy::print_bool(::tpyapp::main::readonly_mixed(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
-    std::cout << "const local" << " " << ::tpy::print_bool(::tpyapp::main::local_vs_param(xs, ::tpy::Union<const Cat*, const Dog*>{&(d1)})) << " " << ::tpy::print_bool(::tpyapp::main::local_vs_param(ys, ::tpy::Union<const Cat*, const Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "only_ne" << " " << ::tpy::print_bool(::tpyapp::main::only_ne(::tpy::Union<OnlyNe*, Other*>{&(n1)}, ::tpy::Union<OnlyNe*, Other*>{&(n2)})) << " " << ::tpy::print_bool(::tpyapp::main::only_ne(::tpy::Union<OnlyNe*, Other*>{&(n1)}, ::tpy::Union<OnlyNe*, Other*>{&(n1)})) << " " << ::tpy::print_bool(::tpyapp::main::only_ne_eq(::tpy::Union<OnlyNe*, Other*>{&(n1)}, ::tpy::Union<OnlyNe*, Other*>{&(n2)})) << " " << ::tpy::print_bool(::tpyapp::main::only_ne_eq(::tpy::Union<OnlyNe*, Other*>{&(n1)}, ::tpy::Union<OnlyNe*, Other*>{&(n1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "readonly mixed" << " " << ::tpy::print_bool(::tpyapp::main::readonly_mixed(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << " " << ::tpy::print_bool(::tpyapp::main::readonly_mixed(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
+    std::cout << "const local" << " " << ::tpy::print_bool(::tpyapp::main::local_vs_param(xs, ::tpy::Union<Cat*, Dog*>{&(d1)})) << " " << ::tpy::print_bool(::tpyapp::main::local_vs_param(ys, ::tpy::Union<Cat*, Dog*>{&(c1)})) << "\n" << ::tpy::check_signals;
     ::tpy::Union<std::monostate, Cat*, Dog*> op_none = std::monostate{};
     ::tpy::Union<std::monostate, Cat*, Dog*> op_dog{&(d2)};
-    std::cout << "none ne" << " " << ::tpy::print_bool(::tpyapp::main::opt_ne(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(op_none), ::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(op_dog))) << " " << ::tpy::print_bool(::tpyapp::main::opt_ne(::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(op_none), ::tpy::union_convert<::tpy::Union<::std::monostate, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::steps<::tpy::uc::pass<0>, ::tpy::uc::pass<1>, ::tpy::uc::pass<2>>>(op_none))) << "\n" << ::tpy::check_signals;
+    std::cout << "none ne" << " " << ::tpy::print_bool(::tpyapp::main::opt_ne(op_none, op_dog)) << " " << ::tpy::print_bool(::tpyapp::main::opt_ne(op_none, op_none)) << "\n" << ::tpy::check_signals;
     Locked l1 = Locked(1);
     Locked l2 = Locked(1);
     Sealed sl = Sealed(1);
-    std::cout << "nocopy" << " " << ::tpy::print_bool(::tpyapp::main::held_eq(::tpy::Union<const Locked*, const Sealed*>{&(l1)}, ::tpy::Union<const Locked*, const Sealed*>{&(l2)})) << " " << ::tpy::print_bool(::tpyapp::main::held_eq(::tpy::Union<const Locked*, const Sealed*>{&(l1)}, ::tpy::Union<const Locked*, const Sealed*>{&(sl)})) << "\n" << ::tpy::check_signals;
+    std::cout << "nocopy" << " " << ::tpy::print_bool(::tpyapp::main::held_eq(::tpy::Union<Locked*, Sealed*>{&(l1)}, ::tpy::Union<Locked*, Sealed*>{&(l2)})) << " " << ::tpy::print_bool(::tpyapp::main::held_eq(::tpy::Union<Locked*, Sealed*>{&(l1)}, ::tpy::Union<Locked*, Sealed*>{&(sl)})) << "\n" << ::tpy::check_signals;
     std::vector<Mixed> mixed = {1, 1.0, Dog(1)};
     ::tpyapp::main::mixed_eq(mixed);
     ::tpyapp::main::bump(::tpy::Union<Cat*, Dog*>{&(d1)});
-    std::cout << "mutate through borrow" << " " << d1.n << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<const Cat*, const Dog*>{&(d1)}, ::tpy::Union<const Cat*, const Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
+    std::cout << "mutate through borrow" << " " << d1.n << " " << ::tpy::print_bool(::tpyapp::main::eq(::tpy::Union<Cat*, Dog*>{&(d1)}, ::tpy::Union<Cat*, Dog*>{&(d2)})) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_mixed_order::main();
 }
 
 // # A REFERENCE union at a BORROW position compares through the POINTEE, as
@@ -453,6 +455,8 @@ void main() {
 // # module-level union global is not bound as the borrow form, so a compare
 // # there still rejects. Storage twin: `union/reference_union_storage_eq`.
 // import asyncio
+//
+// import part_mixed_order
 //
 // main()
 void __tpy_init() {

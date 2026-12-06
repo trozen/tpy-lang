@@ -12,14 +12,14 @@ inline constexpr std::string_view __name__ = "__main__";
 struct __gen_gen;
 
 // def gen(items: list[int]) -> Iterator[int]:
-__gen_gen gen(const std::vector<::tpy::BigInt>& items);
+__gen_gen gen(std::vector<::tpy::BigInt>& items);
 // def main() -> None:
 void main();
 
 // def gen(items: list[int]) -> Iterator[int]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& items;
+    std::vector<::tpy::BigInt>& items;
     ::tpy::BigInt it;
     ::tpy::BigInt v;
     using __for_src_0_t = decltype((items));
@@ -35,7 +35,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, ::tpy::BigInt> {
         S_DONE = 5,
     };
 
-    __gen_gen(const std::vector<::tpy::BigInt>& items)
+    __gen_gen(std::vector<::tpy::BigInt>& items)
         : __state(S_INITIAL),
           items(items) {}
 

@@ -12,11 +12,11 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe_guarded(p: Point) -> str:
-std::string describe_guarded(const Point& p);
+std::string describe_guarded(Point& p);
 // def describe_literal(p: Point) -> str:
-std::string describe_literal(const Point& p);
+std::string describe_literal(Point& p);
 // def describe_exhaustive(p: Point) -> str:
-std::string describe_exhaustive(const Point& p);
+std::string describe_exhaustive(Point& p);
 // def main() -> None:
 void main();
 

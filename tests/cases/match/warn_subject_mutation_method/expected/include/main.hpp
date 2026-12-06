@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def mutating(h: Holder) -> None:
 void mutating(Holder& h);
 // def readonly_ok(h: Holder) -> None:
-void readonly_ok(const Holder& h);
+void readonly_ok(Holder& h);
 // def main() -> None:
 void main();
 

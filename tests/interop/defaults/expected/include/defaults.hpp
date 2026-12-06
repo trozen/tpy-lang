@@ -75,7 +75,7 @@ struct Base {
     Base() = default;
     explicit Base(int64_t lo, int64_t hi, int64_t scale = 2);
 
-    int64_t span() const;
+    int64_t span();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -91,7 +91,7 @@ struct Pair {
     Pair() = default;
     explicit Pair(int64_t a, int64_t b);
 
-    int64_t weigh(int64_t factor) const;
+    int64_t weigh(int64_t factor);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };
 
@@ -105,9 +105,9 @@ struct Stride {
 
     Stride();
 
-    int64_t step(int64_t by = ::tpyapp::defaults::Stride::WIDTH) const;
+    int64_t step(int64_t by = ::tpyapp::defaults::Stride::WIDTH);
 
-    int64_t shift(int64_t by = ::tpyapp::defaults::Stride::WIDTH, int64_t back = 0) const;
+    int64_t shift(int64_t by = ::tpyapp::defaults::Stride::WIDTH, int64_t back = 0);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Stride";
 };
 
@@ -145,7 +145,7 @@ inline Base::Base(int64_t lo, int64_t hi, int64_t scale)
       hi(hi),
       scale(scale) {}
 
-inline int64_t Base::span() const {
+inline int64_t Base::span() {
     return (::tpy::mul_check<int64_t>((::tpy::sub_check<int64_t>(this->hi, this->lo)), this->scale));
 }
 
@@ -153,18 +153,18 @@ inline Pair::Pair(int64_t a, int64_t b)
     : a(a),
       b(b) {}
 
-inline int64_t Pair::weigh(int64_t factor) const {
+inline int64_t Pair::weigh(int64_t factor) {
     return (::tpy::mul_check<int64_t>((::tpy::add_check<int64_t>(this->a, this->b)), factor));
 }
 
 inline Stride::Stride() {
 }
 
-inline int64_t Stride::step(int64_t by) const {
+inline int64_t Stride::step(int64_t by) {
     return (::tpy::mul_check<int64_t>(by, 2));
 }
 
-inline int64_t Stride::shift(int64_t by, int64_t back) const {
+inline int64_t Stride::shift(int64_t by, int64_t back) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(by, 100)), back));
 }
 void __tpy_init();

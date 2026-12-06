@@ -1,2 +1,2 @@
-main.py:29: warning: lambda at line 29 copies the object 'g' refers to when it is created; changes to that object after this are not seen by it (a Python closure sees them)
+main.py:29: warning: lambda at line 29 copies the object 'g' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object); declare the parameter `Fn[...]` to share the object
 main.py:29: error: in function 'run': this construct is not yet supported by C++ code generation (expr.lambda:lambda.capture_nocopy)

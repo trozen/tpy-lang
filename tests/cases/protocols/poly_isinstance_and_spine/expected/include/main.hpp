@@ -29,7 +29,7 @@ struct Dog;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def check_and(p: Pet, threshold: int32) -> bool:
-bool check_and(const Pet& p, int32_t threshold);
+bool check_and(Pet& p, int32_t threshold);
 // def main() -> None:
 void main();
 
@@ -40,7 +40,7 @@ struct Pet : Tagged {
     Pet();
 
     // def name(self) -> str:
-    std::string name() const;
+    std::string name();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pet";
 };
 
@@ -56,7 +56,7 @@ struct Dog : Pet {
     Dog();
 
     // def bark(self) -> str:
-    std::string bark() const;
+    std::string bark();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Dog";
 };
 
@@ -90,7 +90,7 @@ inline Pet::Pet() {
 
 // def name(self) -> str:
 //     return "pet"
-inline std::string Pet::name() const {
+inline std::string Pet::name() {
     return "pet";
 }
 
@@ -100,7 +100,7 @@ inline Dog::Dog() : Pet() {}
 
 // def bark(self) -> str:
 //     return "woof"
-inline std::string Dog::bark() const {
+inline std::string Dog::bark() {
     return "woof";
 }
 void __tpy_init();

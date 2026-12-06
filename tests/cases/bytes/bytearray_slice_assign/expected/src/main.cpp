@@ -18,7 +18,7 @@ void fill(::tpy::ByteArray& b, int32_t n) {
 // def head(b: bytearray) -> bytes:
 //     # Parameter receiver of a slice read.
 //     return bytes(b[0:2])  # tpyc: ok
-::tpy::Bytes head(const ::tpy::ByteArray& b) {
+::tpy::Bytes head(::tpy::ByteArray& b) {
     return ::tpy::Bytes(::tpy::bytes_slice(b, ::tpy::BasicSlice{0, 2}));
 }
 
@@ -274,7 +274,7 @@ void main() {
         try {
             ::tpy::bytearray_set_stepped_slice(s, ::tpy::Slice{0, 4, 2}, ::tpy::bytes_literal_owned("xyz", 3));
             std::cout << "stepped_mismatch: no error" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "stepped_mismatch:" << " " << __exc_e << "\n" << ::tpy::check_signals;
         }
     }
@@ -359,7 +359,7 @@ void main() {
         try {
             ::tpy::list_set_stepped_slice(ys, ::tpy::Slice{std::nullopt, std::nullopt, 2}, std::vector<int32_t>{});
             std::cout << "list_stepped_empty: no error" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e_2) {
+        } catch (::tpy::ValueError& __exc_e_2) {
             std::cout << "list_stepped_empty:" << " " << __exc_e_2 << " " << ::tpy::ListPrinter(ys) << "\n" << ::tpy::check_signals;
         }
     }
@@ -384,7 +384,7 @@ void main() {
     {
         try {
             ::tpy::bytearray_set_stepped_slice(z, ::tpy::Slice{std::nullopt, std::nullopt, step}, ::tpyapp::main::noisy());
-        } catch (const ::tpy::ValueError& __exc_e_3) {
+        } catch (::tpy::ValueError& __exc_e_3) {
             std::cout << "zero_step:" << " " << __exc_e_3 << " " << ::tpy::ByteArrayPrinter(z) << "\n" << ::tpy::check_signals;
         }
     }

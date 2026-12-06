@@ -29,11 +29,11 @@ std::tuple<int32_t, Box*> ret_alias(Holder& h) {
 //     u[1].val = 42
 //     print(h2.pair[1].val)
 void main() {
-    Holder h = Holder(Box(5));
+    Holder h = Holder(::tpy::as_mut_lvalue(Box(5)));
     auto t = ::tpyapp::main::ret_field(h);
     std::get<1>(t)->val = 99;
     std::cout << std::get<1>(h.pair).val << "\n" << ::tpy::check_signals;
-    Holder h2 = Holder(Box(7));
+    Holder h2 = Holder(::tpy::as_mut_lvalue(Box(7)));
     auto u = ::tpyapp::main::ret_alias(h2);
     std::get<1>(u)->val = 42;
     std::cout << std::get<1>(h2.pair).val << "\n" << ::tpy::check_signals;

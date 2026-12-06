@@ -27,13 +27,13 @@ inline constexpr std::string_view __name__ = "part_ro_borrow";
 // def borrow_writer(g: GrowRows) -> int32:
 int32_t borrow_writer(::tpyapp::part_closure::GrowRows& g);
 // def borrow_reader(g: ReadRows) -> int32:
-int32_t borrow_reader(const ReadRows& g);
+int32_t borrow_reader(ReadRows& g);
 // def run_inspect(s: Inspects, xs: list[int32]) -> int32:
 template<::tpyapp::part_ro_borrow::Inspects T_s>
-int32_t run_inspect(const T_s& s, const std::vector<int32_t>& xs);
+int32_t run_inspect(T_s&& s, std::vector<int32_t>& xs);
 // def inspect_live(s: Inspects, xs: list[int32]) -> int32:
 template<::tpyapp::part_ro_borrow::Inspects T_s>
-int32_t inspect_live(const T_s& s, const std::vector<int32_t>& xs);
+int32_t inspect_live(T_s&& s, std::vector<int32_t>& xs);
 // def main() -> None:
 void main();
 
@@ -126,7 +126,7 @@ inline int32_t RowsHolder::grow() {
 // def run_inspect(s: Inspects, xs: list[int32]) -> int32:
 //     return s.inspect(xs)
 template<::tpyapp::part_ro_borrow::Inspects T_s>
-int32_t run_inspect(const T_s& s, const std::vector<int32_t>& xs) {
+int32_t run_inspect(T_s&& s, std::vector<int32_t>& xs) {
     return s.inspect(xs);
 }
 // def inspect_live(s: Inspects, xs: list[int32]) -> int32:
@@ -136,7 +136,7 @@ int32_t run_inspect(const T_s& s, const std::vector<int32_t>& xs) {
 //     n = run_inspect(s, xs)  # tpyc: ok
 //     return n + next(it, 0)
 template<::tpyapp::part_ro_borrow::Inspects T_s>
-int32_t inspect_live(const T_s& s, const std::vector<int32_t>& xs) {
+int32_t inspect_live(T_s&& s, std::vector<int32_t>& xs) {
     auto it = ::tpy::__iter__(xs);
     int32_t n = ::tpyapp::part_ro_borrow::run_inspect(s, xs);
     return (::tpy::add_check<int32_t>(n, ::tpy::next_or(it, 0)));

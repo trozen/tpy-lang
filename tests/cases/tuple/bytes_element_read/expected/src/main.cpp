@@ -205,7 +205,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         keep = std::get<0>(p);
     }
     ys.clear();
@@ -235,7 +235,7 @@ void main() {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& q = *__beg_3;
+            auto&& q = *__beg_3;
             __result.push_back(std::get<0>(q));
         }
         std::move(__result);

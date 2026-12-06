@@ -25,7 +25,7 @@ int32_t take_const_ptr(const Point* p) {
 
 // def take_point(p: Point) -> int32:
 //     return p.x + p.y
-int32_t take_point(const Point& p) {
+int32_t take_point(Point& p) {
     return (::tpy::add_check<int32_t>(p.x, p.y));
 }
 

@@ -28,7 +28,7 @@ struct Reporter {
     Reporter() = default;
     explicit Reporter(const ::tpy::BigInt& v);
 
-    __coro_Reporter_describe describe() const;
+    __coro_Reporter_describe describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reporter";
 };
 
@@ -41,14 +41,14 @@ inline std::ostream& operator<<(std::ostream& os, const Reporter& obj) {
 struct __coro_Reporter_describe {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Reporter& __self;
+    Reporter& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Reporter_describe(const Reporter& __self)
+    __coro_Reporter_describe(Reporter& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -61,7 +61,7 @@ struct __coro_Reporter_describe {
     }
 };
 
-inline __coro_Reporter_describe Reporter::describe() const {
+inline __coro_Reporter_describe Reporter::describe() {
     return __coro_Reporter_describe(*this);
 }
 

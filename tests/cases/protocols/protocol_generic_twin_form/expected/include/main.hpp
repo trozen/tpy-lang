@@ -41,15 +41,15 @@ template<::tpystd::typing::Iterable<int32_t> T_it>
 int32_t total_after(T_it&& it, std::vector<int32_t>& other);
 // def size_after(s: Sized, other: list[int32]) -> int32:
 template<::tpystd::typing::Sized T_s>
-int32_t size_after(const T_s& s, std::vector<int32_t>& other);
+int32_t size_after(T_s&& s, std::vector<int32_t>& other);
 // def seqsum(s: Sequence[int32]) -> int32:
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t seqsum(const T_s& s);
+int32_t seqsum(T_s&& s);
 // def walk(it: Iterable[int32]) -> Iterator[int32]:
 template <::tpystd::typing::Iterable<int32_t> T_it>
 __gen_walk<T_it> walk(T_it&& it);
 // def gl(it: list[int32]) -> Iterator[int32]:
-__gen_gl gl(const std::vector<int32_t>& it);
+__gen_gl gl(std::vector<int32_t>& it);
 // def bsum(it: Iterable[int]) -> int:
 template<::tpystd::typing::Iterable<::tpy::BigInt> T_it>
 ::tpy::BigInt bsum(T_it&& it);
@@ -122,7 +122,7 @@ struct H {
 
     // def push_into(self, c: Adder[int32]) -> None:
     template<Adder<int32_t> T_c>
-    void push_into(T_c&& c) const;
+    void push_into(T_c&& c);
 
     // def sum_after(self, it: Iterable[int32]) -> int32:
     template<::tpystd::typing::Iterable<int32_t> T_it>
@@ -278,7 +278,7 @@ __gen_walk<T_it> walk(T_it&& it) {
 // def gl(it: list[int32]) -> Iterator[int32]:
 struct __gen_gl : public ::tpy::next_iter_mixin<__gen_gl, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& it;
+    std::vector<int32_t>& it;
     int32_t v;
     using __for_src_0_t = decltype((it));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -291,7 +291,7 @@ struct __gen_gl : public ::tpy::next_iter_mixin<__gen_gl, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gl(const std::vector<int32_t>& it)
+    __gen_gl(std::vector<int32_t>& it)
         : __state(S_INITIAL),
           it(it) {}
 
@@ -458,7 +458,7 @@ inline Pusher::Pusher(T_c&& c) {
 // def push_into(self, c: Adder[int32]) -> None:
 //     c.add(5)
 template<Adder<int32_t> T_c>
-inline void H::push_into(T_c&& c) const {
+inline void H::push_into(T_c&& c) {
     c.add(5);
 }
 
@@ -513,14 +513,14 @@ int32_t total_after(T_it&& it, std::vector<int32_t>& other) {
 //     other.append(1)
 //     return len(s)
 template<::tpystd::typing::Sized T_s>
-int32_t size_after(const T_s& s, std::vector<int32_t>& other) {
+int32_t size_after(T_s&& s, std::vector<int32_t>& other) {
     other.push_back(1);
     return ::tpy::__len__(s);
 }
 // def seqsum(s: Sequence[int32]) -> int32:
 //     return s[0] + s[len(s) - 1]
 template<::tpystd::typing::Sequence<int32_t> T_s>
-int32_t seqsum(const T_s& s) {
+int32_t seqsum(T_s&& s) {
     return (::tpy::add_check<int32_t>(::tpy::__getitem__(s, 0), ::tpy::__getitem__(s, (::tpy::sub_check<int32_t>(::tpy::__len__(s), 1)))));
 }
 // def bsum(it: Iterable[int]) -> int:

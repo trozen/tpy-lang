@@ -11,16 +11,16 @@ namespace tpyapp::main {
 //     if isinstance(v, B):
 //         return v.bx
 //     return v.cx
-::tpy::BigInt f(::tpy::Union<const A*, const B*, const C*> v) {
-    if (std::holds_alternative<const A*>(v)) {
-        auto& __v = *std::get<const A*>(v);
+::tpy::BigInt f(::tpy::Union<A*, B*, C*> v) {
+    if (std::holds_alternative<A*>(v)) {
+        auto& __v = *std::get<A*>(v);
         return __v.ax;
     }
-    if (std::holds_alternative<const B*>(v)) {
-        auto& __v = *std::get<const B*>(v);
+    if (std::holds_alternative<B*>(v)) {
+        auto& __v = *std::get<B*>(v);
         return __v.bx;
     }
-    auto& __v = *std::get<const C*>(v);
+    auto& __v = *std::get<C*>(v);
     return __v.cx;
 }
 
@@ -29,9 +29,9 @@ namespace tpyapp::main {
 //     print(f(B(2)))
 //     print(f(C(3)))
 void main() {
-    std::cout << ::tpyapp::main::f(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::f(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::f(::tpy::Union<const A*, const B*, const C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::Union<A*, B*, C*>{&(::tpy::as_mut_lvalue(C(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -6,6 +6,7 @@
 #include "tpystd/typing/_typing.hpp"
 #include "tpystd/coro.hpp"
 #include "tpystd/asyncio.hpp"
+#include "part_mixed_order.hpp"
 
 namespace tpyapp::main {
 
@@ -29,54 +30,54 @@ struct __coro_in_async;
 struct __coro_amain;
 
 // def eq(a: Pet, b: Pet) -> bool:  # free function param
-bool eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool eq(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def ne(a: Pet, b: Pet) -> bool:  # free function param
-bool ne(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool ne(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def order(a: Pet, b: Pet) -> str:  # free function param
-std::string order(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+std::string order(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def dunder_ne(a: Labelled, b: Labelled) -> bool:  # a declared `__ne__`
-bool dunder_ne(::tpy::Union<const Mark*, const Tag*> a, ::tpy::Union<const Mark*, const Tag*> b);
+bool dunder_ne(::tpy::Union<Mark*, Tag*> a, ::tpy::Union<Mark*, Tag*> b);
 // def only_ne(a: Lopsided, b: Lopsided) -> bool:  # `__ne__` without `__eq__`
-bool only_ne(::tpy::Union<const OnlyNe*, const Other*> a, ::tpy::Union<const OnlyNe*, const Other*> b);
+bool only_ne(::tpy::Union<OnlyNe*, Other*> a, ::tpy::Union<OnlyNe*, Other*> b);
 // def only_ne_eq(a: Lopsided, b: Lopsided) -> bool:  # the same pair's `==`
-bool only_ne_eq(::tpy::Union<const OnlyNe*, const Other*> a, ::tpy::Union<const OnlyNe*, const Other*> b);
+bool only_ne_eq(::tpy::Union<OnlyNe*, Other*> a, ::tpy::Union<OnlyNe*, Other*> b);
 // def opt_ne(a: Pet | None, b: Pet | None) -> bool:  # a None alternative
-bool opt_ne(::tpy::Union<std::monostate, const Cat*, const Dog*> a, ::tpy::Union<std::monostate, const Cat*, const Dog*> b);
+bool opt_ne(::tpy::Union<std::monostate, Cat*, Dog*> a, ::tpy::Union<std::monostate, Cat*, Dog*> b);
 // def readonly_mixed(a: readonly[Pet], b: Pet) -> bool:  # readonly vs inferred
-bool readonly_mixed(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool readonly_mixed(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def local_vs_param(xs: list[Pet], u: Pet) -> bool:  # const local vs param
-bool local_vs_param(const std::vector<::tpy::Union<Cat, Dog>>& xs, ::tpy::Union<const Cat*, const Dog*> u);
+bool local_vs_param(std::vector<::tpy::Union<Cat, Dog>>& xs, ::tpy::Union<Cat*, Dog*> u);
 // def anon_eq(a: Anon, b: Anon) -> bool:  # identity fallback
-bool anon_eq(::tpy::Union<const Other*, const Plain*> a, ::tpy::Union<const Other*, const Plain*> b);
+bool anon_eq(::tpy::Union<Other*, Plain*> a, ::tpy::Union<Other*, Plain*> b);
 // def anon_ne(a: Anon, b: Anon) -> bool:  # identity fallback, negated
-bool anon_ne(::tpy::Union<const Other*, const Plain*> a, ::tpy::Union<const Other*, const Plain*> b);
+bool anon_ne(::tpy::Union<Other*, Plain*> a, ::tpy::Union<Other*, Plain*> b);
 // def held_eq(a: Held, b: Held) -> bool:  # @nocopy alternatives
-bool held_eq(::tpy::Union<const Locked*, const Sealed*> a, ::tpy::Union<const Locked*, const Sealed*> b);
+bool held_eq(::tpy::Union<Locked*, Sealed*> a, ::tpy::Union<Locked*, Sealed*> b);
 // def mixed_eq(xs: list[Mixed]) -> None:  # borrowed value members
-void mixed_eq(const std::vector<::tpy::Union<Dog, double, int32_t>>& xs);
+void mixed_eq(std::vector<::tpy::Union<Dog, double, int32_t>>& xs);
 // def elem_eq(xs: list[Pet]) -> bool:  # local lifted out of a container
-bool elem_eq(const std::vector<::tpy::Union<Cat, Dog>>& xs);
+bool elem_eq(std::vector<::tpy::Union<Cat, Dog>>& xs);
 // def count_eq(a: Pet, b: Pet) -> int32:  # comprehension
-int32_t count_eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+int32_t count_eq(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def gen_eq(a: Pet, b: Pet) -> Iterator[bool]:  # generator frame
-__gen_gen_eq gen_eq(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+__gen_gen_eq gen_eq(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def in_closure(a: Pet, b: Pet) -> bool:  # closure
-bool in_closure(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool in_closure(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // async def in_async(a: Pet, b: Pet) -> bool:  # async
-__coro_in_async in_async(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+__coro_in_async in_async(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def in_with(a: Pet, b: Pet) -> bool:  # with body
-bool in_with(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool in_with(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def in_try(a: Pet, b: Pet) -> bool:  # try/finally
-bool in_try(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool in_try(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // @error_return(Boom)
 // def in_error_return(a: Pet, b: Pet) -> bool:  # @error_return
-std::expected<bool, Boom> in_error_return(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+std::expected<bool, Boom> in_error_return(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def in_match(a: Pet, b: Pet) -> bool:  # match arm
-bool in_match(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+bool in_match(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def bump(u: Pet) -> None:
 void bump(::tpy::Union<Cat*, Dog*> u);
 // async def amain(a: Pet, b: Pet) -> None:
-__coro_amain amain(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+__coro_amain amain(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 // def main() -> None:
 void main();
 
@@ -101,7 +102,7 @@ struct Guard {
     Guard& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -387,10 +388,10 @@ struct Shelter {
 
     // def __init__(self, tag: int32, a: Pet, b: Pet) -> None:  # constructor
     Shelter() = default;
-    explicit Shelter(int32_t tag, ::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b);
+    explicit Shelter(int32_t tag, ::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 
     // def same(self, a: Pet, b: Pet) -> bool:  # method param
-    bool same(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) const;
+    bool same(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b);
 
     // @readonly
     // def same_ro(self, a: Pet, b: Pet) -> bool:  # @readonly method param
@@ -407,15 +408,15 @@ inline std::ostream& operator<<(std::ostream& os, const Shelter& obj) {
 struct __coro_in_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const Cat*, const Dog*> a;
-    ::tpy::Union<const Cat*, const Dog*> b;
+    ::tpy::Union<Cat*, Dog*> a;
+    ::tpy::Union<Cat*, Dog*> b;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_in_async(::tpy::Union<const Cat*, const Dog*> a_, ::tpy::Union<const Cat*, const Dog*> b_)
+    __coro_in_async(::tpy::Union<Cat*, Dog*> a_, ::tpy::Union<Cat*, Dog*> b_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a_),
@@ -433,8 +434,8 @@ struct __coro_in_async {
 struct __coro_amain {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const Cat*, const Dog*> a;
-    ::tpy::Union<const Cat*, const Dog*> b;
+    ::tpy::Union<Cat*, Dog*> a;
+    ::tpy::Union<Cat*, Dog*> b;
     bool __await_lift_0;
     std::optional<__coro_in_async> __sub_0;
 
@@ -444,7 +445,7 @@ struct __coro_amain {
         S_DONE = 2,
     };
 
-    __coro_amain(::tpy::Union<const Cat*, const Dog*> a_, ::tpy::Union<const Cat*, const Dog*> b_)
+    __coro_amain(::tpy::Union<Cat*, Dog*> a_, ::tpy::Union<Cat*, Dog*> b_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a_),
@@ -461,8 +462,8 @@ struct __coro_amain {
 // def gen_eq(a: Pet, b: Pet) -> Iterator[bool]:  # generator frame
 struct __gen_gen_eq : public ::tpy::next_iter_mixin<__gen_gen_eq, bool> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Cat*, const Dog*> a;
-    ::tpy::Union<const Cat*, const Dog*> b;
+    ::tpy::Union<Cat*, Dog*> a;
+    ::tpy::Union<Cat*, Dog*> b;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -470,7 +471,7 @@ struct __gen_gen_eq : public ::tpy::next_iter_mixin<__gen_gen_eq, bool> {
         S_DONE = 2,
     };
 
-    __gen_gen_eq(::tpy::Union<const Cat*, const Dog*> a_, ::tpy::Union<const Cat*, const Dog*> b_)
+    __gen_gen_eq(::tpy::Union<Cat*, Dog*> a_, ::tpy::Union<Cat*, Dog*> b_)
         : __state(S_INITIAL),
           a(a_),
           b(b_) {}
@@ -492,7 +493,7 @@ inline Guard& Guard::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -665,13 +666,13 @@ inline bool Sealed::__eq__(const Sealed& other) const {
 // def __init__(self, tag: int32, a: Pet, b: Pet) -> None:  # constructor
 //     self.tag = tag
 //     self.flag = a == b  # tpyc: ok
-inline Shelter::Shelter(int32_t tag, ::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b)
+inline Shelter::Shelter(int32_t tag, ::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b)
     : tag(tag),
       flag((a == b)) {}
 
 // def same(self, a: Pet, b: Pet) -> bool:  # method param
 //     return a == b  # tpyc: ok
-inline bool Shelter::same(::tpy::Union<const Cat*, const Dog*> a, ::tpy::Union<const Cat*, const Dog*> b) const {
+inline bool Shelter::same(::tpy::Union<Cat*, Dog*> a, ::tpy::Union<Cat*, Dog*> b) {
     return (a == b);
 }
 

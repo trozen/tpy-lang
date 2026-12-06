@@ -17,7 +17,7 @@ void root_write(Handle& h) {
 // # root_read: a read keeps it const
 // def root_read(h: Handle) -> int32:
 //     return h.get().n
-int32_t root_read(const Handle& h) {
+int32_t root_read(Handle& h) {
     return h.get().n;
 }
 
@@ -25,8 +25,8 @@ int32_t root_read(const Handle& h) {
 // def root_alias_read(h: Handle) -> int32:
 //     x = h.get()  # tpyc: ok
 //     return x.n
-int32_t root_alias_read(const Handle& h) {
-    const Item& x = h.get();
+int32_t root_alias_read(Handle& h) {
+    Item& x = h.get();
     return x.n;
 }
 
@@ -67,7 +67,7 @@ int32_t take_ro(const Item& x) {
 // # root_ro_arg: the result passed to a readonly parameter keeps it const
 // def root_ro_arg(h: Handle) -> int32:
 //     return take_ro(h.get())  # tpyc: ok
-int32_t root_ro_arg(const Handle& h) {
+int32_t root_ro_arg(Handle& h) {
     return ::tpyapp::main::take_ro(h.get());
 }
 
@@ -85,8 +85,8 @@ void chain_write(Handle& h) {
 // def chain_read(h: Handle) -> int32:
 //     x = h.me().get()  # tpyc: ok
 //     return x.n
-int32_t chain_read(const Handle& h) {
-    const Item& x = h.me().get();
+int32_t chain_read(Handle& h) {
+    Item& x = h.me().get();
     return x.n;
 }
 
@@ -119,13 +119,13 @@ void loop_write(Handle& h) {
 //     for x in h.all():  # tpyc: ok
 //         t += x.n
 //     return t
-int32_t loop_read(const Handle& h) {
+int32_t loop_read(Handle& h) {
     int32_t t = 0;
     auto& __obj_0 = h.all();
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        auto&& x = *__beg_0;
         t = ::tpy::add_check<int32_t>(t, x.n);
     }
     return t;
@@ -187,7 +187,7 @@ void component_nullable(Handle& h) {
 // # unmarked: a write through an unmarked returned Ptr keeps the receiver const
 // def unmarked_write(h: Handle) -> None:
 //     h.raw().item.n += 100000
-void unmarked_write(const Handle& h) {
+void unmarked_write(Handle& h) {
     {
         auto&& __tmp_1 = h.raw();
         ::tpy::none_attr(__tmp_1, "item").item.n = ::tpy::add_check<int32_t>(::tpy::none_attr(__tmp_1, "item").item.n, 100000);
@@ -198,7 +198,7 @@ void unmarked_write(const Handle& h) {
 // def unmarked_alias(h: Handle) -> None:
 //     q = h.raw()  # tpyc: ok
 //     q.item.n += 1
-void unmarked_alias(const Handle& h) {
+void unmarked_alias(Handle& h) {
     Payload* q = h.raw();
     ::tpy::none_attr(q, "item").item.n = ::tpy::add_check<int32_t>(::tpy::none_attr(q, "item").item.n, 1);
 }
@@ -236,7 +236,7 @@ int32_t getitem_ro_read(const Rows& r) {
 //     for v in al:  # tpyc: ok
 //         t += v
 //     return t
-int32_t loop_exempt_read(const ::tpystd::tplib::array_list::ArrayList<int32_t, 4>& al) {
+int32_t loop_exempt_read(::tpystd::tplib::array_list::ArrayList<int32_t, 4>& al) {
     int32_t t = 0;
     auto& __src_0 = al;
     auto&& __itr_0 = ::tpy::__iter__(__src_0);

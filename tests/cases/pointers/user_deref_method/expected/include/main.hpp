@@ -31,7 +31,7 @@ struct Point {
     explicit Point(int32_t x, int32_t y);
 
     // def sum(self) -> int32:
-    int32_t sum() const;
+    int32_t sum();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
 
@@ -47,7 +47,7 @@ struct Ref {
 
     // def __init__(self, target: Point) -> None:
     Ref() = default;
-    explicit Ref(const Point& target);
+    explicit Ref(Point& target);
 
     // @auto_readonly
     // def __deref__(self) -> Point:
@@ -98,9 +98,9 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 
 // class Sub[U](Holder[U]):
 template<typename U>
-struct Sub : Holder<::tpy::class_arg_t<U>> {
+struct Sub : Holder<U> {
 
-    using Holder<::tpy::class_arg_t<U>>::Holder;
+    using Holder<U>::Holder;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Sub";
 };
 
@@ -120,13 +120,13 @@ inline Point::Point(int32_t x, int32_t y)
 
 // def sum(self) -> int32:
 //     return self.x + self.y
-inline int32_t Point::sum() const {
+inline int32_t Point::sum() {
     return (::tpy::add_check<int32_t>(this->x, this->y));
 }
 
 // def __init__(self, target: Point) -> None:
 //     self._target = copy(target)
-inline Ref::Ref(const Point& target) : _target(target) {}
+inline Ref::Ref(Point& target) : _target(target) {}
 
 // @auto_readonly
 // def __deref__(self) -> Point:

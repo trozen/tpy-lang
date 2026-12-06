@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //     # gap (see BUGS.md).
 //     xs: list[tuple[int32, P]] = [items[0]]  # tpyc: warning(/copies P into owned storage/)
 //     print(len(xs))
-void list_literal(const std::vector<std::tuple<int32_t, P>>& items) {
+void list_literal(std::vector<std::tuple<int32_t, P>>& items) {
     std::vector<std::tuple<int32_t, P>> xs = {::tpy::__getitem__(items, 0)};
     std::cout << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
@@ -18,7 +18,7 @@ void list_literal(const std::vector<std::tuple<int32_t, P>>& items) {
 // def dict_value(items: list[tuple[int32, P]]) -> None:
 //     d: dict[int32, tuple[int32, P]] = {0: items[0]}  # tpyc: warning(/copies P into owned storage/)
 //     print(len(d))
-void dict_value(const std::vector<std::tuple<int32_t, P>>& items) {
+void dict_value(std::vector<std::tuple<int32_t, P>>& items) {
     ::tpy::ordered_map<int32_t, std::tuple<int32_t, P>> d = ::tpy::ordered_map<int32_t, std::tuple<int32_t, P>>({{0, ::tpy::__getitem__(items, 0)}});
     std::cout << ::tpy::__len__(d) << "\n" << ::tpy::check_signals;
 }
@@ -27,7 +27,7 @@ void dict_value(const std::vector<std::tuple<int32_t, P>>& items) {
 //     out: list[tuple[int32, P]] = []
 //     out.append(items[0])  # tpyc: warning(/copies P into owned storage/)
 //     print(len(out))
-void via_append(const std::vector<std::tuple<int32_t, P>>& items) {
+void via_append(std::vector<std::tuple<int32_t, P>>& items) {
     std::vector<std::tuple<int32_t, P>> out = std::vector<std::tuple<int32_t, P>>{};
     out.push_back(::tpy::__getitem__(items, 0));
     std::cout << ::tpy::__len__(out) << "\n" << ::tpy::check_signals;
@@ -44,7 +44,7 @@ void exempt_fresh(int32_t n) {
 // def exempt_copy(p: P) -> None:
 //     xs: list[tuple[int32, P]] = [(1, copy(p))]  # tpyc: ok
 //     print(len(xs))
-void exempt_copy(const P& p) {
+void exempt_copy(P& p) {
     std::vector<std::tuple<int32_t, P>> xs = ::tpy::make_vector<std::tuple<int32_t, P>>(std::tuple<int32_t, P>{1, P(p)});
     std::cout << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
 }
@@ -62,7 +62,7 @@ void main() {
     ::tpyapp::main::dict_value(src);
     ::tpyapp::main::via_append(src);
     ::tpyapp::main::exempt_fresh(0);
-    ::tpyapp::main::exempt_copy(P(8));
+    ::tpyapp::main::exempt_copy(::tpy::as_mut_lvalue(P(8)));
 }
 
 // main()

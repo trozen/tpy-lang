@@ -36,7 +36,7 @@ struct Source {
 
     Source() = default;
 
-    __gen_Source_gen gen() const;
+    __gen_Source_gen gen();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Source";
 };
 
@@ -172,7 +172,7 @@ struct __gen_gen_walrus : public ::tpy::next_iter_mixin<__gen_gen_walrus, ::tpy:
 // def gen(self) -> Iterator[list[int32]]:
 struct __gen_Source_gen : public ::tpy::next_iter_mixin<__gen_Source_gen, ::tpy::val_or_ref<std::vector<int32_t>>> {
     ::tpy::frame_state __state;
-    const Source& __self;
+    Source& __self;
     int32_t i;
     ::tpy::frame_slot<std::vector<int32_t>> buf;
 
@@ -183,7 +183,7 @@ struct __gen_Source_gen : public ::tpy::next_iter_mixin<__gen_Source_gen, ::tpy:
         S_DONE = 3,
     };
 
-    __gen_Source_gen(const Source& __self)
+    __gen_Source_gen(Source& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -195,7 +195,7 @@ struct __gen_Source_gen : public ::tpy::next_iter_mixin<__gen_Source_gen, ::tpy:
     }
 };
 
-inline __gen_Source_gen Source::gen() const {
+inline __gen_Source_gen Source::gen() {
     return __gen_Source_gen(*this);
 }
 

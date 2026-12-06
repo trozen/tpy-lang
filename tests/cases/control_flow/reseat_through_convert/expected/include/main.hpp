@@ -76,7 +76,7 @@ LA& pick(const std::tuple<LA*, int32_t>& xs);
 // def warned_tuple_temp(a: LA) -> int32:
 int32_t warned_tuple_temp(LA& a);
 // def key_of(p: V) -> int:
-::tpy::BigInt key_of(const V& p);
+::tpy::BigInt key_of(V& p);
 // def warned_min_temp() -> int:
 ::tpy::BigInt warned_min_temp();
 // def main() -> None:
@@ -130,7 +130,7 @@ struct Ctx {
     Ctx& __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -304,7 +304,7 @@ struct K {
     K() = default;
 
     // def ret(self, p: V) -> V:
-    V& ret(V& p) const;
+    V& ret(V& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -466,7 +466,7 @@ inline Ctx& Ctx::__enter__() {
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Ctx::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Ctx::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -543,7 +543,7 @@ inline V::V(const ::tpy::BigInt& v) : v(v) {}
 // def ret(self, p: V) -> V:
 //     p.v += 1
 //     return p
-inline V& K::ret(V& p) const {
+inline V& K::ret(V& p) {
     p.v = (p.v) + (::tpy::BigInt(1));
     return p;
 }

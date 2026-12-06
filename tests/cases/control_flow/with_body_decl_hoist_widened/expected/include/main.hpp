@@ -35,10 +35,10 @@ struct CM {
     explicit CM(int32_t n);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -60,10 +60,10 @@ struct Node {
     Node& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
 
     // def next(self) -> Own["Node"]:
-    Node next() const;
+    Node next();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Node";
 };
 
@@ -79,13 +79,13 @@ inline CM::CM(int32_t n) : n(n) {}
 
 // def __enter__(self) -> int32:
 //     return self.n
-inline int32_t CM::__enter__() const {
+inline int32_t CM::__enter__() {
     return this->n;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("exit", self.n)
-inline void CM::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void CM::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "exit" << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
@@ -101,12 +101,12 @@ inline Node& Node::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Node::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Node::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def next(self) -> Own["Node"]:
 //     return Node(self.n + 1)
-inline Node Node::next() const {
+inline Node Node::next() {
     return Node((::tpy::add_check<int32_t>(this->n, 1)));
 }
 void __tpy_init();

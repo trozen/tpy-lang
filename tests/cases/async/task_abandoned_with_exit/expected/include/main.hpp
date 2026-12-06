@@ -30,10 +30,10 @@ struct CM {
     CM() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.CM";
 };
 
@@ -114,13 +114,13 @@ struct __coro_main_coro {
 
 // def __enter__(self) -> None:
 //     print("enter")
-inline void CM::__enter__() const {
+inline void CM::__enter__() {
     std::cout << "enter" << "\n" << ::tpy::check_signals;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print("exit exceptional" if exc_val is not None else "exit normal")
-inline void CM::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void CM::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << (((exc_val != nullptr)) ? (std::string_view("exit exceptional")) : (std::string_view("exit normal"))) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

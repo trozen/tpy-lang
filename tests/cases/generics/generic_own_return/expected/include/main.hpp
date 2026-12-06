@@ -22,13 +22,13 @@ struct Box {
 
     // def __init__(self, value: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> value);
+    explicit Box(::tpy::param_val_or_ref_t<T> value);
 
     // def get(self) -> T:
     ::tpy::val_or_ref_t<T> get();
 
     // def take(self) -> Own[T]:
-    ::tpy::own_return_t<T> take() const;
+    ::tpy::own_return_t<T> take();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -42,7 +42,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def get(self) -> T:
 //     return self.value
@@ -54,7 +54,7 @@ inline ::tpy::val_or_ref_t<T> Box<T>::get() {
 // def take(self) -> Own[T]:
 //     return copy(self.value)
 template<typename T>
-inline ::tpy::own_return_t<T> Box<T>::take() const {
+inline ::tpy::own_return_t<T> Box<T>::take() {
     return ::tpy::storage_t<T>(this->value);
 }
 

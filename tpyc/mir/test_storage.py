@@ -81,7 +81,7 @@ def loop(a: Cell, b: Cell, flag: bool) -> int32:
     current.value = 12
     return saved.value
 
-def shared(a: Cell, b: Cell) -> int32:
+def shared(a: Cell, b: readonly[Cell]) -> int32:
     a.value = 9
     return b.value
 

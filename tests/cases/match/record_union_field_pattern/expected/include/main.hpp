@@ -15,13 +15,13 @@ struct Tagged;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(w: Wrapper) -> str:
-std::string describe(const Wrapper& w);
+std::string describe(Wrapper& w);
 // def get_name(w: Wrapper) -> str:
-std::string get_name(const Wrapper& w);
+std::string get_name(Wrapper& w);
 // def is_cat(w: Wrapper) -> str:
-std::string is_cat(const Wrapper& w);
+std::string is_cat(Wrapper& w);
 // def show_tagged(t: Tagged) -> str:
-std::string show_tagged(const Tagged& t);
+std::string show_tagged(Tagged& t);
 // def main() -> None:
 void main();
 
@@ -64,7 +64,7 @@ struct Wrapper {
 
     // def __init__(self, pet: Cat | Dog) -> None:
     Wrapper() = default;
-    explicit Wrapper(::tpy::Union<const Cat*, const Dog*> pet);
+    explicit Wrapper(::tpy::Union<Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -102,7 +102,7 @@ inline Dog::Dog(std::string_view name) : name(name) {}
 
 // def __init__(self, pet: Cat | Dog) -> None:
 //     self.pet = pet
-inline Wrapper::Wrapper(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
+inline Wrapper::Wrapper(::tpy::Union<Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 
 // def __init__(self, tag: str, value: str | int32) -> None:
 //     self.tag = tag

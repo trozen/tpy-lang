@@ -13,7 +13,7 @@ int32_t sink(std::tuple<Box, int32_t>&& p) {
 // def f(b: Box) -> int32:
 //     pair = (copy(b), 0)
 //     return sink(pair)
-int32_t f(const Box& b) {
+int32_t f(Box& b) {
     auto pair = std::tuple<Box, int32_t>{Box(b), 0};
     return ::tpyapp::main::sink(std::move(pair));
 }
@@ -21,7 +21,7 @@ int32_t f(const Box& b) {
 // def main() -> None:
 //     print(f(Box(5)))  # 5
 void main() {
-    std::cout << ::tpyapp::main::f(Box(5)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::f(::tpy::as_mut_lvalue(Box(5))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

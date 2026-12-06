@@ -533,8 +533,8 @@ def test_a_composed_payload_needs_a_movable_record(program: _Program) -> None:
 def test_a_payload_field_write_is_a_field_write_never_a_payload_replacement(program: _Program) -> None:
     # `h.p.x = n` under the presence proof `read` already holds: a store
     # into a field of the inline payload, a place like any field. Through
-    # `read`'s own readonly holder it is refused for the holder's access;
-    # through a mutable one it validates. The payload itself is never
+    # `read`'s own (undeclared, so mutable) holder it validates; through a
+    # holder made readonly it is refused for the holder's access. The payload itself is never
     # replaced in place (`h.p[payload] = ...`): a field write replaces it.
     fn = program.verdicts["read"].function
     holder = next(s for s in fn.slots if s.name == "h")
@@ -548,9 +548,9 @@ def test_a_payload_field_write_is_a_field_write_never_a_payload_replacement(prog
     def storing(store: MIRAssign, readonly: bool) -> MIRFunction:
         blocks[index] = replace(block, statements=(*block.statements, store))
         written = replace(fn, blocks=tuple(blocks))
-        return written if readonly else bind_parameters(replace(written, slots=tuple(
-            reslot(s, readonly=False) if s.id == holder.id else s for s in written.slots)))
-    assert holder.readonly
+        return written if not readonly else bind_parameters(replace(written, slots=tuple(
+            reslot(s, readonly=True) if s.id == holder.id else s for s in written.slots)))
+    assert not holder.readonly
     validate_function(storing(MIRAssign(payload_x, MIRRead(read.target)), readonly=False))
     with pytest.raises(MIRValidationError, match="^store through readonly reference$"):
         validate_function(storing(MIRAssign(payload_x, MIRRead(read.target)), readonly=True))

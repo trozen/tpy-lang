@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def list_scalar(cells: list[Cell]) -> None:
 //     xs: list[Cell] = [c for c in cells]  # tpyc: warning(/copies Cell into owned storage/)
 //     print(len(xs))
-void list_scalar(const std::vector<Cell>& cells) {
+void list_scalar(std::vector<Cell>& cells) {
     std::vector<Cell> xs = ({
         std::vector<Cell> __result;
         auto& __obj_0 = cells;
@@ -15,7 +15,7 @@ void list_scalar(const std::vector<Cell>& cells) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             __result.push_back(c);
         }
         std::move(__result);
@@ -26,7 +26,7 @@ void list_scalar(const std::vector<Cell>& cells) {
 // def list_tuple_member(src: list[tuple[int32, Cell]]) -> None:
 //     xs: list[tuple[int32, Cell]] = [t for t in src]  # tpyc: warning(/copies Cell into owned storage/)
 //     print(len(xs))
-void list_tuple_member(const std::vector<std::tuple<int32_t, Cell>>& src) {
+void list_tuple_member(std::vector<std::tuple<int32_t, Cell>>& src) {
     std::vector<std::tuple<int32_t, Cell>> xs = ({
         std::vector<std::tuple<int32_t, Cell>> __result;
         auto& __obj_0 = src;
@@ -45,14 +45,14 @@ void list_tuple_member(const std::vector<std::tuple<int32_t, Cell>>& src) {
 // def dict_value(cells: list[Cell]) -> None:
 //     d: dict[int32, Cell] = {c.v: c for c in cells}  # tpyc: warning(/copies Cell into owned storage/)
 //     print(len(d))
-void dict_value(const std::vector<Cell>& cells) {
+void dict_value(std::vector<Cell>& cells) {
     ::tpy::ordered_map<int32_t, Cell> d = ({
         ::tpy::ordered_map<int32_t, Cell> __result;
         auto& __obj_0 = cells;
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             __result.insert_or_assign(c.v, c);
         }
         std::move(__result);
@@ -79,7 +79,7 @@ void exempt_fresh(int32_t n) {
 // def exempt_copy(cells: list[Cell]) -> None:
 //     xs: list[Cell] = [copy(c) for c in cells]  # tpyc: ok
 //     print(len(xs))
-void exempt_copy(const std::vector<Cell>& cells) {
+void exempt_copy(std::vector<Cell>& cells) {
     std::vector<Cell> xs = ({
         std::vector<Cell> __result;
         auto& __obj_0 = cells;
@@ -87,7 +87,7 @@ void exempt_copy(const std::vector<Cell>& cells) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& c = *__beg_0;
+            auto&& c = *__beg_0;
             __result.push_back(Cell(c));
         }
         std::move(__result);

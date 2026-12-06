@@ -13,11 +13,11 @@ template<typename T> struct Pair;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def unwrap(x: Box[str] | Box[int32]) -> str:
-std::string unwrap(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x);
+std::string unwrap(::tpy::Union<Box<int32_t>*, Box<std::string>*> x);
 // def describe(x: Box[str] | Box[int32]) -> str:
-std::string describe(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x);
+std::string describe(::tpy::Union<Box<int32_t>*, Box<std::string>*> x);
 // def mixed(x: Pair[str] | Pair[int32]) -> str:
-std::string mixed(::tpy::Union<const Pair<int32_t>*, const Pair<std::string>*> x);
+std::string mixed(::tpy::Union<Pair<int32_t>*, Pair<std::string>*> x);
 // def main() -> None:
 void main();
 

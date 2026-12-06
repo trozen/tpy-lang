@@ -20,7 +20,7 @@ void slice_of_param(std::string_view s);
 // def return_inferred_strview(s: str) -> StrView:
 std::string_view return_inferred_strview(std::string_view s);
 // def return_inferred_bytesview(ba: bytearray) -> BytesView:
-::tpy::BytesView return_inferred_bytesview(const ::tpy::ByteArray& ba);
+::tpy::BytesView return_inferred_bytesview(::tpy::ByteArray& ba);
 // def nested_def_return(s: str) -> None:
 void nested_def_return(std::string_view s);
 // def gen_nested_def_return(s: str) -> Iterator[int32]:

@@ -499,7 +499,7 @@ void lending_operands(bool flag) {
 //     for s in ps:
 //         pass
 //     print("reused_loop_var", v)
-void reused_loop_var(const std::vector<std::string>& ps) {
+void reused_loop_var(std::vector<std::string>& ps) {
     std::string v;
     for (int32_t i = 0; i < 2; ++i) {
         std::array<std::string, 2> xs = {std::get<0>(::tpyapp::main::mk(::tpy::BigInt(i))), std::get<0>(::tpyapp::main::mk(::tpy::BigInt((::tpy::add_check<int32_t>(i, 10)))))};
@@ -705,7 +705,7 @@ void qualified_call(std::string_view s) {
 
 
 // def uppers(ws: list[str]) -> Iterator[str]:
-__gen_uppers uppers(const std::vector<std::string>& ws) {
+__gen_uppers uppers(std::vector<std::string>& ws) {
     return __gen_uppers(ws);
 }
 
@@ -714,7 +714,7 @@ namespace {
 // for q in (w.upper() for w in words):
 struct __genexpr_generator_heads_1_frame : public ::tpy::next_iter_mixin<__genexpr_generator_heads_1_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& __src;
+    std::vector<std::string>& __src;
     std::string w;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -727,7 +727,7 @@ struct __genexpr_generator_heads_1_frame : public ::tpy::next_iter_mixin<__genex
         S_DONE = 3,
     };
 
-    __genexpr_generator_heads_1_frame(const std::vector<std::string>& __src)
+    __genexpr_generator_heads_1_frame(std::vector<std::string>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -749,14 +749,14 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_generator_heads_1_fra
 }
 
 // for q in (w.upper() for w in words):
-__genexpr_generator_heads_1_frame __genexpr_generator_heads_1(const std::vector<std::string>& __src) {
+__genexpr_generator_heads_1_frame __genexpr_generator_heads_1(std::vector<std::string>& __src) {
     return __genexpr_generator_heads_1_frame(__src);
 }
 
 // for q3 in (w for w in words):
 struct __genexpr_generator_heads_2_frame : public ::tpy::next_iter_mixin<__genexpr_generator_heads_2_frame, std::string> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& __src;
+    std::vector<std::string>& __src;
     std::string w;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -769,7 +769,7 @@ struct __genexpr_generator_heads_2_frame : public ::tpy::next_iter_mixin<__genex
         S_DONE = 3,
     };
 
-    __genexpr_generator_heads_2_frame(const std::vector<std::string>& __src)
+    __genexpr_generator_heads_2_frame(std::vector<std::string>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -791,7 +791,7 @@ std::expected<std::string, ::tpy::StopIteration> __genexpr_generator_heads_2_fra
 }
 
 // for q3 in (w for w in words):
-__genexpr_generator_heads_2_frame __genexpr_generator_heads_2(const std::vector<std::string>& __src) {
+__genexpr_generator_heads_2_frame __genexpr_generator_heads_2(std::vector<std::string>& __src) {
     return __genexpr_generator_heads_2_frame(__src);
 }
 
@@ -817,7 +817,7 @@ __genexpr_generator_heads_2_frame __genexpr_generator_heads_2(const std::vector<
 //             y3 = q3  # tpyc: ok
 //         break
 //     print("generator_heads", y, y2, y3)
-void generator_heads(const std::vector<std::string>& words) {
+void generator_heads(std::vector<std::string>& words) {
     std::string y;
     while (true) {
         y = "";
@@ -941,7 +941,7 @@ void implicit_iter_heads() {
 //             y = q  # tpyc: ok
 //         break
 //     print("list_param_head", y)
-void list_param_head(const std::vector<std::string>& words) {
+void list_param_head(std::vector<std::string>& words) {
     std::string y;
     while (true) {
         y = "";
@@ -963,7 +963,7 @@ void list_param_head(const std::vector<std::string>& words) {
 //         a = p[0]  # tpyc: ok
 //         f = h.name  # tpyc: ok
 //     print("param_source", a, f)
-void param_source(const std::tuple<std::string, ::tpy::BigInt>& p, const H& h) {
+void param_source(const std::tuple<std::string, ::tpy::BigInt>& p, H& h) {
     std::string_view a;
     std::string f;
     for (int32_t i = 0; i < 2; ++i) {
@@ -1051,7 +1051,7 @@ void leaked_head() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& __for_tup_0 = *__beg_0;
+        auto&& __for_tup_0 = *__beg_0;
         a = std::get<0>(__for_tup_0);
         b = std::get<1>(__for_tup_0);
     }
@@ -1134,7 +1134,7 @@ void main() {
     std::cout << "ctor" << " " << bx.first << "\n" << ::tpy::check_signals;
     bx.hoist();
     ::tpyapp::main::closure_body();
-    ::tpyapp::main::param_source(::tpyapp::main::mk(::tpy::BigInt(6)), H("param-holder-long-enough-to-defeat-sso"));
+    ::tpyapp::main::param_source(::tpyapp::main::mk(::tpy::BigInt(6)), ::tpy::as_mut_lvalue(H("param-holder-long-enough-to-defeat-sso")));
     ::tpyapp::main::read_order();
     ::tpyapp::main::alias_arm(true);
     ::tpyapp::main::elem_alias_arm(true);
@@ -1142,7 +1142,7 @@ void main() {
     ::tpyapp::main::with_target_arm(true);
     ::tpyapp::main::capture_rebind();
     ::tpyapp::main::lending_operands(true);
-    ::tpyapp::main::reused_loop_var({"later-loop-element-long-enough-to-defeat-sso"});
+    ::tpyapp::main::reused_loop_var(::tpy::as_mut_lvalue(std::vector<std::string>{"later-loop-element-long-enough-to-defeat-sso"}));
     ::tpyapp::main::static_sources(true);
     ::tpyapp::main::moved_alias(true);
     ::tpyapp::main::kept_alias(true);

@@ -13,7 +13,7 @@ struct H;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def first_x(h: H) -> int32:
-int32_t first_x(const H& h);
+int32_t first_x(H& h);
 // def main() -> None:
 void main();
 

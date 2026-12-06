@@ -27,7 +27,7 @@ int32_t token_key(const Token& t) {
 
 // def bag_key(b: PlainBag) -> int32:
 //     return b.xs[1].n
-int32_t bag_key(const ::tpyapp::provider::PlainBag& b) {
+int32_t bag_key(::tpyapp::provider::PlainBag& b) {
     return ::tpy::__getitem__(b.xs, 1).n;
 }
 

@@ -1,5 +1,5 @@
-# A reference-type borrow-local from a field/container-field read off an inferred-const
-# receiver must bind `const T&`; a mutating method binding the same local keeps `T&`.
+# A reference-type borrow-local from a field/container-field read follows the receiver's
+# declared form: an undeclared receiver binds `T&`, reading or writing.
 class Inner:
     x: int
     def __init__(self, x: int) -> None:
@@ -12,11 +12,11 @@ class Outer:
         self.inner = Inner(x)
         self.tags = []
 
-    def peek_x(self) -> int:      # inferred const receiver; plain field borrow-local
+    def peek_x(self) -> int:      # reads only, receiver not const; plain field borrow-local
         r = self.inner
         return r.x
 
-    def tag_count(self) -> int:   # inferred const receiver; container-field borrow-local
+    def tag_count(self) -> int:   # reads only, receiver not const; container-field borrow-local
         xs = self.tags
         return len(xs)
 

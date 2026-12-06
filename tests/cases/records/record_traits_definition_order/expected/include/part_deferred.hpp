@@ -68,7 +68,7 @@ struct Maker {
     Maker() = default;
 
     // def make(self, item: Item) -> Item:
-    Item& make(Item& item) const;
+    Item& make(Item& item);
     static constexpr std::string_view __tpy_class_name__ = "part_deferred.Maker";
 };
 
@@ -83,7 +83,7 @@ struct CountMaker {
     CountMaker() = default;
 
     // def make(self, x: "Counted") -> "Counted":
-    Counted& make(Counted& x) const;
+    Counted& make(Counted& x);
     static constexpr std::string_view __tpy_class_name__ = "part_deferred.CountMaker";
 };
 
@@ -126,7 +126,7 @@ struct BaseMaker {
     BaseMaker() = default;
 
     // def take(self, x: Base) -> Base:
-    Base& take(Base& x) const;
+    Base& take(Base& x);
     static constexpr std::string_view __tpy_class_name__ = "part_deferred.BaseMaker";
 };
 
@@ -170,13 +170,13 @@ inline Item::Item(const ::tpy::BigInt& x) : x(x) {}
 
 // def make(self, item: Item) -> Item:
 //     return item
-inline Item& Maker::make(Item& item) const {
+inline Item& Maker::make(Item& item) {
     return item;
 }
 
 // def make(self, x: "Counted") -> "Counted":
 //     return x
-inline Counted& CountMaker::make(Counted& x) const {
+inline Counted& CountMaker::make(Counted& x) {
     return x;
 }
 
@@ -186,7 +186,7 @@ inline Base::Base(const ::tpy::BigInt& n) : n(n) {}
 
 // def take(self, x: Base) -> Base:
 //     return x
-inline Base& BaseMaker::take(Base& x) const {
+inline Base& BaseMaker::take(Base& x) {
     return x;
 }
 

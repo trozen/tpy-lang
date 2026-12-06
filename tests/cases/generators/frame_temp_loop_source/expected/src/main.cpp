@@ -230,7 +230,7 @@ __gen_gen_slice gen_slice() {
 
 
 // def gen_const_param(cells: list[Cell]) -> Iterator[str]:
-__gen_gen_const_param gen_const_param(const std::vector<Cell>& cells) {
+__gen_gen_const_param gen_const_param(std::vector<Cell>& cells) {
     return __gen_gen_const_param(cells);
 }
 

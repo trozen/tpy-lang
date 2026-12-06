@@ -25,7 +25,7 @@ void push(std::vector<int32_t>& xs, int32_t v) {
 //     row.append(99)
 //     g["a"].append(4)
 //     return len(g["a"]) + len(m[1])
-int32_t read_elements(::tpy::ordered_map<std::string, std::vector<int32_t>>& g, const std::vector<std::vector<int32_t>>& m) {
+int32_t read_elements(::tpy::ordered_map<std::string, std::vector<int32_t>>& g, std::vector<std::vector<int32_t>>& m) {
     std::cout << ::tpy::__len__(::tpy::__getitem__(g, "a")) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::ListPrinter(::tpy::__getitem__(g, "a")) << "\n" << ::tpy::check_signals;
     std::vector<int32_t>& row = ::tpy::__getitem__(g, "a");

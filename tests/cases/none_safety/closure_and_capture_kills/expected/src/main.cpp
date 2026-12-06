@@ -94,7 +94,7 @@ void handler_as() {
                 {
                     try {
                         throw ::tpy::ValueError("b");
-                    } catch (const ::tpy::ValueError& __exc_err) {
+                    } catch (::tpy::ValueError& __exc_err) {
                     }
                 }
             }
@@ -549,7 +549,7 @@ void handler_other() {
                 {
                     try {
                         y.__raise__();
-                    } catch (const ::tpy::ValueError& __exc_e) {
+                    } catch (::tpy::ValueError& __exc_e) {
                     }
                 }
             }
@@ -630,7 +630,7 @@ void field_condition_other() {
 //         grow()
 //         print("receiver_len_other:", xs[i])  # tpyc: bounds_safe(xs)
 //     print("receiver_len_other grown:", len(other))
-void receiver_len_other(const std::vector<::tpy::BigInt>& xs) {
+void receiver_len_other(std::vector<::tpy::BigInt>& xs) {
     std::vector<int32_t> other = {0};
     auto grow = [&other]() {
         other.push_back(9);
@@ -950,7 +950,7 @@ void main() {
     ::tpyapp::main::handler_other();
     ::tpyapp::main::closure_try_nocall();
     ::tpyapp::main::field_condition_other();
-    ::tpyapp::main::receiver_len_other({1, 2});
+    ::tpyapp::main::receiver_len_other(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{1, 2}));
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::async_body()));
     ::tpyapp::main::comprehension_cond();
     ::tpyapp::main::with_body();

@@ -16,7 +16,7 @@ namespace tpyapp::part_tuple {
 //     return tget
 std::function<int32_t()> tuple_def() {
     auto t = std::tuple<::tpyapp::fixtures::P, ::tpyapp::fixtures::P>{::tpyapp::fixtures::P(1), ::tpyapp::fixtures::P(2)};
-    auto tget = [t]() -> int32_t {
+    auto tget = [t]() mutable -> int32_t {
         return std::get<0>(t).n;
     };
     std::get<0>(t).n = 7;
@@ -41,14 +41,14 @@ std::function<int32_t()> tuple_def() {
 void tuple_elem(std::vector<std::tuple<::tpyapp::fixtures::P, ::tpyapp::fixtures::P>>& ts) {
     auto&& t = ::tpy::__getitem__(ts, 0);
     auto u = std::tuple<::tpyapp::fixtures::P, ::tpyapp::fixtures::P>{::tpyapp::fixtures::P(3), ::tpyapp::fixtures::P(4)};
-    std::function<int32_t()> f = [t, u]() -> int32_t { return (::tpy::add_check<int32_t>(std::get<0>(t).n, std::get<1>(u).n)); };
+    std::function<int32_t()> f = [t, u]() mutable -> int32_t { return (::tpy::add_check<int32_t>(std::get<0>(t).n, std::get<1>(u).n)); };
     std::vector<std::function<int32_t()>> gs = std::vector<std::function<int32_t()>>{};
     auto& __obj_0 = ts;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& v = *__beg_0;
-        gs.push_back([v]() -> int32_t { return std::get<1>(v).n; });
+        gs.push_back([v]() mutable -> int32_t { return std::get<1>(v).n; });
     }
     std::get<0>(::tpy::__getitem__(ts, 0)).n = 20;
     std::get<1>(::tpy::__getitem__(ts, 0)).n = 30;
@@ -67,7 +67,7 @@ void tuple_elem(std::vector<std::tuple<::tpyapp::fixtures::P, ::tpyapp::fixtures
 void mixed() {
     ::tpyapp::fixtures::P p = ::tpyapp::fixtures::P(1);
     auto t = std::tuple<::tpyapp::fixtures::P, ::tpyapp::fixtures::P*>{::tpyapp::fixtures::P(2), &(p)};
-    std::function<int32_t()> f = [t]() -> int32_t { return (::tpy::add_check<int32_t>(std::get<0>(t).n, std::get<1>(t)->n)); };
+    std::function<int32_t()> f = [t]() mutable -> int32_t { return (::tpy::add_check<int32_t>(std::get<0>(t).n, std::get<1>(t)->n)); };
     p.n = 10;
     std::get<0>(t).n = 20;
     std::cout << "mixed:" << " " << f() << "\n" << ::tpy::check_signals;

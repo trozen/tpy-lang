@@ -1,5 +1,5 @@
-# A borrow-local off a narrowed pointer-repr Optional param inferred `const H*` must
-# spell `const` (REF_ALIAS + OPTIONAL_TO_PTR); a mutating function keeps mutable forms.
+# A borrow-local off a narrowed pointer-repr Optional param (REF_ALIAS +
+# OPTIONAL_TO_PTR) follows the param's declared form: `H*`, so it binds mutable.
 class A:
     v: int
     def __init__(self, v: int) -> None:
@@ -12,7 +12,7 @@ class H:
         self.g = A(1)
         self.f = A(2)
 
-def read_ref(h: H | None) -> int:      # h inferred const H*; REF_ALIAS off narrowed h
+def read_ref(h: H | None) -> int:      # h is H* (not declared readonly); REF_ALIAS off narrowed h
     if h is None:
         return -1
     g = h.g

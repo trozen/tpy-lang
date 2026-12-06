@@ -632,7 +632,7 @@ void main() {
     Init ini = Init(std::tuple<Tok, Box*>{Tok(21), &(b)}, std::tuple<Tok, Tok>{Tok(22), Tok(23)});
     std::cout << "member-init" << " " << ini.n << " " << ini.m << " " << b.n << "\n" << ::tpy::check_signals;
     Slot sl = Slot();
-    sl.put(std::tuple<Box, const Box*>{Box(24), &(b)});
+    sl.put(std::tuple<Box, Box*>{Box(24), &(b)});
     std::cout << "field-write" << " " << std::get<0>(sl.pair).n << " " << std::get<1>(sl.pair).n << "\n" << ::tpy::check_signals;
     std::cout << "borrow-local" << " " << ::tpyapp::main::borrow_local(::tpy::as_mut_lvalue(Box(3)), b) << " " << b.n << "\n" << ::tpy::check_signals;
     auto rt = ::tpyapp::main::borrow_local_return(::tpy::as_mut_lvalue(Box(4)), b);
@@ -642,7 +642,7 @@ void main() {
 
 // def reader(p: tuple[Own[Box], Box]) -> int32:  # tpyc: warning(/owned tuple param 'p' is never consumed/)
 //     return p[0].n + p[1].n
-int32_t reader(std::tuple<Box, const Box*>&& p) {
+int32_t reader(std::tuple<Box, Box*>&& p) {
     return (::tpy::add_check<int32_t>(std::get<0>(p).n, std::get<1>(p)->n));
 }
 

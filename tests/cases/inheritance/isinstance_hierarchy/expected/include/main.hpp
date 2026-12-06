@@ -15,19 +15,19 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def up_one(d: Dog) -> bool:
-bool up_one(const Dog& d);
+bool up_one(Dog& d);
 // def up_two(p: Puppy) -> bool:
-bool up_two(const Puppy& p);
+bool up_two(Puppy& p);
 // def up_one_from_grandchild(p: Puppy) -> bool:
-bool up_one_from_grandchild(const Puppy& p);
+bool up_one_from_grandchild(Puppy& p);
 // def same(d: Dog) -> bool:
-bool same(const Dog& d);
+bool same(Dog& d);
 // def unrelated(d: Dog) -> bool:
-bool unrelated(const Dog& d);
+bool unrelated(Dog& d);
 // def tuple_any_ancestor(p: Puppy) -> bool:
-bool tuple_any_ancestor(const Puppy& p);
+bool tuple_any_ancestor(Puppy& p);
 // def tuple_no_match(d: Dog) -> bool:
-bool tuple_no_match(const Dog& d);
+bool tuple_no_match(Dog& d);
 // def main() -> None:
 void main();
 

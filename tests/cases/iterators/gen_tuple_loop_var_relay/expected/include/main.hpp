@@ -47,7 +47,7 @@ struct Hub {
 
     Hub() = default;
 
-    __gen_Hub_relay relay() const;
+    __gen_Hub_relay relay();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Hub";
 };
 
@@ -135,7 +135,7 @@ struct __gen_relay_twice : public ::tpy::next_iter_mixin<__gen_relay_twice, std:
 // def relay(self) -> Iterator[tuple[int32, Box]]:
 struct __gen_Hub_relay : public ::tpy::next_iter_mixin<__gen_Hub_relay, std::tuple<int32_t, Box*>> {
     ::tpy::frame_state __state;
-    const Hub& __self;
+    Hub& __self;
     std::tuple<int32_t, Box*> p;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpyapp::main::gen()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -149,7 +149,7 @@ struct __gen_Hub_relay : public ::tpy::next_iter_mixin<__gen_Hub_relay, std::tup
         S_DONE = 4,
     };
 
-    __gen_Hub_relay(const Hub& __self)
+    __gen_Hub_relay(Hub& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -161,7 +161,7 @@ struct __gen_Hub_relay : public ::tpy::next_iter_mixin<__gen_Hub_relay, std::tup
     }
 };
 
-inline __gen_Hub_relay Hub::relay() const {
+inline __gen_Hub_relay Hub::relay() {
     return __gen_Hub_relay(*this);
 }
 

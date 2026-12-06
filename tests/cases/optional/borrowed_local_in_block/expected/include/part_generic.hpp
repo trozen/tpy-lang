@@ -16,7 +16,7 @@ inline constexpr std::string_view __name__ = "part_generic";
 
 // def generic_body[T](g: G[T], k: int) -> None:
 template<typename T>
-void generic_body(G<::tpy::class_arg_t<T>>& g, const ::tpy::BigInt& k);
+void generic_body(G<T>& g, const ::tpy::BigInt& k);
 // def concrete(g: G[Rec], k: int) -> None:
 void concrete(G<::tpyapp::fixtures::Rec>& g, const ::tpy::BigInt& k);
 // def main() -> None:
@@ -66,7 +66,7 @@ inline ::tpy::opt_val_or_ptr_t<V> G<V>::first() {
 //         hi = g.first()  # tpyc: ok
 //         print("generic_body", hi is None)
 template<typename T>
-void generic_body(G<::tpy::class_arg_t<T>>& g, const ::tpy::BigInt& k) {
+void generic_body(G<T>& g, const ::tpy::BigInt& k) {
     if ((k > 0)) {
         ::tpy::opt_val_or_ptr_t<T> hi = g.first();
         std::cout << "generic_body" << " " << ::tpy::print_bool((!::tpy::opt_has_value(hi))) << "\n" << ::tpy::check_signals;

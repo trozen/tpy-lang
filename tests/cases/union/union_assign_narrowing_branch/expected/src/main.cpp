@@ -9,12 +9,12 @@ namespace tpyapp::main {
 //         return "circle"
 //     else:
 //         return "rect"
-std::string describe(::tpy::Union<const Circle*, const Rect*> s) {
-    if (std::holds_alternative<const Circle*>(s)) {
-        auto& __s = *std::get<const Circle*>(s);
+std::string describe(::tpy::Union<Circle*, Rect*> s) {
+    if (std::holds_alternative<Circle*>(s)) {
+        auto& __s = *std::get<Circle*>(s);
         return "circle";
     } else {
-        auto& __s = *std::get<const Rect*>(s);
+        auto& __s = *std::get<Rect*>(s);
         return "rect";
     }
 }
@@ -35,7 +35,7 @@ void main() {
         auto& __c = *std::get<Circle*>(c);
         std::cout << "yes circle" << "\n" << ::tpy::check_signals;
     }
-    std::cout << ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(c) << "\n" << ::tpy::check_signals;
 }
 
 // main()

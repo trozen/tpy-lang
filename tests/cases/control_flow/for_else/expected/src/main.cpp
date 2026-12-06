@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //             break
 //     else:
 //         print("not found")
-void search_break(const std::vector<int32_t>& items, int32_t target) {
+void search_break(std::vector<int32_t>& items, int32_t target) {
     auto& __obj_1 = items;
     auto __beg_1 = __obj_1.begin();
     auto __end_1 = __obj_1.end();

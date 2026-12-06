@@ -33,7 +33,7 @@ std::vector<Token> collect(::tpy::param_val_or_ref_t<I> p);
 template<::tpystd::typing::Iterable<::tpyapp::fixtures::Cell> I>
 std::vector<::tpyapp::fixtures::Cell> grab(::tpy::param_val_or_ref_t<I> p);
 // def pairs(xs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
-__gen_pairs pairs(const std::vector<::tpyapp::fixtures::Cell>& xs);
+__gen_pairs pairs(std::vector<::tpyapp::fixtures::Cell>& xs);
 // def count_pairs(src: Iterable[tuple[Own[Cell], int32]]) -> int32:
 template<::tpystd::typing::Iterable<std::tuple<::tpyapp::fixtures::Cell, int32_t>> T_src>
 int32_t count_pairs(T_src&& src);
@@ -111,7 +111,7 @@ inline std::ostream& operator<<(std::ostream& os, const CellCursor& obj) {
 // def pairs(xs: list[Cell]) -> Iterator[tuple[Own[Cell], int32]]:
 struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs, std::tuple<::tpyapp::fixtures::Cell, int32_t>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpyapp::fixtures::Cell>& xs;
+    std::vector<::tpyapp::fixtures::Cell>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::begin_elem_t<__for_src_0_t>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -124,7 +124,7 @@ struct __gen_pairs : public ::tpy::next_iter_mixin<__gen_pairs, std::tuple<::tpy
         S_DONE = 3,
     };
 
-    __gen_pairs(const std::vector<::tpyapp::fixtures::Cell>& xs)
+    __gen_pairs(std::vector<::tpyapp::fixtures::Cell>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 

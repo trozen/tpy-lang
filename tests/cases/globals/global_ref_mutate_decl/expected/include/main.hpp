@@ -21,7 +21,7 @@ struct Writer {
     Writer() = default;
 
     // def add(self, v: int):
-    void add(const ::tpy::BigInt& v) const;
+    void add(const ::tpy::BigInt& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Writer";
 };
 
@@ -34,7 +34,7 @@ inline std::ostream& operator<<(std::ostream& os, const Writer& obj) {
 // def add(self, v: int):
 //     global log
 //     log.append(v)
-inline void Writer::add(const ::tpy::BigInt& v) const {
+inline void Writer::add(const ::tpy::BigInt& v) {
     log->push_back((v).to_fixed_check<int32_t>());
 }
 void __tpy_init();

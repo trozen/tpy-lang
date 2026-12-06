@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     t = other.pair
 //     # A bare copy of the storage-form tuple -- one warning per element.
 //     h.pair = t  # tpyc: warning(/tuple element 0/) warning(/tuple element 1/)
-void copy_alias(Holder& h, const Holder& other) {
+void copy_alias(Holder& h, Holder& other) {
     auto&& t = other.pair;
     h.pair = t;
 }

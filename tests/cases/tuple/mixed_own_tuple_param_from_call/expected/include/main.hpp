@@ -16,7 +16,7 @@ std::tuple<Box, Box*> make_mixed(Box& b);
 // def make_owned() -> tuple[Own[Box], Own[Box]]:
 std::tuple<Box, Box> make_owned();
 // def take_mixed(p: tuple[Own[Box], Box]) -> int32:
-int32_t take_mixed(std::tuple<Box, const Box*>&& p);
+int32_t take_mixed(std::tuple<Box, Box*>&& p);
 // def take_owned(p: tuple[Own[Box], Own[Box]]) -> int32:
 int32_t take_owned(std::tuple<Box, Box>&& p);
 // def relay(b: Box) -> int32:

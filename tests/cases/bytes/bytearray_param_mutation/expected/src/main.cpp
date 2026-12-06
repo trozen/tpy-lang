@@ -20,7 +20,7 @@ void pack(::tpy::ByteArray& dst, const ::tpy::BigInt& v) {
 // def borrow(src: bytearray) -> int:
 //     # Non-mutating param: still uses const ref.
 //     return len(src)
-::tpy::BigInt borrow(const ::tpy::ByteArray& src) {
+::tpy::BigInt borrow(::tpy::ByteArray& src) {
     return ::tpy::BigInt(::tpy::__len__(src));
 }
 

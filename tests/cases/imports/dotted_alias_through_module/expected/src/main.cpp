@@ -18,7 +18,7 @@ void bump_renamed(::tpyapp::leaf::Item& x) {
 
 // def through_bridge(a: bridge.Item, c: bridge.Color, n: leaf.Num) -> int32:  # tpyc: ok
 //     return a.val() + c.value + n
-int32_t through_bridge(const ::tpyapp::leaf::Item& a, ::tpyapp::leaf::Color c, int32_t n) {
+int32_t through_bridge(::tpyapp::leaf::Item& a, ::tpyapp::leaf::Color c, int32_t n) {
     return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>(a.val(), static_cast<int32_t>(c))), n));
 }
 

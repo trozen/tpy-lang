@@ -42,15 +42,15 @@ struct Lim {
 
     Lim() = default;
 
-    __gen_Lim_first first(const std::vector<int32_t>& items, int32_t cap) const;
+    __gen_Lim_first first(std::vector<int32_t>& items, int32_t cap);
 
-    __gen_Lim_ro_pair ro_pair(const std::vector<int32_t>& xs) const;
+    __gen_Lim_ro_pair ro_pair(const std::vector<int32_t>& xs);
 
-    __gen_Lim_rec_val rec_val(const Rec& r) const;
+    __gen_Lim_rec_val rec_val(const Rec& r);
 
-    __gen_Lim_dvals dvals(const ::tpy::ordered_map<std::string, int32_t>& d) const;
+    __gen_Lim_dvals dvals(const ::tpy::ordered_map<std::string, int32_t>& d);
 
-    __gen_Lim_echo echo(const std::vector<int32_t>& xs) const;
+    __gen_Lim_echo echo(std::vector<int32_t>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Lim";
 };
 
@@ -62,8 +62,8 @@ inline std::ostream& operator<<(std::ostream& os, const Lim& obj) {
 // def first(self, items: list[int32], cap: int32) -> Iterator[int32]:
 struct __gen_Lim_first : public ::tpy::next_iter_mixin<__gen_Lim_first, int32_t> {
     ::tpy::frame_state __state;
-    const Lim& __self;
-    const std::vector<int32_t>& items;
+    Lim& __self;
+    std::vector<int32_t>& items;
     int32_t cap;
     int32_t n;
     int32_t x;
@@ -79,7 +79,7 @@ struct __gen_Lim_first : public ::tpy::next_iter_mixin<__gen_Lim_first, int32_t>
         S_DONE = 4,
     };
 
-    __gen_Lim_first(const Lim& __self, const std::vector<int32_t>& items, int32_t cap_)
+    __gen_Lim_first(Lim& __self, std::vector<int32_t>& items, int32_t cap_)
         : __state(S_INITIAL),
           __self(__self),
           items(items),
@@ -93,14 +93,14 @@ struct __gen_Lim_first : public ::tpy::next_iter_mixin<__gen_Lim_first, int32_t>
     }
 };
 
-inline __gen_Lim_first Lim::first(const std::vector<int32_t>& items, int32_t cap) const {
+inline __gen_Lim_first Lim::first(std::vector<int32_t>& items, int32_t cap) {
     return __gen_Lim_first(*this, items, cap);
 }
 
 // def ro_pair(self, xs: readonly[list[int32]]) -> Iterator[int32]:
 struct __gen_Lim_ro_pair : public ::tpy::next_iter_mixin<__gen_Lim_ro_pair, int32_t> {
     ::tpy::frame_state __state;
-    const Lim& __self;
+    Lim& __self;
     const std::vector<int32_t>& xs;
     int32_t x;
     using __for_src_0_t = decltype((xs));
@@ -115,7 +115,7 @@ struct __gen_Lim_ro_pair : public ::tpy::next_iter_mixin<__gen_Lim_ro_pair, int3
         S_DONE = 4,
     };
 
-    __gen_Lim_ro_pair(const Lim& __self, const std::vector<int32_t>& xs)
+    __gen_Lim_ro_pair(Lim& __self, const std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -128,14 +128,14 @@ struct __gen_Lim_ro_pair : public ::tpy::next_iter_mixin<__gen_Lim_ro_pair, int3
     }
 };
 
-inline __gen_Lim_ro_pair Lim::ro_pair(const std::vector<int32_t>& xs) const {
+inline __gen_Lim_ro_pair Lim::ro_pair(const std::vector<int32_t>& xs) {
     return __gen_Lim_ro_pair(*this, xs);
 }
 
 // def rec_val(self, r: readonly[Rec]) -> Iterator[int32]:
 struct __gen_Lim_rec_val : public ::tpy::next_iter_mixin<__gen_Lim_rec_val, int32_t> {
     ::tpy::frame_state __state;
-    const Lim& __self;
+    Lim& __self;
     const Rec& r;
 
     enum : int32_t {
@@ -145,7 +145,7 @@ struct __gen_Lim_rec_val : public ::tpy::next_iter_mixin<__gen_Lim_rec_val, int3
         S_DONE = 3,
     };
 
-    __gen_Lim_rec_val(const Lim& __self, const Rec& r)
+    __gen_Lim_rec_val(Lim& __self, const Rec& r)
         : __state(S_INITIAL),
           __self(__self),
           r(r) {}
@@ -158,14 +158,14 @@ struct __gen_Lim_rec_val : public ::tpy::next_iter_mixin<__gen_Lim_rec_val, int3
     }
 };
 
-inline __gen_Lim_rec_val Lim::rec_val(const Rec& r) const {
+inline __gen_Lim_rec_val Lim::rec_val(const Rec& r) {
     return __gen_Lim_rec_val(*this, r);
 }
 
 // def dvals(self, d: readonly[dict[str, int32]]) -> Iterator[int32]:
 struct __gen_Lim_dvals : public ::tpy::next_iter_mixin<__gen_Lim_dvals, int32_t> {
     ::tpy::frame_state __state;
-    const Lim& __self;
+    Lim& __self;
     const ::tpy::ordered_map<std::string, int32_t>& d;
     std::string k;
     using __for_src_0_t = decltype((d));
@@ -180,7 +180,7 @@ struct __gen_Lim_dvals : public ::tpy::next_iter_mixin<__gen_Lim_dvals, int32_t>
         S_DONE = 4,
     };
 
-    __gen_Lim_dvals(const Lim& __self, const ::tpy::ordered_map<std::string, int32_t>& d)
+    __gen_Lim_dvals(Lim& __self, const ::tpy::ordered_map<std::string, int32_t>& d)
         : __state(S_INITIAL),
           __self(__self),
           d(d) {}
@@ -193,15 +193,15 @@ struct __gen_Lim_dvals : public ::tpy::next_iter_mixin<__gen_Lim_dvals, int32_t>
     }
 };
 
-inline __gen_Lim_dvals Lim::dvals(const ::tpy::ordered_map<std::string, int32_t>& d) const {
+inline __gen_Lim_dvals Lim::dvals(const ::tpy::ordered_map<std::string, int32_t>& d) {
     return __gen_Lim_dvals(*this, d);
 }
 
 // def echo(self, xs: list[int32]) -> Iterator[int32]:
 struct __gen_Lim_echo : public ::tpy::next_iter_mixin<__gen_Lim_echo, int32_t> {
     ::tpy::frame_state __state;
-    const Lim& __self;
-    const std::vector<int32_t>& xs;
+    Lim& __self;
+    std::vector<int32_t>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -210,7 +210,7 @@ struct __gen_Lim_echo : public ::tpy::next_iter_mixin<__gen_Lim_echo, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_Lim_echo(const Lim& __self, const std::vector<int32_t>& xs)
+    __gen_Lim_echo(Lim& __self, std::vector<int32_t>& xs)
         : __state(S_INITIAL),
           __self(__self),
           xs(xs) {}
@@ -223,7 +223,7 @@ struct __gen_Lim_echo : public ::tpy::next_iter_mixin<__gen_Lim_echo, int32_t> {
     }
 };
 
-inline __gen_Lim_echo Lim::echo(const std::vector<int32_t>& xs) const {
+inline __gen_Lim_echo Lim::echo(std::vector<int32_t>& xs) {
     return __gen_Lim_echo(*this, xs);
 }
 

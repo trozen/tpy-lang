@@ -17,7 +17,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def mk(v: int32) -> Own[W]:
 W mk(int32_t v);
 // def ret(p: P) -> Own[P]:
-P ret(const P& p);
+P ret(P& p);
 // def ret_fresh(v: int32) -> Own[P]:
 P ret_fresh(int32_t v);
 // def local_fresh(v: int32) -> Own[P]:
@@ -64,10 +64,10 @@ struct H {
 
     // def __init__(self, p: P) -> None:
     H() = default;
-    explicit H(const P& p);
+    explicit H(P& p);
 
     // def reset(self, p: P) -> None:
-    void reset(const P& p);
+    void reset(P& p);
 
     // def refill(self, v: int32) -> None:
     void refill(int32_t v);
@@ -107,12 +107,12 @@ inline W::W(P&& p) : p(std::move(p)) {}
 // # member_init: the copy the record declares EXPLICIT
 // def __init__(self, p: P) -> None:
 //     self.p = copy(p)  # tpyc: ok
-inline H::H(const P& p) : p(p) {}
+inline H::H(P& p) : p(p) {}
 
 // # field: the copy the record declares EXPLICIT
 // def reset(self, p: P) -> None:
 //     self.p = copy(p)  # tpyc: ok
-inline void H::reset(const P& p) {
+inline void H::reset(P& p) {
     this->p = P(p);
 }
 

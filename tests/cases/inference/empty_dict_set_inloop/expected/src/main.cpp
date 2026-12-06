@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         d[x] = x * x
 //     return d
-::tpy::ordered_map<int32_t, int32_t> build_dict(const std::vector<int32_t>& xs) {
+::tpy::ordered_map<int32_t, int32_t> build_dict(std::vector<int32_t>& xs) {
     ::tpy::ordered_map<int32_t, int32_t> d = ::tpy::ordered_map<int32_t, int32_t>();
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -26,7 +26,7 @@ namespace tpyapp::main {
 //     for x in xs:
 //         s.add(x)
 //     return s
-::tpy::ordered_set<int32_t> build_set(const std::vector<int32_t>& xs) {
+::tpy::ordered_set<int32_t> build_set(std::vector<int32_t>& xs) {
     ::tpy::ordered_set<int32_t> s = ::tpy::ordered_set<int32_t>();
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -42,8 +42,8 @@ namespace tpyapp::main {
 //     print(len(build_dict([1, 2, 3])))
 //     print(len(build_set([1, 1, 2])))
 void main() {
-    std::cout << ::tpy::__len__(::tpyapp::main::build_dict({1, 2, 3})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::__len__(::tpyapp::main::build_set({1, 1, 2})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(::tpyapp::main::build_dict(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::__len__(::tpyapp::main::build_set(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 1, 2}))) << "\n" << ::tpy::check_signals;
 }
 
 // main()

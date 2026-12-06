@@ -27,11 +27,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def user_guard(x: HasA | HasB | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || HasA<T_x> || HasB<T_x>)
-int32_t user_guard(const T_x* x = nullptr);
+int32_t user_guard(T_x* x = nullptr);
 // def user_assert(x: HasA | HasB | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || HasA<T_x> || HasB<T_x>)
-int32_t user_assert(const T_x* x = nullptr);
+int32_t user_assert(T_x* x = nullptr);
 // def main() -> None:
 void main();
 
@@ -41,7 +41,7 @@ struct OnlyB {
     OnlyB() = default;
 
     // def b(self) -> int32:
-    int32_t b() const;
+    int32_t b();
     static constexpr std::string_view __tpy_class_name__ = "__main__.OnlyB";
 };
 
@@ -53,7 +53,7 @@ inline std::ostream& operator<<(std::ostream& os, const OnlyB& obj) {
 
 // def b(self) -> int32:
 //     return 9
-inline int32_t OnlyB::b() const {
+inline int32_t OnlyB::b() {
     return 9;
 }
 // # free function: guard, then the rest
@@ -63,7 +63,7 @@ inline int32_t OnlyB::b() const {
 //     return x.b()
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || HasA<T_x> || HasB<T_x>)
-int32_t user_guard(const T_x* x) {
+int32_t user_guard(T_x* x) {
     if constexpr ((!(!std::same_as<T_x, std::nullptr_t> && HasB<std::remove_cvref_t<T_x>>))) {
         return -1;
     }
@@ -77,7 +77,7 @@ int32_t user_guard(const T_x* x) {
 //     return x.b()
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || HasA<T_x> || HasB<T_x>)
-int32_t user_assert(const T_x* x) {
+int32_t user_assert(T_x* x) {
     if constexpr ((!(!std::same_as<T_x, std::nullptr_t> && HasB<std::remove_cvref_t<T_x>>))) {
         ::tpy::raise_assertion_error("need b");
     }

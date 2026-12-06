@@ -23,10 +23,10 @@ struct Gauge {
     explicit Gauge(int32_t n);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "provider.Gauge";
 };
 
@@ -45,10 +45,10 @@ struct Dial {
     explicit Dial(int32_t n);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
 
     // def tag(self) -> int32:
-    int32_t tag() const;
+    int32_t tag();
     static constexpr std::string_view __tpy_class_name__ = "provider.Dial";
 };
 
@@ -84,13 +84,13 @@ inline Gauge::Gauge(int32_t n) : n(n) {}
 
 // def read(self) -> int32:
 //     return self.n
-inline int32_t Gauge::read() const {
+inline int32_t Gauge::read() {
     return this->n;
 }
 
 // def tag(self) -> int32:
 //     return self.n
-inline int32_t Gauge::tag() const {
+inline int32_t Gauge::tag() {
     return this->n;
 }
 
@@ -101,13 +101,13 @@ inline Dial::Dial(int32_t n) : n(n) {}
 // # Writes nothing, but not declared readonly.
 // def read(self) -> int32:
 //     return self.n
-inline int32_t Dial::read() const {
+inline int32_t Dial::read() {
     return this->n;
 }
 
 // def tag(self) -> int32:
 //     return self.n
-inline int32_t Dial::tag() const {
+inline int32_t Dial::tag() {
     return this->n;
 }
 

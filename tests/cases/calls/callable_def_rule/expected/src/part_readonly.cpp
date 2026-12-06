@@ -8,7 +8,7 @@ namespace tpyapp::part_readonly {
 // # so a write to the source after the call shows through the result.
 // def ro_ident(p: P) -> readonly[P]:
 //     return p
-const ::tpyapp::fixtures::P& ro_ident(const ::tpyapp::fixtures::P& p) {
+const ::tpyapp::fixtures::P& ro_ident(::tpyapp::fixtures::P& p) {
     return p;
 }
 
@@ -36,7 +36,7 @@ const ::tpyapp::fixtures::P& apply_ro(const std::function<const ::tpyapp::fixtur
 //     p.n += 5
 //     print("readonly:", p.n, r.n)
 void sec_readonly() {
-    std::function<const ::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> k = [](const ::tpyapp::fixtures::P& q) -> const ::tpyapp::fixtures::P& { return q; };
+    std::function<const ::tpyapp::fixtures::P&(::tpyapp::fixtures::P&)> k = [](::tpyapp::fixtures::P& q) -> const ::tpyapp::fixtures::P& { return q; };
     ::tpyapp::fixtures::P a = ::tpyapp::fixtures::P(1);
     const ::tpyapp::fixtures::P& ka = k(a);
     a.n = ::tpy::add_check<int32_t>(a.n, 2);

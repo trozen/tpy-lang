@@ -27,7 +27,7 @@ Tool& pick(Tool& t);
 // def fresh() -> String:
 ::tpy::String fresh();
 // def bump_opts(tool: Tool, xs: list[Rec | None]) -> int32:
-int32_t bump_opts(const Tool& tool, std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs);
+int32_t bump_opts(Tool& tool, std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs);
 // def bump_held(h: readonly[Holder]) -> int32:
 int32_t bump_held(const Holder& h);
 // def main() -> None:
@@ -45,7 +45,7 @@ struct Guard {
     int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb);
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Guard";
 };
 
@@ -72,13 +72,13 @@ struct Tool {
     Tool() = default;
 
     // def nums(self, tag: tuple[str, int32]) -> Own[list[int32]]:
-    std::vector<int32_t> nums(const std::tuple<std::string, int32_t>& tag) const;
+    std::vector<int32_t> nums(const std::tuple<std::string, int32_t>& tag);
 
     // def view(self, s: String) -> StrView:
-    std::string_view view(const ::tpy::String& s) const;
+    std::string_view view(const ::tpy::String& s);
 
     // def opts(self, xs: list[Rec | None]) -> Span[Rec | None]:
-    std::span<std::optional<::tpyapp::fixtures::Rec>> opts(std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs) const;
+    std::span<std::optional<::tpyapp::fixtures::Rec>> opts(std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs);
     static constexpr std::string_view __tpy_class_name__ = "part_positions.Tool";
 };
 
@@ -121,25 +121,25 @@ inline int32_t Guard::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     self.depth -= 1
-inline void Guard::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) {
+inline void Guard::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     this->depth = ::tpy::sub_check<int32_t>(this->depth, 1);
 }
 
 // def nums(self, tag: tuple[str, int32]) -> Own[list[int32]]:
 //     return [tag[1], len(tag[0])]
-inline std::vector<int32_t> Tool::nums(const std::tuple<std::string, int32_t>& tag) const {
+inline std::vector<int32_t> Tool::nums(const std::tuple<std::string, int32_t>& tag) {
     return std::vector<int32_t>{std::get<1>(tag), ::tpy::__len__(std::get<0>(tag))};
 }
 
 // def view(self, s: String) -> StrView:
 //     return s
-inline std::string_view Tool::view(const ::tpy::String& s) const {
+inline std::string_view Tool::view(const ::tpy::String& s) {
     return s;
 }
 
 // def opts(self, xs: list[Rec | None]) -> Span[Rec | None]:
 //     return xs
-inline std::span<std::optional<::tpyapp::fixtures::Rec>> Tool::opts(std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs) const {
+inline std::span<std::optional<::tpyapp::fixtures::Rec>> Tool::opts(std::vector<std::optional<::tpyapp::fixtures::Rec>>& xs) {
     return ::tpy::as_mut_span(xs);
 }
 

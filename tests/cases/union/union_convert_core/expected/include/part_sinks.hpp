@@ -20,17 +20,17 @@ struct Bag;
 inline constexpr std::string_view __name__ = "part_sinks";
 
 // def dup_v(u: Dup | Leaf) -> int32:
-int32_t dup_v(::tpy::Union<const Dup*, const ::tpyapp::fixtures::Leaf*> u);
+int32_t dup_v(::tpy::Union<Dup*, ::tpyapp::fixtures::Leaf*> u);
 // def append_last(xs: list[Node | int32], k: int32) -> None:
 void append_last(std::vector<::tpy::Union<::tpyapp::fixtures::Node, int32_t>>& xs, int32_t k);
 // def bag_len(u: Bag | int32) -> int32:
-int32_t bag_len(::tpy::Union<const Bag*, const int32_t*> u);
+int32_t bag_len(::tpy::Union<Bag*, int32_t*> u);
 // def append_reuse(xs: list[Bag | int32], k: int32) -> None:
 void append_reuse(std::vector<::tpy::Union<Bag, int32_t>>& xs, int32_t k);
 // def repeat_param(t: Node | Leaf) -> Own[list[Node | Leaf]]:
-std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat_param(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*> t);
+std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat_param(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> t);
 // def repeat(t: Node | Leaf) -> Own[list[Node | Leaf]]:
-std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat(::tpy::Union<const ::tpyapp::fixtures::Leaf*, const ::tpyapp::fixtures::Node*> t);
+std::vector<::tpy::Union<::tpyapp::fixtures::Leaf, ::tpyapp::fixtures::Node>> repeat(::tpy::Union<::tpyapp::fixtures::Leaf*, ::tpyapp::fixtures::Node*> t);
 // def hooked(k: int32) -> Own[Dup | Leaf]:
 ::tpy::Union<Dup, ::tpyapp::fixtures::Leaf> hooked(int32_t k);
 // def repeat_hook(k: int32) -> bool:
@@ -38,7 +38,7 @@ bool repeat_hook(int32_t k);
 // def repeat_hook_array(k: int32) -> bool:
 bool repeat_hook_array(int32_t k);
 // def copy_wide(u: Node | bytearray) -> None:
-void copy_wide(::tpy::Union<const ::tpyapp::fixtures::Node*, const ::tpy::ByteArray*> u);
+void copy_wide(::tpy::Union<::tpyapp::fixtures::Node*, ::tpy::ByteArray*> u);
 // def main() -> None:
 void main();
 

@@ -37,7 +37,7 @@ struct Pile {
     Pile() = default;
 
     // def total(self, *boxes: Box) -> int32:  # tpyc: ok
-    int32_t total(::tpy::varargs<const Box> boxes = {}) const;
+    int32_t total(::tpy::varargs<Box> boxes = {});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pile";
 };
 
@@ -56,13 +56,13 @@ inline Box::Box(int32_t v) : val(v) {}
 //     for b in boxes:
 //         s += b.val
 //     return s
-inline int32_t Pile::total(::tpy::varargs<const Box> boxes) const {
+inline int32_t Pile::total(::tpy::varargs<Box> boxes) {
     int32_t s = 0;
     auto& __obj_0 = boxes;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& b = *__beg_0;
+        auto&& b = *__beg_0;
         s = ::tpy::add_check<int32_t>(s, b.val);
     }
     return s;

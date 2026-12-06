@@ -27,7 +27,7 @@ void fall_through() {
             }
             __with_exit_1:
             __ctx_1.__exit__({}, nullptr, {});
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << std::format("caught: {}", std::string(::tpy::__str__(__exc_e))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -72,7 +72,7 @@ void nested_inner_throws() {
             }
             __with_exit_2:
             __ctx_2.__exit__({}, nullptr, {});
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << std::format("caught nested: {}", std::string(::tpy::__str__(__exc_e))) << "\n" << ::tpy::check_signals;
         }
     }
@@ -100,7 +100,7 @@ void body_raises_exit_throws() {
                 __ctx_4.__exit__({}, nullptr, {});
                 throw;
             }
-        } catch (const ::tpy::RuntimeError& __exc_e) {
+        } catch (::tpy::RuntimeError& __exc_e) {
             std::cout << std::format("caught replaced: {}", std::string(::tpy::__str__(__exc_e))) << "\n" << ::tpy::check_signals;
         }
     }

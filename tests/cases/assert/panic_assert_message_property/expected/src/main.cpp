@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def check(n: int32, e: Error) -> int32:
 //     assert n > 0, e.detail  # tpyc: ok
 //     return n
-int32_t check(int32_t n, const Error& e) {
+int32_t check(int32_t n, Error& e) {
     if (!((n > 0))) {
         ::tpy::raise_assertion_error(e.detail());
     }

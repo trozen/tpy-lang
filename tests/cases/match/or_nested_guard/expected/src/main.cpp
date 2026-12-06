@@ -11,7 +11,7 @@ namespace tpyapp::main {
 //             return "allowed"
 //         case _:
 //             return "blocked"
-std::string classify(::tpy::Union<const Bird*, const Cat*, const Dog*> a, bool allow) {
+std::string classify(::tpy::Union<Bird*, Cat*, Dog*> a, bool allow) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -93,12 +93,12 @@ void main() {
     ::tpy::Union<Bird*, Cat*, Dog*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     ::tpy::Union<::tpyapp::main::Bird, ::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = Bird(::tpy::BigInt(3));
     ::tpy::Union<Bird*, Cat*, Dog*> b = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Bird*, ::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_3);
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(d), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(c), false) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b), true) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::classify(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Bird*, const ::tpyapp::main::Cat*, const ::tpyapp::main::Dog*>, ::tpy::uc::pass_all>(b), false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(d, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(d, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(c, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(c, false) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(b, true) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::classify(b, false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::small(::tpy::BigInt(1), true) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::small(::tpy::BigInt(2), false) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::small(::tpy::BigInt(3), true) << "\n" << ::tpy::check_signals;

@@ -14,7 +14,7 @@ struct PetError;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def check(pet: Dog | Cat) -> None:
-void check(::tpy::Union<const Cat*, const Dog*> pet);
+void check(::tpy::Union<Cat*, Dog*> pet);
 // def main() -> None:
 void main();
 

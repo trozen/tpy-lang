@@ -27,13 +27,13 @@ struct Buffer {
     //     by_key: dict[str, int] | None,
     // ) -> None:
     Buffer() = default;
-    explicit Buffer(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_map<std::string, ::tpy::BigInt>* by_key);
+    explicit Buffer(std::vector<::tpy::BigInt>* items, ::tpy::ordered_map<std::string, ::tpy::BigInt>* by_key);
 
     // def step(self) -> None:
     void step();
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Buffer";
 };
 
@@ -50,7 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const Buffer& obj) {
 // ) -> None:
 //     self.items = items
 //     self.by_key = by_key
-inline Buffer::Buffer(const std::vector<::tpy::BigInt>* items, const ::tpy::ordered_map<std::string, ::tpy::BigInt>* by_key)
+inline Buffer::Buffer(std::vector<::tpy::BigInt>* items, ::tpy::ordered_map<std::string, ::tpy::BigInt>* by_key)
     : items(::tpy::ptr_to_optional(items)),
       by_key(::tpy::ptr_to_optional(by_key)) {}
 void __tpy_init();

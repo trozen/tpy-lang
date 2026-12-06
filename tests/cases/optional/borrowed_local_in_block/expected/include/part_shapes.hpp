@@ -35,7 +35,7 @@ void container(Lists& ls, const ::tpy::BigInt& k);
 // def readonly_receiver(ms: readonly[list[M]]) -> None:
 void readonly_receiver(const std::vector<::tpyapp::fixtures::M>& ms);
 // def readonly_method_loop(h: Holder) -> None:
-void readonly_method_loop(const Holder& h);
+void readonly_method_loop(Holder& h);
 // def make_rec() -> Own[Rec | None]:
 std::optional<::tpyapp::fixtures::Rec> make_rec();
 // def callable_value(fn: Callable[[], Rec | None]) -> None:

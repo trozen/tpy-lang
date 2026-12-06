@@ -122,7 +122,7 @@ part_may::callee_may_reset@165:0: covered (storage: not_covered: storage evidenc
 part_may::g_notc@179:0: covered (storage: no_proof_required), conflicts: scope_end, summary: known
 part_may::g_rebind@190:0: covered (storage: no_proof_required), summary: known
 part_may::g_rebind_field@201:0: covered (storage: no_proof_required), summary: known
-part_may::main@211:0: uncovered (call receiver access disagrees with its binding), summary: opaque (call receiver access disagrees with its binding)
+part_may::main@211:0: covered (storage: no_proof_required), summary: known
 part_may::Sites.run@56:4: covered (storage: no_proof_required), conflicts: scope_end, summary: known
 part_may::Hl.__init__@10:4: covered (storage: no_proof_required), summary: known
 part_may::Sites.__init__@65:4: covered (storage: no_proof_required), conflicts: scope_end, summary: known

@@ -32,7 +32,7 @@ int32_t nested(H& ro, H& m, bool c);
 // def loop_var(h0: H, ros: list[H], m: H) -> int32:
 int32_t loop_var(H& h0, std::vector<H>& ros, H& m);
 // def loop_var_reuse(ros: list[H], others: list[H], m: H) -> int32:
-int32_t loop_var_reuse(std::vector<H>& ros, const std::vector<H>& others, H& m);
+int32_t loop_var_reuse(std::vector<H>& ros, std::vector<H>& others, H& m);
 // def in_try(ro: H, m: H, c: bool) -> int32:
 int32_t in_try(H& ro, H& m, bool c);
 // def in_match(ro: H, m: H, c: int32) -> int32:
@@ -52,7 +52,7 @@ int32_t optional_from_field(H& ro, H& m, bool c);
 int32_t loop_hoisted(std::vector<H>& ros, H& m, bool c);
 // def walrus_const(rows: list[tuple[int32, Box]], m: list[tuple[int32, Box]]
 //                  ) -> int32:
-int32_t walrus_const(const std::vector<std::tuple<int32_t, Box>>& rows, std::vector<std::tuple<int32_t, Box>>& m);
+int32_t walrus_const(std::vector<std::tuple<int32_t, Box>>& rows, std::vector<std::tuple<int32_t, Box>>& m);
 // def walrus_lit_ro(nodes: readonly[list[Box]], i: int32) -> int32:
 int32_t walrus_lit_ro(const std::vector<Box>& nodes, int32_t i);
 // async def in_async(ro: O, m: O) -> int32:
@@ -144,10 +144,10 @@ struct Cm {
     Cm() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -313,13 +313,13 @@ inline void O::capture_self_alias(O& m) {
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Cm::__enter__() const {
+inline int32_t Cm::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Cm::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

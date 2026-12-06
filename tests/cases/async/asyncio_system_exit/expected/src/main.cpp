@@ -588,28 +588,28 @@ void main() {
     {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_exits()));
-        } catch (const ::tpy::SystemExit& __exc_e) {
+        } catch (::tpy::SystemExit& __exc_e) {
             std::cout << "main task: out of run" << " " << ::tpy::__str__(__exc_e.code) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_waits()));
-        } catch (const ::tpy::SystemExit& __exc_e_2) {
+        } catch (::tpy::SystemExit& __exc_e_2) {
             std::cout << "spawned task: out of run" << " " << ::tpy::__str__(__exc_e_2.code) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_gathers()));
-        } catch (const ::tpy::SystemExit& __exc_e_3) {
+        } catch (::tpy::SystemExit& __exc_e_3) {
             std::cout << "gather: out of run" << " " << ::tpy::__str__(__exc_e_3.code) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_interrupted()));
-        } catch (const ::tpy::KeyboardInterrupt& __exc_e_4) {
+        } catch (::tpy::KeyboardInterrupt& __exc_e_4) {
             std::cout << "interrupt: out of run" << " " << std::string(::tpy::__str__(__exc_e_4)) << "\n" << ::tpy::check_signals;
         }
     }
@@ -617,14 +617,14 @@ void main() {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_returns()));
             std::cout << "drain: run returned (wrong)" << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::SystemExit& __exc_e_5) {
+        } catch (::tpy::SystemExit& __exc_e_5) {
             std::cout << "drain: out of run" << " " << ::tpy::__str__(__exc_e_5.code) << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
             ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::main::main_batch_exit()));
-        } catch (const ::tpy::SystemExit& __exc_e_6) {
+        } catch (::tpy::SystemExit& __exc_e_6) {
             std::cout << "batch-exit: out of run" << " " << ::tpy::__str__(__exc_e_6.code) << "\n" << ::tpy::check_signals;
         }
     }

@@ -69,9 +69,9 @@ inline constexpr std::string_view __name__ = "part_recursive";
 template<::tpyapp::part_recursive::Chain<int32_t> T_p>
 int32_t forward(T_p&& p);
 // def self_chain(c: ChainNode) -> int32:
-int32_t self_chain(const ChainNode& c);
+int32_t self_chain(ChainNode& c);
 // def siblings(a: IntPeer, b: ListPeer) -> int32:
-int32_t siblings(const IntPeer& a, ListPeer& b);
+int32_t siblings(IntPeer& a, ListPeer& b);
 // def both(p: Pair) -> int32:
 int32_t both(Pair& p);
 // def forward_root(a: Root) -> int32:

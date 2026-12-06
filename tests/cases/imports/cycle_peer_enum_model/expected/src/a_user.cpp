@@ -7,7 +7,7 @@ namespace tpyapp::a_user {
 
 // def dump(c: C) -> str:
 //     return c.to_json()
-std::string dump(const C& c) {
+std::string dump(C& c) {
     return c.to_json();
 }
 

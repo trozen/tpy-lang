@@ -12,9 +12,9 @@ struct Point;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def guarded(p: Point) -> str:
-std::string guarded(const Point& p);
+std::string guarded(Point& p);
 // def or_pattern(p: Point) -> str:
-std::string or_pattern(const Point& p);
+std::string or_pattern(Point& p);
 // def main() -> None:
 void main();
 

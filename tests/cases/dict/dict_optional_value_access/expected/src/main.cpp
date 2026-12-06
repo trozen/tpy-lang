@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if p is None:
 //         return int32(-1)
 //     return p.x
-int32_t borrow(const P* p) {
+int32_t borrow(P* p) {
     if ((p == nullptr)) {
         return -1;
     }
@@ -40,7 +40,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& v = *__beg_0;
+        auto&& v = *__beg_0;
         std::cout << ::tpyapp::main::borrow(::tpy::optional_to_ptr(v)) << "\n" << ::tpy::check_signals;
     }
 }

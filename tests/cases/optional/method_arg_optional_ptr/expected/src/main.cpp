@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def relay(g: Graph, n: Node | None) -> None:
 //     g.link(n)
-void relay(Graph& g, const Node* n) {
+void relay(Graph& g, Node* n) {
     g.link(n);
 }
 

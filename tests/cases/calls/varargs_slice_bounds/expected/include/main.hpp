@@ -12,7 +12,7 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def sum_slice(start: int32, stop: int32, *items: Box) -> int32:
-int32_t sum_slice(int32_t start, int32_t stop, ::tpy::varargs<const Box> items);
+int32_t sum_slice(int32_t start, int32_t stop, ::tpy::varargs<Box> items);
 // def main() -> None:
 void main();
 

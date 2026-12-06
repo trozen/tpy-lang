@@ -77,7 +77,7 @@ void main() {
     Duo<::tpy::own_arg<::tpyapp::fixtures::P>, int32_t> fl = ::tpyapp::part_pending::make_fl<::tpy::own_arg<::tpyapp::fixtures::P>>(c, ys);
     std::cout << "pending-fl" << " " << ::tpy::__getitem__(fl.b, 0) << " " << ::tpy::__len__(ys) << "\n" << ::tpy::check_signals;
     std::vector<::tpyapp::fixtures::P> zs = {::tpyapp::fixtures::P(4)};
-    Duo<::tpyapp::fixtures::P, int32_t> lp = ::tpyapp::part_pending::make_lf<::tpyapp::fixtures::P>(Cell<::tpyapp::fixtures::P>(::tpyapp::fixtures::P(5)), zs);
+    Duo<::tpyapp::fixtures::P, int32_t> lp = ::tpyapp::part_pending::make_lf<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(Cell<::tpyapp::fixtures::P>(::tpy::as_mut_lvalue(::tpyapp::fixtures::P(5)))), zs);
     std::cout << "pending-p" << " " << ::tpy::__getitem__(lp.b, 0) << " " << ::tpy::__len__(zs) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_pending::main_settle();
 }

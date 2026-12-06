@@ -23,7 +23,7 @@ struct Holder {
     Holder() = default;
 
     // def make(self) -> int32:
-    int32_t make() const;
+    int32_t make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -41,7 +41,7 @@ struct __tpy_builder_counter_1 {
     __tpy_builder_counter_1() = default;
     explicit __tpy_builder_counter_1(int32_t v0, int32_t v1);
 
-    int32_t total() const;
+    int32_t total();
     static constexpr std::string_view __tpy_class_name__ = "__main__.__tpy_builder_counter_1";
 };
 
@@ -57,7 +57,7 @@ inline std::ostream& operator<<(std::ostream& os, const __tpy_builder_counter_1&
 //     c.add(35)
 //     res = c.build()
 //     return res.total()
-inline int32_t Holder::make() const {
+inline int32_t Holder::make() {
     __tpy_builder_counter_1 res = ::tpyapp::main::__tpy_builder_build_counter_1();
     return res.total();
 }
@@ -67,7 +67,7 @@ inline __tpy_builder_counter_1::__tpy_builder_counter_1(int32_t v0, int32_t v1)
     : v0(v0),
       v1(v1) {}
 
-inline int32_t __tpy_builder_counter_1::total() const {
+inline int32_t __tpy_builder_counter_1::total() {
     return (::tpy::add_check<int32_t>(this->v0, this->v1));
 }
 void __tpy_init();

@@ -83,7 +83,7 @@ void alias_seed_through_first();
 // def loop_pos() -> None:
 void loop_pos();
 // def extend_pos(typed: list[int64]) -> None:
-void extend_pos(const std::vector<int64_t>& typed);
+void extend_pos(std::vector<int64_t>& typed);
 // def rebind_pos() -> None:
 void rebind_pos();
 // def ctor_pos() -> None:
@@ -135,10 +135,10 @@ struct Guard {
     explicit Guard(int32_t tag);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -171,7 +171,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -256,13 +256,13 @@ inline Guard::Guard(int32_t tag) : tag(tag) {}
 
 // def __enter__(self) -> int32:
 //     return self.tag
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return this->tag;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self) -> None:
@@ -288,7 +288,7 @@ inline Holder::Holder() {
 //     ys.insert(0, 3)
 //     ys.append(wide())  # tpyc: ok
 //     print("method:", ys[0], ys)
-inline void Holder::run() const {
+inline void Holder::run() {
     std::vector<int64_t> ys = std::vector<int64_t>{};
     ::tpy::list_insert(ys, 0, 3);
     ys.push_back(::tpyapp::main::wide());

@@ -25,7 +25,7 @@ Node* first(std::vector<Node>& items);
 // def find(items: list[Node], target: int) -> Node | None:
 Node* find(std::vector<Node>& items, const ::tpy::BigInt& target);
 // def consume(n: Node | None) -> int:
-::tpy::BigInt consume(const Node* n);
+::tpy::BigInt consume(Node* n);
 // def consume_ro(n: readonly[Node] | None) -> int:
 ::tpy::BigInt consume_ro(const Node* n);
 // def first_pair(items: list[Node]) -> tuple[Node | None, int]:
@@ -74,7 +74,7 @@ struct Holder {
 
     // def __init__(self, v: Node) -> None:
     Holder() = default;
-    explicit Holder(const Node& v);
+    explicit Holder(Node& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -90,6 +90,6 @@ inline Node::Node(const ::tpy::BigInt& v) : val(v) {}
 
 // def __init__(self, v: Node) -> None:
 //     self.opt = v
-inline Holder::Holder(const Node& v) : opt(v) {}
+inline Holder::Holder(Node& v) : opt(v) {}
 void __tpy_init();
 } // namespace tpyapp::main

@@ -37,7 +37,7 @@ __gen_nth nth(int32_t i) {
 
 
 // def gen_l(xs: list[int32]) -> Iterator[list[int32]]:
-__gen_gen_l gen_l(const std::vector<int32_t>& xs) {
+__gen_gen_l gen_l(std::vector<int32_t>& xs) {
     return __gen_gen_l(xs);
 }
 
@@ -134,7 +134,7 @@ void free_function(bool c) {
     std::cout << "free generator" << " " << ::tpy::ListPrinter((*G)) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::bump(::tpyapp::main::nth(0));
     std::cout << "free generator(arg)" << " " << ::tpy::ListPrinter((*G)) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_2 = {5};
+    std::vector<int32_t> __tmp_2 = std::vector<int32_t>{5};
     ::tpyapp::fixtures::bump(::tpyapp::main::gen_l(__tmp_2));
     std::cout << "free generator(list arg)" << " " << ::tpy::ListPrinter((*G)) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::bump(::tpyapp::main::gen_gt<int32_t>(1));
@@ -167,7 +167,7 @@ void free_function(bool c) {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& k = *__beg_0;
+        auto&& k = *__beg_0;
         std::cout << "free set()" << " " << k.v << " " << ::tpy::__getitem__((*GK), 0).v << "\n" << ::tpy::check_signals;
     }
     View __tmp_8 = View();

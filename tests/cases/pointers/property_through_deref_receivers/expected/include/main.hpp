@@ -24,13 +24,13 @@ struct __gen_gen;
 struct __coro_through_async;
 
 // def via_param(p: Ptr[Node], h: Holder) -> int32:
-int32_t via_param(Node* p, const Holder& h);
+int32_t via_param(Node* p, Holder& h);
 // def via_optional(n: Node | None) -> int32:
-int32_t via_optional(const Node* n);
+int32_t via_optional(Node* n);
 // def gen(h: Holder) -> Iterator[int32]:
-__gen_gen gen(const Holder& h);
+__gen_gen gen(Holder& h);
 // async def through_async(h: Holder) -> int32:
-__coro_through_async through_async(const Holder& h);
+__coro_through_async through_async(Holder& h);
 // def main() -> None:
 void main();
 
@@ -64,7 +64,7 @@ struct Holder {
     explicit Holder(Node* p);
 
     // def read(self) -> int32:
-    int32_t read() const;
+    int32_t read();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -77,14 +77,14 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 struct __coro_through_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder& h;
+    Holder& h;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_through_async(const Holder& h)
+    __coro_through_async(Holder& h)
         : __state(S_INITIAL),
           __cancel_pending(false),
           h(h) {}
@@ -100,7 +100,7 @@ struct __coro_through_async {
 // def gen(h: Holder) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& h;
+    Holder& h;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -108,7 +108,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 2,
     };
 
-    __gen_gen(const Holder& h)
+    __gen_gen(Holder& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -142,7 +142,7 @@ inline Holder::Holder(Node* p) : p(p) {}
 //     if self.p is not None:
 //         return a + self.p.twice  # tpyc: ok non_null(self.p)
 //     return a
-inline int32_t Holder::read() const {
+inline int32_t Holder::read() {
     int32_t a = ::tpy::none_attr(this->p, "twice").twice();
     if ((this->p != nullptr)) {
         return (::tpy::add_check<int32_t>(a, this->p->twice()));

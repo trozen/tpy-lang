@@ -17,10 +17,10 @@ template<typename V>
 ::tpy::opt_val_or_ptr_t<V> ret_copy(::tpy::param_val_or_ref_t<V> x, bool c);
 // def branch_if[V](o: V | None, c: bool) -> bool:
 template<typename V>
-bool branch_if(::tpy::opt_val_or_cptr_t<V> o, bool c);
+bool branch_if(::tpy::opt_val_or_ptr_t<V> o, bool c);
 // def branch_for[V](o: V | None, n: int32) -> int32:
 template<typename V>
-int32_t branch_for(::tpy::opt_val_or_cptr_t<V> o, int32_t n);
+int32_t branch_for(::tpy::opt_val_or_ptr_t<V> o, int32_t n);
 // def mk_vt[T: ValueType](x: T, c: bool) -> Own[T | None]:
 template<::tpy::ValueType T>
 std::optional<::tpy::storage_t<T>> mk_vt(::tpy::param_val_or_ref_t<T> x, bool c);
@@ -32,10 +32,10 @@ template<::tpy::ValueType T>
 std::string vt_reassign(::tpy::param_val_or_ref_t<T> x);
 // def ro_rebind[V](d: dict[str, Optional[readonly[V]]], k: str) -> str:
 template<typename V>
-std::string ro_rebind(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k);
+std::string ro_rebind(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k);
 // def empty[V](x: V | None) -> bool:
 template<typename V>
-bool empty(::tpy::opt_val_or_cptr_t<V> x);
+bool empty(::tpy::opt_val_or_ptr_t<V> x);
 // def kept[V](x: V) -> bool:
 template<typename V>
 bool kept(::tpy::param_val_or_ref_t<V> x);
@@ -72,7 +72,7 @@ struct Holder {
 
     // def __init__(self, v: V | None) -> None:
     Holder() = default;
-    explicit Holder(::tpy::opt_val_or_cptr_t<V> v);
+    explicit Holder(::tpy::opt_val_or_ptr_t<V> v);
     static constexpr std::string_view __tpy_class_name__ = "part_fresh_scope.Holder";
 };
 
@@ -90,7 +90,7 @@ inline P::P(int32_t n) : n(n) {}
 // def __init__(self, v: V | None) -> None:
 //     self.val = v  # tpyc: warning(/may copy V \| None into field/)
 template<typename V>
-inline Holder<V>::Holder(::tpy::opt_val_or_cptr_t<V> v) : val(::tpy::to_opt_form<std::optional<::tpy::storage_t<V>>>(v)) {}
+inline Holder<V>::Holder(::tpy::opt_val_or_ptr_t<V> v) : val(::tpy::to_opt_form<std::optional<::tpy::storage_t<V>>>(v)) {}
 
 // # a reassignment from copy() returned: the value itself at a value V
 // def ret_copy[V](x: V, c: bool) -> V | None:
@@ -114,9 +114,9 @@ template<typename V>
 //         return m is None
 //     return True
 template<typename V>
-bool branch_if(::tpy::opt_val_or_cptr_t<V> o, bool c) {
+bool branch_if(::tpy::opt_val_or_ptr_t<V> o, bool c) {
     if (c) {
-        std::optional<::tpy::storage_t<V>> __slot_1 = Holder<::tpy::class_arg_t<V>>(o).val;
+        std::optional<::tpy::storage_t<V>> __slot_1 = Holder<V>(o).val;
         ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
         return (!::tpy::opt_has_value(m));
     }
@@ -130,11 +130,11 @@ bool branch_if(::tpy::opt_val_or_cptr_t<V> o, bool c) {
 //             count += 1
 //     return count
 template<typename V>
-int32_t branch_for(::tpy::opt_val_or_cptr_t<V> o, int32_t n) {
+int32_t branch_for(::tpy::opt_val_or_ptr_t<V> o, int32_t n) {
     int32_t count = 0;
     int32_t __stop_0 = n;
     for (int32_t _ = 0; _ < __stop_0; ++_) {
-        std::optional<::tpy::storage_t<V>> __slot_1 = Holder<::tpy::class_arg_t<V>>(o).val;
+        std::optional<::tpy::storage_t<V>> __slot_1 = Holder<V>(o).val;
         ::tpy::opt_val_or_ptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<V>>(__slot_1);
         if ((::tpy::opt_has_value(m))) {
             count = ::tpy::add_check<int32_t>(count, 1);
@@ -186,7 +186,7 @@ std::string vt_reassign(::tpy::param_val_or_ref_t<T> x) {
 //     m = None
 //     return str(first) + " " + str(m is None)
 template<typename V>
-std::string ro_rebind(const ::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k) {
+std::string ro_rebind(::tpy::ordered_map<std::string, std::optional<::tpy::storage_t<V>>>& d, std::string_view k) {
     std::optional<::tpy::storage_t<V>> __slot_1 = ::tpy::dict_get_default(d, k, ::tpy::opt_val_or_cptr_t<V>{});
     ::tpy::opt_val_or_cptr_t<V> m = ::tpy::opt_from_fresh<::tpy::opt_val_or_cptr_t<V>>(__slot_1);
     bool first = (!::tpy::opt_has_value(m));
@@ -196,7 +196,7 @@ std::string ro_rebind(const ::tpy::ordered_map<std::string, std::optional<::tpy:
 // def empty[V](x: V | None) -> bool:
 //     return x is None
 template<typename V>
-bool empty(::tpy::opt_val_or_cptr_t<V> x) {
+bool empty(::tpy::opt_val_or_ptr_t<V> x) {
     return (!::tpy::opt_has_value(x));
 }
 // def kept[V](x: V) -> bool:

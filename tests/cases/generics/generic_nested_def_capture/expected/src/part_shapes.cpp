@@ -8,7 +8,7 @@ namespace tpyapp::part_shapes {
 //     def g() -> None:  # tpyc: ok
 //         print("send.C", x)  # concrete Send[C]: still the caller's object
 //     return g
-std::function<void()> mksc(const ::tpyapp::fixtures::C& x) {
+std::function<void()> mksc(::tpyapp::fixtures::C& x) {
     auto g = [&x]() {
         std::cout << "send.C" << " " << x << "\n" << ::tpy::check_signals;
     };

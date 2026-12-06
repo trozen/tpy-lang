@@ -91,10 +91,10 @@ struct Vec2 {
     bool __contains__(int32_t value) const;
 
     // def __iadd__(self, other: Vec2) -> Vec2:
-    Vec2& __iadd__(const Vec2& other);
+    Vec2& __iadd__(Vec2& other);
 
     // def __isub__(self, other: Vec2) -> Vec2:
-    Vec2& __isub__(const Vec2& other);
+    Vec2& __isub__(Vec2& other);
 
     friend Vec2 operator+(const Vec2& lhs, const Vec2& other) {
         return lhs.__add__(other);
@@ -321,7 +321,7 @@ inline bool Vec2::__contains__(int32_t value) const {
 //     self.x += other.x
 //     self.y += other.y
 //     return self
-inline Vec2& Vec2::__iadd__(const Vec2& other) {
+inline Vec2& Vec2::__iadd__(Vec2& other) {
     this->x = ::tpy::add_check<int32_t>(this->x, other.x);
     this->y = ::tpy::add_check<int32_t>(this->y, other.y);
     return (*this);
@@ -331,7 +331,7 @@ inline Vec2& Vec2::__iadd__(const Vec2& other) {
 //     self.x -= other.x
 //     self.y -= other.y
 //     return self
-inline Vec2& Vec2::__isub__(const Vec2& other) {
+inline Vec2& Vec2::__isub__(Vec2& other) {
     this->x = ::tpy::sub_check<int32_t>(this->x, other.x);
     this->y = ::tpy::sub_check<int32_t>(this->y, other.y);
     return (*this);

@@ -9,13 +9,13 @@ std::vector<C>* GR{};
 
 // def keep(c: C) -> bool:
 //     return c.v > 1
-bool keep(const C& c) {
+bool keep(C& c) {
     return (c.v > 1);
 }
 
 
 // def fresh(cs: list[C]) -> Iterator[Own[C]]:
-__gen_fresh fresh(const std::vector<C>& cs) {
+__gen_fresh fresh(std::vector<C>& cs) {
     return __gen_fresh(cs);
 }
 
@@ -29,14 +29,14 @@ std::vector<C> make() {
 //     # the source is a parameter
 //     a = list(reversed(cs))  # tpyc: warning(/copies C elements/)
 //     print("param", a[0].v)
-void param_source(const std::vector<C>& cs) {
+void param_source(std::vector<C>& cs) {
     std::vector<C> a = ::tpy::construct<std::vector<C>>(::tpy::builtin_reversed(cs));
     std::cout << "param" << " " << ::tpy::__getitem__(a, 0).v << "\n" << ::tpy::check_signals;
 }
 
 
 // def generator_body(cs: list[C]) -> Iterator[int]:
-__gen_generator_body generator_body(const std::vector<C>& cs) {
+__gen_generator_body generator_body(std::vector<C>& cs) {
     return __gen_generator_body(cs);
 }
 
@@ -312,9 +312,9 @@ void main() {
     ::tpyapp::main::quiet();
     ::tpyapp::main::acknowledged();
     Bag().field_source();
-    ::tpyapp::main::param_source({C(::tpy::BigInt(40)), C(::tpy::BigInt(41))});
+    ::tpyapp::main::param_source(::tpy::as_mut_lvalue(std::vector<C>{C(::tpy::BigInt(40)), C(::tpy::BigInt(41))}));
     {
-        std::vector<C> __tmp_1 = {C(::tpy::BigInt(50)), C(::tpy::BigInt(51))};
+        std::vector<C> __tmp_1 = std::vector<C>{C(::tpy::BigInt(50)), C(::tpy::BigInt(51))};
         auto __src_0 = ::tpyapp::main::generator_body(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {

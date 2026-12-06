@@ -119,7 +119,7 @@ void own_write_transfer(int32_t k, bool flag) {
 // def wrap_copy(t: Tok) -> int32:  # tpyc: mir(covered)
 //     w = Wrap(copy(t))
 //     return w.t.n
-int32_t wrap_copy(const ::tpyapp::fixtures::Tok& t) {
+int32_t wrap_copy(::tpyapp::fixtures::Tok& t) {
     Wrap w = Wrap(::tpyapp::fixtures::Tok(t));
     return w.t.n;
 }

@@ -28,12 +28,14 @@ def _adopt_skeleton(skeleton, full):
     return skeleton
 
 from .may_interrupt import warn_dead_interrupt_handlers
-from .overloads import OverloadAmbiguityError, call_ranking
+from .overloads import OverloadAmbiguityError, call_ranking, operand_param_type
 from .arg_binding import callable_with_no_argument
+from ..modules.defs import COMPARISON_DUNDERS
 from .record_traits import derive_record_traits
 from ..facts import FactInvariantError, Seal, at_seal, is_published, provides, seal_instance
 from ..emitted_members import clone_families
 from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
+    param_takes_ownership, without_value_own, ReadonlyType, AutoOwnType,
     readonly_reason, param_readonly_as_declared,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
     mark_overload_group, name_overload_variants,
@@ -323,19 +325,44 @@ def _member_call_template(variant: str, fi: FunctionInfo) -> str:
     return f"({{self}}).{variant}({args})"
 
 
-def refuse_writing_truth_dunder(name: str, params: 'list[ParamInfo]',
-                                writes: bool, registry,
-                                loc: 'SourceLocation | None') -> None:
-    """A truth dunder the truth test can call (a call with no argument
+def refuse_writing_readonly_dunder(name: str, params: 'list[ParamInfo]',
+                                   writes: bool, registry,
+                                   loc: 'SourceLocation | None', *,
+                                   consumes: bool = False) -> None:
+    """The dunders that are always readonly, refused at the declaration
+    when they write or consume an operand (`consumes`: the receiver is
+    `Own[Self]`).
+
+    A truth dunder the truth test can call (a call with no argument
     binds) may not write its object: every truth test reads the value, so
     a writing one would run only where the value happens to be writable --
-    a consuming `self: Own[Self]` one included."""
+    a consuming `self: Own[Self]` one included.
+
+    A comparison dunder is readonly as a whole, receiver and argument: the
+    runtime compares readonly operands (a union, `min` / `max`, a
+    container's `==`), so one that writes or consumes either -- an `Own`
+    argument moved in included -- would answer only where both operands
+    happen to be writable."""
     if (name in ("__bool__", "__len__") and writes
             and callable_with_no_argument(params, registry)):
         raise SemanticError(
             f"{name} must not modify the object: __bool__ and __len__ are "
             f"always readonly; move the state change into a named method",
             loc)
+    if name in COMPARISON_DUNDERS and (
+            writes or consumes or any(_consumes_argument(p) for p in params)):
+        raise SemanticError(
+            f"{name} must not modify its operands: comparison methods "
+            f"(__eq__, __ne__, __lt__, __le__, __gt__, __ge__) are always "
+            f"readonly; move the state change into a named method", loc)
+
+
+def _consumes_argument(param: ParamInfo) -> bool:
+    """A parameter that moves its argument in (a `*args` pack each of its
+    elements); an `Own` of a value type, at any depth, transfers nothing
+    the caller could observe."""
+    return param_takes_ownership(without_value_own(
+        operand_param_type(param, keep_readonly=True)))
 
 
 def _contains_self_type(typ: TpyType) -> bool:
@@ -2813,8 +2840,9 @@ class TypeRegistrar:
             if method.is_generator:
                 # The frame also stores the receiver by reference, but -1 is
                 # not stamped yet; the receiver borrow is tracked in BUGS.md.
-                # (Const inference reads `return_lends_self_storage`, so a -1
-                # here would no longer flip the method non-readonly.)
+                # (The receiver write fact reads `return_lends_self_storage`,
+                # so a -1 here would keep the receiver from being recorded
+                # unwritten.)
                 self._stamp_iterator_retention(method, func_info)
             elif contract is not None and contract.declares_borrow:
                 # What the stub declares replaces the signature inference.
@@ -3673,7 +3701,7 @@ class TypeRegistrar:
         if record_info.parents:
             self._check_method_hiding(record, record_info, override_method_names)
 
-        self._refuse_writing_truth_dunders(record, record_info)
+        self._refuse_writing_readonly_dunders(record, record_info)
         self._check_truth_dunder_results(record, record_info)
 
         # Validate @override annotations (error if no match; warn if non-polymorphic)
@@ -4624,13 +4652,13 @@ class TypeRegistrar:
             return None, self.compat.ambiguous_overload_text(name, e.candidates)
         return fi, None
 
-    def _refuse_writing_truth_dunders(self, record: TpyRecord,
-                                      record_info: RecordInfo) -> None:
-        """`refuse_writing_truth_dunder` over the record's own variants,
+    def _refuse_writing_readonly_dunders(self, record: TpyRecord,
+                                         record_info: RecordInfo) -> None:
+        """`refuse_writing_readonly_dunder` over the record's own variants,
         once every class is registered (a `**kwargs: Unpack[TD]` reads the
         TypedDict's fields)."""
         own = IdentitySet(record.methods)
-        for name in ("__bool__", "__len__"):
+        for name in ("__bool__", "__len__", *sorted(COMPARISON_DUNDERS)):
             prop = record_info.properties.get(name)
             getters = ([fi for fi in prop.accessors if fi.is_property_getter]
                        if prop is not None else [])
@@ -4640,9 +4668,10 @@ class TypeRegistrar:
                     continue
                 # An `@auto_readonly` pair's mutable half runs the readonly
                 # half's body, so only a declared `@readonly(False)` writes.
-                refuse_writing_truth_dunder(
+                refuse_writing_readonly_dunder(
                     name, fi.params, decl.readonly_opt_out,
-                    self.ctx.registry, decl.loc or record.loc)
+                    self.ctx.registry, decl.loc or record.loc,
+                    consumes=decl.is_consuming)
 
     def _check_truth_dunder_results(self, record: TpyRecord,
                                     record_info: RecordInfo) -> None:
@@ -4753,14 +4782,29 @@ class TypeRegistrar:
         `@readonly` makes it (`param_readonly_as_declared`), asked once the
         value records are known."""
         for msig in protocol.methods:
-            if msig.self_annotation is not None:
+            if isinstance(msig.self_annotation, ReadonlyType):
                 self._refuse_readonly_self_requirement(msig, protocol)
+
+    def refuse_writing_readonly_requirements(
+            self, protocol: TpyProtocol,
+            resolved_methods: list[MethodSignature]) -> None:
+        """`refuse_writing_readonly_dunder` over the protocol's own
+        requirements, on the parameters `register_protocol` resolved for
+        this declaration, once the value records are known: an `Own[V]` of
+        a ValueType record declared later moves nothing in."""
+        for msig, resolved in zip(protocol.methods, resolved_methods,
+                                  strict=True):
+            refuse_writing_readonly_dunder(
+                msig.name, resolved.param_infos(), msig.readonly_opt_out,
+                self.ctx.registry, msig.loc or protocol.loc,
+                consumes=isinstance(msig.self_annotation,
+                                    (OwnType, AutoOwnType)))
 
     def _refuse_readonly_self_requirement(self, msig: MethodSignature,
                                           protocol: TpyProtocol) -> None:
         what = (f"'self: readonly[Self]' is not supported on protocol "
                 f"methods yet ('{msig.name}' of '{protocol.name}')")
-        loc = msig.self_annotation_loc or protocol.loc
+        loc = msig.loc or protocol.loc
         if all(param_readonly_as_declared(self.type_ops.resolve_type(
                 t, protocols_only=True)) for _, t in msig.params):
             raise SemanticError(f"{what}; mark the method @readonly", loc=loc)
@@ -4783,9 +4827,6 @@ class TypeRegistrar:
         protocol.type_param_bounds.update(bounds)
         resolved_methods = []
         for msig in protocol.methods:
-            refuse_writing_truth_dunder(
-                msig.name, msig.param_infos(), msig.readonly_opt_out,
-                self.ctx.registry, protocol.loc)
             resolved_readonly = msig.is_readonly or (
                 msig.name in IMPLICIT_READONLY_METHODS and not msig.readonly_opt_out
             )
@@ -4850,6 +4891,12 @@ class TypeRegistrar:
             if existing_skeleton is not None:
                 info = _adopt_skeleton(existing_skeleton, info)
         self.ctx.registry.register_protocol(info)
+        # Queued with this declaration's own resolved methods: a later
+        # protocol of the same short name rebinds the name (and refills a
+        # shared skeleton's info), not these requirements.
+        self.ctx.after_types(
+            lambda: self.refuse_writing_readonly_requirements(
+                protocol, resolved_methods))
         install_binding(
             self.ctx.module_attributes, protocol.name,
             protocol_kind_for(protocol.is_dynamic), info,

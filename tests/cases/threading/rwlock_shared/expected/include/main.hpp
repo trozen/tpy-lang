@@ -42,7 +42,7 @@ struct Writer {
     Writer& operator=(Writer&&) = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Writer";
 };
 
@@ -67,7 +67,7 @@ inline Writer::Writer(::tpystd::tplib::arc::Arc<::tpystd::tpy::sync::RwLock<std:
 //         with self.shared.get().write() as w:
 //             w.append(self.id)
 //         i += 1
-inline void Writer::run() const {
+inline void Writer::run() {
     int32_t i = 0;
     while ((i < this->iters)) {
         auto __ctx_1 = this->shared.get().write();

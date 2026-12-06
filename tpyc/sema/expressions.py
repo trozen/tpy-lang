@@ -24,7 +24,7 @@ from ..typesys import answers_as_call, element_access_getitem, store_slot_type, 
 from ..typesys import (ParamPassing, frame_module_qual,
     same_class,
     TpyType, IntLiteralType, FloatLiteralType, PendingNumType, RecordInfo,
-    NominalType, PtrType, OwnType, make_array, make_dict, make_set, make_list, span_as_mutable, PendingListType, ListRepeatType, GenExprType, TupleType, unify_literal_types,
+    NominalType, PtrType, OwnType, SendType, SyncType, make_array, make_dict, make_set, make_list, span_as_mutable, PendingListType, ListRepeatType, GenExprType, TupleType, unify_literal_types,
     TypeParamRef, TypeParamKind, ListLiteralInfo, NoneType, AnyType, OptionalType, UnionType, VoidType,
     ReadonlyType, unwrap_readonly, without_readonly, unwrap_qualifiers, PendingContainerType, is_any_str_type, PendingStrType, PendingViewType,
     ValueForm,
@@ -83,7 +83,8 @@ from ..type_def_registry import (
 from ..namespace import BindingKind, Blocked, NameBinding
 from ..symbol_binding import SymbolBinding, SymbolKind
 from .frame_traits import build_closure_frame
-from .capture_copies import capture_type, closure_bindings
+from .capture_copies import (capture_type, closure_bindings,
+                             sync_write_message, written_capture)
 from ..coercions import CoercionContext, resolve_coercion, callable_fit, CallableFit
 from ..prescan import (
     expr_to_narrowing_key, bound_names_of, fold_int_constant,
@@ -91,7 +92,7 @@ from ..prescan import (
     walrus_names_of)
 from ..diagnostics import Scope, SemanticError, OPTIONAL_NONE_ACCESS_WARNING, not_assigned_message
 from .. import qnames
-from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck
+from .context import AnalysisRecord, ConsumeCause, ProbeSlot, GenericCallRoute, CompClauseRoute, CompTarget, CompCandidate, GenericCtorRoute, GenericMethodRoute, StepRoute, GenexprCreation, PENDING_CONTAINER_TYPES, is_body_like_scope, contains_pending_leaf, holds_frame_object, frame_binding_fact, record_frame_binding_roots, call_param_args, CallOperands, binding_source, LambdaResultCheck, LambdaWrites, ClosureWrites
 from .arg_binding import peel_coercions, source_view
 from ..value_category import (frame_factory_callee, peel_coerce, is_rvalue_source, binds_owned_value, async_result_aliases,
                              return_type_is_cpp_ref, peel_value_wrappers,
@@ -196,6 +197,14 @@ def _collect_body_name_refs(stmts: list[TpyStmt],
 
     walk_body_stmts(stmts, on_expr, lambda s: None)
     return names
+
+
+def _sync_marked(t: TpyType) -> bool:
+    """Whether a callable slot asks its value to be Sync (`Sync[...]`,
+    under `Own` or `Send`)."""
+    while isinstance(t, (OwnType, SendType)):
+        t = t.wrapped
+    return isinstance(t, SyncType)
 
 
 def _has_pending_literal_below(typ: TpyType, first_own: int) -> bool:
@@ -2363,7 +2372,13 @@ class ExpressionAnalyzer:
             # An open callable slot is fitted as a generic call's callable
             # phase fits it: the open params are the ones it infers.
             lambda_slot = lambda_slot.as_callable_fit(expr)
+        if (is_callable_type(lambda_hint)
+                and isinstance(expr, (TpyLambda, TpyName))
+                and type_hint is not None and _sync_marked(type_hint)):
+            self.ctx.pending_closure_sync_checks.append(expr)
         if isinstance(expr, TpyLambda) and is_callable_type(lambda_hint):
+            expr.escapes_without_parameter = (
+                coercion_ctx is not CoercionContext.ARG)
             open_result = _lambda_open_result(lambda_slot)
             if open_result is not None:
                 typ = self._analyze_lambda_with_fn_hint(
@@ -2373,7 +2388,9 @@ class ExpressionAnalyzer:
 
         # Named function reference with Fn/Callable hint: resolve as function value.
         if isinstance(expr, TpyName) and is_callable_type(lambda_hint):
-            result = self._try_resolve_function_ref(expr, lambda_slot)
+            result = self._try_resolve_function_ref(
+                expr, lambda_slot,
+                at_parameter=coercion_ctx is CoercionContext.ARG)
             ref = expr.function_ref_info if result is not None else None
             if (isinstance(result, CallableType) and ref is not None
                     and self._hint_converts_int(
@@ -4559,7 +4576,7 @@ class ExpressionAnalyzer:
         # Use registry for unary operators
         if result := self.operators.resolve_unaryop(effective_type, expr.op, loc_node=expr):
             expr.resolved_unaryop = result
-            self.calls.commit_unpicked_writes(expr)
+            self._commit_unaryop(expr, effective_type)
             return result.method.return_type
 
         raise self.ctx.error(f"Invalid operand type for unary '{op_spelling(expr.op)}': {operand_type}", expr)
@@ -4574,8 +4591,22 @@ class ExpressionAnalyzer:
         self.pend.check_late_result(expr, f"unary '{op_spelling(expr.op)}'",
                                     result.method.return_type, typed)
         expr.resolved_unaryop = result
-        self.calls.commit_unpicked_writes(expr)
+        self._commit_unaryop(expr, operand)
         self.ctx.expr_types[expr] = result.method.return_type
+
+    def _commit_unaryop(self, expr: TpyUnaryOp, operand: TpyType) -> None:
+        """A record's unary dunder answers as the explicit call to it
+        (`answers_as_call`), so it records that call's facts on its operand,
+        the receiver, as a binary operator's dunder does
+        (`_receive_dunder_operand`); a builtin's commits its writes."""
+        result = expr.resolved_unaryop
+        if result is None or not answers_as_call(operand):
+            self.calls.commit_unpicked_writes(expr)
+            return
+        self.calls.commit_facts(
+            expr, result.method,
+            CallOperands(result.method, expr.operand, []),
+            receiver=expr.operand, receiver_type=unwrap_qualifiers(operand))
 
     def _validate_comparison(self, expr: TpyBinOp, left_type: TpyType,
                              right_type: TpyType) -> None:
@@ -5440,8 +5471,8 @@ class ExpressionAnalyzer:
                     # __poll__ mutates the awaitable, so awaiting a durable
                     # operand mutates its root. Mark it -- otherwise a method
                     # whose only self-touch is `await self` / `await self.f`
-                    # is mis-inferred @readonly and captures a const receiver
-                    # the mutating __poll__ can't use.
+                    # would record its receiver unwritten although the
+                    # mutating __poll__ writes it.
                     # Acceptance reads the declaration whatever the effect.
                     if poll_fi is not None:
                         check_implicit_readonly_receiver(
@@ -5539,7 +5570,7 @@ class ExpressionAnalyzer:
             if (isinstance(ret, NominalType)
                     and ret._module_qname == qnames.POLL
                     and len(ret.type_args) == 1):
-                return (ret.type_args[0], bool(fi.emits_const), fi)
+                return (ret.type_args[0], bool(fi.receiver_unwritten), fi)
         return (None, True, None)
 
     def method_call_receiver_type(self, call) -> 'NominalType | None':
@@ -7649,6 +7680,10 @@ class ExpressionAnalyzer:
                             field_type = field_type.inner
                         # Analyze the index expression so its type is recorded
                         self.analyze_expr(expr.index)
+                        # A readonly TypedDict's field reads as a readonly
+                        # record's field does (`_analyze_field_access`).
+                        if readonly_access(obj_type):
+                            field_type = make_readonly(field_type)
                         return make_ref(field_type)
                 raise self.ctx.error(
                     f"TypedDict '{actual_obj.name}' has no key '{key}'", expr.index)
@@ -8333,6 +8368,12 @@ class ExpressionAnalyzer:
         # Save outer scope locals for capture filtering
         outer_locals = set(self.ctx.func.definitely_assigned)
         outer_scope = self.ctx.func.current_scope
+        # Each capture by the binding it reads here, before the parameters
+        # shadow any: what a write in the body must reach to write it.
+        writes = LambdaWrites({
+            name: self.ctx.binding_site(name)
+            for name in (collect_name_refs(expr.body, into_lambdas=True)
+                         - set(expr.param_names)) & outer_locals})
 
         # A truth test's callback handed the value in its storage form
         # (`NodeBinding.fed`).
@@ -8359,16 +8400,23 @@ class ExpressionAnalyzer:
             # (`tuple[H, int32]`: the second element is an int32).
             ret_hint = fn_type.return_type
             ret_slot = fn_slot.map(callable_return)
-            ret_open = (ret_slot is not None and not ret_slot.is_closed
-                        and not (isinstance(ret_hint, TypeParamRef)
-                                 and ret_hint.name in ret_slot.open_params))
-            if ret_open:
-                body_type = self.analyze_expr_with_hint(expr.body, ret_slot)
-            elif (ret_hint is None or isinstance(ret_hint, VoidType)
-                    or open_result or contains_type_param(ret_hint)):
-                body_type = self.analyze_expr(expr.body)
-            else:
-                body_type = self.analyze_expr_with_hint(expr.body, ret_slot)
+            self.ctx.lambda_writes.append(writes)
+            try:
+                ret_open = (ret_slot is not None and not ret_slot.is_closed
+                            and not (isinstance(ret_hint, TypeParamRef)
+                                     and ret_hint.name in ret_slot.open_params))
+                if ret_open:
+                    body_type = self.analyze_expr_with_hint(expr.body, ret_slot)
+                elif (ret_hint is None or isinstance(ret_hint, VoidType)
+                        or open_result or contains_type_param(ret_hint)):
+                    body_type = self.analyze_expr(expr.body)
+                else:
+                    body_type = self.analyze_expr_with_hint(expr.body, ret_slot)
+            finally:
+                self.ctx.lambda_writes.pop()
+            # The last analysis of the body is the one its code is from.
+            self.ctx.nested_def_writes[expr] = ClosureWrites(
+                expr, tuple(writes.marks))
 
         # Detect captures: names in body that are local variables from the outer scope
         # (not lambda params, not global functions, not builtins)
@@ -8483,8 +8531,9 @@ class ExpressionAnalyzer:
                 and (pointer_param_form(ptype)
                      or ptype.param_passing() is ParamPassing.MUT_REF))
             self.ctx.loop_binders.append((site, (
-                not expr.readonly_params and not lends_mutable
-                and not isinstance(ptype, ReadonlyType) and refers)))
+                not lends_mutable
+                and not isinstance(ptype, ReadonlyType) and refers
+                and worth_const_ref(ptype))))
 
     def _check_closure_result_roots(
             self, closure: 'TpyLambda | TpyNestedDef', slot: CallableType,
@@ -8699,6 +8748,20 @@ class ExpressionAnalyzer:
             self.ctx.pending_lambda_borrow_checks.append(
                 LambdaResultCheck(expr, slot, factory_of, member))
 
+    def resolve_pending_closure_sync_checks(self) -> None:
+        """Reject a closure at a `Sync` slot whose body may write a capture
+        it holds by value (`written_capture`)."""
+        pending = self.ctx.pending_closure_sync_checks[:]
+        self.ctx.pending_closure_sync_checks.clear()
+        seen = IdentitySet()
+        for source in pending:
+            if source in seen:
+                continue
+            seen.add(source)
+            found = written_capture(self.ctx, source)
+            if found is not None:
+                raise self.ctx.error(sync_write_message(*found), source)
+
     def resolve_pending_lambda_borrow_checks(self) -> None:
         """Reject a lambda whose borrow result points into a value its own
         body created: the value dies when the lambda returns, before the
@@ -8802,9 +8865,10 @@ class ExpressionAnalyzer:
     # --- Function references ---
 
     def _try_resolve_function_ref(
-        self, expr: TpyName, slot: SlotHint,
+        self, expr: TpyName, slot: SlotHint, *, at_parameter: bool,
     ) -> CallableType | None:
         """Try to resolve a name as a function reference matching an Fn/Callable hint.
+        `at_parameter`: the name is a call's argument.
 
         Returns a concrete Fn/Callable type if a matching function is found,
         None to fall through to normal name analysis.
@@ -8854,7 +8918,8 @@ class ExpressionAnalyzer:
             # marks it as escaping. Fn (template) stays inline -- no escape.
             # The committed slot's mark.
             if not hint.is_template and self.ctx.slot_step_commits():
-                self.ctx.mark_nested_def_escape(expr.name)
+                self.ctx.mark_nested_def_escape(
+                    expr.name, at_parameter=at_parameter)
                 node = self.ctx.visible_nested_def(expr.name)
                 if node is not None:
                     self._check_closure_result_roots(node, hint, expr,

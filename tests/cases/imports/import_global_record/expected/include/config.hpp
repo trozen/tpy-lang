@@ -24,7 +24,7 @@ struct Settings {
     explicit Settings(int32_t width, int32_t height);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "config.Settings";
 };
 
@@ -43,7 +43,7 @@ inline Settings::Settings(int32_t width, int32_t height)
 
 // def area(self) -> int32:
 //     return self.width * self.height
-inline int32_t Settings::area() const {
+inline int32_t Settings::area() {
     return (::tpy::mul_check<int32_t>(this->width, this->height));
 }
 void __tpy_init();

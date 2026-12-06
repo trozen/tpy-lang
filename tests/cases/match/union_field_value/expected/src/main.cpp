@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             return "four-legged dog"
 //         case _:
 //             return "other"
-std::string describe(::tpy::Union<const Cat*, const Dog*> a) {
+std::string describe(::tpy::Union<Cat*, Dog*> a) {
     auto& __match_subject_1 = a;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -36,9 +36,9 @@ std::string describe(::tpy::Union<const Cat*, const Dog*> a) {
 //     print(describe(Dog(4)))
 //     print(describe(Cat("x")))
 void main() {
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(4))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::describe(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("x")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(3))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(4))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::describe(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("x")))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

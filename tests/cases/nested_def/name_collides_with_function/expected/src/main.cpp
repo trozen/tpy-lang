@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for v in xs:
 //         total += v
 //     return total
-int32_t tally(const std::vector<int32_t>& xs) {
+int32_t tally(std::vector<int32_t>& xs) {
     int32_t total = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -195,7 +195,7 @@ void except_as_position() {
         {
             try {
                 throw ::tpy::ValueError("boom");
-            } catch (const ::tpy::ValueError& __exc_tally) {
+            } catch (::tpy::ValueError& __exc_tally) {
                 std::cout << "except_as caught:" << " " << __exc_tally << "\n" << ::tpy::check_signals;
             }
         }
@@ -535,7 +535,7 @@ void method_position() {
 //     two_block_defs_position()
 //     method_position()
 void main() {
-    std::cout << "module:" << " " << ::tpyapp::main::tally({1, 2, 3}) << "\n" << ::tpy::check_signals;
+    std::cout << "module:" << " " << ::tpyapp::main::tally(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3})) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::free_position();
     ::tpyapp::main::closure_position();
     ::tpyapp::main::own_param_position();

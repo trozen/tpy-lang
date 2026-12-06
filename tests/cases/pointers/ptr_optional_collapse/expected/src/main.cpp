@@ -61,7 +61,7 @@ Node* find(std::vector<Node>& items, const ::tpy::BigInt& target) {
 //     if n is not None:
 //         return n.val
 //     return -1
-::tpy::BigInt consume(const Node* n) {
+::tpy::BigInt consume(Node* n) {
     if ((n != nullptr)) {
         return n->val;
     }
@@ -199,7 +199,7 @@ void test_mutable_to_readonly_widening() {
 //     h = Holder(Node(2))
 //     print(take_ptr_node(h.opt))
 void test_storage_form_optional_lifts_to_ptr() {
-    Holder h = Holder(Node(::tpy::BigInt(2)));
+    Holder h = Holder(::tpy::as_mut_lvalue(Node(::tpy::BigInt(2))));
     std::cout << ::tpyapp::main::take_ptr_node(::tpy::optional_to_ptr(h.opt)) << "\n" << ::tpy::check_signals;
 }
 

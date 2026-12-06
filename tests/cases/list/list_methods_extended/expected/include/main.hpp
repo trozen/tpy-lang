@@ -10,7 +10,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def print_list(nums: list[int32]) -> None:
-void print_list(const std::vector<int32_t>& nums);
+void print_list(std::vector<int32_t>& nums);
 // def test_pop_at_index() -> None:
 void test_pop_at_index();
 // def test_index() -> None:

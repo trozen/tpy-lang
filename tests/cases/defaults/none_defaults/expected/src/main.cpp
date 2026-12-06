@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //         if item == target:
 //             return item
 //     return default
-std::optional<int32_t> find(const std::vector<int32_t>& items, int32_t target, std::optional<int32_t> default_) {
+std::optional<int32_t> find(std::vector<int32_t>& items, int32_t target, std::optional<int32_t> default_) {
     auto& __obj_0 = items;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();

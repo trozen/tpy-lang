@@ -23,19 +23,19 @@ struct __gen_gen;
 struct __coro_co;
 
 // def f(m: M) -> tuple[int, int]:
-std::tuple<::tpy::BigInt, ::tpy::BigInt> f(const M& m);
+std::tuple<::tpy::BigInt, ::tpy::BigInt> f(M& m);
 // def send(d: bytes | dict[str, str] | None) -> tuple[int, int]:
-std::tuple<::tpy::BigInt, ::tpy::BigInt> send(::tpy::Union<std::monostate, const ::tpy::Bytes*, const ::tpy::ordered_map<std::string, std::string>*> d);
+std::tuple<::tpy::BigInt, ::tpy::BigInt> send(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> d);
 // def sp(m: M) -> tuple[str, int]:
-std::tuple<std::string, ::tpy::BigInt> sp(const M& m);
+std::tuple<std::string, ::tpy::BigInt> sp(M& m);
 // def gv[T](m: M, x: T) -> tuple[T, int]:
 template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> gv(const M& m, ::tpy::param_val_or_ref_t<T> x);
+std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> gv(M& m, ::tpy::param_val_or_ref_t<T> x);
 // def pick(m: M) -> tuple[M, M, int]:
 std::tuple<M*, M*, ::tpy::BigInt> pick(M& m);
 // @error_return(E)
 // def ef(m: M) -> tuple[int, int]:
-std::expected<std::tuple<::tpy::BigInt, ::tpy::BigInt>, E> ef(const M& m);
+std::expected<std::tuple<::tpy::BigInt, ::tpy::BigInt>, E> ef(M& m);
 // def gen() -> Iterator[int]:
 __gen_gen gen();
 // async def co() -> int:
@@ -83,10 +83,10 @@ struct Cm {
     explicit Cm(M&& m);
 
     // def __enter__(self) -> int:
-    ::tpy::BigInt __enter__() const;
+    ::tpy::BigInt __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cm";
 };
 
@@ -104,7 +104,7 @@ struct K {
     K();
 
     // def run(self) -> int:
-    ::tpy::BigInt run() const;
+    ::tpy::BigInt run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -179,13 +179,13 @@ inline Cm::Cm(M&& m) : m(std::move(m)) {}
 
 // def __enter__(self) -> int:
 //     return self.m.v
-inline ::tpy::BigInt Cm::__enter__() const {
+inline ::tpy::BigInt Cm::__enter__() {
     return this->m.v;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Cm::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Cm::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self) -> None:
@@ -193,7 +193,7 @@ inline void Cm::__exit__(std::monostate et, const ::tpy::BaseException* ev, std:
 //     a, b = f(M())  # tpyc: ok
 //     self.s = a + b
 inline K::K() {
-    auto __tup_1 = ::tpyapp::main::f(M());
+    auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
     const ::tpy::BigInt& a = std::get<0>(__tup_1);
     const ::tpy::BigInt& b = std::get<1>(__tup_1);
     this->s = ((a) + (b));
@@ -203,8 +203,8 @@ inline K::K() {
 //     # method body
 //     a, b = f(M())  # tpyc: ok
 //     return a + b + self.s
-inline ::tpy::BigInt K::run() const {
-    auto __tup_1 = ::tpyapp::main::f(M());
+inline ::tpy::BigInt K::run() {
+    auto __tup_1 = ::tpyapp::main::f(::tpy::as_mut_lvalue(M()));
     const ::tpy::BigInt& a = std::get<0>(__tup_1);
     const ::tpy::BigInt& b = std::get<1>(__tup_1);
     return ((((a) + (b))) + (this->s));
@@ -212,7 +212,7 @@ inline ::tpy::BigInt K::run() const {
 // def gv[T](m: M, x: T) -> tuple[T, int]:
 //     return x, m.v
 template<typename T>
-std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> gv(const M& m, ::tpy::param_val_or_ref_t<T> x) {
+std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt> gv(M& m, ::tpy::param_val_or_ref_t<T> x) {
     return std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::BigInt>{::tpy::to_val_or_ptr<::tpy::val_or_ptr_t<T>>(::tpy::param_pass_last<T>(x)), m.v};
 }
 

@@ -97,7 +97,7 @@ void comprehension() {
 void lam() {
     L v = L();
     std::vector<int32_t> xs = {1, 2};
-    std::function<int32_t()> g = [v, xs]() -> int32_t { return ((v).__add____list_int32(xs)); };
+    std::function<int32_t()> g = [v, xs]() mutable -> int32_t { return ((v).__add____list_int32(xs)); };
     std::cout << "lambda:" << " " << g() << "\n" << ::tpy::check_signals;
 }
 

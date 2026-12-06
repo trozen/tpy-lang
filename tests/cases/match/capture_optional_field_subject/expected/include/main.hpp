@@ -38,7 +38,7 @@ struct Holder {
 
     // def __init__(self, opt: Box | None):
     Holder() = default;
-    explicit Holder(const Box* opt);
+    explicit Holder(Box* opt);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -54,6 +54,6 @@ inline Box::Box(const ::tpy::BigInt& v) : v(v) {}
 
 // def __init__(self, opt: Box | None):
 //     self.opt = opt
-inline Holder::Holder(const Box* opt) : opt(::tpy::ptr_to_optional(opt)) {}
+inline Holder::Holder(Box* opt) : opt(::tpy::ptr_to_optional(opt)) {}
 void __tpy_init();
 } // namespace tpyapp::main

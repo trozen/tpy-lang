@@ -21,15 +21,15 @@ inline constexpr std::string_view __name__ = "__main__";
 // def count_if_sized(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t count_if_sized(const T_items* items = nullptr);
+int32_t count_if_sized(T_items* items = nullptr);
 // def check_not(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t check_not(const T_items* items = nullptr);
+int32_t check_not(T_items* items = nullptr);
 // def method_tail(x: HasN | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || HasN<T_x>)
-int32_t method_tail(const T_x* x = nullptr);
+int32_t method_tail(T_x* x = nullptr);
 // def main() -> None:
 void main();
 
@@ -42,7 +42,7 @@ struct A {
     A();
 
     // def n(self) -> int32:
-    int32_t n() const;
+    int32_t n();
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -58,7 +58,7 @@ inline A::A() : v(4) {}
 
 // def n(self) -> int32:
 //     return self.v
-inline int32_t A::n() const {
+inline int32_t A::n() {
     return this->v;
 }
 // def count_if_sized(items: Sized | None = None) -> int32:
@@ -67,7 +67,7 @@ inline int32_t A::n() const {
 //     return -1
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t count_if_sized(const T_items* items) {
+int32_t count_if_sized(T_items* items) {
     if constexpr (!std::same_as<T_items, std::nullptr_t>) {
         return ::tpy::__len__((*items));
     }
@@ -79,7 +79,7 @@ int32_t count_if_sized(const T_items* items) {
 //     return len(items)
 template<typename T_items>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t check_not(const T_items* items) {
+int32_t check_not(T_items* items) {
     if constexpr (std::same_as<T_items, std::nullptr_t>) {
         return -1;
     }
@@ -94,7 +94,7 @@ int32_t check_not(const T_items* items) {
 //     return x.n()
 template<typename T_x>
   requires (std::same_as<T_x, std::nullptr_t> || HasN<T_x>)
-int32_t method_tail(const T_x* x) {
+int32_t method_tail(T_x* x) {
     if constexpr (std::same_as<T_x, std::nullptr_t>) {
         return -1;
     }

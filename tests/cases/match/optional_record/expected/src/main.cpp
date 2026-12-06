@@ -51,7 +51,7 @@ namespace tpyapp::main {
 //         case Point(x=x, y=y):
 //             return str(x) + "," + str(y)
 //     return ""
-std::string check_point(const Point* p) {
+std::string check_point(Point* p) {
     auto& __match_subject_1 = p;
     if (__match_subject_1 == nullptr) {
         return "none";

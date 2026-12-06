@@ -72,7 +72,7 @@ template<Growable T_x>
 void outer_grow(T_x&& x);
 // def sum_span(c: Spannable[int32]) -> int32:
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t sum_span(const T_c& c);
+int32_t sum_span(T_c&& c);
 // def replaced_read(x: HasArea, b: NumBox) -> int32:
 template<HasArea T_x>
 int32_t replaced_read(T_x&& x, NumBox& b);
@@ -92,13 +92,13 @@ template<Growable T_x>
 int32_t ov_grow__Growable__int32(T_x&& x, int32_t n);
 // def through_sees(x: SeesW) -> int32:
 template<SeesW T_x>
-int32_t through_sees(const T_x& x);
+int32_t through_sees(T_x&& x);
 // def bump_span(xs: Spannable[Cell]) -> None:
 template<::tpystd::tpy::Spannable<Cell> T_xs>
 void bump_span(T_xs&& xs);
 // def read_span(xs: Spannable[Cell]) -> int32:
 template<::tpystd::tpy::Spannable<Cell> T_xs>
-int32_t read_span(const T_xs& xs);
+int32_t read_span(T_xs&& xs);
 // def first[T: AnyFixedInt](xs: Spannable[T]) -> T:
 template<::tpy::AnyFixedInt T, ::tpystd::tpy::Spannable<T> T_xs>
 ::tpy::val_or_ref_t<T> first(T_xs&& xs);
@@ -114,7 +114,7 @@ template<HasArea T_x>
 int32_t ro_area__HasArea__int32(const T_x& x, int32_t n);
 // def m_len(x: Sized) -> int32:
 template<::tpystd::typing::Sized T_x>
-int32_t m_len(const T_x& x);
+int32_t m_len(T_x&& x);
 // def s_free() -> None:
 void s_free();
 // def s_value() -> None:
@@ -158,7 +158,7 @@ struct Rect {
     Rect& operator=(Rect&&) = default;
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
 
     // def grow(self) -> None:
     void grow();
@@ -277,11 +277,11 @@ struct Meter {
 
     // def area_of(self, x: HasArea) -> int32:
     template<HasArea T_x>
-    int32_t area_of(T_x&& x) const;
+    int32_t area_of(T_x&& x);
 
     // def grow_it(self, x: Growable) -> None:
     template<Growable T_x>
-    void grow_it(T_x&& x) const;
+    void grow_it(T_x&& x);
 
     // @staticmethod
     // def s_grow(x: Growable) -> None:
@@ -323,7 +323,7 @@ struct Tagged {
 
     // def grow_with(self, x: Growable) -> int32:
     template<Growable T_x>
-    int32_t grow_with(T_x&& x) const;
+    int32_t grow_with(T_x&& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tagged";
 };
 
@@ -342,16 +342,16 @@ struct OvMeter {
     // @overload
     // def area_of(self, x: HasArea) -> int32: ...
     template<HasArea T_x>
-    int32_t area_of__HasArea(T_x&& x) const;
+    int32_t area_of__HasArea(T_x&& x);
     template<HasArea T_x>
-    int32_t area_of(T_x&& x) const;
+    int32_t area_of(T_x&& x);
 
     // @overload
     // def area_of(self, x: HasArea, n: int32) -> int32: ...
     template<HasArea T_x>
-    int32_t area_of__HasArea__int32(T_x&& x, int32_t n) const;
+    int32_t area_of__HasArea__int32(T_x&& x, int32_t n);
     template<HasArea T_x>
-    int32_t area_of(T_x&& x, int32_t n) const;
+    int32_t area_of(T_x&& x, int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OvMeter";
 };
 
@@ -389,16 +389,16 @@ struct OvReader {
     // @overload
     // def w_of(self, x: ReadsW) -> int32: ...
     template<ReadsW T_x>
-    int32_t w_of__ReadsW(const T_x& x) const;
+    int32_t w_of__ReadsW(T_x&& x);
     template<ReadsW T_x>
-    int32_t w_of(const T_x& x) const;
+    int32_t w_of(T_x&& x);
 
     // @overload
     // def w_of(self, x: ReadsW, n: int32) -> int32: ...
     template<ReadsW T_x>
-    int32_t w_of__ReadsW__int32(const T_x& x, int32_t n) const;
+    int32_t w_of__ReadsW__int32(T_x&& x, int32_t n);
     template<ReadsW T_x>
-    int32_t w_of(const T_x& x, int32_t n) const;
+    int32_t w_of(T_x&& x, int32_t n);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OvReader";
 };
 
@@ -417,7 +417,7 @@ struct Cell {
     explicit Cell(int32_t w);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -434,7 +434,7 @@ struct Lens {
 
     // def m_len(self, x: Sized) -> int32:
     template<::tpystd::typing::Sized T_x>
-    int32_t m_len(const T_x& x) const;
+    int32_t m_len(T_x&& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Lens";
 };
 
@@ -453,7 +453,7 @@ struct Loud {
     explicit Loud(int32_t n);
 
     // def area(self) -> int32:
-    int32_t area() const;
+    int32_t area();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Loud";
 };
 
@@ -581,7 +581,7 @@ inline Rect::Rect(int32_t w, int32_t h)
 
 // def area(self) -> int32:
 //     return self.w * self.h
-inline int32_t Rect::area() const {
+inline int32_t Rect::area() {
     return (::tpy::mul_check<int32_t>(this->w, this->h));
 }
 
@@ -679,7 +679,7 @@ inline Cell::Cell(int32_t w) : w(w) {}
 
 // def get(self) -> int32:
 //     return self.w
-inline int32_t Cell::get() const {
+inline int32_t Cell::get() {
     return this->w;
 }
 
@@ -698,14 +698,14 @@ inline Loud::Loud(int32_t n) {
 
 // def area(self) -> int32:
 //     return self.n
-inline int32_t Loud::area() const {
+inline int32_t Loud::area() {
     return this->n;
 }
 
 // def area_of(self, x: HasArea) -> int32:
 //     return x.area()
 template<HasArea T_x>
-inline int32_t Meter::area_of(T_x&& x) const {
+inline int32_t Meter::area_of(T_x&& x) {
     return x.area();
 }
 
@@ -714,7 +714,7 @@ inline int32_t Meter::area_of(T_x&& x) const {
 //     # parameter is not.
 //     x.grow()
 template<Growable T_x>
-inline void Meter::grow_it(T_x&& x) const {
+inline void Meter::grow_it(T_x&& x) {
     x.grow();
 }
 
@@ -746,7 +746,7 @@ inline Tagged<T>::Tagged() : items(std::vector<::tpy::storage_t<T>>{}) {}
 //     return len(self.items)
 template<typename T>
 template<Growable T_x>
-inline int32_t Tagged<T>::grow_with(T_x&& x) const {
+inline int32_t Tagged<T>::grow_with(T_x&& x) {
     x.grow();
     return ::tpy::__len__(this->items);
 }
@@ -754,25 +754,25 @@ inline int32_t Tagged<T>::grow_with(T_x&& x) const {
 // @overload
 // def area_of(self, x: HasArea) -> int32: ...
 template<HasArea T_x>
-inline int32_t OvMeter::area_of__HasArea(T_x&& x) const {
+inline int32_t OvMeter::area_of__HasArea(T_x&& x) {
     int32_t n = 0;
     return (::tpy::add_check<int32_t>(x.area(), n));
 }
 
 template<HasArea T_x>
-inline int32_t OvMeter::area_of(T_x&& x) const {
+inline int32_t OvMeter::area_of(T_x&& x) {
     return this->area_of__HasArea(x);
 }
 
 // @overload
 // def area_of(self, x: HasArea, n: int32) -> int32: ...
 template<HasArea T_x>
-inline int32_t OvMeter::area_of__HasArea__int32(T_x&& x, int32_t n) const {
+inline int32_t OvMeter::area_of__HasArea__int32(T_x&& x, int32_t n) {
     return (::tpy::add_check<int32_t>(x.area(), n));
 }
 
 template<HasArea T_x>
-inline int32_t OvMeter::area_of(T_x&& x, int32_t n) const {
+inline int32_t OvMeter::area_of(T_x&& x, int32_t n) {
     return this->area_of__HasArea__int32(x, n);
 }
 
@@ -781,32 +781,32 @@ inline int32_t OvMeter::area_of(T_x&& x, int32_t n) const {
 // @overload
 // def w_of(self, x: ReadsW) -> int32: ...
 template<ReadsW T_x>
-inline int32_t OvReader::w_of__ReadsW(const T_x& x) const {
+inline int32_t OvReader::w_of__ReadsW(T_x&& x) {
     int32_t n = 0;
     return (::tpy::add_check<int32_t>(x.width(), n));
 }
 
 template<ReadsW T_x>
-inline int32_t OvReader::w_of(const T_x& x) const {
+inline int32_t OvReader::w_of(T_x&& x) {
     return this->w_of__ReadsW(x);
 }
 
 // @overload
 // def w_of(self, x: ReadsW, n: int32) -> int32: ...
 template<ReadsW T_x>
-inline int32_t OvReader::w_of__ReadsW__int32(const T_x& x, int32_t n) const {
+inline int32_t OvReader::w_of__ReadsW__int32(T_x&& x, int32_t n) {
     return (::tpy::add_check<int32_t>(x.width(), n));
 }
 
 template<ReadsW T_x>
-inline int32_t OvReader::w_of(const T_x& x, int32_t n) const {
+inline int32_t OvReader::w_of(T_x&& x, int32_t n) {
     return this->w_of__ReadsW__int32(x, n);
 }
 
 // def m_len(self, x: Sized) -> int32:
 //     return len(x)
 template<::tpystd::typing::Sized T_x>
-inline int32_t Lens::m_len(const T_x& x) const {
+inline int32_t Lens::m_len(T_x&& x) {
     return ::tpy::__len__(x);
 }
 
@@ -836,7 +836,7 @@ void outer_grow(T_x&& x) {
 //         total += x
 //     return total
 template<::tpystd::tpy::Spannable<int32_t> T_c>
-int32_t sum_span(const T_c& c) {
+int32_t sum_span(T_c&& c) {
     int32_t total = 0;
     auto& __obj_0 = c;
     auto __beg_0 = __obj_0.begin();
@@ -874,7 +874,7 @@ int32_t ov_grow__Growable__int32(T_x&& x, int32_t n) {
 // def through_sees(x: SeesW) -> int32:
 //     return x.width()
 template<SeesW T_x>
-int32_t through_sees(const T_x& x) {
+int32_t through_sees(T_x&& x) {
     return x.width();
 }
 // def bump_span(xs: Spannable[Cell]) -> None:
@@ -899,13 +899,13 @@ void bump_span(T_xs&& xs) {
 //         t += q.get()
 //     return t
 template<::tpystd::tpy::Spannable<Cell> T_xs>
-int32_t read_span(const T_xs& xs) {
+int32_t read_span(T_xs&& xs) {
     int32_t t = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& q = *__beg_0;
+        auto&& q = *__beg_0;
         t = ::tpy::add_check<int32_t>(t, q.get());
     }
     return t;
@@ -944,7 +944,7 @@ int32_t ro_area__HasArea__int32(const T_x& x, int32_t n) {
 // def m_len(x: Sized) -> int32:
 //     return len(x)
 template<::tpystd::typing::Sized T_x>
-int32_t m_len(const T_x& x) {
+int32_t m_len(T_x&& x) {
     return ::tpy::__len__(x);
 }
 

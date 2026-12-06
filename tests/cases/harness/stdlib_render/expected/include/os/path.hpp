@@ -45,17 +45,17 @@ std::tuple<std::string, std::string> splitdrive(std::string_view p);
 // def _join2(a: str, b: str) -> str:
 std::string _join2(std::string_view a, std::string_view b);
 // def join(a: str, *paths: str) -> str:
-std::string join(std::string_view a, ::tpy::varargs<const std::string> paths);
+std::string join(std::string_view a, ::tpy::varargs<std::string> paths);
 // def normpath(p: str) -> str:
 std::string normpath(std::string_view p);
 // def commonprefix(m: list[str]) -> str:
-std::string commonprefix(const std::vector<std::string>& m);
+std::string commonprefix(std::vector<std::string>& m);
 // def commonpath(paths: list[str]) -> str:
-std::string commonpath(const std::vector<std::string>& paths);
+std::string commonpath(std::vector<std::string>& paths);
 // def normcase(p: str) -> str:
 std::string normcase(std::string_view p);
 // def samestat(s1: stat_result, s2: stat_result) -> bool:
-bool samestat(const ::tpystd::os::_types::stat_result& s1, const ::tpystd::os::_types::stat_result& s2);
+bool samestat(::tpystd::os::_types::stat_result& s1, ::tpystd::os::_types::stat_result& s2);
 // def abspath(p: str) -> str:
 std::string abspath(std::string_view p);
 // def _split_parts(s: str) -> Own[list[str]]:

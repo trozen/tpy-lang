@@ -1,5 +1,5 @@
 # A readonly pack forwarded into an imported plain pack is refused, as in one
-# module: the inferred const of the callee's pack is not its declaration.
+# module: the callee's pack is mutable by declaration, whatever its body does.
 # Rule: docs/LANGUAGE_FEATURES.md "Const method auto-inference".
 from tpy import int32, readonly
 from provider import Cell, size

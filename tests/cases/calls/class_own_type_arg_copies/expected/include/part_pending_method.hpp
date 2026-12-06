@@ -23,10 +23,10 @@ inline constexpr std::string_view __name__ = "part_pending_method";
 void check_pair(::tpyapp::fixtures::P&& a, ::tpyapp::fixtures::P&& b);
 // def run_late[T](h: Holder[T]) -> None:
 template<typename T>
-void run_late(const Holder<::tpy::class_arg_t<T>>& h);
+void run_late(Holder<T>& h);
 // def run_spelled[T](h: Holder[T]) -> None:
 template<typename T>
-void run_spelled(const Holder<::tpy::class_arg_t<T>>& h);
+void run_spelled(Holder<T>& h);
 // def borrow_pending() -> None:
 void borrow_pending();
 // def borrow_twin() -> None:
@@ -46,13 +46,13 @@ struct Holder {
 
     // def __init__(self, f: Callable[[], T], check: Callable[[T, T], None]) -> None:
     Holder() = default;
-    explicit Holder(std::function<::tpy::val_or_ref_t<T>()> f, std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> check);
+    explicit Holder(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& check);
 
     // def make(self) -> T:
-    ::tpy::val_or_ref_t<T> make() const;
+    ::tpy::val_or_ref_t<T> make();
 
     // def pair(self, a: T, b: T) -> None:
-    void pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) const;
+    void pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Holder";
 };
 
@@ -70,11 +70,11 @@ struct Duo {
     Duo();
 
     // def pin_b(self, y: B) -> None:
-    void pin_b(::tpy::param_val_or_cref_t<B> y) const;
+    void pin_b(::tpy::param_val_or_ref_t<B> y);
 
     // def dup_from[T](self, x: A, h: Holder[T]) -> None:
     template<typename T>
-    void dup_from(::tpy::param_val_or_cref_t<A> x, const Holder<::tpy::class_arg_t<T>>& h) const;
+    void dup_from(::tpy::param_val_or_ref_t<A> x, Holder<T>& h);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Duo";
 };
 
@@ -117,13 +117,13 @@ struct Pop {
     Pop();
 
     // def pop_a(self, xs: list[A]) -> readonly[A]:
-    ::tpy::val_or_cref_t<A> pop_a(std::vector<::tpy::storage_t<A>>& xs) const;
+    ::tpy::val_or_cref_t<A> pop_a(std::vector<::tpy::storage_t<A>>& xs);
 
     // def set_f(self, f: Callable[[], A]) -> None:
-    void set_f(std::function<::tpy::val_or_ref_t<A>()> f) const;
+    void set_f(const std::function<::tpy::val_or_ref_t<A>()>& f);
 
     // def pin_b(self, y: B) -> None:
-    void pin_b(::tpy::param_val_or_cref_t<B> y) const;
+    void pin_b(::tpy::param_val_or_ref_t<B> y);
     static constexpr std::string_view __tpy_class_name__ = "part_pending_method.Pop";
 };
 
@@ -138,21 +138,21 @@ inline std::ostream& operator<<(std::ostream& os, const Pop<A, B>& obj) {
 //     self.f = f
 //     self.check = check
 template<typename T>
-inline Holder<T>::Holder(std::function<::tpy::val_or_ref_t<T>()> f, std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)> check)
+inline Holder<T>::Holder(const std::function<::tpy::val_or_ref_t<T>()>& f, const std::function<void(::tpy::param_val_or_ref_t<T>, ::tpy::param_val_or_ref_t<T>)>& check)
     : f(f),
       check(check) {}
 
 // def make(self) -> T:
 //     return self.f()
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Holder<T>::make() const {
+inline ::tpy::val_or_ref_t<T> Holder<T>::make() {
     return (*this).f();
 }
 
 // def pair(self, a: T, b: T) -> None:
 //     self.check(a, b)
 template<typename T>
-inline void Holder<T>::pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) const {
+inline void Holder<T>::pair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
     (*this).check(::tpy::param_pass_last<T>(a), ::tpy::param_pass_last<T>(b));
 }
 
@@ -165,7 +165,7 @@ inline Duo<A, B>::Duo() {
 // def pin_b(self, y: B) -> None:
 //     pass
 template<typename A, typename B>
-inline void Duo<A, B>::pin_b(::tpy::param_val_or_cref_t<B> y) const {
+inline void Duo<A, B>::pin_b(::tpy::param_val_or_ref_t<B> y) {
 }
 
 // def dup_from[T](self, x: A, h: Holder[T]) -> None:
@@ -173,7 +173,7 @@ inline void Duo<A, B>::pin_b(::tpy::param_val_or_cref_t<B> y) const {
 //     h.pair(v, v)
 template<typename A, typename B>
 template<typename T>
-inline void Duo<A, B>::dup_from(::tpy::param_val_or_cref_t<A> x, const Holder<::tpy::class_arg_t<T>>& h) const {
+inline void Duo<A, B>::dup_from(::tpy::param_val_or_ref_t<A> x, Holder<T>& h) {
     ::tpy::val_or_ref_t<T> v = h.make();
     h.pair(::tpy::param_pass<T>(v), ::tpy::param_pass<T>(v));
 }
@@ -211,20 +211,20 @@ inline Pop<A, B>::Pop() {
 // def pop_a(self, xs: list[A]) -> readonly[A]:
 //     return xs.pop()
 template<typename A, typename B>
-inline ::tpy::val_or_cref_t<A> Pop<A, B>::pop_a(std::vector<::tpy::storage_t<A>>& xs) const {
+inline ::tpy::val_or_cref_t<A> Pop<A, B>::pop_a(std::vector<::tpy::storage_t<A>>& xs) {
     return ::tpy::pop_back(xs);
 }
 
 // def set_f(self, f: Callable[[], A]) -> None:
 //     pass
 template<typename A, typename B>
-inline void Pop<A, B>::set_f(std::function<::tpy::val_or_ref_t<A>()> f) const {
+inline void Pop<A, B>::set_f(const std::function<::tpy::val_or_ref_t<A>()>& f) {
 }
 
 // def pin_b(self, y: B) -> None:
 //     pass
 template<typename A, typename B>
-inline void Pop<A, B>::pin_b(::tpy::param_val_or_cref_t<B> y) const {
+inline void Pop<A, B>::pin_b(::tpy::param_val_or_ref_t<B> y) {
 }
 
 // def run_late[T](h: Holder[T]) -> None:
@@ -233,7 +233,7 @@ inline void Pop<A, B>::pin_b(::tpy::param_val_or_cref_t<B> y) const {
 //     d.pin_b(7)
 //     d.dup_from(1, h)
 template<typename T>
-void run_late(const Holder<::tpy::class_arg_t<T>>& h) {
+void run_late(Holder<T>& h) {
     Duo<int32_t, int32_t> d = Duo<int32_t, int32_t>();
     d.pin_b(7);
     d.dup_from<T>(1, h);
@@ -244,7 +244,7 @@ void run_late(const Holder<::tpy::class_arg_t<T>>& h) {
 //     d.dup_from(1, h)
 //     d.pin_b(7)
 template<typename T>
-void run_spelled(const Holder<::tpy::class_arg_t<T>>& h) {
+void run_spelled(Holder<T>& h) {
     Duo<int32_t, int32_t> d = Duo<int32_t, int32_t>();
     d.dup_from<T>(1, h);
     d.pin_b(7);

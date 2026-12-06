@@ -94,25 +94,25 @@ int32_t fill_set__set_float(::tpy::ordered_set<double>& s);
 int32_t fill_set__str(std::string_view s);
 // @dispatch
 // def dict_rank(d: dict[str, int32]) -> str:
-std::string dict_rank__dict_str_int32(const ::tpy::ordered_map<std::string, int32_t>& d);
+std::string dict_rank__dict_str_int32(::tpy::ordered_map<std::string, int32_t>& d);
 // @dispatch
 // def dict_rank(d: dict[str, int64]) -> str:
-std::string dict_rank__dict_str_int64(const ::tpy::ordered_map<std::string, int64_t>& d);
+std::string dict_rank__dict_str_int64(::tpy::ordered_map<std::string, int64_t>& d);
 // @dispatch
 // def set_rank(s: set[int64]) -> str:
-std::string set_rank__set_int64(const ::tpy::ordered_set<int64_t>& s);
+std::string set_rank__set_int64(::tpy::ordered_set<int64_t>& s);
 // @dispatch
 // def set_rank(s: set[int32]) -> str:
-std::string set_rank__set_int32(const ::tpy::ordered_set<int32_t>& s);
+std::string set_rank__set_int32(::tpy::ordered_set<int32_t>& s);
 // @dispatch
 // def lit_rows(d: dict[str, list[int64]]) -> int64:
-int64_t lit_rows__dict_str_list_int64(const ::tpy::ordered_map<std::string, std::vector<int64_t>>& d);
+int64_t lit_rows__dict_str_list_int64(::tpy::ordered_map<std::string, std::vector<int64_t>>& d);
 // @dispatch
 // def lit_rows(d: str) -> int64:
 int64_t lit_rows__str(std::string_view d);
 // @dispatch
 // def lit_keys(d: dict[tuple[int64, int64], int64]) -> int32:
-int32_t lit_keys__dict_tuple_int64_int64_int64(const ::tpy::ordered_map<std::tuple<int64_t, int64_t>, int64_t>& d);
+int32_t lit_keys__dict_tuple_int64_int64_int64(::tpy::ordered_map<std::tuple<int64_t, int64_t>, int64_t>& d);
 // @dispatch
 // def lit_keys(d: str) -> int32:
 int32_t lit_keys__str(std::string_view d);
@@ -163,7 +163,7 @@ std::string pair__list_int64__int64(std::vector<int64_t>& xs, int64_t n);
 std::string two__list_int64__list_int64(std::vector<int64_t>& xs, std::vector<int64_t>& ys);
 // @dispatch
 // def two(xs: list[int32], ys: list[int32]) -> str:
-std::string two__list_int32__list_int32(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys);
+std::string two__list_int32__list_int32(std::vector<int32_t>& xs, std::vector<int32_t>& ys);
 // @dispatch
 // def gen_or_str[T](xs: list[T], v: T) -> T:
 template<typename T>
@@ -174,30 +174,30 @@ std::string gen_or_str__str__str(std::string_view xs, std::string_view v);
 // @dispatch
 // def view_first(n: int32, xs: Iterable[int64]) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string view_first__int32__Iterable_int64(int32_t n, const T_xs& xs);
+std::string view_first__int32__Iterable_int64(int32_t n, T_xs&& xs);
 // @dispatch
 // def view_first(n: int32, xs: list[int64]) -> str:
-std::string view_first__int32__list_int64(int32_t n, const std::vector<int64_t>& xs);
+std::string view_first__int32__list_int64(int32_t n, std::vector<int64_t>& xs);
 // @dispatch
 // def view_first_big(n: int, xs: Iterable[int64]) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string view_first_big__int__Iterable_int64(const ::tpy::BigInt& n, const T_xs& xs);
+std::string view_first_big__int__Iterable_int64(const ::tpy::BigInt& n, T_xs&& xs);
 // @dispatch
 // def view_first_big(n: int, xs: list[int64]) -> str:
-std::string view_first_big__int__list_int64(const ::tpy::BigInt& n, const std::vector<int64_t>& xs);
+std::string view_first_big__int__list_int64(const ::tpy::BigInt& n, std::vector<int64_t>& xs);
 // @dispatch
 // def joint_views(a: Iterable[int32], b: Iterable[int32]) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_a, ::tpystd::typing::Iterable<int32_t> T_b>
 std::string joint_views__Iterable_int32__Iterable_int32(T_a&& a, T_b&& b);
 // @dispatch
 // def joint_views(a: list[int32], b: list[int64]) -> str:
-std::string joint_views__list_int32__list_int64(const std::vector<int32_t>& a, const std::vector<int64_t>& b);
+std::string joint_views__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def joint_wide(a: list[int64], b: list[int64]) -> str:
-std::string joint_wide__list_int64__list_int64(const std::vector<int64_t>& a, std::vector<int64_t>& b);
+std::string joint_wide__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def joint_wide(a: list[int32], b: list[int64]) -> str:
-std::string joint_wide__list_int32__list_int64(const std::vector<int32_t>& a, const std::vector<int64_t>& b);
+std::string joint_wide__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def gen_kw[T](xs: list[T], v: T) -> T:
 template<typename T>
@@ -210,70 +210,70 @@ std::string gen_kw__str(std::string_view xs);
 std::string linked__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def linked(a: list[int32], b: list[int64]) -> str:
-std::string linked__list_int32__list_int64(std::vector<int32_t>& a, const std::vector<int64_t>& b);
+std::string linked__list_int32__list_int64(std::vector<int32_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def two_names(a: list[int64], b: list[int64]) -> str:
-std::string two_names__list_int64__list_int64(std::vector<int64_t>& a, const std::vector<int64_t>& b);
+std::string two_names__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def two_names(a: list[int64], b: Iterable[int64]) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_b>
-std::string two_names__list_int64__Iterable_int64(std::vector<int64_t>& a, const T_b& b);
+std::string two_names__list_int64__Iterable_int64(std::vector<int64_t>& a, T_b&& b);
 // @dispatch
 // def one_way(a: list[int64], b: list[int64]) -> str:
-std::string one_way__list_int64__list_int64(std::vector<int64_t>& a, const std::vector<int64_t>& b);
+std::string one_way__list_int64__list_int64(std::vector<int64_t>& a, std::vector<int64_t>& b);
 // @dispatch
 // def one_way(a: list[int64], b: list[int32]) -> str:
-std::string one_way__list_int64__list_int32(std::vector<int64_t>& a, const std::vector<int32_t>& b);
+std::string one_way__list_int64__list_int32(std::vector<int64_t>& a, std::vector<int32_t>& b);
 // @dispatch
 // def from_view_big(xs: Iterable[int]) -> str:
 template<::tpystd::typing::Iterable<::tpy::BigInt> T_xs>
-std::string from_view_big__Iterable_int(const T_xs& xs);
+std::string from_view_big__Iterable_int(T_xs&& xs);
 // @dispatch
 // def from_view_big(xs: list[int64]) -> str:
-std::string from_view_big__list_int64(const std::vector<int64_t>& xs);
+std::string from_view_big__list_int64(std::vector<int64_t>& xs);
 // @dispatch
 // def view_first32(xs: Iterable[int32]) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string view_first32__Iterable_int32(const T_xs& xs);
+std::string view_first32__Iterable_int32(T_xs&& xs);
 // @dispatch
 // def view_first32(xs: list[int64]) -> str:
-std::string view_first32__list_int64(const std::vector<int64_t>& xs);
+std::string view_first32__list_int64(std::vector<int64_t>& xs);
 // @dispatch
 // def view_first64(xs: Iterable[int64]) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string view_first64__Iterable_int64(const T_xs& xs);
+std::string view_first64__Iterable_int64(T_xs&& xs);
 // @dispatch
 // def view_first64(xs: list[int]) -> str:
-std::string view_first64__list_int(const std::vector<::tpy::BigInt>& xs);
+std::string view_first64__list_int(std::vector<::tpy::BigInt>& xs);
 // @dispatch
 // def twin_declared_first(xs: Iterable[int64], v: int64) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string twin_declared_first__Iterable_int64__int64(const T_xs& xs, int64_t v);
+std::string twin_declared_first__Iterable_int64__int64(T_xs&& xs, int64_t v);
 // @dispatch
 // def twin_declared_first[T](xs: Iterable[T], v: T) -> str:
 template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string twin_declared_first__Iterable_T__T(const T_xs& xs, ::tpy::param_val_or_ref_t<T> v);
+std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> v);
 // @dispatch
 // def gv[T](xs: Iterable[int64], t: T) -> str:
 template<typename T, ::tpystd::typing::Iterable<int64_t> T_xs>
-std::string gv__Iterable_int64__T(const T_xs& xs, ::tpy::param_val_or_ref_t<T> t);
+std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> t);
 // @dispatch
 // def gv(xs: list[int64], t: int32) -> str:
-std::string gv__list_int64__int32(const std::vector<int64_t>& xs, int32_t t);
+std::string gv__list_int64__int32(std::vector<int64_t>& xs, int32_t t);
 // @dispatch
 // def hv(xs: Iterable[int64], t: int32) -> str:
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string hv__Iterable_int64__int32(const T_xs& xs, int32_t t);
+std::string hv__Iterable_int64__int32(T_xs&& xs, int32_t t);
 // @dispatch
 // def hv(xs: list[int64], t: int32) -> str:
-std::string hv__list_int64__int32(const std::vector<int64_t>& xs, int32_t t);
+std::string hv__list_int64__int32(std::vector<int64_t>& xs, int32_t t);
 // @dispatch
 // def rc_rank(xs: Iterable[int32], f: Callable[[int32], int32]) -> str:
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string rc_rank__Iterable_int32__Callable_int32_int32(const T_xs& xs, const std::function<int32_t(int32_t)>& f);
+std::string rc_rank__Iterable_int32__Callable_int32_int32(T_xs&& xs, const std::function<int32_t(int32_t)>& f);
 // @dispatch
 // def rc_rank(xs: list[int64], f: Callable[[int64], int64]) -> str:
-std::string rc_rank__list_int64__Callable_int64_int64(const std::vector<int64_t>& xs, const std::function<int64_t(int64_t)>& f);
+std::string rc_rank__list_int64__Callable_int64_int64(std::vector<int64_t>& xs, const std::function<int64_t(int64_t)>& f);
 // @dispatch
 // def one(a: int32) -> int32:
 int32_t one__int32(int32_t a);
@@ -291,7 +291,7 @@ std::string outer__int32__str(int32_t n, std::string_view xs);
 std::string lose_array__list_int32__int32(std::vector<int32_t>& xs, int32_t n);
 // @dispatch
 // def lose_array(xs: Array[int64, 2], n: str) -> str:
-std::string lose_array__Array_int64_2__str(const std::array<int64_t, 2>& xs, std::string_view n);
+std::string lose_array__Array_int64_2__str(std::array<int64_t, 2>& xs, std::string_view n);
 // @dispatch
 // def lose_span(xs: list[int32], n: int32) -> str:
 std::string lose_span__list_int32__int32(std::vector<int32_t>& xs, int32_t n);
@@ -327,37 +327,37 @@ struct Acc {
 
     // @dispatch
     // def add(self, xs: list[int64]) -> str:
-    std::string add__list_int64(std::vector<int64_t>& xs) const;
-    std::string add(std::vector<int64_t>& xs) const;
+    std::string add__list_int64(std::vector<int64_t>& xs);
+    std::string add(std::vector<int64_t>& xs);
 
     // @dispatch
     // def add(self, xs: str) -> str:
-    std::string add__str(std::string_view xs) const;
-    std::string add(std::string_view xs) const;
+    std::string add__str(std::string_view xs);
+    std::string add(std::string_view xs);
 
     // @dispatch
     // def fill(self, xs: list[float]) -> int32:
-    int32_t fill__list_float(std::vector<double>& xs) const;
-    int32_t fill(std::vector<double>& xs) const;
+    int32_t fill__list_float(std::vector<double>& xs);
+    int32_t fill(std::vector<double>& xs);
 
     // @dispatch
     // def fill(self, xs: str) -> int32:
-    int32_t fill__str(std::string_view xs) const;
-    int32_t fill(std::string_view xs) const;
+    int32_t fill__str(std::string_view xs);
+    int32_t fill(std::string_view xs);
 
     // @dispatch
     // def fill_map(self, d: dict[str, float]) -> int32:
-    int32_t fill_map__dict_str_float(::tpy::ordered_map<std::string, double>& d) const;
-    int32_t fill_map(::tpy::ordered_map<std::string, double>& d) const;
+    int32_t fill_map__dict_str_float(::tpy::ordered_map<std::string, double>& d);
+    int32_t fill_map(::tpy::ordered_map<std::string, double>& d);
 
     // @dispatch
     // def fill_map(self, d: str) -> int32:
-    int32_t fill_map__str(std::string_view d) const;
-    int32_t fill_map(std::string_view d) const;
+    int32_t fill_map__str(std::string_view d);
+    int32_t fill_map(std::string_view d);
 
     // def push[T](self, xs: list[T], v: T) -> T:
     template<typename T>
-    ::tpy::val_or_ref_t<T> push(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) const;
+    ::tpy::val_or_ref_t<T> push(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 
     // @dispatch
     // def __add__(self, o: list[int64]) -> int32:
@@ -370,7 +370,7 @@ struct Acc {
     int32_t __add__(int32_t o) const;
 
     // def in_method(self) -> None:
-    void in_method() const;
+    void in_method();
 
     friend int32_t operator+(const Acc& lhs, const std::vector<int64_t>& o) {
         return lhs.__add__(o);
@@ -395,7 +395,7 @@ struct Holder {
 
     // def __init__(self, xs: list[T], v: T) -> None:
     Holder() = default;
-    explicit Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v);
+    explicit Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -460,23 +460,23 @@ inline Acc::Acc() : total(0) {}
 // def add(self, xs: list[int64]) -> str:
 //     xs.append(8)
 //     return "list[int64]"
-inline std::string Acc::add__list_int64(std::vector<int64_t>& xs) const {
+inline std::string Acc::add__list_int64(std::vector<int64_t>& xs) {
     xs.push_back(8);
     return "list[int64]";
 }
 
-inline std::string Acc::add(std::vector<int64_t>& xs) const {
+inline std::string Acc::add(std::vector<int64_t>& xs) {
     return this->add__list_int64(xs);
 }
 
 // @dispatch
 // def add(self, xs: str) -> str:
 //     return "str"
-inline std::string Acc::add__str(std::string_view xs) const {
+inline std::string Acc::add__str(std::string_view xs) {
     return "str";
 }
 
-inline std::string Acc::add(std::string_view xs) const {
+inline std::string Acc::add(std::string_view xs) {
     return this->add__str(xs);
 }
 
@@ -484,23 +484,23 @@ inline std::string Acc::add(std::string_view xs) const {
 // def fill(self, xs: list[float]) -> int32:
 //     xs.append(0.5)
 //     return len(xs)
-inline int32_t Acc::fill__list_float(std::vector<double>& xs) const {
+inline int32_t Acc::fill__list_float(std::vector<double>& xs) {
     xs.push_back(0.5);
     return ::tpy::__len__(xs);
 }
 
-inline int32_t Acc::fill(std::vector<double>& xs) const {
+inline int32_t Acc::fill(std::vector<double>& xs) {
     return this->fill__list_float(xs);
 }
 
 // @dispatch
 // def fill(self, xs: str) -> int32:
 //     return -1
-inline int32_t Acc::fill__str(std::string_view xs) const {
+inline int32_t Acc::fill__str(std::string_view xs) {
     return -1;
 }
 
-inline int32_t Acc::fill(std::string_view xs) const {
+inline int32_t Acc::fill(std::string_view xs) {
     return this->fill__str(xs);
 }
 
@@ -508,23 +508,23 @@ inline int32_t Acc::fill(std::string_view xs) const {
 // def fill_map(self, d: dict[str, float]) -> int32:
 //     d["b"] = 0.5
 //     return len(d)
-inline int32_t Acc::fill_map__dict_str_float(::tpy::ordered_map<std::string, double>& d) const {
+inline int32_t Acc::fill_map__dict_str_float(::tpy::ordered_map<std::string, double>& d) {
     ::tpy::__setitem__(d, "b", 0.5);
     return ::tpy::__len__(d);
 }
 
-inline int32_t Acc::fill_map(::tpy::ordered_map<std::string, double>& d) const {
+inline int32_t Acc::fill_map(::tpy::ordered_map<std::string, double>& d) {
     return this->fill_map__dict_str_float(d);
 }
 
 // @dispatch
 // def fill_map(self, d: str) -> int32:
 //     return -1
-inline int32_t Acc::fill_map__str(std::string_view d) const {
+inline int32_t Acc::fill_map__str(std::string_view d) {
     return -1;
 }
 
-inline int32_t Acc::fill_map(std::string_view d) const {
+inline int32_t Acc::fill_map(std::string_view d) {
     return this->fill_map__str(d);
 }
 
@@ -555,7 +555,7 @@ inline int32_t Acc::__add__(int32_t o) const {
 //     # position: a method body
 //     ms = [1, 2]
 //     print("method:", f_list(ms), ms[2])  # the call decides ms
-inline void Acc::in_method() const {
+inline void Acc::in_method() {
     std::vector<int64_t> ms = {1, 2};
     std::cout << "method:" << " " << ::tpyapp::main::f_list__list_int64(ms) << " " << ::tpy::__getitem__(ms, 2) << "\n" << ::tpy::check_signals;
 }
@@ -565,7 +565,7 @@ inline void Acc::in_method() const {
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     return v
 template<typename T>
-inline ::tpy::val_or_ref_t<T> Acc::push(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) const {
+inline ::tpy::val_or_ref_t<T> Acc::push(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     xs.push_back(::tpy::param_to_storage<T>(v));
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(v));
 }
@@ -576,7 +576,7 @@ inline ::tpy::val_or_ref_t<T> Acc::push(std::vector<::tpy::storage_t<T>>& xs, ::
 //     xs.append(v)  # tpyc: warning(/may copy T into owned storage/)
 //     self.first = xs[0]  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Holder<T>::Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) {
+inline Holder<T>::Holder(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     xs.push_back(::tpy::param_consume<T>(v));
     this->first = ::tpy::__getitem__(xs, 0);
 }
@@ -597,14 +597,14 @@ template<typename T>
 // def view_first(n: int32, xs: Iterable[int64]) -> str:
 //     return "Iterable"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string view_first__int32__Iterable_int64(int32_t n, const T_xs& xs) {
+std::string view_first__int32__Iterable_int64(int32_t n, T_xs&& xs) {
     return "Iterable";
 }
 // @dispatch
 // def view_first_big(n: int, xs: Iterable[int64]) -> str:
 //     return "Iterable"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string view_first_big__int__Iterable_int64(const ::tpy::BigInt& n, const T_xs& xs) {
+std::string view_first_big__int__Iterable_int64(const ::tpy::BigInt& n, T_xs&& xs) {
     return "Iterable";
 }
 // # --- one container at two positions ---
@@ -630,7 +630,7 @@ template<typename T>
 //     a.append(1)
 //     return "view"
 template<::tpystd::typing::Iterable<int64_t> T_b>
-std::string two_names__list_int64__Iterable_int64(std::vector<int64_t>& a, const T_b& b) {
+std::string two_names__list_int64__Iterable_int64(std::vector<int64_t>& a, T_b&& b) {
     a.push_back(1);
     return "view";
 }
@@ -639,7 +639,7 @@ std::string two_names__list_int64__Iterable_int64(std::vector<int64_t>& a, const
 // def from_view_big(xs: Iterable[int]) -> str:
 //     return "iterbig"
 template<::tpystd::typing::Iterable<::tpy::BigInt> T_xs>
-std::string from_view_big__Iterable_int(const T_xs& xs) {
+std::string from_view_big__Iterable_int(T_xs&& xs) {
     return "iterbig";
 }
 // # The declared view takes the list as it is; the concrete candidate would
@@ -648,7 +648,7 @@ std::string from_view_big__Iterable_int(const T_xs& xs) {
 // def view_first32(xs: Iterable[int32]) -> str:
 //     return "iter32"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string view_first32__Iterable_int32(const T_xs& xs) {
+std::string view_first32__Iterable_int32(T_xs&& xs) {
     return "iter32";
 }
 // # A view of int64 converts each element; a list of int would widen it.
@@ -656,7 +656,7 @@ std::string view_first32__Iterable_int32(const T_xs& xs) {
 // def view_first64(xs: Iterable[int64]) -> str:
 //     return "iter64"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string view_first64__Iterable_int64(const T_xs& xs) {
+std::string view_first64__Iterable_int64(T_xs&& xs) {
     return "iter64";
 }
 // # A generic and its declared twin: the generic's resolved view would widen
@@ -666,14 +666,14 @@ std::string view_first64__Iterable_int64(const T_xs& xs) {
 // def twin_declared_first(xs: Iterable[int64], v: int64) -> str:
 //     return "declared"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string twin_declared_first__Iterable_int64__int64(const T_xs& xs, int64_t v) {
+std::string twin_declared_first__Iterable_int64__int64(T_xs&& xs, int64_t v) {
     return "declared";
 }
 // @dispatch
 // def twin_declared_first[T](xs: Iterable[T], v: T) -> str:
 //     return "generic"
 template<typename T, ::tpystd::typing::Iterable<T> T_xs>
-std::string twin_declared_first__Iterable_T__T(const T_xs& xs, ::tpy::param_val_or_ref_t<T> v) {
+std::string twin_declared_first__Iterable_T__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> v) {
     return "generic";
 }
 // # A declared view is a declared slot in a generic candidate as in a plain
@@ -685,14 +685,14 @@ std::string twin_declared_first__Iterable_T__T(const T_xs& xs, ::tpy::param_val_
 // def gv[T](xs: Iterable[int64], t: T) -> str:
 //     return "gen-view"
 template<typename T, ::tpystd::typing::Iterable<int64_t> T_xs>
-std::string gv__Iterable_int64__T(const T_xs& xs, ::tpy::param_val_or_ref_t<T> t) {
+std::string gv__Iterable_int64__T(T_xs&& xs, ::tpy::param_val_or_ref_t<T> t) {
     return "gen-view";
 }
 // @dispatch
 // def hv(xs: Iterable[int64], t: int32) -> str:
 //     return "plain-view"
 template<::tpystd::typing::Iterable<int64_t> T_xs>
-std::string hv__Iterable_int64__int32(const T_xs& xs, int32_t t) {
+std::string hv__Iterable_int64__int32(T_xs&& xs, int32_t t) {
     return "plain-view";
 }
 // # Regime C: the same rank with a lambda beside the container.
@@ -700,7 +700,7 @@ std::string hv__Iterable_int64__int32(const T_xs& xs, int32_t t) {
 // def rc_rank(xs: Iterable[int32], f: Callable[[int32], int32]) -> str:
 //     return "iter32"
 template<::tpystd::typing::Iterable<int32_t> T_xs>
-std::string rc_rank__Iterable_int32__Callable_int32_int32(const T_xs& xs, const std::function<int32_t(int32_t)>& f) {
+std::string rc_rank__Iterable_int32__Callable_int32_int32(T_xs&& xs, const std::function<int32_t(int32_t)>& f) {
     return "iter32";
 }
 

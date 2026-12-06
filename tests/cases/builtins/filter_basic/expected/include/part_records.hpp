@@ -16,13 +16,13 @@ inline constexpr std::string_view __name__ = "part_records";
 struct __coro_in_async;
 
 // def reads(b: B) -> bool:
-bool reads(const B& b);
+bool reads(B& b);
 // def apply(f: Callable[[B], bool], b: B) -> bool:
 bool apply(const std::function<bool(B&)>& f, B& b);
 // def over_param(xs: list[B]) -> None:
-void over_param(const std::vector<B>& xs);
+void over_param(std::vector<B>& xs);
 // async def in_async(xs: list[B]) -> int32:
-__coro_in_async in_async(const std::vector<B>& xs);
+__coro_in_async in_async(std::vector<B>& xs);
 // def writes_through() -> None:
 void writes_through();
 // def main() -> None:
@@ -56,14 +56,14 @@ inline std::ostream& operator<<(std::ostream& os, const B& obj) {
 struct __coro_in_async {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const std::vector<B>& xs;
+    std::vector<B>& xs;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_in_async(const std::vector<B>& xs)
+    __coro_in_async(std::vector<B>& xs)
         : __state(S_INITIAL),
           __cancel_pending(false),
           xs(xs) {}

@@ -13,13 +13,13 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def has_item[T](xs: list[T], v: T) -> bool:
 template<typename T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def has_item_str(xs: list[str], v: str) -> bool:
-bool has_item_str(const std::vector<std::string>& xs, std::string_view v);
+bool has_item_str(std::vector<std::string>& xs, std::string_view v);
 // def has_item_string(xs: list[String], v: String) -> bool:
-bool has_item_string(const std::vector<::tpy::String>& xs, const ::tpy::String& v);
+bool has_item_string(std::vector<::tpy::String>& xs, const ::tpy::String& v);
 // def has_item_bytes(xs: list[bytes], v: bytes) -> bool:
-bool has_item_bytes(const std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v);
+bool has_item_bytes(std::vector<::tpy::Bytes>& xs, ::tpy::BytesView v);
 // def size_of(p: bytes) -> int32:
 int32_t size_of(::tpy::BytesView p);
 // def echo_ref[T](v: T) -> T:
@@ -52,7 +52,7 @@ struct Peeker {
     Peeker() = default;
 
     // def peek(self, xs: list[T], v: readonly[T]) -> bool:
-    bool peek(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) const;
+    bool peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Peeker";
 };
 
@@ -72,12 +72,12 @@ inline std::ostream& operator<<(std::ostream& os, const Peeker<T>& obj) {
 //             return True
 //     return False
 template<typename T>
-inline bool Peeker<T>::peek(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) const {
+inline bool Peeker<T>::peek(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_cref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }
@@ -93,12 +93,12 @@ inline bool Peeker<T>::peek(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::p
 //             return True
 //     return False
 template<typename T>
-bool has_item(const std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
+bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& x = *__beg_0;
+        ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (::tpy::eq(x, v)) {
             return true;
         }

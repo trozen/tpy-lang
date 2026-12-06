@@ -97,10 +97,10 @@ void main() {
     std::vector<int32_t> nums = {9, 2, 7, 1, 8, 4, 6, 3, 5};
     std::cout << ::tpy::ListPrinter(::tpystd::heapq::nsmallest<int32_t>(3, nums)) << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::ListPrinter(::tpystd::heapq::nlargest<int32_t>(3, nums)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nsmallest<int32_t>(20, {3, 1, 2})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nlargest<int32_t>(20, {3, 1, 2})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nsmallest<int32_t>(0, {3, 1, 2})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nlargest<int32_t>(0, {3, 1, 2})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nsmallest<int32_t>(20, ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 1, 2}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nlargest<int32_t>(20, ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 1, 2}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nsmallest<int32_t>(0, ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 1, 2}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::ListPrinter(::tpystd::heapq::nlargest<int32_t>(0, ::tpy::as_mut_lvalue(std::vector<int32_t>{3, 1, 2}))) << "\n" << ::tpy::check_signals;
     std::vector<std::string> words = std::vector<std::string>{};
     ::tpystd::heapq::heappush<std::string>(words, "cherry");
     ::tpystd::heapq::heappush<std::string>(words, "apple");

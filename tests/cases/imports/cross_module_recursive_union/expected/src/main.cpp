@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     if v is None:
 //         return True
 //     return False
-bool is_null(const ::tpyapp::pkg_v::V& v) {
+bool is_null(::tpyapp::pkg_v::V& v) {
     if ((std::holds_alternative<std::monostate>(v.value))) {
         return true;
     }

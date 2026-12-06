@@ -1,4 +1,6 @@
-"""Return-borrow facts retain the distinct receiver and parameter const policies."""
+"""Return-borrow facts retain the distinct receiver and parameter policies of
+the receiver write fact (`receiver_unwritten`), which `infer_method_const`
+sets; the C++ const (`emits_const`) is never inferred."""
 
 from types import SimpleNamespace
 
@@ -64,17 +66,18 @@ def test_const_inference_consumers(
         body=method,
     )
     infer_method_const([fi])
-    assert fi.emits_const is readonly
+    assert fi.receiver_unwritten is readonly
+    assert not fi.emits_const
     assert not fi.declared_readonly
 
     registry = TypeRegistry()
     registry.records["Owner"] = RecordInfo("Owner", [], methods={"get": [fi]})
     ctx = SimpleNamespace(analyzer=SimpleNamespace(registry=registry))
     generator = FunctionGenerator(ctx, None, None)
-    # The const-method signature reads the finalized mutation set whole: a
-    # return root the body also writes must stay non-const, and a readonly
-    # return marks no write of its own to subtract.
-    assert generator._get_method_mutated_params(method, "Owner") == remaining
+    # The method's facts are the finalized mutation set whole: a return root
+    # the body also writes stays written, and a readonly return marks no
+    # write of its own to subtract.
+    assert generator._method_body_info(method, "Owner").mutated_params == remaining
     assert fi.return_borrows_from is roots
     assert fi.mutated_params is mutated
 
@@ -88,7 +91,8 @@ def test_self_borrow_through_a_handle_stays_const() -> None:
         return_lends_self_storage=False,
     )
     infer_method_const([fi])
-    assert fi.emits_const
+    assert fi.receiver_unwritten
+    assert not fi.emits_const
 
 
 @pytest.mark.parametrize("flags", [
@@ -110,4 +114,4 @@ def test_const_inference_exclusions(flags: dict[str, object]) -> None:
         setattr(fi, name, value)
     # Even an inherently const view does not override these method constraints.
     infer_method_const([fi])
-    assert not fi.emits_const
+    assert not fi.receiver_unwritten

@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def swap(p: P, z: char) -> char:
 char swap(P& p, char z);
 // def show(p: P) -> None:
-void show(const P& p);
+void show(P& p);
 // def main() -> None:
 void main();
 
@@ -28,7 +28,7 @@ struct P {
     explicit P(char c);
 
     // def get(self) -> char:
-    char get() const;
+    char get();
 
     // def put(self, c: char) -> None:
     void put(char c);
@@ -47,7 +47,7 @@ inline P::P(char c) : c(c) {}
 
 // def get(self) -> char:
 //     return self.c
-inline char P::get() const {
+inline char P::get() {
     return this->c;
 }
 

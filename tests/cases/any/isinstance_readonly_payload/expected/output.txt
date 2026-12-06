@@ -1,0 +1,5 @@
+free 6 -1
+method 3
+loop 9
+compound 4 -1
+closure 8

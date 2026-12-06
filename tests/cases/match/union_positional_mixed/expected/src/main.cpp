@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             print(px + py + pz)
 //         case Label(t):
 //             print(t)
-void describe(::tpy::Union<const Label*, const Point*> s) {
+void describe(::tpy::Union<Label*, Point*> s) {
     auto& __match_subject_1 = s;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -38,10 +38,10 @@ void describe(::tpy::Union<const Label*, const Point*> s) {
 void main() {
     ::tpy::Union<::tpyapp::main::Label, ::tpyapp::main::Point> __slot_1 = Point(1.0, 2.0, 3.0);
     ::tpy::Union<Label*, Point*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Label*, ::tpyapp::main::Point*>, ::tpy::uc::ref_all>(__slot_1);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Label*, const ::tpyapp::main::Point*>, ::tpy::uc::pass_all>(p));
+    ::tpyapp::main::describe(p);
     ::tpy::Union<::tpyapp::main::Label, ::tpyapp::main::Point> __slot_2 = Label("hello");
     ::tpy::Union<Label*, Point*> la = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Label*, ::tpyapp::main::Point*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Label*, const ::tpyapp::main::Point*>, ::tpy::uc::pass_all>(la));
+    ::tpyapp::main::describe(la);
 }
 
 // # match/case mixing positional and keyword patterns

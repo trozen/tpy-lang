@@ -17,21 +17,21 @@ struct T;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def present(p: Q | None) -> bool:  # tpyc: mir(covered) mir_summary(known)
-bool present(const Q* p);
+bool present(Q* p);
 // def peek(p: Q | None) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t peek(const Q* p);
+int32_t peek(Q* p);
 // def bump(p: Q | None) -> None:  # tpyc: mir(covered) mir_summary(known)
 void bump(Q* p);
 // def put(h: H, p: Q | None) -> None:  # tpyc: mir(covered) mir_summary(known)
-void put(H& h, const Q* p);
+void put(H& h, Q* p);
 // def call_free(q: Q, h: H) -> int32:  # tpyc: mir(covered)
-int32_t call_free(Q& q, const H& h);
+int32_t call_free(Q& q, H& h);
 // def call_free_temp() -> int32:  # tpyc: mir(covered)
 int32_t call_free_temp();
 // def call_method(q: Q, h: H) -> int32:  # tpyc: mir(covered)
-int32_t call_method(Q& q, const H& h);
+int32_t call_method(Q& q, H& h);
 // def call_ctor(q: Q, h: H) -> int32:  # tpyc: mir(covered)
-int32_t call_ctor(Q& q, const H& h);
+int32_t call_ctor(Q& q, H& h);
 // def call_ctor_temp() -> int32:  # tpyc: mir(covered)
 int32_t call_ctor_temp();
 // def call_bump(q: Q, h: H) -> int32:  # tpyc: mir(covered)
@@ -49,7 +49,7 @@ int32_t twice(std::optional<int32_t> k);
 // def plain(k: int32) -> int32:  # tpyc: mir(covered) mir_summary(known)
 int32_t plain(int32_t k);
 // def read_q(q: Q) -> int32:
-int32_t read_q(const Q& q);
+int32_t read_q(Q& q);
 // def call_scalar(k: int32 | None, z: int32) -> int32:  # tpyc: mir(covered)
 int32_t call_scalar(std::optional<int32_t> k, int32_t z);
 // def scalar_loops(k: int32 | None) -> int32:  # tpyc: mir(covered)
@@ -57,37 +57,37 @@ int32_t scalar_loops(std::optional<int32_t> k);
 // def via_scalar(x: int32 | bool) -> int32:  # tpyc: mir(covered)
 int32_t via_scalar(const ::tpy::Union<bool, int32_t>& x);
 // def narrowed_plain(o: Q | None) -> int32:  # tpyc: mir(covered)
-int32_t narrowed_plain(const Q* o);
+int32_t narrowed_plain(Q* o);
 // def call_scalar_ctor() -> int32:  # tpyc: mir(covered)
 int32_t call_scalar_ctor();
 // def call_scalar_ctor_arg(z: int32 | None) -> int32:  # tpyc: mir(covered)
 int32_t call_scalar_ctor_arg(std::optional<int32_t> z);
 // def grow_both(a: P | None, b: P | None) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t grow_both(const P* a, P* b);
+int32_t grow_both(P* a, P* b);
 // def grow_both_call(p: P) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t grow_both_call(P& p);
 // def replace_holder(a: H | None, b: H | None) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t replace_holder(const H* a, H* b);
+int32_t replace_holder(H* a, H* b);
 // def replace_holder_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t replace_holder_call(H& h);
 // def clear_read(p: Q | None, h: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t clear_read(const Q* p, H& h);
+int32_t clear_read(Q* p, H& h);
 // def clear_read_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t clear_read_call(H& h);
 // def clear_read_method_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t clear_read_method_call(H& h);
 // def replace_read(p: Q | None, h: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t replace_read(const Q* p, H& h);
+int32_t replace_read(Q* p, H& h);
 // def replace_read_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t replace_read_call(H& h);
 // def relay(p: Q | None, h: H) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t relay(const Q* p, H& h);
+int32_t relay(Q* p, H& h);
 // def relay_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t relay_call(H& h);
 // def clear_read_silent(h: H) -> int32:  # tpyc: mir(covered)
 int32_t clear_read_silent(H& h);
 // def wr(q: Q, p: H | None) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t wr(const Q& q, H* p);
+int32_t wr(Q& q, H* p);
 // def wr_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t wr_call(H& h);
 // def grow(p: P | None) -> None:  # tpyc: mir(covered) mir_summary(known)
@@ -103,13 +103,13 @@ int32_t store_then_read(H& h);
 // def read_then_put(h: H) -> int32:  # tpyc: mir(covered)
 int32_t read_then_put(H& h);
 // def retext(a: T | None, b: T) -> int32:  # tpyc: mir(covered) mir_summary(known)
-int32_t retext(const T* a, T& b);
+int32_t retext(T* a, T& b);
 // def retext_call(t: T) -> int32:  # tpyc: mir(covered)
 int32_t retext_call(T& t);
 // def lend_text(s: str, b: T) -> int32:  # tpyc: mir(conflict /alias_obligation/)
 int32_t lend_text(std::string_view s, T& b);
 // def retext_view(a: T | None, b: T) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t retext_view(const T* a, T& b);
+int32_t retext_view(T* a, T& b);
 // def retext_view_call(t: T) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t retext_view_call(T& t);
 // def pick(p: Q | None, q: Q) -> Q:  # tpyc: mir(uncovered /optional_read/)
@@ -127,7 +127,7 @@ struct Q {
     explicit Q(int32_t v);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Q";
 };
 
@@ -163,16 +163,16 @@ struct H {
 
     // def __init__(self, p: Q | None) -> None:  # tpyc: mir(covered)
     H() = default;
-    explicit H(const Q* p);
+    explicit H(Q* p);
 
     // def peek(self, p: Q | None) -> int32:  # tpyc: mir(covered) mir_summary(known)
-    int32_t peek(const Q* p) const;
+    int32_t peek(Q* p);
 
     // def store(self, p: Q | None) -> None:  # tpyc: mir(covered) mir_summary(known)
-    void store(const Q* p);
+    void store(Q* p);
 
     // def clear_read(self, p: Q | None) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-    int32_t clear_read(const Q* p);
+    int32_t clear_read(Q* p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -238,7 +238,7 @@ inline Q::Q(int32_t v) : v(v) {}
 
 // def get(self) -> int32:
 //     return self.v
-inline int32_t Q::get() const {
+inline int32_t Q::get() {
     return this->v;
 }
 
@@ -253,7 +253,7 @@ inline P::P(int32_t v)
 // def __init__(self, p: Q | None) -> None:  # tpyc: mir(covered)
 //     self.p = p  # tpyc: warning(/copies Q \| None into field/)
 //     self.n = 1
-inline H::H(const Q* p)
+inline H::H(Q* p)
     : p(::tpy::ptr_to_optional(p)),
       n(1) {}
 
@@ -262,7 +262,7 @@ inline H::H(const Q* p)
 //     if p is not None:
 //         return p.v + self.n
 //     return self.n
-inline int32_t H::peek(const Q* p) const {
+inline int32_t H::peek(Q* p) {
     if ((p != nullptr)) {
         return (::tpy::add_check<int32_t>(p->v, this->n));
     }
@@ -272,7 +272,7 @@ inline int32_t H::peek(const Q* p) const {
 // # method callee: the holder copied into a field of self
 // def store(self, p: Q | None) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     self.p = p  # tpyc: warning(/copies Q \| None into field/)
-inline void H::store(const Q* p) {
+inline void H::store(Q* p) {
     this->p = ::tpy::ptr_to_optional(p);
 }
 
@@ -282,7 +282,7 @@ inline void H::store(const Q* p) {
 //     if p is not None:
 //         return p.v
 //     return 0
-inline int32_t H::clear_read(const Q* p) {
+inline int32_t H::clear_read(Q* p) {
     this->p = std::nullopt;
     if ((p != nullptr)) {
         return p->v;

@@ -45,20 +45,20 @@ void shapes() {
     std::cout << "fold" << " " << std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(-5000000000LL)))) << "\n" << ::tpy::check_signals;
     std::cout << "tuple" << " " << std::string(::tpy::__str__(std::tuple<int32_t, ::tpy::BigInt>{1, ::tpy::BigInt(static_cast<int64_t>(5000000000LL))})) << "\n" << ::tpy::check_signals;
     std::cout << "tuple" << " " << ::tpyapp::main::one(std::tuple<int32_t, std::tuple<int32_t, ::tpy::BigInt>>{1, std::tuple<int32_t, ::tpy::BigInt>{2, ::tpy::BigInt(static_cast<int64_t>(6000000000LL))}}) << "\n" << ::tpy::check_signals;
-    std::cout << "list" << " " << ::tpyapp::main::one(std::array<::tpy::BigInt, 1>{static_cast<int64_t>(5000000000)}) << "\n" << ::tpy::check_signals;
-    std::cout << "list" << " " << ::tpyapp::main::one(std::array<std::array<::tpy::BigInt, 1>, 1>{{{::tpy::BigInt(static_cast<int64_t>(7000000000LL))}}}) << "\n" << ::tpy::check_signals;
-    std::cout << "repeat" << " " << ::tpyapp::main::one(({
+    std::cout << "list" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(std::array<::tpy::BigInt, 1>{static_cast<int64_t>(5000000000)})) << "\n" << ::tpy::check_signals;
+    std::cout << "list" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(std::array<std::array<::tpy::BigInt, 1>, 1>{{{::tpy::BigInt(static_cast<int64_t>(7000000000LL))}}})) << "\n" << ::tpy::check_signals;
+    std::cout << "repeat" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(({
         ::tpy::BigInt __rep_0 = ::tpy::BigInt(static_cast<int64_t>(5000000003LL));
         ::tpy::array_from_index<::tpy::BigInt, 2>([&](std::size_t) -> ::tpy::BigInt { return __rep_0; });
-    })) << " " << std::string(::tpy::__str__(({
+    }))) << " " << std::string(::tpy::__str__(({
         std::array<::tpy::BigInt, 2> __rep_1{::tpy::BigInt(static_cast<int64_t>(5000000004LL)), ::tpy::BigInt(1)};
         ::tpy::array_from_index<::tpy::BigInt, 4>([&](std::size_t __i_1) -> ::tpy::BigInt { return __rep_1[__i_1 % 2]; });
     }))) << "\n" << ::tpy::check_signals;
-    std::cout << "repeat" << " " << ::tpyapp::main::one(({
+    std::cout << "repeat" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(({
         ::tpy::BigInt __rep_2 = big;
         ::tpy::array_from_index<::tpy::BigInt, 2>([&](std::size_t) -> ::tpy::BigInt { return __rep_2; });
-    })) << "\n" << ::tpy::check_signals;
-    std::cout << "list" << " " << ::tpyapp::main::one(std::array<::tpy::BigInt, 2>{big, static_cast<int64_t>(5000000000)}) << "\n" << ::tpy::check_signals;
+    }))) << "\n" << ::tpy::check_signals;
+    std::cout << "list" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(std::array<::tpy::BigInt, 2>{big, static_cast<int64_t>(5000000000)})) << "\n" << ::tpy::check_signals;
     std::cout << "free" << " " << ::tpyapp::main::one(::tpy::BigInt(static_cast<int64_t>(5000000000LL))) << "\n" << ::tpy::check_signals;
     std::cout << "kw" << " " << ::tpyapp::main::one(::tpy::BigInt(static_cast<int64_t>(5000000000LL))) << " " << std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000001LL)))) << "\n" << ::tpy::check_signals;
     std::cout << "nested" << " " << ::tpyapp::main::one(std::string_view(std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000002LL)))))) << "\n" << ::tpy::check_signals;
@@ -91,8 +91,8 @@ void __tpy_init() {
 
     ::tpyapp::part_positions::__tpy_init();
     std::cout << "mod" << " " << std::string(::tpy::__str__(::tpy::BigInt(static_cast<int64_t>(5000000000LL)))) << "\n" << ::tpy::check_signals;
-    std::cout << "mod" << " " << ::tpyapp::main::one(std::vector<::tpy::BigInt>{static_cast<int64_t>(5000000014)}) << "\n" << ::tpy::check_signals;
-    std::cout << "mod" << " " << ::tpyapp::main::one(::tpy::from_range<std::vector<::tpy::BigInt>>(::tpy::repeat_range<::tpy::BigInt>(2, {::tpy::BigInt(static_cast<int64_t>(5000000015LL))}))) << " " << std::string(::tpy::__str__(::tpy::from_range<std::vector<::tpy::BigInt>>(::tpy::repeat_range<::tpy::BigInt>(2, {::tpy::BigInt(static_cast<int64_t>(5000000016LL))})))) << "\n" << ::tpy::check_signals;
+    std::cout << "mod" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{static_cast<int64_t>(5000000014)})) << "\n" << ::tpy::check_signals;
+    std::cout << "mod" << " " << ::tpyapp::main::one(::tpy::as_mut_lvalue(::tpy::from_range<std::vector<::tpy::BigInt>>(::tpy::repeat_range<::tpy::BigInt>(2, {::tpy::BigInt(static_cast<int64_t>(5000000015LL))})))) << " " << std::string(::tpy::__str__(::tpy::from_range<std::vector<::tpy::BigInt>>(::tpy::repeat_range<::tpy::BigInt>(2, {::tpy::BigInt(static_cast<int64_t>(5000000016LL))})))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::main();
 }
 

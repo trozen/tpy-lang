@@ -143,13 +143,13 @@ void constructors();
 // def members() -> None:
 void members();
 // def field_pattern(h: Holds2) -> None:
-void field_pattern(const Holds2& h);
+void field_pattern(Holds2& h);
 // def generic_pattern(x: m.Box[m.A] | m.Box[m.B]) -> None:
-void generic_pattern(::tpy::Union<const ::tpyapp::m::Box<::tpyapp::m::A>*, const ::tpyapp::m::Box<::tpyapp::m::B>*> x);
+void generic_pattern(::tpy::Union<::tpyapp::m::Box<::tpyapp::m::A>*, ::tpyapp::m::Box<::tpyapp::m::B>*> x);
 // def same_name_generic(h: Holds3) -> None:
 void same_name_generic(Holds3& h);
 // def same_name_isinstance(h: Holds2) -> None:
-void same_name_isinstance(const Holds2& h);
+void same_name_isinstance(Holds2& h);
 // def bare_generic_isinstance(h: Holds4) -> None:
 void bare_generic_isinstance(Holds4& h);
 // def mk(f: Callable[[str], Own[ValueError]], s: str) -> str:
@@ -185,13 +185,13 @@ __coro_async_except async_except();
 void main();
 
 // def first_kind(xs: list[m.Outer.Inner]) -> m.Outer.Kind:  # tpyc: ok
-::tpyapp::m::Outer::Kind first_kind(const std::vector<::tpyapp::m::Outer::Inner>& xs);
+::tpyapp::m::Outer::Kind first_kind(std::vector<::tpyapp::m::Outer::Inner>& xs);
 // def mx_value(x: mx.Outer.Inner) -> int:  # tpyc: ok
-::tpy::BigInt mx_value(const ::tpyapp::mx::Outer::Inner& x);
+::tpy::BigInt mx_value(::tpyapp::mx::Outer::Inner& x);
 // def type_tests(o: m.Outer | m.Outer.Inner) -> None:
-void type_tests(::tpy::Union<const ::tpyapp::m::Outer*, const ::tpyapp::m::Outer::Inner*> o);
+void type_tests(::tpy::Union<::tpyapp::m::Outer*, ::tpyapp::m::Outer::Inner*> o);
 // def patterns(x: m.Outer.Inner | pkg.sub.mod.Outer.Inner, c: m.Color) -> None:
-void patterns(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::pkg::sub::mod::Outer::Inner*> x, ::tpyapp::m::Color c);
+void patterns(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::pkg::sub::mod::Outer::Inner*> x, ::tpyapp::m::Color c);
 // def build(f: Callable[[int], Own[m.Outer.Inner]], v: int) -> int:
 ::tpy::BigInt build(const std::function<::tpyapp::m::Outer::Inner(const ::tpy::BigInt&)>& f, const ::tpy::BigInt& v);
 // def defaults(k: m.Outer.Kind = m.Outer.Kind.B, c: mm.Color = mm.Color.BLUE,  # tpyc: ok
@@ -293,11 +293,11 @@ void bump(::tpyapp::m::Outer::Inner& a, ::tpyapp::m::Outer::Inner& b, ::tpyapp::
 //                t: Outer.Kind) -> str:
 std::string kind_names(::tpyapp::m::Outer::Kind k, ::tpyapp::pkg::sub::mod::Outer::Kind j, ::tpyapp::m::Color c, Outer::Kind t);
 // def local_pattern(o: Outer.Inner | m.Outer.Inner) -> None:
-void local_pattern(::tpy::Union<const Outer::Inner*, const ::tpyapp::m::Outer::Inner*> o);
+void local_pattern(::tpy::Union<Outer::Inner*, ::tpyapp::m::Outer::Inner*> o);
 // def local_defaults(s: str = Outer.NAME, n: int32 = Outer.N) -> str:  # tpyc: ok
 std::string local_defaults(std::string_view s = ::tpyapp::main::Outer::NAME, int32_t n = ::tpyapp::main::Outer::N);
 // def local_inner(i: Outer.Inner) -> int:  # tpyc: ok
-::tpy::BigInt local_inner(const Outer::Inner& i);
+::tpy::BigInt local_inner(Outer::Inner& i);
 
 // class Err(Exception):
 struct Err : ::tpy::Exception {
@@ -382,7 +382,7 @@ struct Holds2 {
 
     // def __init__(self, p: m.Outer.Inner | mx.Outer.Inner) -> None:
     Holds2() = default;
-    explicit Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p);
+    explicit Holds2(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*> p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holds2";
 };
 
@@ -434,7 +434,7 @@ struct Wrap {
     explicit Wrap(::tpy::own_param_t<T> v);
 
     // def call(self) -> str:
-    std::string call() const;
+    std::string call();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
@@ -459,7 +459,7 @@ struct Config {
     Config() = default;
 
     // def pick(self, mode: Mode = Mode.Y) -> int:  # tpyc: ok
-    ::tpy::BigInt pick(Config::Mode mode = Config::Mode::Y) const;
+    ::tpy::BigInt pick(Config::Mode mode = Config::Mode::Y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };
 
@@ -499,7 +499,7 @@ struct Tree {
     Tree() = default;
 
     // def make(self) -> int:
-    ::tpy::BigInt make() const;
+    ::tpy::BigInt make();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Tree";
 };
 
@@ -519,7 +519,7 @@ struct Factory {
     Factory() = default;
 
     // def make(self, v: int) -> int:
-    ::tpy::BigInt make(const ::tpy::BigInt& v) const;
+    ::tpy::BigInt make(const ::tpy::BigInt& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Factory";
 };
 
@@ -538,10 +538,10 @@ struct Probe {
     explicit Probe(const ::tpy::BigInt& v);
 
     // def get_v(self) -> int:
-    ::tpy::BigInt get_v() const;
+    ::tpy::BigInt get_v();
 
     // def twice(self) -> int:
-    ::tpy::BigInt twice() const;
+    ::tpy::BigInt twice();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Probe";
 };
 
@@ -648,7 +648,7 @@ struct Shade {
     Shade() = default;
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shade";
 };
 
@@ -853,7 +853,7 @@ inline Holder::Holder(const ::tpy::BigInt& v) : i(::tpyapp::m::Outer::Inner(v)) 
 // def __init__(self, p: m.Outer.Inner | mx.Outer.Inner) -> None:
 //     # the pattern reads the field only, so a copy is as good
 //     self.p = copy(p)
-inline Holds2::Holds2(::tpy::Union<const ::tpyapp::m::Outer::Inner*, const ::tpyapp::mx::Outer::Inner*> p) : p(::tpy::union_convert<::tpy::Union<::tpyapp::m::Outer::Inner, ::tpyapp::mx::Outer::Inner>, ::tpy::uc::deref_all>(p)) {}
+inline Holds2::Holds2(::tpy::Union<::tpyapp::m::Outer::Inner*, ::tpyapp::mx::Outer::Inner*> p) : p(::tpy::union_convert<::tpy::Union<::tpyapp::m::Outer::Inner, ::tpyapp::mx::Outer::Inner>, ::tpy::uc::deref_all>(p)) {}
 
 // def __init__(self, use_mx: bool) -> None:
 //     self.b = m.Box(m.Outer.Inner(1))
@@ -875,7 +875,7 @@ inline Holds4::Holds4(const ::tpy::BigInt& n) {
 // # a default whose head is a class nested in this class body
 // def pick(self, mode: Mode = Mode.Y) -> int:  # tpyc: ok
 //     return mode.value
-inline ::tpy::BigInt Config::pick(Config::Mode mode) const {
+inline ::tpy::BigInt Config::pick(Config::Mode mode) {
     return ::tpy::BigInt(static_cast<int32_t>(mode));
 }
 
@@ -891,7 +891,7 @@ inline Tree::Leaf::Leaf() : v(::tpy::BigInt(2)) {}
 // # method bodies skip the class scope
 // def make(self) -> int:
 //     return Leaf().v  # tpyc: ok
-inline ::tpy::BigInt Tree::make() const {
+inline ::tpy::BigInt Tree::make() {
     return ::tpyapp::main::Leaf().v;
 }
 
@@ -899,7 +899,7 @@ inline ::tpy::BigInt Tree::make() const {
 // def make(self, v: int) -> int:
 //     i = m.Outer.Inner(v)  # tpyc: ok
 //     return i.v
-inline ::tpy::BigInt Factory::make(const ::tpy::BigInt& v) const {
+inline ::tpy::BigInt Factory::make(const ::tpy::BigInt& v) {
     ::tpyapp::m::Outer::Inner i = ::tpyapp::m::Outer::Inner(v);
     return i.v;
 }
@@ -910,13 +910,13 @@ inline Probe::Probe(const ::tpy::BigInt& v) : v(v) {}
 
 // def get_v(self) -> int:
 //     return self.v
-inline ::tpy::BigInt Probe::get_v() const {
+inline ::tpy::BigInt Probe::get_v() {
     return this->v;
 }
 
 // def twice(self) -> int:
 //     return self.v * 2
-inline ::tpy::BigInt Probe::twice() const {
+inline ::tpy::BigInt Probe::twice() {
     return ((this->v) * (::tpy::BigInt(2)));
 }
 
@@ -966,8 +966,8 @@ inline Wrap<T>::Wrap(::tpy::own_param_t<T> v) : v(std::move(v)) {}
 // def call(self) -> str:
 //     return f"{local_defaults()} {local_inner(Outer.Inner(5))}"  # tpyc: ok
 template<typename T>
-inline std::string Wrap<T>::call() const {
-    return std::format("{} {}", ::tpyapp::main::local_defaults(), (::tpyapp::main::local_inner(Outer::Inner(::tpy::BigInt(5)))).to_string());
+inline std::string Wrap<T>::call() {
+    return std::format("{} {}", ::tpyapp::main::local_defaults(), (::tpyapp::main::local_inner(::tpy::as_mut_lvalue(Outer::Inner(::tpy::BigInt(5))))).to_string());
 }
 
 // def total[T: m.HasV](x: T) -> int:  # tpyc: ok

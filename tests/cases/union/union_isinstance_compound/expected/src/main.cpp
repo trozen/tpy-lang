@@ -8,9 +8,9 @@ namespace tpyapp::main {
 //     if isinstance(v, A) and v.x > 0:
 //         return v.x
 //     return -1
-::tpy::BigInt test_and_rhs(::tpy::Union<const A*, const B*> v) {
-    if ((std::holds_alternative<const A*>(v) && ((*std::get<const A*>(v)).x > 0))) {
-        auto& __v = *std::get<const A*>(v);
+::tpy::BigInt test_and_rhs(::tpy::Union<A*, B*> v) {
+    if ((std::holds_alternative<A*>(v) && ((*std::get<A*>(v)).x > 0))) {
+        auto& __v = *std::get<A*>(v);
         return __v.x;
     }
     return ::tpy::BigInt(-1);
@@ -20,19 +20,19 @@ namespace tpyapp::main {
 //     if isinstance(v, A) and True:
 //         return v.x
 //     return -1
-::tpy::BigInt test_and_true(::tpy::Union<const A*, const B*> v) {
-    if ((std::holds_alternative<const A*>(v) && true)) {
-        auto& __v = *std::get<const A*>(v);
+::tpy::BigInt test_and_true(::tpy::Union<A*, B*> v) {
+    if ((std::holds_alternative<A*>(v) && true)) {
+        auto& __v = *std::get<A*>(v);
         return __v.x;
     }
-    auto& __v = *std::get<const B*>(v);
+    auto& __v = *std::get<B*>(v);
     return ::tpy::BigInt(-1);
 }
 
 // def test_or_rhs(v: A | B) -> bool:
 //     return isinstance(v, A) or v.y > 0
-bool test_or_rhs(::tpy::Union<const A*, const B*> v) {
-    return (std::holds_alternative<const A*>(v) || ((*std::get<const B*>(v)).y > 0));
+bool test_or_rhs(::tpy::Union<A*, B*> v) {
+    return (std::holds_alternative<A*>(v) || ((*std::get<B*>(v)).y > 0));
 }
 
 // def test_negation(v: A | B) -> int:
@@ -40,12 +40,12 @@ bool test_or_rhs(::tpy::Union<const A*, const B*> v) {
 //         return v.y
 //     else:
 //         return v.x
-::tpy::BigInt test_negation(::tpy::Union<const A*, const B*> v) {
-    if ((!(std::holds_alternative<const A*>(v)))) {
-        auto& __v = *std::get<const B*>(v);
+::tpy::BigInt test_negation(::tpy::Union<A*, B*> v) {
+    if ((!(std::holds_alternative<A*>(v)))) {
+        auto& __v = *std::get<B*>(v);
         return __v.y;
     } else {
-        auto& __v = *std::get<const A*>(v);
+        auto& __v = *std::get<A*>(v);
         return __v.x;
     }
 }
@@ -54,10 +54,10 @@ bool test_or_rhs(::tpy::Union<const A*, const B*> v) {
 //     if isinstance(a, A) and isinstance(b, B):
 //         return a.x + b.y
 //     return 0
-::tpy::BigInt test_multi_var(::tpy::Union<const A*, const B*> a, ::tpy::Union<const A*, const B*> b) {
-    if ((std::holds_alternative<const A*>(a) && std::holds_alternative<const B*>(b))) {
-        auto& __a = *std::get<const A*>(a);
-        auto& __b = *std::get<const B*>(b);
+::tpy::BigInt test_multi_var(::tpy::Union<A*, B*> a, ::tpy::Union<A*, B*> b) {
+    if ((std::holds_alternative<A*>(a) && std::holds_alternative<B*>(b))) {
+        auto& __a = *std::get<A*>(a);
+        auto& __b = *std::get<B*>(b);
         return ((__a.x) + (__b.y));
     }
     return ::tpy::BigInt(0);
@@ -78,19 +78,19 @@ bool test_or_rhs(::tpy::Union<const A*, const B*> v) {
 //     print(test_multi_var(A(10), A(5)))
 //     print(test_multi_var(B(1), B(2)))
 void main() {
-    std::cout << ::tpyapp::main::test_and_rhs(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(42))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_rhs(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(-1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_rhs(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(99))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_true(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_and_true(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpyapp::main::test_or_rhs(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpyapp::main::test_or_rhs(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(5))))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpy::print_bool(::tpyapp::main::test_or_rhs(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(-1))))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_negation(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_negation(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_multi_var(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(10))))}, ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(20))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_multi_var(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(10))))}, ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::test_multi_var(::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(1))))}, ::tpy::Union<const A*, const B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_rhs(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(42))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_rhs(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(-1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_rhs(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(99))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_true(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_and_true(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::test_or_rhs(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::test_or_rhs(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(5))))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpy::print_bool(::tpyapp::main::test_or_rhs(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(-1))))})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_negation(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(1))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_negation(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_multi_var(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(10))))}, ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(20))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_multi_var(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(10))))}, ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(A(::tpy::BigInt(5))))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::test_multi_var(::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(1))))}, ::tpy::Union<A*, B*>{&(::tpy::as_mut_lvalue(B(::tpy::BigInt(2))))}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

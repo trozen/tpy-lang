@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     for x in args:
 //         total += x
 //     return total
-int32_t sum_all(::tpy::varargs<const int32_t> args) {
+int32_t sum_all(::tpy::varargs<int32_t> args) {
     int32_t total = 0;
     auto& __obj_0 = args;
     auto __beg_0 = __obj_0.begin();
@@ -27,13 +27,13 @@ int32_t sum_all(::tpy::varargs<const int32_t> args) {
 //     print(sum_all(10))
 //     print(sum_all(1, 2, 3, 4, 5))
 void main() {
-    std::array<const int32_t, 3> __tmp_1{1, 2, 3};
-    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<const int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<const int32_t>()) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 1> __tmp_2{10};
-    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<const int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 5> __tmp_3{1, 2, 3, 4, 5};
-    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<const int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 3> __tmp_1{1, 2, 3};
+    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<int32_t>(__tmp_1)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<int32_t>()) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 1> __tmp_2{10};
+    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<int32_t>(__tmp_2)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 5> __tmp_3{1, 2, 3, 4, 5};
+    std::cout << ::tpyapp::main::sum_all(::tpy::varargs<int32_t>(__tmp_3)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -22,15 +22,15 @@ int32_t apply(const std::function<int32_t(int32_t)>& f, int32_t a);
 // def make() -> Own[C]:
 C make();
 // def one(a: A) -> Iterator[int]:
-__gen_one one(const A& a);
+__gen_one one(A& a);
 // def pair(p: tuple[A, A]) -> Iterator[int]:
-__gen_pair pair(std::tuple<const A*, const A*> p);
+__gen_pair pair(std::tuple<A*, A*> p);
 // def ap(f: Callable[[int], int]) -> int:
 ::tpy::BigInt ap(const std::function<::tpy::BigInt(const ::tpy::BigInt&)>& f);
 // def select_operand() -> None:
 void select_operand();
 // def ternary_slot(a: C) -> None:
-void ternary_slot(const C& a);
+void ternary_slot(C& a);
 // def frame_args() -> None:
 void frame_args();
 // def main() -> None:
@@ -46,7 +46,7 @@ struct C {
     explicit C(int32_t n);
 
     // def get(self) -> int32:
-    int32_t get() const;
+    int32_t get();
     static constexpr std::string_view __tpy_class_name__ = "__main__.C";
 };
 
@@ -74,7 +74,7 @@ inline std::ostream& operator<<(std::ostream& os, const A& obj) {
 // def one(a: A) -> Iterator[int]:
 struct __gen_one : public ::tpy::next_iter_mixin<__gen_one, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const A& a;
+    A& a;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -82,7 +82,7 @@ struct __gen_one : public ::tpy::next_iter_mixin<__gen_one, ::tpy::BigInt> {
         S_DONE = 2,
     };
 
-    __gen_one(const A& a)
+    __gen_one(A& a)
         : __state(S_INITIAL),
           a(a) {}
 
@@ -97,7 +97,7 @@ struct __gen_one : public ::tpy::next_iter_mixin<__gen_one, ::tpy::BigInt> {
 // def pair(p: tuple[A, A]) -> Iterator[int]:
 struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    std::tuple<const A*, const A*> p;
+    std::tuple<A*, A*> p;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -106,7 +106,7 @@ struct __gen_pair : public ::tpy::next_iter_mixin<__gen_pair, ::tpy::BigInt> {
         S_DONE = 3,
     };
 
-    __gen_pair(std::tuple<const A*, const A*> p_)
+    __gen_pair(std::tuple<A*, A*> p_)
         : __state(S_INITIAL),
           p(p_) {}
 
@@ -125,7 +125,7 @@ inline C::C(int32_t n) : n(n) {}
 
 // def get(self) -> int32:
 //     return self.n
-inline int32_t C::get() const {
+inline int32_t C::get() {
     return this->n;
 }
 

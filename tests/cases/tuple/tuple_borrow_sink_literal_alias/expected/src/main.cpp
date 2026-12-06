@@ -14,7 +14,7 @@ void bump_first(const std::tuple<Item*, int32_t>& p) {
 
 // def read_pair(p: tuple[Item, int32]) -> int32:
 //     return p[0].n * p[1]
-int32_t read_pair(const std::tuple<const Item*, int32_t>& p) {
+int32_t read_pair(const std::tuple<Item*, int32_t>& p) {
     return (::tpy::mul_check<int32_t>(std::get<0>(p)->n, std::get<1>(p)));
 }
 
@@ -35,7 +35,7 @@ void main() {
     std::cout << it.n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::bump_first(std::tuple<Item*, int32_t>{&(it), 10});
     std::cout << it.n << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::read_pair([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<const Item*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Item, int32_t>{Item(4), 3})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::read_pair([] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return std::tuple<Item*, int32_t>{&(std::get<0>(__t)), std::get<1>(__t)}; }(std::tuple<Item, int32_t>{Item(4), 3})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::relay<Item>(std::tuple<Item*, int32_t>{&(it), 3}) << "\n" << ::tpy::check_signals;
 }
 

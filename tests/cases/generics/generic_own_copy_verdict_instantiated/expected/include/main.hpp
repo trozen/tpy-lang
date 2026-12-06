@@ -37,12 +37,12 @@ struct __coro_async_driver;
 template<typename T>
 int32_t free_slot(::tpy::param_val_or_ref_t<T> v);
 // def free_slot_twin(v: Cell) -> int32:
-int32_t free_slot_twin(const Cell& v);
+int32_t free_slot_twin(Cell& v);
 // def ret_own[T](v: T) -> Own[T]:
 template<typename T>
 ::tpy::own_return_t<T> ret_own(::tpy::param_val_or_ref_t<T> v);
 // def ret_own_twin(v: Cell) -> Own[Cell]:
-Cell ret_own_twin(const Cell& v);
+Cell ret_own_twin(Cell& v);
 // def two_instantiations[T](v: T) -> int32:
 template<typename T>
 int32_t two_instantiations(::tpy::param_val_or_ref_t<T> v);
@@ -84,30 +84,30 @@ template<::tpy::ValueType T>
 int32_t value_bound_readonly(::tpy::param_val_or_ref_t<T> v);
 // def boxed_bound[T: ValueType](v: GBox[T]) -> int32:
 template<::tpy::ValueType T>
-int32_t boxed_bound(const GBox<::tpy::class_arg_t<T>>& v);
+int32_t boxed_bound(GBox<T>& v);
 // def boxed_bound_twin(v: GBox[int32]) -> int32:
-int32_t boxed_bound_twin(const GBox<int32_t>& v);
+int32_t boxed_bound_twin(GBox<int32_t>& v);
 // def elems_ctor[T](pairs: list[tuple[str, T]]) -> int32:
 template<typename T>
-int32_t elems_ctor(const std::vector<std::tuple<std::string, ::tpy::storage_t<T>>>& pairs);
+int32_t elems_ctor(std::vector<std::tuple<std::string, ::tpy::storage_t<T>>>& pairs);
 // def elems_ctor_twin(pairs: list[tuple[str, Cell]]) -> int32:
-int32_t elems_ctor_twin(const std::vector<std::tuple<std::string, Cell>>& pairs);
+int32_t elems_ctor_twin(std::vector<std::tuple<std::string, Cell>>& pairs);
 // def elems_list[T](xs: list[T]) -> int32:
 template<typename T>
-int32_t elems_list(const std::vector<::tpy::storage_t<T>>& xs);
+int32_t elems_list(std::vector<::tpy::storage_t<T>>& xs);
 // def elems_iadd[T](xs: list[T], ys: list[T]) -> int32:
 template<typename T>
-int32_t elems_iadd(std::vector<::tpy::storage_t<T>>& xs, const std::vector<::tpy::storage_t<T>>& ys);
+int32_t elems_iadd(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& ys);
 // def elems_update[T](a: dict[str, T], b: dict[str, T]) -> int32:
 template<typename T>
 int32_t elems_update(::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& a, ::tpy::ordered_map<std::string, ::tpy::storage_t<T>>& b);
 // def comp_slot_twin(v: Cell) -> int32:
-int32_t comp_slot_twin(const Cell& v);
+int32_t comp_slot_twin(Cell& v);
 // def subscript_slot[T](xs: list[T], v: T) -> int32:
 template<typename T>
 int32_t subscript_slot(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v);
 // def subscript_slot_twin(xs: list[Cell], v: Cell) -> int32:
-int32_t subscript_slot_twin(std::vector<Cell>& xs, const Cell& v);
+int32_t subscript_slot_twin(std::vector<Cell>& xs, Cell& v);
 // def value_only[T](v: T) -> int32:
 template<typename T>
 int32_t value_only(::tpy::param_val_or_ref_t<T> v);
@@ -185,7 +185,7 @@ struct Holder {
 
     // def __init__(self, v: T) -> None:
     Holder() = default;
-    explicit Holder(::tpy::param_val_or_cref_t<T> v);
+    explicit Holder(::tpy::param_val_or_ref_t<T> v);
 
     // def store(self, v: T) -> None:
     void store(::tpy::param_val_or_ref_t<T> v);
@@ -205,10 +205,10 @@ struct HolderTwin {
 
     // def __init__(self, v: Cell) -> None:
     HolderTwin() = default;
-    explicit HolderTwin(const Cell& v);
+    explicit HolderTwin(Cell& v);
 
     // def store(self, v: Cell) -> None:
-    void store(const Cell& v);
+    void store(Cell& v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.HolderTwin";
 };
 
@@ -223,10 +223,10 @@ struct Guard {
     Guard() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -243,7 +243,7 @@ struct GenBase {
 
     // def __init__(self, v: T) -> None:
     GenBase() = default;
-    explicit GenBase(::tpy::param_val_or_cref_t<T> v);
+    explicit GenBase(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenBase";
 };
 
@@ -263,7 +263,7 @@ struct OptHolder {
     OptHolder();
 
     // def store(self, v: T | None) -> None:
-    void store(::tpy::opt_val_or_cptr_t<T> v);
+    void store(::tpy::opt_val_or_ptr_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OptHolder";
 };
 
@@ -281,7 +281,7 @@ struct GBox {
 
     // def __init__(self, v: T) -> None:
     GBox() = default;
-    explicit GBox(::tpy::param_val_or_cref_t<T> v);
+    explicit GBox(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.GBox";
 };
 
@@ -299,10 +299,10 @@ struct Shadowed {
 
     // def __init__(self, v: T) -> None:
     Shadowed() = default;
-    explicit Shadowed(::tpy::param_val_or_cref_t<T> v);
+    explicit Shadowed(::tpy::param_val_or_ref_t<T> v);
 
     // def keep[T: ValueType](self, v: T) -> int32:
-    int32_t keep(::tpy::param_val_or_cref_t<T> v) const
+    int32_t keep(::tpy::param_val_or_ref_t<T> v)
       requires ::tpy::ValueType<T>;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shadowed";
 };
@@ -315,7 +315,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shadowed<T>& obj) {
 
 // class GenMid[T](GenBase[T]):
 template<typename T>
-struct GenMid : GenBase<::tpy::class_arg_t<T>> {
+struct GenMid : GenBase<T> {
 
     // def __init__(self, v: T) -> None:
     GenMid() = default;
@@ -493,23 +493,23 @@ inline Tag::Tag(int32_t t) : t(t) {}
 
 // def __init__(self, v: Cell) -> None:
 //     self.item = v  # tpyc: warning(/copies Cell into field/)
-inline HolderTwin::HolderTwin(const Cell& v) : item(v) {}
+inline HolderTwin::HolderTwin(Cell& v) : item(v) {}
 
 // def store(self, v: Cell) -> None:
 //     self.item = v  # tpyc: warning(/copies Cell into field/)
-inline void HolderTwin::store(const Cell& v) {
+inline void HolderTwin::store(Cell& v) {
     this->item = v;
 }
 
 // def __enter__(self) -> int32:
 //     return 1
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return 1;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // def __init__(self, v: Cell) -> None:
@@ -519,7 +519,7 @@ inline GenLeaf::GenLeaf(Cell& v) : GenMid<Cell>(v) {}
 // def __init__(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Holder<T>::Holder(::tpy::param_val_or_cref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
+inline Holder<T>::Holder(::tpy::param_val_or_ref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
 
 // def store(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
@@ -531,7 +531,7 @@ inline void Holder<T>::store(::tpy::param_val_or_ref_t<T> v) {
 // def __init__(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline GenBase<T>::GenBase(::tpy::param_val_or_cref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
+inline GenBase<T>::GenBase(::tpy::param_val_or_ref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self) -> None:
 //     self.item = None
@@ -541,26 +541,26 @@ inline OptHolder<T>::OptHolder() : item(std::nullopt) {}
 // def store(self, v: T | None) -> None:
 //     self.item = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline void OptHolder<T>::store(::tpy::opt_val_or_cptr_t<T> v) {
+inline void OptHolder<T>::store(::tpy::opt_val_or_ptr_t<T> v) {
     this->item = ::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v);
 }
 
 // def __init__(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline GBox<T>::GBox(::tpy::param_val_or_cref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
+inline GBox<T>::GBox(::tpy::param_val_or_ref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self, v: T) -> None:
 //     self.item = v  # tpyc: warning(/may copy T into field/)
 template<::tpy::Copyable T>
-inline Shadowed<T>::Shadowed(::tpy::param_val_or_cref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
+inline Shadowed<T>::Shadowed(::tpy::param_val_or_ref_t<T> v) : item(::tpy::param_consume<T>(v)) {}
 
 // def keep[T: ValueType](self, v: T) -> int32:
 //     xs: list[T] = []
 //     xs.append(v)  # tpyc: ok
 //     return len(xs)
 template<::tpy::Copyable T>
-inline int32_t Shadowed<T>::keep(::tpy::param_val_or_cref_t<T> v) const
+inline int32_t Shadowed<T>::keep(::tpy::param_val_or_ref_t<T> v)
   requires ::tpy::ValueType<T> {
     std::vector<::tpy::storage_t<T>> xs = std::vector<::tpy::storage_t<T>>{};
     xs.push_back(::tpy::param_consume<T>(v));
@@ -570,7 +570,7 @@ inline int32_t Shadowed<T>::keep(::tpy::param_val_or_cref_t<T> v) const
 // def __init__(self, v: T) -> None:
 //     super().__init__(v)  # tpyc: ok
 template<typename T>
-inline GenMid<T>::GenMid(::tpy::param_val_or_ref_t<T> v) : GenBase<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(v)) {}
+inline GenMid<T>::GenMid(::tpy::param_val_or_ref_t<T> v) : GenBase<T>(::tpy::param_pass_last<T>(v)) {}
 
 // # free function, container-element slot. `diag.txt` is the subject of every
 // # section: nothing for the value instantiation, `copies X into <sink>` for the
@@ -756,9 +756,9 @@ int32_t value_bound_readonly(::tpy::param_val_or_ref_t<T> v) {
 //     xs.append(v)  # tpyc: warning(/copies GBox\[T\] into owned storage/)
 //     return len(xs)
 template<::tpy::ValueType T>
-int32_t boxed_bound(const GBox<::tpy::class_arg_t<T>>& v) {
-    std::vector<GBox<::tpy::class_arg_t<T>>> xs = std::vector<GBox<::tpy::class_arg_t<T>>>{};
-    GBox<::tpy::class_arg_t<T>> __tmp_1 = v;
+int32_t boxed_bound(GBox<T>& v) {
+    std::vector<GBox<T>> xs = std::vector<GBox<T>>{};
+    GBox<T> __tmp_1 = v;
     xs.push_back(std::move(__tmp_1));
     return ::tpy::__len__(xs);
 }
@@ -769,8 +769,8 @@ int32_t boxed_bound(const GBox<::tpy::class_arg_t<T>>& v) {
 //     d = dict(pairs)  # tpyc: warning(/may copy tuple\[str, T\] elements/)
 //     return len(d)
 template<typename T>
-int32_t elems_ctor(const std::vector<std::tuple<std::string, ::tpy::storage_t<T>>>& pairs) {
-    ::tpy::ordered_map<std::string, ::tpy::storage_t<T>> d = ::tpy::dict_construct<std::string, ::tpy::class_arg_t<T>>(pairs);
+int32_t elems_ctor(std::vector<std::tuple<std::string, ::tpy::storage_t<T>>>& pairs) {
+    ::tpy::ordered_map<std::string, ::tpy::storage_t<T>> d = ::tpy::dict_construct<std::string, ::tpy::storage_t<T>>(pairs);
     return ::tpy::__len__(d);
 }
 // # the same element sink at the other three spellings
@@ -778,15 +778,15 @@ int32_t elems_ctor(const std::vector<std::tuple<std::string, ::tpy::storage_t<T>
 //     ys = list(xs)  # tpyc: warning(/may copy T elements/)
 //     return len(ys)
 template<typename T>
-int32_t elems_list(const std::vector<::tpy::storage_t<T>>& xs) {
-    std::vector<::tpy::storage_t<T>> ys = ::tpy::construct<std::vector<::tpy::class_arg_t<T>>>(xs);
+int32_t elems_list(std::vector<::tpy::storage_t<T>>& xs) {
+    std::vector<::tpy::storage_t<T>> ys = ::tpy::construct<std::vector<::tpy::storage_t<T>>>(xs);
     return ::tpy::__len__(ys);
 }
 // def elems_iadd[T](xs: list[T], ys: list[T]) -> int32:
 //     xs += ys  # tpyc: warning(/may copy T elements/)
 //     return len(xs)
 template<typename T>
-int32_t elems_iadd(std::vector<::tpy::storage_t<T>>& xs, const std::vector<::tpy::storage_t<T>>& ys) {
+int32_t elems_iadd(std::vector<::tpy::storage_t<T>>& xs, std::vector<::tpy::storage_t<T>>& ys) {
     ::tpy::list_extend(xs, ys);
     return ::tpy::__len__(xs);
 }

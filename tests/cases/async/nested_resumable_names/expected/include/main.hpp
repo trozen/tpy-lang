@@ -57,7 +57,7 @@ struct Outer {
 
         // def __init__(self, value: T) -> None:
         Box() = default;
-        explicit Box(::tpy::param_val_or_cref_t<T> value);
+        explicit Box(::tpy::param_val_or_ref_t<T> value);
 
         __coro_2_5_Outer_3_Box_3_get<T> get();
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Box";
@@ -75,13 +75,13 @@ struct Outer {
         __coro_2_5_Outer_5_Inner_7_compute compute(::tpy::BigInt delta);
 
         template <typename T>
-        __coro_2_5_Outer_5_Inner_4_echo<T> echo(::tpy::param_val_or_ref_t<T> value) const;
+        __coro_2_5_Outer_5_Inner_4_echo<T> echo(::tpy::param_val_or_ref_t<T> value);
 
         __coro_2_5_Outer_5_Inner_7_cleanup cleanup();
 
-        __gen_2_5_Outer_5_Inner_6_values values() const;
+        __gen_2_5_Outer_5_Inner_6_values values();
 
-        __gen_2_5_Outer_5_Inner_6_simple simple() const;
+        __gen_2_5_Outer_5_Inner_6_simple simple();
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Inner";
     };
 
@@ -106,7 +106,7 @@ struct Outer {
 
             Deep() = default;
 
-            __coro_3_5_Outer_5_Layer_4_Deep_7_compute compute() const;
+            __coro_3_5_Outer_5_Layer_4_Deep_7_compute compute();
             static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Layer.Deep";
         };
 
@@ -120,7 +120,7 @@ struct Outer {
 
         Layer_Deep() = default;
 
-        __coro_2_5_Outer_10_Layer_Deep_7_compute compute() const;
+        __coro_2_5_Outer_10_Layer_Deep_7_compute compute();
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Layer_Deep";
     };
 
@@ -166,7 +166,7 @@ inline std::ostream& operator<<(std::ostream& os, const Outer::Layer_Deep& obj) 
 }
 
 // def delegated(inner: Outer.Inner) -> Iterator[int]:
-__gen_delegated delegated(const Outer::Inner& inner);
+__gen_delegated delegated(Outer::Inner& inner);
 // async def nested_compute(inner: Outer.Inner, delta: int = 1) -> int:
 __coro_nested_compute nested_compute(Outer::Inner& inner, ::tpy::BigInt delta = ::tpy::BigInt(1));
 // async def nested_echo[T](inner: Outer.Inner, value: T, delta: int = 1) -> T:
@@ -180,7 +180,7 @@ struct Outer_Layer {
 
         Deep() = default;
 
-        __coro_2_11_Outer_Layer_4_Deep_7_compute compute() const;
+        __coro_2_11_Outer_Layer_4_Deep_7_compute compute();
         static constexpr std::string_view __tpy_class_name__ = "__main__.Outer_Layer.Deep";
     };
 
@@ -204,7 +204,7 @@ struct Outer_Layer_Deep {
 
     Outer_Layer_Deep() = default;
 
-    __coro_Outer_Layer_Deep_compute compute() const;
+    __coro_Outer_Layer_Deep_compute compute();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Outer_Layer_Deep";
 };
 
@@ -309,7 +309,7 @@ template <typename T>
 struct __coro_2_5_Outer_5_Inner_4_echo {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Outer::Inner& __self;
+    Outer::Inner& __self;
     ::tpy::val_or_ref_t<T> value;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -319,7 +319,7 @@ struct __coro_2_5_Outer_5_Inner_4_echo {
         S_DONE = 2,
     };
 
-    __coro_2_5_Outer_5_Inner_4_echo(const Outer::Inner& __self, ::tpy::param_val_or_ref_t<T> value_)
+    __coro_2_5_Outer_5_Inner_4_echo(Outer::Inner& __self, ::tpy::param_val_or_ref_t<T> value_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -361,7 +361,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_2_5_Outer_5_Inner_4_echo<T> Outer::Inner::echo(::tpy::param_val_or_ref_t<T> value) const {
+inline __coro_2_5_Outer_5_Inner_4_echo<T> Outer::Inner::echo(::tpy::param_val_or_ref_t<T> value) {
     return __coro_2_5_Outer_5_Inner_4_echo<T>(*this, ::tpy::param_pass_last<T>(value));
 }
 
@@ -482,14 +482,14 @@ inline __coro_2_5_Outer_4_Gate_9___aexit__ Outer::Gate::__aexit__(std::monostate
 struct __coro_3_5_Outer_5_Layer_4_Deep_7_compute {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Outer::Layer::Deep& __self;
+    Outer::Layer::Deep& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_3_5_Outer_5_Layer_4_Deep_7_compute(const Outer::Layer::Deep& __self)
+    __coro_3_5_Outer_5_Layer_4_Deep_7_compute(Outer::Layer::Deep& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -502,7 +502,7 @@ struct __coro_3_5_Outer_5_Layer_4_Deep_7_compute {
     }
 };
 
-inline __coro_3_5_Outer_5_Layer_4_Deep_7_compute Outer::Layer::Deep::compute() const {
+inline __coro_3_5_Outer_5_Layer_4_Deep_7_compute Outer::Layer::Deep::compute() {
     return __coro_3_5_Outer_5_Layer_4_Deep_7_compute(*this);
 }
 
@@ -510,14 +510,14 @@ inline __coro_3_5_Outer_5_Layer_4_Deep_7_compute Outer::Layer::Deep::compute() c
 struct __coro_2_5_Outer_10_Layer_Deep_7_compute {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Outer::Layer_Deep& __self;
+    Outer::Layer_Deep& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_2_5_Outer_10_Layer_Deep_7_compute(const Outer::Layer_Deep& __self)
+    __coro_2_5_Outer_10_Layer_Deep_7_compute(Outer::Layer_Deep& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -530,7 +530,7 @@ struct __coro_2_5_Outer_10_Layer_Deep_7_compute {
     }
 };
 
-inline __coro_2_5_Outer_10_Layer_Deep_7_compute Outer::Layer_Deep::compute() const {
+inline __coro_2_5_Outer_10_Layer_Deep_7_compute Outer::Layer_Deep::compute() {
     return __coro_2_5_Outer_10_Layer_Deep_7_compute(*this);
 }
 
@@ -538,14 +538,14 @@ inline __coro_2_5_Outer_10_Layer_Deep_7_compute Outer::Layer_Deep::compute() con
 struct __coro_2_11_Outer_Layer_4_Deep_7_compute {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Outer_Layer::Deep& __self;
+    Outer_Layer::Deep& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_2_11_Outer_Layer_4_Deep_7_compute(const Outer_Layer::Deep& __self)
+    __coro_2_11_Outer_Layer_4_Deep_7_compute(Outer_Layer::Deep& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -558,7 +558,7 @@ struct __coro_2_11_Outer_Layer_4_Deep_7_compute {
     }
 };
 
-inline __coro_2_11_Outer_Layer_4_Deep_7_compute Outer_Layer::Deep::compute() const {
+inline __coro_2_11_Outer_Layer_4_Deep_7_compute Outer_Layer::Deep::compute() {
     return __coro_2_11_Outer_Layer_4_Deep_7_compute(*this);
 }
 
@@ -566,14 +566,14 @@ inline __coro_2_11_Outer_Layer_4_Deep_7_compute Outer_Layer::Deep::compute() con
 struct __coro_Outer_Layer_Deep_compute {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Outer_Layer_Deep& __self;
+    Outer_Layer_Deep& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Outer_Layer_Deep_compute(const Outer_Layer_Deep& __self)
+    __coro_Outer_Layer_Deep_compute(Outer_Layer_Deep& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -586,7 +586,7 @@ struct __coro_Outer_Layer_Deep_compute {
     }
 };
 
-inline __coro_Outer_Layer_Deep_compute Outer_Layer_Deep::compute() const {
+inline __coro_Outer_Layer_Deep_compute Outer_Layer_Deep::compute() {
     return __coro_Outer_Layer_Deep_compute(*this);
 }
 
@@ -707,7 +707,7 @@ __coro_nested_echo<T> nested_echo(Outer::Inner& inner, ::tpy::param_val_or_ref_t
 // def values(self) -> Iterator[int]:
 struct __gen_2_5_Outer_5_Inner_6_values : public ::tpy::next_iter_mixin<__gen_2_5_Outer_5_Inner_6_values, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Outer::Inner& __self;
+    Outer::Inner& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -716,7 +716,7 @@ struct __gen_2_5_Outer_5_Inner_6_values : public ::tpy::next_iter_mixin<__gen_2_
         S_DONE = 3,
     };
 
-    __gen_2_5_Outer_5_Inner_6_values(const Outer::Inner& __self)
+    __gen_2_5_Outer_5_Inner_6_values(Outer::Inner& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -728,7 +728,7 @@ struct __gen_2_5_Outer_5_Inner_6_values : public ::tpy::next_iter_mixin<__gen_2_
     }
 };
 
-inline __gen_2_5_Outer_5_Inner_6_values Outer::Inner::values() const {
+inline __gen_2_5_Outer_5_Inner_6_values Outer::Inner::values() {
     return __gen_2_5_Outer_5_Inner_6_values(*this);
 }
 
@@ -848,7 +848,7 @@ struct __coro_async_sections {
 // def delegated(inner: Outer.Inner) -> Iterator[int]:
 struct __gen_delegated : public ::tpy::next_iter_mixin<__gen_delegated, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Outer::Inner& inner;
+    Outer::Inner& inner;
     ::tpy::BigInt value;
     using __for_src_0_t = ::tpy::for_source_t<decltype((inner.values()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -862,7 +862,7 @@ struct __gen_delegated : public ::tpy::next_iter_mixin<__gen_delegated, ::tpy::B
         S_DONE = 4,
     };
 
-    __gen_delegated(const Outer::Inner& inner)
+    __gen_delegated(Outer::Inner& inner)
         : __state(S_INITIAL),
           inner(inner) {}
 
@@ -877,7 +877,7 @@ struct __gen_delegated : public ::tpy::next_iter_mixin<__gen_delegated, ::tpy::B
 // def simple(self) -> Iterator[int]:
 struct __gen_2_5_Outer_5_Inner_6_simple : public ::tpy::next_iter_mixin<__gen_2_5_Outer_5_Inner_6_simple, ::tpy::BigInt> {
     ::tpy::frame_state __state;
-    const Outer::Inner& __self;
+    Outer::Inner& __self;
     int32_t n;
     ::tpy::frame_loop_slot<int32_t> __for_i_0;
     ::tpy::frame_loop_slot<int32_t> __for_stop_0;
@@ -889,7 +889,7 @@ struct __gen_2_5_Outer_5_Inner_6_simple : public ::tpy::next_iter_mixin<__gen_2_
         S_DONE = 3,
     };
 
-    __gen_2_5_Outer_5_Inner_6_simple(const Outer::Inner& __self)
+    __gen_2_5_Outer_5_Inner_6_simple(Outer::Inner& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -901,7 +901,7 @@ struct __gen_2_5_Outer_5_Inner_6_simple : public ::tpy::next_iter_mixin<__gen_2_
     }
 };
 
-inline __gen_2_5_Outer_5_Inner_6_simple Outer::Inner::simple() const {
+inline __gen_2_5_Outer_5_Inner_6_simple Outer::Inner::simple() {
     return __gen_2_5_Outer_5_Inner_6_simple(*this);
 }
 
@@ -918,7 +918,7 @@ inline Outer::Gate::Gate() : value(::tpy::BigInt(0)) {}
 //     # Unconstrained T may require a copy into inline field storage.
 //     self.value = value  # tpyc: warning(/may copy T into field/)
 template<typename T>
-inline Outer::Box<T>::Box(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Outer::Box<T>::Box(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 void __tpy_init();
 } // namespace tpyapp::main

@@ -29,7 +29,7 @@ struct Handler {
 
     // def __init__(self, cb: Callable[[int32], int32]) -> None:
     Handler() = default;
-    explicit Handler(std::function<int32_t(int32_t)> cb);
+    explicit Handler(const std::function<int32_t(int32_t)>& cb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Handler";
 };
 
@@ -41,7 +41,7 @@ inline std::ostream& operator<<(std::ostream& os, const Handler& obj) {
 
 // def __init__(self, cb: Callable[[int32], int32]) -> None:
 //     self.cb = cb
-inline Handler::Handler(std::function<int32_t(int32_t)> cb) : cb(cb) {}
+inline Handler::Handler(const std::function<int32_t(int32_t)>& cb) : cb(cb) {}
 // def apply(f: Fn[[int32], int32], x: int32) -> int32:
 //     return f(x)
 template<typename __F0>

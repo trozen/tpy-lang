@@ -9,13 +9,13 @@ namespace tpyapp::main {
 //         raise PetError(pet.n + 100)
 //     elif isinstance(pet, Cat):
 //         raise PetError(pet.n + 200)
-void check(::tpy::Union<const Cat*, const Dog*> pet) {
-    if (std::holds_alternative<const Dog*>(pet)) {
-        auto& __pet = *std::get<const Dog*>(pet);
+void check(::tpy::Union<Cat*, Dog*> pet) {
+    if (std::holds_alternative<Dog*>(pet)) {
+        auto& __pet = *std::get<Dog*>(pet);
         throw PetError(((__pet.n) + (::tpy::BigInt(100))));
     } else {
         if (true) {
-            auto& __pet = *std::get<const Cat*>(pet);
+            auto& __pet = *std::get<Cat*>(pet);
             throw PetError(((__pet.n) + (::tpy::BigInt(200))));
         }
     }
@@ -33,15 +33,15 @@ void check(::tpy::Union<const Cat*, const Dog*> pet) {
 void main() {
     {
         try {
-            ::tpyapp::main::check(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))});
-        } catch (const PetError& __exc_e) {
+            ::tpyapp::main::check(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat(::tpy::BigInt(2))))});
+        } catch (PetError& __exc_e) {
             std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }
     {
         try {
-            ::tpyapp::main::check(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))});
-        } catch (const PetError& __exc_e_2) {
+            ::tpyapp::main::check(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog(::tpy::BigInt(1))))});
+        } catch (PetError& __exc_e_2) {
             std::cout << __exc_e_2.code << "\n" << ::tpy::check_signals;
         }
     }

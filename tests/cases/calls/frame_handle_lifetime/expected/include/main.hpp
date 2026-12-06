@@ -47,7 +47,7 @@ Src& ident(Src& s);
 // def head(s: StrView) -> StrView:
 std::string_view head(std::string_view s);
 // async def total(s: Src) -> int32:
-__coro_total total(const Src& s);
+__coro_total total(Src& s);
 // async def loop_slot() -> None:
 __coro_loop_slot loop_slot();
 // async def foreign(reg: Reg) -> int32:
@@ -155,7 +155,7 @@ struct __coro_bad {
 struct __coro_total {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -164,7 +164,7 @@ struct __coro_total {
         S_DONE = 2,
     };
 
-    __coro_total(const Src& s)
+    __coro_total(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}

@@ -129,7 +129,7 @@ int32_t twin_readonly(const Counter& c) {
 // # free caller: a borrowed call result as a receiver, read in place
 // def twin_via(c: Counter) -> int32:  # tpyc: mir(covered)
 //     return c.via().count
-int32_t twin_via(const Counter& c) {
+int32_t twin_via(Counter& c) {
     return c.via().count();
 }
 
@@ -171,7 +171,7 @@ int32_t twin_items_write(Counter& c) {
 // # free caller: a getter read through an inline record field receiver (a member holder)
 // def getter_through_field(w: Wrap) -> int32:  # tpyc: mir(covered) mir_summary(known)
 //     return w.c.count
-int32_t getter_through_field(const Wrap& w) {
+int32_t getter_through_field(Wrap& w) {
     return w.c.count();
 }
 
@@ -206,7 +206,7 @@ int32_t record_accessors(Holder& h) {
 // # kept refusal: a getter on a record inheriting a @dynamic protocol
 // def call_virtual_getter(b: Base) -> int32:  # tpyc: mir(uncovered /^unsupported expression$/)
 //     return b.size
-int32_t call_virtual_getter(const Base& b) {
+int32_t call_virtual_getter(Base& b) {
     return b.size();
 }
 
@@ -257,7 +257,7 @@ void main() {
     Wrap w = Wrap(c);
     std::cout << "getter_through_field:" << " " << ::tpyapp::main::getter_through_field(w) << "\n" << ::tpy::check_signals;
     std::cout << "write_through_getter:" << " " << ::tpyapp::main::write_through_getter(c) << " " << ::tpy::__len__(c.items) << "\n" << ::tpy::check_signals;
-    Holder h = Holder(Inner(1));
+    Holder h = Holder(::tpy::as_mut_lvalue(Inner(1)));
     std::cout << "record_accessors:" << " " << ::tpyapp::main::record_accessors(h) << " " << h.inner.x << "\n" << ::tpy::check_signals;
     Base b = Base();
     b.grow();

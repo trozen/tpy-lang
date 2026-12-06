@@ -23,7 +23,7 @@ struct Vec {
 
     void move(int64_t dx, int64_t dy);
 
-    int64_t dot(int64_t other_x, int64_t other_y) const;
+    int64_t dot(int64_t other_x, int64_t other_y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Vec";
 };
 
@@ -42,7 +42,7 @@ inline void Vec::move(int64_t dx, int64_t dy) {
     this->y = ::tpy::add_check<int64_t>(this->y, dy);
 }
 
-inline int64_t Vec::dot(int64_t other_x, int64_t other_y) const {
+inline int64_t Vec::dot(int64_t other_x, int64_t other_y) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(this->x, other_x)), (::tpy::mul_check<int64_t>(this->y, other_y))));
 }
 void __tpy_init();

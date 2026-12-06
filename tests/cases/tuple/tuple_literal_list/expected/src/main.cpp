@@ -9,7 +9,7 @@ namespace {
 // d2 = dict[str, int32]((k, v) for k, v in raw)
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, std::tuple<std::string, int32_t>> {
     ::tpy::frame_state __state;
-    const std::array<std::tuple<std::string, int32_t>, 2>& __src;
+    std::array<std::tuple<std::string, int32_t>, 2>& __src;
     std::tuple<std::string, int32_t> __for_tup_gx;
     std::string k;
     int32_t v;
@@ -24,7 +24,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::array<std::tuple<std::string, int32_t>, 2>& __src)
+    __genexpr_main_1_frame(std::array<std::tuple<std::string, int32_t>, 2>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -49,7 +49,7 @@ std::expected<std::tuple<std::string, int32_t>, ::tpy::StopIteration> __genexpr_
 }
 
 // d2 = dict[str, int32]((k, v) for k, v in raw)
-__genexpr_main_1_frame __genexpr_main_1(const std::array<std::tuple<std::string, int32_t>, 2>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::array<std::tuple<std::string, int32_t>, 2>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 

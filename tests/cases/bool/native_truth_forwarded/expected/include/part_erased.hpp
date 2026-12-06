@@ -35,18 +35,18 @@ template<typename T>
 bool truth_of(::tpy::param_val_or_ref_t<T> x);
 // def keep[T](xs: list[T]) -> int32:
 template<typename T>
-int32_t keep(const std::vector<::tpy::storage_t<T>>& xs);
+int32_t keep(std::vector<::tpy::storage_t<T>>& xs);
 // def box[T](x: T) -> Any:
 template<typename T>
 ::tpy::Any box(::tpy::param_val_or_ref_t<T> x);
 // def any_of[T](xs: list[T]) -> bool:
 template<typename T>
-bool any_of(const std::vector<::tpy::storage_t<T>>& xs);
+bool any_of(std::vector<::tpy::storage_t<T>>& xs);
 // def all_of[T](xs: list[T]) -> bool:
 template<typename T>
-bool all_of(const std::vector<::tpy::storage_t<T>>& xs);
+bool all_of(std::vector<::tpy::storage_t<T>>& xs);
 // def dyn_truth(x: DynBool) -> bool:
-bool dyn_truth(const DynBool& x);
+bool dyn_truth(DynBool& x);
 // def main() -> None:
 void main();
 
@@ -81,7 +81,7 @@ bool truth_of(::tpy::param_val_or_ref_t<T> x) {
 //         k += 1
 //     return k
 template<typename T>
-int32_t keep(const std::vector<::tpy::storage_t<T>>& xs) {
+int32_t keep(std::vector<::tpy::storage_t<T>>& xs) {
     int32_t k = 0;
     {
         auto __src_0 = (static_cast<void>(std::monostate{}), ::tpy::builtin_filter_truthy(xs));
@@ -89,7 +89,7 @@ int32_t keep(const std::vector<::tpy::storage_t<T>>& xs) {
         for (;;) {
             auto __r_1 = __itr_0.__next__();
             if (!__r_1.has_value()) break;
-            const auto& _ = ::tpy::unwrap_ref(*__r_1);
+            ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> _ = ::tpy::unwrap_ref(*__r_1);
             k = ::tpy::add_check<int32_t>(k, 1);
         }
     }
@@ -104,13 +104,13 @@ template<typename T>
 // def any_of[T](xs: list[T]) -> bool:
 //     return any(xs)
 template<typename T>
-bool any_of(const std::vector<::tpy::storage_t<T>>& xs) {
+bool any_of(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::builtin_any(xs);
 }
 // def all_of[T](xs: list[T]) -> bool:
 //     return all(xs)
 template<typename T>
-bool all_of(const std::vector<::tpy::storage_t<T>>& xs) {
+bool all_of(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::builtin_all(xs);
 }
 

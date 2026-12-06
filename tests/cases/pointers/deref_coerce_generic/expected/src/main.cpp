@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def print_point(p: Point) -> None:
 //     print(p.x, p.y)
-void print_point(const Point& p) {
+void print_point(Point& p) {
     std::cout << p.x << " " << p.y << "\n" << ::tpy::check_signals;
 }
 
@@ -18,7 +18,7 @@ void print_point(const Point& p) {
 //     # Coercion: Box[Point] passed where Point expected
 //     print_point(b)
 void test() {
-    Box<Point> b = Box<Point>(Point(5, 15));
+    Box<Point> b = Box<Point>(::tpy::as_mut_lvalue(Point(5, 15)));
     std::cout << b.__deref__().x << "\n" << ::tpy::check_signals;
     std::cout << b.__deref__().y << "\n" << ::tpy::check_signals;
     ::tpyapp::main::print_point(b.__deref__());

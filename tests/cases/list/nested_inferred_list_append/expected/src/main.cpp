@@ -12,13 +12,13 @@ namespace tpyapp::main {
 //             inner.append(x * 2.0)
 //         outer.append(inner)  # inner moves into the unannotated outer list
 //     return outer
-std::vector<std::vector<double>> rows(const std::vector<std::vector<double>>& src) {
+std::vector<std::vector<double>> rows(std::vector<std::vector<double>>& src) {
     std::vector<std::vector<double>> outer = std::vector<std::vector<double>>{};
     auto& __obj_0 = src;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& row = *__beg_0;
+        auto&& row = *__beg_0;
         std::vector<double> inner = std::vector<double>{};
         auto& __obj_1 = row;
         auto __beg_1 = __obj_1.begin();

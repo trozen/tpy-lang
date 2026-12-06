@@ -6,8 +6,37 @@ namespace tpyapp::part_shapes {
 
 // def fwd_iterable(xs: list[int32]) -> int32:
 //     return iter_reader(xs)  # tpyc: ok
-int32_t fwd_iterable(const std::vector<int32_t>& xs) {
+int32_t fwd_iterable(std::vector<int32_t>& xs) {
     return (std::is_const_v<std::remove_reference_t<decltype((xs))>> ? 1 : 2);
+}
+
+// def append_zero(xs: list[int32]) -> int32:
+//     xs.append(0)
+//     return len(xs)
+int32_t append_zero(std::vector<int32_t>& xs) {
+    xs.push_back(0);
+    return ::tpy::__len__(xs);
+}
+
+// def observe(xs: list[int32]) -> None:
+//     for v in xs:
+//         # The reading forwarder leaves the list it is handed unwritten, so
+//         # the loop may pass it; a writing one is warned.
+//         fwd_iterable(xs)  # tpyc: ok
+//         n = append_zero(xs)  # tpyc: warning(/Passing borrowed container 'xs'/)
+//         print("iterable observed:", v, n)
+//         break
+void observe(std::vector<int32_t>& xs) {
+    auto& __obj_0 = xs;
+    auto __beg_0 = __obj_0.begin();
+    auto __end_0 = __obj_0.end();
+    for (; __beg_0 != __end_0; ++__beg_0) {
+        int32_t v = *__beg_0;
+        ::tpyapp::part_shapes::fwd_iterable(xs);
+        int32_t n = ::tpyapp::part_shapes::append_zero(xs);
+        std::cout << "iterable observed:" << " " << v << " " << n << "\n" << ::tpy::check_signals;
+        break;
+    }
 }
 
 // def main() -> None:
@@ -17,10 +46,12 @@ int32_t fwd_iterable(const std::vector<int32_t>& xs) {
 //     print("iterable:", fwd_iterable([1, 2]))
 //     # a diamond
 //     print("diamond:", fwd_dia_ab(Top()), fwd_dia_ba(Top()))
+//     observe([5, 6])
 void main() {
-    std::cout << "cycle:" << " " << ::tpyapp::part_shapes::fwd_cyc_ab(Cyc()) << " " << ::tpyapp::part_shapes::fwd_cyc_ba(Cyc()) << "\n" << ::tpy::check_signals;
-    std::cout << "iterable:" << " " << ::tpyapp::part_shapes::fwd_iterable({1, 2}) << "\n" << ::tpy::check_signals;
-    std::cout << "diamond:" << " " << ::tpyapp::part_shapes::fwd_dia_ab(Top()) << " " << ::tpyapp::part_shapes::fwd_dia_ba(Top()) << "\n" << ::tpy::check_signals;
+    std::cout << "cycle:" << " " << ::tpyapp::part_shapes::fwd_cyc_ab(::tpy::as_mut_lvalue(Cyc())) << " " << ::tpyapp::part_shapes::fwd_cyc_ba(::tpy::as_mut_lvalue(Cyc())) << "\n" << ::tpy::check_signals;
+    std::cout << "iterable:" << " " << ::tpyapp::part_shapes::fwd_iterable(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})) << "\n" << ::tpy::check_signals;
+    std::cout << "diamond:" << " " << ::tpyapp::part_shapes::fwd_dia_ab(::tpy::as_mut_lvalue(Top())) << " " << ::tpyapp::part_shapes::fwd_dia_ba(::tpy::as_mut_lvalue(Top())) << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_shapes::observe(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}));
 }
 
 // from tpy.extern import cpp_template

@@ -101,7 +101,7 @@ std::string _join2(std::string_view a, std::string_view b) {
 //     for b in paths:
 //         path = _join2(path, b)
 //     return path
-std::string join(std::string_view a, ::tpy::varargs<const std::string> paths) {
+std::string join(std::string_view a, ::tpy::varargs<std::string> paths) {
     std::string path = std::string(a);
     auto& __obj_0 = paths;
     auto __beg_0 = __obj_0.begin();
@@ -190,7 +190,7 @@ std::string normpath(std::string_view p) {
 //                 return first[:i]
 //         i += 1
 //     return first[:prefix_len]
-std::string commonprefix(const std::vector<std::string>& m) {
+std::string commonprefix(std::vector<std::string>& m) {
     if ((::tpy::__len__(m) == 0)) {
         return "";
     }
@@ -259,7 +259,7 @@ std::string commonprefix(const std::vector<std::string>& m) {
 //         i += 1
 //     prefix = "/" if has_abs else ""
 //     return prefix + "/".join(common)
-std::string commonpath(const std::vector<std::string>& paths) {
+std::string commonpath(std::vector<std::string>& paths) {
     if ((::tpy::__len__(paths) == 0)) {
         throw ::tpy::ValueError("commonpath() arg is an empty sequence");
     }
@@ -307,7 +307,7 @@ std::string commonpath(const std::vector<std::string>& paths) {
         auto __beg_3 = __obj_3.begin();
         auto __end_3 = __obj_3.end();
         for (; __beg_3 != __end_3; ++__beg_3) {
-            const auto& sp = *__beg_3;
+            auto&& sp = *__beg_3;
             if (((i >= ::tpy::__len__(sp)) || (::tpy::__getitem__(sp, i) != comp))) {
                 ok = false;
             }
@@ -333,7 +333,7 @@ std::string normcase(std::string_view p) {
 
 // def samestat(s1: stat_result, s2: stat_result) -> bool:
 //     return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
-bool samestat(const ::tpystd::os::_types::stat_result& s1, const ::tpystd::os::_types::stat_result& s2) {
+bool samestat(::tpystd::os::_types::stat_result& s1, ::tpystd::os::_types::stat_result& s2) {
     return ((s1.st_ino == s2.st_ino) && (s1.st_dev == s2.st_dev));
 }
 

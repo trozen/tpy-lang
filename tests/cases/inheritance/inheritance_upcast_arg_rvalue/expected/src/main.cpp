@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def greet(a: Animal) -> None:
 //     print(a.name)
-void greet(const Animal& a) {
+void greet(Animal& a) {
     std::cout << a.name << "\n" << ::tpy::check_signals;
 }
 
@@ -14,7 +14,7 @@ void greet(const Animal& a) {
 //     # Rvalue child argument -- temp must preserve the Dog type, not slice.
 //     greet(Dog("Max", "Beagle"))
 void main() {
-    ::tpyapp::main::greet(Dog("Max", "Beagle"));
+    ::tpyapp::main::greet(::tpy::as_mut_lvalue(Dog("Max", "Beagle")));
 }
 
 // main()

@@ -28,7 +28,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def has(b: Bag[Color]) -> None:
-void has(const ::Bag<::NColor>& b);
+void has(::Bag<::NColor>& b);
 // def main() -> None:
 void main();
 

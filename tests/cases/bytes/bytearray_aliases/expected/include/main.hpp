@@ -21,7 +21,7 @@ struct Holder {
 
     // def __init__(self, data: bytearray):
     Holder() = default;
-    explicit Holder(const ::tpy::ByteArray& data);
+    explicit Holder(::tpy::ByteArray& data);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -35,6 +35,6 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 //     # bytearray is a reference type: storing into a field copies (storage
 //     # form), warned like list/dict/set.
 //     self.data = data  # tpyc: warning(/copies bytearray into field/)
-inline Holder::Holder(const ::tpy::ByteArray& data) : data(data) {}
+inline Holder::Holder(::tpy::ByteArray& data) : data(data) {}
 void __tpy_init();
 } // namespace tpyapp::main

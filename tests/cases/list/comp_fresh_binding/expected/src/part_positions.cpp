@@ -9,7 +9,7 @@ namespace tpyapp::part_positions {
 
 
 // def gen_body(v: int32, xs: list[int32]) -> Iterator[int32]:
-__gen_gen_body gen_body(int32_t v, const std::vector<int32_t>& xs) {
+__gen_gen_body gen_body(int32_t v, std::vector<int32_t>& xs) {
     return __gen_gen_body(v, xs);
 }
 
@@ -51,7 +51,7 @@ __gen_gen_body gen_body(int32_t v, const std::vector<int32_t>& xs) {
 
 
 // async def async_body(v: int32, xs: list[int32]) -> int32:
-__coro_async_body async_body(int32_t v, const std::vector<int32_t>& xs) {
+__coro_async_body async_body(int32_t v, std::vector<int32_t>& xs) {
     return __coro_async_body(v, xs);
 }
 
@@ -109,7 +109,7 @@ __coro_work work() {
 
 
 // async def unread(xs: list[int32]) -> int32:
-__coro_unread unread(const std::vector<int32_t>& xs) {
+__coro_unread unread(std::vector<int32_t>& xs) {
     return __coro_unread(xs);
 }
 
@@ -154,7 +154,7 @@ __coro_unread unread(const std::vector<int32_t>& xs) {
 
 
 // async def consumed_coro(xs: list[int32]) -> int32:
-__coro_consumed_coro consumed_coro(const std::vector<int32_t>& xs) {
+__coro_consumed_coro consumed_coro(std::vector<int32_t>& xs) {
     return __coro_consumed_coro(xs);
 }
 
@@ -202,7 +202,7 @@ void ptr_self_shadow(Hold& h) {
 //     if isinstance(v, str):
 //         # The element is met again at max's slot: the narrowed v stays hidden.
 //         print("stepped", max([4 if v > 1 else 5 for v in ys]), v.upper())  # tpyc: ok
-void stepped(const ::tpy::Union<::tpy::BigInt, std::string>& v, const std::vector<int32_t>& ys) {
+void stepped(const ::tpy::Union<::tpy::BigInt, std::string>& v, std::vector<int32_t>& ys) {
     if (std::holds_alternative<std::string>(v)) {
         const auto& __v = std::get<std::string>(v);
         std::cout << "stepped" << " " << ::tpy::builtin_max<int32_t>(({
@@ -228,7 +228,7 @@ void stepped(const ::tpy::Union<::tpy::BigInt, std::string>& v, const std::vecto
 //         print("try", [n + 2 for n in xs], n)  # tpyc: ok
 //     finally:
 //         print("finally", [n for n in xs])  # tpyc: ok
-void with_try(const std::vector<int32_t>& xs) {
+void with_try(std::vector<int32_t>& xs) {
     auto __ctx_2 = Ctx();
     auto v = __ctx_2.__enter__();
     try {
@@ -306,7 +306,7 @@ void with_try(const std::vector<int32_t>& xs) {
 //             print("guard", a)
 //         case P(x=a):
 //             print("arm", [a * 2 for a in xs], a)  # tpyc: ok
-void matched(const P& t, const std::vector<int32_t>& xs) {
+void matched(P& t, std::vector<int32_t>& xs) {
     int32_t a;
     auto& __match_subject_1 = t;
     {
@@ -351,7 +351,7 @@ void matched(const P& t, const std::vector<int32_t>& xs) {
 //     if v < 0:
 //         raise Neg
 //     return sum([v for v in xs]) + v  # tpyc: ok
-std::expected<int32_t, Neg> er(int32_t v, const std::vector<int32_t>& xs) {
+std::expected<int32_t, Neg> er(int32_t v, std::vector<int32_t>& xs) {
     if ((v < 0)) {
         return ::tpy::make_unexpected(Neg{});
     }
@@ -376,7 +376,7 @@ std::expected<int32_t, Neg> er(int32_t v, const std::vector<int32_t>& xs) {
 //     fs: list[Callable[[], int32]] = [lambda: a.x for a in ps]  # tpyc: warning(/copies the object 'a'/) warning(/bound again on each iteration/)
 //     a.x += 1
 //     print("lambda", len(fs), a.x)
-void lambdas(const std::vector<P>& ps) {
+void lambdas(std::vector<P>& ps) {
     P a = P(100);
     std::vector<std::function<int32_t()>> fs = ({
         std::vector<std::function<int32_t()>> __result;
@@ -385,8 +385,8 @@ void lambdas(const std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& a = *__beg_0;
-            __result.push_back([a]() -> int32_t { return a.x; });
+            auto&& a = *__beg_0;
+            __result.push_back([a]() mutable -> int32_t { return a.x; });
         }
         std::move(__result);
     });
@@ -409,8 +409,8 @@ int32_t free_lam_self(std::vector<P>& ps) {
         auto __beg_0 = __obj_0.begin();
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
-            const auto& self = *__beg_0;
-            __result.push_back([self]() -> int32_t { return self.x; });
+            auto&& self = *__beg_0;
+            __result.push_back([self]() mutable -> int32_t { return self.x; });
         }
         std::move(__result);
     });
@@ -423,7 +423,7 @@ int32_t free_lam_self(std::vector<P>& ps) {
 //     # `xs` a mutable parameter.
 //     r = [call0(lambda: xs.pop()) + y for y in ys]  # tpyc: ok
 //     print("lam_writes_capture", r, xs)
-void lam_writes_capture(std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+void lam_writes_capture(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     std::vector<int32_t> r = ({
         std::vector<int32_t> __result;
         auto& __obj_0 = ys;
@@ -471,7 +471,7 @@ void lam_writes_capture(std::vector<int32_t>& xs, const std::vector<int32_t>& ys
 //         print("error_return neg")
 //     lambdas([P(1), P(2)])
 void main() {
-    std::cout << "receiver" << " " << P(100).tot({P(1), P(2)}) << "\n" << ::tpy::check_signals;
+    std::cout << "receiver" << " " << P(100).tot(::tpy::as_mut_lvalue(std::vector<P>{P(1), P(2)})) << "\n" << ::tpy::check_signals;
     P p = P(100);
     std::vector<P> ps = {P(1), P(2)};
     std::cout << "bump_all" << " " << p.bump_all(ps) << " " << p.x << " " << ::tpy::__getitem__(ps, 0).x << "\n" << ::tpy::check_signals;
@@ -481,36 +481,36 @@ void main() {
     std::cout << "lam_alias_recv" << " " << p.lam_alias_recv() << " " << p.x << "\n" << ::tpy::check_signals;
     Bucket bk = Bucket();
     std::cout << "recv_field_src" << " " << bk.drain() << " " << bk.twin() << " " << ::tpy::ListPrinter(bk.rows) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_positions::lam_writes_capture(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}), {10, 20});
+    ::tpyapp::part_positions::lam_writes_capture(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2, 3}), ::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}));
     P __tmp_1 = P(5);
-    std::vector<P> __tmp_2 = {P(1), P(2)};
+    std::vector<P> __tmp_2 = std::vector<P>{P(1), P(2)};
     std::cout << "gen_self" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(__tmp_1.gen(__tmp_2))) << "\n" << ::tpy::check_signals;
     std::array<P, 2> arr = {P(1), P(2)};
     std::cout << "arr_self" << " " << P(100).arr_self(arr) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_3 = {1, 2};
+    std::vector<int32_t> __tmp_3 = std::vector<int32_t>{1, 2};
     std::cout << "unread" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_positions::unread(__tmp_3))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_4 = {1, 2};
+    std::vector<int32_t> __tmp_4 = std::vector<int32_t>{1, 2};
     std::cout << "consumed_coro" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_positions::consumed_coro(__tmp_4))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_positions::ptr_self_shadow(::tpy::as_mut_lvalue(Hold()));
-    ::tpyapp::part_positions::stepped(::tpy::Union<::tpy::BigInt, std::string>(std::in_place_type<std::string>, "a"), {1, 2});
+    ::tpyapp::part_positions::stepped(::tpy::Union<::tpy::BigInt, std::string>(std::in_place_type<std::string>, "a"), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     C c = C(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     std::cout << "ctor" << " " << ::tpy::ListPrinter(c.xs) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_5 = {1, 2};
+    std::vector<int32_t> __tmp_5 = std::vector<int32_t>{1, 2};
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_positions::gen_body(10, __tmp_5))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_6 = {1, 2};
+    std::vector<int32_t> __tmp_6 = std::vector<int32_t>{1, 2};
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_positions::async_body(10, __tmp_6))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::part_positions::with_try({5, 6});
-    ::tpyapp::part_positions::matched(P(1), {7});
-    ::tpyapp::part_positions::matched(P(1), {3});
+    ::tpyapp::part_positions::with_try(::tpy::as_mut_lvalue(std::vector<int32_t>{5, 6}));
+    ::tpyapp::part_positions::matched(::tpy::as_mut_lvalue(P(1)), ::tpy::as_mut_lvalue(std::vector<int32_t>{7}));
+    ::tpyapp::part_positions::matched(::tpy::as_mut_lvalue(P(1)), ::tpy::as_mut_lvalue(std::vector<int32_t>{3}));
     {
-        std::cout << "error_return" << " " << ({ auto __er_2 = ::tpyapp::part_positions::er(10, {1, 2}); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); }) << "\n" << ::tpy::check_signals;
+        std::cout << "error_return" << " " << ({ auto __er_2 = ::tpyapp::part_positions::er(10, ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2})); if (!__er_2.has_value()) goto __except_1; ::tpy::unwrap_ref_move(*__er_2); }) << "\n" << ::tpy::check_signals;
         goto __after_try_1;
         // except Neg:
         __except_1:;
         std::cout << "error_return neg" << "\n" << ::tpy::check_signals;
         __after_try_1:;
     }
-    ::tpyapp::part_positions::lambdas({P(1), P(2)});
+    ::tpyapp::part_positions::lambdas(::tpy::as_mut_lvalue(std::vector<P>{P(1), P(2)}));
 }
 
 

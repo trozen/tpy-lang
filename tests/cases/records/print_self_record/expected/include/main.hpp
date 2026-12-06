@@ -26,7 +26,7 @@ struct W {
     std::string __str__() const;
 
     // def show(self) -> None:
-    void show() const;
+    void show();
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
@@ -49,7 +49,7 @@ inline std::string W::__str__() const {
 // def show(self) -> None:
 //     # The whole receiver is the print argument.
 //     print(self)
-inline void W::show() const {
+inline void W::show() {
     std::cout << (*this) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

@@ -55,35 +55,35 @@ struct L {
     std::span<int32_t> items();
 
     // def ro_items(self) -> Span[readonly[int32]]:
-    std::span<const int32_t> ro_items() const;
+    std::span<const int32_t> ro_items();
 
     // def recs(self) -> Span[Rec]:
     std::span<Rec> recs();
 
     // def ro_recs(self) -> Span[readonly[Rec]]:
-    std::span<const Rec> ro_recs() const;
+    std::span<const Rec> ro_recs();
 
     // def ro_opts(self) -> Span[readonly[Rec | None]]:
-    std::span<const std::optional<Rec>> ro_opts() const;
+    std::span<const std::optional<Rec>> ro_opts();
 
     // def arr(self) -> Span[int32]:
     std::span<int32_t> arr();
 
     // def text_view(self) -> StrView:
-    std::string_view text_view() const;
+    std::string_view text_view();
 
     // def text(self) -> str:
-    std::string text() const;
+    std::string text();
 
     // def text_owned(self) -> String:
-    ::tpy::String text_owned() const;
+    ::tpy::String text_owned();
 
     // @property
     // def ro_prop(self) -> Span[readonly[int32]]:
     std::span<const int32_t> ro_prop() const;
 
     // def window(self, other: L) -> Span[int32]:
-    std::span<int32_t> window(L& other) const;
+    std::span<int32_t> window(L& other);
 
     // def total(self) -> int32:
     int32_t total();
@@ -143,7 +143,7 @@ inline std::span<int32_t> L::items() {
 
 // def ro_items(self) -> Span[readonly[int32]]:
 //     return self._data
-inline std::span<const int32_t> L::ro_items() const {
+inline std::span<const int32_t> L::ro_items() {
     return ::tpy::as_span(this->_data);
 }
 
@@ -155,13 +155,13 @@ inline std::span<Rec> L::recs() {
 
 // def ro_recs(self) -> Span[readonly[Rec]]:
 //     return self._recs
-inline std::span<const Rec> L::ro_recs() const {
+inline std::span<const Rec> L::ro_recs() {
     return ::tpy::as_span(this->_recs);
 }
 
 // def ro_opts(self) -> Span[readonly[Rec | None]]:
 //     return self._opts
-inline std::span<const std::optional<Rec>> L::ro_opts() const {
+inline std::span<const std::optional<Rec>> L::ro_opts() {
     return ::tpy::as_span(this->_opts);
 }
 
@@ -173,19 +173,19 @@ inline std::span<int32_t> L::arr() {
 
 // def text_view(self) -> StrView:
 //     return self._text
-inline std::string_view L::text_view() const {
+inline std::string_view L::text_view() {
     return this->_text;
 }
 
 // def text(self) -> str:
 //     return self._text + "c"
-inline std::string L::text() const {
+inline std::string L::text() {
     return (::tpy::str_concat(this->_text, "c"));
 }
 
 // def text_owned(self) -> String:
 //     return self._text + "d"
-inline ::tpy::String L::text_owned() const {
+inline ::tpy::String L::text_owned() {
     return (::tpy::str_concat(this->_text, "d"));
 }
 
@@ -198,7 +198,7 @@ inline std::span<const int32_t> L::ro_prop() const {
 
 // def window(self, other: L) -> Span[int32]:
 //     return other._data
-inline std::span<int32_t> L::window(L& other) const {
+inline std::span<int32_t> L::window(L& other) {
     return ::tpy::as_mut_span(other._data);
 }
 

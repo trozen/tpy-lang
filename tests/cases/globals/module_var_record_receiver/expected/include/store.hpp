@@ -36,7 +36,7 @@ struct Env {
     void __delitem__(std::string_view key);
 
     // def __iter__(self) -> Iterator[str]:
-    auto __iter__() const;
+    auto __iter__();
 
     std::string operator[](std::string_view key) const;
     static constexpr std::string_view __tpy_class_name__ = "store.Env";
@@ -50,7 +50,7 @@ inline std::ostream& operator<<(std::ostream& os, const Env& obj) {
 
 // def __iter__(self) -> Iterator[str]:
 //     return iter(self.data)
-inline auto Env::__iter__() const {
+inline auto Env::__iter__() {
     return ::tpy::__iter__(this->data);
 }
 

@@ -15,7 +15,7 @@ namespace tpyapp::main {
 //             return "dog: " + d.name
 //         case _:
 //             return "unknown"
-std::string opt_wrapper(const Wrapper* w) {
+std::string opt_wrapper(Wrapper* w) {
     auto& __match_subject_1 = w;
     if (__match_subject_1 == nullptr) {
         return "none";
@@ -41,7 +41,7 @@ std::string opt_wrapper(const Wrapper* w) {
 //         case Tag(label=l):
 //             return "tag: " + l
 //     return ""  # unreachable in practice; sema flags the match as non-exhaustive
-std::string or_nested(::tpy::Union<const Tag*, const Wrapper*> x) {
+std::string or_nested(::tpy::Union<Tag*, Wrapper*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -78,7 +78,7 @@ std::string or_nested(::tpy::Union<const Tag*, const Wrapper*> x) {
 //             return "string: " + v
 //         case Box(value=Box(value=Box(value=int32() as n))):
 //             return "number: " + str(n)
-std::string deep3(::tpy::Union<const Box<Box<Box<int32_t>>>*, const Box<Box<Box<std::string>>>*> x) {
+std::string deep3(::tpy::Union<Box<Box<Box<int32_t>>>*, Box<Box<Box<std::string>>>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -102,7 +102,7 @@ std::string deep3(::tpy::Union<const Box<Box<Box<int32_t>>>*, const Box<Box<Box<
 //             return "string: " + v
 //         case Box(int32() as n):
 //             return "number: " + str(n)
-std::string positional_nested(::tpy::Union<const Box<int32_t>*, const Box<std::string>*> x) {
+std::string positional_nested(::tpy::Union<Box<int32_t>*, Box<std::string>*> x) {
     auto& __match_subject_1 = x;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -128,7 +128,7 @@ std::string positional_nested(::tpy::Union<const Box<int32_t>*, const Box<std::s
 //             return "dog: " + n
 //         case _:
 //             return "other"
-std::string nested_pos_extract(const Wrapper& w) {
+std::string nested_pos_extract(Wrapper& w) {
     auto& __match_subject_1 = w;
     if (std::holds_alternative<Cat>(__match_subject_1.pet)) {
         auto& __field_match_subject_1_pet = std::get<Cat>(__match_subject_1.pet);
@@ -155,7 +155,7 @@ std::string nested_pos_extract(const Wrapper& w) {
 //             return "dog: " + n
 //         case _:
 //             return "other"
-std::string guard_combo(const Wrapper& w) {
+std::string guard_combo(Wrapper& w) {
     auto& __match_subject_1 = w;
     if (std::holds_alternative<Cat>(__match_subject_1.pet)) {
         auto& __field_match_subject_1_pet = std::get<Cat>(__match_subject_1.pet);
@@ -188,7 +188,7 @@ std::string guard_combo(const Wrapper& w) {
 //             return "str: " + s
 //         case _:
 //             return "other"
-std::string check_float(const FloatHolder& h) {
+std::string check_float(FloatHolder& h) {
     auto& __match_subject_1 = h;
     if (std::holds_alternative<double>(__match_subject_1.value)) {
         auto f = std::get<double>(__match_subject_1.value);
@@ -212,7 +212,7 @@ std::string check_float(const FloatHolder& h) {
 //             return "str: " + s
 //         case _:
 //             return "other"
-std::string check_bool(const BoolHolder& h) {
+std::string check_bool(BoolHolder& h) {
     auto& __match_subject_1 = h;
     if (std::holds_alternative<bool>(__match_subject_1.value)) {
         auto b = std::get<bool>(__match_subject_1.value);
@@ -274,45 +274,45 @@ std::string check_bool(const BoolHolder& h) {
 //     print(check_bool(BoolHolder(False)))
 //     print(check_bool(BoolHolder("yes")))
 void main() {
-    Wrapper __slot_1 = Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Luna")))});
+    Wrapper __slot_1 = Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Luna")))});
     Wrapper* a = &__slot_1;
-    Wrapper __slot_2 = Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
+    Wrapper __slot_2 = Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
     Wrapper* b = &__slot_2;
     Wrapper* c = nullptr;
     std::cout << ::tpyapp::main::opt_wrapper(a) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::opt_wrapper(b) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::opt_wrapper(c) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<::tpyapp::main::Tag, ::tpyapp::main::Wrapper> __slot_3 = Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Luna")))});
+    ::tpy::Union<::tpyapp::main::Tag, ::tpyapp::main::Wrapper> __slot_3 = Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Luna")))});
     ::tpy::Union<Tag*, Wrapper*> d = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Tag*, ::tpyapp::main::Wrapper*>, ::tpy::uc::ref_all>(__slot_3);
-    ::tpy::Union<::tpyapp::main::Tag, ::tpyapp::main::Wrapper> __slot_4 = Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
+    ::tpy::Union<::tpyapp::main::Tag, ::tpyapp::main::Wrapper> __slot_4 = Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))});
     ::tpy::Union<Tag*, Wrapper*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Tag*, ::tpyapp::main::Wrapper*>, ::tpy::uc::ref_all>(__slot_4);
     ::tpy::Union<::tpyapp::main::Tag, ::tpyapp::main::Wrapper> __slot_5 = Tag("hello");
     ::tpy::Union<Tag*, Wrapper*> f = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Tag*, ::tpyapp::main::Wrapper*>, ::tpy::uc::ref_all>(__slot_5);
-    std::cout << ::tpyapp::main::or_nested(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Tag*, const ::tpyapp::main::Wrapper*>, ::tpy::uc::pass_all>(d)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_nested(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Tag*, const ::tpyapp::main::Wrapper*>, ::tpy::uc::pass_all>(e)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::or_nested(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Tag*, const ::tpyapp::main::Wrapper*>, ::tpy::uc::pass_all>(f)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_nested(d) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_nested(e) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::or_nested(f) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>>, ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>>> __slot_6 = Box<Box<Box<std::string>>>(Box<Box<std::string>>(Box<std::string>("abc")));
     ::tpy::Union<Box<Box<Box<int32_t>>>*, Box<Box<Box<std::string>>>*> g = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>>*, ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>>*>, ::tpy::uc::ref_all>(__slot_6);
     ::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>>, ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>>> __slot_7 = Box<Box<Box<int32_t>>>(Box<Box<int32_t>>(Box<int32_t>(99)));
     ::tpy::Union<Box<Box<Box<int32_t>>>*, Box<Box<Box<std::string>>>*> h = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>>*, ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>>*>, ::tpy::uc::ref_all>(__slot_7);
-    std::cout << ::tpyapp::main::deep3(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>>*, const ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>>*>, ::tpy::uc::pass_all>(g)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::deep3(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::int32_t>>>*, const ::tpyapp::main::Box<::tpyapp::main::Box<::tpyapp::main::Box<::std::string>>>*>, ::tpy::uc::pass_all>(h)) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::deep3(g) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::deep3(h) << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>> __slot_8 = Box<std::string>("pos");
     ::tpy::Union<Box<int32_t>*, Box<std::string>*> i = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>*, ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::ref_all>(__slot_8);
     ::tpy::Union<::tpyapp::main::Box<::std::int32_t>, ::tpyapp::main::Box<::std::string>> __slot_9 = Box<int32_t>(7);
     ::tpy::Union<Box<int32_t>*, Box<std::string>*> j = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Box<::std::int32_t>*, ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::ref_all>(__slot_9);
-    std::cout << ::tpyapp::main::positional_nested(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(i)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::positional_nested(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Box<::std::int32_t>*, const ::tpyapp::main::Box<::std::string>*>, ::tpy::uc::pass_all>(j)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::nested_pos_extract(Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Nala")))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::nested_pos_extract(Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::guard_combo(Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Luna")))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::guard_combo(Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Cat("Nala")))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::guard_combo(Wrapper(::tpy::Union<const Cat*, const Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))})) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_float(FloatHolder(::tpy::Union<double, std::string>(3.14))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_float(FloatHolder(::tpy::Union<double, std::string>(std::in_place_type<std::string>, "pi"))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_bool(BoolHolder(::tpy::Union<bool, std::string>(true))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_bool(BoolHolder(::tpy::Union<bool, std::string>(false))) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_bool(BoolHolder(::tpy::Union<bool, std::string>(std::in_place_type<std::string>, "yes"))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::positional_nested(i) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::positional_nested(j) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::nested_pos_extract(::tpy::as_mut_lvalue(Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Nala")))}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::nested_pos_extract(::tpy::as_mut_lvalue(Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Buddy")))}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::guard_combo(::tpy::as_mut_lvalue(Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Luna")))}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::guard_combo(::tpy::as_mut_lvalue(Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Cat("Nala")))}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::guard_combo(::tpy::as_mut_lvalue(Wrapper(::tpy::Union<Cat*, Dog*>{&(::tpy::as_mut_lvalue(Dog("Rex")))}))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_float(::tpy::as_mut_lvalue(FloatHolder(::tpy::Union<double, std::string>(3.14)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_float(::tpy::as_mut_lvalue(FloatHolder(::tpy::Union<double, std::string>(std::in_place_type<std::string>, "pi")))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_bool(::tpy::as_mut_lvalue(BoolHolder(::tpy::Union<bool, std::string>(true)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_bool(::tpy::as_mut_lvalue(BoolHolder(::tpy::Union<bool, std::string>(false)))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_bool(::tpy::as_mut_lvalue(BoolHolder(::tpy::Union<bool, std::string>(std::in_place_type<std::string>, "yes")))) << "\n" << ::tpy::check_signals;
 }
 
 // from dataclasses import dataclass

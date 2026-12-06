@@ -39,7 +39,7 @@ int64_t outer__str(std::string_view x) {
 
 // def kw_sum(**kw: Unpack[Opts]) -> int64:
 //     return kw["x"]
-int64_t kw_sum(const Opts& kw) {
+int64_t kw_sum(Opts& kw) {
     return kw.x;
 }
 
@@ -64,7 +64,7 @@ void none_arm_and_trials() {
 // @dispatch
 // def describe(x: Outer.Inner) -> int64:
 //     return x.v
-int64_t describe__Outer_Inner(const Outer::Inner& x) {
+int64_t describe__Outer_Inner(Outer::Inner& x) {
     return x.v;
 }
 
@@ -111,7 +111,7 @@ int64_t ht(const std::tuple<int64_t, int64_t>& t) {
 // @dispatch
 // def outer_seq(x: list[int64]) -> int64:
 //     return x[0] * 10 + len(x)
-int64_t outer_seq__list_int64(const std::vector<int64_t>& x) {
+int64_t outer_seq__list_int64(std::vector<int64_t>& x) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(::tpy::__getitem__(x, 0), 10)), static_cast<int64_t>(::tpy::__len__(x))));
 }
 
@@ -140,9 +140,9 @@ int64_t neg(int64_t v) {
 //     print("builtin-min-key", m)
 void builtin_keywords() {
     std::vector<int64_t> xs = {3, 1, 2};
-    int64_t r = ::tpyapp::main::outer_seq__list_int64(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>(xs, true));
+    int64_t r = ::tpyapp::main::outer_seq__list_int64(::tpy::as_mut_lvalue(::tpy::builtin_sorted<::tpy::storage_t<int64_t>>(xs, true)));
     std::cout << "builtin-reverse" << " " << r << "\n" << ::tpy::check_signals;
-    int64_t k = ::tpyapp::main::outer_seq__list_int64(::tpy::builtin_sorted_key<::tpy::storage_t<int64_t>>(std::move(xs), neg));
+    int64_t k = ::tpyapp::main::outer_seq__list_int64(::tpy::as_mut_lvalue(::tpy::builtin_sorted_key<::tpy::storage_t<int64_t>>(std::move(xs), neg)));
     std::cout << "builtin-key" << " " << k << "\n" << ::tpy::check_signals;
     int64_t m = ::tpyapp::main::outer__int64(::tpy::min_key(4, 7, neg));
     std::cout << "builtin-min-key" << " " << m << "\n" << ::tpy::check_signals;
@@ -150,7 +150,7 @@ void builtin_keywords() {
 
 // def td_x(o: Opts) -> int64:
 //     return o["x"]
-int64_t td_x(const Opts& o) {
+int64_t td_x(Opts& o) {
     return o.x;
 }
 
@@ -177,8 +177,8 @@ void callee_reentry() {
     std::cout << "dispatch-method-outer" << " " << ::tpyapp::main::outer__int64(d.m__int64__int64(static_cast<int64_t>(2), static_cast<int64_t>(3))) << "\n" << ::tpy::check_signals;
     int64_t dl = ::tpyapp::main::apply__Fn_int64_U__int64<int64_t>([&d](int64_t a) -> int64_t { return d.m__int64__int64(a, static_cast<int64_t>(3)); }, 2);
     std::cout << "dispatch-method-lambda" << " " << dl << "\n" << ::tpy::check_signals;
-    std::cout << "td-outer" << " " << ::tpyapp::main::outer__int64(::tpyapp::main::td_x(Opts(2))) << "\n" << ::tpy::check_signals;
-    int64_t tl = ::tpyapp::main::apply__Fn_int64_U__int64<int64_t>([](int64_t a) -> int64_t { return ::tpyapp::main::td_x(Opts(a)); }, 4);
+    std::cout << "td-outer" << " " << ::tpyapp::main::outer__int64(::tpyapp::main::td_x(::tpy::as_mut_lvalue(Opts(2)))) << "\n" << ::tpy::check_signals;
+    int64_t tl = ::tpyapp::main::apply__Fn_int64_U__int64<int64_t>([](int64_t a) -> int64_t { return ::tpyapp::main::td_x(::tpy::as_mut_lvalue(Opts(a))); }, 4);
     std::cout << "td-lambda" << " " << tl << "\n" << ::tpy::check_signals;
     std::cout << "ctor-group-outer" << " " << ::tpyapp::main::outer__int64(static_cast<int64_t>(::tpy::OSError(2, std::string_view("nope")).error_number)) << "\n" << ::tpy::check_signals;
     int64_t gl = ::tpyapp::main::apply__Fn_str_U__str<int64_t>([](std::string_view s) -> int64_t { return static_cast<int64_t>(::tpy::__len__(::tpy::OSError(2, s).strerror_text)); }, "abc");
@@ -253,19 +253,19 @@ void pending_reentry(bool c) {
 //     print("kwargs-spread", kw_sum(**d))  # tpyc: ok
 //     sections_reentry()
 void sections() {
-    std::array<const int32_t, 2> __tmp_1{1, 2};
-    std::cout << "varargs" << " " << ::tpyapp::main::total<int32_t>(::tpy::varargs<const int32_t>(__tmp_1), 5) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 2> __tmp_2{1, 2};
-    std::cout << "varargs-kw" << " " << ::tpyapp::main::total2<int32_t>(::tpy::varargs<const int32_t>(__tmp_2), "seven") << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 2> __tmp_1{1, 2};
+    std::cout << "varargs" << " " << ::tpyapp::main::total<int32_t>(::tpy::varargs<int32_t>(__tmp_1), 5) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 2> __tmp_2{1, 2};
+    std::cout << "varargs-kw" << " " << ::tpyapp::main::total2<int32_t>(::tpy::varargs<int32_t>(__tmp_2), "seven") << "\n" << ::tpy::check_signals;
     Bag<int32_t> b = Bag<int32_t>();
     b.put(3, 2);
     std::cout << "method-kw" << " " << Gen().pick<int32_t>(3) << "\n" << ::tpy::check_signals;
     std::cout << "reanalysis" << " " << ::tpyapp::main::outer__int64(::tpyapp::main::g(1, 2)) << "\n" << ::tpy::check_signals;
-    std::array<const int32_t, 2> __tmp_3{1, 2};
-    std::cout << "reanalysis-varargs" << " " << ::tpyapp::main::outer__int64(::tpyapp::main::total<int32_t>(::tpy::varargs<const int32_t>(__tmp_3), 3)) << "\n" << ::tpy::check_signals;
+    std::array<int32_t, 2> __tmp_3{1, 2};
+    std::cout << "reanalysis-varargs" << " " << ::tpyapp::main::outer__int64(::tpyapp::main::total<int32_t>(::tpy::varargs<int32_t>(__tmp_3), 3)) << "\n" << ::tpy::check_signals;
     int64_t lt = ::tpyapp::main::apply__Fn_int64_U__int64<int64_t>([](int64_t a) -> int64_t { return ::tpyapp::main::g(a, 2); }, 3);
     std::cout << "lambda-trial" << " " << lt << "\n" << ::tpy::check_signals;
-    std::cout << "method-td" << " " << M().m(1, Opts(2)) << "\n" << ::tpy::check_signals;
+    std::cout << "method-td" << " " << M().m(1, ::tpy::as_mut_lvalue(Opts(2))) << "\n" << ::tpy::check_signals;
     std::cout << "proxy" << " " << Child().run() << "\n" << ::tpy::check_signals;
     Opts d = Opts(3);
     std::cout << "kwargs-spread" << " " << ::tpyapp::main::kw_sum(d) << "\n" << ::tpy::check_signals;
@@ -306,17 +306,17 @@ void sections_reentry() {
     std::cout << "kwonly-infer-free" << " " << ::tpy::print_float(::tpyapp::main::kw_infer<double>(2.0, 3.5)) << "\n" << ::tpy::check_signals;
     std::cout << "kwonly-infer-alone" << " " << ::tpyapp::main::kw_only<int32_t>(3) << "\n" << ::tpy::check_signals;
     std::cout << "kwonly-infer-method" << " " << ::tpy::print_float(KwPick().pick<double>(2.0, 3.5)) << "\n" << ::tpy::check_signals;
-    std::array<const double, 2> __tmp_1{2.0, 1.5};
-    std::cout << "kwonly-infer-after-args" << " " << ::tpy::print_float(::tpyapp::main::kw_after_args<double>(::tpy::varargs<const double>(__tmp_1), 3.5)) << "\n" << ::tpy::check_signals;
+    std::array<double, 2> __tmp_1{2.0, 1.5};
+    std::cout << "kwonly-infer-after-args" << " " << ::tpy::print_float(::tpyapp::main::kw_after_args<double>(::tpy::varargs<double>(__tmp_1), 3.5)) << "\n" << ::tpy::check_signals;
     Scaler s = Scaler();
     std::cout << "call-kw" << " " << ::tpyapp::main::outer__int64(s.__call__(1, 2)) << "\n" << ::tpy::check_signals;
     std::cout << "module-kw" << " " << ::tpyapp::main::outer__int64(::tpyapp::kwmod::scaled(1, 3)) << "\n" << ::tpy::check_signals;
-    std::cout << "dotted-ctor-kw" << " " << ::tpyapp::main::describe__Outer_Inner(Outer::Inner(1, 4)) << "\n" << ::tpy::check_signals;
+    std::cout << "dotted-ctor-kw" << " " << ::tpyapp::main::describe__Outer_Inner(::tpy::as_mut_lvalue(Outer::Inner(1, 4))) << "\n" << ::tpy::check_signals;
     for (int32_t n = 0; n < 2; ++n) {
         {
             try {
                 ::tpyapp::main::raise_coded(static_cast<int64_t>((::tpy::add_check<int32_t>(n, 6))));
-            } catch (const Coded& __exc_e) {
+            } catch (Coded& __exc_e) {
                 std::cout << "raise-kw" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
             }
         }

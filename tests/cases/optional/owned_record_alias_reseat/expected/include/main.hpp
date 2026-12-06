@@ -42,7 +42,7 @@ struct Host {
     Host();
 
     // def retained(self) -> int32:
-    int32_t retained() const;
+    int32_t retained();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Host";
 };
 

@@ -8,7 +8,8 @@
  *
  *   1. Containers: a mutable lvalue lends `T&`, a const one `const T&`; an
  *      inline container (`std::array`); a runtime view (`std::span<T>` and
- *      `std::span<const T>`); a set and a dict's keys lend `const T&`.
+ *      `std::span<const T>`); a set and a dict's keys lend `T&` off a mutable
+ *      container and `const T&` off a const one.
  *   2. Iterator sources through `iter_range` -- a self-iterator stepping
  *      reference payloads (mutable and const), a record whose `__iter__`
  *      returns a separate iterator -- get the winner BY VALUE: a step is
@@ -34,6 +35,7 @@
 #include <span>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 #include "tpy/tpy.hpp"
@@ -98,6 +100,8 @@ void containers() {
     s.insert(std::string("z"));
     s.insert(std::string("a"));
     static_assert(std::is_same_v<decltype(tpy::builtin_max_elem<std::string>(s)),
+                                 std::string&>);
+    static_assert(std::is_same_v<decltype(tpy::builtin_max_elem<std::string>(std::as_const(s))),
                                  const std::string&>);
     const std::string& smax = tpy::builtin_max_elem<std::string>(s);
     check(smax == "z" && &smax == &*std::next(s.begin()), "set: the stored element");
@@ -109,6 +113,8 @@ void containers() {
     d["k"] = 1;
     d["b"] = 2;
     static_assert(std::is_same_v<decltype(tpy::builtin_min_elem<std::string>(d)),
+                                 std::string&>);
+    static_assert(std::is_same_v<decltype(tpy::builtin_min_elem<std::string>(std::as_const(d))),
                                  const std::string&>);
     const std::string& dmin = tpy::builtin_min_elem<std::string>(d);
     check(dmin == "b" && &dmin == &*std::next(d.begin()), "dict: the stored key");

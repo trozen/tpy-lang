@@ -171,8 +171,8 @@ void read_then_mutate() {
 void write_basic() {
     ::tpystd::io::StringIO out = ::tpystd::io::StringIO();
     ::tpystd::csv::_Writer<::tpystd::io::StringIO> w = ::tpystd::csv::writer<::tpystd::io::StringIO>(out, ",", "\"", true, "\r\n");
-    w.writerow({"a", "b", "c"});
-    w.writerows({{"1", "2", "3"}, {"x", "y", "z"}});
+    w.writerow(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b", "c"}));
+    w.writerows(::tpy::as_mut_lvalue(std::vector<std::vector<std::string>>{{"1", "2", "3"}, {"x", "y", "z"}}));
     std::cout << std::string(::tpy::repr_of(out.getvalue())) << "\n" << ::tpy::check_signals;
 }
 
@@ -185,7 +185,7 @@ void write_basic() {
 void write_quoting() {
     ::tpystd::io::StringIO out = ::tpystd::io::StringIO();
     ::tpystd::csv::_Writer<::tpystd::io::StringIO> w = ::tpystd::csv::writer<::tpystd::io::StringIO>(out, ",", "\"", true, "\r\n");
-    w.writerow({"plain", "has,comma", "has\"quote", "embed\nnl", "embed\rcr"});
+    w.writerow(::tpy::as_mut_lvalue(std::vector<std::string>{"plain", "has,comma", "has\"quote", "embed\nnl", "embed\rcr"}));
     std::cout << std::string(::tpy::repr_of(out.getvalue())) << "\n" << ::tpy::check_signals;
 }
 
@@ -198,8 +198,8 @@ void write_quoting() {
 void write_custom() {
     ::tpystd::io::StringIO out = ::tpystd::io::StringIO();
     ::tpystd::csv::_Writer<::tpystd::io::StringIO> w = ::tpystd::csv::writer<::tpystd::io::StringIO>(out, "\t", "\"", true, "\n");
-    w.writerow({"a", "b"});
-    w.writerow({"c", "d"});
+    w.writerow(::tpy::as_mut_lvalue(std::vector<std::string>{"a", "b"}));
+    w.writerow(::tpy::as_mut_lvalue(std::vector<std::string>{"c", "d"}));
     std::cout << std::string(::tpy::repr_of(out.getvalue())) << "\n" << ::tpy::check_signals;
 }
 
@@ -214,8 +214,8 @@ void write_custom() {
 void roundtrip() {
     ::tpystd::io::StringIO out = ::tpystd::io::StringIO();
     ::tpystd::csv::_Writer<::tpystd::io::StringIO> w = ::tpystd::csv::writer<::tpystd::io::StringIO>(out, ",", "\"", true, "\r\n");
-    w.writerow({"name", "note"});
-    w.writerow({"Alice", "says, hi"});
+    w.writerow(::tpy::as_mut_lvalue(std::vector<std::string>{"name", "note"}));
+    w.writerow(::tpy::as_mut_lvalue(std::vector<std::string>{"Alice", "says, hi"}));
     std::string text = out.getvalue();
     {
         ::tpystd::io::StringIO __tmp_1 = ::tpystd::io::StringIO(text);

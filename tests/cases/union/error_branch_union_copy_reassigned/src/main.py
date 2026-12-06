@@ -1,6 +1,8 @@
-# A branch-first union declaration later reassigned from an rvalue needs a
-# function-scope rebind slot, a placement the reseat rows do not spell, so
-# `pet: Dog | Cat = c` is rejected.
+# A union local first declared inside a branch and later reassigned
+# (`pet3 = copy(pet)` twice) needs a function-scope pointer-union slot, a
+# placement the branch-declaration rows do not spell, so its first binding
+# is rejected (`decl.branch_ptr_union`,
+# BUGS.md#branch-first-ptr-union-rebind-rejects).
 from tpy import copy
 
 
@@ -19,9 +21,9 @@ class Cat:
 
 
 def show(c: Cat) -> None:
-    pet: Dog | Cat = c  # tpyc: error(/decl.ptr_union_source/)
+    pet: Dog | Cat = c
     if isinstance(pet, Cat):
-        pet3 = copy(pet)
+        pet3 = copy(pet)  # tpyc: error(/decl.branch_ptr_union/)
         pet3 = copy(pet)
         print(isinstance(pet3, Cat))
 

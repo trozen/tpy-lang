@@ -122,7 +122,7 @@ void body_local_unprovable(int32_t k, const ::tpy::BigInt& end) {
 //         total += n
 //     n = 1000
 //     print("body_local_over_list", total + n)
-void body_local_over_list(const std::vector<int32_t>& xs) {
+void body_local_over_list(std::vector<int32_t>& xs) {
     int32_t total = 0;
     int32_t n;
     for (int32_t a = 1; a < 3; ++a) {
@@ -166,7 +166,7 @@ void main() {
     ::tpyapp::main::fresh_stays_scoped();
     ::tpyapp::main::body_local_then_head();
     ::tpyapp::main::body_local_unprovable(3, ::tpy::BigInt(6));
-    ::tpyapp::main::body_local_over_list({7, 8, 9});
+    ::tpyapp::main::body_local_over_list(::tpy::as_mut_lvalue(std::vector<int32_t>{7, 8, 9}));
     Acc().run(3);
     {
         auto __src_0 = ::tpyapp::main::gen(3);

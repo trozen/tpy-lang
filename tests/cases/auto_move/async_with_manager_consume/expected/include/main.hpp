@@ -31,9 +31,9 @@ struct Guard {
     // def __init__(self):
     Guard();
 
-    __coro_Guard___aenter__ __aenter__() const;
+    __coro_Guard___aenter__ __aenter__();
 
-    __coro_Guard___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb) const;
+    __coro_Guard___aexit__ __aexit__(std::monostate et, std::monostate ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -64,14 +64,14 @@ inline std::ostream& operator<<(std::ostream& os, const K& obj) {
 struct __coro_Guard___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Guard& __self;
+    Guard& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Guard___aenter__(const Guard& __self)
+    __coro_Guard___aenter__(Guard& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -84,7 +84,7 @@ struct __coro_Guard___aenter__ {
     }
 };
 
-inline __coro_Guard___aenter__ Guard::__aenter__() const {
+inline __coro_Guard___aenter__ Guard::__aenter__() {
     return __coro_Guard___aenter__(*this);
 }
 
@@ -92,7 +92,7 @@ inline __coro_Guard___aenter__ Guard::__aenter__() const {
 struct __coro_Guard___aexit__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Guard& __self;
+    Guard& __self;
     std::monostate et;
     std::monostate ev;
     std::monostate tb;
@@ -102,7 +102,7 @@ struct __coro_Guard___aexit__ {
         S_DONE = 1,
     };
 
-    __coro_Guard___aexit__(const Guard& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
+    __coro_Guard___aexit__(Guard& __self, std::monostate et_, std::monostate ev_, std::monostate tb_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -118,7 +118,7 @@ struct __coro_Guard___aexit__ {
     }
 };
 
-inline __coro_Guard___aexit__ Guard::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) const {
+inline __coro_Guard___aexit__ Guard::__aexit__(std::monostate et, std::monostate ev, std::monostate tb) {
     return __coro_Guard___aexit__(*this, et, ev, tb);
 }
 

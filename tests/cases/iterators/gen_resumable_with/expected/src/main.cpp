@@ -72,7 +72,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_with_yield::__next_
 
 
 // def gen_with_yield(xs: list[int]) -> Iterator[int]:
-__gen_gen_with_yield gen_with_yield(const std::vector<::tpy::BigInt>& xs) {
+__gen_gen_with_yield gen_with_yield(std::vector<::tpy::BigInt>& xs) {
     return __gen_gen_with_yield(xs);
 }
 
@@ -89,7 +89,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_with::__next__() {
         __state = S_DONE;  // until a yield sets where to resume
         __with_ctx_0.emplace(Count(::tpy::BigInt(7)));
         n = (*__with_ctx_0).__enter__();
-        __with_ctx_1.emplace(Cb([n = n]() -> ::tpy::BigInt { return n; }));
+        __with_ctx_1.emplace(Cb([n = n]() mutable -> ::tpy::BigInt { return n; }));
         result = (*__with_ctx_1).__enter__();
         __state = S_JOIN_1;
         continue;
@@ -228,13 +228,13 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_comp_target::__next
 
 
 // def gen_comp_target(xs: list[int]) -> Iterator[int]:
-__gen_gen_comp_target gen_comp_target(const std::vector<::tpy::BigInt>& xs) {
+__gen_gen_comp_target gen_comp_target(std::vector<::tpy::BigInt>& xs) {
     return __gen_gen_comp_target(xs);
 }
 
 
 // def gen_with_then_yield(xs: list[int]) -> Iterator[int]:
-__gen_gen_with_then_yield gen_with_then_yield(const std::vector<::tpy::BigInt>& xs) {
+__gen_gen_with_then_yield gen_with_then_yield(std::vector<::tpy::BigInt>& xs) {
     return __gen_gen_with_then_yield(xs);
 }
 
@@ -295,7 +295,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_hoist_ref::__next__
 
 
 // def gen_hoist_ref(rows: list[int]) -> Iterator[int]:
-__gen_gen_hoist_ref gen_hoist_ref(const std::vector<::tpy::BigInt>& rows) {
+__gen_gen_hoist_ref gen_hoist_ref(std::vector<::tpy::BigInt>& rows) {
     return __gen_gen_hoist_ref(rows);
 }
 
@@ -347,8 +347,8 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_comp_lambda::__next
             auto __beg_0 = __obj_0.begin();
             auto __end_0 = __obj_0.end();
             for (; __beg_0 != __end_0; ++__beg_0) {
-                const auto& ys = *__beg_0;
-                __result.push_back(::tpyapp::main::call([ys]() -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(ys)); }));
+                auto&& ys = *__beg_0;
+                __result.push_back(::tpyapp::main::call([ys]() mutable -> ::tpy::BigInt { return ::tpy::BigInt(::tpy::__len__(ys)); }));
             }
             std::move(__result);
         }));
@@ -371,7 +371,7 @@ std::expected<::tpy::BigInt, ::tpy::StopIteration> __gen_gen_comp_lambda::__next
 
 
 // def gen_comp_lambda(rowss: list[list[int]]) -> Iterator[int]:
-__gen_gen_comp_lambda gen_comp_lambda(const std::vector<std::vector<::tpy::BigInt>>& rowss) {
+__gen_gen_comp_lambda gen_comp_lambda(std::vector<std::vector<::tpy::BigInt>>& rowss) {
     return __gen_gen_comp_lambda(rowss);
 }
 
@@ -385,7 +385,7 @@ __gen_gen_comp_lambda gen_comp_lambda(const std::vector<std::vector<::tpy::BigIn
 //     print("gen_comp_lambda:", list(gen_comp_lambda([[1, 2], [3]])))
 void main() {
     {
-        std::vector<::tpy::BigInt> __tmp_1 = {10, 20, 30};
+        std::vector<::tpy::BigInt> __tmp_1 = std::vector<::tpy::BigInt>{10, 20, 30};
         auto __src_0 = ::tpyapp::main::gen_with_yield(__tmp_1);
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
         for (;;) {
@@ -396,13 +396,13 @@ void main() {
         }
     }
     std::cout << "gen_with:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_with())) << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::BigInt> __tmp_2 = {1, 2};
+    std::vector<::tpy::BigInt> __tmp_2 = std::vector<::tpy::BigInt>{1, 2};
     std::cout << "gen_comp_target:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_comp_target(__tmp_2))) << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::BigInt> __tmp_3 = {1, 2};
+    std::vector<::tpy::BigInt> __tmp_3 = std::vector<::tpy::BigInt>{1, 2};
     std::cout << "gen_with_then_yield:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_with_then_yield(__tmp_3))) << "\n" << ::tpy::check_signals;
-    std::vector<::tpy::BigInt> __tmp_4 = {5, 6};
+    std::vector<::tpy::BigInt> __tmp_4 = std::vector<::tpy::BigInt>{5, 6};
     std::cout << "gen_hoist_ref:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_hoist_ref(__tmp_4))) << "\n" << ::tpy::check_signals;
-    std::vector<std::vector<::tpy::BigInt>> __tmp_5 = {{1, 2}, {3}};
+    std::vector<std::vector<::tpy::BigInt>> __tmp_5 = std::vector<std::vector<::tpy::BigInt>>{{1, 2}, {3}};
     std::cout << "gen_comp_lambda:" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<::tpy::BigInt>>(::tpyapp::main::gen_comp_lambda(__tmp_5))) << "\n" << ::tpy::check_signals;
 }
 

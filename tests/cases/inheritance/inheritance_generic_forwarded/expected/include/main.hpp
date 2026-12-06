@@ -21,7 +21,7 @@ struct Container {
 
     // def __init__(self, value: T) -> None:
     Container() = default;
-    explicit Container(::tpy::param_val_or_cref_t<T> value);
+    explicit Container(::tpy::param_val_or_ref_t<T> value);
 
     // def get_value(self) -> T:
     ::tpy::val_or_ref_t<T> get_value();
@@ -36,7 +36,7 @@ inline std::ostream& operator<<(std::ostream& os, const Container<T>& obj) {
 
 // class Wrapper[T](Container[T]):
 template<typename T>
-struct Wrapper : Container<::tpy::class_arg_t<T>> {
+struct Wrapper : Container<T> {
     // extra: int32
     int32_t extra;
 
@@ -45,7 +45,7 @@ struct Wrapper : Container<::tpy::class_arg_t<T>> {
     explicit Wrapper(::tpy::param_val_or_ref_t<T> value, int32_t extra);
 
     // def get_extra(self) -> int32:
-    int32_t get_extra() const;
+    int32_t get_extra();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrapper";
 };
 
@@ -59,7 +59,7 @@ inline std::ostream& operator<<(std::ostream& os, const Wrapper<T>& obj) {
 // def __init__(self, value: T) -> None:
 //     self.value = value
 template<typename T>
-inline Container<T>::Container(::tpy::param_val_or_cref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
+inline Container<T>::Container(::tpy::param_val_or_ref_t<T> value) : value(::tpy::param_consume<T>(value)) {}
 
 // def get_value(self) -> T:
 //     return self.value
@@ -73,13 +73,13 @@ inline ::tpy::val_or_ref_t<T> Container<T>::get_value() {
 //     self.extra = extra
 template<typename T>
 inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> value, int32_t extra)
-    : Container<::tpy::class_arg_t<T>>(::tpy::param_pass_last<T>(value)),
+    : Container<T>(::tpy::param_pass_last<T>(value)),
       extra(extra) {}
 
 // def get_extra(self) -> int32:
 //     return self.extra
 template<typename T>
-inline int32_t Wrapper<T>::get_extra() const {
+inline int32_t Wrapper<T>::get_extra() {
     return this->extra;
 }
 

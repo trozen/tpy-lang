@@ -45,8 +45,8 @@ R mkr() {
 // def olen(h: H) -> int32:
 //     o = h.o
 //     return len(o.xs) if o is not None else -1
-int32_t olen(const H& h) {
-    const R* o = ::tpy::optional_to_ptr(h.o);
+int32_t olen(H& h) {
+    R* o = ::tpy::optional_to_ptr(h.o);
     return (((o != nullptr)) ? (::tpy::__len__(o->xs)) : (-1));
 }
 
@@ -353,7 +353,7 @@ void s_append(H& h) {
 //     if q is not None:
 //         t = take(q)  # tpyc: warning(/copies R into owned storage/)
 //         print("own_arg", len(t.xs), olen(h))
-void s_own_arg(const H& h) {
+void s_own_arg(H& h) {
     const R* q = h.get();
     if ((q != nullptr)) {
         R __tmp_1 = (*q);
@@ -648,7 +648,7 @@ void main() {
     C c = C(::tpy::as_mut_lvalue(H()));
     std::cout << "ctor" << " " << ::tpy::__len__(c.r.xs) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::s_append(::tpy::as_mut_lvalue(H()));
-    ::tpyapp::main::s_own_arg(H());
+    ::tpyapp::main::s_own_arg(::tpy::as_mut_lvalue(H()));
     H h = H();
     R t = ::tpyapp::main::s_own_ret(h);
     std::cout << "own_ret" << " " << ::tpy::__len__(t.xs) << " " << ::tpyapp::main::olen(h) << "\n" << ::tpy::check_signals;

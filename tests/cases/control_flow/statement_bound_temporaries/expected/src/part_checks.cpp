@@ -86,13 +86,13 @@ int32_t one() {
 //     for p in ps:
 //         s += p.v
 //     return s
-int32_t sum_pins(::tpy::varargs<const Pin> ps) {
+int32_t sum_pins(::tpy::varargs<Pin> ps) {
     int32_t s = 0;
     auto& __obj_0 = ps;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& p = *__beg_0;
+        auto&& p = *__beg_0;
         s = ::tpy::add_check<int32_t>(s, p.v);
     }
     return s;
@@ -104,7 +104,7 @@ int32_t sum_pins(::tpy::varargs<const Pin> ps) {
 //         if b:
 //             n += 1
 //     return n
-int32_t count(::tpy::varargs<const bool> bs) {
+int32_t count(::tpy::varargs<bool> bs) {
     int32_t n = 0;
     auto& __obj_0 = bs;
     auto __beg_0 = __obj_0.begin();
@@ -169,48 +169,48 @@ std::expected<int32_t, E> run(int32_t k, bool flag, int32_t n) {
         std::string s_r = ((flag) ? (TPY_SLOT_FILL(__tmp_1, ({ auto __er_1 = ::tpyapp::part_checks::er_str(n); if (!__er_1.has_value()) return ::tpy::make_unexpected(std::move(__er_1.error())); ::tpy::unwrap_ref_move(*__er_1); })), (::tpy::truthy((*__tmp_1)) ? (*__tmp_1) : std::string(std::string_view("fallback")))) : ("skip"));
         std::cout << "checks-str" << " " << s_r << "\n" << ::tpy::check_signals;
     } else if ((k == 1)) {
-        ::tpy::elided_slot<std::array<const ::tpy::BigInt, 1>> __tmp_2;
-        ::tpy::BigInt big_r = ((flag) ? (TPY_SLOT_FILL(__tmp_2, std::array<const ::tpy::BigInt, 1>{({ auto __er_2 = ::tpyapp::part_checks::er_big(n); if (!__er_2.has_value()) return ::tpy::make_unexpected(std::move(__er_2.error())); ::tpy::unwrap_ref_move(*__er_2); })}), ::tpyapp::fixtures::tick(::tpy::varargs<const ::tpy::BigInt>((*__tmp_2)))) : (::tpy::BigInt(0)));
+        ::tpy::elided_slot<std::array<::tpy::BigInt, 1>> __tmp_2;
+        ::tpy::BigInt big_r = ((flag) ? (TPY_SLOT_FILL(__tmp_2, std::array<::tpy::BigInt, 1>{({ auto __er_2 = ::tpyapp::part_checks::er_big(n); if (!__er_2.has_value()) return ::tpy::make_unexpected(std::move(__er_2.error())); ::tpy::unwrap_ref_move(*__er_2); })}), ::tpyapp::fixtures::tick(::tpy::varargs<::tpy::BigInt>((*__tmp_2)))) : (::tpy::BigInt(0)));
         std::cout << "checks-big" << " " << big_r << "\n" << ::tpy::check_signals;
     } else if ((k == 2)) {
-        ::tpy::elided_slot<std::array<const ::tpy::BigInt, 2>> __tmp_3;
-        ::tpy::BigInt big2_r = ((flag) ? (TPY_SLOT_FILL(__tmp_3, std::array<const ::tpy::BigInt, 2>{({ auto __er_3 = ::tpyapp::part_checks::er_big(n); if (!__er_3.has_value()) return ::tpy::make_unexpected(std::move(__er_3.error())); ::tpy::unwrap_ref_move(*__er_3); }), ({ auto __er_4 = ::tpyapp::part_checks::er_big((::tpy::sub_check<int32_t>(n, 3))); if (!__er_4.has_value()) return ::tpy::make_unexpected(std::move(__er_4.error())); ::tpy::unwrap_ref_move(*__er_4); })}), ::tpyapp::fixtures::tick(::tpy::varargs<const ::tpy::BigInt>((*__tmp_3)))) : (::tpy::BigInt(0)));
+        ::tpy::elided_slot<std::array<::tpy::BigInt, 2>> __tmp_3;
+        ::tpy::BigInt big2_r = ((flag) ? (TPY_SLOT_FILL(__tmp_3, std::array<::tpy::BigInt, 2>{({ auto __er_3 = ::tpyapp::part_checks::er_big(n); if (!__er_3.has_value()) return ::tpy::make_unexpected(std::move(__er_3.error())); ::tpy::unwrap_ref_move(*__er_3); }), ({ auto __er_4 = ::tpyapp::part_checks::er_big((::tpy::sub_check<int32_t>(n, 3))); if (!__er_4.has_value()) return ::tpy::make_unexpected(std::move(__er_4.error())); ::tpy::unwrap_ref_move(*__er_4); })}), ::tpyapp::fixtures::tick(::tpy::varargs<::tpy::BigInt>((*__tmp_3)))) : (::tpy::BigInt(0)));
         std::cout << "checks-big2" << " " << big2_r << "\n" << ::tpy::check_signals;
     } else if ((k == 3)) {
         ::tpy::elided_slot<Pin> __tmp_4;
-        std::optional<std::array<const Pin*, 1>> __tmp_5;
-        bool pin_r = (flag && (TPY_SLOT_FILL(__tmp_4, Pin(({ auto __er_5 = ::tpyapp::part_checks::er_int(n); if (!__er_5.has_value()) return ::tpy::make_unexpected(std::move(__er_5.error())); ::tpy::unwrap_ref_move(*__er_5); }))), __tmp_5.emplace(std::array<const Pin*, 1>{&(*__tmp_4)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<const Pin>((*__tmp_5))) > 0)));
+        std::optional<std::array<Pin*, 1>> __tmp_5;
+        bool pin_r = (flag && (TPY_SLOT_FILL(__tmp_4, Pin(({ auto __er_5 = ::tpyapp::part_checks::er_int(n); if (!__er_5.has_value()) return ::tpy::make_unexpected(std::move(__er_5.error())); ::tpy::unwrap_ref_move(*__er_5); }))), __tmp_5.emplace(std::array<Pin*, 1>{&(*__tmp_4)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<Pin>((*__tmp_5))) > 0)));
         std::cout << "checks-pin" << " " << ::tpy::print_bool(pin_r) << "\n" << ::tpy::check_signals;
     } else if ((k == 4)) {
         ::tpy::elided_slot<Pin> __tmp_6;
-        std::optional<std::array<const Pin*, 1>> __tmp_7;
-        bool op_r = (flag && (TPY_SLOT_FILL(__tmp_6, Pin((::tpy::add_check<int32_t>(({ auto __er_6 = ::tpyapp::part_checks::er_int(n); if (!__er_6.has_value()) return ::tpy::make_unexpected(std::move(__er_6.error())); ::tpy::unwrap_ref_move(*__er_6); }), 1)))), __tmp_7.emplace(std::array<const Pin*, 1>{&(*__tmp_6)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<const Pin>((*__tmp_7))) > 0)));
+        std::optional<std::array<Pin*, 1>> __tmp_7;
+        bool op_r = (flag && (TPY_SLOT_FILL(__tmp_6, Pin((::tpy::add_check<int32_t>(({ auto __er_6 = ::tpyapp::part_checks::er_int(n); if (!__er_6.has_value()) return ::tpy::make_unexpected(std::move(__er_6.error())); ::tpy::unwrap_ref_move(*__er_6); }), 1)))), __tmp_7.emplace(std::array<Pin*, 1>{&(*__tmp_6)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<Pin>((*__tmp_7))) > 0)));
         std::cout << "checks-op" << " " << ::tpy::print_bool(op_r) << "\n" << ::tpy::check_signals;
     } else if ((k == 5)) {
         ::tpy::elided_slot<Pin> __tmp_8;
-        std::optional<std::array<const Pin*, 1>> __tmp_9;
-        bool call_r = (flag && (TPY_SLOT_FILL(__tmp_8, Pin((::tpy::add_check<int32_t>(({ auto __er_7 = ::tpyapp::part_checks::er_q(n); if (!__er_7.has_value()) return ::tpy::make_unexpected(std::move(__er_7.error())); ::tpy::unwrap_ref_move(*__er_7); }), ::tpyapp::part_checks::one())))), __tmp_9.emplace(std::array<const Pin*, 1>{&(*__tmp_8)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<const Pin>((*__tmp_9))) > 0)));
+        std::optional<std::array<Pin*, 1>> __tmp_9;
+        bool call_r = (flag && (TPY_SLOT_FILL(__tmp_8, Pin((::tpy::add_check<int32_t>(({ auto __er_7 = ::tpyapp::part_checks::er_q(n); if (!__er_7.has_value()) return ::tpy::make_unexpected(std::move(__er_7.error())); ::tpy::unwrap_ref_move(*__er_7); }), ::tpyapp::part_checks::one())))), __tmp_9.emplace(std::array<Pin*, 1>{&(*__tmp_8)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<Pin>((*__tmp_9))) > 0)));
         std::cout << "checks-call" << " " << ::tpy::print_bool(call_r) << "\n" << ::tpy::check_signals;
     } else if ((k == 6)) {
         ::tpy::elided_slot<Pin> __tmp_10;
         ::tpy::elided_slot<Pin> __tmp_11;
-        std::optional<std::array<const Pin*, 2>> __tmp_12;
-        bool two_r = (flag && (TPY_SLOT_FILL(__tmp_10, Pin(({ auto __er_8 = ::tpyapp::part_checks::er_q(n); if (!__er_8.has_value()) return ::tpy::make_unexpected(std::move(__er_8.error())); ::tpy::unwrap_ref_move(*__er_8); }))), TPY_SLOT_FILL(__tmp_11, Pin(({ auto __er_9 = ::tpyapp::part_checks::er_q((::tpy::add_check<int32_t>(n, 1))); if (!__er_9.has_value()) return ::tpy::make_unexpected(std::move(__er_9.error())); ::tpy::unwrap_ref_move(*__er_9); }))), __tmp_12.emplace(std::array<const Pin*, 2>{&(*__tmp_10), &(*__tmp_11)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<const Pin>((*__tmp_12))) > 0)));
+        std::optional<std::array<Pin*, 2>> __tmp_12;
+        bool two_r = (flag && (TPY_SLOT_FILL(__tmp_10, Pin(({ auto __er_8 = ::tpyapp::part_checks::er_q(n); if (!__er_8.has_value()) return ::tpy::make_unexpected(std::move(__er_8.error())); ::tpy::unwrap_ref_move(*__er_8); }))), TPY_SLOT_FILL(__tmp_11, Pin(({ auto __er_9 = ::tpyapp::part_checks::er_q((::tpy::add_check<int32_t>(n, 1))); if (!__er_9.has_value()) return ::tpy::make_unexpected(std::move(__er_9.error())); ::tpy::unwrap_ref_move(*__er_9); }))), __tmp_12.emplace(std::array<Pin*, 2>{&(*__tmp_10), &(*__tmp_11)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<Pin>((*__tmp_12))) > 0)));
         std::cout << "checks-two" << " " << ::tpy::print_bool(two_r) << "\n" << ::tpy::check_signals;
     } else if ((k == 7)) {
         ::tpy::elided_slot<Pin> __tmp_13;
-        std::optional<std::array<const Pin*, 1>> __tmp_14;
-        bool arm_r = (flag && (TPY_SLOT_FILL(__tmp_13, Pin((((n != 0)) ? (({ auto __er_10 = ::tpyapp::part_checks::er_q(n); if (!__er_10.has_value()) return ::tpy::make_unexpected(std::move(__er_10.error())); ::tpy::unwrap_ref_move(*__er_10); })) : (3)))), __tmp_14.emplace(std::array<const Pin*, 1>{&(*__tmp_13)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<const Pin>((*__tmp_14))) > 0)));
+        std::optional<std::array<Pin*, 1>> __tmp_14;
+        bool arm_r = (flag && (TPY_SLOT_FILL(__tmp_13, Pin((((n != 0)) ? (({ auto __er_10 = ::tpyapp::part_checks::er_q(n); if (!__er_10.has_value()) return ::tpy::make_unexpected(std::move(__er_10.error())); ::tpy::unwrap_ref_move(*__er_10); })) : (3)))), __tmp_14.emplace(std::array<Pin*, 1>{&(*__tmp_13)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<Pin>((*__tmp_14))) > 0)));
         std::cout << "checks-arm" << " " << ::tpy::print_bool(arm_r) << "\n" << ::tpy::check_signals;
     } else if ((k == 8)) {
         ::tpy::elided_slot<Pin> __tmp_15;
         ::tpy::elided_slot<Pin> __tmp_16;
-        std::optional<std::array<const Pin*, 2>> __tmp_17;
-        bool half_r = (flag && (TPY_SLOT_FILL(__tmp_15, Pin(({ auto __er_11 = ::tpyapp::part_checks::er_q(n); if (!__er_11.has_value()) return ::tpy::make_unexpected(std::move(__er_11.error())); ::tpy::unwrap_ref_move(*__er_11); }))), TPY_SLOT_FILL(__tmp_16, Pin(({ auto __er_12 = ::tpyapp::part_checks::er_q(-1); if (!__er_12.has_value()) return ::tpy::make_unexpected(std::move(__er_12.error())); ::tpy::unwrap_ref_move(*__er_12); }))), __tmp_17.emplace(std::array<const Pin*, 2>{&(*__tmp_15), &(*__tmp_16)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<const Pin>((*__tmp_17))) > 0)));
+        std::optional<std::array<Pin*, 2>> __tmp_17;
+        bool half_r = (flag && (TPY_SLOT_FILL(__tmp_15, Pin(({ auto __er_11 = ::tpyapp::part_checks::er_q(n); if (!__er_11.has_value()) return ::tpy::make_unexpected(std::move(__er_11.error())); ::tpy::unwrap_ref_move(*__er_11); }))), TPY_SLOT_FILL(__tmp_16, Pin(({ auto __er_12 = ::tpyapp::part_checks::er_q(-1); if (!__er_12.has_value()) return ::tpy::make_unexpected(std::move(__er_12.error())); ::tpy::unwrap_ref_move(*__er_12); }))), __tmp_17.emplace(std::array<Pin*, 2>{&(*__tmp_15), &(*__tmp_16)}), (::tpyapp::part_checks::sum_pins(::tpy::varargs<Pin>((*__tmp_17))) > 0)));
         std::cout << "checks-half" << " " << ::tpy::print_bool(half_r) << "\n" << ::tpy::check_signals;
     } else {
-        ::tpy::elided_slot<std::array<const bool, 1>> __tmp_18;
-        int32_t chain_r = ((flag) ? (TPY_SLOT_FILL(__tmp_18, std::array<const bool, 1>{({ auto&& __r_0 = ({ auto __er_13 = ::tpyapp::part_checks::er_p(n); if (!__er_13.has_value()) return ::tpy::make_unexpected(std::move(__er_13.error())); ::tpy::unwrap_ref_move(*__er_13); }); auto&& __cmp_1 = __r_0.n; (0 < __cmp_1) && (__cmp_1 < 10); })}), ::tpyapp::part_checks::count(::tpy::varargs<const bool>((*__tmp_18)))) : (0));
+        ::tpy::elided_slot<std::array<bool, 1>> __tmp_18;
+        int32_t chain_r = ((flag) ? (TPY_SLOT_FILL(__tmp_18, std::array<bool, 1>{({ auto&& __r_0 = ({ auto __er_13 = ::tpyapp::part_checks::er_p(n); if (!__er_13.has_value()) return ::tpy::make_unexpected(std::move(__er_13.error())); ::tpy::unwrap_ref_move(*__er_13); }); auto&& __cmp_1 = __r_0.n; (0 < __cmp_1) && (__cmp_1 < 10); })}), ::tpyapp::part_checks::count(::tpy::varargs<bool>((*__tmp_18)))) : (0));
         std::cout << "checks-chain" << " " << chain_r << "\n" << ::tpy::check_signals;
     }
     return k;

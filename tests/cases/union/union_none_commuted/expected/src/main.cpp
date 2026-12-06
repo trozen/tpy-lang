@@ -10,15 +10,15 @@ namespace tpyapp::main {
 //     if isinstance(v, int32):
 //         return "int"
 //     return "cat"
-std::string check(::tpy::Union<std::monostate, const Cat*, const int32_t*> v) {
+std::string check(::tpy::Union<std::monostate, Cat*, int32_t*> v) {
     if ((std::holds_alternative<std::monostate>(v))) {
         return "none";
     }
-    if (std::holds_alternative<const int32_t*>(v)) {
-        auto& __v = *std::get<const int32_t*>(v);
+    if (std::holds_alternative<int32_t*>(v)) {
+        auto& __v = *std::get<int32_t*>(v);
         return "int";
     }
-    auto& __v = *std::get<const Cat*>(v);
+    auto& __v = *std::get<Cat*>(v);
     return "cat";
 }
 
@@ -28,13 +28,13 @@ std::string check(::tpy::Union<std::monostate, const Cat*, const int32_t*> v) {
 //             return "got int"
 //         return "got cat"
 //     return "got none"
-std::string check_not(::tpy::Union<std::monostate, const Cat*, const int32_t*> v) {
+std::string check_not(::tpy::Union<std::monostate, Cat*, int32_t*> v) {
     if ((!std::holds_alternative<std::monostate>(v))) {
-        if (std::holds_alternative<const int32_t*>(v)) {
-            auto& __v = *std::get<const int32_t*>(v);
+        if (std::holds_alternative<int32_t*>(v)) {
+            auto& __v = *std::get<int32_t*>(v);
             return "got int";
         }
-        auto& __v = *std::get<const Cat*>(v);
+        auto& __v = *std::get<Cat*>(v);
         return "got cat";
     }
     return "got none";
@@ -48,12 +48,12 @@ std::string check_not(::tpy::Union<std::monostate, const Cat*, const int32_t*> v
 //     print(check_not(Cat("Paws")))
 //     print(check_not(None))
 void main() {
-    std::cout << ::tpyapp::main::check(::tpy::Union<std::monostate, const Cat*, const int32_t*>{&(::tpy::as_mut_lvalue(1))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check(::tpy::Union<std::monostate, const Cat*, const int32_t*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check(::tpy::Union<std::monostate, const Cat*, const int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_not(::tpy::Union<std::monostate, const Cat*, const int32_t*>{&(::tpy::as_mut_lvalue(2))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_not(::tpy::Union<std::monostate, const Cat*, const int32_t*>{&(::tpy::as_mut_lvalue(Cat("Paws")))}) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::check_not(::tpy::Union<std::monostate, const Cat*, const int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check(::tpy::Union<std::monostate, Cat*, int32_t*>{&(::tpy::as_mut_lvalue(1))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check(::tpy::Union<std::monostate, Cat*, int32_t*>{&(::tpy::as_mut_lvalue(Cat("Whiskers")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check(::tpy::Union<std::monostate, Cat*, int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_not(::tpy::Union<std::monostate, Cat*, int32_t*>{&(::tpy::as_mut_lvalue(2))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_not(::tpy::Union<std::monostate, Cat*, int32_t*>{&(::tpy::as_mut_lvalue(Cat("Paws")))}) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::check_not(::tpy::Union<std::monostate, Cat*, int32_t*>{std::monostate{}}) << "\n" << ::tpy::check_signals;
 }
 
 // main()

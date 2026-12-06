@@ -24,7 +24,7 @@ struct Headers {
     explicit Headers(std::string_view origin);
 
     // def __getattr__(self, name: str) -> str:
-    std::string __getattr__(std::string_view name) const;
+    std::string __getattr__(std::string_view name);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Headers";
 };
 
@@ -42,7 +42,7 @@ inline Headers::Headers(std::string_view origin) : _origin(origin) {}
 //     if name == "host":
 //         return self._origin
 //     raise AttributeError(name)
-inline std::string Headers::__getattr__(std::string_view name) const {
+inline std::string Headers::__getattr__(std::string_view name) {
     if ((name == "host")) {
         return this->_origin;
     }

@@ -16,7 +16,7 @@ struct __gen_gen;
 // def gen(items: list[P]) -> Iterator[tuple[P | None, P | None]]:
 __gen_gen gen(std::vector<P>& items);
 // def show(p: tuple[P | None, P | None]) -> None:
-void show(const std::tuple<const P*, const P*>& p);
+void show(const std::tuple<P*, P*>& p);
 // def main() -> None:
 void main();
 

@@ -21,7 +21,7 @@ void _consume(Awaker* p, int32_t task_id) {
 //     # Identity to readonly Ptr: address-of with const inner.
 //     p: Ptr[readonly[Awaker]] = h
 //     return p
-const Awaker* read_only_take(const Awaker& h) {
+const Awaker* read_only_take(Awaker& h) {
     auto p = &h;
     return p;
 }

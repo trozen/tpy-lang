@@ -37,13 +37,13 @@ struct Counter;
 
 inline constexpr std::string_view __name__ = "__main__";
 
-std::vector<Color> cycle(const std::vector<Color>& cs);
-int64_t total(const std::vector<Counter>& cs);
-int64_t dict_total(const ::tpy::ordered_map<std::string, Counter>& m);
+std::vector<Color> cycle(std::vector<Color>& cs);
+int64_t total(std::vector<Counter>& cs);
+int64_t dict_total(::tpy::ordered_map<std::string, Counter>& m);
 std::vector<Counter> counters(int64_t n);
 void bump_all(std::vector<Counter>& cs);
-::tpy::ordered_set<Color> dedup(const std::vector<Color>& cs);
-int64_t weight(const ::tpy::ordered_map<Color, int64_t>& m, Color c);
+::tpy::ordered_set<Color> dedup(std::vector<Color>& cs);
+int64_t weight(::tpy::ordered_map<Color, int64_t>& m, Color c);
 int64_t tag_value(const std::tuple<Color, int64_t>& t);
 
 struct Counter {

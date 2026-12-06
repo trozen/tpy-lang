@@ -21,7 +21,7 @@ void sec_order();
 // def sec_siblings(h: P) -> None:
 void sec_siblings(::tpyapp::fixtures::P& h);
 // def tup_of(q: P) -> Own[tuple[P, int32]]:
-std::tuple<::tpyapp::fixtures::P, int32_t> tup_of(const ::tpyapp::fixtures::P& q);
+std::tuple<::tpyapp::fixtures::P, int32_t> tup_of(::tpyapp::fixtures::P& q);
 // def sec_nested_locals() -> None:
 void sec_nested_locals();
 // def main() -> None:

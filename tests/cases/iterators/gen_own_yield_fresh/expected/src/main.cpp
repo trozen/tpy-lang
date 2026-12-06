@@ -25,13 +25,13 @@ std::vector<int32_t> mk_row(int32_t v) {
 
 
 // def fresh_records(src: list[Node]) -> Iterator[Own[Node]]:
-__gen_fresh_records fresh_records(const std::vector<Node>& src) {
+__gen_fresh_records fresh_records(std::vector<Node>& src) {
     return __gen_fresh_records(src);
 }
 
 
 // def fresh_rows(src: list[list[int32]]) -> Iterator[Own[list[int32]]]:
-__gen_fresh_rows fresh_rows(const std::vector<std::vector<int32_t>>& src) {
+__gen_fresh_rows fresh_rows(std::vector<std::vector<int32_t>>& src) {
     return __gen_fresh_rows(src);
 }
 

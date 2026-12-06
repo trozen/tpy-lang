@@ -13,10 +13,10 @@ namespace tpyapp::part_nested {
 //     # Sealed meets the shadowed bound by declaration: Checked runs.
 //     print("shadow declared", checked_first(Service[Sealed](), 3))  # tpyc: ok
 void main() {
-    std::cout << "nested" << " " << ::tpyapp::part_nested::provide__Tagged__float(Holder(), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "nested declared" << " " << ::tpyapp::part_nested::provide__Provider__int32(SealedHolder(), 3) << "\n" << ::tpy::check_signals;
-    std::cout << "shadow" << " " << ::tpyapp::part_nested::checked__Tagged__float(Service<::tpyapp::provider::Gauge>(), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
-    std::cout << "shadow declared" << " " << ::tpyapp::part_nested::checked_first__Checked__int32(Service<::tpyapp::provider::Sealed>(), 3) << "\n" << ::tpy::check_signals;
+    std::cout << "nested" << " " << ::tpyapp::part_nested::provide__Tagged__float(::tpy::as_mut_lvalue(Holder()), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "nested declared" << " " << ::tpyapp::part_nested::provide__Provider__int32(::tpy::as_mut_lvalue(SealedHolder()), 3) << "\n" << ::tpy::check_signals;
+    std::cout << "shadow" << " " << ::tpyapp::part_nested::checked__Tagged__float(::tpy::as_mut_lvalue(Service<::tpyapp::provider::Gauge>()), static_cast<double>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "shadow declared" << " " << ::tpyapp::part_nested::checked_first__Checked__int32(::tpy::as_mut_lvalue(Service<::tpyapp::provider::Sealed>()), 3) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import Reader, Tagged

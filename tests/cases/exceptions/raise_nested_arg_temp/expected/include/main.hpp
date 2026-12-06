@@ -13,7 +13,7 @@ struct TagError;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(t: Tag) -> str:
-std::string describe(const Tag& t);
+std::string describe(Tag& t);
 // def fail_nested() -> None:
 void fail_nested();
 // def fail_direct() -> None:
@@ -44,7 +44,7 @@ struct TagError : ::tpy::Exception {
 
     // def __init__(self, t: Tag) -> None:
     TagError() = default;
-    explicit TagError(const Tag& t);
+    explicit TagError(Tag& t);
 
     [[nodiscard]] std::unique_ptr<::tpy::Throwable> clone() const override { return std::make_unique<TagError>(*this); }
     [[noreturn]] void __raise__() const override { throw *this; }
@@ -65,7 +65,7 @@ inline Tag::Tag(const ::tpy::BigInt& n) : n(n) {}
 // def __init__(self, t: Tag) -> None:
 //     super().__init__("tag" + str(t.n))
 //     self.n = t.n
-inline TagError::TagError(const Tag& t)
+inline TagError::TagError(Tag& t)
     : ::tpy::Exception((::tpy::str_concat("tag", std::string(::tpy::__str__(t.n))))),
       n(t.n) {}
 void __tpy_init();

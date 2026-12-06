@@ -22,7 +22,7 @@ P mk(int32_t v) {
 //     xs.append(96)
 //     print("holder.walrus_or", h.p.v, q.v, h.xs, xs)
 void holder(std::vector<int32_t>& xs) {
-    Holder h = Holder({1});
+    Holder h = Holder(::tpy::as_mut_lvalue(std::vector<int32_t>{1}));
     std::optional<P> q;
     h.p = (q = ::tpyapp::main::mk(2), *q);
     (*q).v = 51;
@@ -139,7 +139,7 @@ void bumpu(::tpy::Union<P*, R*> u) {
 
 // def show(p: P | None) -> int32:
 //     return -1 if p is None else p.v
-int32_t show(const P* p) {
+int32_t show(P* p) {
     return (((p == nullptr)) ? (-1) : (p->v));
 }
 
@@ -157,8 +157,8 @@ void bump_at(std::vector<std::optional<P>>& xs, int32_t i) {
 // def show_at(xs: list[P | None], i: int32) -> int32:
 //     e = xs[i]
 //     return -1 if e is None else e.v
-int32_t show_at(const std::vector<std::optional<P>>& xs, int32_t i) {
-    const P* e = ::tpy::optional_to_ptr(::tpy::__getitem__(xs, i));
+int32_t show_at(std::vector<std::optional<P>>& xs, int32_t i) {
+    P* e = ::tpy::optional_to_ptr(::tpy::__getitem__(xs, i));
     return (((e == nullptr)) ? (-1) : (e->v));
 }
 
@@ -176,15 +176,15 @@ void bump_key(::tpy::ordered_map<std::string, std::optional<P>>& d, std::string_
 // def show_key(d: dict[str, P | None], k: str) -> int32:
 //     e = d[k]
 //     return -1 if e is None else e.v
-int32_t show_key(const ::tpy::ordered_map<std::string, std::optional<P>>& d, std::string_view k) {
-    const P* e = ::tpy::optional_to_ptr(::tpy::__getitem__(d, k));
+int32_t show_key(::tpy::ordered_map<std::string, std::optional<P>>& d, std::string_view k) {
+    P* e = ::tpy::optional_to_ptr(::tpy::__getitem__(d, k));
     return (((e == nullptr)) ? (-1) : (e->v));
 }
 
 // def showu(u: P | R) -> int32:
 //     return u.v if isinstance(u, P) else -u.n
-int32_t showu(::tpy::Union<const P*, const R*> u) {
-    return ((std::holds_alternative<const P*>(u)) ? ((*std::get<const P*>(u)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(u)).n)));
+int32_t showu(::tpy::Union<P*, R*> u) {
+    return ((std::holds_alternative<P*>(u)) ? ((*std::get<P*>(u)).v) : (::tpy::neg_check<int32_t>((*std::get<R*>(u)).n)));
 }
 
 // def bumpu_at(us: list[P | R], i: int32) -> None:
@@ -207,9 +207,9 @@ void bumpu_at(std::vector<::tpy::Union<P, R>>& us, int32_t i) {
 // def showu_at(us: list[P | R], i: int32) -> int32:
 //     e = us[i]
 //     return e.v if isinstance(e, P) else -e.n
-int32_t showu_at(const std::vector<::tpy::Union<P, R>>& us, int32_t i) {
-    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, i));
-    return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
+int32_t showu_at(std::vector<::tpy::Union<P, R>>& us, int32_t i) {
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(us, i));
+    return ((std::holds_alternative<P*>(e)) ? ((*std::get<P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<R*>(e)).n)));
 }
 
 // def bumpu_key(d: dict[str, P | R], k: str) -> None:
@@ -232,9 +232,9 @@ void bumpu_key(::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::stri
 // def showu_key(d: dict[str, P | R], k: str) -> int32:
 //     e = d[k]
 //     return e.v if isinstance(e, P) else -e.n
-int32_t showu_key(const ::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k) {
-    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, k));
-    return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
+int32_t showu_key(::tpy::ordered_map<std::string, ::tpy::Union<P, R>>& d, std::string_view k) {
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(::tpy::__getitem__(d, k));
+    return ((std::holds_alternative<P*>(e)) ? ((*std::get<P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<R*>(e)).n)));
 }
 
 // def bump_src(o: OptSrc) -> None:
@@ -251,8 +251,8 @@ void bump_src(OptSrc& o) {
 // def show_src(o: OptSrc) -> int32:
 //     e = o.f
 //     return -1 if e is None else e.v
-int32_t show_src(const OptSrc& o) {
-    const P* e = ::tpy::optional_to_ptr(o.f);
+int32_t show_src(OptSrc& o) {
+    P* e = ::tpy::optional_to_ptr(o.f);
     return (((e == nullptr)) ? (-1) : (e->v));
 }
 
@@ -276,9 +276,9 @@ void bumpu_src(PqSrc& u) {
 // def showu_src(u: PqSrc) -> int32:
 //     e = u.f
 //     return e.v if isinstance(e, P) else -e.n
-int32_t showu_src(const PqSrc& u) {
-    ::tpy::Union<const P*, const R*> e = ::tpy::union_convert<::tpy::Union<const ::tpyapp::main::P*, const ::tpyapp::main::R*>, ::tpy::uc::ref_all>(u.f);
-    return ((std::holds_alternative<const P*>(e)) ? ((*std::get<const P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<const R*>(e)).n)));
+int32_t showu_src(PqSrc& u) {
+    ::tpy::Union<P*, R*> e = ::tpy::union_convert<::tpy::Union<::tpyapp::main::P*, ::tpyapp::main::R*>, ::tpy::uc::ref_all>(u.f);
+    return ((std::holds_alternative<P*>(e)) ? ((*std::get<P*>(e)).v) : (::tpy::neg_check<int32_t>((*std::get<R*>(e)).n)));
 }
 
 // def bump_deep(h: Deep) -> None:
@@ -289,7 +289,7 @@ void bump_deep(Deep& h) {
 
 // def show_deep(h: Deep) -> int32:
 //     return show_src(h.a)
-int32_t show_deep(const Deep& h) {
+int32_t show_deep(Deep& h) {
     return ::tpyapp::main::show_src(h.a);
 }
 
@@ -301,7 +301,7 @@ void bumpu_deep(Deep& h) {
 
 // def showu_deep(h: Deep) -> int32:
 //     return showu_src(h.b)
-int32_t showu_deep(const Deep& h) {
+int32_t showu_deep(Deep& h) {
     return ::tpyapp::main::showu_src(h.b);
 }
 
@@ -325,7 +325,7 @@ void store_g(Slots& s, std::optional<P> g) {
 //     s.pq = u.f  # tpyc: warning(/copies P \| R into field/)
 //     bumpu_src(u)
 //     print("holder.pq_field", s.showu_pq(), showu_src(u))
-void slot_holder(const OptSrc& o, PqSrc& u, std::vector<std::optional<P>>& xs) {
+void slot_holder(OptSrc& o, PqSrc& u, std::vector<std::optional<P>>& xs) {
     Slots s = Slots(o, u);
     s.op = ::tpy::__getitem__(xs, 0);
     ::tpyapp::main::bump_at(xs, 0);

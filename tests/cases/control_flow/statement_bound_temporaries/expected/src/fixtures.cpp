@@ -41,7 +41,7 @@ std::string_view head(std::string_view s) {
 // def show(label: str, *xs: StrView) -> None:
 //     for x in xs:
 //         print(label, x, len(x))
-void show(std::string_view label, ::tpy::varargs<const std::string_view> xs) {
+void show(std::string_view label, ::tpy::varargs<std::string_view> xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
@@ -56,7 +56,7 @@ void show(std::string_view label, ::tpy::varargs<const std::string_view> xs) {
 //     for x in xs:
 //         t += len(x)
 //     return t
-int32_t total(::tpy::varargs<const std::string_view> xs) {
+int32_t total(::tpy::varargs<std::string_view> xs) {
     int32_t t = 0;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -73,7 +73,7 @@ int32_t total(::tpy::varargs<const std::string_view> xs) {
 //     for x in xs:
 //         t += x
 //     return t
-::tpy::BigInt tick(::tpy::varargs<const ::tpy::BigInt> xs) {
+::tpy::BigInt tick(::tpy::varargs<::tpy::BigInt> xs) {
     ::tpy::BigInt t = ::tpy::BigInt(0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
@@ -105,13 +105,13 @@ int32_t addall(::tpy::varargs<std::vector<int32_t>> ls) {
 //     for a in args:
 //         s += a.v
 //     return s
-int32_t sum_nm(::tpy::varargs<const NM> args) {
+int32_t sum_nm(::tpy::varargs<NM> args) {
     int32_t s = 0;
     auto& __obj_0 = args;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& a = *__beg_0;
+        auto&& a = *__beg_0;
         s = ::tpy::add_check<int32_t>(s, a.v);
     }
     return s;

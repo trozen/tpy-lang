@@ -69,7 +69,7 @@ struct __gen_gen;
 // def get_color() -> Color:
 Color get_color();
 // def gen(cs: list[Color]) -> Iterator[bool]:
-__gen_gen gen(const std::vector<Color>& cs);
+__gen_gen gen(std::vector<Color>& cs);
 // def main() -> None:
 void main();
 
@@ -101,7 +101,7 @@ struct Palette {
     Palette();
 
     // def has(self, c: Color) -> bool:
-    bool has(Color c) const;
+    bool has(Color c);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Palette";
 };
 
@@ -169,7 +169,7 @@ inline std::ostream& operator<<(std::ostream& __os, Outer::Kind __e) {
 // def gen(cs: list[Color]) -> Iterator[bool]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
     ::tpy::frame_state __state;
-    const std::vector<Color>& cs;
+    std::vector<Color>& cs;
     Color c;
     using __for_src_0_t = ::tpy::for_source_t<decltype((std::array<Color, 2>{Color::Red, Color::Green}))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -183,7 +183,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, bool> {
         S_DONE = 3,
     };
 
-    __gen_gen(const std::vector<Color>& cs)
+    __gen_gen(std::vector<Color>& cs)
         : __state(S_INITIAL),
           cs(cs) {}
 
@@ -206,7 +206,7 @@ inline Palette::Palette()
 // def has(self, c: Color) -> bool:
 //     # method body: a field haystack
 //     return c in self.colors  # tpyc: ok
-inline bool Palette::has(Color c) const {
+inline bool Palette::has(Color c) {
     return ::tpy::seq_contains(this->colors, c);
 }
 

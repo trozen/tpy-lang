@@ -24,15 +24,15 @@ struct __coro_a_guarded;
 struct __coro_amain;
 
 // def guarded(a: Cat | Dog) -> Iterator[int32]:
-__gen_guarded guarded(::tpy::Union<const Cat*, const Dog*> a);
+__gen_guarded guarded(::tpy::Union<Cat*, Dog*> a);
 // def guarded_cond(a: Cat | Dog, flag: bool) -> Iterator[int32]:
-__gen_guarded_cond guarded_cond(::tpy::Union<const Cat*, const Dog*> a, bool flag);
+__gen_guarded_cond guarded_cond(::tpy::Union<Cat*, Dog*> a, bool flag);
 // def nested(h: Holder) -> Iterator[int32]:
-__gen_nested nested(const Holder& h);
+__gen_nested nested(Holder& h);
 // def nested_shadow(h: Holder) -> Iterator[int32]:
-__gen_nested_shadow nested_shadow(const Holder& h);
+__gen_nested_shadow nested_shadow(Holder& h);
 // async def a_guarded(a: Cat | Dog) -> int32:
-__coro_a_guarded a_guarded(::tpy::Union<const Cat*, const Dog*> a);
+__coro_a_guarded a_guarded(::tpy::Union<Cat*, Dog*> a);
 // async def amain() -> None:
 __coro_amain amain();
 // def main() -> None:
@@ -77,7 +77,7 @@ struct Holder {
 
     // def __init__(self, pet: Cat | Dog) -> None:
     Holder() = default;
-    explicit Holder(::tpy::Union<const Cat*, const Dog*> pet);
+    explicit Holder(::tpy::Union<Cat*, Dog*> pet);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -90,7 +90,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 struct __coro_a_guarded {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     int32_t v;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
@@ -100,7 +100,7 @@ struct __coro_a_guarded {
         S_DONE = 2,
     };
 
-    __coro_a_guarded(::tpy::Union<const Cat*, const Dog*> a_)
+    __coro_a_guarded(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           a(a_) {}
@@ -146,7 +146,7 @@ struct __coro_amain {
 // def guarded(a: Cat | Dog) -> Iterator[int32]:
 struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     int32_t v;
 
     enum : int32_t {
@@ -158,7 +158,7 @@ struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_guarded(::tpy::Union<const Cat*, const Dog*> a_)
+    __gen_guarded(::tpy::Union<Cat*, Dog*> a_)
         : __state(S_INITIAL),
           a(a_) {}
 
@@ -173,7 +173,7 @@ struct __gen_guarded : public ::tpy::next_iter_mixin<__gen_guarded, int32_t> {
 // def guarded_cond(a: Cat | Dog, flag: bool) -> Iterator[int32]:
 struct __gen_guarded_cond : public ::tpy::next_iter_mixin<__gen_guarded_cond, int32_t> {
     ::tpy::frame_state __state;
-    ::tpy::Union<const Cat*, const Dog*> a;
+    ::tpy::Union<Cat*, Dog*> a;
     bool flag;
     int32_t v;
 
@@ -186,7 +186,7 @@ struct __gen_guarded_cond : public ::tpy::next_iter_mixin<__gen_guarded_cond, in
         S_DONE = 5,
     };
 
-    __gen_guarded_cond(::tpy::Union<const Cat*, const Dog*> a_, bool flag_)
+    __gen_guarded_cond(::tpy::Union<Cat*, Dog*> a_, bool flag_)
         : __state(S_INITIAL),
           a(a_),
           flag(std::move(flag_)) {}
@@ -202,7 +202,7 @@ struct __gen_guarded_cond : public ::tpy::next_iter_mixin<__gen_guarded_cond, in
 // def nested(h: Holder) -> Iterator[int32]:
 struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& h;
+    Holder& h;
     int32_t v;
 
     enum : int32_t {
@@ -214,7 +214,7 @@ struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
         S_DONE = 5,
     };
 
-    __gen_nested(const Holder& h)
+    __gen_nested(Holder& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -229,7 +229,7 @@ struct __gen_nested : public ::tpy::next_iter_mixin<__gen_nested, int32_t> {
 // def nested_shadow(h: Holder) -> Iterator[int32]:
 struct __gen_nested_shadow : public ::tpy::next_iter_mixin<__gen_nested_shadow, int32_t> {
     ::tpy::frame_state __state;
-    const Holder& h;
+    Holder& h;
     ::tpy::frame_slot<Cat> pet;
     int32_t v;
 
@@ -243,7 +243,7 @@ struct __gen_nested_shadow : public ::tpy::next_iter_mixin<__gen_nested_shadow, 
         S_DONE = 6,
     };
 
-    __gen_nested_shadow(const Holder& h)
+    __gen_nested_shadow(Holder& h)
         : __state(S_INITIAL),
           h(h) {}
 
@@ -266,6 +266,6 @@ inline Dog::Dog(int32_t lives) : lives(lives) {}
 
 // def __init__(self, pet: Cat | Dog) -> None:
 //     self.pet = pet  # tpyc: warning(/copies Cat \| Dog into field/)
-inline Holder::Holder(::tpy::Union<const Cat*, const Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
+inline Holder::Holder(::tpy::Union<Cat*, Dog*> pet) : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)) {}
 void __tpy_init();
 } // namespace tpyapp::main

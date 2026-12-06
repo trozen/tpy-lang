@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     if p is None:
 //         return int32(-1)
 //     return p.x
-int32_t borrow(const P* p) {
+int32_t borrow(P* p) {
     if ((p == nullptr)) {
         return -1;
     }
@@ -20,7 +20,7 @@ namespace {
 // total = sum(n for p, n in items)
 struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::tuple<std::optional<P>, int32_t>>& __src;
+    std::vector<std::tuple<std::optional<P>, int32_t>>& __src;
     std::tuple<std::optional<P>, int32_t> __for_tup_gx;
     P* p = nullptr;
     int32_t n;
@@ -35,7 +35,7 @@ struct __genexpr_main_1_frame : public ::tpy::next_iter_mixin<__genexpr_main_1_f
         S_DONE = 3,
     };
 
-    __genexpr_main_1_frame(const std::vector<std::tuple<std::optional<P>, int32_t>>& __src)
+    __genexpr_main_1_frame(std::vector<std::tuple<std::optional<P>, int32_t>>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -60,7 +60,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_main_1_frame::__next__() 
 }
 
 // total = sum(n for p, n in items)
-__genexpr_main_1_frame __genexpr_main_1(const std::vector<std::tuple<std::optional<P>, int32_t>>& __src) {
+__genexpr_main_1_frame __genexpr_main_1(std::vector<std::tuple<std::optional<P>, int32_t>>& __src) {
     return __genexpr_main_1_frame(__src);
 }
 

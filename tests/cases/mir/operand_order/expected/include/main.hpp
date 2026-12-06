@@ -16,27 +16,27 @@ inline constexpr std::string_view __name__ = "__main__";
 // def word(h: Rec) -> str:
 std::string word(Rec& h);
 // def tag(h: Rec) -> str:
-std::string tag(const Rec& h);
+std::string tag(Rec& h);
 // def bump(h: Rec) -> int32:
 int32_t bump(Rec& h);
 // def peek(h: Rec) -> int32:
-int32_t peek(const Rec& h);
+int32_t peek(Rec& h);
 // def slice_writing(h: Rec) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t slice_writing(Rec& h);
 // def slice_pure(h: Rec) -> int32:  # tpyc: mir(covered)
-int32_t slice_pure(const Rec& h);
+int32_t slice_pure(Rec& h);
 // def lst(h: Rec, xs: list[int32]) -> list[int32]:
 std::vector<int32_t>& lst(Rec& h, std::vector<int32_t>& xs);
 // def view(h: Rec, xs: list[int32]) -> list[int32]:
-std::vector<int32_t>& view(const Rec& h, std::vector<int32_t>& xs);
+std::vector<int32_t>& view(Rec& h, std::vector<int32_t>& xs);
 // def call_place_writing(h: Rec, xs: list[int32]) -> int32:  # tpyc: mir(uncovered /order-sensitive eager operands/)
 int32_t call_place_writing(Rec& h, std::vector<int32_t>& xs);
 // def call_place_pure(h: Rec, xs: list[int32]) -> int32:  # tpyc: mir(covered)
-int32_t call_place_pure(const Rec& h, std::vector<int32_t>& xs);
+int32_t call_place_pure(Rec& h, std::vector<int32_t>& xs);
 // def select_writing(h: Rec, q: PW, flag: bool) -> int32:  # tpyc: mir(uncovered /named temporary needs stable scalar operands/)
-int32_t select_writing(Rec& h, const PW& q, bool flag);
+int32_t select_writing(Rec& h, PW& q, bool flag);
 // def select_pure(h: Rec, q: PP, flag: bool) -> int32:  # tpyc: mir(covered)
-int32_t select_pure(const Rec& h, const PP& q, bool flag);
+int32_t select_pure(Rec& h, PP& q, bool flag);
 // def main() -> None:
 void main();
 
@@ -86,7 +86,7 @@ struct PP {
 
     // def __init__(self, h: Rec) -> None:
     PP() = default;
-    explicit PP(const Rec& h);
+    explicit PP(Rec& h);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PP";
 };
 
@@ -125,6 +125,6 @@ inline PW::PW(Rec& h) : x(h.n) {
 
 // def __init__(self, h: Rec) -> None:
 //     self.x = h.n
-inline PP::PP(const Rec& h) : x(h.n) {}
+inline PP::PP(Rec& h) : x(h.n) {}
 void __tpy_init();
 } // namespace tpyapp::main

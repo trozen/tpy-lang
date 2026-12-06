@@ -26,8 +26,8 @@ int32_t first_after_bump(Grid& g) {
 //     if ys is None:
 //         return 0
 //     return len(ys)
-int32_t size_of(const Grid& g) {
-    const std::array<int32_t, 2>* ys = ::tpy::optional_to_ptr(g.cells);
+int32_t size_of(Grid& g) {
+    std::array<int32_t, 2>* ys = ::tpy::optional_to_ptr(g.cells);
     if ((ys == nullptr)) {
         return 0;
     }

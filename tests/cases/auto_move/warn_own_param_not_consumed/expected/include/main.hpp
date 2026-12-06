@@ -30,7 +30,7 @@ int32_t both_branches(Box&& b, bool cond);
 // def early_return(b: Own[Box], cond: bool) -> int32:
 int32_t early_return(Box&& b, bool cond);
 // def loop_consume(b: Own[Box], items: list[int32]) -> int32:  # tpyc: warning(/never consumed/)
-int32_t loop_consume(Box&& b, const std::vector<int32_t>& items);
+int32_t loop_consume(Box&& b, std::vector<int32_t>& items);
 // def match_partial_arm(b: Own[Box], x: int32) -> int32:  # tpyc: warning(/never consumed/)
 int32_t match_partial_arm(Box&& b, int32_t x);
 // def match_all_arms(b: Own[Box], x: int32) -> int32:  # tpyc: ok

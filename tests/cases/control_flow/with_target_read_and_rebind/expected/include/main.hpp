@@ -36,10 +36,10 @@ struct Reg {
     Reg& __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
 
     // def next(self) -> Own["Reg"]:
-    Reg next() const;
+    Reg next();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reg";
 };
 
@@ -79,12 +79,12 @@ inline Reg& Reg::__enter__() {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Reg::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Reg::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def next(self) -> Own["Reg"]:
 //     return Reg(self.n + 1)
-inline Reg Reg::next() const {
+inline Reg Reg::next() {
     return Reg((::tpy::add_check<int32_t>(this->n, 1)));
 }
 void __tpy_init();

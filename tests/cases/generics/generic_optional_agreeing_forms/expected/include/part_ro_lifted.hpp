@@ -21,7 +21,7 @@ template<typename T>
 void dict_local(::tpy::param_val_or_ref_t<T> x, std::vector<C>& ys);
 // def count[T](xs: list[T], ys: list[C]) -> None:
 template<typename T>
-void count(const std::vector<::tpy::storage_t<T>>& xs, std::vector<C>& ys);
+void count(std::vector<::tpy::storage_t<T>>& xs, std::vector<C>& ys);
 // def list_arg[T](x: T, ys: list[C]) -> None:
 template<typename T>
 void list_arg(::tpy::param_val_or_ref_t<T> x, std::vector<C>& ys);
@@ -151,7 +151,7 @@ void dict_local(::tpy::param_val_or_ref_t<T> x, std::vector<C>& ys) {
 //     clobber(ys)
 //     print("lifted list arg", str(xs[0]))
 template<typename T>
-void count(const std::vector<::tpy::storage_t<T>>& xs, std::vector<C>& ys) {
+void count(std::vector<::tpy::storage_t<T>>& xs, std::vector<C>& ys) {
     ::tpyapp::part_ro_lifted::clobber(ys);
     std::cout << "lifted list arg" << " " << std::string(::tpy::__str__(::tpy::__getitem__(xs, 0))) << "\n" << ::tpy::check_signals;
 }
@@ -159,7 +159,7 @@ void count(const std::vector<::tpy::storage_t<T>>& xs, std::vector<C>& ys) {
 //     count([x], ys)  # a temporary `list[T]` argument at `T = const C`  # tpyc: warning(/may copy T into owned storage/)
 template<typename T>
 void list_arg(::tpy::param_val_or_ref_t<T> x, std::vector<C>& ys) {
-    ::tpyapp::part_ro_lifted::count<::tpy::unowned_t<T>>({::tpy::param_to_storage<::tpy::unowned_t<T>>(x)}, ys);
+    ::tpyapp::part_ro_lifted::count<::tpy::unowned_t<T>>(::tpy::as_mut_lvalue(std::vector<::tpy::storage_t<T>>{::tpy::param_to_storage<::tpy::unowned_t<T>>(x)}), ys);
 }
 // def pair_of[T](x: T) -> tuple[T, int32]:
 //     return (x, 2)  # tpyc: ok

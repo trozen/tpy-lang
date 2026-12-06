@@ -16,13 +16,13 @@ using ::tpyapp::fixtures::P;
 inline constexpr std::string_view __name__ = "part_alias";
 
 // def alias(a: H, b: H, flag: bool) -> int32:  # tpyc: mir(conflict /alias_obligation/)
-int32_t alias(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, bool flag);
+int32_t alias(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, bool flag);
 // def alias_call(h: H) -> int32:  # tpyc: mir(conflict /argument_alias/)
 int32_t alias_call(::tpyapp::fixtures::H& h);
 // def alias_read_first(a: H, b: H) -> int32:  # tpyc: mir(covered)
-int32_t alias_read_first(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
+int32_t alias_read_first(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
 // def alias_other_field(a: H, b: H) -> int32:  # tpyc: mir(covered)
-int32_t alias_other_field(const ::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
+int32_t alias_other_field(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b);
 // def callee(h: H, flag: bool) -> int32:  # tpyc: mir(conflict /replacement/)
 int32_t callee(::tpyapp::fixtures::H& h, bool flag);
 // def main() -> None:

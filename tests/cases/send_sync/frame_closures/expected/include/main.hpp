@@ -4,6 +4,8 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "part_sync_reads.hpp"
+#include "part_sync_shadow.hpp"
 
 namespace tpyapp::main {
 

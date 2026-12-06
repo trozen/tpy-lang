@@ -18,10 +18,10 @@ struct __gen_each_twice;
 
 // def each[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_each<T> each(const std::vector<::tpy::storage_t<T>>& xs);
+__gen_each<T> each(std::vector<::tpy::storage_t<T>>& xs);
 // def each_twice[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_each_twice<T> each_twice(const std::vector<::tpy::storage_t<T>>& xs);
+__gen_each_twice<T> each_twice(std::vector<::tpy::storage_t<T>>& xs);
 // @overload
 // def total(xs: Iterable[Own[int32]]) -> int32: ...
 template<::tpystd::typing::Iterable<int32_t> T_xs>
@@ -66,7 +66,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 template <typename T>
 struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::storage_t<T>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -79,7 +79,7 @@ struct __gen_each : public ::tpy::next_iter_mixin<__gen_each<T>, ::tpy::storage_
         S_DONE = 3,
     };
 
-    __gen_each(const std::vector<::tpy::storage_t<T>>& xs)
+    __gen_each(std::vector<::tpy::storage_t<T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -122,7 +122,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each<T>::__next__
 
 // def each[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_each<T> each(const std::vector<::tpy::storage_t<T>>& xs) {
+__gen_each<T> each(std::vector<::tpy::storage_t<T>>& xs) {
     return __gen_each<T>(xs);
 }
 
@@ -130,7 +130,7 @@ __gen_each<T> each(const std::vector<::tpy::storage_t<T>>& xs) {
 template <typename T>
 struct __gen_each_twice : public ::tpy::next_iter_mixin<__gen_each_twice<T>, ::tpy::storage_t<T>> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::storage_t<T>>& xs;
+    std::vector<::tpy::storage_t<T>>& xs;
     using __for_src_0_t = decltype((xs));
     ::tpy::borrow_like_t<::tpy::unowned_t<T>, ::tpy::begin_elem_t<__for_src_0_t>>* x = nullptr;
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -144,7 +144,7 @@ struct __gen_each_twice : public ::tpy::next_iter_mixin<__gen_each_twice<T>, ::t
         S_DONE = 4,
     };
 
-    __gen_each_twice(const std::vector<::tpy::storage_t<T>>& xs)
+    __gen_each_twice(std::vector<::tpy::storage_t<T>>& xs)
         : __state(S_INITIAL),
           xs(xs) {}
 
@@ -194,7 +194,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_each_twice<T>::__
 
 // def each_twice[T: Comparable](xs: list[T]) -> Iterator[Own[T]]:
 template <typename T>
-__gen_each_twice<T> each_twice(const std::vector<::tpy::storage_t<T>>& xs) {
+__gen_each_twice<T> each_twice(std::vector<::tpy::storage_t<T>>& xs) {
     return __gen_each_twice<T>(xs);
 }
 

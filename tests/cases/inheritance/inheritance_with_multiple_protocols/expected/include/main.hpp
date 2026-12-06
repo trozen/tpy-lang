@@ -43,7 +43,7 @@ struct Vehicle {
     explicit Vehicle(std::string_view brand, int32_t year);
 
     // def get_brand(self) -> str:
-    std::string get_brand() const;
+    std::string get_brand();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Vehicle";
 };
 
@@ -67,10 +67,10 @@ struct Car : Vehicle {
     std::string __str__() const;
 
     // def weight(self) -> int32:
-    int32_t weight() const;
+    int32_t weight();
 
     // def describe(self) -> str:
-    std::string describe() const;
+    std::string describe();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Car";
 };
 
@@ -89,7 +89,7 @@ inline Vehicle::Vehicle(std::string_view brand, int32_t year)
 
 // def get_brand(self) -> str:
 //     return self.brand
-inline std::string Vehicle::get_brand() const {
+inline std::string Vehicle::get_brand() {
     return this->brand;
 }
 
@@ -110,13 +110,13 @@ inline std::string Car::__str__() const {
 
 // def weight(self) -> int32:
 //     return self.car_weight
-inline int32_t Car::weight() const {
+inline int32_t Car::weight() {
     return this->car_weight;
 }
 
 // def describe(self) -> str:
 //     return "A car"
-inline std::string Car::describe() const {
+inline std::string Car::describe() {
     return "A car";
 }
 void __tpy_init();

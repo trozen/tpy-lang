@@ -28,9 +28,9 @@ template <::tpystd::typing::Iterable<int32_t> T___src>
 struct __genexpr_generators_1_frame;
 
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s);
+__gen_gen gen(Src& s);
 // async def view(s: Src) -> StrView:
-__coro_view view(const Src& s);
+__coro_view view(Src& s);
 // async def aval(n: int32) -> int32:
 __coro_aval aval(int32_t n);
 // async def solo(x: int32) -> int32:
@@ -84,7 +84,7 @@ struct CM {
     CM& __enter__();
 
     // def __exit__(self, a, b, c) -> None:
-    void __exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const;
+    void __exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c);
     static constexpr std::string_view __tpy_class_name__ = "part_frame_seat_reads.CM";
 };
 
@@ -97,7 +97,7 @@ inline std::ostream& operator<<(std::ostream& os, const CM& obj) {
 struct __coro_view {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Src& s;
+    Src& s;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -106,7 +106,7 @@ struct __coro_view {
         S_DONE = 2,
     };
 
-    __coro_view(const Src& s)
+    __coro_view(Src& s)
         : __state(S_INITIAL),
           __cancel_pending(false),
           s(s) {}
@@ -358,7 +358,7 @@ struct __coro_other_positions {
 // def gen(s: Src) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
     int32_t x;
     using __for_src_0_t = decltype((s.xs));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -371,7 +371,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Src& s)
+    __gen_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -471,7 +471,7 @@ inline CM& CM::__enter__() {
 
 // def __exit__(self, a, b, c) -> None:
 //     pass
-inline void CM::__exit__(std::monostate a, const ::tpy::BaseException* b, std::monostate c) const {
+inline void CM::__exit__(std::monostate a, ::tpy::BaseException* b, std::monostate c) {
 }
 void __tpy_init();
 } // namespace tpyapp::part_frame_seat_reads

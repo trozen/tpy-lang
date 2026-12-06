@@ -16,38 +16,38 @@ struct WithMethod;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def unpack_opt(t: tuple[Box | None, int], other: Box) -> int:
-::tpy::BigInt unpack_opt(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other);
+::tpy::BigInt unpack_opt(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other);
 // def head_opt(ts: list[tuple[Box | None, int]]) -> int:
-::tpy::BigInt head_opt(const std::vector<std::tuple<std::optional<Box>, ::tpy::BigInt>>& ts);
+::tpy::BigInt head_opt(std::vector<std::tuple<std::optional<Box>, ::tpy::BigInt>>& ts);
 // def unpack_ref(t: tuple[Box, int], other: Box) -> int:
-::tpy::BigInt unpack_ref(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other);
+::tpy::BigInt unpack_ref(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other);
 // def match_ref(h: Holder, other: Box) -> int:
-::tpy::BigInt match_ref(const Holder& h, Box& other);
+::tpy::BigInt match_ref(Holder& h, Box& other);
 // def with_alias(r: RCtx, other: Box) -> int:
-::tpy::BigInt with_alias(const RCtx& r, Box& other);
+::tpy::BigInt with_alias(RCtx& r, Box& other);
 // def match_branch(h: readonly[Holder], other: Box, f: bool) -> int:
 ::tpy::BigInt match_branch(const Holder& h, Box& other, bool f);
 // def head_branch(ts: list[tuple[Box, int]], owner: Pairs, f: bool) -> int:
 ::tpy::BigInt head_branch(std::vector<std::tuple<Box, ::tpy::BigInt>>& ts, Pairs& owner, bool f);
 // def alias_head(ts: list[tuple[Box, int]], owner: Pairs) -> int:
-::tpy::BigInt alias_head(const std::vector<std::tuple<Box, ::tpy::BigInt>>& ts, Pairs& owner);
+::tpy::BigInt alias_head(std::vector<std::tuple<Box, ::tpy::BigInt>>& ts, Pairs& owner);
 // def reseat(t: readonly[tuple[Box, int]], u: readonly[tuple[Box, int]],
 //            other: Box) -> int:
 ::tpy::BigInt reseat(const std::tuple<const Box*, ::tpy::BigInt>& t, const std::tuple<const Box*, ::tpy::BigInt>& u, Box& other);
 // def try_alias(t: tuple[Box, int], other: Box) -> int:
-::tpy::BigInt try_alias(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other);
+::tpy::BigInt try_alias(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other);
 // def subject_alias(p: Box | None, other: Box) -> int:
-::tpy::BigInt subject_alias(const Box* p, Box& other);
+::tpy::BigInt subject_alias(Box* p, Box& other);
 // def hoisted_capture(h: Holder, other: Box) -> int:
-::tpy::BigInt hoisted_capture(const Holder& h, Box& other);
+::tpy::BigInt hoisted_capture(Holder& h, Box& other);
 // def alias_chain(t: tuple[Box, int], other: Box) -> int:
-::tpy::BigInt alias_chain(const std::tuple<const Box*, ::tpy::BigInt>& t, Box& other);
+::tpy::BigInt alias_chain(const std::tuple<Box*, ::tpy::BigInt>& t, Box& other);
 // def two_slots(p: readonly[Box], c: bool) -> int:
 ::tpy::BigInt two_slots(const Box& p, bool c);
 // def later_slot_repointed(p: readonly[Box], c: bool) -> int:
 ::tpy::BigInt later_slot_repointed(const Box& p, bool c);
 // def with_targets(r: RCtx, r2: RCtx, other: Box) -> int:
-::tpy::BigInt with_targets(const RCtx& r, const RCtx& r2, Box& other);
+::tpy::BigInt with_targets(RCtx& r, RCtx& r2, Box& other);
 // def readonly_union_copy(current: readonly[Box | Holder], other: Box) -> int:
 ::tpy::BigInt readonly_union_copy(::tpy::Union<const Box*, const Holder*> current, Box& other);
 // def readonly_union_copy_alt(current: readonly[Box] | readonly[Holder],
@@ -144,7 +144,7 @@ struct WithMethod {
     WithMethod();
 
     // def targets(self, r: RCtx, r2: RCtx, other: Box) -> int:
-    ::tpy::BigInt targets(const RCtx& r, const RCtx& r2, Box& other) const;
+    ::tpy::BigInt targets(RCtx& r, RCtx& r2, Box& other);
     static constexpr std::string_view __tpy_class_name__ = "__main__.WithMethod";
 };
 
@@ -204,7 +204,7 @@ inline WithMethod::WithMethod() : k(::tpy::BigInt(0)) {}
 //         pass
 //     other.v += 10  # `other` is r2's box: w aliases it
 //     return s * 100 + w.v
-inline ::tpy::BigInt WithMethod::targets(const RCtx& r, const RCtx& r2, Box& other) const {
+inline ::tpy::BigInt WithMethod::targets(RCtx& r, RCtx& r2, Box& other) {
     ::tpy::BigInt s;
     auto& __ctx_1 = r;
     const Box* w = &(__ctx_1.__enter__());

@@ -225,7 +225,7 @@ __coro_coro coro(Dog& d) {
 //     if h.p is not None:
 //         h.p.rename("field-copy")
 //         print("field", h.p.name)
-void field(const Dog& d) {
+void field(Dog& d) {
     Holder h = Holder(d);
     if ((h.p.has_value())) {
         (*h.p).rename("field-copy");
@@ -323,7 +323,7 @@ void main() {
     ::tpyapp::main::ret_union(::tpy::as_mut_lvalue(Dog("rud")), ::tpy::as_mut_lvalue(Dog("rue")));
     Dog __tmp_2 = Dog("ac");
     std::cout << "async" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro(__tmp_2))) << "\n" << ::tpy::check_signals;
-    ::tpyapp::main::field(Dog("fd"));
+    ::tpyapp::main::field(::tpy::as_mut_lvalue(Dog("fd")));
     ::tpyapp::main::same_type(::tpy::as_mut_lvalue(Pet("sx")), ::tpy::as_mut_lvalue(Pet("sy")));
 }
 

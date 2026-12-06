@@ -16,7 +16,7 @@ int32_t take_vu(const ::tpy::Union<double, int32_t>& v);
 // def eat(xs: list[int]) -> int:
 ::tpy::BigInt eat(std::vector<::tpy::BigInt>& xs);
 // def head(xs: list[int]) -> int:
-::tpy::BigInt head(const std::vector<::tpy::BigInt>& xs);
+::tpy::BigInt head(std::vector<::tpy::BigInt>& xs);
 // def countdown(total: int32) -> int32:
 int32_t countdown(int32_t total);
 // def fresh_literal() -> int:
@@ -26,7 +26,7 @@ int32_t countdown(int32_t total);
 // def else_break_continue(start: int, stop_at: int) -> int:
 ::tpy::BigInt else_break_continue(const ::tpy::BigInt& start, const ::tpy::BigInt& stop_at);
 // def weigh(p: Pack) -> int32:
-int32_t weigh(const Pack& p);
+int32_t weigh(Pack& p);
 // def ctor_rvalue_cond(start: int32) -> int32:
 int32_t ctor_rvalue_cond(int32_t start);
 // def nested_loops() -> int:

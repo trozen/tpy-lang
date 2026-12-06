@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def read(cell: Cell) -> int32:
 //     return cell.value
-int32_t read(const Cell& cell) {
+int32_t read(Cell& cell) {
     return cell.value;
 }
 
@@ -29,7 +29,7 @@ int32_t ranges(int32_t n, bool stop) {
     bool flag = true;
     int32_t __stop_1 = n;
     for (int32_t i = 0; i < __stop_1; ++i) {
-        result = ((flag) ? (::tpyapp::main::read(Cell(i))) : (::tpyapp::main::read(Cell(9))));
+        result = ((flag) ? (::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(i)))) : (::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(9)))));
         flag = (!(flag));
         if (stop) {
             goto __after_else_0;
@@ -37,7 +37,7 @@ int32_t ranges(int32_t n, bool stop) {
         continue;
     }
     {
-        result = (::tpy::add_check<int32_t>(::tpyapp::main::read(Cell(result)), 1));
+        result = (::tpy::add_check<int32_t>(::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(result))), 1));
     }
     __after_else_0:;
     return result;
@@ -53,7 +53,7 @@ void update(std::vector<Cell>& values, int32_t n) {
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         auto&& cell = *__beg_0;
-        cell.value = ::tpyapp::main::read(Cell(n));
+        cell.value = ::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(n)));
     }
 }
 
@@ -79,10 +79,10 @@ int32_t nested(int32_t n, bool skip) {
     int32_t __stop_1 = n;
     for (int32_t i = 0; i < __stop_1; ++i) {
         for (int32_t j = 0; j < 0; ++j) {
-            result = ::tpyapp::main::read(Cell(j));
+            result = ::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(j)));
         }
         {
-            result = ::tpyapp::main::read(Cell(i));
+            result = ::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(i)));
             if (skip) {
                 continue;
             }
@@ -92,7 +92,7 @@ int32_t nested(int32_t n, bool skip) {
         result = 99;
     }
     {
-        result = ::tpyapp::main::read(Cell(7));
+        result = ::tpyapp::main::read(::tpy::as_mut_lvalue(Cell(7)));
     }
     __after_else_0:;
     return result;
@@ -115,7 +115,7 @@ void main() {
     std::cout << "nested" << " " << ::tpyapp::main::nested(0, false) << " " << ::tpyapp::main::nested(3, false) << " " << ::tpyapp::main::nested(3, true) << "\n" << ::tpy::check_signals;
     Runner runner = Runner(3);
     std::cout << "constructor" << " " << runner.result << "\n" << ::tpy::check_signals;
-    std::cout << "method" << " " << runner.method({3, 4}) << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << runner.method(::tpy::as_mut_lvalue(std::vector<int32_t>{3, 4})) << "\n" << ::tpy::check_signals;
 }
 
 // main()

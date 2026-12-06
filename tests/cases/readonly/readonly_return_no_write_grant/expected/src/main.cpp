@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // # free function: the param is returned as a const borrow
 // def view_items(items: list[int32]) -> readonly[list[int32]]:  # tpyc: ok
 //     return items
-const std::vector<int32_t>& view_items(const std::vector<int32_t>& items) {
+const std::vector<int32_t>& view_items(std::vector<int32_t>& items) {
     return items;
 }
 
@@ -17,7 +17,7 @@ const std::vector<int32_t>& view_items(const std::vector<int32_t>& items) {
 //     for y in view_items(items):
 //         total += y
 //     return total
-int32_t sum_items(const std::vector<int32_t>& items) {
+int32_t sum_items(std::vector<int32_t>& items) {
     int32_t total = 0;
     auto& __obj_0 = ::tpyapp::main::view_items(items);
     auto __beg_0 = __obj_0.begin();
@@ -32,7 +32,7 @@ int32_t sum_items(const std::vector<int32_t>& items) {
 // # tuple return: the readonly leg that already granted no write, kept as sibling
 // def first_two(items: list[Point]) -> readonly[tuple[Point, Point]]:  # tpyc: ok
 //     return (items[0], items[1])
-std::tuple<const Point*, const Point*> first_two(const std::vector<Point>& items) {
+std::tuple<const Point*, const Point*> first_two(std::vector<Point>& items) {
     return std::tuple<const Point*, const Point*>{&(::tpy::__getitem__(items, 0)), &(::tpy::__getitem__(items, 1))};
 }
 

@@ -46,7 +46,7 @@ __gen_single_yield_import single_yield_import();
 // def module_call() -> Iterator[int32]:
 __gen_module_call module_call();
 // def imported_method(s: Src) -> Iterator[int32]:
-__gen_imported_method imported_method(const ::tpyapp::gensrc::Src& s);
+__gen_imported_method imported_method(::tpyapp::gensrc::Src& s);
 // def generic_callee() -> Iterator[int32]:
 __gen_generic_callee generic_callee();
 // def generic_owner_imported(b: Box[int32]) -> Iterator[int32]:
@@ -195,7 +195,7 @@ struct __gen_module_call : public ::tpy::next_iter_mixin<__gen_module_call, int3
 // def imported_method(s: Src) -> Iterator[int32]:
 struct __gen_imported_method : public ::tpy::next_iter_mixin<__gen_imported_method, int32_t> {
     ::tpy::frame_state __state;
-    const ::tpyapp::gensrc::Src& s;
+    ::tpyapp::gensrc::Src& s;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((s.steps()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -209,7 +209,7 @@ struct __gen_imported_method : public ::tpy::next_iter_mixin<__gen_imported_meth
         S_DONE = 4,
     };
 
-    __gen_imported_method(const ::tpyapp::gensrc::Src& s)
+    __gen_imported_method(::tpyapp::gensrc::Src& s)
         : __state(S_INITIAL),
           s(s) {}
 

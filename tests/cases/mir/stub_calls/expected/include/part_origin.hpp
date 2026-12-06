@@ -49,7 +49,7 @@ void same_s_view(H& h, std::string_view a);
 // def native_min_alias(r: TBox) -> int:
 ::tpy::BigInt native_min_alias(TBox& r);
 // def get_dangle(h: H, d: dict[str, str], k: str, fb: str) -> None:
-void get_dangle(H& h, const ::tpy::ordered_map<std::string, std::string>& d, std::string_view k, std::string_view fb);
+void get_dangle(H& h, ::tpy::ordered_map<std::string, std::string>& d, std::string_view k, std::string_view fb);
 // def pick_dangle(h: H, a: str, b: str) -> None:
 void pick_dangle(H& h, std::string_view a, std::string_view b);
 // def os_readlink(name: str) -> str:  # tpyc: mir(covered)

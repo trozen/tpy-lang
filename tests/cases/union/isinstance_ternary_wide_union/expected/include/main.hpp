@@ -15,13 +15,13 @@ struct Reader;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pick(x: A | B | C) -> int32:
-int32_t pick(::tpy::Union<const A*, const B*, const C*> x);
+int32_t pick(::tpy::Union<A*, B*, C*> x);
 // def then_reads(x: A | B | C) -> int32:
-int32_t then_reads(::tpy::Union<const A*, const B*, const C*> x);
+int32_t then_reads(::tpy::Union<A*, B*, C*> x);
 // def label(x: A | B | C) -> str:
-std::string label(::tpy::Union<const A*, const B*, const C*> x);
+std::string label(::tpy::Union<A*, B*, C*> x);
 // def pair(x: A | B) -> int32:
-int32_t pair(::tpy::Union<const A*, const B*> x);
+int32_t pair(::tpy::Union<A*, B*> x);
 // def main() -> None:
 void main();
 
@@ -83,7 +83,7 @@ struct Reader {
     explicit Reader(std::string_view tag);
 
     // def pick(self, x: A | B | C) -> int32:
-    int32_t pick(::tpy::Union<const A*, const B*, const C*> x) const;
+    int32_t pick(::tpy::Union<A*, B*, C*> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -112,8 +112,8 @@ inline Reader::Reader(std::string_view tag) : tag(tag) {}
 // # method: the same wide-union ternary inside a record method body.
 // def pick(self, x: A | B | C) -> int32:
 //     return x.n if isinstance(x, A) else 0  # tpyc: ok
-inline int32_t Reader::pick(::tpy::Union<const A*, const B*, const C*> x) const {
-    return ((std::holds_alternative<const A*>(x)) ? ((*std::get<const A*>(x)).n) : (0));
+inline int32_t Reader::pick(::tpy::Union<A*, B*, C*> x) {
+    return ((std::holds_alternative<A*>(x)) ? ((*std::get<A*>(x)).n) : (0));
 }
 void __tpy_init();
 } // namespace tpyapp::main

@@ -46,7 +46,7 @@ __coro_hoisted_suspend hoisted_suspend(int32_t k);
 // def nested_return(p: A) -> Own[tuple[tuple[A, int32], A]]:
 std::tuple<std::tuple<A, int32_t>, A> nested_return(A& p);
 // def captured(h: H) -> tuple[Own[A], int32]:
-std::tuple<A, int32_t> captured(const H& h);
+std::tuple<A, int32_t> captured(H& h);
 // def ident[T](x: T) -> T:
 template<typename T>
 ::tpy::val_or_ref_t<T> ident(::tpy::param_val_or_ref_t<T> x);
@@ -55,9 +55,9 @@ template<typename T>
 void keep(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x);
 // def keep_peek[T](out: list[T], c: Cell[T]) -> None:
 template<typename T>
-void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<::tpy::class_arg_t<T>>& c);
+void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<T>& c);
 // def chained(h: H, a: A) -> None:
-void chained(H& h, const A& a);
+void chained(H& h, A& a);
 // def lam_value(a: A) -> Own[A]:
 A lam_value(A& a);
 // def through(f: Fn[[A], Own[A]], a: A) -> Own[A]:
@@ -92,17 +92,17 @@ int32_t key();
 // def lift_dict_running(a: A) -> Own[dict[int32, tuple[A, int32]]]:
 ::tpy::ordered_map<int32_t, std::tuple<A, int32_t>> lift_dict_running(A& a);
 // def count_list(xs: list[A]) -> int32:
-int32_t count_list(const std::vector<A>& xs);
+int32_t count_list(std::vector<A>& xs);
 // def lift_arg(a: A) -> int32:
-int32_t lift_arg(const A& a);
+int32_t lift_arg(A& a);
 // def lift_any(xs: list[int32]) -> Any:
-::tpy::Any lift_any(const std::vector<int32_t>& xs);
+::tpy::Any lift_any(std::vector<int32_t>& xs);
 // def get_w(ho: Holder) -> Wrap:
 Wrap& get_w(Holder& ho);
 // def mk_w(n: int32) -> Own[Wrap]:
 Wrap mk_w(int32_t n);
 // def fresh_w(ho: Holder) -> Own[Wrap]:
-Wrap fresh_w(const Holder& ho);
+Wrap fresh_w(Holder& ho);
 // def lend_member(h: H, ho: Holder) -> None:
 void lend_member(H& h, Holder& ho);
 // def lend_next(h: H, ws: list[Wrap], ho: Holder) -> None:
@@ -151,7 +151,7 @@ struct H {
     H();
 
     // def put(self, p: tuple[Own[A], A]) -> None:
-    void put(std::tuple<A, const A*>&& p);
+    void put(std::tuple<A, A*>&& p);
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -359,7 +359,7 @@ inline H::H()
 // def put(self, p: tuple[Own[A], A]) -> None:
 //     # a mixed tuple parameter: element 0 moves, element 1 copies
 //     self.t = p  # tpyc: warning(/copies A into field \(tuple element 1\)/)
-inline void H::put(std::tuple<A, const A*>&& p) {
+inline void H::put(std::tuple<A, A*>&& p) {
     this->t = std::tuple<A, A>{std::move(std::get<0>(p)), (*std::get<1>(p))};
 }
 
@@ -421,7 +421,7 @@ void keep(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> x) 
 //     # ... and off a lending method of a generic class
 //     out.append(y)  # tpyc: warning(/may copy T into owned storage if not a value type/)
 template<typename T>
-void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<::tpy::class_arg_t<T>>& c) {
+void keep_peek(std::vector<::tpy::storage_t<T>>& out, Cell<T>& c) {
     ::tpy::val_or_ref_t<T> y = c.peek();
     out.push_back(::tpy::param_consume<T>(::tpy::open_local_last<T>(y)));
 }

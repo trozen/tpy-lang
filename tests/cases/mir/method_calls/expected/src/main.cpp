@@ -28,7 +28,7 @@ void call_set_at(Counter& c, int32_t v) {
 // # free caller: a scalar result
 // def call_total(c: Counter) -> int32:  # tpyc: mir(covered)
 //     return c.total()
-int32_t call_total(const Counter& c) {
+int32_t call_total(Counter& c) {
     return c.total();
 }
 
@@ -36,7 +36,7 @@ int32_t call_total(const Counter& c) {
 // def call_label(c: Counter) -> int:  # tpyc: mir(covered)
 //     s = c.label()
 //     return len(s)
-::tpy::BigInt call_label(const Counter& c) {
+::tpy::BigInt call_label(Counter& c) {
     std::string s = c.label();
     return ::tpy::BigInt(::tpy::__len__(s));
 }
@@ -91,14 +91,14 @@ void call_in_for(Counter& c) {
 // # free caller: a record argument beside the receiver
 // def call_absorb(a: Counter, b: Counter) -> None:  # tpyc: mir(covered)
 //     a.absorb(b)
-void call_absorb(Counter& a, const Counter& b) {
+void call_absorb(Counter& a, Counter& b) {
     a.absorb(b);
 }
 
 // # free caller: a @readonly method taking a record argument
 // def call_ahead(a: Counter, b: Counter) -> bool:  # tpyc: mir(covered)
 //     return a.ahead_of(b)
-bool call_ahead(const Counter& a, const Counter& b) {
+bool call_ahead(Counter& a, Counter& b) {
     return a.ahead_of(b);
 }
 
@@ -115,7 +115,7 @@ void call_me(Counter& c) {
 // def call_me_ro(c: Counter) -> int32:  # tpyc: mir(covered)
 //     r = c.me_ro()  # tpyc: mir_borrows(r, c)
 //     return r.n
-int32_t call_me_ro(const Counter& c) {
+int32_t call_me_ro(Counter& c) {
     const Counter& r = c.me_ro();
     return r.n;
 }
@@ -124,7 +124,7 @@ int32_t call_me_ro(const Counter& c) {
 // def call_other(c: Counter, d: Counter) -> None:  # tpyc: mir(covered)
 //     r = c.other(d)  # tpyc: mir_borrows(r, d)
 //     r.n += 1
-void call_other(const Counter& c, Counter& d) {
+void call_other(Counter& c, Counter& d) {
     Counter& r = c.other(d);
     r.n = ::tpy::add_check<int32_t>(r.n, 1);
 }
@@ -133,7 +133,7 @@ void call_other(const Counter& c, Counter& d) {
 // def call_first(c: Counter, s: str) -> int:  # tpyc: mir(covered)
 //     v: StrView = c.first(s)  # tpyc: mir_borrows(v, s)
 //     return len(v)
-::tpy::BigInt call_first(const Counter& c, std::string_view s) {
+::tpy::BigInt call_first(Counter& c, std::string_view s) {
     std::string_view v = c.first(s);
     return ::tpy::BigInt(::tpy::__len__(v));
 }
@@ -147,7 +147,7 @@ int32_t take(int32_t n, int32_t k) {
 // # free caller: a method call as an argument of a user call
 // def call_as_argument(c: Counter) -> int32:  # tpyc: mir(covered)
 //     return take(c.total(), 1)
-int32_t call_as_argument(const Counter& c) {
+int32_t call_as_argument(Counter& c) {
     return ::tpyapp::main::take(c.total(), 1);
 }
 
@@ -169,7 +169,7 @@ int32_t count_of(const Counter& c) {
 // # free caller: a @readonly free function's summary
 // def call_count_of(c: Counter) -> int32:  # tpyc: mir(covered)
 //     return count_of(c)
-int32_t call_count_of(const Counter& c) {
+int32_t call_count_of(Counter& c) {
     return ::tpyapp::main::count_of(c);
 }
 
@@ -304,7 +304,7 @@ int32_t bump_under_iter(Counter& c) {
 // # aliased argument: the caller passes two of its own records, so the precondition is its own too
 // def call_merge(a: Counter, b: Counter) -> None:  # tpyc: mir(conflict /alias_obligation/)
 //     a.merge_from(b)  # tpyc: mir_write(a.items[structure])
-void call_merge(Counter& a, const Counter& b) {
+void call_merge(Counter& a, Counter& b) {
     a.merge_from(b);
 }
 
@@ -318,7 +318,7 @@ void call_virtual(Base& b) {
 // # free caller: a property read (the getter is a callable with a summary)
 // def read_prop(t: Temp) -> int32:  # tpyc: mir(covered)
 //     return t.twice
-int32_t read_prop(const Temp& t) {
+int32_t read_prop(Temp& t) {
     return t.twice();
 }
 
@@ -332,14 +332,14 @@ void write_prop(Temp& t, int32_t v) {
 // # kept refusal: an explicit call of a dunder with an injected operator template
 // def call_dunder(p: Pair, q: Pair) -> bool:  # tpyc: mir(uncovered /^unsupported expression$/)
 //     return p.__eq__(q)
-bool call_dunder(const Pair& p, const Pair& q) {
+bool call_dunder(Pair& p, Pair& q) {
     return (p) == (q);
 }
 
 // # free caller: an explicit call of a template-less dunder is an ordinary method call
 // def call_bool(p: Pair) -> bool:  # tpyc: mir(covered)
 //     return p.__bool__()
-bool call_bool(const Pair& p) {
+bool call_bool(Pair& p) {
     return p.__bool__();
 }
 
@@ -365,7 +365,7 @@ int32_t result_receiver(Gauge& g) {
 }
 
 // # kept refusal: a constructor temporary as the receiver
-// def temp_receiver(k: int32) -> int32:  # tpyc: mir(uncovered /^call receiver access disagrees with its binding$/)
+// def temp_receiver(k: int32) -> int32:  # tpyc: mir(covered)
 //     return Gauge(k).read()
 int32_t temp_receiver(int32_t k) {
     return Gauge(k).read();
@@ -419,7 +419,7 @@ void inherited(Dog& d) {
 // # kept refusal: a recursive method's caller
 // def call_countdown(c: Counter) -> int32:  # tpyc: mir(uncovered /^call needs finalized known summary$/)
 //     return c.countdown(3)
-int32_t call_countdown(const Counter& c) {
+int32_t call_countdown(Counter& c) {
     return c.countdown(3);
 }
 
@@ -567,8 +567,8 @@ void main() {
     Temp t = Temp(5);
     ::tpyapp::main::write_prop(t, 12);
     std::cout << "read_prop/write_prop:" << " " << ::tpyapp::main::read_prop(t) << " " << t.deg << "\n" << ::tpy::check_signals;
-    std::cout << "call_dunder:" << " " << ::tpy::print_bool(::tpyapp::main::call_dunder(Pair(1), Pair(1))) << " " << ::tpy::print_bool(::tpyapp::main::call_dunder(Pair(1), Pair(2))) << "\n" << ::tpy::check_signals;
-    std::cout << "call_bool:" << " " << ::tpy::print_bool(::tpyapp::main::call_bool(Pair(1))) << " " << ::tpy::print_bool(::tpyapp::main::call_bool(Pair(0))) << "\n" << ::tpy::check_signals;
+    std::cout << "call_dunder:" << " " << ::tpy::print_bool(::tpyapp::main::call_dunder(::tpy::as_mut_lvalue(Pair(1)), ::tpy::as_mut_lvalue(Pair(1)))) << " " << ::tpy::print_bool(::tpyapp::main::call_dunder(::tpy::as_mut_lvalue(Pair(1)), ::tpy::as_mut_lvalue(Pair(2)))) << "\n" << ::tpy::check_signals;
+    std::cout << "call_bool:" << " " << ::tpy::print_bool(::tpyapp::main::call_bool(::tpy::as_mut_lvalue(Pair(1)))) << " " << ::tpy::print_bool(::tpyapp::main::call_bool(::tpy::as_mut_lvalue(Pair(0)))) << "\n" << ::tpy::check_signals;
     std::cout << "ctor_call:" << " " << Tally(1).n << "\n" << ::tpy::check_signals;
     Outer o = Outer(Gauge(1));
     ::tpyapp::main::field_receiver(o);

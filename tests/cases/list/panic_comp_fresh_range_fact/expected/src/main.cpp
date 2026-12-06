@@ -8,7 +8,7 @@ namespace tpyapp::main {
 //     i = 0
 //     if i < len(xs):
 //         print("range", [xs[i] for i in idx])  # tpyc: bounds_checked(xs)
-void ranged(const std::vector<int32_t>& xs, const std::vector<int32_t>& idx) {
+void ranged(std::vector<int32_t>& xs, std::vector<int32_t>& idx) {
     int32_t i = 0;
     if ((i < ::tpy::__len__(xs))) {
         std::cout << "range" << " " << ::tpy::ListPrinter(({
@@ -29,7 +29,7 @@ void ranged(const std::vector<int32_t>& xs, const std::vector<int32_t>& idx) {
 // def main() -> None:
 //     ranged([10, 20, 30], [1, 5])
 void main() {
-    ::tpyapp::main::ranged({10, 20, 30}, {1, 5});
+    ::tpyapp::main::ranged(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20, 30}), ::tpy::as_mut_lvalue(std::vector<int32_t>{1, 5}));
 }
 
 // main()

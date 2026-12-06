@@ -33,10 +33,10 @@ struct Resource {
     explicit Resource(std::string_view name);
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Resource";
 };
 
@@ -121,13 +121,13 @@ inline Resource::Resource(std::string_view name) : name(name) {}
 
 // def __enter__(self) -> str:
 //     return self.name
-inline std::string Resource::__enter__() const {
+inline std::string Resource::__enter__() {
     return this->name;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     print(f"exit {self.name}")
-inline void Resource::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Resource::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     std::cout << std::format("exit {}", this->name) << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

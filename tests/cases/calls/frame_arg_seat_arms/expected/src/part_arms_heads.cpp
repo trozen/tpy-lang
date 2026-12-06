@@ -9,7 +9,7 @@ namespace tpyapp::part_arms_heads {
 
 
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s) {
+__gen_gen gen(Src& s) {
     return __gen_gen(s);
 }
 

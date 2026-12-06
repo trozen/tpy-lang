@@ -27,10 +27,10 @@ struct Conn {
     explicit Conn(std::string_view h, std::optional<double> t);
 
     // def whole(self) -> int32:
-    int32_t whole() const;
+    int32_t whole();
 
     // def narrowed(self) -> int32:
-    int32_t narrowed() const;
+    int32_t narrowed();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Conn";
 };
 
@@ -49,7 +49,7 @@ inline Conn::Conn(std::string_view h, std::optional<double> t)
 
 // def whole(self) -> int32:
 //     return dialer.dial(self.host, self.timeout)
-inline int32_t Conn::whole() const {
+inline int32_t Conn::whole() {
     return ::tpyapp::dialer::dial(this->host, this->timeout);
 }
 
@@ -57,7 +57,7 @@ inline int32_t Conn::whole() const {
 //     if self.timeout is None:
 //         return 0
 //     return dialer.dial(self.host, self.timeout)
-inline int32_t Conn::narrowed() const {
+inline int32_t Conn::narrowed() {
     if ((!this->timeout.has_value())) {
         return 0;
     }

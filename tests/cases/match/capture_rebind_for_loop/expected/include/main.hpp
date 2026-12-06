@@ -12,9 +12,9 @@ struct Cat;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def use_for(a: Cat) -> int:
-::tpy::BigInt use_for(const Cat& a);
+::tpy::BigInt use_for(Cat& a);
 // def use_aug(a: Cat) -> int:
-::tpy::BigInt use_aug(const Cat& a);
+::tpy::BigInt use_aug(Cat& a);
 // def main():
 void main();
 

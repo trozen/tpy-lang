@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     print(args.count)
 //     return 0
 int32_t main() {
-    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::construct<std::vector<std::string>>(::tpy::list_slice((*::tpystd::sys::argv), ::tpy::BasicSlice{1, std::nullopt})));
+    __tpy_builder_argparse_args_1 args = ::tpyapp::main::__tpy_builder_argparse_parse_1(::tpy::as_mut_lvalue(::tpy::construct<std::vector<std::string>>(::tpy::list_slice((*::tpystd::sys::argv), ::tpy::BasicSlice{1, std::nullopt}))));
     std::cout << args.name << "\n" << ::tpy::check_signals;
     std::cout << args.count << "\n" << ::tpy::check_signals;
     return 0;
@@ -26,7 +26,7 @@ void __tpy_builder_argparse_help_1() {
 }
 
 // args = parser.parse_args()
-__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(const std::vector<std::string>& argv) {
+__tpy_builder_argparse_args_1 __tpy_builder_argparse_parse_1(std::vector<std::string>& argv) {
     std::string name = "world";
     ::tpy::BigInt count = ::tpy::BigInt(1);
     std::string_view __tpy_argparse_usage = "usage: prog [-h] [--name NAME] [--count COUNT]";

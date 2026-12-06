@@ -153,8 +153,8 @@ struct Acc {
 
     // @dispatch
     // def __iadd__(self, b: Bump) -> "Acc":
-    Acc& __iadd____Bump(const Bump& b);
-    Acc& __iadd__(const Bump& b);
+    Acc& __iadd____Bump(Bump& b);
+    Acc& __iadd__(Bump& b);
 
     // @dispatch
     // def __iadd__(self, b: bool) -> "Acc":
@@ -162,7 +162,7 @@ struct Acc {
     Acc& __iadd__(bool b);
 
     // def __isub__(self, xs: list[int32]) -> "Acc":
-    Acc& __isub__(const std::vector<int32_t>& xs);
+    Acc& __isub__(std::vector<int32_t>& xs);
 
     // def __imul__(self, b: Own[Bump]) -> "Acc":
     Acc& __imul__(Bump&& b);
@@ -202,7 +202,7 @@ struct Holder {
     Holder();
 
     // def add(self, b: Bump) -> None:
-    void add(const Bump& b);
+    void add(Bump& b);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -421,12 +421,12 @@ inline Acc::Acc(int32_t n)
 // def __iadd__(self, b: Bump) -> "Acc":
 //     self.n += b.k
 //     return self
-inline Acc& Acc::__iadd____Bump(const Bump& b) {
+inline Acc& Acc::__iadd____Bump(Bump& b) {
     this->n = ::tpy::add_check<int32_t>(this->n, b.k);
     return (*this);
 }
 
-inline Acc& Acc::__iadd__(const Bump& b) {
+inline Acc& Acc::__iadd__(Bump& b) {
     return this->__iadd____Bump(b);
 }
 
@@ -446,7 +446,7 @@ inline Acc& Acc::__iadd__(bool b) {
 // def __isub__(self, xs: list[int32]) -> "Acc":
 //     self.n -= len(xs)
 //     return self
-inline Acc& Acc::__isub__(const std::vector<int32_t>& xs) {
+inline Acc& Acc::__isub__(std::vector<int32_t>& xs) {
     this->n = ::tpy::sub_check<int32_t>(this->n, ::tpy::__len__(xs));
     return (*this);
 }
@@ -479,7 +479,7 @@ inline Holder::Holder() : acc(Acc(0)) {}
 //     # a record operand in a method body, on a field target
 //     self.acc += b  # tpyc: ok
 //     print("operand_method", self.acc.n)
-inline void Holder::add(const Bump& b) {
+inline void Holder::add(Bump& b) {
     this->acc.__iadd____Bump(b);
     std::cout << "operand_method" << " " << this->acc.n << "\n" << ::tpy::check_signals;
 }

@@ -61,7 +61,7 @@ void main() {
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& kv = *__beg_0;
+        auto&& kv = *__beg_0;
         std::cout << (::tpy::str_concat((::tpy::str_concat(std::get<0>(kv), "=")), std::get<1>(kv))) << "\n" << ::tpy::check_signals;
     }
     std::cout << ::tpy::print_bool(s.cookies.__contains__("sid")) << "\n" << ::tpy::check_signals;

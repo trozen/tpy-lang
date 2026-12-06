@@ -93,7 +93,7 @@ struct H {
     H() = default;
     explicit H(int32_t n);
 
-    __gen_H_g g() const;
+    __gen_H_g g();
     static constexpr std::string_view __tpy_class_name__ = "__main__.H";
 };
 
@@ -465,7 +465,7 @@ struct __gen_try_body : public ::tpy::next_iter_mixin<__gen_try_body, int32_t> {
 // def g(self) -> Iterator[int32]:
 struct __gen_H_g : public ::tpy::next_iter_mixin<__gen_H_g, int32_t> {
     ::tpy::frame_state __state;
-    const H& __self;
+    H& __self;
     ::tpy::frame_slot<std::tuple<A, int32_t>> t;
 
     enum : int32_t {
@@ -475,7 +475,7 @@ struct __gen_H_g : public ::tpy::next_iter_mixin<__gen_H_g, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_H_g(const H& __self)
+    __gen_H_g(H& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -487,7 +487,7 @@ struct __gen_H_g : public ::tpy::next_iter_mixin<__gen_H_g, int32_t> {
     }
 };
 
-inline __gen_H_g H::g() const {
+inline __gen_H_g H::g() {
     return __gen_H_g(*this);
 }
 

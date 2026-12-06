@@ -1,7 +1,7 @@
 # A readonly name narrowed by isinstance passes to a @readonly dunder's
 # parameter through the operator as through the explicit method call: a
 # callee readonly by declaration (or as an implicitly readonly dunder) makes
-# its parameters readonly at every form; one inferred const does not
+# its parameters readonly at every form; an unwritten receiver does not
 # (error_readonly_inferred_dunder_narrowed_arg).
 from tpy import int32, readonly
 

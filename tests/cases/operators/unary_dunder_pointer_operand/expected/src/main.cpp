@@ -15,7 +15,7 @@ int32_t mod_read{};
 //     if o is not None:
 //         return (o + 1) + (-o) + (+o) + (~o)  # tpyc: ok
 //     return 0
-int32_t opt_param(const Cell* o) {
+int32_t opt_param(Cell* o) {
     if ((o != nullptr)) {
         return (::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((::tpy::add_check<int32_t>((((*o)) + (1)), -((*o)))), +((*o)))), ~((*o))));
     }
@@ -68,7 +68,7 @@ int32_t escape_hoisted() {
 // # free function -- a record FIELD operand reads bare, like the binop's.
 // def field_operand(h: Holder) -> int32:
 //     return -h.c  # tpyc: ok
-int32_t field_operand(const Holder& h) {
+int32_t field_operand(Holder& h) {
     return -(h.c);
 }
 
@@ -78,13 +78,13 @@ int32_t field_operand(const Holder& h) {
 //     for c in cells:
 //         acc += -c  # tpyc: ok
 //     return acc
-int32_t foreach(const std::vector<Cell>& cells) {
+int32_t foreach(std::vector<Cell>& cells) {
     int32_t acc = 0;
     auto& __obj_0 = cells;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& c = *__beg_0;
+        auto&& c = *__beg_0;
         acc = ::tpy::add_check<int32_t>(acc, -(c));
     }
     return acc;
@@ -95,12 +95,12 @@ int32_t foreach(const std::vector<Cell>& cells) {
 //     if isinstance(u, Cell):
 //         return -u  # tpyc: ok
 //     return 0
-int32_t union_alt(::tpy::Union<const Cell*, const Holder*> u) {
-    if (std::holds_alternative<const Cell*>(u)) {
-        auto& __u = *std::get<const Cell*>(u);
+int32_t union_alt(::tpy::Union<Cell*, Holder*> u) {
+    if (std::holds_alternative<Cell*>(u)) {
+        auto& __u = *std::get<Cell*>(u);
         return -(__u);
     }
-    auto& __u = *std::get<const Holder*>(u);
+    auto& __u = *std::get<Holder*>(u);
     return 0;
 }
 
@@ -129,7 +129,7 @@ __gen_gen gen(Cell* o) {
 
 
 // async def coro(h: Holder) -> int32:
-__coro_coro coro(const Holder& h) {
+__coro_coro coro(Holder& h) {
     return __coro_coro(h);
 }
 
@@ -162,7 +162,7 @@ void main() {
     std::cout << "field" << " " << ::tpyapp::main::field_operand(h) << "\n" << ::tpy::check_signals;
     std::vector<Cell> cells = ::tpy::make_vector<Cell>(Cell(1), Cell(2));
     std::cout << "foreach" << " " << ::tpyapp::main::foreach(cells) << "\n" << ::tpy::check_signals;
-    std::cout << "union" << " " << ::tpyapp::main::union_alt(::tpy::Union<const Cell*, const Holder*>{&(c)}) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpyapp::main::union_alt(::tpy::Union<Cell*, Holder*>{&(c)}) << "\n" << ::tpy::check_signals;
     std::cout << "ctor" << " " << Reader(&(c)).v << "\n" << ::tpy::check_signals;
     std::cout << "method" << " " << Reader(nullptr).read(h) << "\n" << ::tpy::check_signals;
     {

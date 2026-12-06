@@ -38,9 +38,9 @@ struct Bumper {
     Bumper();
 
     // def __call__(self, x: Node) -> int32:
-    int32_t __call__(Node& x) const;
+    int32_t __call__(Node& x);
 
-    int32_t operator()(Node& x) const;
+    int32_t operator()(Node& x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Bumper";
 };
 
@@ -62,12 +62,12 @@ inline Bumper::Bumper() {
 // def __call__(self, x: Node) -> int32:
 //     x.v += 1
 //     return x.v
-inline int32_t Bumper::__call__(Node& x) const {
+inline int32_t Bumper::__call__(Node& x) {
     x.v = ::tpy::add_check<int32_t>(x.v, 1);
     return x.v;
 }
 
-inline int32_t Bumper::operator()(Node& x) const {
+inline int32_t Bumper::operator()(Node& x) {
     return __call__(x);
 }
 void __tpy_init();

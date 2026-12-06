@@ -46,15 +46,15 @@ inline constexpr std::string_view __name__ = "__main__";
 
 // def get_measure(p: Measurable) -> int32:
 template<Measurable T_p>
-int32_t get_measure(const T_p& p);
+int32_t get_measure(T_p&& p);
 // def double_resize(p: Resizable) -> int32:
 template<Resizable T_p>
 int32_t double_resize(T_p&& p);
 // def copy_measure(src: Resizable, dst: Resizable) -> None:
 template<Resizable T_src, Resizable T_dst>
-void copy_measure(const T_src& src, T_dst&& dst);
+void copy_measure(T_src&& src, T_dst&& dst);
 // def print_area(s: Shape) -> None:
-void print_area(const Shape& s);
+void print_area(Shape& s);
 // def main() -> None:
 void main();
 
@@ -157,7 +157,7 @@ inline void Box::resize(int32_t v) {
 // def get_measure(p: Measurable) -> int32:
 //     return p.measure()
 template<Measurable T_p>
-int32_t get_measure(const T_p& p) {
+int32_t get_measure(T_p&& p) {
     return p.measure();
 }
 // # Mutated static protocol param -> T_p& (resize modifies p)
@@ -173,7 +173,7 @@ int32_t double_resize(T_p&& p) {
 // def copy_measure(src: Resizable, dst: Resizable) -> None:
 //     dst.resize(src.measure())
 template<Resizable T_src, Resizable T_dst>
-void copy_measure(const T_src& src, T_dst&& dst) {
+void copy_measure(T_src&& src, T_dst&& dst) {
     dst.resize(src.measure());
 }
 

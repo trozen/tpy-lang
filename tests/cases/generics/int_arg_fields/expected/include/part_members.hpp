@@ -12,7 +12,7 @@ template<typename T, std::size_t N> struct Base;
 inline constexpr std::string_view __name__ = "part_members";
 
 // def read(tag: str, a: Array[int32, 2]) -> None:
-void read(std::string_view tag, const std::array<int32_t, 2>& a);
+void read(std::string_view tag, std::array<int32_t, 2>& a);
 // def write(a: Array[int32, 2], v: int32) -> None:
 void write(std::array<int32_t, 2>& a, int32_t v);
 // def filled() -> Own[Array[int32, 2]]:

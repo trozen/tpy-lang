@@ -14,7 +14,7 @@ namespace tpyapp::main {
 //                 print("s=" + t)
 //         case Other(v=v):
 //             print(v)
-void show(::tpy::Union<const Other*, const WithScalar*, const WithStr*> u) {
+void show(::tpy::Union<Other*, WithScalar*, WithStr*> u) {
     auto& __match_subject_1 = u;
     switch (__match_subject_1.index()) {
     case 1: {
@@ -47,9 +47,9 @@ void show(::tpy::Union<const Other*, const WithScalar*, const WithStr*> u) {
 //     show(WithStr("hi"))
 //     show(Other(9))
 void main() {
-    ::tpyapp::main::show(::tpy::Union<const Other*, const WithScalar*, const WithStr*>{&(::tpy::as_mut_lvalue(WithScalar(4)))});
-    ::tpyapp::main::show(::tpy::Union<const Other*, const WithScalar*, const WithStr*>{&(::tpy::as_mut_lvalue(WithStr("hi")))});
-    ::tpyapp::main::show(::tpy::Union<const Other*, const WithScalar*, const WithStr*>{&(::tpy::as_mut_lvalue(Other(9)))});
+    ::tpyapp::main::show(::tpy::Union<Other*, WithScalar*, WithStr*>{&(::tpy::as_mut_lvalue(WithScalar(4)))});
+    ::tpyapp::main::show(::tpy::Union<Other*, WithScalar*, WithStr*>{&(::tpy::as_mut_lvalue(WithStr("hi")))});
+    ::tpyapp::main::show(::tpy::Union<Other*, WithScalar*, WithStr*>{&(::tpy::as_mut_lvalue(Other(9)))});
 }
 
 // main()

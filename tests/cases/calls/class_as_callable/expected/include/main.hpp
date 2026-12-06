@@ -148,7 +148,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -183,7 +183,7 @@ struct Registry {
     Registry();
 
     // def run(self, f: Callable[[], Own[set[str]]]) -> int:
-    ::tpy::BigInt run(std::function<::tpy::ordered_set<std::string>()> f) const;
+    ::tpy::BigInt run(const std::function<::tpy::ordered_set<std::string>()>& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Registry";
 };
 
@@ -199,7 +199,7 @@ struct Counter {
 
     // def __init__(self, f: Callable[[], int]) -> None:
     Counter() = default;
-    explicit Counter(std::function<::tpy::BigInt()> f);
+    explicit Counter(const std::function<::tpy::BigInt()>& f);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -276,7 +276,7 @@ inline Registry::Registry() : make([]() -> ::tpy::ordered_map<std::string, std::
 //     s = f()
 //     s.add("a")
 //     return len(s)
-inline ::tpy::BigInt Registry::run(std::function<::tpy::ordered_set<std::string>()> f) const {
+inline ::tpy::BigInt Registry::run(const std::function<::tpy::ordered_set<std::string>()>& f) {
     ::tpy::ordered_set<std::string> s = f();
     s.insert("a");
     return ::tpy::BigInt(::tpy::__len__(s));
@@ -284,12 +284,12 @@ inline ::tpy::BigInt Registry::run(std::function<::tpy::ordered_set<std::string>
 
 // def __init__(self, f: Callable[[], int]) -> None:
 //     self.n = f() + 1
-inline Counter::Counter(std::function<::tpy::BigInt()> f) : n(((f()) + (::tpy::BigInt(1)))) {}
+inline Counter::Counter(const std::function<::tpy::BigInt()>& f) : n(((f()) + (::tpy::BigInt(1)))) {}
 
 // def __init__(self, v: T) -> None:
 //     self.v = v
 template<::tpy::ValueType T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def apply(f: Fn[[str], int], s: str) -> int:
 //     return f(s)

@@ -1,10 +1,10 @@
 # An open-`T` parameter renders `param_val_or_ref_t<T>`, a MUTABLE `T&` at
 # every reference instantiation, so whatever a caller binds there must stay a
 # mutable lvalue: a caller param that only feeds such a slot keeps its mutable
-# borrow instead of being inferred `const T&`, which no `T&` slot could bind.
-# The mutation verdict is what decides the caller's own spelling, so the
-# generic slot has to count as a mutable use even though the generic body never
-# writes. (`readonly[T]` is the declared opt-out, it renders
+# borrow (`T&`, as declared), which no `const T&` could feed into the slot.
+# Sema's write fact counts the generic slot as a mutable use even though the
+# generic body never writes, so the caller's param is recorded written.
+# (`readonly[T]` is the declared opt-out, it renders
 # `param_val_or_cref_t<T>`; an argument at such a slot is a lowering reject today,
 # `call.generic_arg_shape`, so there is no section for it.)
 #
@@ -66,9 +66,9 @@ class Driver:
     def via_method(self, p: NPt) -> int32:  # tpyc: ok
         return take(p)
 
-    # the RECEIVER at the slot: `self` binds the same mutable borrow, so this
-    # method cannot be inferred const -- a `const Driver&` would not bind
-    # `param_val_or_ref_t<Driver>` -- and its callers keep a mutable `Driver&`
+    # the RECEIVER at the slot: `self` binds the same mutable borrow, so the
+    # write fact records this receiver written -- a `const Driver&` would not
+    # bind `param_val_or_ref_t<Driver>` -- and its callers keep a mutable `Driver&`
     def via_self(self) -> int32:  # tpyc: ok
         me = self
         return take(me)

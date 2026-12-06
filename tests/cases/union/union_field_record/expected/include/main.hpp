@@ -57,7 +57,7 @@ struct Zoo {
 
     // def __init__(self, pet: Dog | Cat, tag: str) -> None:
     Zoo() = default;
-    explicit Zoo(::tpy::Union<const Cat*, const Dog*> pet, std::string_view tag);
+    explicit Zoo(::tpy::Union<Cat*, Dog*> pet, std::string_view tag);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Zoo";
 };
 
@@ -78,7 +78,7 @@ inline Cat::Cat(std::string_view name) : name(name) {}
 // def __init__(self, pet: Dog | Cat, tag: str) -> None:
 //     self.pet = pet
 //     self.tag = tag
-inline Zoo::Zoo(::tpy::Union<const Cat*, const Dog*> pet, std::string_view tag)
+inline Zoo::Zoo(::tpy::Union<Cat*, Dog*> pet, std::string_view tag)
     : pet(::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet)),
       tag(tag) {}
 void __tpy_init();

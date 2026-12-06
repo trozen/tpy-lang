@@ -1039,3 +1039,109 @@ def test_sealed_only_query_walks_the_argument_once(spy: _Spy) -> None:
     _compile(_BODIED_TUPLE)
     assert spy.answer("consume") == ({0}, set(), set())
     assert spy.argued["tuple[tuple[int32, int32], int32]"] == 5
+
+
+# The shapes tests/cases/native/binding_protocol_member_order forwards to a
+# binding, in both member orders where there are two: a protocol reaching
+# itself (Cyc*), a diamond (Dia*), two members reaching one generic protocol
+# at two instantiations (AB / BA), and an `Iterable` over a list. The
+# records agree across the orders of each shape; a writing member is the
+# control. (Only these shapes: other member orders still answer
+# differently, BUGS.md#signature-walk-order-dependent.)
+_ORDER_SHAPES = """
+from typing import Iterable, Protocol
+from tpy import int32, readonly
+from tpy.extern import cpp_template
+
+
+class P[T](Protocol):
+    @readonly
+    def again(self) -> "P[int32]": ...
+
+
+class AB(Protocol):
+    @readonly
+    def a(self) -> P[int32]: ...
+    @readonly
+    def b(self) -> P[str]: ...
+
+
+class BA(Protocol):
+    @readonly
+    def b(self) -> P[str]: ...
+    @readonly
+    def a(self) -> P[int32]: ...
+
+
+class CycAB(Protocol):
+    @readonly
+    def a(self) -> "CycAB": ...
+    @readonly
+    def b(self) -> int32: ...
+
+
+class CycBA(Protocol):
+    @readonly
+    def b(self) -> int32: ...
+    @readonly
+    def a(self) -> "CycBA": ...
+
+
+class D(Protocol):
+    @readonly
+    def n(self) -> int32: ...
+
+
+class L(Protocol):
+    @readonly
+    def x(self) -> D: ...
+
+
+class R(Protocol):
+    @readonly
+    def x(self) -> D: ...
+
+
+class DiaAB(Protocol):
+    @readonly
+    def a(self) -> L: ...
+    @readonly
+    def b(self) -> R: ...
+
+
+class DiaBA(Protocol):
+    @readonly
+    def b(self) -> R: ...
+    @readonly
+    def a(self) -> L: ...
+
+
+class Poke(Protocol):
+    def poke(self) -> None: ...
+"""
+for _name in ("AB", "BA", "CycAB", "CycBA", "DiaAB", "DiaBA", "Poke"):
+    _ORDER_SHAPES += (
+        f'\n\n@cpp_template("(static_cast<void>({{0}}), 1)")\n'
+        f"def use_{_name.lower()}(x: {_name}) -> int32: ...\n\n\n"
+        f"def fwd_{_name.lower()}(x: {_name}) -> int32:\n"
+        f"    return use_{_name.lower()}(x)\n")
+_ORDER_SHAPES += (
+    '\n\n@cpp_template("(static_cast<void>({0}), 1)")\n'
+    "def use_iterable(it: Iterable[int32]) -> int32: ...\n\n\n"
+    "def fwd_iterable(xs: list[int32]) -> int32:\n"
+    "    return use_iterable(xs)\n\n\nprint(1)\n")
+
+
+def test_member_order_shapes_answer_alike(spy: _Spy) -> None:
+    _compile(_ORDER_SHAPES)
+    unwritten = ({0}, set(), set())
+    for ab, ba in (("use_cycab", "use_cycba"), ("use_diaab", "use_diaba")):
+        assert spy.answer(ab) == spy.answer(ba) == unwritten, (ab, ba)
+    # P reached again at other type arguments is read conservatively,
+    # whichever instantiation the walk enters first.
+    assert spy.answer("use_ab") == spy.answer("use_ba") == (set(), {0}, set())
+    # A list's own members its iteration runs write nothing.
+    iterable, = spy.records["use_iterable"]
+    assert dict(iterable.twin_members) == {0: ()}
+    # The control: a protocol member not declared readonly seals nothing.
+    assert spy.answer("use_poke") == (set(), set(), set())

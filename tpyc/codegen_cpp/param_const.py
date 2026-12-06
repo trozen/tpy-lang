@@ -1,129 +1,24 @@
-"""Centralized const-decision for param emission and call-site lowering.
+"""The one const verdict of a parameter, for its signature and every
+call site and binding that reads it.
 
-The compiler infers `const` for borrow-form params when the body provably does
-not mutate through them (Phase-2 mutation propagation).
+C++ `const` on a parameter follows its declaration only
+(`declared_param_consts`): a `readonly[...]` parameter (at the level the
+type mapping renders its own const -- the top, an Optional's payload, under
+a `Send` / `Sync` bound), or a whole-callable promise (`@readonly`,
+`@pure`), which makes every parameter readonly. It is never read from the
+body: the write record answers sema's effect questions, not the C++
+spelling.
 
-Historically this decision was open-coded at every call site that needed it
-(signature emission, body-local typing, call-arg lowering, tuple-unpack typing).
-The duplication caused subtle inconsistency: when the gate fired in one place
-but not in another, generated code wouldn't compile. Centralizing the decision
-into one helper, materialized as ABI facts on FunctionInfo after Phase 2,
-removes the inconsistency by construction.
-
-Two axes:
-  * `signature_const`  -- emit the const spelling for the param itself.
-  * `deep_borrow_const`-- inner pointers / refs / tuple slots are also const.
-
-The axes move together for every type (T& -> const T&; T* -> const T*;
-tuple<T*, ...> -> tuple<const T*, ...>). They used to diverge for
-pointer-variant unions, which took a shallow const under inference and a deep
-one only inside a @readonly method -- a spelling derived from the RECEIVER's
-const-ness rather than the parameter's own non-mutation fact, so one logical
-borrow had two incompatible C++ types and a const-bound source could not
-reach the mutable-pointee one. The pair survives as the two QUESTIONS a
-caller may be asking; the answers are one verdict, which is why
-FunctionInfo materializes a single set.
-
-These are codegen ABI facts. They are computed AFTER Phase-2 mutation
-propagation and never feed back into sema; the mutation lattice is
-unaffected by them.
+The verdict moves the param and its inner pointers / refs / tuple slots
+together for every type (T& -> const T&; T* -> const T*; tuple<T*, ...> ->
+tuple<const T*, ...>). FunctionInfo materializes it once
+(`populate_const_borrow_params`).
 """
 
 from __future__ import annotations
 
-from collections.abc import Set as AbstractSet
-from dataclasses import dataclass
-
-from ..typesys import (
-    TpyType, ReadonlyType, OwnType, OptionalType, TupleType, open_type_param,
-    FunctionInfo,
-    unwrap_readonly, unwrap_ref_type,
-    param_has_mutable_borrow_surface, union_borrow_form,
-)
+from ..typesys import TpyType, FunctionInfo, declared_param_consts
 from ..type_def_registry import ParamPassing
-
-
-@dataclass(frozen=True)
-class ParamConstDecision:
-    """How a param should be emitted in the generated C++."""
-    signature_const: bool
-    deep_borrow_const: bool
-
-
-_NOT_CONST = ParamConstDecision(signature_const=False, deep_borrow_const=False)
-
-
-def decide_param_const(
-    ptype: TpyType,
-    *,
-    index: int,
-    pname: str,
-    mutated_params: 'frozenset[int] | None',
-    addr_escapes_params: 'frozenset[int]' = frozenset(),
-    reassigned_params: 'AbstractSet[str] | None' = None,
-    borrow_union: bool = False,
-    const_params: bool = False,
-) -> ParamConstDecision:
-    """Compute the const decision for a single param.
-
-    Inputs:
-      ptype                : declared param type (may be wrapped in Readonly/Ref).
-      index                : 0-based position in the param list.
-      pname                : param name (for reassigned_params lookup).
-      mutated_params       : finalized Phase-2 facts. None = analysis not run;
-                             inference returns False unless const_params forces.
-      addr_escapes_params  : param indices whose address escapes into a
-                             mutable Ptr field. Always disqualifies const.
-      reassigned_params    : param names rebound in the body. Disqualifies
-                             const for types that need a copy-for-reassign
-                             rename (str, BigInt, ...).
-      borrow_union         : whether ptype unwraps to a union with a borrow
-                             form (`union_borrow_form`).
-      const_params         : caller forces const (e.g. const method body, ctor).
-
-    Decision rules:
-      * Explicit `ReadonlyType` annotation: deep const.
-      * Reassigned param with copy-for-reassign type: not const.
-      * Direct mutation or address escape: not const.
-      * `const_params=True`: const, deep.
-      * Otherwise inference: requires `mutated_params is not None` and the
-        param to have a mutable borrow surface; index must be absent from
-        `mutated_params`. Top-level TypeParamRef is excluded from inference
-        (matches existing gen_params behavior).
-    """
-    inner = unwrap_ref_type(ptype)
-    if isinstance(inner, ReadonlyType):
-        return ParamConstDecision(signature_const=True, deep_borrow_const=True)
-
-    if reassigned_params and pname in reassigned_params:
-        if ptype.param_needs_copy_for_reassign():
-            return _NOT_CONST
-
-    if index in addr_escapes_params:
-        return _NOT_CONST
-
-    directly_mutated = (mutated_params is not None and index in mutated_params)
-
-    if const_params:
-        if directly_mutated:
-            return _NOT_CONST
-        return ParamConstDecision(signature_const=True, deep_borrow_const=True)
-
-    if mutated_params is None:
-        return _NOT_CONST
-    if directly_mutated:
-        return _NOT_CONST
-
-    if open_type_param(ptype, through_readonly=False, int_kind=True) is not None:
-        # Generic param: signature spelling decided at instantiation time;
-        # const-inference doesn't apply at the template level.
-        return _NOT_CONST
-
-    if not (param_has_mutable_borrow_surface(ptype) or borrow_union):
-        # Pure value type (e.g. int): not a candidate for const-ref shape.
-        return _NOT_CONST
-
-    return ParamConstDecision(signature_const=True, deep_borrow_const=True)
 
 
 def signature_passings(types: tuple[TpyType, ...], consts: tuple[bool, ...]) -> tuple[ParamPassing, ...]:
@@ -133,35 +28,15 @@ def signature_passings(types: tuple[TpyType, ...], consts: tuple[bool, ...]) -> 
 
 
 def populate_const_borrow_params(fi: FunctionInfo) -> None:
-    """Populate FunctionInfo.const_borrow_params.
-
-    Called after Phase-2 mutation propagation finalizes `mutated_params`,
-    `addr_escapes_params`. The result is a frozen ABI fact -- call sites
-    read it directly without re-deriving the decision.
-
-    `reassigned_params` is unavailable here (a body-scan fact), but it only
-    flips copy-for-reassign value types (str, BigInt), never the borrow-shaped
-    params whose verdict call sites read.
+    """Populate FunctionInfo.const_borrow_params: the declared verdict
+    (`declared_param_consts`) of each parameter, materialized once after
+    Phase 2 so call sites read the signature's verdict, never re-derive it.
     """
     if fi.mutated_params is None:
         # Phase-2 hasn't run for this function -- leave as None to signal
         # "not analyzed" downstream.
         return
-
-    sig: set[int] = set()
-    for i, p in enumerate(fi.params):
-        decision = decide_param_const(
-            p.type,
-            index=i,
-            pname=p.name,
-            mutated_params=fi.mutated_params,
-            addr_escapes_params=fi.addr_escapes_params,
-            reassigned_params=None,  # not tracked on FunctionInfo
-            borrow_union=union_borrow_form(
-                unwrap_readonly(unwrap_ref_type(p.type))) is not None,
-        )
-        assert decision.signature_const == decision.deep_borrow_const
-        if decision.signature_const:
-            sig.add(i)
-
-    fi.set_const_borrow_verdict(frozenset(sig))
+    consts = declared_param_consts(tuple(p.type for p in fi.params),
+                                   is_pure=fi.is_pure,
+                                   is_readonly=fi.declares_whole_readonly)
+    fi.set_const_borrow_verdict(frozenset(i for i, c in enumerate(consts) if c))

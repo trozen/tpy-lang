@@ -20,7 +20,7 @@ struct Counter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def depth(e: Expr) -> int32:
-int32_t depth(const Expr& e);
+int32_t depth(Expr& e);
 // def run(s: Sink, e: Expr) -> int32:
 template<Sink T_s>
 int32_t run(T_s&& s, Expr& e);
@@ -33,7 +33,7 @@ struct Counter {
     Counter() = default;
 
     // def take(self, e: Expr) -> int32:
-    int32_t take(const Expr& e) const;
+    int32_t take(Expr& e);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -68,7 +68,7 @@ struct Expr {
 
 // def take(self, e: Expr) -> int32:
 //     return depth(e)
-inline int32_t Counter::take(const Expr& e) const {
+inline int32_t Counter::take(Expr& e) {
     return ::tpyapp::main::depth(e);
 }
 // def run(s: Sink, e: Expr) -> int32:

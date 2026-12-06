@@ -11,12 +11,12 @@ namespace tpyapp::main {
 // def dump_pairs(xs: list[tuple[int, int]]) -> None:
 //     for t in xs:
 //         print(t[0], t[1])
-void dump_pairs(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs) {
+void dump_pairs(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs) {
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& t = *__beg_0;
+        auto&& t = *__beg_0;
         std::cout << std::get<0>(t) << " " << std::get<1>(t) << "\n" << ::tpy::check_signals;
     }
 }
@@ -24,12 +24,12 @@ void dump_pairs(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs)
 // def dump_items(d: dict[int, int]) -> None:
 //     for kv in d.items():
 //         print(kv[0], kv[1])
-void dump_items(const ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d) {
+void dump_items(::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d) {
     auto __obj_0 = ::tpy::dict_items(d);
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& kv = *__beg_0;
+        auto&& kv = *__beg_0;
         std::cout << std::get<0>(kv) << " " << std::get<1>(kv) << "\n" << ::tpy::check_signals;
     }
 }
@@ -39,13 +39,13 @@ void dump_items(const ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d) {
 //     for t in xs:
 //         acc = acc + t[0]
 //     return acc
-::tpy::BigInt sum_first(const std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs) {
+::tpy::BigInt sum_first(std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>>& xs) {
     ::tpy::BigInt acc = ::tpy::BigInt(0);
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
-        const auto& t = *__beg_0;
+        auto&& t = *__beg_0;
         acc = ((acc) + (std::get<0>(t)));
     }
     return acc;
@@ -59,7 +59,7 @@ void dump_items(const ::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>& d) {
 void main() {
     std::vector<std::tuple<::tpy::BigInt, ::tpy::BigInt>> pairs = {std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(1), ::tpy::BigInt(2)}, std::tuple<::tpy::BigInt, ::tpy::BigInt>{::tpy::BigInt(3), ::tpy::BigInt(4)}};
     ::tpyapp::main::dump_pairs(pairs);
-    ::tpyapp::main::dump_items(::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>({{::tpy::BigInt(5), ::tpy::BigInt(6)}, {::tpy::BigInt(7), ::tpy::BigInt(8)}}));
+    ::tpyapp::main::dump_items(::tpy::as_mut_lvalue(::tpy::ordered_map<::tpy::BigInt, ::tpy::BigInt>({{::tpy::BigInt(5), ::tpy::BigInt(6)}, {::tpy::BigInt(7), ::tpy::BigInt(8)}})));
     std::cout << ::tpyapp::main::sum_first(pairs) << "\n" << ::tpy::check_signals;
 }
 

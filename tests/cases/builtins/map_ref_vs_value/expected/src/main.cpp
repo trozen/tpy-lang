@@ -12,7 +12,7 @@ Point& identity(Point& p) {
 
 // def make_new(p: Point) -> Own[Point]:
 //     return Point(p.x * 2, p.y * 2)
-Point make_new(const Point& p) {
+Point make_new(Point& p) {
     return Point((::tpy::mul_check<int32_t>(p.x, 2)), (::tpy::mul_check<int32_t>(p.y, 2)));
 }
 
@@ -78,7 +78,7 @@ void main() {
         for (;;) {
             auto __r_5 = __itr_4.__next__();
             if (!__r_5.has_value()) break;
-            const auto& p = ::tpy::unwrap_ref(*__r_5);
+            auto&& p = ::tpy::unwrap_ref(*__r_5);
         }
     }
     std::cout << ::tpy::__getitem__(pts, 0).x << "\n" << ::tpy::check_signals;

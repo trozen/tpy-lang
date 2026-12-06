@@ -70,7 +70,7 @@ struct Holder {
     Holder() = default;
     explicit Holder(::tpy::own_param_t<T> v);
 
-    __coro_Holder_show<T> show(::tpy::Union<const A*, const B*> u) const;
+    __coro_Holder_show<T> show(::tpy::Union<A*, B*> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -89,7 +89,7 @@ struct PlainHolder {
     PlainHolder() = default;
     explicit PlainHolder(int32_t v);
 
-    __coro_PlainHolder_show show(::tpy::Union<const A*, const B*> u) const;
+    __coro_PlainHolder_show show(::tpy::Union<A*, B*> u);
     static constexpr std::string_view __tpy_class_name__ = "__main__.PlainHolder";
 };
 
@@ -103,8 +103,8 @@ template <typename T>
 struct __coro_Holder_show {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Holder<T>& __self;
-    ::tpy::Union<const A*, const B*> u;
+    Holder<T>& __self;
+    ::tpy::Union<A*, B*> u;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -113,7 +113,7 @@ struct __coro_Holder_show {
         S_DONE = 2,
     };
 
-    __coro_Holder_show(const Holder<T>& __self, ::tpy::Union<const A*, const B*> u_)
+    __coro_Holder_show(Holder<T>& __self, ::tpy::Union<A*, B*> u_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -146,13 +146,13 @@ template <typename T>
         if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
         (void)std::move(__r0).value();
         __sub_0.reset();
-        if (std::holds_alternative<const A*>(u)) {
-            auto& __u = *std::get<const A*>(u);
+        if (std::holds_alternative<A*>(u)) {
+            auto& __u = *std::get<A*>(u);
             __state = S_DONE;
             int32_t __tpy_async_ret = __u.x;
             return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
         }
-        auto& __u = *std::get<const B*>(u);
+        auto& __u = *std::get<B*>(u);
         __state = S_DONE;
         int32_t __tpy_async_ret = __u.y;
         return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
@@ -164,7 +164,7 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Holder_show<T> Holder<T>::show(::tpy::Union<const A*, const B*> u) const {
+inline __coro_Holder_show<T> Holder<T>::show(::tpy::Union<A*, B*> u) {
     return __coro_Holder_show<T>(*this, u);
 }
 
@@ -172,8 +172,8 @@ inline __coro_Holder_show<T> Holder<T>::show(::tpy::Union<const A*, const B*> u)
 struct __coro_PlainHolder_show {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const PlainHolder& __self;
-    ::tpy::Union<const A*, const B*> u;
+    PlainHolder& __self;
+    ::tpy::Union<A*, B*> u;
     std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
 
     enum : int32_t {
@@ -182,7 +182,7 @@ struct __coro_PlainHolder_show {
         S_DONE = 2,
     };
 
-    __coro_PlainHolder_show(const PlainHolder& __self, ::tpy::Union<const A*, const B*> u_)
+    __coro_PlainHolder_show(PlainHolder& __self, ::tpy::Union<A*, B*> u_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -196,7 +196,7 @@ struct __coro_PlainHolder_show {
     }
 };
 
-inline __coro_PlainHolder_show PlainHolder::show(::tpy::Union<const A*, const B*> u) const {
+inline __coro_PlainHolder_show PlainHolder::show(::tpy::Union<A*, B*> u) {
     return __coro_PlainHolder_show(*this, u);
 }
 

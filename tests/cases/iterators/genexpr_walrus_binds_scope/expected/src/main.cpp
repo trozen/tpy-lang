@@ -18,7 +18,7 @@ bool m_found{};
 
 
 // def gen_body(xs: list[int32]) -> Iterator[int32]:
-__gen_gen_body gen_body(const std::vector<int32_t>& xs) {
+__gen_gen_body gen_body(std::vector<int32_t>& xs) {
     return __gen_gen_body(xs);
 }
 
@@ -54,7 +54,7 @@ __gen_gen_body gen_body(const std::vector<int32_t>& xs) {
 
 
 // async def async_body(xs: list[int32]) -> int32:
-__coro_async_body async_body(const std::vector<int32_t>& xs) {
+__coro_async_body async_body(std::vector<int32_t>& xs) {
     return __coro_async_body(xs);
 }
 
@@ -332,7 +332,7 @@ namespace {
 // t = sum(1 for i in xs if (g_count := i) >= 0)  # tpyc: warning(/'g_count' was inferred as int32 in its module; this store from a generator expression narrows int into it/)
 struct __genexpr_uses_global_13_frame : public ::tpy::next_iter_mixin<__genexpr_uses_global_13_frame, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::BigInt>& __src;
+    std::vector<::tpy::BigInt>& __src;
     ::tpy::BigInt i;
     using __for_src_0_t = decltype((__src));
     ::tpy::frame_loop_slot<::tpy::begin_iter_t<__for_src_0_t>> __for_it_0;
@@ -346,7 +346,7 @@ struct __genexpr_uses_global_13_frame : public ::tpy::next_iter_mixin<__genexpr_
         S_DONE = 4,
     };
 
-    __genexpr_uses_global_13_frame(const std::vector<::tpy::BigInt>& __src)
+    __genexpr_uses_global_13_frame(std::vector<::tpy::BigInt>& __src)
         : __state(S_INITIAL),
           __src(__src) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
 
@@ -370,7 +370,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_uses_global_13_frame::__n
 }
 
 // t = sum(1 for i in xs if (g_count := i) >= 0)  # tpyc: warning(/'g_count' was inferred as int32 in its module; this store from a generator expression narrows int into it/)
-__genexpr_uses_global_13_frame __genexpr_uses_global_13(const std::vector<::tpy::BigInt>& __src) {
+__genexpr_uses_global_13_frame __genexpr_uses_global_13(std::vector<::tpy::BigInt>& __src) {
     return __genexpr_uses_global_13_frame(__src);
 }
 
@@ -381,7 +381,7 @@ __genexpr_uses_global_13_frame __genexpr_uses_global_13(const std::vector<::tpy:
 //     global g_count
 //     t = sum(1 for i in xs if (g_count := i) >= 0)  # tpyc: warning(/'g_count' was inferred as int32 in its module; this store from a generator expression narrows int into it/)
 //     print("global", t, g_count)
-void uses_global(const std::vector<::tpy::BigInt>& xs) {
+void uses_global(std::vector<::tpy::BigInt>& xs) {
     int32_t t = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_uses_global_13(xs));
     std::cout << "global" << " " << t << " " << g_count << "\n" << ::tpy::check_signals;
 }
@@ -550,7 +550,7 @@ namespace {
 template <typename F_last>
 struct __genexpr_kept_16_frame : public ::tpy::next_iter_mixin<__genexpr_kept_16_frame<F_last>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_last last;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -565,7 +565,7 @@ struct __genexpr_kept_16_frame : public ::tpy::next_iter_mixin<__genexpr_kept_16
         S_DONE = 4,
     };
 
-    __genexpr_kept_16_frame(const std::vector<int32_t>& __src, F_last&& last_)
+    __genexpr_kept_16_frame(std::vector<int32_t>& __src, F_last&& last_)
         : __state(S_INITIAL),
           __src(__src),
           last(std::forward<F_last>(last_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -592,7 +592,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_kept_16_frame<F_last>::__
 
 // g = relay(x for x in xs if (last := x) > 0)
 template <typename F_last>
-__genexpr_kept_16_frame<F_last> __genexpr_kept_16(const std::vector<int32_t>& __src, F_last&& last) {
+__genexpr_kept_16_frame<F_last> __genexpr_kept_16(std::vector<int32_t>& __src, F_last&& last) {
     return __genexpr_kept_16_frame<F_last>(__src, std::forward<F_last>(last));
 }
 
@@ -606,7 +606,7 @@ __genexpr_kept_16_frame<F_last> __genexpr_kept_16(const std::vector<int32_t>& __
 //     print("kept", a, last)
 //     b = next(g, 0)
 //     print("kept", b, last)
-void kept(const std::vector<int32_t>& xs) {
+void kept(std::vector<int32_t>& xs) {
     int32_t last = 0;
     auto __tmp_1 = ::tpyapp::main::__genexpr_kept_16(xs, last);
     auto g = ::tpyapp::main::relay(__tmp_1);
@@ -622,7 +622,7 @@ namespace {
 template <typename F_hit>
 struct __genexpr_lazy_17_frame : public ::tpy::next_iter_mixin<__genexpr_lazy_17_frame<F_hit>, bool> {
     ::tpy::frame_state __state;
-    const std::vector<int32_t>& __src;
+    std::vector<int32_t>& __src;
     F_hit hit;
     int32_t x;
     using __for_src_0_t = decltype((__src));
@@ -636,7 +636,7 @@ struct __genexpr_lazy_17_frame : public ::tpy::next_iter_mixin<__genexpr_lazy_17
         S_DONE = 3,
     };
 
-    __genexpr_lazy_17_frame(const std::vector<int32_t>& __src, F_hit&& hit_)
+    __genexpr_lazy_17_frame(std::vector<int32_t>& __src, F_hit&& hit_)
         : __state(S_INITIAL),
           __src(__src),
           hit(std::forward<F_hit>(hit_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -661,7 +661,7 @@ std::expected<bool, ::tpy::StopIteration> __genexpr_lazy_17_frame<F_hit>::__next
 
 // found = any((hit := x) > 1 for x in xs)  # tpyc: ok
 template <typename F_hit>
-__genexpr_lazy_17_frame<F_hit> __genexpr_lazy_17(const std::vector<int32_t>& __src, F_hit&& hit) {
+__genexpr_lazy_17_frame<F_hit> __genexpr_lazy_17(std::vector<int32_t>& __src, F_hit&& hit) {
     return __genexpr_lazy_17_frame<F_hit>(__src, std::forward<F_hit>(hit));
 }
 
@@ -672,7 +672,7 @@ __genexpr_lazy_17_frame<F_hit> __genexpr_lazy_17(const std::vector<int32_t>& __s
 //     hit = 0
 //     found = any((hit := x) > 1 for x in xs)  # tpyc: ok
 //     print("lazy", found, hit)
-void lazy(const std::vector<int32_t>& xs) {
+void lazy(std::vector<int32_t>& xs) {
     int32_t hit = 0;
     bool found = ::tpy::builtin_any(::tpyapp::main::__genexpr_lazy_17(xs, hit));
     std::cout << "lazy" << " " << ::tpy::print_bool(found) << " " << hit << "\n" << ::tpy::check_signals;
@@ -1085,7 +1085,7 @@ namespace {
 template <typename F_s>
 struct __genexpr_str_target_23_frame : public ::tpy::next_iter_mixin<__genexpr_str_target_23_frame<F_s>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<std::string>& __src;
+    std::vector<std::string>& __src;
     F_s s;
     std::string w;
     using __for_src_0_t = decltype((__src));
@@ -1100,7 +1100,7 @@ struct __genexpr_str_target_23_frame : public ::tpy::next_iter_mixin<__genexpr_s
         S_DONE = 4,
     };
 
-    __genexpr_str_target_23_frame(const std::vector<std::string>& __src, F_s&& s_)
+    __genexpr_str_target_23_frame(std::vector<std::string>& __src, F_s&& s_)
         : __state(S_INITIAL),
           __src(__src),
           s(std::forward<F_s>(s_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1127,7 +1127,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_str_target_23_frame<F_s>:
 
 // n = sum(1 for w in words if len(s := w) > 0)  # tpyc: ok
 template <typename F_s>
-__genexpr_str_target_23_frame<F_s> __genexpr_str_target_23(const std::vector<std::string>& __src, F_s&& s) {
+__genexpr_str_target_23_frame<F_s> __genexpr_str_target_23(std::vector<std::string>& __src, F_s&& s) {
     return __genexpr_str_target_23_frame<F_s>(__src, std::forward<F_s>(s));
 }
 
@@ -1135,7 +1135,7 @@ __genexpr_str_target_23_frame<F_s> __genexpr_str_target_23(const std::vector<std
 template <typename F_b>
 struct __genexpr_str_target_24_frame : public ::tpy::next_iter_mixin<__genexpr_str_target_24_frame<F_b>, int32_t> {
     ::tpy::frame_state __state;
-    const std::vector<::tpy::Bytes>& __src;
+    std::vector<::tpy::Bytes>& __src;
     F_b b;
     ::tpy::Bytes v;
     using __for_src_0_t = decltype((__src));
@@ -1150,7 +1150,7 @@ struct __genexpr_str_target_24_frame : public ::tpy::next_iter_mixin<__genexpr_s
         S_DONE = 4,
     };
 
-    __genexpr_str_target_24_frame(const std::vector<::tpy::Bytes>& __src, F_b&& b_)
+    __genexpr_str_target_24_frame(std::vector<::tpy::Bytes>& __src, F_b&& b_)
         : __state(S_INITIAL),
           __src(__src),
           b(std::forward<F_b>(b_)) { __for_it_0.emplace((this->__src).begin()); __for_end_0.emplace((this->__src).end()); }
@@ -1177,7 +1177,7 @@ std::expected<int32_t, ::tpy::StopIteration> __genexpr_str_target_24_frame<F_b>:
 
 // k = sum(1 for v in blobs if len(b := v) > 0)  # tpyc: ok
 template <typename F_b>
-__genexpr_str_target_24_frame<F_b> __genexpr_str_target_24(const std::vector<::tpy::Bytes>& __src, F_b&& b) {
+__genexpr_str_target_24_frame<F_b> __genexpr_str_target_24(std::vector<::tpy::Bytes>& __src, F_b&& b) {
     return __genexpr_str_target_24_frame<F_b>(__src, std::forward<F_b>(b));
 }
 
@@ -1192,7 +1192,7 @@ __genexpr_str_target_24_frame<F_b> __genexpr_str_target_24(const std::vector<::t
 //     b = b"x"
 //     k = sum(1 for v in blobs if len(b := v) > 0)  # tpyc: ok
 //     print("bytes", k, b)
-void str_target(const std::vector<std::string>& words, const std::vector<::tpy::Bytes>& blobs) {
+void str_target(std::vector<std::string>& words, std::vector<::tpy::Bytes>& blobs) {
     std::string s = "start";
     int32_t n = ::tpy::builtin_sum<int32_t>(::tpyapp::main::__genexpr_str_target_23(words, s));
     std::cout << "str" << " " << n << " " << s << "\n" << ::tpy::check_signals;
@@ -1832,7 +1832,7 @@ void nested_def_own() {
 //         for q in pulled:
 //             total += o_glob + q[0]  # tpyc: warning(/Potential None access/)
 //     print("zip", total)
-void zip_pull(const std::vector<int32_t>& xs) {
+void zip_pull(std::vector<int32_t>& xs) {
     auto pulled = ::tpy::builtin_zip(::tpyapp::main::produce(), xs);
     int32_t total = 0;
     if ((o_glob.has_value())) {
@@ -2338,23 +2338,23 @@ void __tpy_init() {
     m_found = ::tpy::builtin_any(::tpyapp::main::__genexpr_module_5(std::in_place, [&]() { return std::vector<int32_t>{1, 2}; }, m_branch));
     std::cout << "module-branch" << " " << ::tpy::print_bool(m_found) << " " << m_branch << "\n" << ::tpy::check_signals;
     ::tpyapp::main::function();
-    std::cout << "method" << " " << Acc().run({0, 2, 5}) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_1 = {3, 4, 0};
+    std::cout << "method" << " " << Acc().run(::tpy::as_mut_lvalue(std::vector<int32_t>{0, 2, 5})) << "\n" << ::tpy::check_signals;
+    std::vector<int32_t> __tmp_1 = std::vector<int32_t>{3, 4, 0};
     std::cout << "generator" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::main::gen_body(__tmp_1))) << "\n" << ::tpy::check_signals;
-    std::vector<int32_t> __tmp_2 = {3, 4, 0};
+    std::vector<int32_t> __tmp_2 = std::vector<int32_t>{3, 4, 0};
     std::cout << "async" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::main::async_body(__tmp_2))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::nested(2);
     ::tpyapp::main::listcomp_in_genexpr();
-    ::tpyapp::main::uses_global({3, 1});
+    ::tpyapp::main::uses_global(::tpy::as_mut_lvalue(std::vector<::tpy::BigInt>{3, 1}));
     ::tpyapp::main::nonlocal_def();
-    ::tpyapp::main::kept({4, 6});
-    ::tpyapp::main::lazy({0, 2, 5});
+    ::tpyapp::main::kept(::tpy::as_mut_lvalue(std::vector<int32_t>{4, 6}));
+    ::tpyapp::main::lazy(::tpy::as_mut_lvalue(std::vector<int32_t>{0, 2, 5}));
     ::tpyapp::main::match_arm(1);
     ::tpyapp::main::try_finally();
     ::tpyapp::main::with_body();
     ::tpyapp::main::param_target(9);
     ::tpyapp::main::optional_target();
-    ::tpyapp::main::str_target({"ab", "cd"}, {::tpy::bytes_literal_owned("q", 1), ::tpy::bytes_literal_owned("rs", 2)});
+    ::tpyapp::main::str_target(::tpy::as_mut_lvalue(std::vector<std::string>{"ab", "cd"}), ::tpy::as_mut_lvalue(std::vector<::tpy::Bytes>{::tpy::bytes_literal_owned("q", 1), ::tpy::bytes_literal_owned("rs", 2)}));
     ::tpyapp::main::pull_kills();
     ::tpyapp::main::in_pull();
     ::tpyapp::main::capture_resume();
@@ -2364,7 +2364,7 @@ void __tpy_init() {
     ::tpyapp::main::record_iter();
     ::tpyapp::main::genexpr_in_listcomp();
     ::tpyapp::main::nested_def_own();
-    ::tpyapp::main::zip_pull({1, 2});
+    ::tpyapp::main::zip_pull(::tpy::as_mut_lvalue(std::vector<int32_t>{1, 2}));
     ::tpyapp::main::ternary_genexpr(true);
     ::tpyapp::main::array_list_pull();
 }

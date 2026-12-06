@@ -141,7 +141,7 @@ void empty_literal_arm(std::vector<std::string>& xs, bool flag) {
 //     s: list[_] = sorted(vs)  # tpyc: type(/list\[StrView\]/)
 //     s.append("z")
 //     print("sources sorted:", s, vs)
-void sorted_keeps(const std::vector<std::string_view>& vs) {
+void sorted_keeps(std::vector<std::string_view>& vs) {
     std::vector<std::string_view> s = ::tpy::builtin_sorted<::tpy::storage_t<std::string_view>>(vs);
     s.push_back("z");
     std::cout << "sources sorted:" << " " << ::tpy::ListPrinter(s) << " " << ::tpy::ListPrinter(vs) << "\n" << ::tpy::check_signals;
@@ -172,7 +172,7 @@ void comprehension_keys(std::vector<std::string>& xs) {
         auto __beg_1 = __obj_1.begin();
         auto __end_1 = __obj_1.end();
         for (; __beg_1 != __end_1; ++__beg_1) {
-            const auto& __for_tup_0 = *__beg_1;
+            auto&& __for_tup_0 = *__beg_1;
             int32_t i = std::get<0>(__for_tup_0);
             std::string s = std::get<1>(__for_tup_0);
             __result.insert_or_assign(std::string(::tpy::str_strip(s)), i);

@@ -13,7 +13,7 @@ struct Test;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(s: Build | Test) -> None:
-void describe(::tpy::Union<const Build*, const Test*> s);
+void describe(::tpy::Union<Build*, Test*> s);
 // def main() -> None:
 void main();
 

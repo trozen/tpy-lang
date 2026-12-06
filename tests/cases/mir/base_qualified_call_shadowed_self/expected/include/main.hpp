@@ -23,7 +23,7 @@ struct A {
     A() = default;
 
     // def m(self) -> int:
-    ::tpy::BigInt m() const;
+    ::tpy::BigInt m();
     static constexpr std::string_view __tpy_class_name__ = "__main__.A";
 };
 
@@ -61,7 +61,7 @@ struct B : A {
     B() = default;
 
     // def show(self, xs: list[int]) -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
-    void show(const std::vector<::tpy::BigInt>& xs) const;
+    void show(std::vector<::tpy::BigInt>& xs);
     static constexpr std::string_view __tpy_class_name__ = "__main__.B";
 };
 
@@ -76,7 +76,7 @@ struct M : L {
     using L::L;
 
     // def lens(self, xs: list[int32]) -> None:  # tpyc: mir(uncovered /unsupported expression/)
-    void lens(const std::vector<int32_t>& xs) const;
+    void lens(std::vector<int32_t>& xs);
 
     void __repr_into__(std::ostream& os) const {
         ::tpy::print_base_of<std::vector<int32_t>>(os, "M", *this);
@@ -98,14 +98,14 @@ inline std::ostream& operator<<(std::ostream& os, const M& obj) {
 
 // def m(self) -> int:
 //     return 7
-inline ::tpy::BigInt A::m() const {
+inline ::tpy::BigInt A::m() {
     return ::tpy::BigInt(7);
 }
 
 // # comprehension: `super().m()` is `this->A::m()` whatever `self` names in the loop
 // def show(self, xs: list[int]) -> None:  # tpyc: mir(uncovered /call needs finalized known summary/)
 //     print("comprehension:", [super().m() for self in xs])
-inline void B::show(const std::vector<::tpy::BigInt>& xs) const {
+inline void B::show(std::vector<::tpy::BigInt>& xs) {
     std::cout << "comprehension:" << " " << ::tpy::ListPrinter(({
         std::vector<::tpy::BigInt> __result;
         auto& __obj_0 = xs;
@@ -123,7 +123,7 @@ inline void B::show(const std::vector<::tpy::BigInt>& xs) const {
 // # bodyless base method: the base part of the const receiver (`static_cast<const L&>`)
 // def lens(self, xs: list[int32]) -> None:  # tpyc: mir(uncovered /unsupported expression/)
 //     print("bodyless:", [super().__len__() for self in xs])
-inline void M::lens(const std::vector<int32_t>& xs) const {
+inline void M::lens(std::vector<int32_t>& xs) {
     std::cout << "bodyless:" << " " << ::tpy::ListPrinter(({
         std::vector<int32_t> __result;
         auto& __obj_0 = xs;
@@ -132,7 +132,7 @@ inline void M::lens(const std::vector<int32_t>& xs) const {
         auto __end_0 = __obj_0.end();
         for (; __beg_0 != __end_0; ++__beg_0) {
             int32_t self = *__beg_0;
-            __result.push_back(::tpy::__len__(static_cast<const L&>((*this))));
+            __result.push_back(::tpy::__len__(static_cast<L&>((*this))));
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;

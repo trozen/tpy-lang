@@ -19,7 +19,7 @@ namespace tpyapp::part_method {
 //     rebound(1, 2)
 //     print("rebound made")
 void main() {
-    Box<::tpyapp::fixtures::C> b = Box<::tpyapp::fixtures::C>(::tpyapp::fixtures::C(0));
+    Box<::tpyapp::fixtures::C> b = Box<::tpyapp::fixtures::C>(::tpy::as_mut_lvalue(::tpyapp::fixtures::C(0)));
     ::tpyapp::fixtures::C c2 = ::tpyapp::fixtures::C(3);
     std::function<void()> f2 = b.mk(c2);
     c2.n = 4;

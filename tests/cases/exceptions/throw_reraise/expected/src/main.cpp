@@ -20,7 +20,7 @@ void middle() {
     {
         try {
             ::tpyapp::main::fail();
-        } catch (const MyError& __exc_e) {
+        } catch (MyError& __exc_e) {
             std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
             throw;
         }
@@ -36,7 +36,7 @@ void main() {
     {
         try {
             ::tpyapp::main::middle();
-        } catch (const MyError& __exc_e) {
+        } catch (MyError& __exc_e) {
             std::cout << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }

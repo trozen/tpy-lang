@@ -29,7 +29,7 @@ void main() {
     {
         try {
             std::cout << ::tpyapp::main::parse_positive("") << "\n" << ::tpy::check_signals;
-        } catch (const ::tpy::ValueError& __exc_e) {
+        } catch (::tpy::ValueError& __exc_e) {
             std::cout << "caught:" << " " << std::string(::tpy::__str__(__exc_e)) << "\n" << ::tpy::check_signals;
         }
     }

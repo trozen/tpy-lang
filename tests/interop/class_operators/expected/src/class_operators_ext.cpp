@@ -97,7 +97,7 @@ PyObject *class_operators__Vec2__add_slot(PyObject *a, PyObject *b) {
     try {
         if (Py_TYPE(a) == (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2 || PyType_IsSubtype(Py_TYPE(a), (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2) != 0) {
             try {
-                const ::tpyapp::class_operators::Vec2 &__other = *::tpy::interop::instance_payload<::tpyapp::class_operators::Vec2>(b, (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2);
+                ::tpyapp::class_operators::Vec2 &__other = *::tpy::interop::instance_payload<::tpyapp::class_operators::Vec2>(b, (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2);
                 return ::tpy::interop::instance_to_py((::tpy::cpy::PyTypeObject *)class_operators__type_Vec2, reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_operators::Vec2> *>(a)->p->__add__(__other));
             } catch (const ::tpy::interop::MarshalError &) {
                 if (!PyErr_ExceptionMatches(PyExc_TypeError)) return nullptr;
@@ -119,7 +119,7 @@ PyObject *class_operators__Vec2__sub_slot(PyObject *a, PyObject *b) {
     try {
         if (Py_TYPE(a) == (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2 || PyType_IsSubtype(Py_TYPE(a), (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2) != 0) {
             try {
-                const ::tpyapp::class_operators::Vec2 &__other = *::tpy::interop::instance_payload<::tpyapp::class_operators::Vec2>(b, (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2);
+                ::tpyapp::class_operators::Vec2 &__other = *::tpy::interop::instance_payload<::tpyapp::class_operators::Vec2>(b, (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2);
                 return ::tpy::interop::instance_to_py((::tpy::cpy::PyTypeObject *)class_operators__type_Vec2, reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_operators::Vec2> *>(a)->p->__sub__(__other));
             } catch (const ::tpy::interop::MarshalError &) {
                 if (!PyErr_ExceptionMatches(PyExc_TypeError)) return nullptr;
@@ -216,7 +216,7 @@ PyObject *class_operators__Vec2__neg_slot(PyObject *self) {
 
 PyObject *class_operators__Vec2__iadd_slot(PyObject *self, PyObject *other) {
     try {
-        const ::tpyapp::class_operators::Vec2 &__other = *::tpy::interop::instance_payload<::tpyapp::class_operators::Vec2>(other, (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2);
+        ::tpyapp::class_operators::Vec2 &__other = *::tpy::interop::instance_payload<::tpyapp::class_operators::Vec2>(other, (::tpy::cpy::PyTypeObject *)class_operators__type_Vec2);
         reinterpret_cast<::tpy::interop::Instance<::tpyapp::class_operators::Vec2> *>(self)->p->__iadd__(__other);
         Py_IncRef(self);
         return self;

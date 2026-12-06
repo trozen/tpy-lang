@@ -14,7 +14,7 @@ std::vector<int32_t> make() {
 //     # owned return of a chain ending in a fresh call; `a` / `b` are the
 //     # caller's lists, so the owned slot copies the one selected (the warning)
 //     return a or b or make()  # tpyc: warning(/copies list\[int32\] into owned storage/)
-std::vector<int32_t> owned_chain(const std::vector<int32_t>& a, const std::vector<int32_t>& b) {
+std::vector<int32_t> owned_chain(std::vector<int32_t>& a, std::vector<int32_t>& b) {
     auto&& __tmp_1 = (::tpy::truthy(a) ? a : b);
     return std::vector<int32_t>((::tpy::truthy(__tmp_1) ? __tmp_1 : ::tpyapp::part_value_chains::make()));
 }
@@ -23,7 +23,7 @@ std::vector<int32_t> owned_chain(const std::vector<int32_t>& a, const std::vecto
 //     # owned return of a chain ending in a literal; a selected `xs` / `ys`
 //     # is the caller's list, copied into the owned slot (the warning)
 //     return xs or ys or [9]  # tpyc: warning(/copies list\[int32\] into owned storage/)
-std::vector<int32_t> literal_last(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+std::vector<int32_t> literal_last(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     auto&& __tmp_1 = (::tpy::truthy(xs) ? xs : ys);
     return std::vector<int32_t>((::tpy::truthy(__tmp_1) ? __tmp_1 : std::vector<int32_t>{9}));
 }
@@ -33,7 +33,7 @@ std::vector<int32_t> literal_last(const std::vector<int32_t>& xs, const std::vec
 //     # still copied into the owned slot, which the warning names
 //     # (BUGS.md#value-select-fresh-first-copied)
 //     return [7] or xs or ys  # tpyc: warning(/copies list\[int32\] into owned storage/)
-std::vector<int32_t> literal_first(const std::vector<int32_t>& xs, const std::vector<int32_t>& ys) {
+std::vector<int32_t> literal_first(std::vector<int32_t>& xs, std::vector<int32_t>& ys) {
     auto&& __tmp_1 = std::vector<int32_t>{7};
     auto&& __tmp_2 = (::tpy::truthy(__tmp_1) ? __tmp_1 : xs);
     return std::vector<int32_t>((::tpy::truthy(__tmp_2) ? __tmp_2 : ys));
@@ -43,7 +43,7 @@ std::vector<int32_t> literal_first(const std::vector<int32_t>& xs, const std::ve
 //     # owned return of a record chain ending in a fresh record; a selected
 //     # `a` / `b` is the caller's record, copied into the owned slot (the warning)
 //     return a or b or C(3, True)  # tpyc: warning(/copies C into owned storage/)
-C record_chain(const C& a, const C& b) {
+C record_chain(C& a, C& b) {
     auto&& __tmp_1 = (a.__bool__() ? a : b);
     return C((__tmp_1.__bool__() ? __tmp_1 : C(3, true)));
 }
@@ -65,7 +65,7 @@ void main() {
     std::vector<int32_t> f = {1};
     std::cout << "chain owned" << " " << ::tpy::ListPrinter(::tpyapp::part_value_chains::owned_chain(e, f)) << " " << ::tpy::ListPrinter(::tpyapp::part_value_chains::owned_chain(e, e)) << "\n" << ::tpy::check_signals;
     std::cout << "chain literal" << " " << ::tpy::ListPrinter(::tpyapp::part_value_chains::literal_last(e, e)) << " " << ::tpy::ListPrinter(::tpyapp::part_value_chains::literal_last(e, f)) << " " << ::tpy::ListPrinter(::tpyapp::part_value_chains::literal_first(e, f)) << "\n" << ::tpy::check_signals;
-    std::cout << "chain record" << " " << ::tpyapp::part_value_chains::record_chain(C(1, false), C(2, false)).tag << " " << ::tpyapp::part_value_chains::record_chain(C(1, false), C(2, true)).tag << "\n" << ::tpy::check_signals;
+    std::cout << "chain record" << " " << ::tpyapp::part_value_chains::record_chain(::tpy::as_mut_lvalue(C(1, false)), ::tpy::as_mut_lvalue(C(2, false))).tag << " " << ::tpyapp::part_value_chains::record_chain(::tpy::as_mut_lvalue(C(1, false)), ::tpy::as_mut_lvalue(C(2, true))).tag << "\n" << ::tpy::check_signals;
     Holder h = Holder();
     h.set_it(e, f);
     std::cout << "chain field" << " " << ::tpy::ListPrinter(h.xs) << "\n" << ::tpy::check_signals;

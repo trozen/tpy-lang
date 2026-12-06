@@ -52,7 +52,7 @@ void set_elem_field_call(std::vector<SP>& xs);
 // def clear_cells(xs: list[int32 | None], us: list[int32 | str]) -> None:  # tpyc: mir(covered) mir_summary(known)
 void clear_cells(std::vector<std::optional<int32_t>>& xs, std::vector<::tpy::Union<int32_t, std::string>>& us);
 // def read_opt(xs: list[int32 | None]) -> bool:  # tpyc: mir(uncovered /unsupported optional test/)
-bool read_opt(const std::vector<std::optional<int32_t>>& xs);
+bool read_opt(std::vector<std::optional<int32_t>>& xs);
 // def main() -> None:
 void main();
 

@@ -455,7 +455,10 @@ class AsyncCoroCodegen:
                 field_type = ctor_type = fn_param_template_name(pname)
             elif kind in (FrameCaptureKind.POINTER, FrameCaptureKind.OWNED_TUPLE):
                 if pointer_repr_optional(actual) is not None:
-                    field_type = ctor_type = ptype_inner.to_cpp_param_type()
+                    spell = ptype_inner
+                    if spell is actual and const:
+                        spell = ReadonlyType(actual)
+                    field_type = ctor_type = spell.to_cpp_param_type()
                 elif isinstance(actual, TupleType):
                     # Borrow form: std::tuple<..., T*> (readonly -> const T*).
                     # The pointers alias the caller; stored by value in the
@@ -485,11 +488,11 @@ class AsyncCoroCodegen:
                         else actual.to_cpp_ptr_variant(self.types.type_to_cpp))
             else:  # OWNED_VALUE / REF -- both spell the plain C++ type
                 field_type = ctor_type = self.types.type_to_cpp(ptype_inner)
-                # A reference capture is const when the param is explicitly
-                # `readonly[T]` OR the inferred verdict const-borrows it --
-                # the same pair the pointer arms above consult, and the same
-                # verdict the sync twin's signature reads, so a caller holding
-                # its own const borrow can drive the factory. OWNED_VALUE
+                # A reference capture is const when the param's declared
+                # verdict const-borrows it (`readonly[T]`, a whole-readonly
+                # callable) -- the same verdict the sync twin's signature
+                # reads, so a caller holding its own const borrow can drive
+                # the factory. OWNED_VALUE
                 # (`Own[T]`) is excluded: it owns its payload, not a borrow.
                 if kind is FrameCaptureKind.REF and const:
                     field_type = ctor_type = f"const {field_type}"

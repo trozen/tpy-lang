@@ -6,7 +6,7 @@ namespace tpyapp::main {
 
 // def has_items(items: list[int32]) -> bool:
 //     return len(items) > 0
-bool has_items(const std::vector<int32_t>& items) {
+bool has_items(std::vector<int32_t>& items) {
     return (::tpy::__len__(items) > 0);
 }
 
@@ -20,7 +20,7 @@ bool has_items(const std::vector<int32_t>& items) {
 int32_t test(int32_t x) {
     if ((x < 0)) {
         return -1;
-    } else if (::tpyapp::main::has_items({10, 20})) {
+    } else if (::tpyapp::main::has_items(::tpy::as_mut_lvalue(std::vector<int32_t>{10, 20}))) {
         return 0;
     } else {
         return 1;

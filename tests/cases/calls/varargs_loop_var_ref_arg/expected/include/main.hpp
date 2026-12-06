@@ -12,9 +12,9 @@ struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def take_mut(*items: Box) -> int32:
-int32_t take_mut(::tpy::varargs<const Box> items);
+int32_t take_mut(::tpy::varargs<Box> items);
 // def via_loop(xs: list[Box]) -> int32:
-int32_t via_loop(const std::vector<Box>& xs);
+int32_t via_loop(std::vector<Box>& xs);
 // def main() -> None:
 void main();
 

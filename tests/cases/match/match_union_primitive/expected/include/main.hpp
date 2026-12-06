@@ -15,11 +15,11 @@ template<typename T> struct Box;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(x: int32 | str | Cat | Dog) -> str:
-std::string describe(::tpy::Union<const Cat*, const Dog*, const int32_t*, const std::string*> x);
+std::string describe(::tpy::Union<Cat*, Dog*, int32_t*, std::string*> x);
 // def depth(t: Tree) -> int32:
-int32_t depth(const Tree& t);
+int32_t depth(Tree& t);
 // def unbox(x: int32 | Box[str]) -> str:
-std::string unbox(::tpy::Union<const Box<std::string>*, const int32_t*> x);
+std::string unbox(::tpy::Union<Box<std::string>*, int32_t*> x);
 // def main() -> None:
 void main();
 

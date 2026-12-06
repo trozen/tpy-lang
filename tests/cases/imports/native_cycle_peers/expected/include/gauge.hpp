@@ -15,9 +15,9 @@ inline constexpr std::string_view __name__ = "gauge";
 
 // def show[T](tag: T, g: Gauge) -> None:
 template<typename T>
-void show(::tpy::param_val_or_ref_t<T> tag, const Gauge& g);
+void show(::tpy::param_val_or_ref_t<T> tag, Gauge& g);
 // def reading_v(r: sig.Reading) -> int32:
-int32_t reading_v(const ::tpyapp::sig::Reading& r);
+int32_t reading_v(::tpyapp::sig::Reading& r);
 
 // @dataclass
 // class Gauge:
@@ -51,7 +51,7 @@ inline std::ostream& operator<<(std::ostream& os, const Gauge& obj) {
 // def show[T](tag: T, g: Gauge) -> None:
 //     print(tag, g.level, g.level.name, sig.Level.LOW, g.mode, g.mode.name, sig.Mode.OFF)  # tpyc: ok
 template<typename T>
-void show(::tpy::param_val_or_ref_t<T> tag, const Gauge& g) {
+void show(::tpy::param_val_or_ref_t<T> tag, Gauge& g) {
     std::cout << ::tpy::ValuePrinter(tag) << " " << ::tpy::__str__(g.level) << " " << ::tpy::EnumUtil<::signs::Level>::name(g.level) << " " << ::tpy::__str__(::signs::Level::LOW) << " " << g.mode << " " << ::tpy::EnumUtil<::tpyapp::sig::Mode>::name(g.mode) << " " << ::tpyapp::sig::Mode::OFF << "\n" << ::tpy::check_signals;
 }
 

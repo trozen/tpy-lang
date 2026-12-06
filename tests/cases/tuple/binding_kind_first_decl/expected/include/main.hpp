@@ -150,7 +150,7 @@ struct K {
     K();
 
     // def method_self_rebind(self) -> None:
-    void method_self_rebind() const;
+    void method_self_rebind();
     static constexpr std::string_view __tpy_class_name__ = "__main__.K";
 };
 
@@ -192,7 +192,7 @@ inline K::K() : n(0) {}
 //     t = t  # tpyc: ok
 //     t[0].v = 7
 //     print("method_self_rebind", a.v, b.v)
-inline void K::method_self_rebind() const {
+inline void K::method_self_rebind() {
     Box a = Box(1);
     Box b = Box(2);
     std::tuple<Box*, Box*> t = std::tuple<Box*, Box*>{&(a), &(b)};

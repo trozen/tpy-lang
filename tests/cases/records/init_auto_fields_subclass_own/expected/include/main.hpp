@@ -65,7 +65,7 @@ struct Holder : Base {
     Holder& operator=(Holder&&) = default;
 
     // def value(self) -> int:
-    ::tpy::BigInt value() const;
+    ::tpy::BigInt value();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -87,7 +87,7 @@ inline Holder::Holder(Res&& r)
 
 // def value(self) -> int:
 //     return self.r.n
-inline ::tpy::BigInt Holder::value() const {
+inline ::tpy::BigInt Holder::value() {
     return this->r.n;
 }
 void __tpy_init();

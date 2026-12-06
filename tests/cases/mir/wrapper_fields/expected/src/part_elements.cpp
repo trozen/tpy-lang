@@ -193,7 +193,7 @@ void clear_cells(std::vector<std::optional<int32_t>>& xs, std::vector<::tpy::Uni
 // # BUGS.md#setitem-value-union-elem)
 // def read_opt(xs: list[int32 | None]) -> bool:  # tpyc: mir(uncovered /unsupported optional test/)
 //     return xs[0] is None
-bool read_opt(const std::vector<std::optional<int32_t>>& xs) {
+bool read_opt(std::vector<std::optional<int32_t>>& xs) {
     return (!::tpy::__getitem__(xs, 0).has_value());
 }
 

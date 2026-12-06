@@ -10,7 +10,7 @@ namespace tpyapp::main {
 //             print(s.radius)
 //         case Rect():
 //             print(s.width * s.height)
-void describe(::tpy::Union<const Circle*, const Rect*> s) {
+void describe(::tpy::Union<Circle*, Rect*> s) {
     auto& __match_subject_1 = s;
     switch (__match_subject_1.index()) {
     case 0: {
@@ -36,8 +36,8 @@ void main() {
     ::tpy::Union<Circle*, Rect*> c = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_1);
     ::tpy::Union<::tpyapp::main::Circle, ::tpyapp::main::Rect> __slot_2 = Rect(3.0, 4.0);
     ::tpy::Union<Circle*, Rect*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Circle*, ::tpyapp::main::Rect*>, ::tpy::uc::ref_all>(__slot_2);
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(c));
-    ::tpyapp::main::describe(::tpy::union_convert<::tpy::Union<const ::tpyapp::main::Circle*, const ::tpyapp::main::Rect*>, ::tpy::uc::pass_all>(r));
+    ::tpyapp::main::describe(c);
+    ::tpyapp::main::describe(r);
 }
 
 // main()

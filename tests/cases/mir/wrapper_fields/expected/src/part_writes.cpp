@@ -21,14 +21,14 @@ int32_t refill(::tpyapp::fixtures::H& h) {
 // # whole-field writes: a copy of another holder's field
 // def copy_field(a: H, b: H) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     a.p = b.p  # tpyc: mir_write(a.p) warning(/copies P \| None into field/)
-void copy_field(::tpyapp::fixtures::H& a, const ::tpyapp::fixtures::H& b) {
+void copy_field(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     a.p = b.p;
 }
 
 // # whole-field writes: a copy of the payload an Optional parameter points at
 // def copy_param(b: H, o: P | None) -> None:  # tpyc: mir(covered)
 //     b.p = o  # tpyc: mir_write(b.p) warning(/copies P \| None into field/)
-void copy_param(::tpyapp::fixtures::H& b, const ::tpyapp::fixtures::P* o) {
+void copy_param(::tpyapp::fixtures::H& b, ::tpyapp::fixtures::P* o) {
     b.p = ::tpy::ptr_to_optional(o);
 }
 
@@ -37,7 +37,7 @@ void copy_param(::tpyapp::fixtures::H& b, const ::tpyapp::fixtures::P* o) {
 //     if flag:
 //         a.p = b.p  # tpyc: warning(/copies P \| None into field/)
 //     b.p = o  # tpyc: warning(/copies P \| None into field/)
-void copy_both(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, const ::tpyapp::fixtures::P* o, bool flag) {
+void copy_both(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b, ::tpyapp::fixtures::P* o, bool flag) {
     if (flag) {
         a.p = b.p;
     }
@@ -59,7 +59,7 @@ int32_t written_then_read(::tpyapp::fixtures::H& h) {
 //         a.p = b.p  # tpyc: warning(/copies P into field/)
 //         return a.p.x  # tpyc: warning(/Potential None access/)
 //     return 0
-int32_t copied_then_read(::tpyapp::fixtures::H& a, const ::tpyapp::fixtures::H& b) {
+int32_t copied_then_read(::tpyapp::fixtures::H& a, ::tpyapp::fixtures::H& b) {
     if ((b.p.has_value())) {
         a.p = b.p;
         return ::tpy::none_attr(a.p, "x").x;
@@ -85,7 +85,7 @@ void store_found(::tpyapp::fixtures::H& h) {
 // def payload_into_union(a: H, b: Into) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     if a.p is not None:
 //         b.up = a.p  # tpyc: mir_write(b.up) warning(/copies P into field/)
-void payload_into_union(const ::tpyapp::fixtures::H& a, Into& b) {
+void payload_into_union(::tpyapp::fixtures::H& a, Into& b) {
     if ((a.p.has_value())) {
         b.up = (*a.p);
     }
@@ -96,7 +96,7 @@ void payload_into_union(const ::tpyapp::fixtures::H& a, Into& b) {
 //     if a.p is not None:
 //         b.q = a.p  # tpyc: mir_copy(b.q) warning(/copies P into field/)
 //         b.q = copy(a.p)  # tpyc: mir_copy(b.q)
-void payload_into_plain(const ::tpyapp::fixtures::H& a, Into& b) {
+void payload_into_plain(::tpyapp::fixtures::H& a, Into& b) {
     if ((a.p.has_value())) {
         b.q = (*a.p);
         b.q = ::tpyapp::fixtures::P((*a.p));
@@ -107,7 +107,7 @@ void payload_into_plain(const ::tpyapp::fixtures::H& a, Into& b) {
 //     if a.p is not None:
 //         b.o = copy(a.p)  # tpyc: mir_write(b.o)
 //         b.t = (copy(a.p), 1)  # tpyc: mir_write(b.t)
-void payload_into_wrappers(const ::tpyapp::fixtures::H& a, Into& b) {
+void payload_into_wrappers(::tpyapp::fixtures::H& a, Into& b) {
     if ((a.p.has_value())) {
         b.o = ::tpyapp::fixtures::P((*a.p));
         b.t = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P((*a.p)), 1};
@@ -132,7 +132,7 @@ int32_t payload_into_local(::tpyapp::fixtures::H& a) {
 // def payload_into_element(a: H, xs: list[P]) -> None:  # tpyc: mir(covered) mir_summary(known)
 //     if a.p is not None:
 //         xs[0] = copy(a.p)
-void payload_into_element(const ::tpyapp::fixtures::H& a, std::vector<::tpyapp::fixtures::P>& xs) {
+void payload_into_element(::tpyapp::fixtures::H& a, std::vector<::tpyapp::fixtures::P>& xs) {
     if ((a.p.has_value())) {
         ::tpy::__setitem__(xs, 0, ::tpyapp::fixtures::P((*a.p)));
     }
@@ -143,7 +143,7 @@ void payload_into_element(const ::tpyapp::fixtures::H& a, std::vector<::tpyapp::
 // def payload_into_union_copy(a: H, b: Into) -> None:  # tpyc: mir(uncovered /unsupported metadata: cpp_template/)
 //     if a.p is not None:
 //         b.up = copy(a.p)
-void payload_into_union_copy(const ::tpyapp::fixtures::H& a, Into& b) {
+void payload_into_union_copy(::tpyapp::fixtures::H& a, Into& b) {
     if ((a.p.has_value())) {
         b.up = ::tpyapp::fixtures::P((*a.p));
     }
@@ -152,7 +152,7 @@ void payload_into_union_copy(const ::tpyapp::fixtures::H& a, Into& b) {
 // def payload_into_tuple(a: H, b: Into) -> None:  # tpyc: mir(uncovered /unsupported metadata: cpp_template/)
 //     if a.p is not None:
 //         b.t = (a.p, 1)  # tpyc: warning(/copies P into field/)
-void payload_into_tuple(const ::tpyapp::fixtures::H& a, Into& b) {
+void payload_into_tuple(::tpyapp::fixtures::H& a, Into& b) {
     if ((a.p.has_value())) {
         b.t = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P((*a.p)), 1};
     }
@@ -221,7 +221,7 @@ void main() {
     std::cout << "copy_both" << " " << ::tpyapp::fixtures::read(b) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::H d = ::tpyapp::fixtures::H(nullptr, 1);
     std::cout << "written_then_read" << " " << ::tpyapp::part_writes::written_then_read(d) << "\n" << ::tpy::check_signals;
-    std::cout << "copied_then_read" << " " << ::tpyapp::part_writes::copied_then_read(d, ::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(14)), 1)) << "\n" << ::tpy::check_signals;
+    std::cout << "copied_then_read" << " " << ::tpyapp::part_writes::copied_then_read(d, ::tpy::as_mut_lvalue(::tpyapp::fixtures::H(&::tpy::as_mut_lvalue(::tpyapp::fixtures::P(14)), 1))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_writes::store_found(d);
     std::cout << "store_found" << " " << ::tpyapp::fixtures::read(d) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_writes::payload_copies();

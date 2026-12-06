@@ -65,10 +65,10 @@ struct B {
     B();
 
     // def greet(self) -> int32:
-    int32_t greet() const;
+    int32_t greet();
 
     // def value(self) -> int32:
-    int32_t value() const;
+    int32_t value();
     static constexpr std::string_view __tpy_class_name__ = "pkg.b.B";
 };
 
@@ -104,13 +104,13 @@ inline B::B() : x(7) {}
 // def greet(self) -> int32:
 //     # Conforms to Greeter via structural matching.
 //     return self.x
-inline int32_t B::greet() const {
+inline int32_t B::greet() {
     return this->x;
 }
 
 // def value(self) -> int32:
 //     return self.x
-inline int32_t B::value() const {
+inline int32_t B::value() {
     return this->x;
 }
 void __tpy_init();

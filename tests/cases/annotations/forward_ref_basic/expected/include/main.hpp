@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def make() -> Own["Container"]:
 Container make();
 // def show(c: "Container") -> None:
-void show(const Container& c);
+void show(Container& c);
 // def main() -> None:
 void main();
 
@@ -28,7 +28,7 @@ struct Container {
     explicit Container(int32_t value);
 
     // def clone(self) -> Own["Container"]:
-    Container clone() const;
+    Container clone();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -44,7 +44,7 @@ inline Container::Container(int32_t value) : value(value) {}
 
 // def clone(self) -> Own["Container"]:
 //     return Container(self.value)
-inline Container Container::clone() const {
+inline Container Container::clone() {
     return Container(this->value);
 }
 void __tpy_init();

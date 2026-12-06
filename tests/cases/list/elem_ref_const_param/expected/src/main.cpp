@@ -12,7 +12,7 @@ void mutate_point(Point& p, int32_t val) {
 
 // def read_only_point(p: Point) -> int32:
 //     return p.x
-int32_t read_only_point(const Point& p) {
+int32_t read_only_point(Point& p) {
     return p.x;
 }
 
@@ -21,8 +21,8 @@ int32_t read_only_point(const Point& p) {
 //     """Element ref only read -> items is const T&."""
 //     v = items[int32(0)]
 //     return v.x
-int32_t read_elem_ref(const std::vector<Point>& items) {
-    const Point& v = ::tpy::__getitem__(items, 0);
+int32_t read_elem_ref(std::vector<Point>& items) {
+    Point& v = ::tpy::__getitem__(items, 0);
     return v.x;
 }
 
@@ -31,9 +31,9 @@ int32_t read_elem_ref(const std::vector<Point>& items) {
 //     v = items[int32(0)]
 //     w = v
 //     return w.x
-int32_t read_via_alias(const std::vector<Point>& items) {
-    const Point& v = ::tpy::__getitem__(items, 0);
-    const Point& w = v;
+int32_t read_via_alias(std::vector<Point>& items) {
+    Point& v = ::tpy::__getitem__(items, 0);
+    Point& w = v;
     return w.x;
 }
 
@@ -43,10 +43,10 @@ int32_t read_via_alias(const std::vector<Point>& items) {
 //     w = v
 //     x = w
 //     return x.x
-int32_t read_via_deep_alias(const std::vector<Point>& items) {
-    const Point& v = ::tpy::__getitem__(items, 0);
-    const Point& w = v;
-    const Point& x = w;
+int32_t read_via_deep_alias(std::vector<Point>& items) {
+    Point& v = ::tpy::__getitem__(items, 0);
+    Point& w = v;
+    Point& x = w;
     return x.x;
 }
 
@@ -54,8 +54,8 @@ int32_t read_via_deep_alias(const std::vector<Point>& items) {
 //     """Passes element ref to non-mutating callee -> items is const T&."""
 //     v = items[int32(0)]
 //     return read_only_point(v)
-int32_t read_via_read_only_call(const std::vector<Point>& items) {
-    const Point& v = ::tpy::__getitem__(items, 0);
+int32_t read_via_read_only_call(std::vector<Point>& items) {
+    Point& v = ::tpy::__getitem__(items, 0);
     return ::tpyapp::main::read_only_point(v);
 }
 
@@ -94,8 +94,8 @@ void write_via_alias(std::vector<Point>& items, int32_t val) {
 //     """Element ref of nested list only read -> matrix is const T&."""
 //     row = matrix[int32(0)]
 //     return row[int32(0)]
-int32_t read_nested(const std::vector<std::vector<int32_t>>& matrix) {
-    const std::vector<int32_t>& row = ::tpy::__getitem__(matrix, 0);
+int32_t read_nested(std::vector<std::vector<int32_t>>& matrix) {
+    std::vector<int32_t>& row = ::tpy::__getitem__(matrix, 0);
     return ::tpy::__getitem__(row, 0);
 }
 

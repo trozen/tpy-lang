@@ -33,10 +33,10 @@ struct Suppressor {
     explicit Suppressor(std::string_view name);
 
     // def __enter__(self) -> str:
-    std::string __enter__() const;
+    std::string __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-    bool __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    bool __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Suppressor";
 };
 
@@ -121,7 +121,7 @@ inline Suppressor::Suppressor(std::string_view name) : name(name) {}
 
 // def __enter__(self) -> str:
 //     return self.name
-inline std::string Suppressor::__enter__() const {
+inline std::string Suppressor::__enter__() {
     return this->name;
 }
 
@@ -130,7 +130,7 @@ inline std::string Suppressor::__enter__() const {
 //         print(f"{self.name} suppressing")
 //         return True
 //     return False
-inline bool Suppressor::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline bool Suppressor::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
     if ((exc_val != nullptr)) {
         std::cout << std::format("{} suppressing", this->name) << "\n" << ::tpy::check_signals;
         return true;

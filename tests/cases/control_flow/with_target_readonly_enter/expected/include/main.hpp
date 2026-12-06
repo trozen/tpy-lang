@@ -30,7 +30,7 @@ struct Reg {
     const Reg& __enter__() const;
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reg";
 };
 
@@ -53,7 +53,7 @@ inline const Reg& Reg::__enter__() const {
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Reg::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Reg::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 void __tpy_init();
 } // namespace tpyapp::main

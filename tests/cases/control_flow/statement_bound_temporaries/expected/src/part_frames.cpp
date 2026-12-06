@@ -27,7 +27,7 @@ std::string junk(std::string_view s) {
 
 
 // def gen_opt(xs: list[str], s: str | None) -> Iterator[str]:
-__gen_gen_opt gen_opt(const std::vector<std::string>& xs, std::optional<std::string_view> s) {
+__gen_gen_opt gen_opt(std::vector<std::string>& xs, std::optional<std::string_view> s) {
     return __gen_gen_opt(xs, s);
 }
 
@@ -40,7 +40,7 @@ __gen_items items(const std::vector<int32_t>& xs) {
 
 // def nested(a: list[int32], b: list[int32],
 //            c: list[int32]) -> Iterator[int32]:
-__gen_nested nested(const std::vector<int32_t>& a, const std::vector<int32_t>& b, const std::vector<int32_t>& c) {
+__gen_nested nested(std::vector<int32_t>& a, std::vector<int32_t>& b, std::vector<int32_t>& c) {
     return __gen_nested(a, b, c);
 }
 
@@ -154,7 +154,7 @@ __coro_work work(int32_t k) {
 
 
 // async def co_opt(xs: list[str], s: str | None) -> str:
-__coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::string_view> s) {
+__coro_co_opt co_opt(std::vector<std::string>& xs, std::optional<std::string_view> s) {
     return __coro_co_opt(xs, s);
 }
 
@@ -230,8 +230,8 @@ __coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::stri
         __sub_3.reset();
         found = ({ auto&& __root_0 = ::tpyapp::fixtures::mk("async", 1); auto&& __in_lhs_1 = ::tpy::__getitem__(__root_0.ps, 0).n; ((__in_lhs_1 == 1) || (__in_lhs_1 == 2)); });
         ::tpy::String __tmp_6 = (::tpy::str_concat(::tpy::__getitem__(xs, 0), "b"));
-        std::array<const std::string_view, 2> __tmp_7{"a", __tmp_6};
-        std::cout << "async-in" << " " << ::tpy::print_bool(found) << " " << ::tpyapp::fixtures::total(::tpy::varargs<const std::string_view>(__tmp_7)) << "\n" << ::tpy::check_signals;
+        std::array<std::string_view, 2> __tmp_7{"a", __tmp_6};
+        std::cout << "async-in" << " " << ::tpy::print_bool(found) << " " << ::tpyapp::fixtures::total(::tpy::varargs<std::string_view>(__tmp_7)) << "\n" << ::tpy::check_signals;
         __state = S_DONE;
         return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
     }
@@ -242,7 +242,7 @@ __coro_co_opt co_opt(const std::vector<std::string>& xs, std::optional<std::stri
 
 
 // async def co(xs: list[str], n: int32) -> None:
-__coro_co co(const std::vector<std::string>& xs, int32_t n) {
+__coro_co co(std::vector<std::string>& xs, int32_t n) {
     return __coro_co(xs, n);
 }
 
@@ -330,7 +330,7 @@ void main() {
     }
     std::cout << "gen-unpack-alias" << " " << up.n << "\n" << ::tpy::check_signals;
     {
-        std::vector<std::string> __tmp_1 = {"elem"};
+        std::vector<std::string> __tmp_1 = std::vector<std::string>{"elem"};
         auto __src_10 = ::tpyapp::part_frames::gen_opt(__tmp_1, "param-long-heap-string-0123456789abcdef");
         auto&& __itr_10 = ::tpy::__iter__(__src_10);
         for (;;) {
@@ -341,7 +341,7 @@ void main() {
         }
     }
     {
-        std::vector<std::string> __tmp_2 = {"elem"};
+        std::vector<std::string> __tmp_2 = std::vector<std::string>{"elem"};
         auto __src_12 = ::tpyapp::part_frames::gen_opt(__tmp_2, "");
         auto&& __itr_12 = ::tpy::__iter__(__src_12);
         for (;;) {
@@ -351,12 +351,12 @@ void main() {
             std::cout << v2 << "\n" << ::tpy::check_signals;
         }
     }
-    std::vector<std::string> __tmp_3 = {"elem"};
-    std::vector<std::string> __tmp_4 = {"elem"};
+    std::vector<std::string> __tmp_3 = std::vector<std::string>{"elem"};
+    std::vector<std::string> __tmp_4 = std::vector<std::string>{"elem"};
     std::cout << "async-opt" << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frames::co_opt(__tmp_3, "param-long-heap-0123456789"))) << " " << ::tpystd::asyncio::run<std::string>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::part_frames::co_opt(__tmp_4, ""))) << "\n" << ::tpy::check_signals;
-    std::vector<std::string> __tmp_5 = {"hello"};
+    std::vector<std::string> __tmp_5 = std::vector<std::string>{"hello"};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_frames::co(__tmp_5, 1)));
-    std::vector<std::string> __tmp_6 = {""};
+    std::vector<std::string> __tmp_6 = std::vector<std::string>{""};
     ::tpystd::asyncio::run<std::monostate>(::tpy::make_adapter<::tpystd::coro::Cancellable<std::monostate>>(::tpyapp::part_frames::co(__tmp_6, 2)));
 }
 

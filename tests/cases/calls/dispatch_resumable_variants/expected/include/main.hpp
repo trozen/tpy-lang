@@ -123,13 +123,13 @@ __coro_co__str co__str(std::string_view x);
 // def chain() -> Iterator[int32]:
 __gen_chain chain();
 // def inherited(c: Child) -> Iterator[int32]:
-__gen_inherited inherited(const Child& c);
+__gen_inherited inherited(Child& c);
 // def ro_items(b: Bag) -> Iterator[int32]:
-__gen_ro_items ro_items(const Bag& b);
+__gen_ro_items ro_items(Bag& b);
 // def rw_items(b: Bag) -> Iterator[int32]:
 __gen_rw_items rw_items(Bag& b);
 // def sum_bag(b: Bag) -> int32:
-int32_t sum_bag(const Bag& b);
+int32_t sum_bag(Bag& b);
 // def twins_read(t: readonly[Twins]) -> None:
 void twins_read(const Twins& t);
 // async def atwins_read(t: readonly[Twins]) -> int32:
@@ -174,7 +174,7 @@ struct Box {
 
     // def __init__(self, v: T) -> None:
     Box() = default;
-    explicit Box(::tpy::param_val_or_cref_t<T> v);
+    explicit Box(::tpy::param_val_or_ref_t<T> v);
 
     __gen_Box_out__int32<T> out__int32(int32_t x);
     __gen_Box_out__int32<T> out(int32_t x);
@@ -231,7 +231,7 @@ struct Twins {
 
     __gen_Twins_vals vals() const;
 
-    __gen_Twins_vals__mut vals__mut() const;
+    __gen_Twins_vals__mut vals__mut();
 
     __coro_Twins_step__mut step(int32_t x);
 
@@ -249,9 +249,9 @@ struct Plain {
 
     Plain() = default;
 
-    __gen_Plain_values values() const;
+    __gen_Plain_values values();
 
-    __gen_Plain_values__mut values__mut() const;
+    __gen_Plain_values__mut values__mut();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Plain";
 };
 
@@ -265,11 +265,11 @@ struct Base {
 
     Base() = default;
 
-    __gen_Base_gen__int32 gen__int32(int32_t x) const;
-    __gen_Base_gen__int32 gen(int32_t x) const;
+    __gen_Base_gen__int32 gen__int32(int32_t x);
+    __gen_Base_gen__int32 gen(int32_t x);
 
-    __gen_Base_gen__str gen__str(std::string_view x) const;
-    __gen_Base_gen__str gen(std::string_view x) const;
+    __gen_Base_gen__str gen__str(std::string_view x);
+    __gen_Base_gen__str gen(std::string_view x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 
@@ -336,10 +336,10 @@ struct Steps {
     Steps();
 
     // def __aiter__(self) -> "Steps[T]":
-    Steps<::tpy::class_arg_t<T>>& __aiter__();
+    Steps<T>& __aiter__();
 
-    __coro_Steps___anext____T<T> __anext____T(::tpy::param_val_or_ref_t<T> skip) const;
-    __coro_Steps___anext____T<T> __anext__(::tpy::param_val_or_ref_t<T> skip) const;
+    __coro_Steps___anext____T<T> __anext____T(::tpy::param_val_or_ref_t<T> skip);
+    __coro_Steps___anext____T<T> __anext__(::tpy::param_val_or_ref_t<T> skip);
 
     __coro_Steps___anext____noargs<T> __anext____noargs();
     __coro_Steps___anext____noargs<T> __anext__();
@@ -357,7 +357,7 @@ struct Other {
 
     Other() = default;
 
-    __coro_Other___anext__ __anext__() const;
+    __coro_Other___anext__ __anext__();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Other";
 };
 
@@ -376,8 +376,8 @@ struct Source {
 
     // @dispatch
     // def __aiter__(self, x: int32) -> Own[Other]:
-    Other __aiter____int32(int32_t x) const;
-    Other __aiter__(int32_t x) const;
+    Other __aiter____int32(int32_t x);
+    Other __aiter__(int32_t x);
 
     // @dispatch
     // def __aiter__(self) -> "Source":
@@ -399,7 +399,7 @@ struct AutoExitManager {
     // def __init__(self) -> None:
     AutoExitManager();
 
-    __coro_AutoExitManager___aenter__ __aenter__() const;
+    __coro_AutoExitManager___aenter__ __aenter__();
 
     __coro_AutoExitManager___aexit____mut __aexit__(std::monostate kind, std::monostate value, std::monostate tb);
 
@@ -419,7 +419,7 @@ struct AutoSyncExit {
     AutoSyncExit();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // @auto_readonly
     // def __exit__(self, kind: None, value: None, tb: None) -> None:  # tpyc: ok
@@ -443,11 +443,11 @@ struct OneStubExit {
     OneStubExit();
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // @overload
     // def __exit__(self, kind: None, value: None, tb: None) -> None: ...
-    void __exit__(std::monostate kind, std::monostate value, std::monostate tb) const;
+    void __exit__(std::monostate kind, std::monostate value, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.OneStubExit";
 };
 
@@ -909,7 +909,7 @@ template <typename T>
 struct __coro_Steps___anext____T {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Steps<T>& __self;
+    Steps<T>& __self;
     ::tpy::val_or_ref_t<T> skip;
 
     enum : int32_t {
@@ -917,7 +917,7 @@ struct __coro_Steps___anext____T {
         S_DONE = 1,
     };
 
-    __coro_Steps___anext____T(const Steps<T>& __self, ::tpy::param_val_or_ref_t<T> skip_)
+    __coro_Steps___anext____T(Steps<T>& __self, ::tpy::param_val_or_ref_t<T> skip_)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self),
@@ -952,12 +952,12 @@ template <typename T>
 
 
 template <typename T>
-inline __coro_Steps___anext____T<T> Steps<T>::__anext____T(::tpy::param_val_or_ref_t<T> skip) const {
+inline __coro_Steps___anext____T<T> Steps<T>::__anext____T(::tpy::param_val_or_ref_t<T> skip) {
     return __coro_Steps___anext____T<T>(*this, ::tpy::param_pass_last<T>(skip));
 }
 
 template <typename T>
-inline __coro_Steps___anext____T<T> Steps<T>::__anext__(::tpy::param_val_or_ref_t<T> skip) const {
+inline __coro_Steps___anext____T<T> Steps<T>::__anext__(::tpy::param_val_or_ref_t<T> skip) {
     return __coro_Steps___anext____T<T>(*this, ::tpy::param_pass_last<T>(skip));
 }
 
@@ -1027,14 +1027,14 @@ inline __coro_Steps___anext____noargs<T> Steps<T>::__anext__() {
 struct __coro_Other___anext__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const Other& __self;
+    Other& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_Other___anext__(const Other& __self)
+    __coro_Other___anext__(Other& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -1047,7 +1047,7 @@ struct __coro_Other___anext__ {
     }
 };
 
-inline __coro_Other___anext__ Other::__anext__() const {
+inline __coro_Other___anext__ Other::__anext__() {
     return __coro_Other___anext__(*this);
 }
 
@@ -1083,14 +1083,14 @@ inline __coro_Source___anext__ Source::__anext__() {
 struct __coro_AutoExitManager___aenter__ {
     ::tpy::frame_state __state;
     bool __cancel_pending;
-    const AutoExitManager& __self;
+    AutoExitManager& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
         S_DONE = 1,
     };
 
-    __coro_AutoExitManager___aenter__(const AutoExitManager& __self)
+    __coro_AutoExitManager___aenter__(AutoExitManager& __self)
         : __state(S_INITIAL),
           __cancel_pending(false),
           __self(__self) {}
@@ -1103,7 +1103,7 @@ struct __coro_AutoExitManager___aenter__ {
     }
 };
 
-inline __coro_AutoExitManager___aenter__ AutoExitManager::__aenter__() const {
+inline __coro_AutoExitManager___aenter__ AutoExitManager::__aenter__() {
     return __coro_AutoExitManager___aenter__(*this);
 }
 
@@ -1925,7 +1925,7 @@ inline __gen_Bag_items Bag::items() const {
 // def ro_items(b: Bag) -> Iterator[int32]:
 struct __gen_ro_items : public ::tpy::next_iter_mixin<__gen_ro_items, int32_t> {
     ::tpy::frame_state __state;
-    const Bag& b;
+    Bag& b;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((b.items()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -1938,7 +1938,7 @@ struct __gen_ro_items : public ::tpy::next_iter_mixin<__gen_ro_items, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_ro_items(const Bag& b)
+    __gen_ro_items(Bag& b)
         : __state(S_INITIAL),
           b(b) {}
 
@@ -2099,7 +2099,7 @@ inline __gen_Twins_vals Twins::vals() const {
 // def vals__mut(self) -> Iterator[int32]:  # tpyc: ok
 struct __gen_Twins_vals__mut : public ::tpy::next_iter_mixin<__gen_Twins_vals__mut, int32_t> {
     ::tpy::frame_state __state;
-    const Twins& __self;
+    Twins& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -2107,7 +2107,7 @@ struct __gen_Twins_vals__mut : public ::tpy::next_iter_mixin<__gen_Twins_vals__m
         S_DONE = 2,
     };
 
-    __gen_Twins_vals__mut(const Twins& __self)
+    __gen_Twins_vals__mut(Twins& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -2119,14 +2119,14 @@ struct __gen_Twins_vals__mut : public ::tpy::next_iter_mixin<__gen_Twins_vals__m
     }
 };
 
-inline __gen_Twins_vals__mut Twins::vals__mut() const {
+inline __gen_Twins_vals__mut Twins::vals__mut() {
     return __gen_Twins_vals__mut(*this);
 }
 
 // def values(self) -> Iterator[int32]:
 struct __gen_Plain_values : public ::tpy::next_iter_mixin<__gen_Plain_values, int32_t> {
     ::tpy::frame_state __state;
-    const Plain& __self;
+    Plain& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -2134,7 +2134,7 @@ struct __gen_Plain_values : public ::tpy::next_iter_mixin<__gen_Plain_values, in
         S_DONE = 2,
     };
 
-    __gen_Plain_values(const Plain& __self)
+    __gen_Plain_values(Plain& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -2146,14 +2146,14 @@ struct __gen_Plain_values : public ::tpy::next_iter_mixin<__gen_Plain_values, in
     }
 };
 
-inline __gen_Plain_values Plain::values() const {
+inline __gen_Plain_values Plain::values() {
     return __gen_Plain_values(*this);
 }
 
 // def values__mut(self) -> Iterator[int32]:
 struct __gen_Plain_values__mut : public ::tpy::next_iter_mixin<__gen_Plain_values__mut, int32_t> {
     ::tpy::frame_state __state;
-    const Plain& __self;
+    Plain& __self;
     int32_t x;
     using __for_src_0_t = ::tpy::for_source_t<decltype((__self.values()))>;
     ::tpy::frame_loop_slot<__for_src_0_t> __for_src_0;
@@ -2166,7 +2166,7 @@ struct __gen_Plain_values__mut : public ::tpy::next_iter_mixin<__gen_Plain_value
         S_DONE = 3,
     };
 
-    __gen_Plain_values__mut(const Plain& __self)
+    __gen_Plain_values__mut(Plain& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -2178,7 +2178,7 @@ struct __gen_Plain_values__mut : public ::tpy::next_iter_mixin<__gen_Plain_value
     }
 };
 
-inline __gen_Plain_values__mut Plain::values__mut() const {
+inline __gen_Plain_values__mut Plain::values__mut() {
     return __gen_Plain_values__mut(*this);
 }
 
@@ -2186,7 +2186,7 @@ inline __gen_Plain_values__mut Plain::values__mut() const {
 // def gen(self, x: int32) -> Iterator[int32]:
 struct __gen_Base_gen__int32 : public ::tpy::next_iter_mixin<__gen_Base_gen__int32, int32_t> {
     ::tpy::frame_state __state;
-    const Base& __self;
+    Base& __self;
     int32_t x;
 
     enum : int32_t {
@@ -2195,7 +2195,7 @@ struct __gen_Base_gen__int32 : public ::tpy::next_iter_mixin<__gen_Base_gen__int
         S_DONE = 2,
     };
 
-    __gen_Base_gen__int32(const Base& __self, int32_t x_)
+    __gen_Base_gen__int32(Base& __self, int32_t x_)
         : __state(S_INITIAL),
           __self(__self),
           x(std::move(x_)) {}
@@ -2208,11 +2208,11 @@ struct __gen_Base_gen__int32 : public ::tpy::next_iter_mixin<__gen_Base_gen__int
     }
 };
 
-inline __gen_Base_gen__int32 Base::gen__int32(int32_t x) const {
+inline __gen_Base_gen__int32 Base::gen__int32(int32_t x) {
     return __gen_Base_gen__int32(*this, x);
 }
 
-inline __gen_Base_gen__int32 Base::gen(int32_t x) const {
+inline __gen_Base_gen__int32 Base::gen(int32_t x) {
     return __gen_Base_gen__int32(*this, x);
 }
 
@@ -2220,7 +2220,7 @@ inline __gen_Base_gen__int32 Base::gen(int32_t x) const {
 // def gen(self, x: str) -> Iterator[int32]:
 struct __gen_Base_gen__str : public ::tpy::next_iter_mixin<__gen_Base_gen__str, int32_t> {
     ::tpy::frame_state __state;
-    const Base& __self;
+    Base& __self;
     std::string x;
 
     enum : int32_t {
@@ -2229,7 +2229,7 @@ struct __gen_Base_gen__str : public ::tpy::next_iter_mixin<__gen_Base_gen__str, 
         S_DONE = 2,
     };
 
-    __gen_Base_gen__str(const Base& __self, std::string_view x_)
+    __gen_Base_gen__str(Base& __self, std::string_view x_)
         : __state(S_INITIAL),
           __self(__self),
           x(std::string(x_)) {}
@@ -2242,18 +2242,18 @@ struct __gen_Base_gen__str : public ::tpy::next_iter_mixin<__gen_Base_gen__str, 
     }
 };
 
-inline __gen_Base_gen__str Base::gen__str(std::string_view x) const {
+inline __gen_Base_gen__str Base::gen__str(std::string_view x) {
     return __gen_Base_gen__str(*this, x);
 }
 
-inline __gen_Base_gen__str Base::gen(std::string_view x) const {
+inline __gen_Base_gen__str Base::gen(std::string_view x) {
     return __gen_Base_gen__str(*this, x);
 }
 
 // def inherited(c: Child) -> Iterator[int32]:
 struct __gen_inherited : public ::tpy::next_iter_mixin<__gen_inherited, int32_t> {
     ::tpy::frame_state __state;
-    const Child& c;
+    Child& c;
     int32_t x;
     int32_t y;
     using __for_src_0_t = ::tpy::for_source_t<decltype((c.gen__int32(3)))>;
@@ -2272,7 +2272,7 @@ struct __gen_inherited : public ::tpy::next_iter_mixin<__gen_inherited, int32_t>
         S_DONE = 5,
     };
 
-    __gen_inherited(const Child& c)
+    __gen_inherited(Child& c)
         : __state(S_INITIAL),
           c(c) {}
 
@@ -2312,11 +2312,11 @@ inline Source::Source() : n(0) {}
 // @dispatch
 // def __aiter__(self, x: int32) -> Own[Other]:
 //     return Other()
-inline Other Source::__aiter____int32(int32_t x) const {
+inline Other Source::__aiter____int32(int32_t x) {
     return Other();
 }
 
-inline Other Source::__aiter__(int32_t x) const {
+inline Other Source::__aiter__(int32_t x) {
     return this->__aiter____int32(x);
 }
 
@@ -2343,7 +2343,7 @@ inline AutoSyncExit::AutoSyncExit() {
 
 // def __enter__(self) -> int32:
 //     return 6
-inline int32_t AutoSyncExit::__enter__() const {
+inline int32_t AutoSyncExit::__enter__() {
     return 6;
 }
 
@@ -2368,14 +2368,14 @@ inline OneStubExit::OneStubExit() {
 
 // def __enter__(self) -> int32:
 //     return 3
-inline int32_t OneStubExit::__enter__() const {
+inline int32_t OneStubExit::__enter__() {
     return 3;
 }
 
 // # one typing.overload stub and its implementation: one variant, not a set
 // @overload
 // def __exit__(self, kind: None, value: None, tb: None) -> None: ...
-inline void OneStubExit::__exit__(std::monostate kind, std::monostate value, std::monostate tb) const {
+inline void OneStubExit::__exit__(std::monostate kind, std::monostate value, std::monostate tb) {
     std::cout << "one stub exit exit" << "\n" << ::tpy::check_signals;
 }
 
@@ -2419,7 +2419,7 @@ inline void SyncManager::__exit__(std::monostate kind, std::monostate value, std
 // def __init__(self, v: T) -> None:
 //     self.v = copy(v)
 template<typename T>
-inline Box<T>::Box(::tpy::param_val_or_cref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
+inline Box<T>::Box(::tpy::param_val_or_ref_t<T> v) : v(::tpy::param_consume<T>(v)) {}
 
 // def __init__(self) -> None:
 //     self.log = []
@@ -2434,7 +2434,7 @@ inline Steps<T>::Steps() : n(0) {}
 // def __aiter__(self) -> "Steps[T]":
 //     return self
 template<typename T>
-inline Steps<::tpy::class_arg_t<T>>& Steps<T>::__aiter__() {
+inline Steps<T>& Steps<T>::__aiter__() {
     return (*this);
 }
 

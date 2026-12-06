@@ -1,6 +1,6 @@
-# Single `T | None` param with read-only body is inferred const: the C++
-# spelling becomes `const T* p` instead of `T* p`. Mirrors the existing
-# `T -> const T&` inference for plain record params.
+# Single `T | None` param with a read-only body, not declared readonly: the
+# C++ spelling stays `T* p`, as a written one's does, like a plain record
+# param stays `T&`.
 from tpy import int32
 
 

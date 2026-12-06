@@ -17,6 +17,7 @@ class C:
     def bump(self) -> None:
         self.s += "!"
 
+    @readonly
     def size(self) -> int32:
         return len(self.s)
 
@@ -187,18 +188,6 @@ def callable_ro(c: readonly[C]) -> None:
     print("form callable ident class", cb_ident(m, f))
 
 
-class Bump(Protocol):
-    def bump(self) -> None: ...
-
-
-def look[T: Bump](x: T) -> int32:
-    return 1
-
-
-def bound_ro(c: readonly[C]) -> None:
-    print("form bound", look(c))  # a bound `T` the body never writes through  # tpyc: ok
-
-
 def ident_ro(c: C) -> readonly[C]:
     return c
 
@@ -249,7 +238,6 @@ def main() -> None:
     alias_ro()
     nested_ro(C("ORIGINAL"))
     callable_ro(C("ORIGINAL"))
-    bound_ro(C("ORIGINAL"))
     map_ro([C("ORIGINAL"), C("B")])
     map_open()
     e = C("ORIGINAL")

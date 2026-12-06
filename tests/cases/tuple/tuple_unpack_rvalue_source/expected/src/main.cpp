@@ -23,7 +23,7 @@ int32_t from_call(int32_t n) {
 // def from_field(h: Holder) -> int32:
 //     a, b = h.pair  # tpyc: ok
 //     return a + b
-int32_t from_field(const Holder& h) {
+int32_t from_field(Holder& h) {
     int32_t a = std::get<0>(h.pair);
     int32_t b = std::get<1>(h.pair);
     return (::tpy::add_check<int32_t>(a, b));
@@ -34,7 +34,7 @@ int32_t from_field(const Holder& h) {
 //     print(from_field(Holder()))
 void main() {
     std::cout << ::tpyapp::main::from_call(10) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::from_field(Holder()) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::from_field(::tpy::as_mut_lvalue(Holder())) << "\n" << ::tpy::check_signals;
 }
 
 // main()

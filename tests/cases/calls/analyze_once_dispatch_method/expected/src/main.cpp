@@ -9,7 +9,7 @@ namespace tpyapp::main {
 //     # The Own[B] parameter read beside its own consume: a copy, as a local's.
 //     print("own-param:", O().pair(b, b.take()))  # tpyc: warning(/copies B into owned storage/)
 void owned_param(B&& b) {
-    std::cout << "own-param:" << " " << O().pair__B__B(b, B(b).take()) << "\n" << ::tpy::check_signals;
+    std::cout << "own-param:" << " " << O().pair__B__B(b, ::tpy::as_mut_lvalue(B(b).take())) << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:
@@ -34,10 +34,10 @@ void main() {
     O o = O();
     bool flag = true;
     B a = B(1);
-    std::cout << "name:" << " " << o.pair__B__B(a, B(0)) << " " << a.v << "\n" << ::tpy::check_signals;
+    std::cout << "name:" << " " << o.pair__B__B(a, ::tpy::as_mut_lvalue(B(0))) << " " << a.v << "\n" << ::tpy::check_signals;
     B __slot_1 = B(2);
     B* b = &__slot_1;
-    std::cout << "keyword:" << " " << o.m__B(std::move(*b).take()) << "\n" << ::tpy::check_signals;
+    std::cout << "keyword:" << " " << o.m__B(::tpy::as_mut_lvalue(std::move(*b).take())) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_2;
     b = &*(__slot_2 = B(4));
     std::cout << "field:" << " " << o.m__int32(std::move(*b).take().v) << "\n" << ::tpy::check_signals;
@@ -46,10 +46,10 @@ void main() {
     std::cout << "select-arm:" << " " << o.m__str(std::format("{}", std::move(*b).take().v)) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_4;
     b = &*(__slot_4 = B(7));
-    std::cout << "dict:" << " " << o.m__dict_str_int32(::tpy::ordered_map<std::string, int32_t>({{"k", std::move(*b).take().v}})) << "\n" << ::tpy::check_signals;
+    std::cout << "dict:" << " " << o.m__dict_str_int32(::tpy::as_mut_lvalue(::tpy::ordered_map<std::string, int32_t>({{"k", std::move(*b).take().v}}))) << "\n" << ::tpy::check_signals;
     std::optional<B> __slot_5;
     b = &*(__slot_5 = B(8));
-    std::cout << "nested-generic:" << " " << o.m__B(::tpyapp::main::ident<B>(std::move(*b).take())) << "\n" << ::tpy::check_signals;
+    std::cout << "nested-generic:" << " " << o.m__B(::tpy::as_mut_lvalue(::tpyapp::main::ident<B>(std::move(*b).take()))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::owned_param(B(9));
 }
 

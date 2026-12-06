@@ -56,10 +56,10 @@ template<typename T>
 ::tpy::opt_val_or_ptr_t<T> acc_ret(::tpy::param_val_or_ref_t<T> x);
 // def fwd_method[T](h: Holder[T]) -> T | None:
 template<typename T>
-::tpy::opt_val_or_ptr_t<T> fwd_method(Holder<::tpy::class_arg_t<T>>& h);
+::tpy::opt_val_or_ptr_t<T> fwd_method(Holder<T>& h);
 // def local_method[T](h: Holder[T]) -> T | None:
 template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_method(Holder<::tpy::class_arg_t<T>>& h);
+::tpy::opt_val_or_ptr_t<T> local_method(Holder<T>& h);
 // def first[T](xs: list[T]) -> T | None:
 template<typename T>
 ::tpy::opt_val_or_ptr_t<T> first(std::vector<::tpy::storage_t<T>>& xs);
@@ -80,7 +80,7 @@ template<::tpy::ValueType U>
 ::tpy::opt_val_or_ptr_t<U> fwd_bound(std::vector<::tpy::storage_t<U>>& xs);
 // def is_set[T](x: T | None) -> bool:
 template<typename T>
-bool is_set(::tpy::opt_val_or_cptr_t<T> x);
+bool is_set(::tpy::opt_val_or_ptr_t<T> x);
 // def arg_bound[U: ValueType](xs: list[U]) -> bool:
 template<::tpy::ValueType U>
 bool arg_bound(std::vector<::tpy::storage_t<U>>& xs);
@@ -102,7 +102,7 @@ void main();
 H<::tpyapp::fixtures::C> mk();
 // def accept[T](g: Getter[T], x: T) -> bool:
 template<typename T, ::tpyapp::part_calls::Getter<T> T_g>
-bool accept(const T_g& g, ::tpy::param_val_or_ref_t<T> x);
+bool accept(T_g&& g, ::tpy::param_val_or_ref_t<T> x);
 // def look[K, V](d: dict[K, V], k: K) -> V | None:
 template<typename K, typename V>
 ::tpy::opt_val_or_ptr_t<V> look(::tpy::ordered_map<::tpy::storage_t<K>, ::tpy::storage_t<V>>& d, ::tpy::param_val_or_ref_t<K> k);
@@ -125,7 +125,7 @@ struct Holder {
 
     // def __init__(self, v: T | None) -> None:
     Holder() = default;
-    explicit Holder(::tpy::opt_val_or_cptr_t<T> v);
+    explicit Holder(::tpy::opt_val_or_ptr_t<T> v);
 
     // def get(self) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> get();
@@ -155,7 +155,7 @@ struct Factory {
     ::tpyapp::fixtures::C fresh_prop() const;
 
     // def fresh_method(self) -> Own[C]:
-    ::tpyapp::fixtures::C fresh_method() const;
+    ::tpyapp::fixtures::C fresh_method();
     static constexpr std::string_view __tpy_class_name__ = "part_calls.Factory";
 };
 
@@ -172,7 +172,7 @@ struct H {
 
     // def __init__(self, x: T) -> None:
     H() = default;
-    explicit H(::tpy::param_val_or_cref_t<T> x);
+    explicit H(::tpy::param_val_or_ref_t<T> x);
 
     // def get(self) -> T | None:
     ::tpy::opt_val_or_ptr_t<T> get();
@@ -342,7 +342,7 @@ inline ::tpyapp::fixtures::C Factory::fresh_prop() const {
 
 // def fresh_method(self) -> Own[C]:
 //     return C(self.n)
-inline ::tpyapp::fixtures::C Factory::fresh_method() const {
+inline ::tpyapp::fixtures::C Factory::fresh_method() {
     return ::tpyapp::fixtures::C(this->n);
 }
 
@@ -351,7 +351,7 @@ inline ::tpyapp::fixtures::C Factory::fresh_method() const {
 //     # object itself: the generic owned-storage hedge, right here
 //     self._val = v  # tpyc: warning(/may copy T \| None into field/)
 template<typename T>
-inline Holder<T>::Holder(::tpy::opt_val_or_cptr_t<T> v) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
+inline Holder<T>::Holder(::tpy::opt_val_or_ptr_t<T> v) : _val(::tpy::to_opt_form<std::optional<::tpy::storage_t<T>>>(v)) {}
 
 // def get(self) -> T | None:
 //     return self._val
@@ -370,7 +370,7 @@ inline ::tpy::opt_val_or_ptr_t<T> Holder<T>::get2() {
 // def __init__(self, x: T) -> None:
 //     self.x = x
 template<typename T>
-inline H<T>::H(::tpy::param_val_or_cref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
+inline H<T>::H(::tpy::param_val_or_ref_t<T> x) : x(::tpy::param_consume<T>(x)) {}
 
 // def get(self) -> T | None:
 //     return self.x
@@ -443,14 +443,14 @@ template<typename T>
 // def fwd_method[T](h: Holder[T]) -> T | None:
 //     return h.get()  # tpyc: ok
 template<typename T>
-::tpy::opt_val_or_ptr_t<T> fwd_method(Holder<::tpy::class_arg_t<T>>& h) {
+::tpy::opt_val_or_ptr_t<T> fwd_method(Holder<T>& h) {
     return h.get();
 }
 // def local_method[T](h: Holder[T]) -> T | None:
 //     p = h.get()  # a method's trait result bound to a local  # tpyc: ok
 //     return p
 template<typename T>
-::tpy::opt_val_or_ptr_t<T> local_method(Holder<::tpy::class_arg_t<T>>& h) {
+::tpy::opt_val_or_ptr_t<T> local_method(Holder<T>& h) {
     ::tpy::opt_val_or_ptr_t<T> p = h.get();
     return p;
 }
@@ -520,7 +520,7 @@ template<::tpy::ValueType U>
 // def is_set[T](x: T | None) -> bool:
 //     return x is not None
 template<typename T>
-bool is_set(::tpy::opt_val_or_cptr_t<T> x) {
+bool is_set(::tpy::opt_val_or_ptr_t<T> x) {
     return (::tpy::opt_has_value(x));
 }
 // def arg_bound[U: ValueType](xs: list[U]) -> bool:
@@ -544,7 +544,7 @@ template<typename T>
 // def accept[T](g: Getter[T], x: T) -> bool:
 //     return True
 template<typename T, ::tpyapp::part_calls::Getter<T> T_g>
-bool accept(const T_g& g, ::tpy::param_val_or_ref_t<T> x) {
+bool accept(T_g&& g, ::tpy::param_val_or_ref_t<T> x) {
     return true;
 }
 // def look[K, V](d: dict[K, V], k: K) -> V | None:

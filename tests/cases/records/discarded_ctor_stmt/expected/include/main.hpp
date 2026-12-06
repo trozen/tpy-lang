@@ -86,7 +86,7 @@ struct Wrap {
 
     // def __init__(self, t: Tick) -> None:
     Wrap() = default;
-    explicit Wrap(const Tick& t);
+    explicit Wrap(Tick& t);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Wrap";
 };
 
@@ -101,7 +101,7 @@ struct Cell {
 
     // def __init__(self, v: T) -> None:
     Cell() = default;
-    explicit Cell(::tpy::param_val_or_cref_t<T> v);
+    explicit Cell(::tpy::param_val_or_ref_t<T> v);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Cell";
 };
 
@@ -121,7 +121,7 @@ struct Point {
     explicit Point(int32_t x);
 
     // def __post_init__(self) -> None:
-    void __post_init__() const;
+    void __post_init__();
 
     bool __eq__(const Point& other) const;
 
@@ -173,10 +173,10 @@ struct Scope {
     Scope() = default;
 
     // def __enter__(self) -> None:
-    void __enter__() const;
+    void __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Scope";
 };
 
@@ -195,7 +195,7 @@ struct Holder {
     explicit Holder(int32_t n);
 
     // def method(self) -> None:
-    void method() const;
+    void method();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -257,7 +257,7 @@ inline Tick::Tick(int32_t n) : n(n) {
 
 // def __init__(self, t: Tick) -> None:
 //     print("  wrap", t.n)
-inline Wrap::Wrap(const Tick& t) {
+inline Wrap::Wrap(Tick& t) {
     std::cout << "  wrap" << " " << t.n << "\n" << ::tpy::check_signals;
 }
 
@@ -267,7 +267,7 @@ inline Point::Point(int32_t x) : x(x) {
 
 // def __post_init__(self) -> None:
 //     print("  point", self.x)
-inline void Point::__post_init__() const {
+inline void Point::__post_init__() {
     std::cout << "  point" << " " << this->x << "\n" << ::tpy::check_signals;
 }
 
@@ -287,12 +287,12 @@ inline Outer::Inner::Inner(int32_t n) {
 
 // def __enter__(self) -> None:
 //     pass
-inline void Scope::__enter__() const {
+inline void Scope::__enter__() {
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     pass
-inline void Scope::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Scope::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
 }
 
 // def __init__(self, n: int32) -> None:
@@ -308,7 +308,7 @@ inline Holder::Holder(int32_t n) : n(n) {
 //     if n > 0:
 //         # method, nested block
 //         Tick(n)  # tpyc: ok
-inline void Holder::method() const {
+inline void Holder::method() {
     int32_t n = this->n;
     if ((n > 0)) {
         (void)(Tick(n));
@@ -318,7 +318,7 @@ inline void Holder::method() const {
 // def __init__(self, v: T) -> None:
 //     print("  cell", v)
 template<typename T>
-inline Cell<T>::Cell(::tpy::param_val_or_cref_t<T> v) {
+inline Cell<T>::Cell(::tpy::param_val_or_ref_t<T> v) {
     std::cout << "  cell" << " " << ::tpy::ValuePrinter(v) << "\n" << ::tpy::check_signals;
 }
 

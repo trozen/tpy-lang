@@ -1,5 +1,5 @@
 # An arg-mutating __call__ works through the operator() shim: the shim's
-# params mirror the method's inferred const-ness (a mutated param stays T&),
+# params mirror the method's declared params (a mutated param is T&),
 # so the callable-object sugar and the caller-visible mutation match CPython.
 from tpy import int32
 

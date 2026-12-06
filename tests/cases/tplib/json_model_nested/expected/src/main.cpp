@@ -658,7 +658,7 @@ void Profile::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __write
     auto __beg_2 = __obj_2.begin();
     auto __end_2 = __obj_2.end();
     for (; __beg_2 != __end_2; ++__beg_2) {
-        const auto& __item = *__beg_2;
+        auto&& __item = *__beg_2;
         __item.__json_encode__(__writer);
     }
     __writer.array_end();
@@ -678,7 +678,7 @@ void Profile::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __write
     auto __beg_4 = __obj_4.begin();
     auto __end_4 = __obj_4.end();
     for (; __beg_4 != __end_4; ++__beg_4) {
-        const auto& __kv_37 = *__beg_4;
+        auto&& __kv_37 = *__beg_4;
         std::string __dk = std::get<0>(__kv_37);
         int32_t __dv = std::get<1>(__kv_37);
         __writer.key(__dk);
@@ -691,7 +691,7 @@ void Profile::__json_encode__(::tpystd::tplib::json::writer::JsonWriter& __write
     auto __beg_5 = __obj_5.begin();
     auto __end_5 = __obj_5.end();
     for (; __beg_5 != __end_5; ++__beg_5) {
-        const auto& __kv_38 = *__beg_5;
+        auto&& __kv_38 = *__beg_5;
         std::string_view __dk = std::get<0>(__kv_38);
         const auto& __dv = std::get<1>(__kv_38);
         __writer.key(__dk);

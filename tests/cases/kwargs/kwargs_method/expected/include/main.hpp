@@ -23,7 +23,7 @@ struct Formatter {
     Formatter();
 
     // def format(self, text: str, width: int = 0, fill: str = " ") -> str:
-    std::string format(std::string_view text, const ::tpy::BigInt& width = ::tpy::BigInt(0), std::string_view fill = " ") const;
+    std::string format(std::string_view text, const ::tpy::BigInt& width = ::tpy::BigInt(0), std::string_view fill = " ");
     static constexpr std::string_view __tpy_class_name__ = "__main__.Formatter";
 };
 
@@ -40,7 +40,7 @@ inline Formatter::Formatter() : prefix(">") {}
 // def format(self, text: str, width: int = 0, fill: str = " ") -> str:
 //     result = self.prefix + text
 //     return result
-inline std::string Formatter::format(std::string_view text, const ::tpy::BigInt& width, std::string_view fill) const {
+inline std::string Formatter::format(std::string_view text, const ::tpy::BigInt& width, std::string_view fill) {
     ::tpy::String result = (::tpy::str_concat(this->prefix, text));
     return result;
 }

@@ -101,7 +101,7 @@ def decorated(cell: Cell) -> readonly[Cell]:
     return cell
 
 @pure
-def pure_identity(cell: Cell) -> Cell:
+def pure_identity(cell: Cell) -> readonly[Cell]:
     return cell
 
 def owned(value: int32) -> Own[Cell]:
@@ -209,7 +209,7 @@ def artifacts(compiled) -> Artifacts:
 @pytest.mark.parametrize("name, origins, readonly", [
     ("identity", {0}, False), ("choose", {1, 2}, False), ("exits", {1, 2}, False),
     ("reseat", {1, 2}, False), ("independent", {0}, False), ("writing", {0}, False),
-    ("observe", {0}, True), ("readonly_choice", {1, 2}, True), ("pure_identity", {0}, False),
+    ("observe", {0}, True), ("readonly_choice", {1, 2}, True), ("pure_identity", {0}, True),
 ])
 def test_leaf_return_origins(artifacts: Artifacts, name: str, origins: set[int], readonly: bool) -> None:
     functions, bodies, definitions = artifacts

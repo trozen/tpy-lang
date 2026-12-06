@@ -38,7 +38,7 @@ void main() {
     {
         try {
             throw CodeError(3);
-        } catch (const CodeError& __exc_e) {
+        } catch (CodeError& __exc_e) {
             std::cout << "native exception:" << " " << __exc_e.code << "\n" << ::tpy::check_signals;
         }
     }

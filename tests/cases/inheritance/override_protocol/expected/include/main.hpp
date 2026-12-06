@@ -31,7 +31,7 @@ struct Box {
 
     // @override
     // def measure(self) -> int32:  # tpyc: ok
-    int32_t measure() const;
+    int32_t measure();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -48,7 +48,7 @@ inline Box::Box(int32_t v) : volume(v) {}
 // @override
 // def measure(self) -> int32:  # tpyc: ok
 //     return self.volume
-inline int32_t Box::measure() const {
+inline int32_t Box::measure() {
     return this->volume;
 }
 void __tpy_init();

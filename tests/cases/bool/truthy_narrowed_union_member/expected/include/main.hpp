@@ -15,9 +15,9 @@ struct Reader;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def bool_member(x: Flag | Plain) -> str:
-std::string bool_member(::tpy::Union<const Flag*, const Plain*> x);
+std::string bool_member(::tpy::Union<Flag*, Plain*> x);
 // def len_member(x: Bag | Plain) -> str:
-std::string len_member(::tpy::Union<const Bag*, const Plain*> x);
+std::string len_member(::tpy::Union<Bag*, Plain*> x);
 // def drain(x: Bag | Plain) -> int32:
 int32_t drain(::tpy::Union<Bag*, Plain*> x);
 // def main() -> None:
@@ -89,7 +89,7 @@ struct Reader {
     explicit Reader(std::string_view tag);
 
     // def check(self, x: Flag | Plain) -> str:
-    std::string check(::tpy::Union<const Flag*, const Plain*> x) const;
+    std::string check(::tpy::Union<Flag*, Plain*> x);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Reader";
 };
 
@@ -140,15 +140,15 @@ inline Reader::Reader(std::string_view tag) : tag(tag) {}
 //             return self.tag + "-true"
 //         return self.tag + "-false"
 //     return self.tag + "-plain"
-inline std::string Reader::check(::tpy::Union<const Flag*, const Plain*> x) const {
-    if (std::holds_alternative<const Flag*>(x)) {
-        auto& __x = *std::get<const Flag*>(x);
+inline std::string Reader::check(::tpy::Union<Flag*, Plain*> x) {
+    if (std::holds_alternative<Flag*>(x)) {
+        auto& __x = *std::get<Flag*>(x);
         if (__x.__bool__()) {
             return (::tpy::str_concat(this->tag, "-true"));
         }
         return (::tpy::str_concat(this->tag, "-false"));
     }
-    auto& __x = *std::get<const Plain*>(x);
+    auto& __x = *std::get<Plain*>(x);
     return (::tpy::str_concat(this->tag, "-plain"));
 }
 void __tpy_init();

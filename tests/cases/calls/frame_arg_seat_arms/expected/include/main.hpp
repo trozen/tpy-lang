@@ -37,7 +37,7 @@ struct __gen_gen_gen;
 // def pick(s: Src) -> Src:
 Src& pick(Src& s);
 // def gen(s: Src) -> Iterator[int32]:
-__gen_gen gen(const Src& s);
+__gen_gen gen(Src& s);
 // def gen_t[T: HasVal](s: T) -> Iterator[int32]:
 template <typename T>
 __gen_gen_t<T> gen_t(::tpy::param_val_or_ref_t<T> s);
@@ -67,7 +67,7 @@ struct Src {
     explicit Src(int32_t n);
 
     // def val(self) -> int32:
-    int32_t val() const;
+    int32_t val();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Src";
 };
 
@@ -95,7 +95,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // def gen(s: Src) -> Iterator[int32]:
 struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
     ::tpy::frame_state __state;
-    const Src& s;
+    Src& s;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -104,7 +104,7 @@ struct __gen_gen : public ::tpy::next_iter_mixin<__gen_gen, int32_t> {
         S_DONE = 3,
     };
 
-    __gen_gen(const Src& s)
+    __gen_gen(Src& s)
         : __state(S_INITIAL),
           s(s) {}
 
@@ -227,7 +227,7 @@ inline Src::Src(int32_t n) : n(n) {}
 
 // def val(self) -> int32:
 //     return self.n
-inline int32_t Src::val() const {
+inline int32_t Src::val() {
     return this->n;
 }
 
@@ -265,7 +265,7 @@ int32_t drain_src(T_g&& g) {
     for (;;) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
-        const auto& v = ::tpy::unwrap_ref(*__r_1);
+        auto&& v = ::tpy::unwrap_ref(*__r_1);
         total = ::tpy::add_check<int32_t>(total, v.n);
     }
     return total;

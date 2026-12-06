@@ -142,10 +142,10 @@ struct Guard {
     explicit Guard(int32_t tag);
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-    void __exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const;
+    void __exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Guard";
 };
 
@@ -163,7 +163,7 @@ struct Holder {
     Holder();
 
     // def run(self) -> None:
-    void run() const;
+    void run();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 
@@ -228,13 +228,13 @@ inline Guard::Guard(int32_t tag) : tag(tag) {}
 
 // def __enter__(self) -> int32:
 //     return self.tag
-inline int32_t Guard::__enter__() const {
+inline int32_t Guard::__enter__() {
     return this->tag;
 }
 
 // def __exit__(self, exc_type, exc_val, exc_tb) -> None:
 //     pass
-inline void Guard::__exit__(std::monostate exc_type, const ::tpy::BaseException* exc_val, std::monostate exc_tb) const {
+inline void Guard::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_val, std::monostate exc_tb) {
 }
 
 // # constructor
@@ -259,7 +259,7 @@ inline Holder::Holder() {
 //     g = [[1], [2]]  # tpyc: type(list[Array[int64, 1]])
 //     g.append([wide()])  # tpyc: ok
 //     print("method:", xs[1], g)
-inline void Holder::run() const {
+inline void Holder::run() {
     std::vector<std::tuple<int64_t, int32_t>> xs = {std::tuple<int64_t, int32_t>{1, 2}};
     xs.push_back(std::tuple<int64_t, int32_t>{::tpyapp::main::wide(), 3});
     std::vector<std::array<int64_t, 1>> g = {{1}, {2}};

@@ -248,10 +248,10 @@ struct Ctx {
     Ctx() = default;
 
     // def __enter__(self) -> int32:
-    int32_t __enter__() const;
+    int32_t __enter__();
 
     // def __exit__(self, et, ev, tb) -> None:
-    void __exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const;
+    void __exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Ctx";
 };
 
@@ -318,7 +318,7 @@ struct W {
     W() = default;
     explicit W(A* a);
 
-    __gen_W_each each() const;
+    __gen_W_each each();
     static constexpr std::string_view __tpy_class_name__ = "__main__.W";
 };
 
@@ -1446,7 +1446,7 @@ inline __gen_Holder_relay Holder::relay() {
 // def each(self) -> Iterator[A]:
 struct __gen_W_each : public ::tpy::next_iter_mixin<__gen_W_each, ::tpy::val_or_ref<A>> {
     ::tpy::frame_state __state;
-    const W& __self;
+    W& __self;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -1455,7 +1455,7 @@ struct __gen_W_each : public ::tpy::next_iter_mixin<__gen_W_each, ::tpy::val_or_
         S_DONE = 3,
     };
 
-    __gen_W_each(const W& __self)
+    __gen_W_each(W& __self)
         : __state(S_INITIAL),
           __self(__self) {}
 
@@ -1467,7 +1467,7 @@ struct __gen_W_each : public ::tpy::next_iter_mixin<__gen_W_each, ::tpy::val_or_
     }
 };
 
-inline __gen_W_each W::each() const {
+inline __gen_W_each W::each() {
     return __gen_W_each(*this);
 }
 
@@ -1487,14 +1487,14 @@ inline P::P(int32_t v) : kid(A(v)) {}
 // def __enter__(self) -> int32:
 //     print("with enter")
 //     return 1
-inline int32_t Ctx::__enter__() const {
+inline int32_t Ctx::__enter__() {
     std::cout << "with enter" << "\n" << ::tpy::check_signals;
     return 1;
 }
 
 // def __exit__(self, et, ev, tb) -> None:
 //     print("with exit")
-inline void Ctx::__exit__(std::monostate et, const ::tpy::BaseException* ev, std::monostate tb) const {
+inline void Ctx::__exit__(std::monostate et, ::tpy::BaseException* ev, std::monostate tb) {
     std::cout << "with exit" << "\n" << ::tpy::check_signals;
 }
 

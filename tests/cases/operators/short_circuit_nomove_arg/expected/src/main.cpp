@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // def take(p: Pinned | None) -> int32:
 //     """Reference param, so a `Pinned(...)` rvalue argument needs a hoisted temp."""
 //     return p.n if p is not None else 0
-int32_t take(const Pinned* p) {
+int32_t take(Pinned* p) {
     return (((p != nullptr)) ? (p->n) : (0));
 }
 
@@ -73,14 +73,14 @@ bool chained_hatch(int32_t a, int32_t b) {
 // def take_ref(p: Pinned) -> int32:
 //     """Plain reference param -- a different temp row from the optional one."""
 //     return p.n
-int32_t take_ref(const Pinned& p) {
+int32_t take_ref(Pinned& p) {
     return p.n;
 }
 
 // def ref_param(flag: bool) -> bool:
 //     return flag or take_ref(Pinned(12)) > 0  # tpyc: warning(/builds Pinned even when the branch is not taken/)
 bool ref_param(bool flag) {
-    return (flag || (::tpyapp::main::take_ref(Pinned(12)) > 0));
+    return (flag || (::tpyapp::main::take_ref(::tpy::as_mut_lvalue(Pinned(12))) > 0));
 }
 
 // def ref_param_hatch(flag: bool) -> bool:
@@ -110,7 +110,7 @@ bool own_param(bool flag) {
 
 // def use(p: Noisy) -> int32:
 //     return p.n
-int32_t use(const Noisy& p) {
+int32_t use(Noisy& p) {
     return p.n;
 }
 
@@ -126,7 +126,7 @@ bool comp_rhs(bool flag) {
         std::vector<int32_t> __result;
         if (3 > 0) __result.reserve(static_cast<size_t>(3));
         for (int32_t i = 0; i < 3; ++i) {
-            __result.push_back(::tpyapp::main::use(Noisy(i)));
+            __result.push_back(::tpyapp::main::use(::tpy::as_mut_lvalue(Noisy(i))));
         }
         std::move(__result);
     })) > 0));

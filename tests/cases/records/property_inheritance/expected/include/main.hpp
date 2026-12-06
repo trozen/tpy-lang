@@ -49,7 +49,7 @@ struct Child : Base {
     int32_t y() const;
 
     // def sum(self) -> int32:
-    int32_t sum() const;
+    int32_t sum();
     static constexpr std::string_view __tpy_class_name__ = "__main__.Child";
 };
 
@@ -86,7 +86,7 @@ inline int32_t Child::y() const {
 
 // def sum(self) -> int32:
 //     return self.x + self.y
-inline int32_t Child::sum() const {
+inline int32_t Child::sum() {
     return (::tpy::add_check<int32_t>(this->x(), this->y()));
 }
 void __tpy_init();
