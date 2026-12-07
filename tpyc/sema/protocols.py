@@ -1767,6 +1767,26 @@ class ProtocolChecker:
                                        ignoring or _meets_readonly(resolved),
                                        req)]
 
+    def has_required_member_names(self, actual: TpyType,
+                                  protocol: NominalType) -> bool:
+        """Whether record or builtin `actual` has a method or field of every
+        name `protocol` requires -- what its conformance needs at any
+        binding of the protocol's type parameters. A marker or C++-concept
+        protocol decides by a rule of its own, which any type may meet."""
+        info = protocol_info_of(protocol)
+        record = self.ctx.registry.get_record_for_type(actual)
+        if (info is None or record is None or info.is_marker
+                or info.cpp_concept is not None):
+            return True
+        requirements = self._method_requirements(actual, protocol, info)
+        if requirements is None:
+            return True
+        return (all(self._substituted_overloads(actual, req.name)
+                    for req in requirements)
+                and all(self._record_field_type(actual, record, name)
+                        is not None
+                        for name, _ in self.collect_protocol_fields(info)))
+
     def _declares_members(self, protocol: NominalType) -> bool:
         """Whether `protocol` requires any method or field, its parents'
         included."""
@@ -2044,13 +2064,19 @@ class ProtocolChecker:
         if isinstance(actual, NominalType) and actual.is_record:
             record = self.ctx.registry.get_record_for_type(actual)
             if record:
-                type_subst = self.type_ops.build_type_substitution(actual)
-                for fld in record.fields:
-                    if fld.name == field_name:
-                        field_type = self.type_ops.field_type_at(fld.type,
-                                                                 type_subst)
-                        return field_type == expected_type
+                return (self._record_field_type(actual, record, field_name)
+                        == expected_type)
         return False
+
+    def _record_field_type(self, actual: TpyType, record: RecordInfo,
+                           field_name: str) -> TpyType | None:
+        """The type of `record`'s field `field_name` at `actual`'s type
+        arguments, or None when it has no such field."""
+        type_subst = self.type_ops.build_type_substitution(actual)
+        for fld in record.fields:
+            if fld.name == field_name:
+                return self.type_ops.field_type_at(fld.type, type_subst)
+        return None
 
     def _protocol_type_matches(self, actual: TpyType, expected: TpyType) -> bool:
         """Check if an actual method type matches the expected protocol type.

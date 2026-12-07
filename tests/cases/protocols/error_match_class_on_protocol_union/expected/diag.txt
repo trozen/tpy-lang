@@ -1,0 +1,1 @@
+main.py:31: error: class pattern on 's' of protocol type 'Named | Shape' against 'Sq' is not supported: the argument may or may not be of type 'Sq', and the body is analyzed once for every argument type

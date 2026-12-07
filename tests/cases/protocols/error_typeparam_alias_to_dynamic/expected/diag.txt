@@ -1,0 +1,1 @@
+main.py:21: error: 's' (type parameter 'Tree[T]') cannot be bound as @dynamic 'Tag': a static-protocol or type-parameter value is not converted to a @dynamic protocol yet

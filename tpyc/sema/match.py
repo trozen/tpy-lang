@@ -23,7 +23,7 @@ from ..typesys import (
 from ..modules import _resolve_concrete_type_name
 from .flow_facts import FlowFacts
 from .dead_arms import (Relation, class_relation, is_pure,
-                        queue_disjoint_check)
+                        protocol_may_be_refusal, queue_disjoint_check)
 from .protocols import dynamic_dispatch_type_conforms, handle_payload_may_be
 from ..type_def_registry import (
     is_bool_type, is_fixed_int_type, is_big_int_type,
@@ -1641,7 +1641,11 @@ class MatchAnalyzer:
             # "different type, same name" error.
             return False
         for m in members:
-            relation = class_relation(self.ctx.registry, m, named)
+            relation = class_relation(self.ctx.registry, m, named,
+                                      self.stmts.protocols)
+            if relation is Relation.MAY_BE:
+                raise self.ctx.error(protocol_may_be_refusal(
+                    "class pattern", stmt.subject, subject, named), pattern)
             if relation is Relation.DESCENDANT:
                 self.ctx.warning(
                     f"class pattern '{named}' on '{m}' never matches "

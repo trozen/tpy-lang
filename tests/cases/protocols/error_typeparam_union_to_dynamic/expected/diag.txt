@@ -1,0 +1,1 @@
+main.py:18: error: 's' (type parameter 'Send[T] | float') cannot be bound as @dynamic 'Tag': a static-protocol or type-parameter value is not converted to a @dynamic protocol yet

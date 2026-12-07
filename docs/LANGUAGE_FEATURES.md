@@ -4878,6 +4878,8 @@ def choose_pet(cond: bool) -> None:
     print(pet.make_noise())   # safe -- slots live at function scope
 ```
 
+**A static-protocol or type-parameter value is not erased to a `@dynamic` protocol (current restriction).** A parameter typed by a static protocol (`def fwd(s: Shape)`, `readonly[Shape]` too) or by a type parameter of any bound (`def fwd[T: Shape](s: T)`, `T: DynShape` included) is refused wherever it would become a `@dynamic` protocol value -- an argument (`readonly[DynShape]`, `DynShape`, `DynShape | None` or `Own[DynShape]`, an `Own` type argument on the protocol -- `DynSink[Own[X]]` -- included), a local, a return (a `Send[...]` / `Sync[...]` return too; a `Send` / `Sync` argument or local stops earlier, at *'Shape' is not Send*); a value that may be one -- under any nesting of `Own` / Optional or as a union member (`T | None`, `Own[T | None] | None`, `T | float`) -- as well: *'s' (protocol 'Shape') cannot be passed as @dynamic 'DynShape': a static-protocol or type-parameter value is not converted to a @dynamic protocol yet*. Its type is the argument's, known per instantiation only, and the conversion that would erase it to the `@dynamic` base is a later unit (TODO.md "Erase a static-protocol or generic value to a @dynamic slot").
+
 **Return types** -- returning a `@dynamic` protocol type is allowed when the value provably outlives the caller (globals, parameters). Returning a locally-constructed value is an error (the stack adapter would be destroyed):
 
 ```python
@@ -5585,6 +5587,23 @@ By-design limits (consequences of value semantics, not gaps to fill):
   value upcast already sliced the derived fields; use `@dynamic` for runtime type checks.
 - **Subscripted-generic targets** (`isinstance(x, list[int])`, `cast(P[T], x)`) are rejected --
   the type arg is erased at runtime (matches CPython's `TypeError`).
+
+Current restriction: on a **static-protocol subject** (`def f(s: Shape)`, a local alias of it, a
+protocol union), `isinstance(s, C)` against a type that is not a protocol is refused whenever the
+argument may or may not be a `C` -- `C` conforms to the protocol, or a class of the program may
+derive it (any type but a scalar): *isinstance() on 's' of protocol type 'Shape' against 'list' is
+not supported*. The one body serves every argument type, as for a protocol-bounded `T` (refused
+below). The rule: the check folds to False when the check type can never be the argument's type --
+no subclass of it can exist (a builtin scalar) and it cannot conform to the protocol -- and every
+other check is refused (`isinstance(xs, int32)` on an `Iterable[int32]` parameter folds). It is
+judged by TPy's types only: the CPython stubs' scalar bases (`float32(float)`) are emulation, so
+`isinstance(s, float)` on a protocol only `float32` meets folds. A protocol whose type arguments
+name a type parameter (`s: P[T]`, `Iterable[T]`) leaves its signatures to the instantiation, so
+there a scalar folds only when it lacks a member the protocol names (`isinstance(xs, bool)` on
+`Iterable[T]` folds; on a `P[T]` requiring `__bool__` it is refused); an owning slot
+(`P[Own[bool]]`) is asked as an argument meets it. A class pattern on such a subject
+(`match s: case Sq():`, `s: Shape | Named`) is refused the same way. `isinstance(s, Shape)` is the
+compile-time conformance test. The per-instantiation answer would lift both spellings.
 
 Surface split: `isinstance` takes any expression as its subject and is usable in any
 boolean context; it narrows only a NAME -- a bare name or a walrus target

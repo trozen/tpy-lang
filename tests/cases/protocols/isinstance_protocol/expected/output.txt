@@ -1,2 +1,8 @@
 sized: 3
 sized: 3
+scalar: iterable
+open: iterable
+float: iterable
+closed: keyed
+union: protocol
+f64_only: other

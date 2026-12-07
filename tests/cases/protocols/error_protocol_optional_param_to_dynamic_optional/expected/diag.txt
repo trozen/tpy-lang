@@ -1,0 +1,1 @@
+main.py:41: error: 's' (protocol 'Shape | None') cannot be passed as @dynamic 'DynShape': a static-protocol or type-parameter value is not converted to a @dynamic protocol yet

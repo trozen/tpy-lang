@@ -1,0 +1,2 @@
+main.py:31: warning: Own[DynShape] param 'd' is never consumed (not stored in a field, forwarded to another Own[T], or returned)
+main.py:37: error: 's' (protocol 'Shape') cannot be passed as @dynamic 'DynShape': a static-protocol or type-parameter value is not converted to a @dynamic protocol yet

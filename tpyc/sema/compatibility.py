@@ -16,7 +16,7 @@ from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
 from ..type_def_registry import has_view_param_form, type_def_of
 from ..frame_capture import frame_owns_param_copy
 from ..typesys import (UnownedParam, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
-                      BIGINT, is_primitive_type,
+                      BIGINT, is_primitive_type, protocol_param_alternatives,
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
 from ..typesys import (
@@ -76,7 +76,7 @@ from .landings import (Boundary, UnionLanding, binding_boundary,
 from .source_records import (Leaf as TupleLeaf, LeafPermission,
                              SinkRead, SourceRecord, read_record, verdict,
                              publish_source_record)
-from .type_join import python_type_name, user_type_name
+from .type_join import peel_value, python_type_name, user_type_name, value_alternatives
 from .frame_traits import frame_traits_of_function, frame_type_of_function
 from .send_chain import why_not_send, why_not_sync, why_not_frame, render_chain
 from .move_chain import why_not_movable, render_move_chain
@@ -109,7 +109,7 @@ from .context import (
     BorrowKind,
     BorrowTracker, SitedKey, holds_generator_object,
 )
-from ..prescan import expr_to_narrowing_key
+from ..prescan import expr_to_narrowing_key, storage_spelling
 from ..storage_trace import Step, StepKind, is_unbound_field, trace
 from .storage_walk import (Leaf, LeafKind, MarkRequest, StorageKey, Use,
                            leaves, mark_roots, slot_lent_roots,
@@ -350,6 +350,7 @@ def _is_natural_union_member(actual: TpyType, a_info, member: TpyType) -> bool:
     if a_info.family == "float_literal" and m_info.family == "float":
         return True
     return False
+
 
 
 class UnrelatedBases(Exception):
@@ -1535,6 +1536,41 @@ class TypeCompatibility:
                          if is_mutable_span else make_readonly(expected))
         return f" -- declare the parameter '{readonly_slot}'"
 
+    def _dyn_erasure_refusal(self, actual: TpyType, expected: TpyType,
+                             source_expr: TpyExpr | None,
+                             coercion_ctx: CoercionContext | None,
+                             loc: SourceLocation | None) -> CompatError | None:
+        """A static-protocol or type-parameter value refused at a @dynamic
+        slot, whatever wrappers (Send / Sync, readonly, Own, Optional) the
+        slot carries: a check that stops at a wrapper would name a remedy
+        that only reaches this refusal. The message states the fact
+        only: no spelling at the source converts it today."""
+        # The slot is peeled, never split: a union slot with a @dynamic
+        # member takes a value of the same union as it is.
+        target = peel_value(expected)[0]
+        if not is_dyn_protocol(target):
+            return None
+        # Asked of every type the value may have, not of its spelling: a
+        # `T` under any wrapper or union member (`Own[T | None] | None`,
+        # `T | float`) is still a type-parameter value.
+        actual = unwrap_own(actual)
+        alts = value_alternatives(actual)
+        if any(isinstance(a, TypeParamRef) for a in alts):
+            kind = "type parameter"
+        elif any(protocol_param_alternatives(a) is not None for a in alts):
+            kind = "protocol"
+        else:
+            return None
+        name = (storage_spelling(source_expr)
+                if source_expr is not None else None)
+        what = (f"'{name}' ({kind} '{actual}')" if name is not None
+                else f"a value of {kind} '{actual}'")
+        verb = coercion_ctx.verb if coercion_ctx is not None else "used"
+        return CompatError(
+            f"{what} cannot be {verb} as @dynamic '{target}': a "
+            f"static-protocol or type-parameter value is not converted to "
+            f"a @dynamic protocol yet", loc)
+
     def _upcasts_to(self, actual: TpyType, member: TpyType) -> bool:
         """`actual` converts to record `member` by a record upcast (a
         subclass) or a covariant-wrapper upcast (`Box[Leaf]` to
@@ -1599,6 +1635,13 @@ class TypeCompatibility:
         # leaves have settled names them too.
         expected = self.pend.current(expected)
         if is_return:
+            # The erasure refusal comes first: declaring the return readonly
+            # would only reach it.
+            refused = self._dyn_erasure_refusal(
+                unwrap_readonly(unwrap_ref_type(actual)), expected,
+                source_expr, coercion_ctx, loc)
+            if refused is not None:
+                raise SemanticError(refused.message, refused.loc)
             self._check_readonly_return(
                 self._narrowed_member_access(actual, source_expr), expected,
                 loc)
@@ -1984,6 +2027,14 @@ class TypeCompatibility:
                 actual_inner, expected.wrapped, context, loc, source_expr, is_return, coercion_ctx, target_is_storage_form,
                 sink_owns, slot_readonly=True, landing=landing, param=param)
 
+        # A static-protocol or type-parameter value's type is the argument's,
+        # known per instantiation only: nothing erases it to a @dynamic base
+        # yet, whatever `Own` arguments the base takes -- and a readonly
+        # lent on is no remedy.
+        refused = self._dyn_erasure_refusal(
+            unwrap_readonly(actual), expected, source_expr, coercion_ctx, loc)
+        if refused is not None:
+            return refused
         # readonly[T] -> T: error for non-value types (stripping const is unsafe)
         # Exceptions: value types (copies), readonly protocols (Sized,
         # Sequence). A return slot's own readonly is decided once, at the top

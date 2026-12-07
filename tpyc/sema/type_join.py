@@ -30,10 +30,12 @@ from ..typesys import (BIGINT, IntLiteralType, FloatLiteralType,
                        LiteralType, NominalType, OptionalType, OwnType,
                        PendingDictType, PendingNumType, PendingListType,
                        PendingSetType,
-                       ReadonlyType, RefType, TpyType, is_float_type,
+                       ReadonlyType, RecursiveAliasInstanceType, RefType,
+                       TpyType, is_float_type,
                        is_integer_type, literal_peer_children,
                        make_dict, make_list, make_set,
-                       resolve_int_literals, unwrap_readonly,
+                       resolve_int_literals, type_alternatives,
+                       unwrap_readonly,
                        unwrap_send_sync)
 from ..value_category import peel_coerce
 from ..prescan import int_literal_spelling, storage_spelling
@@ -85,6 +87,34 @@ def peel_value(t: TpyType) -> tuple[TpyType, bool]:
         if u is t:
             return t, nullable
         t = u
+
+
+def value_alternatives(t: TpyType) -> list[TpyType]:
+    """Every type a value of `t` may have at run time: wrappers peeled
+    (`peel_value`) and unions / Optionals / a recursive alias's variant
+    split (`type_alternatives`, `alternatives()`), however they nest."""
+    out: list[TpyType] = []
+    # A recursive alias may reach itself through its variant
+    # (`Tree[T] = T | Branch[Tree[T] | None]`); each instantiation is
+    # expanded once.
+    seen: list[TpyType] = []
+
+    def walk(x: TpyType) -> None:
+        x = peel_value(x)[0]
+        if isinstance(x, RecursiveAliasInstanceType):
+            if any(x == s for s in seen):
+                return
+            seen.append(x)
+            alts = x.alternatives()
+        else:
+            alts = type_alternatives(x)
+            if len(alts) == 1 and alts[0] == x:
+                out.append(x)
+                return
+        for a in alts:
+            walk(a)
+    walk(t)
+    return out
 
 
 def numeric_kind(t: TpyType) -> NumKind | None:

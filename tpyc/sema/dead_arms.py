@@ -32,11 +32,12 @@ from ..parse import (
 from ..compilation_context import get_current_compiler
 from ..parse import nodes as _nodes
 from ..parse.nodes import NarrowFacts
-from ..prescan import fact_key_root
+from ..prescan import fact_key_root, storage_spelling
 from ..typesys import (
-    FunctionInfo, LiteralTag, LiteralValue, RecordInfo, TpyType,
-    TypeRegistry, is_bodyless_binding, is_union_or_optional_type,
-    literal_values, none_identity_of,
+    NONE, FunctionInfo, LiteralTag, LiteralValue, RecordInfo, TpyType,
+    TypeRegistry, ask_owning_slot, contains_type_param, is_bodyless_binding,
+    is_primitive_type, is_union_or_optional_type,
+    literal_values, none_identity_of, protocol_param_alternatives,
 )
 from .read_binding import ReadKind, resolve_read
 from .literal_utils import literal_value_from_expr
@@ -45,6 +46,7 @@ from .receiver_calls import implicit_calls
 if TYPE_CHECKING:
     from .context import SemanticContext
     from .narrowing import NarrowingTracker
+    from .protocols import ProtocolChecker
 
 _NODES_MODULE = _nodes.__name__
 _COMPARISONS = ("==", "!=", "<", ">", "<=", ">=")
@@ -410,18 +412,63 @@ class Relation(Enum):
     INSTANCE = "instance"      # every value of the subject is one
     DESCENDANT = "descendant"  # it derives the subject's class
     UNRELATED = "unrelated"    # neither derives the other
+    # The subject is a static protocol's value and the checked type may be
+    # the argument's type: no answer holds for every argument.
+    MAY_BE = "may be"
 
 
 def class_relation(reg: TypeRegistry, subject: TpyType,
-                   checked: TpyType) -> Relation:
+                   checked: TpyType,
+                   protocols: ProtocolChecker) -> Relation:
     """The one answer an `isinstance` fold, a union non-member and a class
     pattern give: an UNRELATED check is False unless some class of the
-    program derives both (`queue_disjoint_check`)."""
+    program derives both (`queue_disjoint_check`). A static-protocol subject
+    answers MAY_BE unless the checked type can never be its argument's
+    type."""
     if reg.is_subclass_of_or_equal(subject, checked):
         return Relation.INSTANCE
+    if _protocol_argument_may_be(subject, checked, protocols):
+        return Relation.MAY_BE
     if reg.is_subclass_of(checked, subject):
         return Relation.DESCENDANT
     return Relation.UNRELATED
+
+
+def protocol_may_be_refusal(construct: str, subject: TpyExpr,
+                            subject_type: TpyType, checked: TpyType) -> str:
+    """The refusal of a class test (`isinstance()`, a class pattern) a
+    static-protocol subject's argument may or may not pass."""
+    spelled = storage_spelling(subject)
+    named = f"'{spelled}'" if spelled is not None else "a value"
+    return (f"{construct} on {named} of protocol type '{subject_type}' "
+            f"against '{checked}' is not supported: the argument may or may "
+            f"not be of type '{checked}', and the body is analyzed once for "
+            f"every argument type")
+
+
+def _protocol_argument_may_be(subject: TpyType, checked: TpyType,
+                               protocols: ProtocolChecker) -> bool:
+    """`checked` may be the type of an argument a static-protocol `subject`
+    binds, judged by TPy's types alone (the CPython stubs' scalar bases are
+    emulation). Only a scalar is ever ruled out -- a class deriving one
+    fails to build (BUGS.md#class-derives-scalar-builtin) --, and only
+    where it cannot conform. A protocol at a type parameter
+    (`P[T]`) leaves the signatures to the instantiation, so a scalar is
+    ruled out only by lacking a member the protocol names; an owning slot
+    (`P[Own[bool]]`) is asked as an argument meets it (`ask_owning_slot`)."""
+    alternatives = protocol_param_alternatives(subject)
+    if alternatives is None:
+        return False
+    if not is_primitive_type(checked):
+        return True
+
+    def may_conform(protocol: TpyType) -> bool:
+        if contains_type_param(protocol):
+            return protocols.has_required_member_names(checked, protocol)
+        return ask_owning_slot(protocol, lambda slot:
+                               protocols.type_conforms_to_protocol(
+                                   checked, slot))[0]
+    return any(may_conform(a) for a in alternatives if a is not NONE)
 
 
 @dataclasses.dataclass(frozen=True)

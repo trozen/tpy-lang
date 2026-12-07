@@ -676,6 +676,16 @@ without requiring `extends`). Explicit `extends` remains for marker protocols on
 
 Compiler infrastructure issues (not blocked on `Box[P]`):
 
+- **Static-protocol and generic values are not erased to `@dynamic` yet.** A value
+  whose type is the argument's -- a static-protocol parameter (`s: Shape`) or a
+  type-parameter value (`s: T`, any bound, `T: DynShape` included) -- is refused at
+  every `@dynamic` slot (argument, local, return; readonly, `Send` or Optional
+  or not), and so is a value that may be one: under `Own` or Optional, or as a union
+  member (`T | None`, `T | float`). Erasing it needs a conversion the template instantiation decides (a
+  borrow of the concrete object, or the same handle when it already is the
+  `@dynamic` base); TODO.md "Erase a static-protocol or generic value to a
+  @dynamic slot".
+
 - **Protocol fields on `@dynamic`** -- field access on protocol-typed variables fails
   in sema ("Cannot access field"). Virtual getters are generated in the base class but
   sema doesn't resolve field access through the erased type.

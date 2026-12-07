@@ -1,0 +1,1 @@
+main.py:16: error: isinstance() on 'x' of protocol type 'HasAdd' against 'int32' is not supported: the argument may or may not be of type 'int32', and the body is analyzed once for every argument type

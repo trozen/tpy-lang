@@ -7,6 +7,40 @@
 
 namespace tpyapp::main {
 
+// class Keyed[T](Protocol):
+template<typename T, typename _T0>
+concept Keyed = requires(const ::tpy::storage_t<T>& t) {
+    { ::tpy::__hash__(t) } -> ::tpy::proto_result<_T0>;
+};
+
+// class Sized32(Protocol):
+template<typename T>
+concept Sized32 = requires(const ::tpy::storage_t<T>& t) {
+    { ::tpy::__len__(t) } -> std::convertible_to<int32_t>;
+};
+
+// class Named(Protocol):
+template<typename T>
+concept Named = requires(::tpy::storage_t<T>& t) {
+    { t.name() } -> std::convertible_to<std::string_view>;
+};
+
+// class AddsF64(Protocol):
+template<typename T>
+concept AddsF64 = requires(const ::tpy::storage_t<T>& t) {
+    { t + std::declval<int32_t>() } -> std::convertible_to<double>;
+};
+
+struct Key;
+
+} // namespace tpyapp::main
+
+template<> struct std::hash<::tpyapp::main::Key> {
+    size_t operator()(const ::tpyapp::main::Key& val) const noexcept;
+};
+
+namespace tpyapp::main {
+
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(items: Sized) -> None:
@@ -15,9 +49,65 @@ void describe(T_items&& items);
 // def check_not(items: Sized) -> None:
 template<::tpystd::typing::Sized T_items>
 void check_not(T_items&& items);
+// def scalar_check(items: Iterable[int32]) -> None:
+template<::tpystd::typing::Iterable<int32_t> T_items>
+void scalar_check(T_items&& items);
+// def open_check[T](items: Iterable[T]) -> None:
+template<typename T, ::tpystd::typing::Iterable<T> T_items>
+void open_check(T_items&& items);
+// def float_check(items: Iterable[int32]) -> None:
+template<::tpystd::typing::Iterable<int32_t> T_items>
+void float_check(T_items&& items);
+// def closed_check(g: Keyed[int32]) -> None:
+template<Keyed<int32_t> T_g>
+void closed_check(T_g&& g);
+// def union_check(s: Sized32 | Named) -> None:
+template<typename T_s>
+  requires (Named<T_s> || Sized32<T_s>)
+void union_check(T_s&& s);
+// def f64_only(s: AddsF64) -> str:
+template<AddsF64 T_s>
+std::string f64_only(T_s&& s);
 // def main() -> None:
 void main();
 
+// class Key:
+struct Key {
+    // n: int32
+    int32_t n;
+
+    // def __init__(self, n: int32) -> None:
+    Key() = default;
+    explicit Key(int32_t n);
+
+    // def __hash__(self) -> int32:
+    int32_t __hash__() const;
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Key";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Key& obj) {
+    ::tpy::print_object_default(os, Key::__tpy_class_name__, obj);
+    return os;
+}
+} // namespace tpyapp::main
+
+inline size_t std::hash<::tpyapp::main::Key>::operator()(const ::tpyapp::main::Key& val) const noexcept {
+    return static_cast<size_t>(::tpy::__hash__(val));
+}
+
+namespace tpyapp::main {
+
+
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline Key::Key(int32_t n) : n(n) {}
+
+// def __hash__(self) -> int32:
+//     return self.n
+inline int32_t Key::__hash__() const {
+    return this->n;
+}
 // def describe(items: Sized) -> None:
 //     if isinstance(items, Sized):
 //         print("sized:", len(items))
@@ -43,6 +133,88 @@ void check_not(T_items&& items) {
     } else {
         std::cout << "sized:" << " " << ::tpy::__len__(items) << "\n" << ::tpy::check_signals;
     }
+}
+// # A check type no argument can be -- a scalar that does not conform -- still
+// # folds to False on a protocol parameter (a class or a conformer is refused).
+// def scalar_check(items: Iterable[int32]) -> None:
+//     if isinstance(items, int32):  # tpyc: ok
+//         print("scalar: int32")
+//     else:
+//         print("scalar: iterable")
+template<::tpystd::typing::Iterable<int32_t> T_items>
+void scalar_check(T_items&& items) {
+    if (false) {
+    } else {
+        std::cout << "scalar: iterable" << "\n" << ::tpy::check_signals;
+    }
+}
+// # At a type parameter the protocol's signatures wait for the instantiation,
+// # but bool has no __iter__, so no Iterable[T] argument is a bool: folds.
+// def open_check[T](items: Iterable[T]) -> None:
+//     if isinstance(items, bool):  # tpyc: ok
+//         print("open: bool")
+//     else:
+//         print("open: iterable")
+template<typename T, ::tpystd::typing::Iterable<T> T_items>
+void open_check(T_items&& items) {
+    if (false) {
+    } else {
+        std::cout << "open: iterable" << "\n" << ::tpy::check_signals;
+    }
+}
+// # float is a scalar a class cannot derive and still build
+// # (BUGS.md#class-derives-scalar-builtin), and not iterable: folds (float32
+// # is a distinct TPy scalar, not a float).
+// def float_check(items: Iterable[int32]) -> None:
+//     if isinstance(items, float):  # tpyc: ok
+//         print("float: float")
+//     else:
+//         print("float: iterable")
+template<::tpystd::typing::Iterable<int32_t> T_items>
+void float_check(T_items&& items) {
+    if (false) {
+    } else {
+        std::cout << "float: iterable" << "\n" << ::tpy::check_signals;
+    }
+}
+// # bool's __hash__ returns uint64, not int32: no Keyed[int32] argument is a bool.
+// def closed_check(g: Keyed[int32]) -> None:
+//     if isinstance(g, bool):  # tpyc: ok
+//         print("closed: bool")
+//     else:
+//         print("closed: keyed")
+template<Keyed<int32_t> T_g>
+void closed_check(T_g&& g) {
+    if (false) {
+    } else {
+        std::cout << "closed: keyed" << "\n" << ::tpy::check_signals;
+    }
+}
+// # On a protocol union, float conforms to neither member: folds.
+// def union_check(s: Sized32 | Named) -> None:
+//     if isinstance(s, float):  # tpyc: ok
+//         print("union: float")
+//     else:
+//         print("union: protocol")
+template<typename T_s>
+  requires (Named<T_s> || Sized32<T_s>)
+void union_check(T_s&& s) {
+    if (false) {
+    } else {
+        std::cout << "union: protocol" << "\n" << ::tpy::check_signals;
+    }
+}
+// # Only float conforms to AddsF64, and a class deriving float32 fails to
+// # build (BUGS.md#class-derives-scalar-builtin): folds.
+// def f64_only(s: AddsF64) -> str:
+//     if isinstance(s, float32):  # tpyc: ok
+//         return "float32"
+//     return "other"
+template<AddsF64 T_s>
+std::string f64_only(T_s&& s) {
+    if (false) {
+    }
+    return "other";
 }
 
 void __tpy_init();

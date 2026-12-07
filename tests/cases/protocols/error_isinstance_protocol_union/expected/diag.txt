@@ -1,0 +1,1 @@
+main.py:20: error: isinstance() on 's' of protocol type 'Named | Sized32' against 'list' is not supported: the argument may or may not be of type 'list', and the body is analyzed once for every argument type

@@ -1,0 +1,4 @@
+TPy judges isinstance() by its own types: float32 and float are distinct
+scalars, so isinstance(float32(1.5), float) is False. The CPython stubs
+emulate float32 as a float subclass, so CPython prints True there
+(the same emulation gap as BUGS.md#isinstance-fixed-int-not-int).

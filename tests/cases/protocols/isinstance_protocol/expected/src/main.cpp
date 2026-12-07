@@ -8,10 +8,22 @@ namespace tpyapp::main {
 //     nums: list[int32] = [10, 20, 30]
 //     describe(nums)
 //     check_not(nums)
+//     scalar_check(nums)
+//     open_check(nums)
+//     float_check(nums)
+//     closed_check(Key(2))
+//     union_check(nums)
+//     print("f64_only:", f64_only(2.5))
 void main() {
     std::vector<int32_t> nums = {10, 20, 30};
     ::tpyapp::main::describe(nums);
     ::tpyapp::main::check_not(nums);
+    ::tpyapp::main::scalar_check(nums);
+    ::tpyapp::main::open_check<int32_t>(nums);
+    ::tpyapp::main::float_check(nums);
+    ::tpyapp::main::closed_check(::tpy::as_mut_lvalue(Key(2)));
+    ::tpyapp::main::union_check(nums);
+    std::cout << "f64_only:" << " " << ::tpyapp::main::f64_only(auto(2.5)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

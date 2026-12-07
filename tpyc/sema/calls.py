@@ -107,8 +107,8 @@ from .int_narrowing import proven_cast, same_type_conversion, site_value_range
 from .storage_walk import (Ask, MarkRequest, StorageKey, Use, mark_roots,
                            path_key, pointee_root, receiver_leaves,
                            slot_lent_roots, storage_roots)
-from .dead_arms import (Relation, class_relation, queue_disjoint_check,
-                        truthy_operands)
+from .dead_arms import (Relation, class_relation, protocol_may_be_refusal,
+                        queue_disjoint_check, truthy_operands)
 from .receiver_calls import (call_mutates_receiver, consumer_decides,
                              check_implicit_readonly_receiver,
                              credit_implicit_receiver_call,
@@ -3072,7 +3072,9 @@ class CallAnalyzer:
         is tested itself, as in CPython; a check type only the object it holds
         can be folds to False with a warning naming `deref()`. Every offending
         check type warns, so tuple forms like `isinstance(a, (Dog, Cat))`
-        surface all mistakes at once.
+        surface all mistakes at once. A static-protocol subject is refused
+        against a check type its argument may or may not be
+        (`Relation.MAY_BE`): the one body serves every argument type.
 
         Type-parameter subjects do not reach here -- they are intercepted in
         `_analyze_isinstance` and lowered to a per-instantiation compile-time
@@ -3084,10 +3086,12 @@ class CallAnalyzer:
         var_type = bound_as_spelled(var_type, lists=True)
         result = False
         for ct in check_types:
-            relation = class_relation(reg, var_type, ct)
+            relation = class_relation(reg, var_type, ct, self.protocols)
             if relation is Relation.INSTANCE:
                 result = True
                 continue
+            if relation is Relation.MAY_BE:
+                raise self._protocol_isinstance_refusal(var_type, ct, expr)
             if relation is Relation.DESCENDANT:
                 self.ctx.warning(
                     f"isinstance() check against descendant type '{ct}' on "
@@ -3109,6 +3113,12 @@ class CallAnalyzer:
             else:
                 queue_disjoint_check(self.ctx, var_type, ct, expr)
         return result
+
+    def _protocol_isinstance_refusal(self, subject_type: TpyType,
+                                     check: TpyType,
+                                     expr: TpyCall) -> SemanticError:
+        return self.ctx.error(protocol_may_be_refusal(
+            "isinstance()", expr.args[0], subject_type, check), expr)
 
     def _analyze_isinstance_type_param(
         self, tp: TypeParamRef, check_types: list[TpyType],
@@ -3454,7 +3464,11 @@ class CallAnalyzer:
                     f"'{effective_type}'", expr)
             for ct in non_members:
                 for m in effective_type.members:
-                    relation = class_relation(self.ctx.registry, m, ct)
+                    relation = class_relation(self.ctx.registry, m, ct,
+                                              self.protocols)
+                    if relation is Relation.MAY_BE:
+                        raise self._protocol_isinstance_refusal(
+                            effective_type, ct, expr)
                     if relation is Relation.DESCENDANT:
                         self.ctx.warning(
                             f"isinstance() check against descendant type "
