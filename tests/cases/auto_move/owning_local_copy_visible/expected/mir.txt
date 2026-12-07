@@ -1,10 +1,10 @@
 main::__tpy_init: uncovered (module initialization)
 main::take@20:0: covered (storage: no_proof_required), summary: known
 main::make_pair@31:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::head@35:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::head@35:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
 main::ret@41:0: certified, summary: known
 main::receiver@49:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
-main::elem@57:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::elem@57:0: uncovered (tuple-target unpack is unsupported), summary: opaque (tuple-target unpack is unsupported)
 main::recv_lent@65:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 main::repeat@75:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 main::comp_receiver@83:0: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)

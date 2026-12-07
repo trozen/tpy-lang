@@ -31,7 +31,7 @@ part_generators::Source.items@17:4: uncovered (no body to lower)
 part_generators::Item.__init__@9:4: covered (storage: no_proof_required), summary: known
 part_marker_rebuilds::__tpy_init: uncovered (module initialization)
 part_marker_rebuilds::read_later@109:0: uncovered (unsupported parameter type)
-part_marker_rebuilds::total@120:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_marker_rebuilds::total@120:0: certified, summary: opaque (summary storage or value shape)
 part_marker_rebuilds::clone@147:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
 part_marker_rebuilds::main@151:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_marker_rebuilds::Node.plus@25:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)

@@ -3,7 +3,7 @@ main::take@63:0: covered (storage: no_proof_required), summary: known
 main::make_pair@67:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::make_mixed@71:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::borrow@75:0: covered (storage: no_proof_required), summary: known
-main::head@79:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::head@79:0: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
 main::take_cell@84:0: covered (storage: no_proof_required), summary: known
 main::ret@89:0: certified, summary: known
 main::own_arg@97:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
@@ -17,18 +17,18 @@ main::param_receiver@154:0: uncovered (unsupported record initializer), summary:
 main::keep@159:0: uncovered (reassigned local returned), summary: opaque (reassigned local returned)
 main::handover@167:0: covered (storage: no_proof_required), summary: known
 main::own_param@174:0: uncovered (reference parameter reseat), summary: opaque (reference parameter reseat)
-main::elem_return@180:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::elem_arg@188:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::elem_return@180:0: uncovered (tuple-target unpack is unsupported), summary: opaque (tuple-target unpack is unsupported)
+main::elem_arg@188:0: uncovered (tuple-target unpack is unsupported), summary: opaque (tuple-target unpack is unsupported)
 main::whole@196:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::whole_literal@204:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::opt_whole@212:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::back_edge@224:0: certified, summary: known
-main::elem_back_edge@236:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::elem_back_edge@236:0: uncovered (tuple-target unpack is unsupported), summary: opaque (tuple-target unpack is unsupported)
 main::loop_back_edge@248:0: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::fin_back@261:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::fin_tup_back@276:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::nested_receiver@291:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::unpacked@300:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::unpacked@300:0: certified, summary: known
 main::for_head@308:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
 main::ternary@316:0: uncovered (owned record return needs fixed owned local), summary: opaque (owned record return needs fixed owned local)
 main::opt_own@322:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
@@ -72,7 +72,7 @@ main::M.ret@354:4: certified, summary: opaque (summary record: missing construct
 main::M.own_arg@361:4: uncovered (constructor argument type), summary: opaque (constructor argument type)
 main::M.receiver@368:4: uncovered (unsupported record initializer), summary: opaque (unsupported record initializer)
 main::Store.put@456:4: certified, summary: opaque (summary record: unsupported record fields)
-main::Store.t_head@466:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Store.t_head@466:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
 main::Store.put_tuple@471:4: uncovered (unsupported field type or form), summary: opaque (unsupported field type or form)
 main::Box.__init__@11:4: covered (storage: no_proof_required), summary: known
 main::Cell.__init__@25:4: covered (storage: no_proof_required), summary: known

@@ -7,6 +7,7 @@
 #include "tpystd/coro.hpp"
 #include "fixtures.hpp"
 #include "part_function.hpp"
+#include "part_mir.hpp"
 #include "part_positions.hpp"
 
 namespace tpyapp::main {

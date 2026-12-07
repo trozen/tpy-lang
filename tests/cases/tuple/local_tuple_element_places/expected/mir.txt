@@ -1,7 +1,7 @@
 main::__tpy_init: uncovered (module initialization)
 main::make_mixed@27:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::make_pair@31:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::literal_local@36:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::literal_local@36:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
 main::literal_mixed@48:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
 main::literal_mixed_optional@63:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)
 main::const_alias@78:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)

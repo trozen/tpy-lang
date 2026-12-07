@@ -132,7 +132,7 @@ part_tuples::str_union@35:0: uncovered (unsupported return type), summary: opaqu
 part_tuples::str_nested@40:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 part_tuples::str_twin@45:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 part_tuples::lit_union@51:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_tuples::main@55:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_tuples::main@55:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 part_tuples::A.__init__@16:4: covered (storage: no_proof_required), summary: known
 part_values::__tpy_init: uncovered (module initialization)
 part_values::ret_global@67:0: uncovered (unsupported return type), summary: opaque (unsupported return type)

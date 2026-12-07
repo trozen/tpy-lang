@@ -4,19 +4,19 @@ main::mk1@24:0: covered (storage: no_proof_required), summary: known
 main::pairs@28:0: uncovered (reference yield)
 main::steps@32:0: uncovered (reference yield)
 main::make@37:0: uncovered (error-return body)
-main::rows@41:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::rows@41:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::free_function@77:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::while_head@87:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
 main::while_head_alias_across_passes@106:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
 main::nested@166:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::in_try@182:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::in_match@205:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::in_if@222:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::in_loop@236:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::in_if@222:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::in_loop@236:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::error_return_bind@251:0: uncovered (error-return body)
 main::pick@268:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::declarations@272:0: uncovered (optional capture needs local name), summary: opaque (optional capture needs local name)
-main::inverse@287:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::inverse@287:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::own_param@304:0: uncovered (reference parameter reseat), summary: opaque (reference parameter reseat)
 main::nonlocal_rebind@310:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
 main::pair@332:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
@@ -24,7 +24,7 @@ main::mkd@336:0: covered (storage: no_proof_required), summary: known
 main::ltake@349:0: covered (storage: no_proof_required), summary: known
 main::lsteps@353:0: uncovered (reference yield)
 main::with_lent@388:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::loop_escape_hoist@399:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::loop_escape_hoist@399:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::ref_sink_forms@426:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::elif_head@444:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
 main::while_last_pass@455:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
@@ -48,8 +48,8 @@ main::mke1@717:0: covered (storage: no_proof_required), summary: known
 main::mkl1@721:0: covered (storage: no_proof_required), summary: known
 main::esteps@725:0: uncovered (reference yield)
 main::lsteps_cl@729:0: uncovered (reference yield)
-main::compare_operands@759:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::Holder.method@146:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::compare_operands@759:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::Holder.method@146:4: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::LentCtx.__enter__@364:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::LentCtx.__exit__@367:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::B.v_own@380:4: covered (storage: no_proof_required), summary: known
@@ -68,7 +68,7 @@ main::CeCtx.__exit__@742:4: uncovered (unsupported parameter type), summary: opa
 main::ClCtx.__enter__@752:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::ClCtx.__exit__@755:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::P.__init__@12:4: covered (storage: no_proof_required), summary: known
-main::Holder.__init__@127:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Holder.__init__@127:4: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::Outer.__init__@264:4: covered (storage: no_proof_required), summary: known
 main::Pm.__init__@328:4: covered (storage: no_proof_required), summary: known
 main::L.__init__@344:4: covered (storage: no_proof_required), summary: known

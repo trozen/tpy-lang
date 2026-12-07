@@ -1,29 +1,29 @@
 main::__tpy_init: uncovered (module initialization)
-main::subscript_field@48:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::field_field@55:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::subscript_field@48:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::field_field@55:0: certified, summary: known
 main::loop_var@62:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
 main::nested_loop@71:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
-main::read_only@82:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::readonly_loop@89:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::ref_getitem_hop@119:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::ref_property_hop@127:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::pack_read@134:0: uncovered (unsupported statement)
-main::pack_bump@143:0: uncovered (unsupported statement)
-main::pack_direct@152:0: uncovered (unsupported statement)
-main::pack_direct_bump@161:0: uncovered (unsupported statement)
+main::read_only@82:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::readonly_loop@89:0: certified, summary: known
+main::ref_getitem_hop@119:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::ref_property_hop@127:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
+main::pack_read@134:0: certified
+main::pack_bump@143:0: certified
+main::pack_direct@152:0: uncovered (unpack source held in a temporary is unsupported)
+main::pack_direct_bump@161:0: uncovered (unpack source held in a temporary is unsupported)
 main::ptr_root_bump@175:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::ptr_root_read@183:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::ptr_ro_read@189:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::ptr_ro_loop@197:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::ro_field_loop@206:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::value_elements@215:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::ro_field_loop@206:0: certified, summary: known
+main::value_elements@215:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::main@245:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Store.__getitem__@104:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Store.__getitem__@104:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Owner.made@115:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Owner.made@115:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-main::Keeper.bump@229:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::Keeper.peek@237:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Keeper.bump@229:4: certified, summary: known
+main::Keeper.peek@237:4: certified, summary: known
 main::Box.__init__@28:4: covered (storage: no_proof_required), summary: known
 main::Holder.__init__@36:4: covered (storage: no_proof_required), summary: known
 main::Outer.__init__@44:4: covered (storage: no_proof_required), summary: known

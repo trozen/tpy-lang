@@ -1,3 +1,3 @@
 main::__tpy_init: uncovered (module initialization)
-main::run@11:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::run@11:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::main@26:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

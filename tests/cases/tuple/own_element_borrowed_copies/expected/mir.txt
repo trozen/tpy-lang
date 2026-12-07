@@ -48,7 +48,7 @@ main::arg_field_elem@334:0: uncovered (call needs finalized known summary), summ
 main::arg_subscript_elem@338:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
 main::call_sinks@342:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::async_main@365:0: uncovered (async body)
-main::main@376:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@376:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::Holder.first@27:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::Holder.pair@30:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::Holder.give@34:4: uncovered (call needs finalized known summary)

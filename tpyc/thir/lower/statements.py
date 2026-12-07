@@ -6929,6 +6929,7 @@ class _UnpackElems:
     receiver: THIRExpr
     layout: TupleType
     elems: 'tuple[Source, ...]'
+    loc: 'SourceLocation | None'
     holder: 'THIRExpr | None' = None
     ref: bool = False
     read_id: 'int | None' = None
@@ -6946,7 +6947,7 @@ class _UnpackElems:
     def read(self, i: int) -> ElemRead:
         return ElemRead(self.receiver, i,
                         storage_type(self.layout.element_types[i]),
-                        self.elems[i], None, step=self.step)
+                        self.elems[i], self.loc, step=self.step)
 
     def refers_into(self, i: int) -> bool:
         """Whether a target referring to element `i` may: an element held
@@ -7010,12 +7011,12 @@ def _unpack_elems(stmt: TpyTupleUnpack, value: THIRExpr,
             if stmt.owns_target(i)
             else replace(e, movable=False)
             for i, e in enumerate(tuple_elems(s, layout)))
-        return _UnpackElems(value, layout, elems, step=True)
+        return _UnpackElems(value, layout, elems, value.loc or stmt.loc, step=True)
     if s.place and not written and not consumes:
         layout = layout_tuple(value)
         if layout is None:
             raise ThirUnsupported("stmt.tuple_unpack", loc=stmt.loc)
-        return _UnpackElems(value, layout, tuple_elems(s, layout))
+        return _UnpackElems(value, layout, tuple_elems(s, layout), value.loc or stmt.loc)
     ref = consumes or _durable_lvalue(value)
     if ref and value.select_result is not None and any(
             _target_refers(stmt, i, lc)
@@ -7041,7 +7042,7 @@ def _unpack_elems(stmt: TpyTupleUnpack, value: THIRExpr,
     layout = layout_tuple(receiver)
     if layout is None:
         raise ThirUnsupported("stmt.tuple_unpack", loc=stmt.loc)
-    return _UnpackElems(receiver, layout, tuple_elems(hs, layout),
+    return _UnpackElems(receiver, layout, tuple_elems(hs, layout), value.loc or stmt.loc,
                         holder=value, ref=ref, read_id=read_id)
 
 

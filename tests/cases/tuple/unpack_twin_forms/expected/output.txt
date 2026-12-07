@@ -21,6 +21,14 @@ pos_async_rebind 17 31 31 2
 pos_async_rebind 31
 pos_gen [5, 11] 11
 pos_param_in_scope 11 2 11 5
+mir_scope 0
+mir_scope_twin 0
+mir_gen [1, 2] [1, 2]
+mir_gen_ref [2, 11] 11
+mir_gen_ref_twin [2, 21] 21
+mir_read_after 5 5 5 5
+mir_planned 10 19 19
+mir_bounds 7 7 -1
 mod_if 11 102 5
 mod_for 11 22 104
 nested_unpack 22 4 22 5

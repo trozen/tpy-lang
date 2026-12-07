@@ -1,0 +1,6 @@
+part_mir.py:17: warning: 't' is freed at the end of this block, and 'a' may still refer to it and is used on line 18; create 't' before the block
+part_mir.py:27: warning: 't' is freed at the end of this block, and 'a' may still refer to it and is used on line 28; create 't' before the block
+part_mir.py:88: warning: the object made for 'short' is freed at the end of this block, but 'h' still refers to it and is used on line 89; assign 'h = Wide()' directly
+part_mir.py:98: warning: the object made for 'short' is freed at the end of this block, but 'h' still refers to it and is used on line 99; assign 'h = Wide()' directly
+part_mir.py:111: warning: the object made for 'short' is freed at the end of this block, but 'h' still refers to it and is used on line 114; assign 'h = Wide()' directly
+part_mir.py:123: warning: the object made for 'short' is freed at the end of this block, but 'h' still refers to it and is used on line 125; assign 'h = Wide()' directly

@@ -5,7 +5,7 @@ main::checked_floor@53:0: uncovered (error-return body)
 main::generated@60:0: covered (storage: no_facts: storage facts have not been published)
 main::async_ops@67:0: uncovered (async body)
 main::wrappers@74:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::operators@91:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::operators@91:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::exceptions@102:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::main@132:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
 main::Number.check@24:4: covered (storage: no_proof_required), summary: known

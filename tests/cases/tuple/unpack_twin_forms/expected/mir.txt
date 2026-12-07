@@ -4,27 +4,47 @@ fixtures::P.__init__@6:4: covered (storage: no_proof_required), summary: known
 fixtures::Holder.__init__@13:4: covered (storage: no_proof_required), summary: known
 main::__tpy_init: uncovered (module initialization)
 part_function::__tpy_init: uncovered (module initialization)
-part_function::rebind_after_unpack@9:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_function::repeated_target@21:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_function::owned_holder@29:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_function::rebind_after_unpack@9:0: certified, summary: opaque (summary storage or value shape)
+part_function::repeated_target@21:0: certified, summary: opaque (summary storage or value shape)
+part_function::owned_holder@29:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 part_function::loop_head@40:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
-part_function::field_holder@52:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_function::field_holder@52:0: certified, summary: known
 part_function::optional_rebind@65:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_function::optional_repeated@93:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 part_function::optional_field_rebind@111:0: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
 part_function::optional_in_scope@124:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 part_function::main@132:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_function::Duo.run@84:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_function::Duo.run@84:4: certified, summary: known
 part_function::Duo.__init__@79:4: covered (storage: no_proof_required), summary: known
 part_function::OptHolder.__init__@106:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_mir::__tpy_init: uncovered (module initialization)
+part_mir::unpack_scope@12:0: covered (storage: conflict), conflicts: scope_end, summary: opaque (summary storage or value shape)
+part_mir::twin_scope@21:0: covered (storage: conflict), conflicts: scope_end, summary: opaque (summary storage or value shape)
+part_mir::read_after_unpack@83:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_mir::read_after_twin@93:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_mir::read_after_multiline@106:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_mir::read_after_multiline_twin@118:0: covered (storage: conflict), conflicts: scope_end, summary: known
+part_mir::bag_items@140:0: covered (storage: no_proof_required), summary: known
+part_mir::planned_unpack@144:0: certified, summary: known
+part_mir::planned_twin@153:0: certified, summary: known
+part_mir::bounds_unpack@167:0: certified, summary: known
+part_mir::main@175:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_mir::Pair.gen_unpack@38:4: covered (storage: no_facts: storage facts have not been published)
+part_mir::Pair.gen_twin@43:4: covered (storage: no_facts: storage facts have not been published)
+part_mir::RefPair.gen_unpack@59:4: uncovered (unsupported hoisted value)
+part_mir::RefPair.gen_twin@65:4: uncovered (unsupported hoisted value)
+part_mir::Pair.__init__@34:4: covered (storage: no_proof_required), summary: known
+part_mir::RefPair.__init__@53:4: covered (storage: no_proof_required), summary: known
+part_mir::Wide.__init__@76:4: covered (storage: no_proof_required), summary: known
+part_mir::Bag.__init__@136:4: covered (storage: no_proof_required), summary: known
 part_positions::__tpy_init: uncovered (module initialization)
-part_positions::param_rebind@10:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_positions::in_scope_target@19:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::param_rebind@10:0: certified, summary: known
+part_positions::in_scope_target@19:0: certified, summary: opaque (summary storage or value shape)
 part_positions::closure_unpack@29:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 part_positions::bump@44:0: covered (storage: no_proof_required), summary: known
 part_positions::comprehension_unpack@50:0: uncovered (wrapper loop variable needs local payload), summary: opaque (wrapper loop variable needs local payload)
 part_positions::async_unpack@57:0: uncovered (async body)
 part_positions::async_rebind@66:0: uncovered (async body)
 part_positions::gen_unpack@79:0: uncovered (unsupported pointer capture)
-part_positions::param_in_scope@87:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_positions::main@94:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::param_in_scope@87:0: certified, summary: known
+part_positions::main@94:0: uncovered (unsupported metadata: spelled), summary: opaque (unsupported metadata: spelled)

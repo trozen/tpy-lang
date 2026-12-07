@@ -19,7 +19,7 @@ main::readonly_union_copy@245:0: covered (storage: no_proof_required), summary: 
 main::readonly_union_copy_alt@254:0: covered (storage: no_proof_required), summary: known
 main::readonly_union_reseat@265:0: covered (storage: no_proof_required), summary: known
 main::main@293:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::Pairs.bump@26:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::Pairs.bump@26:4: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::RCtx.__enter__@38:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::RCtx.__exit__@42:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::WithMethod.targets@284:4: uncovered (unsupported statement), summary: opaque (unsupported statement)

@@ -1,6 +1,6 @@
 main::__tpy_init: uncovered (module initialization)
 main::pair@21:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::borrow@25:0: covered (storage: no_proof_required), summary: known
-main::main@33:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@33:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::A.__init__@11:4: covered (storage: no_proof_required), summary: known
 main::B.__init__@17:4: covered (storage: no_proof_required), summary: known

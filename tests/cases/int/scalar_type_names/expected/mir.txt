@@ -4,7 +4,7 @@ main::same@31:0: uncovered (generic body)
 main::bytes_of@36:0: covered (storage: no_facts: storage facts have not been published)
 main::shadowed@42:0: covered (storage: no_proof_required), summary: known
 main::shadowed_local@47:0: covered (storage: no_proof_required), summary: known
-main::shadowed_unpack@53:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::shadowed_unpack@53:0: covered (storage: no_proof_required), summary: known
 main::shadowed_walrus@59:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
 main::shadowed_for@66:0: covered (storage: no_proof_required), summary: known
 main::shadowed_with@82:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

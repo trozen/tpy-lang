@@ -17,7 +17,7 @@ main::loop_capture_quiet_section@200:0: uncovered (unsupported statement), summa
 main::loop_unpack_site_gen@211:0: uncovered (unsupported hoisted value)
 main::loop_two_site_read_before_section@225:0: certified, summary: known
 main::mk_pair@236:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::unpack_kept_first_pass_section@243:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::unpack_kept_first_pass_section@243:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::ident_view@260:0: covered (storage: no_proof_required), summary: known
 main::view_through_call_section@267:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
 main::main@277:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

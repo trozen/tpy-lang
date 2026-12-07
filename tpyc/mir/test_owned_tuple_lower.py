@@ -224,7 +224,7 @@ def test_scalar_projection_does_not_admit_temporary_owned_backing(artifacts: Art
 def test_owned_tuple_source_hoists_and_rebinds_refuse_in_mir(source: str) -> None:
     # A rebound tuple local holding a fresh element is the pointer tuple,
     # bound by a tuple-target unpack per binding: the body lowers, and MIR,
-    # which has no lowering for the unpack, refuses it on that node.
+    # which has no lowering for a tuple-target unpack, refuses it on that node.
     compiler, modules = _compile(SOURCE.split("def singleton", 1)[0] + source)
     _, ctx = compiler.generate_code_and_thir(_entry(modules))
     fn = next(fn for node, fn in ctx.thir_functions.items()
@@ -236,6 +236,7 @@ def test_owned_tuple_source_hoists_and_rebinds_refuse_in_mir(source: str) -> Non
                                 tuple(ctx.thir_constructors.values())))
     assert isinstance(result, MIRNotCovered)
     assert result.node_kind == "THIRTupleUnpack"
+    assert result.reason == "tuple-target unpack is unsupported"
 
 
 def _walk_stmts(stmts: 'tuple[th.THIRStmt, ...]') -> 'Iterator[th.THIRStmt]':

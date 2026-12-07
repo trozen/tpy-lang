@@ -12,7 +12,7 @@ main::loop_body@148:0: certified, summary: known
 main::gen@158:0: uncovered (unsupported pointer capture)
 main::try_finally@169:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::del_own_then_borrow@180:0: certified, summary: known
-main::del_unpack@189:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::del_unpack@189:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
 main::del_list_elem@199:0: certified, summary: known
 main::del_borrow_call@208:0: certified, summary: known
 main::del_max_min@216:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)

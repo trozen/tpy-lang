@@ -19,9 +19,9 @@ struct __coro_async_unpack;
 struct __coro_async_rebind;
 struct __gen_gen_unpack;
 
-// def param_rebind(t: tuple[P, int32], q: P) -> None:
+// def param_rebind(t: tuple[P, int32], q: P) -> None:  # tpyc: mir(certified)
 void param_rebind(const std::tuple<::tpyapp::fixtures::P*, int32_t>& t, ::tpyapp::fixtures::P& q);
-// def in_scope_target() -> None:
+// def in_scope_target() -> None:  # tpyc: mir(certified)
 void in_scope_target();
 // def closure_unpack() -> None:
 void closure_unpack();
@@ -35,7 +35,7 @@ __coro_async_unpack async_unpack(std::tuple<::tpyapp::fixtures::P*, int32_t> t);
 __coro_async_rebind async_rebind(std::tuple<::tpyapp::fixtures::P*, int32_t> t);
 // def gen_unpack(t: tuple[P, int32]) -> Iterator[int32]:
 __gen_gen_unpack gen_unpack(std::tuple<::tpyapp::fixtures::P*, int32_t> t);
-// def param_in_scope(t: tuple[P, int32], q: P) -> None:
+// def param_in_scope(t: tuple[P, int32], q: P) -> None:  # tpyc: mir(certified)
 void param_in_scope(const std::tuple<::tpyapp::fixtures::P*, int32_t>& t, ::tpyapp::fixtures::P& q);
 // def main() -> None:
 void main();

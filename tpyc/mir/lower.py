@@ -4843,7 +4843,23 @@ class _Lowering:
                 # (a call's owned-leaf result, a built operand) live until it returns.
                 return self.put_expression(stmt.loc, self.full_expression(
                     stmt, check=lambda: self.print_arguments(stmt)))
+            case th.THIRTupleUnpack():
+                # Each target's write is the statement its scalar twin
+                # `x = src[i]` lowers to; only a source read in place has none
+                # beside them.
+                _require(stmt, stmt.per_target, "tuple-target unpack is unsupported")
+                _require(stmt, stmt.holder is None, "unpack source held in a temporary is unsupported")
+                _plain(stmt, {"targets", "target_cpps", "per_target", "writes", "holder", "holder_ref",
+                              "holder_read"})
+                return self.inline_statements(stmt.writes, loops)
         raise MIRUnsupported(stmt, "unsupported statement")
+
+    def inline_statements(self, stmts: tuple[th.THIRStmt, ...], loops: int) -> Fragment:
+        """A statement that is its sub-statements, run in the enclosing scope:
+        what they bind stays bound after it."""
+        f = self.fragment()
+        self.sequence(f, self.declarations(stmts, loops))
+        return f
 
     def if_(self, stmt: th.THIRIf, loops: int) -> Fragment:
         """An if; under a temporary plan an elif chain is one statement, each

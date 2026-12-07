@@ -27,7 +27,7 @@ main::block_finally@434:0: uncovered (unsupported statement), summary: opaque (u
 main::block_arm_rebind@455:0: certified, summary: known
 main::block_er_nested@471:0: uncovered (error-return body)
 main::lend_counter@484:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::block_unpack_borrow@491:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::block_unpack_borrow@491:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::block_borrow_first@504:0: certified, summary: known
 main::block_alias_rebind@531:0: certified, summary: known
 main::arm_alias_rebind_try@546:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
@@ -35,7 +35,7 @@ main::arm_alias_rebind_match@562:0: uncovered (unsupported statement), summary: 
 main::arm_alias_rebind_else@579:0: certified, summary: known
 main::arm_alias_rebind_optional@595:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
 main::make_tagged_pair@608:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::block_unpack_own@614:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::block_unpack_own@614:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::view_drops@647:0: uncovered (unsupported stub result type), summary: opaque (unsupported stub result type)
 main::slot_drop_plain@653:0: uncovered (custom record special member), summary: opaque (custom record special member)
 main::slot_drop_gen@662:0: uncovered (unsupported hoisted value)
@@ -43,13 +43,13 @@ main::slot_drop_async@672:0: uncovered (async body)
 main::slot_drop_async_main@682:0: uncovered (async body)
 main::make_src@686:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::make_srcs@690:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::slot_drop_unpack_plain@694:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::slot_drop_unpack_plain@694:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::slot_drop_unpack_gen@705:0: uncovered (unsupported hoisted value)
 main::slot_drop_walrus_gen@715:0: uncovered (unsupported hoisted value)
 main::slot_drop_view_before@725:0: uncovered (custom record special member), summary: opaque (custom record special member)
 main::slot_drop_view_after@734:0: uncovered (custom record special member), summary: opaque (custom record special member)
 main::lend_viewer@744:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::slot_drop_borrow_unpack@748:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::slot_drop_borrow_unpack@748:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::slot_drop_borrow_unpack_main@757:0: uncovered (custom record special member), summary: opaque (custom record special member)
 main::main@772:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Counter.bump@53:4: covered (storage: no_proof_required), summary: known

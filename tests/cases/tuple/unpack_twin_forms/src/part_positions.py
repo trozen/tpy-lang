@@ -7,20 +7,20 @@ from fixtures import P
 
 
 # a borrow-form tuple parameter: the target points at the caller's element
-def param_rebind(t: tuple[P, int32], q: P) -> None:
-    p, n = t  # tpyc: ok
+def param_rebind(t: tuple[P, int32], q: P) -> None:  # tpyc: mir(certified)
+    p, n = t  # tpyc: ok mir_borrows(p, t[0])
     p.x += 10  # writes t[0]
-    p = q  # tpyc: ok -- re-points p
+    p = q  # tpyc: ok mir_borrows(p, q) -- re-points p
     p.x += 100  # writes q
     print("pos_param", t[0].x, q.x, n)
 
 
 # a pointer target already in scope: the unpack re-points it at t[0]
-def in_scope_target() -> None:
+def in_scope_target() -> None:  # tpyc: mir(certified)
     q = P(2)
     t = (P(1), 5)
     p = q
-    p, n = t  # tpyc: ok
+    p, n = t  # tpyc: ok mir_borrows(p, t[0])
     p.x += 10  # writes t[0], not q
     print("pos_in_scope", t[0].x, q.x, n)
 
@@ -84,9 +84,9 @@ def gen_unpack(t: tuple[P, int32]) -> Iterator[int32]:
 
 
 # an in-scope target re-pointed from a borrow-tuple parameter's element
-def param_in_scope(t: tuple[P, int32], q: P) -> None:
+def param_in_scope(t: tuple[P, int32], q: P) -> None:  # tpyc: mir(certified)
     p = q
-    p, n = t  # tpyc: ok
+    p, n = t  # tpyc: ok mir_borrows(p, t[0])
     p.x += 10  # writes t[0], not q
     print("pos_param_in_scope", t[0].x, q.x, p.x, n)
 

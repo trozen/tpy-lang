@@ -18,15 +18,15 @@ struct OptHolder;
 
 inline constexpr std::string_view __name__ = "part_function";
 
-// def rebind_after_unpack() -> None:
+// def rebind_after_unpack() -> None:  # tpyc: mir(certified)
 void rebind_after_unpack();
-// def repeated_target() -> None:
+// def repeated_target() -> None:  # tpyc: mir(certified)
 void repeated_target();
 // def owned_holder() -> None:
 void owned_holder();
 // def loop_head() -> None:
 void loop_head();
-// def field_holder() -> None:
+// def field_holder() -> None:  # tpyc: mir(certified)
 void field_holder();
 // def optional_rebind(t: tuple[P | None, int], q: P) -> None:
 void optional_rebind(const std::tuple<::tpyapp::fixtures::P*, ::tpy::BigInt>& t, ::tpyapp::fixtures::P& q);
@@ -49,7 +49,7 @@ struct Duo {
     // def __init__(self) -> None:
     Duo();
 
-    // def run(self) -> None:
+    // def run(self) -> None:  # tpyc: mir(certified)
     void run();
     static constexpr std::string_view __tpy_class_name__ = "part_function.Duo";
 };
@@ -83,10 +83,10 @@ inline Duo::Duo()
       other(::tpyapp::fixtures::P(::tpy::BigInt(5))) {}
 
 // # a method body: unpack a field of self, then rebind to another field
-// def run(self) -> None:
-//     p, n = self.pair  # tpyc: ok
+// def run(self) -> None:  # tpyc: mir(certified)
+//     p, n = self.pair  # tpyc: ok mir_borrows(p, self.pair[0])
 //     p.x += 10  # writes self.pair[0]
-//     p = self.other  # tpyc: ok
+//     p = self.other  # tpyc: ok mir_borrows(p, self.other)
 //     p.x += 100  # writes self.other
 //     print("fn_method", self.pair[0].x, self.other.x, p.x, n)
 inline void Duo::run() {

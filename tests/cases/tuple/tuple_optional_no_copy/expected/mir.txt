@@ -1,5 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
 main::both@15:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
 main::bump_first@19:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::main@25:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@25:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::T.__init__@11:4: covered (storage: no_proof_required), summary: known

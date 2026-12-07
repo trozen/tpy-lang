@@ -6,21 +6,21 @@ from fixtures import P, Holder, make
 
 
 # free function: `p, n = t` then `p = q`
-def rebind_after_unpack() -> None:
+def rebind_after_unpack() -> None:  # tpyc: mir(certified)
     t = (P(1), 5)
     q = P(2)
-    p, n = t  # tpyc: ok
+    p, n = t  # tpyc: ok mir_borrows(p, t[0])
     p.x += 10  # writes t[0]: the target points at the element
     print("fn_rebind", t[0].x, n)
-    p = q  # tpyc: ok -- re-points p; t[0] is untouched
+    p = q  # tpyc: ok mir_borrows(p, q) -- re-points p; t[0] is untouched
     p.x += 100
     print("fn_rebind", t[0].x, q.x, p.x)
 
 
 # a repeated target: the last element wins
-def repeated_target() -> None:
+def repeated_target() -> None:  # tpyc: mir(certified)
     t = (P(1), P(2))
-    p, p = t  # tpyc: ok
+    p, p = t  # tpyc: ok mir_borrows(p, t[1])
     p.x += 10  # writes t[1]
     print("fn_repeat", t[0].x, t[1].x)
 
@@ -49,13 +49,13 @@ def loop_head() -> None:
 
 # a field holder: the target points into the field's tuple, then is
 # rebound, which puts it on the pointer-target path
-def field_holder() -> None:
+def field_holder() -> None:  # tpyc: mir(certified)
     h = Holder()
     q = P(9)
-    p, n = h.pair  # tpyc: ok
+    p, n = h.pair  # tpyc: ok mir_borrows(p, h.pair[0])
     p.x += 40  # writes h.pair[0]
     print("fn_field", h.pair[0].x, n)
-    p = q  # tpyc: ok
+    p = q  # tpyc: ok mir_borrows(p, q)
     p.x += 1  # writes q, not h.pair[0]
     print("fn_field_rebind", h.pair[0].x, q.x, p.x)
 
@@ -81,10 +81,10 @@ class Duo:
         self.other = P(5)
 
     # a method body: unpack a field of self, then rebind to another field
-    def run(self) -> None:
-        p, n = self.pair  # tpyc: ok
+    def run(self) -> None:  # tpyc: mir(certified)
+        p, n = self.pair  # tpyc: ok mir_borrows(p, self.pair[0])
         p.x += 10  # writes self.pair[0]
-        p = self.other  # tpyc: ok
+        p = self.other  # tpyc: ok mir_borrows(p, self.other)
         p.x += 100  # writes self.other
         print("fn_method", self.pair[0].x, self.other.x, p.x, n)
 

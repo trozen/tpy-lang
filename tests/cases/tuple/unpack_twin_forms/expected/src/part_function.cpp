@@ -5,13 +5,13 @@ namespace tpyapp::part_function {
 
 
 // # free function: `p, n = t` then `p = q`
-// def rebind_after_unpack() -> None:
+// def rebind_after_unpack() -> None:  # tpyc: mir(certified)
 //     t = (P(1), 5)
 //     q = P(2)
-//     p, n = t  # tpyc: ok
+//     p, n = t  # tpyc: ok mir_borrows(p, t[0])
 //     p.x += 10  # writes t[0]: the target points at the element
 //     print("fn_rebind", t[0].x, n)
-//     p = q  # tpyc: ok -- re-points p; t[0] is untouched
+//     p = q  # tpyc: ok mir_borrows(p, q) -- re-points p; t[0] is untouched
 //     p.x += 100
 //     print("fn_rebind", t[0].x, q.x, p.x)
 void rebind_after_unpack() {
@@ -27,9 +27,9 @@ void rebind_after_unpack() {
 }
 
 // # a repeated target: the last element wins
-// def repeated_target() -> None:
+// def repeated_target() -> None:  # tpyc: mir(certified)
 //     t = (P(1), P(2))
-//     p, p = t  # tpyc: ok
+//     p, p = t  # tpyc: ok mir_borrows(p, t[1])
 //     p.x += 10  # writes t[1]
 //     print("fn_repeat", t[0].x, t[1].x)
 void repeated_target() {
@@ -89,13 +89,13 @@ void loop_head() {
 
 // # a field holder: the target points into the field's tuple, then is
 // # rebound, which puts it on the pointer-target path
-// def field_holder() -> None:
+// def field_holder() -> None:  # tpyc: mir(certified)
 //     h = Holder()
 //     q = P(9)
-//     p, n = h.pair  # tpyc: ok
+//     p, n = h.pair  # tpyc: ok mir_borrows(p, h.pair[0])
 //     p.x += 40  # writes h.pair[0]
 //     print("fn_field", h.pair[0].x, n)
-//     p = q  # tpyc: ok
+//     p = q  # tpyc: ok mir_borrows(p, q)
 //     p.x += 1  # writes q, not h.pair[0]
 //     print("fn_field_rebind", h.pair[0].x, q.x, p.x)
 void field_holder() {

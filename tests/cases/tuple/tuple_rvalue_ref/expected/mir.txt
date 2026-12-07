@@ -1,4 +1,4 @@
 main::__tpy_init: uncovered (module initialization)
-main::show@15:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::main@21:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::show@15:0: certified, summary: known
+main::main@21:0: uncovered (unsupported metadata: spelled), summary: opaque (unsupported metadata: spelled)
 main::T.__init__@11:4: covered (storage: no_proof_required), summary: known

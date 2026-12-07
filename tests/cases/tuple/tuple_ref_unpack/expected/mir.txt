@@ -1,5 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
 main::find@13:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::main@16:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@16:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::Point.__repr__@10:4: covered (storage: no_proof_required), summary: known
 main::Point.__init__@7:4: covered (storage: no_proof_required), summary: known

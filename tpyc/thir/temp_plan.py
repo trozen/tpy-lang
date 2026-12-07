@@ -325,6 +325,11 @@ class _Planner:
                     self.flush(stmt, scope)
                 case th.THIRBreak() | th.THIRContinue() | th.THIRNoOpStmt():
                     _plain(stmt, set())
+                case th.THIRTupleUnpack() if stmt.per_target and stmt.holder is None:
+                    # Each target's write is a statement of its own, declaring
+                    # its own temporaries.
+                    _plain(stmt, {"targets", "target_cpps", "per_target", "writes"})
+                    self.stmts(stmt.writes, scope)
                 case _:
                     raise _Unplanned()
 

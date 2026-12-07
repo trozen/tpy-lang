@@ -1,6 +1,6 @@
 main::__tpy_init: uncovered (module initialization)
 main::make@53:0: uncovered (custom record special member), summary: opaque (custom record special member)
-main::joined_swapped@59:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::joined_swapped@59:0: uncovered (tuple-target unpack is unsupported), summary: opaque (tuple-target unpack is unsupported)
 main::borrowed_arm@68:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::if_borrowed_arm@77:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
 main::borrowed_arm_finally@86:0: uncovered (custom record special member), summary: opaque (custom record special member)

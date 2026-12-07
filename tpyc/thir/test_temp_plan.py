@@ -414,3 +414,26 @@ def test_lambda_bound_tuple_source_is_placed_nowhere(
     assert ("(flag) ? (__tmp_1.emplace(1), [] TPY_ALWAYS_INLINE_ATTR (auto&& __t) { return "
             "std::tuple<int32_t, int32_t>{std::get<0>(__t), std::get<1>(__t)}; }"
             "(mk((*__tmp_1)))) : (other)") in planned, planned
+
+
+def test_unpack_write_temporary_is_declared_at_its_write() -> None:
+    # The plan anchors a temporary of a per-target unpack's write at that
+    # write, a statement of its own: the emitter declares it there too.
+    compiler, modules = _compile('''from tpy import int32
+
+def unpack(t: tuple[int32, int32]) -> int32:
+    a, b = t
+    return a + b
+''')
+    _, ctx = compiler.generate_code_and_thir(_entry(modules))
+    fn = next(fn for node, fn in ctx.thir_functions.items() if node.name == "unpack")
+    unpack = fn.body[0]
+    assert isinstance(unpack, th.THIRTupleUnpack) and unpack.per_target
+    write = unpack.writes[0]
+    read = write.init
+    held = th.THIRArgTemp(result_type=read.receiver.result_type, init=read.receiver,
+                          held=True)
+    unpack = replace(unpack, writes=(replace(write, init=replace(read, receiver=held)),
+                                     *unpack.writes[1:]))
+    rendered = _render(fn, (unpack, *fn.body[1:]), planned=True)
+    assert "auto&& __tmp_1 = t;\n    int32_t a = std::get<0>(__tmp_1);" in rendered, rendered

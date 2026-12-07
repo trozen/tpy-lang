@@ -8,7 +8,7 @@ main::missing_program@71:0: uncovered (unsupported statement), summary: opaque (
 main::merge_and_devnull@80:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
 main::broken_pipe@97:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
 main::no_leaked_pipe@117:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
-main::fd_swap@131:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::fd_swap@131:0: uncovered (unpack source held in a temporary is unsupported), summary: opaque (unpack source held in a temporary is unsupported)
 main::bad_arguments@159:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::os_process@181:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
 main::reaped_externally@229:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)

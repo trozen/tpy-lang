@@ -3,9 +3,11 @@
 from fixtures import P
 import part_function
 import part_positions
+import part_mir
 
 part_function.main()
 part_positions.main()
+part_mir.main()
 
 T0 = (P(1), 5)
 Q0 = P(2)

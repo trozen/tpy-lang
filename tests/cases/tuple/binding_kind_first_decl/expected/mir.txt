@@ -1,5 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
-main::self_rebind_owned@38:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::self_rebind_owned@38:0: uncovered (tuple-target unpack is unsupported), summary: opaque (tuple-target unpack is unsupported)
 main::self_rebind_borrowed@49:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
 main::own_param_lift@63:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
 main::read_pair@75:0: uncovered (missing or invalid layout fact), summary: opaque (missing or invalid layout fact)

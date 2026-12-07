@@ -20,7 +20,7 @@ main::converts@234:0: uncovered (uncertified binary operation), summary: opaque 
 main::targets@274:0: uncovered (unsupported native target binding), summary: opaque (unsupported native target binding)
 main::targets_gen@291:0: uncovered (unsupported native target binding)
 main::targets_async@298:0: uncovered (async body)
-main::targets_rebound@309:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::targets_rebound@309:0: uncovered (initializer type mismatch), summary: opaque (initializer type mismatch)
 main::targets_walrus@338:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
 main::targets_walrus_gen@357:0: uncovered (walrus type mismatch)
 main::nested_bindings@365:0: uncovered (non-local name), summary: opaque (non-local name)

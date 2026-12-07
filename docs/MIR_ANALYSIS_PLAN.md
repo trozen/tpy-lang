@@ -1889,6 +1889,23 @@ tuple unpack, `try`, nested `def`) 134, record layout 133. As of 0.6.1 the
 type gate was `in (BOOL, INT32)` at about 20 sites in `tpyc/mir/lower.py`,
 repeated in `validate.py`, `dependencies.py` and `storage_evidence.py`.
 
+*Note (2026-12-04, place-sourced tuple unpacks):* the "tuple unpack"
+blocker above is now split by source. A per-target unpack whose source THIR
+reads in place (a local or parameter tuple, `h.pair`, `self.pair`, a
+bounds-safe `xs[i]`) lowers as its target writes, each the statement its
+scalar twin `x = src[i]` lowers to. Still refused, each with its own reason
+in `mir.txt`: a source held in a temporary (`a, b = f()`, an unproven
+`xs[i]`, a getter chain -- "unpack source held in a temporary is
+unsupported"), a tuple-target unpack ("tuple-target unpack is
+unsupported"), and for-heads and comprehension heads, whose loops refuse
+first. A target that takes a record element out of a tuple and returns it
+as `Own[P]` (`t = (P(1), 5); p, n = t; return p`, or over `h.pair`) refuses
+at the return ("owned record return needs fixed owned local"), as the twin
+`p = t[0]` does (the field twin `p = h.pair[0]` is refused by THIR,
+BUGS.md#tuple-field-record-member-arg-rejects); over a tuple parameter both
+refuse earlier ("unsupported parameter type"). The measurement above is
+left as it was.
+
 **Principle.** Model exactly what can create, hold or invalidate a loan;
 everything else is opaque -- opaque contents, never opaque lifetime or
 effects. Anything that can borrow fails closed. Admission keys on type and

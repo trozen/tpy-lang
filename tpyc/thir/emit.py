@@ -4790,8 +4790,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             decl = "auto&&" if stmt.holder_ref else "auto"
             out.write(f"{indent}{decl} {tmp} = {src};\n")
             state.temps.name_read(stmt.holder_read, tmp)
-        for write in stmt.writes:
-            _emit_stmt_line(out, write, indent_level, state)
+        _emit_stmts(out, stmt.writes, indent_level, state)
     elif isinstance(stmt, THIRTupleUnpack):
         # A tuple target: the right-hand side held once, then each element
         # lands in the pointer tuple the local is.

@@ -2,6 +2,7 @@
 #include "main.hpp"
 #include "tpystd/io_inl.hpp"
 #include "tpystd/os_inl.hpp"
+#include "part_mir_inl.hpp"
 #include "part_positions_inl.hpp"
 
 namespace tpyapp::main {
@@ -16,9 +17,11 @@ bool flag{};
 // from fixtures import P
 // import part_function
 // import part_positions
+// import part_mir
 //
 // part_function.main()
 // part_positions.main()
+// part_mir.main()
 //
 // T0 = (P(1), 5)
 // Q0 = P(2)
@@ -73,6 +76,7 @@ void __tpy_init() {
     ::tpyapp::part_positions::__tpy_init();
     ::tpyapp::part_function::main();
     ::tpyapp::part_positions::main();
+    ::tpyapp::part_mir::main();
     auto __tup_1 = std::tuple<::tpyapp::fixtures::P, int32_t>{::tpyapp::fixtures::P(::tpy::BigInt(1)), 5};
     static ::tpyapp::fixtures::P __global_slot_1 = std::move(std::get<0>(__tup_1));
     std::get<0>(T0) = &__global_slot_1;
