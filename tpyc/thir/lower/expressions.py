@@ -19034,11 +19034,17 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
         dyn_slot = spec is not None and spec[0] is not None
         # A structural slot's reference binds the fresh argument inline
         # unless the keep plan seats it: a const one deduces the same type
-        # from it, a forwarding one from the lvalue it is lent as.
+        # from it, a forwarding one from the lvalue it is lent as. A frame
+        # keeps its argument past the full expression, so a forwarding one
+        # takes the prvalue as a const one does: the frame then owns it by
+        # value (`frame_temp_arg_source`'s premise) rather than holding a
+        # reference to a temporary of the statement.
         ref_passing = (_deduced_ref_passing(callee_fi, arg_index, ptype,
                                             lc, signature)
                        if spec is not None and not dyn_slot else None)
         inline = ref_passing is not None and not _seat_needed(a, lc)
+        by_value = inline and (ref_passing is ParamPassing.CONST_REF
+                               or frame_captured(callee_fi))
         if spec is not None:
             # Admitted only under `temps_ok`; a silent fall-through would drop
             # the adapter wrap and pass the concrete. A match guard admits calls
@@ -19067,8 +19073,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
             else:
                 # The temp direct-initializes its storage from the argument,
                 # so a select of fresh operands is built straight into it.
-                seated = not ((inline and ref_passing is ParamPassing.CONST_REF)
-                              or dyn_slot)
+                seated = not (by_value or dyn_slot)
                 init = _lower_expr(a, lc, declared,
                                    use=replace(_NESTED_ARG_USE,
                                                pos=SinkPos.CALL_ARG,
@@ -19085,7 +19090,7 @@ def _lower_call_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                                                    seated and temp_args)))
             if inline:
                 _witness("arg.protocol_inline")
-                if ref_passing is ParamPassing.CONST_REF:
+                if by_value:
                     return init
                 return _inline_temp(
                     a, lc, result_type=init.result_type, value=init,

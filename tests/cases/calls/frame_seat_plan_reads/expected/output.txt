@@ -42,6 +42,9 @@ fresh prop 2
 fresh tuple field [42, 43]
 fresh tuple element [45, 46]
 fresh own field 11 [5, 6]
+fresh fwd gen [294, 201, 15, 205, 4]
+fresh fwd co 354
+fresh fwd plain 2
 frames lambda 4
 frames list head 30
 frames comps 9 [0, 3, 6]

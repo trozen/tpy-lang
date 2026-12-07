@@ -32,34 +32,43 @@ part_plan_reads_frames::Check.__init__@20:4: uncovered (record member holds a bo
 part_plan_reads_frames::Bag.__init__@91:4: covered (storage: no_proof_required), summary: known
 part_plan_reads_frames::View.__init__@103:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
 part_plan_reads_fresh::__tpy_init: uncovered (module initialization)
-part_plan_reads_fresh::mkh@41:0: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::with_field_chain@45:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-part_plan_reads_fresh::gen_with_field_chain@55:0: uncovered (argument held across a suspension)
-part_plan_reads_fresh::prop_chain@92:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
-part_plan_reads_fresh::pick@117:0: certified, summary: known
-part_plan_reads_fresh::wrap_tup@121:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-part_plan_reads_fresh::use_gen@125:0: covered (storage: no_facts: storage facts have not been published)
-part_plan_reads_fresh::walk_tup@130:0: uncovered (unsupported pointer capture)
-part_plan_reads_fresh::gen_tuple_field@135:0: uncovered (argument held across a suspension)
-part_plan_reads_fresh::gen_tuple_element@142:0: uncovered (argument held across a suspension)
-part_plan_reads_fresh::co_own@152:0: uncovered (async body)
-part_plan_reads_fresh::own_field@158:0: uncovered (async body)
-part_plan_reads_fresh::main@166:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_plan_reads_fresh::Mgr.__enter__@16:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Mgr.__exit__@20:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-part_plan_reads_fresh::Box.guard_m@30:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-part_plan_reads_fresh::Inner.items@70:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Inner.items@70:4#2: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Mid.get_inner@81:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-part_plan_reads_fresh::Mid.get_inner@81:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
-part_plan_reads_fresh::Mgr.__init__@13:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Box.__init__@27:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Holder.__init__@37:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Inner.__init__@66:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Mid.__init__@77:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Outer.__init__@88:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Cell.__init__@101:4: covered (storage: no_proof_required), summary: known
-part_plan_reads_fresh::Src.__init__@110:4: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_plan_reads_fresh::mkh@44:0: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::with_field_chain@48:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_plan_reads_fresh::gen_with_field_chain@58:0: uncovered (argument held across a suspension)
+part_plan_reads_fresh::prop_chain@95:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
+part_plan_reads_fresh::pick@120:0: certified, summary: known
+part_plan_reads_fresh::wrap_tup@124:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_plan_reads_fresh::use_gen@128:0: covered (storage: no_facts: storage facts have not been published)
+part_plan_reads_fresh::walk_tup@133:0: uncovered (unsupported pointer capture)
+part_plan_reads_fresh::gen_tuple_field@138:0: uncovered (argument held across a suspension)
+part_plan_reads_fresh::gen_tuple_element@145:0: uncovered (argument held across a suspension)
+part_plan_reads_fresh::co_own@155:0: uncovered (async body)
+part_plan_reads_fresh::own_field@161:0: uncovered (async body)
+part_plan_reads_fresh::fwd_bytes@169:0: uncovered (unsupported parameter type)
+part_plan_reads_fresh::fwd_ints@174:0: uncovered (unsupported parameter type)
+part_plan_reads_fresh::mk_ints@179:0: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::drain_b@186:0: uncovered (unsupported parameter type)
+part_plan_reads_fresh::fwd_total@199:0: uncovered (async body)
+part_plan_reads_fresh::fwd_count@207:0: uncovered (unsupported parameter type)
+part_plan_reads_fresh::gen_fwd_fresh@214:0: uncovered (unsupported statement)
+part_plan_reads_fresh::co_fwd_fresh@241:0: uncovered (async body)
+part_plan_reads_fresh::main@250:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_plan_reads_fresh::Mgr.__enter__@19:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Mgr.__exit__@23:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_plan_reads_fresh::Box.guard_m@33:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_plan_reads_fresh::Inner.items@73:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Inner.items@73:4#2: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Mid.get_inner@84:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_plan_reads_fresh::Mid.get_inner@84:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_plan_reads_fresh::Walker.each@194:4: uncovered (unsupported parameter type)
+part_plan_reads_fresh::Mgr.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Box.__init__@30:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Holder.__init__@40:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Inner.__init__@69:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Mid.__init__@80:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Outer.__init__@91:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Cell.__init__@104:4: covered (storage: no_proof_required), summary: known
+part_plan_reads_fresh::Src.__init__@113:4: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
 part_plan_reads_generic::__tpy_init: uncovered (module initialization)
 part_plan_reads_generic::gen_t@22:0: uncovered (generic body)
 part_plan_reads_generic::id_t@27:0: uncovered (generic body)

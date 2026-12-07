@@ -237,7 +237,7 @@ std::expected<std::string, ::tpy::StopIteration> __gen_flat_gen::__next__() {
         }
         t = 0;
         {
-            auto __src_2 = ::tpyapp::part_plan_reads_owning::eachb(::tpy::as_mut_lvalue(::tpy::bytes_literal_owned("abc", 3)));
+            auto __src_2 = ::tpyapp::part_plan_reads_owning::eachb(::tpy::bytes_literal_owned("abc", 3));
             auto&& __itr_2 = ::tpy::__iter__(__src_2);
             for (;;) {
                 auto __r_3 = __itr_2.__next__();

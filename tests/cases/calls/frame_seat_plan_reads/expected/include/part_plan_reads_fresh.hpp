@@ -18,6 +18,7 @@ struct Mid;
 struct Outer;
 struct Cell;
 struct Src;
+struct Walker;
 
 extern std::vector<Cell>* kept;
 inline constexpr std::string_view __name__ = "part_plan_reads_fresh";
@@ -29,6 +30,16 @@ struct __gen_gen_tuple_field;
 struct __gen_gen_tuple_element;
 struct __coro_co_own;
 struct __coro_own_field;
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+struct __gen_fwd_bytes;
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+struct __gen_fwd_ints;
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+struct __coro_fwd_total;
+struct __gen_gen_fwd_fresh;
+struct __coro_co_fwd_fresh;
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+struct __gen_Walker_each;
 
 // def mkh() -> Own[Holder]:
 Holder mkh();
@@ -54,6 +65,27 @@ __gen_gen_tuple_element gen_tuple_element();
 __coro_co_own co_own(Cell c);
 // async def own_field() -> int32:
 __coro_own_field own_field();
+// def fwd_bytes(xs: Iterable[uint8]) -> Iterator[uint8]:
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+__gen_fwd_bytes<T_xs> fwd_bytes(T_xs&& xs);
+// def fwd_ints(xs: Iterable[int32]) -> Iterator[int32]:
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+__gen_fwd_ints<T_xs> fwd_ints(T_xs&& xs);
+// def mk_ints(n: int32) -> Own[list[int32]]:
+std::vector<int32_t> mk_ints(int32_t n);
+// def drain_b(it: Iterator[uint8]) -> int32:
+template<::tpystd::typing::Iterator<uint8_t> T_it>
+int32_t drain_b(T_it&& it);
+// async def fwd_total(xs: Iterable[int32]) -> int32:
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+__coro_fwd_total<T_xs> fwd_total(T_xs&& xs);
+// def fwd_count(xs: Iterable[int32]) -> int32:
+template<::tpystd::typing::Iterable<int32_t> T_xs>
+int32_t fwd_count(T_xs&& xs);
+// def gen_fwd_fresh() -> Iterator[int32]:
+__gen_gen_fwd_fresh gen_fwd_fresh();
+// async def co_fwd_fresh() -> int32:
+__coro_co_fwd_fresh co_fwd_fresh();
 // def main() -> None:
 void main();
 
@@ -211,6 +243,21 @@ inline std::ostream& operator<<(std::ostream& os, const Src& obj) {
     return os;
 }
 
+// class Walker:
+struct Walker {
+
+    Walker() = default;
+
+    template <::tpystd::typing::Iterable<uint8_t> T_xs>
+    __gen_Walker_each<T_xs> each(T_xs&& xs);
+    static constexpr std::string_view __tpy_class_name__ = "part_plan_reads_fresh.Walker";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Walker& obj) {
+    ::tpy::print_object_default(os, Walker::__tpy_class_name__, obj);
+    return os;
+}
+
 // async def co_own(c: Own[Cell]) -> int32:
 struct __coro_co_own {
     ::tpy::frame_state __state;
@@ -263,6 +310,109 @@ struct __coro_own_field {
 
     friend std::ostream& operator<<(std::ostream& os, const __coro_own_field&) {
         return os << "<coroutine own_field>";
+    }
+};
+
+// async def fwd_total(xs: Iterable[int32]) -> int32:
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+struct __coro_fwd_total {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+    T_xs xs;
+    int32_t t;
+    int32_t c;
+    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_DONE = 2,
+    };
+
+    __coro_fwd_total(T_xs&& xs_)
+        : __state(S_INITIAL),
+          __cancel_pending(false),
+          xs(std::forward<T_xs>(xs_)) {}
+
+    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_fwd_total<T_xs>&) {
+        return os << "<coroutine fwd_total>";
+    }
+};
+// async def fwd_total(xs: Iterable[int32]) -> int32:
+//     await asyncio.sleep(0)                          # -> S_RESUME_0
+//     t = 0
+//     for c in xs:
+//         t += c
+//     return t
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+::tpystd::tpy::Poll<int32_t> __coro_fwd_total<T_xs>::__poll__(::tpystd::coro::Waker waker) {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
+        __state = S_RESUME_0;
+        continue;
+    }
+    case S_RESUME_0: {  // after: await asyncio.sleep(0)
+        auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
+        (void)std::move(__r0).value();
+        __sub_0.reset();
+        t = 0;
+        auto& __src_0 = xs;
+        auto&& __itr_0 = ::tpy::__iter__(__src_0);
+        for (;;) {
+            auto __r_1 = __itr_0.__next__();
+            if (!__r_1.has_value()) break;
+            int32_t c = ::tpy::unwrap_ref(*__r_1);
+            t = ::tpy::add_check<int32_t>(t, c);
+        }
+        __state = S_DONE;
+        int32_t __tpy_async_ret = std::move(t);
+        return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
+    }
+    case S_DONE: ::tpy::tpy_panic("poll after Ready");
+    }
+    __builtin_unreachable();
+}
+
+
+// async def fwd_total(xs: Iterable[int32]) -> int32:
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+__coro_fwd_total<T_xs> fwd_total(T_xs&& xs) {
+    return __coro_fwd_total<T_xs>(std::forward<T_xs>(xs));
+}
+
+// async def co_fwd_fresh() -> int32:
+struct __coro_co_fwd_fresh {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+    std::unique_ptr<::tpystd::coro::Cancellable<int32_t>> c;
+    int32_t a;
+    int32_t __await_lift_0;
+    ::tpy::frame_slot<std::array<int32_t, 3>> __head_arg_0;
+    std::optional<::tpystd::asyncio::_executor::Task<std::monostate>> __sub_0;
+    ::tpystd::coro::Cancellable<int32_t>* __sub_1 = nullptr;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_DONE = 3,
+    };
+
+    __coro_co_fwd_fresh()
+        : __state(S_INITIAL),
+          __cancel_pending(false) {}
+
+    ::tpystd::tpy::Poll<int32_t> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_co_fwd_fresh&) {
+        return os << "<coroutine co_fwd_fresh>";
     }
 };
 
@@ -391,6 +541,228 @@ struct __gen_gen_tuple_element : public ::tpy::next_iter_mixin<__gen_gen_tuple_e
     }
 };
 
+// def fwd_bytes(xs: Iterable[uint8]) -> Iterator[uint8]:
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+struct __gen_fwd_bytes : public ::tpy::next_iter_mixin<__gen_fwd_bytes<T_xs>, uint8_t> {
+    ::tpy::frame_state __state;
+    T_xs xs;
+    uint8_t c;
+    using __for_src_0_t = decltype((xs));
+    using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
+    ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
+    ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_JOIN_0 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_fwd_bytes(T_xs&& xs_)
+        : __state(S_INITIAL),
+          xs(std::forward<T_xs>(xs_)) {}
+
+    std::expected<uint8_t, ::tpy::StopIteration> __next__();
+    __gen_fwd_bytes& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_fwd_bytes<T_xs>&) {
+        return os << "<generator fwd_bytes>";
+    }
+};
+// def fwd_bytes(xs: Iterable[uint8]) -> Iterator[uint8]:
+//     for c in xs:
+//         yield c                                         # -> S_RESUME_0
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+std::expected<uint8_t, ::tpy::StopIteration> __gen_fwd_bytes<T_xs>::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        ::tpy::resumable_iter_init(__for_itr_0, xs);
+        __state = S_JOIN_0;
+        continue;
+    }
+    case S_RESUME_0:  // after: yield c
+    case S_JOIN_0: {
+        __for_r_0.emplace(::tpy::resumable_iter_next(__for_itr_0, xs));
+        if (!(*__for_r_0).has_value()) {
+            __state = S_DONE;
+            return ::tpy::make_unexpected(::tpy::StopIteration{});
+        }
+        c = ::tpy::unwrap_ref(*(*__for_r_0));
+        __state = S_RESUME_0;
+        return c;
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
+
+// def fwd_bytes(xs: Iterable[uint8]) -> Iterator[uint8]:
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+__gen_fwd_bytes<T_xs> fwd_bytes(T_xs&& xs) {
+    return __gen_fwd_bytes<T_xs>(std::forward<T_xs>(xs));
+}
+
+// def fwd_ints(xs: Iterable[int32]) -> Iterator[int32]:
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+struct __gen_fwd_ints : public ::tpy::next_iter_mixin<__gen_fwd_ints<T_xs>, int32_t> {
+    ::tpy::frame_state __state;
+    T_xs xs;
+    int32_t c;
+    using __for_src_0_t = decltype((xs));
+    using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
+    ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
+    ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_JOIN_0 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_fwd_ints(T_xs&& xs_)
+        : __state(S_INITIAL),
+          xs(std::forward<T_xs>(xs_)) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_fwd_ints& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_fwd_ints<T_xs>&) {
+        return os << "<generator fwd_ints>";
+    }
+};
+// def fwd_ints(xs: Iterable[int32]) -> Iterator[int32]:
+//     for c in xs:
+//         yield c                                        # -> S_RESUME_0
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+std::expected<int32_t, ::tpy::StopIteration> __gen_fwd_ints<T_xs>::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        ::tpy::resumable_iter_init(__for_itr_0, xs);
+        __state = S_JOIN_0;
+        continue;
+    }
+    case S_RESUME_0:  // after: yield c
+    case S_JOIN_0: {
+        __for_r_0.emplace(::tpy::resumable_iter_next(__for_itr_0, xs));
+        if (!(*__for_r_0).has_value()) {
+            __state = S_DONE;
+            return ::tpy::make_unexpected(::tpy::StopIteration{});
+        }
+        c = ::tpy::unwrap_ref(*(*__for_r_0));
+        __state = S_RESUME_0;
+        return c;
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
+
+// def fwd_ints(xs: Iterable[int32]) -> Iterator[int32]:
+template <::tpystd::typing::Iterable<int32_t> T_xs>
+__gen_fwd_ints<T_xs> fwd_ints(T_xs&& xs) {
+    return __gen_fwd_ints<T_xs>(std::forward<T_xs>(xs));
+}
+
+// def gen_fwd_fresh() -> Iterator[int32]:
+struct __gen_gen_fwd_fresh : public ::tpy::next_iter_mixin<__gen_gen_fwd_fresh, int32_t> {
+    ::tpy::frame_state __state;
+    int32_t t;
+    int32_t n;
+    uint8_t b;
+    int32_t v;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_RESUME_2 = 3,
+        S_RESUME_3 = 4,
+        S_RESUME_4 = 5,
+        S_DONE = 6,
+    };
+
+    __gen_gen_fwd_fresh() : __state(S_INITIAL) {}
+
+    std::expected<int32_t, ::tpy::StopIteration> __next__();
+    __gen_gen_fwd_fresh& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_gen_fwd_fresh&) {
+        return os << "<generator gen_fwd_fresh>";
+    }
+};
+
+// def each(self, xs: Iterable[uint8]) -> Iterator[uint8]:
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+struct __gen_Walker_each : public ::tpy::next_iter_mixin<__gen_Walker_each<T_xs>, uint8_t> {
+    ::tpy::frame_state __state;
+    Walker& __self;
+    T_xs xs;
+    uint8_t c;
+    using __for_src_0_t = decltype((xs));
+    using __for_itr_0_t = ::tpy::iter_type_t<__for_src_0_t>;
+    ::tpy::frame_loop_slot<__for_itr_0_t> __for_itr_0;
+    ::tpy::frame_loop_slot<::tpy::iter_next_t<__for_itr_0_t>> __for_r_0;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_JOIN_0 = 2,
+        S_DONE = 3,
+    };
+
+    __gen_Walker_each(Walker& __self, T_xs&& xs_)
+        : __state(S_INITIAL),
+          __self(__self),
+          xs(std::forward<T_xs>(xs_)) {}
+
+    std::expected<uint8_t, ::tpy::StopIteration> __next__();
+    __gen_Walker_each& __iter__() { return *this; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __gen_Walker_each<T_xs>&) {
+        return os << "<generator Walker.each>";
+    }
+};
+
+// def each(self, xs: Iterable[uint8]) -> Iterator[uint8]:
+//     for c in xs:
+//         yield c                                          # -> S_RESUME_0
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+std::expected<uint8_t, ::tpy::StopIteration> __gen_Walker_each<T_xs>::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        ::tpy::resumable_iter_init(__for_itr_0, xs);
+        __state = S_JOIN_0;
+        continue;
+    }
+    case S_RESUME_0:  // after: yield c
+    case S_JOIN_0: {
+        __for_r_0.emplace(::tpy::resumable_iter_next(__for_itr_0, xs));
+        if (!(*__for_r_0).has_value()) {
+            __state = S_DONE;
+            return ::tpy::make_unexpected(::tpy::StopIteration{});
+        }
+        c = ::tpy::unwrap_ref(*(*__for_r_0));
+        __state = S_RESUME_0;
+        return c;
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
+
+template <::tpystd::typing::Iterable<uint8_t> T_xs>
+inline __gen_Walker_each<T_xs> Walker::each(T_xs&& xs) {
+    return __gen_Walker_each<T_xs>(*this, std::forward<T_xs>(xs));
+}
+
 
 // def __init__(self) -> None:
 //     self.log = []
@@ -477,5 +849,42 @@ inline Src::Src(int32_t n)
     : n(n),
       cell(Cell(n)),
       pair(std::tuple<int32_t, Cell>{1, Cell(this->cell)}) {}
+// def drain_b(it: Iterator[uint8]) -> int32:
+//     t = 0
+//     for c in it:
+//         t += c
+//     return t
+template<::tpystd::typing::Iterator<uint8_t> T_it>
+int32_t drain_b(T_it&& it) {
+    int32_t t = 0;
+    auto& __src_0 = it;
+    auto&& __itr_0 = ::tpy::__iter__(__src_0);
+    for (;;) {
+        auto __r_1 = __itr_0.__next__();
+        if (!__r_1.has_value()) break;
+        uint8_t c = ::tpy::unwrap_ref(*__r_1);
+        t = ::tpy::add_check<int32_t>(t, static_cast<int32_t>(c));
+    }
+    return t;
+}
+// def fwd_count(xs: Iterable[int32]) -> int32:
+//     n = 0
+//     for c in xs:
+//         n += 1
+//     return n
+template<::tpystd::typing::Iterable<int32_t> T_xs>
+int32_t fwd_count(T_xs&& xs) {
+    int32_t n = 0;
+    auto& __src_0 = xs;
+    auto&& __itr_0 = ::tpy::__iter__(__src_0);
+    for (;;) {
+        auto __r_1 = __itr_0.__next__();
+        if (!__r_1.has_value()) break;
+        int32_t c = ::tpy::unwrap_ref(*__r_1);
+        n = ::tpy::add_check<int32_t>(n, 1);
+    }
+    return n;
+}
+
 void __tpy_init();
 } // namespace tpyapp::part_plan_reads_fresh

@@ -182,6 +182,176 @@ __coro_own_field own_field() {
     return __coro_own_field();
 }
 
+// def mk_ints(n: int32) -> Own[list[int32]]:
+//     out: list[int32] = []
+//     for i in range(6):
+//         out.append(n + i)
+//     return out
+std::vector<int32_t> mk_ints(int32_t n) {
+    std::vector<int32_t> out = std::vector<int32_t>{};
+    for (int32_t i = 0; i < 6; ++i) {
+        out.push_back((::tpy::add_check<int32_t>(n, i)));
+    }
+    return out;
+}
+
+// def gen_fwd_fresh() -> Iterator[int32]:
+//     # generator body, a loop that does not suspend: the frame of fwd_bytes
+//     # iterates the fresh bytes after the call, so it owns them
+//     t = 0
+//     for b in fwd_bytes(b'abc'):  # tpyc: ok
+//         t += int32(b)
+//     yield t                                                                  # -> S_RESUME_0
+//     # the same argument by keyword
+//     t = 0
+//     for b in fwd_bytes(xs=b'de'):  # tpyc: ok
+//         t += int32(b)
+//     yield t                                                                  # -> S_RESUME_1
+//     # a slice of a fresh list: the frame owns the slice, the list is seated
+//     t = 0
+//     for v in fwd_ints(mk_ints(3)[1:4]):  # tpyc: ok
+//         t += v
+//     yield t                                                                  # -> S_RESUME_2
+//     # a generator method
+//     t = 0
+//     for b in Walker().each(b'fg'):  # tpyc: ok
+//         t += int32(b)
+//     yield t                                                                  # -> S_RESUME_3
+//     # plain callee in the same body: reads the list inside the call only
+//     n = fwd_count([4, 5, 6, 7])  # tpyc: ok
+//     yield n                                                                  # -> S_RESUME_4
+std::expected<int32_t, ::tpy::StopIteration> __gen_gen_fwd_fresh::__next__() {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        t = 0;
+        {
+            auto __src_0 = ::tpyapp::part_plan_reads_fresh::fwd_bytes(::tpy::bytes_literal_owned("abc", 3));
+            auto&& __itr_0 = ::tpy::__iter__(__src_0);
+            for (;;) {
+                auto __r_1 = __itr_0.__next__();
+                if (!__r_1.has_value()) break;
+                uint8_t b = ::tpy::unwrap_ref(*__r_1);
+                t = ::tpy::add_check<int32_t>(t, ::tpy::int_cast_check<int32_t>(b));
+            }
+        }
+        __state = S_RESUME_0;
+        return std::move(t);
+    }
+    case S_RESUME_0: {  // after: yield t
+        t = 0;
+        {
+            auto __src_2 = ::tpyapp::part_plan_reads_fresh::fwd_bytes(::tpy::bytes_literal_owned("de", 2));
+            auto&& __itr_2 = ::tpy::__iter__(__src_2);
+            for (;;) {
+                auto __r_3 = __itr_2.__next__();
+                if (!__r_3.has_value()) break;
+                uint8_t b = ::tpy::unwrap_ref(*__r_3);
+                t = ::tpy::add_check<int32_t>(t, ::tpy::int_cast_check<int32_t>(b));
+            }
+        }
+        __state = S_RESUME_1;
+        return std::move(t);
+    }
+    case S_RESUME_1: {  // after: yield t
+        t = 0;
+        {
+            std::vector<int32_t> __tmp_1 = ::tpyapp::part_plan_reads_fresh::mk_ints(3);
+            auto __src_4 = ::tpyapp::part_plan_reads_fresh::fwd_ints(::tpy::list_slice(__tmp_1, ::tpy::BasicSlice{1, 4}));
+            auto&& __itr_4 = ::tpy::__iter__(__src_4);
+            for (;;) {
+                auto __r_5 = __itr_4.__next__();
+                if (!__r_5.has_value()) break;
+                int32_t v = ::tpy::unwrap_ref(*__r_5);
+                t = ::tpy::add_check<int32_t>(t, v);
+            }
+        }
+        __state = S_RESUME_2;
+        return std::move(t);
+    }
+    case S_RESUME_2: {  // after: yield t
+        t = 0;
+        {
+            Walker __tmp_2 = Walker();
+            auto __src_6 = __tmp_2.each(::tpy::bytes_literal_owned("fg", 2));
+            auto&& __itr_6 = ::tpy::__iter__(__src_6);
+            for (;;) {
+                auto __r_7 = __itr_6.__next__();
+                if (!__r_7.has_value()) break;
+                uint8_t b = ::tpy::unwrap_ref(*__r_7);
+                t = ::tpy::add_check<int32_t>(t, ::tpy::int_cast_check<int32_t>(b));
+            }
+        }
+        __state = S_RESUME_3;
+        return std::move(t);
+    }
+    case S_RESUME_3: {  // after: yield t
+        n = ::tpyapp::part_plan_reads_fresh::fwd_count(::tpy::as_mut_lvalue(std::array<int32_t, 4>{4, 5, 6, 7}));
+        __state = S_RESUME_4;
+        return std::move(n);
+    }
+    case S_RESUME_4: {  // after: yield n
+        __state = S_DONE;
+        return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    case S_DONE: return ::tpy::make_unexpected(::tpy::StopIteration{});
+    }
+    __builtin_unreachable();
+}
+
+
+// def gen_fwd_fresh() -> Iterator[int32]:
+__gen_gen_fwd_fresh gen_fwd_fresh() {
+    return __gen_gen_fwd_fresh();
+}
+
+// async def co_fwd_fresh() -> int32:
+//     # coroutine body: the frame of fwd_total is made here, awaited later
+//     c = fwd_total([10, 20, 30])  # tpyc: ok
+//     await asyncio.sleep(0)                                                # -> S_RESUME_0
+//     # a generator frame used up within one statement of the coroutine
+//     a = drain_b(fwd_bytes(b'abc'))  # tpyc: ok
+//     return await c + a                                                    # -> S_RESUME_1
+::tpystd::tpy::Poll<int32_t> __coro_co_fwd_fresh::__poll__(::tpystd::coro::Waker waker) {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        c = ::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_fresh::fwd_total(__head_arg_0.emplace(std::array<int32_t, 3>{10, 20, 30})));
+        __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
+        __state = S_RESUME_0;
+        continue;
+    }
+    case S_RESUME_0: {  // after: await asyncio.sleep(0)
+        auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
+        (void)std::move(__r0).value();
+        __sub_0.reset();
+        auto __tmp_1 = ::tpyapp::part_plan_reads_fresh::fwd_bytes(::tpy::bytes_literal_owned("abc", 3));
+        a = ::tpyapp::part_plan_reads_fresh::drain_b(__tmp_1);
+        __sub_1 = c.get();
+        __state = S_RESUME_1;
+        continue;
+    }
+    case S_RESUME_1: {  // after: return await c + a
+        auto __r1 = ::tpy::poll_with_cancel(__sub_1, __cancel_pending, waker);
+        if (__r1.is_pending()) return ::tpystd::tpy::Poll<int32_t>::pending();
+        __await_lift_0 = std::move(__r1).value();
+        __sub_1 = nullptr;
+        __state = S_DONE;
+        int32_t __tpy_async_ret = (::tpy::add_check<int32_t>(__await_lift_0, a));
+        return ::tpystd::tpy::Poll<int32_t>::ready(std::move(__tpy_async_ret));
+    }
+    case S_DONE: ::tpy::tpy_panic("poll after Ready");
+    }
+    __builtin_unreachable();
+}
+
+
+// async def co_fwd_fresh() -> int32:
+__coro_co_fwd_fresh co_fwd_fresh() {
+    return __coro_co_fwd_fresh();
+}
+
 // def main() -> None:
 //     with_field_chain()
 //     print("fresh gen with", list(gen_with_field_chain()))
@@ -189,6 +359,11 @@ __coro_own_field own_field() {
 //     print("fresh tuple field", list(gen_tuple_field()))
 //     print("fresh tuple element", list(gen_tuple_element()))
 //     print("fresh own field", asyncio.run(own_field()), [c.n for c in kept])
+//     print("fresh fwd gen", list(gen_fwd_fresh()))
+//     print("fresh fwd co", asyncio.run(co_fwd_fresh()))
+//     # plain callee in a plain function: bound for the call
+//     n = fwd_count([1, 2])  # tpyc: ok
+//     print("fresh fwd plain", n)
 void main() {
     ::tpyapp::part_plan_reads_fresh::with_field_chain();
     std::cout << "fresh gen with" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<std::string>>(::tpyapp::part_plan_reads_fresh::gen_with_field_chain())) << "\n" << ::tpy::check_signals;
@@ -207,12 +382,19 @@ void main() {
         }
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh fwd gen" << " " << ::tpy::ListPrinter(::tpy::construct<std::vector<int32_t>>(::tpyapp::part_plan_reads_fresh::gen_fwd_fresh())) << "\n" << ::tpy::check_signals;
+    std::cout << "fresh fwd co" << " " << ::tpystd::asyncio::run<int32_t>(::tpy::make_adapter<::tpystd::coro::Cancellable<int32_t>>(::tpyapp::part_plan_reads_fresh::co_fwd_fresh())) << "\n" << ::tpy::check_signals;
+    int32_t n = ::tpyapp::part_plan_reads_fresh::fwd_count(::tpy::as_mut_lvalue(std::array<int32_t, 2>{1, 2}));
+    std::cout << "fresh fwd plain" << " " << n << "\n" << ::tpy::check_signals;
 }
 
 // # Fresh objects a statement keeps through a field chain: a `with` target read
 // # after the statement, a `@property` chain in a loop head, a borrow tuple's
 // # element in a generator head, and a fresh object's field taken over by a
-// # coroutine's `Own` parameter.
+// # coroutine's `Own` parameter; a fresh argument at a frame factory's
+// # forwarding protocol parameter, owned by the frame for its life (positional,
+// # keyword, a slice, a method, a coroutine caller), and its plain callee twin
+// # bound for the call only.
 // import asyncio
 //
 // kept: list[Cell] = []

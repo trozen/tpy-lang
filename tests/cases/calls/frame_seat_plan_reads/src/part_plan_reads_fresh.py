@@ -1,10 +1,13 @@
 # Fresh objects a statement keeps through a field chain: a `with` target read
 # after the statement, a `@property` chain in a loop head, a borrow tuple's
 # element in a generator head, and a fresh object's field taken over by a
-# coroutine's `Own` parameter.
+# coroutine's `Own` parameter; a fresh argument at a frame factory's
+# forwarding protocol parameter, owned by the frame for its life (positional,
+# keyword, a slice, a method, a coroutine caller), and its plain callee twin
+# bound for the call only.
 import asyncio
-from typing import Iterator
-from tpy import Own, int32
+from typing import Iterable, Iterator
+from tpy import Own, int32, uint8
 
 
 class Mgr:
@@ -163,6 +166,87 @@ async def own_field() -> int32:
     return a + await t
 
 
+def fwd_bytes(xs: Iterable[uint8]) -> Iterator[uint8]:
+    for c in xs:
+        yield c
+
+
+def fwd_ints(xs: Iterable[int32]) -> Iterator[int32]:
+    for c in xs:
+        yield c
+
+
+def mk_ints(n: int32) -> Own[list[int32]]:
+    out: list[int32] = []
+    for i in range(6):
+        out.append(n + i)
+    return out
+
+
+def drain_b(it: Iterator[uint8]) -> int32:
+    t = 0
+    for c in it:
+        t += c
+    return t
+
+
+class Walker:
+    def each(self, xs: Iterable[uint8]) -> Iterator[uint8]:
+        for c in xs:
+            yield c
+
+
+async def fwd_total(xs: Iterable[int32]) -> int32:
+    await asyncio.sleep(0)
+    t = 0
+    for c in xs:
+        t += c
+    return t
+
+
+def fwd_count(xs: Iterable[int32]) -> int32:
+    n = 0
+    for c in xs:
+        n += 1
+    return n
+
+
+def gen_fwd_fresh() -> Iterator[int32]:
+    # generator body, a loop that does not suspend: the frame of fwd_bytes
+    # iterates the fresh bytes after the call, so it owns them
+    t = 0
+    for b in fwd_bytes(b'abc'):  # tpyc: ok
+        t += int32(b)
+    yield t
+    # the same argument by keyword
+    t = 0
+    for b in fwd_bytes(xs=b'de'):  # tpyc: ok
+        t += int32(b)
+    yield t
+    # a slice of a fresh list: the frame owns the slice, the list is seated
+    t = 0
+    for v in fwd_ints(mk_ints(3)[1:4]):  # tpyc: ok
+        t += v
+    yield t
+    # a generator method
+    t = 0
+    for b in Walker().each(b'fg'):  # tpyc: ok
+        t += int32(b)
+    yield t
+    # plain callee in the same body: reads the list inside the call only
+    n = fwd_count([4, 5, 6, 7])  # tpyc: ok
+    yield n
+
+
+async def co_fwd_fresh() -> int32:
+    # coroutine body: the frame of fwd_total is made here, awaited later
+    c = fwd_total([10, 20, 30])  # tpyc: ok
+    await asyncio.sleep(0)
+    # a generator frame used up within one statement of the coroutine
+    a = drain_b(fwd_bytes(b'abc'))  # tpyc: ok
+    return await c + a
+
+
 def main() -> None:
     with_field_chain()
     print("fresh gen with", list(gen_with_field_chain()))
@@ -170,3 +254,8 @@ def main() -> None:
     print("fresh tuple field", list(gen_tuple_field()))
     print("fresh tuple element", list(gen_tuple_element()))
     print("fresh own field", asyncio.run(own_field()), [c.n for c in kept])
+    print("fresh fwd gen", list(gen_fwd_fresh()))
+    print("fresh fwd co", asyncio.run(co_fwd_fresh()))
+    # plain callee in a plain function: bound for the call
+    n = fwd_count([1, 2])  # tpyc: ok
+    print("fresh fwd plain", n)
