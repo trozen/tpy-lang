@@ -2890,7 +2890,7 @@ class Parser:
                     f"@auto_readonly)", args_dec)
 
         # Extract method-level type parameters (e.g. def foo[T](self, x: T) -> T:)
-        method_type_params, _, method_type_param_bounds = self._parse_type_params(
+        method_type_params, method_type_param_kinds, method_type_param_bounds = self._parse_type_params(
             node, f"Method '{class_name}.{node.name}'", allow_int=False)
 
         # Early @auto_readonly + method type params guard. Sema catches
@@ -2907,8 +2907,8 @@ class Parser:
         # Merge class-level and method-level type param scopes
         if method_type_params:
             merged_scope = dict(type_param_scope) if type_param_scope else {}
-            for tp_name in method_type_params:
-                merged_scope[tp_name] = TypeParamKind.TYPE
+            merged_scope.update(zip(method_type_params, method_type_param_kinds,
+                                    strict=True))
             type_param_scope = merged_scope
 
         params = []
@@ -3123,6 +3123,7 @@ class Parser:
             declared_result=declared_result,
             declared_args=declared_args,
             type_params=method_type_params,
+            type_param_kinds=method_type_param_kinds,
             type_param_bounds=method_type_param_bounds,
             defaults=defaults,
             keyword_only_start=keyword_only_start,

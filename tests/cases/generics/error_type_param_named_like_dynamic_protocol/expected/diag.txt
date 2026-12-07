@@ -1,0 +1,1 @@
+main.py:36: error: type parameter 'Readable' of 'Box' has the name of the protocol 'Readable' it implements; rename one

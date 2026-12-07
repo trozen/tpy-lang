@@ -28,7 +28,7 @@ from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
     VoidType,
-    is_protocol_type, is_protocol_union, FunctionInfo, TypeParamRef, unwrap_readonly,
+    is_protocol_type, is_protocol_union, FunctionInfo, TypeParamRef, TypeParamKind, unwrap_readonly,
     PtrType, LiteralType, LiteralTag, is_any_str_type,
     is_primitive_type,
     resolve_int_literals, CONST_PARAMS_METHODS,
@@ -495,6 +495,7 @@ class FunctionGenerator:
         base_header = self.protocols.gen_combined_template_header(
             func.type_params, proto_params, func.type_param_bounds,
             emit_defaults=emit_defaults,
+            type_param_kinds=func.type_param_kinds,
         )
         if not fn_params:
             return base_header
@@ -1351,9 +1352,12 @@ class FunctionGenerator:
                 {k: v for k, v in method.type_param_bounds.items()
                  if k in set(new_method_params)}
             )
+            method_kinds = dict(zip(method.type_params or [],
+                                    method.type_param_kinds))
             base_header = self.protocols.gen_combined_template_header(
                 new_method_params, proto_params, bounds_for_header,
                 emit_defaults=emit_defaults,
+                type_param_kinds=[method_kinds[tp] for tp in new_method_params],
             )
             if fn_params:
                 fn_tpl_parts, fn_req_parts = self._gen_fn_template_parts(fn_params)

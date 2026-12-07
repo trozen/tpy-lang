@@ -1,0 +1,3 @@
+structural protocol: dog
+unrelated nested class: 7
+sibling private module: 7

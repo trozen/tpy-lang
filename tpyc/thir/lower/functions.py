@@ -386,27 +386,18 @@ def _seed_readonly_globals(
                       if n not in spelled and n not in slots),
             spelled, frozenset(slots))
 
-def _seed_int_kind_tparams(func: TpyFunction, record_name: 'str | None',
-                           analyzer, params_set: dict[str, TpyType]) -> None:
-    """Template VALUE params (`[N: int]`, a C++ `std::size_t N`) read as
-    bare names in the body (`return int32(N * 2)` -> `mul_check(N, 2)`);
-    seed each -- the function's own and the owning record's -- as an
-    INT-kind TypeParamRef binding so the name reads route."""
-    if record_name:
-        ri = analyzer.registry.get_record(record_name)
-        if ri is not None:
-            for p, k in zip(ri.type_params, ri.type_param_kinds):
-                if k is not TypeParamKind.TYPE and p not in params_set:
-                    params_set[p] = TypeParamRef(p, kind=k)
-    for p, k in zip(func.type_params, func.type_param_kinds):
-        if k is not TypeParamKind.TYPE and p not in params_set:
-            params_set[p] = TypeParamRef(p, kind=k)
+def _seed_body_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
+                     params_set: dict[str, TpyType],
+                     native_globals: 'Mapping[str, str]') -> None:
+    """Seed the names a body reads without declaring them -- template VALUE
+    params and module globals -- into the walk scope + prescan; the one seed
+    of every body entry (function, constructor, resumable frame).
 
-def _seed_global_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
-                       params_set: dict[str, TpyType],
-                       native_globals: 'Mapping[str, str]') -> None:
-    """Seed module-global names into the walk scope + prescan (the sync
-    entry; resumables use frame fields instead).
+    Template VALUE params (`[N: int]`, a C++ `std::size_t N`) -- the
+    function's own and the owning record's (`lc.record_name`) -- seed as
+    INT-kind TypeParamRef bindings, so a bare read routes
+    (`return int32(N * 2)` -> `mul_check(N, 2)`) and a global of the same
+    name stays shadowed.
 
     `global`-declared names seed the scope like params: their writes then
     lower as reassignments (`g = v;`) and
@@ -424,6 +415,15 @@ def _seed_global_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
     seed like same-module ones, with the split spelling recorded in
     `global_write_cpp` (bare C-name write target) / `global_cpp`
     (`::`-qualified reads)."""
+    if lc.record_name:
+        ri = analyzer.registry.get_record(lc.record_name)
+        if ri is not None:
+            for p, k in zip(ri.type_params, ri.type_param_kinds):
+                if k is not TypeParamKind.TYPE and p not in params_set:
+                    params_set[p] = TypeParamRef(p, kind=k)
+    for p, k in zip(func.type_params, func.type_param_kinds):
+        if k is not TypeParamKind.TYPE and p not in params_set:
+            params_set[p] = TypeParamRef(p, kind=k)
     global_seeded: set[str] = set()
     global_write_cpp: dict[str, str] = {}
     decl_slots: set[str] = set()
@@ -553,13 +553,12 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
         lc.error_return_cpp = error_return_to_cpp(
             func.error_return, analyzer.ctx.module_name, analyzer.registry)
     params_set: dict[str, TpyType] = {n: t for n, t in func.params}
-    _seed_int_kind_tparams(func, record_name, analyzer, params_set)
     if value_self is not None:
         params_set["self"] = value_self
         lc.member_self = True
     elif has_self:
         params_set["self"] = self_type  # the record receiver, a field source
-    _seed_global_scope(func, analyzer, lc, params_set, native_globals)
+    _seed_body_scope(func, analyzer, lc, params_set, native_globals)
     # Seeded with params (and `self`): a write to such a name is a reassignment.
     declared: dict[str, TpyType] = dict(params_set)
     try:
@@ -709,11 +708,12 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
                    record_name=record.name,
                    render_resolve=render_resolve,
                    render_concept=render_concept)
-    # Global seeding, like lower_function's: read-only value globals plus
+    # Template-value-param and global seeding, like lower_function's:
+    # the record's `[N: int]` params, read-only value globals plus
     # `global`-declared write names (the global-write render is
     # function-kind-blind, so a ctor's `g = v;` renders exactly like a
     # sync function's).
-    _seed_global_scope(init_method, analyzer, lc, declared, native_globals)
+    _seed_body_scope(init_method, analyzer, lc, declared, native_globals)
     try:
         bindings.plan_and_install(lc, init_method.body, declared)
     except ThirUnsupported as ex:

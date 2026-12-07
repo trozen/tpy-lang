@@ -1,0 +1,1 @@
+main.py:28: error: type parameter 'Ancestor' of 'Box' has the name of the class 'Ancestor' it inherits from; rename one

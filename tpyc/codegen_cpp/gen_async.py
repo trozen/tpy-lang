@@ -586,11 +586,17 @@ class AsyncCoroCodegen:
         # the method is itself a template, C++ requires NESTED headers
         # instead -- see `_emit_member_template_headers`.
         parts = list(record_parts)
-        parts.extend(f"typename {tp}" for tp in func.type_params)
+        parts.extend(self._own_type_param_parts(func))
         parts.extend(proto_parts)
         parts.extend(fn_parts)
         out.write(f"{indent}template <{', '.join(parts)}>\n")
         return True
+
+    def _own_type_param_parts(self, func: TpyFunction) -> list[str]:
+        # Frame headers carry no concept bounds: the factory that builds the
+        # frame is the constrained entry.
+        return self.functions.protocols.gen_record_template_parts(
+            func.type_params, {}, func.type_param_kinds)
 
     def _emit_member_template_headers(self, out: "TextIO",
                                        func: TpyFunction,
@@ -612,7 +618,7 @@ class AsyncCoroCodegen:
         proto_parts = self._protocol_template_parts(func)
         fn_parts = self._fn_template_parts(func)
         if func.type_params or proto_parts or fn_parts:
-            parts_list = [f"typename {tp}" for tp in func.type_params]
+            parts_list = self._own_type_param_parts(func)
             parts_list.extend(proto_parts)
             parts_list.extend(fn_parts)
             out.write(f"{indent}template <{', '.join(parts_list)}>\n")
@@ -1449,7 +1455,7 @@ class AsyncCoroCodegen:
         cparams = self._classify_params(func, None)
         rest = cparams[1:]
         make = self._in_place_factory_name(func)
-        parts = [f"typename {tp}" for tp in func.type_params]
+        parts = self._own_type_param_parts(func)
         parts.append(f"typename F_{make}")
         parts.extend(f"typename {p.field_type}" for p in rest)
         targs = (list(func.type_params) + [f"std::invoke_result_t<F_{make}>"]

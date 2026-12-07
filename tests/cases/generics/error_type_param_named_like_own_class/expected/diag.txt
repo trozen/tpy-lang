@@ -1,0 +1,1 @@
+main.py:3: error: type parameter 'Box' of 'Box' has the name of its own class; rename one

@@ -3679,6 +3679,7 @@ class TypeRegistrar:
 
         # Needs MRO, so cannot run earlier.
         self._check_field_shadowing(record, record_info)
+        self._check_type_param_member_names(record, record_info)
         self._check_return_exception_fields(record, record_info)
 
         if len(record_info.parents) >= 2:
@@ -4431,6 +4432,53 @@ class TypeRegistrar:
                         fld.loc or record.loc,
                     )
                     break
+
+    def _check_type_param_member_names(self, record: TpyRecord,
+                                       record_info: RecordInfo) -> None:
+        """Refuse a class type parameter named like a member of the class
+        or of an ancestor, or like the class or an ancestor class itself.
+        In the generated C++ a member of a non-dependent base -- and every
+        class's own name, which C++ makes a member -- wins name lookup over
+        the template parameter, so the body would silently read the member
+        instead (BUGS.md#int-tparam-hidden-by-inherited-member)."""
+        if not record_info.type_params:
+            return
+        registry = self.ctx.registry
+        for owner in (record_info, *registry.iter_ancestor_records(record_info)):
+            own = registry.own_member_names(owner)
+            for param in record_info.type_params:
+                if param == bare_name(owner.name):
+                    where = ("its own class" if owner is record_info else
+                             f"the class '{owner.name}' it inherits from")
+                elif param in own or registry.declares_nested_type(owner, param):
+                    where = (f"its member '{owner.name}.{param}'"
+                             if owner is record_info else
+                             f"the member '{owner.name}.{param}' it inherits")
+                else:
+                    continue
+                raise SemanticError(
+                    f"type parameter '{param}' of '{record.name}' has the "
+                    f"name of {where}; rename one",
+                    record.loc,
+                )
+        # A @dynamic protocol is a C++ base class, and so is each @dynamic
+        # protocol it extends; a structural protocol is only a concept.
+        pending = [proto for proto, _ in registry.iter_dynamic_protocols(record_info)]
+        seen: set[str] = set()
+        while pending:
+            proto = pending.pop()
+            info = protocol_info_of(proto)
+            if info is None or not info.is_dynamic or info.qualified_name() in seen:
+                continue
+            seen.add(info.qualified_name())
+            proto_name = bare_name(proto.name)
+            if proto_name in record_info.type_params:
+                raise SemanticError(
+                    f"type parameter '{proto_name}' of '{record.name}' has the "
+                    f"name of the protocol '{proto_name}' it implements; rename one",
+                    record.loc,
+                )
+            pending.extend(info.parent_protocols)
 
     def validate_multi_base_init_calls(self, record: TpyRecord, record_info: RecordInfo) -> None:
         """The child's `__init__` must meet each base's `base_init_duty`

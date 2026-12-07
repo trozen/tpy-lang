@@ -181,7 +181,7 @@ from .expressions import (
 )
 from .functions import (
     _check_callable_structure,
-    _seed_global_scope,
+    _seed_body_scope,
     body_params,
     method_self_type_by_name,
 )
@@ -2032,12 +2032,13 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     if has_self:
         declared["self"] = self_type  # the record receiver, a field source
     declared.update(handler_bindings)
-    # Global seeding, like lower_function's and the ctor entry's. A global
+    # Template-value-param and global seeding, like lower_function's and
+    # the ctor entry's. A global
     # is never a frame field, so reads render exactly the sync spellings --
     # bare same-module, qualified native/imported -- with no frame peel,
     # and a `global`-declared name's write renders the same module-slot
     # `g = v;` as a sync body's (global writes are function-kind-blind).
-    _seed_global_scope(func, analyzer, lc, declared, native_globals or {})
+    _seed_body_scope(func, analyzer, lc, declared, native_globals or {})
 
     # Pass 1 -- scope registration. Each frame-field decl or walrus (and
     # each await bind on a fresh name) registers its FIRST decl's type, in

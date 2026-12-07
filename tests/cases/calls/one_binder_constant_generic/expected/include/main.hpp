@@ -4,6 +4,12 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
+#include "part_covariant.hpp"
+#include "part_ctor.hpp"
+#include "part_headers.hpp"
+#include "part_resumable.hpp"
+#include "part_shadow.hpp"
 
 namespace tpyapp::main {
 

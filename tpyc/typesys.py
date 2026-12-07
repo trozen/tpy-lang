@@ -11970,11 +11970,38 @@ class TypeRegistry:
         the caller maps record qnames to them -- nested type names."""
         names: set[str] = set()
         for ri in (record, *self.iter_ancestor_records(record)):
-            names.update(ri.methods, ri.properties, ri.class_constants)
-            names.update(f.name for f in ri.fields)
+            names.update(self.own_member_names(ri))
             if nested_types is not None:
                 names.update(nested_types.get(ri.qualified_name(), ()))
         return names
+
+    def own_member_names(self, record: RecordInfo) -> set[str]:
+        """The methods, fields, properties and class constants `record`
+        declares itself (not its ancestors')."""
+        names = set(record.methods) | set(record.properties)
+        names.update(record.class_constants)
+        names.update(f.name for f in record.fields)
+        return names
+
+    def declares_nested_type(self, record: RecordInfo, name: str) -> bool:
+        """Whether `record` declares a nested class or enum called `name`."""
+        dotted = f"{record.name}.{name}"
+        decl_module = record.defining_module or record.module
+        mod = self.modules.get(decl_module) if decl_module else None
+        # The module being analyzed is not in `modules` yet; its own
+        # declarations hold the bare (dotted) slots. Either table may also
+        # hold an imported class of the same dotted name, so the entry must
+        # be declared in the owner's module.
+        records = mod.records if mod is not None else self.records
+        enums = mod.enums if mod is not None else self.enums
+        rec = records.get(dotted)
+        if rec is not None and (rec.defining_module or rec.module) == decl_module:
+            return True
+        enum = enums.get(dotted)
+        # An enum's qname carries the collapsed (public) module name, which a
+        # sibling private submodule shares; its EnumInfo keeps the defining one.
+        einfo = _enum_info_of(enum) if enum is not None else None
+        return einfo is not None and (einfo.module_name or "__main__") == decl_module
 
     def iter_ancestor_records(self, record: RecordInfo, *, reverse: bool = False) -> Iterator[RecordInfo]:
         """The RecordInfo of each entry of `record`'s MRO (`iter_mro_entries`)."""

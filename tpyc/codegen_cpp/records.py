@@ -894,6 +894,7 @@ class RecordGenerator:
                     init.type_params or [], proto_params,
                     record.type_param_bounds or None,
                     emit_defaults=emit_defaults,
+                    type_param_kinds=init.type_param_kinds,
                 )
             return template_header, cpp_params
         cpp_params = self.functions.gen_params(
@@ -1301,16 +1302,9 @@ class RecordGenerator:
         has_repr = False if has_str else has_str_repr[1]
         # For template structs, generate a template operator<<
         if record.type_params:
-            # Build params respecting INT type params
-            params_parts = []
-            for i, p in enumerate(record.type_params):
-                kind = record.type_param_kinds[i] if record.type_param_kinds and i < len(record.type_param_kinds) else TypeParamKind.TYPE
-                if kind == TypeParamKind.INT:
-                    params_parts.append(f"std::size_t {p}")
-                else:
-                    params_parts.append(f"typename {p}")
-            params = ", ".join(params_parts)
-            out.write(f"\ntemplate<{params}>\n")
+            header = self.protocols.gen_record_template_header(
+                record.type_params, {}, record.type_param_kinds)
+            out.write(f"\n{header}\n")
         else:
             out.write("\n")
         out.write(f"inline std::ostream& operator<<(std::ostream& os, const {name}& obj) {{\n")
@@ -1490,22 +1484,22 @@ class RecordGenerator:
         cpp_name = escape_cpp_name(short_name)
 
         # Build template params and requires clause
-        other_params = []
+        kinds = record_info.type_param_kinds
+        other_params = self.protocols.gen_record_template_parts(
+            [f"__CovU_{tp}" for tp in record_info.type_params], {}, kinds)
         requires_parts = []
         for i, tp in enumerate(record_info.type_params):
-            kind = (record_info.type_param_kinds[i]
-                    if record_info.type_param_kinds and i < len(record_info.type_param_kinds)
-                    else TypeParamKind.TYPE)
+            kind = (kinds[i] if kinds and i < len(kinds) else TypeParamKind.TYPE)
             u_name = f"__CovU_{tp}"
-            if kind == TypeParamKind.INT:
-                other_params.append(f"std::size_t {u_name}")
-            else:
-                other_params.append(f"typename {u_name}")
             if kind == TypeParamKind.TYPE:
                 if tp in covariant:
                     requires_parts.append(f"std::is_base_of_v<{tp}, {u_name}>")
                 else:
                     requires_parts.append(f"std::is_same_v<{tp}, {u_name}>")
+            else:
+                # An integer argument is invariant: `Pen<Dog, 5>` converts to
+                # `Pen<Animal, 5>` only.
+                requires_parts.append(f"{u_name} == {tp}")
 
         if not requires_parts:
             return
@@ -1534,8 +1528,10 @@ class RecordGenerator:
         out.write(f"{INDENT}}}\n")
 
         # Friend declaration for cross-instantiation member access
-        friend_tparams = ", ".join("typename" for _ in record_info.type_params)
-        out.write(f"{INDENT}template<{friend_tparams}> friend struct {cpp_name};\n")
+        friend_parts = self.protocols.gen_record_template_parts(
+            record.type_params, record.type_param_bounds or {}, record.type_param_kinds,
+            unnamed=True)
+        out.write(f"{INDENT}template<{', '.join(friend_parts)}> friend struct {cpp_name};\n")
 
     def _render_enum_member_default(self, expr) -> str | None:
         """C++ for a validated enum-member / class-constant field default

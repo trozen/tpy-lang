@@ -1186,7 +1186,7 @@ def _receiver_row(site, name, typ, inp: PlanInputs, visible):
 
 
 def _global_row(site, name, typ, inp: PlanInputs, visible):
-    """The seeded globals of a function body (`_seed_global_scope`)."""
+    """The seeded globals of a function body (`_seed_body_scope`)."""
     pre, analyzer = inp.prescan, inp.analyzer
     f: dict = {"global_cpp": pre.global_cpp.get(name),
                "global_slot": name in pre.global_slots}

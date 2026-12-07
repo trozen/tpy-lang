@@ -13,3 +13,22 @@ ctor 16777217.0 16777217 16777217
 decl 16777217
 fn int32 int64
 small 200
+ctor print 3
+ctor closures 4 6 [3, 3]
+ctor fields 3 6 3 6 6
+ctor inherited 16 4
+generator [5, 6]
+genexpr 10
+genexpr no read 6
+genexpr rvalue 13
+genexpr nested 15
+generator genexpr [10]
+async 10
+async genexpr 10
+mixed 8 16 [8] 24
+forward decl 4
+forward decl return 4
+covariant 2 1
+covariant union 5
+covariant bound 3 7 animal
+shadow 999 7 7 [7] 14 7

@@ -6431,9 +6431,10 @@ T"; see "the copy contract of a generic body"), and proof-based elisions
 a generic and its hand-written twin is a defect on one side
 (`docs/PITFALLS.md` "generic-equals-monomorphic-twin" lists the open ones).
 
-**Integer type parameters.** A generic function's type parameters are
-types: an integer one (`def total[M: int](a: Array[int32, M])`) is not
-supported yet -- a call stops in lowering or is refused in sema, an
+**Integer type parameters.** A generic function may declare an integer
+type parameter (`def total[M: int](a: Array[int32, M])` renders
+`template<std::size_t M>`, sync, generator and async alike), but no call
+reaches it yet -- a call stops in lowering or is refused in sema, an
 explicit `total[N](a)` included (TODO.md "Integer type parameters of a
 generic function"). A generic class's `N: int` works (Generic Classes).
 
@@ -7215,8 +7216,11 @@ Container<std::string, 10> c{};
 **Key points:**
 - Use `: int` bound to declare integer type parameters: `class Foo[T, N: int]`
 - Integer type parameters become `std::size_t` template parameters in C++
-- A value read of `N` inside a method is a value of the default int (`int32`
-  unless `--default-int` says otherwise), converted once where it is read:
+- A value read of `N` in any body of the class -- a method, the constructor
+  (member init, body, a base initializer's argument), a generator or async
+  method, a generator expression, a nested def or lambda -- is a value of
+  the default int (`int32` unless `--default-int` says otherwise),
+  converted once where it is read:
   `N + 1`, `-N`, `N < 5`, `x += N`, `Holder(N)` (binds `T` to the default
   int), `str(N)` and overload ranking (`pick(N)` beside `pick(int32)` /
   `pick(int)` takes the `int32` variant) all see an ordinary default-int value.
@@ -7256,8 +7260,10 @@ Container<std::string, 10> c{};
   `int32` default), never wraps; reporting it at compile time is TODO.md
   "integer type argument read out of the default int's range". Under
   `--default-int=BigInt` every read keeps the full value.
-- A read of `N` in a constructor body, a generator method or a generator
-  expression is not lowered yet (`BUGS.md#int-tparam-read-in-resumable-unlowered`).
+- A default parameter value is not a body: `def cap(self, k: int32 = N)`
+  is refused (*must be a module-level Final constant*); when a module-level
+  Final named `N` exists, the default takes that global instead of the type
+  parameter (`BUGS.md#int-tparam-default-takes-global`).
 - Integer type arguments are literal integers in instantiations: `Container[str, 10]`
 - An integer type argument reaches the instance's fields, bases, a method's
   return and a class-pattern capture (`Base[int32, 2]`'s `items: Array[T, N]`
@@ -7287,8 +7293,9 @@ struct Child : Base<T, N> {
 
 **CPython compatibility:**
 - Using `N` in methods works in CPython via `__orig_class__` (available after `__init__`)
-- A value read of `N` in `__init__` (e.g., `self.size = int32(N)`) is not supported yet: C++ code generation refuses it (`BUGS.md#int-tparam-read-in-resumable-unlowered`), and CPython cannot access type args during construction either
+- A value read of `N` in `__init__` (e.g., `self.size = int32(N)`) compiles in TurboPython; CPython cannot access type args during construction
 - `Array[T, N]` with forwarded N works as type annotation, but instantiation in `__init__` is TurboPython-only
+- **Restriction:** a type parameter (type or integer kind) may not share its name with a member of the class or of any of its bases -- field, method, property, class constant (`ClassVar` / `Final`), nested class or enum. `class Box[N: int](Base)` where `Base` declares `N` is refused at the class: *type parameter 'N' of 'Box' has the name of the member 'Base.N' it inherits; rename one* (an own member: *... has the name of its member 'Box.N'; rename one*). CPython accepts these programs; TPy refuses them because a body there could read the member where the program means the type parameter. This includes a generic base that declares the member, `class Box[N: int](Base[N])`. The same holds for the name of the class itself or of an ancestor class (`class Box[Animal: Named](Mid)` with `Mid(Animal)`: *type parameter 'Animal' of 'Box' has the name of the class 'Animal' it inherits from; rename one*; `class Box[Box]`: *... has the name of its own class*) and of a `@dynamic` protocol it implements; a structural protocol's name is not affected. Tracked as `BUGS.md#int-tparam-hidden-by-inherited-member`.
 
 ### Class Inheritance
 

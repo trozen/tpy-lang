@@ -6697,8 +6697,18 @@ class ExpressionAnalyzer:
             func.type_param_kinds = list(rec.type_param_kinds or [])
             func.type_param_bounds = dict(rec.type_param_bounds or {})
         if outer is not None:
-            func.type_params = func.type_params + list(outer.type_params)
-            func.type_param_kinds = func.type_param_kinds + list(outer.type_param_kinds)
+            # A nested genexpr's outer function already holds the record's
+            # params; a duplicate would be a redeclared template param.
+            kinds = list(func.type_param_kinds)
+            params = list(func.type_params)
+            for tp, kind in zip(outer.type_params, outer.type_param_kinds,
+                                strict=True):
+                if tp in params:
+                    continue
+                params.append(tp)
+                kinds.append(kind)
+            func.type_params = params
+            func.type_param_kinds = kinds
             func.type_param_bounds = {**func.type_param_bounds, **outer.type_param_bounds}
         # Inside a nested def the names it captured from ITS enclosing function
         # are capturable too: the frame takes a reference either way.

@@ -1,0 +1,1 @@
+main.py:9: error: type parameter 'T' of 'Box' has the name of the member 'Base.T' it inherits; rename one

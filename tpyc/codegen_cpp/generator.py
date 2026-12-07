@@ -1463,14 +1463,10 @@ class CodeGenerator:
                          else qualified_cpp_name(self.ctx.module_name, record.name))
         hpp.write(f"}} // namespace {ns}\n\n")
         if record.type_params:
-            tparams_decl = ", ".join(
-                f"std::size_t {tp}" if (i < len(record_info.type_param_kinds)
-                    and record_info.type_param_kinds[i].name == "INT")
-                else f"typename {tp}"
-                for i, tp in enumerate(record.type_params)
-            )
+            header = self.protocols.gen_record_template_header(
+                record.type_params, {}, record_info.type_param_kinds)
             tparams_use = ", ".join(record.type_params)
-            hpp.write(f"template<{tparams_decl}> struct tpy::is_value_type<{base_cpp_name}<{tparams_use}>> : std::true_type {{}};\n")
+            hpp.write(f"{header} struct tpy::is_value_type<{base_cpp_name}<{tparams_use}>> : std::true_type {{}};\n")
         else:
             hpp.write(f"template<> struct tpy::is_value_type<{base_cpp_name}> : std::true_type {{}};\n")
             if record_info.is_native:
@@ -1545,8 +1541,9 @@ class CodeGenerator:
             if record_name in deps.module_record_names:
                 record = deps.records_by_name[record_name]
                 if record.type_params:
-                    tparams = ", ".join(f"typename {tp}" for tp in record.type_params)
-                    hpp.write(f"template<{tparams}> struct {record_name};\n")
+                    header = self.protocols.gen_record_template_header(
+                        record.type_params, {}, record.type_param_kinds)
+                    hpp.write(f"{header} struct {record_name};\n")
                 else:
                     hpp.write(f"struct {record_name};\n")
 
@@ -1565,14 +1562,10 @@ class CodeGenerator:
                     continue
                 record = deps.records_by_name[record_name]
                 if record.type_params:
-                    if record.type_param_bounds or record.type_param_kinds:
-                        template_header = self.protocols.gen_record_template_header(
-                            record.type_params, record.type_param_bounds, record.type_param_kinds
-                        )
-                        hpp.write(f"{template_header} struct {record_name};\n")
-                    else:
-                        tparams = ", ".join(f"typename {tp}" for tp in record.type_params)
-                        hpp.write(f"template<{tparams}> struct {record_name};\n")
+                    template_header = self.protocols.gen_record_template_header(
+                        record.type_params, record.type_param_bounds or {},
+                        record.type_param_kinds)
+                    hpp.write(f"{template_header} struct {record_name};\n")
                 else:
                     hpp.write(f"struct {record_name};\n")
 

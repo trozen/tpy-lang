@@ -551,9 +551,12 @@ class ProtocolGenerator:
         self,
         type_params: list[str],
         type_param_bounds: dict[str, NominalType],
-        type_param_kinds: list[TypeParamKind] | None = None
+        type_param_kinds: list[TypeParamKind] | None = None,
+        unnamed: bool = False,
     ) -> list[str]:
         """Render the per-param parts of a generic record's template header.
+        `unnamed` drops the parameter names (a friend redeclaration inside the
+        record, where a name could shadow one of the record's own).
 
         For unbounded TYPE params: `typename T`
         For protocol-bounded TYPE params: `Comparable T` / `Sequence<int32_t> T`
@@ -564,19 +567,20 @@ class ProtocolGenerator:
         template_parts = []
         for i, tp in enumerate(type_params):
             kind = type_param_kinds[i] if type_param_kinds and i < len(type_param_kinds) else TypeParamKind.TYPE
+            name = "" if unnamed else f" {tp}"
             if kind == TypeParamKind.INT:
-                template_parts.append(f"std::size_t {tp}")
+                template_parts.append(f"std::size_t{name}")
             elif (tp in type_param_bounds and is_protocol_type(type_param_bounds[tp])
                     and not is_marker_only_bound(type_param_bounds[tp])):
                 bound = type_param_bounds[tp]
                 concept_name = self.get_concept_name(bound)
                 if bound.type_args:
                     type_args_cpp = ", ".join(t.to_cpp_tag() for t in bound.type_args)
-                    template_parts.append(f"{concept_name}<{type_args_cpp}> {tp}")
+                    template_parts.append(f"{concept_name}<{type_args_cpp}>{name}")
                 else:
-                    template_parts.append(f"{concept_name} {tp}")
+                    template_parts.append(f"{concept_name}{name}")
             else:
-                template_parts.append(f"typename {tp}")
+                template_parts.append(f"typename{name}")
         return template_parts
 
     def gen_record_template_header(
@@ -695,33 +699,17 @@ class ProtocolGenerator:
         protocol_params: list[ProtocolParamInfo],
         type_param_bounds: dict[str, NominalType] | None = None,
         *, emit_defaults: bool = True,
+        type_param_kinds: list[TypeParamKind] | None = None,
     ) -> str:
         """Generate template header combining type parameters and concept constraints.
 
-        For generic functions: template<typename T>
+        For generic functions: template<typename T> / template<std::size_t N>
         For generic functions with protocols: template<typename T, ::tpy::Sized T_items>
         For bounded type params: template<Comparable T>
         For protocol unions: template<typename T_items> requires (A<T_items> || B<T_items>)
         """
-        template_parts = []
-
-        # Add type parameters for generic functions (with optional bounds)
-        for tp in type_params:
-            if (type_param_bounds and tp in type_param_bounds
-                    and is_protocol_type(type_param_bounds[tp])
-                    and not is_marker_only_bound(type_param_bounds[tp])):
-                bound = type_param_bounds[tp]
-                concept_name = self.get_concept_name(bound)
-                if bound.type_args:
-                    type_args_cpp = ", ".join(t.to_cpp_tag() for t in bound.type_args)
-                    template_parts.append(f"{concept_name}<{type_args_cpp}> {tp}")
-                else:
-                    template_parts.append(f"{concept_name} {tp}")
-            else:
-                # A class or type-param bound (`U: Animal` / `U: T`) is not a
-                # C++ concept; emit an unconstrained param. The subtype bound
-                # is enforced at the TPy call site (satisfies_bound).
-                template_parts.append(f"typename {tp}")
+        template_parts = self.gen_record_template_parts(
+            type_params, type_param_bounds or {}, type_param_kinds)
 
         # Add protocol params with concept constraints
         requires_parts = []

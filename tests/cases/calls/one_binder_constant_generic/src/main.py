@@ -1,8 +1,16 @@
 # A value read of an integer constant generic `N` is a value of the default
 # int (int32 here), converted once where it is read; a widening sink converts
 # straight from `N`. Positions: method, nested def, lambda (module level does
-# not apply: `N` is class-scoped).
+# not apply: `N` is class-scoped); constructor in part_ctor, generator / async
+# / genexpr bodies in part_resumable, template headers in part_headers and
+# part_covariant, a shadowed module global in part_shadow.
 from tpy import Fn, dispatch, int32, int64, uint8
+
+import part_ctor
+import part_covariant
+import part_headers
+import part_resumable
+import part_shadow
 
 
 @dispatch
@@ -75,6 +83,11 @@ def main() -> None:
     Box[3]().nested()
     Box[16777217]().run()
     Small[200]().run()
+    part_ctor.main()
+    part_resumable.main()
+    part_headers.main()
+    part_covariant.main()
+    part_shadow.main()
 
 
 main()

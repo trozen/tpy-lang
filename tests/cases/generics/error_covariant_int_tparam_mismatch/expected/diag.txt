@@ -1,0 +1,1 @@
+main.py:24: error: Type mismatch in variable 'p': expected Pen[Animal, 2], got Pen[Dog, 5]
