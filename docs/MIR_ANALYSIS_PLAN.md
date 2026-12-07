@@ -143,8 +143,9 @@ The existing evaluation-order policy is still open (`TODO.md`,
 order as a fact about C++ that does not enforce it. For an eager comparison with
 a walrus anywhere in one operand, require the other operand to be a literal
 (possibly its admitted literal coercion); otherwise return `MIRNotCovered`.
-Thus `(n := 1) > 0` is covered, but `x < (x := 0)` and
-`(x := 1) == (x := 2)` are not. Pure operands can be normalized left-to-right
+Thus `(n := 1) > 0` is covered, but `y < (x := 0)` is not (`x < (x := 0)`
+and `(x := 1) == (x := 2)` are refused earlier, by the parser's walrus-order
+rule). Pure operands can be normalized left-to-right
 because their order is unobservable. Lazy boolean/conditional edges retain
 their guaranteed sequencing. This bounded syntactic gate avoids designing a
 general effect analysis or settling the open language policy in M1.

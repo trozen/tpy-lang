@@ -1940,7 +1940,8 @@ void lc_free(std::vector<std::vector<::tpy::BigInt>>& grid, std::vector<std::str
 //     # an int walrus bounds the inner range
 //     print("lc walrus source int", [i * 10 + j for i in range(3) if (n := i + 1) for j in range(n)])  # tpyc: ok
 //     # a set comprehension over the str walrus
-//     print("lc walrus source set", len({c for i in range(12) if (u := str(i)) for c in u}), u)  # tpyc: ok
+//     size = len({c for i in range(12) if (u := str(i)) for c in u})  # tpyc: ok
+//     print("lc walrus source set", size, u)
 void lc_walrus_source() {
     std::string s;
     std::vector<char> chars = ({
@@ -2011,7 +2012,7 @@ void lc_walrus_source() {
         std::move(__result);
     })) << "\n" << ::tpy::check_signals;
     std::string u;
-    std::cout << "lc walrus source set" << " " << ::tpy::__len__(({
+    int32_t size = ::tpy::__len__(({
         ::tpy::ordered_set<char> __result;
         for (int32_t i = 0; i < 12; ++i) {
             if (::tpy::truthy((u = std::string(::tpy::__str__(i))))) {
@@ -2025,7 +2026,8 @@ void lc_walrus_source() {
             }
         }
         std::move(__result);
-    })) << " " << u << "\n" << ::tpy::check_signals;
+    }));
+    std::cout << "lc walrus source set" << " " << size << " " << u << "\n" << ::tpy::check_signals;
 }
 
 // def lc_holder_names(pairs: list[tuple[int, int]]) -> None:

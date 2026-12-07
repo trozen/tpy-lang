@@ -2765,6 +2765,9 @@ class TpyFunction:
     # when calling `ClassInfo.add_method(..., macro_origin=...)`. Used by
     # diagnostics to name the responsible decorator in user-facing messages.
     macro_origin: str | None = None
+    # A macro-quoted function's source: its walrus checks run again once
+    # `ClassInfo.add_method` knows the class, whose name mangles `__x`.
+    quoted_source: str | None = field(default=None, compare=False, repr=False)
     # Preserves the self annotation for methods (e.g. OwnType(SelfType),
     # AutoOwnType(SelfType), AutoReadonlyType(SelfType)).  Between parse
     # and the post-parse resolve_refs pass this may hold a

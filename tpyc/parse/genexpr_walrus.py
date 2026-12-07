@@ -83,7 +83,7 @@ def genexpr_walrus_used_outside(
         for o in occurrences:
             renames[o] = new
         if (isinstance(g.binds_in, _FUNCTIONS) and not g.refused
-                and not any(s is g.binds_in and _mangle(n, g.private) == g.mangled
+                and not any(s is g.binds_in and mangle(n, g.private) == g.mangled
                             for s, n in params)):
             params.append((g.binds_in, g.name))
     second = _Run(tree, source, fresh, renames, params)
@@ -112,7 +112,7 @@ def _collect_groups(tree: ast.Module) -> list[_Group]:
     def visit(node: ast.AST, private: str | None, gx: ast.GeneratorExp | None) -> None:
         if isinstance(node, ast.NamedExpr) and gx is not None:
             name = node.target.id  # type: ignore[attr-defined]
-            mangled = _mangle(name, private)
+            mangled = mangle(name, private)
             of_gx = by_genexpr.setdefault(gx, {})
             if mangled not in of_gx:
                 of_gx[mangled] = _Group(gx, name, mangled, private)
@@ -162,7 +162,7 @@ def _occurrences(g: _Group, nested: list[ast.GeneratorExp],
         node = stack.pop()
         spelled = node.id if isinstance(node, ast.Name) else \
             node.arg if isinstance(node, ast.arg) else None
-        if spelled is not None and _mangle(spelled, g.private) == g.mangled:
+        if spelled is not None and mangle(spelled, g.private) == g.mangled:
             yield node
         if any(node is n for n in nested):
             stack.append(node.generators[0].iter)  # type: ignore[attr-defined]
@@ -176,7 +176,7 @@ def _occurrences(g: _Group, nested: list[ast.GeneratorExp],
             stack.extend(ast.iter_child_nodes(node))
 
 
-def _mangle(name: str, private: str | None) -> str:
+def mangle(name: str, private: str | None) -> str:
     """The spelling the symtable stores for `name` inside class `private`."""
     if private is None or not name.startswith("__") or name.endswith("__") or "." in name:
         return name

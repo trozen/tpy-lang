@@ -1,0 +1,18 @@
+main::__tpy_init: uncovered (module initialization)
+main::f@11:0: covered (storage: no_proof_required), summary: known
+main::free_function@28:0: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::gen@75:0: incomplete (suspension: loan of caller storage held across a suspension)
+main::main@86:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::CM.__enter__@21:4: covered (storage: no_proof_required), summary: known
+main::CM.__exit__@24:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::Counter.bump@68:4: uncovered (unsupported metadata: cpp_type), summary: opaque (unsupported metadata: cpp_type)
+main::CM.__init__@18:4: covered (storage: no_proof_required), summary: known
+main::Counter.__init__@65:4: covered (storage: no_proof_required), summary: known
+part_async::__tpy_init: uncovered (module initialization)
+part_async::g@8:0: uncovered (async body)
+part_async::side@12:0: covered (storage: no_proof_required), summary: known
+part_async::run@16:0: uncovered (async body)
+part_async::main@22:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_ordered::__tpy_init: uncovered (module initialization)
+part_ordered::call@8:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_ordered::main@12:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

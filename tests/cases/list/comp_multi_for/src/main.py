@@ -298,7 +298,8 @@ def lc_walrus_source() -> None:
     # an int walrus bounds the inner range
     print("lc walrus source int", [i * 10 + j for i in range(3) if (n := i + 1) for j in range(n)])  # tpyc: ok
     # a set comprehension over the str walrus
-    print("lc walrus source set", len({c for i in range(12) if (u := str(i)) for c in u}), u)  # tpyc: ok
+    size = len({c for i in range(12) if (u := str(i)) for c in u})  # tpyc: ok
+    print("lc walrus source set", size, u)
 
 
 def lc_holder_names(pairs: list[tuple[int, int]]) -> None:

@@ -178,9 +178,11 @@ def walrus_middle() -> None:
     # A walrus middle binds once.
     lo = P(1)
     hi = P(5)
-    print("walrus", lo < (q := P(3)) < hi, q.v)  # tpyc: ok
+    inside = lo < (q := P(3)) < hi  # tpyc: ok
+    print("walrus", inside, q.v)
     v: int = 3000000000
-    print("walrus literal", v > (c := 2147483648) > 0, c)  # tpyc: ok
+    below = v > (c := 2147483648) > 0  # tpyc: ok
+    print("walrus literal", below, c)
 
 
 def bump_by(x: int32) -> int32:

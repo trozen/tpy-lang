@@ -913,7 +913,8 @@ std::string lit_cross__lit_a(std::string_view x, int64_t y) {
 //     # `int32` is the default int's home; a float literal takes the Optional.
 //     print("operators:", acc.n, w + 3, w - 3.0)  # tpyc: ok
 //     # A walrus middle operand: the pin converts its temp where `>` runs.
-//     print("operators:", n > (t := 3) > 1, t)  # tpyc: ok
+//     chained = n > (t := 3) > 1  # tpyc: ok
+//     print("operators:", chained, t)
 //     o = OpOptStr()
 //     # A str literal at an Optional str slot, operator and named method.
 //     print("operators:", o + "x", o.m("y"))  # tpyc: ok
@@ -937,7 +938,8 @@ void operators() {
     OpWidth w = OpWidth();
     std::cout << "operators:" << " " << acc.n << " " << ((w).__add____int32(3)) << " " << ((w).__sub____float_None(std::optional<double>(3.0))) << "\n" << ::tpy::check_signals;
     int32_t t;
-    std::cout << "operators:" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = (t = 3); ((n).__gt____int(::tpy::BigInt(__cmp_0))) && (__cmp_0 > 1); })) << " " << t << "\n" << ::tpy::check_signals;
+    chained = ({ auto&& __cmp_0 = (t = 3); ((n).__gt____int(::tpy::BigInt(__cmp_0))) && (__cmp_0 > 1); });
+    std::cout << "operators:" << " " << ::tpy::print_bool(chained) << " " << t << "\n" << ::tpy::check_signals;
     OpOptStr o = OpOptStr();
     std::cout << "operators:" << " " << ((o).__add____str_None("x")) << " " << o.m__str_None("y") << "\n" << ::tpy::check_signals;
     OpMixed mx = OpMixed();

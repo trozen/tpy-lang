@@ -272,17 +272,21 @@ void consume_middle_try() {
 //     # A walrus middle binds once.
 //     lo = P(1)
 //     hi = P(5)
-//     print("walrus", lo < (q := P(3)) < hi, q.v)  # tpyc: ok
+//     inside = lo < (q := P(3)) < hi  # tpyc: ok
+//     print("walrus", inside, q.v)
 //     v: int = 3000000000
-//     print("walrus literal", v > (c := 2147483648) > 0, c)  # tpyc: ok
+//     below = v > (c := 2147483648) > 0  # tpyc: ok
+//     print("walrus literal", below, c)
 void walrus_middle() {
     P lo = P(1);
     P hi = P(5);
     std::optional<P> q;
-    std::cout << "walrus" << " " << ::tpy::print_bool(({ auto&& __cmp_0 = (q = P(3), *q); ((lo) < (__cmp_0)) && ((__cmp_0) < (hi)); })) << " " << (*q).v << "\n" << ::tpy::check_signals;
+    bool inside = ({ auto&& __cmp_0 = (q = P(3), *q); ((lo) < (__cmp_0)) && ((__cmp_0) < (hi)); });
+    std::cout << "walrus" << " " << ::tpy::print_bool(inside) << " " << (*q).v << "\n" << ::tpy::check_signals;
     ::tpy::BigInt v = ::tpy::BigInt(static_cast<int64_t>(3000000000LL));
     ::tpy::BigInt c;
-    std::cout << "walrus literal" << " " << ::tpy::print_bool(({ auto&& __cmp_1 = (c = static_cast<int64_t>(2147483648)); (v > __cmp_1) && (__cmp_1 > 0); })) << " " << c << "\n" << ::tpy::check_signals;
+    bool below = ({ auto&& __cmp_1 = (c = static_cast<int64_t>(2147483648)); (v > __cmp_1) && (__cmp_1 > 0); });
+    std::cout << "walrus literal" << " " << ::tpy::print_bool(below) << " " << c << "\n" << ::tpy::check_signals;
 }
 
 // def bump_by(x: int32) -> int32:

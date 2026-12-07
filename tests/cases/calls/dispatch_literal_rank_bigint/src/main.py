@@ -83,10 +83,13 @@ def main() -> None:
     print("method:", V().k(3), V().k(0.5))  # tpyc: ok
     v = V()
     # A walrus binds a BigInt, converted to the picked fixed width / float32.
-    print("method:", v.narrow((n := 100)), v.f((y := 3)), n, y)  # tpyc: ok
+    narrowed = v.narrow((n := 100))  # tpyc: ok
+    widened = v.f((y := 3))  # tpyc: ok
+    print("method:", narrowed, widened, n, y)
     calls: list[int32] = []
     # A walrus and a conditional render as BigInt, converted to the member.
-    print("union:", take((z := 3)), take(3 if tick(calls) else 3), z, len(calls))  # tpyc: ok
+    member = take((z := 3))  # tpyc: ok
+    print("union:", member, take(3 if tick(calls) else 3), z, len(calls))  # tpyc: ok
 
 
 main()

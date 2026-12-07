@@ -131,11 +131,11 @@ main::lit_base@1121:0: uncovered (no body to lower)
 main::lit_cross@1126:0: uncovered (no body to lower)
 main::lit_cross@1131:0: uncovered (no body to lower)
 main::operators@1135:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
-main::lit3@1168:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::operators_literal@1172:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
-main::operators_builtin@1181:0: uncovered (unsupported literal value), summary: opaque (unsupported literal value)
-main::membership@1230:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-main::main@1242:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::lit3@1169:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::operators_literal@1173:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::operators_builtin@1182:0: uncovered (unsupported literal value), summary: opaque (unsupported literal value)
+main::membership@1231:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::main@1243:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::Animal.name@22:4: covered (storage: no_proof_required), summary: known
 main::Animal.bump@25:4: covered (storage: no_proof_required), summary: known
 main::Keeper.f@152:4: uncovered (no body to lower)
@@ -180,12 +180,12 @@ main::OpOptStr.m@1089:4: uncovered (no body to lower)
 main::OpMixed.mark@1099:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
 main::OpMixed.__iadd__@1106:4: uncovered (no body to lower)
 main::OpMixed.__iadd__@1110:4: uncovered (no body to lower)
-main::InSet.__contains__@1196:4: uncovered (no body to lower)
-main::InSet.__contains__@1200:4: uncovered (no body to lower)
-main::InWords.__contains__@1209:4: uncovered (no body to lower)
-main::InWords.__contains__@1213:4: uncovered (no body to lower)
-main::InLit.__contains__@1222:4: uncovered (no body to lower)
-main::InLit.__contains__@1226:4: uncovered (no body to lower)
+main::InSet.__contains__@1197:4: uncovered (no body to lower)
+main::InSet.__contains__@1201:4: uncovered (no body to lower)
+main::InWords.__contains__@1210:4: uncovered (no body to lower)
+main::InWords.__contains__@1214:4: uncovered (no body to lower)
+main::InLit.__contains__@1223:4: uncovered (no body to lower)
+main::InLit.__contains__@1227:4: uncovered (no body to lower)
 main::Animal.__init__@18:4: covered (storage: no_proof_required), summary: known
 main::Dog.__init__@30:4: covered (storage: no_proof_required), summary: known
 main::Puppy.__init__@35:4: covered (storage: no_proof_required), summary: known
@@ -209,6 +209,6 @@ main::OpLitWidth.__init__@1043:4: covered (storage: no_proof_required), summary:
 main::OpText.__init__@1060:4: covered (storage: no_proof_required), summary: known
 main::OpOptStr.__init__@1073:4: covered (storage: no_proof_required), summary: known
 main::OpMixed.__init__@1096:4: covered (storage: no_proof_required), summary: known
-main::InSet.__init__@1192:4: covered (storage: no_proof_required), summary: known
-main::InWords.__init__@1205:4: covered (storage: no_proof_required), summary: known
-main::InLit.__init__@1218:4: covered (storage: no_proof_required), summary: known
+main::InSet.__init__@1193:4: covered (storage: no_proof_required), summary: known
+main::InWords.__init__@1206:4: covered (storage: no_proof_required), summary: known
+main::InLit.__init__@1219:4: covered (storage: no_proof_required), summary: known

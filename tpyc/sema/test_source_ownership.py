@@ -2578,7 +2578,7 @@ def field_member() -> tuple[Own[A], int32]:
 def select_member(c: bool) -> tuple[Own[A], int32]:
     return (mka() if c else mka(), 1)
 def walrus_member(a: A) -> tuple[Own[A], int32]:
-    return ((b := a), b.v)
+    return ((b := a), 1)
 """)
     fresh = {(0,): (False, True, P.MOVE)}
     for line in (10, 12, 14, 16):
@@ -2598,11 +2598,11 @@ def walrus_member(a: A) -> tuple[Own[A], int32]:
 
 
 def test_a_walrus_is_never_new() -> None:
-    # Unpeeled: the walrus is the storage of the name it binds, which the
-    # next member still reads, however new its initializer is.
+    # Unpeeled: the walrus is the storage of the name it binds, however new
+    # its initializer is.
     records, _w, entry = _probe("""\
 def walrus_new() -> tuple[Own[A], int32]:
-    return ((b := A(1)), b.v)
+    return ((b := A(1)), 1)
 """)
     rec = records[(2, "TpyTupleLiteral")]
     assert _leaves(rec) == {(0,): (True, True, P.WARNED)}
@@ -3043,7 +3043,8 @@ def walrus_store(b: A, c: C) -> None:
     c.p = (u := (b, 2))
     xs = [(A(0), 0)]
     xs[0] = (w := (b, 3))
-    print(u[1], w[1], take((A(1), 2)), take((v := (b, 2))), v[1])
+    r = take((v := (b, 2)))
+    print(u[1], w[1], take((A(1), 2)), r, v[1])
 """]
 
 

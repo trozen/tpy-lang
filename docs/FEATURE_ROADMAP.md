@@ -2481,6 +2481,8 @@ semantics naturally, so walrus in `and`/`or` chains works without special handli
 **Current state**: Done. Works in `if` conditions, `while` conditions, `and`/`or`
 chains, general expression positions, and comprehension filters (PEP 572 scope leak).
 Optional narrowing (`is not None`) and truthiness narrowing work through walrus.
+A target used again where the order is not fixed is refused: see
+docs/LANGUAGE_FEATURES.md "Walrus order".
 
 **Dependencies**: None.
 

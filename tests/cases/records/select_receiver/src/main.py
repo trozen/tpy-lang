@@ -34,7 +34,8 @@ def ternary_str(c: bool) -> None:
 
 
 def walrus_str() -> None:
-    print((w := "xy").upper(), w)
+    upper = (w := "xy").upper()
+    print(upper, w)
 
 
 def main() -> None:

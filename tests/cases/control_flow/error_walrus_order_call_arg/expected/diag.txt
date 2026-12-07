@@ -1,0 +1,1 @@
+main.py:13: error: 't' is assigned with ':=' and used in the same statement, where TPy does not fix the order of evaluation; put the assignment and the use in separate statements

@@ -38,10 +38,12 @@ void ternary_str(bool c) {
 }
 
 // def walrus_str() -> None:
-//     print((w := "xy").upper(), w)
+//     upper = (w := "xy").upper()
+//     print(upper, w)
 void walrus_str() {
     std::string w;
-    std::cout << ::tpy::str_upper((w = "xy")) << " " << w << "\n" << ::tpy::check_signals;
+    std::string upper = ::tpy::str_upper((w = "xy"));
+    std::cout << upper << " " << w << "\n" << ::tpy::check_signals;
 }
 
 // def main() -> None:

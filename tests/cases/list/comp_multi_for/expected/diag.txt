@@ -2,9 +2,9 @@ main.py:122: warning: Mutation of 'b_list' while iterating over it ('append' inv
 main.py:138: warning: Mutation of 'h.items' while iterating over it ('append' invalidates the iterator)
 main.py:144: warning: Mutation of 'bs[...]' while iterating over it ('append' invalidates the iterator)
 main.py:152: warning: Mutation of 'bs[...]' may hit the element being iterated ('append' may invalidate the iterator)
-main.py:448: warning: Passing borrowed container 'row' to non-readonly parameter 'row' (function may invalidate references)
-main.py:448: warning: this call may move the element the iteration over 'row' still walks, and the loop continues on line 448; iterate over a copy ('copy(row)'), or make the changes after the loop
-main.py:450: warning: Mutation of 'row' while iterating over it ('pop' invalidates the iterator)
-main.py:450: warning: this call may move the element the iteration over 'row' still walks, and the loop continues on line 450; iterate over a copy ('copy(row)'), or make the changes after the loop
-main.py:484: warning: copies list[C] into owned storage; use copy() to make this explicit
-main.py:567: warning: copies list[int] into owned storage; use copy() to make this explicit
+main.py:449: warning: Passing borrowed container 'row' to non-readonly parameter 'row' (function may invalidate references)
+main.py:449: warning: this call may move the element the iteration over 'row' still walks, and the loop continues on line 449; iterate over a copy ('copy(row)'), or make the changes after the loop
+main.py:451: warning: Mutation of 'row' while iterating over it ('pop' invalidates the iterator)
+main.py:451: warning: this call may move the element the iteration over 'row' still walks, and the loop continues on line 451; iterate over a copy ('copy(row)'), or make the changes after the loop
+main.py:485: warning: copies list[C] into owned storage; use copy() to make this explicit
+main.py:568: warning: copies list[int] into owned storage; use copy() to make this explicit

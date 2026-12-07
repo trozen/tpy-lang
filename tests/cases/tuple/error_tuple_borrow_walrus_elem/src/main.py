@@ -1,5 +1,6 @@
-# A walrus element in a borrow-form tuple literal is refused: its write would
-# sit beside the other elements' reads (BUGS.md#subexpression-right-to-left-eval).
+# A walrus element in a borrow-form tuple literal is refused, though no other
+# element reads its target (a read beside it is refused first, by the
+# walrus-order rule: BUGS.md#subexpression-right-to-left-eval).
 from tpy import int32
 
 
@@ -16,8 +17,8 @@ def pair(t: tuple[A, A]) -> None:
 
 def f() -> None:
     b = A(1)
-    # The walrus beside a read of the name it rebinds is the subject.
-    pair((b, (b := A(2))))  # tpyc: error(/this construct is not yet supported by C\+\+ code generation/)
+    # The walrus element rebinding `b` is the subject.
+    pair((A(3), (b := A(2))))  # tpyc: error(/this construct is not yet supported by C\+\+ code generation/)
 
 
 f()

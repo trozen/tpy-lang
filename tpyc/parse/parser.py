@@ -29,6 +29,7 @@ from ..type_def_registry import (
 from .type_resolver import TypeResolver, BARE_WRAPPER_HOLE
 from .desugar_suspensions import desugar_suspension_positions
 from .genexpr_walrus import genexpr_walrus_used_outside
+from .walrus_order import check_walrus_order_tree, python_walrus_errors
 
 if TYPE_CHECKING:
     from ..typesys import TpyType
@@ -780,6 +781,7 @@ class Parser:
         self._reverse_module_aliases = {}
         if tree is None:
             tree = ast.parse(source)
+        python_walrus_errors(tree, source)
         self._genexpr_walrus_outside = genexpr_walrus_used_outside(tree, source)
         self._walrus_nodes = IdentityMap()
         # `clean=False` keeps the raw literal -- what CPython puts in `__doc__`.
@@ -794,6 +796,7 @@ class Parser:
                 "import it from a TPy module instead of compiling it",
                 find_settings_header(tree))
         self._directives = settings
+        check_walrus_order_tree(tree)
         try:
             module_all_result, all_updates = module_all_run(tree)
         except NonLiteralAllError as exc:
@@ -5188,6 +5191,17 @@ class Parser:
 # FragmentParser -- lightweight parser for macro source fragments
 # ---------------------------------------------------------------------------
 
+def check_fragment_walrus(source: str, in_class: str | None = None) -> ast.Module:
+    """Parse a macro fragment and run the walrus checks on it, as written in
+    the body of class `in_class` when given (a method fragment: its private
+    names mangle with the class's name); returns the parsed tree."""
+    source = textwrap.dedent(source).strip()
+    tree = ast.parse(source)
+    python_walrus_errors(tree, source, in_class, fragment=True)
+    check_walrus_order_tree(tree, in_class)
+    return tree
+
+
 class FragmentParser(Parser):
     """Parser for macro-generated source fragments (quote / add_method_from_source).
 
@@ -5245,12 +5259,14 @@ class FragmentParser(Parser):
         """Parse a TPy source fragment without full module context.
 
         Used by macro quote/add_method_from_source APIs. Unresolved type names
-        become NominalType(name) -- sema resolves them later.
+        become NominalType(name) -- sema resolves them later. A function
+        keeps its source (`quoted_source`), which `check_fragment_walrus`
+        checks again once the class it is added to is known.
         """
         source = textwrap.dedent(source).strip()
         parser = cls()
         parser.source_lines = split_source_lines(source)
-        tree = ast.parse(source)
+        tree = check_fragment_walrus(source)
         parser._genexpr_walrus_outside = genexpr_walrus_used_outside(tree, source)
 
         if kind == "function":
@@ -5284,6 +5300,7 @@ class FragmentParser(Parser):
             # Fragments have no enclosing type-param scope; the function's
             # own type_params are merged in by _finalize_function_refs.
             parser._finalize_function_refs(func, outer_scope=None)
+            func.quoted_source = source
             if has_self and isinstance(
                     func.self_annotation, (TpyTypeRef, TpyUnionRef,
                                            TpyCallableRef, TpyLiteralRef)):

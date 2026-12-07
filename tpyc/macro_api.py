@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import copy
 import textwrap
+from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
-from typing import Any, Callable, Literal, NoReturn, Sequence, TYPE_CHECKING
+from typing import Any, Callable, Iterator, Literal, NoReturn, Sequence, TYPE_CHECKING
 
 from .parse.nodes import ParseError as _ParseError, unshare as _unshare, assignment as _assignment
 from .typesys import (
@@ -35,7 +36,9 @@ from .typesys import (
     VOID as _VOID, STR as _STR, STRVIEW as _STRVIEW, BOOL as _BOOL,
     FLOAT as _FLOAT, FLOAT32 as _FLOAT32, BIGINT as _BIGINT,
 )
-from .parse.parser import FragmentParser as _FragmentParser
+from .parse.parser import (FragmentParser as _FragmentParser,
+                           check_fragment_walrus as _check_fragment_walrus,
+                           split_source_lines as _split_source_lines)
 from .parse import (
     TpyRecord, TpyFunction, TpyExpr, TpyStmt,
     TpyAssign, TpyFieldAccess, TpyName, TpyBinOp, TpyReturn,
@@ -1704,12 +1707,18 @@ class ClassInfo:
         func.is_macro_generated = True
         if self._macro_origin is not None and func.macro_origin is None:
             func.macro_origin = self._macro_origin
+        if func.quoted_source is not None:
+            with _fragment_errors(func.quoted_source):
+                _check_fragment_walrus(func.quoted_source,
+                                       in_class=self._record.name.rsplit(".", 1)[-1])
         self._added_methods.append(func)
 
     def add_method_from_source(self, source: str) -> None:
         """Parse a method definition from TPy source and add it.
 
-        Equivalent to ``self.add_method(ast.quote_fun(source))``.
+        Equivalent to ``self.add_method(ast.quote_fun(source))``: the walrus
+        checks see this class's name for a private name (`__x`); the method
+        body itself is not mangled.
         """
         self.add_method(ast.quote_fun(source))
 
@@ -2024,19 +2033,8 @@ class AstBuilder:
     def _quote(
         self, source: str, kind: Literal["function", "statements", "expression"],
     ) -> list[Stmt] | Expr | Function:
-        try:
+        with _fragment_errors(source):
             return _FragmentParser.parse_fragment(source, kind=kind)
-        except SyntaxError as e:
-            clean = textwrap.dedent(source).strip()
-            lines = clean.splitlines()
-            lineno = (e.lineno or 1) - 1
-            bad_line = lines[lineno].strip() if 0 <= lineno < len(lines) else lines[0]
-            raise MacroError(f"syntax error in quoted source: `{bad_line}`") from None
-        except _ParseError as e:
-            preview = textwrap.dedent(source).strip().split("\n")[0]
-            if len(preview) > 60:
-                preview = preview[:57] + "..."
-            raise MacroError(f"{e} (source: `{preview}`)") from None
 
     def quote(self, source: str) -> list[Stmt]:
         """Parse TPy statements from a source string."""
@@ -2053,6 +2051,29 @@ class AstBuilder:
         func.is_staticmethod = True on the returned function.
         """
         return self._quote(source, "function")
+
+
+@contextmanager
+def _fragment_errors(source: str) -> Iterator[None]:
+    """Report a quoted fragment's syntax or parse error as a MacroError."""
+    try:
+        yield
+    except SyntaxError as e:
+        raise MacroError(
+            f"syntax error in quoted source: `{_fragment_line(source, e.lineno)}`") from None
+    except _ParseError as e:
+        preview = _fragment_line(source, e.lineno)
+        if len(preview) > 60:
+            preview = preview[:57] + "..."
+        raise MacroError(f"{e} (source: `{preview}`)") from None
+
+
+def _fragment_line(source: str, lineno: int | None) -> str:
+    """Line `lineno` of a quoted fragment as parsed (dedented, stripped),
+    or its first line when the location is unknown ("" for an empty one)."""
+    lines = _split_source_lines(textwrap.dedent(source).strip()) or [""]
+    index = (lineno or 1) - 1
+    return lines[index].strip() if 0 <= index < len(lines) else lines[0]
 
 
 # Module-level singleton

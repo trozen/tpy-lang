@@ -71,10 +71,13 @@ bool tick(std::vector<int32_t>& calls) {
 //     print("method:", V().k(3), V().k(0.5))  # tpyc: ok
 //     v = V()
 //     # A walrus binds a BigInt, converted to the picked fixed width / float32.
-//     print("method:", v.narrow((n := 100)), v.f((y := 3)), n, y)  # tpyc: ok
+//     narrowed = v.narrow((n := 100))  # tpyc: ok
+//     widened = v.f((y := 3))  # tpyc: ok
+//     print("method:", narrowed, widened, n, y)
 //     calls: list[int32] = []
 //     # A walrus and a conditional render as BigInt, converted to the member.
-//     print("union:", take((z := 3)), take(3 if tick(calls) else 3), z, len(calls))  # tpyc: ok
+//     member = take((z := 3))  # tpyc: ok
+//     print("union:", member, take(3 if tick(calls) else 3), z, len(calls))  # tpyc: ok
 void main() {
     std::cout << "builtins:" << " " << ::tpy::TuplePrinter(::tpy::divmod_bigint(::tpy::BigInt(7), ::tpy::BigInt(2))) << " " << (::tpy::BigInt(2)).pow(::tpy::BigInt(10)) << "\n" << ::tpy::check_signals;
     std::cout << "free_function:" << " " << ::tpyapp::main::m__int32(3) << " " << ::tpyapp::main::w__int64(3) << "\n" << ::tpy::check_signals;
@@ -82,11 +85,14 @@ void main() {
     std::cout << "method:" << " " << V().k__int(::tpy::BigInt(3)) << " " << V().k__float(0.5) << "\n" << ::tpy::check_signals;
     V v = V();
     ::tpy::BigInt n;
+    std::string narrowed = v.narrow__int64(((n = 100)).to_fixed_check<int64_t>());
     ::tpy::BigInt y;
-    std::cout << "method:" << " " << v.narrow__int64(((n = 100)).to_fixed_check<int64_t>()) << " " << ::tpy::print_float(v.f__float32(static_cast<float>(static_cast<double>((y = 3))))) << " " << n << " " << y << "\n" << ::tpy::check_signals;
+    double widened = v.f__float32(static_cast<float>(static_cast<double>((y = 3))));
+    std::cout << "method:" << " " << narrowed << " " << ::tpy::print_float(widened) << " " << n << " " << y << "\n" << ::tpy::check_signals;
     std::vector<int32_t> calls = std::vector<int32_t>{};
     ::tpy::BigInt z;
-    std::cout << "union:" << " " << ::tpyapp::main::take(::tpy::Union<int32_t, std::string>(((z = 3)).to_fixed_check<int32_t>())) << " " << ::tpyapp::main::take(::tpy::Union<int32_t, std::string>((((::tpyapp::main::tick(calls)) ? (::tpy::BigInt(3)) : (::tpy::BigInt(3)))).to_fixed_check<int32_t>())) << " " << z << " " << ::tpy::__len__(calls) << "\n" << ::tpy::check_signals;
+    std::string member = ::tpyapp::main::take(::tpy::Union<int32_t, std::string>(((z = 3)).to_fixed_check<int32_t>()));
+    std::cout << "union:" << " " << member << " " << ::tpyapp::main::take(::tpy::Union<int32_t, std::string>((((::tpyapp::main::tick(calls)) ? (::tpy::BigInt(3)) : (::tpy::BigInt(3)))).to_fixed_check<int32_t>())) << " " << z << " " << ::tpy::__len__(calls) << "\n" << ::tpy::check_signals;
 }
 
 // main()

@@ -275,10 +275,13 @@ void temp_owner() {
 // def walrus_forms() -> None:
 //     rc: Rc[Pet] = Rc.new(Dog())
 //     # a walrus subject in a value position binds, then tests its target
-//     print("walrus: value", isinstance(p := deref(rc), Dog), p.name())  # tpyc: ok
+//     # (`str(...)` keeps it an argument without `p.name()` read beside it)
+//     shown = str(isinstance(p := deref(rc), Dog))  # tpyc: ok
+//     print("walrus: value", shown, p.name())
 //     w = isinstance(r := deref(rc), Dog)  # tpyc: ok
 //     print("walrus: assigned", w, r.name())
-//     print("walrus: tuple value", isinstance(t := deref(rc), (Dog, Cat)), t.name())  # tpyc: ok
+//     is_pet = isinstance(t := deref(rc), (Dog, Cat))  # tpyc: ok
+//     print("walrus: tuple value", is_pet, t.name())
 //     # a tuple classinfo narrows the walrus target to the union of its members
 //     if isinstance(q := deref(rc), (Dog, Cat)):  # tpyc: ok
 //         print("walrus: tuple", q.name())
@@ -303,12 +306,14 @@ void temp_owner() {
 void walrus_forms() {
     ::tpystd::tplib::rc::Rc<Pet> rc = Rc<Pet>::new_<Dog>(Dog());
     Pet* p = nullptr;
-    std::cout << "walrus: value" << " " << ::tpy::print_bool(({ (void)((p = &(::tpy::assert_lent(::tpy::deref_check(rc))), *p)); ::tpy::isinstance_any_of<Dog>(p); })) << " " << p->name() << "\n" << ::tpy::check_signals;
+    std::string shown = std::string(::tpy::__str__(({ (void)((p = &(::tpy::assert_lent(::tpy::deref_check(rc))), *p)); ::tpy::isinstance_any_of<Dog>(p); })));
+    std::cout << "walrus: value" << " " << shown << " " << p->name() << "\n" << ::tpy::check_signals;
     Pet* r = nullptr;
     bool w = ({ (void)((r = &(::tpy::assert_lent(::tpy::deref_check(rc))), *r)); ::tpy::isinstance_any_of<Dog>(r); });
     std::cout << "walrus: assigned" << " " << ::tpy::print_bool(w) << " " << r->name() << "\n" << ::tpy::check_signals;
     Pet* t = nullptr;
-    std::cout << "walrus: tuple value" << " " << ::tpy::print_bool(({ (void)((t = &(::tpy::assert_lent(::tpy::deref_check(rc))), *t)); ::tpy::isinstance_any_of<Cat, Dog>(t); })) << " " << t->name() << "\n" << ::tpy::check_signals;
+    bool is_pet = ({ (void)((t = &(::tpy::assert_lent(::tpy::deref_check(rc))), *t)); ::tpy::isinstance_any_of<Cat, Dog>(t); });
+    std::cout << "walrus: tuple value" << " " << ::tpy::print_bool(is_pet) << " " << t->name() << "\n" << ::tpy::check_signals;
     Pet* q = nullptr;
     if (({ (void)((q = &(::tpy::assert_lent(::tpy::deref_check(rc))), *q)); ::tpy::isinstance_any_of<Cat, Dog>(q); })) {
         std::cout << "walrus: tuple" << " " << q->name() << "\n" << ::tpy::check_signals;

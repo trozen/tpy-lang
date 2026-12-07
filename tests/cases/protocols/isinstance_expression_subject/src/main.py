@@ -303,10 +303,13 @@ def temp_owner() -> None:
 def walrus_forms() -> None:
     rc: Rc[Pet] = Rc.new(Dog())
     # a walrus subject in a value position binds, then tests its target
-    print("walrus: value", isinstance(p := deref(rc), Dog), p.name())  # tpyc: ok
+    # (`str(...)` keeps it an argument without `p.name()` read beside it)
+    shown = str(isinstance(p := deref(rc), Dog))  # tpyc: ok
+    print("walrus: value", shown, p.name())
     w = isinstance(r := deref(rc), Dog)  # tpyc: ok
     print("walrus: assigned", w, r.name())
-    print("walrus: tuple value", isinstance(t := deref(rc), (Dog, Cat)), t.name())  # tpyc: ok
+    is_pet = isinstance(t := deref(rc), (Dog, Cat))  # tpyc: ok
+    print("walrus: tuple value", is_pet, t.name())
     # a tuple classinfo narrows the walrus target to the union of its members
     if isinstance(q := deref(rc), (Dog, Cat)):  # tpyc: ok
         print("walrus: tuple", q.name())

@@ -1155,7 +1155,8 @@ def operators() -> None:
     # `int32` is the default int's home; a float literal takes the Optional.
     print("operators:", acc.n, w + 3, w - 3.0)  # tpyc: ok
     # A walrus middle operand: the pin converts its temp where `>` runs.
-    print("operators:", n > (t := 3) > 1, t)  # tpyc: ok
+    chained = n > (t := 3) > 1  # tpyc: ok
+    print("operators:", chained, t)
     o = OpOptStr()
     # A str literal at an Optional str slot, operator and named method.
     print("operators:", o + "x", o.m("y"))  # tpyc: ok

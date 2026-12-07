@@ -45,7 +45,7 @@ def local() -> int32:
     return count
 def ordered() -> bool:
     global count
-    return count < (count := 9)
+    return enabled < ((count := 9) > 0)
 class Writer:
     value: int32
     def __init__(self, value: int32):

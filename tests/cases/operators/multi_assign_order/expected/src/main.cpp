@@ -7,7 +7,8 @@ namespace tpyapp::main {
 // def main() -> None:
 //     a: list[int32] = [0, 0]
 //     b = 0
-//     a[(b := 1)] = b = 7
+//     # The subscript target reads `b` before the next target rebinds it.
+//     a[b + 1] = b = 7
 //     print(a, b)
 //     c = d = [1, 2]
 //     d.append(3)
@@ -16,7 +17,7 @@ void main() {
     std::vector<int32_t> a = {0, 0};
     int32_t b = 0;
     int32_t __ma_0 = 7;
-    ::tpy::__setitem__(a, (b = 1), __ma_0);
+    ::tpy::__setitem__(a, (::tpy::add_check<int32_t>(b, 1)), __ma_0);
     b = __ma_0;
     std::cout << ::tpy::ListPrinter(a) << " " << b << "\n" << ::tpy::check_signals;
     std::vector<int32_t> c = {1, 2};
