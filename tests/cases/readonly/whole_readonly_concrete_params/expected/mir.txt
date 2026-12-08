@@ -1,0 +1,71 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::area@21:0: covered (storage: no_proof_required), summary: known
+fixtures::same@26:0: certified, summary: known
+fixtures::total@31:0: covered (storage: no_proof_required), summary: known
+fixtures::P.__init__@6:4: covered (storage: no_proof_required), summary: known
+fixtures::Cell.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::report@15:0: covered (storage: no_proof_required), summary: known
+main::keep@20:0: certified, summary: known
+main::report_kw@26:0: covered (storage: no_proof_required), summary: known
+main::area_with@48:0: uncovered (generic body)
+main::report_generic@53:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+main::report_static@66:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::make@93:0: covered (storage: no_proof_required), summary: known
+main::main@97:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::R.area_of@38:4: covered (storage: no_proof_required), summary: known
+main::R.report@42:4: covered (storage: no_proof_required), summary: known
+main::Calc.area@61:4: covered (storage: no_proof_required)
+main::S.plus@76:4: covered (storage: no_proof_required), summary: known
+main::S.twice@80:4: covered (storage: no_proof_required), summary: known
+main::R.__init__@34:4: covered (storage: no_proof_required), summary: known
+main::S.__init__@72:4: covered (storage: no_proof_required), summary: known
+main::A.__init__@88:4: covered (storage: no_proof_required), summary: known
+part_callbacks::__tpy_init: uncovered (module initialization)
+part_callbacks::big@9:0: covered (storage: no_proof_required), summary: known
+part_callbacks::apply@13:0: uncovered (generic body)
+part_callbacks::apply_fn@17:0: uncovered (generic body)
+part_callbacks::height@22:0: covered (storage: no_proof_required), summary: known
+part_callbacks::bump@26:0: covered (storage: no_proof_required), summary: known
+part_callbacks::both@31:0: uncovered (generic body)
+part_callbacks::main@35:0: uncovered (unsupported metadata: cpp_template), summary: opaque (unsupported metadata: cpp_template)
+part_dispatch::__tpy_init: uncovered (module initialization)
+part_dispatch::size@9:0: uncovered (no body to lower)
+part_dispatch::size@15:0: uncovered (no body to lower)
+part_dispatch::sizes@20:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_dispatch::main@24:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_dunders::__tpy_init: uncovered (module initialization)
+part_dunders::same_n@7:0: covered (storage: no_proof_required), summary: known
+part_dunders::summed@12:0: covered (storage: no_proof_required), summary: known
+part_dunders::compare@44:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_dunders::main@55:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_dunders::V.__eq__@21:4: covered (storage: no_proof_required)
+part_dunders::V.__add__@24:4: covered (storage: no_proof_required)
+part_dunders::W.__lt__@32:4: covered (storage: no_proof_required)
+part_dunders::W.__eq__@35:4: covered (storage: no_proof_required)
+part_dunders::W.__contains__@38:4: covered (storage: no_proof_required), summary: known
+part_dunders::V.__init__@17:4: covered (storage: no_proof_required), summary: known
+part_dunders::W.__init__@29:4: covered (storage: no_proof_required), summary: known
+part_frames::__tpy_init: uncovered (module initialization)
+part_frames::gen@12:0: covered (storage: no_facts: storage facts have not been published)
+part_frames::opt_gen@19:0: uncovered (unsupported pointer capture)
+part_frames::sum_opt_gen@25:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_frames::area_later@34:0: uncovered (async body)
+part_frames::via_closures@42:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_frames::scaled@51:0: covered (storage: no_proof_required), summary: known
+part_frames::main@55:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_shapes::__tpy_init: uncovered (module initialization)
+part_shapes::dict_area@10:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_shapes::report_dict@15:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_shapes::set_size@21:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_shapes::report_set@26:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_shapes::box_area@38:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::report_box@43:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::report_cells@49:0: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_shapes::first@54:0: certified, summary: known
+part_shapes::area_opt@60:0: covered (storage: no_proof_required), summary: known
+part_shapes::report_opt@67:0: covered (storage: no_proof_required), summary: known
+part_shapes::area_tup@73:0: covered (storage: no_proof_required), summary: known
+part_shapes::report_tup@78:0: covered (storage: no_proof_required), summary: known
+part_shapes::main@82:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_shapes::Box.__init__@32:4: uncovered (generic constructor)

@@ -6757,7 +6757,8 @@ class CallAnalyzer:
             self._param_label_at(owner, declared, pname),
             callee=(f"{owner.name}.{declared.name}" if owner is not None
                     else declared.name),
-            library=defined_in_library(self.ctx, declared))
+            library=defined_in_library(self.ctx, declared),
+            unwritten=declared.param_unwritten_by_declaration(pname))
 
     def class_member_param(self, declared: FunctionInfo | None,
                            pname: str) -> ClassMember | None:

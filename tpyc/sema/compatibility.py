@@ -715,10 +715,13 @@ class ArgParam:
     """The parameter an argument lands in, as a diagnostic names it
     (`'a'`; `parameter 'object' of list.append`), its callee as a diagnostic
     names it, and whether that callee is library code the user does not
-    edit (`defined_in_library`)."""
+    edit (`defined_in_library`), and whether a readonly argument may land
+    there as at `readonly[...]` (`param_unwritten_by_declaration`; every
+    argument check must receive it)."""
     label: str
     callee: str = ""
     library: bool = False
+    unwritten: bool = False
 
     def __str__(self) -> str:
         return self.label
@@ -2050,6 +2053,12 @@ class TypeCompatibility:
                     actual.wrapped, overloads, expected, context, loc,
                     source_expr, readonly_receiver=True)
         if isinstance(actual, ReadonlyType) and not isinstance(expected, ReadonlyType):
+            unwritten = (make_readonly(expected) if param is not None and param.unwritten
+                         and not is_return else None)
+            if isinstance(unwritten, ReadonlyType):
+                return self._check_compat(
+                    actual, unwritten, context, loc, source_expr, is_return, coercion_ctx,
+                    target_is_storage_form, sink_owns, landing=landing, param=param)
             if (isinstance(actual.wrapped, TupleType) and not is_return
                     and not isinstance(expected, OwnType)):
                 # A tuple copies its elements, so the copy is mutable only

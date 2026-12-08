@@ -91,9 +91,29 @@ treated as readonly." It enforces the same mutation restrictions as
 `@pure` or `@readonly` callable is readonly, on a free function as on a
 method -- fixed parameters, `*args` elements and `**kwargs` values -- decided
 once from the declaration, never from the body (C++ `const P&`,
-`varargs<const P>`). A body writing one is refused where it writes. Handing
-one on to another whole-readonly callee's mutable-typed parameter is still
-refused (BUGS.md#readonly-arg-at-whole-readonly-callee-refused).
+`varargs<const P>`). A body writing one is refused where it writes.
+
+A readonly argument may be passed to such a parameter, as to the spelled
+`readonly[P]` twin, when two conditions hold. First, the callable has a TPy
+body: a protocol requirement and a bodiless `@native` / `@cpp_template`
+binding are excluded, since TPy does not write their C++ signature const.
+Second, the parameter's type is concrete: built only from scalar value
+types (integers, floats, `bool`, `char`, `str`, `bytes`, enums), user
+classes at concrete type arguments (`P`, `Box[P]`), `None`, `list` /
+`dict` / `set`, tuples and Optionals of those; a method's `Self` is its
+class by then. So `@readonly def g(p: P): return f(p)` builds when `f` is
+`@readonly def f(p: P)`.
+
+The signature is not changed. The argument check asks
+`FunctionInfo.param_unwritten_by_declaration` and admits the argument as at
+`readonly[P]` (overload ranking, copies and lending as for the twin);
+overloads, overrides, protocol conformance and the function used as a value
+see the parameter as written. At any other parameter type (a protocol, a
+type parameter, `Callable`, `Any`, `Own`, `Ptr`, `Span`, `Array`, a union
+other than an Optional, a `*args` pack) and at a `**kw` forwarded with
+`**kw`, the argument is checked as at any mutable parameter
+(BUGS.md#readonly-arg-at-whole-readonly-callee-refused; TODO.md "Readonly
+parameters in the declaration: protocol and generic parameters").
 
 ```python
 @readonly

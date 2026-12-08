@@ -8420,6 +8420,7 @@ SLICE = NominalType("slice", (), _module_qname="builtins.slice")
 # user records, protocols, enums, primitives, etc.
 from tpyc.type_def_registry import TypeCategory as _TypeCategory
 from tpyc.type_def_registry import CppDefaultInit, ParamPassing, get_type_def, int_traits_of, type_def_of
+from tpyc.type_def_registry import is_dict as _is_dict, is_list as _is_list, is_set as _is_set
 _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
     _TypeCategory.LIST,
     _TypeCategory.DICT,
@@ -10520,6 +10521,22 @@ class FunctionInfo:
             self.declared_readonly or root.declared_readonly,
             root.auto_readonly_params_resolved, self.is_pure or root.is_pure)
 
+    def param_unwritten_by_declaration(self, pname: str) -> bool:
+        """Whether a readonly argument may land at parameter `pname` as at
+        its spelled `readonly[...]` twin: the callable is whole-readonly
+        (`declares_whole_readonly`), TPy writes its C++ signature (it has a
+        body: not a protocol requirement, not a bodiless binding), and the
+        parameter's type is concrete (`concrete_param_type`). Every argument
+        check reads it through `ArgParam.unwritten`
+        (BUGS.md#readonly-arg-at-whole-readonly-callee-refused)."""
+        if not self.declares_whole_readonly:
+            return False
+        root = self.root
+        if root.body is None or not has_body(root.body):
+            return False
+        p = next((p for p in root.params if p.name == pname), None)
+        return p is not None and concrete_param_type(unwrap_ref_type(p.type))
+
     @property
     def declares_readonly_receiver(self) -> bool:
         """Whether the receiver is readonly by declaration (any cause,
@@ -10689,6 +10706,42 @@ def declares_readonly_param(t: 'TpyType') -> bool:
     if isinstance(bare, OptionalType):
         bare = unwrap_send_sync(unwrap_ref_type(bare.inner))
     return isinstance(bare, ReadonlyType)
+
+
+_CONCRETE_SCALAR_CATEGORIES = frozenset({
+    _TypeCategory.FIXED_INT, _TypeCategory.BIG_INT, _TypeCategory.FLOAT,
+    _TypeCategory.BOOL, _TypeCategory.CHAR, _TypeCategory.STR,
+    _TypeCategory.BYTES, _TypeCategory.ENUM,
+})
+
+
+def concrete_param_type(t: 'TpyType') -> bool:
+    """Whether `t` is built only from what a readonly argument is known to
+    meet as at `readonly[t]` (an allow-list): a scalar value type (an
+    integer, float, bool, char, `str`, `bytes`, an enum; not a view or
+    handle), a user class whose type arguments are all concrete, `None`,
+    and `list` / `dict` / `set`, a tuple or an Optional of those. A method's
+    `Self` is its class by then. Anything else -- a `*args` pack, a
+    protocol, a type parameter, a callable, `Any`, `Own`, `Ptr`, `Span`,
+    `Array`, a union other than an Optional, a `readonly[...]` part -- is
+    not."""
+    if isinstance(t, NoneType):
+        return True
+    if isinstance(t, (TupleType, OptionalType)):
+        return all(concrete_param_type(i) for i in t.inner_types())
+    if not isinstance(t, NominalType) or t.is_protocol:
+        return False
+    args_concrete = all(isinstance(a, TpyType) and concrete_param_type(a)
+                        for a in t.type_args)
+    if _is_list(t) or _is_dict(t) or _is_set(t):
+        return args_concrete
+    if t.is_user_record:
+        return args_concrete
+    if t.type_args:
+        return False
+    td = type_def_of(t)
+    return (td is not None and td.category in _CONCRETE_SCALAR_CATEGORIES
+            and t.is_value_type() and not _is_borrowing_view_type(t))
 
 
 def whole_readonly_declared(declared_readonly: bool, receiver_only: bool,

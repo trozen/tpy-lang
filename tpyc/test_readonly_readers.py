@@ -121,6 +121,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/typesys.py", "whole_unwritten"): EFFECT,
     ("tpyc/typesys.py", "declares_whole_readonly"): DECLARATION,
     ("tpyc/typesys.py", "declares_readonly_receiver"): ACCEPTANCE,
+    ("tpyc/typesys.py", "param_unwritten_by_declaration"): ACCEPTANCE,
     ("tpyc/typesys.py", "emits_whole_const"): EMISSION,
     ("tpyc/typesys.py", "pack_emits_const"): EMISSION,
     ("tpyc/parse/nodes.py", "declares_whole_readonly"): DECLARATION,

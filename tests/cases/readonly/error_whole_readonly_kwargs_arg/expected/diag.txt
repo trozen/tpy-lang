@@ -1,0 +1,1 @@
+main.py:25: error: Cannot pass readonly[Kw] as mutable Kw in **kwargs unpacking (expected Kw)

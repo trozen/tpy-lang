@@ -1,7 +1,6 @@
 # A `@pure` function's `**kwargs` fields are readonly as its fixed parameters
 # are (LANGUAGE_FEATURES.md "Decorators", `@pure`): handing one to a writing
-# parameter is refused. A non-writing but undeclared reader is refused the
-# same way (BUGS.md#readonly-arg-at-whole-readonly-callee-refused).
+# parameter is refused.
 from typing import TypedDict, Unpack
 from tpy import int32, pure
 

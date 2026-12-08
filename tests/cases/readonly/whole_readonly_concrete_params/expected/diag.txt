@@ -1,0 +1,4 @@
+part_callbacks.py:39: warning: copies P elements; use copy_iter() to make this explicit (or copy() to copy the entire container)
+part_callbacks.py:40: warning: copies P elements; use copy_iter() to make this explicit
+part_frames.py:43: warning: lambda at line 43 copies the object 'p' refers to when it is created; it works on its own copy: changes made to that object after this are not seen by it, and changes it makes are not seen outside it (a Python closure shares the object)
+part_shapes.py:34: warning: may copy T into field if not a value type; use copy() to make this explicit

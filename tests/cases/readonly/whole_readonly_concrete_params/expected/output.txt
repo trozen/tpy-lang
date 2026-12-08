@@ -1,0 +1,36 @@
+free: 6 6
+free: 4 12 12
+method: 22
+generic: 12 static: 12
+method: 30
+self: 6
+self: 12
+ctor: 20
+generic: 20 static: 20
+generator: 6
+generator: 7
+generator: optional 6 0
+async: 6
+closure: 18
+comprehension: [6, 12]
+comprehension: [3, 6]
+generator: optional 3
+dict: 6 set: 2 box: 6
+list: 5
+list: 7 11
+optional: 6 0
+tuple: 30
+dict: 2 set: 3 box: 2
+optional: 2
+tuple: 10
+dunder: True 6
+dunder: False 7
+dunder callee: 110
+dunder callee: 1
+dispatch: 203
+dispatch: 404
+callback: [1, 2, 3] [6, 1, 4] 1 3
+callback: 7
+callback: apply 4 4
+callback: both 6 4
+callback: subclass 10
