@@ -198,7 +198,7 @@ from ..value_category import (
     binds_fresh_call_value, binds_owned_value, consuming_iter_of, origin_shared,
     own_iter_source,
 )
-from .dead_arms import hoist_scope_declarations, narrows_past_literal
+from .dead_arms import hoist_scope_declarations, is_pure, narrows_past_literal
 from .expressions import (_nested_def_free_names, _find_list_member,
                           _names_rebound_by, generic_constructor_factory,
                           reject_rebound_iterated_capture)
@@ -1211,11 +1211,11 @@ class StatementAnalyzer:
             )
 
     def _check_no_bare_async_call(self, stmt: TpyStmt) -> None:
-        """Sema rule: a call to an async def whose result is silently
-        dropped, or stored where a coroutine cannot live, is rejected.
+        """Sema rule: a call to an async def whose result is stored where
+        a coroutine cannot live is rejected (a dropped one:
+        `_check_dropped_coroutine`).
 
         Rejected (caught at TpyStmt analysis time):
-          f()            (TpyExprStmt: the coroutine is dropped unrun)
           obj.x = f()    (TpyAssign: fields/elements need Box[Cancellable])
         Allowed:
           c = f()                -- owned-erased local binding (TpyVarDecl)
@@ -1224,36 +1224,46 @@ class StatementAnalyzer:
           asyncio.run(f())       -- f() is an arg of another call
           asyncio.create_task(f())
         """
-        target_expr: TpyExpr | None = None
-        if isinstance(stmt, TpyAssign):
-            target_expr = stmt.value
-        elif isinstance(stmt, TpyExprStmt):
-            target_expr = stmt.expr
-        if not isinstance(target_expr, TpyCall):
+        if not isinstance(stmt, TpyAssign):
             return
-        func_name = target_expr.maybe_func_name
-        if not func_name:
+        func_name = self._async_def_called(stmt.value)
+        if func_name is None:
             return
-        # The callee is read here first: a local of that name is no async
-        # def, whatever the registry holds under it.
-        binding = self.ctx.resolve_name(func_name, target_expr)
-        if binding is not None and binding.kind == BindingKind.VARIABLE:
-            return
-        overloads = self.ctx.registry.get_function(func_name)
-        if not any(getattr(fi, "is_async", False) for fi in (overloads or ())):
-            return
-        if isinstance(stmt, TpyExprStmt):
-            raise self.ctx.error(
-                f"Coroutine value from async def '{func_name}' is dropped "
-                f"without running: `await {func_name}(...)`, pass it to "
-                f"asyncio.create_task/run, or bind it to a variable to "
-                f"consume later. Coroutines are single-use, must-use values.",
-                stmt)
         raise self.ctx.error(
             f"Coroutine value from async def '{func_name}' cannot be stored "
             f"in a field or container element; use Box[Cancellable[T]] for "
             f"owned storage, or bind it to a local and consume it there.",
             stmt)
+
+    def _check_dropped_coroutine(self, expr: TpyExpr, stmt: TpyStmt) -> None:
+        """A bare async-def call whose value `stmt` drops (an expression
+        statement, a raise's cause) never runs: rejected."""
+        func_name = self._async_def_called(expr)
+        if func_name is None:
+            return
+        raise self.ctx.error(
+            f"Coroutine value from async def '{func_name}' is dropped "
+            f"without running: `await {func_name}(...)`, pass it to "
+            f"asyncio.create_task/run, or bind it to a variable to "
+            f"consume later. Coroutines are single-use, must-use values.",
+            stmt)
+
+    def _async_def_called(self, expr: TpyExpr) -> str | None:
+        """The name of the async def `expr` calls directly, else None."""
+        if not isinstance(expr, TpyCall):
+            return None
+        func_name = expr.maybe_func_name
+        if not func_name:
+            return None
+        # The callee is read here first: a local of that name is no async
+        # def, whatever the registry holds under it.
+        binding = self.ctx.resolve_name(func_name, expr)
+        if binding is not None and binding.kind == BindingKind.VARIABLE:
+            return None
+        overloads = self.ctx.registry.get_function(func_name)
+        if not any(getattr(fi, "is_async", False) for fi in (overloads or ())):
+            return None
+        return func_name
 
     def _bind_method_coro_receiver(self, target: str,
                                     init: 'TpyMethodCall') -> None:
@@ -2837,6 +2847,16 @@ class StatementAnalyzer:
             for name in sorted(carried - front):
                 self._place_arm_decl(None, body, name, bindings.get(name))
 
+    def _analyze_discarded(self, expr: TpyExpr, stmt: TpyStmt) -> None:
+        """An expression evaluated for its effects, its value dropped: an
+        expression statement, a raise's cause."""
+        self._check_dropped_coroutine(expr, stmt)
+        # A method's result the statement drops needs no type: what it
+        # hands out of a container whose leaves are open stays open.
+        call = expr if isinstance(expr, TpyMethodCall) else None
+        with self.pend.sink(call), self.pend.list_sink(call):
+            self.expr.analyze_expr(expr)
+
     def _analyze_stmt_dispatch(self, stmt: TpyStmt) -> None:
         # Coroutine[T] single-use: reject only genuine drops of a bare
         # async-def call (statement-level `f()`, field/element store) --
@@ -2860,11 +2880,7 @@ class StatementAnalyzer:
         elif isinstance(stmt, TpyDelAttr):
             self._analyze_del_attr(stmt)
         elif isinstance(stmt, TpyExprStmt):
-            # A method's result the statement drops needs no type: what it
-            # hands out of a container whose leaves are open stays open.
-            call = stmt.expr if isinstance(stmt.expr, TpyMethodCall) else None
-            with self.pend.sink(call), self.pend.list_sink(call):
-                self.expr.analyze_expr(stmt.expr)
+            self._analyze_discarded(stmt.expr, stmt)
         elif isinstance(stmt, TpyReturn):
             prev_in_return = self.ctx.func.in_return_value
             self.ctx.func.in_return_value = True
@@ -3476,7 +3492,14 @@ class StatementAnalyzer:
         }, members=facts.members)
 
     def _analyze_raise(self, stmt: TpyRaise) -> None:
-        """Analyze a raise statement (return-tier, throw-tier, or bare re-raise)."""
+        """Analyze a raise statement (return-tier, throw-tier, or bare
+        re-raise): the operand, then its cause, as CPython evaluates them."""
+        self._analyze_raise_operand(stmt)
+        if stmt.cause is not None:
+            self._analyze_raise_cause(stmt)
+        self.init.mark_terminated()
+
+    def _analyze_raise_operand(self, stmt: TpyRaise) -> None:
         # Bare raise (re-raise)
         if stmt.exception_type is None and stmt.raise_expr is None:
             if self.ctx.func.in_except_tier is None:
@@ -3488,7 +3511,6 @@ class StatementAnalyzer:
                     "bare 'raise' in return-tier except requires 'as' binding "
                     "(e.g. 'except E as e') to capture the error value",
                     stmt)
-            self.init.mark_terminated()
             return
 
         if stmt.raise_expr is None:
@@ -3503,6 +3525,25 @@ class StatementAnalyzer:
             stmt.raise_expr = TpyName(name=stmt.exception_type, loc=stmt.loc)
             stmt.exception_type = None
         self._analyze_raise_expr(stmt)
+
+    def _analyze_raise_cause(self, stmt: TpyRaise) -> None:
+        """The cause of `raise X from <cause>`, evaluated for its effects
+        after the operand and dropped: an expression statement's value.
+        An exception class cause is instantiated, as CPython instantiates
+        it; any other class is the value it names."""
+        record = None
+        if isinstance(stmt.cause, TpyName):
+            record = self._raised_class(stmt.cause.name)
+        elif isinstance(stmt.cause, TpyFieldAccess):
+            found = self._raised_operand_class(stmt.cause)
+            record = found[0] if found is not None else None
+        if record is not None and (record.is_return_exception
+                                   or is_exception_record(record, self.ctx.registry)):
+            stmt.cause = TpyCall(class_callee(record, stmt.cause.loc), [],
+                                 loc=stmt.cause.loc)
+            stmt.cause_spelled_class = True
+        self._analyze_discarded(stmt.cause, stmt)
+        stmt.cause_runs = not is_pure(stmt.cause)
 
     def _raise_class(self, stmt: TpyRaise, record: 'RecordInfo', spelled: str,
                      operand: 'TpyExpr | None') -> None:
@@ -3547,6 +3588,8 @@ class StatementAnalyzer:
                                    loc=stmt.loc)
         else:
             construction = None
+        if not isinstance(operand, (TpyCall, TpyMethodCall)):
+            stmt.raised_spelled_class = True
         if construction is None:
             stmt.raise_expr = None
             stmt.exception_type = qualified_exc
@@ -3559,7 +3602,6 @@ class StatementAnalyzer:
         # OSError's ctor-time errno -> subclass mapping); the fresh
         # construction must route through it, not the throw peephole.
         stmt.raise_via_virtual = record.virtual_raise and not is_cf
-        self.init.mark_terminated()
 
     def _raised_class(self, name: str) -> 'RecordInfo | None':
         """The class a raise names by `name` (`raise E`), resolved like any
@@ -3655,12 +3697,10 @@ class StatementAnalyzer:
             stmt.deref_depth = depth
             t = peeled_source
             if isinstance(t, NominalType) and t.is_protocol and t.qualified_name() == "tpy.Throwable":
-                self.init.mark_terminated()
                 return
             if isinstance(t, NominalType) and not t.is_protocol:
                 t_record = self.ctx.registry.get_record_for_type(t)
                 if t_record is not None and is_exception_record(t_record, self.ctx.registry):
-                    self.init.mark_terminated()
                     return
             raise self.ctx.error(
                 f"cannot raise expression of type '{expr_type}'; "
@@ -3679,7 +3719,6 @@ class StatementAnalyzer:
                 f"cannot raise expression of type '{type_name}'; "
                 f"it must inherit from Exception",
                 stmt)
-        self.init.mark_terminated()
 
     def _raise_expr_type_name(self, expr_type: TpyType, stmt: TpyRaise) -> str:
         """Extract the type name from a raise expression's type for validation."""

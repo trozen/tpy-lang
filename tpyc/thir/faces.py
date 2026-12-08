@@ -2024,6 +2024,9 @@ THIR_FACES: frozenset[str] = frozenset({
     "raise.type",                   # `raise X`, built with nothing written -> `throw <cpp>{};`
     "raise.bare",                   # bare re-raise -> `throw;`
     "raise.expr",                   # `raise <expr>` -> `<expr>.__raise__();`
+    "raise.cause",                  # `raise X from <cause>` running code -> the
+                                    # cause's statement ahead of the raise
+    "raise.cause_held",             # ... with the fresh object held before it
     # dict/set membership (`needle in c` -> `(c.contains(needle))`, the
     # resolved_contains arm; witnessed at lowering admission and again at
     # lowering -- non-vacuity only needs a nonzero count).

@@ -4366,7 +4366,8 @@ def _emit_match_guarded_record(out: TextIO, stmt: THIRMatch,
 
 
 def _emit_stmt(out: TextIO, stmt: THIRStmt, indent_level: int, state: _EmitState) -> None:
-    if isinstance(stmt, (THIRExprStmt, THIRSetItem, THIRAssign)) and stmt.held:
+    if (isinstance(stmt, (THIRExprStmt, THIRSetItem, THIRAssign, THIRRaise))
+            and stmt.held):
         # A held value lives as long as the statement's temporaries would:
         # the block ends it right after the statement.
         indent = INDENT * indent_level
@@ -4824,6 +4825,11 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
             else:
                 out.write(f"{indent}throw;\n")
         else:
+            if stmt.held:
+                _emit_held(stmt.held, state)
+                state.temps.flush(out, indent)
+            if stmt.cause is not None:
+                _emit_stmts(out, (stmt.cause,), indent_level, state)
             _emit_raised_object(out, indent, stmt, state)
     elif isinstance(stmt, THIRErrorReturnBind):
         # The bind form: the counter draws BEFORE the call renders, so a

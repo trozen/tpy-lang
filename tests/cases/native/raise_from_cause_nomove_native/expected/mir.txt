@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::note@13:0: covered (storage: no_proof_required), summary: known
+main::f@17:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::main@21:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+main::PinnedErr.__init__@10:4: uncovered (no body to lower)

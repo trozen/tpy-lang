@@ -1726,7 +1726,11 @@ def _walk(owner: str, node: THIRNode, return_type=None, *,
         return
     if isinstance(node, THIRRaise):
         # The raised object's temps flush before the raising line, so it is
-        # a flush position exactly like a return value.
+        # a flush position exactly like a return value; the object held
+        # ahead of the cause flushes before the cause's line.
+        _walk_held(owner, node.held, return_type)
+        if node.cause is not None:
+            _walk(owner, node.cause, return_type)
         if node.raise_expr is not None:
             _walk(owner, node.raise_expr, return_type, argtemp_ok=True)
         return

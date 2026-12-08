@@ -1,5 +1,5 @@
 # 'raise ... from cause' warns: TPy's exception model has no __cause__,
-# so the chaining clause is dropped (declared divergence).
+# so the cause is evaluated but not attached (declared divergence).
 def main() -> None:
     try:
         try:

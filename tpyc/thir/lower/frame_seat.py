@@ -1124,8 +1124,15 @@ def _store(stmt: TpyStmt, escaping: 'frozenset[str]',
     return (stmt.target,)
 
 
+def _raise(stmt: TpyStmt, escaping: 'frozenset[str]',
+           analyzer: 'ValueCategoryAnalyzer') -> 'tuple[TpyExpr, ...]':
+    # The raised object escapes; the cause is a discarded value.
+    return (stmt.cause,) if stmt.cause is not None else ()
+
+
 _STMT_RULES: 'dict[type, Callable]' = {
     TpyExprStmt: _all,
+    TpyRaise: _raise,
     TpyAssert: _all,
     TpyDelAttr: _all,
     TpyDelItem: _all,
@@ -1136,10 +1143,10 @@ _STMT_RULES: 'dict[type, Callable]' = {
     TpyMatch: _match,
     TpyAssign: _store,
     TpyAugAssign: _store,
-    # Bound values are the binding's (`binding_target`); returned,
-    # yielded and raised values escape; the rest has no expression.
+    # Bound values are the binding's (`binding_target`); returned and
+    # yielded values escape; the rest has no expression.
     **dict.fromkeys((TpyVarDecl, TpyTupleUnpack, TpyReturn,
-                     TpyYield, TpyRaise, TpyBreak, TpyContinue, TpyPassStmt,
+                     TpyYield, TpyBreak, TpyContinue, TpyPassStmt,
                      TpyGlobal, TpyNonlocal, TpyImport, TpyDelVar,
                      TpyNestedDef, TpyTry), _none),
 }

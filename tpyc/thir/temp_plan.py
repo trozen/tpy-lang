@@ -323,6 +323,20 @@ class _Planner:
                         self.expr(temp)
                     self.expr(stmt.expr)
                     self.flush(stmt, scope)
+                case th.THIRRaise():
+                    _plain(stmt, {"raise_expr", "cpp_type", "via_virtual", "return_tier",
+                                  "deref_depth", "cause", "held"})
+                    # The held object is declared ahead of the cause, which
+                    # declares its own temporaries; the raised value's flush
+                    # before the raising line.
+                    for temp in stmt.held:
+                        self.expr(temp)
+                    self.flush(stmt, scope)
+                    if stmt.cause is not None:
+                        self.stmts((stmt.cause,), scope)
+                    if stmt.raise_expr is not None:
+                        self.expr(stmt.raise_expr)
+                    self.flush(stmt, scope)
                 case th.THIRBreak() | th.THIRContinue() | th.THIRNoOpStmt():
                     _plain(stmt, set())
                 case th.THIRTupleUnpack() if stmt.per_target and stmt.holder is None:

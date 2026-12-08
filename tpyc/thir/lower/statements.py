@@ -370,7 +370,7 @@ from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
 from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       NameFacts, Source, tuple_elems)
 from .bindings import rebind_ptr_frame_field, rebind_ptr_frame_value
-from .convert import (as_member_object, land_paths, land_value, trait_none,
+from .convert import (_native_nomove, as_member_object, land_paths, land_value, trait_none,
     Effect, ElemRead, Plan, Refuse, borrowed_path_element_message, convert,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
     store_slot, union_slot_lift)
@@ -13689,7 +13689,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             stmt, match_route, lc, declared, scope.admission_pointers(), loc,
                                    loop_depth=scope.loop_depth)
     if isinstance(stmt, TpyRaise):
-        return _lower_raise(stmt, lc, declared, loc)
+        return _lower_raise(stmt, scope, loc)
     raise ThirUnsupported(f"stmt.unhandled:{type(stmt).__name__}")
 
 def _macro_stmt_expansion(e: TpyExpr, analyzer) -> tuple[TpyExpr, bool]:
@@ -13714,12 +13714,17 @@ def _lower_expr_stmt(stmt: TpyExprStmt, scope: _LowerScope) -> THIRStmt:
     """An expression evaluated for its effects: the statement `expr`, and
     a subject nothing binds (a `match` on a `None` value, or one sema left
     with no arm)."""
+    return _lower_discarded(stmt.expr, stmt, scope, getattr(stmt, "loc", None))
+
+
+def _lower_discarded(expr: TpyExpr, stmt: TpyStmt, scope: _LowerScope,
+                     loc) -> THIRStmt:
+    """`expr` evaluated for its effects, its value dropped, as statement
+    `stmt` evaluates it (the expression statement, a raise's cause)."""
     lc = scope.lc
     declared = scope.declared
     analyzer = lc.analyzer
-    loc = getattr(stmt, "loc", None)
     begin_stmt()
-    expr = stmt.expr
     rt = analyzer.get_expr_type(expr)
     peeled, from_setattr = _macro_stmt_expansion(expr, analyzer)
     if peeled is not expr and (
@@ -14233,14 +14238,43 @@ def _lower_try(stmt: TpyTry, lc: _LowerCtx, declared: dict[str, TpyType],
     )
 
 
-def _lower_raise(stmt: TpyRaise, lc: _LowerCtx, declared: dict[str, TpyType],
-                 loc) -> THIRRaise:
+def _lower_raise(stmt: TpyRaise, scope: _LowerScope, loc) -> THIRRaise:
     """Lower a raise (see `THIRRaise`): a bare re-raise, the type form, a
     construction -- lowered as the initializer of `e = X(args)` is, a
-    storage use at a flush position -- or a value operand."""
+    storage use at a flush position -- or a value operand; then its cause,
+    a statement of its own when it runs code (`TpyRaise.cause_runs`)."""
+    raised, fresh = _lower_raised(stmt, scope.lc, scope.declared, loc)
+    if not stmt.cause_runs:
+        return raised
+    cause = _lower_discarded(stmt.cause, stmt, scope, loc)
+    _witness("raise.cause")
+    if not fresh or stmt.raised_after_cause:
+        # Nothing built ahead of the cause: the class is instantiated at
+        # the raise, or the operand reads storage that outlives the cause
+        # (read after it; BUGS.md#raise-borrowed-operand-read-after-cause).
+        return replace(raised, cause=cause)
+    # A fresh object is built before the cause runs, as CPython builds it.
+    _witness("raise.cause_held")
+    operand = raised.raise_expr
+    # A `@nomove` native exception may have no C++ move constructor, which
+    # `throw` of a named `auto&&` would pick: a const reference throws a copy.
+    pinned = not raised.via_virtual and _native_nomove(operand.result_type)
+    temp, read = _held_temp(operand, "const auto&" if pinned else "auto&&",
+                            scope.lc, loc)
+    value = (read if raised.via_virtual or pinned
+             else THIRMove(result_type=read.result_type, value=read,
+                           form=read.form, loc=loc))
+    return replace(raised, raise_expr=value, cause=cause, held=(temp,))
+
+
+def _lower_raised(stmt: TpyRaise, lc: _LowerCtx,
+                  declared: dict[str, TpyType], loc) -> tuple[THIRRaise, bool]:
+    """The raise of `stmt`'s operand, without its cause, and whether the
+    operand builds a fresh object (a construction, an owned call result)
+    rather than reading existing storage or naming a class."""
     if stmt.raise_expr is None and stmt.exception_type is None:
         _witness("raise.bare")
-        return THIRRaise(staged=lc.exit_staged, loc=loc)
+        return THIRRaise(staged=lc.exit_staged, loc=loc), False
     if stmt.resolved_type is None:
         # `raise <expr>` (a bound var / call result) emits
         # `<expr>{.__deref__()*N}.__raise__();` (the source read plus the
@@ -14258,15 +14292,17 @@ def _lower_raise(stmt: TpyRaise, lc: _LowerCtx, declared: dict[str, TpyType],
         # (`_name_read_deref`'s indirect branch precedes the receiver
         # exclusion): the field gate's receiver rows admit the narrowed
         # stored-exception field (`(*r.exception).__deref__().__raise__()`).
+        call = isinstance(stmt.raise_expr, (TpyCall, TpyMethodCall))
         raised = _lower_expr(
             stmt.raise_expr, lc, declared,
             use=_ExprUse(result=_ExprResultUse.RECEIVER)
-            if isinstance(stmt.raise_expr, (TpyCall, TpyMethodCall))
+            if call
             else _ExprUse(result=_ExprResultUse.RECEIVER,
                           pos=SinkPos.RAISE_OPERAND))
         _witness("raise.expr")
-        return THIRRaise(raise_expr=raised, via_virtual=True,
-                         deref_depth=stmt.deref_depth, loc=loc)
+        return (THIRRaise(raise_expr=raised, via_virtual=True,
+                          deref_depth=stmt.deref_depth, loc=loc),
+                call and is_rvalue_source(lc.analyzer, stmt.raise_expr))
     record = lc.analyzer.registry.get_record_for_type(stmt.resolved_type)
     if record is None:
         raise ThirUnsupported("stmt.raise")
@@ -14280,13 +14316,14 @@ def _lower_raise(stmt: TpyRaise, lc: _LowerCtx, declared: dict[str, TpyType],
         return THIRRaise(
             cpp_type=exception_record_cpp(record, lc.analyzer.ctx.module_name),
             via_virtual=stmt.raise_via_virtual, return_tier=return_tier,
-            staged=lc.exit_staged, loc=loc)
+            staged=lc.exit_staged, loc=loc), False
     raised = _lower_expr(
         stmt.raise_expr, lc, declared,
         use=_ExprUse(result=_ExprResultUse.STORAGE, allow_temps=True))
     _witness("raise.ctor")
     return THIRRaise(raise_expr=raised, via_virtual=stmt.raise_via_virtual,
-                     return_tier=return_tier, staged=lc.exit_staged, loc=loc)
+                     return_tier=return_tier, staged=lc.exit_staged,
+                     loc=loc), True
 
 def _lower_with(stmt: TpyWith, lc: _LowerCtx, declared: dict[str, TpyType],
                 loc, *, in_branch: bool = False,

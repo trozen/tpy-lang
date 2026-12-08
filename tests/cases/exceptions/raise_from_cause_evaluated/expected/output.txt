@@ -1,0 +1,101 @@
+  operand evaluated
+  operand built
+  cause evaluated
+  cause built
+both run: caught operand
+  operand raises
+operand raises: caught KeyError
+  operand evaluated
+  operand built
+  cause raises
+cause raises: caught KeyError
+  cause evaluated
+  cause built
+  Quiet built
+type form: caught Quiet
+  raised built
+  ModErr built
+class cause: caught raised
+  raised built
+  Inner built
+class cause: caught raised
+  raised built
+class cause: caught raised
+name cause: caught outer
+from None: caught none
+walrus bound 1
+walrus box [1]
+mutating cause: caught 2 left [1]
+  method built
+  method cause evaluated
+  method cause built
+method: caught method
+  ctor built
+  ctor cause evaluated
+  ctor cause built
+ctor: caught ctor
+generator: yielded 1
+  generator built
+  generator cause evaluated
+  generator cause built
+generator: caught generator
+  awaited cause runs
+async: caught async
+  async plain built
+  async plain cause evaluated
+  async plain cause built
+async plain: caught async plain
+  enter
+  with built
+  with cause evaluated
+  with cause built
+  exit
+with: caught with
+  closure built
+  closure cause evaluated
+  closure cause built
+closure: caught closure
+  match built
+  match cause evaluated
+  match cause built
+match: caught match
+  try built
+  try cause evaluated
+  try cause built
+  finally runs
+try/finally: caught try
+  PErr built -1
+  return-tier cause evaluated
+  finally runs
+return tier: caught -1
+  fallible runs 1
+fallible cause: caught thrown
+fallible cause: Bad
+  direct finally runs
+direct fallible cause: Bad
+  os operand evaluated
+  os cause evaluated
+  os cause built
+virtual: caught FileNotFoundError 2
+  bound built
+  value cause evaluated
+  value cause built
+value operand: caught bound
+  Quiet built
+  ModErr built
+both classes: caught Quiet
+  make_err runs
+  made built
+  call cause evaluated
+  call cause built
+call result: caught made
+  kept built
+  field built
+field cause: caught field
+  generic cause evaluated
+  generic cause built
+  Quiet built
+generic classes: caught Quiet 0
+  Quiet built
+  ModErr built
+generic classes: caught Quiet 1

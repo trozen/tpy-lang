@@ -1,0 +1,1 @@
+The raised exception is a @native C++ struct with no CPython counterpart.

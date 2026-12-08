@@ -4261,10 +4261,12 @@ class Parser:
             raise ParseError(self._describe_unsupported_stmt(node), node)
 
     def _parse_raise(self, node: ast.Raise, loc: SourceLocation | None) -> TpyStmt:
-        """Parse a raise statement: raise E, raise E(args), or bare raise."""
+        """Parse a raise statement: raise E, raise E(args), or bare raise,
+        each with its `from` cause."""
+        cause = None
         if node.cause is not None:
-            # TPy's exception model has no __cause__/__context__; dropping
-            # the clause silently would change meaning without a trace.
+            # TPy's exception model has no __cause__/__context__: the cause
+            # runs, as under CPython, but nothing records it.
             if (isinstance(node.cause, ast.Constant)
                     and node.cause.value is None):
                 self._warn(
@@ -4273,7 +4275,8 @@ class Parser:
             else:
                 self._warn(
                     "exception chaining ('raise ... from ...') is not "
-                    "modeled; the cause is dropped", node)
+                    "modeled: the cause is evaluated but not attached", node)
+            cause = self._parse_expr(node.cause)
         exc = node.exc
         if exc is None:
             # Bare raise (re-raise) -- validated by sema to be inside except block
@@ -4281,10 +4284,11 @@ class Parser:
         # raise Name
         if isinstance(exc, ast.Name):
             name = exc.id
-            return TpyRaise(exception_type=name, loc=loc)
+            return TpyRaise(exception_type=name, cause=cause, loc=loc)
         # raise <expr>: a construction `E(args)` as any other operand
         # (`raise obj.make_err()`, `raise errors[i]`)
-        return TpyRaise(raise_expr=self._parse_expr(exc), loc=loc)
+        return TpyRaise(raise_expr=self._parse_expr(exc), cause=cause,
+                        loc=loc)
 
     def _except_clause_types(self, h: ast.ExceptHandler) -> list[str]:
         """Resolve a non-bare except clause to its list of caught type names.

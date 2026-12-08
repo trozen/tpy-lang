@@ -59,6 +59,18 @@ def loop(value: int32) -> int32:
 def multiple(value: int32, flag: bool) -> bool:
     return flag and (positive(NAME) or positive(NAME))
 
+class Fault(Exception):
+    code: int32
+    def __init__(self, code: int32):
+        super().__init__("fault")
+        self.code = code
+
+def note(text: Own[str]) -> None:
+    print(len(text))
+
+def held_raise(value: int32) -> None:
+    raise Fault(value) from note(NAME)
+
 def select(flag: bool, owner: Cell) -> int32:
     saved = owner if flag else Cell(2)
     return saved.value
@@ -100,6 +112,17 @@ def test_lazy_storage_and_payload_have_different_anchors(functions: dict[str, th
     assert entry.optional and entry.scope == 0
     assert entry.declaration is fn.body[0]
     assert entry.initialization is fn.body[0].value.then
+
+
+def test_held_raise_declares_its_object_before_the_cause(functions: dict[str, th.THIRFunction]) -> None:
+    fn = functions["held_raise"]
+    plan = fn.temp_plan
+    assert plan is not None
+    validate_plan(fn.body, plan)
+    raise_stmt, = fn.body
+    held, argument = plan.placements
+    assert held.node is raise_stmt.held[0] and held.declaration is raise_stmt
+    assert argument.declaration is raise_stmt.cause and argument.scope == held.scope == 0
 
 
 def test_condition_scopes_match_emitted_blocks(functions: dict[str, th.THIRFunction]) -> None:

@@ -4611,7 +4611,12 @@ class THIRRaise(THIRStmt):
     direct `throw expr` would slice a borrow source); otherwise
     `throw <object>;` (a fresh construction: static and dynamic types
     coincide). `deref_depth` mirrors sema's `.__deref__()` count for a
-    `Box[Throwable]` source."""
+    `Box[Throwable]` source.
+
+    `cause` is the `from` clause's expression statement, run after the
+    object is built and before it is raised; a fresh object built ahead of
+    it is held (`held`, the statement's held temp) and raised from the
+    temp -- moved into a throw or `make_unexpected`."""
     cpp_type: 'str | None' = None
     via_virtual: bool = False
     return_tier: bool = False
@@ -4619,6 +4624,8 @@ class THIRRaise(THIRStmt):
     deref_depth: int = 0
     # A return-tier raise or re-raise returns: `THIRReturn.staged`.
     staged: bool = False
+    cause: 'THIRStmt | None' = None
+    held: tuple['THIRArgTemp', ...] = ()
 
 
 @dataclass(frozen=True)

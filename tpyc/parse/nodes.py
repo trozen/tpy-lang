@@ -2047,6 +2047,10 @@ class TpyRaise(TpyStmt):
     written, a construction sema analyzes as any other."""
     exception_type: str | None = None  # type form `raise E` (set by parser, qualified by sema)
     raise_expr: TpyExpr | None = None  # expression form: raise <expr>
+    # `raise ... from <cause>`: evaluated after the operand, as CPython
+    # does, and dropped (TPy chains no exceptions). `from None` keeps its
+    # literal. A class cause becomes its construction in sema.
+    cause: TpyExpr | None = None
     deref_depth: int = 0  # Set by sema: __deref__ steps to peel before calling __raise__ (Phase 20)
     # Set by sema: the class raised -- the type form's (its record's type),
     # or the instantiation a construction operand builds -- so the raise
@@ -2056,9 +2060,24 @@ class TpyRaise(TpyStmt):
     # Set by sema when the raised class is @virtual_raise: codegen emits
     # `X(args).__raise__();` so the class's dispatching __raise__ applies.
     raise_via_virtual: bool = False
+    # Set by sema: evaluating the cause runs code (`dead_arms.is_pure`), so
+    # it is a statement of its own ahead of the throw.
+    cause_runs: bool = False
+    # Set by sema, kept when it normalizes either side to a construction:
+    # the raised class and the cause were spelled as classes (`raise E`,
+    # `from C`), which CPython instantiates at the raise.
+    raised_spelled_class: bool = False
+    cause_spelled_class: bool = False
 
     def exprs(self) -> list[TpyExpr]:
-        return [self.raise_expr] if self.raise_expr is not None else []
+        return [e for e in (self.raise_expr, self.cause) if e is not None]
+
+    @property
+    def raised_after_cause(self) -> bool:
+        """The raised object is built after the cause: a class raised by
+        its name is instantiated at the raise (`raise E from C(g())`),
+        before a class cause (`raise E from C`)."""
+        return self.raised_spelled_class and not self.cause_spelled_class
 
     def raised_construction(self) -> TpyExpr | None:
         """The construction the operand is, when it raises a fresh object of

@@ -712,7 +712,10 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
                else f"{stmt.cpp_type}{{}}")
         via = " [virtual]" if stmt.via_virtual else ""
         tier = " [return_tier]" if stmt.return_tier else ""
-        return [f"{pad}raise {obj}{via}{tier}"]
+        if stmt.cause is None:
+            return [f"{pad}raise {obj}{via}{tier}"]
+        return [f"{pad}{_held(stmt.held)}raise {obj}{via}{tier} from:",
+                *_stmt_lines(stmt.cause, depth + 1)]
     if isinstance(stmt, THIRTry):
         lines = [f"{pad}try [{stmt.tier.value}]:"]
         for s in stmt.try_body:

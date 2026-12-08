@@ -1,0 +1,2 @@
+main.py:9: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+main.py:9: error: 'Tagged()' expects 1 argument(s), got 0
