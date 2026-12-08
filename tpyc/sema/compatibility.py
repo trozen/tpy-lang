@@ -15,7 +15,7 @@ from typing import (TYPE_CHECKING, Callable, Iterable, Iterator, NamedTuple,
 
 from ..type_def_registry import has_view_param_form, type_def_of
 from ..frame_capture import frame_owns_param_copy
-from ..typesys import (UnownedParam, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
+from ..typesys import (UnownedParam, slot_wrapper, generic_opt_trait_type, indirection_referent_readonly, own_arg_is_identity, param_holds_callee_copy, lands_in_indirection, peel_slot, pointer_repr_optional, readonly_access, resolve_int_literals,
                       BIGINT, is_primitive_type, protocol_param_alternatives,
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
@@ -70,6 +70,7 @@ from .binding_ownership import (CompMove, bound_name,
                                 site_ownership)
 from .read_binding import ReadKind, resolve_read
 from .landings import (Boundary, UnionLanding, binding_boundary,
+                       builds_member_wrapper, holds_slot_wrapper,
                        landing_exempt,
                        publish as publish_landings,
                        register as register_landing_entry)
@@ -3469,7 +3470,8 @@ class TypeCompatibility:
         # `x: M = value` does: the row renders (and range-checks) against
         # the member, never the whole union.
         member = (landing.members.get(())
-                  if isinstance(bare_expected, UnionType) else None)
+                  if isinstance(bare_expected, (UnionType, OptionalType))
+                  else None)
         coercion = self.site_coercion(
             coercion, actual, member if member is not None else expected,
             expr, inferred_slot=inferred_slot)
@@ -5652,11 +5654,18 @@ class TypeCompatibility:
         Returns True if all differing type args have expected = recursive union
         and actual is a valid member of that union.
         """
+        rewrites = False
         for a_arg, e_arg in zip(actual.type_args, expected.type_args):
             if a_arg == e_arg:
                 continue
             if not isinstance(a_arg, TpyType) or not isinstance(e_arg, TpyType):
                 return False
+            if (self._resolve_recursive_refs(a_arg)
+                    == self._resolve_recursive_refs(e_arg)):
+                # The alias spelled by its placeholder is the same type:
+                # the source keeps its own (its field's, its binding's).
+                continue
+            rewrites = True
             # Resolve recursive-alias placeholders (AliasRef from parser, or
             # forward NominalType refs from cross-module aliases) into their
             # underlying UnionType so the union-coercion path below applies.
@@ -5675,7 +5684,8 @@ class TypeCompatibility:
                 return False
         # Rewrite expression type so codegen emits correct template args
         # (e.g. Box<Expr> not Box<Lit>)
-        if source_expr is not None and self.ctx.slot_step_commits():
+        if (rewrites and source_expr is not None
+                and self.ctx.slot_step_commits()):
             self.ctx.assert_slot_effect("a union-member type rewrite")
             self.ctx.set_expr_type(source_expr, expected)
             # Also rewrite call_type on constructor calls (codegen uses this
@@ -6681,7 +6691,8 @@ class TypeCompatibility:
                                  loc: SourceLocation | None,
                                  source_type: TpyType | None = None,
                                  *, for_yield: bool = False,
-                                 view_storage_final: bool = False) -> None:
+                                 view_storage_final: bool = False,
+                                 boundary: 'Boundary | None' = None) -> None:
         """Check if returning (or yielding) expr as a reference would dangle.
 
         Reference types are returned/yielded by reference. A local variable or
@@ -6816,14 +6827,17 @@ class TypeCompatibility:
         # reference would dangle -- only an existing wrapper-typed reference
         # (parameter / field / global / a ref-returning call) is safe. Require
         # Own[X] for fresh values, matching the list / dict / record rule.
-        if unwrap_readonly(return_type).needs_wrapper():
+        rt_bare = unwrap_readonly(return_type)
+        # Only the wrapper itself is existing storage the reference may
+        # name; a member value builds a fresh one (`builds_member_wrapper`).
+        # A yield's value has no boundary here.
+        from_existing_wrapper = (
+            boundary is not None
+            and holds_slot_wrapper(self.ctx, expr, return_type)
+            and not builds_member_wrapper(self.ctx, expr, boundary,
+                                          return_type))
+        if rt_bare.needs_wrapper():
             src = expr.expr if isinstance(expr, TpyCoerce) else expr
-            # The value is wrapped into the wrapper (a fresh temporary) unless
-            # its source type is already that wrapper -- i.e. a reference to
-            # existing wrapper data. The wrap is implicit at codegen, so the
-            # pre-coercion source_type is the only reliable signal.
-            from_existing_wrapper = (source_type is not None
-                and unwrap_readonly(unwrap_ref_type(source_type)).needs_wrapper())
             subject = (self.dangling_subject(src, "local or temporary",
                                              gen_yield=for_yield)
                        if from_existing_wrapper else "local or temporary")
@@ -6838,9 +6852,20 @@ class TypeCompatibility:
 
         # Optional[T] for non-value T returns T* -- returning a local would dangle.
         # But `return None` is always safe (returns nullptr).
-        if isinstance(return_type, OptionalType):
-            if isinstance(expr, TpyNoneLiteral):
+        if isinstance(rt_bare, OptionalType):
+            if isinstance(peel_value_wrappers(expr), TpyNoneLiteral):
                 return
+            if (slot_wrapper(rt_bare) is not None and not for_yield
+                    and not from_existing_wrapper):
+                # A member value builds a fresh wrapper the pointer would
+                # point at, as at the bare wrapper return above.
+                raise self.ctx.error(
+                    f"Cannot {verb} local or temporary as '{return_type}'. "
+                    f"The {verb}ed pointer would dangle. "
+                    f"{verb.capitalize()} a reference to parameter data, or "
+                    f"{_own_fix(return_type, cap=False)}.",
+                    expr
+                )
             subject = self.dangling_subject(expr, "local or temporary",
                                             gen_yield=for_yield)
             if subject is not None:

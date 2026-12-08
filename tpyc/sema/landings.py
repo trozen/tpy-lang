@@ -31,14 +31,18 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from ..identity_map import IdentityMap
-from ..parse import TpyVarDecl
+from ..parse import (TpyBinOp, TpyCall, TpyGeneratorExpression,
+                     TpyMethodCall, TpyName, TpySubscript, TpyVarDecl)
 from ..typesys import (BOOL, FLOAT, FLOAT32, LiteralType, NoneType,
                        OptionalType,
                        RecursiveAliasInstanceType, TpyType, UnionType,
                        contains_type_param, cpp_alternative,
-                       members_share_alternative,
-                       repr_shape, unwrap_own, unwrap_readonly)
-from ..value_category import ElemPath
+                       members_share_alternative, pointer_repr_optional,
+                       readonly_access, ReadonlyType,
+                       repr_shape, slot_wrapper, unwrap_own, unwrap_readonly,
+                       wrapper_storage,
+                       unwrap_ref_type, unwrap_send_sync)
+from ..value_category import ElemPath, peel_value_wrappers
 
 if TYPE_CHECKING:
     from ..typesys import TypeRegistry
@@ -172,6 +176,26 @@ def arg_boundary(call: object, k: int) -> 'Boundary | None':
     return param_boundary(call, k)
 
 
+def operand_boundary(call: object, k: int) -> 'Boundary | None':
+    """The boundary operand `k` of a call-shaped expression was received
+    at, as `call_operands` indexes its operands: a call's parameter `k`, a
+    binary operator's operand at the dunder's parameter (its right one,
+    the left one reflected), a subscript's key, a generator expression's
+    frame-creating call's. None for the receiver (-1) and anything else."""
+    if k < 0:
+        return None
+    if isinstance(call, TpyGeneratorExpression) and call.frame_creation is not None:
+        return operand_boundary(call.frame_creation, k)
+    if isinstance(call, TpyBinOp) and call.resolved_binop is not None:
+        return boundary_of(call, "left" if call.resolved_binop.is_reverse
+                           else "right") if k == 0 else None
+    if isinstance(call, TpySubscript):
+        return subscript_boundary(call, "__getitem__", 0) if k == 0 else None
+    if isinstance(call, (TpyCall, TpyMethodCall)):
+        return param_boundary(call, k)
+    return None
+
+
 DEFAULT_ROLE: Role = ("default", None)
 
 
@@ -269,6 +293,64 @@ def member_at(table: LandingTable,
     marked applied (`lookup`)."""
     members = lookup(table, boundary)
     return members.get(()) if members is not None else None
+
+
+def reads_whole_wrapper(registry: 'TypeRegistry',
+                        declared: 'TpyType | None', slot_t: TpyType) -> bool:
+    """Whether storage declared `declared` is the whole of the recursive
+    alias's wrapper a pointer-form Optional slot `slot_t` points at, so
+    the slot reads it whole whatever member flow narrowing says it holds
+    (`wrapper_storage`). Readonly storage is no object a mutable pointer
+    points at."""
+    resolve = registry.resolve_recursive_refs
+    slot_t = resolve(slot_t)
+    wrapper = slot_wrapper(slot_t)
+    if (declared is None or wrapper is None
+            or pointer_repr_optional(slot_t) is None
+            or (_readonly_object(declared) and not _readonly_object(slot_t))):
+        return False
+    return resolve(wrapper_storage(declared)) == resolve(wrapper)
+
+
+def _readonly_object(t: TpyType) -> bool:
+    """`readonly` on `t` or on the object its Optional holds."""
+    shape = unwrap_readonly(unwrap_send_sync(unwrap_ref_type(t)))
+    return readonly_access(t) or (isinstance(shape, OptionalType)
+                                  and isinstance(shape.inner, ReadonlyType))
+
+
+def builds_member_wrapper(ctx: 'SemanticContext', value: object,
+                          boundary: 'Boundary | None',
+                          slot_t: TpyType) -> bool:
+    """Whether `value` at a wrapper slot is a member value the slot builds a
+    fresh wrapper from: sema landed a member at `boundary`; a name the slot
+    reads whole (`reads_whole_wrapper`) builds none."""
+    if boundary is None or slot_wrapper(slot_t) is None:
+        return False
+    member = next((m for t in _tables(ctx)
+                   if (m := peek_member(t, boundary)) is not None), None)
+    if member is None or isinstance(member, NoneType):
+        return False
+    src = peel_value_wrappers(value)
+    return not (isinstance(src, TpyName) and reads_whole_wrapper(
+        ctx.registry, ctx.declared_type(src.name), slot_t))
+
+
+def holds_slot_wrapper(ctx: 'SemanticContext', value: object,
+                       slot_t: TpyType) -> bool:
+    """Whether `value` is already the wrapper slot `slot_t` names -- storage
+    of that wrapper (`wrapper_storage`; a name by its declared type) -- so
+    the slot refers to it rather than to a wrapper built for the value."""
+    wrapper = slot_wrapper(slot_t)
+    if wrapper is None:
+        return False
+    src = peel_value_wrappers(value)
+    t = (ctx.declared_type(src.name) if isinstance(src, TpyName) else None) \
+        or ctx.get_expr_type(src)
+    if t is None:
+        return False
+    resolve = ctx.registry.resolve_recursive_refs
+    return resolve(wrapper_storage(t)) == resolve(wrapper)
 
 
 def move_landing(table: LandingTable, old_holder: object, old_role: Role,

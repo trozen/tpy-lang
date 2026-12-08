@@ -19,6 +19,8 @@ inline constexpr std::string_view __name__ = "fixtures";
 int32_t bump(Tree& t);
 // def gbump(t: GTree[A]) -> int32:
 int32_t gbump(GTree<A>& t);
+// def obump(t: Tree | None) -> int32:
+int32_t obump(Tree* t);
 
 template<typename T>
 struct GTree {

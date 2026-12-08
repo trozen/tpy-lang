@@ -1,0 +1,50 @@
+module 11
+args 11 11 11 11 11
+args spellings 11 11
+args readonly 11
+args callable 11
+return whole 11
+return aliased 2
+return forms False False False False False
+return owned False
+method 11 11 11
+generic class 11
+operator False
+list var 11
+list var after 1
+list field 11 1
+list local 11 1
+list last 13
+narrowed 12 2
+default free 12 13 12 9
+default plain 11 11
+default readonly own 11 11
+default local 11 8
+default gen [11]
+default ctor 11 8
+default method 11 11
+default array 11 11
+default protocol 11
+rebind none 8
+rebind zero 11
+rebind var 11
+walrus 11
+walrus after 11
+comprehension [11, 11]
+lambda 11
+widening 11 11
+generator [11]
+async 11
+readonly narrowed 2 11
+opt payload 11
+operand 11 1
+twice param 12
+twice local 13
+twice after 3
+entry default 11
+entry generic 11 11
+gate free 12 12 12 12
+gate method 12 12
+gate ctor 12 12
+gate classmethod 11
+gate super 12

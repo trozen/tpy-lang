@@ -1174,6 +1174,17 @@ def _resolve_plain_alias(t: 'TpyType | None', analyzer) -> 'TpyType | None':
     others, and per-site re-derivation drifts the moment one is widened."""
     if isinstance(t, AliasRef) and not t.args and analyzer is not None:
         return analyzer.registry.resolve_alias_ref(t)
+    bare = unwrap_readonly(t) if t is not None else None
+    if isinstance(bare, OptionalType) and analyzer is not None:
+        # An Optional's payload named by its placeholder is the union too,
+        # with each readonly layer kept.
+        inner = _resolve_plain_alias(unwrap_readonly(bare.inner), analyzer)
+        if inner is unwrap_readonly(bare.inner):
+            return t
+        if isinstance(bare.inner, ReadonlyType):
+            inner = ReadonlyType(inner)
+        opt = replace(bare, inner=inner)
+        return ReadonlyType(opt) if isinstance(t, ReadonlyType) else opt
     return t
 
 

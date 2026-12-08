@@ -80,7 +80,7 @@ from ..typesys import (
     unwrap_readonly,
     unwrap_ref_type,
     unwrap_send_sync, view_is_inherently_const, is_indirection_type,
-    NoneType,
+    NoneType, wrapper_default_builds_temporary,
 )
 from ..value_category import (
     protocol_binding,
@@ -105,6 +105,7 @@ from .storage_walk import (
     handle_position, operand_keys, storage_roots,
 )
 from ..storage_trace import Step, StepKind, trace
+from .landings import builds_member_wrapper, operand_boundary
 from .type_ops import signature_may_return_borrow
 
 if TYPE_CHECKING:
@@ -378,7 +379,7 @@ def call_lend_sources(ops: CallOperands,
     which holds the tuple by value for as long as the handle lives."""
     fi = ops.fi
     expr_type = analyzer.get_expr_type if analyzer is not None else None
-    frame = fi.is_async or frame_factory_callee(fi)
+    frame = is_frame_factory(fi)
     temp_backing = temp_backing and not frame
     result = fi.return_type
     out: list[LendSource] = []
@@ -1187,7 +1188,7 @@ def _iterated_lazily(fi: 'FunctionInfo', index: int, call: TpyExpr | None,
         return False
     t = analyzer.get_expr_type(call) if isinstance(call, TpyExpr) else None
     if not ((fi.initializes_type and _runs_binding(fi))
-            or _frame_callee(fi) or (
+            or is_frame_factory(fi) or (
             t is not None and is_protocol_type(
                 unwrap_readonly(unwrap_send_sync(t))))):
         return False
@@ -1214,7 +1215,7 @@ def _measured_retention(fi: 'FunctionInfo', index: int,
     kind = callee_fact(fi)
     # A generator or coroutine frame keeps its receiver, which no fact
     # names (BUGS.md#generator-method-receiver-borrow-unrepresented).
-    if kind is CalleeFact.CALLABLE or (index == -1 and _frame_callee(fi)):
+    if kind is CalleeFact.CALLABLE or (index == -1 and is_frame_factory(fi)):
         return Retention.MEASURED
     root = fi.root
     if root.keeps_no_argument:
@@ -1379,9 +1380,10 @@ def _immutable_at(ctx: 'SemanticContext', expr: TpyExpr) -> bool:
             or view_is_inherently_const(t))
 
 
-def _frame_callee(fi: FunctionInfo) -> bool:
-    """Whether a call to `fi` builds a generator or coroutine frame."""
-    return fi.is_async or frame_factory_callee(fi)
+def is_frame_factory(fi: 'FunctionInfo | None') -> bool:
+    """Whether a call to `fi` builds a generator or coroutine frame, which
+    keeps its parameters past the caller's statement."""
+    return fi is not None and (fi.is_async or frame_factory_callee(fi))
 
 
 def _stamped_as_frame(fi: FunctionInfo) -> bool:
@@ -1389,7 +1391,7 @@ def _stamped_as_frame(fi: FunctionInfo) -> bool:
     (`generator_borrow_param_indices`): a generator or coroutine, or a free
     body-less iterator source (`zip`, `enumerate`), whose C++ object keeps
     its arguments as a frame does."""
-    return _frame_callee(fi) or (is_binding(fi) and not fi.is_method
+    return is_frame_factory(fi) or (is_binding(fi) and not fi.is_method
                                  and iterator_source_callee(fi))
 
 
@@ -1397,7 +1399,7 @@ def _builds_frame(call: TpyExpr) -> bool:
     """Whether the call builds a generator or coroutine frame (a generator
     expression builds one through the call sema made for it)."""
     fi = call_callee(call)
-    return fi is not None and _frame_callee(fi)
+    return fi is not None and is_frame_factory(fi)
 
 
 class MayLend(CallPolicy):
@@ -1518,6 +1520,14 @@ class MayLend(CallPolicy):
         srcs = call_lend_sources(ops, indices, held_whole_borrow_sources(fi),
                                  analyzer=typed, temp_backing=True,
                                  declared_of=declared_reader(ctx))
+        # A member value its parameter builds a fresh wrapper from is a
+        # temporary of the call's statement, as an omitted default is.
+        srcs = [s._replace(temp_backed=True)
+                if s.idx >= 0 and not s.temp_backed and s.slot is not None
+                and builds_member_wrapper(ctx, s.expr,
+                                          operand_boundary(call, s.idx), s.slot)
+                else s
+                for s in srcs] + _omitted_default_temps(call, fi, indices)
         if not srcs and (getter or _result_points(fi)):
             return None
         # A readonly method writes nothing through its receiver, so a write
@@ -1537,6 +1547,25 @@ class MayLend(CallPolicy):
                                 how=Lent.CONVENTION if stub
                                 else Lent.RECORDED)
                 for s in srcs]
+
+
+def _omitted_default_temps(call: TpyExpr, fi: FunctionInfo,
+                           indices: 'frozenset[int]') -> list[LendSource]:
+    """The lending parameters (`indices`) a call leaves to a C++ default
+    argument that builds a temporary the parameter refers to
+    (`wrapper_default_builds_temporary`): the omitted argument is the
+    explicit one, a temporary of the caller's statement, so a result
+    borrowing it points into what dies with the statement."""
+    binding = call.binding if isinstance(call, TpyCallLike) else None
+    if binding is None or binding.at is None:
+        return []
+    frame = is_frame_factory(fi)
+    return [LendSource(i, p.default_expr, p.type, temp_backed=True)
+            for i in binding.omitted()
+            if i in indices and binding.at[i] is None and i < len(fi.params)
+            and wrapper_default_builds_temporary(
+                (p := fi.params[i]).type, p.default_expr,
+                fi.originating_module, frame=frame)]
 
 
 def coercion_reads_operand(c: TpyCoerce) -> bool:

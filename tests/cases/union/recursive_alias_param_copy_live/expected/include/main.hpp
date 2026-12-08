@@ -10,6 +10,7 @@ namespace tpyapp::main {
 
 using ::tpyapp::fixtures::bump;
 using ::tpyapp::fixtures::gbump;
+using ::tpyapp::fixtures::obump;
 
 using ::tpyapp::fixtures::A;
 using ::tpyapp::fixtures::C;
@@ -25,6 +26,8 @@ void free_function();
 void method();
 // def generic_alias() -> None:
 void generic_alias();
+// def optional_param() -> None:
+void optional_param();
 // def main() -> None:
 void main();
 

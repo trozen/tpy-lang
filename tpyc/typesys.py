@@ -17,7 +17,7 @@ from enum import Enum
 from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
 
 from .module_names import public_module_name
-from .compilation_context import get_current_compiler, require_current_compiler
+from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet
 from .symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from .facts import (FACT_CHECKS, Kind, Seal, check_trait_query, fact, is_published,
@@ -8829,7 +8829,8 @@ def none_default_cpp_spelling(ptype: TpyType) -> str:
     return "nullptr"
 
 
-def default_needs_call_site_fill(ptype: TpyType) -> bool:
+def default_needs_call_site_fill(ptype: TpyType, default: Any,
+                                 module: 'str | None') -> bool:
     """Whether a default on this parameter must be filled at the CALL site
     rather than emitted as a C++ default argument.
 
@@ -8841,6 +8842,11 @@ def default_needs_call_site_fill(ptype: TpyType) -> bool:
     complete at that point and keep the C++ default -- except under `Own[T]`,
     which renders the value form whatever the inner repr says, so the
     pointer-form escape does not apply to it.
+
+    A recursive alias's wrapper struct is declared after the free-function
+    prototypes of its own `module` too, so a value `default` building it
+    (the alias, or its Optional's payload) is filled there as well; `None`
+    builds no wrapper.
     """
     def _is_record(t: TpyType) -> bool:
         # Only NominalType carries the flag; a NoneType/monostate arm does not.
@@ -8851,6 +8857,9 @@ def default_needs_call_site_fill(ptype: TpyType) -> bool:
     own = isinstance(inner, OwnType)
     if own:
         inner = unwrap_readonly(inner.wrapped)
+    if (_builds_wrapper_default(ptype, default)
+            and wrapper_complete_at(ptype, module) is False):
+        return True
     if isinstance(inner, OptionalType):
         return (own or not inner.uses_pointer_repr()) and _is_record(inner.inner)
     if isinstance(inner, UnionType):
@@ -8862,6 +8871,81 @@ def default_needs_call_site_fill(ptype: TpyType) -> bool:
     return False
 
 
+def wrapper_storage(t: TpyType) -> TpyType:
+    """The type whose storage `t` names for a recursive alias's wrapper:
+    `readonly`, `Own`, Send/Sync and the reference marker peeled, and an
+    Optional's payload -- what a slot points at or a source holds."""
+    t = unwrap_readonly(unwrap_own(unwrap_readonly(unwrap_send_sync(
+        unwrap_ref_type(unwrap_readonly(t))))))
+    if isinstance(t, OptionalType):
+        t = unwrap_readonly(t.inner)
+    return t
+
+
+def slot_wrapper(ptype: TpyType) -> 'TpyType | None':
+    """The recursive alias's wrapper a slot of type `ptype` builds from a
+    member value (`wrapper_storage`), or None; a placeholder stands for its
+    wrapper."""
+    t = wrapper_storage(ptype)
+    return t if isinstance(t, AliasRef) or t.needs_wrapper() else None
+
+
+def wrapper_complete_at(ptype: TpyType, module: 'str | None'
+                        ) -> 'bool | None':
+    """Whether the wrapper a slot of type `ptype` builds (`slot_wrapper`)
+    is complete at a declaration in `module`: another module's is, the
+    declaring module's is emitted after its records and free-function
+    prototypes. None where the slot builds no wrapper."""
+    wrapper = slot_wrapper(ptype)
+    if wrapper is None:
+        return None
+    return module is None or not wrapper_declared_in(wrapper, module)
+
+
+def _builds_wrapper_default(ptype: TpyType, default: Any) -> bool:
+    """A default that builds a wrapper at its slot: a member value, not
+    `None`."""
+    return (default is not None and slot_wrapper(ptype) is not None
+            and not getattr(default, "spells_none", False))
+
+
+def wrapper_default_temporary(ptype: TpyType, default: Any,
+                              module: 'str | None', *, frame: bool) -> bool:
+    """Whether the C++ default argument renders the explicit argument's
+    wrapper temporary. Only where the wrapper is complete at the
+    declaration, and never at a frame factory: its frame would keep the
+    parameter past the caller's statement, where the temporary dies."""
+    return (not frame and _builds_wrapper_default(ptype, default)
+            and wrapper_complete_at(ptype, module) is True)
+
+
+def wrapper_default_builds_temporary(ptype: TpyType, default: Any,
+                                     module: 'str | None', *,
+                                     frame: bool) -> bool:
+    """Whether the C++ default argument builds a wrapper temporary of the
+    caller's statement that the parameter refers to -- the lend question,
+    apart from the render (`wrapper_default_temporary`): a reference
+    parameter converts a member value it keeps as rendered too. An owning
+    parameter takes the value, a pointer form keeping it builds nothing."""
+    if not _builds_wrapper_default(ptype, default) or param_takes_ownership(ptype):
+        return False
+    return (wrapper_default_temporary(ptype, default, module, frame=frame)
+            or pointer_repr_optional(ptype) is None)
+
+
+def wrapper_declared_in(t: TpyType, module: str) -> bool:
+    """Whether `t` is the wrapper of a recursive alias module `module`
+    declares (its placeholder names no module inside its own)."""
+    compiled = compiled_module(module)
+    if isinstance(t, AliasRef):
+        return t.module is None or (compiled is not None
+                                    and compiled is compiled_module(t.module))
+    info = t.wrapper_info()
+    # `origin` is the compiled module's name, or sema's `__main__`.
+    return (info is not None and compiled is not None
+            and compiled is compiled_module(info.origin))
+
+
 # (param_type, default_expr); the expr is a parser TpyExpr, spelled Any here for
 # the same circular-import reason as ParamInfo.default_expr.
 DefaultSlot = tuple[TpyType, Any]
@@ -8869,7 +8953,8 @@ DefaultSlot = tuple[TpyType, Any]
 
 def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
                          is_member: bool, emits_defaults: bool, *,
-                         initializes: bool) -> bool:
+                         initializes: bool,
+                         module: 'str | None') -> bool:
     """Whether parameter `i`'s default can be a C++ default argument.
 
     `slots`: (param_type, default_expr) in signature order. THE rule -- codegen
@@ -8889,7 +8974,9 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     forward-references a LATER record is the residual, tracked in BUGS.md).
     A default reading storage of an import-cycle peer of the declaring module
     has no spelling either: that header sees the peer only through its
-    forward declarations (`Compiler.cycle_peer_defaults`).
+    forward declarations (`Compiler.cycle_peer_defaults`). `module`: the
+    declaring module, whose own wrapper structs follow its free-function
+    prototypes.
 
     A `T()` default of a callable that does not initialize a type
     (`initializes`) is filled too: the omitted argument is the construction
@@ -8903,7 +8990,8 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     if not initializes and any(getattr(d, "constructs_type_param", False)
                                for _t, d in slots[i:]):
         return False
-    if not is_member and any(d is not None and default_needs_call_site_fill(t)
+    if not is_member and any(d is not None
+                             and default_needs_call_site_fill(t, d, module)
                              for t, d in slots):
         return False
     compiler = get_current_compiler()
@@ -8915,13 +9003,15 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
 
 def any_default_suppressed(slots: Iterable[DefaultSlot],
                            is_member: bool, emits_defaults: bool, *,
-                           initializes: bool) -> bool:
+                           initializes: bool,
+                           module: 'str | None') -> bool:
     """True when some default is not emittable, so every call must supply the
     omitted arguments explicitly. The exact complement of `default_emittable_at`."""
     slots = list(slots)
     return any(d is not None
                and not default_emittable_at(slots, i, is_member, emits_defaults,
-                                            initializes=initializes)
+                                            initializes=initializes,
+                                            module=module)
                for i, (_t, d) in enumerate(slots))
 
 
@@ -10590,7 +10680,8 @@ class FunctionInfo:
         return idx is not None and default_emittable_at(
             [(p.type, p.default_expr) for p in self.params], idx,
             self.is_method, self.emits_cpp_defaults,
-            initializes=self.initializes_type)
+            initializes=self.initializes_type,
+            module=self.originating_module)
 
     @property
     def materializes_defaults(self) -> bool:
@@ -10602,7 +10693,8 @@ class FunctionInfo:
         return any_default_suppressed(
             ((p.type, p.default_expr) for p in self.params),
             self.is_method, self.emits_cpp_defaults,
-            initializes=self.initializes_type)
+            initializes=self.initializes_type,
+            module=self.originating_module)
 
     @property
     def min_args(self) -> int:

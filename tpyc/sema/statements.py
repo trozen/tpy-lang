@@ -1715,7 +1715,9 @@ class StatementAnalyzer:
             # generic dangling check so the specific message wins).
             self._reject_ephemeral_escape(value, "return")
             # Check for dangling reference (returning local/temporary as reference)
-            self.compat.check_dangling_reference(value, expected, stmt.loc, ret_type)
+            self.compat.check_dangling_reference(
+                value, expected, stmt.loc, ret_type,
+                boundary=boundary_of(stmt, "value"))
             # Returning a non-value type by reference takes the source's address.
             # Mark both loop vars and params so they keep T& (not const T&/const T*).
             if isinstance(value, TpyName):

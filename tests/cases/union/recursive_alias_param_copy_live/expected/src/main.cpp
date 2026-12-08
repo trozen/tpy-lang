@@ -38,20 +38,32 @@ void generic_alias() {
     std::cout << "generic live" << " " << ::tpyapp::fixtures::gbump(::tpy::as_mut_lvalue(::tpyapp::fixtures::GTree<::tpyapp::fixtures::A>(g))) << " " << ::tpy::__getitem__(g.items, 0).n << "\n" << ::tpy::check_signals;
 }
 
+// def optional_param() -> None:
+//     xs: list[Tree] = [1]
+//     # The pointer form `Tree | None` builds the same copy; the callee's
+//     # append misses `xs`.
+//     print("optional live", obump(xs), len(xs))  # tpyc: warning(/copies list\[Tree\] into Tree parameter 't'/)
+void optional_param() {
+    std::vector<::tpyapp::fixtures::Tree> xs = {1};
+    std::cout << "optional live" << " " << ::tpyapp::fixtures::obump(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Tree(xs))) << " " << ::tpy::__len__(xs) << "\n" << ::tpy::check_signals;
+}
+
 // def main() -> None:
 //     free_function()
 //     method()
 //     generic_alias()
+//     optional_param()
 void main() {
     ::tpyapp::main::free_function();
     ::tpyapp::main::method();
     ::tpyapp::main::generic_alias();
+    ::tpyapp::main::optional_param();
 }
 
 // # A reference-typed member still live after the call is copied into a
 // # recursive-alias parameter (`t: Tree`): the callee writes the copy, where
 // # CPython writes the caller's object -- warned at the argument.
-// from fixtures import A, C, M, Tree, bump, gbump
+// from fixtures import A, C, M, Tree, bump, gbump, obump
 //
 // main()
 void __tpy_init() {

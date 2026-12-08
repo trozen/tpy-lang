@@ -20,7 +20,7 @@ from ..typesys import (
     CallArgWrites, declares_no_writes, param_may_be_written,
     readonly_elements,
     default_emittable_at,
-    TpyType, NominalType, AliasRef, OwnType, OptionalType, TupleType, param_takes_ownership, make_list, PendingListType, PendingViewType, PendingNumType,
+    TpyType, NominalType, AliasRef, OwnType, slot_wrapper, OptionalType, TupleType, param_takes_ownership, make_list, PendingListType, PendingViewType, PendingNumType,
     is_polymorphic_class_type, is_dynamic_dispatch_inner, polymorphic_source_inner,
     IntLiteralType, resolve_int_literals,
     ListLiteralInfo, FunctionInfo, RecordInfo, TypeParamRef,
@@ -119,7 +119,8 @@ from .match import peel_match_qualifiers
 from .scope_tracker import lend_places
 from .elem_paths import owned_slot_paths
 from .compatibility import ArgParam, InferredSlot, TupleSink
-from .landings import Boundary, boundary_of, param_boundary
+from .landings import (Boundary, boundary_of, builds_member_wrapper,
+                       param_boundary)
 from .defining_module import defined_in_library
 from .protocols import (readonly_receiver_of, 
     readonly_fill_note, dynamic_dispatch_type_conforms, handle_payload_may_be,
@@ -643,7 +644,8 @@ def defaults_to_fill(binding: ArgBinding,
               if position[i] is not None
               or not default_emittable_at(slots, i, callee.is_method,
                                           callee.emits_cpp_defaults,
-                                          initializes=callee.initializes_type)]
+                                          initializes=callee.initializes_type,
+                                          module=callee.originating_module)]
     if not needed:
         return ()
     fill = tuple(i for i in open_slots if i <= needed[-1])
@@ -3929,25 +3931,27 @@ class CallAnalyzer:
         self._warn_unnecessary_copy(arg)
 
     def check_alias_member_arg(self, arg: TpyExpr, arg_type: TpyType,
-                               ptype: TpyType, label: str) -> None:
-        """A recursive-alias parameter (`t: Tree`) given a reference-typed
-        member builds the alias from it, which holds a copy of the member:
+                               ptype: TpyType, label: str,
+                               boundary: 'Boundary | None') -> None:
+        """A recursive-alias parameter (`t: Tree`, or its pointer form
+        `t: Tree | None`) given a reference-typed member builds the alias
+        from it (`builds_member_wrapper`), which holds a copy of the member:
         an owning sink, asking the source rule a field store asks -- moved
         at the name's last use, silent for a fresh value or an explicit
         `copy()` (BUGS.md#record-at-recursive-alias-param-copied)."""
         if not self.ctx.slot_step_commits():
             return
         slot = unwrap_readonly(unwrap_send_sync(unwrap_ref_type(ptype)))
-        if isinstance(slot, OwnType) or not slot.needs_wrapper():
+        if (isinstance(slot, OwnType)
+                or not builds_member_wrapper(self.ctx, arg, boundary, ptype)):
             return
         inner = unwrap_readonly(unwrap_own(unwrap_send_sync(
             unwrap_ref_type(arg_type))))
-        if (inner.is_value_type() or isinstance(inner, TypeParamRef)
-                or (self.compat._resolve_recursive_refs(inner)
-                    == self.compat._resolve_recursive_refs(slot))):
+        if inner.is_value_type() or isinstance(inner, TypeParamRef):
             return
+        wrapper = self.compat._resolve_recursive_refs(slot_wrapper(slot))
         where = label if label.startswith("parameter ") else f"parameter {label}"
-        sink = SinkCopy(inner, inner, f"{self.compat.diag_type(slot)} {where}")
+        sink = SinkCopy(inner, inner, f"{self.compat.diag_type(wrapper)} {where}")
         self.compat.register_sink(arg, OwnType(inner), None)
         moved = (isinstance(arg, TpyName)
                  and self.compat.claim_name_move(arg, OwnType(inner),
@@ -6837,8 +6841,6 @@ class CallAnalyzer:
             arg_type = arg_type.wrapped
         if own_checks:
             self.check_own_param(arg, arg_type, pname, check_ptype)
-            self.check_alias_member_arg(arg, arg_type, check_ptype,
-                                        self.param_label(declared, pname))
         self.consume_at_iterating_slot(arg, check_ptype,
                                        call if call is not None else arg)
         skip_coerce = (is_char_literal_init(check_ptype, arg_type, arg)
@@ -6850,6 +6852,11 @@ class CallAnalyzer:
                 inferred_slot=inferred_slot,
                 param=self.arg_param(declared, pname),
                 boundary=boundary)
+        if own_checks:
+            # After the coercion, which lands a member value.
+            self.check_alias_member_arg(arg, arg_type, check_ptype,
+                                        self.param_label(declared, pname),
+                                        boundary)
         # After the coercion: a handle's deref reads the place it points at.
         self.compat.note_open_same_t_arg(args[i], check_ptype)
         if vpc:

@@ -48,3 +48,9 @@ class M:
 
     def bump(self, t: Tree) -> int32:
         return bump(t)
+
+
+def obump(t: Tree | None) -> int32:
+    if t is None:
+        return -1
+    return bump(t)

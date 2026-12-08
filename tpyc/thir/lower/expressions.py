@@ -239,6 +239,7 @@ from ...sema.alias_rebind import alias_sources, bare_tuple, reference_paths
 from ...sema.binding_ownership import read_ownership
 from ...sema.storage_walk import Unkeyed, loan_key, path_key
 from ...sema.landings import (Boundary, arg_boundary, boundary_of,
+                               reads_whole_wrapper,
                               lookup as lookup_landing, member_at,
                               param_boundary, peek as peek_landing,
                               peek_member, subscript_boundary,
@@ -355,7 +356,7 @@ from . import binding_shadow
 from . import bindings
 from .bindings import (_value_opt_kind, form_of, project_held,
                        walrus_owned_slot)
-from .predicates import (span_result,
+from .predicates import (span_result, _resolve_plain_alias,
     _fresh_narrow_local,
     _subscript_result_form,
     fed_formal,
@@ -3675,7 +3676,7 @@ def _lower_identity(e: TpyBinOp, lc: '_LowerCtx',
                     SlotConstruct.PASS, holds=SlotHolds.POINTER)
 
     def read(operand: TpyExpr, slot: Slot) -> THIRExpr:
-        whole = narrowed_opt_field_whole(operand, lc, declared)
+        whole = read_whole(operand, slot, lc, declared)
         if whole is not None:
             return whole
         # The operand is bound by address, so it is read as a borrow, and an
@@ -5021,7 +5022,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
             e.resolved_binop, e.left, e.right, lc, declared, holder=e)
         left, right = _landed_operands(
             e.resolved_binop, left_pin or left, right_pin or right, e, lc,
-            pinned=left_pin is not None or right_pin is not None)
+            declared, pinned=left_pin is not None or right_pin is not None)
     else:
         lslot, rslot = _rb_operand_slots(e.resolved_binop)
         l_view, r_view = _rb_operand_view_slots(e.resolved_binop)
@@ -5088,7 +5089,7 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
         left, right = _operator_receiver_pinned(e.resolved_binop, left,
                                                 right, lc)
         left, right = _landed_operands(
-            e.resolved_binop, left, right, e, lc,
+            e.resolved_binop, left, right, e, lc, declared,
             pinned=left_pin is not None or right_pin is not None)
         if e.resolved_binop is not None:
             # `_convert_to_fixed_int_arg` at the resolved binop's PARAM slot:
@@ -14972,7 +14973,8 @@ def _lower_chained_compare_stmtexpr(e, rtype, lc: '_LowerCtx',
                                          written[j][operands[i]], temp)
         if src.resolved_binop is not None:
             sides[0], sides[1] = _landed_operands(
-                src.resolved_binop, sides[0], sides[1], src, lc, defer=False,
+                src.resolved_binop, sides[0], sides[1], src, lc, declared,
+                defer=False,
                 pinned=pin_sides[j] is not None)
         rendered.append(replace(low, left=sides[0], right=sides[1]))
     # Operands 0 and 1 are held around the whole chain; operand i >= 2 is
@@ -17850,7 +17852,8 @@ def _lent_inline(expr: THIRExpr, t: TpyType, slot: Slot,
     pointer = cls is ParamSlotClass.POINTER
     trait_opt = (cls is ParamSlotClass.TRAIT and isinstance(t, OptionalType)
                  and generic_opt_trait_type(slot.declared) is not None)
-    if trait_opt or (pointer and isinstance(t, (OptionalType, UnionType))):
+    if trait_opt or (pointer and isinstance(t, (OptionalType, UnionType))
+                     and not t.needs_wrapper()):
         # An optional or a union built for the call lends its borrow form
         # (a union's const one at a const slot; an optional's follows its
         # own const-ness). At a generic `T | None` parameter that is the
@@ -17916,17 +17919,16 @@ def _arg_read(a: TpyExpr, slot: Slot, ptype: TpyType, lc: '_LowerCtx',
         # A view's owned copy that has no render of its own here: the
         # source is read as it is, and its conversion is the slot's.
         a = a.expr
-    if (isinstance(a, TpyFieldAccess)
-            and isinstance(st, (OptionalType, PtrType))):
-        # A None-narrowed Optional field at a pointer slot is read whole,
-        # the field's own Optional.
-        whole_field = narrowed_opt_field_whole(a, lc, declared)
-        if whole_field is not None:
-            return whole_field
+    whole = read_whole(a, slot, lc, declared)
+    if whole is not None:
+        return whole
+    # A slot naming its wrapper by the placeholder lands a member in the
+    # wrapper's union all the same.
+    land_t = _resolve_plain_alias(st, lc.analyzer)
     land = landing(binding_of(a, lc, declared),
                    named_type_of(a, lc, declared),
-                   lc.analyzer.get_expr_type(a), st, lc.analyzer)
-    whole = land.member == st
+                   lc.analyzer.get_expr_type(a), land_t, lc.analyzer)
+    whole = land.member == land_t
     return _lower_expr(
         a, lc, declared,
         use=replace(_NESTED_ARG_USE, allow_temps=temps,
@@ -17956,6 +17958,7 @@ def _arg_read(a: TpyExpr, slot: Slot, ptype: TpyType, lc: '_LowerCtx',
         # ... and a pointer parameter points at whatever an Optional holds.
         allow_whole_optional=isinstance(st, PtrType) or (
             isinstance(st, OptionalType)
+            and land.read_as == land.member
             and (whole or isinstance(storage_type(
                 named_type_of(a, lc, declared)), OptionalType))),
         allow_union_divergent=(isinstance(slot_u, UnionType)
@@ -22664,7 +22667,8 @@ def _landed_needle(needle: 'THIRExpr', elem_t: TpyType,
 
 
 def _landed_operands(rb: 'ResolvedBinop | None', left: 'THIRExpr',
-                     right: 'THIRExpr', holder: object, lc: '_LowerCtx', *,
+                     right: 'THIRExpr', holder: object, lc: '_LowerCtx',
+                     declared: dict[str, TpyType], *,
                      role: 'str | None' = None, defer: bool = True,
                      pinned: bool = False
                      ) -> 'tuple[THIRExpr, THIRExpr]':
@@ -22704,6 +22708,13 @@ def _landed_operands(rb: 'ResolvedBinop | None', left: 'THIRExpr',
         if _reference_object_slot(param_t, lc.analyzer):
             ops[side] = _lent_operand(ops[side], slot, lc)
         return ops[0], ops[1]
+    # The operand as its written expression, a read the slot may take
+    # whole (`read_whole`).
+    operand = getattr(holder, role or _SIDES[side], None)
+    whole = (read_whole(_peel_coerce(operand), slot, lc, declared)
+             if operand is not None else None)
+    if whole is not None:
+        ops[side] = whole
     # A chained comparison's pair reads its bound temp, built beside
     # `_lower_expr`.
     plan = convert(stamped(ops[side], lc), slot, lc.analyzer)
@@ -22713,6 +22724,12 @@ def _landed_operands(rb: 'ResolvedBinop | None', left: 'THIRExpr',
     if request is None or (slot.holds is SlotHolds.BORROWS and slot.const):
         # A const reference binds the temporary itself.
         ops[side] = spelled(plan, lc.render_type)
+    elif request.held is None and slot.holds is SlotHolds.POINTER:
+        # A pointer's object is lent in place, a temporary of the full
+        # expression, as the explicit call's argument is.
+        ops[side] = _lent_inline(
+            spelled(plan, lc.render_type), request.type, slot,
+            ParamSlotClass.POINTER, lc, ops[side].loc, operand)
     else:
         # Storage held for the operand would be bound before the statement:
         # ahead of the other operand and of any guard the operator sits
@@ -22846,6 +22863,39 @@ def _lower_field_source(e: TpyFieldAccess, lc: '_LowerCtx',
     return _lower_expr(e, lc, declared,
                        use=replace(_FIELD_SOURCE_USE, pos=pos),
                        field_prechecked=True)
+
+
+def read_whole(a: TpyExpr, slot: Slot, lc: '_LowerCtx',
+               declared: dict[str, TpyType]) -> 'THIRExpr | None':
+    """A read a pointer slot takes whole, flow narrowing notwithstanding: the
+    pointer names the storage the caller holds, as the un-narrowed read's
+    does, never a copy of the narrowed member. Keyed on that storage: a
+    None-narrowed Optional field, or a narrowed name sema reads whole
+    (`reads_whole_wrapper`). A walrus writes its binding first: no."""
+    if (slot.holds is SlotHolds.POINTER
+            or isinstance(slot.type, (OptionalType, PtrType))):
+        whole = narrowed_opt_field_whole(a, lc, declared)
+        if whole is not None:
+            return whole
+    rec = binding_of(a, lc, declared)
+    if (rec is None or as_name_read(a) is not a
+            or rec.name not in lc.narrow.narrowed):
+        return None
+    # The declaration's type, not the narrowed walk's.
+    storage = _read_binding(rec.name, lc, declared).type
+    # A const slot carries its `readonly` on `slot.const`; sema asked with
+    # the readonly type.
+    slot_t = ReadonlyType(slot.type) if slot.const else slot.type
+    if not reads_whole_wrapper(lc.analyzer.registry, storage, slot_t):
+        return None
+    # Reading the storage whole is the conversion of the member sema
+    # landed the narrowed read in: the read marks that member applied in
+    # the published ledger, which checks every landing is.
+    slot.union_member()
+    return stamped(THIRName(result_type=storage, name=rec.name,
+                            form=Form.BORROW, cpp_name=lc.name_cpp(rec.name),
+                            loc=getattr(a, "loc", None)),
+                   lc, record_of=a)
 
 
 def narrowed_opt_field_whole(e: TpyExpr, lc: '_LowerCtx',

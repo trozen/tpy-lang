@@ -56,3 +56,16 @@ def require_current_compiler() -> "Compiler":
             "Compiler.compile() context."
         )
     return compiler
+
+
+def compiled_module(name: "str | None") -> "CompiledModule | None":  # noqa: F821
+    """The active compilation's module that sema names `name`: the entry
+    point for `__main__` (sema's name for it), else the module of that
+    name. None outside a compilation or for an unknown name."""
+    compiler = _current_compiler.get()
+    if compiler is None or not name:
+        return None
+    if name == "__main__":
+        return next((m for m in compiler.modules.values()
+                     if m.is_entry_point), None)
+    return compiler.modules.get(name)

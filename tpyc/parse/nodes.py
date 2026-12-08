@@ -272,6 +272,9 @@ class TpyExpr:
     # A `T()` default (`TpyTypeParamConstruct`): asked by the default rule
     # in `typesys`, which the parse nodes import.
     constructs_type_param: ClassVar[bool] = False
+    # The `None` literal: a default building no recursive alias's wrapper,
+    # asked by the same rule.
+    spells_none: ClassVar[bool] = False
 
     def children(self) -> list['TpyExpr']:
         """Return child expression nodes for generic tree walking."""
@@ -399,7 +402,7 @@ class TpyBoolLiteral(TpyExpr):
 @dataclass
 class TpyNoneLiteral(TpyExpr):
     """None literal."""
-    pass
+    spells_none: ClassVar[bool] = True
 
 
 @dataclass

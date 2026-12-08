@@ -23,7 +23,7 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
-from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, union_borrow_form, varargs_as_const, vararg_pack_is_const
+from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, slot_wrapper, wrapper_complete_at, wrapper_default_temporary, readonly_access, union_borrow_form, varargs_as_const, vararg_pack_is_const
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
@@ -81,18 +81,21 @@ def default_emittable(defaults: list, i: int, n_params: int,
                       ptype: 'TpyType | None',
                       params: 'list | None',
                       is_member: bool,
-                      func: 'TpyFunction | None') -> bool:
+                      func: 'TpyFunction | None',
+                      module: 'str | None') -> bool:
     """Can parameter `i`'s default be a C++ default argument? Thin adapter over
     `default_emittable_at`, which is the one definition the call-site fill is
     the complement of. `func` is the def whose declaration is written; a
-    declaration written for no def (a record's constructor) is TPy's own."""
+    declaration written for no def (a record's constructor) is TPy's own.
+    `module` declares it."""
     slots = [(t, defaults[j] if j < len(defaults) else None)
              for j, (_n, t) in enumerate(params or [])] if params else [
         (ptype, defaults[j] if j < len(defaults) else None)
         for j in range(n_params)]
     emits = func is None or emits_cpp_defaults(func)
     return (default_emittable_at(slots, i, is_member, emits,
-                                 initializes=func is None or func.is_initializer)
+                                 initializes=func is None or func.is_initializer,
+                                 module=module)
             if i < len(slots) else False)
 
 
@@ -101,7 +104,7 @@ _EMPTY_VARIADIC = object()
 
 def empty_variadic_default(func: 'TpyFunction | None', params: list,
                            defaults: list | None, i: int,
-                           is_member: bool) -> bool:
+                           is_member: bool, module: str) -> bool:
     """Whether a method's `*args` / `**kwargs` parameter `i` takes the empty
     C++ default (`= {}`), so the zero-argument C++ call a runtime protocol
     makes (`x.__bool__()`) is the TPy call with nothing passed. Only where
@@ -127,7 +130,8 @@ def empty_variadic_default(func: 'TpyFunction | None', params: list,
               else (defaults[j] if defaults and j < len(defaults) else None))
              for j, (_n, t) in enumerate(params)]
     return default_emittable_at(slots, i, is_member, True,
-                                initializes=func.is_initializer)
+                                initializes=func.is_initializer,
+                                module=module)
 
 
 def _const_ref(passing: ParamPassing) -> bool:
@@ -204,10 +208,18 @@ def _module_var_default_cpp(analyzer: SemanticAnalyzer, module: str,
     return module_variable_cpp(analyzer.registry, module, name)[0]
 
 
-def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType) -> str:
-    """Convert a constant default expression to its C++ representation."""
-    return union_default_cpp(ctx.analyzer, expr, ptype) or \
-        default_to_cpp_from_analyzer(ctx.analyzer, expr, ptype)
+def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType, *,
+                   frame: bool = False) -> str:
+    """Convert a constant default expression to its C++ representation.
+    `frame`: the callee is a generator or coroutine frame factory."""
+    member = union_default_cpp(ctx.analyzer, expr, ptype)
+    if member is None:
+        return default_to_cpp_from_analyzer(ctx.analyzer, expr, ptype)
+    if not wrapper_default_temporary(ptype, expr, ctx.analyzer.ctx.module_name,
+                                     frame=frame):
+        return member
+    return _wrapper_default_lent(
+        member, ctx.analyzer.registry.resolve_recursive_refs(ptype))
 
 
 def union_default_cpp(analyzer, expr: TpyExpr,
@@ -221,6 +233,10 @@ def union_default_cpp(analyzer, expr: TpyExpr,
     default is `None`, or the member is decided per instantiation
     (`landing_exempt`). A union default with no recorded member is an
     internal error: no code after sema chooses one."""
+    if wrapper_complete_at(ptype, analyzer.ctx.module_name) is True:
+        # An imported alias the slot names by its placeholder is its union;
+        # a slot building no wrapper (None) keeps its own type.
+        ptype = analyzer.registry.resolve_recursive_refs(ptype)
     union = union_members(ptype)
     if union is None or isinstance(expr, TpyNoneLiteral):
         return None
@@ -254,6 +270,21 @@ def union_default_cpp(analyzer, expr: TpyExpr,
                   analyzer.registry):
         return rendered
     return f"static_cast<{member.to_cpp()}>({rendered})"
+
+
+def _wrapper_default_lent(value: str, ptype: TpyType) -> str:
+    """The member value built as the wrapper and handed over as the explicit
+    argument is: a C++ default argument is evaluated in the caller's full
+    expression, so the temporary lives exactly as the explicit one's."""
+    wrapper = slot_wrapper(ptype)
+    built = f"{wrapper.to_cpp()}({value})"
+    if pointer_repr_optional(ptype) is not None:
+        return f"&::tpy::as_mut_lvalue({built})"
+    if ptype.param_passing() is ParamPassing.MUT_REF:
+        return f"::tpy::as_mut_lvalue({built})"
+    # A const reference binds the temporary, an owned slot (`Own[W]`,
+    # `Own[W | None]`) takes it.
+    return built
 
 
 def _default_render_type(analyzer, expr: TpyExpr) -> 'TpyType | None':
@@ -539,16 +570,17 @@ class FunctionGenerator:
             if is_fn_type(ptype):
                 part = f"__F{fn_idx}&& {cpp_pname}"
                 fn_idx += 1
-                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
+                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
                     part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
                 parts.append(part)
                 continue
             own = unwrap_readonly(unwrap_ref_type(ptype))
             if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
-                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
+                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
                     part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
                 elif emit_defaults and empty_variadic_default(
-                        func, params, defaults, i, member):
+                        func, params, defaults, i, member,
+                        self.ctx.analyzer.ctx.module_name):
                     part += " = {}"
                 parts.append(part)
                 continue
@@ -570,10 +602,11 @@ class FunctionGenerator:
                     and ptype.wrapped.name in class_type_params):
                 tp_cpp = ptype.wrapped.to_cpp()
                 part = part.replace(f"std::type_identity_t<{tp_cpp}>&&", f"{tp_cpp}&&")
-            if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
+            if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
                 part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
             elif emit_defaults and empty_variadic_default(
-                    func, params, defaults, i, member):
+                    func, params, defaults, i, member,
+                    self.ctx.analyzer.ctx.module_name):
                 # A mutable reference takes no `{}`; the temporary lives to
                 # the end of the call's full expression, as an argument does.
                 part += (f" = ::tpy::as_mut_lvalue({own.to_cpp()}{{}})"
@@ -642,7 +675,7 @@ class FunctionGenerator:
             if is_fn_type(ptype):
                 part = f"__F{fn_idx}&& {cpp_pname}"
                 fn_idx += 1
-                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
+                if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
                     part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
                 result.append(part)
                 continue
@@ -694,7 +727,7 @@ class FunctionGenerator:
                         part = f"{const_kw}{base_type}& {cpp_pname}"
                 else:
                     part = self._emit_param(i in param_consts, ptype, cpp_pname)
-            if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func):
+            if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
                 part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
             result.append(part)
         return ", ".join(result)

@@ -4172,7 +4172,9 @@ def _literal_pin_slot(a: TpyExpr, ptype: 'TpyType | None',
         return None
     slot = (unwrap_readonly(unwrap_ref_type(ptype))
             if isinstance(ptype, TpyType) else None)
-    if slot is None or union_borrow_form(slot) is not None:
+    if (slot is None or union_borrow_form(slot) is not None
+            or (member is not None
+                and pointer_repr_optional(slot) is not None)):
         # A pointer variant lends an object: no literal pins its member.
         return None
     if member is not None:

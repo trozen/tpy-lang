@@ -2693,17 +2693,28 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
         return Plan(expr, Effect.PASS)
 
     if holds is SlotHolds.POINTER:
-        if (m is not None
-                and slot.lifetime is SlotLifetime.REBIND_STORAGE):
-            # A fresh member value a rebind holds: the union built from
-            # it, as the member-first core builds it, in the rebind's
-            # storage of its own.
-            built = _member_plan(expr, slot, st, m, types,
+        union = _slot_union(st)
+        wrapper_opt = (isinstance(unwrap_readonly(st), OptionalType)
+                       and union is not None and union.needs_wrapper())
+        if m is not None and (
+                slot.lifetime is SlotLifetime.REBIND_STORAGE
+                or (slot.lifetime is SlotLifetime.FULL_EXPRESSION
+                    and wrapper_opt)):
+            # A fresh member value a rebind holds, or one a wrapper's
+            # Optional pointer form is lent for the call: the union built
+            # from it, as the member-first core builds it, in storage of
+            # its own -- the rebind's, or a temporary of the full
+            # expression.
+            built = _member_plan(expr, slot, union, m, types,
                                  explicit_copy=explicit_copy)
             if isinstance(built, Refuse):
                 return built
             return Plan(built.expr, Effect.MATERIALIZE, copied=built.copied,
-                        storage_request=StorageRequest(st))
+                        storage_request=StorageRequest(union))
+        if m is not None and slot.lifetime is SlotLifetime.NONE and wrapper_opt:
+            # A result has no storage for the union a member value builds:
+            # pointing at it would dangle.
+            return Refuse("borrow_source")
         return _to_pointer(expr, s, st, rt_whole, types, const=slot.const,
                            lifetime=slot.lifetime, member=m)
 

@@ -1,0 +1,1 @@
+main.py:7: error: Cannot return local or temporary as 'Expr | None'. The returned pointer would dangle. Return a reference to parameter data, or use Own[Expr | None] to return by value.

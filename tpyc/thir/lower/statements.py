@@ -123,7 +123,7 @@ from ...typesys import (
     unwrap_ref_type,
     unwrap_send_sync,
 )
-from ...type_def_registry import (
+from ...type_def_registry import (is_borrowing_view_type,
     is_array,
     is_big_int_type,
     is_bytes_type,
@@ -6885,7 +6885,10 @@ def _result_value_rows(v: TpyExpr, slot: 'Slot', lc: '_LowerCtx',
     if not isinstance(lit, _RETURN_LITERALS) or (
             rec_storage is None and isinstance(lit, (
                 TpyArrayLiteral, TpyDictLiteral, TpySetLiteral,
-                TpyListRepeat))):
+                TpyListRepeat))) or (
+            # A pointer result points at storage; a literal has none.
+            slot.holds is SlotHolds.POINTER
+            and not isinstance(lit, TpyNoneLiteral)):
         return lower_result(v, slot, lc, declared,
                             lambda: stmt_reject_reason(stmt))
     # LITERAL construction: the literal renders against the result
@@ -10092,7 +10095,7 @@ def slot_fill(held_t: TpyType, storage: RebindStorage) -> SlotFill:
     or coroutine object (not assignable) is rebuilt, anything else is
     assigned."""
     held = unwrap_readonly(held_t)
-    if isinstance(held, UnionType):
+    if isinstance(held, UnionType) and not held.needs_wrapper():
         return SlotFill.EMPLACE
     if frame_object_slot(held):
         return SlotFill.REBUILD
@@ -10124,7 +10127,7 @@ def _fresh_pointer_write(stmt: 'TpyVarDecl | BindingSource',
         assert isinstance(held_t, OptionalType) and fill is SlotFill.ASSIGN
         relift, value = SlotLift.OPT_TRAIT, plan.expr
         slot_cpp = generic_opt_fresh_slot_cpp(held_t, constructed=False)
-    elif isinstance(held_t, UnionType):
+    elif isinstance(held_t, UnionType) and not held_t.needs_wrapper():
         relift, slot_cpp = SlotLift.VARIANT, union_storage_cpp(held_t)
         value = plan.expr
     else:
@@ -10218,6 +10221,19 @@ def _takes_fresh_write(stmt: 'TpyVarDecl | BindingSource', lc: '_LowerCtx',
         return opt_trait_fresh_write(
             stmt.site if isinstance(stmt, BindingSource) else stmt,
             stmt.init, rec.type, lc.analyzer)
+    member = (_recorded_member(stmt, lc) if pointer_repr_optional(
+        unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))) is not None
+        else None)
+    src_t = lc.analyzer.get_expr_type(_peel_coerce(stmt.init))
+    if member is not None and not (
+            src_t is not None and is_borrowing_view_type(
+                unwrap_readonly(unwrap_ref_type(src_t)))) and (
+            member.is_value_type()
+            or _write_bind_kind(stmt, lc) is BindKind.RVALUE):
+        # A member value builds the payload union: fresh by construction.
+        # A view's owned copy has no storage render here yet
+        # (BUGS.md#wrapper-optional-rebind-view-source).
+        return True
     return (_write_bind_kind(stmt, lc) is BindKind.RVALUE
             and _fresh_source_admitted(
                 stmt, t, _eligible_ptr_union_wide(t, lc.analyzer), lc,
@@ -12517,7 +12533,7 @@ def _lower_stmt_dispatch(stmt: TpyStmt, scope: _LowerScope, *,
             left, aug_right = _operator_receiver_pinned(stmt.resolved_binop,
                                                         left, aug_right, lc)
             left, aug_right = _landed_operands(
-                stmt.resolved_binop, left, aug_right, stmt, lc,
+                stmt.resolved_binop, left, aug_right, stmt, lc, declared,
                 role=("target" if stmt.resolved_binop is not None
                       and stmt.resolved_binop.is_reverse else "value"),
                 pinned=aug_pin is not None)

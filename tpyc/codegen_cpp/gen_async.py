@@ -662,9 +662,10 @@ class AsyncCoroCodegen:
         defaults = func.defaults or []
         ptype = func.params[param_index][1]
         if not default_emittable(defaults, param_index, len(func.params),
-                                 ptype, func.params, func.is_method, func):
+                                 ptype, func.params, func.is_method, func,
+                                 self.ctx.analyzer.ctx.module_name):
             return ""
-        return f" = {default_to_cpp(self.ctx, defaults[param_index], ptype)}"
+        return f" = {default_to_cpp(self.ctx, defaults[param_index], ptype, frame=True)}"
 
     def _emit_params_decl(self, func: TpyFunction, *,
                           emit_defaults: bool = False) -> str:

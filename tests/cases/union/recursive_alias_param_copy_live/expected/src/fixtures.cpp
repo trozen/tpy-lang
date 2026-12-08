@@ -58,6 +58,17 @@ int32_t gbump(GTree<A>& t) {
     ::std::unreachable();
 }
 
+// def obump(t: Tree | None) -> int32:
+//     if t is None:
+//         return -1
+//     return bump(t)
+int32_t obump(Tree* t) {
+    if ((t == nullptr)) {
+        return -1;
+    }
+    return ::tpyapp::fixtures::bump((*t));
+}
+
 void __tpy_init() {
 }
 

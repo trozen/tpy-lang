@@ -35,6 +35,7 @@ from .record_traits import derive_record_traits
 from ..facts import FactInvariantError, Seal, at_seal, is_published, provides, seal_instance
 from ..emitted_members import clone_families
 from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
+                      wrapper_complete_at,
     param_takes_ownership, without_value_own, ReadonlyType, AutoOwnType,
     readonly_reason, param_readonly_as_declared,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
@@ -983,6 +984,11 @@ def commit_default_landing(ctx: 'SemanticContext',
     a default, in a function state of its own that publishes only the
     landing. A slot that is no union, a generic one and a default not typed
     yet record nothing."""
+    if (target is not None
+            and wrapper_complete_at(target, ctx.module_name) is True):
+        # An imported alias the slot names by its placeholder: the default
+        # lands in its union all the same.
+        target = ctx.registry.resolve_recursive_refs(target)
     if (compat is None or target is None or union_members(target) is None
             or contains_type_param(target)):
         return
