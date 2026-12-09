@@ -10,6 +10,7 @@ from tpy import int32, StrView
 import defs
 from defs import f, fp, fw, fe, fx, fm, d, ov, view, gen, Made, MadeLater
 import matching
+import tuple_shadowed
 from reexported import MadeReexport
 
 # This module's own constants, named like the ones the defaults name.
@@ -206,7 +207,6 @@ def main(flag: bool) -> None:
     late.xs.append(1)
     fresh = MadeLater()  # tpyc: ok
     print("factory order", len(late.xs), late.list, len(fresh.xs), fresh.list)
-    print("classvar", defs.fcv(c=9), defs.fcv())  # tpyc: ok
     print("protocol", through_protocol(defs.Stepper()))
     print("param", param(5))
     ctor_param(8)
@@ -246,6 +246,7 @@ def main(flag: bool) -> None:
     for s in relay(source()):
         print("static receiver yield", s)
     matching.run()
+    tuple_shadowed.run()
     print("own", K, _K, S, E.B.value, C.X, C.V, C.K)
 
 

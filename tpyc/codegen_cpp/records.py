@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Iterator, Sequence, TextIO, TYPE_CHECKING
 
 from ..typesys import (
-    TpyType, TypeRegistry, NominalType, OptionalType, OwnType, ReadonlyType,
+    SlotKind, TpyType, TypeRegistry, contains_type_param, NominalType, OptionalType, OwnType, ReadonlyType,
     AutoReadonlyType, AutoOwnType, FinalType, ClassVarType,
     TypeParamRef, TypeParamKind, RecordInfo, TupleType, UnionType,
     types_held_by_value, unwrap_ref_type,
@@ -23,7 +23,7 @@ from ..typesys import (
 )
 from ..parse import (
     TpyRecord, TpyEnum, TpyFunction, TpyStmt, TpyExprStmt, TpyAssign,
-    TpyMethodCall, TpyFieldAccess, TpyName, TpyCoerce, TpyNestedDef,
+    TpyMethodCall, TpyName, TpyCoerce, TpyNestedDef,
     TpyPassStmt,
     TpyWith, TpyTry, TpyRaise,
     is_docstring, is_super_del_call, is_base_init_call,
@@ -40,19 +40,16 @@ from .context import (
     INDENT, CodeGenError, escape_cpp_name, enum_member_cpp, forward_param,
     module_variable_cpp)
 from ..parse import TpyNoneLiteral
-from .functions import NULL_PROTOCOL_ARG_CPP, factory_default_to_cpp, type_member_default_cpp, union_default_cpp
+from .functions import NULL_PROTOCOL_ARG_CPP, default_to_cpp
 from .protocols import (
     MemberDef, Shim, ShimKind, has_method_or_field, member_def,
     record_emission,
 )
 from ..emitted_members import EmittedMember, MemberKind, MemberSignature
-from .numeric_literals import render_int_literal_value
 from ..resumable_shape import ResumableShape
-from ..sema.literal_utils import fixed_int_literal_value_from_expr
 from ..type_def_registry import (
     is_span_iter,
     is_big_int_type, is_bytes_type, int_traits_of,
-    has_view_param_form, view_to_owned_conv,
     enum_info_of, protocol_info_of, record_base_cpp, is_enum_type,
     is_set, is_dict,
 )
@@ -476,59 +473,28 @@ class RecordGenerator:
             out.write("\n")
 
         # Fields
+        info = self.ctx.analyzer.registry.get_record(record.name)
         for fld in record.fields:
             self.ctx.emit_declaration_echo(out, fld.loc, INDENT)
             cpp_type = self.types.type_to_cpp(fld.type)
             default = ""
-            in_union = (union_default_cpp(self.ctx.analyzer,
-                                          fld.default_expr, fld.type)
-                        if fld.default_expr is not None
-                        and not fld.is_factory_default else None)
-            if in_union is not None:
-                default = f" = {in_union}"
-            elif fld.default_value is not None:
-                # An int-literal default is pre-rendered bare by the parser
-                # (no type context); re-render it here through the shared
-                # chokepoint with the resolved field type so a >int32 value
-                # pins its C++ width (a bare `long` converts to BigInt
-                # ambiguously on macOS). Mirrors the enum-member default arm
-                # below, which likewise renders from default_expr at codegen.
-                # fixed_int_literal_value_from_expr peels a fixed-int ctor
-                # wrapper (`int64(x)`) too, matching default_to_cpp so the
-                # field member-init and the generated ctor param agree.
-                iv = (fixed_int_literal_value_from_expr(fld.default_expr)
-                      if fld.default_expr is not None else None)
-                if iv is not None:
-                    val = render_int_literal_value(
-                        iv, fld.type,
-                        default_int_type=self.ctx.analyzer.ctx.default_int_type,
-                        type_to_cpp=lambda t: t.to_cpp())
-                else:
-                    val = fld.default_value
-                # Parser renders None -> "std::nullopt" without type context;
-                # raw-pointer fields need "nullptr" instead. Can't reuse
-                # `default_to_cpp` here -- it returns borrow-form defaults
-                # which would also (wrongly) flip Optional-of-record fields
-                # from std::nullopt to nullptr.
-                if val == "std::nullopt" and isinstance(fld.type, PtrType):
-                    val = "nullptr"
-                default = f" = {val}"
-            elif fld.default_expr is not None and not fld.is_factory_default:
-                # Non-literal constant defaults (the enum-member shape that
-                # registration validated, e.g. `c: Color = Color.RED`).
-                # Rendered directly with the canonical enum qualifier --
-                # the default expr is never sema-analyzed, so the generic
-                # expression render (which needs resolved facts) can't be used.
-                init = self._render_enum_member_default(fld.default_expr)
-                if init is not None:
-                    # A `str` / `bytes` class constant is its view form
-                    # (`static constexpr std::string_view`); the owned field
-                    # constructs from it explicitly.
-                    if has_view_param_form(fld.type):
-                        init = f"{view_to_owned_conv(fld.type)}({init})"
-                    default = f" = {init}"
-            elif fld.is_factory_default:
-                default = f" = {factory_default_to_cpp(fld.type)}"
+            landing = (self.ctx.analyzer.ctx.default_landings.get(
+                SlotKind.FIELD, info, fld.name)
+                if fld.default_expr is not None else None)
+            if landing is not None and landing.init_owned:
+                # CPython runs a default_factory only in the `__init__` the
+                # dataclass synthesizes, never beside a user-written one
+                # (BUGS.md#dataclass-user-init-factory-field-set).
+                default = "{}"
+            elif fld.default_expr is not None:
+                rendered = default_to_cpp(
+                    self.ctx, fld.default_expr, fld.type, SlotKind.FIELD,
+                    info, fld.name, render_type=self.types.type_to_cpp)
+                # The storage twin's member-init value direct-initializes
+                # the member; a generic field's value is converted by each
+                # instantiation.
+                default = (f" = {rendered}" if contains_type_param(fld.type)
+                           else f"{{{rendered}}}")
             out.write(f"{INDENT}{cpp_type} {escape_cpp_name(fld.name)}{default};\n")
         if record.enum_companion_of is not None:
             # An enum's companion wraps the member it is called on: a call
@@ -904,7 +870,7 @@ class RecordGenerator:
             defaults=init_defaults,
             emit_defaults=emit_defaults,
             class_type_params=set(record.type_params) if record.type_params else None,
-            is_member=True,
+            is_member=True, func=init,
         )
         return "", cpp_params
 
@@ -1532,14 +1498,6 @@ class RecordGenerator:
             record.type_params, record.type_param_bounds or {}, record.type_param_kinds,
             unnamed=True)
         out.write(f"{INDENT}template<{', '.join(friend_parts)}> friend struct {cpp_name};\n")
-
-    def _render_enum_member_default(self, expr) -> str | None:
-        """C++ for a validated enum-member / class-constant field default
-        (`Color.RED` -> `tpyapp::mod::Color::RED`), or None when the expr
-        isn't that shape (registration would have rejected it)."""
-        if not isinstance(expr, TpyFieldAccess):
-            return None
-        return type_member_default_cpp(self.ctx.analyzer, expr)
 
     def _gen_shims(self, out: TextIO, record: TpyRecord,
                    want: MemberDef | None) -> None:

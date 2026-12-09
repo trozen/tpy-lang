@@ -1,0 +1,1 @@
+main.py:8: error: default value: this construct is not yet supported by C++ code generation (default:call.arg_shape.own_union)

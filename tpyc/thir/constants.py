@@ -18,25 +18,59 @@ seam that both lowers and emits, which the `lower/` layering forbids.
 from __future__ import annotations
 
 import contextlib
-from typing import Callable
+from dataclasses import replace as dc_replace
+from typing import TYPE_CHECKING, Callable
 
 from ..codegen_cpp.context import CondRegion
 from ..namespace import BindingKind
 from ..parse.nodes import (
-    TpyCall, TpyFunction, TpyMethodCall, TpyName, TpyTupleLiteral,
+    TpyAssign, TpyBytesLiteral, TpyCall, TpyExpr, TpyFieldAccess,
+    TpyFunction, TpyMethodCall, TpyName, TpyStrLiteral, TpyTupleLiteral, TpyVarDecl,
     walk_expr_tree,
 )
-from ..typesys import TpyType, TupleType, VoidType, unwrap_readonly
+from ..sema.call_lends import Retention
+from ..sema.landings import default_boundary, peek_member
+from ..sema.registration import receiver_self_type
+from ..type_def_registry import (enum_info_of, is_bytes_view_type,
+                                 is_str_view_type)
+from ..typesys import (DefaultLanding, OptionalType, OwnType, SlotKind,
+                       is_any_bytes_type, is_any_str_type,
+                       TpyType, TupleType, VoidType, unwrap_own,
+                       unwrap_qualifiers, unwrap_readonly,
+                       wrapper_default_temporary)
+from ..value_category import peel_coerce
 from .emit import _EmitState, _emit_expr
-from .reject import ThirUnsupported, note
+from .nodes import (Form, THIRClassConstant, THIREnumMember, THIRExpr,
+                    THIRFormConvert, THIRNode, THIRStrLiteral, THIRVarDecl,
+                    mapped_node)
+from .reject import ThirUnsupported, _strict_error, note
 from .lower import bindings
-from .lower.context import _LowerCtx
+from .lower.context import SlotConstruct, _ExprUse, _LowerCtx
+from .lower.convert import _view_copied_owner, land_paths
+from .lower.checks import _plain_call_arg_ok, _record_method_arg_ok
 from .lower.expressions import (
+    _frame_taken,
+    _free_arg_body_facts,
+    _record_ctor_arg_supported,
+    _self_capture_cpp,
+    converted_arg,
+    _literal_at_slot,
+    _lower_call_arg,
     _lower_char_targeted,
+    _lower_container_elem,
     _lower_tuple_literal,
     _slot_literal_retype,
 )
-from .lower.predicates import _readonly_global_type, _value_tuple_global
+from .lower.field_write import _field_slot, lower_member_init_value
+from .lower.functions import _seed_imported_globals
+from .lower.predicates import (_class_constant_cpp, _enum_member_cpp,
+                               _readonly_global_type, _type_family_tag,
+                               _value_tuple_global)
+from .lower.statements import _lower_stmt
+from .param_contract import frame_captured, param_const
+
+if TYPE_CHECKING:
+    from ..sema.analyzer import SemanticAnalyzer
 
 
 def final_global_scope(analyzer, final_names) -> 'dict[str, TpyType]':
@@ -218,3 +252,268 @@ def _lower_constant_expr(expr, target_type: 'TpyType | None',
     return _slot_literal_retype(
         _lower_char_targeted(expr, target_type, lc, declared),
         target_type, lc)
+
+
+def lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
+                  const_scope: 'dict[str, TpyType]',
+                  name_cpp: 'dict[str, str]',
+                  render_type: 'Callable[[TpyType], str]',
+                  qualify: 'Callable[[str, str], str]') -> str:
+    """A default's analyzed twin at its slot (`DefaultJudge.land_*`)
+    rendered through the lowering its twin takes: a parameter's as the
+    explicit argument (the call-argument lowering), a field's as the
+    direct-init member value of `self.f = v` (`lower_member_init_value`),
+    an `@export` glue slot's as its boundary local's initializer. Its class
+    constants and enum members are spelled from the root namespace
+    (`_root_respelled`). `const_scope` is the module's `Final` globals it
+    reads bare, spelled `name_cpp`; `render_type` renders a type as codegen
+    does (a generic class constant's class at the slot); `qualify` spells a
+    module's name (its module and name) from the root namespace."""
+    declared: dict[str, TpyType] = dict(const_scope)
+    # An imported constant reads by its fixed qualified spelling, seeded as
+    # a body seeds it.
+    name_cpp = dict(name_cpp)
+    _seed_imported_globals(analyzer, declared, name_cpp, set(),
+                           skip=lambda _n: False)
+    node = landing.node
+    if landing.kind is SlotKind.FIELD and isinstance(node, TpyAssign):
+        info = analyzer.registry.get_record(landing.record)
+        declared["self"] = receiver_self_type(info, analyzer.registry)
+        carrier = TpyFunction(name="__init__", params=[],
+                              return_type=VoidType(),
+                              body=[node], is_method=True)
+        lc = _LowerCtx(carrier, analyzer, render_type, self_receiver="self",
+                       record_name=landing.record)
+    else:
+        carrier = TpyFunction(name="__tpy_const", params=[],
+                              return_type=VoidType(),
+                              body=[node] if isinstance(node, TpyVarDecl)
+                              else [])
+        lc = _LowerCtx(carrier, analyzer, render_type)
+    lc.prescan.global_readonly = frozenset(const_scope)
+    try:
+        bindings.plan_and_install(lc, list(carrier.body), declared,
+                                  const_scope=True)
+        if landing.kind is SlotKind.GLUE:
+            stmt = _lower_stmt(node, lc, declared)
+            if not isinstance(stmt, THIRVarDecl) or stmt.init is None:
+                raise ThirUnsupported("const.glue_default")
+            lowered = stmt.init
+        elif landing.kind is SlotKind.PARAM:
+            lowered = _owned_view_literal(_default_argument(
+                node, landing, lc, declared), landing.slot, analyzer)
+        elif not isinstance(node, TpyAssign):
+            # A one-character literal at a `char` field.
+            lowered = _lower_char_targeted(node, landing.slot, lc, declared)
+        else:
+            with bindings.at(lc, node):
+                try:
+                    lowered = lower_member_init_value(node, lc, declared)
+                except ThirUnsupported:
+                    lowered = _static_member_init(
+                        node, landing.slot, lc, declared)
+                    if lowered is None:
+                        raise
+        lowered = _root_respelled(lowered, node, analyzer, render_type,
+                                  qualify)
+        state = _EmitState(
+            name_cpp=name_cpp,
+            temps=_ConstPositionSink(),
+            with_counter=_ConstPositionSink(),
+            try_counter=_ConstPositionSink(),
+            finally_guard_counter=_ConstPositionSink())
+        rendered = _emit_expr(lowered, state)
+        if state.hoist_lines:
+            raise ThirUnsupported("const.needs_statement_scope")
+        return rendered
+    except ThirUnsupported as ex:
+        what = (f"default of field '{node.target.field}'"
+                if isinstance(node, TpyAssign) else "default value")
+        raise _strict_error("ctor" if landing.kind is SlotKind.FIELD
+                            else "function", None, what, landing.source.loc,
+                            f"default:{ex.reason}") from None
+
+
+def _default_argument(node: TpyExpr, landing: DefaultLanding,
+                      lc: '_LowerCtx', declared: 'dict[str, TpyType]'
+                      ) -> 'THIRExpr':
+    """A parameter default lowered as its explicit argument is at a call:
+    converted at the parameter where its contract classifies it
+    (`converted_arg`), else through the call's argument rows once it
+    passes the shape gate of the callee's kind -- a constructor's, a
+    method's or a free function's, asked with the arguments the call's
+    lowering passes it, as its explicit argument meets -- refused with
+    that gate's tag."""
+    analyzer = lc.analyzer
+    boundary = default_boundary(landing.source)
+    callee = landing.callee
+    # A C++ default argument is evaluated in the caller's full expression,
+    # so the wrapper temporary a member value builds lives exactly as the
+    # explicit argument's -- except at a frame factory, whose frame keeps
+    # the parameter past the statement.
+    temps = wrapper_default_temporary(
+        landing.slot, landing.source,
+        (callee.defaults_module if callee is not None
+         else analyzer.ctx.module_name),
+        frame=frame_captured(callee))
+    routed = converted_arg(node, landing.slot, lc, declared,
+                           callee_fi=callee,
+                           arg_index=landing.index, boundary=boundary,
+                           temps=temps, lifetime_checked=True)
+    if routed is not None:
+        return routed
+    member = peek_member(analyzer.ctx.union_landings, boundary)
+    if (callee is not None and callee.body is not None
+            and callee.body.is_initializer):
+        ok = _record_ctor_arg_supported(
+            node, landing.slot, landing.index, callee, lc, declared,
+            _ExprUse(allow_temps=temps), retains=Retention.MEASURED,
+            member=member)
+    elif callee is not None and callee.is_method:
+        ok = _record_method_arg_ok(
+            node, landing.slot, landing.index, callee, declared, analyzer,
+            temps_ok=temps, narrowed=frozenset(lc.narrow.narrowed),
+            param_names=lc.prescan.param_names,
+            frame_capturing=frame_captured(callee),
+            movable_locals=lc.names_with("movable"),
+            func_name=getattr(lc.func, "name", None),
+            retains=Retention.MEASURED, frame_taken=_frame_taken(node, lc),
+            member=member)
+    else:
+        ok = _plain_call_arg_ok(
+            node, landing.slot, declared, analyzer, temps_ok=temps,
+            self_capturable=_self_capture_cpp(lc) is not None,
+            index=landing.index, overload=callee,
+            frame_capturing=frame_captured(callee),
+            readonly_target=param_const(callee, landing.index),
+            retains=Retention.MEASURED, member=member,
+            frame_taken=_frame_taken(node, lc),
+            **_free_arg_body_facts(lc, declared))
+    if not ok:
+        raise ThirUnsupported(
+            "call.arg_shape." + _type_family_tag(landing.slot, analyzer))
+    return _lower_call_arg(node, landing.slot, lc, declared,
+                           boundary=boundary, retention=Retention.MEASURED,
+                           callee_fi=callee,
+                           arg_index=landing.index)
+
+
+def _static_member_init(stmt: TpyAssign, slot: TpyType, lc: '_LowerCtx',
+                        declared: 'dict[str, TpyType]'
+                        ) -> 'THIRExpr | None':
+    """A value of static storage the member-init families refuse to store
+    as a view -- a literal or a `Final` constant read (`str` at a `StrView`
+    or `StrView | None` field, `bytes` at a `BytesView` one) -- built at
+    the field's direct-init slot by the literal and element lowering; the
+    view of it outlives the object (BUGS.md#field-write-static-view-literal:
+    the field write refuses it). Any other shape is None (the reject
+    stands): a bytes value at an optional or union view field is built as
+    an owned temporary by the element lowering, which the view would
+    outlive."""
+    value = peel_coerce(stmt.value)
+    literal = isinstance(value, (TpyBytesLiteral, TpyStrLiteral))
+    if not (literal or value in lc.analyzer.ctx.final_reads):
+        return None
+    source = unwrap_qualifiers(lc.analyzer.ctx.get_expr_type(value))
+    bare = unwrap_qualifiers(slot)
+    if is_any_bytes_type(source):
+        if not is_bytes_view_type(bare):
+            return None
+    elif is_any_str_type(source):
+        inner = (unwrap_qualifiers(bare.inner)
+                 if isinstance(bare, OptionalType) else bare)
+        if not is_str_view_type(inner):
+            return None
+    else:
+        return None
+    use = _field_slot(stmt, lc, declared, SlotConstruct.DIRECT_INIT)
+    if use.dest is None:
+        return None
+    lowered = (_literal_at_slot(value, use.dest, slot, slot, lc, declared,
+                                temps=False, callee_fi=None)
+               if literal else None)
+    if lowered is None:
+        lowered = _lower_container_elem(stmt.value, slot, lc, declared)
+    return land_paths(lowered, slot, use.dest.landing or {}, lc.analyzer)
+
+
+def _root_respelled(lowered: 'THIRExpr', expr: object,
+                    analyzer: 'SemanticAnalyzer',
+                    render_type: 'Callable[[TpyType], str]',
+                    qualify: 'Callable[[str, str], str]') -> 'THIRExpr':
+    """Default `lowered` (of sema node `expr`) with every class constant
+    and enum member it reads spelled from the root namespace
+    (`::tpyapp::m::Box<T>::K`): a declaration's default sits where a
+    parameter, an inherited or enclosing member or the glue's outside
+    position could capture or miss the in-module spelling. A native
+    owner's spelling is its own."""
+    spellings: dict[str, str] = {}
+    prefix = _module_prefix(analyzer, qualify)
+
+    def visit(e: TpyExpr) -> bool:
+        if not isinstance(e, TpyFieldAccess):
+            return True
+        local = None
+        owner = e.class_constant_owner
+        if owner is not None and not (owner.is_native and owner.native_name):
+            local = _class_constant_cpp(e, analyzer, render_type)
+        enum_t = e.enum_member_of
+        einfo = enum_info_of(enum_t) if enum_t is not None else None
+        if einfo is not None and not (einfo.is_native and einfo.native_name):
+            local = _enum_member_cpp(e, analyzer)
+        if local is not None and not local.startswith("::"):
+            spellings[local] = prefix + local
+        return True
+
+    for root in _sema_roots(expr):
+        walk_expr_tree(root, visit)
+    if not spellings:
+        return lowered
+    return _respelled(lowered, spellings)
+
+
+def _module_prefix(analyzer: 'SemanticAnalyzer',
+                   qualify: 'Callable[[str, str], str]') -> str:
+    """The root-qualified namespace of the module being emitted, with its
+    trailing `::` -- what an in-module relative spelling is relative to."""
+    placeholder = qualify(analyzer.ctx.cpp_module_name, "x")
+    return placeholder[:-1]
+
+
+def _sema_roots(node: object) -> 'list[TpyExpr]':
+    """The expressions of a default twin: an assignment's value, a
+    declaration's initializer, else the expression itself."""
+    if isinstance(node, TpyAssign):
+        return [node.value]
+    if isinstance(node, TpyVarDecl):
+        return [node.init] if node.init is not None else []
+    return [node] if isinstance(node, TpyExpr) else []
+
+
+def _respelled(node: 'THIRNode', spellings: 'dict[str, str]') -> 'THIRNode':
+    """`node` with each class-constant read and enum member whose spelling
+    is a key of `spellings` spelled as its value."""
+    def respelled(n: 'THIRNode') -> 'THIRNode | None':
+        if (isinstance(n, (THIRClassConstant, THIREnumMember))
+                and n.cpp in spellings):
+            return dc_replace(n, cpp=spellings[n.cpp])
+        return None
+
+    return mapped_node(node, respelled)
+
+
+def _owned_view_literal(lowered: 'THIRExpr', slot: TpyType,
+                        analyzer: 'SemanticAnalyzer') -> 'THIRExpr':
+    """A `str` literal with an embedded NUL renders as a view
+    (`std::string_view{"a\\000b", 3}`), which a copy-initialized owned
+    (`Own[str]`) parameter takes from no implicit conversion: the copy the
+    view-to-owned conversion spells (BUGS.md#view-to-owned-nul-literal)."""
+    if not (isinstance(lowered, THIRStrLiteral) and "\x00" in lowered.value
+            and isinstance(slot, OwnType)):
+        return lowered
+    owner = _view_copied_owner(unwrap_own(slot), SlotConstruct.PASS,
+                               analyzer)
+    if owner is None:
+        return lowered
+    return THIRFormConvert(result_type=owner, value=lowered,
+                           form=Form.STORAGE, move=False, loc=lowered.loc)

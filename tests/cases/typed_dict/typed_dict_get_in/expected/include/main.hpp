@@ -61,9 +61,9 @@ inline std::ostream& operator<<(std::ostream& os, const NullableField& obj) {
 // class Partial(TypedDict, total=False):
 struct Partial {
     // name: str
-    std::optional<std::string> name = std::nullopt;
+    std::optional<std::string> name{std::nullopt};
     // age: int32
-    std::optional<int32_t> age = std::nullopt;
+    std::optional<int32_t> age{std::nullopt};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Partial";
 };

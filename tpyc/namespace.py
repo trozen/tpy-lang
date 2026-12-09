@@ -18,6 +18,8 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from typing import Optional, TYPE_CHECKING
 
+from .facts import Kind, Seal, fact
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from .parse.nodes import SourceLocation
@@ -42,6 +44,14 @@ class ConstantDecl:
     kind: ConstantKind
     loc: 'SourceLocation | None'
     runtime: bool = False
+
+    @fact(Seal.SIGNATURES, Kind.DERIVED)
+    def folded_value(self) -> 'object':  # type: ignore[empty-body]
+        """A compile-time `Final`'s folded value, landed in its declared
+        type (int, float, bool, str, bytes or None), which a default
+        narrowing it or constructing a number from it reads through the
+        binding its read resolves to. Published by the constants step for a
+        constant that folds to one, also one computed at program start."""
 
 
 class BodyBinding(Enum):

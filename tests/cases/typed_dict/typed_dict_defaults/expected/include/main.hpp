@@ -17,11 +17,11 @@ void main();
 // class Config(TypedDict):
 struct Config {
     // host: str = "localhost"  # tpyc: warning(/default value.*ignored/)
-    std::string host = "localhost";
+    std::string host{"localhost"};
     // port: int32 = int32(8080)  # tpyc: warning(/default value.*ignored/)
-    int32_t port = 8080;
+    int32_t port{8080};
     // debug: bool = False  # tpyc: warning(/default value.*ignored/)
-    bool debug = false;
+    bool debug{false};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };

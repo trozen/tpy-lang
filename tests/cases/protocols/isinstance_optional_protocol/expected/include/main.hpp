@@ -21,15 +21,15 @@ inline constexpr std::string_view __name__ = "__main__";
 // def count_if_sized(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t count_if_sized(T_items* items = nullptr);
+int32_t count_if_sized(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // def check_not(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t check_not(T_items* items = nullptr);
+int32_t check_not(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // def method_tail(x: HasN | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || HasN<T_x>)
-int32_t method_tail(T_x* x = nullptr);
+int32_t method_tail(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def main() -> None:
 void main();
 

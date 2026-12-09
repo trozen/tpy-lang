@@ -17,9 +17,9 @@ void main();
 // class Info(TypedDict, total=False):
 struct Info {
     // name: str
-    std::optional<std::string> name = std::nullopt;
+    std::optional<std::string> name{std::nullopt};
     // age: int32
-    std::optional<int32_t> age = std::nullopt;
+    std::optional<int32_t> age{std::nullopt};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Info";
 };

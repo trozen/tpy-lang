@@ -9,6 +9,7 @@
 #include "defs.hpp"
 #include "matching.hpp"
 #include "reexported.hpp"
+#include "tuple_shadowed.hpp"
 
 namespace tpyapp::main {
 
@@ -152,7 +153,7 @@ inline std::ostream& operator<<(std::ostream& os, const D& obj) {
 // class SubRec(defs.Rec):  # tpyc: warning(/hides 'Rec.__eq__'/) warning(/hides 'Rec.__repr__'/) warning(/does not call 'Rec.__init__'/)
 struct SubRec : ::tpyapp::defs::Rec {
     // m: int32 = 0
-    int32_t m = 0;
+    int32_t m{0};
 
     explicit SubRec(int32_t m = 0);
 

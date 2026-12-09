@@ -14,7 +14,7 @@ import textwrap
 from typing import Any, Literal, NoReturn, TYPE_CHECKING
 
 from ..typesys import (
-    FieldInfo, NominalType, OptionalType, RecordInfo, TupleType, TypeRegistry, UnionType,
+    FieldInfo, NominalType, own_default, OptionalType, RecordInfo, TupleType, TypeRegistry, UnionType,
     FunctionInfo, MethodSignature, ProtocolInfo, TypeParamKind, LiteralValue, LiteralTag,
     CallableType,
     bare_name, unwrap_own,
@@ -34,7 +34,7 @@ from .walrus_order import check_walrus_order_tree, python_walrus_errors
 if TYPE_CHECKING:
     from ..typesys import TpyType
 from .nodes import (
-    NON_CONSTANT_DEFAULT_MSG, name_path, ParseError, SourceLocation, ParseWarning, RecordLinkage, FunctionLinkage, OverloadForm,
+    ParseError, SourceLocation, ParseWarning, RecordLinkage, FunctionLinkage, OverloadForm,
     binding_linkage,
     TpyTypeRef, TpyUnionRef, TpyCallableRef, TpyLiteralRef, TpyInferFromDefaultRef,
     ResolverInputNode, TypeRefNode, quoted_ref,
@@ -80,16 +80,6 @@ _PARSER_KEYWORD_MODULES = frozenset({"typing", "enum"})
 # Checked via raw AST name (_decorator_raw_name) since import resolution hasn't
 # run yet during pre-scan.
 _BUILTIN_DEC_NAMES = frozenset({"builtin_type", "builtin_decorator", "builtin_function"})
-
-# Fixed-int constructor names recognized syntactically by the parser for
-# default-value validation (_validate_const_default) and the C++ literal
-# simplification in _get_default_value. The actual TpyType lookup happens
-# in the TypeResolver via `_FIXED_INT_MAP`; here we only need name
-# membership. Kept in sync with typesys.ALL_FIXED_INTS.
-_FIXED_INT_NAMES: frozenset[str] = frozenset({
-    "int8", "int16", "int32", "int64",
-    "uint8", "uint16", "uint32", "uint64",
-})
 
 # Operator-to-string mappings for AST binary, comparison, and unary operators
 _BINOP_TO_STR: dict[type, str] = {
@@ -1969,15 +1959,13 @@ class Parser:
                                                       type_param_scope)
                 finally:
                     self._class_bound_names = frozenset()
-                default_val = None
                 default_expr = None
                 if item.value is not None:
-                    default_expr = self._parse_expr(item.value)
+                    default_expr = own_default(self._parse_expr(item.value))
                     # Resolve import origin for call expressions (e.g. field() or dataclasses.field())
                     if isinstance(default_expr, (TpyCall, TpyMethodCall)):
                         self._resolve_call_import(default_expr, item.value)
-                    default_val = self._get_default_value(item.value)
-                fields.append(FieldInfo(field_name, field_type, default_val, default_expr=default_expr, loc=self._loc(item)))
+                fields.append(FieldInfo(field_name, field_type, default_expr=default_expr, loc=self._loc(item)))
                 if is_typed_dict and default_expr is not None:
                     self._warnings.append(ParseWarning(
                         f"TypedDict field '{field_name}' has a default value which is "
@@ -1996,9 +1984,8 @@ class Parser:
                 # genuine failure.  Keeping inference out of the parser
                 # avoids coupling parser to the full typesys surface.
                 field_type: 'TpyType | TypeRefNode | TpyInferFromDefaultRef' = TpyInferFromDefaultRef(loc=self._loc(item))
-                default_val = self._get_default_value(item.value)
-                default_expr = self._parse_expr(item.value)
-                fields.append(FieldInfo(field_name, field_type, default_val,
+                default_expr = own_default(self._parse_expr(item.value))
+                fields.append(FieldInfo(field_name, field_type,
                                         default_expr=default_expr,
                                         loc=self._loc(item)))
             elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -5010,34 +4997,6 @@ class Parser:
             raise ParseError(f"operator not supported: '{self._source_excerpt(node)}'", node)
         return result
 
-    def _validate_const_default(self, expr: TpyExpr, node: ast.expr) -> None:
-        """Validate that a default value expression is a compile-time constant."""
-        if isinstance(expr, (TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-                             TpyStrLiteral, TpyBytesLiteral, TpyNoneLiteral,
-                             TpyTypeParamConstruct)):
-            return
-        # Bare name reference: must resolve to a module-level Final[T] constant.
-        # Sema validates the binding (parser doesn't see globals or imports yet).
-        if isinstance(expr, TpyName):
-            return
-        # A member of a class or enum (`MemoryOrder.SEQ_CST`,
-        # `m.Outer.Kind.A`, `Outer.LIMIT`): the parser has no type info yet,
-        # so accept the dotted-name shape; sema resolves it and admits an
-        # enum member or a Final class constant.
-        if isinstance(expr, TpyFieldAccess) and name_path(expr) is not None:
-            return
-        if isinstance(expr, TpyUnaryOp) and expr.op == "-":
-            if isinstance(expr.operand, (TpyIntLiteral, TpyFloatLiteral)):
-                return
-        # int32(5) etc. -- a fixed-int constructor wrapping a literal
-        if isinstance(expr, TpyCall) and expr.func_name in _FIXED_INT_NAMES:
-            if not expr.args:
-                return  # int32() -> 0
-            if len(expr.args) == 1:
-                self._validate_const_default(expr.args[0], node)
-                return
-        raise ParseError(NON_CONSTANT_DEFAULT_MSG, node)
-
     # A `cls` bound inside one of these belongs to that inner scope, not to
     # the classmethod, so it is an ordinary shadow rather than a rebind.
     _INNER_SCOPE_NODES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
@@ -5101,6 +5060,21 @@ class Parser:
             n -= 1
         return n
 
+    @staticmethod
+    def _type_param_construct(expr: TpyExpr,
+                              type_param_scope: dict | None) -> TpyExpr:
+        """A default `T()` of a type parameter `T` -- a bare name called
+        with an empty argument layout: no type arguments, subscript or
+        unpacking -- as the construction it is."""
+        if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
+                and not expr.args and not expr.kwargs
+                and expr.double_star_unpack is None
+                and not expr.type_args and expr.subscript_callee is None
+                and expr.call_type is None
+                and type_param_scope and expr.func.name in type_param_scope):
+            return TpyTypeParamConstruct(expr.func.name, loc=expr.loc)
+        return expr
+
     def _parse_param_defaults(self, node: ast.FunctionDef, params: list,
                               skip_receiver: bool = False,
                               type_param_scope: dict | None = None,
@@ -5128,13 +5102,10 @@ class Parser:
             ast_idx = i + param_offset  # index into node.args.args
             default_idx = ast_idx - num_no_default
             if ast_defaults and default_idx >= 0 and default_idx < len(ast_defaults):
-                expr = self._parse_expr(ast_defaults[default_idx])
-                # Detect T() where T is a type parameter
-                if (isinstance(expr, TpyCall) and not expr.args and not expr.kwargs
-                        and type_param_scope and expr.func_name in type_param_scope):
-                    expr = TpyTypeParamConstruct(expr.func_name, loc=expr.loc)
-                self._validate_const_default(expr, ast_defaults[default_idx])
-                defaults.append(expr)
+                expr = self._type_param_construct(
+                    self._parse_expr(ast_defaults[default_idx]),
+                    type_param_scope)
+                defaults.append(own_default(expr))
             else:
                 defaults.append(None)
 
@@ -5142,54 +5113,15 @@ class Parser:
         if kw_defaults and n_kwonly > 0:
             for kw_default in kw_defaults:
                 if kw_default is not None:
-                    expr = self._parse_expr(kw_default)
-                    if (isinstance(expr, TpyCall) and not expr.args and not expr.kwargs
-                            and type_param_scope and expr.func_name in type_param_scope):
-                        expr = TpyTypeParamConstruct(expr.func_name, loc=expr.loc)
-                    self._validate_const_default(expr, kw_default)
-                    defaults.append(expr)
+                    expr = self._type_param_construct(
+                        self._parse_expr(kw_default), type_param_scope)
+                    defaults.append(own_default(expr))
                 else:
                     defaults.append(None)
         elif n_kwonly > 0:
             defaults.extend([None] * n_kwonly)
 
         return defaults
-
-    def _get_default_value(self, node: ast.expr) -> str:
-        """Convert a field default value AST node to a C++ literal string (for FieldInfo.default_value)."""
-        if isinstance(node, ast.Constant):
-            val = node.value
-            if val is None:
-                return "std::nullopt"
-            if isinstance(val, bool):
-                return "true" if val else "false"
-            elif isinstance(val, str):
-                escaped = val.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r').replace('\t', '\\t')
-                return f'"{escaped}"'
-            # Int literal: this bare string is presence-only. Codegen re-renders
-            # an int-literal default type-aware from default_expr (records.py
-            # field member-init; default_to_cpp for params), so a >int32 value
-            # gets its ambiguity-safe width there -- editing this render alone
-            # has no effect for int defaults.
-            return str(val)
-        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
-            inner = self._get_default_value(node.operand)
-            return f"-{inner}"
-        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            # int32(x) just becomes x in C++
-            if node.func.id in _FIXED_INT_NAMES:
-                if not node.args:
-                    return "0"
-                return self._get_default_value(node.args[0])
-            args = ", ".join(str(self._get_default_value(a)) for a in node.args)
-            return f"{node.func.id}({args})"
-        elif isinstance(node, ast.Attribute):
-            # Enum-member defaults (`c: Color = Color.RED`): no parse-time
-            # rendering. Codegen's _render_enum_member_default emits the
-            # qualified enum name directly (the expr is never sema-analyzed,
-            # so the generic gen_expr path can't be used).
-            return None
-        return "0"
 
 # ---------------------------------------------------------------------------
 # FragmentParser -- lightweight parser for macro source fragments

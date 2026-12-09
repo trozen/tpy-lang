@@ -39,7 +39,7 @@ inline constexpr std::string_view __name__ = "sidemod";
 // class Remote:
 struct Remote {
     // state: RemoteState = RemoteState.IDLE
-    RemoteState state = RemoteState::IDLE;
+    RemoteState state{::tpyapp::sidemod::RemoteState::IDLE};
 
     Remote() = default;
     static constexpr std::string_view __tpy_class_name__ = "sidemod.Remote";

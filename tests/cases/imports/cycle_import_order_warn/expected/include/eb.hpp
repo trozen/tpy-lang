@@ -53,7 +53,7 @@ inline std::ostream& operator<<(std::ostream& os, const C& obj) {
 // class Holder:
 struct Holder {
     // c: "ea.Color" = ea.Color.BLUE  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
-    ::tpyapp::ea::Color c = ::tpyapp::ea::Color::BLUE;
+    ::tpyapp::ea::Color c{::tpyapp::ea::Color::BLUE};
 
     Holder() = default;
 
@@ -71,7 +71,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
 // class D:
 struct D {
     // x: int = 3
-    ::tpy::BigInt x = ::tpy::BigInt(3);
+    ::tpy::BigInt x{::tpy::BigInt(3)};
 
     explicit D(const ::tpy::BigInt& x = ::tpy::BigInt(3));
 

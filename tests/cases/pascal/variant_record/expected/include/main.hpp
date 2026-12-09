@@ -43,21 +43,21 @@ double area(shape* s);
 
 struct shape {
     // id: integer;
-    int32_t id;
+    int32_t id{0};
     // case kind: ShapeKind of
     shapekind kind;
     // ScCircle: (radius: real);
-    double radius;
+    double radius{0.0};
     // ScRect:   (w, h: real);
-    double w;
+    double w{0.0};
     // ScRect:   (w, h: real);
-    double h;
+    double h{0.0};
     // ScTri:    (a, b, c: real);
-    double a;
+    double a{0.0};
     // ScTri:    (a, b, c: real);
-    double b;
+    double b{0.0};
     // ScTri:    (a, b, c: real);
-    double c;
+    double c{0.0};
 
     // Shape = record
     shape();

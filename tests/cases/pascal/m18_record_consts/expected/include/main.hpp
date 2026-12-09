@@ -16,9 +16,9 @@ inline constexpr std::string_view __name__ = "__main__";
 
 struct point {
     // x, y: integer;
-    int32_t x;
+    int32_t x{0};
     // x, y: integer;
-    int32_t y;
+    int32_t y{0};
 
     point() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.point";
@@ -31,11 +31,11 @@ inline std::ostream& operator<<(std::ostream& os, const point& obj) {
 
 struct color {
     // r, g, b: integer;
-    int32_t r;
+    int32_t r{0};
     // r, g, b: integer;
-    int32_t g;
+    int32_t g{0};
     // r, g, b: integer;
-    int32_t b;
+    int32_t b{0};
 
     color() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.color";

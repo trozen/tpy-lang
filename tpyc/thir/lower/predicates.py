@@ -9404,20 +9404,51 @@ def _ru_wrapper_member_name_arg(a: TpyExpr, ptype: 'TpyType | None',
 
 
 def _ru_wrapper_scalar_literal_arg(a: TpyExpr, ptype: 'TpyType | None',
-                                   analyzer) -> 'UnionType | None':
-    """A fresh value at a wrapper-union slot (`show(42)` on `Value = int |
-    str | Neg`, sema's coercion of it included): a temporary of the full
-    expression, which a mutable parameter is lent. A name and a container
-    literal (its elements fold into the wrapper, `_ru_container_literal_ok`)
-    are the neighbouring rows'."""
+                                   analyzer, *, frame_capturing: bool = False
+                                   ) -> 'UnionType | None':
+    """A value that builds the wrapper at a wrapper-union slot (`show(42)`
+    on `Value = int | str | Neg`, sema's coercion of it included): a
+    temporary of the full expression, which a mutable parameter is lent.
+    A fresh value, or any read of a value-type scalar (`show(K)`,
+    `show(C.K)`, `show(xs[0])`): the wrapper holds its own copy, which no
+    later write of the source can reach, as none reaches CPython's
+    immutable value -- but not at a generator's or coroutine's parameter
+    (`frame_capturing`), whose frame would keep the read's inline
+    temporary past the statement. A local name and a container literal
+    (its elements fold into the wrapper, `_ru_container_literal_ok`) are
+    the neighbouring rows'."""
     ut = _ru_wrapper_arg_slot(ptype)
     if ut is None:
         return None
     src = peel_coerce(a)
-    if (not is_rvalue_source(analyzer, src)
-            or isinstance(src, CONTAINER_LITERAL_NODES)):
+    if isinstance(src, CONTAINER_LITERAL_NODES):
+        return None
+    if not (is_rvalue_source(analyzer, src)
+            or (not frame_capturing and _value_scalar_read(src, analyzer))):
         return None
     return ut
+
+
+def _value_scalar_read(src: TpyExpr, analyzer) -> bool:
+    """Whether `src` reads a scalar the wrapper copies (a number, `bool`,
+    `char`, or a `Final` `str`): its storage is never aliased. A `str`
+    read of storage that can change (a field) has no row building the
+    wrapper from its view."""
+    if (analyzer.ctx.read_bindings.get(src) is not None
+            and src not in analyzer.ctx.final_reads):
+        # A read of a variable's own binding (sema's `ReadBinding`),
+        # narrowed or not, is the name rows' (`_ru_wrapper_member_name_arg`,
+        # a narrowed whole wrapper passing its own storage); a `Final` is a
+        # constant, not a variable.
+        return False
+    t = analyzer.get_expr_type(src)
+    if t is None:
+        return False
+    if _resolved_scalar(t, analyzer):
+        return True
+    t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
+    return _eligible_char(t) or (is_any_str_type(t)
+                                 and src in analyzer.ctx.final_reads)
 
 
 def _ru_wrapper_member_value(a: TpyExpr, analyzer) -> bool:

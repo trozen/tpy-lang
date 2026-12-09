@@ -7,6 +7,7 @@ from typing import Callable, Final, Iterator, Protocol, overload
 from tpy import Own, int32, int64, dispatch, readonly
 from tpy.extern import native, cpp_template, export
 import nbind
+import part_aggregate
 from nbind import limited, add2, lim
 
 MAXP: Final[int64] = 99
@@ -287,6 +288,7 @@ def main() -> None:
     # Callee kind: @cpp_template referencing the omitted argument.
     print("template", add2(1))  # tpyc: ok
     print("template-qualified", nbind.add2(1))  # tpyc: ok
+    print("template-folded", nbind.add_neg(1))  # tpyc: ok
     # Default naming another module's Final constant.
     print("final-other", limited(1), nbind.limited(2))  # tpyc: ok
     # Default shapes: str literal at a view param, enum member, bytes.
@@ -361,6 +363,7 @@ def main() -> None:
     # Position: lambda.
     f: Callable[[], int32] = lambda: cppdef(7)  # tpyc: ok
     print("pos-lambda", f())
+    part_aggregate.main()
 
 
 main()

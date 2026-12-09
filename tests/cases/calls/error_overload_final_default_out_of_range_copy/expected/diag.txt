@@ -1,0 +1,3 @@
+main.py:18: error: No matching overload for 'k' with argument types ()
+  'k(x: int8)' expects 1 argument(s), got 0
+  'k(x: int32, y: str)' expects 2 argument(s), got 0

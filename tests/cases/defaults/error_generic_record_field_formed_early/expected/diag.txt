@@ -1,0 +1,1 @@
+main.py:14: error: Integer literal 200 is outside int8 range [-128, 127] in field 'x' of 'Box[int8]'

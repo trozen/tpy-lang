@@ -1,6 +1,6 @@
 # A member-value default of `Expr | None` (and of `Expr`) is the same
 # temporary the explicit argument is: `dflt()` and `dflt(0)` agree.
-from tpy import Array, Own, int32, readonly
+from tpy import Array, int32, readonly
 from typing import Iterator, Protocol
 from fixtures import Expr
 
@@ -17,10 +17,6 @@ def ro_dflt(x: readonly[Expr] = 3) -> int32:
     if isinstance(x, list):
         return len(x)
     return 11
-
-
-def own_dflt(x: Own[Expr] = 4) -> Own[Expr]:
-    return x
 
 
 def plain(x: Expr = 5) -> int32:
@@ -70,8 +66,9 @@ def main() -> None:
     # The omitted default, a skipped keyword and the explicit argument agree.
     print("default free", dflt(), dflt(y=2), dflt(0), dflt(None))  # tpyc: ok
     print("default plain", plain(), plain(6))  # tpyc: ok
-    # A readonly parameter binds the temporary, an owned one takes it.
-    print("default readonly own", ro_dflt(), plain(own_dflt()))  # tpyc: ok
+    # A readonly parameter binds the temporary (the owned one is refused:
+    # tests/cases/union/error_own_recursive_alias_default).
+    print("default readonly", ro_dflt())  # tpyc: ok
     print("default local", local_dflt(), local_dflt(None))  # tpyc: ok
     # The omitted default is a temporary of the statement, as the explicit
     # argument of `ident(0)` is: the result may not outlive it.

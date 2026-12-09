@@ -18,7 +18,7 @@ inline constexpr std::string_view __name__ = "__main__";
 
 struct node {
     // value: integer;
-    int32_t value;
+    int32_t value{0};
     // next: PNode;
     node* next;
 

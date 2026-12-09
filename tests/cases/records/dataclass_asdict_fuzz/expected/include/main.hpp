@@ -210,7 +210,7 @@ struct MaybeNamed {
     // name: str
     std::string name;
     // value: int32 = int32(0)
-    int32_t value = 0;
+    int32_t value{0};
 
     MaybeNamed() = default;
     explicit MaybeNamed(std::string_view name, int32_t value = 0);

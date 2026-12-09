@@ -1,0 +1,3 @@
+The output counts the `__move__` calls the generated C++ runs when an owned
+argument is handed into a generator or coroutine frame; CPython has no moves,
+so it never calls `__move__` and its output cannot match.

@@ -16,11 +16,11 @@ inline constexpr std::string_view __name__ = "reexported";
 // class MadeReexport:
 struct MadeReexport {
     // xs: list[int32] = field(default_factory=list)
-    std::vector<int32_t> xs = {};
+    std::vector<int32_t> xs{std::vector<int32_t>()};
     // n: int32 = 0
-    int32_t n = 0;
+    int32_t n{0};
 
-    explicit MadeReexport(std::vector<int32_t>&& xs = {}, int32_t n = 0);
+    explicit MadeReexport(std::vector<int32_t>&& xs = std::vector<int32_t>(), int32_t n = 0);
 
     bool __eq__(const MadeReexport& other) const;
 

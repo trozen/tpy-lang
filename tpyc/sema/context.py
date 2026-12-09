@@ -26,7 +26,8 @@ from .elem_paths import ElemPath
 from .landings import PublishedLandings, publish as publish_landings
 from .def_reach import Reach, def_reach, reach_at
 from .call_writes import structural_protocol_slot
-from ..facts import FACT_CHECKS, Seal, check_trait_query, close_trait_window, open_trait_window
+from ..facts import (FACT_CHECKS, Fact, Seal, check_trait_query, close_trait_window,
+                     is_published, open_trait_window)
 
 if TYPE_CHECKING:
     from .registration import LateGroup
@@ -44,6 +45,8 @@ if TYPE_CHECKING:
     from .protocols import ProtocolChecker
 
 from ..typesys import (
+    DefaultLandings,
+    FieldInfo, ModuleVarInfo,
     unwrap_send_sync, FinalType,
     CallArgWrites, body_open_type_params, is_value_type_bound, LiteralValue, contains_type_kind_param,
     nests_pending_view, generic_opt_trait_type, open_type_param, NoneType, CallableType,
@@ -65,6 +68,7 @@ from ..typesys import (
     is_indirection_type, record_owner, is_protocol_type, contains_type_param,
     inner_type_param_names, opt_payload_collapses, slot_optional,
 )
+from .literal_utils import NO_VALUE
 from ..modules.type_resolution import traversed_once
 from ..compilation_context import get_current_compiler
 from ..namespace import (BindingKind, Blocked, BodyBinding, ConstantDecl,
@@ -2922,6 +2926,17 @@ class ConstantReads:
         return owner is None
 
 
+# `_final_referent`'s default: the read's name is looked up where it is read.
+_LOOKUP = object()
+
+
+def _published(owner: object, value_fact: 'Fact[object]') -> object:
+    """A folded-value fact of `owner`, NO_VALUE while unpublished (a
+    constant that folds to none, or not typed yet)."""
+    return (getattr(owner, value_fact.attr)
+            if is_published(owner, value_fact) else NO_VALUE)
+
+
 def nonconstant_message(label: str, name: str | None, *, whole: bool,
                         imported_from: str | None,
                         native: bool = False, unbound: bool = False) -> str:
@@ -3431,11 +3446,15 @@ class SemanticContext:
     # export carries it (`ModuleVarInfo.runtime_final`). A class constant's
     # fact is on its record (`RecordInfo.runtime_class_constants`).
     runtime_finals: set[str] = field(default_factory=set)
-    # Checks of a field default that reads a class constant whose type its
-    # value fills, run once every member of the import component has typed
-    # its constants (`SemanticAnalyzer.prepare_bodies`).
-    deferred_constant_reads: list[Callable[[], None]] = field(
-        default_factory=list)
+    # Each judged default's analyzed twin, stored with the slot it fills
+    # (`DefaultJudge.land_param` and its siblings); the render reads it by
+    # its slot.
+    default_landings: DefaultLandings = field(default_factory=DefaultLandings)
+    # Generic class types formed before their field defaults were judged,
+    # checked once they are (`TypeOperations.check_pending_default_forms`).
+    pending_default_forms: list[
+        tuple[TpyType, RecordInfo, 'SourceLocation | None']] = field(
+            default_factory=list)
 
     # --- Builtins ---
     builtin_names: dict[str, TpyType] = field(default_factory=dict)
@@ -3555,6 +3574,9 @@ class SemanticContext:
     # Every name read's binding identity (`read_binding.ReadBinding`),
     # recorded where the read is analyzed.
     read_bindings: IdentityMap = field(default_factory=IdentityMap)
+    # The reads of a `Final` -- a name, a module's variable, a class's
+    # constant -- decided where the read resolves (`note_final_read`).
+    final_reads: IdentitySet = field(default_factory=IdentitySet)
     # The reads a statement reads again after the owning slot takes them
     # (an augmented subscript's key, which its getter reads too): no owning
     # slot moves them (`compatibility.records_slot`).
@@ -3905,6 +3927,95 @@ class SemanticContext:
         start = (binding.import_source[0]
                  if binding is not None and binding.import_source else path[0])
         self.import_view.read(start, list(path[1:]), EvalKind.EAGER, loc)
+
+    def _final_referent(self, ref: TpyExpr,
+                        binding: 'NameBinding | None | object' = _LOOKUP,
+                        *, read: bool = False,
+                        ) -> 'tuple[object, Fact[object] | None] | None':
+        """THE decider of whether analyzed read `ref` reads a `Final` -- a
+        value that cannot change while the program runs past the read: the
+        declaration holding its folded value and that value's fact (None
+        for an enum member), or None when it reads no Final. A name
+        resolves where it is read (`binding` when the read resolved it, a
+        class body's constant before a module's). `read`: the snapshot
+        question (`note_final_read`) -- a module's own Final whose name an
+        import binds too is the Final only at a module-level read after the
+        declaration; before it the read reads the import, which a call can
+        rebind."""
+        if isinstance(ref, TpyName):
+            if binding is _LOOKUP:
+                ns = self.func.current_ns or self.global_ns
+                binding = ns.lookup(ref.name)
+            if not isinstance(binding, NameBinding) or binding.kind != BindingKind.VARIABLE:
+                return None
+            if binding.import_source is not None:
+                var = self.registry.module_variable(*binding.import_source)
+                return ((var, ModuleVarInfo.final_value)
+                        if var is not None and var.is_final else None)
+            return self._final_decl(binding, ref if read else None)
+        if not isinstance(ref, TpyFieldAccess):
+            return None
+        if ref.enum_member_of is not None:
+            return None, None
+        owner = ref.class_constant_owner
+        if owner is not None:
+            if not owner.is_final_class_constant(ref.field):
+                return None
+            return owner.class_constants.get(ref.field), FieldInfo.constant_value
+        if ref.module_var_access is not None:
+            module, name = ref.module_var_access
+        else:
+            module, name = self.module_named_by(ref.obj), ref.field
+            if module is None:
+                return None
+        if module == self.cpp_module_name:
+            return self._final_decl(self.global_ns.lookup(name),
+                                    ref if read else None)
+        var = self.registry.module_variable(module, name)
+        return ((var, ModuleVarInfo.final_value)
+                if var is not None and var.is_final else None)
+
+    def _final_decl(self, binding: 'NameBinding | None',
+                    read: 'TpyExpr | None' = None,
+                    ) -> 'tuple[object, Fact[object] | None] | None':
+        """`_final_referent` of a binding this module declares, asked of
+        snapshot read `read`."""
+        decl = binding.constant if binding is not None else None
+        if decl is None or decl.kind is not ConstantKind.FINAL:
+            return None
+        if (read is not None and binding.name in self.imported_names
+                and self.global_ns.lookup(binding.name) is binding
+                and not (self.is_top_level and read.loc is not None
+                         and decl.loc is not None
+                         and read.loc.line > decl.loc.line)):
+            return None
+        return decl, ConstantDecl.folded_value
+
+    def note_final_read(self, read: TpyExpr,
+                        binding: 'NameBinding | None | object' = _LOOKUP,
+                        ) -> None:
+        """Record whether analyzed read `read` reads a `Final`
+        (`final_reads`), as `_final_referent` decides it; `binding` is what
+        a name read resolved to."""
+        if self._final_referent(read, binding, read=True) is not None:
+            self.final_reads.add(read)
+        else:
+            self.final_reads.discard(read)
+
+    def constant_ref_value(self, ref: TpyExpr) -> tuple[bool, object]:
+        """Whether analyzed node `ref` reads a compile-time constant -- an
+        enum member, a `Final` class constant, a module `Final`
+        (`_final_referent`) -- and the constant's folded value
+        (`ConstantDecl.folded_value`, `FieldInfo.constant_value`,
+        `ModuleVarInfo.final_value`); NO_VALUE when it has none (a runtime
+        Final, an import-cycle peer's, an enum member)."""
+        found = self._final_referent(ref)
+        if found is None:
+            return False, NO_VALUE
+        holder, value_fact = found
+        if holder is None or value_fact is None:
+            return True, NO_VALUE
+        return True, _published(holder, value_fact)
 
     def module_named_by(self, expr: TpyExpr) -> str | None:
         """The module an expression names (`m`, `mm`, `pkg.sub.mod`), or
@@ -5270,25 +5381,54 @@ class SemanticContext:
                 f"commit ({self.probe_slot.name.lower()})")
 
     @contextmanager
-    def default_check_scope(self) -> Iterator[None]:
-        """The commit of a default's check (`commit_default_landing`): a
+    def record_scope(self, record: 'TpyRecord') -> Iterator[None]:
+        """Analysis under class `record`: its methods' bodies, a field
+        default's storage twin, a check of its fields -- with its type
+        parameters, their kinds and bounds in scope, and `super()` resolving
+        against it."""
+        saved = self.record_ctx
+        self.record_ctx = RecordContext(
+            record, record.type_params or None,
+            record.type_param_kinds or None,
+            record.type_param_bounds or None)
+        try:
+            yield
+        finally:
+            self.record_ctx = saved
+
+    @contextmanager
+    def default_check_scope(self, *, query: bool = False) -> Iterator[None]:
+        """The analysis of a default at one slot (`DefaultJudge.land`): a
         function state of its own, committed, whose landings are published
-        at exit and whose other writes are dropped -- a default commits
-        nothing else, and belongs to no body that would settle it."""
+        at exit and whose warnings are dropped -- a default commits nothing
+        else; no body settles it, so its analysis settles itself
+        (`DefaultJudge._slot_analysis`). An error the
+        analysis reports is raised at the default. Under `query` the
+        analysis commits into its own function state alone and nothing is
+        published (`DefaultJudge.check_at`): the verdict reads the
+        conversion and the member the committed analysis decides."""
         saved_func, saved_probe = self.func, self.probe_slot
         before = len(self.diagnostics)
         self.func = FunctionTrackingState()
         self.probe_slot = ProbeSlot.COMMITTED
+        failed = True
         try:
             yield
+            failed = False
         finally:
             landings = self.func.union_landings
             self.func, self.probe_slot = saved_func, saved_probe
+            reported = self.diagnostics[before:]
             del self.diagnostics[before:]
-            if self.held_default_landings is not None:
-                self.held_default_landings.append(landings)
-            else:
-                publish_landings(landings, self.union_landings)
+            if not query and not failed:
+                if self.held_default_landings is not None:
+                    self.held_default_landings.append(landings)
+                else:
+                    publish_landings(landings, self.union_landings)
+        error = next((d for d in reported
+                      if d.level is DiagnosticLevel.ERROR), None)
+        if error is not None:
+            raise SemanticError(error.message, error.loc)
 
     @contextmanager
     def default_landings_held(self) -> 'Iterator[list[IdentityMap]]':
@@ -5439,8 +5579,8 @@ class SemanticContext:
           warnings/errors emitted during a rejected trial don't leak into
           the user-visible output.
         - The deferred lambda borrow checks, truncated the same way.
-        - The recorded slot reads (``slot_reads``): the trial records into a
-          copy, dropped with it.
+        - The recorded slot reads (``slot_reads``) and Final reads
+          (``final_reads``): the trial records into copies, dropped with it.
 
         Lambda AST mutations (``inferred_param_types``, ``inferred_return_type``,
         ``captured_names``, ``captures_by_value``) are the caller's
@@ -5469,12 +5609,15 @@ class SemanticContext:
         # What the trial reads is the trial's: it analyzes the live nodes.
         saved_slot_reads = self.slot_reads
         self.slot_reads = saved_slot_reads.copy()
+        saved_final_reads = self.final_reads
+        self.final_reads = IdentitySet(saved_final_reads)
         self.trial_depth += 1
         try:
             yield
         finally:
             self.trial_depth -= 1
             self.slot_reads = saved_slot_reads
+            self.final_reads = saved_final_reads
             del self.pending_lambda_borrow_checks[saved_lambda_checks_len:]
             del self.pending_closure_sync_checks[saved_sync_checks_len:]
             del self.loop_binders[saved_binding_lens[0]:]

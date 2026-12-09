@@ -10,6 +10,7 @@
 #include "tpystd/asyncio.hpp"
 #include "tpystd/asyncio/_executor/_executor.hpp"
 #include "nbind.hpp"
+#include "part_aggregate.hpp"
 
 namespace tpyapp::main {
 

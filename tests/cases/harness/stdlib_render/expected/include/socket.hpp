@@ -123,9 +123,9 @@ inline std::ostream& operator<<(std::ostream& os, const gaierror& obj) {
 // class socket:
 struct socket {
     // fd: int32 = int32(-1)
-    int32_t fd = -1;
+    int32_t fd{-1};
     // _timeout: float = -1.0
-    double _timeout = -1.0;
+    double _timeout{-(1.0)};
     bool __tpy_owned_ = true;
 
     // def __init__(self, family: int32, type_: int32, proto: int32 = int32(0),

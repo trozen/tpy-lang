@@ -3,7 +3,7 @@
 # values, or do not bind them at all.
 import enum
 from dataclasses import dataclass, field
-from typing import ClassVar, Final, Iterator, Protocol, overload
+from typing import Final, Iterator, Protocol, overload
 from tpy import int32, int64, StrView, dispatch
 import consts
 
@@ -146,10 +146,6 @@ class MadeLater:
     list: int32 = 3
 
 
-class CV:
-    V: ClassVar[int32] = 13
-
-
 class Box[T]:
     F: Final[str] = "box F"
 
@@ -220,13 +216,6 @@ def fm(x: int32 = consts.Q, c: int32 = 0) -> int32:
 
 def ft(t: tuple[int32, int32] = PAIR, c: int32 = 0) -> int32:
     return t[0] * 10 + c
-
-
-# A ClassVar default reads the slot at the call where CPython binds it at
-# the def (BUGS.md#classvar-default-read-at-call); nothing writes CV.V, so
-# the two agree here.
-def fcv(x: int32 = CV.V, c: int32 = 0) -> int32:
-    return x * 10 + c
 
 
 @dispatch

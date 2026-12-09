@@ -45,7 +45,7 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // class Point3D(Point):
 struct Point3D : Point {
     // z: int32 = 0
-    int32_t z = 0;
+    int32_t z{0};
 
     Point3D() = default;
     explicit Point3D(int32_t x, int32_t y, int32_t z = 0);

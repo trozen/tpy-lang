@@ -18,7 +18,7 @@ list last 13
 narrowed 12 2
 default free 12 13 12 9
 default plain 11 11
-default readonly own 11 11
+default readonly 11
 default local 11 8
 default gen [11]
 default ctor 11 8

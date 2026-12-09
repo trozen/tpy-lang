@@ -1,10 +1,10 @@
-# A fixed-int constructor of an out-of-range literal gives a field's `_`
-# no type: the type must be written.
+# A fixed-int constructor of an out-of-range literal types a field's `_`
+# as its class, and its literal is refused at that class's range.
 from tpy import uint8
 
 
 class C:
-    w: _ = uint8(256)  # tpyc: error(/takes its type from its default, which for now must be an int, float, bool or str literal/)
+    w: _ = uint8(256)  # tpyc: error(/Integer literal 256 is outside uint8 range/)
 
     def __init__(self) -> None:
         pass

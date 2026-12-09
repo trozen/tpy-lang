@@ -2096,8 +2096,12 @@ meets the filled annotation exactly as it meets the spelled twin, with its
 texts and locations, reported through sema
 (`TypeOps.resolve_filled_annotation`); a field's marker assertion runs
 after the types seal, as the spelled field's does. A field's `_` is filled
-before that, at registration, from the defaults the field typer types
-exactly (`registration.field_hole_default_type`).
+before that, at registration, from the type the early default typer gives
+its default (`registration.field_hole_type`, a call typed by the class its
+callee resolves to); the analyzer judges every field and parameter default
+later, once, in `resolve_defaults` (`sema/default_judge.py`, the managed
+fact `DefaultDecl.judged`), and every declaration and call reads that
+judgment.
 
 ### Circular imports
 

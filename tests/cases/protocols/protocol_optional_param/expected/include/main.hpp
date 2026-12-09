@@ -16,15 +16,15 @@ inline constexpr std::string_view __name__ = "__main__";
 // def count_items(items: Sized, extra: Optional[Sized] = None) -> int:
 template<::tpystd::typing::Sized T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-::tpy::BigInt count_items(T_items&& items, T_extra* extra = nullptr);
+::tpy::BigInt count_items(T_items&& items, T_extra* extra = static_cast<std::nullptr_t*>(nullptr));
 // def only_optional(items: Optional[Sized] = None) -> int:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-::tpy::BigInt only_optional(T_items* items = nullptr);
+::tpy::BigInt only_optional(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // def sum_optional(items: Sequence[int], extra: Optional[Sequence[int]] = None) -> int:
 template<::tpystd::typing::Sequence<::tpy::BigInt> T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sequence<T_extra, ::tpy::BigInt>)
-::tpy::BigInt sum_optional(T_items&& items, T_extra* extra = nullptr);
+::tpy::BigInt sum_optional(T_items&& items, T_extra* extra = static_cast<std::nullptr_t*>(nullptr));
 // def main() -> None:
 void main();
 
@@ -37,12 +37,12 @@ struct Container {
     Container();
     template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-    explicit Container(T_items* items = nullptr);
+    explicit Container(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 
     // def update(self, items: Sized, extra: Optional[Sized] = None) -> None:
     template<::tpystd::typing::Sized T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-    void update(T_items&& items, T_extra* extra = nullptr);
+    void update(T_items&& items, T_extra* extra = static_cast<std::nullptr_t*>(nullptr));
     static constexpr std::string_view __tpy_class_name__ = "__main__.Container";
 };
 
@@ -60,7 +60,7 @@ struct MixedContainer {
     MixedContainer() = default;
     template<::tpystd::typing::Sized T_items, typename T_extra = std::nullptr_t>
   requires (std::same_as<T_extra, std::nullptr_t> || ::tpystd::typing::Sized<T_extra>)
-    explicit MixedContainer(T_items&& items, T_extra* extra = nullptr);
+    explicit MixedContainer(T_items&& items, T_extra* extra = static_cast<std::nullptr_t*>(nullptr));
     static constexpr std::string_view __tpy_class_name__ = "__main__.MixedContainer";
 };
 
@@ -79,7 +79,7 @@ struct GenericContainer {
     GenericContainer();
     template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-    explicit GenericContainer(T_items* items = nullptr);
+    explicit GenericContainer(T_items* items = static_cast<std::nullptr_t*>(nullptr));
     static constexpr std::string_view __tpy_class_name__ = "__main__.GenericContainer";
 };
 

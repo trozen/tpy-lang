@@ -38,7 +38,7 @@ struct Grid {
     // boxes: list[Cell]
     std::vector<Cell> boxes;
     // n: int32 = int32(4)
-    int32_t n = 4;
+    int32_t n{4};
 
     // def __init__(self) -> None:
     Grid();

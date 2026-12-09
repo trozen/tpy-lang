@@ -6,18 +6,25 @@ and peels a single `TpyCoerce` wrapper so callers don't have to.
 """
 from typing import TYPE_CHECKING, Callable
 
+from ..modules.registry import get_builtin_type_obj
 from ..parse import (
-    TpyBytesLiteral, TpyCall, TpyExpr, TpyFloatLiteral, TpyName,
-    TpyNoneLiteral, TpyStrLiteral, TpyIntLiteral, TpyBoolLiteral,
-    TpyUnaryOp, TpyCoerce, const_tuple_index,
+    TpyBinOp, TpyBytesLiteral, TpyCall, TpyExpr, TpyFieldAccess, TpyFloatLiteral,
+    TpyMethodCall, TpyName, TpyNoneLiteral, TpyStrLiteral, TpyIntLiteral,
+    TpyBoolLiteral, TpyUnaryOp, TpyCoerce, const_tuple_index,
 )
-from ..type_def_registry import is_bool_type, is_char_type, is_str_type
+from ..diagnostics import SemanticError
+from ..parse.nodes import op_spelling
+from ..type_def_registry import (
+    float_traits_of, int_traits_of, is_big_int_type, is_bool_type,
+    is_char_type, is_fixed_int_type, is_str_type,
+)
 from ..prescan import literal_constant
 from ..typesys import (
-    ALL_FIXED_INTS, BOOL, BYTES, INT32, FunctionInfo, holds_literal, FloatLiteralType, IntLiteralType,
+    BOOL, BYTES, FLOAT, INT32, NO_VALUE, FunctionInfo, holds_literal, FloatLiteralType, IntLiteralType,
     LiteralType,
     LiteralValue, LiteralTag, NONE, NominalType, OwnType, STR, TpyType,
-    is_any_str_type, is_integer_type, unwrap_readonly, unwrap_ref_type,
+    contains_hole, is_any_str_type, is_integer_type, is_numeric_type,
+    unwrap_readonly, unwrap_ref_type,
 )
 from ..value_category import peel_coerce
 from .read_binding import ReadKind, resolve_read
@@ -25,10 +32,6 @@ from .read_binding import ReadKind, resolve_read
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from .context import SemanticContext
-
-
-_FIXED_INT_NAMES = frozenset(str(t) for t in ALL_FIXED_INTS)
-_FIXED_INT_BY_NAME = {str(t): t for t in ALL_FIXED_INTS}
 
 
 def numeric_literal_type(t: TpyType | None) -> IntLiteralType | FloatLiteralType | None:
@@ -142,21 +145,25 @@ def is_char_literal_init(target: TpyType, actual: TpyType, expr: TpyExpr) -> boo
             and expr.value.isascii())
 
 
+def unary_operand_message(op: str, operand: TpyType) -> str:
+    """The refusal of unary `op` on an operand of type `operand`: the one
+    text the expression analyzer and the default typer give."""
+    return f"Invalid operand type for unary '{op_spelling(op)}': {operand}"
+
+
 def const_expr_type(
         expr: TpyExpr,
         unaryop: 'Callable[[TpyType, str], TpyType | None] | None' = None,
+        leaf_type: 'Callable[[TpyExpr], TpyType | None] | None' = None,
 ) -> 'TpyType | None':
-    """Type of a constant default expression, or None when unjudgeable.
-    `unaryop` types a unary operator on a typed operand by the analyzer's
-    rule (`SemanticContext.unaryop_result`); without it such an operand is
-    unjudgeable.
-
-    Covers the grammar the parser admits in default position (see
-    `_validate_const_default`) minus the two shapes resolved elsewhere: an
-    enum member or class constant (`check_type_member_default`) and a
-    `Final[T]` name (bound too late to see here). Literal types mirror `analyze_expr` exactly so a
-    default is judged by the same rules as the equivalent assignment.
-    """
+    """The type a field's `_` takes from its default before the analyzer
+    can judge it, or None when this early typer cannot name it. `unaryop`
+    types a unary operator on a typed operand by the analyzer's rule
+    (`SemanticContext.unaryop_result`), raising the analyzer's text where
+    the operator refuses the operand; `leaf_type` types a call, a name or
+    a dotted name by what it resolves to. Without them such an operand is
+    untypable. Literal types mirror `analyze_expr`, so the analyzer
+    judging the default at the filled type agrees."""
     if isinstance(expr, TpyCoerce):
         expr = expr.expr
     if isinstance(expr, TpyNoneLiteral):
@@ -175,18 +182,29 @@ def const_expr_type(
     const = literal_constant(expr)
     if const is not None and not const.is_float and const.value is not None:
         return IntLiteralType(const.value)
-    if isinstance(expr, TpyUnaryOp) and expr.op == "-":
-        inner = const_expr_type(expr.operand, unaryop)
-        if isinstance(inner, FloatLiteralType) and inner.value is not None:
-            return FloatLiteralType(-inner.value)
-        # A negated fixed-int constructor is typed as the analyzer types the
-        # operator (`-int64(5)` an int64, `-uint8(5)` the default int).
-        if (inner in _FIXED_INT_BY_NAME.values() and unaryop is not None):
-            return unaryop(inner, "-")
-        return None
-    if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
-            and expr.func_name in _FIXED_INT_BY_NAME):
-        return _FIXED_INT_BY_NAME[expr.func_name]
+    if const is not None and const.is_float and isinstance(expr, TpyBinOp):
+        # Float arithmetic over literals is a float; it folds to no
+        # literal value.
+        return FLOAT
+    if isinstance(expr, TpyUnaryOp) and expr.op in ("-", "+", "~"):
+        inner = const_expr_type(expr.operand, unaryop, leaf_type)
+        # An operand whose type is deduced later (`_`) is no type yet.
+        if inner is None or contains_hole(inner):
+            return None
+        if (isinstance(inner, FloatLiteralType) and inner.value is not None
+                and expr.op != "~"):
+            return FloatLiteralType(-inner.value if expr.op == "-"
+                                    else inner.value)
+        if unaryop is None:
+            return None
+        result = unaryop(inner, expr.op)
+        if result is None:
+            raise SemanticError(unary_operand_message(expr.op, inner),
+                                expr.loc)
+        return result
+    if (isinstance(expr, (TpyCall, TpyMethodCall, TpyName, TpyFieldAccess))
+            and leaf_type is not None):
+        return leaf_type(expr)
     return None
 
 
@@ -212,6 +230,35 @@ def bound_value_from_expr(expr: TpyExpr | None) -> LiteralValue | None:
     return literal_value_from_expr(expr)
 
 
+def numeric_ctor_of(call: TpyExpr) -> TpyType | None:
+    """The numeric class an analyzed call constructs, recognized by what it
+    resolves to -- a numeric class's `__init__` -- whatever name, alias or
+    module path spells it; None for any other call (a user function named
+    `int64` included)."""
+    if not isinstance(call, (TpyCall, TpyMethodCall)):
+        return None
+    fi = call.resolved_function_info
+    if fi is None or fi.name != "__init__" or fi.owning_type_qname is None:
+        return None
+    built = get_builtin_type_obj(fi.owning_type_qname)
+    return built if built is not None and is_numeric_type(built) else None
+
+
+def _ctor_literal_arg(call: TpyExpr) -> TpyExpr | None:
+    """The one positional argument of a fixed-int constructor call
+    (`numeric_ctor_of`), else None."""
+    built = numeric_ctor_of(call)
+    if built is None or not is_fixed_int_type(built):
+        return None
+    assert isinstance(call, (TpyCall, TpyMethodCall))
+    if len(call.args) != 1 or call.kwargs:
+        return None
+    inner = call.args[0]
+    while isinstance(inner, TpyCoerce):
+        inner = inner.expr
+    return inner
+
+
 def fixed_int_literal_value_from_expr(expr: TpyExpr) -> int | None:
     """Extract a bare integer literal or fixed-int ctor of one."""
     while isinstance(expr, TpyCoerce):
@@ -220,12 +267,8 @@ def fixed_int_literal_value_from_expr(expr: TpyExpr) -> int | None:
     if value is not None and value.tag is LiteralTag.INT:
         assert isinstance(value.value, int) and not isinstance(value.value, bool)
         return value.value
-    if (isinstance(expr, TpyCall) and len(expr.args) == 1
-            and isinstance(expr.func, TpyName)
-            and expr.func_name in _FIXED_INT_NAMES):
-        inner = expr.args[0]
-        while isinstance(inner, TpyCoerce):
-            inner = inner.expr
+    inner = _ctor_literal_arg(expr)
+    if inner is not None:
         value = literal_value_from_expr(inner)
         if value is not None and value.tag is LiteralTag.INT:
             assert isinstance(value.value, int) and not isinstance(value.value, bool)
@@ -245,6 +288,122 @@ def numeric_literal_truth(expr: TpyExpr) -> bool | None:
         return bool(lit.value)
     v = fixed_int_literal_value_from_expr(expr)
     return None if v is None else bool(v)
+
+
+def int_type_within(inner: TpyType, outer: TpyType) -> bool:
+    """Whether every value of fixed-int type `inner` is one of `outer`'s."""
+    a, b = int_traits_of(inner), int_traits_of(outer)
+    return (a is not None and b is not None and b.min_value <= a.min_value
+            and a.max_value <= b.max_value)
+
+
+def lossless_widening(source: TpyType, target: TpyType) -> bool:
+    """Whether converting a value of type `source` to `target` keeps every
+    value exactly within one kind: the same type, a fixed-width int into a
+    wider-or-equal one or into `int`, `float32` into a float, or any
+    conversion between non-numeric types the slot takes. `int` into a
+    fixed-width int, an int into a float and back, `float` into `float32`
+    are not."""
+    if source == target:
+        return True
+    if not is_number_slot(source) and not is_number_slot(target):
+        return True
+    if is_fixed_int_type(source) and is_big_int_type(target):
+        return True
+    if is_fixed_int_type(source) and is_fixed_int_type(target):
+        return int_type_within(source, target)
+    a, b = float_traits_of(source), float_traits_of(target)
+    return a is not None and b is not None and a.bits <= b.bits
+
+
+def is_number(value: object) -> bool:
+    """A folded int or float value (a bool is none)."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def is_number_slot(t: TpyType) -> bool:
+    """A slot a folded number lands in by value (`lands_in`): an int or a
+    float class."""
+    return (int_traits_of(t) is not None or float_traits_of(t) is not None
+            or is_big_int_type(t))
+
+
+def lands_in(value: object, target: TpyType) -> object:
+    """Folded `value` as a value of numeric class `target`: an int in a
+    fixed-int's range or any int for `int`, a float or an int in a float
+    class -- an int only where it converts to one value whichever way the
+    conversion takes (`FloatTraits.takes_int`: a fixed-width int converts
+    directly, an `int` through a double); NO_VALUE where it does not land
+    (a float into an int, a bool or str argument, out of range)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return NO_VALUE
+    ft = float_traits_of(target)
+    if ft is not None:
+        if isinstance(value, int) and not ft.takes_int(value):
+            return NO_VALUE
+        return ft.rounded(value)
+    if isinstance(value, float):
+        return NO_VALUE
+    it = int_traits_of(target)
+    if it is not None:
+        return value if it.min_value <= value <= it.max_value else NO_VALUE
+    return value if is_integer_type(target) else NO_VALUE
+
+
+def constant_value(expr: TpyExpr, expr_type: 'Callable[[TpyExpr], TpyType | None]',
+                   ref_value: 'Callable[[TpyExpr], tuple[bool, object]]',
+                   ) -> 'tuple[object, TpyExpr | None]':
+    """The compile-time value of an analyzed default and the constant read
+    it is, when it is one: `(value, ref)`, each NO_VALUE / None where
+    absent. `expr_type` reads an analyzed node's type, `ref_value` whether
+    a node reads a constant and the constant's folded value (NO_VALUE when
+    unknown). A
+    literal and whatever the analyzer folds to a numeric literal type (`-(-5)`,
+    `2 + 3`) are their value; a unary minus or plus over a value is that
+    value when it lands in the operator's result type; a numeric class's
+    constructor (`numeric_ctor_of`) of zero or one positional argument is
+    the argument landed in the class, a read of a constant kept as the read
+    only through a lossless widening of one kind (`lossless_widening`)."""
+    while isinstance(expr, TpyCoerce):
+        expr = expr.expr
+    if isinstance(expr, TpyBoolLiteral):
+        return expr.value, None
+    if isinstance(expr, (TpyStrLiteral, TpyBytesLiteral)):
+        return expr.value, None
+    if isinstance(expr, TpyNoneLiteral):
+        return None, None
+    t = expr_type(expr)
+    if isinstance(t, (IntLiteralType, FloatLiteralType)) and t.value is not None:
+        return t.value, None
+    is_read, read_value = ref_value(expr)
+    if is_read:
+        return read_value, expr
+    if isinstance(expr, TpyUnaryOp) and expr.op in ("-", "+"):
+        inner, _ref = constant_value(expr.operand, expr_type, ref_value)
+        if inner is NO_VALUE or isinstance(inner, bool) or t is None:
+            return NO_VALUE, None
+        if not isinstance(inner, (int, float)):
+            return NO_VALUE, None
+        return lands_in(-inner if expr.op == "-" else inner, t), None
+    built = numeric_ctor_of(expr)
+    if built is None:
+        return NO_VALUE, None
+    assert isinstance(expr, (TpyCall, TpyMethodCall))
+    if expr.kwargs or len(expr.args) > 1:
+        return NO_VALUE, None
+    if not expr.args:
+        return lands_in(0, built), None
+    arg = expr.args[0]
+    inner, ref = constant_value(arg, expr_type, ref_value)
+    landed = lands_in(inner, built) if inner is not NO_VALUE else NO_VALUE
+    if ref is not None:
+        # The read is kept only through a lossless widening of one kind.
+        arg_t = expr_type(arg)
+        if arg_t is not None and lossless_widening(unwrap_readonly(arg_t),
+                                                   built):
+            return landed, ref
+        return landed, None
+    return landed, None
 
 
 def enriched_literal(ctx: 'SemanticContext', arg_t: TpyType,

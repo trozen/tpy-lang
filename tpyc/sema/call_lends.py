@@ -1565,7 +1565,7 @@ def _omitted_default_temps(call: TpyExpr, fi: FunctionInfo,
             if i in indices and binding.at[i] is None and i < len(fi.params)
             and wrapper_default_builds_temporary(
                 (p := fi.params[i]).type, p.default_expr,
-                fi.originating_module, frame=frame)]
+                fi.defaults_module, frame=frame)]
 
 
 def coercion_reads_operand(c: TpyCoerce) -> bool:

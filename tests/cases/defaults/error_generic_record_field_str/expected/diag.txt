@@ -1,0 +1,1 @@
+main.py:14: error: Type mismatch in field 'x' of 'Box[int32]': expected int32, got str

@@ -20,7 +20,7 @@ struct Node {
     // value: int32
     int32_t value;
     // label: Optional[str] = None
-    std::optional<std::string> label = std::nullopt;
+    std::optional<std::string> label{std::nullopt};
 
     Node() = default;
     explicit Node(int32_t value, std::optional<std::string_view> label = std::nullopt);

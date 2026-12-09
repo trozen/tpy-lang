@@ -35,7 +35,7 @@ void main();
 // class Attr:
 struct Attr {
     // __bool__: int32 = 1
-    int32_t __bool__ = 1;
+    int32_t __bool__{1};
 
     Attr() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_raising.Attr";

@@ -21,9 +21,9 @@ void main();
 // class Config(TypedDict, total=False):
 struct Config {
     // host: str
-    std::optional<std::string> host = std::nullopt;
+    std::optional<std::string> host{std::nullopt};
     // port: int32
-    std::optional<int32_t> port = std::nullopt;
+    std::optional<int32_t> port{std::nullopt};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };

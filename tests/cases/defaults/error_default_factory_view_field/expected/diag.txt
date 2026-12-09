@@ -1,0 +1,1 @@
+main.py:11: error: Cannot bind StrView | None field 'vo' to a temporary view source; the backing storage is destroyed at end-of-statement -- annotate 'vo' as an owned str/bytes to keep a copy

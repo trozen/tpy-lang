@@ -55,7 +55,7 @@ struct Defaulted : Base {
     // b: int32
     int32_t b;
     // d: int32 = int32(7)
-    int32_t d = 7;
+    int32_t d{7};
 
     // def __init__(self) -> None:
     Defaulted();

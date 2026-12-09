@@ -38,7 +38,7 @@ struct Painter;
 inline constexpr std::string_view __name__ = "__main__";
 
 // def describe(c: Color = Color.GREEN) -> Color:
-Color describe(Color c = Color::GREEN);
+Color describe(Color c = ::tpyapp::main::Color::GREEN);
 // def main() -> None:
 void main();
 
@@ -48,7 +48,7 @@ struct Painter {
     Painter() = default;
 
     // def paint(self, c: Color = Color.BLUE) -> Color:
-    Color paint(Color c = Color::BLUE);
+    Color paint(Color c = ::tpyapp::main::Color::BLUE);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Painter";
 };
 

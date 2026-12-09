@@ -7,11 +7,59 @@
 
 namespace tpyapp::consts {
 
+struct S;
+struct N;
+
 inline constexpr std::string_view __name__ = "consts";
 // CASELESS: Final[uint32] = uint32(8)
 inline constexpr uint32_t CASELESS = 8;
 // DEFAULT_GREETING: Final[str] = "hello"
 inline constexpr std::string_view DEFAULT_GREETING = "hello";
+
+struct N {
+    using variant_type = ::tpy::Union<int32_t, std::vector<N>>;
+    variant_type value;
+
+    N() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    N(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const N&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const N& v) {
+        return os << v.__str__();
+    }
+};
+struct S {
+    using variant_type = ::tpy::Union<std::vector<S>, std::string>;
+    variant_type value;
+
+    S() = default;
+    template<typename T>
+        requires std::constructible_from<variant_type, T&&>
+    S(T&& v) : value(std::forward<T>(v)) {}
+
+    bool operator==(const S&) const = default;
+
+    std::string __str__() const {
+        return ::tpy::__str__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+    std::string __repr__() const {
+        return ::tpy::__repr__(static_cast<const typename variant_type::base_variant&>(value));
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const S& v) {
+        return os << v.__str__();
+    }
+};
 
 void __tpy_init();
 } // namespace tpyapp::consts

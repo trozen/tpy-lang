@@ -26,7 +26,7 @@ void main();
 // class Remote:
 struct Remote {
     // s: _ = Other.S  # tpyc: ok
-    std::string s = std::string(::tpyapp::part_twins::Other::S);
+    std::string s{std::string(::tpyapp::part_twins::Other::S)};
 
     // def __init__(self) -> None:
     Remote();

@@ -170,14 +170,7 @@ codegen_cpp/functions -> emitted_members [top] EmittedMember,RefQualifier,signat
 codegen_cpp/functions -> parse [pkg] <package>
 codegen_cpp/functions -> parse [top] TpyFunction,TpyVarDecl,VarLinkage
 codegen_cpp/functions -> parse/nodes [func] FunctionLinkage
-codegen_cpp/functions -> parse/nodes [top] TpyBoolLiteral,TpyBytesLiteral,TpyCall,TpyExpr,TpyFieldAccess,TpyFloatLiteral,TpyName,TpyNoneLiteral,TpyStmt,TpyStrLiteral,TpyTypeParamConstruct,TpyUnaryOp
-codegen_cpp/functions -> sema [pkg] <package>
-codegen_cpp/functions -> sema [tc] SemanticAnalyzer
-codegen_cpp/functions -> sema/landings [top] default_boundary,landing_exempt,literal_token_type,member_at,renders_as,union_members
-codegen_cpp/functions -> sema/literal_utils [top] fixed_int_literal_value_from_expr,literal_value_from_expr
-codegen_cpp/functions -> sema/registration [top] default_written_type
-codegen_cpp/functions -> thir/lower [pkg] <package>
-codegen_cpp/functions -> thir/lower/predicates [func] _class_constant_cpp
+codegen_cpp/functions -> parse/nodes [top] TpyCall,TpyExpr,TpyName,TpyStmt,TpyTypeParamConstruct
 codegen_cpp/gen_async -> emitted_members [top] frame_struct_is_template
 codegen_cpp/gen_async -> parse [pkg] <package>
 codegen_cpp/gen_async -> parse/nodes [tc] TpyMatchCase
@@ -207,9 +200,8 @@ codegen_cpp/protocols -> sema/arg_binding [top] callable_with_no_argument
 codegen_cpp/protocols -> sema/dyn_erasure [top] DynEntry,DynSlotEntry,dyn_forward_ok,record_inherits_dynamic
 codegen_cpp/protocols -> sema/protocols [top] Vtable,protocol_is_const
 codegen_cpp/records -> emitted_members [top] EmittedMember,MemberKind,MemberSignature
-codegen_cpp/records -> parse [top] TpyAssign,TpyCoerce,TpyEnum,TpyExprStmt,TpyFieldAccess,TpyFunction,TpyMethodCall,TpyName,TpyNestedDef,TpyNoneLiteral,TpyPassStmt,TpyRaise,TpyRecord,TpyStmt,TpyTry,TpyWith,collect_name_refs,collect_top_level_local_names,expr_reads_self_field,is_base_init_call,is_docstring,is_super_del_call
+codegen_cpp/records -> parse [top] TpyAssign,TpyCoerce,TpyEnum,TpyExprStmt,TpyFunction,TpyMethodCall,TpyName,TpyNestedDef,TpyNoneLiteral,TpyPassStmt,TpyRaise,TpyRecord,TpyStmt,TpyTry,TpyWith,collect_name_refs,collect_top_level_local_names,expr_reads_self_field,is_base_init_call,is_docstring,is_super_del_call
 codegen_cpp/records -> sema [pkg] <package>
-codegen_cpp/records -> sema/literal_utils [top] fixed_int_literal_value_from_expr
 codegen_cpp/records -> sema/registration [top] build_record_self_type,receiver_self_type
 codegen_cpp/type_resolution -> parse [top] TpyVarDecl
 codegen_cpp/type_resolution -> sema [pkg] <package>

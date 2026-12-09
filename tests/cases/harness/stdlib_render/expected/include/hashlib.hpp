@@ -18,7 +18,7 @@ uint32_t _load_be32(::tpy::BytesView data, int32_t off);
 // def _pack_be32(out: bytearray, v: uint32) -> None:
 void _pack_be32(::tpy::ByteArray& out, uint32_t v);
 // def sha256(data: bytes = b"") -> Own[SHA256]:
-SHA256 sha256(::tpy::BytesView data = {});
+SHA256 sha256(::tpy::BytesView data = ::tpy::BytesView{});
 
 // class SHA256:
 struct SHA256 {

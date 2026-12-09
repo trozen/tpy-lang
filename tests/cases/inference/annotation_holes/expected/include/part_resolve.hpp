@@ -67,9 +67,9 @@ inline std::ostream& operator<<(std::ostream& os, const T& obj) {
 // class Limits:
 struct Limits {
     // n: Send[_] = 42
-    int32_t n = 42;
+    int32_t n{42};
     // m: First[int32, _] = -6  # tpyc: ok
-    int32_t m = -6;
+    int32_t m{-6};
     // C: ClassVar[Send[_]] = 3
     static inline int32_t C = 3;
     // D: Final[Send[_]] = 4

@@ -27,11 +27,11 @@ inline constexpr std::string_view __name__ = "__main__";
 // def user_guard(x: HasA | HasB | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || HasA<T_x> || HasB<T_x>)
-int32_t user_guard(T_x* x = nullptr);
+int32_t user_guard(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def user_assert(x: HasA | HasB | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || HasA<T_x> || HasB<T_x>)
-int32_t user_assert(T_x* x = nullptr);
+int32_t user_assert(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def main() -> None:
 void main();
 

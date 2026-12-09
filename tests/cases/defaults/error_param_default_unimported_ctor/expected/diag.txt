@@ -1,0 +1,1 @@
+main.py:6: error: 'int64' requires: from tpy import int64

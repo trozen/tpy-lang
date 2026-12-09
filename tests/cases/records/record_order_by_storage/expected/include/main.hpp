@@ -432,7 +432,7 @@ inline std::ostream& operator<<(std::ostream& os, const DcHolder& obj) {
 // class RoB:
 struct RoB {
     // n: int32 = 5
-    int32_t n = 5;
+    int32_t n{5};
 
     RoB() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RoB";
@@ -461,7 +461,7 @@ inline std::ostream& operator<<(std::ostream& os, const RoHolder& obj) {
 // class ArrB:
 struct ArrB {
     // n: int32 = 5
-    int32_t n = 5;
+    int32_t n{5};
 
     ArrB() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.ArrB";
@@ -538,7 +538,7 @@ struct NameOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.NameOuter.Inner";
@@ -581,7 +581,7 @@ struct SibOuter {
     // class Second:
     struct Second {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Second() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.SibOuter.Second";
@@ -789,7 +789,7 @@ struct ParamOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.ParamOuter.Inner";
@@ -830,7 +830,7 @@ struct RetOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.RetOuter.Inner";
@@ -916,7 +916,7 @@ struct DedOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.DedOuter.Inner";
@@ -945,7 +945,7 @@ struct OvlOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.OvlOuter.Inner";
@@ -993,7 +993,7 @@ struct PropOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.PropOuter.Inner";
@@ -1038,7 +1038,7 @@ struct GenmOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.GenmOuter.Inner";
@@ -1078,7 +1078,7 @@ struct AsyOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.AsyOuter.Inner";
@@ -1116,7 +1116,7 @@ inline std::ostream& operator<<(std::ostream& os, const AsyHolder& obj) {
 // class AliasLast:
 struct AliasLast {
     // n: int32 = 5
-    int32_t n = 5;
+    int32_t n{5};
 
     AliasLast() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.AliasLast";
@@ -1188,7 +1188,7 @@ inline std::ostream& operator<<(std::ostream& os, const HeapHolder& obj) {
 // class HeapLast:
 struct HeapLast {
     // n: int32 = 1
-    int32_t n = 1;
+    int32_t n{1};
 
     HeapLast() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.HeapLast";
@@ -1313,7 +1313,7 @@ struct InlOuter {
     // class Inner:
     struct Inner {
         // n: int32 = 5
-        int32_t n = 5;
+        int32_t n{5};
 
         Inner() = default;
         static constexpr std::string_view __tpy_class_name__ = "__main__.InlOuter.Inner";

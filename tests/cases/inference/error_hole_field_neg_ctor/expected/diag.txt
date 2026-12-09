@@ -1,1 +1,0 @@
-main.py:7: error: field 'x' takes its type from its default, which for now must be an int, float, bool or str literal (or its negation), an enum member, a class constant or a fixed-int constructor of an in-range literal (int64(5)); write the type

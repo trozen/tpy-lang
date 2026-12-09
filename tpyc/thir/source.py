@@ -711,6 +711,10 @@ class Source:
     # A NAME read under a flow narrowing of its binding (an `isinstance` /
     # `is None` test in scope): it reads the narrowed member's alias.
     narrowed: bool = False
+    # A read of a `Final` -- a name, a module's variable, a class's
+    # constant -- as sema resolved it (`SemanticContext.final_reads`): its
+    # value cannot change while a call it is passed to runs.
+    final_read: bool = False
 
     @property
     def name(self) -> str | None:

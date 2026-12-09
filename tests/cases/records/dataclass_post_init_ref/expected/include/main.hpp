@@ -20,10 +20,10 @@ struct Bag {
     // n: int
     ::tpy::BigInt n;
     // items: list[int] = field(default_factory=list)
-    std::vector<::tpy::BigInt> items = {};
+    std::vector<::tpy::BigInt> items{std::vector<::tpy::BigInt>()};
 
     Bag() = default;
-    explicit Bag(const ::tpy::BigInt& n, std::vector<::tpy::BigInt>&& items = {});
+    explicit Bag(const ::tpy::BigInt& n, std::vector<::tpy::BigInt>&& items = std::vector<::tpy::BigInt>());
 
     // def __post_init__(self) -> None:
     void __post_init__();

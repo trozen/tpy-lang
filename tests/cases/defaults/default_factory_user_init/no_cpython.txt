@@ -1,0 +1,1 @@
+CPython leaves a default_factory field a user __init__ does not assign unset (reading it raises AttributeError); TPy's field holds its type's empty value (BUGS.md#dataclass-user-init-factory-field-set).

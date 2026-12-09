@@ -6947,7 +6947,9 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
                     place=_place(lowered, lc),
                     narrowed=isinstance(e, TpyName) and (
                         e.name in lc.narrow.narrowed
-                        or e.name in lc.inline_narrowed))
+                        or e.name in lc.inline_narrowed),
+                    final_read=e is not None
+                    and e in lc.analyzer.ctx.final_reads)
     if is_open_t_binding(source):
         source = replace(source, open_t_binding=True)
     layout_elems = (_tuple_layout_elems(e, rec, lc, source)
@@ -13003,6 +13005,19 @@ def _lower_dyn_getattr_call(e: TpyFieldAccess, rtype: 'TpyType | None',
     _witness("method.dyn_getattr")
     return result
 
+def _constant_read_family(rtype: 'TpyType | None', analyzer) -> bool:
+    """Whether a read of a global constant -- a class constant or a module
+    variable -- of type `rtype` lands bare in every admitted sink: a value
+    leaf, a char, an enum, a `Ptr` value, a str / bytes view, or a value
+    tuple (`_value_tuple_global`), whose consumers take the static
+    `std::tuple` whole as they take a seeded tuple global's name."""
+    return (_eligible_scalar(rtype) or _eligible_char(rtype)
+            or _eligible_enum(rtype, analyzer) is not None
+            or _eligible_ptr_value(rtype, analyzer)
+            or _resolved_viewfam_value(rtype, analyzer) is not None
+            or _value_tuple_global(rtype, analyzer) is not None)
+
+
 def _lower_class_constant(e: TpyFieldAccess, rtype: 'TpyType | None',
                           lc: '_LowerCtx', declared: dict[str, TpyType],
                           loc, *, tuple_ok: bool = False) -> THIRExpr:
@@ -13041,14 +13056,7 @@ def _lower_class_constant(e: TpyFieldAccess, rtype: 'TpyType | None',
                 use=_ExprUse(result=_ExprResultUse.RECEIVER))
             recv_wrap = "static_cast<void>({0})"
     viewfam = _resolved_viewfam_value(rtype, analyzer)
-    ok = (_eligible_scalar(rtype) or _eligible_char(rtype)
-          or _eligible_enum(rtype, analyzer) is not None
-          or _eligible_ptr_value(rtype, analyzer)
-          or viewfam is not None
-          # The standalone tuple-unpack source consumes a value-tuple
-          # constant whole (`auto __tup_N = Version::SEMVER;`).
-          or (_value_tuple_global(rtype, analyzer) is not None))
-    if not ok:
+    if not _constant_read_family(rtype, analyzer):
         raise ThirUnsupported("field.class_const_type", detail=True)
     cpp = _class_constant_cpp(e, analyzer, lc.render_type)
     if cpp is None:
@@ -13106,11 +13114,7 @@ def _lower_module_var(e: TpyFieldAccess, rtype: 'TpyType | None',
     and a membership operand."""
     analyzer = lc.analyzer
     viewfam = _resolved_viewfam_value(rtype, analyzer)
-    ok = (_eligible_scalar(rtype) or _eligible_char(rtype)
-          or _eligible_enum(rtype, analyzer) is not None
-          or _eligible_ptr_value(rtype, analyzer)
-          or viewfam is not None)
-    if not ok and not allow_ref_pointer:
+    if not (_constant_read_family(rtype, analyzer) or allow_ref_pointer):
         raise ThirUnsupported("field.module_var_type", detail=True)
     cpp = _module_var_read_cpp(module_name, var_name, analyzer)
     if cpp is None:

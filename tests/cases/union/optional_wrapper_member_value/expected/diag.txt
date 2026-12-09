@@ -1,8 +1,8 @@
-part_defaults.py:78: warning: Result borrows from the default argument 'x'; the default argument is a temporary destroyed at end-of-statement
-part_defaults.py:81: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
-part_defaults.py:82: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
-part_defaults.py:83: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
-part_defaults.py:86: warning: Result borrows from the default argument 'x'; the default argument is a temporary destroyed at end-of-statement
+part_defaults.py:75: warning: Result borrows from the default argument 'x'; the default argument is a temporary destroyed at end-of-statement
+part_defaults.py:78: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
+part_defaults.py:79: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
+part_defaults.py:80: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
+part_defaults.py:83: warning: Result borrows from the default argument 'x'; the default argument is a temporary destroyed at end-of-statement
 main.py:152: warning: copies list[Expr] into Expr parameter 'x'; use copy() to make this explicit
 main.py:157: warning: copies list[Expr] into Expr parameter 'x'; use copy() to make this explicit
 main.py:161: warning: copies list[Here] into Here parameter 'x'; use copy() to make this explicit

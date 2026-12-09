@@ -1,0 +1,1 @@
+main.py:6: error: 'int32' got unexpected keyword argument 'bad'

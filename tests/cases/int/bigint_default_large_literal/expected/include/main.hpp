@@ -14,7 +14,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def g(x: int = 86400000000, y: int = -86400000000, z: int = 5) -> int:
 ::tpy::BigInt g(const ::tpy::BigInt& x = ::tpy::BigInt(static_cast<int64_t>(86400000000LL)), const ::tpy::BigInt& y = ::tpy::BigInt(static_cast<int64_t>(-86400000000LL)), const ::tpy::BigInt& z = ::tpy::BigInt(5));
 // def w(x: int = int64(90000000000)) -> int:
-::tpy::BigInt w(const ::tpy::BigInt& x = ::tpy::BigInt(static_cast<int64_t>(90000000000LL)));
+::tpy::BigInt w(const ::tpy::BigInt& x = ::tpy::BigInt(static_cast<int64_t>(90000000000)));
 // def main() -> None:
 void main();
 
@@ -22,17 +22,17 @@ void main();
 // class R:
 struct R {
     // big: int = 90000000000
-    ::tpy::BigInt big = ::tpy::BigInt(static_cast<int64_t>(90000000000LL));
+    ::tpy::BigInt big{::tpy::BigInt(static_cast<int64_t>(90000000000LL))};
     // neg: int = -90000000000
-    ::tpy::BigInt neg = ::tpy::BigInt(static_cast<int64_t>(-90000000000LL));
+    ::tpy::BigInt neg{::tpy::BigInt(static_cast<int64_t>(-90000000000LL))};
     // small: int = 3
-    ::tpy::BigInt small = ::tpy::BigInt(3);
+    ::tpy::BigInt small{::tpy::BigInt(3)};
     // wide: int64 = 90000000000
-    int64_t wide = static_cast<int64_t>(90000000000);
+    int64_t wide{static_cast<int64_t>(90000000000)};
     // wrapped: int = int64(90000000000)
-    ::tpy::BigInt wrapped = ::tpy::BigInt(static_cast<int64_t>(90000000000LL));
+    ::tpy::BigInt wrapped{::tpy::BigInt(static_cast<int64_t>(90000000000))};
 
-    explicit R(const ::tpy::BigInt& big = ::tpy::BigInt(static_cast<int64_t>(90000000000LL)), const ::tpy::BigInt& neg = ::tpy::BigInt(static_cast<int64_t>(-90000000000LL)), const ::tpy::BigInt& small = ::tpy::BigInt(3), int64_t wide = static_cast<int64_t>(90000000000), const ::tpy::BigInt& wrapped = ::tpy::BigInt(static_cast<int64_t>(90000000000LL)));
+    explicit R(const ::tpy::BigInt& big = ::tpy::BigInt(static_cast<int64_t>(90000000000LL)), const ::tpy::BigInt& neg = ::tpy::BigInt(static_cast<int64_t>(-90000000000LL)), const ::tpy::BigInt& small = ::tpy::BigInt(3), int64_t wide = static_cast<int64_t>(90000000000), const ::tpy::BigInt& wrapped = ::tpy::BigInt(static_cast<int64_t>(90000000000)));
 
     bool __eq__(const R& other) const;
 

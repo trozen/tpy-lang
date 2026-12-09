@@ -134,11 +134,11 @@ struct Profile {
     // coord: tuple[int32, int32, str]
     std::tuple<int32_t, int32_t, std::string> coord;
     // backup_role: Role | None = None
-    std::optional<Role> backup_role = std::nullopt;
+    std::optional<Role> backup_role{std::nullopt};
     // alt_address: Address | None = None
-    std::optional<Address> alt_address = std::nullopt;
+    std::optional<Address> alt_address{std::nullopt};
     // email: str | None = None
-    std::optional<std::string> email = std::nullopt;
+    std::optional<std::string> email{std::nullopt};
 
     Profile() = default;
     explicit Profile(std::string_view name, int32_t age, double score, float precision, bool active, const ::tpy::BigInt& big_id, Role role, Address&& address, std::vector<std::string>&& tags, std::vector<int32_t>&& scores, std::vector<Address>&& friends, std::vector<Role>&& roles, ::tpy::ordered_map<std::string, int32_t>&& metadata, ::tpy::ordered_map<std::string, std::vector<int32_t>>&& nested_map, const std::tuple<int32_t, int32_t, std::string>& coord, std::optional<Role> backup_role = std::nullopt, std::optional<Address>&& alt_address = std::nullopt, std::optional<std::string_view> email = std::nullopt);

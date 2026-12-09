@@ -1,7 +1,7 @@
 # An omitting call no @overload copy takes: the implementation's default 200
 # is out of the only omitting copy's int8 range, so that copy declares none
-# (the int32 copy needs `y`). A `Final` or fixed-int constructor default out
-# of range still wraps (BUGS.md#fixed-int-default-final-out-of-range).
+# (the int32 copy needs `y`). A `Final` default out of range is refused at
+# the copy the same way (calls/error_overload_final_default_out_of_range_copy).
 from typing import overload
 from tpy import int8, int32
 

@@ -5,6 +5,9 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "consts.hpp"
+#include "part_same_module.hpp"
+#include "part_wrapper.hpp"
+#include "part_wrapper_reads.hpp"
 
 namespace tpyapp::main {
 

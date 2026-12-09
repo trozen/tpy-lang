@@ -23,7 +23,7 @@ from .typesys import (
     TupleType, UnionType, make_set, make_dict, make_list, make_span,
     FieldInfo as InternalFieldInfo,
     INT8, INT16, INT32, INT64, UINT8, UINT16, UINT32, UINT64,
-    ALL_FIXED_INTS,
+    own_default,
     is_float_type,
     unwrap_final,
     unwrap_readonly,
@@ -44,7 +44,7 @@ from .parse import (
     TpyAssign, TpyFieldAccess, TpyName, TpyBinOp, TpyReturn,
     TpyMethodCall, TpyCall, TpyExprStmt,
     TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral, TpyStrLiteral,
-    TpyNoneLiteral, TpyUnaryOp,
+    TpyNoneLiteral, TpyUnaryOp, TpyBytesLiteral,
     TpyVarDecl, TpyTupleUnpack, TpyIf, TpyWhile, TpyForEach,
     TpyRaise, TpyAssert, TpyExceptHandler, TpyTry,
     TpyMatch, TpyMatchCase, TpyLiteralPattern, TpyWildcardPattern,
@@ -82,8 +82,6 @@ if TYPE_CHECKING:
     from .sema.context import SemanticContext
     from .typesys import RecordInfo
 
-
-_FIXED_INT_NAMES: frozenset[str] = frozenset(str(t) for t in ALL_FIXED_INTS)
 
 
 # ---------------------------------------------------------------------------
@@ -1484,7 +1482,6 @@ class FieldInfo:
         )
 
     def set_default(self, expr: TpyExpr | int | float | str | bool | None,
-                    default_value: str | None = None,
                     is_factory: bool = False) -> None:
         """Replace this field's default expression (updates the underlying record).
 
@@ -1492,12 +1489,17 @@ class FieldInfo:
         them in TpyExpr nodes automatically.
         """
         expr = _wrap_literal(expr)
+        if expr is not None:
+            loc = self._internal.loc if self._internal is not None else None
+            if expr.loc is None:
+                expr.loc = loc
+            own_default(expr, loc, factory=is_factory)
         self.default_expr = expr
         self.has_default = expr is not None
         self.is_factory_default = is_factory
         if self._internal is not None:
             self._internal.default_expr = expr
-            self._internal.default_value = default_value
+            self._internal.default_value = None
             self._internal.is_factory_default = is_factory
 
     def clear_default(self) -> None:
@@ -2024,7 +2026,9 @@ class AstBuilder:
             is_method=is_method, is_staticmethod=is_staticmethod,
             declared_readonly=is_readonly, readonly_opt_out=readonly_opt_out,
             self_annotation=ReadonlyType(SELF) if readonly_receiver else None,
-            error_return=error_return, defaults=defaults or [],
+            error_return=error_return,
+            defaults=[own_default(d) if d is not None else None
+                      for d in defaults or []],
             hides_parent=hides_parent,
         )
 
@@ -2232,32 +2236,6 @@ def _wrap_literal(value: object) -> TpyExpr | None:
         return TpyFloatLiteral(value=value)
     if isinstance(value, str):
         return TpyStrLiteral(value=value)
+    if isinstance(value, bytes):
+        return TpyBytesLiteral(value=value)
     return value  # non-literal (e.g. factory callable)
-
-
-def expr_to_cpp_default(expr: TpyExpr | int | float | str | bool | None) -> str | None:
-    """Convert a TpyExpr or plain value to a C++ default value literal string, or None."""
-    # Normalize plain Python values to TpyExpr first
-    if not isinstance(expr, TpyExpr) and expr is not None:
-        expr = _wrap_literal(expr)
-    if isinstance(expr, TpyIntLiteral):
-        return str(expr.value)
-    if isinstance(expr, TpyFloatLiteral):
-        return str(expr.value)
-    if isinstance(expr, TpyBoolLiteral):
-        return "true" if expr.value else "false"
-    if isinstance(expr, TpyStrLiteral):
-        escaped = expr.value.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n').replace('\r', '\\r').replace('\t', '\\t')
-        return f'"{escaped}"'
-    if isinstance(expr, TpyNoneLiteral):
-        return "std::nullopt"
-    if isinstance(expr, TpyUnaryOp) and expr.op == "-":
-        inner = expr_to_cpp_default(expr.operand)
-        if inner is not None:
-            return f"-{inner}"
-    if isinstance(expr, TpyCall) and isinstance(expr.func, TpyName) and expr.func_name in _FIXED_INT_NAMES:
-        if not expr.args:
-            return "0"
-        if len(expr.args) == 1:
-            return expr_to_cpp_default(expr.args[0])
-    return None

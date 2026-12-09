@@ -2,3 +2,17 @@
 0
 hello
 hi
+generic class gv gv
+plain class dv dv dv
+generic fn hello hello hello
+chain 1 5
+param chain 1 5
+subscript 1 4
+written elem 4 99
+written field 5 77
+same-module generic class lgv lgv
+same-module plain class ldv ldv ldv
+same-module mutable alias 5 7
+same-module static/class lds lds ldv ldv
+same-module generic fn lgf lgf lgf
+cross-module generic class lgv

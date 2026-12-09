@@ -58,9 +58,9 @@ void main();
 // class Msg:
 struct Msg {
     // color: str = ""
-    std::string color = "";
+    std::string color{""};
     // value: int32 = 0
-    int32_t value = 0;
+    int32_t value{0};
 
     explicit Msg(std::string_view color = "", int32_t value = 0);
 

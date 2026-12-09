@@ -51,11 +51,8 @@ if TYPE_CHECKING:
     from ..import_order import ReaderView
 
 
-# Map of fixed-int type names to their singleton instances.  Used by
-# the resolver for bare-name lookup and by sema's field-default inferrer
-# (`analyzer._infer_field_type_from_default`).  Parser-side callers that
-# only need name membership use a local `_FIXED_INT_NAMES` frozenset
-# instead of pulling in the singleton values.
+# Map of fixed-int type names to their singleton instances, for the
+# resolver's bare-name lookup.
 _FIXED_INT_MAP: dict[str, TpyType] = {str(t): t for t in ALL_FIXED_INTS}
 
 # The argument the walker gives a bare `Final` / `ClassVar`: the hole its

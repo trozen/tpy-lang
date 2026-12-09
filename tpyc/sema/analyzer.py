@@ -38,8 +38,9 @@ from ..namespace import (BindingKind, ConstantDecl, ConstantKind, Namespace,
 from ..parse import TpyModule, TpyRecord, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, is_super_del_call, is_base_init_call, is_init_trivia, init_leading_run_end, ParseError
 from ..parse.nodes import RecordLinkage, value_capture_lambdas
 from .registration import (
-    receiver_self_type, named_default_type, default_refusal, commit_default_landing, _vararg_span_type, skipped_base_ctor_error,
+    receiver_self_type, _vararg_span_type, skipped_base_ctor_error,
     skipped_base_init_warning, skipped_base_inits, publish_written_type,
+    publish_constant_value,
     DefaultScopeName, body_binding,
 )
 from ..parse.nodes import (
@@ -102,7 +103,7 @@ from .iter_loans import enclose_head_roots
 from .context import (
     PHASE_NONE, PHASE_BIND_IMPORTS, PHASE_TYPES_SEALED,
     PHASE_REGISTER_SIGNATURES, PHASE_ANALYZE_BODIES, PHASE_PHASE2_FIXPOINT,
-    SemanticContext, RecordContext, ParkedFunctionState, LoanInfo, OwnSlot,
+    SemanticContext, ParkedFunctionState, LoanInfo, OwnSlot,
     CLASS_CONSTANT_CONTEXT, contains_pending_leaf)
 from .storage_walk import StorageKey
 from . import own_copy
@@ -122,7 +123,8 @@ from ..emitted_members import (
 from .registration import TypeRegistrar
 from .narrowing import NarrowingTracker
 from .expressions import ExpressionAnalyzer
-from .calls import CallAnalyzer
+from .calls import CallAnalyzer, filled_default, materialized_default
+from .default_judge import DefaultJudge
 from .methods import MethodAnalyzer
 from .statements import StatementAnalyzer
 from .nonlocal_binding import (EnclosingScopeFacts, bind_nonlocals,
@@ -478,6 +480,10 @@ class SemanticAnalyzer:
         self.expr.init = self.stmts.init
         self.expr.set_scopes(self.stmts.scopes)
         self.compat.truth = self.expr.truth
+        self.registrar.judge = DefaultJudge(self, filled_default,
+                                            materialized_default)
+        self.type_ops.default_judge = self.registrar.judge
+        self.stmts.judge_default = self.registrar.judge_slot
 
         # Per-function/method pre-scan results (shared with codegen)
         self.function_scan_results: IdentityMap = IdentityMap()
@@ -1185,12 +1191,6 @@ class SemanticAnalyzer:
         """
         # Every member of the component has registered its declarations.
         self.protocols.declarations_settled = True
-        # ... and typed its constants: the field defaults reading a deduced
-        # class constant are checked now.
-        deferred = self.ctx.deferred_constant_reads
-        self.ctx.deferred_constant_reads = []
-        for check in deferred:
-            check()
         self._check_dynamic_slot_conflicts(module)
         self._check_subprotocol_substitutes(module)
 
@@ -1201,10 +1201,9 @@ class SemanticAnalyzer:
     def analyze_body_passes(self, module: TpyModule) -> None:
         """Body phase 2: record method bodies, free function bodies, then
         the post-sema deferred function macros."""
+        for record in module.all_records():
+            self._analyze_record_methods(record)
         try:
-            for record in module.all_records():
-                self._analyze_record_methods(record)
-
             for func in module.functions:
                 if self._skip_body_analysis(func):
                     continue
@@ -2045,8 +2044,6 @@ class SemanticAnalyzer:
         prev_consuming = self.ctx.in_consuming_method
         self.ctx.in_consuming_method = func.is_consuming
 
-        self._validate_named_defaults(
-            func, body_function_info(self.ctx.registry, func))
         if not func.is_genexpr:
             self._note_signature_formations(func, resolved_params)
 
@@ -2355,31 +2352,6 @@ class SemanticAnalyzer:
         self.function_global_decls.update(self.ctx.nested_def_global_decls)
         self.function_escape_hoisted_vars.update(
             self.ctx.nested_def_hoisted_vars)
-
-    def _validate_named_defaults(self, func: TpyFunction,
-                                 info: 'FunctionInfo | None') -> None:
-        """Type-check a default that names a constant -- `def f(x: T =
-        NAME)`, `x: T = m.NAME` -- against its parameter: the referent
-        `resolve_default` stamped, whose type an inferred global has only
-        once the top-level statements ran. The other default shapes are
-        checked at registration."""
-        for i, default in enumerate(func.defaults):
-            ptype = func.params[i][1] if i < len(func.params) else None
-            if (default is None or ptype is None
-                    or named_default_type(self.ctx, default) is None):
-                continue
-            refusal = default_refusal(self.ctx, self.compat, default, ptype)
-            if refusal is None:
-                with self.ctx.default_landings_held() as landings:
-                    commit_default_landing(self.ctx, self.compat, default,
-                                           ptype)
-                if info is not None and info.renders_default(default):
-                    self.ctx.publish_held_landings(landings)
-            else:
-                self.compat.check_type_compatible(
-                    refusal.actual, refusal.target,
-                    f"parameter '{func.params[i][0]}'", default.loc,
-                    source_expr=refusal.source_expr)
 
     def _finalize_nested_def_escapes(self) -> None:
         """Finalize escape analysis for nested defs after the enclosing function is analyzed."""
@@ -3410,24 +3382,29 @@ class SemanticAnalyzer:
                 cc_fld.default_expr = typed.init
                 if typed.runtime:
                     record_info.runtime_class_constants.add(name)
+                decl = ConstantDecl(
+                    ConstantKind.FINAL if is_final else ConstantKind.CLASS_VAR,
+                    cc_fld.loc, typed.runtime)
+                if is_final:
+                    publish_constant_value(self.ctx, decl, typed.init,
+                                           typed.declared, cc_fld)
                 body_ns.bind(NameBinding(
                     kind=BindingKind.VARIABLE, name=name, type=cc_fld.type,
-                    constant=ConstantDecl(
-                        ConstantKind.FINAL if is_final
-                        else ConstantKind.CLASS_VAR,
-                        cc_fld.loc, typed.runtime),
-                    class_body=head.body))
+                    constant=decl, class_body=head.body))
         finally:
             self._exit_constant_context()
 
     def _analyze_record_methods(self, record: TpyRecord) -> None:
         """Analyze all methods of a record."""
-        # Set up record context for super() support and generic type params
-        self.ctx.record_ctx.record = record
-        self.ctx.record_ctx.type_params = record.type_params if record.type_params else None
-        self.ctx.record_ctx.type_param_kinds = record.type_param_kinds if record.type_param_kinds else None
-        self.ctx.record_ctx.type_param_bounds = record.type_param_bounds if record.type_param_bounds else None
+        with self.ctx.record_scope(record):
+            try:
+                self._analyze_record_methods_in_scope(record)
+            except SemanticError as e:
+                # Under the record, which names the copy's signature.
+                self._note_overload_copy(e)
+                raise
 
+    def _analyze_record_methods_in_scope(self, record: TpyRecord) -> None:
         for method in record.methods:
             # A bodyless set member has no body; a bodied @dispatch variant
             # (a `typing.overload` copy among them) is analyzed as any method.
@@ -3445,30 +3422,7 @@ class SemanticAnalyzer:
 
             local_ns = Namespace(parent=self.ctx.global_ns)
             self.ctx.func.current_ns = local_ns
-            receiver = method.receiver_name
-            if receiver == "self":
-                self_named = receiver_self_type(record, self.ctx.registry)
-                self_type = self._normalize_param_type(self_named, method.declared_readonly)
-                scope.define("self", self_type)
-                self.ctx.declare_local("self", scope.depth, block_depth=0)
-                self.ctx.func.definitely_assigned.add("self")
-                local_ns.bind_variable("self", self_type)
-            elif receiver == "cls":
-                # `cls` is a second name for the defining record, not a value:
-                # a RECORD binding, so every consumer that already handles a
-                # bare class name (constructor calls, class constants,
-                # ClassVar writes, static dispatch) resolves it unchanged.
-                # On an enum's companion it names the ENUM the same way
-                # (`cls.Red`, `cls(1)`, `cls[s]`, `cls.other()`).
-                if record.enum_companion_of is not None:
-                    local_ns.bind(NameBinding(
-                        kind=BindingKind.ENUM, name="cls",
-                        enum_type=receiver_self_type(record, self.ctx.registry),
-                        is_sema_alias=True))
-                elif (cls_info := self.ctx.registry.get_record(record.name)) is not None:
-                    local_ns.bind(NameBinding(
-                        kind=BindingKind.RECORD, name="cls", record_info=cls_info,
-                        is_sema_alias=True))
+            self.bind_receiver(method, record, scope, local_ns)
 
             resolved_params = self._resolve_body_params(method)
 
@@ -3483,9 +3437,6 @@ class SemanticAnalyzer:
             prev_consuming = self.ctx.in_consuming_method
             self.ctx.in_consuming_method = method.is_consuming
 
-            self._validate_named_defaults(
-                method, body_method_info(
-                    self.ctx.registry.get_record(record.name), method))
             self._note_signature_formations(method, resolved_params)
 
             # Shared core: bind params, prescan, analyze body
@@ -3636,7 +3587,35 @@ class SemanticAnalyzer:
         if record_info_for_init is not None:
             self.registrar.validate_multi_base_init_calls(record, record_info_for_init)
 
-        self.ctx.record_ctx = RecordContext()
+    def bind_receiver(self, method: TpyFunction, record: TpyRecord,
+                      scope: Scope, ns: Namespace) -> None:
+        """Bind the receiver method `method` of `record` takes on entry, in
+        its body's `scope` and `ns`: `self` the class's instance (readonly
+        in a readonly method), `cls` the class itself."""
+        receiver = method.receiver_name
+        if receiver == "self":
+            self_named = receiver_self_type(record, self.ctx.registry)
+            self_type = self._normalize_param_type(self_named, method.declared_readonly)
+            scope.define("self", self_type)
+            self.ctx.declare_local("self", scope.depth, block_depth=0)
+            self.ctx.func.definitely_assigned.add("self")
+            ns.bind_variable("self", self_type)
+        elif receiver == "cls":
+            # `cls` is a second name for the defining record, not a value:
+            # a RECORD binding, so every consumer that already handles a
+            # bare class name (constructor calls, class constants,
+            # ClassVar writes, static dispatch) resolves it unchanged.
+            # On an enum's companion it names the ENUM the same way
+            # (`cls.Red`, `cls(1)`, `cls[s]`, `cls.other()`).
+            if record.enum_companion_of is not None:
+                ns.bind(NameBinding(
+                    kind=BindingKind.ENUM, name="cls",
+                    enum_type=receiver_self_type(record, self.ctx.registry),
+                    is_sema_alias=True))
+            elif (cls_info := self.ctx.registry.get_record(record.name)) is not None:
+                ns.bind(NameBinding(
+                    kind=BindingKind.RECORD, name="cls", record_info=cls_info,
+                    is_sema_alias=True))
 
     def _check_init_field_assignments(self, method: TpyFunction, record: TpyRecord) -> None:
         """Enforce the two-section __init__ model.

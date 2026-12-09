@@ -78,11 +78,11 @@ inline std::ostream& operator<<(std::ostream& os, const User& obj) {
 // class WithDefault:
 struct WithDefault {
     // label: str = field(alias="lbl", default="none")
-    std::string label = "none";
+    std::string label{"none"};
     // note: Optional[str] = field(default=None)
-    std::optional<std::string> note;
+    std::optional<std::string> note{std::nullopt};
     // score: int32 = 0
-    int32_t score = 0;
+    int32_t score{0};
 
     explicit WithDefault(std::string_view label = "none", std::optional<std::string_view> note = std::nullopt, int32_t score = 0);
 

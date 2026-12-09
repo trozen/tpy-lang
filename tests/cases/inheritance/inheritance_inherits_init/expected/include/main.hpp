@@ -112,7 +112,7 @@ inline std::ostream& operator<<(std::ostream& os, const IntBox& obj) {
 // class LabeledBox(Box):
 struct LabeledBox : Box {
     // label: str = "box"
-    std::string label = "box";
+    std::string label{"box"};
 
     using Box::Box;
     static constexpr std::string_view __tpy_class_name__ = "__main__.LabeledBox";

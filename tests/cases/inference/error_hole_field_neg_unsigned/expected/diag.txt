@@ -1,0 +1,1 @@
+main.py:7: error: Invalid operand type for unary '-': uint32

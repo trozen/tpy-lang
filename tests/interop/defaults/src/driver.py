@@ -56,3 +56,12 @@ print(d2.lo, d2.hi, d2.scale, d2.span())              # 4 10 3 18
 s = defaults.Stride()                                 # class-constant default
 print(s.step(), s.step(3))                            # 22 6
 print(s.shift(), s.shift(1), s.shift(back=2))         # 1100 100 1102
+
+print(defaults.shadow(), defaults.shadow(3))          # 12 3
+print(defaults.shadow_read(), defaults.shadow_read(3))  # 7 3
+print(defaults.widened(), defaults.widened(1.5))      # 1073741823.5 0.75
+print(defaults.hue(), defaults.hue(None), defaults.hue(defaults.Color.BLUE))  # 0 -1 1
+m = defaults.Made()
+print(m.v is None, repr(m.v), repr(defaults.Made(y=1).v))  # False '' ''
+la, lb = defaults.LeafA(), defaults.LeafB()
+print(la.x, la.o, la.a, lb.x, lb.o, lb.b)              # 5 6 1 5 6 2

@@ -21,14 +21,27 @@ std::string greet(std::string_view prefix) {
 //     print(use_alias(uint32(0)))
 //     print(greet())
 //     print(greet("hi"))
+//     part_wrapper.main()
+//     part_wrapper_reads.main()
+//     part_same_module.main()
+//     # The subject: another module calls a generic class's method default.
+//     print("cross-module generic class", part_same_module.G[int32]().m(0))  # tpyc: ok
 void main() {
     std::cout << ::tpyapp::main::use_alias() << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::use_alias(0) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::greet() << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::greet("hi") << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_wrapper::main();
+    ::tpyapp::part_wrapper_reads::main();
+    ::tpyapp::part_same_module::main();
+    std::cout << "cross-module generic class" << " " << ::tpyapp::part_same_module::G<int32_t>().m(0, std::string(::tpyapp::part_same_module::G<int32_t>::V)) << "\n" << ::tpy::check_signals;
 }
 
 // from consts import CASELESS as DEFAULT_FLAGS
+//
+// import part_wrapper
+// import part_wrapper_reads
+// import part_same_module
 //
 // main()
 void __tpy_init() {

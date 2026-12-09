@@ -6,7 +6,7 @@ from tpy import int32, int64
 
 
 class C:
-    v: Optional[_] = int64[int32](4)  # tpyc: error(/takes its type from its default, which for now must be an int, float, bool or str literal/)
+    v: Optional[_] = int64[int32](4)  # tpyc: error(/field 'v' takes its type from its default; write the type/)
 
     def __init__(self) -> None:
         pass

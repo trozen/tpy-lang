@@ -82,6 +82,22 @@ std::string initial(std::string_view text, int32_t idx) {
     return std::string(::tpy::char_to_str(::tpy::__getitem__(text, idx)));
 }
 
+int64_t shadow(int64_t STEP) {
+    return STEP;
+}
+
+int64_t shadow_read(int64_t STEP) {
+    return STEP;
+}
+
+double widened(double f) {
+    return (::tpy::truediv(f, 2));
+}
+
+int32_t hue(std::optional<Color> shade) {
+    return (((!shade.has_value())) ? (-1) : (((((*shade) == Color::BLUE)) ? (1) : (0))));
+}
+
 void __tpy_init() {
 }
 

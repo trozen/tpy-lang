@@ -129,6 +129,19 @@ class IntTraits:
         return 2 ** self.bits - 1
 
 
+def _round_int_to_bits(v: int, bits: int) -> int:
+    """`v` rounded to `bits` significant bits, ties to even."""
+    n = abs(v)
+    shift = n.bit_length() - bits
+    if shift <= 0:
+        return v
+    q, r = divmod(n, 1 << shift)
+    half = 1 << (shift - 1)
+    if r > half or (r == half and q & 1):
+        q += 1
+    return (q << shift) if v >= 0 else -(q << shift)
+
+
 @dataclass(frozen=True)
 class FloatTraits:
     """Floating-point traits: width (32 or 64)."""
@@ -146,15 +159,38 @@ class FloatTraits:
         max_exp = 127 if self.bits == 32 else 1023
         return (2.0 - 2.0 ** (1 - self.significand_bits)) * 2.0 ** max_exp
 
-    def rounded(self, v: float) -> float:
+    def rounded(self, v: float | int) -> float:
         """`v` rounded to the type (an infinity when it is past the largest
-        finite value by half a unit or more), as a Python float."""
+        finite value by half a unit or more), as a Python float. An int past
+        every float is an infinity, as a float literal past it is."""
+        if isinstance(v, int):
+            try:
+                v = float(v)
+            except OverflowError:
+                v = math.inf if v > 0 else -math.inf
         if self.bits == 64:
             return v
         try:
             return struct.unpack("f", struct.pack("f", v))[0]
         except OverflowError:
             return math.copysign(math.inf, v)
+
+    def takes_int(self, v: int) -> bool:
+        """Whether int `v` converts to the type as one value whichever way
+        it gets there: rounded once at the type's precision, as a
+        fixed-width int converts, and through a double, as an `int` does --
+        which CPython's `float(v)` must return."""
+        try:
+            via_double = self.rounded(float(v))
+        except OverflowError:
+            return False
+        if self.bits == 64:
+            return True
+        try:
+            once = float(_round_int_to_bits(v, self.significand_bits))
+        except OverflowError:
+            once = math.copysign(math.inf, v)
+        return self.rounded(once) == via_double
 
     def spell(self, v: float) -> str:
         """`v` as the shortest decimal that reads back as the same value of

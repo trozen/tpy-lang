@@ -93,7 +93,7 @@ struct Box {
 
     __gen_Box_bounded_m bounded_m(int32_t limit = 2);
 
-    __gen_Box_shapes shapes(std::string_view tag = "t", bool flag = true, double ratio = 0.5, Mode m = Mode::B, Rec* r = nullptr, int32_t w = 3, int32_t neg = -1, int32_t f = ::tpyapp::main::WIDTH);
+    __gen_Box_shapes shapes(std::string_view tag = "t", bool flag = true, double ratio = 0.5, Mode m = ::tpyapp::main::Mode::B, Rec* r = nullptr, int32_t w = 3, int32_t neg = -1, int32_t f = ::tpyapp::main::WIDTH);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 
@@ -373,7 +373,7 @@ struct __gen_Box_shapes : public ::tpy::next_iter_mixin<__gen_Box_shapes, int32_
         S_DONE = 3,
     };
 
-    __gen_Box_shapes(Box& __self, std::string_view tag_ = "t", bool flag_ = true, double ratio_ = 0.5, Mode m_ = Mode::B, Rec* r_ = nullptr, int32_t w_ = 3, int32_t neg_ = -1, int32_t f_ = ::tpyapp::main::WIDTH)
+    __gen_Box_shapes(Box& __self, std::string_view tag_ = "t", bool flag_ = true, double ratio_ = 0.5, Mode m_ = ::tpyapp::main::Mode::B, Rec* r_ = nullptr, int32_t w_ = 3, int32_t neg_ = -1, int32_t f_ = ::tpyapp::main::WIDTH)
         : __state(S_INITIAL),
           __self(__self),
           tag(std::string(tag_)),

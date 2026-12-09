@@ -19,9 +19,9 @@ inline constexpr std::string_view __name__ = "__main__";
 
 struct point {
     // x, y: integer;
-    int32_t x;
+    int32_t x{0};
     // x, y: integer;
-    int32_t y;
+    int32_t y{0};
     // name: string;
     ::pascal_rt::runtime::strings::PStr<255> name;
 

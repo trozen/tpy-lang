@@ -105,6 +105,7 @@ from .compatibility import (TupleSink, callable_slot_spelling,
                             fresh_at_borrow_slot)
 from .landings import (Boundary, boundary_of, move_holder,
                        subscript_boundary, union_members)
+from .literal_utils import unary_operand_message
 from .narrowing import NarrowingTracker
 from .flow_facts import Branch, FlowFacts
 from .truth import TruthBuilder
@@ -2652,6 +2653,7 @@ class ExpressionAnalyzer:
             binding = None
         self.refuse_cls_value(expr, binding)
         typ = self.variable_type(expr, binding, read=True)
+        self.ctx.note_final_read(expr, binding)
         if typ is None:
             return self._builtin_read_type(expr, binding)
         result = self.narrowing.narrow_name_type(expr.name, typ)
@@ -4579,15 +4581,14 @@ class ExpressionAnalyzer:
             self._commit_unaryop(expr, effective_type)
             return result.method.return_type
 
-        raise self.ctx.error(f"Invalid operand type for unary '{op_spelling(expr.op)}': {operand_type}", expr)
+        raise self.ctx.error(unary_operand_message(expr.op, operand_type), expr)
 
     def _resolve_unaryop_late(self, expr: TpyUnaryOp, operand: TpyType,
                               typed: TpyType) -> None:
         result = self.operators.resolve_unaryop(operand, expr.op, loc_node=expr)
         if result is None:
-            raise self.ctx.error(
-                f"Invalid operand type for unary '{op_spelling(expr.op)}': "
-                f"{operand}", expr)
+            raise self.ctx.error(unary_operand_message(expr.op, operand),
+                                 expr)
         self.pend.check_late_result(expr, f"unary '{op_spelling(expr.op)}'",
                                     result.method.return_type, typed)
         expr.resolved_unaryop = result
@@ -4767,6 +4768,7 @@ class ExpressionAnalyzer:
                 expr,
             )
         expr.class_constant_owner = owner
+        self.ctx.note_final_read(expr)
         return owner.class_constants[expr.field].type
 
     def _class_constant_access_on_record(
@@ -4857,6 +4859,7 @@ class ExpressionAnalyzer:
         if expr.default_fill:
             if expr.enum_member_of is not None:
                 return expr.enum_member_of
+            self.ctx.note_final_read(expr)
             return referent_type(
                 self.ctx, module_var=expr.module_var_access,
                 class_owner=expr.class_constant_owner, member=expr.field)
@@ -4874,7 +4877,9 @@ class ExpressionAnalyzer:
                 if module_info is not None and expr.field in module_info.variables:
                     if isinstance(expr.obj, TpyFieldAccess):
                         expr.module_var_access = (module_name, expr.field)
-                    return module_info.variables[expr.field].type
+                    var = module_info.variables[expr.field]
+                    self.ctx.note_final_read(expr)
+                    return var.type
 
             # A class used as a value is not one, spelled bare (`Outer`) or
             # through a path (`m.Outer`, `Outer.Inner`).

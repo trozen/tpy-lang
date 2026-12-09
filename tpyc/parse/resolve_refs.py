@@ -37,7 +37,6 @@ from .nodes import (
     TpyIntLiteral, TpyFloatLiteral, TpyStrLiteral, TpyName,
     SourceLocation, TpyLambda, name_path,
 )
-from .type_resolver import _FIXED_INT_MAP
 from .imports import EvalKind
 from ..diagnostics import SemanticError
 from ..scc import strongly_connected_components
@@ -86,10 +85,10 @@ def _infer_field_type_from_default(
 
     Handles:
       - int / float / str literals -> BIGINT / FLOAT / STR.
-      - Fixed-int constructor calls (`int32(...)`, ...) -> the matching
-        singleton.
-      - `int()` / `float()` -> BIGINT / FLOAT.
-      - Calls to a resolvable record / protocol / enum name or dotted
+      - `int()` / `float()` -> the class the name resolves to (an import
+        may rebind either name).
+      - Calls to a resolvable class (a fixed-int one included, under any
+        name it is imported as), protocol or enum name or dotted
         type path (same-module, imported via the canonicalized import
         table, `m.Outer.Inner(...)`) -> qname-bearing NominalType.
 
@@ -109,15 +108,10 @@ def _infer_field_type_from_default(
         return None
     if "." in type_name:
         return resolver.type_path(type_name)
-    if (fixed_int := _FIXED_INT_MAP.get(type_name)) is not None:
-        return fixed_int
-    if type_name == "int":
-        return BIGINT
-    if type_name == "float":
-        return FLOAT
     # Route through the resolver: it consults both the parser's
     # registry (same-module records) and the canonicalized import
-    # table (cross-module records), minting `_module_qname` uniformly.
+    # table (cross-module records), minting `_module_qname` uniformly --
+    # `int` / `float` included, which an import may rebind.
     try:
         resolved = resolver.resolve(TpyTypeRef(type_name))
     except (ParseError, ResolutionFailure):

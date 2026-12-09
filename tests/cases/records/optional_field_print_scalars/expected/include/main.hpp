@@ -18,13 +18,13 @@ void main();
 // class Settings:
 struct Settings {
     // count: int32 | None = None
-    std::optional<int32_t> count = std::nullopt;
+    std::optional<int32_t> count{std::nullopt};
     // flag: bool | None = None
-    std::optional<bool> flag = std::nullopt;
+    std::optional<bool> flag{std::nullopt};
     // ratio: float | None = None
-    std::optional<double> ratio = std::nullopt;
+    std::optional<double> ratio{std::nullopt};
     // label: str | None = None
-    std::optional<std::string> label = std::nullopt;
+    std::optional<std::string> label{std::nullopt};
 
     explicit Settings(std::optional<int32_t> count = std::nullopt, std::optional<bool> flag = std::nullopt, std::optional<double> ratio = std::nullopt, std::optional<std::string_view> label = std::nullopt);
 

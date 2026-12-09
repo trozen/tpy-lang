@@ -453,7 +453,7 @@ neither is registered.
   declaring that parameter declares the implementation's default there;
   where no stub writes one, omission is an error. Each copy is ranked with
   the omitted cell seen as that default's value, typed exactly as the same
-  expression written at that position (`default_written_type`, then the
+  expression written at that position (`JudgedDefault.type`, then the
   written argument's `enriched_literal`: an int literal keeps its open
   width, and becomes its `Literal` only where the set has a `Literal`
   parameter, as a written one does): the type is decided once, where
@@ -467,8 +467,9 @@ neither is registered.
   `g(x: int)` / `g(x: str = "s")` over `def g(x: int | str = 5)`, `g()`
   runs the `int` copy with `5`. A copy whose parameter type does not take
   the default -- by the one predicate the implementation's own default
-  checks use (`default_refusal`), so a value out of a fixed width's range
-  is refused as a written one is -- has none there
+  checks use (`DefaultJudge.takes`, `tpyc/sema/default_judge.py`), so a
+  value out of a fixed width's range is refused as a written one is --
+  has none there
   (`TypeRegistrar.resolve_defaults` drops it where the copy's defaults are
   checked), so a call omitting it does not match that copy: stubs
   `f(x: int32 = 0)` / `f(x: int64 = 3000000000)` over a default of

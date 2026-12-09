@@ -121,7 +121,7 @@ struct Box {
     int32_t v;
 
     // def __init__(self, tz: Fixed | Zone | None = None) -> None:
-    explicit Box(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
+    explicit Box(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = ::tpy::Union<std::monostate, Fixed, Zone>(std::monostate{}));
     static constexpr std::string_view __tpy_class_name__ = "__main__.Box";
 };
 

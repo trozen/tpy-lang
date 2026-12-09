@@ -75,7 +75,7 @@ inline std::ostream& operator<<(std::ostream& os, const Const& obj) {
 // class OwnedField:
 struct OwnedField {
     // saved: _ | None = Const.V  # tpyc: ok
-    std::optional<std::string> saved = std::optional<std::string>(::tpyapp::part_view_sources::Const::V);
+    std::optional<std::string> saved{std::string(::tpyapp::part_view_sources::Const::V)};
 
     // def __init__(self) -> None:
     OwnedField();

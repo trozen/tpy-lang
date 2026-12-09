@@ -452,14 +452,14 @@ struct Config {
     };
 
     // color: m.Color = m.Color.BLUE  # tpyc: ok
-    ::tpyapp::m::Color color = ::tpyapp::m::Color::BLUE;
+    ::tpyapp::m::Color color{::tpyapp::m::Color::BLUE};
     // label: str = Outer.NAME  # tpyc: ok
-    std::string label = std::string(::tpyapp::main::Outer::NAME);
+    std::string label{std::string(::tpyapp::main::Outer::NAME)};
 
     Config() = default;
 
     // def pick(self, mode: Mode = Mode.Y) -> int:  # tpyc: ok
-    ::tpy::BigInt pick(Config::Mode mode = Config::Mode::Y);
+    ::tpy::BigInt pick(Config::Mode mode = ::tpyapp::main::Config::Mode::Y);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Config";
 };
 

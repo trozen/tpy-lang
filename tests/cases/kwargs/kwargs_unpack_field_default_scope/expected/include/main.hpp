@@ -49,7 +49,7 @@ struct Opts {
     // n: int32
     int32_t n;
     // level: E = E.B  # tpyc: warning(/ignored by CPython/)
-    E level = E::B;
+    E level{::tpyapp::main::E::B};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Opts";
 };
@@ -62,9 +62,9 @@ inline std::ostream& operator<<(std::ostream& os, const Opts& obj) {
 // class Pair(TypedDict):
 struct Pair {
     // a: int32 = 2  # tpyc: warning(/ignored by CPython/)
-    int32_t a = 2;
+    int32_t a{2};
     // b: int32 = 3  # tpyc: warning(/ignored by CPython/)
-    int32_t b = 3;
+    int32_t b{3};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pair";
 };

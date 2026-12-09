@@ -1,0 +1,109 @@
+main::__tpy_init: uncovered (module initialization)
+main::helper@62:0: uncovered (generic body)
+main::main@103:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Box.get@29:4: uncovered (generic body)
+main::Box.wide@32:4: uncovered (generic body)
+main::Box.same@36:4: uncovered (generic body)
+main::Box.named@41:4: uncovered (generic body)
+main::Box.make@45:4: uncovered (generic body)
+main::Box.ov@50:4: uncovered (no body to lower)
+main::Box.ov@52:4: uncovered (no body to lower)
+main::NBox.f@69:4: uncovered (generic body)
+main::NHelper.run@76:4: uncovered (generic body)
+main::NHelper.run_twin@79:4: uncovered (generic body)
+main::Selfish.get@91:4: covered (storage: no_proof_required), summary: known
+main::Box.__init__@26:4: uncovered (generic constructor)
+main::Selfish.__init__@88:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+main::ModSelf.__init__@99:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_enum::__tpy_init: uncovered (module initialization)
+part_enum::any_param@12:0: uncovered (unsupported return type)
+part_enum::main@24:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+part_enum::AnyField.__init__@20:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_factory::__tpy_init: uncovered (module initialization)
+part_factory::main@93:0: uncovered (print argument needs a scalar leaf), summary: opaque (print argument needs a scalar leaf)
+part_factory::Pt.__eq__: covered (storage: no_proof_required)
+part_factory::Pt.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_factory::Narrow.__eq__: uncovered (uncertified binary operation)
+part_factory::Narrow.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_factory::Rec.__eq__: uncovered (uncertified binary operation)
+part_factory::Rec.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_factory::Item.__eq__: covered (storage: no_proof_required)
+part_factory::Item.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_factory::Bag.__eq__: uncovered (uncertified binary operation)
+part_factory::Bag.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_factory::BagTwin.__eq__: uncovered (uncertified binary operation)
+part_factory::BagTwin.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_factory::GBag.__eq__@70:4: uncovered (generic body)
+part_factory::GBag.__repr__@73:4: uncovered (generic body)
+part_factory::GBagTwin.__eq__@86:4: uncovered (generic body)
+part_factory::GBagTwin.__repr__@89:4: uncovered (generic body)
+part_factory::Pt.__init__: covered (storage: no_proof_required), summary: known
+part_factory::Narrow.__init__: covered (storage: no_proof_required), summary: known
+part_factory::Rec.__init__: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_factory::Item.__init__@34:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_factory::Bag.__init__@45:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_factory::BagTwin.__init__@55:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_factory::GBag.__init__@65:4: uncovered (generic constructor)
+part_factory::GBagTwin.__init__@81:4: uncovered (generic constructor)
+part_float::__tpy_init: uncovered (module initialization)
+part_float::exact_i64@13:0: covered (storage: no_proof_required), summary: known
+part_float::exact_big@17:0: covered (storage: no_proof_required), summary: known
+part_float::exact_lit@22:0: covered (storage: no_proof_required), summary: known
+part_float::read_i64@26:0: covered (storage: no_proof_required), summary: known
+part_float::read_big@30:0: covered (storage: no_proof_required), summary: known
+part_float::double_i64@35:0: covered (storage: no_proof_required), summary: known
+part_float::neg_i64@39:0: covered (storage: no_proof_required), summary: known
+part_float::neg_big@43:0: covered (storage: no_proof_required), summary: known
+part_float::pow200@48:0: covered (storage: no_proof_required), summary: known
+part_float::main@52:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_frames::__tpy_init: uncovered (module initialization)
+part_frames::run@33:0: uncovered (async body)
+part_frames::main@37:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_frames::Box.gen@14:4: uncovered (generic body)
+part_frames::Box.work@17:4: uncovered (async body)
+part_frames::Outer.Inner.get@29:8: uncovered (generic body)
+part_frames::Box.__init__@11:4: uncovered (generic constructor)
+part_frames::Outer.Inner.__init__@26:8: uncovered (generic constructor)
+part_scope::__tpy_init: uncovered (module initialization)
+part_scope::twin_self@26:0: covered (storage: no_proof_required), summary: known
+part_scope::pair@32:0: covered (storage: no_proof_required), summary: known
+part_scope::opt_nar@37:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_scope::un_nar@42:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_scope::gopt@47:0: uncovered (generic body)
+part_scope::plain_nar@51:0: covered (storage: no_proof_required), summary: known
+part_scope::main@91:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_scope::Scope.get@22:4: covered (storage: no_proof_required), summary: opaque (summary record: unsupported record fields)
+part_scope::Box.get@72:4: uncovered (generic body)
+part_scope::Box.same@76:4: uncovered (generic body)
+part_scope::Plain.get@87:4: covered (storage: no_proof_required), summary: known
+part_scope::Scope.__init__@19:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)
+part_scope::OptNar.__init__@59:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_scope::Box.__init__@69:4: uncovered (generic constructor)
+part_scope::Plain.__init__@84:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_siblings::__tpy_init: uncovered (module initialization)
+part_siblings::main@31:0: uncovered (incomplete constructor arguments), summary: opaque (incomplete constructor arguments)
+part_siblings::Parent.__eq__: uncovered (uncertified binary operation)
+part_siblings::Parent.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_siblings::Child1.__eq__: uncovered (uncertified binary operation)
+part_siblings::Child1.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_siblings::Child2.__eq__: uncovered (uncertified binary operation)
+part_siblings::Child2.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_siblings::Fact.__eq__: uncovered (uncertified binary operation)
+part_siblings::Fact.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_siblings::Parent.__init__: covered (storage: no_proof_required), summary: known
+part_siblings::Child1.__init__: covered (storage: no_proof_required), summary: known
+part_siblings::Child2.__init__: covered (storage: no_proof_required), summary: known
+part_siblings::Fact.__init__: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_tuple::__tpy_init: uncovered (module initialization)
+part_tuple::take@7:0: covered (storage: no_proof_required), summary: known
+part_tuple::main@20:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_tuple::Holder.__init__@16:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_tuple_dotted::__tpy_init: uncovered (module initialization)
+part_tuple_dotted::dotted@11:0: covered (storage: no_proof_required), summary: known
+part_tuple_dotted::short@38:0: uncovered (no body to lower)
+part_tuple_dotted::short@40:0: uncovered (no body to lower)
+part_tuple_dotted::main@46:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_tuple_dotted::V.f@25:4: covered (storage: no_proof_required), summary: known
+part_tuple_dotted::V.__init__@22:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_tuple_dotted::W.__init__@33:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+tuple_mod::__tpy_init: uncovered (module initialization)

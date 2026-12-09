@@ -208,6 +208,7 @@ from .predicates import (
     _bare_module_recv,
     _module_var_access_pair,
     _module_var_recv,
+    _readonly_global_type,
     _module_var_read_cpp,
     _record_dunder,
     _call_arm_variant,
@@ -5803,6 +5804,16 @@ def _value_tuple_pass_through_arg(a: TpyExpr, ptype: 'TpyType | None',
         return (not mutated
                 and _value_tuple(analyzer.get_expr_type(a), analyzer)
                 is not None)
+    if (isinstance(a, TpyFieldAccess)
+            and (a.class_constant_owner is not None
+                 or _module_var_access_pair(a, locals_, analyzer)
+                 is not None)):
+        # The global a bare name reads, read through its class or module:
+        # admitted as that name is, a value global its read renders bare
+        # (`_readonly_global_type`, the type a body seeds the name with)
+        # holding a value tuple.
+        st = _readonly_global_type(analyzer.get_expr_type(a), analyzer)
+        return st is not None and _value_tuple(st, analyzer) is not None
     return not mutated and isinstance(a, TpyTupleLiteral)
 
 def _ptr_pass_through_arg(a: TpyExpr, ptype: 'TpyType | None',
@@ -10884,8 +10895,9 @@ def _r_ru_wrapper_member_name(req: _ArgReq) -> bool:
 
 
 def _r_ru_wrapper_scalar_literal(req: _ArgReq) -> bool:
-    return _ru_wrapper_scalar_literal_arg(req.a, req.ptype,
-                                          req.analyzer) is not None
+    return _ru_wrapper_scalar_literal_arg(
+        req.a, req.ptype, req.analyzer,
+        frame_capturing=req.frame_capturing) is not None
 
 
 def _r_ru_wrapper_member_rvalue(req: _ArgReq) -> bool:

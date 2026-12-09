@@ -50,7 +50,6 @@ struct Made;
 struct W;
 struct LateField;
 struct MadeLater;
-struct CV;
 template<typename T> struct Box;
 struct Derived;
 struct Rec;
@@ -76,9 +75,9 @@ int32_t f(int32_t a, int32_t b = ::tpyapp::defs::K, int32_t c = 0);
 // def fp(b: int32 = _K, c: int32 = 0) -> int32:
 int32_t fp(int32_t b = ::tpyapp::defs::_K, int32_t c = 0);
 // def fw(b: int64 = int64(K), c: int32 = 0) -> int64:
-int64_t fw(int64_t b = ::tpyapp::defs::K, int32_t c = 0);
+int64_t fw(int64_t b = ::tpy::int_cast_check<int64_t>(::tpyapp::defs::K), int32_t c = 0);
 // def fe(e: E = E.B, c: int32 = 0) -> int32:
-int32_t fe(E e = E::B, int32_t c = 0);
+int32_t fe(E e = ::tpyapp::defs::E::B, int32_t c = 0);
 // def fm(x: int32 = consts.Q, c: int32 = 0) -> int32:
 int32_t fm(int32_t x = ::tpyapp::consts::Q, int32_t c = 0);
 // def ft(t: tuple[int32, int32] = PAIR, c: int32 = 0) -> int32:
@@ -220,7 +219,7 @@ struct LateRec {
     };
 
     // n: int32 = Holder.K
-    int32_t n = ::tpyapp::defs::Holder::K;
+    int32_t n{::tpyapp::defs::Holder::K};
 
     explicit LateRec(int32_t n = ::tpyapp::defs::Holder::K);
 
@@ -251,7 +250,7 @@ struct LateCtor {
     LateCtor();
 
     // def m(self, x: int64 = int64(K), y: int32 = 0) -> int64:
-    int64_t m(int64_t x = ::tpyapp::defs::K, int32_t y = 0);
+    int64_t m(int64_t x = ::tpy::int_cast_check<int64_t>(::tpyapp::defs::K), int32_t y = 0);
 
     // @staticmethod
     // def int64(v: int32) -> int64:
@@ -268,7 +267,7 @@ inline std::ostream& operator<<(std::ostream& os, const LateCtor& obj) {
 // class Pt:
 struct Pt {
     // x: int32 = 4
-    int32_t x = 4;
+    int32_t x{4};
 
     explicit Pt(int32_t x = 4);
 
@@ -291,13 +290,13 @@ inline std::ostream& operator<<(std::ostream& os, const Pt& obj) {
 // class Made:
 struct Made {
     // p: Pt = field(default_factory=Pt)
-    Pt p = Pt();
+    Pt p{Pt()};
     // ys: dict[int32, int32] = field(default_factory=dict)
-    ::tpy::ordered_map<int32_t, int32_t> ys = {};
+    ::tpy::ordered_map<int32_t, int32_t> ys{::tpy::ordered_map<int32_t, int32_t>()};
     // c: int32 = 0
-    int32_t c = 0;
+    int32_t c{0};
 
-    explicit Made(Pt&& p = Pt(), ::tpy::ordered_map<int32_t, int32_t>&& ys = {}, int32_t c = 0);
+    explicit Made(Pt&& p = Pt(), ::tpy::ordered_map<int32_t, int32_t>&& ys = ::tpy::ordered_map<int32_t, int32_t>(), int32_t c = 0);
 
     bool __eq__(const Made& other) const;
 
@@ -335,7 +334,7 @@ inline std::ostream& operator<<(std::ostream& os, const W& obj) {
 // class LateField:
 struct LateField {
     // K: int32 = 11
-    int32_t K = 11;
+    int32_t K{11};
 
     // def __init__(self) -> None:
     LateField();
@@ -354,11 +353,11 @@ inline std::ostream& operator<<(std::ostream& os, const LateField& obj) {
 // class MadeLater:
 struct MadeLater {
     // xs: list[int32] = field(default_factory=list)
-    std::vector<int32_t> xs = {};
+    std::vector<int32_t> xs{std::vector<int32_t>()};
     // list: int32 = 3
-    int32_t list = 3;
+    int32_t list{3};
 
-    explicit MadeLater(std::vector<int32_t>&& xs = {}, int32_t list = 3);
+    explicit MadeLater(std::vector<int32_t>&& xs = std::vector<int32_t>(), int32_t list = 3);
 
     bool __eq__(const MadeLater& other) const;
 
@@ -374,23 +373,6 @@ inline std::ostream& operator<<(std::ostream& os, const MadeLater& obj) {
     os << obj.__repr__();
     return os;
 }
-
-// class CV:
-struct CV {
-    // V: ClassVar[int32] = 13
-    static inline int32_t V = 13;
-
-    CV() = default;
-    static constexpr std::string_view __tpy_class_name__ = "defs.CV";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const CV& obj) {
-    ::tpy::print_object_default(os, CV::__tpy_class_name__, obj);
-    return os;
-}
-
-// def fcv(x: int32 = CV.V, c: int32 = 0) -> int32:
-int32_t fcv(int32_t x = ::tpyapp::defs::CV::V, int32_t c = 0);
 
 // class Box[T]:
 template<typename T>
@@ -414,7 +396,7 @@ inline std::ostream& operator<<(std::ostream& os, const Box<T>& obj) {
 // class Rec:
 struct Rec {
     // n: int32 = C.X
-    int32_t n = ::tpyapp::defs::C::X;
+    int32_t n{::tpyapp::defs::C::X};
 
     explicit Rec(int32_t n = ::tpyapp::defs::C::X);
 

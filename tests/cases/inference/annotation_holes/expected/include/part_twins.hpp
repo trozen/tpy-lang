@@ -110,55 +110,55 @@ inline std::ostream& operator<<(std::ostream& os, const Other& obj) {
 // class Fields:
 struct Fields {
     // i: _ = 5  # tpyc: ok
-    int32_t i = 5;
+    int32_t i{5};
     // i_t: int32 = 5
-    int32_t i_t = 5;
+    int32_t i_t{5};
     // f: _ = 2.5  # tpyc: ok
-    double f = 2.5;
+    double f{2.5};
     // f_t: float = 2.5
-    double f_t = 2.5;
+    double f_t{2.5};
     // t: _ = "s"  # tpyc: ok
-    std::string t = "s";
+    std::string t{"s"};
     // t_t: str = "s"
-    std::string t_t = "s";
+    std::string t_t{"s"};
     // b: _ = True  # tpyc: ok
-    bool b = true;
+    bool b{true};
     // b_t: bool = True
-    bool b_t = true;
+    bool b_t{true};
     // n: _ = -5  # tpyc: ok
-    int32_t n = -5;
+    int32_t n{-5};
     // n_t: int32 = -5
-    int32_t n_t = -5;
+    int32_t n_t{-5};
     // nf: _ = -2.5  # tpyc: ok
-    double nf = -2.5;
+    double nf{-(2.5)};
     // nf_t: float = -2.5
-    double nf_t = -2.5;
+    double nf_t{-(2.5)};
     // c: _ = Color.BLUE  # tpyc: ok
-    Color c = Color::BLUE;
+    Color c{::tpyapp::part_twins::Color::BLUE};
     // c_t: Color = Color.BLUE
-    Color c_t = Color::BLUE;
+    Color c_t{::tpyapp::part_twins::Color::BLUE};
     // x: _ = int64(4)  # tpyc: ok
-    int64_t x = 4;
+    int64_t x{4};
     // x_t: int64 = int64(4)
-    int64_t x_t = 4;
+    int64_t x_t{4};
     // m: _ = int8(-128)  # tpyc: ok
-    int8_t m = -128;
+    int8_t m{-128};
     // m_t: int8 = int8(-128)
-    int8_t m_t = -128;
+    int8_t m_t{-128};
     // w: _ = uint8(255)  # tpyc: ok
-    uint8_t w = 255;
+    uint8_t w{255};
     // w_t: uint8 = uint8(255)
-    uint8_t w_t = 255;
+    uint8_t w_t{255};
     // o: Optional[_] = int64(3)  # tpyc: ok
-    std::optional<int64_t> o = 3;
+    std::optional<int64_t> o{3};
     // o_t: Optional[int64] = int64(3)
-    std::optional<int64_t> o_t = 3;
+    std::optional<int64_t> o_t{3};
     // s: _ = Other.S  # tpyc: ok
-    std::string s = std::string(::tpyapp::part_twins::Other::S);
+    std::string s{std::string(::tpyapp::part_twins::Other::S)};
     // v: _ = Other.V  # tpyc: ok
-    std::string_view v = ::tpyapp::part_twins::Other::V;
+    std::string_view v{::tpyapp::part_twins::Other::V};
     // v_t: StrView = Other.V
-    std::string_view v_t = ::tpyapp::part_twins::Other::V;
+    std::string_view v_t{::tpyapp::part_twins::Other::V};
 
     // def __init__(self) -> None:
     Fields();
@@ -174,9 +174,9 @@ inline std::ostream& operator<<(std::ostream& os, const Fields& obj) {
 // class Record:
 struct Record {
     // z: _ = int64(6)  # tpyc: ok
-    int64_t z = 6;
+    int64_t z{6};
     // s: _ = Other.S  # tpyc: ok
-    std::string s = std::string(::tpyapp::part_twins::Other::S);
+    std::string s{std::string(::tpyapp::part_twins::Other::S)};
 
     explicit Record(int64_t z = 6, std::string_view s = ::tpyapp::part_twins::Other::S);
 
@@ -198,9 +198,9 @@ inline std::ostream& operator<<(std::ostream& os, const Record& obj) {
 // class Marked:
 struct Marked {
     // x: Send[_] = 42  # tpyc: ok
-    int32_t x = 42;
+    int32_t x{42};
     // x_t: Send[int32] = 42
-    int32_t x_t = 42;
+    int32_t x_t{42};
 
     // def __init__(self) -> None:
     Marked();
@@ -216,9 +216,9 @@ inline std::ostream& operator<<(std::ostream& os, const Marked& obj) {
 // class MarkedRecord:
 struct MarkedRecord {
     // x: Send[_] = 7  # tpyc: ok
-    int32_t x = 7;
+    int32_t x{7};
     // x_t: Send[int32] = 7
-    int32_t x_t = 7;
+    int32_t x_t{7};
 
     explicit MarkedRecord(int32_t x = 7, int32_t x_t = 7);
 

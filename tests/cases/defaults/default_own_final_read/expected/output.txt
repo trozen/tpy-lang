@@ -1,0 +1,39 @@
+import-final 7
+import-final-after 4
+import-shadow 1010 1010
+free-int 7
+free-int 7
+free-view
+free-view
+free-int 7
+free-int 7
+method-view
+method-view
+method-int 7
+method-int 7
+class-const 4
+class-const 4
+ctor 7 7
+control 7 9
+imported-kw 5 1
+imported-kw 5 2
+generic-mod 6 6
+generic-cls 8 8
+package 9
+package 9
+generator [3] [3]
+default-generic-gen [3]
+default-gen [3]
+default-widen-gen [3]
+default-gen-method [3] [5]
+async 3
+generic-async 3
+default-widen-async 3
+default-generic-async 3
+default-aenter 3
+default-aexit 3
+default-anext 3
+default-anext 6
+classvar 7 9
+classvar-final 4
+import-final-main 4

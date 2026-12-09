@@ -5,7 +5,7 @@ Generates C++ function declarations, definitions, and global variables.
 """
 
 from __future__ import annotations
-from typing import Literal, TextIO, TYPE_CHECKING
+from typing import Callable, Literal, TextIO, TYPE_CHECKING
 from io import StringIO
 
 # Method body placement when emitting from `gen_method_def` and friends.
@@ -23,42 +23,35 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
-from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, slot_wrapper, wrapper_complete_at, wrapper_default_temporary, readonly_access, union_borrow_form, varargs_as_const, vararg_pack_is_const
+from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, union_borrow_form, varargs_as_const, vararg_pack_is_const
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
     VoidType,
-    is_protocol_type, is_protocol_union, FunctionInfo, TypeParamRef, TypeParamKind, unwrap_readonly,
-    PtrType, LiteralType, LiteralTag, is_any_str_type,
+    is_protocol_type, is_protocol_union, FunctionInfo, TypeParamRef, unwrap_readonly,
+    PtrType, LiteralType, is_any_str_type,
     is_primitive_type,
     resolve_int_literals, CONST_PARAMS_METHODS,
     error_return_to_cpp, unwrap_ref_type,
     property_getter_returns_storage_ref,
     bare_name, TupleGlobalLayout, global_tuple_layout,
     body_function_info, body_method_info,
-    variant_cpp_name_of,
+    variant_cpp_name_of, judged_of,
+    SlotKind,
 )
 from ..parse import TpyFunction, TpyVarDecl, VarLinkage
 from ..modules.type_resolution import owning_element_slot
-from ..type_def_registry import ParamPassing, record_info_of, is_varargs, is_char_type, is_str_type, is_bytes_type, is_bytes_view_type, protocol_info_of, is_fixed_int_type, is_big_int_type
+from ..type_def_registry import ParamPassing, record_info_of, is_varargs, is_str_type, protocol_info_of
 from ..parse.nodes import (
-    TpyExpr, TpyFloatLiteral, TpyBoolLiteral, TpyStrLiteral,
-    TpyBytesLiteral, TpyNoneLiteral, TpyUnaryOp, TpyTypeParamConstruct,
-    TpyCall, TpyName, TpyFieldAccess, TpyStmt,
+    TpyExpr, TpyTypeParamConstruct,
+    TpyCall, TpyName, TpyStmt,
 )
-from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, cpp_string_literal_expr, cpp_bytes_literal_span, cpp_bytes_literal_owned, expand_cpp_template, enum_member_cpp, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
+from .context import INDENT, module_to_cpp_namespace, escape_cpp_name, forward_param, qualified_cpp_name, expand_cpp_template, module_variable_cpp, CodeGenError, module_init_function, module_init_namespace, native_init_namespace
 from . import emit_prims
 from .param_const import signature_passings
 from ..typesys import declared_param_consts
 from .type_resolution import (resolve_global_binding_type,
                               resolve_stmt_type_cascade)
-from .numeric_literals import render_int_literal_value
-from ..sema.literal_utils import (fixed_int_literal_value_from_expr,
-                                  literal_value_from_expr)
-from ..sema.landings import (default_boundary, landing_exempt,
-                             literal_token_type, member_at, renders_as,
-                             union_members)
-from ..sema.registration import default_written_type
 from ..emitted_members import (
     EmittedMember, RefQualifier, signature_is_template,
 )
@@ -68,7 +61,6 @@ if TYPE_CHECKING:
     from .context import CodeGenContext
     from .types import TypeResolver
     from .protocols import ProtocolGenerator
-    from ..sema import SemanticAnalyzer
 
 
 def _pointer_slot_cpp(var_type: TpyType, cpp_type: str) -> str:
@@ -95,7 +87,9 @@ def default_emittable(defaults: list, i: int, n_params: int,
     emits = func is None or emits_cpp_defaults(func)
     return (default_emittable_at(slots, i, is_member, emits,
                                  initializes=func is None or func.is_initializer,
-                                 module=module)
+                                 module=module,
+                                 frame=func is not None
+                                 and (func.is_async or func.is_generator))
             if i < len(slots) else False)
 
 
@@ -131,7 +125,8 @@ def empty_variadic_default(func: 'TpyFunction | None', params: list,
              for j, (_n, t) in enumerate(params)]
     return default_emittable_at(slots, i, is_member, True,
                                 initializes=func.is_initializer,
-                                module=module)
+                                module=module,
+                                frame=func.is_async or func.is_generator)
 
 
 def _const_ref(passing: ParamPassing) -> bool:
@@ -141,251 +136,50 @@ def _const_ref(passing: ParamPassing) -> bool:
     return passing is ParamPassing.CONST_REF
 
 
-# Zero-arg scalar constructors that codegen to `0` (as opposed to
-# aggregate init `{}`). Covers every fixed-int width plus the three
-# bare numeric/bool builtins -- misnamed `_FIXED_INT_NAMES` historically.
-_SCALAR_ZERO_CTOR_NAMES = {
-    "int8", "int16", "int32", "int64",
-    "uint8", "uint16", "uint32", "uint64",
-    "int", "float", "bool",
-}
-
-
 # A `None` into a structural-protocol parameter, which is a template: the
 # argument names the `T_x = std::nullptr_t` instantiation.
 NULL_PROTOCOL_ARG_CPP = "static_cast<std::nullptr_t*>(nullptr)"
 
 
-def factory_default_to_cpp(field_type: TpyType) -> str:
-    """Return the C++ default value for a factory-default field.
-
-    User records need explicit ctor call (their ctors are explicit);
-    containers (list, dict, etc.) use aggregate init.
-    """
-    inner = field_type.wrapped if isinstance(field_type, OwnType) else field_type
-    if isinstance(inner, NominalType) and inner.is_user_record:
-        return f"{inner.to_cpp()}()"
-    return "{}"
-
-
-def type_member_default_cpp(analyzer: SemanticAnalyzer, expr: TpyFieldAccess) -> str | None:
-    """C++ for a default sema resolved to a member of a class or enum
-    (`check_type_member_default`): the scoped enumerator of `enum_member_of`
-    (`Color.RED` -> `::tpyapp::m::Color::RED`) or the class constant of
-    `class_constant_owner` (`Outer.LIMIT` -> `::tpyapp::m::Outer::LIMIT`).
-    None when sema stamped neither."""
-    if expr.enum_member_of is not None:
-        return enum_member_cpp(expr.enum_member_of, analyzer.ctx.module_name,
-                               expr.field)
-    owner = expr.class_constant_owner
-    if owner is None:
-        return None
-    if owner.is_native or owner.type_params or owner.defining_module is None:
-        # The access spelling the expression lowering uses: a native rename,
-        # or a generic class's constant, which a member's default reads in
-        # its class's scope (no instantiation renderer here).
-        # Imported here: the THIR lowering imports this module.
-        from ..thir.lower.predicates import _class_constant_cpp
-        return _class_constant_cpp(expr, analyzer, None)
-    # Fully qualified, as a module constant: a default argument is read
-    # where it is spelled -- inside a class whose member or nested type may
-    # shadow the owner's name, or in @export glue outside the namespace.
-    module = (analyzer.ctx.cpp_module_name
-              if owner.defining_module == analyzer.ctx.module_name
-              else owner.defining_module)
-    cc = owner.class_constants.get(expr.field)
-    member = (cc.native_name if cc is not None and cc.native_name
-              else escape_cpp_name(expr.field))
-    return f"{qualified_cpp_name(module, owner.name)}::{member}"
-
-
-def _module_var_default_cpp(analyzer: SemanticAnalyzer, module: str,
-                            name: str) -> str:
-    """A module constant as a default argument: a `native_global` by its
-    bound symbol, any other by its defining module's qualified name -- a
-    bare name would be looked up from the declaration, where an inherited
-    class member or an earlier parameter of that name shadows it."""
-    return module_variable_cpp(analyzer.registry, module, name)[0]
-
-
-def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType, *,
-                   frame: bool = False) -> str:
-    """Convert a constant default expression to its C++ representation.
-    `frame`: the callee is a generator or coroutine frame factory."""
-    member = union_default_cpp(ctx.analyzer, expr, ptype)
-    if member is None:
-        return default_to_cpp_from_analyzer(ctx.analyzer, expr, ptype)
-    if not wrapper_default_temporary(ptype, expr, ctx.analyzer.ctx.module_name,
-                                     frame=frame):
-        return member
-    return _wrapper_default_lent(
-        member, ctx.analyzer.registry.resolve_recursive_refs(ptype))
-
-
-def union_default_cpp(analyzer, expr: TpyExpr,
-                      ptype: TpyType) -> 'str | None':
-    """A default at a union slot in the member sema landed it in
-    (`commit_default_landing`): spelled as that member's own C++ value --
-    an int literal in the member's own width, a bytes literal owned, a
-    zero-argument constructor of the member its value-initialization, any
-    other value converted to the alternative where its render has another
-    type (`landings.renders_as`). None where the slot is no union, the
-    default is `None`, or the member is decided per instantiation
-    (`landing_exempt`). A union default with no recorded member is an
-    internal error: no code after sema chooses one."""
-    if wrapper_complete_at(ptype, analyzer.ctx.module_name) is True:
-        # An imported alias the slot names by its placeholder is its union;
-        # a slot building no wrapper (None) keeps its own type.
-        ptype = analyzer.registry.resolve_recursive_refs(ptype)
-    union = union_members(ptype)
-    if union is None or isinstance(expr, TpyNoneLiteral):
-        return None
-    member = member_at(analyzer.ctx.union_landings, default_boundary(expr))
-    if member is None:
-        if landing_exempt(ptype, default_written_type(analyzer.ctx, expr)):
-            return None
+def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
+                   role: SlotKind, owner: object, key: object, *,
+                   render_type: 'Callable[[TpyType], str]') -> str:
+    """The C++ of written default `expr` at a slot of type `ptype`: the twin
+    sema analyzed at that slot (`DefaultJudge.land_*`), stored with it --
+    `role` with `owner` and `key` name it (`DefaultLandings`) -- rendered
+    through THIR (`thir.constants.lower_default`). A `T()` default is
+    spelled per instantiation."""
+    analyzer = ctx.analyzer
+    landing = analyzer.ctx.default_landings.get(role, owner, key)
+    if (landing is None
+            or landing.default.default_decl is not expr.default_decl):
         raise CodeGenError(
-            f"internal error: a default at '{ptype}' with no union member "
-            f"recorded", expr.loc)
-    member = unwrap_readonly(member)
-    value = fixed_int_literal_value_from_expr(expr)
-    if value is None:
-        lit = literal_value_from_expr(expr)
-        value = lit.value if lit is not None and lit.tag is LiteralTag.INT \
-            else None
-    if value is not None and (is_fixed_int_type(member)
-                              or is_big_int_type(member)):
-        return render_int_literal_value(
-            value, member, default_int_type=analyzer.ctx.default_int_type,
-            type_to_cpp=lambda t: t.to_cpp(), exact_type=True)
-    if isinstance(expr, TpyBytesLiteral) and is_bytes_type(member):
-        # The union holds the owned buffer, never a view of the literal.
-        return cpp_bytes_literal_owned(expr.value)
-    if (isinstance(expr, TpyCall) and not expr.args
-            and renders_as(default_written_type(analyzer.ctx, expr),
-                           member, analyzer.registry)):
-        return f"{member.to_cpp()}{{}}"
-    rendered = default_to_cpp_from_analyzer(analyzer, expr, member)
-    if renders_as(_default_render_type(analyzer, expr), member,
-                  analyzer.registry):
-        return rendered
-    return f"static_cast<{member.to_cpp()}>({rendered})"
-
-
-def _wrapper_default_lent(value: str, ptype: TpyType) -> str:
-    """The member value built as the wrapper and handed over as the explicit
-    argument is: a C++ default argument is evaluated in the caller's full
-    expression, so the temporary lives exactly as the explicit one's."""
-    wrapper = slot_wrapper(ptype)
-    built = f"{wrapper.to_cpp()}({value})"
-    if pointer_repr_optional(ptype) is not None:
-        return f"&::tpy::as_mut_lvalue({built})"
-    if ptype.param_passing() is ParamPassing.MUT_REF:
-        return f"::tpy::as_mut_lvalue({built})"
-    # A const reference binds the temporary, an owned slot (`Own[W]`,
-    # `Own[W | None]`) takes it.
-    return built
-
-
-def _default_render_type(analyzer, expr: TpyExpr) -> 'TpyType | None':
-    """The TPy type whose C++ `default_to_cpp_from_analyzer` renders a
-    non-int default as: a literal's own token (`literal_token_type`), a
-    scalar constructor's argument, a named constant's or member's own
-    type; None for a render no TPy type names (a string literal, a braced
-    list)."""
-    if isinstance(expr, (TpyFloatLiteral, TpyBoolLiteral)):
-        return literal_token_type(expr.value)
-    if isinstance(expr, TpyUnaryOp) and expr.op == "-":
-        return _default_render_type(analyzer, expr.operand)
-    if isinstance(expr, TpyCall):
-        # `float32(1.5)` renders its argument.
-        return (_default_render_type(analyzer, expr.args[0])
-                if expr.args else None)
-    if isinstance(expr, (TpyName, TpyFieldAccess)):
-        return default_written_type(analyzer.ctx, expr)
-    return None
-
-
-def default_to_cpp_from_analyzer(analyzer, expr: TpyExpr,
-                                 ptype: TpyType) -> str:
-    """`default_to_cpp` keyed on the analyzer directly -- the slice of ctx
-    it reads."""
-    if isinstance(expr, TpyTypeParamConstruct):
+            f"internal error: a default at '{ptype}' with no analyzed slot",
+            expr.loc)
+    if landing.module != analyzer.ctx.module_name:
+        raise CodeGenError(
+            f"internal error: a default analyzed in '{landing.module}' "
+            f"rendered in '{analyzer.ctx.module_name}'", expr.loc)
+    if landing.constructs:
+        assert isinstance(expr, TpyTypeParamConstruct), expr
         # Only a constructor declares one (`default_emittable_at`); the
         # instantiation's parameter form decides: a mutable reference is
         # lent the temporary, any other form takes it as it is.
         return f"::tpy::param_pass<{expr.param_name}>({expr.param_name}{{}})"
-    lit = literal_value_from_expr(expr)
-    if lit is not None and lit.tag is LiteralTag.INT:
-        # Route int-literal defaults (bare or unary-minus) through the shared
-        # renderer so a >int32 value pins its C++ width -- a bare `long` token
-        # converts to BigInt ambiguously on macOS. Before the generic
-        # unary-minus arm below, so a negated literal renders from its signed
-        # value (not a `-` prefixed onto the positive token's width).
-        return render_int_literal_value(
-            lit.value, ptype,
-            default_int_type=analyzer.ctx.default_int_type,
-            type_to_cpp=lambda t: t.to_cpp())
-    if isinstance(expr, TpyFloatLiteral):
-        v = repr(expr.value)
-        if '.' not in v and 'e' not in v and 'E' not in v:
-            v += '.0'
-        return v
-    if isinstance(expr, TpyBoolLiteral):
-        return "true" if expr.value else "false"
-    if isinstance(expr, TpyStrLiteral):
-        if is_char_type(ptype) and len(expr.value) == 1:
-            ch = expr.value[0]
-            if ch == "'":
-                return "'\\''"
-            if ch == '\\':
-                return "'\\\\'"
-            return f"'{ch}'"
-        return cpp_string_literal_expr(expr.value)
-    if isinstance(expr, TpyBytesLiteral):
-        if not expr.value:
-            return "{}"
-        # bytes/BytesView params both lower to ::tpy::BytesView; pinning
-        # the literal to static storage avoids a per-call vector allocation.
-        if is_bytes_view_type(ptype) or is_bytes_type(ptype):
-            return cpp_bytes_literal_span(expr.value)
-        return cpp_bytes_literal_owned(expr.value)
-    if isinstance(expr, TpyNoneLiteral):
+    judged = judged_of(expr)
+    if (contains_type_param(ptype) and judged is not None
+            and judged.has_value and judged.value is None):
         return none_default_cpp_spelling(ptype)
-    if isinstance(expr, TpyName):
-        # A name resolved where the default is written (sema's
-        # `resolve_default`): a class constant of the def's class, or a
-        # Final module constant.
-        ref = expr.default_referent
-        if ref is not None and ref.class_owner is not None:
-            member = type_member_default_cpp(analyzer, TpyFieldAccess(
-                obj=expr, field=expr.name, class_constant_owner=ref.class_owner))
-            # A generic class's constant: a member's default argument is
-            # looked up in its class's scope.
-            return member if member is not None else escape_cpp_name(expr.name)
-        if ref is not None and ref.module_var is not None:
-            return _module_var_default_cpp(analyzer, *ref.module_var)
-        return escape_cpp_name(expr.name)
-    if isinstance(expr, TpyFieldAccess):
-        member = type_member_default_cpp(analyzer, expr)
-        if member is not None:
-            return member
-        if expr.module_var_access is not None:
-            return _module_var_default_cpp(analyzer, *expr.module_var_access)
-        raise CodeGenError(
-            f"default value '{expr.field}' is not a resolvable enum member "
-            f"or class constant", expr.loc)
-    if isinstance(expr, TpyUnaryOp) and expr.op == "-":
-        return f"-{default_to_cpp_from_analyzer(analyzer, expr.operand, ptype)}"
-    if isinstance(expr, TpyCall):
-        # int32(5) -> just the literal value
-        if expr.args:
-            return default_to_cpp_from_analyzer(analyzer, expr.args[0], ptype)
-        # Zero-arg call: int32() -> 0, list()/dict()/Record() -> {}
-        if isinstance(expr.func, TpyName) and expr.func_name in _SCALAR_ZERO_CTOR_NAMES:
-            return "0"
-        return factory_default_to_cpp(ptype)
-    return "0"
+    # Imported here: `thir.constants` reaches this module back through the
+    # THIR lowering.
+    from ..thir.constants import final_global_scope, lower_default
+    scope = final_global_scope(analyzer, ctx.final_globals)
+    return lower_default(
+        landing, analyzer, const_scope=scope,
+        name_cpp={n: module_variable_cpp(analyzer.registry,
+                                         analyzer.ctx.cpp_module_name, n)[0]
+                  for n in scope},
+        render_type=render_type, qualify=qualified_cpp_name)
 
 
 class FunctionGenerator:
@@ -400,6 +194,16 @@ class FunctionGenerator:
         self.ctx = ctx
         self.types = types
         self.protocols = protocols
+
+    def param_default_cpp(self, default: TpyExpr, ptype: TpyType,
+                          func: 'TpyFunction | None', index: int) -> str:
+        """The C++ default of parameter `index` of declaration `func`
+        (`default_to_cpp`, the slot keyed by the declaration's body)."""
+        if func is None:
+            raise CodeGenError("internal error: a parameter default rendered "
+                               "with no declaration", default.loc)
+        return default_to_cpp(self.ctx, default, ptype, SlotKind.PARAM, func,
+                              index, render_type=self.types.type_to_cpp)
 
     def _collect_fn_params(self, params: list[tuple[str, TpyType]]) -> list[tuple[int, str, CallableType]]:
         """Collect Fn-typed parameters: returns (fn_index, param_name, fn_type)."""
@@ -571,13 +375,13 @@ class FunctionGenerator:
                 part = f"__F{fn_idx}&& {cpp_pname}"
                 fn_idx += 1
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+                    part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
                 parts.append(part)
                 continue
             own = unwrap_readonly(unwrap_ref_type(ptype))
             if (part := self._vararg_pack_param(pname, ptype, func)) is not None:
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+                    part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
                 elif emit_defaults and empty_variadic_default(
                         func, params, defaults, i, member,
                         self.ctx.analyzer.ctx.module_name):
@@ -603,7 +407,7 @@ class FunctionGenerator:
                 tp_cpp = ptype.wrapped.to_cpp()
                 part = part.replace(f"std::type_identity_t<{tp_cpp}>&&", f"{tp_cpp}&&")
             if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+                part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
             elif emit_defaults and empty_variadic_default(
                     func, params, defaults, i, member,
                     self.ctx.analyzer.ctx.module_name):
@@ -676,7 +480,7 @@ class FunctionGenerator:
                 part = f"__F{fn_idx}&& {cpp_pname}"
                 fn_idx += 1
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                    part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+                    part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
                 result.append(part)
                 continue
             unwrapped = unwrap_readonly(unwrap_ref_type(ptype))
@@ -728,7 +532,7 @@ class FunctionGenerator:
                 else:
                     part = self._emit_param(i in param_consts, ptype, cpp_pname)
             if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
-                part += f" = {default_to_cpp(self.ctx, defaults[i], ptype)}"
+                part += " = " + self.param_default_cpp(defaults[i], ptype, func, i)
             result.append(part)
         return ", ".join(result)
 

@@ -47,7 +47,7 @@ struct Wrapper {
     // name: str
     std::string name;
     // pair: Pair[int32] = field(default_factory=Pair)
-    Pair<int32_t> pair = Pair<int32_t>();
+    Pair<int32_t> pair{Pair<int32_t>()};
 
     Wrapper() = default;
     explicit Wrapper(std::string_view name, Pair<int32_t>&& pair = Pair<int32_t>());

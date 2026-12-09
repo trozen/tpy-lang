@@ -1,5 +1,24 @@
 # Release Notes
 
+## Unreleased
+
+### Migration
+
+- **Newly refused, each with a located error** (field and parameter
+  defaults are judged once, as the same value written at the slot):
+  - a non-`Final` `ClassVar` read as a default;
+  - a user function named like a numeric constructor (`def int32(...)`)
+    called as a field default;
+  - a `Final` default out of the parameter's or field's range
+    (`K: Final[int64] = 300; def f(x: int8 = K)`), and an int beyond the
+    double range at a `float` default (`x: float = 10**400`);
+  - a `Final` tuple default at an `Optional`, union, `Own`, nested or
+    view-element tuple parameter, and a scalar or `None` default at a
+    parameter or field whose union has a tuple member, as their explicit
+    arguments are;
+  - a generator's or coroutine's owned parameter defaulting to a
+    `Final` (the C++ build failed before).
+
 ## 0.7.0 (2026-11-05)
 
 298 commits since 0.6.2. A breaking release -- read Migration first.
@@ -24,8 +43,8 @@
   `uint8(200) + uint8(100)` is `300`; `& | ^ >>` keep the narrow type.
   Overflow raises `OverflowError` in every build mode, and an integer
   value narrows into a fixed-width slot through a run-time check (an
-  out-of-range parameter default from a `Final` is still unchecked,
-  `BUGS.md#fixed-int-default-final-out-of-range`).
+  out-of-range parameter default from a `Final` is still unchecked in
+  this release).
 - **Behavior now follows CPython** (output can change):
   - `sys.exit` raises `SystemExit`, so `finally`, `with` and a bare
     `except` see it; a `str` code goes to stderr with status 1.

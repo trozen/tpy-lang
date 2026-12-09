@@ -25,9 +25,9 @@ struct Gauge {
     // n: int32
     int32_t n;
     // level: sig.Level = sig.Level.HIGH  # tpyc: ok
-    ::signs::Level level = ::signs::Level::HIGH;
+    ::signs::Level level{::signs::Level::HIGH};
     // mode: sig.Mode = sig.Mode.ON  # tpyc: ok
-    ::tpyapp::sig::Mode mode = ::tpyapp::sig::Mode::ON;
+    ::tpyapp::sig::Mode mode{::tpyapp::sig::Mode::ON};
 
     Gauge() = default;
     explicit Gauge(int32_t n, ::signs::Level level, ::tpyapp::sig::Mode mode);

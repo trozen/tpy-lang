@@ -13,6 +13,7 @@ group-kw-generic a:3 2:3 3:2
 group-raise y6
 template 1004
 template-qualified 1004
+template-folded 996
 final-other 1007 2007
 str 103
 enum 12
@@ -46,5 +47,6 @@ pos-generator 5005 4 0
 pos-async 6005 6 0
 pos-comprehension [5, 1005]
 pos-lambda 7005
+aggregate 7 8 1 8 7 3
 pos-module 4005 4012
 filled-call-default-module 1003

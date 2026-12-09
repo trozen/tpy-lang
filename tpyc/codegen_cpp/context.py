@@ -22,7 +22,7 @@ from ..typesys import (
     AliasRef, RecursiveUnionInfo, RecordInfo, ModuleVarInfo,
     is_protocol_type, unwrap_readonly, ensure_qualified, unwrap_ref_type,
     param_takes_ownership,
-    shadowed_local_cpp_name, unwrap_own, open_type_param,
+    local_class_cpp, shadowed_local_cpp_name, unwrap_own, open_type_param,
 )
 from ..parse import (
     SourceLocation, TpyExpr,
@@ -615,15 +615,6 @@ def enum_companion_cpp(owner, module_name: str | None) -> str:
     if owner.module == module_name:
         return escape_cpp_name(owner.name)
     return qualified_cpp_name(owner.module, owner.name)
-
-
-def local_class_cpp(qname: str | None, name: str) -> str:
-    """The C++ spelling of a class, enum or exception declared in the module
-    being emitted: fully qualified inside a record whose member shadows it
-    (a method body names the module's class, as CPython does), else its own
-    name, nested classes `::`-joined."""
-    return (shadowed_local_cpp_name(qname)
-            or "::".join(escape_cpp_name(part) for part in name.split(".")))
 
 
 def module_static_class_cpp(registry, user_module: str,

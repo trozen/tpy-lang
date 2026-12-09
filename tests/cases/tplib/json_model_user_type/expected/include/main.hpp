@@ -114,7 +114,7 @@ struct Schedule {
     // default_duration: Seconds
     Seconds default_duration;
     // deadline: Optional[Seconds] = None
-    std::optional<Seconds> deadline = std::nullopt;
+    std::optional<Seconds> deadline{std::nullopt};
 
     Schedule() = default;
     explicit Schedule(std::vector<Event>&& events, Seconds&& default_duration, std::optional<Seconds>&& deadline = std::nullopt);

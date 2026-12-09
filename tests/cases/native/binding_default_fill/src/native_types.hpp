@@ -99,6 +99,8 @@ template<class T> T add3(T x, T y = T{8}, T z = T{9}) { return x * 100 + y * 10 
 inline std::string joined(std::string_view x, std::string_view y = "cpp") {
     return std::string(x) + "/" + std::string(y);
 }
+// An aggregate whose member initializers differ from the TPy defaults.
+struct Agg { int32_t a = 40, b = 50; };
 template<class T> struct GEx : ::tpy::Exception {
     GEx(T v, int32_t k = 100) : ::tpy::Exception(std::to_string(v * 1000 + k)) {}
     TPY_THROWABLE_VIRTUALS(GEx)

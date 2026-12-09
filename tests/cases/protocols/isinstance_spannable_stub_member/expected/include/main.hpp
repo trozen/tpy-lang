@@ -12,7 +12,7 @@ inline constexpr std::string_view __name__ = "__main__";
 // def sum_span(items: Spannable[int32] | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::tpy::Spannable<T_items, int32_t>)
-int32_t sum_span(T_items* items = nullptr);
+int32_t sum_span(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // def main() -> None:
 void main();
 

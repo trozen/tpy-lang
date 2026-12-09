@@ -1,0 +1,1 @@
+main.py:14: error: Default value for 'x' is incompatible with type 'int8 | None' (resolved from generic 'f')

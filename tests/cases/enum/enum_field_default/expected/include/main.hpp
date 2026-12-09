@@ -50,9 +50,9 @@ void main();
 // class Shape:
 struct Shape {
     // tint: Color = Color.RED
-    Color tint = Color::RED;
+    Color tint{::tpyapp::main::Color::RED};
     // count: int32 = 0
-    int32_t count = 0;
+    int32_t count{0};
 
     Shape() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Shape";
@@ -66,7 +66,7 @@ inline std::ostream& operator<<(std::ostream& os, const Shape& obj) {
 // class Tagged:
 struct Tagged {
     // kind: Color = Color.BLUE
-    Color kind = Color::BLUE;
+    Color kind{::tpyapp::main::Color::BLUE};
 
     // def __init__(self) -> None:
     Tagged();
@@ -81,7 +81,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tagged& obj) {
 // class Pinned:
 struct Pinned {
     // state: RemoteState = RemoteState.BUSY
-    ::tpyapp::sidemod::RemoteState state = ::tpyapp::sidemod::RemoteState::BUSY;
+    ::tpyapp::sidemod::RemoteState state{::tpyapp::sidemod::RemoteState::BUSY};
 
     Pinned() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Pinned";

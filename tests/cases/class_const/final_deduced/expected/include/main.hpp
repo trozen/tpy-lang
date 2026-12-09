@@ -51,7 +51,7 @@ inline const double QUOT = (::tpy::truediv(static_cast<int64_t>(A), static_cast<
 inline const double HALF_T = (::tpy::truediv(::tpy::BigInt(1), ::tpy::BigInt(2)));
 
 // def with_default(a: int, b: int = B) -> int:  # tpyc: ok
-::tpy::BigInt with_default(const ::tpy::BigInt& a, const ::tpy::BigInt& b = ::tpyapp::main::B);
+::tpy::BigInt with_default(const ::tpy::BigInt& a, const ::tpy::BigInt& b = ::tpy::BigInt(::tpyapp::main::B));
 // @overload
 // def named(x: int32, k: int32 = 0) -> str: ...
 std::string named__int32__int32(int32_t x, int32_t k = ::tpyapp::main::B);
@@ -59,7 +59,7 @@ std::string named__int32__int32(int32_t x, int32_t k = ::tpyapp::main::B);
 // def named(x: str, k: str = "") -> str: ...
 std::string named__str__str(std::string_view x, std::string_view k);
 // def stepped(n: int, step: int = STEP) -> int:  # tpyc: ok
-::tpy::BigInt stepped(const ::tpy::BigInt& n, const ::tpy::BigInt& step = ::tpyapp::part_consts::STEP);
+::tpy::BigInt stepped(const ::tpy::BigInt& n, const ::tpy::BigInt& step = ::tpy::BigInt(::tpyapp::part_consts::STEP));
 // def main() -> None:
 void main();
 

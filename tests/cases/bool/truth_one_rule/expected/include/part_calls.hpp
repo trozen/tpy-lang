@@ -137,7 +137,7 @@ inline std::ostream& operator<<(std::ostream& os, const Tie& obj) {
 // class Opts(TypedDict, total=False):
 struct Opts {
     // k: int32
-    std::optional<int32_t> k = std::nullopt;
+    std::optional<int32_t> k{std::nullopt};
 
     static constexpr std::string_view __tpy_class_name__ = "part_calls.Opts";
 };

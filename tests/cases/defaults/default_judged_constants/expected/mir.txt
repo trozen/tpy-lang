@@ -1,0 +1,72 @@
+main::__tpy_init: uncovered (module initialization)
+main::local_twins@42:0: covered (storage: no_proof_required), summary: known
+main::fn@53:0: covered (storage: no_proof_required), summary: known
+main::narrow@59:0: covered (storage: no_proof_required), summary: known
+main::kw_fill@63:0: covered (storage: no_proof_required), summary: known
+main::main@67:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::C.scaled@38:4: covered (storage: no_proof_required), summary: known
+main::C.__init__@34:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_child::__tpy_init: uncovered (module initialization)
+part_child::main@13:0: uncovered (incomplete constructor arguments), summary: opaque (incomplete constructor arguments)
+part_child::Child.__eq__: covered (storage: no_proof_required)
+part_child::Child.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_child::Child.__init__: covered (storage: no_proof_required), summary: known
+part_dataclass::__tpy_init: uncovered (module initialization)
+part_dataclass::main@53:0: uncovered (incomplete constructor arguments), summary: opaque (incomplete constructor arguments)
+part_dataclass::D.__eq__: covered (storage: no_proof_required)
+part_dataclass::D.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_dataclass::DU.__eq__: covered (storage: no_proof_required)
+part_dataclass::DU.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_dataclass::DF.__eq__: covered (storage: no_proof_required)
+part_dataclass::DF.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_dataclass::D.__init__: covered (storage: no_proof_required), summary: known
+part_dataclass::DU.__init__@24:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_dataclass::U.__init__@33:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_dataclass::DF.__init__: covered (storage: no_proof_required), summary: known
+part_dataclass::DFTwin.__init__@49:4: covered (storage: no_proof_required), summary: known
+part_generic::__tpy_init: uncovered (module initialization)
+part_generic::gen@7:0: uncovered (generic body)
+part_generic::through@20:0: uncovered (unsupported parameter type)
+part_generic::main@32:0: uncovered (unsupported metadata: template_args_cpp), summary: opaque (unsupported metadata: template_args_cpp)
+part_generic::Stepper.step@16:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+part_generic::Box.__init__@28:4: uncovered (generic constructor)
+part_holes::__tpy_init: uncovered (module initialization)
+part_holes::main@37:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_holes::H.__init__@33:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_landing::__tpy_init: uncovered (module initialization)
+part_landing::rounded@12:0: covered (storage: no_proof_required), summary: known
+part_landing::of_big@17:0: covered (storage: no_proof_required), summary: known
+part_landing::big_narrow@22:0: covered (storage: no_proof_required), summary: known
+part_landing::widened@27:0: covered (storage: no_proof_required), summary: known
+part_landing::fill_float@33:0: covered (storage: no_proof_required), summary: known
+part_landing::main@37:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_named::__tpy_init: uncovered (module initialization)
+part_named::widened@31:0: uncovered (uncertified binary operation), summary: opaque (uncertified binary operation)
+part_named::half@36:0: covered (storage: no_proof_required), summary: known
+part_named::main@40:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_named::N.__init__@27:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_owned_views::__tpy_init: uncovered (module initialization)
+part_owned_views::own_ref@15:0: covered (storage: no_proof_required), summary: known
+part_owned_views::own_lit@19:0: covered (storage: no_proof_required), summary: known
+part_owned_views::qualified@25:0: covered (storage: no_proof_required), summary: known
+part_owned_views::f32u@30:0: uncovered (unsupported form conversion), summary: opaque (unsupported form conversion)
+part_owned_views::pick@35:0: uncovered (generic body)
+part_owned_views::later@53:0: covered (storage: no_proof_required), summary: known
+part_owned_views::any_kind@68:0: uncovered (unsupported parameter type)
+part_owned_views::main@106:0: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+part_owned_views::Stored.__init__@43:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_owned_views::Chain.__init__@63:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_owned_views::Views.__init__@81:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_owned_views::Views3.__init__@102:4: uncovered (record member holds a borrow), summary: opaque (record member holds a borrow)
+part_parent::__tpy_init: uncovered (module initialization)
+part_parent::Parent.__eq__: covered (storage: no_proof_required)
+part_parent::Parent.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_parent::Parent.__init__: covered (storage: no_proof_required), summary: known
+part_union::__tpy_init: uncovered (module initialization)
+part_union::kind@9:0: uncovered (unsupported form conversion), summary: opaque (unsupported form conversion)
+part_union::pick@13:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_union::wide_kind@25:0: uncovered (unsupported form conversion), summary: opaque (unsupported form conversion)
+part_union::exact@31:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_union::main@46:0: uncovered (missing or invalid full-expression storage), summary: opaque (missing or invalid full-expression storage)
+part_union::F.__init__@21:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_union::G.__init__@42:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)

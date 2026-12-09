@@ -18,11 +18,11 @@ void main();
 // class Foo:
 struct Foo {
     // items: list[int32] = dataclasses.field(default_factory=list)
-    std::vector<int32_t> items = {};
+    std::vector<int32_t> items{std::vector<int32_t>()};
     // x: int32 = dataclasses.field(default=42)
-    int32_t x = 42;
+    int32_t x{42};
 
-    explicit Foo(std::vector<int32_t>&& items = {}, int32_t x = 42);
+    explicit Foo(std::vector<int32_t>&& items = std::vector<int32_t>(), int32_t x = 42);
 
     bool __eq__(const Foo& other) const;
 

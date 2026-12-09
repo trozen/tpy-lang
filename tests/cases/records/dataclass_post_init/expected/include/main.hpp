@@ -22,7 +22,7 @@ struct Rect {
     // h: int32
     int32_t h;
     // area: int32 = 0
-    int32_t area = 0;
+    int32_t area{0};
 
     Rect() = default;
     explicit Rect(int32_t w, int32_t h, int32_t area = 0);

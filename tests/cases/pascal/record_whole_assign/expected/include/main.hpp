@@ -134,9 +134,9 @@ void named_marker();
 
 struct tpoint {
     // x: integer;
-    int32_t x;
+    int32_t x{0};
     // y: integer;
-    int32_t y;
+    int32_t y{0};
 
     tpoint() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.tpoint";
@@ -149,7 +149,7 @@ inline std::ostream& operator<<(std::ostream& os, const tpoint& obj) {
 
 struct string_view {
     // x: integer;
-    int32_t x;
+    int32_t x{0};
 
     string_view() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.string_view";

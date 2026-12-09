@@ -38,23 +38,23 @@ struct K;
 inline constexpr std::string_view __name__ = "part_defaults";
 
 // def exact_default(value: int32 | int64 = int64(5)) -> None:  # tpyc: ok
-void exact_default(const ::tpy::Union<int32_t, int64_t>& value = static_cast<int64_t>(5));
+void exact_default(const ::tpy::Union<int32_t, int64_t>& value = ::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(5)));
 // def zero_default(value: int32 | int64 = int64()) -> None:  # tpyc: ok
-void zero_default(const ::tpy::Union<int32_t, int64_t>& value = int64_t{});
+void zero_default(const ::tpy::Union<int32_t, int64_t>& value = ::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(0)));
 // def narrow_default(value: int16 | int64 = uint8(5)) -> None:  # tpyc: ok
-void narrow_default(const ::tpy::Union<int16_t, int64_t>& value = static_cast<int16_t>(5));
+void narrow_default(const ::tpy::Union<int16_t, int64_t>& value = ::tpy::Union<int16_t, int64_t>(static_cast<int16_t>(5)));
 // def bytes_default(x: bytes | int32 = b"hi") -> None:  # tpyc: ok
-void bytes_default(const ::tpy::Union<::tpy::Bytes, int32_t>& x = ::tpy::bytes_literal_owned("hi", 2));
+void bytes_default(const ::tpy::Union<::tpy::Bytes, int32_t>& x = ::tpy::Union<::tpy::Bytes, int32_t>(::tpy::bytes_literal_owned("hi", 2)));
 // def empty_bytes_default(x: bool | bytes = b"") -> None:  # tpyc: ok
-void empty_bytes_default(const ::tpy::Union<bool, ::tpy::Bytes>& x = ::tpy::Bytes{});
+void empty_bytes_default(const ::tpy::Union<bool, ::tpy::Bytes>& x = ::tpy::Union<bool, ::tpy::Bytes>(::tpy::Bytes{}));
 // def enum_default(x: Color | int64 = Color.RED) -> None:  # tpyc: ok
-void enum_default(const ::tpy::Union<Color, int64_t>& x = Color::RED);
+void enum_default(const ::tpy::Union<Color, int64_t>& x = ::tpy::Union<Color, int64_t>(::tpyapp::part_defaults::Color::RED));
 // @overload
 // def pick(x: str) -> bool: ...
 bool pick__str(std::string_view x);
 // @overload
 // def pick(x: int32, v: int32 | int64 = int64(5)) -> bool: ...
-bool pick__int32__int32_int64(int32_t x, const ::tpy::Union<int32_t, int64_t>& v = static_cast<int64_t>(5));
+bool pick__int32__int32_int64(int32_t x, const ::tpy::Union<int32_t, int64_t>& v = ::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(5)));
 // def main() -> None:
 void main();
 
@@ -75,18 +75,18 @@ inline std::ostream& operator<<(std::ostream& os, const Cfg& obj) {
 }
 
 // def constant_default(x: int16 | int64 = Cfg.LIMIT) -> None:  # tpyc: ok
-void constant_default(const ::tpy::Union<int16_t, int64_t>& x = ::tpyapp::part_defaults::Cfg::LIMIT);
+void constant_default(const ::tpy::Union<int16_t, int64_t>& x = ::tpy::Union<int16_t, int64_t>(::tpyapp::part_defaults::Cfg::LIMIT));
 
 // class Holder:
 struct Holder {
     // a: int16 | uint8 = 5
-    ::tpy::Union<int16_t, uint8_t> a = static_cast<int16_t>(5);
+    ::tpy::Union<int16_t, uint8_t> a{static_cast<int16_t>(5)};
     // b: int64 | uint64 = Cfg.WIDE
-    ::tpy::Union<int64_t, uint64_t> b = static_cast<int64_t>(::tpyapp::part_defaults::Cfg::WIDE);
+    ::tpy::Union<int64_t, uint64_t> b{static_cast<int64_t>(::tpyapp::part_defaults::Cfg::WIDE)};
     // c: int32 | int64 = int64(5)
-    ::tpy::Union<int32_t, int64_t> c = static_cast<int64_t>(5);
+    ::tpy::Union<int32_t, int64_t> c{static_cast<int64_t>(5)};
     // d: int16 | int64 = uint8(5)
-    ::tpy::Union<int16_t, int64_t> d = static_cast<int16_t>(5);
+    ::tpy::Union<int16_t, int64_t> d{static_cast<int16_t>(5)};
 
     // def __init__(self) -> None:
     Holder();
@@ -106,11 +106,11 @@ struct K {
 
     // @auto_readonly
     // def get(self, v: int32 | int64 = int64(5)) -> bool:  # tpyc: ok
-    bool get(const ::tpy::Union<int32_t, int64_t>& v = static_cast<int64_t>(5));
+    bool get(const ::tpy::Union<int32_t, int64_t>& v = ::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(5)));
 
     // @auto_readonly
     // def get(self, v: int32 | int64 = int64(5)) -> bool:  # tpyc: ok
-    bool get(const ::tpy::Union<int32_t, int64_t>& v = static_cast<int64_t>(5)) const;
+    bool get(const ::tpy::Union<int32_t, int64_t>& v = ::tpy::Union<int32_t, int64_t>(static_cast<int64_t>(5))) const;
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.K";
 };
 

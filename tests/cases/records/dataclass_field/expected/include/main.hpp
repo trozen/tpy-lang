@@ -20,9 +20,9 @@ void main();
 // class Point:
 struct Point {
     // x: int32 = 0
-    int32_t x = 0;
+    int32_t x{0};
     // y: int32 = 0
-    int32_t y = 0;
+    int32_t y{0};
 
     explicit Point(int32_t x = 0, int32_t y = 0);
 
@@ -47,14 +47,14 @@ struct Config {
     // name: str
     std::string name;
     // value: int32 = field(default=42)
-    int32_t value = 42;
+    int32_t value{42};
     // tags: list[str] = field(default_factory=list)
-    std::vector<std::string> tags = {};
+    std::vector<std::string> tags{std::vector<std::string>()};
     // lookup: dict[str, int32] = field(default_factory=dict)
-    ::tpy::ordered_map<std::string, int32_t> lookup = {};
+    ::tpy::ordered_map<std::string, int32_t> lookup{::tpy::ordered_map<std::string, int32_t>()};
 
     Config() = default;
-    explicit Config(std::string_view name, int32_t value = 42, std::vector<std::string>&& tags = {}, ::tpy::ordered_map<std::string, int32_t>&& lookup = {});
+    explicit Config(std::string_view name, int32_t value = 42, std::vector<std::string>&& tags = std::vector<std::string>(), ::tpy::ordered_map<std::string, int32_t>&& lookup = ::tpy::ordered_map<std::string, int32_t>());
 
     bool __eq__(const Config& other) const;
 
@@ -77,7 +77,7 @@ struct Canvas {
     // name: str
     std::string name;
     // origin: Point = field(default_factory=Point)
-    Point origin = Point();
+    Point origin{Point()};
 
     Canvas() = default;
     explicit Canvas(std::string_view name, Point&& origin = Point());

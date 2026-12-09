@@ -733,10 +733,9 @@ def _lower_enum_decl(td: pa.TypeDecl, ctx: _Ctx) -> Enum | None:
 def _build_variant_init(variant, parent_name: str, parent_loc,
                           ctx: _Ctx):
     """Generate `__init__(self) -> None: self.<tag> = FirstLabel`
-    for a flattened variant record. The discriminant field doesn't
-    get a field-level default (TPy's `expr_to_cpp_default` doesn't
-    recognise enum-attribute defaults yet), so this tiny init keeps
-    the record default-constructible from the user side."""
+    for a flattened variant record. The discriminant field carries no
+    field-level default, so this tiny init keeps the record
+    default-constructible from the user side."""
     if not variant.cases or not variant.cases[0].labels:
         return None
     first_label = variant.cases[0].labels[0]
@@ -850,12 +849,9 @@ def _lower_type_decl(td: pa.TypeDecl, ctx: _Ctx) -> list | None:
             if variant_fields is None:
                 return None
             fields.extend(variant_fields)
-            # TPy's field-default validator rejects `EnumName.MemberName`
-            # as a non-const default (`expr_to_cpp_default` doesn't yet
-            # recognise enum-attribute accesses), so the discriminant
-            # field can't carry its first-variant default directly.
-            # Generate a tiny `__init__` that assigns it instead;
-            # everything else relies on per-field defaults.
+            # The discriminant field carries no field-level default: a
+            # tiny `__init__` assigns its first variant; everything else
+            # relies on per-field defaults.
             init = _build_variant_init(
                 td.type_spec.variant, td.name, td.loc, ctx,
             )

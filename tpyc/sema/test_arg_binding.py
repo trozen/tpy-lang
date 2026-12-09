@@ -380,11 +380,11 @@ def test_a_probe_binds_and_reads_only(monkeypatch, call, callee,
     fill_count: list[object] = []
     commits_in: list[list[bool]] = []
     commit_seen: list[tuple[bool, int]] = []
-    commit, fill = CallAnalyzer.commit_args, calls_module.filled_default
+    commit, fill = CallAnalyzer.commit_args, calls_module.materialized_default
     analyze_call = CallAnalyzer.analyze_call
     analyze_method_call = MethodAnalyzer.analyze_method_call
 
-    def filled_default(*args, **kwargs):
+    def materialized_default(*args, **kwargs):
         fill_count.append(args[0])
         return fill(*args, **kwargs)
 
@@ -418,7 +418,8 @@ def test_a_probe_binds_and_reads_only(monkeypatch, call, callee,
                              len(fill_count) - n))
         return run
 
-    monkeypatch.setattr(calls_module, "filled_default", filled_default)
+    monkeypatch.setattr(calls_module, "materialized_default",
+                        materialized_default)
     monkeypatch.setattr(CallAnalyzer, "commit_args", commit_args)
     monkeypatch.setattr(CallAnalyzer, "analyze_call",
                         watched(analyze_call, lambda e: e.func_name))

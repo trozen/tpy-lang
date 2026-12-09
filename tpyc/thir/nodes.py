@@ -5469,7 +5469,17 @@ def hoists_declaration(node: THIRNode) -> bool:
 def replaced_node(root: THIRNode, old: THIRNode, new: THIRNode) -> THIRNode:
     """`root` with the node `old` -- by identity, wherever it sits under
     `root` -- replaced by `new`."""
-    if root is old:
+    return mapped_node(root, lambda n: new if n is old else None)
+
+
+def mapped_node(root: THIRNode,
+                replacement: 'Callable[[THIRNode], THIRNode | None]'
+                ) -> THIRNode:
+    """`root` with each node under it (itself included) for which
+    `replacement` gives a node replaced by that node; a replaced node's
+    children are not visited."""
+    new = replacement(root)
+    if new is not None:
         return new
     changes: dict[str, object] = {}
     for f in dc_fields(root):
@@ -5477,11 +5487,11 @@ def replaced_node(root: THIRNode, old: THIRNode, new: THIRNode) -> THIRNode:
             continue
         v = getattr(root, f.name)
         if isinstance(v, THIRNode):
-            r = replaced_node(v, old, new)
+            r = mapped_node(v, replacement)
             if r is not v:
                 changes[f.name] = r
         elif isinstance(v, tuple) and any(isinstance(x, THIRNode) for x in v):
-            items = tuple(replaced_node(x, old, new)
+            items = tuple(mapped_node(x, replacement)
                           if isinstance(x, THIRNode) else x for x in v)
             if any(a is not b for a, b in zip(items, v)):
                 changes[f.name] = items

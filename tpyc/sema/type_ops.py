@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Literal, Mapping, Sequence, TYPE_CHECKING
 
 from ..typesys import (
+    judged_of,
     _collapse_readonly_arg, make_cancellable,
     native_storage_arg, own_arg_is_identity,
     call_result_form,
@@ -70,6 +71,7 @@ if TYPE_CHECKING:
     from .context import SemanticContext
     from .protocols import ProtocolChecker
     from .compatibility import TypeCompatibility
+    from .default_judge import DefaultJudge
 
 
 _HASHABLE = NominalType("Hashable", is_protocol=True)
@@ -809,6 +811,9 @@ class TypeOperations:
         self._match_param: 'int | None' = None
         self._callable_pos: 'str | None' = None
         self._exact_origins: 'dict[str, ConstraintOrigin]' = {}
+        # The judge of defaults (`DefaultJudge`), whose query a generic
+        # slot's default meets at its bound type; wired like `protocols`.
+        self.default_judge: 'DefaultJudge'
         # Set after construction (ProtocolChecker depends on TypeOperations,
         # so it can't be constructed before us). Mirrors the deferred-wiring
         # pattern in TypeCompatibility. Used by validate_hashable_container_elem
@@ -1465,6 +1470,46 @@ class TypeOperations:
             check_type_arg_kind(typ, kind, record_info.type_params[i], arg, loc)
             if kind == TypeParamKind.TYPE:
                 _recurse(arg)
+        self._check_field_defaults_at(typ, record_info, loc)
+
+    def _check_field_defaults_at(self, typ: NominalType,
+                                 record_info: RecordInfo,
+                                 loc: SourceLocation | None) -> None:
+        """A generic class's field default judged at its type parameter
+        (`class Box[T]: x: T = 200`) takes the field's type at the
+        arguments `typ` forms it with, as the same value written in a
+        concrete twin's field (`DefaultJudge.check_at`), refused where the
+        type is formed. A type formed before the default is judged is
+        checked once it is (`check_pending_default_forms`)."""
+        if contains_type_param(typ):
+            return
+        subst: dict[str, TpyType | int] | None = None
+        for fld in record_info.fields:
+            default = fld.default_expr
+            if default is None or not contains_type_param(fld.type):
+                continue
+            if judged_of(default) is None:
+                self.ctx.pending_default_forms.append((typ, record_info, loc))
+                return
+            if subst is None:
+                subst = self.record_subst(typ, record_info)
+            formed = self.substitute_type_params(fld.type, subst)
+            what = f"field '{fld.name}' of '{typ}'"
+            try:
+                self.default_judge.check_at(
+                    default, formed, what,
+                    unheld=f"Default field value of {what} must be a "
+                    f"constant its type holds")
+            except SemanticError as e:
+                raise SemanticError(e.message, loc) from None
+
+    def check_pending_default_forms(self) -> None:
+        """Check the generic class types formed before their field
+        defaults were judged (`_check_field_defaults_at`)."""
+        pending, self.ctx.pending_default_forms = (
+            self.ctx.pending_default_forms, [])
+        for typ, record_info, loc in pending:
+            self._check_field_defaults_at(typ, record_info, loc)
 
     def substitute_call_result(self, typ: TpyType,
                                subst: dict[str, TpyType | int]) -> TpyType:

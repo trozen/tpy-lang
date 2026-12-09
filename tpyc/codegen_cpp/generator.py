@@ -11,7 +11,7 @@ import contextlib
 import heapq
 import io
 
-from ..typesys import TpyType, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_recursive_alias_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding
+from ..typesys import default_read, TpyType, TypeRegistry, NominalType, qualify_shadowed_nominals, UnionType, OwnType, PendingListType, PtrType, NoneType, VoidType, BIGINT, RecordInfo, ProtocolInfo, clear_codegen_state, register_native_cpp_name, register_recursive_alias_cpp_name, register_union_alias, resolve_int_literals, is_void_like_type, bare_name, has_body, is_binding
 from ..identity_map import IdentityMap
 from ..compilation_context import require_current_compiler
 from ..type_def_registry import type_def_of, enum_info_of, protocol_info_of
@@ -112,7 +112,7 @@ def _func_needed_class_qnames(func: TpyFunction, registry: TypeRegistry) -> set[
     for _, ptype in func.params:
         nested_type_qnames(ptype, registry, out)
     nested_type_qnames(func.return_type, registry, out)
-    for d in func.defaults:
+    for d in map(default_read, func.defaults):
         if isinstance(d, TpyFieldAccess) and d.class_constant_owner is not None:
             out.add(d.class_constant_owner.qualified_name())
     return out

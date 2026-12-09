@@ -48,7 +48,7 @@ READERS: dict[tuple[str, str], str] = {
     ("tpyc/parse/parser.py", "_parse_method"): DECLARATION,
     ("tpyc/sema/alias_rebind.py", "refusal"): ACCEPTANCE,
     ("tpyc/sema/analyzer.py", "_resolve_body_params"): ACCEPTANCE,
-    ("tpyc/sema/analyzer.py", "_analyze_record_methods"): ACCEPTANCE,
+    ("tpyc/sema/analyzer.py", "bind_receiver"): ACCEPTANCE,
     ("tpyc/sema/analyzer.py", "_check_slot_forms"): ACCEPTANCE,
     ("tpyc/sema/analyzer.py", "_decide_const_withheld"): DECLARATION,
     ("tpyc/sema/analyzer.py", "_member_causes"): DECLARATION,

@@ -255,7 +255,6 @@ __gen_source source() {
 //     late.xs.append(1)
 //     fresh = MadeLater()  # tpyc: ok
 //     print("factory order", len(late.xs), late.list, len(fresh.xs), fresh.list)
-//     print("classvar", defs.fcv(c=9), defs.fcv())  # tpyc: ok
 //     print("protocol", through_protocol(defs.Stepper()))
 //     print("param", param(5))
 //     ctor_param(8)
@@ -295,6 +294,7 @@ __gen_source source() {
 //     for s in relay(source()):
 //         print("static receiver yield", s)
 //     matching.run()
+//     tuple_shadowed.run()
 //     print("own", K, _K, S, E.B.value, C.X, C.V, C.K)
 void main(bool flag) {
     std::cout << "free" << " " << ::tpyapp::defs::f(1, ::tpyapp::defs::K, 9) << "\n" << ::tpy::check_signals;
@@ -326,7 +326,6 @@ void main(bool flag) {
     late.xs.push_back(1);
     ::tpyapp::defs::MadeLater fresh = ::tpyapp::defs::MadeLater();
     std::cout << "factory order" << " " << ::tpy::__len__(late.xs) << " " << late.list << " " << ::tpy::__len__(fresh.xs) << " " << fresh.list << "\n" << ::tpy::check_signals;
-    std::cout << "classvar" << " " << ::tpyapp::defs::fcv(::tpyapp::defs::CV::V, 9) << " " << ::tpyapp::defs::fcv() << "\n" << ::tpy::check_signals;
     std::cout << "protocol" << " " << ::tpyapp::main::through_protocol(::tpy::as_mut_lvalue(::tpyapp::defs::Stepper())) << "\n" << ::tpy::check_signals;
     std::cout << "param" << " " << ::tpyapp::main::param(5) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::ctor_param(8);
@@ -397,6 +396,7 @@ void main(bool flag) {
         }
     }
     ::tpyapp::matching::run();
+    ::tpyapp::tuple_shadowed::run();
     std::cout << "own" << " " << K << " " << _K << " " << S << " " << static_cast<int32_t>(E::B) << " " << C::X << " " << C::V << " " << C::K << "\n" << ::tpy::check_signals;
 }
 
@@ -411,6 +411,7 @@ void main(bool flag) {
 // import defs
 //
 // import matching
+// import tuple_shadowed
 // from reexported import MadeReexport
 //
 // # module level, a same-module default

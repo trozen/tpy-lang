@@ -393,7 +393,7 @@ std::string chs__str(std::string_view x);
 std::string chs__char(char x);
 // @overload
 // def by_mode(m: Mode = Mode.R) -> str: ...
-std::string by_mode__Mode(Mode m = Mode::R);
+std::string by_mode__Mode(Mode m = ::tpyapp::main::Mode::R);
 // @overload
 // def by_mode(m: str) -> str: ...
 std::string by_mode__str(std::string_view m);
@@ -888,8 +888,8 @@ struct Wide {
 
     // @overload
     // def e(self, x: int8 = 0) -> str: ...
-    std::string e__int8(int8_t x = 127);
-    std::string e(int8_t x = 127);
+    std::string e__int8(int8_t x = static_cast<int8_t>(127));
+    std::string e(int8_t x = static_cast<int8_t>(127));
 
     // @overload
     // def e(self, x: int32, y: str) -> str: ...

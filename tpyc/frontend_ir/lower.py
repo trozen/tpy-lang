@@ -69,7 +69,7 @@ from ..parse.nodes import (binding_linkage,
     TpyWildcardPattern,
 )
 from ..toolchain import PLATFORMS
-from ..typesys import FieldInfo, RecordInfo
+from ..typesys import FieldInfo, RecordInfo, own_default
 from .decorators import (
     DecoratorEntry, DecoratorRegistryError, DecoratorRoute, build_registry)
 from .resolver_adapter import make_plugin_resolver
@@ -837,6 +837,7 @@ def _lower_record(
                 f.default, {}, plugin_name, fm, diags)
             if default_expr is None:
                 return None, None
+            own_default(default_expr, _to_source_loc(f.loc))
         field_infos.append(FieldInfo(
             name=f.name, type=t,
             default_expr=default_expr,
@@ -960,6 +961,7 @@ def _lower_function(
             d = _lower_expr(p.default, name_to_origin, plugin_name, fm, diags)
             if d is None:
                 return None
+            own_default(d)
             seen_default = True
         elif seen_default:
             # Python's parser rejects a non-default param after a defaulted

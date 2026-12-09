@@ -74,7 +74,7 @@ struct Config {
     // value: int32
     int32_t value;
     // label: Optional[str] = None
-    std::optional<std::string> label = std::nullopt;
+    std::optional<std::string> label{std::nullopt};
 
     Config() = default;
     explicit Config(std::string_view name, int32_t value, std::optional<std::string_view> label = std::nullopt);

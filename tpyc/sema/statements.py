@@ -51,7 +51,7 @@ from ..typesys import (
     ConcreteCoroType, ConcreteFrameType, ConcreteGenType, make_concrete_coro,
     make_cancellable)
 from ..parse import (
-    collect_name_refs,
+    collect_name_refs, comp_free_reads,
     walk_body_stmts,
     TpyExpr,
     TpyStmt, TpyVarDecl, TpyTupleUnpack, TpyAssign, TpyAugAssign, TpyDelItem, TpyDelVar, TpyDelAttr, TpyExprStmt, TpyReturn, TpyYield,
@@ -92,8 +92,9 @@ from ..parse.nodes import (
     method_call_through, walrus_bindings, written_names,
 )
 from .arg_binding import SlotKind, source_view
-from .calls import class_callee, filled_default
-from .registration import constant_storage_type, is_extern_call
+from .calls import class_callee, materialized_default
+from .registration import (constant_storage_type, is_extern_call,
+                           publish_constant_value)
 from .scope_tracker import register_binder, unregister_binder
 from .may_interrupt import body_may_interrupt, stamp_may_interrupt
 from .call_lends import (
@@ -988,6 +989,9 @@ class StatementAnalyzer:
         self.scopes = ScopeTracker(ctx, compat)
         self.init = InitTracker(ctx, narrowing)
         self.expr = expr
+        # The judge of a written default (`TypeRegistrar.judge_slot`),
+        # set by the analyzer.
+        self.judge_default: 'Callable[..., object] | None' = None
         self.match = MatchAnalyzer(ctx, self, expr)
         # The statements whose analysis is open, innermost last.
         self._stmt_stack: list[TpyStmt] = []
@@ -4904,8 +4908,8 @@ class StatementAnalyzer:
         if func.omitted_params:
             func.body[0:0] = [
                 TpyVarDecl(pname, ptype,
-                           filled_default(default, func.loc, self.ctx,
-                                          keep_spelling=False),
+                           materialized_default(default, func.loc, self.ctx,
+                                                keep_spelling=False),
                            loc=func.loc)
                 for pname, ptype, default in func.omitted_params]
             func.omitted_params = ()
@@ -5235,8 +5239,13 @@ class StatementAnalyzer:
         # A nested def emits as a lambda taking the full param list, so a
         # declared default is unreachable and an omitting call is rejected
         # with an arity error instead -- say so where the default is written.
-        for (pname, _), default in zip(params, func.defaults):
+        for (pname, ptype), default in zip(params, func.defaults):
             if default is not None:
+                self._refuse_enclosing_default_read(default)
+                # Judged as any default, though no call reads it.
+                assert self.judge_default is not None
+                self.judge_default(default, ptype, scope_record=None,
+                                   noun="parameter", name=pname)
                 self.ctx.warning(
                     f"default value for parameter '{pname}' of nested function "
                     f"'{func.name}' is ignored -- a nested function takes every "
@@ -5856,6 +5865,23 @@ class StatementAnalyzer:
                         raise self.ctx.error(
                             f"name '{name}' is a parameter and cannot be declared global", stmt)
             self.ctx.func.global_declarations.add(name)
+
+    def _refuse_enclosing_default_read(self, default: TpyExpr) -> None:
+        """A nested def's default reads a name where the def runs: an
+        enclosing function's parameter or local shadowing a module constant
+        is what CPython reads, no constant, refused as any local is."""
+        ns = self.ctx.func.current_ns
+        if ns is None:
+            return
+        outer = [n for n in (self.ctx.global_ns, self.ctx.builtins_ns)
+                 if n is not None]
+        for leaf in comp_free_reads(default):
+            here = ns.lookup(leaf.name)
+            if here is not None and all(here is not n.lookup(leaf.name)
+                                        for n in outer):
+                raise self.ctx.error(
+                    f"Default parameter value '{leaf.name}' must be a "
+                    f"module-level Final constant", leaf)
 
     def validate_compile_time_constant(
         self, init: TpyExpr, target_type: 'TpyType | None', label: str,
@@ -6677,8 +6703,9 @@ class StatementAnalyzer:
         # proven non-zero), as a later statement does.
         self.narrowing.update_after_write(stmt.name, typed.declared,
                                           typed.init_type, stmt.init)
-        self.ctx.preregister_global(stmt, typed.declared, constant=ConstantDecl(
-            ConstantKind.FINAL, stmt.loc, typed.runtime))
+        decl = ConstantDecl(ConstantKind.FINAL, stmt.loc, typed.runtime)
+        publish_constant_value(self.ctx, decl, typed.init, typed.declared)
+        self.ctx.preregister_global(stmt, typed.declared, constant=decl)
 
     def type_constant(
             self, init: TpyExpr, annotation: 'FinalType | ClassVarType', *,
@@ -6695,10 +6722,9 @@ class StatementAnalyzer:
         unwrapped = try_unwrap_class_constant(annotation)
         assert unwrapped is not None
         is_final = unwrapped.is_final
-        with self.ctx.constant_reads(
-                ConstantKind.FINAL if is_final else ConstantKind.CLASS_VAR,
-                init, label=label, where=at,
-                scope_record=scope_record) as reads:
+        settled: list[TpyType] = []
+
+        def declare() -> TpyType:
             inner = unwrapped.inner
             if isinstance(inner, (FinalType, ClassVarType)):
                 # Refused as the spelled twin is, before a `_` in it is
@@ -6707,16 +6733,55 @@ class StatementAnalyzer:
             if contains_hole(inner):
                 assert written is not None
                 inner = self.deduce_holes(init, inner, annotation, written, at)
-            declared = constant_storage_type(self.ctx, inner, is_final, at)
-            init_type = self.expr.analyze_at_slot(init, declared,
-                                                  CoercionContext.INIT)
-        self.validate_compile_time_constant(init, declared, label, at)
+            settled.append(inner)
+            return constant_storage_type(self.ctx, inner, is_final, at)
+
+        declared, init, init_type, reads = self.analyze_constant_init(
+            init, declare,
+            ConstantKind.FINAL if is_final else ConstantKind.CLASS_VAR,
+            label=label, at=at, coerce_label=coerce_label,
+            boundary=boundary, scope_record=scope_record)
+        assert reads is not None
+        runtime = is_final and self.final_is_runtime(declared, init, reads)
+        return TypedConstant(declared, init, init_type, runtime, settled[0])
+
+    def analyze_constant_init(
+            self, init: TpyExpr, declare: 'Callable[[], TpyType | None]',
+            kind: ConstantKind, *, label: str,
+            at: 'TpyStmt | SourceLocation', coerce_label: str,
+            boundary: 'Boundary | None', scope_record: str | None = None,
+            validate: bool = True,
+    ) -> 'tuple[TpyType | None, TpyExpr, TpyType, ConstantReads | None]':
+        """The core of typing a constant initializer `init` -- a `Final`'s,
+        a class constant's, a field or parameter default's: analyzed at the
+        slot `declare` settles (inside the read rule, which may deduce it),
+        checked as a compile-time constant and coerced to it. A slot of
+        None (a generic default's) analyzes the value alone. Returns the
+        slot, the coerced initializer, its own type and its reads. A
+        default (`validate` False) skips the read rule and the constant
+        check: each name it reads is resolved where it is written already
+        (`resolve_default`), its folded value or constant read is its test,
+        and it takes a `None` or `bytes` literal no constant initializer
+        does."""
+        rule: 'AbstractContextManager[ConstantReads | None]' = (
+            self.ctx.constant_reads(kind, init, label=label, where=at,
+                                    scope_record=scope_record)
+            if validate else nullcontext())
+        with rule as reads:
+            declared = declare()
+            init_type = (self.expr.analyze_at_slot(init, declared,
+                                                   CoercionContext.INIT)
+                         if declared is not None
+                         else self.expr.analyze_expr(init))
+        if declared is None:
+            return None, init, init_type, reads
+        if validate:
+            self.validate_compile_time_constant(init, declared, label, at)
         if not is_char_literal_init(declared, init_type, init):
             init = self.compat.coerce_expr(
                 init, unwrap_readonly(init_type), declared, coerce_label,
                 coercion_ctx=CoercionContext.INIT, boundary=boundary)
-        runtime = is_final and self.final_is_runtime(declared, init, reads)
-        return TypedConstant(declared, init, init_type, runtime, inner)
+        return declared, init, init_type, reads
 
     def resolve_decl_type(self, stmt: TpyVarDecl) -> None:
         """Resolve and validate declaration `stmt`'s annotation in place."""

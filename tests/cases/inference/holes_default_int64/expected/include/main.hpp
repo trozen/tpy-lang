@@ -19,7 +19,7 @@ void calc();
 // class A:
 struct A {
     // n: _ = 5
-    int64_t n = 5;
+    int64_t n{5};
     // c: Final = 6
     static constexpr int64_t c = 6;
 

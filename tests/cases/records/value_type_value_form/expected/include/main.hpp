@@ -449,9 +449,9 @@ namespace tpyapp::main {
 // class Outer(ValueType):
 struct Outer {
     // z: Calm = field(default_factory=Calm)
-    Calm z = Calm();
+    Calm z{Calm()};
     // k: int32 = 1
-    int32_t k = 1;
+    int32_t k{1};
 
     explicit Outer(Calm z = Calm(), int32_t k = 1);
 
@@ -541,13 +541,13 @@ inline std::ostream& operator<<(std::ostream& os, const Grid& obj) {
 // class Measured(ValueType):
 struct Measured {
     // n: int32 = 0
-    int32_t n = 0;
+    int32_t n{0};
 
     // def __init__(self, s: Sized | None = None, k: int32 = 1) -> None:
     Measured();
     template<typename T_s = std::nullptr_t>
   requires (std::same_as<T_s, std::nullptr_t> || Sized<T_s>)
-    explicit Measured(T_s* s = nullptr, int32_t k = 1);
+    explicit Measured(T_s* s = static_cast<std::nullptr_t*>(nullptr), int32_t k = 1);
     static constexpr std::string_view __tpy_class_name__ = "__main__.Measured";
 };
 
@@ -566,9 +566,9 @@ namespace tpyapp::main {
 // class Settings(ValueType):
 struct Settings {
     // a: int32 = 3
-    int32_t a = 3;
+    int32_t a{3};
     // b: int32 = 4
-    int32_t b = 4;
+    int32_t b{4};
 
     explicit Settings(int32_t a = 3, int32_t b = 4);
 
@@ -600,7 +600,7 @@ namespace tpyapp::main {
 // class Crate:
 struct Crate {
     // z: Noisy = field(default_factory=Noisy)
-    Noisy z = Noisy();
+    Noisy z{Noisy()};
 
     explicit Crate(Noisy z = Noisy());
 
@@ -833,7 +833,7 @@ namespace tpyapp::main {
 // class RH(Noisy):
 struct RH : Noisy {
     // m: int32 = 5
-    int32_t m = 5;
+    int32_t m{5};
 
     using Noisy::Noisy;
     static constexpr std::string_view __tpy_class_name__ = "__main__.RH";

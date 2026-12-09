@@ -24,12 +24,12 @@ int32_t f__int32_str__str(const ::tpy::Union<int32_t, std::string>& a, std::stri
 int32_t f__int32__int32(int32_t a = 1, int32_t b = 2);
 // @overload
 // def g(a: str = "x", b: int64 | str = 2) -> int64: ...
-int64_t g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
+int64_t g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(2)));
 // @overload
 // def g(a: int32 = 7, b: int64 | str = 2) -> int64: ...
-int64_t g__int32__int64_str(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
+int64_t g__int32__int64_str(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(2)));
 // def named(*, early: int64 | str = K, required: int32, late: int64 | str = K) -> int64:  # tpyc: ok
-int64_t named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late = static_cast<int64_t>(::tpyapp::part_defaults::K));
+int64_t named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(::tpyapp::part_defaults::K)));
 // def boxed(a: VBox | int32 = 1) -> int32:  # tpyc: ok
 int32_t boxed(const ::tpy::Union<VBox, int32_t>& a);
 // def boxed_ro(a: readonly[VBox | int32] = 2) -> int32:  # tpyc: ok
@@ -38,10 +38,10 @@ int32_t boxed_ro(const ::tpy::Union<VBox, int32_t>& a);
 int32_t boxed_opt(std::optional<VBox> a, const ::tpy::Union<int32_t, std::string>& b);
 // @overload
 // def h(a: str, b: int64 | str = K) -> int64: ...
-int64_t h__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(::tpyapp::part_defaults::K));
+int64_t h__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(::tpyapp::part_defaults::K)));
 // @overload
 // def h(a: int32, b: int64 | str = K) -> int64: ...
-int64_t h__int32__int64_str(int32_t a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(::tpyapp::part_defaults::K));
+int64_t h__int32__int64_str(int32_t a, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(::tpyapp::part_defaults::K)));
 // def main() -> None:
 void main();
 
@@ -76,13 +76,13 @@ struct D {
 
     // @overload
     // def g(self, a: str = "x", b: int64 | str = 2) -> int64: ...
-    int64_t g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
-    int64_t g(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
+    int64_t g__str__int64_str(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(2)));
+    int64_t g(std::string_view a, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(2)));
 
     // @overload
     // def g(self, a: int32 = 7, b: int64 | str = 2) -> int64: ...
-    int64_t g__int32__int64_str(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
-    int64_t g(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = static_cast<int64_t>(2));
+    int64_t g__int32__int64_str(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(2)));
+    int64_t g(int32_t a = 7, const ::tpy::Union<int64_t, std::string>& b = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(2)));
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.D";
 };
 
@@ -98,7 +98,7 @@ struct Named {
     Named();
 
     // def named(self, *, early: int64 | str = K, required: int32, late: int64 | str = K) -> int64:  # tpyc: ok
-    int64_t named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late = static_cast<int64_t>(::tpyapp::part_defaults::K));
+    int64_t named(const ::tpy::Union<int64_t, std::string>& early, int32_t required, const ::tpy::Union<int64_t, std::string>& late = ::tpy::Union<int64_t, std::string>(static_cast<int64_t>(::tpyapp::part_defaults::K)));
     static constexpr std::string_view __tpy_class_name__ = "part_defaults.Named";
 };
 

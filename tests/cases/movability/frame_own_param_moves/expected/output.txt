@@ -1,0 +1,16 @@
+move 1
+gen 1
+move 2
+move 2
+gen_g 2
+move 3
+co 3
+move 4
+move 4
+co-handle 4
+move 5
+move 5
+move 5
+move 5
+move 5
+co_g 5

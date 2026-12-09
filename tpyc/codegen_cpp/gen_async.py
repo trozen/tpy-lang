@@ -47,7 +47,7 @@ from .context import (INDENT, escape_cpp_name, CodeGenError, FinallyContext)
 from .forms import binds_handed_over_step
 from .protocols import protocol_param_template_name, fn_param_template_name
 from ..emitted_members import frame_struct_is_template
-from .functions import default_to_cpp, default_emittable
+from .functions import default_emittable
 from ..resumable_shape import ResumableShape
 from ..thir.frame import (
     AsyncWithKind, AwaitKind, AwaitMode, FrameCaptureKind, FrameLocalKind,
@@ -665,7 +665,9 @@ class AsyncCoroCodegen:
                                  ptype, func.params, func.is_method, func,
                                  self.ctx.analyzer.ctx.module_name):
             return ""
-        return f" = {default_to_cpp(self.ctx, defaults[param_index], ptype, frame=True)}"
+        rendered = self.functions.param_default_cpp(
+            defaults[param_index], ptype, func, param_index)
+        return f" = {rendered}"
 
     def _emit_params_decl(self, func: TpyFunction, *,
                           emit_defaults: bool = False) -> str:

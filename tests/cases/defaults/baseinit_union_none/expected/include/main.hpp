@@ -58,7 +58,7 @@ struct Base {
 
     // def __init__(self, tag: int64, pet: Cat | Dog | None = None) -> None:
     Base() = default;
-    explicit Base(int64_t tag, ::tpy::Union<std::monostate, Cat*, Dog*> pet = {});
+    explicit Base(int64_t tag, ::tpy::Union<std::monostate, Cat*, Dog*> pet = ::tpy::Union<std::monostate, Cat*, Dog*>{std::monostate{}});
     static constexpr std::string_view __tpy_class_name__ = "__main__.Base";
 };
 

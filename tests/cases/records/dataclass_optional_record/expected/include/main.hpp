@@ -45,7 +45,7 @@ struct Outer {
     // name: str
     std::string name;
     // inner: Inner | None = None
-    std::optional<Inner> inner = std::nullopt;
+    std::optional<Inner> inner{std::nullopt};
 
     Outer() = default;
     explicit Outer(std::string_view name, std::optional<Inner>&& inner = std::nullopt);

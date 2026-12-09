@@ -40,7 +40,7 @@ void main();
 // class R:
 struct R {
     // R: int32 = 7
-    int32_t R = 7;
+    int32_t R{7};
 
 
     // def n(self) -> int32:
@@ -56,7 +56,7 @@ inline std::ostream& operator<<(std::ostream& os, const R& obj) {
 // class message(Exception, ReturnException):
 struct message : ::tpy::ReturnException {
     // message: str = "bad"
-    std::string message = "bad";
+    std::string message{"bad"};
 
 
     std::string_view __str__() const { return message; }
@@ -94,7 +94,7 @@ inline std::ostream& operator<<(std::ostream& os, const NonDef& obj) {
 // class Held:
 struct Held {
     // Held: int32 = 7
-    int32_t Held = 7;
+    int32_t Held{7};
     // nd: NonDef  # no default: the record declares no constructor at all
     ::tpyapp::part_positions::NonDef nd;
 
@@ -111,7 +111,7 @@ struct Outer {
     // class Inner:
     struct Inner {
         // Inner: int32 = 6
-        int32_t Inner = 6;
+        int32_t Inner{6};
 
         static constexpr std::string_view __tpy_class_name__ = "part_positions.Outer.Inner";
     };

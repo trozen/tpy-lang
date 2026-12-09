@@ -117,7 +117,7 @@ struct Box {
     int32_t v;
 
     // def __init__(self, tz: Fixed | Zone | None = None) -> None:
-    explicit Box(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
+    explicit Box(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = ::tpy::Union<std::monostate, Fixed, Zone>(std::monostate{}));
 
     // def eat(self, other: "Box") -> int:
     ::tpy::BigInt eat(Box& other);

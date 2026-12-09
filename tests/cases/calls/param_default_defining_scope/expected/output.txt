@@ -24,7 +24,6 @@ dotted field order 7
 instance field name 79 70 1000
 field order 79 70 11
 factory order 1 4 0 3
-classvar 139 130
 protocol 79
 param 179
 int ctor shadowed 78
@@ -51,4 +50,6 @@ matching dotted 119 39 11 3
 matching type param 179 179 7
 matching int ctor 79 1
 matching factory 5 0 9 4
+tuple shadowed 79 19
+tuple shadowed own 1
 own 1000 1000 shadow 5 99 98 97

@@ -2049,6 +2049,8 @@ def convert(expr: THIRExpr, slot: Slot, types, *,
             and (any(is_reference_leaf(t) for _, t in plan.copied)
                  or (s.temporary is False and under.temporary is False
                      and not under.prvalue
+                     # A Final is a value type (Final admits no other).
+                     and not (under.final_read and not slot.rvalue_only)
                      and (slot.representation is Representation.TRAIT
                           or under.id_read
                           or under.named_type is not None)))):
@@ -2058,7 +2060,14 @@ def convert(expr: THIRExpr, slot: Slot, types, *,
         # as it is) is the caller's, into storage held for the call and
         # moved in -- held, not spelled inline, so it reads the value
         # before sibling arguments the compiler evaluates first can change
-        # it; a trivially destructible value included.
+        # it; a trivially destructible value included. A `Final` global's
+        # value cannot change, so it is passed as it is; a parameter that
+        # binds an rvalue only (`slot.rvalue_only`) takes its prvalue copy
+        # (a default argument cannot declare a held copy).
+        if under.final_read and slot.rvalue_only:
+            return replace(plan, expr=THIRDecayCopy(
+                result_type=plan.expr.result_type, value=plan.expr,
+                form=plan.expr.form, loc=plan.expr.loc))
         return replace(plan, effect=Effect.MATERIALIZE,
                        storage_request=StorageRequest(slot.type))
     return plan

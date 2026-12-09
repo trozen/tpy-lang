@@ -21,7 +21,7 @@ struct Config {
     // y: int32          # not initialized in init section -> warning at split point
     int32_t y;
     // z: int32 = int32(0)  # has class-level default -> silent
-    int32_t z = 0;
+    int32_t z{0};
 
     // def __init__(self, x: int32):
     Config() = default;

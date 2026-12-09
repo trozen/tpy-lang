@@ -27,9 +27,7 @@ struct __gen_gen;
 // def dflt(x: Expr | None = 0, y: int32 = 1) -> int32:
 int32_t dflt(::tpyapp::fixtures::Expr* x = &::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0)), int32_t y = 1);
 // def ro_dflt(x: readonly[Expr] = 3) -> int32:
-int32_t ro_dflt(const ::tpyapp::fixtures::Expr& x = ::tpyapp::fixtures::Expr(3));
-// def own_dflt(x: Own[Expr] = 4) -> Own[Expr]:
-::tpyapp::fixtures::Expr own_dflt(::tpyapp::fixtures::Expr&& x = ::tpyapp::fixtures::Expr(4));
+int32_t ro_dflt(const ::tpyapp::fixtures::Expr& x = 3);
 // def plain(x: Expr = 5) -> int32:
 int32_t plain(::tpyapp::fixtures::Expr& x = ::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(5)));
 // def local_dflt(x: Local | None = 0) -> int32:

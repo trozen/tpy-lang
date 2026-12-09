@@ -9,6 +9,7 @@ from tpyc.parse import TpyFieldAccess, TpyName
 from tpyc.parse.nodes import DefaultReferent
 from tpyc.sema.calls import filled_default
 from tpyc.thir.testutil import _compile, _entry
+from tpyc.typesys import own_default
 
 
 def test_default_registered_after_the_drain_is_resolved() -> None:
@@ -20,7 +21,7 @@ def test_default_registered_after_the_drain_is_resolved() -> None:
     entry = _entry(modules)
     f = next(fn for fn in entry.ast.functions if fn.name == "f")
     registrar = entry.analyzer.registrar
-    late_default = TpyName("K", loc=f.defaults[0].loc)
+    late_default = own_default(TpyName("K", loc=f.defaults[0].loc))
     late = dataclasses.replace(f, name="late", defaults=[late_default])
     with activate_compiler(compiler):
         registrar.register_function(late)
@@ -61,8 +62,9 @@ def test_late_default_keeps_the_drained_cycle_peers(tmp_path: Path) -> None:
     f = next(fn for fn in a_user.ast.functions if fn.name == "f")
     drained = f.defaults[0]
     assert drained in compiler.cycle_peer_defaults
-    late_default = TpyFieldAccess(obj=TpyName("E", loc=drained.loc),
-                                  field="B", loc=drained.loc)
+    late_default = own_default(
+        TpyFieldAccess(obj=TpyName("E", loc=drained.loc), field="B",
+                       loc=drained.loc))
     late = dataclasses.replace(f, name="late", defaults=[late_default])
     with activate_compiler(compiler):
         a_user.analyzer.registrar.register_function(late)

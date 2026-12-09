@@ -16,9 +16,8 @@ import io
 from typing import TYPE_CHECKING, NamedTuple, TextIO
 
 from ..parse import TpyModule, TpyVarDecl
-from ..parse.nodes import (
-    TpyBytesLiteral, TpyFieldAccess, TpyNoneLiteral)
 from ..typesys import (
+    DefaultLanding, OptionalType, SlotKind, judged_of,
     TpyType, ParamInfo, is_void_like_type, FinalType, OwnType, ReadonlyType,
     error_return_uses_borrow_slot)
 from ..type_def_registry import (
@@ -40,7 +39,7 @@ from .export_shape import (
     uncrossable_docstring_reason)
 from ..codegen_cpp.context import (
     qualified_cpp_name, escape_cpp_name, module_to_include_path, CodeGenError,
-    escape_cpp_string, cpp_bytes_literal_owned, enum_member_cpp)
+    escape_cpp_string)
 from ..codegen_cpp.functions import default_to_cpp
 from ..codegen_cpp.type_resolution import resolve_stmt_type_cascade
 
@@ -601,14 +600,16 @@ class ExtensionGenerator:
         return elem.to_cpp()
 
     def _inherited_init(self, info: 'RecordInfo'
-                        ) -> 'tuple[list[ParamInfo], str | None]':
+                        ) -> 'tuple[list[ParamInfo], str | None, object, int]':
         """The `__init__` ParamInfo list a ctor-inheriting exposed class binds
         against, plus the name of the class that DECLARED it -- walked up the
-        MRO because the immediate parent may itself have inherited. Falls back
-        to the registration-copied `init_params` (name/type/default only, no
-        keyword-only or positional-only form) if the ancestor's method is not
-        resolvable, which keeps a plain positional signature emitting exactly
-        as before.
+        MRO because the immediate parent may itself have inherited -- the
+        declaration whose glue slots hold its defaults (the declaring body),
+        and the index its first parameter shown has there.
+        Falls back to the registration-copied `init_params` (name/type/
+        default only, no keyword-only or positional-only form) if the
+        ancestor's method is not resolvable, which keeps a plain positional
+        signature emitting exactly as before; its slots are the class's.
 
         The declaring name is what argument errors report: CPython names an
         inherited callable by where it is DEFINED (`Derived(1)` raises
@@ -616,40 +617,49 @@ class ExtensionGenerator:
         reg = self.ctx.analyzer.registry
         for anc in reg.iter_ancestor_records(info):
             if "__init__" in anc.methods:
-                return ([p for p in anc.methods["__init__"][0].params
-                         if p.name != "self"], anc.name)
+                init = anc.methods["__init__"][0]
+                shown = [p for p in init.params if p.name != "self"]
+                return (shown, anc.name, init.body,
+                        len(init.params) - len(shown))
         return ([ParamInfo(pn, pt, default_expr=dflt)
-                 for pn, pt, dflt in info.init_params], None)
+                 for pn, pt, dflt in info.init_params], None, info, 0)
 
     def _boundary_default_expr(self, typ: TpyType, default_expr: 'TpyExpr',
-                               cpp: str) -> str:
-        """The C++ value an omitted slot binds. Shares `default_to_cpp` with
-        the ordinary parameter-default render (one answer for what a default
-        MEANS), then pins it to the boundary's own storage form: the plain
-        param takes `bytes` as a borrow (`::tpy::BytesView`), while the
-        boundary local owns its copy, so the span literal would not convert.
-        Everything else brace-initializes the boundary type directly, which
-        pins the slot's type independently of what the renderer produced."""
-        inner = _boundary_inner(typ)
-        if isinstance(default_expr, TpyBytesLiteral):
-            return cpp_bytes_literal_owned(default_expr.value)
-        if (is_exposed_enum(typ) and isinstance(default_expr, TpyFieldAccess)
-                and default_expr.enum_member_of is not None):
-            # Enum-member default. `enum_member_cpp` names the enumerator
-            # relative to the DEFINING module -- bare, since the enum is this
-            # module's -- and the glue TU sits outside that namespace, so
-            # re-spell it through the qualified type the local is declared
-            # with. Going through the shared helper keeps the @native member
-            # rename map applied.
-            member = enum_member_cpp(inner, self.ctx.module_name,
-                                     default_expr.field)
-            return f"{cpp}{{{cpp}::{member.rsplit('::', 1)[-1]}}}"
-        rendered = default_to_cpp(self.ctx, default_expr, inner)
+                               cpp: str, slot: 'tuple[object, int]') -> str:
+        """The C++ value an omitted slot binds: the default as sema analyzed
+        it for the boundary local the glue declares at glue slot `slot` (the
+        exported declaration and the parameter's index), at the local type
+        sema chose (`DefaultJudge.land_glue`, rendered by `default_to_cpp`),
+        which owns its copy where the plain parameter borrows (`bytes` as a
+        `::tpy::BytesView`). A value brace-initializes the boundary type
+        `cpp` directly, which pins the slot's type independently of what the
+        renderer produced; a default landed at the whole optional (`None`)
+        is that optional's own value, which the caller's optional slot
+        takes as it is."""
+        landing = self._glue_landing(default_expr, slot)
+        rendered = default_to_cpp(self.ctx, default_expr, landing.slot,
+                                  SlotKind.GLUE, *slot,
+                                  render_type=self.types.type_to_cpp)
+        if isinstance(landing.slot, OptionalType):
+            return rendered
         return f"{cpp}{{{rendered}}}"
+
+    def _glue_landing(self, default_expr: 'TpyExpr',
+                      slot: 'tuple[object, int]') -> 'DefaultLanding':
+        """The boundary local sema analyzed default `default_expr` for at glue
+        slot `slot` (`TypeRegistrar._glue_local`)."""
+        landing = self.ctx.analyzer.ctx.default_landings.get(
+            SlotKind.GLUE, *slot)
+        if landing is None:
+            raise CodeGenError("internal error: an exported default with no "
+                               "analyzed boundary local", default_expr.loc)
+        return landing
 
     def _emit_marshal_in(self, out: TextIO, idx: int, typ: TpyType,
                          sym: str,
-                         default_expr: 'TpyExpr | None' = None) -> str:
+                         default_expr: 'TpyExpr | None' = None,
+                         glue_slot: 'tuple[object, int] | None' = None
+                         ) -> str:
         """Marshal arg a{idx} into a local; return the token to pass at the
         call. A class param binds a reference to the live embedded payload --
         the borrow that makes mutation through it write through to the same
@@ -671,7 +681,7 @@ class ExtensionGenerator:
         opt = boundary_optional_inner(typ)
         if opt is not None:
             return self._emit_optional_marshal_in(out, idx, typ, opt, sym,
-                                                  default_expr)
+                                                  default_expr, glue_slot)
         if default_expr is not None:
             # One dispatcher for the supplied-argument half (`_marshal_in_expr`
             # already picks enum / container / scalar), so a defaulted param
@@ -680,7 +690,9 @@ class ExtensionGenerator:
             cpp = (self._enum_cpp_var(typ, sym)[0] if is_exposed_enum(typ)
                    else boundary_cpp_type(_boundary_inner(typ)))
             got = self._marshal_in_expr(typ, f"a{idx}", 0)
-            dflt = self._boundary_default_expr(typ, default_expr, cpp)
+            assert glue_slot is not None
+            dflt = self._boundary_default_expr(typ, default_expr, cpp,
+                                               glue_slot)
             out.write(f"        {cpp} __p{idx} = a{idx} ? {got} : {dflt};\n")
             return f"__p{idx}"
         if is_exposed_class(typ):
@@ -717,7 +729,9 @@ class ExtensionGenerator:
 
     def _emit_optional_marshal_in(self, out: TextIO, idx: int, typ: TpyType,
                                   opt: TpyType, sym: str,
-                                  default_expr: 'TpyExpr | None') -> str:
+                                  default_expr: 'TpyExpr | None',
+                                  glue_slot: 'tuple[object, int] | None' = None
+                                  ) -> str:
         """The Optional[T] param: None (or an omitted slot whose default is
         None) is the gate, a present value marshals exactly as a T param
         does. The pointer form (`T*`, a reference T) borrows the live
@@ -730,15 +744,23 @@ class ExtensionGenerator:
         reference type can be spelled."""
         a = f"a{idx}"
         pointer = boundary_optional_is_pointer(typ)
-        if pointer and default_expr is not None and not isinstance(
-                default_expr, TpyNoneLiteral):
+        judged = judged_of(default_expr)
+        if (pointer and default_expr is not None
+                and not (judged is not None and judged.has_value
+                         and judged.value is None)):
             raise CodeGenError(
                 f"parameter {idx}: a reference-typed Optional can only "
                 f"default to None")
         if pointer and is_exposed_class(opt):
             none = f"::tpy::interop::is_none({a})"
             if default_expr is not None:
-                none = f"({a} == nullptr || {none})"  # an omitted slot is None
+                assert glue_slot is not None
+                # Its `None` lowers to a pointer local's declaration, with
+                # no value expression to bind here: the null pointer that
+                # declaration spells
+                # (BUGS.md#glue-pointer-optional-none-default).
+                self._glue_landing(default_expr, glue_slot)
+                none = f"({a} == nullptr || {none})"
             cpp, tv = self._class_cpp_var(opt, sym)
             out.write(f"        {cpp} *__p{idx} = {none} ? nullptr : "
                       f"::tpy::interop::instance_payload<{cpp}>("
@@ -759,11 +781,17 @@ class ExtensionGenerator:
         if default_expr is None:
             out.write(f"        {cpp} {local} = {got};\n")
         else:
-            if isinstance(default_expr, TpyNoneLiteral):
+            assert glue_slot is not None
+            if pointer:
+                # Its `None` lowers to a pointer local's declaration, with
+                # no value for the owned copy this optional holds
+                # (BUGS.md#glue-pointer-optional-none-default).
+                self._glue_landing(default_expr, glue_slot)
                 dflt = "std::nullopt"
             else:
                 dflt = self._boundary_default_expr(opt, default_expr,
-                                                   self._elem_cpp(opt))
+                                                   self._elem_cpp(opt),
+                                                   glue_slot)
             out.write(f"        {cpp} {local} = {a} ? {got} : "
                       f"{slot}{{{dflt}}};\n")
         if pointer:
@@ -1668,9 +1696,13 @@ class ExtensionGenerator:
         # intact. `initialized` is cleared across the rebuild so a throwing
         # constructor can't leave tp_dealloc to double-destroy.
         init_owner = None
+        init_slots: object = info
+        init_skip = 0
         if "__init__" in info.methods:
-            init_params = [p for p in info.methods["__init__"][0].params
-                           if p.name != "self"]
+            init_fi = info.methods["__init__"][0]
+            init_params = [p for p in init_fi.params if p.name != "self"]
+            init_skip = len(init_fi.params) - len(init_params)
+            init_slots = init_fi.body if init_fi.body is not None else info
         elif info.inherits_init_from is not None:
             # Ctor inheritance: no own __init__, so the signature comes from
             # the ancestor that declared it (the C++ record inherits the ctor
@@ -1678,7 +1710,8 @@ class ExtensionGenerator:
             # the ancestor's ParamInfo rather than the registration-copied
             # `init_params` 3-tuples: those carry the default but not the
             # keyword-only / positional-only forms the unpack needs.
-            init_params, init_owner = self._inherited_init(info)
+            init_params, init_owner, init_slots, init_skip = (
+                self._inherited_init(info))
         else:
             init_params = []
         n_init = len(init_params)
@@ -1715,7 +1748,8 @@ class ExtensionGenerator:
                   'a borrowed field view");\n')
         out.write("        return -1;\n    }\n")
         out.write("    try {\n")
-        argtoks = [self._emit_marshal_in(out, i, p.type, sym, p.default_expr)
+        argtoks = [self._emit_marshal_in(out, i, p.type, sym, p.default_expr,
+                                         (init_slots, init_skip + i))
                    for i, p in enumerate(init_params)]
         # Re-init destroys + reconstructs the payload IN PLACE; a live borrow
         # view of one of its fields would silently observe the replacement
@@ -1790,8 +1824,10 @@ class ExtensionGenerator:
                                    callable_docstring(ast_m)))
             out.write("    try {\n")
             out.write(f"        auto &__self = *{cppvar}->p;\n")
+            skip = len(m.params) - len(mparams)
             argtoks = [self._emit_marshal_in(out, i, p.type, sym,
-                                             p.default_expr)
+                                             p.default_expr,
+                                             (m.body, skip + i))
                        for i, p in enumerate(mparams)]
             call = f"__self.{escape_cpp_name(mname)}({', '.join(argtoks)})"
             self._emit_call_return(
@@ -2154,7 +2190,8 @@ class ExtensionGenerator:
             # Marshal each arg into a local before the call so conversion order
             # is left-to-right (C++ argument evaluation order is unspecified).
             argtoks = [self._emit_marshal_in(out, i, ptype, sym,
-                                             fn_params[i].default_expr)
+                                             fn_params[i].default_expr,
+                                             (fn, i))
                        for i, (_pn, ptype) in enumerate(fn.params)]
             call_expr = f"{call}({', '.join(argtoks)})"
             self._emit_call_return(out, fn.return_type, call_expr, sym,

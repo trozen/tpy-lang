@@ -63,7 +63,7 @@ inline std::ostream& operator<<(std::ostream& os, const Labeled& obj) {
 // class Counted:
 struct Counted {
     // count: int32 = 0
-    int32_t count = 0;
+    int32_t count{0};
 
     Counted() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counted";

@@ -13,6 +13,10 @@ PyObject *defaults__type_Base = nullptr;
 PyObject *defaults__type_Derived = nullptr;
 PyObject *defaults__type_Pair = nullptr;
 PyObject *defaults__type_Stride = nullptr;
+PyObject *defaults__type_Made = nullptr;
+PyObject *defaults__type_Root = nullptr;
+PyObject *defaults__type_LeafA = nullptr;
+PyObject *defaults__type_LeafB = nullptr;
 PyObject *defaults__enum_Color = nullptr;
 ::tpy::interop::ViewRegistry defaults__view_registry;
 
@@ -76,7 +80,7 @@ PyObject *defaults__tag_pywrap(PyObject *self, PyObject *args, PyObject *kwargs)
     PyObject *a0 = nullptr;
     if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|O:tag", __kwlist, &a0)) return nullptr;
     try {
-        ::tpy::Bytes __p0 = a0 ? ::tpy::interop::from_py<::tpy::Bytes>(a0) : ::tpy::bytes_literal_owned("ab", 2);
+        ::tpy::Bytes __p0 = a0 ? ::tpy::interop::from_py<::tpy::Bytes>(a0) : ::tpy::Bytes{::tpy::bytes_literal_owned("ab", 2)};
         return ::tpy::interop::to_py(::tpyapp::defaults::tag(__p0));
     } catch (const ::tpy::BaseException &__e) {
         ::tpy::interop::set_py_err_from(__e);
@@ -176,6 +180,74 @@ PyObject *defaults__initial_pywrap(PyObject *self, PyObject *args, PyObject *kwa
         std::string __p0 = ::tpy::interop::from_py<std::string>(a0);
         int32_t __p1 = a1 ? ::tpy::interop::from_py<int32_t>(a1) : int32_t{0};
         return ::tpy::interop::to_py(::tpyapp::defaults::initial(__p0, __p1));
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__shadow_pywrap(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("STEP"), nullptr};
+    PyObject *a0 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|O:shadow", __kwlist, &a0)) return nullptr;
+    try {
+        int64_t __p0 = a0 ? ::tpy::interop::from_py<int64_t>(a0) : int64_t{12};
+        return ::tpy::interop::to_py(::tpyapp::defaults::shadow(__p0));
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__shadow_read_pywrap(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("STEP"), nullptr};
+    PyObject *a0 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|O:shadow_read", __kwlist, &a0)) return nullptr;
+    try {
+        int64_t __p0 = a0 ? ::tpy::interop::from_py<int64_t>(a0) : int64_t{::tpyapp::defaults::STEP};
+        return ::tpy::interop::to_py(::tpyapp::defaults::shadow_read(__p0));
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__widened_pywrap(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("f"), nullptr};
+    PyObject *a0 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|O:widened", __kwlist, &a0)) return nullptr;
+    try {
+        double __p0 = a0 ? ::tpy::interop::from_py<double>(a0) : double{static_cast<double>(2147483647)};
+        return ::tpy::interop::to_py(::tpyapp::defaults::widened(__p0));
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__hue_pywrap(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("shade"), nullptr};
+    PyObject *a0 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|O:hue", __kwlist, &a0)) return nullptr;
+    try {
+        std::optional<::tpyapp::defaults::Color> __p0 = a0 ? ::tpy::interop::optional_from_py(a0, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::enum_from_py<::tpyapp::defaults::Color>(__e0, defaults__enum_Color); }) : std::optional<::tpyapp::defaults::Color>{::tpyapp::defaults::Color{::tpyapp::defaults::Color::RED}};
+        return ::tpy::interop::to_py(::tpyapp::defaults::hue(__p0));
     } catch (const ::tpy::BaseException &__e) {
         ::tpy::interop::set_py_err_from(__e);
         return nullptr;
@@ -757,6 +829,594 @@ PyType_Spec defaults__Stride__spec = {
     Py_TPFLAGS_DEFAULT, defaults__Stride__slots,
 };
 
+int defaults__Made_init(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("v"), const_cast<char *>("y"), nullptr};
+    PyObject *a0 = nullptr; PyObject *a1 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|OO:Made.__init__", __kwlist, &a0, &a1)) return -1;
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        std::optional<std::string> __p0 = a0 ? ::tpy::interop::optional_from_py(a0, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<std::string>(__e0); }) : std::optional<std::string>{std::string{std::string()}};
+        int32_t __p1 = a1 ? ::tpy::interop::from_py<int32_t>(a1) : int32_t{0};
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), defaults__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::defaults::Made(__p0, __p1);
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void defaults__Made_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::defaults::Made>(self, defaults__view_registry);
+}
+
+PyObject *defaults__Made__v_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::optional_to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self)->p->v, [](auto &&__o0) { return ::tpy::interop::to_py(std::forward<decltype(__o0)>(__o0)); });
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int defaults__Made__v_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'v' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self)->p->v = ::tpy::interop::optional_from_py(value, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<std::string>(__e0); });
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *defaults__Made__y_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self)->p->y);
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int defaults__Made__y_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'y' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self)->p->y = ::tpy::interop::from_py<int32_t>(value);
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *defaults__Made__repr_slot(PyObject *self) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self)->p->__repr__());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__Made__richcompare_slot(PyObject *self, PyObject *other, int op) {
+    auto *__ot = Py_TYPE(other);
+    if (__ot != (::tpy::cpy::PyTypeObject *)defaults__type_Made && PyType_IsSubtype(__ot, (::tpy::cpy::PyTypeObject *)defaults__type_Made) == 0)
+        return ::tpy::interop::notimplemented_to_py();
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(self)->p;
+        auto &__other = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Made> *>(other)->p;
+        switch (op) {
+        case Py_LT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_LE:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_EQ:
+            return ::tpy::interop::to_py(__self.__eq__(__other));
+        case Py_NE:
+            return ::tpy::interop::to_py(!__self.__eq__(__other));
+        case Py_GT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_GE:
+            return ::tpy::interop::notimplemented_to_py();
+        default:
+            return ::tpy::interop::notimplemented_to_py();
+        }
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyMethodDef defaults__Made__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef defaults__Made__getset[] = {
+    {"v", defaults__Made__v_get, defaults__Made__v_set, nullptr, nullptr},
+    {"y", defaults__Made__y_get, defaults__Made__y_set, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+const char defaults__Made__doc[] =
+    "A factory default at an optional field is the factory's fresh value\n"
+    "('') at the field, the constructor and the glue alike.";
+PyType_Slot defaults__Made__slots[] = {
+    {Py_tp_doc, (void *)defaults__Made__doc},
+    {Py_tp_init, (void *)defaults__Made_init},
+    {Py_tp_dealloc, (void *)defaults__Made_dealloc},
+    {Py_tp_methods, (void *)defaults__Made__methods},
+    {Py_tp_getset, (void *)defaults__Made__getset},
+    {Py_tp_repr, (void *)defaults__Made__repr_slot},
+    {Py_tp_richcompare, (void *)defaults__Made__richcompare_slot},
+    {Py_tp_hash, (void *)PyObject_HashNotImplemented},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec defaults__Made__spec = {
+    "defaults.Made", (int)sizeof(::tpy::interop::Instance<::tpyapp::defaults::Made>), 0,
+    Py_TPFLAGS_DEFAULT, defaults__Made__slots,
+};
+
+int defaults__Root_init(PyObject *self, PyObject *args, PyObject *kwargs) {
+    if (Py_TYPE(self) != (::tpy::cpy::PyTypeObject *)defaults__type_Root) {
+        PyErr_SetString(PyExc_TypeError, "Python-defined subclasses of exposed class 'defaults.Root' are not supported");
+        return -1;
+    }
+    static char *__kwlist[] = {const_cast<char *>("x"), const_cast<char *>("o"), nullptr};
+    PyObject *a0 = nullptr; PyObject *a1 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|OO:Root.__init__", __kwlist, &a0, &a1)) return -1;
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        int32_t __p0 = a0 ? ::tpy::interop::from_py<int32_t>(a0) : int32_t{5};
+        std::optional<int32_t> __p1 = a1 ? ::tpy::interop::optional_from_py(a1, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); }) : std::optional<int32_t>{int32_t{6}};
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), defaults__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::defaults::Root(__p0, __p1);
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void defaults__Root_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::defaults::Root>(self, defaults__view_registry);
+}
+
+PyObject *defaults__Root__x_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self)->p->x);
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int defaults__Root__x_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'x' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self)->p->x = ::tpy::interop::from_py<int32_t>(value);
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *defaults__Root__o_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::optional_to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self)->p->o, [](auto &&__o0) { return ::tpy::interop::to_py(std::forward<decltype(__o0)>(__o0)); });
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int defaults__Root__o_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'o' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self)->p->o = ::tpy::interop::optional_from_py(value, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); });
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *defaults__Root__repr_slot(PyObject *self) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self)->p->__repr__());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__Root__richcompare_slot(PyObject *self, PyObject *other, int op) {
+    auto *__ot = Py_TYPE(other);
+    if (__ot != (::tpy::cpy::PyTypeObject *)defaults__type_Root && PyType_IsSubtype(__ot, (::tpy::cpy::PyTypeObject *)defaults__type_Root) == 0)
+        return ::tpy::interop::notimplemented_to_py();
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(self)->p;
+        auto &__other = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::Root> *>(other)->p;
+        switch (op) {
+        case Py_LT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_LE:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_EQ:
+            return ::tpy::interop::to_py(__self.__eq__(__other));
+        case Py_NE:
+            return ::tpy::interop::to_py(!__self.__eq__(__other));
+        case Py_GT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_GE:
+            return ::tpy::interop::notimplemented_to_py();
+        default:
+            return ::tpy::interop::notimplemented_to_py();
+        }
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyMethodDef defaults__Root__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef defaults__Root__getset[] = {
+    {"x", defaults__Root__x_get, defaults__Root__x_set, nullptr, nullptr},
+    {"o", defaults__Root__o_get, defaults__Root__o_set, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+PyType_Slot defaults__Root__slots[] = {
+    {Py_tp_init, (void *)defaults__Root_init},
+    {Py_tp_dealloc, (void *)defaults__Root_dealloc},
+    {Py_tp_methods, (void *)defaults__Root__methods},
+    {Py_tp_getset, (void *)defaults__Root__getset},
+    {Py_tp_repr, (void *)defaults__Root__repr_slot},
+    {Py_tp_richcompare, (void *)defaults__Root__richcompare_slot},
+    {Py_tp_hash, (void *)PyObject_HashNotImplemented},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec defaults__Root__spec = {
+    "defaults.Root", (int)sizeof(::tpy::interop::Instance<::tpyapp::defaults::Root>), 0,
+    Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE, defaults__Root__slots,
+};
+
+int defaults__LeafA_init(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("x"), const_cast<char *>("o"), const_cast<char *>("a"), nullptr};
+    PyObject *a0 = nullptr; PyObject *a1 = nullptr; PyObject *a2 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|OOO:LeafA.__init__", __kwlist, &a0, &a1, &a2)) return -1;
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafA> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        int32_t __p0 = a0 ? ::tpy::interop::from_py<int32_t>(a0) : int32_t{5};
+        std::optional<int32_t> __p1 = a1 ? ::tpy::interop::optional_from_py(a1, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); }) : std::optional<int32_t>{int32_t{6}};
+        int32_t __p2 = a2 ? ::tpy::interop::from_py<int32_t>(a2) : int32_t{1};
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), defaults__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::defaults::LeafA(__p0, __p1, __p2);
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void defaults__LeafA_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::defaults::LeafA>(self, defaults__view_registry);
+}
+
+PyObject *defaults__LeafA__a_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafA> *>(self)->p->a);
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int defaults__LeafA__a_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'a' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafA> *>(self)->p->a = ::tpy::interop::from_py<int32_t>(value);
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *defaults__LeafA__repr_slot(PyObject *self) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafA> *>(self)->p->__repr__());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__LeafA__richcompare_slot(PyObject *self, PyObject *other, int op) {
+    switch (op) {
+    case Py_EQ: case Py_NE:
+        break;
+    default:
+        return defaults__Root__richcompare_slot(self, other, op);
+    }
+    auto *__ot = Py_TYPE(other);
+    if (__ot != (::tpy::cpy::PyTypeObject *)defaults__type_LeafA && PyType_IsSubtype(__ot, (::tpy::cpy::PyTypeObject *)defaults__type_LeafA) == 0)
+        return ::tpy::interop::notimplemented_to_py();
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafA> *>(self)->p;
+        auto &__other = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafA> *>(other)->p;
+        switch (op) {
+        case Py_LT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_LE:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_EQ:
+            return ::tpy::interop::to_py(__self.__eq__(__other));
+        case Py_NE:
+            return ::tpy::interop::to_py(!__self.__eq__(__other));
+        case Py_GT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_GE:
+            return ::tpy::interop::notimplemented_to_py();
+        default:
+            return ::tpy::interop::notimplemented_to_py();
+        }
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyMethodDef defaults__LeafA__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef defaults__LeafA__getset[] = {
+    {"a", defaults__LeafA__a_get, defaults__LeafA__a_set, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+const char defaults__LeafA__doc[] =
+    "Two subclasses inherit Root's defaults: each constructor's glue slot\n"
+    "holds its own.";
+PyType_Slot defaults__LeafA__slots[] = {
+    {Py_tp_doc, (void *)defaults__LeafA__doc},
+    {Py_tp_init, (void *)defaults__LeafA_init},
+    {Py_tp_dealloc, (void *)defaults__LeafA_dealloc},
+    {Py_tp_methods, (void *)defaults__LeafA__methods},
+    {Py_tp_getset, (void *)defaults__LeafA__getset},
+    {Py_tp_repr, (void *)defaults__LeafA__repr_slot},
+    {Py_tp_richcompare, (void *)defaults__LeafA__richcompare_slot},
+    {Py_tp_hash, (void *)PyObject_HashNotImplemented},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec defaults__LeafA__spec = {
+    "defaults.LeafA", (int)sizeof(::tpy::interop::Instance<::tpyapp::defaults::LeafA>), 0,
+    Py_TPFLAGS_DEFAULT, defaults__LeafA__slots,
+};
+
+int defaults__LeafB_init(PyObject *self, PyObject *args, PyObject *kwargs) {
+    static char *__kwlist[] = {const_cast<char *>("x"), const_cast<char *>("o"), const_cast<char *>("b"), nullptr};
+    PyObject *a0 = nullptr; PyObject *a1 = nullptr; PyObject *a2 = nullptr;
+    if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|OOO:LeafB.__init__", __kwlist, &a0, &a1, &a2)) return -1;
+    auto *__inst = reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafB> *>(self);
+    if (__inst->owner != nullptr) {
+        PyErr_SetString(PyExc_TypeError, "cannot __init__ a borrowed field view");
+        return -1;
+    }
+    try {
+        int32_t __p0 = a0 ? ::tpy::interop::from_py<int32_t>(a0) : int32_t{5};
+        std::optional<int32_t> __p1 = a1 ? ::tpy::interop::optional_from_py(a1, [](::tpy::cpy::PyObject *__e0) { return ::tpy::interop::from_py<int32_t>(__e0); }) : std::optional<int32_t>{int32_t{6}};
+        int32_t __p2 = a2 ? ::tpy::interop::from_py<int32_t>(a2) : int32_t{2};
+        if (__inst->initialized && ::tpy::interop::has_views_into(__inst->p, sizeof(*__inst->p), defaults__view_registry)) {
+            PyErr_SetString(PyExc_TypeError, "cannot __init__ an instance while borrow views of its fields are alive");
+            return -1;
+        }
+        if (__inst->initialized) { __inst->initialized = false; ::std::destroy_at(&__inst->storage); }
+        new (&__inst->storage) ::tpyapp::defaults::LeafB(__p0, __p1, __p2);
+        __inst->p = &__inst->storage;
+        __inst->initialized = true;
+        return 0;
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return -1;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: constructor failed");
+        return -1;
+    }
+}
+
+void defaults__LeafB_dealloc(PyObject *self) {
+    ::tpy::interop::instance_dealloc<::tpyapp::defaults::LeafB>(self, defaults__view_registry);
+}
+
+PyObject *defaults__LeafB__b_get(PyObject *self, void *) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafB> *>(self)->p->b);
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute read failed");
+        return nullptr;
+    }
+}
+int defaults__LeafB__b_set(PyObject *self, PyObject *value, void *) {
+    if (value == nullptr) {
+        PyErr_SetString(PyExc_AttributeError, "attribute 'b' cannot be deleted");
+        return -1;
+    }
+    try {
+        reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafB> *>(self)->p->b = ::tpy::interop::from_py<int32_t>(value);
+        return 0;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: attribute write failed");
+        return -1;
+    }
+}
+
+PyObject *defaults__LeafB__repr_slot(PyObject *self) {
+    try {
+        return ::tpy::interop::to_py(reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafB> *>(self)->p->__repr__());
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyObject *defaults__LeafB__richcompare_slot(PyObject *self, PyObject *other, int op) {
+    switch (op) {
+    case Py_EQ: case Py_NE:
+        break;
+    default:
+        return defaults__Root__richcompare_slot(self, other, op);
+    }
+    auto *__ot = Py_TYPE(other);
+    if (__ot != (::tpy::cpy::PyTypeObject *)defaults__type_LeafB && PyType_IsSubtype(__ot, (::tpy::cpy::PyTypeObject *)defaults__type_LeafB) == 0)
+        return ::tpy::interop::notimplemented_to_py();
+    try {
+        auto &__self = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafB> *>(self)->p;
+        auto &__other = *reinterpret_cast<::tpy::interop::Instance<::tpyapp::defaults::LeafB> *>(other)->p;
+        switch (op) {
+        case Py_LT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_LE:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_EQ:
+            return ::tpy::interop::to_py(__self.__eq__(__other));
+        case Py_NE:
+            return ::tpy::interop::to_py(!__self.__eq__(__other));
+        case Py_GT:
+            return ::tpy::interop::notimplemented_to_py();
+        case Py_GE:
+            return ::tpy::interop::notimplemented_to_py();
+        default:
+            return ::tpy::interop::notimplemented_to_py();
+        }
+    } catch (const ::tpy::BaseException &__e) {
+        ::tpy::interop::set_py_err_from(__e);
+        return nullptr;
+    } catch (...) {
+        if (!PyErr_Occurred())
+            PyErr_SetString(PyExc_RuntimeError, "tpy extension: unhandled error");
+        return nullptr;
+    }
+}
+
+PyMethodDef defaults__LeafB__methods[] = {
+    {nullptr, nullptr, 0, nullptr},
+};
+PyGetSetDef defaults__LeafB__getset[] = {
+    {"b", defaults__LeafB__b_get, defaults__LeafB__b_set, nullptr, nullptr},
+    {nullptr, nullptr, nullptr, nullptr, nullptr},
+};
+PyType_Slot defaults__LeafB__slots[] = {
+    {Py_tp_init, (void *)defaults__LeafB_init},
+    {Py_tp_dealloc, (void *)defaults__LeafB_dealloc},
+    {Py_tp_methods, (void *)defaults__LeafB__methods},
+    {Py_tp_getset, (void *)defaults__LeafB__getset},
+    {Py_tp_repr, (void *)defaults__LeafB__repr_slot},
+    {Py_tp_richcompare, (void *)defaults__LeafB__richcompare_slot},
+    {Py_tp_hash, (void *)PyObject_HashNotImplemented},
+    {Py_tp_new, (void *)::tpy::cpy::PyType_GenericNew},
+    {0, nullptr},
+};
+PyType_Spec defaults__LeafB__spec = {
+    "defaults.LeafB", (int)sizeof(::tpy::interop::Instance<::tpyapp::defaults::LeafB>), 0,
+    Py_TPFLAGS_DEFAULT, defaults__LeafB__slots,
+};
+
 const char defaults__advance_pywrap__doc[] =
     "A Final module constant as a default -- one shared constant, not a\n"
     "per-call rebuild.";
@@ -769,6 +1429,14 @@ const char defaults__blend_pywrap__doc[] =
 const char defaults__initial_pywrap__doc[] =
     "Both params are positional-only: their kwlist entries are empty, so\n"
     "CPython refuses to match them by name.";
+const char defaults__shadow_pywrap__doc[] = "A parameter named like a module constant: its default is its own.";
+const char defaults__shadow_read_pywrap__doc[] = "The default reads the module's constant the parameter shadows.";
+const char defaults__widened_pywrap__doc[] =
+    "An int32 default at a float parameter: the float of the int32\n"
+    "(halved, which CPython's int keeps exact as well).";
+const char defaults__hue_pywrap__doc[] =
+    "An optional enum default: the glue spells the member from the root\n"
+    "namespace.";
 PyMethodDef defaults__methods[] = {
     {"greet", as_pycfunction(defaults__greet_pywrap), METH_VARARGS | METH_KEYWORDS, nullptr},
     {"advance", as_pycfunction(defaults__advance_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__advance_pywrap__doc},
@@ -779,6 +1447,10 @@ PyMethodDef defaults__methods[] = {
     {"combine", as_pycfunction(defaults__combine_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__combine_pywrap__doc},
     {"blend", as_pycfunction(defaults__blend_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__blend_pywrap__doc},
     {"initial", as_pycfunction(defaults__initial_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__initial_pywrap__doc},
+    {"shadow", as_pycfunction(defaults__shadow_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__shadow_pywrap__doc},
+    {"shadow_read", as_pycfunction(defaults__shadow_read_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__shadow_read_pywrap__doc},
+    {"widened", as_pycfunction(defaults__widened_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__widened_pywrap__doc},
+    {"hue", as_pycfunction(defaults__hue_pywrap), METH_VARARGS | METH_KEYWORDS, defaults__hue_pywrap__doc},
     {nullptr, nullptr, 0, nullptr},
 };
 
@@ -811,6 +1483,18 @@ extern "C" PyObject *PyInit_defaults(void) {
         defaults__type_Stride = ::tpy::cpy::PyType_FromSpec(&defaults__Stride__spec);
         if (!defaults__type_Stride) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
         if (::tpy::cpy::PyModule_AddObjectRef(__m, "Stride", defaults__type_Stride) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        defaults__type_Made = ::tpy::cpy::PyType_FromSpec(&defaults__Made__spec);
+        if (!defaults__type_Made) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "Made", defaults__type_Made) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        defaults__type_Root = ::tpy::cpy::PyType_FromSpec(&defaults__Root__spec);
+        if (!defaults__type_Root) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "Root", defaults__type_Root) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        defaults__type_LeafA = ::tpy::cpy::PyType_FromSpecWithBases(&defaults__LeafA__spec, defaults__type_Root);
+        if (!defaults__type_LeafA) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "LeafA", defaults__type_LeafA) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        defaults__type_LeafB = ::tpy::cpy::PyType_FromSpecWithBases(&defaults__LeafB__spec, defaults__type_Root);
+        if (!defaults__type_LeafB) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
+        if (::tpy::cpy::PyModule_AddObjectRef(__m, "LeafB", defaults__type_LeafB) < 0) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }
         {
             PyObject *__d = ::tpy::cpy::PyDict_New();
             if (!__d) { ::tpy::cpy::Py_DecRef(__m); return nullptr; }

@@ -126,15 +126,6 @@ int32_t ft(const std::tuple<int32_t, int32_t>& t, int32_t c) {
     return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(std::get<0>(t), 10)), c));
 }
 
-// # A ClassVar default reads the slot at the call where CPython binds it at
-// # the def (BUGS.md#classvar-default-read-at-call); nothing writes CV.V, so
-// # the two agree here.
-// def fcv(x: int32 = CV.V, c: int32 = 0) -> int32:
-//     return x * 10 + c
-int32_t fcv(int32_t x, int32_t c) {
-    return (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(x, 10)), c));
-}
-
 // @dispatch
 // def d(x: int32, k: int32 = K, y: int32 = 0) -> int32:
 //     return k * 10 + y

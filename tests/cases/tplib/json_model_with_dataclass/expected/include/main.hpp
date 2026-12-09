@@ -76,10 +76,10 @@ struct Container {
     // label: str
     std::string label;
     // items: list[Item] = field(default_factory=list)
-    std::vector<Item> items = {};
+    std::vector<Item> items{std::vector<Item>()};
 
     Container() = default;
-    explicit Container(std::string_view label, std::vector<Item>&& items = {});
+    explicit Container(std::string_view label, std::vector<Item>&& items = std::vector<Item>());
 
     bool __eq__(const Container& other) const;
 

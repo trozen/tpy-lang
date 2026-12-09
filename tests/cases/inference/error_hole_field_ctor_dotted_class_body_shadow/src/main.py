@@ -9,7 +9,7 @@ from tpy import int32
 
 class F:
     tpy: int32 = 7
-    x: _ = tpy.int64(5)  # tpyc: error(/takes its type from its default, which for now must be an int, float, bool or str literal/)
+    x: _ = tpy.int64(5)  # tpyc: error(/field 'x' takes its type from its default; write the type/)
 
     def __init__(self) -> None:
         pass

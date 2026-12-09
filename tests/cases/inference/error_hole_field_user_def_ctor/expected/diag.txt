@@ -1,1 +1,1 @@
-main.py:12: error: field 'v' takes its type from its default, which for now must be an int, float, bool or str literal (or its negation), an enum member, a class constant or a fixed-int constructor of an in-range literal (int64(5)); write the type
+main.py:11: error: Default field value must be a constant expression (literal, None, fixed-int constructor like int32(5), an enum member like Color.RED, or a Final[T] constant)

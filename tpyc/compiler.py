@@ -28,6 +28,8 @@ from .scc import strongly_connected_components
 from .module_names import public_module_name as _public_module_name_of
 from .sema import SemanticAnalyzer, SemanticError, Diagnostic, DiagnosticLevel
 from .sema.analyzer import analyze_component_bodies
+from .sema.registration import DefaultStage
+from .namespace import ConstantDecl
 from .sema.context import PHASE_PHASE2_FIXPOINT
 from .diagnostics import insert_in_source_order
 from .sema.reach_analysis import compute_reached_symbols
@@ -58,8 +60,8 @@ from .codegen_cpp.context import (
     module_native_global_names, qualify_native_name,
 )
 from .compilation_context import activate_compiler
-from .facts import FactError, FactState, note_seal, provides
-from .typesys import (CallSpellingKind, call_spelling, is_binding,
+from .facts import FactError, FactState, is_published, note_seal, provides
+from .typesys import (CallSpellingKind, ModuleVarInfo, call_spelling, is_binding,
     TpyType, INT32, INT64, BIGINT, VOID, NominalType,
     RecordInfo, FunctionInfo, ModuleInfo, ProtocolInfo, TypeAliasInfo,
     OwnType, OptionalType, UnionType, TupleType, PtrType, RefType, ReadonlyType,
@@ -98,9 +100,14 @@ if TYPE_CHECKING:
     from .mir.collect import MIRAnalyses
     from .mir.nodes import MIRFunction
     from .parse.nodes import TpyFunction, TpyName
-    from .typesys import ModuleVarInfo
 
 
+
+
+@provides(ModuleVarInfo.final_value)
+def _publish_final_value(var: ModuleVarInfo, value: object) -> None:
+    """Publish an exported Final's folded value with the module's exports."""
+    ModuleVarInfo.final_value.publish(var, value)
 
 
 def parse_default_int_type(name: str) -> TpyType:
@@ -656,6 +663,9 @@ class ModuleExports:
     # The Finals among them whose initializer is no C++ constant expression
     # (`ModuleVarInfo.runtime_final`).
     runtime_final_variables: set[str] = field(default_factory=set)
+    # The folded value of each Final that folds to one
+    # (`ModuleVarInfo.final_value`).
+    final_values: dict[str, object] = field(default_factory=dict)
     # Defining modules this module's generated code references. Populated
     # by sema.reach_analysis after analysis; threaded into ModuleInfo.reached.
     reached: set[str] = field(default_factory=set)
@@ -1237,9 +1247,11 @@ class Compiler:
                 finally:
                     self.facts.cycle_peers = frozenset()
                 if cycle is not None and name == cycle[-1]:
-                    for member in cycle:
-                        self._resolve_cycle_member_defaults(
-                            self.modules[member], cycle)
+                    # Every member's owners before any copy of them.
+                    for stage in DefaultStage:
+                        for member in cycle:
+                            self._resolve_cycle_member_defaults(
+                                self.modules[member], cycle, stage)
         finally:
             # Every import-time read is a declaration's, so all are known
             # here -- also when one failed: the warnings before it stand.
@@ -3191,12 +3203,13 @@ class Compiler:
                 or component[0] in self._import_succ.get(component[0], []))
 
     def _resolve_cycle_member_defaults(self, compiled: CompiledModule,
-                                       cycle: list[str]) -> None:
-        """Resolve an import-cycle member's parameter defaults, deferred by
+                                       cycle: list[str],
+                                       stage: DefaultStage) -> None:
+        """Judge an import-cycle member's defaults of `stage`, deferred by
         `_finalize_declarations` until every peer is finalized."""
         try:
             compiled.analyzer.registrar.resolve_defaults(
-                cycle_peers=frozenset(cycle) - {compiled.name})
+                cycle_peers=frozenset(cycle) - {compiled.name}, stage=stage)
         except SemanticError as e:
             if e.filename is None and not compiled.is_entry_point:
                 e.filename = os.path.relpath(compiled.path)
@@ -3683,6 +3696,10 @@ class Compiler:
                 exports.final_variables.add(name)
                 if name in analyzer.ctx.runtime_finals:
                     exports.runtime_final_variables.add(name)
+                binding = analyzer.ctx.global_ns.lookup(name)
+                decl = binding.constant if binding is not None else None
+                if decl is not None and is_published(decl, ConstantDecl.folded_value):
+                    exports.final_values[name] = decl.folded_value
             elif is_reexport:
                 # Re-exported names are never in final_globals (only locally
                 # declared Finals are); look through to the source module so
@@ -3693,6 +3710,8 @@ class Compiler:
                     exports.final_variables.add(name)
                     if src_var.runtime_final:
                         exports.runtime_final_variables.add(name)
+                    if is_published(src_var, ModuleVarInfo.final_value):
+                        exports.final_values[name] = src_var.final_value
 
         # Per-module attribute table: backfill any entries the
         # registration paths missed (e.g. macro-emitted records, untyped
@@ -4029,6 +4048,8 @@ class Compiler:
                 is_final=k in exports.final_variables,
                 runtime_final=k in exports.runtime_final_variables,
             )
+            if k in exports.final_values:
+                _publish_final_value(variables[k], exports.final_values[k])
 
         is_native = compiled.ast.directives.native_module if compiled else False
         gen_header = not is_native

@@ -1,0 +1,1 @@
+The native_global binds a C++ constant in native_types.hpp and has no CPython implementation.

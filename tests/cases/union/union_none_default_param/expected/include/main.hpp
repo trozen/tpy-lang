@@ -27,7 +27,7 @@ namespace tpyapp::main {
 inline constexpr std::string_view __name__ = "__main__";
 
 // def pointer_arm(pet: Dog | Cat | None = None) -> str:
-std::string pointer_arm(::tpy::Union<std::monostate, Cat*, Dog*> pet = {});
+std::string pointer_arm(::tpy::Union<std::monostate, Cat*, Dog*> pet = ::tpy::Union<std::monostate, Cat*, Dog*>{std::monostate{}});
 // def main() -> None:
 void main();
 
@@ -149,10 +149,10 @@ struct Holder {
     int32_t kind;
 
     // def __init__(self, tz: Fixed | Zone | None = None) -> None:
-    explicit Holder(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
+    explicit Holder(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = ::tpy::Union<std::monostate, Fixed, Zone>(std::monostate{}));
 
     // def describe(self, tz: Fixed | Zone | None = None) -> str:
-    std::string describe(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = {});
+    std::string describe(const ::tpy::Union<std::monostate, Fixed, Zone>& tz = ::tpy::Union<std::monostate, Fixed, Zone>(std::monostate{}));
 
     // def opt(self, tz: Fixed | None = None) -> str:
     std::string opt(std::optional<Fixed> tz = std::nullopt);

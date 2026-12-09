@@ -19,7 +19,7 @@ struct Grid {
     // cells: list[int32]
     std::vector<int32_t> cells;
     // n: int32 = int32(4)
-    int32_t n = 4;
+    int32_t n{4};
 
     // def __init__(self) -> None:
     Grid();

@@ -13,9 +13,10 @@ Defines the core types available in TurboPython:
 from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace as dc_replace
-from enum import Enum
+from enum import Enum, auto
 from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, NamedTuple, NoReturn, Optional, Sequence, TYPE_CHECKING, TypeVar
 
+from .cpp_names import escape_cpp_name
 from .module_names import public_module_name
 from .compilation_context import compiled_module, get_current_compiler, require_current_compiler
 from .identity_map import IdentityMap, IdentitySet
@@ -298,6 +299,15 @@ def shadowed_local_cpp_name(module_qname: 'str | None') -> 'str | None':
     if not _qualify_shadowed_nominals or module_qname is None:
         return None
     return _local_qualified_cpp_names_view().get(module_qname)
+
+
+def local_class_cpp(qname: str | None, name: str) -> str:
+    """The C++ spelling of a class, enum or exception declared in the module
+    being emitted: fully qualified inside a record whose member shadows it
+    (a method body names the module's class, as CPython does), else its own
+    name, nested classes `::`-joined."""
+    return (shadowed_local_cpp_name(qname)
+            or "::".join(escape_cpp_name(part) for part in name.split(".")))
 
 
 def ensure_qualified(name: str) -> str:
@@ -8857,8 +8867,7 @@ def default_needs_call_site_fill(ptype: TpyType, default: Any,
     own = isinstance(inner, OwnType)
     if own:
         inner = unwrap_readonly(inner.wrapped)
-    if (_builds_wrapper_default(ptype, default)
-            and wrapper_complete_at(ptype, module) is False):
+    if wrapper_default_incomplete(ptype, default, module):
         return True
     if isinstance(inner, OptionalType):
         return (own or not inner.uses_pointer_repr()) and _is_record(inner.inner)
@@ -8909,6 +8918,16 @@ def _builds_wrapper_default(ptype: TpyType, default: Any) -> bool:
             and not getattr(default, "spells_none", False))
 
 
+def wrapper_default_incomplete(ptype: TpyType, default: Any,
+                               module: 'str | None') -> bool:
+    """Whether `default` builds a wrapper that is incomplete where the
+    callee is declared, so no C++ default argument spells it -- at a free
+    function or a member alike: a member's default is checked at its
+    declaration even in a class template, ahead of the wrapper."""
+    return (_builds_wrapper_default(ptype, default)
+            and wrapper_complete_at(ptype, module) is False)
+
+
 def wrapper_default_temporary(ptype: TpyType, default: Any,
                               module: 'str | None', *, frame: bool) -> bool:
     """Whether the C++ default argument renders the explicit argument's
@@ -8954,7 +8973,8 @@ DefaultSlot = tuple[TpyType, Any]
 def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
                          is_member: bool, emits_defaults: bool, *,
                          initializes: bool,
-                         module: 'str | None') -> bool:
+                         module: 'str | None',
+                         frame: bool = False) -> bool:
     """Whether parameter `i`'s default can be a C++ default argument.
 
     `slots`: (param_type, default_expr) in signature order. THE rule -- codegen
@@ -8975,8 +8995,16 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     A default reading storage of an import-cycle peer of the declaring module
     has no spelling either: that header sees the peer only through its
     forward declarations (`Compiler.cycle_peer_defaults`). `module`: the
-    declaring module, whose own wrapper structs follow its free-function
-    prototypes.
+    declaring module, whose own wrapper structs follow its records and
+    free-function prototypes: a default building one has no spelling at a
+    member either (`wrapper_default_incomplete`) -- except at a generator's
+    or coroutine's (`frame`), whose call would hand the frame a reference to
+    the statement's conversion temporary
+    (BUGS.md#frame-arg-conversion-temp-dangles), so its default stays
+    spelled at the declaration, which refuses it.
+
+    A one-character `str` default at a type-parameter slot is filled too
+    (`_spelled_per_instantiation`).
 
     A `T()` default of a callable that does not initialize a type
     (`initializes`) is filled too: the omitted argument is the construction
@@ -8990,28 +9018,42 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     if not initializes and any(getattr(d, "constructs_type_param", False)
                                for _t, d in slots[i:]):
         return False
-    if not is_member and any(d is not None
-                             and default_needs_call_site_fill(t, d, module)
-                             for t, d in slots):
+    if any(d is not None
+           and (default_needs_call_site_fill(t, d, module) if not is_member
+                else not frame and wrapper_default_incomplete(t, d, module))
+           for t, d in slots):
         return False
     compiler = get_current_compiler()
     peer_defaults = (compiler.cycle_peer_defaults if compiler is not None
                      else ())
     return all(slots[j][1] is not None and slots[j][1] not in peer_defaults
+               and not _spelled_per_instantiation(slots[j][1])
                for j in range(i, len(slots)))
+
+
+def _spelled_per_instantiation(default: Any) -> bool:
+    """A default judged at a type-parameter slot whose C++ value depends on
+    the instantiation: a one-character `str`, which is a `char` where the
+    parameter binds `char` (`is_char_literal_init`) -- no one C++ default
+    argument of the template spells both, so the call fills it."""
+    judged = (judged_of(default) if getattr(default, "default_decl", None)
+              is not None else None)
+    return (judged is not None and judged.generic
+            and isinstance(judged.value, str) and len(judged.value) == 1)
 
 
 def any_default_suppressed(slots: Iterable[DefaultSlot],
                            is_member: bool, emits_defaults: bool, *,
                            initializes: bool,
-                           module: 'str | None') -> bool:
+                           module: 'str | None',
+                           frame: bool = False) -> bool:
     """True when some default is not emittable, so every call must supply the
     omitted arguments explicitly. The exact complement of `default_emittable_at`."""
     slots = list(slots)
     return any(d is not None
                and not default_emittable_at(slots, i, is_member, emits_defaults,
                                             initializes=initializes,
-                                            module=module)
+                                            module=module, frame=frame)
                for i, (_t, d) in enumerate(slots))
 
 
@@ -9166,7 +9208,7 @@ def del_suppresses_default_ctor(record_info: 'RecordInfo') -> bool:
     if record_info.has_init:
         return any(default is None for _, _, default in record_info.init_params)
     return any(
-        fld.default_value is None and not fld.is_factory_default
+        fld.default_expr is None and not fld.is_factory_default
         and type_value_init_indeterminate(fld.type)
         for fld in record_info.fields
     )
@@ -9472,6 +9514,184 @@ class FieldInfo:
         stores a view). Published where the type is settled: a spelled
         one's at its class's registration, a filled one's by the constants
         step. Instance fields have none."""
+
+    @fact(Seal.SIGNATURES, Kind.DERIVED)
+    def constant_value(self) -> 'object':  # type: ignore[empty-body]
+        """A compile-time class constant's folded value (int, float, bool,
+        str, bytes or None), which a default narrowing it or constructing a
+        number from it reads. Published by the constants step for a
+        constant that folds to one; a mutable ClassVar's and instance
+        fields have none."""
+
+
+class _NoValue:
+    """No folded value (`JudgedDefault.value`)."""
+
+    def __repr__(self) -> str:
+        return "NO_VALUE"
+
+
+NO_VALUE: object = _NoValue()
+
+
+@dataclass(frozen=True)
+class JudgedDefault:
+    """What the analyzer judged a default to be: its analyzed `type`
+    (None for a `T()` default, which `constructs` a type parameter's
+    value); its folded Python `value` (int, float, bool, str, bytes or
+    None; `NO_VALUE` when it folds to none); `ref`, the stamped read of the
+    constant it is, when it reads one (an enum member, a `Final`, a class
+    constant; its type `ref_type`), alone or under a widening numeric
+    constructor (`ref_class`, the class that constructor builds); whether
+    it is a field's `default_factory` call (`factory`), a fresh value per
+    construction and no constant; and the modules defining the constants
+    it reads."""
+    type: 'TpyType | None'
+    value: object = NO_VALUE
+    ref: 'Any | None' = None  # TpyExpr (avoid circular import)
+    ref_type: 'TpyType | None' = None
+    ref_class: 'TpyType | None' = None
+    constructs: bool = False
+    factory: bool = False
+    # Judged at a type parameter's slot, its value alone.
+    generic: bool = False
+    # The node judged, where the default is written, carrying the referent
+    # stamps its every copy's fill and render read.
+    written: 'Any | None' = None
+    modules: frozenset[str] = field(default_factory=frozenset)
+
+    @property
+    def has_value(self) -> bool:
+        return self.value is not NO_VALUE
+
+
+class DefaultDecl:
+    """The owner of one written default's judgment, created where the
+    default is declared and carried by its root node. Every copy of the
+    node -- an overload copy, an `@auto_readonly` clone, a macro's unshared
+    field, a parent's field read by a child's `__init__` -- shares it, so
+    the default is judged once."""
+
+    def __init__(self, loc: 'Any' = None, factory: bool = False) -> None:
+        self.loc = loc
+        # A dataclass field's `default_factory` call, run per construction.
+        self.factory = factory
+
+    def __deepcopy__(self, memo: dict[int, Any]) -> 'DefaultDecl':
+        return self
+
+    def __copy__(self) -> 'DefaultDecl':
+        return self
+
+    def qualified_name(self) -> str:
+        return f"default at {self.loc}"
+
+    @fact(Seal.BODIES, Kind.DERIVED)
+    def judged(self) -> 'JudgedDefault':  # type: ignore[empty-body]
+        """The default as the expression analyzer judged it once, where it
+        is written: its type, its folded value and the constant it reads.
+        Every declaration and call using the default reads it at its own
+        slot. Published before the module's top-level statements; a
+        signature registered during body analysis is judged at once."""
+
+
+class SlotKind(Enum):
+    """The position a judged default fills, each analyzed as its twin: a
+    parameter's as the explicit argument, a field's as `self.f = v` in a
+    constructor, an `@export` glue slot's as its owned boundary local."""
+    PARAM = auto()
+    FIELD = auto()
+    GLUE = auto()
+
+
+@dataclass(frozen=True)
+class DefaultLanding:
+    """A judged default analyzed at one slot by the ordinary analyzer
+    (`DefaultJudge.land_*`): `node` is the analyzed twin of `kind` -- the
+    coerced argument (PARAM), the `self.f = v` assignment (FIELD), the
+    boundary local's declaration (GLUE) -- built from the default's
+    materialized node `source`, whose boundary holds the union member the
+    analyzer landed it in. `default` is the default the slot holds;
+    `callee` / `index` name the parameter, `record` the field's class;
+    `module` is the module that analyzed it. A `T()` default
+    (`constructs`) has no twin: each instantiation constructs its own. A
+    `default_factory` call is the call every construction runs, analyzed
+    as that call written at the slot; at a field a user-written
+    `__init__` owns (`init_owned`) it runs in no initializer: CPython's
+    dataclass runs a factory only in the `__init__` it synthesizes."""
+    kind: SlotKind
+    slot: 'TpyType'
+    node: Any  # TpyExpr / TpyStmt (avoid circular import)
+    source: Any
+    module: str
+    default: Any
+    callee: 'FunctionInfo | None' = None
+    index: int = -1
+    record: str | None = None
+    constructs: bool = False
+    init_owned: bool = False
+
+
+class DefaultLandings:
+    """Each slot's analyzed default (`DefaultLanding`), stored with the slot
+    it fills: a parameter's by its declaration's body (an overload copy, an
+    `@auto_readonly` clone and each dataclass subclass's `__init__` are
+    bodies of their own; a constructor with none by its declaring class)
+    and index, a field's by its class and name, an `@export` glue slot's by
+    the exported body (or bodiless constructor's class) and index."""
+
+    def __init__(self) -> None:
+        self._by_role: dict[SlotKind, IdentityMap[Any, dict[Any, DefaultLanding]]] = {}
+
+    def put(self, role: SlotKind, owner: Any, key: Any,
+            landing: DefaultLanding) -> None:
+        table = self._by_role.setdefault(role, IdentityMap())
+        table.setdefault(owner, {})[key] = landing
+
+    def get(self, role: SlotKind, owner: Any,
+            key: Any) -> 'DefaultLanding | None':
+        table = self._by_role.get(role)
+        slots = table.get(owner) if table is not None else None
+        return slots.get(key) if slots is not None else None
+
+
+def own_default(expr: Any, loc: Any = None, factory: bool = False) -> Any:
+    """Give a written default `expr` the declaration owning its judgment
+    (kept when it has one; `factory` for a `default_factory` call); returns
+    `expr`."""
+    if expr.default_decl is None:
+        expr.default_decl = DefaultDecl(loc if loc is not None else expr.loc,
+                                        factory)
+    return expr
+
+
+def judged_of(expr: Any) -> 'JudgedDefault | None':
+    """The published judgment of default `expr`, else None."""
+    decl = expr.default_decl if expr is not None else None
+    if decl is None or not is_published(decl, DefaultDecl.judged):
+        return None
+    return decl.judged
+
+
+def default_read(expr: Any) -> Any:
+    """The constant read default `expr` renders through (`JudgedDefault.ref`
+    under any widening constructor around it, as written), else the
+    written node itself (`written_default`)."""
+    judged = judged_of(expr)
+    node = written_default(expr)
+    if judged is None or judged.ref is None:
+        return node
+    while getattr(node, "args", None):
+        node = node.args[0]
+    return node
+
+
+def written_default(expr: Any) -> Any:
+    """The node default `expr` -- or the copy of it a slot holds -- was
+    judged as, where it is written, which carries the referent stamps
+    (`JudgedDefault.written`); `expr` itself before its judgment."""
+    judged = judged_of(expr)
+    return judged.written if judged is not None and judged.written is not None else expr
 
 
 @dataclass
@@ -10670,6 +10890,14 @@ class FunctionInfo:
         """True if this function has keyword-only parameters."""
         return any(p.keyword_only for p in self.params)
 
+    @property
+    def defaults_module(self) -> 'str | None':
+        """The module whose declaration writes this callee's C++ default
+        arguments: its root's, since a specialization of a generic (a
+        generic class's method at its type arguments) has no owner of its
+        own and is declared where its root is."""
+        return self.root.originating_module
+
     def renders_default(self, default: 'TpyExpr') -> bool:
         """Whether `default` is a C++ default argument of this callee's
         declaration; a call omitting it otherwise fills it. A default no
@@ -10681,7 +10909,13 @@ class FunctionInfo:
             [(p.type, p.default_expr) for p in self.params], idx,
             self.is_method, self.emits_cpp_defaults,
             initializes=self.initializes_type,
-            module=self.originating_module)
+            module=self.defaults_module, frame=self.builds_frame)
+
+    @property
+    def builds_frame(self) -> bool:
+        """Whether a call builds a generator or coroutine frame, which keeps
+        its arguments past the caller's statement."""
+        return self.is_async or self.is_generator
 
     @property
     def materializes_defaults(self) -> bool:
@@ -10694,7 +10928,7 @@ class FunctionInfo:
             ((p.type, p.default_expr) for p in self.params),
             self.is_method, self.emits_cpp_defaults,
             initializes=self.initializes_type,
-            module=self.originating_module)
+            module=self.defaults_module, frame=self.builds_frame)
 
     @property
     def min_args(self) -> int:
@@ -11470,6 +11704,13 @@ class ModuleVarInfo:
     # A Final whose initializer is no C++ constant expression (sema's
     # `final_is_runtime`): `inline const`, and a Final reading it is too.
     runtime_final: bool = False
+
+    @fact(Seal.SIGNATURES, Kind.DERIVED)
+    def final_value(self) -> 'object':  # type: ignore[empty-body]
+        """A compile-time Final's folded value (int, float, bool, str,
+        bytes or None), which a default in an importing module narrowing it
+        or constructing a number from it reads. Published with the module's
+        exports for a Final that folds to one."""
 
 
 @dataclass

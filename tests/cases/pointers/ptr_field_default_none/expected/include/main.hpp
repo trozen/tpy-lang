@@ -18,7 +18,7 @@ void main();
 // class Counter:
 struct Counter {
     // x: int32 = 0
-    int32_t x = 0;
+    int32_t x{0};
 
     Counter() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
@@ -32,9 +32,9 @@ inline std::ostream& operator<<(std::ostream& os, const Counter& obj) {
 // class Slot:
 struct Slot {
     // p: Ptr[Counter] = None  # tpyc: ok
-    Counter* p = nullptr;
+    Counter* p{nullptr};
     // tag: int32 = 0
-    int32_t tag = 0;
+    int32_t tag{0};
 
     Slot() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Slot";

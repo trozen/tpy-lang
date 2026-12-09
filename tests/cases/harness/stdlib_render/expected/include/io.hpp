@@ -265,7 +265,7 @@ inline std::ostream& operator<<(std::ostream& os, const BytesIO& obj) {
 // class FileIO:
 struct FileIO {
     // _fd: int64 = -1
-    int64_t _fd = -1;
+    int64_t _fd{-1};
     // _closefd: bool
     bool _closefd;
     // _closed: bool

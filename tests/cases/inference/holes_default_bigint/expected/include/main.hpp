@@ -19,7 +19,7 @@ void calc();
 // class A:
 struct A {
     // n: _ = 5
-    ::tpy::BigInt n = ::tpy::BigInt(5);
+    ::tpy::BigInt n{::tpy::BigInt(5)};
     // c: Final = 6
     static inline const ::tpy::BigInt c = ::tpy::BigInt(6);
 

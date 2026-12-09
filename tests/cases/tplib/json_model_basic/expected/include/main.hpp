@@ -51,7 +51,7 @@ struct User {
     // active: bool
     bool active;
     // email: str | None = None
-    std::optional<std::string> email = std::nullopt;
+    std::optional<std::string> email{std::nullopt};
 
     User() = default;
     explicit User(std::string_view name, int32_t age, bool active, std::optional<std::string_view> email = std::nullopt);

@@ -37,6 +37,10 @@ struct Base;
 struct Derived;
 struct Pair;
 struct Stride;
+struct Made;
+struct Root;
+struct LeafA;
+struct LeafB;
 
 inline constexpr std::string_view __name__ = "__main__";
 inline constexpr int64_t STEP = 7;
@@ -47,10 +51,14 @@ int64_t advance(int64_t n, int64_t by = ::tpyapp::defaults::STEP);
 double scale(double x, double factor = 0.5);
 int32_t tag(::tpy::BytesView data = ::tpy::bytes_literal("ab", 2));
 int32_t offset(const std::tuple<int32_t, int32_t>& at = ::tpyapp::defaults::ORIGIN);
-int32_t paint(Color shade = Color::BLUE);
+int32_t paint(Color shade = ::tpyapp::defaults::Color::BLUE);
 int64_t combine(int64_t a, int64_t b, int64_t c = 5);
 int64_t blend(int64_t red, int64_t green, int64_t blue);
 std::string initial(std::string_view text, int32_t idx = 0);
+int64_t shadow(int64_t STEP = 12);
+int64_t shadow_read(int64_t STEP = ::tpyapp::defaults::STEP);
+double widened(double f = static_cast<double>(2147483647));
+int32_t hue(std::optional<Color> shade = ::tpyapp::defaults::Color::RED);
 
 struct Counter {
     int64_t n;
@@ -116,6 +124,48 @@ inline std::ostream& operator<<(std::ostream& os, const Stride& obj) {
     return os;
 }
 
+struct Made {
+    std::optional<std::string> v{std::string()};
+    int32_t y{0};
+
+    explicit Made(std::optional<std::string_view> v = std::string(), int32_t y = 0);
+
+    bool __eq__(const Made& other) const;
+
+    std::string __repr__() const;
+
+    friend bool operator==(const Made& lhs, const Made& other) {
+        return lhs.__eq__(other);
+    }
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Made";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Made& obj) {
+    os << obj.__repr__();
+    return os;
+}
+
+struct Root {
+    int32_t x{5};
+    std::optional<int32_t> o{6};
+
+    explicit Root(int32_t x = 5, std::optional<int32_t> o = 6);
+
+    bool __eq__(const Root& other) const;
+
+    std::string __repr__() const;
+
+    friend bool operator==(const Root& lhs, const Root& other) {
+        return lhs.__eq__(other);
+    }
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Root";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Root& obj) {
+    os << obj.__repr__();
+    return os;
+}
+
 struct Derived : Base {
 
     using Base::Base;
@@ -124,6 +174,46 @@ struct Derived : Base {
 
 inline std::ostream& operator<<(std::ostream& os, const Derived& obj) {
     ::tpy::print_object_default(os, Derived::__tpy_class_name__, obj);
+    return os;
+}
+
+struct LeafA : Root {
+    int32_t a{1};
+
+    explicit LeafA(int32_t x = 5, std::optional<int32_t> o = 6, int32_t a = 1);
+
+    bool __eq__(const LeafA& other) const;
+
+    std::string __repr__() const;
+
+    friend bool operator==(const LeafA& lhs, const LeafA& other) {
+        return lhs.__eq__(other);
+    }
+    static constexpr std::string_view __tpy_class_name__ = "__main__.LeafA";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const LeafA& obj) {
+    os << obj.__repr__();
+    return os;
+}
+
+struct LeafB : Root {
+    int32_t b{2};
+
+    explicit LeafB(int32_t x = 5, std::optional<int32_t> o = 6, int32_t b = 2);
+
+    bool __eq__(const LeafB& other) const;
+
+    std::string __repr__() const;
+
+    friend bool operator==(const LeafB& lhs, const LeafB& other) {
+        return lhs.__eq__(other);
+    }
+    static constexpr std::string_view __tpy_class_name__ = "__main__.LeafB";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const LeafB& obj) {
+    os << obj.__repr__();
     return os;
 }
 
@@ -166,6 +256,54 @@ inline int64_t Stride::step(int64_t by) {
 
 inline int64_t Stride::shift(int64_t by, int64_t back) {
     return (::tpy::add_check<int64_t>((::tpy::mul_check<int64_t>(by, 100)), back));
+}
+
+inline Made::Made(std::optional<std::string_view> v, int32_t y)
+    : v(v ? std::make_optional(std::string(*v)) : std::nullopt),
+      y(y) {}
+
+inline bool Made::__eq__(const Made& other) const {
+    return ((this->v == other.v) && (this->y == other.y));
+}
+
+inline std::string Made::__repr__() const {
+    return std::format("Made(v={}, y={})", std::string(::tpy::repr_of(this->v)), std::string(::tpy::repr_of(this->y)));
+}
+
+inline Root::Root(int32_t x, std::optional<int32_t> o)
+    : x(x),
+      o(o) {}
+
+inline bool Root::__eq__(const Root& other) const {
+    return ((this->x == other.x) && (this->o == other.o));
+}
+
+inline std::string Root::__repr__() const {
+    return std::format("Root(x={}, o={})", std::string(::tpy::repr_of(this->x)), std::string(::tpy::repr_of(this->o)));
+}
+
+inline LeafA::LeafA(int32_t x, std::optional<int32_t> o, int32_t a)
+    : Root(x, o),
+      a(a) {}
+
+inline bool LeafA::__eq__(const LeafA& other) const {
+    return (((this->x == other.x) && (this->o == other.o)) && (this->a == other.a));
+}
+
+inline std::string LeafA::__repr__() const {
+    return std::format("LeafA(x={}, o={}, a={})", std::string(::tpy::repr_of(this->x)), std::string(::tpy::repr_of(this->o)), std::string(::tpy::repr_of(this->a)));
+}
+
+inline LeafB::LeafB(int32_t x, std::optional<int32_t> o, int32_t b)
+    : Root(x, o),
+      b(b) {}
+
+inline bool LeafB::__eq__(const LeafB& other) const {
+    return (((this->x == other.x) && (this->o == other.o)) && (this->b == other.b));
+}
+
+inline std::string LeafB::__repr__() const {
+    return std::format("LeafB(x={}, o={}, b={})", std::string(::tpy::repr_of(this->x)), std::string(::tpy::repr_of(this->o)), std::string(::tpy::repr_of(this->b)));
 }
 void __tpy_init();
 } // namespace tpyapp::defaults

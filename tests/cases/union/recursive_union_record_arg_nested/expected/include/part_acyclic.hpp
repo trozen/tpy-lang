@@ -47,7 +47,7 @@ inline std::ostream& operator<<(std::ostream& os, const Mid& obj) {
 // class Later:
 struct Later {
     // v: int32 = 3
-    int32_t v = 3;
+    int32_t v{3};
 
     Later() = default;
     static constexpr std::string_view __tpy_class_name__ = "part_acyclic.Later";

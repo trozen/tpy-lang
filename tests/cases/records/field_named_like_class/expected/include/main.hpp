@@ -25,7 +25,7 @@ void main();
 // class Point:
 struct Point {
     // Point: int32 = 7  # the field named like its class
-    int32_t Point = 7;
+    int32_t Point{7};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Point";
 };
@@ -38,7 +38,7 @@ inline std::ostream& operator<<(std::ostream& os, const Point& obj) {
 // class struct_:
 struct struct_ {
     // struct: int32 = 4  # escaped to `struct_` in C++, the class's own name
-    int32_t struct_ = 4;
+    int32_t struct_{4};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.struct_";
 };
@@ -51,7 +51,7 @@ inline std::ostream& operator<<(std::ostream& os, const struct_& obj) {
 // class Op:
 struct Op {
     // Op: Callable[[int32], int32] | None = None
-    std::optional<std::function<int32_t(int32_t)>> Op = std::nullopt;
+    std::optional<std::function<int32_t(int32_t)>> Op{std::nullopt};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Op";
 };
@@ -64,7 +64,7 @@ inline std::ostream& operator<<(std::ostream& os, const Op& obj) {
 // class Q(Point):
 struct Q : ::tpyapp::main::Point {
     // Point_: int32 = 100  # a distinct field; never aliases the base's `Point`
-    int32_t Point_ = 100;
+    int32_t Point_{100};
 
     Q() = default;
     static constexpr std::string_view __tpy_class_name__ = "__main__.Q";

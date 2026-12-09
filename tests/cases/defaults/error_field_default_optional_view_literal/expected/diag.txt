@@ -1,0 +1,1 @@
+main.py:9: error: default of field 'obv': this construct is not yet supported by C++ code generation (default:field_write.lift.storage)

@@ -86,7 +86,7 @@ inline std::ostream& operator<<(std::ostream& os, const Holder<T>& obj) {
 // class Window:
 struct Window {
     // size: int32 = Limits.LIMIT
-    int32_t size = ::tpyapp::part_class::Limits::LIMIT;
+    int32_t size{::tpyapp::part_class::Limits::LIMIT};
 
     // def __init__(self) -> None:
     Window();

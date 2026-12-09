@@ -41,7 +41,7 @@ inline constexpr int64_t STEP = 7;
 // def widen(n: int64 = 5) -> int64:
 int64_t widen(int64_t n = 5);
 // def as_float(x: float = 1) -> float:
-double as_float(double x = 1);
+double as_float(double x = static_cast<double>(1));
 // def negative(n: int8 = -5) -> int8:
 int8_t negative(int8_t n = -5);
 // def bracket(ch: char = "[") -> str:
@@ -57,7 +57,7 @@ int32_t optional(std::optional<int32_t> n = std::nullopt);
 // def from_final(n: int64 = STEP) -> int64:
 int64_t from_final(int64_t n = ::tpyapp::main::STEP);
 // def shade(c: Color = Color.BLUE) -> int32:
-int32_t shade(Color c = Color::BLUE);
+int32_t shade(Color c = ::tpyapp::main::Color::BLUE);
 // def wrapped(n: int32 = int32(7)) -> int32:
 int32_t wrapped(int32_t n = 7);
 // def main() -> None:
@@ -66,9 +66,9 @@ void main();
 // class Box:
 struct Box {
     // n: int32 = 3
-    int32_t n = 3;
+    int32_t n{3};
     // label: str = "b"
-    std::string label = "b";
+    std::string label{"b"};
 
     // def __init__(self) -> None:
     Box();

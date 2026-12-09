@@ -268,6 +268,10 @@ class TpyExpr:
     # runs on it when tested.
     boxed_truth: 'TruthTest | None' = field(default=None, kw_only=True,
                                             compare=False)
+    # On a written field or parameter default's root: the declaration that
+    # owns its one judgment (`sema.default_judge`), shared by every copy.
+    default_decl: 'DefaultDecl | None' = field(default=None, kw_only=True,
+                                               compare=False)
 
     # A `T()` default (`TpyTypeParamConstruct`): asked by the default rule
     # in `typesys`, which the parse nodes import.
@@ -319,6 +323,7 @@ class TruthTest:
 if TYPE_CHECKING:
     from ..typesys import RecordInfo
     from ..coercions import Coercion
+    from ..typesys import DefaultDecl
     from ..sema.arg_binding import ArgBinding
     from ..holders import Holder
     from ..sema.context import LoanInfo
@@ -831,6 +836,9 @@ class TpyMethodCall(TpyCallLike, NoneChecked):
     # is refused.
     receiver_yielded: str | None = None
     resolved_import: tuple[str, str] | None = None  # Set by parser: (module, name) for resolved imports
+    # Set by sema on a module-qualified constructor in a default
+    # (`tpy.int64(5)`): the class it constructs where the default is written.
+    default_referent: 'DefaultReferent | None' = None
     # May hold TypeRefNode pre-sema-pre-pass.
     type_args: 'tuple[TpyType | TypeRefNode | None, ...]' = ()  # Explicit type args for module.func[T](args) syntax
     type_args_parse_error: str | None = None  # Set if subscript had args that couldn't be parsed as types

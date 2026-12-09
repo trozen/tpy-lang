@@ -9,6 +9,7 @@ __tpy__ = {"mod": "ext"}
 # REQUIRED keyword-only param (which PyArg cannot express, so the glue
 # NULL-checks it), defaults on a class __init__ and method, and a method
 # default naming its class body's Final constant.
+from dataclasses import dataclass, field
 from enum import IntEnum
 from typing import Final
 
@@ -158,3 +159,59 @@ class Stride:
     # too.
     def shift(self, by: int64 = int64(WIDTH), back: int64 = 0) -> int64:
         return by * 100 + back
+
+
+@export
+def shadow(STEP: int64 = 12) -> int64:
+    """A parameter named like a module constant: its default is its own."""
+    return STEP
+
+
+@export
+def shadow_read(STEP: int64 = STEP) -> int64:
+    """The default reads the module's constant the parameter shadows."""
+    return STEP
+
+
+@export
+def widened(f: float = int32(2147483647)) -> float:
+    """An int32 default at a float parameter: the float of the int32
+    (halved, which CPython's int keeps exact as well)."""
+    return f / 2
+
+
+@export
+def hue(shade: Color | None = Color.RED) -> int32:
+    """An optional enum default: the glue spells the member from the root
+    namespace."""
+    return -1 if shade is None else (1 if shade == Color.BLUE else 0)
+
+
+@export
+@dataclass
+class Made:
+    """A factory default at an optional field is the factory's fresh value
+    ('') at the field, the constructor and the glue alike."""
+    v: str | None = field(default_factory=str)
+    y: int32 = 0
+
+
+@export
+@dataclass
+class Root:
+    x: int32 = 5
+    o: int32 | None = 6
+
+
+@export
+@dataclass
+class LeafA(Root):
+    """Two subclasses inherit Root's defaults: each constructor's glue slot
+    holds its own."""
+    a: int32 = 1
+
+
+@export
+@dataclass
+class LeafB(Root):
+    b: int32 = 2

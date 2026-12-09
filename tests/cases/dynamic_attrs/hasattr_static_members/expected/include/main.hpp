@@ -19,7 +19,7 @@ struct Box {
     // width: int
     ::tpy::BigInt width;
     // KIND: str = "box"
-    std::string KIND = "box";
+    std::string KIND{"box"};
 
     // def __init__(self, width: int) -> None:
     Box() = default;

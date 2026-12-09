@@ -1199,6 +1199,14 @@ def _global_row(site, name, typ, inp: PlanInputs, visible):
                        site_kind=site.kind, **f)
 
 
+def _const_row(site, name, typ, inp: PlanInputs, visible):
+    """A constant initializer's or a default's seeded constants
+    (`plan_and_install(const_scope=True)`): the global row's record, and
+    the move exception of a read no move may take (`_no_move`)."""
+    return replace(_global_row(site, name, typ, inp, visible),
+                   move_exception=_no_move(typ))
+
+
 def _module_global_row(site, name, typ, inp: PlanInputs, visible):
     """The module-init carrier's globals (`lower_top_level`)."""
     pre, analyzer = inp.prescan, inp.analyzer
@@ -3408,6 +3416,7 @@ _ROWS: dict[str, tuple] = {
     "receiver": (_receiver_row,),
     "global": (_global_row,),
     "module_global": (_module_global_row,),
+    "const": (_const_row,),
     "frame": (_generator_frame(_frame_row),),
     # A concrete generator object owns its frame, which never moves.
     "decl": (_generator_frame(_decl_row),),

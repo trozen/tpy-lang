@@ -59,9 +59,9 @@ inline std::ostream& operator<<(std::ostream& os, const Source& obj) {
 // class Meter:
 struct Meter {
     // n: _ = 0
-    int32_t n = 0;
+    int32_t n{0};
     // o: _ | None = 5
-    std::optional<int32_t> o = 5;
+    std::optional<int32_t> o{5};
     // LIMIT: ClassVar[_] = 10
     static inline int32_t LIMIT = 10;
 
@@ -79,9 +79,9 @@ inline std::ostream& operator<<(std::ostream& os, const Meter& obj) {
 // class Point:
 struct Point {
     // x: _ = 1
-    int32_t x = 1;
+    int32_t x{1};
     // y: _ | None = 2.5
-    std::optional<double> y = 2.5;
+    std::optional<double> y{2.5};
 
     explicit Point(int32_t x = 1, std::optional<double> y = 2.5);
 

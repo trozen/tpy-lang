@@ -147,7 +147,7 @@ inline std::ostream& operator<<(std::ostream& os, const Opts& obj) {
 // class Maybe(TypedDict, total=False):
 struct Maybe {
     // y: int32
-    std::optional<int32_t> y = std::nullopt;
+    std::optional<int32_t> y{std::nullopt};
 
     static constexpr std::string_view __tpy_class_name__ = "__main__.Maybe";
 };

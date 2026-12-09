@@ -29,12 +29,6 @@ int32_t ro_dflt(const ::tpyapp::fixtures::Expr& x) {
     return 11;
 }
 
-// def own_dflt(x: Own[Expr] = 4) -> Own[Expr]:
-//     return x
-::tpyapp::fixtures::Expr own_dflt(::tpyapp::fixtures::Expr&& x) {
-    return x;
-}
-
 // def plain(x: Expr = 5) -> int32:
 //     if isinstance(x, list):
 //         return len(x)
@@ -72,8 +66,9 @@ __gen_gen gen(const ::tpyapp::fixtures::Expr& x) {
 //     # The omitted default, a skipped keyword and the explicit argument agree.
 //     print("default free", dflt(), dflt(y=2), dflt(0), dflt(None))  # tpyc: ok
 //     print("default plain", plain(), plain(6))  # tpyc: ok
-//     # A readonly parameter binds the temporary, an owned one takes it.
-//     print("default readonly own", ro_dflt(), plain(own_dflt()))  # tpyc: ok
+//     # A readonly parameter binds the temporary (the owned one is refused:
+//     # tests/cases/union/error_own_recursive_alias_default).
+//     print("default readonly", ro_dflt())  # tpyc: ok
 //     print("default local", local_dflt(), local_dflt(None))  # tpyc: ok
 //     # The omitted default is a temporary of the statement, as the explicit
 //     # argument of `ident(0)` is: the result may not outlive it.
@@ -96,7 +91,7 @@ __gen_gen gen(const ::tpyapp::fixtures::Expr& x) {
 void main() {
     std::cout << "default free" << " " << ::tpyapp::part_defaults::dflt() << " " << ::tpyapp::part_defaults::dflt(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0)), 2) << " " << ::tpyapp::part_defaults::dflt(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0))) << " " << ::tpyapp::part_defaults::dflt(nullptr) << "\n" << ::tpy::check_signals;
     std::cout << "default plain" << " " << ::tpyapp::part_defaults::plain() << " " << ::tpyapp::part_defaults::plain(::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(6))) << "\n" << ::tpy::check_signals;
-    std::cout << "default readonly own" << " " << ::tpyapp::part_defaults::ro_dflt() << " " << ::tpyapp::part_defaults::plain(::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(::tpyapp::part_defaults::own_dflt()))) << "\n" << ::tpy::check_signals;
+    std::cout << "default readonly" << " " << ::tpyapp::part_defaults::ro_dflt() << "\n" << ::tpy::check_signals;
     std::cout << "default local" << " " << ::tpyapp::part_defaults::local_dflt(&::tpy::as_mut_lvalue(Local(static_cast<int32_t>(0)))) << " " << ::tpyapp::part_defaults::local_dflt(nullptr) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Expr* r = ::tpyapp::part_defaults::ident();
     int32_t v = 3;

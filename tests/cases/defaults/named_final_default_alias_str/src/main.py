@@ -4,6 +4,9 @@
 from tpy import uint32, int32
 from consts import CASELESS as DEFAULT_FLAGS
 from consts import DEFAULT_GREETING
+import part_wrapper
+import part_wrapper_reads
+import part_same_module
 
 
 def use_alias(flags: uint32 = DEFAULT_FLAGS) -> int32:
@@ -19,6 +22,11 @@ def main() -> None:
     print(use_alias(uint32(0)))
     print(greet())
     print(greet("hi"))
+    part_wrapper.main()
+    part_wrapper_reads.main()
+    part_same_module.main()
+    # The subject: another module calls a generic class's method default.
+    print("cross-module generic class", part_same_module.G[int32]().m(0))  # tpyc: ok
 
 
 main()

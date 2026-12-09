@@ -1,0 +1,1 @@
+main.py:13: error: Default field value must be a constant expression (literal, None, fixed-int constructor like int32(5), an enum member like Color.RED, or a Final[T] constant); 'B.K' is a class variable (declare it 'K: Final = ...' to make it a constant)

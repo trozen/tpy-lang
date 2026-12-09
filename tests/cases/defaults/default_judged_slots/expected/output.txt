@@ -1,0 +1,51 @@
+box-field 4 4 twin 4 4
+box-method 4 5 4 5 twin 5 5
+box-same 4 9
+box-named 5 5
+box-static 4 5 twin 5
+box-overload 5 3
+box-helper 5 child 7
+int-param-fill 10 twin 10
+self-class 4.5 4.5 twin 4.5
+self-module 17 twin 17
+frames-gen [4] [1] twin 4
+frames-async 4 1
+frames-nested 5 5 twin 5
+siblings 5 6 1 5 6 2 twin 5 6
+factory False True False True twin True
+tuple 34 35 twin 34 (3, 4) ('n', 1)
+tuple-dotted 34 35 twin 34 35
+tuple-class 12 13 twin 12 13
+tuple-field (3, 4) twin (3, 4)
+tuple-own-field (1, 2) (1, 2) twin (1, 2)
+tuple-overload 4 twin 4
+tuple-mut 56 twin 56
+float32 True True 1.1529226041184748e+18 1.1529226041184748e+18
+float32-read True True True
+float-double 9007199254740992.0 9007199254740992.0 True
+float32-neg True True
+float32-inf inf inf True
+enum-any 1 1
+own-const 4 4 4 4 4
+own-plain 5 5 5
+scope 17 17 17
+pair 34 34 34
+opt-nar 4 4 4 4
+un-nar 4 4 4
+gopt 4 4
+opt-field 4 4
+factory-narrow 0 0 twin 0
+factory-rec 9 1
+factory-rec-twin 1
+factory-user-init
+body
+factory
+factory-user-init-twin
+body
+factory
+factory-user-init 7 7
+factory-generic
+body
+factory-generic-twin
+body
+factory-generic True True

@@ -44,7 +44,7 @@ inline std::ostream& operator<<(std::ostream& os, const Item& obj) {
 // class Pt:
 struct Pt {
     // x: int = 0
-    ::tpy::BigInt x = ::tpy::BigInt(0);
+    ::tpy::BigInt x{::tpy::BigInt(0)};
 
     explicit Pt(const ::tpy::BigInt& x = ::tpy::BigInt(0));
 

@@ -757,6 +757,10 @@ class Slot:
     # storage the statement's scope declares, not a temporary of the full
     # expression. Retention only: how the parameter binds is `lifetime`'s.
     retained: bool = False
+    # The parameter binds an rvalue only (`T&&`): a generator's or
+    # coroutine's owned one (`ParamContract.frame_captured`), which the frame
+    # constructor an `await` or a default builds takes that way.
+    rvalue_only: bool = False
     # An argument slot of sema's `OPEN_SAME_T` class
     # (`SemanticContext.open_same_t_args`), the body's own open `T` the
     # callee parameter is at: borrowed at `T = P`, owned at `T = Own[P]`.
@@ -1362,7 +1366,8 @@ def param_slot(t: TpyType, contract: 'ParamContract', analyzer, *,
     if trait_arg is not None:
         slot = replace(slot, trait_arg=trait_arg)
     return replace(slot, lifetime=SlotLifetime.FULL_EXPRESSION,
-                   materializer=contract.materializes, retained=retained)
+                   materializer=contract.materializes, retained=retained,
+                   rvalue_only=contract.frame_captured)
 
 
 def deduced_slot(contract: 'ParamContract', twin: TpyType,

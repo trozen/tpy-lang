@@ -15,21 +15,29 @@ attribute on the owner class; a read before publication raises
 | Fact | Owner.attribute | Type | Kind | Seal | Provider |
 |---|---|---|---|---|---|
 | `field.written_type` | `FieldInfo.written_type` | `TpyType` | derived | `signatures` | `sema.registration.publish_written_type` |
+| `field.constant_value` | `FieldInfo.constant_value` | `object` | derived | `signatures` | `sema.registration.publish_constant_value` |
+| `defaultdecl.judged` | `DefaultDecl.judged` | `JudgedDefault` | derived | `bodies` | `sema.default_judge.DefaultJudge.publish` |
 | `record.nocopy` | `RecordInfo.is_nocopy` | `bool` | derived | `types` | `sema.record_traits.derive_record_traits` |
 | `record.nocopy_cause` | `RecordInfo.nocopy_cause` | `str \| None` | derived | `types` | `sema.record_traits.derive_record_traits` |
 | `record.send` | `RecordInfo.is_send` | `bool` | derived | `types` | `sema.record_traits.derive_record_traits` |
 | `record.sync` | `RecordInfo.is_sync` | `bool` | derived | `types` | `sema.record_traits.derive_record_traits` |
 | `function.may_interrupt` | `FunctionInfo.may_interrupt` | `bool` | body | `bodies` | `sema.may_interrupt.stamp_may_interrupt` |
 | `function.frame_close_runs_user_code` | `FunctionInfo.frame_close_runs_user_code` | `bool` | fixpoint | `bodies` | `sema.frame_close.decide_frame_close` |
+| `modulevar.final_value` | `ModuleVarInfo.final_value` | `object` | derived | `signatures` | `compiler._publish_final_value` |
 | `module.has_runtime_init` | `ModuleInfo.has_runtime_init` | `bool` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
 | `module.init_calls` | `ModuleInfo.init_calls` | `tuple[tuple[TpyImport, tuple[str, ...]], ...]` | workspace | `workspace` | `compiler.Compiler._decide_init_work` |
+| `constantdecl.folded_value` | `ConstantDecl.folded_value` | `object` | derived | `signatures` | `sema.registration.publish_constant_value` |
 
 - **`field.written_type`**: A class constant's type as its declaration writes it, its `_` filled, where `type` is its storage (`Final[str]` writes `str` and stores a view). Published where the type is settled: a spelled one's at its class's registration, a filled one's by the constants step. Instance fields have none.
+- **`field.constant_value`**: A compile-time class constant's folded value (int, float, bool, str, bytes or None), which a default narrowing it or constructing a number from it reads. Published by the constants step for a constant that folds to one; a mutable ClassVar's and instance fields have none.
+- **`defaultdecl.judged`**: The default as the expression analyzer judged it once, where it is written: its type, its folded value and the constant it reads. Every declaration and call using the default reads it at its own slot. Published before the module's top-level statements; a signature registered during body analysis is judged at once.
 - **`record.nocopy`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): The record cannot be copied: it is declared @nocopy, or a field, a base or a type argument is non-copyable and it defines no __copy__. The declaration alone is `declared_nocopy`.
 - **`record.nocopy_cause`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): Why the record is nocopy, for the generated C++ comment: the first non-copyable field's name, or None (declared, a base, or copyable).
 - **`record.send`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): The record may move across threads: every field and base is Send (a field naming a type parameter counts as Send here and is checked per instantiation), unless @unsafe_send / @nosend decides.
 - **`record.sync`** (on an import-cycle peer before its seal, a read answers a default: BUGS.md#import-cycle-peer-record-traits): The record may be shared across threads: every field and base is Sync, unless @unsafe_sync / @nosync decides.
 - **`function.may_interrupt`** (a view reads its root's): Running the function's body may reach a Ctrl-C check point: false only for an inert body. Published for analyzed bodies only; a function with no body is answered from its declaration (`FunctionInfo.may_interrupt_answer`, the one accessor).
 - **`function.frame_close_runs_user_code`** (a view reads its root's): Destroying a started frame of this generator / coroutine may run user code: the least fixed point over the import component's resumable bodies; true for a function whose body is never analyzed.
+- **`modulevar.final_value`**: A compile-time Final's folded value (int, float, bool, str, bytes or None), which a default in an importing module narrowing it or constructing a number from it reads. Published with the module's exports for a Final that folds to one.
 - **`module.has_runtime_init`**: Running the module's init does something: one of its own top-level statements runs code, or an import it runs does.
 - **`module.init_calls`**: Each top-level import with the module inits it runs, in order; decided with has_runtime_init.
+- **`constantdecl.folded_value`**: A compile-time `Final`'s folded value, landed in its declared type (int, float, bool, str, bytes or None), which a default narrowing it or constructing a number from it reads through the binding its read resolves to. Published by the constants step for a constant that folds to one, also one computed at program start.

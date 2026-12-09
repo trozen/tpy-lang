@@ -33,7 +33,7 @@ struct DC {
     // n: int32
     int32_t n;
     // e: z_peer.E = z_peer.E.B  # a later peer's member as a field default  # tpyc: ok
-    ::tpyapp::z_peer::E e = ::tpyapp::z_peer::E::B;
+    ::tpyapp::z_peer::E e{::tpyapp::z_peer::E::B};
 
     DC() = default;
     explicit DC(int32_t n, ::tpyapp::z_peer::E e);
@@ -58,7 +58,7 @@ struct PC {
     // self.n = n
     int32_t n;
     // e: z_peer.E = z_peer.E.B  # the same default on a plain class  # tpyc: ok
-    ::tpyapp::z_peer::E e = ::tpyapp::z_peer::E::B;
+    ::tpyapp::z_peer::E e{::tpyapp::z_peer::E::B};
 
     // def __init__(self, n: int32) -> None:
     PC() = default;
@@ -100,7 +100,7 @@ struct TD {
     // n: int32
     int32_t n;
     // e: z_peer.E = z_peer.E.B  # validated as a member, then ignored as in CPython  # tpyc: warning(/default value.*ignored/)
-    ::tpyapp::z_peer::E e = ::tpyapp::z_peer::E::B;
+    ::tpyapp::z_peer::E e{::tpyapp::z_peer::E::B};
 
     static constexpr std::string_view __tpy_class_name__ = "a_user.TD";
 };
@@ -113,7 +113,7 @@ inline std::ostream& operator<<(std::ostream& os, const TD& obj) {
 // class OP:
 struct OP {
     // o: z_peer.E | None = z_peer.E.A  # a member defaulting an Optional field  # tpyc: ok
-    std::optional<::tpyapp::z_peer::E> o = ::tpyapp::z_peer::E::A;
+    std::optional<::tpyapp::z_peer::E> o{::tpyapp::z_peer::E::A};
 
     // def __init__(self) -> None:
     OP();
@@ -128,7 +128,7 @@ inline std::ostream& operator<<(std::ostream& os, const OP& obj) {
 // class LV:
 struct LV {
     // lv: z_peer.Level = z_peer.Level.LOW  # the peer's underlying type and values  # tpyc: ok
-    ::tpyapp::z_peer::Level lv = ::tpyapp::z_peer::Level::LOW;
+    ::tpyapp::z_peer::Level lv{::tpyapp::z_peer::Level::LOW};
 
     // def __init__(self) -> None:
     LV();
@@ -143,7 +143,7 @@ inline std::ostream& operator<<(std::ostream& os, const LV& obj) {
 // class TN:
 struct TN {
     // tone: z_peer.Tone = z_peer.Tone.LOUD  # a peer enum that carries a companion  # tpyc: ok
-    ::tpyapp::z_peer::Tone tone = ::tpyapp::z_peer::Tone::LOUD;
+    ::tpyapp::z_peer::Tone tone{::tpyapp::z_peer::Tone::LOUD};
 
     // def __init__(self) -> None:
     TN();

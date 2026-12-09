@@ -20,23 +20,23 @@ struct __gen_values;
 // def early_return(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t early_return(T_x* x = nullptr);
+int32_t early_return(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def early_raise(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t early_raise(T_x* x = nullptr);
+int32_t early_raise(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def explicit_else(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t explicit_else(T_x* x = nullptr);
+int32_t explicit_else(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def then_survives(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t then_survives(T_x* x = nullptr);
+int32_t then_survives(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def loop_continue(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t loop_continue(T_items* items = nullptr);
+int32_t loop_continue(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // @overload
 // def ovl(items: Sized | None, x: int32) -> int32: ...
 template<typename T_items = std::nullptr_t>
@@ -50,56 +50,56 @@ int32_t ovl__Sized_None__str(T_items* items, std::string_view x);
 // def not_none(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t not_none(T_x* x = nullptr);
+int32_t not_none(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def asserted(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t asserted(T_x* x = nullptr);
+int32_t asserted(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def size(s: Sized) -> int32:
 template<::tpystd::typing::Sized T_s>
 int32_t size(T_s&& s);
 // def print_and_pass(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t print_and_pass(T_items* items = nullptr);
+int32_t print_and_pass(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // def elif_guard(x: Sized | None = None, k: int32 = 0) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t elif_guard(T_x* x = nullptr, int32_t k = 0);
+int32_t elif_guard(T_x* x = static_cast<std::nullptr_t*>(nullptr), int32_t k = 0);
 // def nested_then(x: Sized | None = None, f: bool = True) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t nested_then(T_x* x = nullptr, bool f = true);
+int32_t nested_then(T_x* x = static_cast<std::nullptr_t*>(nullptr), bool f = true);
 // def in_try(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t in_try(T_x* x = nullptr);
+int32_t in_try(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def in_with(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t in_with(T_x* x = nullptr);
+int32_t in_with(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def loop_break(items: Sized | None = None) -> int32:
 template<typename T_items = std::nullptr_t>
   requires (std::same_as<T_items, std::nullptr_t> || ::tpystd::typing::Sized<T_items>)
-int32_t loop_break(T_items* items = nullptr);
+int32_t loop_break(T_items* items = static_cast<std::nullptr_t*>(nullptr));
 // def local_after(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t local_after(T_x* x = nullptr);
+int32_t local_after(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def two_params(a: Sized | None = None, b: Sized | None = None) -> int32:
 template<typename T_a = std::nullptr_t, typename T_b = std::nullptr_t>
   requires (std::same_as<T_a, std::nullptr_t> || ::tpystd::typing::Sized<T_a>) && (std::same_as<T_b, std::nullptr_t> || ::tpystd::typing::Sized<T_b>)
-int32_t two_params(T_a* a = nullptr, T_b* b = nullptr);
+int32_t two_params(T_a* a = static_cast<std::nullptr_t*>(nullptr), T_b* b = static_cast<std::nullptr_t*>(nullptr));
 // def values() -> Iterator[int32]:
 __gen_values values();
 // def union_rest(x: Sized | Iterable[int32] | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-int32_t union_rest(T_x* x = nullptr);
+int32_t union_rest(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def union_assert(x: Sized | Iterable[int32] | None = None) -> None:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-void union_assert(T_x* x = nullptr);
+void union_assert(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def required_union(x: Sized | Iterable[int32]) -> int32:
 template<typename T_x>
   requires (::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
@@ -111,65 +111,65 @@ int32_t required_assert(T_x&& x);
 // def inner_else(x: Sized | None = None, f: bool = True) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t inner_else(T_x* x = nullptr, bool f = true);
+int32_t inner_else(T_x* x = static_cast<std::nullptr_t*>(nullptr), bool f = true);
 // def for_after(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t for_after(T_x* x = nullptr);
+int32_t for_after(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def caught(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t caught(T_x* x = nullptr);
+int32_t caught(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // @error_return(Missing)
 // def er_body(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-std::expected<int32_t, Missing> er_body(T_x* x = nullptr);
+std::expected<int32_t, Missing> er_body(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def match_arm(x: Sized | None = None, k: int32 = 0) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t match_arm(T_x* x = nullptr, int32_t k = 0);
+int32_t match_arm(T_x* x = static_cast<std::nullptr_t*>(nullptr), int32_t k = 0);
 // def closure(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t closure(T_x* x = nullptr);
+int32_t closure(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def nested_def(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t nested_def(T_x* x = nullptr);
+int32_t nested_def(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def twice(x: Sized | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t twice(T_x* x = nullptr);
+int32_t twice(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def with_k(x: Sized | None = None, k: int32 | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-int32_t with_k(T_x* x = nullptr, std::optional<int32_t> k = std::nullopt);
+int32_t with_k(T_x* x = static_cast<std::nullptr_t*>(nullptr), std::optional<int32_t> k = std::nullopt);
 // def guard_iter(x: Sized | Iterable[int32] | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-int32_t guard_iter(T_x* x = nullptr);
+int32_t guard_iter(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def assert_iter(x: Sized | Iterable[int32] | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-int32_t assert_iter(T_x* x = nullptr);
+int32_t assert_iter(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def iter_rest(x: Sized | Iterable[int32] | None = None) -> None:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-void iter_rest(T_x* x = nullptr);
+void iter_rest(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def two_facts(a: Sized | Iterable[int32] | None = None,
 //               b: Sized | Iterable[int32] | None = None) -> int32:
 template<typename T_a = std::nullptr_t, typename T_b = std::nullptr_t>
   requires (std::same_as<T_a, std::nullptr_t> || ::tpystd::typing::Iterable<T_a, int32_t> || ::tpystd::typing::Sized<T_a>) && (std::same_as<T_b, std::nullptr_t> || ::tpystd::typing::Iterable<T_b, int32_t> || ::tpystd::typing::Sized<T_b>)
-int32_t two_facts(T_a* a = nullptr, T_b* b = nullptr);
+int32_t two_facts(T_a* a = static_cast<std::nullptr_t*>(nullptr), T_b* b = static_cast<std::nullptr_t*>(nullptr));
 // def both(x: Sized | Iterable[int32] | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-int32_t both(T_x* x = nullptr);
+int32_t both(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def not_none_union(x: Sized | Iterable[int32] | None = None) -> int32:
 template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Iterable<T_x, int32_t> || ::tpystd::typing::Sized<T_x>)
-int32_t not_none_union(T_x* x = nullptr);
+int32_t not_none_union(T_x* x = static_cast<std::nullptr_t*>(nullptr));
 // def main() -> None:
 void main();
 
@@ -202,7 +202,7 @@ struct Counter {
     // def count(self, x: Sized | None = None) -> int32:
     template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-    int32_t count(T_x* x = nullptr);
+    int32_t count(T_x* x = static_cast<std::nullptr_t*>(nullptr));
     static constexpr std::string_view __tpy_class_name__ = "__main__.Counter";
 };
 
@@ -220,7 +220,7 @@ struct Holder {
     Holder();
     template<typename T_x = std::nullptr_t>
   requires (std::same_as<T_x, std::nullptr_t> || ::tpystd::typing::Sized<T_x>)
-    explicit Holder(T_x* x = nullptr);
+    explicit Holder(T_x* x = static_cast<std::nullptr_t*>(nullptr));
     static constexpr std::string_view __tpy_class_name__ = "__main__.Holder";
 };
 

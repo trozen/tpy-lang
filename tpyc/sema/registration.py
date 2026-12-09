@@ -6,6 +6,7 @@ Registers builtin types, records, protocols, and functions.
 
 from __future__ import annotations
 from contextlib import contextmanager
+from enum import Enum, auto
 from dataclasses import dataclass, field, replace as dc_replace, fields as _dc_fields
 from collections.abc import Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING
@@ -34,8 +35,7 @@ from ..modules.defs import COMPARISON_DUNDERS
 from .record_traits import derive_record_traits
 from ..facts import FactInvariantError, Seal, at_seal, is_published, provides, seal_instance
 from ..emitted_members import clone_families
-from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
-                      wrapper_complete_at,
+from ..typesys import (ElementEffect, is_any_int_type, is_numeric_type, unwrap_own,
     param_takes_ownership, without_value_own, ReadonlyType, AutoOwnType,
     readonly_reason, param_readonly_as_declared,
     ReadonlyCause, READONLY_RESULT_CAUSE_RANK, strongest_readonly_cause, readonly_result, readonly_protects, RESULT_ROOT,
@@ -43,7 +43,7 @@ from ..typesys import (ElementEffect, is_any_int_type, unwrap_own,
     unique_cpp_name,
     TpyType, NominalType, TypeParamRef, SelfType, RecordInfo, InitInheritBlock, InitInheritBlocker, FieldInfo, FunctionInfo, FunctionLinkage, PropertyInfo, is_fn_type, contains_fn_type,
     TypeParamKind, OwnType, VoidType, ParamInfo, MethodSignature, ProtocolInfo, is_protocol_type, AnyType, PtrType, RefType,
-    InteriorMutableType, IntLiteralType, holds_literal,
+    InteriorMutableType, IntLiteralType,
     BaseInitDuty, CppDefaultInit, cpp_default_init, cpp_default_init_blocker,
     init_is_default_ctor,
     is_c_abi_allowed, c_abi_type_hint, C_ABI_TYPE_ERROR,
@@ -79,23 +79,21 @@ from ..parse import (
     TpyRecord, TpyProtocol, TpyEnum, TpyFunction, TpyExpr, TpyStmt, TpyVarDecl, RecordLinkage,
     TpyFieldAccess, TpyName, TpyBinOp, TpyReturn, TpyMethodCall, TpyCall, TpyExprStmt,
     TpyNoneLiteral, TpyStrLiteral, TpyRaise, TpyTry, collect_name_refs,
-    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp, TpyBoolLiteral,
-    TpyFloatLiteral, TpyIntLiteral,
+    TpyForEach, TpyNestedDef, TpyWith, TpyUnaryOp, TpyTypeParamConstruct,
 )
 from .call_lends import NO_CALLS, lends_by_signature, stub_result_lenders
 from .storage_walk import holder_root
-from .landings import default_boundary, union_members
 from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultReferent,
-                          binds_in_class_body, NON_CONSTANT_DEFAULT_MSG,
-                          const_tuple_index,
+                          binds_in_class_body,
                           OverloadForm, SourceLocation,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
 from ..parse.parser import auto_declare_fields_from_init, reorder_fields_by_init
-from ..namespace import (BindingKind, BodyBinding, NameBinding,
+from ..namespace import (BindingKind, BodyBinding, ConstantDecl, NameBinding,
                          body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
 from ..type_def_registry import (
+    _boundary_inner, boundary_optional_inner,
     is_fixed_int_type, int_traits_of,
     attach_dynamic_type_def, TypeCategory, EnumInfo, enum_info_of, type_def_of,
     get_type_def, NativeMembers, latch_native_members, TypeDef, ParamPassing,
@@ -111,11 +109,14 @@ from ..value_category import (frame_param_lends, iterator_source_callee,
                               param_type_can_lend, peel_coerce)
 from .macros import promote_macro_types, run_macro_phase_for_record
 from .operators import DUNDER_CPP_TEMPLATES, OPERATOR_DUNDERS
-from ..macro_api import ClassConstantView, expr_to_cpp_default
-from .literal_utils import (const_expr_type, is_char_literal_init,
-                            literal_member, literal_value_from_expr,
-                            proven_literal, enriched_literal,
+from ..macro_api import ClassConstantView
+from .literal_utils import (NO_VALUE, const_expr_type, constant_value,
+                            is_number, is_number_slot, lands_in,
+                            literal_member, enriched_literal,
                             ranks_literals)
+from .default_judge import (generic_slot, non_constant_default_message,
+                            prefilter)
+from ..typesys import JudgedDefault, default_read, judged_of, own_default
 from ..symbol_binding import (
     SymbolBinding, SymbolKind, install_binding, lookup_imported,
     protocol_kind_for, resolve_type_path,
@@ -124,6 +125,7 @@ from ..parse.nodes import name_path
 
 if TYPE_CHECKING:
     from .context import SemanticContext
+    from .default_judge import DefaultJudge
     from .type_ops import TypeOperations
     from .protocols import ProtocolChecker
     from .compatibility import TypeCompatibility
@@ -392,19 +394,6 @@ def _first_escaping_raise(stmts: list[TpyStmt]) -> TpyRaise | None:
     return None
 
 
-def _enum_default_matches_field(field_type: TpyType, member_info: EnumInfo) -> bool:
-    """True if `field_type` admits an enum-member default of `member_info`.
-
-    Walks Optional/Union wrappers so `c: Color | None = Color.RED` is still
-    accepted; bare non-enum field types yield False. EnumInfo identity is
-    canonical per enum (one TypeDef payload), so `is` distinguishes
-    `Color` from a same-shaped sibling enum."""
-    if enum_info_of(field_type) is member_info:
-        return True
-    return any(_enum_default_matches_field(inner, member_info)
-               for inner in field_type.inner_types())
-
-
 def check_type_member_default(
         ctx: 'SemanticContext', expr: TpyExpr, target_type: 'TpyType | None',
         loc: object, *, target_noun: str, scope_record: str | None = None,
@@ -461,40 +450,26 @@ def _check_member_default(
     if owner.kind == SymbolKind.ENUM:
         info = enum_info_of(owner.info)
         if info is not None and expr.field in info.members:
+            # Whether the slot takes it is the judged default's analysis
+            # (`TypeRegistrar.judge_owner`).
             expr.enum_member_of = owner.info
-            if target_type is not None and (refusal := default_refusal(
-                    ctx, compat, expr, target_type)) is not None:
-                raise SemanticError(
-                    f"Default '{spelled}.{expr.field}' has enum type "
-                    f"'{spelled}', which does not match the declared "
-                    f"{target_noun} type '{refusal.target}'", loc)
-            commit_default_landing(ctx, compat, expr, target_type)
             return True
         raise SemanticError(
             f"'{expr.field}' is not a member of enum '{spelled}'", loc)
     holder = ctx.registry.find_class_constant_owner(owner.info, expr.field)
-    if holder is None or holder.type_params:
+    if holder is None:
         return False
+    if not holder.is_final_class_constant(expr.field):
+        # CPython binds the default to the class variable's value once; a
+        # C++ read of it sees every later write.
+        raise SemanticError(
+            f"{non_constant_default_message(target_noun)}; "
+            f"'{spelled}.{expr.field}' is a class variable (declare it "
+            f"'{expr.field}: Final = ...' to make it a constant)", loc)
+    if holder.type_params:
+        return False
+    # Its check against the slot is the judged default's (`judge_slot`).
     expr.class_constant_owner = holder
-    if compat is None or target_type is None:
-        return True
-
-    def check() -> None:
-        assert compat is not None and target_type is not None
-        refusal = default_refusal(ctx, compat, expr, target_type)
-        if refusal is None:
-            commit_default_landing(ctx, compat, expr, target_type)
-        else:
-            compat.check_type_compatible(
-                refusal.actual, refusal.target, f"{target_noun} default", loc,
-                source_expr=refusal.source_expr)
-
-    if contains_hole(holder.class_constants[expr.field].type):
-        # The constants step fills it (an import-cycle peer's, maybe
-        # after this module's): checked once every member's ran.
-        ctx.deferred_constant_reads.append(check)
-    else:
-        check()
     return True
 
 
@@ -511,6 +486,15 @@ class _ResultContract:
         return bool(self.borrows or self.elements)
 
 
+class DefaultStage(Enum):
+    """The order an import cycle's defaults are judged in
+    (`TypeRegistrar.resolve_defaults`): a default's owner before any slot
+    copying it."""
+    FIELD = auto()
+    PARAM = auto()
+    COPY = auto()
+
+
 @dataclass
 class _DefaultSite:
     """One registered signature's defaults, queued for `resolve_defaults`:
@@ -522,6 +506,11 @@ class _DefaultSite:
     scope_record: str | None
     members_typed: bool
     overload_copy: 'FunctionInfo | None' = None
+    # What the defaults initialize: a function's `parameter`s or a class's
+    # `field`s, whose landings every initializer of the field renders.
+    noun: str = "parameter"
+    # A field site's class, whose constructor the defaults are analyzed in.
+    record: 'TpyRecord | None' = None
     # The signature whose C++ declaration renders the defaults it can
     # (`FunctionInfo.renders_default`); a default it does not render (a call
     # omitting it fills it) publishes no landing. None when no declaration
@@ -531,22 +520,30 @@ class _DefaultSite:
     # at resolution (`_registered_copy`).
     declaration: 'FunctionInfo | None' = None
 
+    @property
+    def stage(self) -> DefaultStage:
+        return (DefaultStage.COPY if self.overload_copy is not None
+                else DefaultStage.FIELD if self.noun == "field"
+                else DefaultStage.PARAM)
+
 
 def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
                     target_type: 'TpyType | None', loc: object, *,
                     scope_record: str | None = None,
-                    compat: 'TypeCompatibility | None' = None) -> set[str]:
-    """Resolve a parameter default once, in the scope it is written in, as
-    CPython evaluates it at the `def`: every leaf of the expression gets the
-    referent the call-site fill, the C++ default argument and the interop
-    glue read, whatever scope they are in. A name (`default_referent`) is a
-    class constant of `scope_record`'s body, else a module-level `Final`
-    defined here or imported; a dotted leaf is an enum member or class
+                    compat: 'TypeCompatibility | None' = None,
+                    noun: str = "parameter") -> set[str]:
+    """Resolve a field or parameter default once, in the scope it is
+    written in, as CPython evaluates it at the `def` / class body: every
+    leaf of the expression gets the referent the analyzer's judgment, the
+    call-site fill, the C++ default and the interop glue read, whatever
+    scope they are in. A name (`default_referent`) is a `Final` class
+    constant of `scope_record`'s body, else a module-level `Final` defined
+    here or imported; a dotted leaf is an enum member or `Final` class
     constant (`check_type_member_default`) or a module's `Final` variable
-    (`module_var_access`). A constructor call's arguments resolve the same
-    way, and its callee to the class it names here (`_callee_referent`).
-    Every name -- a bare leaf, a callee, a dotted receiver's head --
-    resolves through `default_scope_name`.
+    (`module_var_access`). An operator's operands and a call's arguments
+    resolve the same way, and a call's callee to the class it names here
+    (`_callee_referent`). Every name -- a bare leaf, a callee, a dotted
+    receiver's head -- resolves through `default_scope_name`.
     Raises when a leaf names nothing a default may. Returns the modules
     defining the referents the default reads."""
     done = _referent_modules(expr)
@@ -555,13 +552,18 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
         # shares the expression (a dataclass child's `__init__` takes its
         # parent's field defaults).
         return done
+
+    def again(e: TpyExpr) -> set[str]:
+        return resolve_default(ctx, e, None, loc, scope_record=scope_record,
+                               noun=noun)
+
     if isinstance(expr, TpyName):
         head = default_scope_name(ctx, expr.name, scope_record,
                                   _leaf_at(expr, loc))
         referent = _name_referent(ctx, expr.name, head)
         if referent is None:
             raise ctx.error(
-                f"Default parameter value '{expr.name}' must be a module-level "
+                f"Default {noun} value '{expr.name}' must be a module-level "
                 f"Final constant"
                 + _body_binding_note(expr.name, head, suggest_final=True),
                 expr)
@@ -574,7 +576,7 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
                 if path is not None else None)
         if head is not None and _check_member_default(
                 ctx, expr, path, head, target_type, loc,
-                target_noun="parameter", compat=compat):
+                target_noun=noun, compat=compat):
             return _referent_modules(expr) or set()
         spelled = ".".join(name_path(expr) or (expr.field,))
         # A class-body head here is a nested type, never a module.
@@ -588,25 +590,49 @@ def resolve_default(ctx: 'SemanticContext', expr: TpyExpr,
                 loc)
         if not var.is_final:
             raise SemanticError(
-                f"Default parameter value '{spelled}' must be a module-level "
+                f"Default {noun} value '{spelled}' must be a module-level "
                 f"Final constant", loc)
         expr.module_var_access = (module, expr.field)
         return {module}
-    if isinstance(expr, TpyCall):
-        if (isinstance(expr.func, TpyName)
+    if isinstance(expr, (TpyCall, TpyMethodCall)):
+        imported = expr.resolved_import
+        if (imported is not None and ctx.macro_registry is not None
+                and ctx.macro_registry.get_export(*imported) is not None):
+            mod, name = imported
+            raise SemanticError(
+                f"{mod}.{name}() can only be used in classes decorated with "
+                f"a macro from '{mod}'", loc)
+        if (isinstance(expr, TpyCall) and isinstance(expr.func, TpyName)
                 and expr.func.default_referent is None):
             head = default_scope_name(ctx, expr.func.name, scope_record,
                                       _leaf_at(expr.func, loc))
             expr.func.default_referent = _callee_referent(
-                ctx, expr.func, head)
+                ctx, expr.func, head, noun)
+        if (isinstance(expr, TpyMethodCall) and expr.default_referent is None
+                and (path := name_path(expr.obj)) is not None):
+            at = _leaf_at(expr, loc)
+            record = _default_callee_class(ctx, [*path, expr.method],
+                                           scope_record, at)
+            if record is not None:
+                expr.default_referent = DefaultReferent(ctor=NameBinding(
+                    kind=BindingKind.RECORD, name=record.name,
+                    record_info=record))
+            else:
+                head = default_scope_name(ctx, path[0], scope_record, at)
+                if head.holder is not None:
+                    # The class body's own binding of the head: what it
+                    # calls there is no class constructor.
+                    raise SemanticError(
+                        non_constant_default_message(noun)
+                        + _body_binding_note(path[0], head), at)
         out: set[str] = set()
-        for arg in expr.args:
-            out |= resolve_default(ctx, arg, None, loc,
-                                   scope_record=scope_record)
+        for arg in (*expr.args, *expr.kwargs.values()):
+            out |= again(arg)
         return out
     if isinstance(expr, TpyUnaryOp):
-        return resolve_default(ctx, expr.operand, None, loc,
-                               scope_record=scope_record)
+        return again(expr.operand)
+    if isinstance(expr, TpyBinOp):
+        return again(expr.left) | again(expr.right)
     return set()
 
 
@@ -730,7 +756,8 @@ def _name_referent(ctx: 'SemanticContext', name: str,
 
 
 def _callee_referent(ctx: 'SemanticContext', func: TpyName,
-                     head: DefaultScopeName) -> DefaultReferent | None:
+                     head: DefaultScopeName,
+                     noun: str = "parameter") -> DefaultReferent | None:
     """The class the callee of a call in a parameter default constructs
     (`head`, from `default_scope_name`), as the binding the call is
     dispatched on wherever it is filled. Raises the parser's
@@ -742,11 +769,11 @@ def _callee_referent(ctx: 'SemanticContext', func: TpyName,
         return DefaultReferent(ctor=ctor)
     if head.holder is not None:
         raise SemanticError(
-            NON_CONSTANT_DEFAULT_MSG + _body_binding_note(func.name, head),
-            func.loc)
+            non_constant_default_message(noun)
+            + _body_binding_note(func.name, head), func.loc)
     if head.module is None:
         return None
-    raise SemanticError(NON_CONSTANT_DEFAULT_MSG, func.loc)
+    raise SemanticError(non_constant_default_message(noun), func.loc)
 
 
 def _class_callee(ctx: 'SemanticContext', name: str,
@@ -805,78 +832,79 @@ def referent_type(ctx: 'SemanticContext', *,
     return var.type if var is not None else None
 
 
-def named_default_type(ctx: 'SemanticContext',
-                       default: TpyExpr) -> 'TpyType | None':
-    """The type of a default that names a constant (`x: T = NAME`,
-    `x: T = m.NAME`), read through the referent `resolve_default` stamped;
-    None for any other default, or a referent not typed yet."""
-    if isinstance(default, TpyName) and default.default_referent:
-        ref = default.default_referent
-        return referent_type(ctx, module_var=ref.module_var,
-                             class_owner=ref.class_owner, member=default.name)
-    if (isinstance(default, TpyFieldAccess)
-            and default.module_var_access is not None):
-        return referent_type(ctx, module_var=default.module_var_access)
-    return None
+def field_hole_type(ctx: 'SemanticContext', default: TpyExpr,
+                    scope_record: str | None) -> 'TpyType | None':
+    """The type a field's `_` takes from its default before the analyzer
+    judges it, as far as the early typer names it: a literal, integer
+    literal arithmetic, a unary operator typed by the analyzer's rule, and
+    as a leaf -- the whole default or an operand -- a call typed by the
+    class its callee resolves to where the class body runs, an enum member,
+    or a `Final` constant of the class (by its bare name where the body
+    binds it before the default, or through its class). None for anything
+    else (None alone, a module `Final` typed only later)."""
+    at = default.loc
 
+    def leaf_type(e: TpyExpr) -> 'TpyType | None':
+        if isinstance(e, TpyFieldAccess):
+            if e.enum_member_of is None and e.class_constant_owner is None:
+                check_type_member_default(ctx, e, None, at,
+                                          target_noun="field",
+                                          scope_record=scope_record)
+            if e.enum_member_of is not None:
+                return e.enum_member_of
+            if e.class_constant_owner is not None:
+                return referent_type(ctx, class_owner=e.class_constant_owner,
+                                     member=e.field)
+            return None
+        if isinstance(e, TpyName):
+            head = default_scope_name(ctx, e.name, scope_record,
+                                      _leaf_at(e, at))
+            if (head.holder is not None
+                    and head.body is BodyBinding.FINAL_CONSTANT):
+                return referent_type(ctx, class_owner=head.holder,
+                                     member=e.name)
+            return None
+        path = (name_path(e.func) if isinstance(e, TpyCall)
+                else [*(name_path(e.obj) or ()), e.method]
+                if isinstance(e, TpyMethodCall)
+                and name_path(e.obj) is not None else None)
+        if (path is None
+                or getattr(e, "double_star_unpack", None) is not None
+                or getattr(e, "subscript_callee", None) is not None
+                or e.type_args):
+            return None
+        record = _default_callee_class(ctx, path, scope_record,
+                                       _leaf_at(e, at))
+        if record is None or not record.builtin_type_key:
+            return None
+        built = builtin_modules.get_builtin_type_obj(record.builtin_type_key)
+        return built if built is not None and is_numeric_type(built) else None
 
-def default_written_type(ctx: 'SemanticContext',
-                         default: TpyExpr) -> 'TpyType | None':
-    """The type a resolved default (`resolve_default`) has as the same
-    expression written as an argument at a call: a named constant's
-    (`named_default_type`), an enum member's enum, a class constant's, a
-    literal's as `analyze_expr` types it (`const_expr_type`: an int literal
-    is an `IntLiteralType`, its width open); None for any other default, or
-    a name not typed yet."""
-    named = named_default_type(ctx, default)
-    if named is not None:
-        return named
-    if isinstance(default, TpyFieldAccess):
-        if default.enum_member_of is not None:
-            return default.enum_member_of
-        if default.class_constant_owner is not None:
-            return referent_type(ctx, class_owner=default.class_constant_owner,
-                                 member=default.field)
-        return None
-    return const_expr_type(default, ctx.unaryop_result)
-
-
-# The literal defaults a field's `_` takes its type from as written. A
-# `None` alone says nothing about the type it is the absence of, and a
-# `bytes` literal is no default a spelled `bytes` field takes.
-_HOLE_LITERALS = (TpyBoolLiteral, TpyIntLiteral, TpyFloatLiteral,
-                  TpyStrLiteral)
-
-
-def field_hole_default_type(ctx: 'SemanticContext', default: TpyExpr,
-                            scope_record: str, loc: object
-                            ) -> 'TpyType | None':
-    """The type a field's `_` takes from resolved default `default`, as
-    its spelled twin's default check types it (`default_written_type`),
-    for the defaults that check types exactly: a bool, int, float or str
-    literal, a minus over an int or float literal, an enum member, a class
-    constant, or a plain call `Name(<int literal>)` of the fixed-int class
-    `Name` imports, unshadowed, and binds where the class body runs
-    (`default_scope_name`), the literal in its range. None for any other
-    default (None alone included), which leaves the `_` undeduced."""
     expr = peel_coerce(default)
-    if isinstance(expr, TpyFieldAccess):
-        shaped = (expr.enum_member_of is not None
-                  or expr.class_constant_owner is not None)
-    elif isinstance(expr, TpyUnaryOp):
-        operand = peel_coerce(expr.operand)
-        shaped = (expr.op == "-"
-                  and isinstance(operand, (TpyIntLiteral, TpyFloatLiteral)))
-    elif isinstance(expr, TpyCall):
-        shaped = _literal_fixed_int_ctor(ctx, expr, scope_record, loc)
-    else:
-        shaped = isinstance(expr, _HOLE_LITERALS)
-    return default_written_type(ctx, default) if shaped else None
+    if isinstance(expr, TpyNoneLiteral):
+        return None
+    return const_expr_type(expr, ctx.unaryop_result, leaf_type)
+
+
+def _resolved_ctor_type(ctx: 'SemanticContext',
+                        expr: 'TpyCall | TpyMethodCall') -> 'TpyType | None':
+    """The builtin numeric class the resolved callee of constructor default
+    `expr` builds (`DefaultReferent.ctor`), else None."""
+    callee = expr.func if isinstance(expr, TpyCall) else expr
+    ref = getattr(callee, "default_referent", None)
+    if ref is None or ref.ctor is None:
+        return None
+    record = (ref.ctor.record_info if ref.ctor.record_info is not None
+              else ctx.class_of_binding(ref.ctor))
+    if record is None or not record.builtin_type_key:
+        return None
+    built = builtin_modules.get_builtin_type_obj(record.builtin_type_key)
+    return built if built is not None and is_numeric_type(built) else None
 
 
 def _default_callee_class(ctx: 'SemanticContext', path: list[str],
-                          scope_record: str, at: 'SourceLocation | None'
-                          ) -> RecordInfo | None:
+                          scope_record: str | None,
+                          at: 'SourceLocation | None') -> RecordInfo | None:
     """The class the default callee spelled `path` (`Point`, `m.Point`)
     names where the class body runs, read at `at` (`_class_callee` for a
     bare name); None when it names no class."""
@@ -890,146 +918,18 @@ def _default_callee_class(ctx: 'SemanticContext', path: list[str],
     return ref.info if ref is not None and ref.kind == SymbolKind.RECORD else None
 
 
-def _literal_fixed_int_ctor(ctx: 'SemanticContext', call: TpyCall,
-                            scope_record: str, loc: object) -> bool:
-    """Whether default `call` is a plain `Name(<int literal>)` -- one
-    positional argument, no keyword, unpacking or subscript -- of the
-    fixed-int class its spelling names and `Name` binds where the class
-    body runs, the literal in its range."""
-    func = call.func
-    # A fixed-int class reaches a module only by an import; a `def` or
-    # assignment of the module rebinding the name leaves the import in the
-    # namespace read here, and only the parser's import resolution (no
-    # `resolved_import`) sees it.
-    if not (isinstance(func, TpyName) and len(call.args) == 1
-            and not call.kwargs and call.double_star_unpack is None
-            and not call.type_args and call.call_type is None
-            and call.subscript_callee is None
-            and call.resolved_import is not None):
-        return False
-    value = const_tuple_index(peel_coerce(call.args[0]))
-    record = (_default_callee_class(ctx, [func.name], scope_record,
-                                    _leaf_at(func, loc))
-              if value is not None else None)
-    built = (builtin_modules.get_builtin_type_obj(record.builtin_type_key)
-             if record is not None and record.builtin_type_key else None)
-    traits = int_traits_of(built) if built is not None else None
-    return (traits is not None and value is not None
-            and built == const_expr_type(call)
-            and traits.min_value <= value <= traits.max_value)
+def enum_default_matches_field(field_type: TpyType,
+                               member_info: EnumInfo) -> bool:
+    """True if `field_type` admits an enum-member default of `member_info`.
 
-
-@dataclass(frozen=True)
-class DefaultRefusal:
-    """Why a slot does not take a default: the compatibility question it
-    fails, which the refusal's diagnostic asks again to word it."""
-    actual: TpyType
-    target: TpyType
-    source_expr: TpyExpr | None
-
-
-def default_refusal(ctx: 'SemanticContext',
-                    compat: 'TypeCompatibility | None',
-                    default: TpyExpr, target: TpyType
-                    ) -> DefaultRefusal | None:
-    """None when a slot of type `target` takes `default`, as it takes the
-    same expression written as an argument there; the one verdict every
-    default check refuses on and a `typing.overload` copy keeps its
-    implementation's default by. A default not typed yet, a generic
-    target, or no `compat` to ask (an enum member aside: monomorphic) is
-    taken here and judged elsewhere."""
-    if isinstance(default, TpyFieldAccess) and default.enum_member_of is not None:
-        # Monomorphic: only the enum itself takes it, never a type parameter.
-        info = enum_info_of(default.enum_member_of)
-        if info is not None and _enum_default_matches_field(target, info):
-            return None
-        return DefaultRefusal(default.enum_member_of, target, None)
-    actual = default_written_type(ctx, default)
-    if actual is None or compat is None or contains_type_param(target):
-        return None
-    if is_char_literal_init(target, actual, default):
-        return None
-    # A fixed-int ctor carries its own range contract: `int8(200)` is out of
-    # range whatever the slot is.
-    if (isinstance(default, TpyCall) and default.args
-            and is_fixed_int_type(actual)):
-        inner = const_expr_type(default.args[0], ctx.unaryop_result)
-        if inner is not None and not compat.is_type_compatible(inner, actual):
-            return DefaultRefusal(inner, actual, None)
-    if compat.is_type_compatible(_ranked_default(default, actual, target),
-                                 target):
-        return None
-    return DefaultRefusal(actual, target, default)
-
-
-def _ranked_default(default: TpyExpr, actual: TpyType,
-                    target: TpyType) -> TpyType:
-    """The type a default meets its slot as: at a `Literal` slot a str /
-    bool literal is its value, as the assignment check reads its source;
-    an int literal keeps its open width, which a fixed-int slot
-    range-checks and a `Literal` one admits."""
-    value = literal_value_from_expr(default)
-    if (value is not None and holds_literal(target)
-            and not isinstance(actual, IntLiteralType)):
-        return proven_literal((value,), actual) or actual
-    return actual
-
-
-def commit_default_landing(ctx: 'SemanticContext',
-                           compat: 'TypeCompatibility | None',
-                           default: TpyExpr,
-                           target: 'TpyType | None') -> None:
-    """The union member a default the slot takes lands in, recorded at the
-    default's own boundary (`landings.default_boundary`): the one commit of
-    a default, in a function state of its own that publishes only the
-    landing. A slot that is no union, a generic one and a default not typed
-    yet record nothing."""
-    if (target is not None
-            and wrapper_complete_at(target, ctx.module_name) is True):
-        # An imported alias the slot names by its placeholder: the default
-        # lands in its union all the same.
-        target = ctx.registry.resolve_recursive_refs(target)
-    if (compat is None or target is None or union_members(target) is None
-            or contains_type_param(target)):
-        return
-    actual = default_written_type(ctx, default)
-    if actual is None:
-        return
-    with ctx.default_check_scope():
-        compat.check_type_compatible(
-            _ranked_default(default, actual, target), target, "default",
-            source_expr=default, boundary=default_boundary(default))
-
-
-def check_default_value_type(expr: TpyExpr, target_type: 'TpyType | None',
-                             compat: 'TypeCompatibility | None', loc: object,
-                             *, target_noun: str, target_name: str) -> None:
-    """Type-check a constant default against the slot it initializes.
-
-    The parser admits a default by SHAPE only ("is this a constant
-    expression?"), so without this an ill-typed constant reaches codegen and
-    renders through arms that cannot fail -- `n: int32 = None` emitting
-    `int32_t n = nullptr`, or an out-of-range `int8 = 200` wrapping silently.
-    The verdict is `default_refusal`'s; its question is asked again of the
-    compatibility check an assignment uses, so a default and its equivalent
-    `x: T = <const>` report it in the same words.
-
-    A generic target is skipped: a literal default on a `T`-typed slot is
-    legitimately polymorphic and judged at instantiation. So is a default
-    whose type `const_expr_type` cannot name -- an enum member or `Final[T]`
-    name, each checked where its binding resolves.
-    """
-    if compat is None or target_type is None or contains_type_param(target_type):
-        return
-    if const_expr_type(expr, compat.ctx.unaryop_result) is None:
-        return
-    refusal = default_refusal(compat.ctx, compat, expr, target_type)
-    if refusal is None:
-        commit_default_landing(compat.ctx, compat, expr, target_type)
-        return
-    compat.check_type_compatible(refusal.actual, refusal.target,
-                                 f"{target_noun} '{target_name}'", loc,
-                                 source_expr=refusal.source_expr)
+    Walks Optional/Union wrappers so `c: Color | None = Color.RED` is still
+    accepted; bare non-enum field types yield False. EnumInfo identity is
+    canonical per enum (one TypeDef payload), so `is` distinguishes
+    `Color` from a same-shaped sibling enum."""
+    if enum_info_of(field_type) is member_info:
+        return True
+    return any(enum_default_matches_field(inner, member_info)
+               for inner in field_type.inner_types())
 
 
 def is_extern_call(expr: 'TpyExpr | None', name: str) -> bool:
@@ -1079,32 +979,25 @@ def publish_written_type(ctx: 'SemanticContext', cc: FieldInfo,
         FieldInfo.written_type.publish(cc, written)
 
 
-def _validate_const_field_default(expr: TpyExpr, loc: object,
-                                  ctx: 'SemanticContext',
-                                  field_type: TpyType | None = None,
-                                  compat: 'TypeCompatibility | None' = None,
-                                  field_name: str = "",
-                                  record_name: str | None = None) -> None:
-    """Validate that a field default expression is a compile-time constant."""
-    if expr_to_cpp_default(expr) is not None:
-        check_default_value_type(expr, field_type, compat, loc,
-                                 target_noun="field", target_name=field_name)
+@provides(ConstantDecl.folded_value, FieldInfo.constant_value)
+def publish_constant_value(ctx: 'SemanticContext', decl: ConstantDecl,
+                           init: TpyExpr, declared: TpyType,
+                           cc: FieldInfo | None = None) -> None:
+    """Publish the folded value of compile-time `Final` `decl` (a class
+    constant's on its field `cc` too) from its typed initializer `init`,
+    landed in its declared type; nothing when it folds to none."""
+    value, _ref = constant_value(init, ctx.get_expr_type,
+                                 ctx.constant_ref_value)
+    bare = unwrap_readonly(declared)
+    if is_number(value) and is_number_slot(bare):
+        value = lands_in(value, bare)
+    if value is NO_VALUE:
         return
-    # Enum members and class constants are constants: `c: Color = Color.RED`
-    # emits a C++ constant initializer. Type-aware -- see
-    # check_type_member_default.
-    if check_type_member_default(ctx, expr, field_type, loc, target_noun="field",
-                                 scope_record=record_name, compat=compat):
-        return
-    # Resolved call from a macro module (e.g. field()) used outside its macro
-    if isinstance(expr, (TpyCall, TpyMethodCall)) and getattr(expr, 'resolved_import', None) is not None:
-        mod, name = expr.resolved_import
-        raise SemanticError(
-            f"{mod}.{name}() can only be used in classes decorated with "
-            f"a macro from '{mod}'", loc)
-    raise SemanticError(
-        "Default field value must be a constant expression "
-        "(literal, None, or fixed-int constructor like int32(5))", loc)
+    with at_seal(seal_instance(Seal.SIGNATURES, ctx.module_name,
+                               ctx.cpp_module_name)):
+        ConstantDecl.folded_value.publish(decl, value)
+        if cc is not None:
+            FieldInfo.constant_value.publish(cc, value)
 
 
 def build_record_self_type(record: TpyRecord, qname: str | None = None) -> NominalType:
@@ -1445,6 +1338,8 @@ class TypeRegistrar:
         self._default_sites: list[_DefaultSite] = []
         # The cycle peers the drain ran with, None until it ran.
         self._drained_peers: frozenset[str] | None = None
+        # The analyzer's judge of a default (`DefaultJudge`), set by it.
+        self.judge: 'DefaultJudge | None' = None
 
     def _resolve_type_param_bounds(
         self, raw_bounds: dict[str, TpyType], loc,
@@ -2003,11 +1898,12 @@ class TypeRegistrar:
 
     def _fill_field_holes(self, fld: FieldInfo, record: TpyRecord) -> None:
         """Fill each `_` of instance field `fld`'s annotation, as written,
-        from its default, for a default the field typer types exactly
-        (`field_hole_default_type`): `n: _ = 5` is `n: int32 = 5`. Any
-        other default is refused, also where an alias drops every `_`
+        from the type its default has as far as the early typer names it
+        (`field_hole_type`): `n: _ = 5` is `n: int32 = 5`. Any other
+        default is refused, also where an alias drops every `_`
         (`First[int32, _]`), so the field's default is the same whatever
-        its holes' fate."""
+        its holes' fate. The analyzer judges the default at the filled type
+        with every other default."""
         default = fld.default_expr
         assert default is not None, "a field without a default refuses '_'"
         # A member default (`C.LIMIT`, `Color.RED`) is typed through what
@@ -2016,8 +1912,7 @@ class TypeRegistrar:
         check_type_member_default(self.ctx, default, None, fld.loc,
                                   target_noun="field",
                                   scope_record=record.name)
-        value_type = field_hole_default_type(self.ctx, default, record.name,
-                                             fld.loc)
+        value_type = field_hole_type(self.ctx, default, record.name)
         if (isinstance(default, TpyFieldAccess)
                 and default.class_constant_owner is not None
                 and value_type is not None):
@@ -2027,27 +1922,23 @@ class TypeRegistrar:
             cc = default.class_constant_owner.class_constants[default.field]
             if not contains_hole(cc.type):
                 value_type = cc.written_type
+        if (isinstance(default, TpyName) and value_type is not None):
+            head = default_scope_name(self.ctx, default.name, record.name,
+                                      _leaf_at(default, fld.loc))
+            assert head.holder is not None
+            cc = head.holder.class_constants[default.name]
+            if (not contains_hole(cc.type)
+                    and is_published(cc, FieldInfo.written_type)):
+                value_type = cc.written_type
         if value_type is None:
             # An imported helper that is no class (a macro's `field(...)`)
             # says why.
-            imported = (getattr(default, "resolved_import", None)
+            imported = (default.resolved_import
                         if isinstance(default, (TpyCall, TpyMethodCall))
                         else None)
-            obj_path = (name_path(default.obj)
-                        if isinstance(default, TpyMethodCall) else None)
-            callee = (name_path(default.func) if isinstance(default, TpyCall)
-                      else [*obj_path, default.method] if obj_path
-                      else None)
-            at = _leaf_at(default, fld.loc)
-            # A class-body binding of the callee's name, or of a dotted
-            # callee's head (`tpy.int64`), hides the import, so the import
-            # says nothing about the default.
-            in_body = callee is not None and default_scope_name(
-                self.ctx, callee[0], record.name, at).holder is not None
-            if imported is not None and not in_body and not (
-                    callee is not None
-                    and _default_callee_class(self.ctx, callee,
-                                              record.name, at)):
+            if (imported is not None and self.ctx.macro_registry is not None
+                    and self.ctx.macro_registry.get_export(*imported)
+                    is not None):
                 raise SemanticError(
                     f"field '{fld.name}' takes its type from its default, "
                     f"and a {imported[1]}(...) default does not give it one "
@@ -2056,25 +1947,21 @@ class TypeRegistrar:
                 raise self.ctx.undeduced_hole_error(
                     fld.type, default, fld.loc,
                     spelled=record.written_annotations[fld.name].ref.loc)
-            # The default may well have a type; the field typer does not
-            # take its form yet (TODO.md "Field and parameter defaults
-            # judged by the analyzer").
             raise SemanticError(
-                f"field '{fld.name}' takes its type from its default, which "
-                f"for now must be an int, float, bool or str literal (or "
-                f"its negation), an enum member, a class constant or a "
-                f"fixed-int constructor of an in-range literal (int64(5)); "
-                f"write the type", fld.loc)
+                f"field '{fld.name}' takes its type from its default; write "
+                f"the type", fld.loc)
         if not contains_hole(fld.type):
             # An alias dropped every `_`.
             return
         if contains_hole(value_type):
-            assert isinstance(default, TpyFieldAccess)
+            assert isinstance(default, (TpyFieldAccess, TpyName))
+            spelled = (default.name if isinstance(default, TpyName)
+                       else '.'.join((*(name_path(default.obj) or ()),
+                                      default.field)))
             raise SemanticError(
                 f"field '{fld.name}' takes its type from its default "
-                f"'{'.'.join((*(name_path(default.obj) or ()), default.field))}', "
-                f"a class constant whose type is deduced from its value too; "
-                f"write the type of one of them", fld.loc)
+                f"'{spelled}', a class constant whose type is deduced from "
+                f"its value too; write the type of one of them", fld.loc)
         # A default is a literal or a constant the class reads, judged as
         # a local's value is: a whole `_` keeps a constant's view
         # (`v: _ = Source.V` is a `StrView`, as `v: StrView = Source.V`
@@ -2281,6 +2168,13 @@ class TypeRegistrar:
 
         self._reject_interior_field_markers(record)
 
+        # A field's `_` may take its type from a constant of the class body
+        # written before it (`b: _ = K`).
+        placeholder_info = self.ctx.registry.records.get(record.name)
+        if placeholder_info is not None and not record.builtin_type_key:
+            placeholder_info.class_constants = dict(class_constants)
+            placeholder_info.class_constants_finality = dict(
+                class_constants_finality)
         # A field's `_` is filled from its default before anything reads
         # the field's type (validation, the class macros, the seal).
         for fld in record.fields:
@@ -2449,13 +2343,6 @@ class TypeRegistrar:
                 continue
             self._extract_native_field_rename(fld, is_native)
 
-        # Validate field defaults are const (after macros have transformed them)
-        for fld in record.fields:
-            if fld.default_expr is not None and not fld.is_factory_default:
-                _validate_const_field_default(
-                    fld.default_expr, fld.loc, self.ctx, fld.type,
-                    self.compat, fld.name, record.name)
-
         init_params = []
         if record.init_method:
             init_defaults = record.init_method.defaults
@@ -2465,10 +2352,8 @@ class TypeRegistrar:
                 init_params.append((pname, resolved_ptype, init_defaults[i] if has_default else None))
         elif is_native and record.fields:
             # Native records without __init__: synthesize init_params from fields.
-            # Uses default_value (raw C++ literal string like "0", "nullptr") -- these
-            # go directly into struct field declarations, not through kwargs resolution.
             for fld in record.fields:
-                init_params.append((fld.name, fld.type, fld.default_value))
+                init_params.append((fld.name, fld.type, fld.default_expr))
         elif record.is_typed_dict and record.fields:
             # total=False: wrap all field types in Optional, set None as default
             if record.is_total_false:
@@ -2476,18 +2361,31 @@ class TypeRegistrar:
                     if not isinstance(fld.type, OptionalType):
                         fld.type = OptionalType(fld.type)
                     if fld.default_expr is None:
-                        fld.default_expr = TpyNoneLiteral(loc=fld.loc)
-                        fld.default_value = "std::nullopt"
+                        fld.default_expr = own_default(
+                            TpyNoneLiteral(loc=fld.loc))
             # Synthesize init_params from fields (all keyword-constructible).
             # total=True: all required (no defaults). total=False: Optional with None default.
             for fld in record.fields:
                 default = fld.default_expr if record.is_total_false else None
                 init_params.append((fld.name, fld.type, default))
+        # Each field default is judged where the class body writes it
+        # (after the macros transformed it), before any `__init__` reading
+        # it as its parameter default.
+        field_slots = [(fld.name, fld.type, fld.default_expr)
+                       for fld in record.fields
+                       if fld.default_expr is not None]
+        if field_slots:
+            self._queue_default_site(_DefaultSite(
+                field_slots, record.name, members_typed=True, noun="field",
+                record=record))
         field_ctor = (FunctionInfo(
             name=record.name,
             params=[ParamInfo(name, ptype, default_expr=default)
                     for name, ptype, default in init_params],
-            return_type=VOID, is_method=True)
+            return_type=VOID, is_method=True,
+            # A native record's C++ declares its own member initializers,
+            # not the TPy defaults: every call passes them.
+            _emits_cpp_defaults=not is_native)
             if record.init_method is None and init_params else None)
 
         # Build the Self type for this record (used to substitute SelfType in methods)
@@ -4303,9 +4201,7 @@ class TypeRegistrar:
                     record.loc
                 )
         # A type parameter in a field answers through the record's bound.
-        saved_bounds = self.ctx.record_ctx.type_param_bounds
-        self.ctx.record_ctx.type_param_bounds = record.type_param_bounds or None
-        try:
+        with self.ctx.record_scope(record):
             for fld in record_info.fields:
                 if not self._is_field_value_type(fld.type):
                     # A type whose own shape is a value (a tuple, union,
@@ -4319,8 +4215,6 @@ class TypeRegistrar:
                         + what,
                         fld.loc
                     )
-        finally:
-            self.ctx.record_ctx.type_param_bounds = saved_bounds
         # Value types are immutable, so fields can only be set in __init__;
         # an explicit one is required (no synthesized aggregate ctor) to keep
         # construction CPython-portable. @native value types are constructed
@@ -5412,14 +5306,17 @@ class TypeRegistrar:
             declaration=None if copy is not None else info))
 
     def _defer_protocol_defaults(self, methods: 'list[MethodSignature]') -> None:
-        """Queue a protocol's method defaults: resolved where the protocol
-        is written, for the calls through a protocol-typed receiver that
-        fill them. They name no slot type here."""
+        """Queue a protocol's method defaults: judged where the protocol is
+        written, for the calls through a protocol-typed receiver that fill
+        them, at their parameter's type (a type parameter's judges the value
+        alone; `Self` names no type here)."""
         for msig in methods:
             self._queue_default_site(_DefaultSite(
-                [(name, None, default) for (name, _t), default
+                [(name, t if isinstance(t, TpyType)
+                  and not _contains_self_type(t) else None, default)
+                 for (name, t), default
                  in zip(msig.params, msig.param_defaults or ())],
-                None, members_typed=False))
+                None, members_typed=True))
 
     def _queue_default_site(self, site: _DefaultSite) -> None:
         """Queue a signature's defaults for `resolve_defaults`, or resolve
@@ -5431,16 +5328,22 @@ class TypeRegistrar:
             self.resolve_defaults(self._drained_peers)
 
     def resolve_defaults(self,
-                         cycle_peers: frozenset[str] = frozenset()) -> None:
-        """Resolve every queued parameter default where it is written
-        (`resolve_default`) and type-check the literal and member ones
-        against their slots; a name meets its slot at body analysis
-        (`_validate_named_defaults`). In an import cycle this runs once the
-        last member is finalized, and a default reading another member's
-        storage (`cycle_peers`) is filled at every call
+                         cycle_peers: frozenset[str] = frozenset(),
+                         stage: 'DefaultStage | None' = None) -> None:
+        """Judge every queued field and parameter default where it is
+        written (`judge_slot`), and check it against each slot it lands in.
+        In an import cycle this runs once the last member is finalized, a
+        `stage` at a time over every member -- the fields, which own the
+        defaults a dataclass `__init__` in any member reads, then the
+        parameters, then the overload copies -- and a default reading
+        another member's storage (`cycle_peers`) is filled at every call
         (`Compiler.cycle_peer_defaults`)."""
-        self._drained_peers = cycle_peers
-        sites, self._default_sites = self._default_sites, []
+        sites = [site for site in self._default_sites
+                 if stage is None or site.stage is stage]
+        self._default_sites = [site for site in self._default_sites
+                               if stage is not None and site.stage is not stage]
+        if stage is None or stage is DefaultStage.COPY:
+            self._drained_peers = cycle_peers
         for site in sites:
             # Whether a slot's default renders is settled only once every
             # slot of the site is: a later default pruned from an overload
@@ -5448,19 +5351,39 @@ class TypeRegistrar:
             # the trailing suffix C++ defaults need. So each slot's landings
             # are held until then.
             held: list[tuple[TpyExpr, list[IdentityMap]]] = []
-            for pname, ptype, default in site.slots:
+            for index, (pname, ptype, default) in enumerate(site.slots):
                 if default is None:
                     continue
                 with self.ctx.default_landings_held() as landings:
                     if site.overload_copy is not None:
-                        modules = self._resolve_copy_default(site, ptype,
-                                                             default)
-                    else:
-                        modules = self._resolve_slot_default(site, pname,
+                        modules = self._resolve_copy_default(site, index,
                                                              ptype, default)
+                    else:
+                        modules = self._resolve_slot_default(site, index,
+                                                             pname, ptype,
+                                                             default)
                 if modules & cycle_peers:
+                    read = default_read(default)
+                    owner = (read.class_constant_owner
+                             if isinstance(read, TpyFieldAccess) else None)
+                    if (site.noun == "field" and owner is not None
+                            and _record_module(owner) in cycle_peers):
+                        # A parameter's such default is filled at each call;
+                        # a field's initializer is declared in the header,
+                        # where the peer's class is only forward-declared.
+                        raise SemanticError(
+                            f"Default field value of '{pname}' reads a "
+                            f"constant of '{sorted(modules & cycle_peers)[0]}'"
+                            f", which imports this module back; write the "
+                            f"value, or assign it in '__init__'",
+                            default.loc)
                     require_current_compiler().cycle_peer_defaults.add(default)
                 held.append((default, landings))
+            if site.noun == "field":
+                # Every initializer of the field renders its default.
+                for _default, landings in held:
+                    self.ctx.publish_held_landings(landings)
+                continue
             declaration = (self._registered_copy(site)[0]
                            if site.overload_copy is not None
                            else site.declaration)
@@ -5469,34 +5392,49 @@ class TypeRegistrar:
             for default, landings in held:
                 if declaration.renders_default(default):
                     self.ctx.publish_held_landings(landings)
+        self.type_ops.check_pending_default_forms()
 
-    def _resolve_copy_default(self, site: _DefaultSite,
+    def _resolve_copy_default(self, site: _DefaultSite, index: int,
                               ptype: 'TpyType | None',
                               default: TpyExpr) -> set[str]:
-        """`resolve_default` for the implementation's default at a
-        parameter of the `typing.overload` copy of `site` (the
+        """`resolve_default` for the implementation's default at parameter
+        `index` of the `typing.overload` copy of `site` (the
         implementation's own site type-checks it), and its verdict at the
-        copy's type, as for the same expression written there
-        (`default_refusal`): where the type takes it, a call omitting the
+        copy's type, as for the same expression passed there
+        (`DefaultJudge.takes`): where the type takes it, a call omitting the
         parameter is ranked with it as that written argument
-        (`ParamInfo.omitted_arg`, `enriched_literal` where the copy's set ranks literals);
+        (`ParamInfo.omitted_arg`, `enriched_literal` where the copy's set
+        ranks literals) and the default is landed at the copy's parameter;
         where it does not, the copy has no default there, so such a call
         does not match it and its C++ declaration has none. A parameter
         typed by a type parameter keeps the default and ranks none: its
         type is known only once the call infers it."""
-        modules = resolve_default(self.ctx, default, None, default.loc,
-                                  scope_record=site.scope_record)
-        if ptype is None or contains_type_param(ptype):
-            return modules
+        judged = judged_of(default)
+        assert judged is not None, (
+            "an overload copy's default is judged at its implementation")
+        modules = set(judged.modules)
+        assert self.judge is not None
         copy, overloads = self._registered_copy(site)
         param = next(p for p in copy.params if p.default_expr is default)
-        arg = default_written_type(self.ctx, default)
+        at = copy.params.index(param)
+        if ptype is None:
+            return modules
+        if judged.constructs:
+            self.judge.land_param(default, ptype, noun="parameter",
+                                  name=param.name, callee=copy, index=at)
+            return modules
+        if contains_type_param(ptype):
+            if judged.type is not None:
+                self.judge.land_value(default, callee=copy, index=at)
+            return modules
+        arg = judged.type
         if arg is None:
             return modules
-        if default_refusal(self.ctx, self.compat, default, ptype) is None:
+        if self.judge.takes(default, ptype):
             param.omitted_arg = (enriched_literal(self.ctx, arg, default)
                                  if ranks_literals(overloads) else arg)
-            commit_default_landing(self.ctx, self.compat, default, ptype)
+            self.judge.land_param(default, ptype, noun="parameter",
+                                  name=param.name, callee=copy, index=at)
         else:
             param.default_expr = None
             assert copy.body is not None
@@ -5507,48 +5445,194 @@ class TypeRegistrar:
     def _registered_copy(self, site: _DefaultSite
                          ) -> tuple[FunctionInfo, list[FunctionInfo]]:
         """The signature the registry holds for the `typing.overload` copy
-        of `site` now, with its set: a method's is rebuilt by the macro type
+        of `site` now, with its set (`_registered`)."""
+        assert site.overload_copy is not None
+        return self._registered(site, site.overload_copy)
+
+    def _registered(self, site: _DefaultSite, info: FunctionInfo
+                    ) -> tuple[FunctionInfo, list[FunctionInfo]]:
+        """The signature the registry holds now for `info`, a signature of
+        `site`, with its set: a method's is rebuilt by the macro type
         promotion (`SemanticAnalyzer._promote_macro_generated_types`) after
         the site is queued."""
-        info = site.overload_copy
-        assert info is not None and info.body is not None
-        if site.scope_record is None:
-            return info, self.ctx.registry.get_function(info.name) or [info]
-        record = self.ctx.registry.get_record(site.scope_record)
-        if record is None:
+        if info.body is None:
             return info, [info]
-        overloads = record.methods.get(info.name, [])
+        if site.scope_record is None:
+            overloads = self.ctx.registry.get_function(info.name) or []
+        else:
+            record = self.ctx.registry.get_record(site.scope_record)
+            if record is None:
+                return info, [info]
+            overloads = record.methods.get(info.name, [])
         return next((fi for fi in overloads if fi.body is info.body),
                     info), overloads or [info]
 
-    def _resolve_slot_default(self, site: _DefaultSite, pname: str,
-                              ptype: 'TpyType | None',
+    def _resolve_slot_default(self, site: _DefaultSite, index: int,
+                              pname: str, ptype: 'TpyType | None',
                               default: TpyExpr) -> set[str]:
-        """`resolve_default` for one slot of `site`, with the slot type
-        check; returns the modules the default's referents live in."""
-        if not isinstance(default, TpyFieldAccess):
-            if ptype is not None:
-                check_default_value_type(
-                    default, ptype, self.compat, default.loc,
-                    target_noun="parameter", target_name=pname)
-            return resolve_default(self.ctx, default, None, default.loc,
-                                   scope_record=site.scope_record)
-        target = ptype if site.members_typed else None
-        # An enum-member default is monomorphic: it is only meaningful when
-        # the parameter type IS that concrete enum. A type-param-containing
-        # type (bare `T`, `T | None`, ...) can't be checked here and would
-        # emit a `T x = Enum::M` initializer C++ rejects opaquely at
-        # instantiation, so reject it up front (unlike a literal default,
-        # which is legitimately polymorphic and deferred to instantiation).
-        if target is not None and contains_type_param(target):
+        """`judge_owner` for slot `index` of `site`, and the default landed
+        at the slot (`DefaultJudge.land_*`): a field's as its storage twin,
+        a declaration's parameter as its explicit argument (and, at an
+        `@export` function, as the glue's boundary local); a slot no
+        declaration renders -- a protocol's, a `typing.overload` stub's or
+        implementation's -- is only checked. Returns the modules the
+        default's referents live in."""
+        judged = self.judge_owner(default, ptype,
+                                  scope_record=site.scope_record,
+                                  noun=site.noun, name=pname,
+                                  members_typed=site.members_typed)
+        judge = self.judge
+        assert judge is not None
+        modules = set(judged.modules)
+        if ptype is None:
+            return modules
+        if site.noun == "field":
+            assert site.record is not None
+            if generic_slot(ptype) and not judged.constructs:
+                judge.land_value(default, record=site.record,
+                                 field_name=pname)
+            else:
+                judge.land_field(default, ptype, record=site.record,
+                                 name=pname)
+        elif site.declaration is not None:
+            callee = self._registered(site, site.declaration)[0]
+            if generic_slot(ptype) and not judged.constructs:
+                judge.land_value(default, callee=callee, index=index)
+            else:
+                judge.land_param(default, ptype, noun=site.noun, name=pname,
+                                 callee=callee, index=index)
+            local = self._glue_local(site, ptype, default)
+            if local is not None:
+                assert callee.body is not None
+                judge.land_glue(default, local, name=pname,
+                                owner=callee.body, index=index)
+        elif not generic_slot(ptype):
+            judge.check_at(default, ptype, f"{site.noun} '{pname}'",
+                           unheld=non_constant_default_message(site.noun))
+        return modules
+
+    def _glue_local(self, site: _DefaultSite, ptype: TpyType,
+                    default: TpyExpr) -> 'TpyType | None':
+        """The type of the owned local the CPython glue of an `@export`
+        function or an exposed class's method binds parameter default
+        `default` to when an argument is omitted
+        (`ExtensionGenerator._boundary_default_expr`): an optional's payload
+        for a value, the whole optional for `None`; None when the
+        declaration has no glue."""
+        declaration = site.declaration
+        assert declaration is not None
+        record = (self.ctx.registry.get_record(site.scope_record)
+                  if site.scope_record is not None else None)
+        exposed = (record.exposed_to_host if record is not None
+                   else declaration.body is not None
+                   and declaration.body.exposed_to_host)
+        if not exposed:
+            return None
+        opt = boundary_optional_inner(ptype)
+        if opt is None:
+            return _boundary_inner(ptype)
+        judged = judged_of(default)
+        if judged is not None and judged.has_value and judged.value is None:
+            return OptionalType(opt)
+        return opt
+
+    def judge_slot(self, default: TpyExpr, slot: 'TpyType | None', *,
+                   scope_record: str | None, noun: str, name: str,
+                   members_typed: bool = True) -> JudgedDefault:
+        """The judgment of written default `default` (`judge_owner`),
+        checked against a slot of type `slot` no declaration renders (a
+        nested def's)."""
+        judged = self.judge_owner(default, slot, scope_record=scope_record,
+                                  noun=noun, name=name,
+                                  members_typed=members_typed)
+        if slot is not None and not generic_slot(slot) \
+                and judged.type is not None:
+            assert self.judge is not None
+            self.judge.check_at(default, slot, f"{noun} '{name}'",
+                                unheld=non_constant_default_message(noun))
+        return judged
+
+    def judge_owner(self, default: TpyExpr, slot: 'TpyType | None', *,
+                    scope_record: str | None, noun: str, name: str,
+                    members_typed: bool = True) -> JudgedDefault:
+        """Judge written default `default` once, where it is written, at the
+        slot of the declaration that owns it (`slot`; a generic one judges
+        the value alone): resolved in its defining scope
+        (`resolve_default`), analyzed as the same expression in a constant
+        context (`DefaultJudge.analyze`), folded to its constant, and
+        published (`DefaultDecl.judged`)."""
+        assert self.judge is not None
+        decl = default.default_decl
+        assert decl is not None, (
+            f"internal error: the default at {default.loc} has no declaration")
+        judged = judged_of(default)
+        if judged is not None:
+            return judged
+        if isinstance(default, TpyTypeParamConstruct):
+            judged = JudgedDefault(None, constructs=True, written=default)
+            self.judge.publish(decl, judged)
+            return judged
+        prefilter(default, noun)
+        concrete = slot if slot is not None and not generic_slot(slot) else None
+        # A member default meets its slot in its own words (its enum named).
+        member_slot = (concrete if members_typed
+                       and isinstance(default, TpyFieldAccess) else None)
+        modules = resolve_default(
+            self.ctx, default, member_slot, default.loc,
+            scope_record=scope_record, noun=noun,
+            compat=self.compat if member_slot is not None else None)
+        if (members_typed and slot is not None and concrete is None
+                and isinstance(default, TpyFieldAccess)
+                and default.enum_member_of is not None):
+            # An enum-member default is monomorphic: a type-param slot
+            # would emit a `T x = Enum::M` initializer C++ rejects opaquely
+            # at instantiation (a literal default, by contrast, is
+            # legitimately polymorphic and checked at instantiation).
             raise SemanticError(
                 f"an enum-member default requires a concrete enum-typed "
-                f"parameter; parameter '{pname}' has generic type "
-                f"'{target}'", default.loc)
-        return resolve_default(
-            self.ctx, default, target, default.loc,
-            scope_record=site.scope_record,
-            compat=self.compat if target is not None else None)
+                f"{noun}; {noun} '{name}' has generic type '{slot}'",
+                default.loc)
+        if concrete is not None:
+            self._check_ctor_range(default, concrete, noun, name)
+        try:
+            judged = self.judge.analyze(default, concrete, noun=noun,
+                                        name=name, loc=default.loc,
+                                        scope_record=scope_record)
+        except SemanticError:
+            member_of = (default.enum_member_of
+                         if isinstance(default, TpyFieldAccess) else None)
+            info = enum_info_of(member_of) if member_of is not None else None
+            if (concrete is None or info is None
+                    or enum_default_matches_field(concrete, info)):
+                raise
+            # The slot refuses the member: said in the enum's words.
+            spelled = ".".join(name_path(default.obj) or ())
+            raise SemanticError(
+                f"Default '{spelled}.{default.field}' has enum type "
+                f"'{spelled}', which does not match the declared "
+                f"{noun} type '{concrete}'", default.loc) from None
+        judged = dc_replace(judged, modules=frozenset(modules),
+                            written=default, generic=concrete is None
+                            and slot is not None)
+        self.judge.publish(decl, judged)
+        return judged
+
+    def _check_ctor_range(self, default: TpyExpr, slot: TpyType,
+                          noun: str, name: str) -> None:
+        """A fixed-int constructor carries its own range contract:
+        `int8(200)` is out of range whatever the slot is, refused in the
+        words of the slot's own range check. The class is the one the
+        default's callee resolved to (`resolve_default`)."""
+        expr = peel_coerce(default)
+        if not isinstance(expr, (TpyCall, TpyMethodCall)) or len(expr.args) != 1:
+            return
+        built = _resolved_ctor_type(self.ctx, expr)
+        inner = const_expr_type(expr.args[0])
+        if (built is not None and is_fixed_int_type(built)
+                and isinstance(inner, IntLiteralType)
+                and not self.compat.is_type_compatible(inner, built)):
+            self.compat.check_type_compatible(inner, built, f"{noun} '{name}'",
+                                              default.loc)
 
     def _build_function_info(
         self, func: TpyFunction, *,

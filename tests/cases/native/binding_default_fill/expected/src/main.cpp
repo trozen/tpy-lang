@@ -154,6 +154,7 @@ __coro_coro coro(::nb::Q& q) {
 //     # Callee kind: @cpp_template referencing the omitted argument.
 //     print("template", add2(1))  # tpyc: ok
 //     print("template-qualified", nbind.add2(1))  # tpyc: ok
+//     print("template-folded", nbind.add_neg(1))  # tpyc: ok
 //     # Default naming another module's Final constant.
 //     print("final-other", limited(1), nbind.limited(2))  # tpyc: ok
 //     # Default shapes: str literal at a view param, enum member, bytes.
@@ -228,6 +229,7 @@ __coro_coro coro(::nb::Q& q) {
 //     # Position: lambda.
 //     f: Callable[[], int32] = lambda: cppdef(7)  # tpyc: ok
 //     print("pos-lambda", f())
+//     part_aggregate.main()
 void main() {
     ::nb::Q q = ::nb::Q();
     q.emplace_back(::nb::E::A, 3, 0);
@@ -260,6 +262,7 @@ void main() {
     }
     std::cout << "template" << " " << nb::add2(1, 4) << "\n" << ::tpy::check_signals;
     std::cout << "template-qualified" << " " << nb::add2(1, 4) << "\n" << ::tpy::check_signals;
+    std::cout << "template-folded" << " " << nb::add2(1, -4) << "\n" << ::tpy::check_signals;
     std::cout << "final-other" << " " << ::nb::limited(1, ::tpyapp::nbind::LIMIT) << " " << ::nb::limited(2, ::tpyapp::nbind::LIMIT) << "\n" << ::tpy::check_signals;
     std::cout << "str" << " " << ::nb::tagged(1, "tpy") << "\n" << ::tpy::check_signals;
     std::cout << "enum" << " " << ::nb::moded(1, ::nb::E::B) << "\n" << ::tpy::check_signals;
@@ -323,6 +326,7 @@ void main() {
     })) << "\n" << ::tpy::check_signals;
     std::function<int32_t()> f = []() -> int32_t { return ::nb::cppdef(7, 5); };
     std::cout << "pos-lambda" << " " << f() << "\n" << ::tpy::check_signals;
+    ::tpyapp::part_aggregate::main();
 }
 
 // import asyncio
@@ -330,6 +334,7 @@ void main() {
 //
 // from tpy.extern import native, cpp_template, export
 // import nbind
+// import part_aggregate
 //
 // main()
 // # Position: module-level statement.

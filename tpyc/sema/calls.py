@@ -12,7 +12,9 @@ from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, 
 from ..identity_map import IdentitySet
 from ..compilation_context import require_current_compiler
 
+import math
 from ..typesys import (
+    judged_of, record_self_type, written_default,
     contains_reference_type, lands_in_indirection, make_readonly, hole_needs_value_message,
     pointer_param_form,
     substitute_type_params_structural,
@@ -35,7 +37,7 @@ from ..typesys import (
     PendingGenericInstanceType, PendingGenericInstanceInfo,
     CallableType, is_fn_type, unwrap_ref_type,
     is_any_int_type,
-    is_callable_type, is_float_type, is_readonly_span, varargs_is_readonly, unwrap_qualifiers,
+    is_callable_type, is_readonly_span, varargs_is_readonly, unwrap_qualifiers,
     PendingContainerType,
     unwrap_send_sync, callable_part,
     param_has_mutable_borrow_surface, contains_type_param, contains_type_kind_param,
@@ -45,6 +47,7 @@ from ..parse import (
     ResultForm,
     TpyCall, TpyCallLike, TpyMethodCall, TpyFieldAccess, TpyStrLiteral, TpyName, TpyFunction, TpyExpr,
     TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral, TpyNoneLiteral, TpyUnaryOp,
+    TpyBytesLiteral,
     TpyBinOp, TpyTupleLiteral, TpyTypeParamConstruct, TpyCoerce, TpyLambda,
     TpyDictLiteral, TpySetLiteral,
     TpyVarargPack, TpyStarUnpack, TpyFString, TpyFStringValue,
@@ -75,7 +78,7 @@ from .context import (GenericCallRoute, GenericCtorRoute, OpenCallArgs,
                       PENDING_CONTAINER_TYPES, ProbeSlot,
                       SinkCopy)
 from ..parse.nodes import bound_callee, name_path
-from .literal_utils import (enriched_literal, is_char_literal_init,
+from .literal_utils import (enriched_literal, is_char_literal_init, is_number,
                             ranks_literals)
 from ..diagnostics import NOCOPY_REMEDIATION_HINT, SemanticError
 from ..value_category import (declared_result_is_value, frame_factory_callee, is_rvalue_source,
@@ -158,8 +161,8 @@ from ..modules import _resolve_concrete_type_name
 from .. import qnames
 from ..type_def_registry import (
     get_type_def, is_array, is_span, is_varargs, is_list, is_borrowing_view_type,
-    is_fixed_int_type, is_bool_type, is_char_type,
-    is_big_int_type,
+    is_fixed_int_type,
+    is_big_int_type, float_traits_of,
     int_traits_of,
     enum_info_of, protocol_info_of,
     TypeDef, find_factory_by_simple_name,
@@ -179,52 +182,174 @@ def enriched_source(ctx: 'SemanticContext', typed: CallSource,
 
 def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
                    ctx: 'SemanticContext', *,
-                   keep_spelling: bool = True) -> TpyExpr:
-    """A fresh copy of the syntax of a resolved default (`resolve_default`)
-    for a call's argument list, at the CALL's loc so an error points at the
-    call. A leaf this scope names by the same referent keeps its spelling,
-    the read every other spelling of that constant here takes; any other
-    leaf -- shadowed here, or not named here at all -- is a stamped read of
-    the referent (`TpyFieldAccess.default_fill`), so the value is the one
-    the default names where it is written, as in CPython. Without
-    `keep_spelling` every leaf is a stamped read: a body's own bindings,
-    which a name read at its top cannot see yet, may shadow any of them."""
+                   keep_spelling: bool = True,
+                   subst: 'Mapping[str, TpyType | int] | None' = None
+                   ) -> TpyExpr:
+    """A fresh copy of default `default`'s resolved syntax
+    (`resolve_default`) at `call_loc`, so an error points at the call. In
+    the copy a leaf this scope names by the same referent keeps its
+    spelling, the read every other spelling of that constant here takes;
+    any other leaf -- shadowed here, or not named here at all -- is a
+    stamped read of the referent (`TpyFieldAccess.default_fill`), so the
+    value is the one the default names where it is written, as in CPython.
+    Without `keep_spelling` every leaf is a stamped read: a body's own
+    bindings, which a name read at its top cannot see yet, may shadow any
+    of them. A stamped class-constant read is typed by its class at the
+    slot (`subst`, the call's binding of the class's type parameters; none
+    in the class's own declarations)."""
     loc = call_loc if call_loc is not None else default.loc
+    judged = judged_of(default)
+    if judged is not None and judged.written is not None:
+        # The stamps are on the node judged where the default is written.
+        default = judged.written
 
     def again(e: TpyExpr) -> TpyExpr:
-        return filled_default(e, loc, ctx, keep_spelling=keep_spelling)
+        return filled_default(e, loc, ctx, keep_spelling=keep_spelling,
+                              subst=subst)
 
     if isinstance(default, TpyName):
         ref = default.default_referent
         if ref is None or (keep_spelling and ref.module_var is not None
-                           and _scope_module_var(ctx, default.name)
-                           == ref.module_var):
+                           and _reads_module_var(ctx, default.name,
+                                                 ref.module_var)):
             return TpyName(default.name, loc=loc)
         if ref.module_var is not None:
-            return _stamped_read(ref.module_var[1], loc,
+            return _stamped_read(ctx, ref.module_var[1], loc,
                                  module_var_access=ref.module_var)
-        return _stamped_read(default.name, loc,
-                             class_constant_owner=ref.class_owner)
+        return _stamped_read(ctx, default.name, loc,
+                             class_constant_owner=ref.class_owner,
+                             subst=subst)
     if isinstance(default, TpyFieldAccess):
+        var = default.module_var_access
+        if (keep_spelling and var is not None
+                and _reads_module_var(ctx, var[1], var)):
+            # The variable this scope reads by its bare name.
+            return TpyName(var[1], loc=loc)
         stamped = (default.enum_member_of is not None
                    or default.class_constant_owner is not None
-                   or default.module_var_access is not None)
+                   or var is not None)
         if stamped and not (keep_spelling
                             and _scope_names_member(ctx, default)):
             return _stamped_read(
-                default.field, loc,
+                ctx, default.field, loc,
                 module_var_access=default.module_var_access,
                 class_constant_owner=default.class_constant_owner,
-                enum_member_of=default.enum_member_of)
+                enum_member_of=default.enum_member_of, subst=subst)
         return _clone_path(default, loc)
     if isinstance(default, TpyCall):
         return relaid_copy(default, again,
                            func=_filled_callee(default.func, loc, ctx,
                                                keep_spelling=keep_spelling),
                            loc=loc)
+    if isinstance(default, TpyMethodCall):
+        return _filled_qualified_call(default, again, loc, ctx,
+                                      keep_spelling=keep_spelling)
     if isinstance(default, TpyUnaryOp):
         return dc_replace(default, operand=again(default.operand), loc=loc)
+    if isinstance(default, TpyBinOp):
+        return dc_replace(default, left=again(default.left),
+                          right=again(default.right), loc=loc)
     return dc_replace(default, loc=loc)
+
+
+def _filled_qualified_call(default: TpyMethodCall,
+                           again: 'Callable[[TpyExpr], TpyExpr]',
+                           loc: 'SourceLocation | None',
+                           ctx: 'SemanticContext', *,
+                           keep_spelling: bool) -> TpyExpr:
+    """A filled module-qualified constructor default (`tpy.int64(K)`): its
+    spelling where this scope's head binding names the same class there,
+    as `_filled_callee` keeps a bare callee's; else a call of the class it
+    names where it is written (`TpyMethodCall.default_referent`)."""
+    ref = default.default_referent
+    record = ref.ctor.record_info if ref is not None and ref.ctor else None
+    path = name_path(default.obj)
+    if record is None or path is None:
+        return relaid_copy(default, again, loc=loc)
+    if keep_spelling:
+        here = ctx.name_read(path[0])
+        bound = (ctx.type_ref_bound_path(here.binding,
+                                         [*path, default.method])
+                 if here.comp is None and isinstance(here.binding, NameBinding)
+                 else None)
+        if bound is not None and bound.info is record:
+            return relaid_copy(default, again,
+                               obj=_clone_path(default.obj, loc), loc=loc)
+    return TpyCall(class_callee(record, loc),
+                   [again(a) for a in default.args],
+                   kwargs={k: again(v) for k, v in default.kwargs.items()},
+                   loc=loc)
+
+
+def materialized_default(default: TpyExpr,
+                         loc: 'SourceLocation | None',
+                         ctx: 'SemanticContext', *,
+                         keep_spelling: bool = True,
+                         subst: 'Mapping[str, TpyType | int] | None' = None
+                         ) -> TpyExpr:
+    """The one node judged default `default` stands for at every slot it
+    fills, at `loc`, for the ordinary analyzer to analyze there as the
+    same value written (`DefaultJudge.land_*`, a call's fill): a constant
+    read is the read (`filled_default`, under the constructor chain
+    written around it); a folded value is its literal, built as the
+    numeric class the default names explicitly (`int64(5)`, `float32(1.5)`;
+    `class_callee`) so the analyzer lands it as that class. A default that
+    is no plain value -- a `T()`, a factory, one not judged yet -- is its
+    filled copy; a factory's callee is always the class or function it
+    names where it is written, never a name of the scope it is called
+    in."""
+    judged = judged_of(default)
+    if judged is not None and judged.factory:
+        return filled_default(default, loc, ctx, keep_spelling=False,
+                              subst=subst)
+    if (judged is None or judged.constructs
+            or judged.type is None or judged.ref is not None
+            or not judged.has_value):
+        return filled_default(default, loc, ctx, keep_spelling=keep_spelling,
+                              subst=subst)
+    value = judged.value
+    lit = _literal_of(value, loc)
+    cls = unwrap_readonly(judged.type)
+    if (is_number(value) and not _open_literal(written_default(default))
+            and (is_fixed_int_type(cls) or is_big_int_type(cls)
+                 or float_traits_of(cls) is not None)):
+        record = ctx.registry.get_record_for_type(cls)
+        if record is not None:
+            return TpyCall(class_callee(record, loc), [lit], loc=loc)
+    return lit
+
+
+def _open_literal(expr: TpyExpr) -> bool:
+    """A default written from literals alone, whose class is the literal's
+    own: no constructor, no name."""
+    if isinstance(expr, (TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
+                         TpyStrLiteral, TpyBytesLiteral, TpyNoneLiteral)):
+        return True
+    if isinstance(expr, TpyUnaryOp):
+        return _open_literal(expr.operand)
+    if isinstance(expr, TpyBinOp):
+        return _open_literal(expr.left) and _open_literal(expr.right)
+    return False
+
+
+def _literal_of(value: object, loc: 'SourceLocation | None') -> TpyExpr:
+    """Folded default `value` as the literal that writes it."""
+    if value is None:
+        return TpyNoneLiteral(loc=loc)
+    if isinstance(value, bool):
+        return TpyBoolLiteral(value, loc=loc)
+    if isinstance(value, str):
+        return TpyStrLiteral(value, loc=loc)
+    if isinstance(value, bytes):
+        return TpyBytesLiteral(value, loc=loc)
+    assert isinstance(value, (int, float)), value
+    negative = value < 0 or (isinstance(value, float)
+                             and math.copysign(1.0, value) < 0)
+    magnitude = -value if negative else value
+    lit: TpyExpr = (TpyIntLiteral(magnitude, loc=loc)
+                    if isinstance(value, int)
+                    else TpyFloatLiteral(magnitude, loc=loc))
+    return TpyUnaryOp("-", lit, loc=loc) if negative else lit
 
 
 def construct_type_param_defaults(args: list[TpyExpr], filled: list[int],
@@ -304,23 +429,56 @@ def _clone_path(expr: TpyExpr, loc: 'SourceLocation | None') -> TpyExpr:
     return dc_replace(expr, loc=loc)
 
 
-def _stamped_read(field: str, loc: 'SourceLocation | None', *,
+def _stamped_read(ctx: 'SemanticContext', field: str,
+                  loc: 'SourceLocation | None', *,
                   module_var_access: tuple[str, str] | None = None,
                   class_constant_owner: 'RecordInfo | None' = None,
-                  enum_member_of: 'TpyType | None' = None) -> TpyFieldAccess:
+                  enum_member_of: 'TpyType | None' = None,
+                  subst: 'Mapping[str, TpyType | int] | None' = None
+                  ) -> TpyFieldAccess:
     """A filled default's read of its referent, spelled by the stamp alone.
-    The receiver is a placeholder no scope can bind (not an identifier)."""
+    The receiver is a placeholder no scope can bind (not an identifier); a
+    class constant's is typed by its class at the slot (`subst` binding
+    the class's type parameters, a value parameter's to its value), which
+    spells the read as a read of that class's constant is spelled."""
     if module_var_access is not None:
         where = module_var_access[0]
     elif class_constant_owner is not None:
         where = class_constant_owner.qualified_name()
     else:
         where = str(enum_member_of)
+    obj = TpyName(f"<{where}>", loc=loc)
+    if class_constant_owner is not None:
+        ctx.set_expr_type(obj, _owner_at(class_constant_owner, subst))
     return TpyFieldAccess(
-        obj=TpyName(f"<{where}>", loc=loc), field=field,
+        obj=obj, field=field,
         module_var_access=module_var_access,
         class_constant_owner=class_constant_owner,
         enum_member_of=enum_member_of, default_fill=True, loc=loc)
+
+
+def _owner_at(owner: RecordInfo,
+              subst: 'Mapping[str, TpyType | int] | None') -> TpyType:
+    """Class `owner` at the type arguments `subst` binds its parameters
+    to: a value parameter (`N` of `Box[N: int]`), which a type
+    substitution keeps, at its value, as the class written `Box[3]` is."""
+    owner_type = record_self_type(owner)
+    if not subst:
+        return owner_type
+    return substitute_type_params_structural(owner_type, dict(subst))
+
+
+def _reads_module_var(ctx: 'SemanticContext', name: str,
+                      var: tuple[str, str]) -> bool:
+    """Whether the name `name` reads module variable `var` in the scope
+    being analyzed (`_scope_module_var`); this module's own variable is
+    named by either of the module's names."""
+    here = _scope_module_var(ctx, name)
+    if here is None:
+        return False
+    ours = (ctx.module_name, ctx.cpp_module_name)
+    return here == var or (here[0] in ours and var[0] in ours
+                           and here[1] == var[1])
 
 
 def _scope_module_var(ctx: 'SemanticContext',
@@ -575,37 +733,15 @@ def supplied_fn_slots(binding: ArgBinding, src: CallSource,
             and _is_fn_slot_param(func.params[i].type)]
 
 
-def _is_numeric_or_int_literal(t: TpyType) -> bool:
-    """True for any numeric type (int/float concrete families) or IntLiteralType.
-    Matches the former _NUMERIC_TYPES tuple (excludes bool -- added separately)."""
-    return (is_fixed_int_type(t) or is_big_int_type(t)
-            or is_float_type(t) or isinstance(t, IntLiteralType))
-
-
-def _default_compatible_with_type(default_expr: TpyExpr, resolved_type: TpyType) -> bool:
-    """Check if a default expression is compatible with a resolved concrete type."""
-    match default_expr:
-        case TpyTypeParamConstruct():
-            return True
-        case TpyNoneLiteral():
-            return (isinstance(resolved_type, OptionalType)
-                    or (isinstance(resolved_type, UnionType)
-                        and resolved_type.has_none_member()))
-        case TpyBoolLiteral():
-            return is_bool_type(resolved_type) or _is_numeric_or_int_literal(resolved_type)
-        case TpyIntLiteral():
-            return _is_numeric_or_int_literal(resolved_type) or is_bool_type(resolved_type)
-        case TpyFloatLiteral():
-            return is_float_type(resolved_type)
-        case TpyStrLiteral():
-            return is_any_str_type(resolved_type) or is_char_type(resolved_type)
-        case TpyUnaryOp(op="-"):
-            return _default_compatible_with_type(default_expr.operand, resolved_type)
-        case TpyCall():
-            return _is_numeric_or_int_literal(resolved_type)
-        case _:
-            # Unknown expression type: allow (parser ensures only const exprs reach here)
-            return True
+def _default_compatible_with_type(default_expr: TpyExpr,
+                                  resolved_type: TpyType,
+                                  type_ops: 'TypeOperations') -> bool:
+    """Whether a generic parameter's judged default (`DefaultDecl.judged`)
+    takes the concrete type a call binds the parameter to, as the same
+    value written there would (`DefaultJudge.takes`)."""
+    if judged_of(default_expr) is None:
+        return True
+    return type_ops.default_judge.takes(default_expr, resolved_type)
 
 
 class _RegionNotBuilt:
@@ -645,7 +781,8 @@ def defaults_to_fill(binding: ArgBinding,
               or not default_emittable_at(slots, i, callee.is_method,
                                           callee.emits_cpp_defaults,
                                           initializes=callee.initializes_type,
-                                          module=callee.originating_module)]
+                                          module=callee.defaults_module,
+                                          frame=callee.builds_frame)]
     if not needed:
         return ()
     fill = tuple(i for i in open_slots if i <= needed[-1])
@@ -674,7 +811,8 @@ def validate_generic_defaults(
         resolved_type = unwrap_ref_type(type_ops.substitute_type_params(param.type, type_subst))
         if isinstance(resolved_type, TypeParamRef):
             continue
-        if not _default_compatible_with_type(param.default_expr, resolved_type):
+        if not _default_compatible_with_type(param.default_expr, resolved_type,
+                                             type_ops):
             raise error_fn(
                 f"Default value for '{param.name}' is incompatible with "
                 f"type '{resolved_type}' (resolved from generic '{func.name}')")
@@ -1223,7 +1361,19 @@ class CallAnalyzer:
         position = binding.positions
         filled: list[int] = []
         for i in fill:
-            arg = filled_default(callee.params[i].default_expr, loc, self.ctx)
+            param = callee.params[i]
+            # A parameter the call leaves unbound stays open: checked then.
+            slot = partial_substitute(param.type, subst) if subst else None
+            if (slot is not None and contains_type_param(param.type)
+                    and not contains_type_param(slot)
+                    and not _default_compatible_with_type(
+                        param.default_expr, slot, self.type_ops)):
+                raise self.ctx.error(
+                    f"Default value for '{param.name}' is incompatible with "
+                    f"type '{slot}' (resolved from generic '{callee.name}')",
+                    loc)
+            arg = materialized_default(param.default_expr, loc, self.ctx,
+                                       subst=subst)
             if position[i] is not None:
                 args[position[i]] = arg
                 filled.append(position[i])

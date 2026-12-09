@@ -81,7 +81,7 @@ struct WithDefaults {
     // x: int32
     int32_t x;
     // y: int32 = 0
-    int32_t y = 0;
+    int32_t y{0};
 
     WithDefaults() = default;
     explicit WithDefaults(int32_t x, int32_t y = 0);
@@ -123,7 +123,7 @@ struct Tagged {
     // tag: str
     std::string tag;
     // note: Optional[str] = None
-    std::optional<std::string> note = std::nullopt;
+    std::optional<std::string> note{std::nullopt};
 
     Tagged() = default;
     explicit Tagged(std::string_view tag, std::optional<std::string_view> note = std::nullopt);
@@ -203,7 +203,7 @@ inline std::ostream& operator<<(std::ostream& os, const User& obj) {
 // class Extended(WithDefaults):
 struct Extended : WithDefaults {
     // z: int32 = 99
-    int32_t z = 99;
+    int32_t z{99};
 
     Extended() = default;
     explicit Extended(int32_t x, int32_t y = 0, int32_t z = 99);
@@ -243,7 +243,7 @@ inline std::ostream& operator<<(std::ostream& os, const Extended& obj) {
 // class Scored(Tagged):
 struct Scored : Tagged {
     // score: int32 = 0
-    int32_t score = 0;
+    int32_t score{0};
 
     Scored() = default;
     explicit Scored(std::string_view tag, std::optional<std::string_view> note = std::nullopt, int32_t score = 0);

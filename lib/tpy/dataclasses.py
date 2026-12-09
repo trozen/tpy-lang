@@ -8,7 +8,7 @@ __tpy__ = {"mod": "macro"}
 from tpyc.macro_api import (
     ClassInfo, FieldInfo, TypeInfo, CallMacroContext, MacroArg, MacroError,
     class_macro, call_macro,
-    expr_to_cpp_default, ast, types, Expr, Stmt, Function, Type,
+    ast, types, Expr, Stmt, Function, Type,
 )
 from _macro_helpers import (
     ORDER_DUNDERS, build_init, build_eq, build_repr, build_hash, build_order,
@@ -120,7 +120,7 @@ def _process_field_defaults(cls: ClassInfo) -> None:
             continue
         spec = fld.default_obj
         if spec.default is not _MISSING:
-            fld.set_default(spec.default, default_value=expr_to_cpp_default(spec.default))
+            fld.set_default(spec.default)
         elif spec.default_factory is not _MISSING:
             factory_name = ast.get_name(spec.default_factory)
             if factory_name is None:

@@ -1,0 +1,22 @@
+field 5 inf 2 1.5 5 -6 16 5 7 6 128
+method -6 8
+local 5 2 5 5
+fn -5 2 5 4
+fn -5 2 9 4
+narrow 7 3
+kw 5 1
+dataclass-float 2147483647.0 2147483647.0 2147483647.0
+dataclass -5 7 7 2 -5 8 -5
+child 3 -4 5 2147483647.0 2147483647.0
+holes -5 -5 2 2 b'ab' b'ab' 5 3 -3 5 9007199254740993 9007199254740993
+generic 5 5 -2 200
+union int64 int64
+union-param int32 16777217 int32 16777217 int32 16777217
+named 6 11 b'xy' hi 3 11 4 11 12 0.5
+views3 abc fs fv fs fv ms kv kv fs
+any True True
+views b'xy' b'xy' 3 3
+own-nul 4 4
+review 3 4 4 f32 q 6 3
+fill-float 2147483647.0 2147483647.0 2147483647.0
+landing 16777216.0 16777216.0 5.0 5 7
