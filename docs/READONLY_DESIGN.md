@@ -78,10 +78,14 @@ regardless. This means you never need to annotate value-type parameters with
 `readonly`.
 The same holds for every copy that holds no reference: a value record
 (`ValueType`), a value-repr `Optional` / union, a `Ptr` or `Span` handle.
-`readonly` over one is dropped where the type is settled (`typesys.make_readonly` /
-`canonical_readonly`: a declared signature, a substituted one, a result), so no
-reader sees `readonly[int32]`; a handle's referent (`Ptr[readonly[T]]`) is not a
-copy and keeps it, and a `readonly[...]` FIELD is a slot that cannot be reassigned.
+`readonly` over one is dropped where `@readonly` makes a parameter readonly and
+where a type is substituted (`typesys.make_readonly` / `canonical_readonly`); an
+explicitly spelled `readonly[int32]` stays in the signature, and several checks
+still refuse it where the bare type is accepted
+(BUGS.md#explicit-value-readonly-refused). A handle's referent (`Ptr[readonly[T]]`) is not a
+copy and keeps it, and a `readonly[...]` FIELD is a slot that cannot be reassigned -- a field
+inferred from `self.x = x` in `__init__` takes the parameter as spelled, so a
+`readonly[int32]` parameter makes a field that cannot be reassigned.
 
 ### `@readonly` decorator (shorthand)
 
