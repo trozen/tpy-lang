@@ -10,6 +10,7 @@
 #include <array>
 #include <concepts>
 #include <cstdint>
+#include <functional>
 #include <iterator>
 #include <memory>
 #include <optional>
@@ -106,8 +107,18 @@ template<typename T> struct is_value_type<val_or_ref<T>> : std::true_type {};
 // scalar such as `int32` owns either way).
 template<typename X> struct own_arg;
 
+// part_own_arg<std::tuple<Ts...>, M...> -- a tuple type argument whose
+// element i is owned where M[i] is 1 and lent otherwise (`tuple[Own[R], Q]`,
+// which shares its storage spelling with `tuple[R, Q]` but not its twin's
+// forms). The mask rides at the top of the argument: an element tag inside
+// the `std::tuple` would instantiate with it. Incomplete, like own_arg; its
+// storage is the tuple.
+template<typename Tup, int... M> struct part_own_arg;
+
 namespace detail {
     template<typename T> struct own_arg_peel { using type = T; };
+    template<typename Tup, int... M> struct own_arg_peel<part_own_arg<Tup, M...>> { using type = Tup; };
+    template<typename Tup, int... M> struct own_arg_peel<const part_own_arg<Tup, M...>> { using type = Tup; };
     // `T := readonly[C]` (`const C`): storage owns a mutable `C`, as the
     // twin's `readonly[C]` field / element does.
     template<typename T> struct own_arg_peel<const T> { using type = T; };
@@ -469,16 +480,65 @@ template<typename T> using opt_val_or_cptr_t = typename detail::opt_val_or_cptr_
 template<typename T> inline constexpr bool is_std_optional_v = false;
 template<typename X> inline constexpr bool is_std_optional_v<std::optional<X>> = true;
 
+template<class... Ts> struct Union;
+struct Any;
+
+namespace detail {
+    template<typename S> inline constexpr bool union_holds_none_v = false;
+    template<typename... Ts> inline constexpr bool union_holds_none_v<Union<Ts...>> =
+        (std::is_same_v<Ts, std::monostate> || ...);
+    template<typename S> inline constexpr bool union_none_first_v = false;
+    template<typename... Ts> inline constexpr bool union_none_first_v<Union<std::monostate, Ts...>> = true;
+}
+
 // Read a generic `T | None` slot: `x is not None` is has_value() on the
-// optional form and a null test on the pointer form. Spelled once here so a
-// generic body's null test is form-neutral. (Dereferencing needs no helper --
-// `*x` reads both forms.)
+// optional form, a null test on the pointer form, the None member's absence
+// on a union holding None; None itself has no value, and `Any` answers in
+// any.hpp. Spelled once here so a generic body's null test is form-neutral.
 template<typename T>
 constexpr bool opt_has_value(const T& x) {
     if constexpr (std::is_pointer_v<T>) {
         return x != nullptr;
+    } else if constexpr (std::is_same_v<T, std::monostate>) {
+        return false;
+    } else if constexpr (detail::union_holds_none_v<T>) {
+        return !std::holds_alternative<std::monostate>(x);
     } else {
         return x.has_value();
+    }
+}
+
+// None in the slot form `Slot` of a generic `T | None`: the empty Optional,
+// the null pointer, a union's None member (the first, as `make_union` orders
+// it), None itself; `Any`'s None cell is specialized in any.hpp, since an
+// empty `Any` is the moved-from state, not None.
+template<typename Slot>
+constexpr Slot none_of() {
+    static_assert(is_std_optional_v<Slot> || std::is_pointer_v<Slot>
+                      || std::is_same_v<Slot, std::monostate>
+                      || detail::union_holds_none_v<Slot>,
+                  "none_of: the slot form holds no None");
+    if constexpr (detail::union_holds_none_v<Slot>) {
+        static_assert(detail::union_none_first_v<Slot>,
+                      "none_of: a union slot holds None as its first member");
+    }
+    return Slot{};
+}
+
+// The narrowed read of a generic `T | None` slot `p` (`x is not None`): the
+// payload of the Optional or pointer form; a slot that is T itself (a union
+// or `Any` holding None, where `T | None` is T) reads as it is.
+template<typename T, typename P>
+decltype(auto) opt_payload(P& p) {
+    using F = std::remove_const_t<P>;
+    if constexpr (std::is_pointer_v<F> || is_std_optional_v<F>) {
+        return (*p);
+    } else {
+        // A union holding None, in its storage or its borrow form.
+        static_assert(std::is_same_v<F, std::remove_const_t<storage_t<T>>>
+                          || detail::union_holds_none_v<F>,
+                      "opt_payload: a slot neither the Optional / pointer form nor T itself");
+        return (p);
     }
 }
 
@@ -1042,6 +1102,175 @@ namespace detail {
 }
 template<typename T>
 using own_return_t = typename detail::own_return_impl<T>::type;
+
+/**
+ * detail::lent<T> -- THE CONCRETE TWIN'S FORM of a generic's type argument
+ * T at each signature slot: what `def c(x: X) -> X` prints where the
+ * generic `def g[T](x: T) -> T` is instantiated at `T = X`.
+ *
+ *   param   `x: T`              cparam  `x: readonly[T]` (and `@pure`)
+ *   result  `-> T`              elem    `T` as an element of a tuple slot
+ *
+ * T is the TAGGED type argument the compiler emits: `own_arg<X>` (`Own[X]`),
+ * `part_own_arg<tuple, M...>` (a tuple owning some elements), `const X`
+ * (`readonly[X]`). The compiler's side is `typesys.twin_form_cpp`;
+ * tests/test_runtime_form_parity.py holds the two equal at every column.
+ * The slot traits (`param_val_or_ref_t`, `val_or_ref_t`, `val_or_ptr_t`,
+ * `param_val_or_cref_t`) read it only for the families typesys lists in
+ * `SWITCHED_FAMILIES`; the parity test pins that too.
+ *
+ * A type argument holding a Callable keeps the slot traits' own forms: a
+ * Callable value read out of storage lends, where the twin copies it.
+ */
+namespace detail {
+    // TPy's value-ness of a storage spelling: the runtime's `is_value_type`
+    // answers for leaves; an Optional, a union, a pointer and `Any` answer
+    // as typesys does (an Optional by its payload, a union by all members).
+    template<typename S> struct twin_value : is_value_type<S> {};
+    template<typename S> struct twin_value<const S> : twin_value<S> {};
+    template<typename X> struct twin_value<std::optional<X>> : twin_value<X> {};
+    template<typename... Ts> struct twin_value<Union<Ts...>>
+        : std::conjunction<twin_value<Ts>...> {};
+    template<typename X> struct twin_value<X*> : std::true_type {};
+    template<> struct twin_value<Any> : std::true_type {};
+
+    template<typename S> inline constexpr bool holds_callable_v = false;
+    template<typename Sig> inline constexpr bool holds_callable_v<std::function<Sig>> = true;
+    template<typename S> inline constexpr bool holds_callable_v<const S> = holds_callable_v<S>;
+    template<typename X> inline constexpr bool holds_callable_v<std::optional<X>> = holds_callable_v<X>;
+    template<typename... Ts> inline constexpr bool holds_callable_v<Union<Ts...>> = (holds_callable_v<Ts> || ...);
+    template<typename... Ts> inline constexpr bool holds_callable_v<std::tuple<Ts...>> = (holds_callable_v<Ts> || ...);
+    // Any other class template holds what its type arguments hold (a
+    // `list[Callable[...]]` element), as typesys walks inner types.
+    template<template<typename...> class C, typename... Ts>
+    inline constexpr bool holds_callable_v<C<Ts...>> = (holds_callable_v<Ts> || ...);
+
+    // Each form carries its read-only sibling (`cresult`, `celem`) besides
+    // the four slots, because `const X` takes the read-only forms of X.
+    template<typename P, typename CP, typename R, typename CR, typename E, typename CE>
+    struct lent_forms {
+        using param = P; using cparam = CP;
+        using result = R; using cresult = CR;
+        using elem = E; using celem = CE;
+    };
+    template<typename P> using const_ref_t = std::conditional_t<
+        std::is_lvalue_reference_v<P> && !std::is_const_v<std::remove_reference_t<P>>,
+        const std::remove_reference_t<P>&, P>;
+
+    template<typename S> struct lent_form;
+
+    // A leaf: a value takes its parameter row (`string_view` at `str`, a
+    // const reference at `int` / `String`), a reference type lends itself.
+    template<typename S, bool Value = is_value_type<S>::value>
+    struct lent_leaf : lent_forms<param_val_or_ref_t<S>, const_ref_t<param_val_or_ref_t<S>>,
+                                  S, S, S, S> {};
+    template<typename S>
+    struct lent_leaf<S, false> : lent_forms<S&, const S&, S&, const S&, S*, const S*> {};
+    template<typename S> struct lent_shape : lent_leaf<S> {};
+
+    template<typename X> struct lent_shape<X*> : lent_forms<X*, X*, X*, X*, X*, X*> {};
+    template<> struct lent_shape<Any> : lent_forms<Any, Any, Any, Any, Any, Any> {};
+    template<> struct lent_shape<std::monostate>
+        : lent_forms<std::monostate, std::monostate, void, void, std::monostate, std::monostate> {};
+
+    // `X | None`: a reference X lends `X*`; a value X passes the Optional by
+    // value, over X's view where X's parameter is one (`str | None` takes
+    // `optional<string_view>`).
+    template<typename X, bool Value = twin_value<X>::value>
+    struct lent_optional {
+        using P = typename lent_form<X>::param;
+        using OP = std::conditional_t<
+            !std::is_reference_v<P> && !std::is_same_v<std::remove_cv_t<P>, X>,
+            std::optional<P>, std::optional<X>>;
+        // A value payload is held by value; a tuple's is its borrow tuple
+        // (`std::optional<std::tuple<Rec*, int32_t>>`), as the twin's.
+        using type = lent_forms<OP, OP,
+                                std::optional<typename lent_form<X>::result>,
+                                std::optional<typename lent_form<X>::cresult>,
+                                std::optional<typename lent_form<X>::elem>,
+                                std::optional<typename lent_form<X>::celem>>;
+    };
+    template<typename X> struct lent_optional<X, false> {
+        using type = lent_forms<X*, const X*, X*, const X*, X*, const X*>;
+    };
+    template<typename X> struct lent_shape<std::optional<X>> : lent_optional<X>::type {};
+
+    // A union of values passes by const reference; one holding a reference
+    // lends the union of its member pointers (None kept), a tuple element
+    // its read-only borrow.
+    // A `Ptr` member is lent by its address too (`Ptr[Rec] | Other` lends
+    // `Union<Other*, Rec**>`), as the twin's.
+    template<typename M, bool Const> struct lent_member {
+        using type = std::conditional_t<
+            std::is_same_v<M, std::monostate>, M,
+            std::conditional_t<Const, const M*, M*>>;
+    };
+    // The twin's read form of a `Ptr` member makes the pointee const
+    // (`const Rec**`).
+    template<typename X> struct lent_member<X*, true> { using type = const X**; };
+    template<bool Values, typename... Ts> struct lent_union {
+        using U = Union<Ts...>;
+        using type = lent_forms<const U&, const U&, U, U, U, U>;
+    };
+    template<typename... Ts> struct lent_union<false, Ts...> {
+        using B = Union<typename lent_member<Ts, false>::type...>;
+        using CB = Union<typename lent_member<Ts, true>::type...>;
+        using type = lent_forms<B, CB, B, CB, CB, CB>;
+    };
+    template<typename... Ts> struct lent_shape<Union<Ts...>>
+        : lent_union<(twin_value<Ts>::value && ...), Ts...>::type {};
+
+    // A tuple lends element by element; one owning an element is the
+    // twin's owning parameter, taken by rvalue reference.
+    template<typename... Ts> struct lent_shape<std::tuple<Ts...>> {
+        using B = std::tuple<typename lent_form<Ts>::elem...>;
+        using CB = std::tuple<typename lent_form<Ts>::celem...>;
+        static constexpr bool owns = (is_own_arg<Ts> || ...);
+        using param = std::conditional_t<owns, B&&, const B&>;
+        using cparam = std::conditional_t<owns, CB&&, const CB&>;
+        using result = B; using cresult = CB;
+        using elem = B; using celem = CB;
+    };
+
+    // The slot traits' own forms: a Callable's (see above).
+    template<typename S>
+    struct lent_slot_traits : lent_forms<param_val_or_ref_t<S>, param_val_or_cref_t<S>,
+                                         val_or_ref_t<S>, val_or_cref_t<S>,
+                                         val_or_ptr_t<S>, val_or_cptr_t<S>> {};
+
+    template<typename S> struct lent_form
+        : std::conditional_t<holds_callable_v<S>, lent_slot_traits<S>, lent_shape<S>> {};
+    template<> struct lent_form<void> : lent_shape<std::monostate> {};
+    template<typename S> struct lent_form<const S> {
+        using B = lent_form<S>;
+        using param = typename B::cparam; using cparam = typename B::cparam;
+        using result = typename B::cresult; using cresult = typename B::cresult;
+        using elem = typename B::celem; using celem = typename B::celem;
+    };
+    template<typename X> struct lent_form<own_arg<X>> {
+        using param = own_param_t<X>; using cparam = own_param_t<X>;
+        using result = own_return_t<X>; using cresult = own_return_t<X>;
+        using elem = own_return_t<X>; using celem = own_return_t<X>;
+    };
+    // `readonly[Own[X]]` is `Own[X]`: an owned value is its own.
+    template<typename X> struct lent_form<const own_arg<X>> : lent_form<own_arg<X>> {};
+    template<typename... Ts, int... M> struct lent_form<part_own_arg<std::tuple<Ts...>, M...>>
+        : lent_form<std::tuple<std::conditional_t<M != 0, own_arg<Ts>, Ts>...>> {};
+    // `readonly[tuple[Own[X], Y]]`: the read-only forms of its lent elements.
+    template<typename Tup, int... M> struct lent_form<const part_own_arg<Tup, M...>> {
+        using B = lent_form<part_own_arg<Tup, M...>>;
+        using param = typename B::cparam; using cparam = typename B::cparam;
+        using result = typename B::cresult; using cresult = typename B::cresult;
+        using elem = typename B::celem; using celem = typename B::celem;
+    };
+
+    template<typename T> struct lent {
+        using param = typename lent_form<T>::param;
+        using cparam = typename lent_form<T>::cparam;
+        using result = typename lent_form<T>::result;
+        using elem = typename lent_form<T>::elem;
+    };
+}
 
 /**
  * await_arg_capture_t<X> -- the type a forwarding-ref factory `f(T&& a)`

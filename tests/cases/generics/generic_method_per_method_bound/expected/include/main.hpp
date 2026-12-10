@@ -63,7 +63,7 @@ inline bool Container<T>::is_sorted()
   requires ::tpystd::tpy::Comparable<T> {
     int32_t i = 1;
     while ((i < ::tpy::__len__(this->items))) {
-        if ((::tpy::__getitem__(this->items, i) < ::tpy::__getitem__(this->items, (::tpy::sub_check<int32_t>(i, 1))))) {
+        if (::tpy::value_lt<T, T>(::tpy::__getitem__(this->items, i), ::tpy::__getitem__(this->items, (::tpy::sub_check<int32_t>(i, 1))))) {
             return false;
         }
         i = (::tpy::add_check<int32_t>(i, 1));

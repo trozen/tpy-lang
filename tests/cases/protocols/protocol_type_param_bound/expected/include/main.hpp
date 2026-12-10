@@ -1064,7 +1064,7 @@ inline ::tpy::val_or_ref_t<T> Shadow<T>::take(Box<T>& b) {
 template<::tpy::ValueType T>
 inline bool Shadow<T>::same(Box<T>& b, EqBox<T>& e)
   requires ::tpystd::tpy::Equatable<T> {
-    return (::tpy::eq(this->v, b.v) && ::tpy::eq(b.v, e.v));
+    return (::tpy::value_eq<T, T>(this->v, b.v) && ::tpy::value_eq<T, T>(b.v, e.v));
 }
 
 // # positions: a bounded protocol at a param and an Optional param; a bounded

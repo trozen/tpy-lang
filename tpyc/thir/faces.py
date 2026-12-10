@@ -2074,9 +2074,12 @@ THIR_FACES: frozenset[str] = frozenset({
     "binop.identity",               # `a is b` between two objects ->
                                     # `::tpy::same_object(l, r)` over each
                                     # operand's pointer form
-    "binop.open_tparam_eq",         # `x == v` between two open `T` values ->
-                                    # `::tpy::eq`, form-neutral across the
-                                    # instantiation's param/storage spellings
+    "binop.open_tparam_eq",         # `x == v` / `x < v` between two open
+                                    # `T` values -> `::tpy::value_eq<T, T>`
+                                    # / `value_ne` / `value_lt` ... (`::tpy::eq`
+                                    # at two different parameters), form-
+                                    # neutral across the instantiation's
+                                    # param/storage spellings
     # A both-literal int binop folded in the target-less BigInt context
     # (`2**63 - 1` -> the folded BigInt-targeted literal render).
     "binop.literal_fold",

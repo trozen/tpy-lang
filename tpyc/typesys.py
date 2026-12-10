@@ -3803,6 +3803,108 @@ def opt_trait_form_differs(arg: 'TpyType') -> bool:
     return isinstance(arg, TupleType) and contains_reference_type(arg)
 
 
+class TwinSlot(Enum):
+    """A position of a generic signature where `T` takes a form
+    (`twin_form_cpp`)."""
+    PARAM = "param"                  # `x: T`
+    READ_PARAM = "read_param"        # `x: readonly[T]` (and `@pure`)
+    RESULT = "result"                # `-> T`
+    TUPLE_ELEMENT = "tuple_element"  # `T` as an element of a tuple param / result
+
+
+def twin_form_cpp(arg: 'TpyType', slot: TwinSlot) -> str:
+    """THE C++ form the concrete twin spells for type argument `arg` at
+    `slot`: what `def c(x: X) -> X` (or its `readonly[X]` / `tuple[X, ...]`
+    sibling) prints for `X = arg`. It normalizes `arg` as sema normalizes a
+    declared parameter or return (`canonical_readonly`, `make_ref`, `-> None`
+    as `void`) and asks the same renderers the signature does, so it adds no
+    spelling of its own. The runtime mirror is `tpy::detail::lent<T>`
+    (type_traits.hpp); tests/test_runtime_form_parity.py holds the two
+    together. Which families the slot traits already take this form for is
+    `SWITCHED_FAMILIES`."""
+    if slot is TwinSlot.RESULT:
+        if isinstance(unwrap_qualifiers(arg), (NoneType, VoidType)):
+            return VOID.to_cpp_return()
+        return make_ref(canonical_readonly(arg)).to_cpp_return()
+    if slot is TwinSlot.TUPLE_ELEMENT:
+        tup = make_ref(canonical_readonly(TupleType((arg,))))
+        assert isinstance(tup, TupleType)
+        return tup._element_to_cpp_param(tup.element_types[0], const=False)
+    if slot is TwinSlot.READ_PARAM:
+        arg = make_readonly(arg)
+    return make_ref(canonical_readonly(arg)).to_cpp_param_type()
+
+
+class LentFamily(Enum):
+    """A family of type arguments whose concrete twin lends a form of its
+    own (`twin_form_cpp`) where the runtime's slot traits held the storage
+    form. Each family switches the traits to the twin's form as a whole."""
+    # `X | None` over a reference `X`: the twin lends `X*`.
+    OPTIONAL_REFERENCE = "optional_reference"
+    # A union holding a reference: the twin lends the union of member pointers.
+    REFERENCE_UNION = "reference_union"
+    # A tuple holding a reference whose other elements the twin's borrow
+    # tuple holds without a copy (a bufferless scalar, an owned element).
+    REFERENCE_TUPLE = "reference_tuple"
+    # Everything else -- a value, a reference leaf (a recursive alias's
+    # wrapper among them), a view (`str`, `str | None`), a tuple with an
+    # element the twin copies (`tuple[Rec, str]`), a Callable (its values
+    # keep their lending forms) -- is not switched as a family.
+    OTHER = "other"
+
+
+# The families whose slot traits (`param_val_or_ref_t`, `val_or_ref_t`,
+# `val_or_ptr_t`, `param_val_or_cref_t`) read `detail::lent`, the twin's
+# form; every other family's traits hold the storage form.
+# tests/test_runtime_form_parity.py pins the runtime rows to this table.
+SWITCHED_FAMILIES: frozenset[LentFamily] = frozenset()
+
+
+def _holds_callable(t: 'TpyType') -> bool:
+    bare = unwrap_qualifiers(t)
+    if isinstance(bare, CallableType):
+        return True
+    return any(_holds_callable(inner) for inner in bare.inner_types())
+
+
+def _tuple_element_lent(e: 'TpyType') -> bool:
+    """Whether the twin's borrow tuple holds element `e` without a copy of
+    its own: a borrow (`TupleType.element_borrows`), an owned element, or a
+    fixed-width scalar -- not an `int`, whose limbs the borrow tuple copies,
+    nor a `str` (`BUGS.md#tuple-param-copies-str-element`)."""
+    if isinstance(e, OwnType):
+        return True
+    bare = unwrap_qualifiers(e)
+    if isinstance(bare, TupleType):
+        return all(_tuple_element_lent(x) for x in bare.element_types)
+    if TupleType.element_borrows(bare):
+        return True
+    return is_bufferless_scalar(bare) and not _is_big_int_type(bare)
+
+
+def lent_family(arg: 'TpyType') -> LentFamily:
+    """The lent-form family of type argument `arg` (`LentFamily`), read off
+    the renderers' own facts: an `Own[X]` argument is owned, never lent."""
+    if isinstance(unwrap_readonly(unwrap_ref_type(unwrap_send_sync(arg))),
+                  OwnType):
+        return LentFamily.OTHER
+    bare = unwrap_qualifiers(arg)
+    if _holds_callable(bare):
+        return LentFamily.OTHER
+    if isinstance(bare, OptionalType):
+        return (LentFamily.OPTIONAL_REFERENCE
+                if bare.value_form() is ValueForm.PTR_OPTIONAL
+                else LentFamily.OTHER)
+    if isinstance(bare, UnionType):
+        # A recursive alias is a class of its own (its wrapper struct).
+        return (LentFamily.OTHER if bare.is_value_type() or bare.needs_wrapper()
+                else LentFamily.REFERENCE_UNION)
+    if (isinstance(bare, TupleType) and contains_reference_type(bare)
+            and all(_tuple_element_lent(e) for e in bare.element_types)):
+        return LentFamily.REFERENCE_TUPLE
+    return LentFamily.OTHER
+
+
 def slot_optional(t: 'TpyType | None') -> 'OptionalType | None':
     """The Optional a slot of type `t` holds, through its qualifiers and
     borrow marker, or None."""
@@ -8453,6 +8555,7 @@ _ELEMENT_FROM_FIRST_ARG_CATEGORIES = frozenset({
 # View-type family descriptors (must follow singleton definitions)
 from .type_def_registry import is_string_type as _is_string_type, is_bytearray_type as _is_bytearray_type, enum_info_of as _enum_info_of, protocol_info_of as _protocol_info_of
 from .type_def_registry import is_borrowing_view_type as _is_borrowing_view_type
+from .type_def_registry import is_big_int_type as _is_big_int_type
 
 
 def holds_borrowing_view(t: 'TpyType | None') -> bool:

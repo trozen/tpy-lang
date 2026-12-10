@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::lt@14:0: uncovered (generic body)
+main::main@18:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+main::Item.__lt__@11:4: uncovered (no body to lower)
+main::Item.__init__@10:4: uncovered (no body to lower)

@@ -69,7 +69,7 @@ std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<U>> pair(::tpy::param_val
 //     return b
 template<::tpystd::tpy::Comparable T>
 ::tpy::val_or_ref_t<T> max_val(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if ((a > b)) {
+    if (::tpy::value_gt<T, T>(a, b)) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
     }
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));

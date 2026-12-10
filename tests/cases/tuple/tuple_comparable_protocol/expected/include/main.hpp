@@ -22,13 +22,13 @@ void main();
 //     return a < b
 template<::tpystd::tpy::Comparable T>
 bool less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return (a < b);
+    return ::tpy::value_lt<T, T>(a, b);
 }
 // def eq[T: Equatable](a: T, b: T) -> bool:
 //     return a == b
 template<::tpystd::tpy::Equatable T>
 bool eq(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return ::tpy::eq(a, b);
+    return ::tpy::value_eq<T, T>(a, b);
 }
 
 void __tpy_init();

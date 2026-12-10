@@ -261,7 +261,7 @@ inline ::tpy::val_or_ref_t<T> Cell<T>::get() {
 //     return None
 template<typename T>
 inline ::tpy::opt_val_or_ptr_t<T> Cell<T>::find(::tpy::param_val_or_ref_t<T> v) {
-    if (::tpy::eq(this->v, v)) {
+    if (::tpy::value_eq<T, T>(this->v, v)) {
         return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(this->v);
     }
     return ::tpy::opt_val_or_ptr_t<T>{};
@@ -285,7 +285,7 @@ bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T>
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::eq(x, v)) {
+        if (::tpy::value_eq<T, T>(x, v)) {
             return true;
         }
     }

@@ -593,6 +593,16 @@ inline bool operator==(const U& a, const Any& b) {
     return any_eq_concrete<U>(b, a);
 }
 
+// `Any`'s None (`none_of`, `opt_has_value`): the cell holding None, as the
+// concrete twin builds (`make_any(std::monostate{})`) and tests it.
+template<> inline Any none_of<Any>() {
+    return make_any(std::monostate{});
+}
+
+inline bool opt_has_value(const Any& x) {
+    return !(x.value.has_value() && x.value.type() == typeid(std::monostate));
+}
+
 }  // namespace tpy
 
 // std::hash<tpy::Any> for use as a key in std::unordered_map / set

@@ -135,7 +135,7 @@ std::expected<::tpy::storage_t<T>, ::tpy::StopIteration> __gen_merge<T>::__next_
             for (; __beg_1 != __end_1; ++__beg_1) {
                 auto&& src = *__beg_1;
                 c = ::tpy::__getitem__((*cursors), i);
-                if (((c < ::tpy::__len__(src)) && ((best < 0) || (::tpy::__getitem__(src, c) < ::tpy::__getitem__(::tpy::__getitem__(iterables, best), ::tpy::__getitem__((*cursors), best)))))) {
+                if (((c < ::tpy::__len__(src)) && ((best < 0) || ::tpy::value_lt<T, T>(::tpy::__getitem__(src, c), ::tpy::__getitem__(::tpy::__getitem__(iterables, best), ::tpy::__getitem__((*cursors), best)))))) {
                     best = i;
                 }
                 i = ::tpy::add_check<int32_t>(i, 1);
@@ -183,7 +183,7 @@ void _siftdown(std::vector<::tpy::storage_t<T>>& heap, int32_t startpos, int32_t
     ::tpy::storage_t<T> newitem = ::tpy::storage_t<T>(::tpy::__getitem__(heap, pos));
     while ((pos > startpos)) {
         int32_t parentpos = (::tpy::rshift_check<int32_t>((::tpy::sub_check<int32_t>(pos, 1)), 1));
-        if ((newitem < ::tpy::__getitem__(heap, parentpos))) {
+        if (::tpy::value_lt<T, T>(newitem, ::tpy::__getitem__(heap, parentpos))) {
             ::tpy::__setitem__(heap, pos, ::tpy::storage_t<T>(::tpy::__getitem__(heap, parentpos)));
             pos = parentpos;
             continue;
@@ -214,7 +214,7 @@ void _siftup(std::vector<::tpy::storage_t<T>>& heap, int32_t pos) {
     int32_t childpos = (::tpy::add_check<int32_t>((::tpy::mul_check<int32_t>(2, pos)), 1));
     while ((childpos < endpos)) {
         int32_t rightpos = (::tpy::add_check<int32_t>(childpos, 1));
-        if (((rightpos < endpos) && (!((::tpy::__getitem__(heap, childpos) < ::tpy::__getitem__(heap, rightpos)))))) {
+        if (((rightpos < endpos) && (!(::tpy::value_lt<T, T>(::tpy::__getitem__(heap, childpos), ::tpy::__getitem__(heap, rightpos)))))) {
             childpos = rightpos;
         }
         ::tpy::__setitem__(heap, pos, ::tpy::storage_t<T>(::tpy::__getitem__(heap, childpos)));
@@ -287,7 +287,7 @@ template<::tpystd::tpy::Comparable T>
 //     return item
 template<::tpystd::tpy::Comparable T>
 ::tpy::own_return_t<T> heappushpop(std::vector<::tpy::storage_t<T>>& heap, ::tpy::own_param_t<T> item) {
-    if (((::tpy::__len__(heap) > 0) && (::tpy::__getitem__(heap, 0) < item))) {
+    if (((::tpy::__len__(heap) > 0) && ::tpy::value_lt<T, T>(::tpy::__getitem__(heap, 0), item))) {
         ::tpy::storage_t<T> result = ::tpy::storage_t<T>(::tpy::__getitem__(heap, 0));
         ::tpy::__setitem__(heap, 0, std::move(item));
         ::tpystd::heapq::_siftup<::tpy::unowned_t<T>>(heap, 0);

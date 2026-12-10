@@ -44,7 +44,7 @@ int32_t bisect_left(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_ref
     int32_t hi = ::tpy::__len__(a);
     while ((lo < hi)) {
         int32_t mid = (::tpy::div_floor<int32_t>((::tpy::add_check<int32_t>(lo, hi)), 2));
-        if ((::tpy::__getitem__(a, mid) < x)) {
+        if (::tpy::value_lt<T, T>(::tpy::__getitem__(a, mid), x)) {
             lo = (::tpy::add_check<int32_t>(mid, 1));
         } else {
             hi = mid;
@@ -68,7 +68,7 @@ int32_t bisect_right(std::vector<::tpy::storage_t<T>>& a, ::tpy::param_val_or_re
     int32_t hi = ::tpy::__len__(a);
     while ((lo < hi)) {
         int32_t mid = (::tpy::div_floor<int32_t>((::tpy::add_check<int32_t>(lo, hi)), 2));
-        if ((x < ::tpy::__getitem__(a, mid))) {
+        if (::tpy::value_lt<T, T>(x, ::tpy::__getitem__(a, mid))) {
             hi = mid;
         } else {
             lo = (::tpy::add_check<int32_t>(mid, 1));

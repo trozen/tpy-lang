@@ -176,7 +176,7 @@ inline Box<T>::Box(::tpy::own_param_t<T> item) : item(std::move(item)) {}
 //     return needle == self.item  # tpyc: ok
 template<typename T>
 inline bool Box<T>::__contains__(::tpy::param_val_or_cref_t<T> needle) const {
-    return ::tpy::eq(needle, this->item);
+    return ::tpy::value_eq<T, T>(needle, this->item);
 }
 
 // # generic: an open-T compare and ordering instantiated at bytes, where the
@@ -185,7 +185,7 @@ inline bool Box<T>::__contains__(::tpy::param_val_or_cref_t<T> needle) const {
 //     return xs[0] == v or xs[0] < v  # tpyc: ok
 template<::tpystd::tpy::Comparable T>
 bool first_is(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T> v) {
-    return (::tpy::eq(::tpy::__getitem__(xs, 0), v) || (::tpy::__getitem__(xs, 0) < v));
+    return (::tpy::value_eq<T, T>(::tpy::__getitem__(xs, 0), v) || ::tpy::value_lt<T, T>(::tpy::__getitem__(xs, 0), v));
 }
 
 void __tpy_init();

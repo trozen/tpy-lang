@@ -76,7 +76,7 @@ inline SortedPair<int32_t> DefaultPairFactory::make_pair(int32_t a, int32_t b) {
 //         self.second = a
 template<::tpystd::tpy::Comparable T>
 inline SortedPair<T>::SortedPair(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if ((a < b)) {
+    if (::tpy::value_lt<T, T>(a, b)) {
         this->first = ::tpy::param_consume<T>(a);
         this->second = ::tpy::param_consume<T>(b);
     } else {

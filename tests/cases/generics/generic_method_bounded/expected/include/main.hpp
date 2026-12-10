@@ -47,7 +47,7 @@ inline Wrapper<T>::Wrapper(::tpy::param_val_or_ref_t<T> val) : val(::tpy::param_
 template<typename T>
 template<::tpystd::tpy::Comparable U>
 inline bool Wrapper<T>::is_less(::tpy::param_val_or_ref_t<U> a, ::tpy::param_val_or_ref_t<U> b) {
-    return (a < b);
+    return ::tpy::value_lt<U, U>(a, b);
 }
 
 void __tpy_init();

@@ -124,7 +124,7 @@ inline bool Bag<T, N>::contains(::tpy::param_val_or_ref_t<T> value)
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> it = *__beg_0;
-        if (::tpy::eq(it, value)) {
+        if (::tpy::value_eq<T, T>(it, value)) {
             return true;
         }
     }
@@ -145,7 +145,7 @@ inline ::tpy::val_or_ref_t<T> Bag<T, N>::biggest()
     int32_t idx = 0;
     int32_t __stop_0 = ::tpy::__len__(this->items);
     for (int32_t i = 1; i < __stop_0; ++i) {
-        if ((::tpy::__getitem__(this->items, i) > ::tpy::__getitem__(this->items, idx))) {
+        if (::tpy::value_gt<T, T>(::tpy::__getitem__(this->items, i), ::tpy::__getitem__(this->items, idx))) {
             idx = i;
         }
     }

@@ -164,7 +164,7 @@ inline bool Labels<T, N>::has(::tpy::param_val_or_ref_t<T> value) {
         auto __r_1 = __itr_0.__next__();
         if (!__r_1.has_value()) break;
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((::tpy::unwrap_ref(*__r_1)))&&> it = ::tpy::unwrap_ref(*__r_1);
-        if (::tpy::eq(it, value)) {
+        if (::tpy::value_eq<T, T>(it, value)) {
             return true;
         }
     }
@@ -191,7 +191,7 @@ bool has_item(std::vector<::tpy::storage_t<T>>& xs, ::tpy::param_val_or_ref_t<T>
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (::tpy::eq(x, v)) {
+        if (::tpy::value_eq<T, T>(x, v)) {
             return true;
         }
     }

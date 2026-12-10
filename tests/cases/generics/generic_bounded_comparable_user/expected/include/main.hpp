@@ -70,7 +70,7 @@ inline bool MyInt::__eq__(const MyInt& other) const {
 //     return a < b
 template<::tpystd::tpy::Comparable T>
 bool is_less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return (a < b);
+    return ::tpy::value_lt<T, T>(a, b);
 }
 // def find_min[T: Comparable](a: T, b: T) -> T:
 //     if a < b:
@@ -78,7 +78,7 @@ bool is_less(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
 //     return b
 template<::tpystd::tpy::Comparable T>
 ::tpy::val_or_ref_t<T> find_min(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if ((a < b)) {
+    if (::tpy::value_lt<T, T>(a, b)) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));
     }
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));

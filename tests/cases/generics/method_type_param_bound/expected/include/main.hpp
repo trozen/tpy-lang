@@ -58,7 +58,7 @@ inline Pair<T>::Pair(::tpy::own_param_t<T> a, ::tpy::own_param_t<T> b)
 template<typename T>
 inline ::tpy::val_or_ref_t<T> Pair<T>::min_val()
   requires ::tpystd::tpy::Comparable<T> {
-    if ((this->a < this->b)) {
+    if (::tpy::value_lt<T, T>(this->a, this->b)) {
         return this->a;
     }
     return this->b;

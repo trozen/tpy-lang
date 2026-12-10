@@ -58,7 +58,7 @@ inline Entry<T>::Entry(::tpy::own_param_t<T> val, const ::tpy::BigInt& idx)
 //     return self.val < other.val
 template<::tpystd::tpy::Comparable T>
 inline bool Entry<T>::__lt__(const Entry<T>& other) const {
-    return (this->val < other.val);
+    return ::tpy::value_lt<T, T>(this->val, other.val);
 }
 
 // def heap_sort[T: Comparable](src: list[T]) -> Own[list[T]]:

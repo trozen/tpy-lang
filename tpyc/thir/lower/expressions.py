@@ -3728,6 +3728,29 @@ def _lower_identity(e: TpyBinOp, lc: '_LowerCtx',
                         loc=loc)
 
 
+def _same_type_param(lt: 'TpyType | None',
+                     rt: 'TpyType | None') -> 'str | None':
+    """The open type parameter both compare operands are values of (`a == b`
+    with `a: T`, `b: T`, an element of `list[T]` included), or None."""
+    if not (_tparam_value(_unwrap_own(lt)) and _tparam_value(_unwrap_own(rt))):
+        return None
+    ln = unwrap_qualifiers(_unwrap_own(lt))
+    rn = unwrap_qualifiers(_unwrap_own(rt))
+    if (isinstance(ln, TypeParamRef) and isinstance(rn, TypeParamRef)
+            and ln.name == rn.name):
+        return ln.name
+    return None
+
+
+_VALUE_COMPARE = {"==": "value_eq", "!=": "value_ne", "<": "value_lt",
+                  "<=": "value_le", ">": "value_gt", ">=": "value_ge"}
+
+
+def _same_type_param_compare(op: str, name: str) -> str:
+    """The runtime compare of two values of type parameter `name`."""
+    return f"::tpy::{_VALUE_COMPARE[op]}<{name}, {name}>({{self}}, {{0}})"
+
+
 def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                  declared: dict[str, TpyType], loc, *,
                  slot_threaded: bool = False,
@@ -4140,17 +4163,20 @@ def _lower_binop(e: TpyBinOp, rtype: 'TpyType | None', lc: '_LowerCtx',
                 or ptr_tuple_pair is not None
                 or opt_eq_targets is not None):
             reject()
-        if (e.op in ("==", "!=") and _tparam_value(_unwrap_own(lt))
+        same_t = _same_type_param(lt, rt)
+        if same_t is not None:
+            # Both operands are values of ONE open type parameter, whose C++
+            # forms can differ at an instantiation (a parameter's view against
+            # a stored element): the runtime compare reads each through the
+            # parameter's storage type, so the one body serves every
+            # instantiation, and asks a declared `!=` and a reflected ordering
+            # as the concrete twin does.
+            _witness("binop.open_tparam_eq")
+            open_eq_tpl = _same_type_param_compare(e.op, same_t)
+        elif (e.op in ("==", "!=") and _tparam_value(_unwrap_own(lt))
                 and _tparam_value(_unwrap_own(rt))):
-            # Both operands are the SAME open `T`, whose two C++ spellings can
-            # differ at an instantiation: a `T` parameter arrives in its own
-            # type's parameter form (a view for `str` / `bytes`) while a `T`
-            # element or field is the storage form. `::tpy::eq` is `==` where
-            # the two forms compare and element-wise where they do not, so
-            # the one emitted body serves every instantiation. Every builtin
-            # family compares across its forms now (the bytes view is its
-            # own type with the family's `==` / `<=>`), so ordering renders
-            # the bare operator.
+            # Two different open type parameters: `::tpy::eq` is `==` where
+            # the two forms compare and element-wise where they do not.
             _witness("binop.open_tparam_eq")
             open_eq_tpl = ("::tpy::eq({self}, {0})" if e.op == "=="
                            else "(!::tpy::eq({self}, {0}))")

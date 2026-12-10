@@ -527,7 +527,7 @@ inline std::string Rc<T>::__repr__() const {
 template<typename T>
 inline bool Rc<T>::__eq__(const Rc<T>& other) const
   requires ::tpystd::tpy::Equatable<T> {
-    return ::tpy::eq(this->get(), other.get());
+    return ::tpy::value_eq<T, T>(this->get(), other.get());
 }
 
 // def __lt__[T: Comparable](self, other: Rc[T]) -> bool:
@@ -535,7 +535,7 @@ inline bool Rc<T>::__eq__(const Rc<T>& other) const
 template<typename T>
 inline bool Rc<T>::__lt__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
-    return (this->get() < other.get());
+    return ::tpy::value_lt<T, T>(this->get(), other.get());
 }
 
 // def __le__[T: Comparable](self, other: Rc[T]) -> bool:
@@ -543,7 +543,7 @@ inline bool Rc<T>::__lt__(const Rc<T>& other) const
 template<typename T>
 inline bool Rc<T>::__le__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
-    return (!((other.get() < this->get())));
+    return (!(::tpy::value_lt<T, T>(other.get(), this->get())));
 }
 
 // def __gt__[T: Comparable](self, other: Rc[T]) -> bool:
@@ -551,7 +551,7 @@ inline bool Rc<T>::__le__(const Rc<T>& other) const
 template<typename T>
 inline bool Rc<T>::__gt__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
-    return (other.get() < this->get());
+    return ::tpy::value_lt<T, T>(other.get(), this->get());
 }
 
 // def __ge__[T: Comparable](self, other: Rc[T]) -> bool:
@@ -559,7 +559,7 @@ inline bool Rc<T>::__gt__(const Rc<T>& other) const
 template<typename T>
 inline bool Rc<T>::__ge__(const Rc<T>& other) const
   requires ::tpystd::tpy::Comparable<T> {
-    return (!((this->get() < other.get())));
+    return (!(::tpy::value_lt<T, T>(this->get(), other.get())));
 }
 
 // def __hash__[T: Hashable](self) -> uint64:

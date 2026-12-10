@@ -318,7 +318,7 @@ inline int32_t ArrayList<T, N>::index(::tpy::param_val_or_cref_t<T> value) const
   requires ::tpystd::tpy::Equatable<T> {
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::eq(this->_storage.load(ui), value)) {
+        if (::tpy::value_eq<T, T>(this->_storage.load(ui), value)) {
             return static_cast<int32_t>(ui);
         }
     }
@@ -338,7 +338,7 @@ inline int32_t ArrayList<T, N>::count(::tpy::param_val_or_cref_t<T> value) const
     int32_t n = 0;
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::eq(this->_storage.load(ui), value)) {
+        if (::tpy::value_eq<T, T>(this->_storage.load(ui), value)) {
             n = ::tpy::add_check<int32_t>(n, 1);
         }
     }
@@ -541,7 +541,7 @@ inline bool ArrayList<T, N>::__contains__(::tpy::param_val_or_cref_t<T> value) c
   requires ::tpystd::tpy::Equatable<T> {
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if (::tpy::eq(this->_storage.load(ui), value)) {
+        if (::tpy::value_eq<T, T>(this->_storage.load(ui), value)) {
             return true;
         }
     }
@@ -563,7 +563,7 @@ inline bool ArrayList<T, N>::__eq__(const ArrayList<T, N>& other) const
     }
     uint32_t __stop_0 = this->_size;
     for (uint32_t ui = 0; ui < __stop_0; ++ui) {
-        if ((!::tpy::eq(this->_storage.load(ui), other._storage.load(ui)))) {
+        if (::tpy::value_ne<T, T>(this->_storage.load(ui), other._storage.load(ui))) {
             return false;
         }
     }

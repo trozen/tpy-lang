@@ -342,7 +342,7 @@ inline N::N(int32_t v) : v(v) {}
 template<typename T>
 inline K<T>::K(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x) {
     auto y = x;
-    std::cout << "ctor" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+    std::cout << "ctor" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     this->n = std::get<1>(y);
 }
 
@@ -358,7 +358,7 @@ template<typename __F0>
 inline void K<T>::g(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
     auto y = x;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "method" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << this->n << "\n" << ::tpy::check_signals;
+    std::cout << "method" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << this->n << "\n" << ::tpy::check_signals;
 }
 
 // def g(self, x: tuple[T, int32]) -> int32:
@@ -402,7 +402,7 @@ template<typename T, typename __F0>
 void s_param(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
     auto y = x;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "param" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
+    std::cout << "param" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
 }
 // # borrow-returning call source
 // def s_call[T](a: T, f: Fn[[T], None]) -> None:
@@ -416,7 +416,7 @@ template<typename T, typename __F0>
 void s_call(::tpy::param_val_or_ref_t<T> a, __F0&& f) {
     auto c = ::tpyapp::main::mk<::tpy::unowned_t<T>>(a);
     f(::tpy::tuple_elem_ref(std::get<0>(c)));
-    std::cout << "call" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(c)), a)) << " " << std::get<1>(c) << "\n" << ::tpy::check_signals;
+    std::cout << "call" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(c)), a)) << " " << std::get<1>(c) << "\n" << ::tpy::check_signals;
 }
 // # one-element and two-open-element tuples
 // def s_one[T](x: tuple[T], f: Fn[[T], None]) -> None:
@@ -430,7 +430,7 @@ template<typename T, typename __F0>
 void s_one(const std::tuple<::tpy::val_or_ptr_t<T>>& x, __F0&& f) {
     auto y = x;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "one" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+    std::cout << "one" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
 }
 // def s_two[T](x: tuple[T, T], f: Fn[[T], None]) -> None:
 //     y = x  # tpyc: ok
@@ -443,7 +443,7 @@ template<typename T, typename __F0>
 void s_two(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>& x, __F0&& f) {
     auto y = x;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<1>(y))));
-    std::cout << "two" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<1>(y)), ::tpy::tuple_elem_ref(std::get<1>(x)))) << "\n" << ::tpy::check_signals;
+    std::cout << "two" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<1>(y)), ::tpy::tuple_elem_ref(std::get<1>(x)))) << "\n" << ::tpy::check_signals;
 }
 // # readonly element
 // def s_ro[T](x: tuple[readonly[T], int32]) -> None:
@@ -452,7 +452,7 @@ void s_two(const std::tuple<::tpy::val_or_ptr_t<T>, ::tpy::val_or_ptr_t<T>>& x, 
 template<typename T>
 void s_ro(const std::tuple<::tpy::val_or_cptr_t<T>, int32_t>& x) {
     auto y = x;
-    std::cout << "ro" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
+    std::cout << "ro" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
 }
 // # closure body (one that outlives the body keeps the source's pointers:
 // # BUGS.md#escaping-closure-borrow-tuple-capture)
@@ -470,7 +470,7 @@ void s_closure(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
     auto inner = [&f, &x]() {
         auto y = x;
         f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-        std::cout << "closure" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+        std::cout << "closure" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     };
     inner();
 }
@@ -556,7 +556,7 @@ template<typename T, typename __F0>
 std::expected<int32_t, Neg> s_er(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, __F0&& f) {
     auto y = x;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "er" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+    std::cout << "er" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     if ((std::get<1>(y) < 0)) {
         return ::tpy::make_unexpected(Neg{});
     }
@@ -576,7 +576,7 @@ void s_if(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, bool flag, __F0&
     if (flag) {
         auto y = x;
         f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-        std::cout << "if" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+        std::cout << "if" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
     }
 }
 // def s_match[T](x: tuple[T, int32], k: int32, f: Fn[[T], None]) -> None:
@@ -597,7 +597,7 @@ void s_match(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, int32_t k, __
     case 1: {
         auto y = x;
         f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-        std::cout << "match" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
+        std::cout << "match" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << "\n" << ::tpy::check_signals;
         break;
     }
     default: {
@@ -623,7 +623,7 @@ void s_reseat(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::t
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
     y = z;
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "reseat" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
+    std::cout << "reseat" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << " " << std::get<1>(y) << "\n" << ::tpy::check_signals;
 }
 // def s_hoist[T](x: tuple[T, int32], z: tuple[T, int32], flag: bool,
 //                f: Fn[[T], None]) -> None:
@@ -645,7 +645,7 @@ void s_hoist(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tu
         y = z;
     }
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "hoist" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
+    std::cout << "hoist" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
 }
 // # a reseat from a borrow call, a storage local, a loop variable or a select
 // # keeps the storage copy, and so does a copy or a select of that local after
@@ -792,7 +792,7 @@ void s_store(::tpy::own_param_t<T> a, __F0&& f) {
     std::tuple<::tpy::storage_t<T>, int32_t> c = ::tpyapp::main::mk_own<::tpy::unowned_t<T>>(std::move(a));
     auto&& d = c;
     f(::tpy::tuple_elem_ref(std::get<0>(d)));
-    std::cout << "store" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(c)), ::tpy::tuple_elem_ref(std::get<0>(d)))) << " " << std::get<1>(d) << "\n" << ::tpy::check_signals;
+    std::cout << "store" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(c)), ::tpy::tuple_elem_ref(std::get<0>(d)))) << " " << std::get<1>(d) << "\n" << ::tpy::check_signals;
 }
 // def s_loop[T](xs: list[tuple[T, int32]], f: Fn[[T], None]) -> None:
 //     for q in xs:
@@ -811,7 +811,7 @@ void s_loop(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, __F0&& f)
         auto&& q = *__beg_0;
         auto&& z = q;
         f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(z))));
-        std::cout << "loop" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(z)), ::tpy::tuple_elem_ref(std::get<0>(q)))) << " " << std::get<1>(z) << "\n" << ::tpy::check_signals;
+        std::cout << "loop" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(z)), ::tpy::tuple_elem_ref(std::get<0>(q)))) << " " << std::get<1>(z) << "\n" << ::tpy::check_signals;
     }
 }
 // # a select of two borrow names
@@ -827,7 +827,7 @@ template<typename T, typename __F0>
 void s_sel(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& z, bool flag, __F0&& f) {
     auto y = ((flag) ? (x) : (z));
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(y))));
-    std::cout << "sel" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
+    std::cout << "sel" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
 }
 // # every other select keeps the storage copy -- a storage arm, a nested
 // # select -- so these run at a value T only
@@ -893,7 +893,7 @@ void s_try(const std::tuple<::tpy::val_or_ptr_t<T>, int32_t>& x, const std::tupl
         }
     }
     f(::tpy::param_pass<T>(::tpy::tuple_elem_ref(std::get<0>(u))));
-    std::cout << "try" << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::eq(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
+    std::cout << "try" << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(y)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(x)))) << " " << ::tpy::print_bool(::tpy::value_eq<T, T>(::tpy::tuple_elem_ref(std::get<0>(u)), ::tpy::tuple_elem_ref(std::get<0>(z)))) << "\n" << ::tpy::check_signals;
 }
 // # a @nocopy element: the storage alias is no copy
 // def s_nocopy[T](a: Own[T]) -> int32:

@@ -262,7 +262,7 @@ template<typename A, ::tpystd::tpy::Comparable T, typename __F0>
 int32_t f_cmp(__F0&& mk, ::tpy::param_val_or_ref_t<A> k) {
     ::tpy::val_or_ref_t<T> a = mk(::tpy::param_pass<A>(k));
     ::tpy::val_or_ref_t<T> b = mk(::tpy::param_pass_last<A>(k));
-    return (((a < b)) ? (1) : (0));
+    return ((::tpy::value_lt<T, T>(a, b)) ? (1) : (0));
 }
 // def f_cmp_ref[A, T: ComparableRef](mk: Fn[[A], T], k: A) -> int32:
 //     a = mk(k)
@@ -275,7 +275,7 @@ template<typename A, ::tpystd::tpy::ComparableRef T, typename __F0>
 int32_t f_cmp_ref(__F0&& mk, ::tpy::param_val_or_ref_t<A> k) {
     ::tpy::val_or_ref_t<T> a = mk(::tpy::param_pass<A>(k));
     ::tpy::val_or_ref_t<T> b = mk(::tpy::param_pass_last<A>(k));
-    return (((a < b)) ? (1) : (0));
+    return ((::tpy::value_lt<T, T>(a, b)) ? (1) : (0));
 }
 // def f_eq[A, T: Equatable](mk: Fn[[A], T], k: A) -> int32:
 //     a = mk(k)
@@ -288,7 +288,7 @@ template<typename A, ::tpystd::tpy::Equatable T, typename __F0>
 int32_t f_eq(__F0&& mk, ::tpy::param_val_or_ref_t<A> k) {
     ::tpy::val_or_ref_t<T> a = mk(::tpy::param_pass<A>(k));
     ::tpy::val_or_ref_t<T> b = mk(::tpy::param_pass_last<A>(k));
-    return ((::tpy::eq(a, b)) ? (1) : (0));
+    return ((::tpy::value_eq<T, T>(a, b)) ? (1) : (0));
 }
 // def f_self[A, T: SelfEq](mk: Fn[[A], T], k: A) -> int32:
 //     a = mk(k)
@@ -301,7 +301,7 @@ template<typename A, ::tpyapp::part_bounds::SelfEq T, typename __F0>
 int32_t f_self(__F0&& mk, ::tpy::param_val_or_ref_t<A> k) {
     ::tpy::val_or_ref_t<T> a = mk(::tpy::param_pass<A>(k));
     ::tpy::val_or_ref_t<T> b = mk(::tpy::param_pass_last<A>(k));
-    return ((::tpy::eq(a, b)) ? (1) : (0));
+    return ((::tpy::value_eq<T, T>(a, b)) ? (1) : (0));
 }
 // def f_def[A, T: Default](mk: Fn[[A], T], k: A) -> int32:
 //     a = mk(k)

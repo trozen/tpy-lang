@@ -496,30 +496,41 @@ inline bool union_leaf(const X& x, const Y& y) {
 // which is the cost the chain exists to avoid.
 [[noreturn]] inline void vc_valueless() { throw std::bad_variant_access{}; }
 
+// The leaf a union's own operators dispatch to; `Leaf::call<I, J>` is told
+// the alternative indices too, so a caller that knows each side's storage
+// alternatives (`value_eq` over two forms of one union) can read each side
+// through its own.
+template<UnionOp Op>
+struct union_leaf_fn {
+    template<std::size_t I, std::size_t J, class X, class Y>
+    static bool call(const X& x, const Y& y) { return union_leaf<Op>(x, y); }
+};
+
 // `VA` / `VB` are the two variants: one type, or the read and the mutable
 // borrow of one union (alternatives differing only in pointee const).
-template<UnionOp Op, std::size_t I, std::size_t J, class VA, class VB>
+template<UnionOp Op, std::size_t I, std::size_t J, class Leaf = union_leaf_fn<Op>,
+         class VA, class VB>
 inline bool union_dispatch_rhs(const VA& a, const VB& b) {
     if constexpr (J == std::variant_size_v<VB>) {
         vc_valueless();
     } else {
         if (b.index() == J) {
-            return union_leaf<Op>(*std::get_if<I>(std::addressof(a)),
-                                  *std::get_if<J>(std::addressof(b)));
+            return Leaf::template call<I, J>(*std::get_if<I>(std::addressof(a)),
+                                             *std::get_if<J>(std::addressof(b)));
         }
-        return union_dispatch_rhs<Op, I, J + 1>(a, b);
+        return union_dispatch_rhs<Op, I, J + 1, Leaf>(a, b);
     }
 }
 
-template<UnionOp Op, std::size_t I, class VA, class VB>
+template<UnionOp Op, std::size_t I, class Leaf = union_leaf_fn<Op>, class VA, class VB>
 inline bool union_dispatch_lhs(const VA& a, const VB& b) {
     if constexpr (I == std::variant_size_v<VA>) {
         vc_valueless();
     } else {
         if (a.index() == I) {
-            return union_dispatch_rhs<Op, I, 0>(a, b);
+            return union_dispatch_rhs<Op, I, 0, Leaf>(a, b);
         }
-        return union_dispatch_lhs<Op, I + 1>(a, b);
+        return union_dispatch_lhs<Op, I + 1, Leaf>(a, b);
     }
 }
 
@@ -529,6 +540,300 @@ inline bool union_compare(const std::variant<Ts...>& a,
     return union_dispatch_lhs<Op, 0>(a, b);
 }
 
+// ---------------------------------------------------------------------------
+// The compare of two values of ONE open type parameter `T` (`value_eq<T, T>`,
+// `value_ne`, `value_cmp` below), whatever C++ form each operand binds in.
+// Where both operands are a form the slot traits give today (the storage
+// type, its parameter view, a span over it) the answer is the operator
+// itself, `==` falling back to an element-wise compare (a span against its
+// owning container). Two differences from the bare operator, both the
+// concrete twin's: `!=` asks `!=` (a declared `__ne__`), and an ordering the
+// left operand lacks asks the reflected one (`a > b` with only `__lt__` is
+// `b < a`). Where an operand is a borrow form of its storage type -- the
+// pointer form of `X | None`, a union of borrows, a tuple of borrows --
+// the compare reads it through the storage type: None legs then the
+// payload, per alternative, per element.
+// ---------------------------------------------------------------------------
+
+template<class T> inline constexpr bool vf_is_tuple = false;
+template<class... Ts> inline constexpr bool vf_is_tuple<std::tuple<Ts...>> = true;
+template<class T> inline constexpr bool vf_is_union = false;
+template<class... Ts> inline constexpr bool vf_is_union<Union<Ts...>> = true;
+template<class T> inline constexpr bool vf_is_slot = false;
+template<class T> inline constexpr bool vf_is_slot<val_or_ref<T>> = true;
+
+template<class S>
+using vf_storage_t = std::remove_cv_t<storage_t<std::remove_cv_t<S>>>;
+
+template<std::size_t I, class U> struct vf_alt;
+template<std::size_t I, class... Ts>
+struct vf_alt<I, Union<Ts...>> { using type = std::tuple_element_t<I, std::tuple<Ts...>>; };
+
+template<class X> struct vf_variant_of;
+template<class... Ts> struct vf_variant_of<Union<Ts...>> { using type = std::variant<Ts...>; };
+
+// A `val_or_ref` slot reads as its referent.
+template<class A>
+TPY_ALWAYS_INLINE constexpr decltype(auto) vf_unslot(const A& a) {
+    if constexpr (vf_is_slot<A>) return vf_unslot(a.get());
+    else return (a);
+}
+
+// A borrow pointer of a non-pointer storage type reads its pointee; a
+// pointer storage type (`Ptr[X]`) is the pointer itself.
+template<class S, class A>
+TPY_ALWAYS_INLINE constexpr decltype(auto) vf_read(const A& a) {
+    if constexpr (std::is_pointer_v<A> && !std::is_pointer_v<S>) return (*a);
+    else return (a);
+}
+
+// Whether an operand is a borrow form of storage type S rather than S
+// itself (or a view of it): only those are read structurally.
+template<class S, class A>
+inline constexpr bool vf_borrowed =
+    (is_std_optional_v<S> && std::is_pointer_v<A>)
+    || ((vf_is_union<S> || vf_is_tuple<S>)
+        && !std::is_same_v<std::remove_cv_t<A>, S>);
+
+template<CmpOp Op> struct vf_union_of;
+template<> struct vf_union_of<CmpOp::Lt> { static constexpr UnionOp op = UnionOp::Lt; };
+template<> struct vf_union_of<CmpOp::Le> { static constexpr UnionOp op = UnionOp::Le; };
+template<> struct vf_union_of<CmpOp::Gt> { static constexpr UnionOp op = UnionOp::Gt; };
+template<> struct vf_union_of<CmpOp::Ge> { static constexpr UnionOp op = UnionOp::Ge; };
+template<UnionOp Op> struct vf_cmp_of;
+template<> struct vf_cmp_of<UnionOp::Lt> { static constexpr CmpOp op = CmpOp::Lt; };
+template<> struct vf_cmp_of<UnionOp::Le> { static constexpr CmpOp op = CmpOp::Le; };
+template<> struct vf_cmp_of<UnionOp::Gt> { static constexpr CmpOp op = CmpOp::Gt; };
+template<> struct vf_cmp_of<UnionOp::Ge> { static constexpr CmpOp op = CmpOp::Ge; };
+
+template<UnionOp Op, class S, class A, class B>
+bool vf_compare(const A& a, const B& b);
+
+// The operator itself on two values of one storage type.
+template<UnionOp Op, class X, class Y>
+TPY_ALWAYS_INLINE bool vf_leaf(const X& x, const Y& y) {
+    if constexpr (Op == UnionOp::Eq) {
+        return ::tpy::eq(x, y);
+    } else if constexpr (Op == UnionOp::Ne) {
+        if constexpr (requires { { x != y } -> std::convertible_to<bool>; }) {
+            return x != y;
+        } else {
+            return !::tpy::eq(x, y);
+        }
+    } else {
+        constexpr CmpOp C = vf_cmp_of<Op>::op;
+        if constexpr (!vc_native_cmp<C, X, Y> && vc_native_cmp<vc_mirror_op<C>(), Y, X>) {
+            return apply_cmp<vc_mirror_op<C>()>(y, x);
+        } else {
+            return apply_cmp<C>(x, y);
+        }
+    }
+}
+
+// An ordering with a None side keeps `std::optional`'s order (None below
+// every value), as the bare operator on the storage form does.
+template<UnionOp Op>
+TPY_ALWAYS_INLINE constexpr bool vf_none_answer(bool na, bool nb) {
+    if constexpr (Op == UnionOp::Eq) return na && nb;
+    else if constexpr (Op == UnionOp::Ne) return !(na && nb);
+    else if constexpr (Op == UnionOp::Lt) return !nb;
+    else if constexpr (Op == UnionOp::Le) return na;
+    else if constexpr (Op == UnionOp::Gt) return !na;
+    else return nb;
+}
+
+// A union alternative pair, each side read through its own storage
+// alternative. Equality of two borrows of one object alternative keeps the
+// union's own leaf, which answers identity for a type with no `__eq__`.
+template<UnionOp Op, class S>
+struct vf_union_leaf {
+    template<std::size_t I, std::size_t J, class X, class Y>
+    static bool call(const X& x, const Y& y) {
+        using Si = typename vf_alt<I, S>::type;
+        using Sj = typename vf_alt<J, S>::type;
+        if constexpr (I == J) {
+            if constexpr ((Op == UnionOp::Eq || Op == UnionOp::Ne)
+                          && std::is_pointer_v<X> && std::is_pointer_v<Y>
+                          && !std::is_pointer_v<Si>) {
+                return union_leaf<Op>(x, y);
+            } else {
+                return vf_compare<Op, Si>(x, y);
+            }
+        } else {
+            return union_leaf<Op>(vf_read<Si>(x), vf_read<Sj>(y));
+        }
+    }
+};
+
+// Lexicographic `<`, `std::tuple`'s own rule, element by element.
+template<std::size_t I, class S, class A, class B>
+bool vf_tuple_lt(const A& a, const B& b) {
+    if constexpr (I == std::tuple_size_v<S>) {
+        return false;
+    } else {
+        using E = std::tuple_element_t<I, S>;
+        if (vf_compare<UnionOp::Lt, E>(std::get<I>(a), std::get<I>(b))) return true;
+        if (vf_compare<UnionOp::Lt, E>(std::get<I>(b), std::get<I>(a))) return false;
+        return vf_tuple_lt<I + 1, S>(a, b);
+    }
+}
+
+template<UnionOp Op, class S, class A0, class B0>
+bool vf_compare(const A0& a0, const B0& b0) {
+    decltype(auto) a = vf_unslot(a0);
+    decltype(auto) b = vf_unslot(b0);
+    using A = std::remove_cvref_t<decltype(a)>;
+    using B = std::remove_cvref_t<decltype(b)>;
+    if constexpr (!vf_borrowed<S, A> && !vf_borrowed<S, B>) {
+        return vf_leaf<Op>(vf_read<S>(a), vf_read<S>(b));
+    } else if constexpr (is_std_optional_v<S>) {
+        const bool na = !opt_has_value(a), nb = !opt_has_value(b);
+        if (na || nb) return vf_none_answer<Op>(na, nb);
+        return vf_compare<Op, typename S::value_type>(*a, *b);
+    } else if constexpr (vf_is_union<S>) {
+        using VA = typename vf_variant_of<A>::type;
+        using VB = typename vf_variant_of<B>::type;
+        return union_dispatch_lhs<Op, 0, vf_union_leaf<Op, S>>(
+            static_cast<const VA&>(a), static_cast<const VB&>(b));
+    } else {
+        decltype(auto) ta = vf_read<S>(a);
+        decltype(auto) tb = vf_read<S>(b);
+        if constexpr (Op == UnionOp::Eq || Op == UnionOp::Ne) {
+            const bool eq = [&]<std::size_t... I>(std::index_sequence<I...>) {
+                return (vf_compare<UnionOp::Eq, std::tuple_element_t<I, S>>(
+                            std::get<I>(ta), std::get<I>(tb)) && ...);
+            }(std::make_index_sequence<std::tuple_size_v<S>>{});
+            return Op == UnionOp::Eq ? eq : !eq;
+        } else if constexpr (Op == UnionOp::Lt) {
+            return vf_tuple_lt<0, S>(ta, tb);
+        } else if constexpr (Op == UnionOp::Gt) {
+            return vf_tuple_lt<0, S>(tb, ta);
+        } else if constexpr (Op == UnionOp::Le) {
+            return !vf_tuple_lt<0, S>(tb, ta);
+        } else {
+            return !vf_tuple_lt<0, S>(ta, tb);
+        }
+    }
+}
+
 }  // namespace detail
+
+namespace detail {
+
+// The operands as the caller holds them -- a `val_or_ref` slot's referent,
+// a borrow pointer's pointee -- keeping their constness, so an operator
+// with a mutable and a const overload is picked as the bare operator picks.
+template<class A>
+TPY_ALWAYS_INLINE constexpr decltype(auto) vf_unslot_as_is(A&& a) {
+    if constexpr (vf_is_slot<std::remove_cvref_t<A>>) return vf_unslot_as_is(a.get());
+    else return (a);
+}
+
+template<class S, class A>
+TPY_ALWAYS_INLINE constexpr decltype(auto) vf_read_as_is(A&& a) {
+    if constexpr (std::is_pointer_v<std::remove_cvref_t<A>> && !std::is_pointer_v<S>) {
+        return (*a);
+    } else {
+        return (a);
+    }
+}
+
+// Whether both operands are forms the operator itself answers.
+template<class S, class A, class B>
+inline constexpr bool vf_plain_pair =
+    !vf_borrowed<S, std::remove_cvref_t<decltype(vf_unslot_as_is(std::declval<A>()))>>
+    && !vf_borrowed<S, std::remove_cvref_t<decltype(vf_unslot_as_is(std::declval<B>()))>>;
+
+// The ordering operator itself, with its own result type; where the left
+// operand lacks it, the reflected one (`a > b` with only `__lt__` is
+// `b < a`).
+template<CmpOp Op, class X, class Y>
+TPY_ALWAYS_INLINE constexpr decltype(auto) vf_order(X& x, Y& y) {
+    if constexpr (Op == CmpOp::Lt) {
+        if constexpr (!requires { x < y; } && requires { y > x; }) return y > x;
+        else return x < y;
+    } else if constexpr (Op == CmpOp::Le) {
+        if constexpr (!requires { x <= y; } && requires { y >= x; }) return y >= x;
+        else return x <= y;
+    } else if constexpr (Op == CmpOp::Gt) {
+        if constexpr (!requires { x > y; } && requires { y < x; }) return y < x;
+        else return x > y;
+    } else {
+        if constexpr (!requires { x >= y; } && requires { y <= x; }) return y <= x;
+        else return x >= y;
+    }
+}
+
+}  // namespace detail
+
+using detail::CmpOp;
+
+// Python `a == b` for two values of one open type parameter `SA` (= `SB`;
+// the owned and readonly tags are peeled).
+template<class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE bool value_eq(A&& a, B&& b) {
+    using S = detail::vf_storage_t<SA>;
+    static_assert(std::is_same_v<S, detail::vf_storage_t<SB>>,
+                  "value_eq compares two values of one type parameter");
+    if constexpr (detail::vf_plain_pair<S, A, B>) {
+        return ::tpy::eq(detail::vf_read_as_is<S>(detail::vf_unslot_as_is(a)),
+                         detail::vf_read_as_is<S>(detail::vf_unslot_as_is(b)));
+    } else {
+        return detail::vf_compare<detail::UnionOp::Eq, S>(a, b);
+    }
+}
+
+// Python `a != b`: a declared `__ne__` answers, as at the concrete twin;
+// without a `!=` it is the negated equality.
+template<class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE bool value_ne(A&& a, B&& b) {
+    using S = detail::vf_storage_t<SA>;
+    static_assert(std::is_same_v<S, detail::vf_storage_t<SB>>,
+                  "value_ne compares two values of one type parameter");
+    if constexpr (detail::vf_plain_pair<S, A, B>) {
+        auto&& x = detail::vf_read_as_is<S>(detail::vf_unslot_as_is(a));
+        auto&& y = detail::vf_read_as_is<S>(detail::vf_unslot_as_is(b));
+        if constexpr (requires { { x != y } -> std::convertible_to<bool>; }) {
+            return x != y;
+        } else {
+            return !::tpy::eq(x, y);
+        }
+    } else {
+        return detail::vf_compare<detail::UnionOp::Ne, S>(a, b);
+    }
+}
+
+// Python `a < b` (and `<=`, `>`, `>=`), with the operator's own result.
+template<CmpOp Op, class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE decltype(auto) value_cmp(A&& a, B&& b) {
+    using S = detail::vf_storage_t<SA>;
+    static_assert(std::is_same_v<S, detail::vf_storage_t<SB>>,
+                  "value_cmp compares two values of one type parameter");
+    if constexpr (detail::vf_plain_pair<S, A, B>) {
+        auto&& x = detail::vf_read_as_is<S>(detail::vf_unslot_as_is(a));
+        auto&& y = detail::vf_read_as_is<S>(detail::vf_unslot_as_is(b));
+        return detail::vf_order<Op>(x, y);
+    } else {
+        return detail::vf_compare<detail::vf_union_of<Op>::op, S>(a, b);
+    }
+}
+
+// The four orderings by name, so a render reads `value_lt<T, T>(a, b)`.
+template<class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE decltype(auto) value_lt(A&& a, B&& b) {
+    return value_cmp<CmpOp::Lt, SA, SB>(std::forward<A>(a), std::forward<B>(b));
+}
+template<class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE decltype(auto) value_le(A&& a, B&& b) {
+    return value_cmp<CmpOp::Le, SA, SB>(std::forward<A>(a), std::forward<B>(b));
+}
+template<class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE decltype(auto) value_gt(A&& a, B&& b) {
+    return value_cmp<CmpOp::Gt, SA, SB>(std::forward<A>(a), std::forward<B>(b));
+}
+template<class SA, class SB, class A, class B>
+TPY_ALWAYS_INLINE decltype(auto) value_ge(A&& a, B&& b) {
+    return value_cmp<CmpOp::Ge, SA, SB>(std::forward<A>(a), std::forward<B>(b));
+}
 
 }  // namespace tpy

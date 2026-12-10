@@ -126,7 +126,7 @@ template<::tpy::ReferenceType T>
 //     return a
 template<::tpystd::tpy::ComparableRef T>
 ::tpy::val_or_ref_t<T> lesser(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    if ((b < a)) {
+    if (::tpy::value_lt<T, T>(b, a)) {
         return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(b));
     }
     return ::tpy::param_to_return<T>(::tpy::param_handoff<T>(a));

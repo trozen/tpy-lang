@@ -208,7 +208,7 @@ inline void Scope::__exit__(std::monostate exc_type, ::tpy::BaseException* exc_v
 //     return a < b  # tpyc: ok
 template<::tpystd::tpy::Comparable T>
 bool generic_compare(::tpy::param_val_or_ref_t<T> a, ::tpy::param_val_or_ref_t<T> b) {
-    return (a < b);
+    return ::tpy::value_lt<T, T>(a, b);
 }
 
 void __tpy_init();

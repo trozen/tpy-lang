@@ -659,7 +659,7 @@ template <typename T, typename F_lim>
 std::expected<bool, ::tpy::StopIteration> __genexpr_first_big_12_frame<T, F_lim>::__next__() {
     while (!((*__for_it_0) == (*__for_end_0))) {
         x = &(*((*__for_it_0))++);
-        return (lim < (*x));
+        return ::tpy::value_lt<T, T>(lim, (*x));
     }
     return ::tpy::make_unexpected(::tpy::StopIteration{});
 }

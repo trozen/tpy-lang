@@ -146,7 +146,7 @@ template<OrdVal T>
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
-        if (((*best) < x)) {
+        if (::tpy::value_lt<T, T>((*best), x)) {
             ::tpy::reseat_result<T>(best, __slot_2, x);
         }
     }

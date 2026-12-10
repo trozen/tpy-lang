@@ -72,7 +72,7 @@ std::vector<::tpy::storage_t<T>> above_first(std::vector<::tpy::storage_t<T>>& x
     ::tpy::val_or_ref_t<K> threshold = f(::tpy::param_pass<T>(::tpy::__getitem__(xs, 0)));
     int32_t i = 0;
     while ((i < ::tpy::__len__(xs))) {
-        if ((!((f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)])) < threshold)))) {
+        if ((!(::tpy::value_lt<K, K>(f(::tpy::param_pass<T>(xs[static_cast<std::size_t>(i)])), threshold)))) {
             ::tpy::storage_t<T> __tmp_1 = xs[static_cast<std::size_t>(i)];
             out.push_back(std::move(__tmp_1));
         }

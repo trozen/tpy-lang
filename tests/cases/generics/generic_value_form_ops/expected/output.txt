@@ -1,0 +1,28 @@
+eq/opt_rec/fn True True False True False
+ne/opt_rec/fn False True False True
+eq/opt_list/fn True False True False
+eq/union/fn True False False
+ne/union/fn False True
+eq/tuple/fn True False
+ne/tuple/fn False True
+lt/tuple/fn True False True
+eq/int32/fn True False True
+eq/str/fn True False
+lt/int32/fn True False True
+lt/str/fn True False
+lt/rec/fn True False
+gt/rec/fn True False
+eq/span/fn True
+eq/range/fn True False
+ne/ne_rec/fn True 1
+eq/opt_rec/method True False True
+eq/opt_rec/generator [True, True, False]
+eq/opt_rec/async True False
+eq/opt_rec/comprehension [True, True, False] [False, False, True]
+eq/tuple/comprehension [True, False]
+le/ge_only/fn True False
+lt/gt_only/fn True False
+ge/le_only/fn True False
+lt/int_result/fn 5
+ne/eq_int_result/fn False
+eq/two_params/fn True False

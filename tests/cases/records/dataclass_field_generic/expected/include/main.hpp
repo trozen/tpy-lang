@@ -92,7 +92,7 @@ inline Pair<T>::Pair(::tpy::param_val_or_ref_t<T> first, ::tpy::param_val_or_ref
 //     return self.first == other.first and self.second == other.second
 template<typename T>
 inline bool Pair<T>::__eq__(const Pair<T>& other) const {
-    return (::tpy::eq(this->first, other.first) && ::tpy::eq(this->second, other.second));
+    return (::tpy::value_eq<T, T>(this->first, other.first) && ::tpy::value_eq<T, T>(this->second, other.second));
 }
 
 void __tpy_init();
