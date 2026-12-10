@@ -16,8 +16,8 @@ from ...parse.nodes import (TpyExpr, TpyForEach, TpyMatch,
                             TpyNamedExpr, TpyNestedDef, TpyStmt,
                             TpyTupleUnpack, TpyVarDecl,
                             TpyWith,
-                            iter_capture_bindings)
-from ...identity_map import IdentityMap
+                            iter_capture_bindings, walrus_bindings)
+from ...identity_map import IdentityMap, IdentitySet
 from ...sema.landings import Boundary, lookup as lookup_landing
 from ...value_category import ElemPath
 from ...prescan import scan_reassigned_vars
@@ -194,7 +194,8 @@ class SinkPos(Enum):
     TUPLE_ELEM = auto()
     # A function's return slot.
     RETURN = auto()
-    # Either arm of a ternary.
+    # Either arm of a select: a ternary's, or an operand of a reference
+    # and/or, which aliases the chosen object.
     IF_EXPR_ARM = auto()
     # An element slot of a container or tuple literal.
     CONTAINER_ELEM = auto()
@@ -2819,23 +2820,6 @@ class _LowerCtx:
             self.stmt_entry = saved_stmt_entry
 
 
-def _walrus_nodes(expr):
-    """Every walrus node in `expr` -- a generic dataclass-field recursion
-    over the Tpy nodes."""
-    if expr is None or not isinstance(expr, TpyExpr):
-        return
-    if isinstance(expr, TpyNamedExpr):
-        yield expr
-    for f in fields(expr):
-        val = getattr(expr, f.name)
-        if isinstance(val, TpyExpr):
-            yield from _walrus_nodes(val)
-        elif isinstance(val, list):
-            for item in val:
-                if isinstance(item, TpyExpr):
-                    yield from _walrus_nodes(item)
-
-
 class BindingSourceSite(NamedTuple):
     """One binding source of a body (`binding_source_sites`): the name it
     binds, its source, the statement it sits in, whether it is a walrus,
@@ -2850,7 +2834,8 @@ class BindingSourceSite(NamedTuple):
 
 def binding_source_sites(body, *, all_binders: bool = False,
                          unpack_targets: bool = False,
-                         every_binder_kind: bool = False
+                         every_binder_kind: bool = False,
+                         skip: 'IdentitySet | None' = None
                          ) -> 'Iterator[BindingSourceSite]':
     """Every binding source in a body, in source order: each initialized
     VarDecl, each assignment to a bare name and each walrus inside a
@@ -2860,8 +2845,11 @@ def binding_source_sites(body, *, all_binders: bool = False,
     `unpack_targets`, each tuple-unpack target, its source the whole
     tuple; with `every_binder_kind`, each `for` variable, its source the
     iterable, each `except ... as` name, its source the handler, and each
-    nested def's name, its source the def."""
+    nested def's name, its source the def. A statement in `skip` is left
+    out with its nested ones."""
     for stmt in body:
+        if skip is not None and stmt in skip:
+            continue
         if isinstance(stmt, TpyVarDecl) and stmt.init is not None:
             yield BindingSourceSite(stmt.name, stmt.init, stmt, False, stmt)
         elif unpack_targets and isinstance(stmt, TpyTupleUnpack):
@@ -2869,14 +2857,13 @@ def binding_source_sites(body, *, all_binders: bool = False,
                 if name is not None:
                     yield BindingSourceSite(name, stmt.value, stmt, False,
                                             stmt)
-        for e in stmt.exprs():
-            for w in _walrus_nodes(e):
-                if w.binding is not None:
-                    # A rebinding walrus is its binding statement.
-                    yield BindingSourceSite(w.target, w.binding.init, stmt,
-                                            False, w.binding)
-                else:
-                    yield BindingSourceSite(w.target, w.value, stmt, True, w)
+        for w in walrus_bindings(stmt):
+            if w.binding is not None:
+                # A rebinding walrus is its binding statement.
+                yield BindingSourceSite(w.target, w.binding.init, stmt,
+                                        False, w.binding)
+            else:
+                yield BindingSourceSite(w.target, w.value, stmt, True, w)
         if all_binders and isinstance(stmt, TpyMatch):
             for case in stmt.cases:
                 for cap in iter_capture_bindings(case.pattern):
@@ -2899,7 +2886,8 @@ def binding_source_sites(body, *, all_binders: bool = False,
         for sub in stmt.sub_bodies():
             yield from binding_source_sites(sub, all_binders=all_binders,
                                             unpack_targets=unpack_targets,
-                                            every_binder_kind=every_binder_kind)
+                                            every_binder_kind=every_binder_kind,
+                                            skip=skip)
 
 
 @dataclass

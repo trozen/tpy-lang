@@ -50,6 +50,7 @@ from .parse import (
     TpySlice, TpyTypeParamConstruct,
 )
 from .parse.nodes import as_name_read
+from .storage_trace import StepKind, trace
 from .type_def_registry import (has_view_param_form, is_bool_type, is_array,
                                 is_borrowing_view_type,
                                 is_bytes_type, is_bytes_view_type,
@@ -1197,11 +1198,18 @@ def open_type_param_call_result(call: 'TpyExpr | None',
     (`returns_open_type_param`): `val_or_ref_t<T>`, a reference at a
     reference instantiation and the value at a value one -- the borrow
     form, as an open-T tuple element's."""
-    if (not isinstance(call, (TpyCall, TpyMethodCall)) or t is None
-            or not isinstance(unwrap_readonly(unwrap_ref_type(
-                unwrap_send_sync(t))), TypeParamRef)):
+    if not isinstance(call, (TpyCall, TpyMethodCall)):
         return False
-    fi = call.resolved_function_info
+    return open_type_param_result_of(call.resolved_function_info, t)
+
+
+def open_type_param_result_of(fi: 'FunctionInfo | None',
+                              t: 'TpyType | None') -> bool:
+    """Whether callee `fi`'s result of type `t` is a still-open `T` it
+    declares bare (`returns_open_type_param`)."""
+    if t is None or not isinstance(unwrap_readonly(unwrap_ref_type(
+            unwrap_send_sync(t))), TypeParamRef):
+        return False
     return fi is not None and returns_open_type_param(fi.root)
 
 
@@ -1217,6 +1225,14 @@ def _open_param_result_lends(analyzer: ValueCategoryAnalyzer,
         expr = expr.expr
     if not open_type_param_call_result(expr, analyzer.get_expr_type(expr)):
         return None
+    return call_result_lent_operands(analyzer, expr)
+
+
+def call_result_lent_operands(analyzer: ValueCategoryAnalyzer,
+                              expr: TpyExpr) -> 'list[TpyExpr] | None':
+    """The operands a call's result may point into: its lending answer at
+    the instantiated signature (`call_result_lenders`), every operand where
+    the callee records none. None when `expr` is not a resolved call."""
     ops = call_operands(expr)
     if ops is None:
         return None
@@ -1226,6 +1242,198 @@ def _open_param_result_lends(analyzer: ValueCategoryAnalyzer,
     from .sema.call_lends import call_result_lenders
     lenders = call_result_lenders(ops.fi, analyzer.registry)
     return [o for i, o in ops.indexed() if i in lenders]
+
+
+def lends_pointer_whole(analyzer: ValueCategoryAnalyzer, expr: TpyExpr, *,
+                        names: bool = False) -> bool:
+    """Whether `expr` evaluates to a non-owning pointer to storage it does
+    not own on EVERY path: each non-None leaf of a select (`select_arms`)
+    is one (`_lends_pointer_leaf`)."""
+    expr = peel_coerce(expr)
+    arms = select_arms(expr, leaves=True)
+    if arms is None:
+        return _lends_pointer_leaf(analyzer, expr, names=names)
+    live = [peel_coerce(a) for a in arms
+            if not isinstance(peel_coerce(a), TpyNoneLiteral)]
+    return bool(live) and all(_lends_pointer_leaf(analyzer, a, names=names)
+                              for a in live)
+
+
+def _lends_pointer_leaf(analyzer: ValueCategoryAnalyzer, expr: TpyExpr, *,
+                        names: bool) -> bool:
+    """One non-select operand of `lends_pointer_whole`: a `Ptr` value, a
+    pointer-form Optional name, a borrowing await, or a pointer borrow form
+    a call / dunder / subscript lends. A storage getter (its C++ result is
+    the field's `std::optional<H>&`) is storage, not pointer form. Shape
+    only: whether what it points at outlives the statement is
+    `durable_place`'s answer."""
+    if storage_ref_getter_read(expr):
+        return False
+    t = analyzer.get_expr_type(expr)
+    if t is not None and isinstance(unwrap_qualifiers(t), PtrType):
+        return True
+    if isinstance(expr, TpyName):
+        # Only as an arm of a checked select receiver (`names`): counting
+        # a step off the name itself turns an element read through a
+        # nullable container into a view of a dying copy.
+        return (names and pointer_repr_optional(t) is not None
+                and not reads_storage_form_optional(analyzer, expr))
+    if isinstance(expr, TpyAwait):
+        return bool(expr.await_result_is_borrow) and (
+            pointer_repr_optional(t) is not None)
+    return lends_pointer_form_result(analyzer, expr)
+
+
+def _step_indirection(analyzer: ValueCategoryAnalyzer,
+                      expr: TpyExpr) -> TpyExpr | None:
+    """The non-owning indirection a FIELD / ELEMENT / DEREF step `expr`
+    goes through -- a `Ptr` (or a pointer borrow form lent on every path)
+    for any step, a borrowing view only for a non-slice element step that
+    hands back a reference -- or None when the step stays in its
+    receiver's own storage."""
+    if (isinstance(expr, TpyCoerce)
+            and expr.coercion.name == "deref_to_target"):
+        return expr.expr if lends_pointer_whole(analyzer, expr.expr) else None
+    if not isinstance(expr, (TpyFieldAccess, TpySubscript)):
+        return None
+    if isinstance(expr, TpyFieldAccess) and expr.hidden_call is not None:
+        return None
+    obj = peel_coerce(expr.obj)
+    if lends_pointer_whole(analyzer, obj):
+        return obj
+    if (isinstance(expr, TpySubscript)
+            and not isinstance(expr.index, TpySlice)
+            and expr.slice_function_info is None
+            and indirection_referent_readonly(
+                analyzer.get_expr_type(obj)) is not None):
+        getitem = getitem_call_of(expr)
+        if getitem is None or call_returns_cpp_ref(analyzer, getitem):
+            return obj
+    return None
+
+
+def durable_place(analyzer: ValueCategoryAnalyzer, e: TpyExpr) -> bool:
+    """Whether `e` reaches storage that outlives its statement. An
+    ALLOW-list: a name (a local, a parameter, a global), a field or element
+    of a durable place, the pointee of a step through a durable
+    indirection, or a call that hands back no fresh object and whose every
+    operand reaching storage (`_reaches_storage`, its receiver included) is
+    durable by this same rule. A call or constructor result object, a
+    temporary argument, anything else, is not."""
+    if isinstance(e, TpyCoerce):
+        if e.coercion.builds_fresh_value:
+            return False
+        ind = _step_indirection(analyzer, e)
+        return durable_place(analyzer, ind if ind is not None else e.expr)
+    e = peel_coerce(e)
+    arms = select_arms(e, leaves=True)
+    if arms is not None:
+        return all(durable_place(analyzer, a) for a in arms
+                   if not isinstance(peel_coerce(a), TpyNoneLiteral))
+    if isinstance(e, TpyName):
+        return True
+    if isinstance(e, TpyNamedExpr):
+        return durable_place(analyzer, e.value)
+    if isinstance(e, TpyAwait):
+        call = peel_coerce(e.value)
+        return (bool(e.await_result_is_borrow)
+                and call_operands(call) is not None
+                and _operands_durable(analyzer, call))
+    if isinstance(e, TpyFieldAccess) and e.hidden_call is not None:
+        return _call_durable(analyzer, e.hidden_call)
+    ind = _step_indirection(analyzer, e)
+    if ind is not None:
+        return durable_place(analyzer, ind)
+    if call_operands(e) is not None:
+        return _call_durable(analyzer, e)
+    if isinstance(e, (TpyFieldAccess, TpySubscript)):
+        return durable_place(analyzer, e.obj)
+    return False
+
+
+def _call_durable(analyzer: ValueCategoryAnalyzer, call: TpyExpr) -> bool:
+    """`durable_place` of a call: no fresh result object, every operand
+    reaching storage durable."""
+    if (not lends_pointer_whole(analyzer, call)
+            and is_rvalue_source(analyzer, call)):
+        return False
+    return _operands_durable(analyzer, call)
+
+
+def _operands_durable(analyzer: ValueCategoryAnalyzer,
+                      call: TpyExpr) -> bool:
+    ops = call_operands(call)
+    return ops is not None and all(
+        durable_place(analyzer, o) for _, o in ops.indexed()
+        if _reaches_storage(analyzer, o))
+
+
+def _reaches_storage(analyzer: ValueCategoryAnalyzer, o: TpyExpr) -> bool:
+    """An operand a call result may point into: one with a leaf that is a
+    reference or may point (`leaves_hold_no_pointer`) -- a `Ptr`, a view,
+    a tuple holding either or a reference."""
+    t = analyzer.get_expr_type(o)
+    return t is not None and not leaves_hold_no_pointer(t)
+
+
+def pointee_step(analyzer: ValueCategoryAnalyzer, expr: TpyExpr) -> bool:
+    """Whether a FIELD / ELEMENT / DEREF step names the pointee's storage
+    rather than part of its receiver: it goes through a non-owning
+    indirection (`_step_indirection`) rooted in a durable place
+    (`durable_place`). A step through an indirection rooted anywhere else
+    is an ordinary step of its receiver."""
+    ind = _step_indirection(analyzer, expr)
+    return ind is not None and durable_place(analyzer, ind)
+
+
+def _chain_pointer_step(analyzer: ValueCategoryAnalyzer,
+                        expr: TpyExpr) -> TpyExpr | None:
+    """The outermost FIELD / ELEMENT / DEREF step of `expr` or of the
+    receiver chain it reads its value through (`ptr(h).h2.o`) that goes
+    through a non-owning indirection (`_step_indirection`), or None."""
+    for step in trace(expr).steps:
+        if (step.kind not in (StepKind.COERCE, StepKind.FIELD,
+                              StepKind.INDEX)
+                or (step.kind is StepKind.FIELD
+                    and step.node.hidden_call is not None)):
+            # A getter, a walrus or an await reads a value of its own.
+            return None
+        if _step_indirection(analyzer, step.node) is not None:
+            return step.node
+    return None
+
+
+def step_off_temporary(analyzer: ValueCategoryAnalyzer,
+                       expr: TpyExpr) -> bool:
+    """Whether `expr` reads its value through a pointer step
+    (`_chain_pointer_step`) that is no pointee step: an ordinary step of
+    its receiver, rooted in a temporary (`ptr(mk()).h2.o`)."""
+    step = _chain_pointer_step(analyzer, expr)
+    return step is not None and not pointee_step(analyzer, step)
+
+
+def reads_through_pointee(analyzer: ValueCategoryAnalyzer,
+                          expr: TpyExpr) -> bool:
+    """Whether `expr` reads its value through a pointee step
+    (`_chain_pointer_step`, `pointee_step`): `ptr(h).a`, `ptr(h).a.b`."""
+    step = _chain_pointer_step(analyzer, expr)
+    return step is not None and pointee_step(analyzer, step)
+
+
+def pointer_result_lenders(analyzer: ValueCategoryAnalyzer,
+                           call: TpyExpr) -> 'frozenset[int] | None':
+    """For a call handing back a `Ptr` or a borrowing view its callee
+    records no lend for: the operand positions (-1 the receiver) it may
+    point into, every operand reaching storage (`_reaches_storage`). None
+    for any other expression."""
+    if (call_result_lent_operands(analyzer, call) != []
+            or indirection_referent_readonly(
+                analyzer.get_expr_type(call)) is None):
+        return None
+    ops = call_operands(call)
+    assert ops is not None
+    return frozenset(i for i, o in ops.indexed()
+                     if _reaches_storage(analyzer, o))
 
 
 def place_dies(analyzer: ValueCategoryAnalyzer, expr: TpyExpr) -> bool:
@@ -1245,6 +1453,8 @@ def place_dies(analyzer: ValueCategoryAnalyzer, expr: TpyExpr) -> bool:
         if pointer_leaf_tuple(expr, analyzer) is not None:
             # The element is the pointee, not part of the dying tuple; what
             # the tuple's operands lend is kept by their own hands.
+            return False
+        if pointee_step(analyzer, expr):
             return False
         if is_rvalue_source(analyzer, expr):
             return True
@@ -1298,6 +1508,9 @@ def is_rvalue_source(analyzer: ValueCategoryAnalyzer, expr: TpyExpr) -> bool:
         if hidden is not None:
             return not call_returns_cpp_ref(analyzer,
                                             hidden.resolved_function_info)
+        if pointee_step(analyzer, expr):
+            # The step names the pointee's storage, never a fresh value.
+            return False
         return is_rvalue_source(analyzer, expr.obj)
     # Subscript into containers is an lvalue (returns T&).
     # Exceptions: slice calls (e.g. list_stepped_slice) and user-record
@@ -1366,6 +1579,8 @@ def is_rvalue_source(analyzer: ValueCategoryAnalyzer, expr: TpyExpr) -> bool:
     if isinstance(expr, TpyCoerce):
         if expr.coercion.builds_fresh_value:
             return True
+        if pointee_step(analyzer, expr):
+            return False
         return is_rvalue_source(analyzer, expr.expr)
     # Function calls
     if isinstance(expr, TpyCall):
@@ -2637,6 +2852,9 @@ def origin(analyzer: ValueCategoryAnalyzer, expr: TpyExpr,
     while isinstance(e, TpyCoerce):
         if e.coercion.builds_fresh_value:
             return frozenset({_NEW})
+        if pointee_step(analyzer, e):
+            # The DEREF step names the pointee's storage.
+            return frozenset({_SHARED})
         e = e.expr
     if isinstance(e, TpyIfExpr):
         return (origin(analyzer, e.then_expr, path, members=members)

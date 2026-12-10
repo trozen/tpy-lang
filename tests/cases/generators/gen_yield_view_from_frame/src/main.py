@@ -39,6 +39,8 @@ def static_source_view() -> Iterator[str]:
 
 
 def static_bytes_view() -> Iterator[bytes]:
+    # The frame's view member outlives the literal's buffer, which MIR warns
+    # (BUGS.md#generator-bytes-local-view-member-dangles).
     raw = b"xy"  # tpyc: type(BytesView)
     yield raw  # tpyc: ok
     yield raw

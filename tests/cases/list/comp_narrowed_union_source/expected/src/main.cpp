@@ -260,7 +260,7 @@ __gen_gen gen(::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u) {
 //     print("after", total(u))
 void main() {
     std::vector<int32_t> xs = {1, 2, 3};
-    ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u{&(xs)};
+    ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> u = &(xs);
     std::cout << "total" << " " << ::tpyapp::main::total(u) << "\n" << ::tpy::check_signals;
     std::cout << "doubled" << " " << ::tpy::ListPrinter(::tpyapp::main::doubled(u)) << "\n" << ::tpy::check_signals;
     std::cout << "scaled" << " " << ::tpyapp::main::scaled(u, u) << "\n" << ::tpy::check_signals;
@@ -276,7 +276,7 @@ void main() {
         }
     }
     ::tpy::ByteArray ba = ::tpy::ByteArray(::tpy::bytes_literal("ab", 2));
-    ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> b{&(ba)};
+    ::tpy::Union<::tpy::ByteArray*, std::vector<int32_t>*> b = &(ba);
     std::cout << "other arm" << " " << ::tpyapp::main::total(b) << " " << ::tpyapp::main::scaled(b, b) << " " << ::tpyapp::main::ranged(b) << "\n" << ::tpy::check_signals;
     ::tpy::__setitem__(xs, 0, 10);
     std::cout << "after" << " " << ::tpyapp::main::total(u) << "\n" << ::tpy::check_signals;

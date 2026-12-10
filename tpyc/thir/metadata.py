@@ -12,7 +12,7 @@ from dataclasses import MISSING, fields
 _ALWAYS_ALLOWED = frozenset({"loc", "result_type", "form", "source",
                              "normalized", "binding", "bindings",
                              "own_slot", "anchored_slots", "lifetime",
-                             "select_use"})
+                             "select_use", "pointee_step"})
 
 
 def unsupported_metadata(node: object, allowed: set[str]) -> str | None:

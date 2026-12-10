@@ -265,6 +265,8 @@ def _store_value(s: TpyStmt) -> tuple[str, TpyExpr | None] | None:
 
 
 def scan_first_bindings(stmts: list[TpyStmt], params: Iterable[str] = (),
+                        decide: Callable[[TpyExpr], bool | None] | None
+                        = None,
                         ) -> dict[str, tuple[TpyStmt, ...]]:
     """Per local of a function body, the statements that are together its
     first binding: the first one in source order, except that the sibling
@@ -273,7 +275,12 @@ def scan_first_bindings(stmts: list[TpyStmt], params: Iterable[str] = (),
     did not see bound, are together its first binding. A `try` body binds
     before its handlers; a loop, `with` or `finally` body is read in source
     order; a nested def's body is its own scope. Parameters are bound on
-    entry, so they have none."""
+    entry, so they have none. `decide(test)` is the value an `if` test
+    always has (None when it varies): the arm it rules out binds nothing."""
+
+    def live(test: TpyExpr) -> tuple[bool, bool]:
+        taken = decide(test) if decide is not None else None
+        return taken is not False, taken is not True
 
     def walk(body: list[TpyStmt], bound: set[str]) -> dict[str, list[TpyStmt]]:
         # The first bindings `body` makes of names not in `bound`, which it
@@ -308,9 +315,12 @@ def scan_first_bindings(stmts: list[TpyStmt], params: Iterable[str] = (),
             if isinstance(s, TpyNestedDef):
                 continue
             if isinstance(s, TpyIf):
-                arms([s.then_body, s.else_body])
+                then_live, else_live = live(s.condition)
+                arms([b for b, ok in ((s.then_body, then_live),
+                                      (s.else_body, else_live)) if ok])
             elif isinstance(s, TpyMatch):
-                arms([case.body for case in s.cases])
+                arms([case.body for case in s.cases
+                      if case.guard is None or live(case.guard)[0]])
             elif isinstance(s, TpyTry):
                 sequential(s.try_body)
                 arms([h.body for h in s.handlers] + [s.else_body])
@@ -483,7 +493,9 @@ def scan_reassigned_vars(stmts: list[TpyStmt],
                          pending_nums: bool = False,
                          takes_address: Callable[
                              [TpyCall | TpyMethodCall, int | str], bool]
-                         = lambda call, at: True) -> ScanResult:
+                         = lambda call, at: True,
+                         decide: Callable[[TpyExpr], bool | None] | None
+                         = None) -> ScanResult:
     """Pre-scan a function body to find variables that are reassigned after first declaration.
 
     Args:
@@ -503,7 +515,7 @@ def scan_reassigned_vars(stmts: list[TpyStmt],
     result = ScanResult()
     if pending_nums:
         params = pre_declared or ()
-        result.first_bindings = scan_first_bindings(stmts, params)
+        result.first_bindings = scan_first_bindings(stmts, params, decide)
         result.literal_locals = scan_pending_num_locals(
             stmts, params, result.first_bindings, takes_address)
     _scan_stmts(stmts, declared, result, frozenset(declared))

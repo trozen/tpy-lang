@@ -147,8 +147,7 @@ inline std::expected<int32_t, ::tpy::StopIteration> __gen_own_opt_call::__next__
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __ptr_slot_f0 = ::tpyapp::main::make_opt(3);
-        got = ::tpy::optional_to_ptr(__ptr_slot_f0);
+        got = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_opt(3));
         __state = S_RESUME_0;
         return 1;
     }

@@ -22,7 +22,7 @@ namespace tpyapp::main {
 //         print(p2.name)
 void main() {
     Dog d = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> pet = &(d);
     Zoo z = Zoo(pet, "test");
     std::cout << z.tag << "\n" << ::tpy::check_signals;
     ::tpy::Union<Cat*, Dog*> p = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z.pet);
@@ -31,7 +31,7 @@ void main() {
         std::cout << __p.name << "\n" << ::tpy::check_signals;
     }
     Cat c = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> pet2{&(c)};
+    ::tpy::Union<Cat*, Dog*> pet2 = &(c);
     Zoo z2 = Zoo(pet2, "cats");
     std::cout << z2.tag << "\n" << ::tpy::check_signals;
     ::tpy::Union<Cat*, Dog*> p2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(z2.pet);

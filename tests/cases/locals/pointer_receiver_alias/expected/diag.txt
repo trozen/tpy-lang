@@ -1,0 +1,35 @@
+part_chain.py:67: warning: Mutation of 'h' while borrowed (field assignment may invalidate references)
+part_chain.py:74: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
+part_chain.py:81: warning: Mutation of 'h' while borrowed (field assignment may invalidate references)
+part_chain.py:88: warning: Mutation of 'hs' while borrowed ('clear' may invalidate references)
+part_chain.py:95: warning: Mutation of 'k.h' while borrowed (field assignment may invalidate references)
+part_chain.py:102: warning: Mutation of 'h' while borrowed (field assignment may invalidate references)
+part_chain.py:123: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_generic.py:208: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_generic.py:16: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:27: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:38: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:63: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:76: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:103: warning: lambda at line 103 may keep its own copy of 'best': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_generic.py:110: warning: lambda at line 110 may keep its own copy of 'best': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_generic.py:121: warning: lambda at line 121 may keep its own copy of 'best': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_generic.py:121: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_generic.py:130: warning: lambda at line 130 may keep its own copy of 'best': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_generic.py:130: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+part_generic.py:149: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:159: warning: may copy T into container if not a value type; use copy() to make this explicit
+part_generic.py:168: warning: Escaping closure 'show' may keep its own copy of local 'best', which aliases storage it does not own; use copy() to make the copy explicit; changes the closure makes to it may not be seen outside it
+part_positions.py:67: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_readonly.py:21: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_selects.py:21: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_selects.py:38: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_selects.py:46: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_selects.py:54: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_selects.py:65: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_selects.py:74: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+main.py:79: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+main.py:43: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+main.py:51: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+main.py:89: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+main.py:112: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.

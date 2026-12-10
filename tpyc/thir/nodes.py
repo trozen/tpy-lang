@@ -349,6 +349,13 @@ class THIRExpr(THIRNode):
         is now, so `source.pointer_held` can be kept equal to it."""
         return False
 
+    def pointee_read(self) -> 'THIRExpr | None':
+        """This ELEMENT read through the object's pointer it holds (a
+        borrow tuple's element, `(*std::get<1>(t))`); None for any other
+        node. A pointer name's read is not one: its consumers (a narrowing
+        alias, a nullable pointer's) spell their own deref."""
+        return None
+
     @property
     def reads_binding(self) -> bool:
         """The C++ expression is the binding's own name (an id-expression,
@@ -614,11 +621,6 @@ class THIRWalrus(THIRExpr):
     # type prefix a bare brace-init value needs to bind to emplace's
     # forwarding ref (`typed_brace_init`).
     emplace_cpp: 'str | None' = None
-    # A REBIND_PTR frame target: the frame field this site's object lands
-    # in, which the pointer re-points at (`(xs = &*(__ptr_slot_f0 = v),
-    # *xs)`); `rebuild` as THIRAssign's.
-    reseat_slot: 'str | None' = None
-    rebuild: bool = False
     # A rebound reference local's first binding: the object lands in a slot
     # of this site's own (`own_slot`, holding `fill_cpp`) that the pointer
     # aims at (`(p = &*(__slot_N = v), *p)`), as its rebinds' objects do.
@@ -2529,6 +2531,9 @@ class THIRFieldAccess(THIRExpr):
     pointer-local receiver (proven narrowed-Optional / F2-reseated `T*`)
     joins the first hop with `->` via `is_arrow`
     (`r->__deref__().x`), like the method twin."""
+    # The step names the pointee's storage, not part of its receiver
+    # (`value_category.pointee_step`), decided once from the parse node.
+    pointee_step: bool = field(default=False, kw_only=True, compare=False)
     receiver: THIRExpr
     field_cpp: str
     field_identity: THIRFieldIdentity | None = field(default=None, kw_only=True)
@@ -2599,6 +2604,8 @@ class THIRSubscript(THIRExpr):
     owned-str-keyed dict, a
     str-slice expr rendered bare in the key slot (the static-storage literal
     pin fires only for view-typed keys, which the gate excludes)."""
+    # As `THIRFieldAccess.pointee_step`.
+    pointee_step: bool = field(default=False, kw_only=True, compare=False)
     receiver: THIRExpr
     index: THIRExpr
     tuple_index: int | None = field(default=None, kw_only=True)
@@ -2643,6 +2650,9 @@ class THIRSubscript(THIRExpr):
     def reads_raw_pointer(self) -> bool:
         return (self.tuple_index is not None and self.elem_pointer
                 and not self.deref)
+
+    def pointee_read(self) -> 'THIRExpr | None':
+        return replace(self, deref=True) if self.reads_raw_pointer else None
 
     @property
     def leaves_function(self) -> bool:
@@ -3222,10 +3232,6 @@ class PtrSlotKind(Enum):
     # the next suspension) -- `saved = &*(__ptr_slot_fN = Point(9));`.
     # `val_cpp` carries the field name.
     FRAME_RVALUE = auto()
-    # ... and its Own-declared-optional-call sibling: the storage optional
-    # fills the prescanned frame field and the pointer re-lifts
-    # (`__ptr_slot_fN = make_opt(3); got = optional_to_ptr(__ptr_slot_fN);`).
-    FRAME_STORAGE_CALL = auto()
     # Address-of an lvalue, in BOTH directions of the decl/reseat pair:
     #   * as a RESEAT -- `items = base;` -> `items = &(base);`
     #     (the address-of catch-all);
@@ -3269,7 +3275,7 @@ class PtrSlotKind(Enum):
 # its declaration.
 FLUSHING_REBIND_KINDS = frozenset({
     PtrSlotKind.PTR_ADDR,
-    PtrSlotKind.FRAME_STORAGE_CALL, PtrSlotKind.FRAME_RVALUE,
+    PtrSlotKind.FRAME_RVALUE,
     PtrSlotKind.DYN_PROTOCOL, PtrSlotKind.GLOBAL_HOIST_RVALUE,
     PtrSlotKind.GLOBAL_REBIND,
 })
@@ -3507,6 +3513,14 @@ class THIRAssign(THIRStmt):
     # SlotLift.VARIANT: the borrow the local takes of the storage the
     # value was written into.
     slot_lift: 'THIRUnionSlotLift | None' = field(default=None, kw_only=True)
+    # With `fill`, in a resumable frame: the frame field the ptr-slot
+    # prescan reserved for the site, the storage in place of one of its own
+    # (see THIRErrorReturnBind.frame_slot).
+    frame_slot: 'str | None' = field(default=None, kw_only=True)
+    # With `frame_slot`: the write site the prescan reserved it for (the
+    # parse node `THIRResumableFrame.ptr_slot_map` keys).
+    frame_site: object = field(default=None, kw_only=True, compare=False,
+                               repr=False)
     # The slot this write fills (`own_slot_cpp`, or the borrow-tuple slot
     # an owning-call reseat refills), stamped by the lowering
     # (`StorageSlots`).
@@ -3537,7 +3551,7 @@ class THIRAssign(THIRStmt):
         if (not isinstance(self.target, THIRName)
                 or self.btuple_lent is not None
                 or self.rebind_storage is not RebindStorage.OWN
-                or self.inline_slot):
+                or self.inline_slot or self.frame_slot is not None):
             return None
         return self.slot_cpp
 

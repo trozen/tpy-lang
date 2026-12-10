@@ -5,6 +5,9 @@
 # suspension, which is the only way the shadow is observable.
 from typing import Iterator
 from tpy import int32, Own
+import part_sibling_arms
+import part_frame_writes
+import part_frame_writes_async
 
 
 class Node:
@@ -226,6 +229,10 @@ def main() -> None:
     s = Src(2)
     for m in s.gen():
         print("got", m)
+
+    part_sibling_arms.main()
+    part_frame_writes.main()
+    part_frame_writes_async.main()
 
 
 main()

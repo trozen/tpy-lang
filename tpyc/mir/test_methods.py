@@ -7,7 +7,7 @@ import pytest
 from ..compilation_context import activate_compiler
 from ..thir import nodes as th
 from ..thir.lower.functions import lower_function as lower_thir
-from ..thir.testutil import _assert_rejects_at, _compile, _entry, _strict_reject
+from ..thir.testutil import _compile, _entry
 from ..thir.validate import THIRValidationError, validate_function as validate_thir
 from ..type_def_registry import ParamPassing
 from ..typesys import INT32, ReadonlyType
@@ -266,28 +266,27 @@ def test_a_reference_parameter_holder_is_never_reseated(artifacts: Artifacts) ->
         uncovered(replace(fn, body=(alias, reseated, *rest)), "reference parameter reseat")
 
 
-@pytest.mark.parametrize("binding,thir_reason,mir_reason", [
-    # A declared-readonly receiver into a mutable-borrow union local; an
-    # undeclared receiver is mutable and binds the union's pointer form.
-    ("saved: Cell | Other = self", "decl.ptr_union_source", None),
-    # The union local re-points at the receiver; MIR does not cover the
-    # union declaration.
-    ("saved: Cell | Other = other\n        saved = self", None, "unsupported union declaration"),
+@pytest.mark.parametrize("binding,readonly,mir_reason", [
+    # A declared-readonly receiver into a union local binds the const
+    # pointer union (`Union<const Cell*, const Other*> saved = &((*this));`),
+    # as its reassignment twin converts it; MIR does not cover the
+    # receiver's address there yet.
+    ("saved: Cell | Other = self", True, "unsupported expression form"),
+    # The union local re-points at the receiver, declared from its
+    # borrow source as its reassignment twin converts it; MIR does not
+    # cover the receiver's address there yet.
+    ("saved: Cell | Other = other\n        saved = self", False, "unsupported expression form"),
     # The Optional local re-points at the receiver (`saved = &((*this));`);
     # MIR does not cover the reseat.
-    ("saved: Cell | None = None\n        saved = self", None, "unsupported optional reseat"),
+    ("saved: Cell | None = None\n        saved = self", False, "unsupported optional reseat"),
 ])
-def test_self_wrapper_capture_verdicts(binding: str, thir_reason: str | None,
-                                       mir_reason: str | None) -> None:
-    decorator = "@readonly\n    " if thir_reason is not None else ""
+def test_self_wrapper_capture_verdicts(binding: str, readonly: bool,
+                                       mir_reason: str) -> None:
+    decorator = "@readonly\n    " if readonly else ""
     source = SOURCE.replace("    def owned_copy", f"""    {decorator}def wrapper(self, other: Cell) -> int32:
         {binding}
         return 0
     def owned_copy""")
-    if thir_reason is not None:
-        _, reasons = _strict_reject(source)
-        _assert_rejects_at(reasons, "body:stmt.var_decl", shape=thir_reason)
-        return
     compiler, modules = _compile(source)
     with activate_compiler(compiler):
         _, ctx = compiler.generate_code_and_thir(_entry(modules))

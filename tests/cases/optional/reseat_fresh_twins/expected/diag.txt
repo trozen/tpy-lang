@@ -1,0 +1,6 @@
+part_frames_more.py:38: warning: upcast narrows 'S' to 'A' -- only 'A' fields and methods will be accessible; keep the concrete type or make 'A' a @dynamic protocol
+part_frames_more.py:58: warning: upcast narrows 'Sub' to 'Base' -- only 'Base' fields and methods will be accessible; keep the concrete type or make 'Base' a @dynamic protocol
+part_frames_more.py:62: warning: upcast narrows 'GenSub[int32]' to 'Base' -- only 'Base' fields and methods will be accessible; keep the concrete type or make 'Base' a @dynamic protocol
+part_frames_more_async.py:37: warning: upcast narrows 'S' to 'A' -- only 'A' fields and methods will be accessible; keep the concrete type or make 'A' a @dynamic protocol
+part_frames_more_async.py:56: warning: upcast narrows 'Sub' to 'Base' -- only 'Base' fields and methods will be accessible; keep the concrete type or make 'Base' a @dynamic protocol
+part_frames_more_async.py:60: warning: upcast narrows 'GenSub[int32]' to 'Base' -- only 'Base' fields and methods will be accessible; keep the concrete type or make 'Base' a @dynamic protocol

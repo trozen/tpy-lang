@@ -89,9 +89,10 @@ inline std::expected<::tpy::val_or_ref<::tpy::unowned_t<T>>, ::tpy::StopIteratio
     if ((this->pos >= ::tpy::__len__(this->items))) {
         return ::tpy::make_unexpected(::tpy::StopIteration{});
     }
-    ::tpy::unowned_t<T>& v = ::tpy::__getitem__(this->items, this->pos);
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* v = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(this->items, this->pos));
     this->pos = ::tpy::add_check<int32_t>(this->pos, 1);
-    return v;
+    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*v)));
 }
 
 // def __init__(self) -> None:

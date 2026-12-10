@@ -1,0 +1,1 @@
+main.py:23: error: Type mismatch in with-statement target: `__enter__` returns int32, which 'x' (float) takes only through a conversion the with-statement cannot apply; bind the entered value to a new name and assign that to 'x'

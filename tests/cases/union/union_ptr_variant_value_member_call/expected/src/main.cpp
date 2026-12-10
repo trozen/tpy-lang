@@ -84,7 +84,7 @@ void main() {
         std::cout << ::tpy::__str__(__text) << "\n" << ::tpy::check_signals;
     }
     ::tpy::ordered_map<std::string, std::string> d = ::tpy::ordered_map<std::string, std::string>({{"k", "v"}});
-    ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> holder{&(d)};
+    ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*> holder = &(d);
     if (std::holds_alternative<::tpy::ordered_map<std::string, std::string>*>(holder)) {
         auto& __holder = *std::get<::tpy::ordered_map<std::string, std::string>*>(holder);
         ::tpy::__setitem__(__holder, "k", "w");

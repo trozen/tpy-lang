@@ -25,7 +25,7 @@ main::first@209:0: certified, summary: known
 main::nth@213:0: certified, summary: known
 main::gen_lent@230:0: uncovered (unsupported hoisted value)
 main::co_lent@238:0: uncovered (async body)
-main::cast_write@248:0: covered (storage: no_proof_required), summary: known
+main::cast_write@248:0: certified, summary: known
 main::cast_return@254:0: certified, summary: known
 main::cast_yield@258:0: uncovered (reference yield)
 main::nested_ref@264:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

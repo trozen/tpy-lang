@@ -598,7 +598,7 @@ void closure_controls() {
     std::cout << "live closure" << " " << read_source() << "\n" << ::tpy::check_signals;
     auto own_local = []() -> int32_t {
         Cell inner = Cell(5);
-        Cell& target = inner;
+        Cell target = std::move(inner);
         target.value = ::tpy::add_check<int32_t>(target.value, 1);
         return target.value;
     };

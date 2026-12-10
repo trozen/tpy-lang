@@ -18,7 +18,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace as dc_replace
 from typing import TYPE_CHECKING
 
-from ...identity_map import IdentityMap
+from ...identity_map import IdentityMap, IdentitySet
 from ...sema.dead_arms import replace_child
 from .callables import body_passings
 from .frame_seat import escaping_names
@@ -55,7 +55,7 @@ from ...modules import get_error_return_next_element_type
 from ...modules.type_resolution import (owning_traversal, traverses_owning)
 from ...compilation_context import get_current_compiler
 from ...symbol_binding import SymbolKind, lookup_imported
-from ...sema.binding_ownership import holds_open_result
+from ...sema.binding_ownership import holds_open_result, site_bind_kind
 from ...sema.source_records import publish_source_record, read_record
 from ...sema.storage_policy import first_binding_storage
 from ...type_def_registry import (
@@ -86,11 +86,14 @@ from ..frame import (
 from ...resumable_shape import ResumableShape
 from ..nodes import THIRBorrowedRecord, THIRParam
 from .storage import record_receiver
-from .functions import method_self_type_by_name
+from .functions import body_root_names, method_self_type_by_name
 from ..validate import validate_resumable_frame
-from .context import binding_source_sites
-from .bindings import (body_rebound_names, ptr_tuple_decision,
-                       ptr_tuple_elem_storage, unpack_target_elem_readonly)
+from .context import FrameLocalClass, binding_source_sites
+from .statements import (_rebind_slot_target, frame_write,
+                         frame_write_in_place, frame_write_reassigns)
+from .bindings import (body_rebound_names, declaring_sites,
+                       ptr_tuple_decision, ptr_tuple_elem_storage,
+                       unpack_target_elem_readonly)
 from .frame_cfg import (CFGBuilder, _CFGNotYetSupported, _top_level_await_in,
                         case_entry_order, collect_frame_nested_defs,
                         no_throw_blocks,
@@ -180,6 +183,9 @@ class FrameBuildDeps:
     same_module_generators: 'Mapping[tuple[str, str | None], TpyFunction]'
     cycle_peers: 'frozenset[str] | set[str]'
     ret_cpp: 'Callable[[TpyFunction], str]'
+    # The module's native-linkage globals, by TPy name: the plain seed
+    # construction the declaring-site walk's roots come from reads them.
+    native_globals: 'Mapping[str, str]' = field(default_factory=dict)
 
 
 
@@ -211,6 +217,8 @@ class FrameBuildState:
     ptr_slots_prescanned: bool = False
     ptr_slot_fields: 'tuple[THIRFrameHolder, ...]' = ()
     ptr_slot_map: IdentityMap = field(default_factory=IdentityMap)
+    # `THIRResumableFrame.declares`.
+    declares: IdentityMap = field(default_factory=IdentityMap)
     with_prescanned: bool = False
     with_uid_map: IdentityMap = field(default_factory=IdentityMap)
     with_fields: 'tuple[THIRFrameHolder, ...]' = ()
@@ -272,6 +280,14 @@ def _close_frame_const(state: FrameBuildState,
             if target not in state.const_frame_bindings:
                 state.const_frame_bindings.add(target)
                 work.append(target)
+
+
+# The frame layout kinds whose writes `statements.frame_write` decides,
+# with the frame class each lowers as.
+_FRAME_WRITE_CLASSES = {
+    FrameLocalKind.OPT_PTR: FrameLocalClass.OPT_PTR,
+    FrameLocalKind.REBIND_PTR: FrameLocalClass.REBIND_PTR,
+}
 
 
 def returns_void(func: TpyFunction) -> bool:
@@ -670,6 +686,14 @@ class FrameBuilder:
 
     def build(self) -> THIRResumableFrame:
         func, record_name, state = self.func, self.record_name, self.state
+        # Before the await lift, which moves an awaited walrus into a
+        # declaration of its own and copies the compounds it rewrites. The
+        # roots are the frame entry's (`_lower_resumable`).
+        state.declares = declaring_sites(
+            func, self.analyzer, list(func.body),
+            body_root_names(func, self.analyzer, self.deps.native_globals,
+                            tparam_record=record_name,
+                            receiver=self._has_receiver(func)))
         body = self._effective_body(func)
         # The frame is decided in its own name environment, not a body
         # emitter's scope: its params' types, its capture const verdicts,
@@ -705,7 +729,6 @@ class FrameBuilder:
             # with_owning_str_targets, with_target_payloads). Neither's own
             # output feeds the layout, so building it here is not circular.
             self._prescan_with_manager_homes(func, body)
-            self._prescan_resumable_ptr_slots(func, body)
             try_finally_uid_map = self._prescan_resumable_try_finally(func, body)
             state.loop_close_fields = self._loop_close_fields(func, body)
             # The locals are final once the prescans have hoisted theirs; a
@@ -723,6 +746,9 @@ class FrameBuilder:
                 lent_step_vars=self._lent_step_vars(func),
             )
             cfg = builder.build(body)
+            # After the build: a write the CFG drops never runs and takes
+            # no field.
+            self._prescan_resumable_ptr_slots(func, body, cfg.dropped)
         except _CFGNotYetSupported as e:
             raise CodeGenError(e.msg, loc=e.loc)
         # Inline awaits resolve their callee in the payload factory during the
@@ -757,6 +783,10 @@ class FrameBuilder:
                            one_shot=n in self.state.one_shot_lift_names)
             for n, t in (func.generator_locals or [])
             if n in layout.bindings)
+
+    def _has_receiver(self, func: TpyFunction) -> bool:
+        return (self.record_name is not None and func.is_method
+                and not func.is_staticmethod)
 
     def _receiver(self, func: TpyFunction) -> 'THIRBorrowedRecord | None':
         if self.record_name is None:
@@ -837,6 +867,7 @@ class FrameBuilder:
             async_with_struct_names=state.async_with_struct_names,
             ptr_slot_fields=state.ptr_slot_fields,
             ptr_slot_map=state.ptr_slot_map,
+            declares=state.declares,
             try_finally_fields=state.try_finally_fields,
             const_source_edges=state.const_source_edges,
             const_bindings=frozenset(state.const_frame_bindings),
@@ -998,6 +1029,7 @@ class FrameBuilder:
             await_t = unwrap_ref_type(await_t)
             new_decl = TpyVarDecl(
                 name=name, type=await_t, init=await_node, loc=stmt.loc)
+            self.state.declares[new_decl] = frozenset((name,))
             new_stmts.append(new_decl)
             # Register as hoisted local; codegen emits a frame field.
             # Append in place to avoid an O(N) copy per lift (which,
@@ -1835,7 +1867,8 @@ class FrameBuilder:
                         # where the initializing decl is in hand. A value
                         # that fills the frame's own slot borrows nothing
                         # from its receiver.
-                        if not self.ptr_write_fills_slot(s.init):
+                        if not self._fills_own_storage(s, s.name, s.init,
+                                                       ltype):
                             borrows_from(s.name, s.init)
                         if init_is_const():
                             mark_frame_const(state, s.name)
@@ -1928,7 +1961,8 @@ class FrameBuilder:
                     if not aliases_live_storage(ltype_bare, ne.value):
                         if pointer_repr_optional(ltype_bare) is not None:
                             # As the declaration's pointer-repr Optional.
-                            if not self.ptr_write_fills_slot(ne.value):
+                            if not self._fills_own_storage(
+                                    ne, ne.target, ne.value, ltype):
                                 borrows_from(ne.target, ne.value)
                             if (env.is_const_indirect(ltype_bare, ne.value,
                                                       ne)
@@ -2100,7 +2134,8 @@ class FrameBuilder:
         return True
 
     def _prescan_resumable_ptr_slots(
-            self, func: TpyFunction, body: list[TpyStmt]) -> None:
+            self, func: TpyFunction, body: list[TpyStmt],
+            dropped: IdentitySet) -> None:
         """Reserve one `std::optional<T>` frame field per rvalue write into
         a pointer-form frame local (decl init or rebind; a walrus of a
         rebound reference local), and per owned element of a pointer
@@ -2118,6 +2153,8 @@ class FrameBuilder:
         (`THIRResumableFrame.ptr_slot_field`) and rejects a reseat it finds no field for.
         One field per write sema's alias-rebind verdict does not send in
         place: an alias holding the previous value keeps a live target.
+        A write under a statement of `dropped` (the CFG's, which no block
+        holds) is never lowered and takes none.
         """
         state = self.state
         if state.ptr_slots_prescanned:
@@ -2186,12 +2223,29 @@ class FrameBuilder:
                         f"std::optional<{self.deps.type_to_cpp(pointee)}>",
                         name, init)
                 return
+            target_type = local_types.get(name)
+            cls = _FRAME_WRITE_CLASSES.get(layout.bindings[name].kind)
+            if cls is not None and target_type is not None:
+                # The write's own decision (`frame_write`): a fresh write
+                # fills a field of this site's, unless it writes through the
+                # pointer in place.
+                an = self.analyzer
+                if (not frame_write(stmt, name, init, target_type, cls, an,
+                                    state.declares).fresh
+                        or frame_write_in_place(
+                            stmt, name, init, target_type, an,
+                            state.declares,
+                            const=name in state.const_frame_bindings)):
+                    return
+                reserve(stmt, None, self.ptr_slot_field_spelling(
+                    init, target_type, self.deps.type_to_cpp(
+                        _rebind_slot_target(target_type, an))), name, init)
+                return
             # An IN_PLACE rebind assigns through the pointer into the
             # storage it already aims at: no field of its own. The reseat
             # lowering keys on the same verdict.
             if getattr(stmt, "rebind_storage", None) is RebindStorage.IN_PLACE:
                 return
-            target_type = local_types.get(name)
             inner = (target_type.inner
                      if isinstance(target_type, OptionalType) else target_type)
             cpp_type = (self.deps.type_to_cpp(unwrap_ref_type(inner))
@@ -2238,7 +2292,7 @@ class FrameBuilder:
 
         unpacks_seen: IdentityMap = IdentityMap()
         for site in binding_source_sites(body, all_binders=True,
-                                         unpack_targets=True):
+                                         unpack_targets=True, skip=dropped):
             if isinstance(site.binder, TpyTupleUnpack):
                 if site.binder not in unpacks_seen:
                     unpacks_seen[site.binder] = None
@@ -2249,7 +2303,9 @@ class FrameBuilder:
                 # A capture aliases the subject (sema refuses its rebind):
                 # no object of its own to land.
                 continue
-            elif not site.is_walrus or site.target in rebind_names:
+            elif (not site.is_walrus or site.target in rebind_names
+                  or frame_write_reassigns(site.binder, site.target,
+                                           state.declares)):
                 visit(site.binder, site.target, site.source)
         state.ptr_slot_fields = tuple(fields)
         state.ptr_slot_map = uid_map
@@ -3313,6 +3369,18 @@ class FrameBuilder:
             owning[lname] = eff
         return owning
 
+    def _fills_own_storage(self, site: object, name: str, init: TpyExpr,
+                           ltype: TpyType) -> bool:
+        """Whether the write of pointer-repr Optional local `name` at `site`
+        (a declaration or a walrus) takes storage of its own rather than
+        borrowing its source (`statements.frame_write`); a write sema
+        stamped no bind kind for (an awaited value) keeps the source-shape
+        answer."""
+        if site_bind_kind(self.analyzer.ctx, site) is None:
+            return self.ptr_write_fills_slot(init)
+        return frame_write(site, name, init, ltype, FrameLocalClass.OPT_PTR,
+                           self.analyzer, self.state.declares).fresh
+
     def ptr_write_fills_slot(self, init: 'TpyExpr') -> bool:
         """Whether a write of `init` into a pointer-form frame local
         materializes storage of its own (a frame slot the pointer then aims
@@ -3353,6 +3421,14 @@ class FrameBuilder:
         """
         if not self.ptr_write_fills_slot(init):
             return None
+        return self.ptr_slot_field_spelling(init, target_type, cpp_type)
+
+    def ptr_slot_field_spelling(self, init: 'TpyExpr',
+                                target_type: TpyType | None,
+                                cpp_type: str) -> str:
+        """The frame-field C++ type of the storage an rvalue write of
+        `init` into a pointer-form frame local fills, `cpp_type` spelling
+        what the field holds."""
         if call_value_optional(init) is not None:
             # Own[Optional[T]]-returning call: the slot holds the returned
             # optional<T> whole; the pointer is lifted via optional_to_ptr.
@@ -3364,7 +3440,7 @@ class FrameBuilder:
         sub = polymorphic_subclass_into_optional(
             target_type, self.get_expr_type(init), self.analyzer.registry)
         if sub is not None:
-            slot_cpp = sub.name
+            slot_cpp = self.deps.type_to_cpp(sub)
         return f"std::optional<{slot_cpp}>"
 
     def narrowed_value_optional_iter_type(self, expr: TpyExpr,

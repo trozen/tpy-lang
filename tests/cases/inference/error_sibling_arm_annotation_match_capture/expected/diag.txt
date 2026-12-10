@@ -1,0 +1,1 @@
+main.py:11: error: 'x' is already bound at line 7; an annotation goes on the first binding

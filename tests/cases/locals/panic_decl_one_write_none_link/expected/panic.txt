@@ -1,0 +1,1 @@
+TurboPython panic: uncaught tpy::NoneAttributeError: 'NoneType' object has no attribute 'q'

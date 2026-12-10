@@ -14,7 +14,7 @@ main::match_hoist_none_first@139:0: uncovered (unsupported statement), summary: 
 main::try_hoist_opt@152:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::match_bigint@165:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::match_nested@175:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
-main::if_nested@191:0: uncovered (missing or inconsistent hoisted binding facts), summary: opaque (missing or inconsistent hoisted binding facts)
+main::if_nested@191:0: covered (storage: no_proof_required), summary: known
 main::try_nested@206:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
 main::main@223:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 main::big_value@258:0: covered (storage: no_proof_required), summary: known

@@ -1,0 +1,77 @@
+module member 6
+module select 6 2
+fn plain 101
+fn wrapper 111
+fn select 121 2
+fn select 121 12
+fn find_select 101 2
+fn find_select 101 102
+fn opt_select 1102
+fn getitem 128
+fn return 129
+fn global_arm 107
+global plain 8 4
+global walrus 9 5
+global nested 3 107
+method select 21 2
+ctor wrapper 31 31
+gen 32 12
+async plain 332 332
+closure find_select 1 52
+temp tuple root 4
+temp chain root 5
+deref call 101 101
+deref field 201 201
+with member 2 2
+generic fn value 1 9
+generic fn ref 41
+generic branch value 1 9
+generic try value 1 9
+generic branch ref 42
+generic method value 1 5
+generic method ref 44
+generic for else value 1 9
+generic while else value 1 9
+generic try ref 41
+generic ptr value 1 1
+generic bytes b'gamma' b'alpha'
+generic str gamma
+generic capture 5 7 3 22
+generic rebind local 2 102 2
+generic rebind replace 2 2
+generic capture def 5
+generic cell value 3 6
+walrus wrapper 11
+walrus ptr member 1001
+walrus global 17 17
+walrus elem 14 14
+walrus none 0 1
+walrus method 1101
+walrus ctor 1103 1103
+nested plain capture 2
+nested inner capture 2
+nested closure capture 2
+nested move 6
+method select 31 2
+gen select 31 5
+async select 431 431
+await leaf 8
+loop arm 25
+loop none arm 45
+ptr list select 1 11
+ro ptr 4
+ro select 4 2
+ro holder 4 4
+ro holder reseat 6
+loan elem 4
+loan holder field 5
+loan select 2
+chain select 10 25 25
+chain ref call 31
+chain opt select 17 31
+chain call 11 11
+chain local 21 21
+loan call 1
+loan direct 50
+loan call field 21
+loan after 60 70

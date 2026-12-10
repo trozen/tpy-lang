@@ -1,0 +1,1 @@
+main.py:8: error: Integer literal 999 is outside int8 range [-128, 127] in variable 'x'

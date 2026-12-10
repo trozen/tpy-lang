@@ -95,14 +95,16 @@ from ..value_category import (
     getter_lends_storage,
     holds_no_pointer, is_lvalue_iterable, is_rvalue_source,
     materializing_temp_source, may_hold_pointer, peel_coerce,
+    pointer_result_lenders, reads_through_pointee,
     origin, OriginKind, OwningArg, carries_borrow, element_borrow_form,
     reference_may_hold_pointer, result_carries_borrow,
 )
 from .source_records import read_record
 from .storage_walk import (
     qualifier_kind,
-    Ask, CallPolicy, LeafKind, StorageKey, Use, call_lends_receiver_at,
-    handle_position, operand_keys, storage_roots,
+    Ask, CallPolicy, LeafKind, LoanSource, StorageKey, Use,
+    call_lends_receiver_at, call_loans, handle_position, operand_keys,
+    storage_roots,
 )
 from ..storage_trace import Step, StepKind, trace
 from .landings import builds_member_wrapper, operand_boundary
@@ -1739,6 +1741,58 @@ def frame_operand_keys(call: TpyExpr,
     `call` builds no frame."""
     return [key for e in frame_operands(call, analyzer, declared_of) or ()
             for key in operand_keys(e)]
+
+
+
+class PointeeLend(MayLend):
+    """MAY, for a value read through a pointee step
+    (`value_category.reads_through_pointee`, `ptr(h).a`): a `Ptr` or
+    borrowing view a call hands back with no recorded lend points into
+    every operand reaching storage (`pointer_result_lenders`), so a member
+    of its pointee is lent by those operands, as a member of a reference
+    result (`ref(h).a`) is by its call's lenders. It answers so at every
+    call the climb passes: a `Ptr` operand (`ptr(ptr2(h)).a`) points at
+    what the outer result may point at."""
+
+    def at_call(self, call: TpyExpr, path: tuple,
+                ask: Ask) -> list[LendSource] | None:
+        srcs = super().at_call(call, path, ask)
+        if srcs:
+            return srcs
+        lenders = pointer_result_lenders(self.ctx, call)
+        if not lenders:
+            return srcs
+        ops = call_operands(call)
+        assert ops is not None
+        return [s._replace(how=Lent.RECORDED)
+                for s in call_lend_sources(ops, lenders,
+                                           analyzer=self.ctx,
+                                           declared_of=declared_reader(
+                                               self.ctx))]
+
+
+class BindingCallLoans(NamedTuple):
+    """The call-result loans a binding of a value files (`call_loans`),
+    under the policy `binding_call_loans` picks."""
+    loans: list[LoanSource]
+    # Filed under PointeeLend: the value is read through a pointee step.
+    through_pointee: bool
+
+    def pointee_keyed(self) -> bool:
+        """Whether a loan read through a pointee step names storage: the
+        member's loans are the call's, not its receiver path's."""
+        return self.through_pointee and any(
+            isinstance(loan.key, StorageKey) for loan in self.loans)
+
+
+def binding_call_loans(ctx: 'SemanticContext',
+                       expr: TpyExpr) -> BindingCallLoans:
+    """The call-result loans of a binding of `expr`: PointeeLend for a
+    value read through a pointee step (`reads_through_pointee`), else
+    MayLend."""
+    pointee = reads_through_pointee(ctx, expr)
+    policy = PointeeLend(ctx) if pointee else MayLend(ctx)
+    return BindingCallLoans(call_loans(expr, policy), pointee)
 
 
 class ViewLend(CallPolicy):

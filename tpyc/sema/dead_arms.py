@@ -623,3 +623,26 @@ def replace_child(parent: object, old: TpyExpr, new: TpyExpr) -> bool:
 
     visit(parent)
     return found
+
+
+def unanalyzed_truth(e: TpyExpr) -> bool | None:
+    """The value a test not analyzed yet always has, None when it varies:
+    only a `True` / `False` literal and its `not` / `and` / `or` decide it
+    (`if False:`, `if not True:`, `if False and c:`), since what any other
+    operand evaluates to (a user `__eq__`, a name's value) is an analysis
+    fact."""
+    if isinstance(e, TpyBoolLiteral):
+        return e.value
+    if isinstance(e, TpyUnaryOp) and e.op == "!":
+        inner = unanalyzed_truth(e.operand)
+        return None if inner is None else not inner
+    if isinstance(e, TpyBinOp) and e.op in ("&&", "||"):
+        short = e.op == "||"
+        left = unanalyzed_truth(e.left)
+        if left is short:
+            return left
+        right = unanalyzed_truth(e.right)
+        if right is short:
+            return right
+        return left if left is not None and right is not None else None
+    return None

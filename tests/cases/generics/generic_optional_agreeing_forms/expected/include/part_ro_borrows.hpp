@@ -462,8 +462,9 @@ inline int32_t C::get() const {
 //     return best.get()
 template<::tpyapp::part_ro_borrows::Get T>
 int32_t elem_local(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>& best = ::tpy::__getitem__(xs, 0);
-    return best.get();
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    return best->get();
 }
 // def rebound[T: Get](xs: list[T]) -> int32:
 //     best = xs[1]
@@ -471,8 +472,10 @@ int32_t elem_local(std::vector<::tpy::storage_t<T>>& xs) {
 //     return best.get()
 template<::tpyapp::part_ro_borrows::Get T>
 int32_t rebound(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>* best = &(::tpy::__getitem__(xs, 1));
-    best = &(::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<T>> __slot_2;
+    ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 0));
     return best->get();
 }
 // def joined[T: Get](xs: list[T], k: bool) -> int32:
@@ -483,11 +486,13 @@ int32_t rebound(std::vector<::tpy::storage_t<T>>& xs) {
 //     return best.get()  # a branch-joined pointer: `unowned_t<T>*`  # tpyc: ok
 template<::tpyapp::part_ro_borrows::Get T>
 int32_t joined(std::vector<::tpy::storage_t<T>>& xs, bool k) {
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::unowned_t<T>* best;
     if (k) {
-        best = &(::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        best = &(::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
     return best->get();
 }
@@ -548,9 +553,10 @@ int32_t unpack(std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& ts) {
 //     return best.get()
 template<::tpyapp::part_ro_borrows::Get T>
 int32_t a_elem_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    ::tpy::unowned_t<T>& best = ::tpy::__getitem__(xs, 0);
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
     m.n = ::tpy::add_check<int32_t>(m.n, 100);
-    return best.get();
+    return best->get();
 }
 // def a_rebound[T: Get](xs: list[T], m: C) -> int32:
 //     best = xs[1]
@@ -559,8 +565,10 @@ int32_t a_elem_local(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //     return best.get()
 template<::tpyapp::part_ro_borrows::Get T>
 int32_t a_rebound(std::vector<::tpy::storage_t<T>>& xs, C& m) {
-    ::tpy::unowned_t<T>* best = &(::tpy::__getitem__(xs, 1));
-    best = &(::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    std::optional<::tpy::storage_t<T>> __slot_2;
+    ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 0));
     m.n = ::tpy::add_check<int32_t>(m.n, 100);
     return best->get();
 }
@@ -573,11 +581,13 @@ int32_t a_rebound(std::vector<::tpy::storage_t<T>>& xs, C& m) {
 //     return best.get()  # tpyc: ok
 template<::tpyapp::part_ro_borrows::Get T>
 int32_t a_joined(std::vector<::tpy::storage_t<T>>& xs, bool k, C& m) {
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    std::optional<::tpy::storage_t<T>> __slot_2;
     ::tpy::unowned_t<T>* best;
     if (k) {
-        best = &(::tpy::__getitem__(xs, 0));
+        ::tpy::reseat_result<T>(best, __slot_1, ::tpy::__getitem__(xs, 0));
     } else {
-        best = &(::tpy::__getitem__(xs, 1));
+        ::tpy::reseat_result<T>(best, __slot_2, ::tpy::__getitem__(xs, 1));
     }
     m.n = ::tpy::add_check<int32_t>(m.n, 100);
     return best->get();
@@ -735,8 +745,9 @@ template<typename T>
 //     return y  # a borrowed element local: no fresh-result check  # tpyc: ok
 template<typename T>
 ::tpy::val_or_ref_t<T> pick_local(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>& y = ::tpy::__getitem__(xs, 1);
-    return y;
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* y = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 1));
+    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*y)));
 }
 
 void __tpy_init();

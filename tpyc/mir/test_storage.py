@@ -190,14 +190,17 @@ def test_alias_conversions_cannot_acquire_ownership_effects(
     fn = functions["readonly_reseat"]
     decl, branch, ret = fn.body
     reseat = branch.then_body[0]
-    assert isinstance(decl.init, th.THIRFormConvert)
-    # The reseat takes the object's address in its `PTR_ADDR` write; the
-    # conversion a write could carry instead is built here.
+    # The declaration and the reseat take the object's address in their
+    # `PTR_ADDR` writes; the conversion a write could carry instead is
+    # built here.
+    assert isinstance(decl, th.THIRPtrLocalDecl) and decl.kind is th.PtrSlotKind.PTR_ADDR
     assert isinstance(reseat, th.THIRPtrLocalRebind) and reseat.kind is th.PtrSlotKind.PTR_ADDR
     assert decl.alias_binding is not None and reseat.alias_binding is not None
-    lifted = replace(decl.init, value=reseat.value)
+    lifted = th.THIRFormConvert(result_type=decl.resolved_type, value=reseat.value,
+                                form=th.Form.BORROW, is_const=decl.is_const, loc=decl.loc)
     for bad in (
-        replace(fn, body=(replace(decl, init=replace(decl.init, **change)), branch, ret)),
+        replace(fn, body=(replace(decl, init=replace(lifted, value=decl.init, **change)),
+                          branch, ret)),
         replace(fn, body=(decl, replace(branch, then_body=(replace(
             reseat, value=replace(lifted, **change)),)), ret)),
     ):

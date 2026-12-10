@@ -150,7 +150,6 @@ class BindingConstruct(Enum):
     RECORD_SLOT = "record_slot"
     RECORD_HOISTED_SLOT = "record_hoisted_slot"
     CONTAINER_SLOT = "container_slot"
-    STORAGE_OPT_LIFT = "storage_opt_lift"
     DYN_OWN_ERASED = "dyn_own_erased"
     CORO_FRAME_LOCAL = "coro_frame_local"
     DYN = "dyn"
@@ -158,11 +157,9 @@ class BindingConstruct(Enum):
     REF_ALIAS = "ref_alias"
     POINTER = "pointer"
     REBIND_SLOT = "rebind_slot"
-    OPT_CALL_PASSTHROUGH = "opt_call_passthrough"
     OPT_STORAGE_CALL = "opt_storage_call"
     OPT_PTR = "opt_ptr"
     OPTIONAL_TO_PTR = "optional_to_ptr"
-    OPT_OWN_PARAM_LIFT = "opt_own_param_lift"
     STORAGE_TUPLE_ALIAS = "storage_tuple_alias"
     STORAGE_TUPLE_CHAIN = "storage_tuple_chain"
     COMPREHENSION = "comprehension"
@@ -338,6 +335,10 @@ class BindingRepr:
     # at `T = Own[X]`.
     open_result: bool = False
     open_owning: bool = False
+    # An open-result local some write points at storage it does not own
+    # (an unpack or loop target's `x = &(...)`), so at its last use it may
+    # still name the caller's object: no read of it moves out of its pointee.
+    open_aliasing: bool = False
     # `T*`: a read without a deref is the raw pointer, which only a whole
     # lift consumes.
     pointer: bool = False
@@ -492,6 +493,9 @@ class BindingRepr:
     # `fresh_only`.
     fact_form: 'BindingForm | None' = None
     fact_owns: bool | None = None
+    # A borrow-source declaration the ladder refuses, written by the
+    # reassignment's plan (`_decl_one_write`).
+    one_write: bool = False
 
     @property
     def label(self) -> str:

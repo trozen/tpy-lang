@@ -1127,6 +1127,10 @@ class THIRResumableFrame:
     ptr_slot_fields: 'tuple[THIRFrameHolder, ...]'
     # Write site -> {element (None: the scalar) -> its PTR_SLOT holder}.
     ptr_slot_map: IdentityMap
+    # Binding site -> the names it declares, by the planner's own walk over
+    # the body before the await lift (`bindings.declaring_sites`), the
+    # lift's declarations included; an empty set for a reassignment.
+    declares: IdentityMap
     try_finally_fields: 'tuple[THIRFrameHolder, ...]'
     # Const borrow edges between frame bindings (root -> targets).
     const_source_edges: 'dict[str, list[str]]'

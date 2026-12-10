@@ -1,0 +1,1 @@
+main.py:44: warning: the temporary 'b"xy"' lives only until the end of this statement, but 'raw' still views it and is read on line 45; bind 'b"xy"' to a variable before this statement

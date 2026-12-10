@@ -12,7 +12,8 @@ from ...typesys import (
     NominalType, OptionalType, ReadonlyType, TupleType, TpyType,
     UnionType, is_void_like_type, unwrap_readonly, unwrap_ref_type,
 )
-from ..scalar_leaves import holds_elements, leaf_constant, leaf_global, modeled_hierarchy, record_owner, storage_leaf
+from ..scalar_leaves import (holds_elements, leaf_constant, leaf_global, modeled_hierarchy, record_owner, storage_leaf,
+                             view_leaf)
 from ..nodes import (
     Form, THIRAliasBinding, THIRBorrowedRecord, THIRExpr, THIRFieldAccess, THIRFieldIdentity, THIRName,
     THIROptionalLayout, THIRRecordLayout, THIRSubscript, THIRTupleLayout, THIRUnionLayout,
@@ -88,7 +89,7 @@ def borrowed_record(typ: TpyType, readonly: bool,
 
 def hoisted_binding(name: str, typ: TpyType, analyzer: 'SemanticAnalyzer', *,
                     borrow: bool = False, readonly: bool = False) -> THIRHoistedBinding | None:
-    if storage_leaf(typ) and not borrow:
+    if (storage_leaf(typ) or view_leaf(typ)) and not borrow:
         return THIRHoistedBinding(name, typ)
     if isinstance(typ, TupleType):
         layout = tuple_layout(typ, analyzer, borrow=borrow, readonly=readonly)

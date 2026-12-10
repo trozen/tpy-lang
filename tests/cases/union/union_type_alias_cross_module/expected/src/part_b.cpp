@@ -39,7 +39,7 @@ void grow(::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> s) {
 //     print("part_b:", describe(d))
 void main() {
     ::tpyapp::figures::Square sq = ::tpyapp::figures::Square(10);
-    ::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> c{&(sq)};
+    ::tpy::Union<::tpyapp::figures::Square*, ::tpyapp::figures::Tri*> c = &(sq);
     ::tpyapp::part_b::grow(c);
     std::cout << "part_b:" << " " << ::tpyapp::part_b::describe(c) << " " << sq.side << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::figures::Square, ::tpyapp::figures::Tri> __slot_1 = ::tpyapp::figures::Tri(3);

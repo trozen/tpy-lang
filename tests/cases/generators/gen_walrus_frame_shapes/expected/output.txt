@@ -58,3 +58,58 @@ got 0
 method resume 0
 got 10
 method resume 10
+sibling_arms [1, 12] [102, 113]
+sibling_arms async [12] [113]
+fstring start
+fstring 5
+fstring 7 7
+dead 2
+dead jumps 0
+dead jumps 1
+dead jumps 9
+dead jumps 1
+try else dead 1
+try else dead 2
+hoisted 0
+hoisted 5
+hoisted 5
+hoisted none 0
+hoisted write 0
+hoisted write 15
+hoisted write 115
+hoisted write 0
+hoisted write 17
+hoisted write 117
+hoisted write caller 115 117
+while temp 0
+while temp 12
+while temp 13
+while temp 14
+while temp 1
+nested walrus 0
+nested walrus 10
+nested walrus 9
+nested walrus 1
+nested walrus 2
+async fstring 5 7 7
+async dead 2
+async dead jumps 0
+async dead jumps 1
+async dead jumps 9
+async dead jumps 1
+async try else dead 1
+async try else dead 2
+async hoisted 5
+async hoisted after 5
+async hoisted write 15
+async hoisted write after 115
+async hoisted write 17
+async hoisted write after 117
+async hoisted write caller 115 117
+async while temp 12
+async while temp 13
+async while temp 14
+async while temp alias 1
+async nested walrus 10 9
+async nested walrus old 1 2
+async await rebind 11 21

@@ -6,7 +6,7 @@ import pytest
 
 from ..compilation_context import activate_compiler
 from ..thir import nodes as th
-from ..thir.testutil import _assert_rejects_at, _compile, _entry, _strict_reject
+from ..thir.testutil import _compile, _entry
 from ..thir.validate import THIRValidationError, validate_function as validate_thir
 from ..typesys import BOOL, NoneType, OptionalType, UnionType
 from .definitions import MIRDefinitions
@@ -368,20 +368,30 @@ def test_field_chain_binding_borrows_the_nested_member() -> None:
     assert heap[3][parent][inner][value] == 9
 
 
-@pytest.mark.parametrize("body", [
-    # A subscript hop files no loan on the element:
-    # BUGS.md#chain-subscript-hop-bind-unloaned.
+@pytest.mark.parametrize("body,reason", [
+    # A chain through a tuple element binds as its reassignment twin does,
+    # and MIR covers it.
     ("def sample(outer: Outer) -> int32:\n    pair = (outer,)\n"
-     "    saved = pair[0].inner\n    return saved.value\n"),
-    # A `Ptr` hop: its pointee is no member of the root.
+     "    saved = pair[0].inner\n    return saved.value\n", None),
+    # A chain through a `Ptr` hop binds the pointee's member; MIR does not
+    # model the `Ptr` parameter yet.
     ("from tpy import Ptr\n"
      "def sample(p: Ptr[Deep]) -> int32:\n    saved = p.outer.inner\n"
-     "    return saved.value\n"),
+     "    return saved.value\n", "unsupported parameter type"),
 ], ids=["subscript", "ptr"])
-def test_non_stored_field_hop_chain_binding_stays_refused(body: str) -> None:
-    # The address-keeping chain takes marker-clean stored-field hops only.
-    _, reasons = _strict_reject(SOURCE + body)
-    _assert_rejects_at(reasons, "body:stmt.var_decl:decl.slot_type")
+def test_non_stored_field_hop_chain_binding_lowers(body: str,
+                                                   reason: str | None) -> None:
+    compiler, modules = _compile(SOURCE + body)
+    with activate_compiler(compiler):
+        sources, ctx = compiler.generate_code_and_thir(_entry(modules))
+        assert sources
+        fn = next(f for node, f in ctx.thir_functions.items() if node.name == "sample")
+    result = lower_function(fn, MIRBodyId("nested", fn.name))
+    if reason is None:
+        assert isinstance(result, MIRFunction), result
+    else:
+        assert not isinstance(result, MIRFunction)
+        assert result.reason == reason
 
 
 def test_noncopyable_field_is_borrowed() -> None:

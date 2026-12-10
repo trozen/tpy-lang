@@ -300,9 +300,9 @@
   "%x: Array = *%G %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "array_i__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %G ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]"
  ],
  "array_i__ctor__global_name__field_write": [
   "ok",
@@ -390,9 +390,9 @@
   "%x: Array = *%o0 %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "array_i__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o"
  ],
  "array_i__ctor__narrowed_opt__field_write": [
   "ok",
@@ -420,9 +420,9 @@
   "%x: Array = *%pv %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "array_i__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %pv ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%p"
  ],
  "array_i__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -452,7 +452,7 @@
  "array_i__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Array = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
+  "ptr_decl[ptr_addr] %x: Array = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__"
  ],
  "array_i__ctor__obj_field__field_write": [
   "ok",
@@ -570,9 +570,9 @@
   "%x: Array = method_call(%b, v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "array_i__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len ["
  ],
  "array_i__ctor__prop_ref__field_write": [
   "ok",
@@ -600,9 +600,9 @@
   "%x: Array = method_call(call(mk_b, []), v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32)"
  ],
  "array_i__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "array_i__ctor__temp_accessor__field_write": [
   "ok",
@@ -725,9 +725,9 @@
   "%x: Array = *%G %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "array_i__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %G ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]"
  ],
  "array_i__fn__global_name__field_write": [
   "ok",
@@ -820,9 +820,9 @@
   "%x: Array = *%o0 %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "array_i__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o"
  ],
  "array_i__fn__narrowed_opt__field_write": [
   "ok",
@@ -850,9 +850,9 @@
   "%x: Array = *%pv %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "array_i__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %pv ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%p"
  ],
  "array_i__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -882,7 +882,7 @@
  "array_i__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Array = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
+  "ptr_decl[ptr_addr] %x: Array = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__"
  ],
  "array_i__fn__obj_field__field_write": [
   "ok",
@@ -1020,9 +1020,9 @@
   "%x: Array = method_call(%b, v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "array_i__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len ["
  ],
  "array_i__fn__prop_ref__field_write": [
   "ok",
@@ -1055,9 +1055,9 @@
   "%x: Array = method_call(call(mk_b, []), v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32)"
  ],
  "array_i__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "array_i__fn__temp_accessor__field_write": [
   "ok",
@@ -1425,9 +1425,9 @@
   "%x: Array = *%G %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "array_i__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %G ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]"
  ],
  "array_i__meth__global_name__field_write": [
   "ok",
@@ -1520,9 +1520,9 @@
   "%x: Array = *%o0 %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "array_i__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o"
  ],
  "array_i__meth__narrowed_opt__field_write": [
   "ok",
@@ -1550,9 +1550,9 @@
   "%x: Array = *%pv %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "array_i__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %pv ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%p"
  ],
  "array_i__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -1582,7 +1582,7 @@
  "array_i__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Array = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
+  "ptr_decl[ptr_addr] %x: Array = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__"
  ],
  "array_i__meth__obj_field__field_write": [
   "ok",
@@ -1720,9 +1720,9 @@
   "%x: Array = method_call(%b, v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "array_i__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len ["
  ],
  "array_i__meth__prop_ref__field_write": [
   "ok",
@@ -1755,9 +1755,9 @@
   "%x: Array = method_call(call(mk_b, []), v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32)"
  ],
  "array_i__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "array_i__meth__temp_accessor__field_write": [
   "ok",
@@ -1860,9 +1860,9 @@
   "%x: Array = *%G %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw]) call(nested_inner, [])"
  ],
  "array_i__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %G ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]"
  ],
  "array_i__nested__global_name__field_write": [
   "ok",
@@ -1922,7 +1922,7 @@
  "array_i__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: Array = %s0 %x[coerce(lit(0) -> int32)] = lit(9) call(nested_inner, [])"
+  "%x: Array = move(%s0) %x[coerce(lit(0) -> int32)] = lit(9) call(nested_inner, [])"
  ],
  "array_i__nested__local_last__decl_reassigned": [
   "ok",
@@ -1955,9 +1955,9 @@
   "%x: Array = *%o0 %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw]) call(nested_inner, [])"
  ],
  "array_i__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o"
  ],
  "array_i__nested__narrowed_opt__field_write": [
   "ok",
@@ -2017,7 +2017,7 @@
  "array_i__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Array = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
+  "ptr_decl[ptr_addr] %x: Array = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__"
  ],
  "array_i__nested__obj_field__field_write": [
   "ok",
@@ -2155,9 +2155,9 @@
   "%x: Array = method_call(%b, v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw]) call(nested_inner, [])"
  ],
  "array_i__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len ["
  ],
  "array_i__nested__prop_ref__field_write": [
   "ok",
@@ -2190,9 +2190,9 @@
   "%x: Array = method_call(call(mk_b, []), v, []) %x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) call(nested_inner, [])"
  ],
  "array_i__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Array = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[coerce(lit(0) -> int32)] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) call"
  ],
  "array_i__nested__temp_accessor__field_write": [
   "ok",
@@ -2650,9 +2650,9 @@
   "%x: bytearray = *%G method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "bytearray__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %G ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__],"
  ],
  "bytearray__ctor__global_name__field_write": [
   "ok",
@@ -2770,9 +2770,9 @@
   "%x: bytearray = *%o0 method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "bytearray__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__ctor__narrowed_opt__field_write": [
   "ok",
@@ -2800,9 +2800,9 @@
   "%x: bytearray = *%pv method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "bytearray__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -2832,7 +2832,7 @@
  "bytearray__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: bytearray = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len"
+  "ptr_decl[ptr_addr] %x: bytearray = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [t"
  ],
  "bytearray__ctor__obj_field__field_write": [
   "ok",
@@ -2950,9 +2950,9 @@
   "%x: bytearray = method_call(%b, v, []) method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "bytearray__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call"
  ],
  "bytearray__ctor__prop_ref__field_write": [
   "ok",
@@ -3010,9 +3010,9 @@
   "%x: bytearray = method_call(call(mk_b, []), v, []) method_call(%x, native tpy::bytearray_append, [lit(9)])"
  ],
  "bytearray__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]"
  ],
  "bytearray__ctor__temp_accessor__field_write": [
   "ok",
@@ -3205,9 +3205,9 @@
   "%x: bytearray = *%G method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "bytearray__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %G ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__],"
  ],
  "bytearray__fn__global_name__field_write": [
   "ok",
@@ -3330,9 +3330,9 @@
   "%x: bytearray = *%o0 method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "bytearray__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__fn__narrowed_opt__field_write": [
   "ok",
@@ -3360,9 +3360,9 @@
   "%x: bytearray = *%pv method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "bytearray__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -3392,7 +3392,7 @@
  "bytearray__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: bytearray = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len"
+  "ptr_decl[ptr_addr] %x: bytearray = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [t"
  ],
  "bytearray__fn__obj_field__field_write": [
   "ok",
@@ -3530,9 +3530,9 @@
   "%x: bytearray = method_call(%b, v, []) method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "bytearray__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call"
  ],
  "bytearray__fn__prop_ref__field_write": [
   "ok",
@@ -3600,9 +3600,9 @@
   "%x: bytearray = method_call(call(mk_b, []), v, []) method_call(%x, native tpy::bytearray_append, [lit(9)])"
  ],
  "bytearray__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]"
  ],
  "bytearray__fn__temp_accessor__field_write": [
   "ok",
@@ -4075,9 +4075,9 @@
   "%x: bytearray = *%G method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "bytearray__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %G ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__],"
  ],
  "bytearray__meth__global_name__field_write": [
   "ok",
@@ -4200,9 +4200,9 @@
   "%x: bytearray = *%o0 method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "bytearray__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__meth__narrowed_opt__field_write": [
   "ok",
@@ -4230,9 +4230,9 @@
   "%x: bytearray = *%pv method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "bytearray__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -4262,7 +4262,7 @@
  "bytearray__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: bytearray = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len"
+  "ptr_decl[ptr_addr] %x: bytearray = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [t"
  ],
  "bytearray__meth__obj_field__field_write": [
   "ok",
@@ -4400,9 +4400,9 @@
   "%x: bytearray = method_call(%b, v, []) method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "bytearray__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call"
  ],
  "bytearray__meth__prop_ref__field_write": [
   "ok",
@@ -4470,9 +4470,9 @@
   "%x: bytearray = method_call(call(mk_b, []), v, []) method_call(%x, native tpy::bytearray_append, [lit(9)])"
  ],
  "bytearray__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]"
  ],
  "bytearray__meth__temp_accessor__field_write": [
   "ok",
@@ -4645,9 +4645,9 @@
   "%x: bytearray = *%G method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%G]) [raw]) call(nested_inner, [])"
  ],
  "bytearray__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %G ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__],"
  ],
  "bytearray__nested__global_name__field_write": [
   "ok",
@@ -4707,7 +4707,7 @@
  "bytearray__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: bytearray = %s0 method_call(%x, native tpy::bytearray_append, [lit(9)]) call(nested_inner, [])"
+  "%x: bytearray = move(%s0) method_call(%x, native tpy::bytearray_append, [lit(9)]) call(nested_inner, [])"
  ],
  "bytearray__nested__local_last__decl_reassigned": [
   "ok",
@@ -4770,9 +4770,9 @@
   "%x: bytearray = *%o0 method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [*%o0]) [raw]) call(nested_inner, [])"
  ],
  "bytearray__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__]"
  ],
  "bytearray__nested__narrowed_opt__field_write": [
   "ok",
@@ -4832,7 +4832,7 @@
  "bytearray__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: bytearray = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len"
+  "ptr_decl[ptr_addr] %x: bytearray = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [t"
  ],
  "bytearray__nested__obj_field__field_write": [
   "ok",
@@ -4970,9 +4970,9 @@
   "%x: bytearray = method_call(%b, v, []) method_call(%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw]) call(nested_inner, [])"
  ],
  "bytearray__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call"
  ],
  "bytearray__nested__prop_ref__field_write": [
   "ok",
@@ -5040,9 +5040,9 @@
   "%x: bytearray = method_call(call(mk_b, []), v, []) method_call(%x, native tpy::bytearray_append, [lit(9)]) call(nested_inner, [])"
  ],
  "bytearray__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: bytearray = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(*%x, native tpy::bytearray_append, [lit(9)]) print(call(len [tpy::__len__], [%s1]) [raw]"
  ],
  "bytearray__nested__temp_accessor__field_write": [
   "ok",
@@ -5420,9 +5420,9 @@
   "%h.f [storage] = %s0 print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(inner, [])"
  ],
  "deref_list__ctor__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %s0: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0]"
  ],
  "deref_list__ctor__closure_capture__recv_mut": [
   "ok",
@@ -5500,9 +5500,9 @@
   "%x: DL = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw])"
  ],
  "deref_list__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) prin"
  ],
  "deref_list__ctor__global_name__field_write": [
   "ok",
@@ -5620,9 +5620,9 @@
   "%x: DL = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%o0])]) [raw])"
  ],
  "deref_list__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__ctor__narrowed_opt__field_write": [
   "ok",
@@ -5650,9 +5650,9 @@
   "%x: DL = *%pv method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%pv])]) [raw])"
  ],
  "deref_list__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -5682,7 +5682,7 @@
  "deref_list__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DL = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1"
+  "ptr_decl[ptr_addr] %x: DL = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]"
  ],
  "deref_list__ctor__obj_field__field_write": [
   "ok",
@@ -5800,9 +5800,9 @@
   "%x: DL = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(%b, v, [])])]) [raw])"
  ],
  "deref_list__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], "
  ],
  "deref_list__ctor__prop_ref__field_write": [
   "ok",
@@ -5860,9 +5860,9 @@
   "%x: DL = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "deref_list__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::de"
  ],
  "deref_list__ctor__temp_accessor__field_write": [
   "ok",
@@ -5965,9 +5965,9 @@
   "%h.f [storage] = %s0 print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(inner, [])"
  ],
  "deref_list__fn__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %s0: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0]"
  ],
  "deref_list__fn__closure_capture__recv_mut": [
   "ok",
@@ -6055,9 +6055,9 @@
   "%x: DL = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw])"
  ],
  "deref_list__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) prin"
  ],
  "deref_list__fn__global_name__field_write": [
   "ok",
@@ -6180,9 +6180,9 @@
   "%x: DL = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%o0])]) [raw])"
  ],
  "deref_list__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__fn__narrowed_opt__field_write": [
   "ok",
@@ -6210,9 +6210,9 @@
   "%x: DL = *%pv method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%pv])]) [raw])"
  ],
  "deref_list__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -6242,7 +6242,7 @@
  "deref_list__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DL = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1"
+  "ptr_decl[ptr_addr] %x: DL = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]"
  ],
  "deref_list__fn__obj_field__field_write": [
   "ok",
@@ -6380,9 +6380,9 @@
   "%x: DL = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(%b, v, [])])]) [raw])"
  ],
  "deref_list__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], "
  ],
  "deref_list__fn__prop_ref__field_write": [
   "ok",
@@ -6450,9 +6450,9 @@
   "%x: DL = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "deref_list__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::de"
  ],
  "deref_list__fn__temp_accessor__field_write": [
   "ok",
@@ -6835,9 +6835,9 @@
   "%h.f [storage] = %s0 print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(inner, [])"
  ],
  "deref_list__meth__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %s0: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0]"
  ],
  "deref_list__meth__closure_capture__recv_mut": [
   "ok",
@@ -6925,9 +6925,9 @@
   "%x: DL = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw])"
  ],
  "deref_list__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) prin"
  ],
  "deref_list__meth__global_name__field_write": [
   "ok",
@@ -7050,9 +7050,9 @@
   "%x: DL = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%o0])]) [raw])"
  ],
  "deref_list__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__meth__narrowed_opt__field_write": [
   "ok",
@@ -7080,9 +7080,9 @@
   "%x: DL = *%pv method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%pv])]) [raw])"
  ],
  "deref_list__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -7112,7 +7112,7 @@
  "deref_list__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DL = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1"
+  "ptr_decl[ptr_addr] %x: DL = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]"
  ],
  "deref_list__meth__obj_field__field_write": [
   "ok",
@@ -7250,9 +7250,9 @@
   "%x: DL = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(%b, v, [])])]) [raw])"
  ],
  "deref_list__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], "
  ],
  "deref_list__meth__prop_ref__field_write": [
   "ok",
@@ -7320,9 +7320,9 @@
   "%x: DL = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "deref_list__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::de"
  ],
  "deref_list__meth__temp_accessor__field_write": [
   "ok",
@@ -7400,9 +7400,9 @@
   "%h.f [storage] = method_call(%b, v_m, []) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__borrow_method__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match method_call(%b, v_m, []): [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy"
  ],
  "deref_list__nested__borrow_method__recv_mut": [
   "reject:expr.method_call:method.marker.deref.recv_shape",
@@ -7470,9 +7470,9 @@
   "%h.f [storage] = %d[str('k')] [borrow] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__dict_subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %d[str('k')] [borrow]: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::d"
  ],
  "deref_list__nested__dict_subscript__recv_mut": [
   "reject:expr.method_call:method.marker.deref.recv_shape",
@@ -7495,9 +7495,9 @@
   "%x: DL = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%G])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) prin"
  ],
  "deref_list__nested__global_name__field_write": [
   "ok",
@@ -7540,9 +7540,9 @@
   "%h.f [storage] = %s0 print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0])]) [raw]) call(neste"
  ],
  "deref_list__nested__local__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %s0: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0]"
  ],
  "deref_list__nested__local__recv_mut": [
   "ok",
@@ -7557,7 +7557,7 @@
  "deref_list__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: DL = %s0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) call(nested_inner, [])"
+  "%x: DL = move(%s0) method_call(%x, push_back, [coerce(lit(9) -> int32)]) call(nested_inner, [])"
  ],
  "deref_list__nested__local_last__decl_reassigned": [
   "ok",
@@ -7570,9 +7570,9 @@
   "%h.f [storage] = move(%s0) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__local_last__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %s0: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) call(nested_inner, [])"
  ],
  "deref_list__nested__local_last__recv_mut": [
   "ok",
@@ -7600,9 +7600,9 @@
   "%h.f [storage] = %s0 print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__loop_var__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %s0: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s0]"
  ],
  "deref_list__nested__loop_var__recv_mut": [
   "ok",
@@ -7620,9 +7620,9 @@
   "%x: DL = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%o0])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]) [raw]) pri"
  ],
  "deref_list__nested__narrowed_opt__field_write": [
   "ok",
@@ -7630,9 +7630,9 @@
   "%h.f [storage] = move(*%o0) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__narrowed_opt__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %o0: [if_elif_record] case default: as %v [assign] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [*%o0])]) "
  ],
  "deref_list__nested__narrowed_opt__recv_mut": [
   "reject:expr.method_call:method.marker.deref.plain",
@@ -7682,7 +7682,7 @@
  "deref_list__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DL = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1"
+  "ptr_decl[ptr_addr] %x: DL = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%s1])]"
  ],
  "deref_list__nested__obj_field__field_write": [
   "ok",
@@ -7690,9 +7690,9 @@
   "%h.f [storage] = move(%b._v [storage]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__obj_field__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %b._v [storage]: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_c"
  ],
  "deref_list__nested__obj_field__recv_mut": [
   "reject:expr.method_call:method.marker.deref.recv_shape",
@@ -7760,9 +7760,9 @@
   "%h.f [storage] = %pv print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [%pv])"
  ],
  "deref_list__nested__param__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %pv: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%pv]"
  ],
  "deref_list__nested__param__recv_mut": [
   "ok",
@@ -7820,9 +7820,9 @@
   "%x: DL = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [method_call(%b, v, [])])]) [raw]) call(nested_inne"
  ],
  "deref_list__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::deref_check], "
  ],
  "deref_list__nested__prop_ref__field_write": [
   "ok",
@@ -7865,9 +7865,9 @@
   "%h.f [storage] = %xs[coerce(lit(0) -> int32)] [borrow] print(call(len [tpy::__len__], [call(deref [tpy::deref_check], [%h.f [storage]])]) [raw]) call(nested_inner, [])"
  ],
  "deref_list__nested__subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DL* match %xs[coerce(lit(0) -> int32)] [borrow]: [if_elif_record] case default: as %v [assign_addr] method_call(%v, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [ca"
  ],
  "deref_list__nested__subscript__recv_mut": [
   "reject:expr.method_call:method.marker.deref.recv_shape",
@@ -7890,9 +7890,9 @@
   "%x: DL = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) call(nested_inner, [])"
  ],
  "deref_list__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DL = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [call(deref [tpy::de"
  ],
  "deref_list__nested__temp_accessor__field_write": [
   "ok",
@@ -8270,9 +8270,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(inner, [])"
  ],
  "deref_rec__ctor__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%s0.x [raw]) call(inner, [])"
  ],
  "deref_rec__ctor__closure_capture__recv_mut": [
   "ok",
@@ -8350,9 +8350,9 @@
   "%x: DR = *%G %x.x = coerce(lit(9) -> int32) print(%G->x [raw])"
  ],
  "deref_rec__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%G->x [raw])"
  ],
  "deref_rec__ctor__global_name__field_write": [
   "ok",
@@ -8470,9 +8470,9 @@
   "%x: DR = *%o0 %x.x = coerce(lit(9) -> int32) print(%o0->x [raw])"
  ],
  "deref_rec__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%o0->x [raw])"
  ],
  "deref_rec__ctor__narrowed_opt__field_write": [
   "ok",
@@ -8500,9 +8500,9 @@
   "%x: DR = *%pv %x.x = coerce(lit(9) -> int32) print(%pv->x [raw])"
  ],
  "deref_rec__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %pv ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%pv->x [raw])"
  ],
  "deref_rec__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -8532,7 +8532,7 @@
  "deref_rec__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DR = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
+  "ptr_decl[ptr_addr] %x: DR = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
  ],
  "deref_rec__ctor__obj_field__field_write": [
   "ok",
@@ -8650,7 +8650,7 @@
   ""
  ],
  "deref_rec__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.expr_stmt:field.receiver_shape",
   "",
   ""
  ],
@@ -8710,9 +8710,9 @@
   "%x: DR = method_call(call(mk_b, []), v, []) %x.x = coerce(lit(9) -> int32)"
  ],
  "deref_rec__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw])"
  ],
  "deref_rec__ctor__temp_accessor__field_write": [
   "ok",
@@ -8815,9 +8815,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(inner, [])"
  ],
  "deref_rec__fn__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%s0.x [raw]) call(inner, [])"
  ],
  "deref_rec__fn__closure_capture__recv_mut": [
   "ok",
@@ -8905,9 +8905,9 @@
   "%x: DR = *%G %x.x = coerce(lit(9) -> int32) print(%G->x [raw])"
  ],
  "deref_rec__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%G->x [raw])"
  ],
  "deref_rec__fn__global_name__field_write": [
   "ok",
@@ -9030,9 +9030,9 @@
   "%x: DR = *%o0 %x.x = coerce(lit(9) -> int32) print(%o0->x [raw])"
  ],
  "deref_rec__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%o0->x [raw])"
  ],
  "deref_rec__fn__narrowed_opt__field_write": [
   "ok",
@@ -9060,9 +9060,9 @@
   "%x: DR = *%pv %x.x = coerce(lit(9) -> int32) print(%pv->x [raw])"
  ],
  "deref_rec__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %pv ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%pv->x [raw])"
  ],
  "deref_rec__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -9092,7 +9092,7 @@
  "deref_rec__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DR = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
+  "ptr_decl[ptr_addr] %x: DR = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
  ],
  "deref_rec__fn__obj_field__field_write": [
   "ok",
@@ -9230,7 +9230,7 @@
   ""
  ],
  "deref_rec__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.expr_stmt:field.receiver_shape",
   "",
   ""
  ],
@@ -9300,9 +9300,9 @@
   "%x: DR = method_call(call(mk_b, []), v, []) %x.x = coerce(lit(9) -> int32)"
  ],
  "deref_rec__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw])"
  ],
  "deref_rec__fn__temp_accessor__field_write": [
   "ok",
@@ -9685,9 +9685,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(inner, [])"
  ],
  "deref_rec__meth__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%s0.x [raw]) call(inner, [])"
  ],
  "deref_rec__meth__closure_capture__recv_mut": [
   "ok",
@@ -9775,9 +9775,9 @@
   "%x: DR = *%G %x.x = coerce(lit(9) -> int32) print(%G->x [raw])"
  ],
  "deref_rec__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%G->x [raw])"
  ],
  "deref_rec__meth__global_name__field_write": [
   "ok",
@@ -9900,9 +9900,9 @@
   "%x: DR = *%o0 %x.x = coerce(lit(9) -> int32) print(%o0->x [raw])"
  ],
  "deref_rec__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%o0->x [raw])"
  ],
  "deref_rec__meth__narrowed_opt__field_write": [
   "ok",
@@ -9930,9 +9930,9 @@
   "%x: DR = *%pv %x.x = coerce(lit(9) -> int32) print(%pv->x [raw])"
  ],
  "deref_rec__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %pv ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%pv->x [raw])"
  ],
  "deref_rec__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -9962,7 +9962,7 @@
  "deref_rec__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DR = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
+  "ptr_decl[ptr_addr] %x: DR = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
  ],
  "deref_rec__meth__obj_field__field_write": [
   "ok",
@@ -10100,7 +10100,7 @@
   ""
  ],
  "deref_rec__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.expr_stmt:field.receiver_shape",
   "",
   ""
  ],
@@ -10170,9 +10170,9 @@
   "%x: DR = method_call(call(mk_b, []), v, []) %x.x = coerce(lit(9) -> int32)"
  ],
  "deref_rec__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw])"
  ],
  "deref_rec__meth__temp_accessor__field_write": [
   "ok",
@@ -10250,7 +10250,7 @@
   "%h.f [storage] = method_call(%b, v_m, []) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__borrow_method__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "reject:stmt.expr_stmt:field.receiver_shape",
   "",
   ""
  ],
@@ -10320,9 +10320,9 @@
   "%h.f [storage] = %d[str('k')] [borrow] print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__dict_subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %d[str('k')] [borrow]: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%d[str('k')] [borrow].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__dict_subscript__recv_mut": [
   "ok",
@@ -10345,9 +10345,9 @@
   "%x: DR = *%G %x.x = coerce(lit(9) -> int32) print(%G->x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%G->x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__global_name__field_write": [
   "ok",
@@ -10390,9 +10390,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) print(%s0.x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__local__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%s0.x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__local__recv_mut": [
   "ok",
@@ -10407,7 +10407,7 @@
  "deref_rec__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: DR = %s0 %x.x = coerce(lit(9) -> int32) call(nested_inner, [])"
+  "%x: DR = move(%s0) %x.x = coerce(lit(9) -> int32) call(nested_inner, [])"
  ],
  "deref_rec__nested__local_last__decl_reassigned": [
   "ok",
@@ -10420,9 +10420,9 @@
   "%h.f [storage] = move(%s0) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__local_last__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) call(nested_inner, [])"
  ],
  "deref_rec__nested__local_last__recv_mut": [
   "ok",
@@ -10450,9 +10450,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__loop_var__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%s0.x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__loop_var__recv_mut": [
   "ok",
@@ -10470,9 +10470,9 @@
   "%x: DR = *%o0 %x.x = coerce(lit(9) -> int32) print(%o0->x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%o0->x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__narrowed_opt__field_write": [
   "ok",
@@ -10480,9 +10480,9 @@
   "%h.f [storage] = move(*%o0) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__narrowed_opt__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %o0: [if_elif_record] case default: as %v [assign] %v->x = coerce(lit(9) -> int32) print(%o0->x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__narrowed_opt__recv_mut": [
   "reject:stmt.assign:assign.field_write_shape",
@@ -10532,7 +10532,7 @@
  "deref_rec__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: DR = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw]) call(nested_inner, [])"
+  "ptr_decl[ptr_addr] %x: DR = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) print(%b._v [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__obj_field__field_write": [
   "ok",
@@ -10540,9 +10540,9 @@
   "%h.f [storage] = move(%b._v [storage]) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__obj_field__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %b._v [storage]: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%b._v [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__obj_field__recv_mut": [
   "ok",
@@ -10610,9 +10610,9 @@
   "%h.f [storage] = %pv print(%h.f [storage].x [raw]) call(nested_inner, [%pv])"
  ],
  "deref_rec__nested__param__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %pv: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%pv.x [raw]) call(nested_inner, [%pv])"
  ],
  "deref_rec__nested__param__recv_mut": [
   "ok",
@@ -10670,7 +10670,7 @@
   ""
  ],
  "deref_rec__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.expr_stmt:field.receiver_shape",
   "",
   ""
  ],
@@ -10715,9 +10715,9 @@
   "%h.f [storage] = %xs[coerce(lit(0) -> int32)] [borrow] print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: DR* match %xs[coerce(lit(0) -> int32)] [borrow]: [if_elif_record] case default: as %v [assign_addr] %v->x = coerce(lit(9) -> int32) print(%xs[coerce(lit(0) -> int32)] [borrow].x [raw]) call("
  ],
  "deref_rec__nested__subscript__recv_mut": [
   "ok",
@@ -10740,9 +10740,9 @@
   "%x: DR = method_call(call(mk_b, []), v, []) %x.x = coerce(lit(9) -> int32) call(nested_inner, [])"
  ],
  "deref_rec__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: DR = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = coerce(lit(9) -> int32) print(%s1.x [raw]) call(nested_inner, [])"
  ],
  "deref_rec__nested__temp_accessor__field_write": [
   "ok",
@@ -11140,9 +11140,9 @@
   "%x: dict = *%G %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %G ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__ctor__global_name__field_write": [
   "ok",
@@ -11260,9 +11260,9 @@
   "%x: dict = *%o0 %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "dict_si__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "dict_si__ctor__narrowed_opt__field_write": [
   "ok",
@@ -11290,9 +11290,9 @@
   "%x: dict = *%pv %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "dict_si__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %pv ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "dict_si__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -11322,7 +11322,7 @@
  "dict_si__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: dict = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._"
+  "ptr_decl[ptr_addr] %x: dict = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._v ["
  ],
  "dict_si__ctor__obj_field__field_write": [
   "ok",
@@ -11440,9 +11440,9 @@
   "%x: dict = method_call(%b, v, []) %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "dict_si__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], ["
  ],
  "dict_si__ctor__prop_ref__field_write": [
   "ok",
@@ -11500,9 +11500,9 @@
   "%x: dict = method_call(call(mk_b, []), v, []) %x[str('z')] = coerce(lit(9) -> int32)"
  ],
  "dict_si__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "dict_si__ctor__temp_accessor__field_write": [
   "ok",
@@ -11625,9 +11625,9 @@
   "%x: dict = *%G %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %G ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__fn__global_name__field_write": [
   "ok",
@@ -11750,9 +11750,9 @@
   "%x: dict = *%o0 %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "dict_si__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "dict_si__fn__narrowed_opt__field_write": [
   "ok",
@@ -11780,9 +11780,9 @@
   "%x: dict = *%pv %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "dict_si__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %pv ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "dict_si__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -11812,7 +11812,7 @@
  "dict_si__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: dict = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._"
+  "ptr_decl[ptr_addr] %x: dict = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._v ["
  ],
  "dict_si__fn__obj_field__field_write": [
   "ok",
@@ -11950,9 +11950,9 @@
   "%x: dict = method_call(%b, v, []) %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "dict_si__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], ["
  ],
  "dict_si__fn__prop_ref__field_write": [
   "ok",
@@ -12020,9 +12020,9 @@
   "%x: dict = method_call(call(mk_b, []), v, []) %x[str('z')] = coerce(lit(9) -> int32)"
  ],
  "dict_si__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "dict_si__fn__temp_accessor__field_write": [
   "ok",
@@ -12425,9 +12425,9 @@
   "%x: dict = *%G %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %G ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "dict_si__meth__global_name__field_write": [
   "ok",
@@ -12550,9 +12550,9 @@
   "%x: dict = *%o0 %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "dict_si__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "dict_si__meth__narrowed_opt__field_write": [
   "ok",
@@ -12580,9 +12580,9 @@
   "%x: dict = *%pv %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "dict_si__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %pv ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "dict_si__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -12612,7 +12612,7 @@
  "dict_si__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: dict = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._"
+  "ptr_decl[ptr_addr] %x: dict = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._v ["
  ],
  "dict_si__meth__obj_field__field_write": [
   "ok",
@@ -12750,9 +12750,9 @@
   "%x: dict = method_call(%b, v, []) %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "dict_si__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], ["
  ],
  "dict_si__meth__prop_ref__field_write": [
   "ok",
@@ -12820,9 +12820,9 @@
   "%x: dict = method_call(call(mk_b, []), v, []) %x[str('z')] = coerce(lit(9) -> int32)"
  ],
  "dict_si__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "dict_si__meth__temp_accessor__field_write": [
   "ok",
@@ -12925,9 +12925,9 @@
   "%x: dict = *%G %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%G]) [raw]) call(nested_inner, [])"
  ],
  "dict_si__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %G ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [raw]) call(ne"
  ],
  "dict_si__nested__global_name__field_write": [
   "ok",
@@ -12987,7 +12987,7 @@
  "dict_si__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: dict = %s0 %x[str('z')] = lit(9) call(nested_inner, [])"
+  "%x: dict = move(%s0) %x[str('z')] = lit(9) call(nested_inner, [])"
  ],
  "dict_si__nested__local_last__decl_reassigned": [
   "ok",
@@ -13050,9 +13050,9 @@
   "%x: dict = *%o0 %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [*%o0]) [raw]) call(nested_inner, [])"
  ],
  "dict_si__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = %o0 ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) [raw]) call("
  ],
  "dict_si__nested__narrowed_opt__field_write": [
   "ok",
@@ -13112,7 +13112,7 @@
  "dict_si__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: dict = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._"
+  "ptr_decl[ptr_addr] %x: dict = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [%b._v ["
  ],
  "dict_si__nested__obj_field__field_write": [
   "ok",
@@ -13250,9 +13250,9 @@
   "%x: dict = method_call(%b, v, []) %x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw]) call(nested_inner, [])"
  ],
  "dict_si__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], ["
  ],
  "dict_si__nested__prop_ref__field_write": [
   "ok",
@@ -13320,9 +13320,9 @@
   "%x: dict = method_call(call(mk_b, []), v, []) %x[str('z')] = coerce(lit(9) -> int32) call(nested_inner, [])"
  ],
  "dict_si__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: dict = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 *%x[str('z')] = coerce(lit(9) -> int32) print(call(len [tpy::__len__], [%s1]) [raw]) call(nested_inner, ["
  ],
  "dict_si__nested__temp_accessor__field_write": [
   "ok",
@@ -13700,9 +13700,9 @@
   ""
  ],
  "gen_rec__ctor__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %s0: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__ctor__closure_capture__recv_mut": [
   "ok",
@@ -13750,9 +13750,9 @@
   "%x: Box = *%G held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%G, ->get, []).x [raw])"
  ],
  "gen_rec__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %G ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw]"
  ],
  "gen_rec__ctor__global_name__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -13870,9 +13870,9 @@
   "%x: Box = *%o0 held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw])"
  ],
  "gen_rec__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %o0 ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__ctor__narrowed_opt__field_write": [
   "reject:stmt.assign:field_write.lift.borrow",
@@ -13900,9 +13900,9 @@
   "%x: Box = *%pv held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, ->get, []).x [raw])"
  ],
  "gen_rec__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %pv ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__ctor__narrowed_opt_param__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -13932,7 +13932,7 @@
  "gen_rec__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Box = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, "
+  "ptr_decl[ptr_addr] %x: Box = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get"
  ],
  "gen_rec__ctor__obj_field__field_write": [
   "ok",
@@ -14050,9 +14050,9 @@
   "%x: Box = method_call(%b, v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(method_call(%b, v, []), get, []).x [raw])"
  ],
  "gen_rec__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%"
  ],
  "gen_rec__ctor__prop_ref__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14110,9 +14110,9 @@
   "%x: Box = method_call(call(mk_b, []), v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(m"
  ],
  "gen_rec__ctor__temp_accessor__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14215,9 +14215,9 @@
   ""
  ],
  "gen_rec__fn__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %s0: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__fn__closure_capture__recv_mut": [
   "ok",
@@ -14270,9 +14270,9 @@
   "%x: Box = *%G held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%G, ->get, []).x [raw])"
  ],
  "gen_rec__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %G ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw]"
  ],
  "gen_rec__fn__global_name__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14395,9 +14395,9 @@
   "%x: Box = *%o0 held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw])"
  ],
  "gen_rec__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %o0 ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__fn__narrowed_opt__field_write": [
   "ok",
@@ -14425,9 +14425,9 @@
   "%x: Box = *%pv held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, ->get, []).x [raw])"
  ],
  "gen_rec__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %pv ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__fn__narrowed_opt_param__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14457,7 +14457,7 @@
  "gen_rec__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Box = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, "
+  "ptr_decl[ptr_addr] %x: Box = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get"
  ],
  "gen_rec__fn__obj_field__field_write": [
   "ok",
@@ -14595,9 +14595,9 @@
   "%x: Box = method_call(%b, v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(method_call(%b, v, []), get, []).x [raw])"
  ],
  "gen_rec__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%"
  ],
  "gen_rec__fn__prop_ref__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -14665,9 +14665,9 @@
   "%x: Box = method_call(call(mk_b, []), v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(m"
  ],
  "gen_rec__fn__temp_accessor__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -15050,9 +15050,9 @@
   ""
  ],
  "gen_rec__meth__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %s0: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__meth__closure_capture__recv_mut": [
   "ok",
@@ -15105,9 +15105,9 @@
   "%x: Box = *%G held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%G, ->get, []).x [raw])"
  ],
  "gen_rec__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %G ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw]"
  ],
  "gen_rec__meth__global_name__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -15230,9 +15230,9 @@
   "%x: Box = *%o0 held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw])"
  ],
  "gen_rec__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %o0 ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__meth__narrowed_opt__field_write": [
   "ok",
@@ -15260,9 +15260,9 @@
   "%x: Box = *%pv held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%pv, ->get, []).x [raw])"
  ],
  "gen_rec__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %pv ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__meth__narrowed_opt_param__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -15292,7 +15292,7 @@
  "gen_rec__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Box = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, "
+  "ptr_decl[ptr_addr] %x: Box = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get"
  ],
  "gen_rec__meth__obj_field__field_write": [
   "ok",
@@ -15430,9 +15430,9 @@
   "%x: Box = method_call(%b, v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(method_call(%b, v, []), get, []).x [raw])"
  ],
  "gen_rec__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%"
  ],
  "gen_rec__meth__prop_ref__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -15500,9 +15500,9 @@
   "%x: Box = method_call(call(mk_b, []), v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(m"
  ],
  "gen_rec__meth__temp_accessor__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -15580,9 +15580,9 @@
   ""
  ],
  "gen_rec__nested__borrow_method__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match method_call(%b, v_m, []): [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%a"
  ],
  "gen_rec__nested__borrow_method__recv_mut": [
   "ok",
@@ -15640,9 +15640,9 @@
   "%x: Box = *%G held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%G, ->get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %G ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw]"
  ],
  "gen_rec__nested__global_name__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -15685,9 +15685,9 @@
   ""
  ],
  "gen_rec__nested__local__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %s0: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__nested__local__recv_mut": [
   "ok",
@@ -15702,7 +15702,7 @@
  "gen_rec__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: Box = %s0 held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) call(nested_inner, [])"
+  "%x: Box = move(%s0) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) call(nested_inner, [])"
  ],
  "gen_rec__nested__local_last__decl_reassigned": [
   "ok",
@@ -15715,9 +15715,9 @@
   "%h.f [storage] = move(%s0) print(method_call(%h.f [storage], get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__local_last__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %s0: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__nested__local_last__recv_mut": [
   "ok",
@@ -15745,9 +15745,9 @@
   ""
  ],
  "gen_rec__nested__loop_var__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %s0: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__nested__loop_var__recv_mut": [
   "ok",
@@ -15765,9 +15765,9 @@
   "%x: Box = *%o0 held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%o0, ->get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = %o0 ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get, []).x [raw"
  ],
  "gen_rec__nested__narrowed_opt__field_write": [
   "ok",
@@ -15775,9 +15775,9 @@
   "%h.f [storage] = move(*%o0) print(method_call(%h.f [storage], get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__narrowed_opt__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %o0: [if_elif_record] case default: as %v [assign] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) prin"
  ],
  "gen_rec__nested__narrowed_opt__recv_mut": [
   "ok",
@@ -15827,7 +15827,7 @@
  "gen_rec__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: Box = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, "
+  "ptr_decl[ptr_addr] %x: Box = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%s1, get"
  ],
  "gen_rec__nested__obj_field__field_write": [
   "ok",
@@ -15835,9 +15835,9 @@
   "%h.f [storage] = move(%b._v [storage]) print(method_call(%h.f [storage], get, []).x [raw]) call(nested_inner, [])"
  ],
  "gen_rec__nested__obj_field__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %b._v [storage]: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x"
  ],
  "gen_rec__nested__obj_field__recv_mut": [
   "ok",
@@ -15905,9 +15905,9 @@
   ""
  ],
  "gen_rec__nested__param__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %pv: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1))"
  ],
  "gen_rec__nested__param__recv_mut": [
   "ok",
@@ -15965,9 +15965,9 @@
   "%x: Box = method_call(%b, v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(method_call(%b, v, []), get, []).x [raw]) call(neste"
  ],
  "gen_rec__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(method_call(%"
  ],
  "gen_rec__nested__prop_ref__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -16010,9 +16010,9 @@
   ""
  ],
  "gen_rec__nested__subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: ::tpystd::tplib::box::Box<R>* match %xs[coerce(lit(0) -> int32)] [borrow]: [if_elif_record] case default: as %v [assign_addr] held [%argtmp(auto&& #N){method_call(%v, ->get, [])}]; %argtmp#N"
  ],
  "gen_rec__nested__subscript__recv_mut": [
   "ok",
@@ -16035,9 +16035,9 @@
   "%x: Box = method_call(call(mk_b, []), v, []) held [%argtmp(auto&& #N){method_call(%x, get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) call(nested_inner, [])"
  ],
  "gen_rec__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: Box = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 held [%argtmp(auto&& #N){method_call(%x, ->get, [])}]; %argtmp#N.x = binop(%argtmp#N.x, +, lit(1)) print(m"
  ],
  "gen_rec__nested__temp_accessor__field_write": [
   "sema:cannot copy non-copyable type 'Box[R]' into field (use Own[...] to transfer owne",
@@ -16465,7 +16465,7 @@
   "%x: list = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_i__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -16585,7 +16585,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "list_i__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -16615,7 +16615,7 @@
   "%x: list = *%pv method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "list_i__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -16765,7 +16765,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "list_i__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -16825,7 +16825,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "list_i__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -16985,7 +16985,7 @@
   "%x: list = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_i__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17110,7 +17110,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "list_i__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17140,7 +17140,7 @@
   "%x: list = *%pv method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "list_i__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17310,7 +17310,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "list_i__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17380,7 +17380,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "list_i__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -17820,7 +17820,7 @@
   "%x: list = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_i__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17945,7 +17945,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "list_i__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -17975,7 +17975,7 @@
   "%x: list = *%pv method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "list_i__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -18145,7 +18145,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "list_i__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -18215,7 +18215,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)])"
  ],
  "list_i__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -18355,7 +18355,7 @@
   "%x: list = *%G method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw]) call(nested_inner, [])"
  ],
  "list_i__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -18417,7 +18417,7 @@
  "list_i__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: list = %s0 method_call(%x, push_back, [lit(9)]) call(nested_inner, [])"
+  "%x: list = move(%s0) method_call(%x, push_back, [lit(9)]) call(nested_inner, [])"
  ],
  "list_i__nested__local_last__decl_reassigned": [
   "ok",
@@ -18480,7 +18480,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw]) call(nested_inner, [])"
  ],
  "list_i__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -18680,7 +18680,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw]) call(nested_inner, [])"
  ],
  "list_i__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -18750,7 +18750,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [coerce(lit(9) -> int32)]) call(nested_inner, [])"
  ],
  "list_i__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -19145,7 +19145,7 @@
   "%x: list = *%G method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_r__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19235,7 +19235,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "list_r__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19265,7 +19265,7 @@
   "%x: list = *%pv method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "list_r__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19415,7 +19415,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "list_r__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19445,7 +19445,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])])"
  ],
  "list_r__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -19605,7 +19605,7 @@
   "%x: list = *%G method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_r__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19700,7 +19700,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "list_r__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19730,7 +19730,7 @@
   "%x: list = *%pv method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "list_r__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19900,7 +19900,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "list_r__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -19935,7 +19935,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])])"
  ],
  "list_r__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -20340,7 +20340,7 @@
   "%x: list = *%G method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "list_r__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -20435,7 +20435,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "list_r__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -20465,7 +20465,7 @@
   "%x: list = *%pv method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "list_r__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -20635,7 +20635,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "list_r__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -20670,7 +20670,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])])"
  ],
  "list_r__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -20810,7 +20810,7 @@
   "%x: list = *%G method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%G]) [raw]) call(nested_inner, [])"
  ],
  "list_r__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -20872,7 +20872,7 @@
  "list_r__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: list = %s0 method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) call(nested_inner, [])"
+  "%x: list = move(%s0) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) call(nested_inner, [])"
  ],
  "list_r__nested__local_last__decl_reassigned": [
   "ok",
@@ -20905,7 +20905,7 @@
   "%x: list = *%o0 method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [*%o0]) [raw]) call(nested_inner, [])"
  ],
  "list_r__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -21105,7 +21105,7 @@
   "%x: list = method_call(%b, v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw]) call(nested_inner, [])"
  ],
  "list_r__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "",
   ""
  ],
@@ -21140,7 +21140,7 @@
   "%x: list = method_call(call(mk_b, []), v, []) method_call(%x, push_back, [ctor(R, [coerce(lit(9) -> int32)])]) call(nested_inner, [])"
  ],
  "list_r__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "reject:stmt.var_decl:reseat.pointee_type",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
   ""
  ],
@@ -21520,9 +21520,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(inner, [])"
  ],
  "rec__ctor__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%s0.x [raw]) call(inner, [])"
  ],
  "rec__ctor__closure_capture__recv_mut": [
   "ok",
@@ -21600,9 +21600,9 @@
   "%x: R = *%G %x.x = binop(%x.x, +, lit(1)) print(%G->x [raw])"
  ],
  "rec__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%G->x [raw])"
  ],
  "rec__ctor__global_name__field_write": [
   "ok",
@@ -21720,9 +21720,9 @@
   "%x: R = *%o0 %x.x = binop(%x.x, +, lit(1)) print(%o0->x [raw])"
  ],
  "rec__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%o0->x [raw])"
  ],
  "rec__ctor__narrowed_opt__field_write": [
   "ok",
@@ -21750,9 +21750,9 @@
   "%x: R = *%pv %x.x = binop(%x.x, +, lit(1)) print(%pv->x [raw])"
  ],
  "rec__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %pv ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%pv->x [raw])"
  ],
  "rec__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -21782,7 +21782,7 @@
  "rec__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: R = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
+  "ptr_decl[ptr_addr] %x: R = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
  ],
  "rec__ctor__obj_field__field_write": [
   "ok",
@@ -21900,9 +21900,9 @@
   "%x: R = method_call(%b, v, []) %x.x = binop(%x.x, +, lit(1)) print(method_call(%b, v, []).x [raw])"
  ],
  "rec__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(method_call(%b, v, []).x [raw])"
  ],
  "rec__ctor__prop_ref__field_write": [
   "ok",
@@ -21990,9 +21990,9 @@
   "%x: R = method_call(call(mk_b, []), v, []) %x.x = binop(%x.x, +, lit(1))"
  ],
  "rec__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw])"
  ],
  "rec__ctor__temp_accessor__field_write": [
   "ok",
@@ -22095,9 +22095,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(inner, [])"
  ],
  "rec__fn__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%s0.x [raw]) call(inner, [])"
  ],
  "rec__fn__closure_capture__recv_mut": [
   "ok",
@@ -22185,9 +22185,9 @@
   "%x: R = *%G %x.x = binop(%x.x, +, lit(1)) print(%G->x [raw])"
  ],
  "rec__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%G->x [raw])"
  ],
  "rec__fn__global_name__field_write": [
   "ok",
@@ -22310,9 +22310,9 @@
   "%x: R = *%o0 %x.x = binop(%x.x, +, lit(1)) print(%o0->x [raw])"
  ],
  "rec__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%o0->x [raw])"
  ],
  "rec__fn__narrowed_opt__field_write": [
   "ok",
@@ -22340,9 +22340,9 @@
   "%x: R = *%pv %x.x = binop(%x.x, +, lit(1)) print(%pv->x [raw])"
  ],
  "rec__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %pv ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%pv->x [raw])"
  ],
  "rec__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -22372,7 +22372,7 @@
  "rec__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: R = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
+  "ptr_decl[ptr_addr] %x: R = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
  ],
  "rec__fn__obj_field__field_write": [
   "ok",
@@ -22510,9 +22510,9 @@
   "%x: R = method_call(%b, v, []) %x.x = binop(%x.x, +, lit(1)) print(method_call(%b, v, []).x [raw])"
  ],
  "rec__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(method_call(%b, v, []).x [raw])"
  ],
  "rec__fn__prop_ref__field_write": [
   "ok",
@@ -22610,9 +22610,9 @@
   "%x: R = method_call(call(mk_b, []), v, []) %x.x = binop(%x.x, +, lit(1))"
  ],
  "rec__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw])"
  ],
  "rec__fn__temp_accessor__field_write": [
   "ok",
@@ -22995,9 +22995,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(inner, [])"
  ],
  "rec__meth__closure_capture__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%s0.x [raw]) call(inner, [])"
  ],
  "rec__meth__closure_capture__recv_mut": [
   "ok",
@@ -23085,9 +23085,9 @@
   "%x: R = *%G %x.x = binop(%x.x, +, lit(1)) print(%G->x [raw])"
  ],
  "rec__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%G->x [raw])"
  ],
  "rec__meth__global_name__field_write": [
   "ok",
@@ -23210,9 +23210,9 @@
   "%x: R = *%o0 %x.x = binop(%x.x, +, lit(1)) print(%o0->x [raw])"
  ],
  "rec__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%o0->x [raw])"
  ],
  "rec__meth__narrowed_opt__field_write": [
   "ok",
@@ -23240,9 +23240,9 @@
   "%x: R = *%pv %x.x = binop(%x.x, +, lit(1)) print(%pv->x [raw])"
  ],
  "rec__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %pv ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%pv->x [raw])"
  ],
  "rec__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -23272,7 +23272,7 @@
  "rec__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: R = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
+  "ptr_decl[ptr_addr] %x: R = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw])"
  ],
  "rec__meth__obj_field__field_write": [
   "ok",
@@ -23410,9 +23410,9 @@
   "%x: R = method_call(%b, v, []) %x.x = binop(%x.x, +, lit(1)) print(method_call(%b, v, []).x [raw])"
  ],
  "rec__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(method_call(%b, v, []).x [raw])"
  ],
  "rec__meth__prop_ref__field_write": [
   "ok",
@@ -23510,9 +23510,9 @@
   "%x: R = method_call(call(mk_b, []), v, []) %x.x = binop(%x.x, +, lit(1))"
  ],
  "rec__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw])"
  ],
  "rec__meth__temp_accessor__field_write": [
   "ok",
@@ -23590,9 +23590,9 @@
   "%h.f [storage] = method_call(%b, v_m, []) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__borrow_method__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match method_call(%b, v_m, []): [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(method_call(%b, v_m, []).x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__borrow_method__recv_mut": [
   "ok",
@@ -23660,9 +23660,9 @@
   "%h.f [storage] = %d[str('k')] [borrow] print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__dict_subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %d[str('k')] [borrow]: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%d[str('k')] [borrow].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__dict_subscript__recv_mut": [
   "ok",
@@ -23685,9 +23685,9 @@
   "%x: R = *%G %x.x = binop(%x.x, +, lit(1)) print(%G->x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %G ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%G->x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__global_name__field_write": [
   "ok",
@@ -23730,9 +23730,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) print(%s0.x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__local__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%s0.x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__local__recv_mut": [
   "ok",
@@ -23747,7 +23747,7 @@
  "rec__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: R = %s0 %x.x = binop(%x.x, +, lit(1)) call(nested_inner, [])"
+  "%x: R = move(%s0) %x.x = binop(%x.x, +, lit(1)) call(nested_inner, [])"
  ],
  "rec__nested__local_last__decl_reassigned": [
   "ok",
@@ -23760,9 +23760,9 @@
   "%h.f [storage] = move(%s0) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__local_last__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) call(nested_inner, [])"
  ],
  "rec__nested__local_last__recv_mut": [
   "ok",
@@ -23790,9 +23790,9 @@
   "%h.f [storage] = %s0 print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__loop_var__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%s0.x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__loop_var__recv_mut": [
   "ok",
@@ -23810,9 +23810,9 @@
   "%x: R = *%o0 %x.x = binop(%x.x, +, lit(1)) print(%o0->x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = %o0 ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%o0->x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__narrowed_opt__field_write": [
   "ok",
@@ -23820,9 +23820,9 @@
   "%h.f [storage] = move(*%o0) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__narrowed_opt__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %o0: [if_elif_record] case default: as %v [assign] %v->x = binop(%v->x, +, lit(1)) print(%o0->x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__narrowed_opt__recv_mut": [
   "ok",
@@ -23872,7 +23872,7 @@
  "rec__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: R = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw]) call(nested_inner, [])"
+  "ptr_decl[ptr_addr] %x: R = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(%b._v [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__obj_field__field_write": [
   "ok",
@@ -23880,9 +23880,9 @@
   "%h.f [storage] = move(%b._v [storage]) print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__obj_field__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %b._v [storage]: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%b._v [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__obj_field__recv_mut": [
   "ok",
@@ -23950,9 +23950,9 @@
   "%h.f [storage] = %pv print(%h.f [storage].x [raw]) call(nested_inner, [%pv])"
  ],
  "rec__nested__param__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %pv: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%pv.x [raw]) call(nested_inner, [%pv])"
  ],
  "rec__nested__param__recv_mut": [
   "ok",
@@ -24010,9 +24010,9 @@
   "%x: R = method_call(%b, v, []) %x.x = binop(%x.x, +, lit(1)) print(method_call(%b, v, []).x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) print(method_call(%b, v, []).x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__prop_ref__field_write": [
   "ok",
@@ -24055,9 +24055,9 @@
   "%h.f [storage] = form_convert[storage](%s0) print(%h.f [storage].x [raw]) print(%s0.x <R::x> [raw]) call(nested_inner, [])"
  ],
  "rec__nested__subclass_local__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: Sub* match %s0: [if_elif_record] case default: as %v [assign_addr] %v->x <R::x> = binop(%v->x <R::x>, +, lit(1)) print(%s0.x <R::x> [raw]) call(nested_inner, [])"
  ],
  "rec__nested__subclass_local__recv_mut": [
   "ok",
@@ -24085,9 +24085,9 @@
   "%h.f [storage] = %xs[coerce(lit(0) -> int32)] [borrow] print(%h.f [storage].x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__subscript__match_capture": [
-  "reject:stmt.match:match.capture_shape",
+  "ok",
   "",
-  ""
+  "hoist %v: R* match %xs[coerce(lit(0) -> int32)] [borrow]: [if_elif_record] case default: as %v [assign_addr] %v->x = binop(%v->x, +, lit(1)) print(%xs[coerce(lit(0) -> int32)] [borrow].x [raw]) call(n"
  ],
  "rec__nested__subscript__recv_mut": [
   "ok",
@@ -24110,9 +24110,9 @@
   "%x: R = method_call(call(mk_b, []), v, []) %x.x = binop(%x.x, +, lit(1)) call(nested_inner, [])"
  ],
  "rec__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: R = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 %x->x = binop(%x->x, +, lit(1)) print(%s1.x [raw]) call(nested_inner, [])"
  ],
  "rec__nested__temp_accessor__field_write": [
   "ok",
@@ -24210,9 +24210,9 @@
   ""
  ],
  "ru_wrap__ctor__closure_capture__decl_alias": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "%x: None | bool | int32 | list[Json] | str = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__ctor__closure_capture__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24240,9 +24240,9 @@
   ""
  ],
  "ru_wrap__ctor__param__decl_alias": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "%x: None | bool | int32 | list[Json] | str = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__ctor__param__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24250,9 +24250,9 @@
   ""
  ],
  "ru_wrap__fn__closure_capture__decl_alias": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "%x: None | bool | int32 | list[Json] | str = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__fn__closure_capture__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24280,9 +24280,9 @@
   ""
  ],
  "ru_wrap__fn__param__decl_alias": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "%x: None | bool | int32 | list[Json] | str = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__fn__param__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24330,9 +24330,9 @@
   ""
  ],
  "ru_wrap__meth__closure_capture__decl_alias": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "%x: None | bool | int32 | list[Json] | str = %s0 print(lit(1) [raw]) call(inner, [])"
  ],
  "ru_wrap__meth__closure_capture__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24360,9 +24360,9 @@
   ""
  ],
  "ru_wrap__meth__param__decl_alias": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "%x: None | bool | int32 | list[Json] | str = %pv print(lit(1) [raw])"
  ],
  "ru_wrap__meth__param__decl_reassigned": [
   "reject:stmt.var_decl:decl.slot_type",
@@ -24775,9 +24775,9 @@
   "%x: set = *%G method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "set_i__ctor__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [r"
  ],
  "set_i__ctor__global_name__field_write": [
   "ok",
@@ -24895,9 +24895,9 @@
   "%x: set = *%o0 method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "set_i__ctor__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) "
  ],
  "set_i__ctor__narrowed_opt__field_write": [
   "ok",
@@ -24925,9 +24925,9 @@
   "%x: set = *%pv method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "set_i__ctor__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%pv]) "
  ],
  "set_i__ctor__narrowed_opt_param__field_write": [
   "ok",
@@ -24957,7 +24957,7 @@
  "set_i__ctor__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: set = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__l"
+  "ptr_decl[ptr_addr] %x: set = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len_"
  ],
  "set_i__ctor__obj_field__field_write": [
   "ok",
@@ -25075,9 +25075,9 @@
   "%x: set = method_call(%b, v, []) method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "set_i__ctor__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
  ],
  "set_i__ctor__prop_ref__field_write": [
   "ok",
@@ -25135,9 +25135,9 @@
   "%x: set = method_call(call(mk_b, []), v, []) method_call(%x, insert, [coerce(lit(9) -> int32)])"
  ],
  "set_i__ctor__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "set_i__ctor__temp_accessor__field_write": [
   "ok",
@@ -25295,9 +25295,9 @@
   "%x: set = *%G method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "set_i__fn__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [r"
  ],
  "set_i__fn__global_name__field_write": [
   "ok",
@@ -25420,9 +25420,9 @@
   "%x: set = *%o0 method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "set_i__fn__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) "
  ],
  "set_i__fn__narrowed_opt__field_write": [
   "ok",
@@ -25450,9 +25450,9 @@
   "%x: set = *%pv method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "set_i__fn__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%pv]) "
  ],
  "set_i__fn__narrowed_opt_param__field_write": [
   "ok",
@@ -25482,7 +25482,7 @@
  "set_i__fn__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: set = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__l"
+  "ptr_decl[ptr_addr] %x: set = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len_"
  ],
  "set_i__fn__obj_field__field_write": [
   "ok",
@@ -25620,9 +25620,9 @@
   "%x: set = method_call(%b, v, []) method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "set_i__fn__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
  ],
  "set_i__fn__prop_ref__field_write": [
   "ok",
@@ -25690,9 +25690,9 @@
   "%x: set = method_call(call(mk_b, []), v, []) method_call(%x, insert, [coerce(lit(9) -> int32)])"
  ],
  "set_i__fn__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "set_i__fn__temp_accessor__field_write": [
   "ok",
@@ -26130,9 +26130,9 @@
   "%x: set = *%G method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw])"
  ],
  "set_i__meth__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [r"
  ],
  "set_i__meth__global_name__field_write": [
   "ok",
@@ -26255,9 +26255,9 @@
   "%x: set = *%o0 method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw])"
  ],
  "set_i__meth__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) "
  ],
  "set_i__meth__narrowed_opt__field_write": [
   "ok",
@@ -26285,9 +26285,9 @@
   "%x: set = *%pv method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%pv]) [raw])"
  ],
  "set_i__meth__narrowed_opt_param__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %pv ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%pv]) "
  ],
  "set_i__meth__narrowed_opt_param__field_write": [
   "ok",
@@ -26317,7 +26317,7 @@
  "set_i__meth__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: set = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__l"
+  "ptr_decl[ptr_addr] %x: set = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len_"
  ],
  "set_i__meth__obj_field__field_write": [
   "ok",
@@ -26455,9 +26455,9 @@
   "%x: set = method_call(%b, v, []) method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw])"
  ],
  "set_i__meth__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
  ],
  "set_i__meth__prop_ref__field_write": [
   "ok",
@@ -26525,9 +26525,9 @@
   "%x: set = method_call(call(mk_b, []), v, []) method_call(%x, insert, [coerce(lit(9) -> int32)])"
  ],
  "set_i__meth__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw])"
  ],
  "set_i__meth__temp_accessor__field_write": [
   "ok",
@@ -26665,9 +26665,9 @@
   "%x: set = *%G method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%G]) [raw]) call(nested_inner, [])"
  ],
  "set_i__nested__global_name__decl_reassigned": [
-  "reject:stmt.var_decl:decl.slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %G ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%G]) [r"
  ],
  "set_i__nested__global_name__field_write": [
   "ok",
@@ -26727,7 +26727,7 @@
  "set_i__nested__local_last__decl_alias": [
   "ok",
   "",
-  "%x: set = %s0 method_call(%x, insert, [lit(9)]) call(nested_inner, [])"
+  "%x: set = move(%s0) method_call(%x, insert, [lit(9)]) call(nested_inner, [])"
  ],
  "set_i__nested__local_last__decl_reassigned": [
   "ok",
@@ -26790,9 +26790,9 @@
   "%x: set = *%o0 method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [*%o0]) [raw]) call(nested_inner, [])"
  ],
  "set_i__nested__narrowed_opt__decl_reassigned": [
-  "reject:stmt.var_decl:decl.branch_slot_type",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = %o0 ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len__], [*%o0]) "
  ],
  "set_i__nested__narrowed_opt__field_write": [
   "ok",
@@ -26852,7 +26852,7 @@
  "set_i__nested__obj_field__decl_reassigned": [
   "ok",
   "",
-  "%x: set = form_convert[borrow](%b._v [storage]) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__l"
+  "ptr_decl[ptr_addr] %x: set = %b._v [storage] ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy::__len_"
  ],
  "set_i__nested__obj_field__field_write": [
   "ok",
@@ -26990,9 +26990,9 @@
   "%x: set = method_call(%b, v, []) method_call(%x, insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [method_call(%b, v, [])]) [raw]) call(nested_inner, [])"
  ],
  "set_i__nested__prop_ref__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(%b, v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) print(call(len [tpy:"
  ],
  "set_i__nested__prop_ref__field_write": [
   "ok",
@@ -27060,9 +27060,9 @@
   "%x: set = method_call(call(mk_b, []), v, []) method_call(%x, insert, [coerce(lit(9) -> int32)]) call(nested_inner, [])"
  ],
  "set_i__nested__temp_accessor__decl_reassigned": [
-  "reject:stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "Result borrows from temporary receiver object; the temporary is destroyed at end",
-  ""
+  "ptr_decl[ptr_addr] %x: set = method_call(call(mk_b, []), v, []) ptr_rebind[ptr_addr] %x = %s1 method_call(%x, ->insert, [coerce(lit(9) -> int32)]) print(call(len [tpy::__len__], [%s1]) [raw]) call(nes"
  ],
  "set_i__nested__temp_accessor__field_write": [
   "ok",

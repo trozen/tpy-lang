@@ -320,9 +320,10 @@ three separate passes.
    (after function body, after method body, after top-level code),
    replacing the current three separate calls.
 
-5. Keep `ReassignmentInference.retro_validate_against_annotation()` --
-   this validates writes against explicit annotations and is orthogonal
-   to deduction. It stays inline.
+5. Writes are checked against an explicit annotation where they are
+   analyzed: an annotation on any statement of a local's first binding
+   (sibling arms included) declares the local's one type at body setup,
+   so every binder converts into it. This is orthogonal to deduction.
 
 6. Remove `ListLiteralTracker`, `StrVarTracker`, and the deduction parts
    of `ReassignmentInference`. Clean up `SemanticContext` tracking dicts.

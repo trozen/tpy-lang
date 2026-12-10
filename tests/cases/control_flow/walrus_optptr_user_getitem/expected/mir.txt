@@ -1,0 +1,8 @@
+main::__tpy_init: uncovered (module initialization)
+main::f@25:0: uncovered (unsupported optional test), summary: opaque (unsupported optional test)
+main::bump@31:0: uncovered (unsupported optional test), summary: opaque (unsupported optional test)
+main::main@37:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Bag.__getitem__@19:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Bag.__getitem__@19:4#2: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::Rec.__init__@9:4: covered (storage: no_proof_required), summary: known
+main::Bag.__init__@16:4: covered (storage: no_proof_required), summary: known

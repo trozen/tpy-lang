@@ -1,0 +1,1 @@
+main.py:8: error: Conflicting explicit annotations for 'x': 'int' at line 6 vs 'float' at line 8

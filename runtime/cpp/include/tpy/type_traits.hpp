@@ -802,14 +802,17 @@ decltype(auto) open_local_last(Src&& s) {
 
 // An open-result local dead after the read -- the direct `return acc;`, which
 // the twin's local moves implicitly: at a value storage type the local's own
-// slot moves out; at a reference one it is the read as it is.
+// slot moves out; at a reference one it is the read as it is. Lowering emits
+// this only for a local no binder aliases (`BindingRepr.open_aliasing`), so
+// at a value storage type the pointee is that local's own non-const slot,
+// even where the pointer is spelled const after a readonly source.
 template <class T, class Src>
 decltype(auto) open_local_handoff(Src&& s) {
     if constexpr (is_value_type_v<storage_t<T>>
                   && std::is_move_constructible_v<storage_t<T>>
-                  && std::is_lvalue_reference_v<Src>
-                  && !std::is_const_v<std::remove_reference_t<Src>>) {
-        return static_cast<std::remove_reference_t<Src>&&>(s);
+                  && std::is_lvalue_reference_v<Src>) {
+        using V = std::remove_cv_t<std::remove_reference_t<Src>>;
+        return static_cast<V&&>(const_cast<V&>(s));
     } else {
         return std::forward<Src>(s);
     }
@@ -864,6 +867,14 @@ decltype(auto) param_handoff(Src&& s) {
     }
 }
 
+// Whether an open-`T` result binding from `Src` aliases its source: a
+// reference at a reference storage type. A raw pointer (`T = Ptr[A]`) is a
+// value: the binding copies the pointer, as the twin's `A* best` does.
+template <class T, class Src>
+inline constexpr bool result_aliases_v =
+    std::is_lvalue_reference_v<Src&&> && !is_value_type_v<storage_t<T>>
+    && !std::is_pointer_v<storage_t<T>>;
+
 // The binding of a pointer local holding an open `T` result (`acc =
 // xs[0]`, `acc = func(acc, x)`), the declaration's and every rebind's: at
 // a reference storage type a reference re-points the local, as the twin's
@@ -872,17 +883,29 @@ decltype(auto) param_handoff(Src&& s) {
 // (`int32`, `str`) the slot holds a snapshot, as the twin's `int32_t acc`.
 template <class T, class Ptr, class Slot, class Src>
 void reseat_result(Ptr& p, Slot& slot, Src&& s) {
-    if constexpr (std::is_lvalue_reference_v<Src&&>
-                  && !is_value_type_v<storage_t<T>>) {
+    if constexpr (result_aliases_v<T, Src>) {
         p = &s;
-    } else {
+    } else if constexpr (std::is_assignable_v<Slot&, Src&&>) {
         p = &*(slot = std::forward<Src>(s));
+    } else {
+        // A view source (a `bytes` parameter's `BytesView`) builds the
+        // storage type, as the twin's `Bytes acc{z}`; it is built before
+        // the slot is assigned, so a source aliasing the slot stays valid.
+        storage_t<T> value(std::forward<Src>(s));
+        p = &*(slot = std::move(value));
     }
 }
 
+// The pointer is const where it aliases a const source (a readonly
+// reference at a reference storage type, `const unowned_t<T>* x = ...`);
+// a snapshot in the slot is the local's own.
 template <class T, class Slot, class Src>
-unowned_t<T>* init_result(Slot& slot, Src&& s) {
-    unowned_t<T>* p = nullptr;
+auto init_result(Slot& slot, Src&& s) {
+    using P = std::conditional_t<
+        result_aliases_v<T, Src>
+            && std::is_const_v<std::remove_reference_t<Src>>,
+        const unowned_t<T>*, unowned_t<T>*>;
+    P p = nullptr;
     reseat_result<T>(p, slot, std::forward<Src>(s));
     return p;
 }

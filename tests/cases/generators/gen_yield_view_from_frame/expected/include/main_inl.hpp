@@ -31,9 +31,11 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_static_source_view
 }
 
 // def static_bytes_view() -> Iterator[bytes]:
+//     # The frame's view member outlives the literal's buffer, which MIR warns
+//     # (BUGS.md#generator-bytes-local-view-member-dangles).
 //     raw = b"xy"  # tpyc: type(BytesView)
-//     yield raw  # tpyc: ok                    # -> S_RESUME_0
-//     yield raw                                # -> S_RESUME_1
+//     yield raw  # tpyc: ok                                                     # -> S_RESUME_0
+//     yield raw                                                                 # -> S_RESUME_1
 inline std::expected<::tpy::Bytes, ::tpy::StopIteration> __gen_static_bytes_view::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry

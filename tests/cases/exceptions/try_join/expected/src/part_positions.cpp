@@ -336,7 +336,7 @@ void numeric_join(bool c) {
         }
         // else:
         {
-            x = 2;
+            x = static_cast<double>(2);
         }
         __after_else_10:;
     }

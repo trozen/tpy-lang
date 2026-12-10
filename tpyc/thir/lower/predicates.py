@@ -161,7 +161,8 @@ from ...coercions import (BIGINT_NARROW, OPTIONAL_STR_TO_STRVIEW,
                           IDENTITY_STR_COERCIONS,
                           context_free_wrap_template)
 from ...value_category import (storage_ref_getter, storage_ref_getter_read, 
-    CONTAINER_LITERAL_NODES, open_type_param_call_result,
+    CONTAINER_LITERAL_NODES,
+    open_type_param_result_of,
     call_hands_back_value, call_value_optional,
     call_result_is_reference, call_result_holdable,
     call_returns_cpp_ref, getitem_call_of, method_owner_type,
@@ -3600,14 +3601,8 @@ def _ptr_value_field_recv_ok(e: TpyExpr, declared: dict[str, TpyType],
     (that chain belongs to the user-Deref proxy, `not is_pointer()`). So the
     marker guard excludes only the other special-emit markers, NOT
     `deref_depth`."""
-    if not isinstance(e, TpyFieldAccess):
-        return False
-    if (e.module_var_access is not None or e.class_constant_owner is not None
-            or e.dyn_getattr_call is not None
-            or e.property_setter_call is not None
-            or e.dyn_setattr_call is not None
-            or e.unbound_self_parent_type is not None
-            or e.needs_optional_runtime_check):
+    if not (isinstance(e, TpyFieldAccess)
+            and _field_markers_clean(e, allow_deref=True)):
         return False
     recv = e.obj
     if isinstance(recv, TpyName):
@@ -3644,12 +3639,17 @@ def _ptr_value_field_recv_ok(e: TpyExpr, declared: dict[str, TpyType],
         rt = analyzer.get_expr_type(recv)
     else:
         return False
+    return _ptr_f1_value(rt, analyzer)
+
+
+def _ptr_f1_value(rt: 'TpyType | None', analyzer) -> bool:
+    """Whether a receiver of type `rt` is an eligible `Ptr` value to an
+    F1 record."""
     if not _eligible_ptr_value(rt, analyzer):
         return False
     inner = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(rt)))
-    if not isinstance(inner, PtrType):
-        return False
-    return _f1_record(inner.inner_pointee, analyzer)
+    return (isinstance(inner, PtrType)
+            and _f1_record(inner.inner_pointee, analyzer))
 
 def _user_deref_field_recv_ok(e: TpyExpr, declared: dict[str, TpyType],
                               narrowed: 'AbstractSet[str]', analyzer,
@@ -3666,14 +3666,7 @@ def _user_deref_field_recv_ok(e: TpyExpr, declared: dict[str, TpyType],
     scalar-write target alike -- the chain render is position-independent."""
     if not isinstance(e, TpyFieldAccess):
         return False
-    if not e.deref_depth:
-        return False
-    if (e.module_var_access is not None or e.class_constant_owner is not None
-            or e.dyn_getattr_call is not None
-            or e.property_setter_call is not None
-            or e.dyn_setattr_call is not None
-            or e.unbound_self_parent_type is not None
-            or e.needs_optional_runtime_check):
+    if not e.deref_depth or not _field_markers_clean(e, allow_deref=True):
         return False
     recv = e.obj
     u = _deref_wrapper_receiver_record(recv, declared, narrowed, pointers,
@@ -5410,33 +5403,6 @@ def _borrow_tuple_local_type(name: str, declared: dict[str, TpyType],
     return None
 
 
-def _tuple_name_elem_subscript(sub: TpyExpr, declared: dict[str, TpyType],
-                               analyzer) -> bool:
-    """A record element read off a tuple NAME (`b = p[1]`, `a = t[0]`,
-    `o = p[0]` of an `Own` element): the REF_ALIAS decl binds the
-    element's referent. Which render that is follows the name's layout,
-    decided once by the read's leaf (`THIRSubscript.elem_pointer`): a borrow-form name
-    holds a plain element as `T*` (`(*std::get<1>(p))`); an `Own` element,
-    and every element of a storage-form name (an `auto&&` alias, a loop
-    variable, an `Own[tuple]` param), is held by value (`std::get<0>(t)`)."""
-    if not isinstance(sub, TpySubscript) or sub.needs_optional_runtime_check:
-        return False
-    if not isinstance(sub.obj, TpyName):
-        return False
-    t = declared.get(sub.obj.name)
-    if not (isinstance(t, TpyType) and isinstance(unwrap_readonly(
-            unwrap_ref_type(unwrap_send_sync(_unwrap_own(t)))), TupleType)):
-        return False
-    res = _subscript_index_and_tuple(sub, analyzer)
-    if res is None:
-        return False
-    recv_t, idx = res
-    et = _unwrap_own(recv_t.element_types[idx])
-    return (TupleType._element_is_pointer_repr(et)
-            and et.value_form() is ValueForm.BORROW_REF
-            and _f1_record(et, analyzer))
-
-
 def _subscript_recv_tuple(e: TpyExpr, locals_: dict[str, TpyType],
                           analyzer) -> 'tuple[TupleType, int] | None':
     """`(tuple_type, normalized_idx)` for a subscript `t[N]` off an in-scope
@@ -6425,16 +6391,6 @@ def _container_genrec_elem(t: TpyType | None, analyzer) -> bool:
     return _container_elem_family(t, analyzer, genrec_elem,
                                   dict_key_ok=genrec_dict_key)
 
-def _container_tparam_elem(t: TpyType | None, analyzer) -> bool:
-    """A container whose element/value is a bare type-param (`list[T]` inside
-    a generic record body): the element subscript yields the per-instantiation
-    `T&` lvalue, bindable as a REF_ALIAS local (`v = self.items[self.pos]` ->
-    `T& v = ::tpy::__getitem__(this->items, this->pos);`). The open-T sibling
-    of `_container_record_elem`."""
-    return _container_elem_family(
-        t, analyzer, lambda a: isinstance(a, TpyType)
-        and _is_type_param_slot(a))
-
 def _container_str_elem(t: TpyType | None, analyzer) -> bool:
     """A container whose element/value is a resolved str value (`list[str]` /
     `dict[K, str]`): the element subscript yields the owned-string lvalue,
@@ -6692,11 +6648,10 @@ def _lvalue_chain_root(e: TpyExpr, declared: dict[str, TpyType], analyzer,
     or ternary binding that keeps the address): every hop a marker-clean
     stored-member read. The two facts a kept address needs travel only
     through stored members: the root's const verdict (`const_place` walks
-    fields) and the loan MIR files on a field path. A subscript hop (no loan
-    filed on the element: BUGS.md#chain-subscript-hop-bind-unloaned), a
-    `@property` hop (no const verdict through the getter:
-    BUGS.md#chain-property-hop-bind-const) and a deref-marked hop (`Ptr` /
-    `Box`, whose pointee is no member of the root) stay out."""
+    fields) and the loan MIR files on a field path. A subscript hop, a
+    `@property` hop and a deref-marked hop (`Ptr` / `Box`, whose pointee is
+    no member of the root) stay out here; a declaration through one takes
+    the borrow-declaration row (`bindings._borrow_decl_row`)."""
     if not isinstance(e, (TpyFieldAccess, TpySubscript)):
         return None
     link, hops = place_hops(e, properties=not stored_fields_only)
@@ -6933,16 +6888,20 @@ def _optional_checked_field_over_field_ok(e: TpyExpr,
     return _f1_record(_unwrap_own(rt.inner), analyzer)
 
 def _field_markers_clean(e: TpyFieldAccess, *,
-                         allow_optional_check: bool = False) -> bool:
+                         allow_optional_check: bool = False,
+                         allow_deref: bool = False) -> bool:
     """The field access carries no special-emit marker (module var / class constant /
     property / dyn attr / unbound-self / deref chain / Optional null-check) -- a plain
     `.field` read or write. Each marker takes its own emit path, out of the slice.
     `allow_optional_check` keeps `needs_optional_runtime_check` admissible for the
-    Optional-element member path (which reproduces that runtime check)."""
+    Optional-element member path (which reproduces that runtime check);
+    `allow_deref` keeps `deref_depth` for the paths that render the auto-deref
+    themselves (a `Ptr` member's `->`, a user `__deref__` chain)."""
     return not (e.module_var_access is not None or e.class_constant_owner is not None
                 or e.dyn_getattr_call is not None
                 or e.property_setter_call is not None or e.dyn_setattr_call is not None
-                or e.unbound_self_parent_type is not None or e.deref_depth
+                or e.unbound_self_parent_type is not None
+                or (e.deref_depth and not allow_deref)
                 or (e.needs_optional_runtime_check and not allow_optional_check))
 
 def _field_decl_type(e: TpyFieldAccess, declared: dict[str, TpyType],
@@ -7855,18 +7814,24 @@ def _poly_subject_const(expr: TpyExpr, lc) -> bool:
              or _const_borrow_name(e.name, lc))), lambda h: _const_pack(h, lc))
 
 def _f1_const_rooted_source(expr: TpyExpr, lc) -> bool:
-    """Mirror of codegen's `is_const_union_source`: True when `expr` is an
+    """True when `expr` is an
     lvalue rooted in a const source (`const_place`). Which SOURCES are const
     is `_const_borrow_name`'s to say and not re-listed here -- a const LOOP
     VAR is one of them, and a borrow taken out of one (`x = h`, `x = h.b`)
     must bind `const T&` or the C++ reference discards qualifiers. The
     Optional-ptr param disjunct mirrors const_indirect_locals membership
     (seed_param_locals' deep-const seeding); a const OPTIONAL_TO_PTR local
-    rides `const_locals` like any F1 local."""
+    rides `const_locals` like any F1 local. A place stepped off a call, a
+    select or an and/or ends the walk there, so that root's own source
+    verdict answers (`(m if c else self).a` in a const clone)."""
     return const_place(expr, lc.analyzer.get_expr_type, lambda e, stepped: (
-        isinstance(e, TpyName)
-        and (_const_borrow_name(e.name, lc, const_locals=True)
-             or stepped and _opt_ptr_param_deep_const(e.name, lc))),
+        (isinstance(e, TpyName)
+         and (_const_borrow_name(e.name, lc, const_locals=True)
+              or stepped and _opt_ptr_param_deep_const(e.name, lc)))
+        or (stepped and (isinstance(e, (TpyCall, TpyMethodCall, TpyIfExpr))
+                         or (isinstance(e, TpyBinOp)
+                             and e.op in _LOGICAL_OPS))
+            and _walrus_src_is_const(e, lc))),
         lambda h: _const_pack(h, lc))
 
 
@@ -7929,11 +7894,15 @@ def _walrus_src_is_const(src: TpyExpr, lc) -> bool:
     if isinstance(src, TpyIfExpr):
         # A select is const-rooted iff EITHER arm is: the C++ `?:` over a const
         # and a non-const pointer yields the const type. The recursion lives
-        # here rather than in `_f1_const_rooted_source`, which deliberately
-        # mirrors codegen's `is_const_union_source` and answers False for a
-        # ternary.
+        # here because `_f1_const_rooted_source` answers a select only once
+        # it is reached through a step.
         return (_walrus_src_is_const(src.then_expr, lc)
                 or _walrus_src_is_const(src.else_expr, lc))
+    if isinstance(src, TpyBinOp) and src.op in _LOGICAL_OPS:
+        # An and/or yields one of its operands, so it is const as a select
+        # is: when either operand is.
+        return (_walrus_src_is_const(src.left, lc)
+                or _walrus_src_is_const(src.right, lc))
     return _f1_const_rooted_source(src, lc)
 
 def _declared_type(e: TpyExpr, locals_: dict[str, TpyType], analyzer) -> TpyType | None:
@@ -8298,10 +8267,10 @@ def _tuple_opt_elem_subscript(init: TpyExpr, declared: dict[str, TpyType],
     res = _subscript_index_and_tuple(init, analyzer)
     if res is None:
         return False
-    # A tuple in a container's element (`ts[0]`, `ts[0].t`) stays out, as
-    # the record element's sibling does: a pointer bound into it is not
-    # tracked as a borrow of the container, which a resize would leave
-    # dangling (BUGS.md#tuple-elem-of-container-elem-bind-rejects).
+    # A tuple in a container's element (`ts[0]`, `ts[0].t`) stays out of
+    # this row; a declaration of one takes the borrow-declaration row
+    # (`bindings._borrow_decl_row`), with sema's element loan on the
+    # container.
     if any(isinstance(hop, TpySubscript)
            and _subscript_index_and_tuple(hop, analyzer) is None
            for hop in place_hops(init.obj)[1]):
@@ -9000,7 +8969,15 @@ def _declared_own_return(call: 'TpyCall | TpyMethodCall', *,
     `under_optional` an `Own[T] | None` return answers its `Own[T]` too.
     The one reader of that fact: `_own_declared_call_ret` and the call
     result's form stamp are both written over it."""
-    fi = getattr(call, "resolved_function_info", None)
+    return _declared_own_return_of(getattr(call, "resolved_function_info",
+                                           None),
+                                   under_optional=under_optional)
+
+
+def _declared_own_return_of(fi: 'FunctionInfo | None', *,
+                            under_optional: bool) -> 'OwnType | None':
+    """The `Own[...]` callee `fi`'s declared return carries (with
+    `under_optional`, an `Own[T] | None` return's `Own[T]` too), or None."""
     rt = getattr(fi, "return_type", None) if fi is not None else None
     if not isinstance(rt, TpyType):
         return None
@@ -9010,13 +8987,40 @@ def _declared_own_return(call: 'TpyCall | TpyMethodCall', *,
     return u if isinstance(u, OwnType) else None
 
 
+def getitem_declared_held(e: TpySubscript, t: 'TpyType | None',
+                          analyzer) -> 'Held | None':
+    """What a subscript read that names no element slot holds by its
+    `__getitem__` variant's declaration, decided as for the explicit call
+    it renders (`call_declared_held`): an owning result FRESH, a tuple with
+    a pointer element BORROWED; and, as the call's result-form rows answer
+    a pointer-form Optional handed back by value, that pointer's VALUE --
+    not a container's Optional slot. None where the declaration does not
+    say."""
+    fi = e.dunder(SubscriptDunder.GET)
+    if fi is None:
+        return None
+    declared = callee_declared_held(fi, t)
+    if declared is not None:
+        return declared
+    if (pointer_repr_optional(t) is not None
+            and not call_returns_cpp_ref(analyzer, fi)):
+        return Held.VALUE
+    return None
+
+
 def _own_declared_result(call: 'TpyCall | TpyMethodCall') -> bool:
     """Whether a call's result owns its storage: the callee's DECLARED return
     is `Own[T]` or `Own[T] | None` (the expression type sema stamps has the
     `Own` stripped) and the result has a form axis at all. The call arms tag
     the view-family axis themselves; this is the one owning stamp over every
     call node, whichever arm built it."""
-    own = _declared_own_return(call, under_optional=True)
+    return _own_declared_result_of(getattr(call, "resolved_function_info",
+                                           None))
+
+
+def _own_declared_result_of(fi: 'FunctionInfo | None') -> bool:
+    """`_own_declared_result` of the callee `fi` itself."""
+    own = _declared_own_return_of(fi, under_optional=True)
     if own is None:
         return False
     # The axis is the PAYLOAD's: `Own` itself answers as a value. An open-T
@@ -9046,10 +9050,19 @@ def call_declared_held(call: 'TpyCall | TpyMethodCall | None',
     alone: an `Own` result FRESH (ownership wins), a tuple with a pointer
     or open-T element, or a bare open `T`, BORROWED; None where the
     declaration does not say."""
-    if call is not None and _own_declared_result(call):
+    return callee_declared_held(
+        getattr(call, "resolved_function_info", None), t)
+
+
+def callee_declared_held(fi: 'FunctionInfo | None',
+                         t: 'TpyType | None') -> 'Held | None':
+    """What a result of type `t` of callee `fi` holds by `fi`'s declared
+    return alone: an `Own` result FRESH, a tuple with a pointer or open-T
+    element, or a bare open `T`, BORROWED; None where the declaration does
+    not say."""
+    if _own_declared_result_of(fi):
         return Held.FRESH
-    if (_pointer_repr_tuple_result(t)
-            or open_type_param_call_result(call, t)):
+    if _pointer_repr_tuple_result(t) or open_type_param_result_of(fi, t):
         return Held.BORROWED
     return None
 

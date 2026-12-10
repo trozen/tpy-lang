@@ -84,6 +84,10 @@ def owned(pair: Own[tuple[Cell]]) -> int32:
     return pair[0].value
 def owned_element(pair: tuple[Own[Cell]]) -> int32:
     return pair[0].value
+def field_capture(o: readonly[Outer], writer: Cell) -> int32:
+    saved = o.inner
+    writer.value = 21
+    return saved.value
 def reseated(pair: tuple[Cell], other: Cell) -> int32:
     saved = pair[0]
     saved.value = 27
@@ -174,7 +178,11 @@ def test_parameter_facts_reach_method_and_constructor(artifacts: Artifacts) -> N
     functions, constructors = artifacts
     for body in (functions["method"], next(c for c in constructors if c.record_name == "Observer")):
         assert body.params[0].tuple_layout is not None
-        assert any(getattr(stmt, "storage_borrow", None) is not None for stmt in body.body)
+        # The element alias binds the parameter's element itself, the read
+        # its reassignment twin converts.
+        decl = body.body[0]
+        assert isinstance(decl.init, th.THIRSubscript) and decl.init.tuple_index == 0
+        assert isinstance(decl.init.receiver, th.THIRName) and decl.init.receiver.name == "pair"
 
 
 @pytest.mark.parametrize("name", ["owned", "owned_element"])
@@ -200,12 +208,21 @@ def test_readonly_auto_copy_keeps_its_source_access(artifacts: Artifacts) -> Non
 
 def test_capture_representation_and_readonly_are_verified(artifacts: Artifacts) -> None:
     functions, _ = artifacts
-    fn = functions["readonly_capture"]
+    # The element alias through a tuple parameter binds as its reassignment
+    # twin does, which names no stored member; a field alias does.
+    fn = functions["field_capture"]
     decl = fn.body[0]
-    bad = replace(fn, body=(replace(decl, init=replace(decl.init, deref=False)), *fn.body[1:]))
+    assert decl.storage_borrow is not None
+    bad = replace(fn, body=(replace(decl, init=replace(decl.init, form=th.Form.BORROW)), *fn.body[1:]))
     with pytest.raises(THIRValidationError, match="storage borrow disagrees"):
         validate_thir(bad)
-    assert isinstance(lower_function(bad, MIRBodyId("tuples", "bad")), MIRNotCovered)
+    # MIR refuses a forged element read: the element alias read bare
+    # (no deref of the element it binds).
+    rc = functions["readonly_capture"]
+    rdecl = rc.body[0]
+    assert isinstance(rdecl.init, th.THIRSubscript) and rdecl.init.deref
+    forged = replace(rc, body=(replace(rdecl, init=replace(rdecl.init, deref=False)), *rc.body[1:]))
+    assert isinstance(lower_function(forged, MIRBodyId("tuples", "bad")), MIRNotCovered)
     mir = lower(fn)
     holder = next(slot for slot in mir.slots if slot.name == "saved")
     with pytest.raises(MIRValidationError, match="borrow increases access"):

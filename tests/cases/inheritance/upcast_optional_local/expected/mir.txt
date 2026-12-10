@@ -2,8 +2,8 @@ main::__tpy_init: uncovered (module initialization)
 main::upcast@31:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
 main::gen@39:0: uncovered (unsupported hoisted value)
 main::reseat@48:0: uncovered (alias source mismatch), summary: opaque (alias source mismatch)
-main::union@56:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
-main::union_opt@64:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
+main::union@56:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+main::union_opt@64:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
 main::take@71:0: covered (storage: no_proof_required), summary: known
 main::arg@77:0: uncovered (payload copy type or access mismatch), summary: opaque (payload copy type or access mismatch)
 main::take_union@82:0: covered (storage: no_proof_required), summary: known

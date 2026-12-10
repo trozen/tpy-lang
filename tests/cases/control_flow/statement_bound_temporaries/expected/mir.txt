@@ -90,7 +90,7 @@ part_held::K.__init__@17:4: covered (storage: no_proof_required), summary: known
 part_lowered::__tpy_init: uncovered (module initialization)
 part_lowered::sub@15:0: uncovered (by-value capture of a borrowed parameter)
 part_lowered::junk@21:0: covered (storage: no_proof_required), summary: known
-part_lowered::gen_names@25:0: uncovered (unsupported hoisted value)
+part_lowered::gen_names@25:0: uncovered (container source needs a place)
 part_lowered::gen_tern@32:0: uncovered (unsupported hoisted value)
 part_lowered::plain_tern@40:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
 part_lowered::asv_plain@46:0: covered (storage: no_proof_required), summary: known

@@ -27,8 +27,8 @@ part_mir::read_after_multiline_twin@118:0: covered (storage: conflict), conflict
 part_mir::bag_items@140:0: covered (storage: no_proof_required), summary: known
 part_mir::planned_unpack@144:0: certified, summary: known
 part_mir::planned_twin@153:0: certified, summary: known
-part_mir::bounds_unpack@167:0: certified, summary: known
-part_mir::main@175:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_mir::bounds_unpack@165:0: certified, summary: known
+part_mir::main@173:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_mir::Pair.gen_unpack@38:4: covered (storage: no_facts: storage facts have not been published)
 part_mir::Pair.gen_twin@43:4: covered (storage: no_facts: storage facts have not been published)
 part_mir::RefPair.gen_unpack@59:4: uncovered (unsupported hoisted value)

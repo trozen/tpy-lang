@@ -1,0 +1,10 @@
+part_loan.py:22: warning: Mutation of 'hs' while borrowed ('append' may invalidate references)
+part_loan.py:31: warning: Mutation of 'hs' while borrowed ('append' may invalidate references)
+part_loan.py:40: warning: Mutation of 'hs' while borrowed ('append' may invalidate references)
+part_loan.py:51: warning: Mutation of 'hs' while borrowed ('del' may invalidate references)
+part_loan.py:63: warning: Mutation of 'hs[...]' while borrowed (element assignment may invalidate references)
+part_loan.py:66: warning: Mutation of 'd[...]' while borrowed (element assignment may invalidate references)
+part_loan.py:75: warning: Mutation of 'hss[...]' while borrowed ('append' may invalidate references)
+part_loan.py:84: warning: Mutation of 'hs' while borrowed ('append' may invalidate references)
+part_sources.py:68: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
+part_sources.py:89: warning: 'v' will not keep the object it was given -- 'b' is rebound on each iteration and both names share its storage; use copy() on the assigned value for an independent value

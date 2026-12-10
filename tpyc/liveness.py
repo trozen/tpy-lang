@@ -669,18 +669,25 @@ def _jump(stmt: TpyBreak | TpyContinue, live: set[Holder],
                  else loops[-1].cont)
 
 
+def _names_live_after(bodies: list[list[TpyStmt]], live: set[Holder],
+                      w: _Walk) -> frozenset[Holder]:
+    """The names live after a compound statement whose sub-bodies are
+    `bodies`, `live` being liveness after it: a jump out of a body, a return
+    and an exception leave the statement too, and a `del` no binding comes
+    before names its target."""
+    after = (live | _jump_targets(bodies, w.ex.loops) | w.ex.ret | w.ex.exc)
+    return (_holders(after)
+            | {h.name for h in after if isinstance(h, DelReach)})
+
+
 def _analyze_if(stmt: TpyIf, live: set[Holder], w: _Walk) -> None:
     """Analyze if/else with branch merging. `live` on entry is liveness
     after the statement, which `TpyIf.live_names_after` records (a jump out
     of an arm, a return and an exception leave the statement too, and a
     `del` no binding comes before names its target)."""
     if w.mark:
-        after = (live | _jump_targets([stmt.then_body, stmt.else_body],
-                                      w.ex.loops)
-                 | w.ex.ret | w.ex.exc)
-        stmt.live_names_after = (
-            _holders(after)
-            | {h.name for h in after if isinstance(h, DelReach)})
+        stmt.live_names_after = _names_live_after(
+            [stmt.then_body, stmt.else_body], live, w)
     then_terminates = stmts_terminate(stmt.then_body, any_with_suppresses=True)
     else_terminates = stmts_terminate(stmt.else_body, any_with_suppresses=True)
 

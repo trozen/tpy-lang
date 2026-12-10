@@ -167,8 +167,7 @@ __gen_gen gen(int32_t n, std::optional<int32_t> x) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __ptr_slot_f0 = ::tpyapp::main::mk(n);
-        o = ::tpy::optional_to_ptr(__ptr_slot_f0);
+        o = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::mk(n));
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;

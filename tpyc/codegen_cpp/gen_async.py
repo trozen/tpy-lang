@@ -2314,7 +2314,8 @@ class AsyncCoroCodegen:
             is_static_protocol_param=(
                 self.functions.protocols.is_static_protocol_param),
             same_module_generators=self.same_module_generators,
-            cycle_peers=self.ctx.cycle_peers, ret_cpp=self._ret_cpp)
+            cycle_peers=self.ctx.cycle_peers, ret_cpp=self._ret_cpp,
+            native_globals=self.ctx.native_global_names)
 
     def _print_state(self, frame: THIRResumableFrame) -> '_FramePrint':
         """The printer's own per-frame state (emit-order caches, the

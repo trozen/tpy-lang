@@ -21,7 +21,7 @@ class H:
 
 def pick(c: bool) -> None:
     t = (H(1), H(5))
-    saved = (t[0] if c else t[1]).xs[1]  # tpyc: error(/not yet supported by C\+\+ code generation \(stmt\.var_decl:decl\.slot_type\)/)
+    saved = (t[0] if c else t[1]).xs[1]  # tpyc: error(/not yet supported by C\+\+ code generation \(expr\.ifexpr\)/)
     if c:
         t = (H(10), H(20))
     saved.v += 100

@@ -211,7 +211,7 @@ from ...value_category import (
     is_rvalue_source, lends_pointer_form_result, OwningArg,
     borrowing_view_result, frame_temp_arg_source, method_owner_type,
     may_hold_pointer, protocol_twin_slot, origin_shared,
-    select_arms,
+    select_arms, pointee_step, durable_place,
 )
 from ..reject import (ThirUnsupported, call_reject_reason, current_detail,
                       expr_kind_tag, replace_detail,
@@ -236,7 +236,8 @@ from ...sema.storage_walk import (Leaf, LeafKind, leaf_is_temporary, leaves,
                                   pack_operands)
 from ...storage_trace import StepKind
 from ...sema.alias_rebind import alias_sources, bare_tuple, reference_paths
-from ...sema.binding_ownership import read_ownership
+from ...sema.alias_rebind import BindKind
+from ...sema.binding_ownership import read_ownership, site_bind_kind
 from ...sema.storage_walk import Unkeyed, loan_key, path_key
 from ...sema.landings import (Boundary, arg_boundary, boundary_of,
                                reads_whole_wrapper,
@@ -416,6 +417,7 @@ from .predicates import (span_result, _resolve_plain_alias,
     _container_record_elem,
     _container_storage_copy_elem,
     _container_tuple_source_elem,
+    getitem_declared_held,
     getitem_result_by_value,
     _container_ref_alias_elem,
     _container_scalar_read,
@@ -713,6 +715,8 @@ _MEMBERSHIP_RECV = _ExprUse(pos=SinkPos.RECEIVER,
 
 from .checks import (
     BindingSource,
+    _ptr_value_field_read_recv_ok,
+    _optional_checked_field_over_select_ok,
     _value_opt_ret,
     _native_arg_reject,
     CallForm,
@@ -3433,7 +3437,8 @@ def _lower_container_select(e: TpyBinOp, rtu: 'TpyType', lc: '_LowerCtx',
         # (`std::vector<T>{1, 2}` -- a bare brace-init cannot deduce);
         # dict/set/Array renders self-describe.
         lowered = _lower_expr(side, lc, declared,
-                              use=_ExprUse(slot_target=side_t))
+                              use=_ExprUse(slot_target=side_t,
+                                           pos=SinkPos.IF_EXPR_ARM))
         if isinstance(lowered, THIRContainerLiteral) and is_list(side_t):
             lowered = replace(lowered, typed_brace_cpp=lc.render_type(side_t))
         return lowered
@@ -5475,11 +5480,12 @@ def _ptr_read_derefs(name: str, lc: '_LowerCtx') -> bool:
 
 
 def _deref_loop_source(iterable: THIRExpr, lc: '_LowerCtx') -> THIRExpr:
-    """A loop source that is a pointer-local NAME, captured dereferenced
-    (`auto& __obj_N = (*f);`). The name carve-outs keep a ptr-opt container
-    and a record-class local bare elsewhere, their consumers adding the
-    indirection themselves; the loop capture and the in-place `op=`
-    receiver are such consumers."""
+    """A pointer-local NAME read as the object it points at (`auto& __obj_N
+    = (*f);`). The name carve-outs keep a ptr-opt container and a
+    record-class local bare elsewhere, their consumers adding the
+    indirection themselves; the loop capture, the in-place `op=` receiver
+    and an open-result write's source (which binds the object, not the
+    pointer) are such consumers."""
     if (isinstance(iterable, THIRName) and not iterable.deref
             and lc.binding(iterable.name).pointer
             and _ptr_read_derefs(iterable.name, lc)):
@@ -6008,6 +6014,10 @@ def _lower_expr(e: TpyExpr, lc: '_LowerCtx',
             layout = _union_source_layout(e.name, binding, lc)
             if layout is not None:
                 lowered = replace(lowered, union_read=layout)
+    if (isinstance(e, (TpyFieldAccess, TpySubscript))
+            and isinstance(lowered, (THIRFieldAccess, THIRSubscript))
+            and pointee_step(lc.analyzer, e)):
+        lowered = replace(lowered, pointee_step=True)
     if (isinstance(e, TpyMethodCall) and isinstance(lowered, THIRMethodCall)
             and e.result_form is not ResultForm.NOT_DECLARED):
         # Every method-call arm builds its node; sema's verdict is one fact
@@ -6232,6 +6242,12 @@ def _held_from_facts(e: 'TpyExpr | None', node: THIRExpr, lc: '_LowerCtx',
                     t))), OptionalType) and recv is Held.STORAGE):
                 return Held.STORAGE
             return Held.BORROWED
+        if not node.element_access and isinstance(e, TpySubscript):
+            # A read through class code is the `__getitem__` call it
+            # renders, held as that call's result.
+            declared = getitem_declared_held(e, t, an)
+            if declared is not None:
+                return declared
         if record_like(t, an):
             # A record read is the `__getitem__` call it renders: a by-value
             # result (a ValueType element) is a value, as the explicit
@@ -6715,6 +6731,10 @@ def _temporary(e: 'TpyExpr | None', node: THIRExpr,
     if isinstance(node, _BUILT_IN_PLACE):
         return True
     if isinstance(node, (THIRFieldAccess, THIRSubscript)):
+        if node.pointee_step:
+            # The step names the pointee's storage, which outlives a dying
+            # pointer receiver.
+            return False
         return stamped(node.receiver, lc).source.temporary
     if isinstance(node, THIRCoerce):
         return stamped(node.expr, lc).source.temporary
@@ -6929,12 +6949,14 @@ def stamp_source(e: 'TpyExpr | None', lowered: THIRExpr, lc: '_LowerCtx',
                                and lc.analyzer.ctx.is_last_use(e)
                                and not (binding is not None
                                         and binding.open_result
-                                        and not binding.open_owning)),
+                                        and (not binding.open_owning
+                                             or binding.open_aliasing))),
                     open_result=(binding is not None and binding.open_result
                                  and not captured),
                     slot_last=(isinstance(e, TpyName) and not captured
                                and binding is not None
                                and binding.open_result
+                               and not binding.open_aliasing
                                and lc.analyzer.ctx.is_last_use(e)),
                     open_type=(binding.type if binding is not None
                                and binding.open_result else None),
@@ -7005,6 +7027,53 @@ def copied_type(t: 'TpyType | None', analyzer, *,
             or (not always and not record_like(st, analyzer))):
         return None
     return st
+
+
+def _field_receiver_gate(e: TpyFieldAccess, declared: dict[str, TpyType],
+                         analyzer, lc: '_LowerCtx') -> bool:
+    """Whether a `.field` read's receiver has a render: the receiver rungs
+    a read its position did not precheck passes."""
+    pointers = lc.names_with("pointer")
+    return bool(
+        _subscript_field_recv_ok(e, analyzer)
+        or _field_receiver_or_unbound_self_ok(e, declared, analyzer)
+        or _ptr_value_field_read_recv_ok(e, declared, analyzer)
+        or _optional_checked_field_over_select_ok(e, analyzer)
+        or _user_deref_field_recv_ok(e, declared, lc.narrow.narrowed,
+                                     analyzer, pointers)
+        or _optional_checked_field(e, declared, analyzer)
+        or _optional_checked_field_over_call_ok(e, analyzer)
+        or _optional_checked_field_over_field_ok(e, declared, analyzer)
+        or _field_over_subscript_ok(e, declared, analyzer)
+        or _optional_field_over_subscript_ok(e, declared, analyzer)
+        or _optional_field_over_container_subscript_ok(e, declared,
+                                                       analyzer)
+        or _field_over_record_getitem_ok(e, declared, analyzer, pointers)
+        or _field_over_container_subscript_ok(e, declared, analyzer,
+                                              pointers)
+        or _field_over_field_ok(e, declared, analyzer)
+        or _field_over_call_ok(e, analyzer, any_record_ok=True)
+        or _field_over_binop_ok(e, analyzer)
+        or _field_over_walrus_ok(e, analyzer)
+        or _field_over_global_record_ok(e, declared, analyzer)
+        or _field_over_call_ok(e, analyzer)
+        or _tparam_protocol_field_recv_ok(e, declared, lc.tparam_bounds)
+        or _tparam_protocol_field_over_field_ok(e, lc.tparam_bounds,
+                                                analyzer)
+        or _assign_narrowed_union_recv(e.obj, declared, lc) is not None
+        # A slice-object NAME receiver (`index.start` in the split
+        # slice-overload body): the BasicSlice member reads bare.
+        or (isinstance(e.obj, TpyName)
+            and _slice_object_type(analyzer.get_expr_type(e.obj))
+            and _witness("field.slice_recv"))
+        # A NARROWED owned-optional record NAME receiver (`r.v` on the
+        # registered `std::optional<Box>` local, or a value-repr
+        # `Optional[ValueType record]` binding): the name read derefs
+        # (`(*r)`), the field appends `.v` -- `(*r).v`, the narrowed read.
+        or (isinstance(e.obj, TpyName)
+            and (lc.binding(e.obj.name).value_opt is ValueOptKind.RECORD
+                 or _value_opt_record(declared.get(e.obj.name)) is not None)
+            and _witness("field.opt_record_recv")))
 
 
 def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
@@ -7614,60 +7683,7 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                         and _witness("field.whole_optional")))
                 if not result_ok:
                     raise ThirUnsupported("field.result_type", detail=True)
-                if not (
-                        _subscript_field_recv_ok(e, analyzer)
-                        or _field_receiver_or_unbound_self_ok(
-                            e, declared, analyzer)
-                        or _ptr_value_field_recv_ok(e, declared, analyzer)
-                        or _user_deref_field_recv_ok(
-                            e, declared, lc.narrow.narrowed, analyzer,
-                            lc.names_with("pointer"))
-                        or _optional_checked_field(e, declared, analyzer)
-                        or _optional_checked_field_over_call_ok(e, analyzer)
-                        or _optional_checked_field_over_field_ok(
-                            e, declared, analyzer)
-                        or _field_over_subscript_ok(e, declared, analyzer)
-                        or _optional_field_over_subscript_ok(
-                            e, declared, analyzer)
-                        or _optional_field_over_container_subscript_ok(
-                            e, declared, analyzer)
-                        or _field_over_record_getitem_ok(
-                            e, declared, analyzer, lc.names_with("pointer"))
-                        or _field_over_container_subscript_ok(
-                            e, declared, analyzer, lc.names_with("pointer"))
-                        or _field_over_field_ok(e, declared, analyzer)
-                        or _field_over_call_ok(e, analyzer,
-                                               any_record_ok=True)
-                        or _field_over_binop_ok(e, analyzer)
-                        or _field_over_walrus_ok(e, analyzer)
-                        or _field_over_global_record_ok(
-                            e, declared, analyzer)
-                        or _field_over_call_ok(e, analyzer)
-                        or _tparam_protocol_field_recv_ok(
-                            e, declared, lc.tparam_bounds)
-                        or _tparam_protocol_field_over_field_ok(
-                            e, lc.tparam_bounds, analyzer)
-                        or _assign_narrowed_union_recv(e.obj, declared, lc)
-                        is not None
-                        # A slice-object NAME receiver (`index.start` in
-                        # the split slice-overload body): the BasicSlice
-                        # member reads bare.
-                        or (isinstance(e.obj, TpyName)
-                            and _slice_object_type(
-                                analyzer.get_expr_type(e.obj))
-                            and _witness("field.slice_recv"))
-                        # A NARROWED owned-optional record NAME receiver
-                        # (`r.v` on the registered `std::optional<Box>`
-                        # local, or a value-repr `Optional[ValueType
-                        # record]` binding): the name read derefs (`(*r)`),
-                        # the field appends `.v` -- `(*r).v`, the narrowed
-                        # read.
-                        or (isinstance(e.obj, TpyName)
-                            and (lc.binding(e.obj.name).value_opt
-                                 is ValueOptKind.RECORD
-                                 or _value_opt_record(
-                                     declared.get(e.obj.name)) is not None)
-                            and _witness("field.opt_record_recv"))):
+                if not _field_receiver_gate(e, declared, analyzer, lc):
                     raise ThirUnsupported("field.receiver_shape", detail=True)
         if _unbound_self_field_ok(e):
             # `BaseN.field` -> `this->BaseN::field`: an early return
@@ -7787,6 +7803,23 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     allow_whole_optional=True,
                     field_prechecked=True)),
                 field_cpp=_field_cpp(e), loc=loc)
+        if (e.needs_optional_runtime_check
+                and _optional_checked_field_over_select_ok(e, analyzer)):
+            # Unproven access off a select of lent `T*` values: the select
+            # feeds the check, as the single call does.
+            sel = _lower_expr(e.obj, lc, declared,
+                              use=_ExprUse(pos=SinkPos.RECEIVER,
+                                           forms=_recv_forms(True, False)))
+            return THIRFieldAccess(
+                result_type=rtype, receiver=_attr_checked(e, sel),
+                field_cpp=_field_cpp(e), loc=loc)
+        if (e.needs_optional_runtime_check
+                and durable_place(analyzer, e.obj)):
+            # An unproven receiver no checked arm took (a prechecked read
+            # skips the gates above) has no plain render: `.field` on the
+            # pointer would not compile.
+            note_detail("field.receiver_shape")
+            raise ThirUnsupported("field.receiver_shape", detail=True)
         # Scalar field read off a borrow receiver (value-form result). A plain
         # non-null `T*` pointer-local receiver renders `recv->field`; the non-value
         # field source for a borrow-local binding is built in _lower_field_source.
@@ -7858,7 +7891,11 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                     form=_member_read_form(rtype, fa_str),
                     loc=loc,
                 )
-        if _ptr_value_field_recv_ok(e, declared, analyzer):
+        plain_recv = _ptr_value_field_recv_ok(e, declared, analyzer)
+        named_recv = (not plain_recv
+                      and _ptr_value_field_read_recv_ok(e, declared,
+                                                        analyzer))
+        if plain_recv or named_recv:
             # `.field` through an explicit `Ptr[record]` VALUE receiver (a Ptr
             # local/param name or an F1-record Ptr field read): the pointer arm
             # renders `<recv>->field` (proven non-null) or
@@ -7867,8 +7904,11 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             _witness("field.ptr_value")
             fa_recv, fa_arrow = _ptr_recv_access(e, _lower_expr(
                 e.obj, lc, declared,
-                use=_ExprUse(result=_ExprResultUse.RECEIVER),
-                field_prechecked=isinstance(e.obj, TpyFieldAccess)))
+                use=_ExprUse(result=_ExprResultUse.RECEIVER,
+                             allow_temps=use.allow_temps),
+                # A read-only receiver passes its own read gates.
+                field_prechecked=(isinstance(e.obj, TpyFieldAccess)
+                                  and not named_recv)))
             return THIRFieldAccess(
                 result_type=rtype,
                 receiver=fa_recv,
@@ -7878,6 +7918,16 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
                 form=_member_read_form(rtype, fa_str),
                 loc=loc,
             )
+        if (field_prechecked and pointee_step(analyzer, e)
+                and isinstance(unwrap_readonly(unwrap_ref_type(
+                    unwrap_send_sync(analyzer.get_expr_type(e.obj)))),
+                    PtrType)
+                and not _field_receiver_gate(e, declared, analyzer, lc)):
+            # A durable `Ptr` receiver neither pointer arm took: its
+            # position prechecked the read, not this receiver, so the
+            # receiver passes the gate every other read does.
+            note_detail("field.receiver_shape")
+            raise ThirUnsupported("field.receiver_shape", detail=True)
         if _user_deref_field_recv_ok(e, declared, lc.narrow.narrowed, analyzer,
                                      lc.names_with("pointer")):
             # `.field` auto-dereffed through a USER Deref wrapper:
@@ -9162,39 +9212,45 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
             rung_owned = False
             rung_vopt = wal_value_opt is not None
             rung_value = True
+        # statements imports this module: a top-level import is a cycle.
+        from .statements import _lower_dyn_erased_source, pointer_local_plan
         if rung_alias or rung_dyn:
             # A borrowing source binds as the declaration does; the walrus
             # spells the binding as a pointer declared ahead of the
             # expression and `(q = &(src), *q)`, since a reference cannot
             # be declared inside one. An already-pointer NAME source (its
             # read derefs) assigns bare.
-            from .statements import (_borrow_local_source,
-                                     _lower_dyn_erased_source)
             src = e.value
             if rung_dyn:
                 lowered_value = (
                     _lower_dyn_erased_source(src, lc, declared)
                     if is_protocol_type(analyzer.get_expr_type(src))
                     else None)
+                if lowered_value is None:
+                    note_detail("walrus.borrow_alias_shape")
+                    raise ThirUnsupported("expr.walrus")
+                # A pointer binding's source copies bare, as the plain
+                # assignment's pointer copy does; an owning
+                # `std::optional` source (a pointer record for its reads)
+                # is the object itself, whose address the pointer takes.
+                src_rec = (lc.binding(src.name) if isinstance(src, TpyName)
+                           else None)
+                already_ptr = (isinstance(lowered_value, THIRName)
+                               and src_rec is not None
+                               and src_rec.reads_as_pointer)
             else:
-                # The declaration's temporaries, where this position grants
-                # them: the target is declared at the same statement.
-                lowered_value = _borrow_local_source(
-                    BindingSource(e.target, src), lc, declared,
+                # The declaration's borrow row: the source written by the
+                # reassignment's plan, with the declaration's temporaries
+                # where this position grants them.
+                _src, plan = pointer_local_plan(
+                    BindingSource(e.target, src, loc, site=e), vtu,
+                    BindingForm.POINTER, SlotConstruct.ASSIGN, wrec.const,
+                    lc, declared, family="walrus.",
                     allow_temps=use.allow_temps)
-            if lowered_value is None:
-                note_detail("walrus.borrow_alias_shape")
-                raise ThirUnsupported("expr.walrus")
-            # A pointer binding's source copies bare, as the plain
-            # assignment's pointer copy does; an owning `std::optional`
-            # source (a pointer record for its reads) is the object itself,
-            # whose address the pointer takes.
-            src_rec = (lc.binding(src.name) if isinstance(src, TpyName)
-                       else None)
-            already_ptr = (isinstance(lowered_value, THIRName)
-                           and src_rec is not None
-                           and src_rec.reads_as_pointer)
-            if already_ptr:
+                lowered_value = (plan.expr.value if plan.address_of
+                                 else plan.expr)
+                already_ptr = not plan.address_of
+            if already_ptr and isinstance(lowered_value, THIRName):
                 # The comma form consumes the raw pointer; the value-read
                 # deref belongs to the `*n` tail, not the source.
                 lowered_value = replace(lowered_value, deref=False)
@@ -9215,16 +9271,19 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
         if rung_opt:
             opt_ptr = _optional_ptr_borrow(vtu, analyzer)
             # Pointer-repr Optional target (`(t := h.opt)`): `[const ]T* t =
-            # nullptr;` + the borrow-lifted assign -- a storage-Optional
-            # FIELD or container-ELEMENT source lifts via optional_to_ptr
-            # (THIRFormConvert BORROW), `None` assigns nullptr, an
-            # already-pointer NAME passes bare. Other sources reject.
-            lowered_value = _walrus_opt_ptr_source(
-                e.value, vtu, opt_ptr.inner, lc, declared, loc,
-                allow_none=True)
-            if lowered_value is None:
+            # nullptr;` + the assign the reassignment's plan writes from an
+            # lvalue or `None` source. A fresh source has no storage the
+            # target could point at.
+            if not (site_bind_kind(analyzer.ctx, e) is BindKind.LVALUE
+                    or isinstance(e.value, TpyNoneLiteral)):
                 note_detail("walrus.opt_ptr_src")
                 raise ThirUnsupported("expr.walrus")
+            _src, plan = pointer_local_plan(
+                BindingSource(e.target, e.value, loc, site=e), vtu,
+                BindingForm.POINTER, SlotConstruct.ASSIGN,
+                bool(wrec is not None and wrec.const), lc, declared,
+                family="walrus.", allow_temps=use.allow_temps)
+            lowered_value = plan.expr
             declared[e.target] = vtu
             cpp_type = None
             if need_predecl:
@@ -12009,16 +12068,13 @@ def _lower_expr_impl(e: TpyExpr, lc: '_LowerCtx',
 
 def _walrus_opt_ptr_source(value: TpyExpr, vtu: TpyType, inner: TpyType,
                            lc: '_LowerCtx', declared: dict[str, TpyType],
-                           loc, *, allow_none: bool) -> 'THIRExpr | None':
-    """Source rungs shared by the sync and resumable-frame pointer-repr Optional
-    walrus arms: a storage-form Optional FIELD lifts via optional_to_ptr, `None`
-    assigns nullptr, an already-pointer NAME passes bare, a BORROWING call's
-    `T*` result lands bare. Returns None when no rung fits, so each caller
-    raises under its own reject tag.
-
-    `allow_none` is False at the frame arm: sema rejects a walrus reassignment
-    of a non-value resumable local ("not supported yet"), so a `None` source is
-    unconstructible there and admitting it would be unwitnessed."""
+                           loc) -> 'THIRExpr | None':
+    """Source rungs of the resumable-frame pointer-repr Optional walrus (the
+    sync walrus writes through the reassignment's plan): a storage-form
+    Optional FIELD lifts via optional_to_ptr, an already-pointer NAME passes
+    bare, a BORROWING call's `T*` result lands bare. Returns None when no
+    rung fits. A `None` source is unconstructible here: sema rejects a
+    walrus reassignment of a non-value resumable local."""
     analyzer = lc.analyzer
     src_t = analyzer.get_expr_type(value)
     src_t = unwrap_readonly(src_t) if src_t is not None else None
@@ -12070,9 +12126,6 @@ def _walrus_opt_ptr_source(value: TpyExpr, vtu: TpyType, inner: TpyType,
         # decl's ternary row, one sink over.
         _witness("walrus.optptr_ternary_src")
         return _lower_expr(value, lc, declared)
-    if allow_none and isinstance(value, TpyNoneLiteral):
-        return THIRLiteral(result_type=vtu, value=None, form=Form.BORROW,
-                           loc=loc)
     if (isinstance(value, TpyName)
             and lc.binding(value.name).pointer
             and not lc.binding(value.name).global_slot):
@@ -12228,8 +12281,8 @@ def _walrus_existing_binding(e: 'TpyNamedExpr', vtu: TpyType,
         result_type=vtu, name=e.target,
         cpp_name=THIRName.spell(e.target, lc.name_cpp(e.target)),
         value=node.value, write=node,
-        tail=(None if pointer_repr_optional(declared.get(e.target))
-              is not None else "deref"),
+        tail=(None if pointer_repr_optional(vtu) is not None
+              else "deref"),
         loc=loc, binding=lc.binding(e.target))
     # The write is of the binding in scope, not of a record this walrus
     # declares.
@@ -12287,6 +12340,28 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
         return THIRWalrus(
             result_type=vtu, name=e.target, cpp_name=cpp_name,
             value=value, emplace_cpp=lc.render_type(vtu), loc=loc)
+    if (lc.frame_local(e.target, FrameLocalClass.OPT_PTR,
+                       FrameLocalClass.REBIND_PTR)
+            and lc.binding(e.target).construct
+            is not BindingConstruct.OPEN_RESULT):
+        from .statements import frame_write
+        verdict = frame_write(e, e.target, e.value,
+                              declared.get(e.target, lc.binding(e.target).type),
+                              lc.binding(e.target).frame_class, analyzer,
+                              lc.frame.declares)
+        if verdict.refuse is not None:
+            note_detail(verdict.refuse)
+            raise ThirUnsupported("expr.walrus")
+        if verdict.fresh or (
+                lc.frame_local(e.target, FrameLocalClass.REBIND_PTR)
+                and is_rvalue_source(analyzer, e.value)):
+            # The pointer local's one write, read back out: a write filling
+            # storage of its own, and every rvalue write of a rebound
+            # reference local, the frame arm the one write replaces. Any
+            # other walrus keeps the frame's own arms below.
+            node = _walrus_existing_binding(e, vtu, lc, declared, loc)
+            assert node is not None
+            return node
     if lc.frame_local(e.target, FrameLocalClass.OPT_PTR):
         # Pointer-repr Optional field (`P* m;` -- nullptr doubles as None):
         # the borrow-form assign, over the source rungs shared with the sync
@@ -12300,8 +12375,7 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
             note_detail("walrus.frame_opt_ptr_type")
             raise ThirUnsupported("expr.walrus")
         opt_value = _walrus_opt_ptr_source(
-            e.value, vtu, frame_opt.inner, lc, declared, loc,
-            allow_none=False)
+            e.value, vtu, frame_opt.inner, lc, declared, loc)
         if opt_value is None:
             note_detail("walrus.frame_opt_ptr_src")
             raise ThirUnsupported("expr.walrus")
@@ -12363,22 +12437,6 @@ def _lower_frame_walrus(e: 'TpyNamedExpr', vtu: TpyType, lc: '_LowerCtx',
         return THIRWalrus(result_type=vtu, name=e.target, cpp_name=cpp_name,
                           value=write.value, write=write, tail="deref",
                           loc=loc, binding=lc.binding(e.target))
-    if (lc.frame_local(e.target, FrameLocalClass.REBIND_PTR)
-            and is_rvalue_source(analyzer, e.value)):
-        # A rebound reference local's binding takes storage of its own: the
-        # object lands in this walrus's frame field and the pointer
-        # re-points at it, as the local's assignments do
-        # (`(xs = &*(__ptr_slot_f0 = v), *xs)`).
-        value = bindings.rebind_ptr_frame_value(e.value, vtu, lc, declared, loc,
-                                                "expr.walrus",
-                                                storage=RebindStorage.OWN)
-        fld = bindings.rebind_ptr_frame_field(lc, e, "expr.walrus")
-        declared[e.target] = vtu
-        _witness("expr.walrus_frame_rebind_ptr")
-        return THIRWalrus(result_type=vtu, name=e.target, cpp_name=cpp_name,
-                          value=value, reseat_slot=fld,
-                          rebuild=frame_object_slot(vtu), tail="deref",
-                          loc=loc)
     if lc.binding(e.target).construct is BindingConstruct.OPT_TRAIT:
         # A generic `T | None` frame local: the frame declaration's
         # conversion into its form.
@@ -21279,6 +21337,13 @@ def _lower_ptr_opt_ternary_arm(arm: TpyExpr, popt: 'OptionalType',
                            loc=loc)
     at = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
         analyzer.get_expr_type(arm))))
+    if isinstance(arm, TpyIfExpr) and _optional_ptr_borrow_wide(
+            at, analyzer) == popt:
+        # A nested select of the same pointer Optional: its arms normalize
+        # by this same rule, and its `T*` is this select's operand.
+        nested = _lower_expr(arm, lc, declared)
+        if isinstance(nested, THIRIfExpr) and nested.form is Form.BORROW:
+            return nested
     if (isinstance(arm, (TpyCall, TpyMethodCall))
             and _ptr_opt_borrow_call_ret(arm, at)):
         # A BORROW-returning ptr-Optional call arm (`first(xs) if c else
@@ -21293,7 +21358,14 @@ def _lower_ptr_opt_ternary_arm(arm: TpyExpr, popt: 'OptionalType',
         if (isinstance(arm, TpyName)
                 and _optional_ptr_borrow_name(arm, declared, analyzer)
                 is not None):
-            return _lower_expr(arm, lc, declared)
+            read = _lower_expr(arm, lc, declared)
+            if read.form is Form.STORAGE:
+                # A name holding the Optional's storage (a loop variable
+                # over `list[H | None]`) lifts as the field arm does.
+                return THIRFormConvert(result_type=popt, value=read,
+                                       form=Form.BORROW, loc=loc)
+            # A pointer-slot name (a module global) reads its `T*` bare.
+            return _strip_slot_leaf_deref(read, lc)
         if _tuple_opt_elem_subscript(arm, declared, analyzer):
             # An Optional element arm converts to the pointer as any
             # element read does.
@@ -21356,29 +21428,6 @@ def _lower_ptr_opt_ternary_arm(arm: TpyExpr, popt: 'OptionalType',
                                   result=_ExprResultUse.BORROW_BIND)),
             addr_of=True, loc=loc)
     note_detail("ifexpr.optptr_arm")
-    raise ThirUnsupported("expr.ifexpr")
-
-
-def _to_opt_ptr(lowered: THIRExpr, popt: 'OptionalType', analyzer,
-                loc) -> THIRExpr:
-    """A lowered value converted to the `T*` a pointer-repr Optional slot
-    binds, decided by the value's LOWERED result type and form rather than
-    by its source syntax: an already-pointer Optional passes bare, a BORROW
-    lvalue of the pointee (or of a subclass, which the pointer conversion
-    upcasts) takes its address, and anything else -- a VALUE prvalue above
-    all, whose address would dangle at the end of the statement -- rejects."""
-    rt = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(lowered.result_type)))
-    inner = unwrap_readonly(popt.inner)
-    rt_opt = pointer_repr_optional(rt)
-    if rt_opt is not None and unwrap_readonly(rt_opt.inner) == inner:
-        return lowered
-    if (lowered.form is Form.BORROW and not isinstance(rt, OptionalType)
-            and (rt == inner
-                 or (isinstance(rt, NominalType) and isinstance(inner, NominalType)
-                     and analyzer.registry.is_subclass_of_or_equal(rt, inner)))):
-        return THIROptionalPtrArg(result_type=popt, form=Form.BORROW,
-                                  value=lowered, addr_of=True, loc=loc)
-    note_detail("optptr.select_form")
     raise ThirUnsupported("expr.ifexpr")
 
 

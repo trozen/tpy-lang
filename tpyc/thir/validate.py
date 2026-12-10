@@ -121,7 +121,7 @@ from .frame import (
     THIRResumableFrame, THIRSuspend, THIRTryRegion, THIRFallOff,
     THIRWithEnter, THIRWithRegion, THIRYieldSuspension, terminator_targets,
 )
-from ..parse.nodes import TpyAwait, TpyStmt
+from ..parse.nodes import TpyAwait, TpyExpr, TpyNamedExpr, TpyStmt
 from .source import UNBOUND, BindingConstruct, BindingForm, BindingRepr, TraitAbi
 from .temp_plan import if_chain
 
@@ -481,6 +481,10 @@ def _select_ref_type(t: TpyType) -> TpyType:
 # record on every binding-emitting node (`statements.stamp_bindings`):
 # there a node without one is a lowering bug; hand-built THIR may omit it.
 _LOWERED: ContextVar[bool] = ContextVar("thir_validate_lowered", default=False)
+# Set while a resumable frame's leaves are walked: the only body whose
+# writes fill a frame field.
+_IN_FRAME: ContextVar[bool] = ContextVar("thir_validate_in_frame",
+                                         default=False)
 
 # The trait-form `T | None` results and locals sema refuses per
 # instantiation for the body being validated, by (name, declaring line,
@@ -561,6 +565,9 @@ def _contract_problem(node: object, rec) -> 'str | None':
     elif isinstance(node, THIRErrorReturnBind):
         if node.ptr_rebind and not rec.pointer:
             return "a pointer error-return bind of a non-pointer binding"
+    elif isinstance(node, THIRAssign):
+        if node.frame_slot is not None and not rec.pointer:
+            return "a frame-field fill of a non-pointer binding"
     elif isinstance(node, THIRFrameSlotWrite):
         if not (rec.frame_slot or rec.coro_frame):
             return "an emplace into a binding that is no frame slot"
@@ -648,6 +655,8 @@ def _check_binding_contracts(owner: str, node: object) -> None:
         _check_contract(owner, node, node.name, node.binding)
     elif isinstance(node, THIRCoroHandleMove):
         _check_contract(owner, node, node.target, node.binding)
+    elif isinstance(node, THIRAssign) and node.frame_slot is not None:
+        _check_contract(owner, node, node.bound_name, node.binding)
     elif isinstance(node, (THIRForEach, THIRForIterProto, THIRForRange)):
         _check_contract(owner, node, node.var, node.binding)
     elif isinstance(node, THIRTupleUnpack):
@@ -667,6 +676,19 @@ def _check_binding_contracts(owner: str, node: object) -> None:
                 for mb in (entry.binding, *entry.pre_bindings, *entry.field_bindings):
                     if mb is not None:
                         _check_contract(owner, mb, mb.name, mb.binding)
+
+
+def _frame_fill_problem(node: THIRAssign) -> 'str | None':
+    """A write into a frame field fills storage of its own -- not through
+    the pointer, not a slot of its own block -- and only in a resumable
+    frame, the one body with frame fields."""
+    if not _IN_FRAME.get():
+        return "a frame-field fill outside a resumable frame"
+    if node.fill is None or node.fill is SlotFill.IN_PLACE:
+        return "a frame-field fill that fills no storage of its own"
+    if node.inline_slot:
+        return "a frame-field fill with an inline slot"
+    return None
 
 
 def _check_own_cpp_name(owner: str, node: THIRNode) -> None:
@@ -737,6 +759,10 @@ def _check_node(owner: str, node: THIRNode) -> None:
         finally:
             _OPT_TRAIT_SCOPE.reset(scope)
     _check_landed_elements(owner, node)
+    if isinstance(node, THIRAssign) and node.frame_slot is not None:
+        problem = _frame_fill_problem(node)
+        if problem is not None:
+            _fail(owner, node, problem)
     if isinstance(node, (THIRPtrLocalDecl, THIRAssign)):
         problem = _slot_lift_problem(node)
         if problem is not None:
@@ -2141,11 +2167,13 @@ def validate_stmts(owner: str, stmts, return_type=None, *,
 def validate_resumable_leaves(owner: str, leaves: THIRResumableLeaves, *,
                               lowered: bool = False) -> None:
     token = _LOWERED.set(lowered)
+    frame_token = _IN_FRAME.set(True)
     slots = _OPT_TRAIT_SLOTS.set(leaves.frame.opt_trait_slots)
     try:
         _validate_resumable_leaves(owner, leaves)
     finally:
         _OPT_TRAIT_SLOTS.reset(slots)
+        _IN_FRAME.reset(frame_token)
         _LOWERED.reset(token)
 
 
@@ -2217,12 +2245,90 @@ def _validate_resumable_leaves(owner: str,
         for slot in leaves.frame.slots():
             if slot not in leaves.leaves and not _renders_without_leaf(slot):
                 _fail(owner, leaves, f"a {slot.role.value} slot has no leaf")
+    _check_frame_field_fills(owner, leaves)
     _check_hold_scopes(owner, tuple(
         n.lent if isinstance(n, THIRLent) else n
         for leaf in leaves.leaves.values()
         for n in (leaf if isinstance(leaf, tuple) else (leaf,))
         if isinstance(n, (THIRNode, THIRLent))))
     _validate_leaf_verdicts(owner, leaves, own)
+
+
+def _check_frame_field_fills(owner: str, leaves: THIRResumableLeaves) -> None:
+    """Each pointer slot is reserved for exactly one write site (one
+    element of it). A write filling a frame field (`THIRAssign.frame_slot`)
+    fills the slot reserved for its own site (`frame_site`), a site of its
+    own leaf, re-points that slot's local, and is the only write filling
+    it."""
+    frame = leaves.frame
+    reserved: dict[int, int] = {}
+    for per_site in frame.ptr_slot_map.values():
+        for h in per_site.values():
+            reserved[id(h)] = reserved.get(id(h), 0) + 1
+    for h in frame.ptr_slot_fields:
+        if reserved.get(id(h), 0) != 1:
+            _fail(owner, leaves, f"pointer slot {h.name} is reserved for "
+                  f"{reserved.get(id(h), 0)} write sites, not one")
+    by_name = {h.name: h for h in frame.ptr_slot_fields}
+    filled: dict[str, int] = {}
+    for slot, leaf in leaves.leaves.items():
+        mine: 'set[int] | None' = None
+        seen: set[int] = set()
+        stack: list = [x for x in (leaf if isinstance(leaf, tuple)
+                                   else (leaf,))
+                       if isinstance(x, THIRNode)]
+        while stack:
+            n = stack.pop()
+            # A node reachable twice (a walrus's value and its write's)
+            # is one write.
+            if id(n) in seen:
+                continue
+            seen.add(id(n))
+            stack.extend(iter_children(n))
+            if not (isinstance(n, THIRAssign) and n.frame_slot is not None):
+                continue
+            holder = by_name.get(n.frame_slot)
+            if holder is None:
+                _fail(owner, n, f"a frame-field fill of {n.frame_slot}, "
+                      "which the frame publishes no pointer slot for")
+            if holder.local != n.bound_name:
+                _fail(owner, n, f"a fill of {n.bound_name!r} into "
+                      f"{n.frame_slot}, the slot of {holder.local!r}")
+            if filled.setdefault(n.frame_slot, id(n)) != id(n):
+                _fail(owner, n, f"a second write filling {n.frame_slot}, "
+                      "the slot of another write site")
+            if mine is None:
+                mine = _write_sites(slot.source)
+            if n.frame_site is None or id(n.frame_site) not in mine:
+                _fail(owner, n, f"a frame-field fill of {n.frame_slot} "
+                      "whose write site is not of its own leaf")
+            if frame.ptr_slot_field(n.frame_site) is not holder:
+                _fail(owner, n, f"a frame-field fill of {n.frame_slot}, "
+                      "which the frame reserved for another write site")
+
+
+def _write_sites(source: object) -> set[int]:
+    """The ids of every parse node under a leaf's source that may be a
+    write site the pointer-slot prescan keys: its statements, expressions
+    and walruses, with the binding statement of a rebinding walrus."""
+    seen: set[int] = set()
+    stack = [source]
+    while stack:
+        n = stack.pop()
+        # A rebinding walrus's value is reached again through its binding
+        # statement.
+        if id(n) in seen:
+            continue
+        seen.add(id(n))
+        if isinstance(n, TpyNamedExpr) and n.binding is not None:
+            stack.append(n.binding)
+        if isinstance(n, TpyStmt):
+            stack.extend(n.exprs())
+            for body in n.sub_bodies():
+                stack.extend(body)
+        elif isinstance(n, TpyExpr):
+            stack.extend(n.children())
+    return seen
 
 
 # The slot roles each carried print verdict is decided at.

@@ -7,8 +7,29 @@
 
 namespace tpyapp::fixtures {
 
+struct Speaker;
+// @dynamic
+// class Speaker(Protocol):
+template<typename T>
+concept __Speaker_Concept__ = requires(::tpy::storage_t<T>& t) {
+    { t.n() } -> std::convertible_to<int32_t>;
+};
+
+struct Speaker {
+    virtual int32_t n() = 0;
+    virtual ~Speaker() = default;
+};
+
+} // namespace tpyapp::fixtures
+
+template<> struct tpy::is_dyn_protocol_base<tpyapp::fixtures::Speaker> : std::true_type {};
+
+namespace tpyapp::fixtures {
+
 struct A;
 struct Holder;
+struct Dog;
+struct P;
 
 inline constexpr std::string_view __name__ = "fixtures";
 
@@ -18,6 +39,8 @@ std::optional<A> make_opt(int32_t n);
 A* pick(Holder& h);
 // def show(x: A | None) -> int32:
 int32_t show(A* x);
+// def hear(s: Speaker) -> int32:
+int32_t hear(Speaker& s);
 
 // @nocopy
 // class A:
@@ -62,6 +85,60 @@ inline std::ostream& operator<<(std::ostream& os, const Holder& obj) {
     return os;
 }
 
+// class Dog:
+struct Dog {
+    // self.k = k
+    int32_t k;
+
+    // def __init__(self, k: int32) -> None:
+    Dog() = default;
+    explicit Dog(int32_t k);
+
+    // def n(self) -> int32:
+    int32_t n();
+    static constexpr std::string_view __tpy_class_name__ = "fixtures.Dog";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Dog& obj) {
+    ::tpy::print_object_default(os, Dog::__tpy_class_name__, obj);
+    return os;
+}
+
+// class P:
+struct P {
+    // self.n = n
+    int32_t n;
+
+    // def __init__(self, n: int32) -> None:
+    P() = default;
+    explicit P(int32_t n);
+    static constexpr std::string_view __tpy_class_name__ = "fixtures.P";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const P& obj) {
+    ::tpy::print_object_default(os, P::__tpy_class_name__, obj);
+    return os;
+}
+
+} // namespace tpyapp::fixtures
+
+template<tpyapp::fixtures::__Speaker_Concept__ T>
+struct tpy::Adapter<tpyapp::fixtures::Speaker, T> : tpyapp::fixtures::Speaker {
+    T inner;
+    template<typename... Args>
+    Adapter(Args&&... args) : inner(std::forward<Args>(args)...) {}
+    int32_t n() override { return inner.n(); }
+};
+
+template<typename T> requires tpyapp::fixtures::__Speaker_Concept__<std::remove_const_t<T>>
+struct tpy::RefAdapter<tpyapp::fixtures::Speaker, T> : tpyapp::fixtures::Speaker {
+    T& inner;
+    RefAdapter(T& ref) : inner(ref) {}
+    int32_t n() override { if constexpr (std::is_const_v<T>) ::tpy::unreachable_override(); else return inner.n(); }
+};
+
+namespace tpyapp::fixtures {
+
 
 // def __init__(self, n: int32) -> None:
 //     self.n = n
@@ -70,5 +147,19 @@ inline A::A(int32_t n) : n(n) {}
 // def __init__(self, n: int32) -> None:
 //     self.o = A(n)
 inline Holder::Holder(int32_t n) : o(A(n)) {}
+
+// def __init__(self, k: int32) -> None:
+//     self.k = k
+inline Dog::Dog(int32_t k) : k(k) {}
+
+// def n(self) -> int32:
+//     return self.k
+inline int32_t Dog::n() {
+    return this->k;
+}
+
+// def __init__(self, n: int32) -> None:
+//     self.n = n
+inline P::P(int32_t n) : n(n) {}
 void __tpy_init();
 } // namespace tpyapp::fixtures

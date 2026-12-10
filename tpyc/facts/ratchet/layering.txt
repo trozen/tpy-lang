@@ -65,7 +65,7 @@ thir/emit -> codegen_cpp/forms [top] LocalBinding,LoopBinding,is_plain_nonvalue
 thir/emit -> codegen_cpp/numeric_literals [top] render_float_literal_value
 thir/lower/arg_table -> compiler [tc] Compiler
 thir/lower/bindings -> codegen_cpp [pkg] <package>
-thir/lower/bindings -> codegen_cpp/forms [top] LocalBinding,LoopBinding,is_plain_nonvalue,is_storage_tuple_alias_decl,reads_storage_form_optional
+thir/lower/bindings -> codegen_cpp/forms [top] LocalBinding,LoopBinding,is_plain_nonvalue,is_storage_tuple_alias_decl
 thir/lower/callables -> codegen_cpp [pkg] <package>
 thir/lower/callables -> codegen_cpp/param_const [top] signature_passings
 thir/lower/checks -> codegen_cpp [pkg] <package>
@@ -152,7 +152,7 @@ typesys -> sema/storage_walk [tc] StorageKey
 codegen_cpp/context -> parse [pkg] <package>
 codegen_cpp/context -> parse [top] SourceLocation,SubscriptDunder,TpyArrayLiteral,TpyCall,TpyCoerce,TpyDictComprehension,TpyDictLiteral,TpyExpr,TpyFieldAccess,TpyGeneratorExpression,TpyIfExpr,TpyImport,TpyListComprehension,TpyListRepeat,TpyMethodCall,TpyName,TpyNamedExpr,TpySetComprehension,TpySetLiteral,TpySlice,TpySubscript,TpyTupleUnpack,TpyVarDecl,VarLinkage
 codegen_cpp/context -> sema [tc] SemanticAnalyzer
-codegen_cpp/context -> value_category [top] CONTAINER_LITERAL_NODES,call_returns_cpp_ref,call_value_optional,const_place,const_storage_source,is_lvalue_iterable,is_rvalue_source,is_value_emit_rvalue
+codegen_cpp/context -> value_category [top] CONTAINER_LITERAL_NODES,call_returns_cpp_ref,call_value_optional,const_storage_source,is_lvalue_iterable,is_rvalue_source,is_value_emit_rvalue
 codegen_cpp/emit_prims -> parse [pkg] <package>
 codegen_cpp/emit_prims -> parse/nodes [top] SourceLocation,TpyAsPattern,TpyBoolLiteral,TpyCapturePattern,TpyClassPattern,TpyCoerce,TpyExpr,TpyFieldAccess,TpyFloatLiteral,TpyFunction,TpyIntLiteral,TpyLiteralPattern,TpyMatchCase,TpyName,TpyNoneLiteral,TpyOrPattern,TpyPattern,TpyStrLiteral,TpyTupleUnpack,TpyVarDecl,TpyWildcardPattern
 codegen_cpp/emit_prims -> sema [pkg] <package>

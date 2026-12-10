@@ -91,7 +91,6 @@ from ...typesys import (
     is_any_str_type,
     is_float_type,
     is_protocol_type,
-    is_readonly_ptr,
     is_void_like_type,
     polymorphic_subclass_into_optional,
     resolve_int_literals,
@@ -147,9 +146,10 @@ from ...sema.dyn_erasure import (DynSlotEntry, classify_dyn_own_arg,
                                  conformer_source, dyn_forward_ok,
                                  resolve_own_source_type)
 from ...value_category import (
-    call_hands_back_value, call_result_holdable, call_result_is_reference,
+    call_hands_back_value, call_result_is_reference,
     call_returns_cpp_ref, frame_receiver_temp,
-    is_lvalue_iterable, is_rvalue_source,
+    is_lvalue_iterable, is_rvalue_source, lends_pointer_whole, select_arms,
+    durable_place, pointee_step,
     property_getter_of, origin_shared,
 )
 from ...codegen_cpp.protocols import dynamic_base_name
@@ -186,13 +186,11 @@ from ..nodes import (
 )
 from .predicates import (
     _chained_field_read_ok,
-    _address_field_source_ok,
     fed_formal,
     ord_fold_char,
     structural_protocol,
     _method_member_cpp,
     _deref_member_call_ok,
-    _expr_is_const_source,
     _call_storage_optional_return,
     _value_record_slot,
     _ptr_optional_tuple,
@@ -273,12 +271,9 @@ from .predicates import (
     _chained_subscript_recv_type,
     _field_over_subscript_ok,
     _field_over_record_getitem_ok,
-    _record_getitem_borrow_subscript,
     _getitem_container_lvalue,
     _nested_container_elem_type,
-    _tuple_name_elem_subscript,
     _borrow_tuple_local_type,
-    _tuple_opt_elem_subscript,
     _field_receiver_ok,
     _iterated_field_ok,
     _field_receiver_or_unbound_self_ok,
@@ -287,8 +282,7 @@ from .predicates import (
     _tuple_literal_has_ref_elements,
     _tuple_elem_slots_ptr_optional,
     _tuple_elem_slots_record_lvalue,
-    _unbound_self_field_ok,
-    _ptr_value_field_recv_ok,
+    _ptr_value_field_recv_ok, _ptr_f1_value,
     _user_deref_field_recv_ok,
     _int_constant_value,
     _numeric_literal_type,
@@ -296,7 +290,6 @@ from .predicates import (
     _literal_cpp_type,
     _is_bytes_family,
     _is_type_param_slot,
-    _container_tparam_elem,
     _is_string_owned,
     _isinstance_narrow_info,
     _any_narrow_info,
@@ -1410,21 +1403,6 @@ def _container_ref_alias_elem_subscript(e: TpyExpr,
             or _getitem_container_lvalue(e, locals_, analyzer, pointers))
 
 
-def _container_wrapper_elem_subscript(e: TpyExpr,
-                                      locals_: dict[str, TpyType],
-                                      analyzer,
-                                      pointers: "AbstractSet[str]") -> bool:
-    """A container subscript whose element/value is a recursive-union WRAPPER
-    (`v: JsonValue = d["rows"]`): the element lvalue binds the wrapper's `T&`
-    REF_ALIAS. The wrapper-union analog of
-    `_container_ref_alias_elem_subscript`."""
-    return _borrow_elem_subscript_shape(
-        e, locals_, analyzer,
-        lambda t, a: _container_elem_family(
-            t, a, lambda m: _eligible_wrapper_union(m, a) is not None),
-        pointers)
-
-
 def _borrow_elem_subscript_shape(e: TpyExpr, locals_: dict[str, TpyType],
                                  analyzer, elem_family,
                                  pointers: "AbstractSet[str]") -> bool:
@@ -1569,6 +1547,60 @@ def _field_over_call_ok(e: TpyExpr, analyzer, *,
     return bool(_f1_record(analyzer.get_expr_type(e.obj), analyzer)
                 and _witness("field.call_recv"))
 
+def _ptr_value_field_read_recv_ok(e: TpyExpr, declared: dict[str, TpyType],
+                                  analyzer) -> bool:
+    """A `.field` READ whose receiver's sema type is a `Ptr[F1-record]`
+    takes the pointer arm: `_ptr_value_field_recv_ok`'s receivers, plus the
+    receiver shapes whose own read gates admit them, the step a pointee
+    step (`pointee_step`) -- a Ptr field off a call (`ptr(w).pp`), a Ptr
+    field read this gate or the checked Optional select admits
+    (`get_w(w).pp.pp2`, `(r.find(1) if c else r.find(2)).pp`), and a
+    select every non-None arm of which lends a pointer
+    (`(ptr(g) if c else ptr(h))`). Read positions only: a write through
+    such a receiver keeps the read-only rule."""
+    if _ptr_value_field_recv_ok(e, declared, analyzer):
+        return True
+    if not (isinstance(e, TpyFieldAccess)
+            and _field_markers_clean(e, allow_deref=True)
+            and _ptr_f1_value(analyzer.get_expr_type(e.obj), analyzer)):
+        return False
+    recv = e.obj
+    if not pointee_step(analyzer, e):
+        # A pointer rooted in a temporary has no read form here.
+        return False
+    if isinstance(recv, TpyFieldAccess):
+        return bool((_field_over_call_ok(recv, analyzer)
+                     or _ptr_value_field_read_recv_ok(recv, declared,
+                                                      analyzer)
+                     or _optional_checked_field_over_select_ok(recv,
+                                                               analyzer))
+                    and _witness("field.ptr_value_call_field_recv"))
+    if select_arms(recv) is not None:
+        return bool(lends_pointer_whole(analyzer, recv)
+                    and _witness("field.ptr_value_select_recv"))
+    return False
+
+
+def _optional_checked_field_over_select_ok(e: TpyExpr, analyzer) -> bool:
+    """An UNPROVEN field access off a select of borrow-returning
+    pointer-repr Optional values, every non-None arm lending its pointer
+    off a durable place (`(r.find(1) if c else r.find(2)).o`): the
+    select's `T*` feeds the check, as the single call's does."""
+    if not (isinstance(e, TpyFieldAccess)
+            and e.needs_optional_runtime_check
+            and _field_markers_clean(e, allow_optional_check=True)):
+        return False
+    recv = e.obj
+    if select_arms(recv) is None:
+        return False
+    if not (lends_pointer_whole(analyzer, recv, names=True)
+            and durable_place(analyzer, recv)):
+        return False
+    rt = pointer_repr_optional(analyzer.get_expr_type(recv))
+    return bool(rt is not None and _f1_record(_unwrap_own(rt.inner), analyzer)
+                and _witness("field.opt_check_select_recv"))
+
+
 def _field_over_binop_ok(e: TpyExpr, analyzer) -> bool:
     """A value field read off an F1-record-result user-dunder binop
     receiver (`(a // b).v` -> `((a).__floordiv__(b)).v`): the postfix
@@ -1611,56 +1643,6 @@ def _alias_ref_container(t: TpyType | None) -> bool:
     # Array included: a demoted list literal keeps list ALIAS semantics
     # (`ys = xs` -> `std::array<...>& ys = xs;`).
     return _f1_container_ref(t)
-
-
-def _bytearray_alias_target(t: TpyType | None) -> bool:
-    """The bytes-family half of `_alias_ref_container`, for the face witness:
-    the alias binds `std::vector<uint8_t>&` rather than a container
-    instantiation."""
-    if t is None:
-        return False
-    t = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(t)))
-    if isinstance(t, OwnType):
-        t = unwrap_readonly(t.wrapped)
-    return _bytes_family_ref(t)
-
-
-def _bare_nonvalue_name_alias_ok(init: TpyExpr, target_type: TpyType | None,
-                                 declared: dict[str, TpyType], prescan: _Prescan,
-                                 pointers: 'AbstractSet[str]', analyzer) -> bool:
-    """A single-assignment REF_ALIAS whose source is a plain non-value LVALUE
-    NAME rendering bare (`T& name = src;` / `const T& ...`): `y = x` (record),
-    `alias = items` (container), and alias chains (`c = b`). The source must be
-    an in-scope local/param of a plain record / list / dict / set that renders
-    bare -- NOT a pointer-local / Optional-ptr name (those alias as `(*p)`) and
-    NOT a module global (rendered `T*`, aliased via `(*g)`); both reject.
-    The const verdict follows the source name's own
-    const-ness (see `_walrus_src_is_const` / `_f1_const_rooted_source`)."""
-    if not isinstance(init, TpyName):
-        return False
-    if init.name in pointers:
-        # A PLAIN pointer-local source (a reassigned record local) aliases
-        # through the deref the name lowering already renders (`Point&
-        # alias = (*p);`). An Optional-declared pointer name whose deref
-        # is PROVEN renders the same bare deref (`const Seconds&
-        # __val_deadline = (*__opt_deadline);` -- the model macro's
-        # null-tested branch); an UNPROVEN read still carries the
-        # deref_check marker and stays out.
-        dt = declared.get(init.name)
-        dt = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(dt)))
-              if isinstance(dt, TpyType) else None)
-        if isinstance(dt, OptionalType):
-            if getattr(init, "needs_optional_runtime_check", False):
-                note_detail("decl.name_alias_ptr_src")
-                return False
-            return bool(record_like(target_type, analyzer)
-                        and _witness("decl.alias_opt_ptr_deref_src"))
-        return bool(record_like(target_type, analyzer)
-                    and _witness("decl.alias_ptr_deref_src"))
-    if init.name not in declared and init.name not in prescan.param_names:
-        note_detail("decl.name_alias_global_src")
-        return False
-    return record_like(target_type, analyzer)
 
 
 def _borrow_dunder_source(init: TpyExpr, analyzer) -> bool:
@@ -1718,44 +1700,6 @@ def _open_param_call_result(init: TpyExpr, target_type: 'TpyType | None',
     return isinstance(it, TypeParamRef) and it == target_type
 
 
-def _opt_ptr_addr_of_record_source(init, declared: dict[str, TpyType],
-                                   pointers: 'AbstractSet[str]',
-                                   prescan, analyzer, *,
-                                   target_type: 'TpyType | None' = None
-                                   ) -> bool:
-    """The SOURCE half of the address-of lift into a ptr-repr
-    `Optional[record]` slot (`p: Pet | None = d`): an in-scope, non-pointer,
-    non-global-slot NAME whose declared type is an F1 record.
-
-    Both the classifier and the lowering ask this one predicate, so the row
-    cannot be admitted by one and rendered by the other -- the drift would
-    reach the bare pointer-copy leg and emit `Pet* p = d;` off a record
-    value. The classifier additionally passes `target_type`, which adds the
-    subclass-or-equal relation against the slot's inner (C++ binds the
-    derived address to the base pointer implicitly); the lowering has
-    already had that proved for it."""
-    if not isinstance(init, TpyName):
-        return False
-    # A pointer-slot global is a pointer record; an owned slot is the
-    # object, addressed.
-    if init.name in pointers:
-        return False
-    if not (init.name in declared or init.name in prescan.param_names):
-        return False
-    st = declared.get(init.name)
-    st = (unwrap_readonly(unwrap_ref_type(unwrap_send_sync(st)))
-          if st is not None else None)
-    if st is None or not _f1_record(st, analyzer):
-        return False
-    if target_type is None:
-        return True
-    tt = pointer_repr_optional(target_type)
-    return bool(tt is not None
-                and _f1_record(unwrap_readonly(tt.inner), analyzer)
-                and analyzer.registry.is_subclass_of_or_equal(
-                    st, unwrap_readonly(tt.inner)))
-
-
 def _local_binding_shape(
     target_type: TpyType | None,
     init: TpyExpr | None,
@@ -1766,14 +1710,12 @@ def _local_binding_shape(
     hoisted: set[str],
     move_through: set[str],
 ) -> LocalBinding:
-    """A first-declaration non-value local's C++ binding shape from its
+    """A first-declaration non-value local's fresh-source shape from its
     resolved type, its init, the storage policy's verdict (`rebound`: the
     declaration is a pointer over storage the first object keeps) and the
-    per-function prescan facts; `OTHER` outside the modeled slice (hoisted /
-    move-through / rvalue-sourced locals, tuples / unions / protocols /
-    generic slots, value types). The first step of `_borrow_local_binding`,
-    which the binding table's declaration row asks
-    (`bindings._decl_local_binding`)."""
+    per-function prescan facts; `OTHER` for a borrow source (the borrow
+    row writes it) and outside the modeled slice (hoisted / move-through
+    locals, tuples / unions / protocols / generic slots, value types)."""
     if init is None or target_type is None:
         return LocalBinding.OTHER
     if name in hoisted or name in move_through:
@@ -1784,25 +1726,13 @@ def _local_binding_shape(
         # admitted init/reseat shapes.
         if isinstance(init, TpyNoneLiteral) or is_rvalue_source(analyzer, init):
             return LocalBinding.OPT_PTR_SLOT
-        # A reassigned optional off an LVALUE init binds the same
-        # OPTIONAL_TO_PTR lift as the single-assignment shape; its reseats
-        # ride the pointer-local reseat arms (lvalue lift / nullptr /
-        # inline-rvalue slot).
-        if reads_storage_form_optional(analyzer, init):
-            return LocalBinding.OPTIONAL_TO_PTR
         return LocalBinding.OTHER
-    if is_plain_nonvalue(target_type):
-        if is_rvalue_source(analyzer, init):
-            # An rvalue source (a ctor / by-value call). A rebound name is a
-            # rebind-slot pointer-local; a single-assignment rvalue local
-            # needs no indirection (a plain value local) and is left to the
-            # caller's path.
-            return (LocalBinding.REBIND_SLOT if rebound
-                    else LocalBinding.OTHER)
-        # An lvalue source binds a `T&` alias (single-assignment) or a reseatable
-        # `T*` pointer-local (reassigned); both lift the lvalue storage to a borrow
-        # at the binding site.
-        return LocalBinding.POINTER if rebound else LocalBinding.REF_ALIAS
+    if (is_plain_nonvalue(target_type) and rebound
+            and is_rvalue_source(analyzer, init)):
+        # An rvalue source (a ctor / by-value call) of a rebound name is a
+        # rebind-slot pointer-local; a single-assignment rvalue local needs
+        # no indirection (a plain value local).
+        return LocalBinding.REBIND_SLOT
     return LocalBinding.OTHER
 
 
@@ -1823,80 +1753,16 @@ class BindingSource:
     site: object = None
 
 
-def _borrow_local_binding(stmt: 'TpyVarDecl | BindingSource',
-                          target_type: TpyType | None,
-                          declared: dict[str, TpyType], prescan: _Prescan,
-                          analyzer, pointers: 'AbstractSet[str]', lc, *,
-                          rebound: bool) -> 'LocalBinding | None':
-    """The binding for a non-value local's *first* binding, or None
-    if it is outside the emit slice. The form decision comes from
-    `_local_binding_shape`; the slice additionally requires a field-access source off an
-    F1-record receiver and an F1-record local (REF_ALIAS / POINTER) / inner
-    (OPTIONAL_TO_PTR) type. REF_ALIAS and POINTER are the single-assignment and
-    reassigned shapes of the same plain-record lvalue lift; POINTER's reseats are
-    validated by declaration lowering. `pointers`: the names whose bare read
-    is a `T*` (`reads_as_pointer`)."""
+def _fresh_local_binding(stmt: 'TpyVarDecl', target_type: TpyType | None,
+                         prescan: _Prescan, analyzer, *,
+                         rebound: bool) -> 'LocalBinding | None':
+    """The fresh-source binding of a non-value local's *first* declaration
+    (`_local_binding_shape`), or None outside its rows: the slot-hoist
+    Optional pointer-local and the rebind slot over the shapes whose
+    lowering renders it."""
     binding = _local_binding_shape(
         target_type, stmt.init, analyzer, name=stmt.name, rebound=rebound,
         hoisted=prescan.hoisted, move_through=prescan.move_through)
-    if binding is LocalBinding.OTHER:
-        # A ptr-Optional element of a tuple (`first = t[0]`) classifies
-        # OTHER (`reads_storage_form_optional` answers no tuple element),
-        # but the decl IS its consumer: re-tag for the element row, which
-        # converts the lowered read to the pointer (`Box* first =
-        # std::get<0>(t);` where the tuple holds a pointer,
-        # `::tpy::optional_to_ptr(std::get<0>(h.t))` where it stores the
-        # optional). A hoisted name stays OTHER, as the field twin
-        # `e = h.o` does in `_local_binding_shape`.
-        if (pointer_repr_optional(target_type) is not None
-                and stmt.name not in prescan.hoisted
-                and _tuple_opt_elem_subscript(stmt.init, declared, analyzer)):
-            return LocalBinding.OPTIONAL_TO_PTR
-        # A pointer-repr Optional TERNARY source classifies OTHER
-        # (`reads_storage_form_optional` does not walk ternary arms), but
-        # the lowered ifexpr already IS the `T*` the binding binds bare
-        # (`Box* t = ((c) ? (p) : (::tpy::optional_to_ptr(h.opt)));`) --
-        # re-tag for the ternary row; the arm shapes gate in the ifexpr
-        # lowering. Hoisted/move-through names returned OTHER above for a
-        # reason the re-tag must not override, so they stay excluded.
-        if (isinstance(stmt.init, TpyIfExpr)
-                and stmt.name not in prescan.reassigned
-                and stmt.name not in prescan.hoisted
-                and stmt.name not in prescan.move_through
-                and _optional_ptr_borrow(target_type, analyzer) is not None):
-            return LocalBinding.OPTIONAL_TO_PTR
-        # A SAME-repr pointer-Optional NAME source classifies OTHER (it is
-        # not a storage-form optional read -- both sides are already `T*`),
-        # but the decl is just the bare pointer copy (`const Point* q = a;`);
-        # re-tag it for the name-copy row. POINTER-bound sources only: a
-        # STORAGE-form binding of the same type (a storage-opt loop var)
-        # needs the optional_to_ptr lift, not the bare copy. A REASSIGNED
-        # alias binds the same bare copy: a direct pointer copy needs no
-        # rebind-slot predecl, so
-        # no slot exists for either flavor; the reseats ride the slotless
-        # pointer arms, which gate their own source shapes.
-        if (isinstance(stmt.init, TpyName)
-                and stmt.init.name in pointers):
-            src_t = declared.get(stmt.init.name)
-            tt = pointer_repr_optional(target_type)
-            st = pointer_repr_optional(src_t)
-            if (tt is not None
-                    and st == tt
-                    and record_like(_unwrap_own(unwrap_readonly(tt.inner)),
-                                   analyzer)):
-                return LocalBinding.OPTIONAL_TO_PTR
-        # A plain record lvalue NAME into a ptr-repr `Optional[record]` slot
-        # (`p: Pet | None = d` on a `Dog` binding) classifies OTHER too, but
-        # the decl is the address-of lift (`Pet* p = &(d);`) -- a pointer
-        # conversion, no representation change.
-        if (stmt.name not in prescan.reassigned
-                and stmt.name not in prescan.hoisted
-                and stmt.name not in prescan.move_through
-                and _opt_ptr_addr_of_record_source(
-                    stmt.init, declared, pointers, prescan, analyzer,
-                    target_type=target_type)):
-            return LocalBinding.OPTIONAL_TO_PTR
-        return None
     if binding is LocalBinding.OPT_PTR_SLOT:
         # The slot-hoist Optional pointer-local: init/reseat sub-shapes are
         # gated by `_lower_opt_ptr_slot_decl` (the lowering consumes the
@@ -1962,280 +1828,8 @@ def _borrow_local_binding(stmt: 'TpyVarDecl | BindingSource',
         if _container_comp_arg(stmt.init, target_type):
             return binding
         return None
-    if (isinstance(stmt.init, (TpyCall, TpyMethodCall))
-            and not is_property_getter_read(stmt.init)):
-        # A @property read is a call too, but its return CONVENTION is the
-        # field's, not a method's: the storage-ref shapes come back by
-        # reference and take the lift rows further down. It is held out here
-        # rather than re-answered, so the two conventions stay one decision.
-        #
-        # A borrow-returning call (`p = shared(x)` -> `Pair& p = shared(x);`,
-        # `std::vector<T>& items = c.get_item();` -- the classifier's
-        # lvalue-source verdict). Const rides `_walrus_src_is_const`'s raw-sema
-        # check (a `readonly[T]` return arrives ReadonlyType-wrapped) plus
-        # the readonly-method ref-return branch: a readonly callee returning
-        # a C++ reference binds const. Other call bindings (an
-        # OPTIONAL_TO_PTR optional return) fall through untagged so the
-        # generic probe's family drilldown names them.
-        # The alias binds whatever the convention reader says the call
-        # hands back by reference -- a record, a container, a recursive
-        # wrapper (`g = h.get()` -> `Tree<int32_t>& g = h.get();`).
-        if binding is LocalBinding.REF_ALIAS and call_returns_cpp_ref(
-                analyzer, stmt.init.resolved_function_info):
-            return binding
-        if binding is LocalBinding.POINTER and record_like(target_type,
-                                                           analyzer):
-            # The reassigned flavor reseats via `&(call)`: admitted for a
-            # borrow-returning call (`Point* first = &(get_first(data));`
-            # -- the PTR_ADDR emit over the bare borrow-call render).
-            if call_result_holdable(analyzer, stmt.init):
-                return binding
-            note_detail("decl.record_call_reassigned")
-        return None
-    # An Optional-ptr borrow-name receiver (`g = h.g` off a narrowed
-    # `H | None` param / OPTIONAL_TO_PTR local) is a plain field lift off
-    # the pointer (`h->g`); its const verdict is computable exactly --
-    # seed_param_locals seeds const_indirect_locals from the readonly
-    # annotation or the DEEP-const verdict, both computed in
-    # `_f1_const_rooted_source`. `_address_field_source_ok` admits it; the
-    # sibling const-spelling sinks still pin on
-    # `_const_exact_field_receiver_ok` pending their own const wiring.
-    # A base-qualified field source (`nums = A.buf` -> `this->A::buf`) has no
-    # value-typed receiver at all, so it rides its own admission beside the
-    # receiver-shape gate (exactly like the read arm); const follows the raw
-    # sema type (`readonly[...]` in an @readonly method) via
-    # `_walrus_src_is_const`.
-    # A rooted chain of stored-field hops (`q = h.o.q` under a proven `h.o`,
-    # `r = t.h.m.r`): each hop names storage the root outlives, and the
-    # root's const verdict is the chain's (`_f1_const_rooted_source`). A
-    # marked hop (an unproven Optional, a `Ptr` / `Box` deref) stays out.
-    # The const-exact gate is kept beside the shared predicate only for the
-    # `Ptr`-value receiver (`_ptr_value_field_recv_ok`) it adds.
-    if not (_const_exact_field_receiver_ok(stmt.init, declared, analyzer)
-            or _address_field_source_ok(stmt.init, declared, analyzer,
-                                        pointers)
-            or _unbound_self_field_ok(stmt.init)):
-        # An OPTIONAL_TO_PTR lift whose field source hangs off an admitted
-        # method-call receiver (`parent_ref = child.get().parent` ->
-        # `Weak<Node>* parent_ref = ::tpy::optional_to_ptr(
-        # child.get().parent);`): the inner call renders bare exactly like
-        # the field-read arm, and the lift wraps it -- the indirect-receiver
-        # twin of the Optional-ptr receiver above.
-        if (binding is LocalBinding.OPTIONAL_TO_PTR
-                and isinstance(stmt.init, TpyFieldAccess)
-                and isinstance(stmt.init.obj, TpyMethodCall)
-                and _indirect_field_receiver_ok(stmt.init, declared,
-                                                analyzer, pointers)):
-            return binding
-        # An OPTIONAL_TO_PTR lift whose source is a @property read
-        # (`n = w.node` -> `Node* n = ::tpy::optional_to_ptr(w.node());`):
-        # the getter hands back the field's storage BY REFERENCE (the
-        # property return convention), so the lift points into the record --
-        # the field arm delegates to the method-call lowering, whose own
-        # gates re-validate receiver/args.
-        if (binding is LocalBinding.OPTIONAL_TO_PTR
-                and is_property_getter_read(stmt.init)):
-            return binding
-        # A REF_ALIAS @property read (`v = c.items` ->
-        # `std::vector<int32_t>& v = c.items();`): the borrow-returning
-        # getter call IS the aliased lvalue -- the property twin of the
-        # borrow-call REF_ALIAS row (the getter call's own gates
-        # re-validate receiver/args; const rides the raw-sema readonly
-        # read). REF_ALIAS only: the reassigned POINTER sibling needs the
-        # `&(c.items())` reseat lift, unwitnessed. An OWN-returning getter
-        # never reaches here: its read is an rvalue, so the binding is not
-        # REF_ALIAS at all (binding `T&` to the by-value getter result off
-        # a mutable receiver would be ill-formed C++).
-        if (binding is LocalBinding.REF_ALIAS
-                and is_property_getter_read(stmt.init)
-                and record_like(target_type, analyzer)):
-            return binding
-        # A REF_ALIAS field off an admitted METHOD-CALL receiver
-        # (`j = h.peek().jar` -> `Jar& j = h.peek().jar;`): the field
-        # renders `.field` off the bare inner call exactly as the
-        # OPTIONAL_TO_PTR twin above renders it under its lift, and the
-        # receiver call hands back a C++ lvalue, so the alias names storage
-        # the receiver owns rather than a member of a dying temporary. A
-        # by-VALUE receiver (`-> Own[T]`, a protocol or generic return)
-        # answers False at `call_returns_cpp_ref` and keeps rejecting --
-        # that is a lifetime question, not a render one. A receiver call
-        # with a CONST result (`_expr_is_const_source`: declared, or
-        # following a const receiver) keeps rejecting: the decl's
-        # const verdict does not travel through a field hop off a call
-        # (`_f1_const_rooted_source` stops at the call node), so the alias
-        # would be spelled `T&` over `const T` -- the defect the
-        # OPTIONAL_TO_PTR twin above already has, filed as
-        # BUGS.md#const-borrow-call-field-lift-loses-const.
-        # REF_ALIAS only: the reassigned POINTER sibling
-        # needs the `&(h.peek().jar)` reseat lift, unwitnessed.
-        if (binding is LocalBinding.REF_ALIAS
-                and isinstance(stmt.init, TpyFieldAccess)
-                and isinstance(stmt.init.obj, TpyMethodCall)
-                and call_returns_cpp_ref(
-                    analyzer, stmt.init.obj.resolved_function_info)
-                and not _expr_is_const_source(stmt.init.obj, lc)
-                and _indirect_field_receiver_ok(stmt.init, declared,
-                                                analyzer, pointers)
-                and record_like(target_type, analyzer)):
-            return binding
-        # An OPTIONAL_TO_PTR lift whose field source hangs off a CONTAINER-
-        # ELEMENT subscript (`box = self.slots[i].box` -> `Box<AnyTask>* box
-        # = ::tpy::optional_to_ptr(::tpy::__getitem__(this->slots, i).box);`):
-        # `slots[i]` is a plain record borrow lvalue, so the field renders
-        # `.` off the bare `__getitem__` -- the subscript-
-        # receiver twin of the method-call receiver row above, sharing the
-        # value-position field-read arm's own receiver predicate.
-        if (binding is LocalBinding.OPTIONAL_TO_PTR
-                and _field_over_container_subscript_ok(stmt.init, declared,
-                                                       analyzer, pointers)):
-            return binding
-        # A STORAGE-form Optional CONTAINER-subscript source (`a = d["a"]`
-        # on `dict[str, P | None]`): the same optional_to_ptr lift over the
-        # bare `__getitem__` read (`P* a = ::tpy::optional_to_ptr(
-        # ::tpy::__getitem__(d, "a"));`) -- the subscript twin of the
-        # field-source lift.
-        if (binding is LocalBinding.OPTIONAL_TO_PTR
-                and isinstance(stmt.init, TpySubscript)
-                and reads_storage_form_optional(analyzer, stmt.init)):
-            return binding
-        # A record-element container subscript source (`p = ps[i]`) binds the
-        # single-assignment `T&` alias (`P& p = ::tpy::__getitem__(ps, i);`) or,
-        # reassigned, the reseatable `P* p = &(::tpy::__getitem__(ps, i));` --
-        # the same lift the `reseat.subscript_elem` arm applies to every later
-        # `p = ps[j]`. Optional sources keep the field-receiver pin. The const
-        # verdict follows element-borrow propagation (`_walrus_src_is_const`).
-        if (binding in (LocalBinding.REF_ALIAS, LocalBinding.POINTER)
-                and record_like(target_type, analyzer)
-                and _container_record_elem_subscript(stmt.init, declared,
-                                                     analyzer, pointers)):
-            return binding
-        # A borrow-returning user-record `__getitem__` subscript (`r = e[k]`)
-        # binds the single-assignment `T&` alias of the bare operator[]
-        # lvalue or, reassigned, the reseatable `T* r = &(e[k]);` -- the
-        # record-element rung's two flavors. A container result takes the
-        # nested-container rung below.
-        if (binding in (LocalBinding.REF_ALIAS, LocalBinding.POINTER)
-                and record_like(target_type, analyzer)
-                and _record_getitem_borrow_subscript(stmt.init, declared,
-                                                     analyzer, pointers)):
-            return binding
-        # A pointer-repr record element off a tuple name (`b = p[1]`,
-        # `a = t[0]`) binds the `T&` alias of the element referent or,
-        # reassigned, the reseatable `Box* a = std::get<0>(p);` (`&()` over
-        # an inline element) -- the record-element rungs' two flavors, the
-        # later reseats the existing pointer arms'.
-        if (binding in (LocalBinding.REF_ALIAS, LocalBinding.POINTER)
-                and record_like(target_type, analyzer)
-                and _tuple_name_elem_subscript(stmt.init, declared, analyzer)):
-            return binding
-        # A nested-container element subscript (`row = matrix[0]`) binds the
-        # `T&` alias of the element list/dict/set, or -- reassigned -- the
-        # reseatable `T* row = &(::tpy::__getitem__(matrix, 0));`, the same
-        # PTR_ADDR lift the record-element rung above takes.
-        if (binding in (LocalBinding.REF_ALIAS, LocalBinding.POINTER)
-                and _alias_ref_container(target_type)
-                and _container_ref_alias_elem_subscript(stmt.init, declared,
-                                                        analyzer, pointers)):
-            return binding
-        # An open-T element subscript inside a generic body (`v =
-        # self.items[self.pos]`) binds the per-instantiation `T&`, or the
-        # reseatable `T*` when reassigned (`result = a[i]`) -- the type-param
-        # twin of the record-element rows above.
-        if (binding in (LocalBinding.REF_ALIAS, LocalBinding.POINTER)
-                and _is_type_param_slot(target_type)
-                and _borrow_elem_subscript_shape(stmt.init, declared, analyzer,
-                                                 _container_tparam_elem,
-                                                 pointers)):
-            return binding
-        # A wrapper-union element subscript (`v: JsonValue = d["rows"]`)
-        # binds the element lvalue as the wrapper's `T&` alias. LOCAL
-        # narrowing-alias receivers only: a PARAM subject's extraction alias
-        # is `const auto&`, so a non-const `T&` bind off it would be
-        # uncompilable C++ (see BUGS.md); the shape stays gate-rejected.
-        if (binding is LocalBinding.REF_ALIAS
-                and _eligible_wrapper_union(target_type, analyzer) is not None
-                and isinstance(stmt.init, TpySubscript)
-                and isinstance(stmt.init.obj, TpyName)
-                and stmt.init.obj.name not in prescan.param_names
-                and _container_wrapper_elem_subscript(stmt.init, declared,
-                                                      analyzer, pointers)):
-            return binding
-        # A bare non-value NAME alias (`y = x`, `alias = items`, `c = b`) binds
-        # the single-assignment `T&` alias directly -- no field-receiver pin.
-        if (binding is LocalBinding.REF_ALIAS
-                and _bare_nonvalue_name_alias_ok(stmt.init, target_type,
-                                                 declared, prescan, pointers,
-                                                 analyzer)):
-            if _bytearray_alias_target(target_type):
-                _witness("decl.bytearray_alias")
-            return binding
-        # A container / F1-record and/or select or ternary (`x = a or b`,
-        # `x = a if c else b`): the classifier's lvalue verdict means the
-        # select is itself an lvalue (an rvalue operand rides a lazily
-        # emplaced `THIRSlotEmplace`, still an lvalue), so
-        # it binds as the single-assignment `T&` alias. Operand shapes
-        # gate inside the select / ternary lowering.
-        #
-        # A borrow-returning operator dunder (`c = a + b`, `c = -a`) joins the
-        # same row: its friend shim returns `[const] Acc&`, so the result IS an
-        # operand's lvalue and the alias binds the operator render directly
-        # (`const Acc& c = ((a) + (b));`). The `[const]` comes from
-        # `_walrus_src_is_const`'s dunder arms: a readonly dunder's borrow
-        # return binds const.
-        if (binding is LocalBinding.REF_ALIAS
-                and record_like(target_type, analyzer)
-                and ((isinstance(stmt.init, TpyBinOp)
-                      and stmt.init.op in ("&&", "||"))
-                     or isinstance(stmt.init, TpyIfExpr)
-                     or _borrow_dunder_source(stmt.init, analyzer))):
-            return binding
-        # The reassigned POINTER sibling of the bare-name alias: a plain
-        # record or container NAME source lifts to a reseatable
-        # `[const] T* x = &(a);` (later `x = &(b);`) -- the same pointee
-        # families the single-assignment `T&` alias above binds, since the
-        # `&()` lift only needs a bare-rendering lvalue. The source must not
-        # itself be a pointer-local / global (aliased `(*p)`).
-        if (binding is LocalBinding.POINTER
-                and isinstance(stmt.init, TpyName)
-                and stmt.init.name not in pointers
-                and (stmt.init.name in declared
-                     or stmt.init.name in prescan.param_names)
-                and record_like(target_type, analyzer)):
-            return binding
-        # `p2: Point = ptr` off a `Ptr[Point]` binding -- the deref
-        # auto-coercion's INLINE flavor as a borrow-local SOURCE. The
-        # deref_check lvalue binds the single-assignment alias
-        # (`Point& p2 = ::tpy::deref_check(ptr);`) or, reassigned, the
-        # reseatable `Point* copy = &(::tpy::deref_check(ptr));`; both are the
-        # same rows the container-element subscript source takes. Shares
-        # `_deref_coerce_arg` with the ARG position so the key cannot drift;
-        # the record-wrapper `__deref__()` flavor stays rejected here: its
-        # borrow lives in the wrapper, which a held binding would need a loan
-        # on (BUGS.md#deref-coerce-position-gaps).
-        if (binding in (LocalBinding.REF_ALIAS, LocalBinding.POINTER)
-                and _deref_coerce_borrow_slot(stmt.init, target_type,
-                                              declared, analyzer)):
-            return binding
-        return None
-    if binding is LocalBinding.REF_ALIAS or binding is LocalBinding.POINTER:
-        # The FIELD-source aliases: a record field (`r = self.inner` ->
-        # `Inner& r = this->inner;`) and a container field (`xs = self.tags`
-        # -> `std::vector<T>& xs = this->tags;`), each in the REF_ALIAS and
-        # the reseatable POINTER flavor (`&(this->tags)`).
-        if record_like(target_type, analyzer):
-            if _bytearray_alias_target(target_type):
-                _witness("decl.bytearray_alias")
-            return binding
-        return None
-    # OPTIONAL_TO_PTR: the borrow `T*` points at the optional's inner object,
-    # record or container alike (`T* x = ::tpy::optional_to_ptr(<storage
-    # opt>)`, the pointee spelled by `render_type`).
-    inner = target_type.inner if isinstance(target_type, OptionalType) else None
-    if record_like(inner, analyzer):
-        if _f1_container_ref(peel_binding(inner)):
-            _witness("decl.opt_ptr_container")
-        return binding
     return None
+
 
 def builds_named_frame(call: TpyExpr, analyzer) -> bool:
     """A generator call sema typed as the concrete frame it builds: the
@@ -6211,33 +5805,6 @@ def _deref_coerce_arg(a: TpyExpr, ptype: 'TpyType | None',
             and not is_rvalue_source(analyzer, src)):
         return "wrapper", slot
     return None
-
-
-def _deref_coerce_borrow_slot(a: TpyExpr, slot: 'TpyType | None',
-                              locals_: dict[str, TpyType], analyzer) -> bool:
-    """`_deref_coerce_arg`'s INLINE flavor at a BORROW-form slot that binds the
-    `deref_check` lvalue by reference -- a record borrow RETURN or a borrow
-    local's decl/reseat. The wrapper `__deref__()` flavor stays out: its
-    borrow lives in the wrapper, which a held binding would need a loan on
-    (BUGS.md#deref-coerce-position-gaps).
-
-    A `Ptr[readonly[T]]` source at a NON-readonly slot is excluded: the deref
-    yields `const T&` while the slot spells `T&` --
-    ill-formed C++ ("binding reference of type 'T&' to 'const T' discards
-    qualifiers", verified with g++ at both slots). Const-ness is decided on the
-    coerce node itself, so the pair is read there rather than re-derived from
-    the return type / local binding."""
-    dc = _deref_coerce_arg(a, slot, locals_, analyzer)
-    if dc is None or dc[0] != "inline":
-        return False
-    assert isinstance(a, TpyCoerce)
-    # Same normalization the sibling applies before its PtrType test, so a
-    # wrapped source cannot turn the `.pointee` read into an AttributeError
-    # (which would escape as a crash instead of a reject).
-    actual = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(a.actual_type)))
-    if is_readonly_ptr(actual):
-        return isinstance(a.expected_type, ReadonlyType)
-    return True
 
 
 def _iter_rvalue_structural_arg(a: TpyExpr, proto,

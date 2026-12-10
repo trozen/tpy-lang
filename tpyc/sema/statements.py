@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Callable, Iterator, NamedTuple
 from ..holders import Holder, IterHolder
 from ..typesys import pending_view_of, protocol_param_alternatives, substitute_inner_types, generic_opt_trait_type
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, holds_reference_object, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
-                       holds_result_member,
+                       holds_result_member, holds_readonly,
                        ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
                        BASIC_SLICE, SLICE)
 from ..typesys import (
@@ -56,7 +56,7 @@ from ..parse import (
     TpyExpr,
     TpyStmt, TpyVarDecl, TpyTupleUnpack, TpyAssign, TpyAugAssign, TpyDelItem, TpyDelVar, TpyDelAttr, TpyExprStmt, TpyReturn, TpyYield,
     TpyIf, TpyWhile, TpyForEach, TpyBreak, TpyContinue, TpyAssert,
-    TpyRaise, TpyExceptHandler, TpyTry, TpyWith, TryTier,
+    TpyRaise, TpyExceptHandler, TpyTry, TpyWith, TpyWithItem, TryTier,
     TpyGlobal, TpyNonlocal, TpyNestedDef,
     TpyAwait, TpyCall, TpyCallLike, TpyMethodCall, TpyArrayLiteral, TpyListComprehension, TpyCoerce,
     TpyListRepeat, TpyDictLiteral, TpySetLiteral,
@@ -68,7 +68,7 @@ from ..parse import (
     TpyLambda, TpyNamedExpr,
 )
 from ..coercions import (Coercion, CoercionContext, int_payload,
-                         peel_identity_coercions)
+                         peel_identity_coercions, widens_without_check)
 from ..namespace import BindingKind, ConstantDecl, ConstantKind, NameBinding
 from ..symbol_binding import SymbolKind, resolve_definer
 from ..prescan import (
@@ -98,7 +98,8 @@ from .registration import (constant_storage_type, is_extern_call,
 from .scope_tracker import register_binder, unregister_binder
 from .may_interrupt import body_may_interrupt, stamp_may_interrupt
 from .call_lends import (
-    CalleeFact, MayLend, ViewLend, borrowing_ctor_arg, call_callee,
+    BindingCallLoans, CalleeFact, MayLend, ViewLend, binding_call_loans,
+    borrowing_ctor_arg, call_callee,
     call_result_lenders, callee_lend_fact, frame_call,
     frame_operand_keys,
     path_holds_root,
@@ -114,14 +115,14 @@ from .context import (
     NestedMutationMark,
 )
 from .storage_walk import (EscapePosition, LoanSource, MarkRequest, Unkeyed,
-                           Use, borrow_key, call_loans, holder_root, mark_roots,
+                           Use, borrow_key, holder_root, mark_roots,
                            path_key, receiver_leaves,
                            storage_key, storage_roots, StorageKey,
                            view_leaves)
 from .def_reach import def_reach
 from .flow_facts import FlowFacts, condition_walrus_targets
 from .literal_utils import bound_value_from_expr, is_char_literal_init
-from ..diagnostics import SemanticError, NOCOPY_REMEDIATION_HINT, not_assigned_message
+from ..diagnostics import SemanticError, TypeMismatchError, NOCOPY_REMEDIATION_HINT, not_assigned_message
 from .match import MatchAnalyzer
 from .narrowing import NarrowingTracker
 from .scope_tracker import ScopeTracker
@@ -199,7 +200,8 @@ from ..value_category import (
     binds_fresh_call_value, binds_owned_value, consuming_iter_of, origin_shared,
     own_iter_source,
 )
-from .dead_arms import hoist_scope_declarations, is_pure, narrows_past_literal
+from .dead_arms import (hoist_scope_declarations, is_pure,
+                        narrows_past_literal, unanalyzed_truth)
 from .expressions import (_nested_def_free_names, _find_list_member,
                           _names_rebound_by, generic_constructor_factory,
                           reject_rebound_iterated_capture)
@@ -213,7 +215,8 @@ from .nonlocal_binding import (bind_nonlocals, enclosing_scope_facts,
                                enter_enclosing_scope, nonvalue_params)
 from .slot_hint import ClassMember, SlotHint
 from .local_deduction import (
-    collect_pending_source_types, mark_pending_list_mutated,
+    collect_pending_source_types, later_annotation_error,
+    mark_pending_list_mutated,
     note_elem_binding, note_pending_elem_read,
     temporary_view_bind_message,
     view_slot_source_is_temporary,
@@ -558,7 +561,9 @@ def note_binding_provenance(an: 'StatementAnalyzer | ExpressionAnalyzer',
 
 def register_call_result_borrow(ctx: SemanticContext, borrower: Holder,
                                  expr: TpyExpr, *,
-                                 frame_only: bool = False) -> None:
+                                 frame_only: bool = False,
+                                 loans: 'BindingCallLoans | None' = None
+                                 ) -> None:
     """File the loans a binding of a call's result takes (`call_loans`
     under MAY): through each call the value is, or is a field / element /
     select arm of, on each operand its result may point into. A guess about
@@ -570,7 +575,8 @@ def register_call_result_borrow(ctx: SemanticContext, borrower: Holder,
     statement. `frame_only`: an owned result keeps only what a frame it
     is keeps -- the reference arguments a generator or coroutine frame
     stores (`return_borrows_from`), a temporary among them
-    seated by the frame hoist."""
+    seated by the frame hoist. `loans`: `binding_call_loans(expr)`, when
+    the caller already has it."""
     bt = ctx.func.borrow_tracker
     warned: list[tuple[TpyExpr, int]] = []
 
@@ -579,7 +585,9 @@ def register_call_result_borrow(ctx: SemanticContext, borrower: Holder,
             warned.append((loan.call, loan.source.idx))
             ctx.warning(text, loan.call)
 
-    for loan in call_loans(expr, MayLend(ctx)):
+    if loans is None:
+        loans = binding_call_loans(ctx, expr)
+    for loan in loans.loans:
         fi = call_callee(loan.call)
         src = loan.source
         key = loan.key if isinstance(loan.key, StorageKey) else None
@@ -716,9 +724,11 @@ def _register_tuple_binding_borrows(
             _register_tuple_binding_borrows(
                 ctx, borrower, dataclasses.replace(source, value=arm), bare)
     else:
+        loans = binding_call_loans(ctx, inner)
         if isinstance(inner, (TpyName, TpySubscript, TpyFieldAccess)):
-            register_binding_borrow(ctx, borrower, source)
-        register_call_result_borrow(ctx, borrower, inner)
+            register_binding_borrow(ctx, borrower, source,
+                                    pointee_keyed=loans.pointee_keyed())
+        register_call_result_borrow(ctx, borrower, inner, loans=loans)
 
 
 def register_binding_loans(ctx: SemanticContext, holder: Holder,
@@ -735,18 +745,21 @@ def register_binding_loans(ctx: SemanticContext, holder: Holder,
     if bound_type is None or source.handover:
         return
     _register_tuple_binding_borrows(ctx, holder, source, bound_type)
+    value = peel_coerce(source.value)
+    loans = None
     if not bound_type.is_value_type():
-        register_binding_borrow(ctx, holder, source)
+        loans = binding_call_loans(ctx, value)
+        register_binding_borrow(ctx, holder, source,
+                                pointee_keyed=loans.pointee_keyed())
     bare = unwrap_readonly(bound_type)
     if isinstance(bare, PendingViewType):
         return
     if not bound_type.is_value_type() or is_borrowing_view_type(bare):
-        register_call_result_borrow(ctx, holder, peel_coerce(source.value))
+        register_call_result_borrow(ctx, holder, value, loans=loans)
     elif not unwrap_own(bound_type).is_value_type():
         # An owned result is a value, but a coroutine handle's frame still
         # keeps its reference arguments.
-        register_call_result_borrow(ctx, holder, peel_coerce(source.value),
-                                     frame_only=True)
+        register_call_result_borrow(ctx, holder, value, frame_only=True)
 
 
 def _format_aug_target(target: TpyExpr) -> str:
@@ -997,6 +1010,10 @@ class StatementAnalyzer:
         self._stmt_stack: list[TpyStmt] = []
         # Set after construction, from the compatibility layer it wraps.
         self.pend: PendingNums
+        # Set after construction: the analyzer's per-body harvest
+        # (`SemanticAnalyzer._store_analysis_results`), which a nested def
+        # takes like any body.
+        self.store_results: Callable[..., None]
         expr.describe_statement_use = self._describe_statement_use
 
     def _describe_statement_use(self, expr: TpyExpr | None = None) -> str:
@@ -1108,6 +1125,35 @@ class StatementAnalyzer:
             joined = list(edges.breaks) or [self._assigned_here()]
         return frozenset.intersection(*joined)
 
+    def _outer_slots_loop_binds(self, stmt: TpyWhile | TpyForEach,
+                                body_assigned: frozenset[str]) -> set[str]:
+        """The locals declared outside loop `stmt` that every edge through
+        its body writes in place: a declared local (`declared_local_type`)
+        the body binds, and a head target the head stores into -- a hoisted
+        or declared scalar head, an unpack head's target bound outside. A
+        scalar head sema scopes to the loop binds a variable of its own,
+        and an unannotated local carried from a sibling arm may be declared
+        in that arm's block alone, so neither is the slot a read after the
+        loop sees."""
+        func = self.ctx.func
+        written = {n for n in body_assigned
+                   if self.declared_local_type(n) is not None}
+        if isinstance(stmt, TpyForEach):
+            # A head target bound before the loop is seen after it only as
+            # assigned before (`_head_rebind_uncredited`).
+            if stmt.is_tuple_unpack:
+                written.update(t for t in stmt.head_targets()
+                               if self._head_binds_first(t, stmt))
+            elif ((stmt.hoist_loop_var
+                    or self.declared_local_type(stmt.var) is not None)
+                    and not self._head_rebind_uncredited(stmt)):
+                written.add(stmt.var)
+            else:
+                written.discard(stmt.var)
+        outer = func.current_scope
+        return {n for n in written if outer.bound_type(n) is not None
+                and n not in func.global_declarations}
+
     def _finish_loop_clauses(
             self, stmt: TpyWhile | TpyForEach, inner_scope: 'Scope',
             edges: LoopClauseEdges, *,
@@ -1136,8 +1182,10 @@ class StatementAnalyzer:
         same kind; an `async for` has no `else` clause to walk (the parser
         rejects one).
         """
-        self.init.apply_loop_exit_facts(before, runs_once=runs_once,
-                                        exit_from_head=exit_from_head)
+        self.init.apply_loop_exit_facts(
+            before, runs_once=runs_once, exit_from_head=exit_from_head,
+            outer_slots_bound=self._outer_slots_loop_binds(
+                stmt, edges.body_assigned))
         if isinstance(stmt, TpyForEach) and stmt.iterable.pull_runs_code:
             # The loop leaves after a last step, which is a call.
             self.narrowing.invalidate_for_code_run()
@@ -2297,7 +2345,21 @@ class StatementAnalyzer:
         bindings = self.ctx.func.current_scope.bindings
         for name in set().union(*arms):
             current = bindings.get(name)
-            if current is None or isinstance(current, ReadonlyType):
+            if current is None:
+                continue
+            if self._group_declared(name):
+                # One declared type, whichever arm bound last: a store
+                # spells a readonly Optional `readonly[A] | None`, a
+                # declaration `readonly[A | None]`.
+                declared = self.declared_local_type(name)
+                assert declared is not None
+                if any(holds_readonly(arm.get(name)) for arm in arms):
+                    merged = make_readonly(declared)
+                    if merged != current:
+                        self.ctx.func.current_scope.define(name, merged)
+                        self._sync_ns_var_type(name, merged)
+                continue
+            if isinstance(current, ReadonlyType):
                 continue
             if any(isinstance(arm.get(name), ReadonlyType) for arm in arms):
                 merged = make_readonly(current)
@@ -2323,7 +2385,8 @@ class StatementAnalyzer:
         )
         for name, var_decl in items:
             canonical = self.ctx.var_types.get(var_decl)
-            if canonical is None:
+            if canonical is None or self._group_declared(name):
+                # A group's declared type is the one it had all along.
                 continue
             current = self.ctx.func.current_scope.bound_type(name)
             if current is None:
@@ -3097,6 +3160,7 @@ class StatementAnalyzer:
                 head.rebound_anywhere = (
                     stmt.loop_body_rebinds
                     | self.ctx.func.current_reassigned_vars)
+            self._declare_loop_head_targets(stmt)
             if stmt.is_async:
                 self._analyze_async_for(stmt)
                 return
@@ -4670,6 +4734,10 @@ class StatementAnalyzer:
                     item.target, enter_type, None, None,
                     line=(stmt.loc.line if stmt.loc else None),
                 )
+                declared = self.declared_local_type(item.target)
+                if declared is not None:
+                    resolved = self._with_target_declared_type(
+                        item, stmt, resolved, declared, enter_method)
                 if fresh:
                     # The C++ variable is declared at the `with` statement.
                     self.ctx.func.fresh_bindings.setdefault(
@@ -4937,7 +5005,8 @@ class StatementAnalyzer:
         scan = scan_reassigned_vars(func.body,
                                     pre_declared=param_names | nonlocal_params,
                                     pending_nums=True,
-                                    takes_address=self.ctx.call_takes_address)
+                                    takes_address=self.ctx.call_takes_address,
+                                    decide=unanalyzed_truth)
         assert scan.literal_locals is not None
         self.ctx.func.pending_num_names = scan.literal_locals.pending
         self.ctx.func.literal_locals = (
@@ -4950,6 +5019,7 @@ class StatementAnalyzer:
         self.ctx.func.pending_num_excluded = scan.literal_locals.excluded
         self.ctx.func.pending_num_rebound = scan.literal_locals.rebound
         self.ctx.func.first_bindings = scan.first_bindings
+        self._declare_group_annotations()
         self.ctx.func.own_ns = ns
         self._warn_scalar_type_shadows(None if module_init else func,
                                        param_names, scan)
@@ -5263,7 +5333,8 @@ class StatementAnalyzer:
             bind_nonlocals(self.ctx, enclosing, inner_scope, nonlocal_names,
                            declare=False)
 
-            self._prescan_and_analyze_body(func, params, inner_scope, self.ctx.func.current_ns)
+            nested_scan = self._prescan_and_analyze_body(
+                func, params, inner_scope, self.ctx.func.current_ns)
             # Read while the body's own scope is active: the walk looks its
             # names up.
             may_interrupt = body_may_interrupt(self.ctx, func)
@@ -5281,15 +5352,9 @@ class StatementAnalyzer:
             # The def's own lambdas read its function state, which the
             # scope exit discards.
             warn_closure_captures(self.ctx, func.body)
-            # Only the scope-escape hoists: `hoisted_vars` also holds the
-            # branch pre-declarations, which the closure lowering already
-            # places and which need no slot.
-            if self.ctx.func.escape_hoisted_vars:
-                self.ctx.nested_def_hoisted_vars[func] = set(
-                    self.ctx.func.escape_hoisted_vars)
-            if self.ctx.func.global_declarations:
-                self.ctx.nested_def_global_decls[func] = set(
-                    self.ctx.func.global_declarations)
+            # The def's per-function facts, before the scope exit discards
+            # its function state.
+            self.store_results(func, nested_scan, nested=True)
 
             # Harvest closure mutation facts before the state restore discards
             # them: attempted mutation marks (filtered to outer names below),
@@ -5506,6 +5571,25 @@ class StatementAnalyzer:
             self.ctx.func.branch_decl_sites.get(name, ()))
         return any(reach.declared_before(site, stmt) for site in sites)
 
+    def _head_rebind_uncredited(self, stmt: TpyForEach) -> bool:
+        """Whether loop `stmt`'s scalar head rebinds a local bound before
+        the loop, which a read after it sees only as assigned before the
+        loop (BUGS.md#loop-head-rebind-read-after-refused): a hoisted head
+        over a non-body-first local, unless it is a declared local the head
+        binds first (`_head_binds_first`)."""
+        if not stmt.hoist_loop_var or self._is_body_first_local(stmt.var):
+            return False
+        return (self.declared_local_type(stmt.var) is None
+                or not self._head_binds_first(stmt.var, stmt))
+
+    def _head_binds_first(self, name: str, stmt: TpyForEach) -> bool:
+        """Whether loop `stmt`'s head is one of the statements binding
+        `name` first (`first_bindings`), not a rebind of a binding before
+        the loop."""
+        head = stmt.head_unpack()
+        return any(s is stmt or (head is not None and s is head)
+                   for s in self.ctx.func.first_bindings.get(name, ()))
+
     def _stamp_step_handover(self, stmt: TpyForEach, step: TpyType, *,
                              declared: TpyType | None = None) -> None:
         """Stamp what each step hands over (`step_handover_paths`) on the
@@ -5545,6 +5629,7 @@ class StatementAnalyzer:
         # the name; with none, the head binds a loop-scoped variable of its
         # own -- unless a read or binding between the loops already declared
         # the local, which the scope lookup below then finds and rebinds.
+        declared = self.declared_local_type(stmt.var)
         body_first_origin = self._is_body_first_local(stmt.var)
         body_first = body_first_origin and stmt.var_live_after is not False
         if body_first:
@@ -5556,11 +5641,15 @@ class StatementAnalyzer:
             # uninitialized where CPython keeps the body's value.
             if self.ctx.func.current_scope.bound_type(stmt.var) is None:
                 self.expr._promote_pending_loop_var(stmt.var, stmt)
-        elif stmt.var not in self.ctx.func.definitely_assigned:
+        elif (declared is None
+                and stmt.var not in self.ctx.func.definitely_assigned):
             # A head-first name is bound only once an earlier read or binding
             # has placed its one declaration; an unassigned local (deleted,
             # or bound in a region an exception may have left early) whose
-            # declaration is in scope here is rebound in it.
+            # declaration is in scope here is rebound in it. A declared
+            # local's head writes that one local, which
+            # `_declare_loop_head_targets` declared in front of the loop when
+            # nothing had.
             if self._pending_local_is_declared(stmt.var):
                 self.expr._promote_pending_loop_var(stmt.var, stmt)
             elif (stmt.var in self.ctx.func.pending_loop_vars
@@ -5579,11 +5668,10 @@ class StatementAnalyzer:
         # cannot assign into.
         is_reference = (contains_reference_type(exist_bare)
                         if body_first_origin
-                        else holds_reference_object(exist_bare))
+                        else self._reference_rebind_unsupported(
+                            "for", exist_bare))
         if is_reference:
-            raise self.ctx.error(
-                f"for-loop rebind of reference-type variable '{stmt.var}' "
-                f"is not yet supported; rename the loop variable", stmt)
+            raise self._reference_rebind_error(stmt.var, "for", stmt)
         elem_bare = self._resolve_literal_type(
             unwrap_readonly(unwrap_ref_type(unwrap_own(elem_type))))
         fam = view_family_for_type(exist_bare)
@@ -5612,13 +5700,7 @@ class StatementAnalyzer:
             return
 
         def check(types: tuple[TpyType, ...]) -> None:
-            exist_t, elem_t = types
-            if exist_t != elem_t:
-                raise self.ctx.error(
-                    f"for-loop rebinds existing variable '{stmt.var}' of "
-                    f"type '{exist_t}' with elements of type "
-                    f"'{elem_t}'; rename the loop variable or match "
-                    f"the types", stmt)
+            self._check_head_element(stmt.var, types[0], types[1], stmt)
         if value_leaves(exist_bare) or value_leaves(elem_bare):
             # An element whose container's cells are still open is judged
             # at the type they settle to, as a store of one into a typed
@@ -5626,6 +5708,22 @@ class StatementAnalyzer:
             self.pend.defer(stmt, (exist_bare, elem_bare), check)
         else:
             check((exist_bare, elem_bare))
+
+    def _check_head_element(self, name: str, exist_t: TpyType,
+                            elem_t: TpyType, stmt: TpyStmt) -> None:
+        """Refuse a loop head storing elements of `elem_t` into the
+        existing `name` of `exist_t`: the head's per-step store spells no
+        conversion, so only a declared slot (an annotated local, a
+        parameter) takes an element, and only one its bare C++ assignment
+        widens."""
+        if exist_t == elem_t or (
+                self.deduction.declared_slot_type(name, exist_t) is not None
+                and widens_without_check(elem_t, exist_t)):
+            return
+        raise self.ctx.error(
+            f"for-loop rebinds existing variable '{name}' of type "
+            f"'{exist_t}' with elements of type '{elem_t}'; rename the "
+            f"loop variable or match the types", stmt)
 
     def _unbind_branch_pending(
             self, scope_before: set[str], pending_before: set[str],
@@ -5805,15 +5903,17 @@ class StatementAnalyzer:
         if ((not stmt.is_tuple_unpack or is_generator)
                 and var_name not in self.ctx.func.global_declarations):
             resolved = self._resolve_literal_type(elem_type)
-            # A head rebinding a declared local leaves it assigned after
-            # the loop only as it was before: this one-pass analysis cannot
-            # follow every edge a deleted name takes back to the head.
-            if not (stmt.hoist_loop_var
-                    and not self._is_body_first_local(var_name)):
+            # A head rebinding a local declared before the loop leaves it
+            # assigned after the loop only as it was before: this one-pass
+            # analysis cannot follow every edge a deleted name takes back to
+            # the head.
+            if not self._head_rebind_uncredited(stmt):
                 # A head that bound a loop-body-first local is one more
                 # binding of that local: its entry keeps the first binding's
-                # anchor, which is where the one declaration stands.
-                if not stmt.hoist_loop_var:
+                # anchor, which is where the one declaration stands. A
+                # declared local the head writes is declared already.
+                if (not stmt.hoist_loop_var
+                        and self.declared_local_type(var_name) is None):
                     self.ctx.func.pending_loop_vars[var_name] = PendingLocal(
                         resolved, tuple(self.ctx.func.compound_stack), stmt,
                         head_first=True)
@@ -6616,6 +6716,198 @@ class StatementAnalyzer:
                 " different name instead",
                 stmt)
 
+    def _declare_group_annotations(self) -> None:
+        """An annotation on one of the statements that together bind a
+        local first types the local for the whole body: it is declared
+        (`authoritative_types`) before any of them is analyzed, so every
+        binder in every arm writes that one type whichever arm comes
+        first."""
+        func = self.ctx.func
+        declared: set[str] = set()
+        for name, sites in func.first_bindings.items():
+            if (len(sites) < 2 or name in func.global_declarations
+                    or name in func.current_nonlocal_names):
+                continue
+            anns = sorted(
+                (s for s in sites if isinstance(s, TpyVarDecl)
+                 and s.name == name and s.type is not None),
+                key=lambda s: (s.loc.line, s.loc.column) if s.loc else (0, 0))
+            if not anns or any(contains_hole(s.type) for s in anns):
+                # A `_` annotation takes its type from its own value, which
+                # body setup has not analyzed: it declares only where met.
+                continue
+            declared.add(name)
+            for s in anns:
+                self.resolve_decl_type(s)
+            # The local's type is the value type a `Final` wraps, as its
+            # declaration takes it (`_analyze_var_decl`).
+            first = anns[0]
+            declared_t = (final_type_str_to_strview(first.type.wrapped)
+                          if isinstance(first.type, FinalType)
+                          else first.type)
+            self.deduction.set_authoritative_annotation(
+                name, declared_t, line=first.loc.line if first.loc else None)
+            for s in anns[1:]:
+                self.deduction.check_conflicting_annotation(
+                    name, s.type, s, new_line=s.loc.line if s.loc else None)
+        func.group_declared = frozenset(declared)
+
+    def _declare_loop_head_targets(self, stmt: TpyForEach) -> None:
+        """A loop head binding a declared local (`_declare_group_annotations`)
+        writes that one local, read after the loop or not: one no binding
+        declared yet is declared in front of the loop."""
+        # Recorded even when a sibling arm's binding is in scope: that arm's
+        # declaration may be its own block's, and lowering declares a name
+        # only where none is in scope yet.
+        decls = {}
+        for name in stmt.head_targets():
+            declared = self.declared_local_type(name)
+            if declared is None:
+                continue
+            if name in self.ctx.func.pending_loop_vars:
+                # A loop body's local: its one declaration is promoted from
+                # the pending table, as for an undeclared one.
+                continue
+            decls[name] = declared
+            if self.ctx.func.current_scope.bound_type(name) is None:
+                self.declare_unbound_local(name, declared)
+        if decls:
+            self.ctx.record_branch_decls(stmt, decls)
+
+    def declared_local_type(self, name: str, *,
+                            member: TpyStmt | None = None,
+                            unbound_in: 'Scope | None' = None
+                            ) -> TpyType | None:
+        """The type an annotation declares the body's local `name` at, for
+        every binder in every arm (`_declare_group_annotations`); None when
+        no annotation reached so far declares it, or the body does not own
+        the name (a global, a nonlocal, a generator expression's frame).
+
+        `member` asks for a statement that is one of SEVERAL together
+        binding `name` first, `unbound_in` for a name that is such a group's
+        and not bound in that scope yet: its binder declares it first. A
+        single-site annotation declares its local only once reached, where
+        it binds the name itself."""
+        func = self.ctx.func
+        here = func.current_function
+        declared = func.authoritative_types.get(name)
+        if (declared is None or name in func.global_declarations
+                or name in func.current_nonlocal_names
+                or (isinstance(here, TpyFunction) and here.is_genexpr)):
+            return None
+        if member is None and unbound_in is None:
+            return declared
+        sites = func.first_bindings.get(name, ())
+        if len(sites) < 2:
+            return None
+        if member is not None and not any(s is member for s in sites):
+            return None
+        if unbound_in is not None and unbound_in.bound_type(name) is not None:
+            return None
+        return declared
+
+    def _with_target_declared_type(self, item: TpyWithItem, stmt: TpyWith,
+                                   resolved: TpyType, declared: TpyType,
+                                   enter_method: str) -> TpyType:
+        """The type a `with` target writing the declared local binds at:
+        the declared type, readonly where `__enter__` lends a readonly
+        result, as a declaration inherits its value's. The with-bind stores
+        the entered value as it is, with no place for a conversion, so a
+        value that needs one is refused."""
+        name = item.target
+        assert name is not None
+        # The value `__enter__` returns, not the fresh local's inferred
+        # storage: a `str` result infers a pending view cell for the name.
+        assert isinstance(item.enter_type, TpyType)
+        entered = unwrap_readonly(item.enter_type)
+        if (not entered.is_value_type()
+                and self._reference_rebind_unsupported("with", declared)):
+            raise self._reference_rebind_error(name, "with", stmt)
+        self.compat.check_type_compatible(
+            entered, declared, f"variable '{name}'", loc=stmt.loc,
+            coercion_ctx=CoercionContext.ASSIGN,
+            source_expr=item.context_expr)
+        bare = unwrap_readonly(unwrap_ref_type(declared))
+        if entered.is_value_type() and entered != bare:
+            raise self.ctx.error(
+                f"Type mismatch in with-statement target: `{enter_method}` "
+                f"returns {python_type_name(entered)}, which '{name}' "
+                f"({python_type_name(bare)}) takes only through a "
+                f"conversion the with-statement cannot apply; bind the "
+                f"entered value to a new name and assign that to "
+                f"'{name}'", stmt)
+        return (make_readonly(declared) if isinstance(resolved, ReadonlyType)
+                else declared)
+
+    def _reference_rebind_unsupported(self, binder: str,
+                                      existing: TpyType) -> bool:
+        """Whether `binder` storing a reference into the existing local of
+        type `existing` has no lowering: a scalar `for` head re-points no
+        reference local, nor one holding a reference object as a tuple
+        element or union member (per-iteration aliasing,
+        BUGS.md#for-head-rebind-of-reference-local-rejected), an `unpack`
+        head only a pointer-form Optional, a `with` target anything but one
+        (BUGS.md#ref-head-into-declared-optional)."""
+        bare = unwrap_readonly(unwrap_ref_type(existing))
+        if binder == "for":
+            return holds_reference_object(bare)
+        if bare.is_value_type():
+            return False
+        pointer_optional = pointer_repr_optional(bare) is not None
+        if binder == "unpack":
+            return not pointer_optional
+        return pointer_optional
+
+    def _reference_rebind_error(self, name: str, binder: str,
+                                at: TpyStmt) -> SemanticError:
+        """The refusal `_reference_rebind_unsupported` answers for."""
+        kind, fix = (("with-statement", "bind the entered value to a new name")
+                     if binder == "with"
+                     else ("for-loop", "rename the loop variable"))
+        return self.ctx.error(
+            f"{kind} rebind of reference-type variable '{name}' is not yet "
+            f"supported; {fix}", at)
+
+    def _group_declared(self, name: str) -> bool:
+        """Whether `name` is a declared local several statements bind
+        first together (`_declare_group_annotations`)."""
+        return (name in self.ctx.func.group_declared
+                and self.declared_local_type(name) is not None)
+
+    def declare_unbound_local(self, name: str, typ: TpyType,
+                              scope: 'Scope | None' = None,
+                              ns: object | None = None) -> None:
+        """Declare the declared local `name` at `typ`, unassigned, in front of
+        a binder that stores into it as into a bound local (a walrus, an
+        unpack, a loop head), in `scope` (the current one by default)."""
+        func = self.ctx.func
+        if scope is None:
+            scope, ns = func.current_scope, func.current_ns
+        scope.define(name, typ)
+        if ns is not None:
+            ns.bind_variable(name, typ)
+        self.ctx.declare_local(name, scope.depth)
+
+    def record_group_binder(self, name: str,
+                            stmt: TpyStmt | None = None) -> None:
+        """`stmt` (the statement under analysis by default), one of the
+        statements that together bind the declared local `name` first,
+        binds it by a store that declares nothing (an unpack, a walrus):
+        the lowering declares the local in front of the innermost statement
+        holding it, as a loop head's (`_declare_loop_head_targets`), unless
+        a binding is in scope there -- a sibling arm's declaration is its
+        own block's."""
+        func = self.ctx.func
+        if stmt is None:
+            if not self._stmt_stack:
+                return
+            stmt = self._stmt_stack[-1]
+        declared = self.declared_local_type(name, member=stmt)
+        if declared is not None and func.compound_stack:
+            self.ctx.record_branch_decls(func.compound_stack[-1],
+                                         {name: declared})
+
+
     def _check_rebinds_existing(self, stmt: TpyVarDecl) -> None:
         """A binding written as an assignment (`rebinds_existing`) names a
         variable bound here, diagnosed as a read of the name is: a frontend
@@ -6970,7 +7262,10 @@ class StatementAnalyzer:
         whole_hole = isinstance(stmt.type, TypeHole)
         if holed:
             self._fill_declaration_holes(stmt)
-        self.resolve_decl_type(stmt)
+        # A group's annotations were resolved at body setup.
+        if (stmt.type is None
+                or self.declared_local_type(stmt.name, member=stmt) is None):
+            self.resolve_decl_type(stmt)
 
         # Final[T] validation
         # Detect FinalType from annotation (covers function-level where register_globals didn't run)
@@ -6979,6 +7274,7 @@ class StatementAnalyzer:
             final_inner = stmt.type.wrapped
             stmt.type = final_type_str_to_strview(final_inner)
             stmt.is_final = True
+
         if stmt.is_final:
             if not self.ctx.is_top_level:
                 raise self.ctx.error(
@@ -7094,8 +7390,9 @@ class StatementAnalyzer:
             # Check if this is a reassignment (variable already exists in scope)
             existing_type = self.ctx.func.current_scope.bound_type(stmt.name)
             # Top-level typed globals are pre-registered before statement analysis.
-            # For an earlier unannotated write to the same name, treat this as a
-            # fresh local write and let a later annotation retro-validate history.
+            # An unannotated write before the annotation is a fresh local
+            # write: a sibling arm's annotation declared the local at body
+            # setup (`authoritative_types`), a sequential one is refused.
             # (A holed or whole-`_` global joins `annotated_globals` only once
             # its own statement has bound it, so it never matches here.)
             is_annotated_global_write = (
@@ -7129,6 +7426,28 @@ class StatementAnalyzer:
                                                                 stmt)):
                     existing_type = self.ctx.func.current_scope.bound_type(stmt.name)
 
+        # One declared type per local (`_declare_group_annotations`): the
+        # group member that binds a declared local first declares it at that
+        # type, as its annotated twin would; an annotated member reached
+        # after another member declared the local is one more store into it.
+        ann = stmt.type
+        earlier_than_ann: int | None = None
+        if (not is_global_declared and self.declared_local_type(
+                stmt.name, member=stmt) is not None):
+            declared_here = (existing_type is None
+                             or (self.ctx.is_top_level and stmt.name not in
+                                 self.ctx.func.current_scope.bindings))
+            if stmt.type is None and declared_here:
+                ann = self.ctx.func.authoritative_types[stmt.name]
+                ann_line = self.ctx.func.authoritative_type_lines.get(
+                    stmt.name)
+                if (ann_line is not None and stmt.loc is not None
+                        and stmt.loc.line < ann_line):
+                    earlier_than_ann = ann_line
+            elif (stmt.type is not None and not declared_here
+                    and stmt.init is not None):
+                ann = None
+
         # Block reassignment of Final globals at module level
         # (inside functions, local shadowing is allowed)
         if self.ctx.is_top_level and not stmt.is_final and stmt.name in self.ctx.final_globals:
@@ -7146,7 +7465,7 @@ class StatementAnalyzer:
         block_constant: ConstantDecl | None = None
         final_reads: ConstantReads | None = None
         pending_cell = (self.pend.cell_for(stmt.name)
-                        if stmt.type is None and not is_global_declared
+                        if ann is None and not is_global_declared
                         else None)
         if stmt.init:
             # Handle empty list literal or generic type constructor with explicit type annotation
@@ -7158,7 +7477,7 @@ class StatementAnalyzer:
             if settled_constant:
                 # Coerced to its declared type by the constants step.
                 init_type = stmt.type
-            elif ((is_empty_literal or is_generic_constructor) and stmt.type
+            elif ((is_empty_literal or is_generic_constructor) and ann
                   and not holed):
                 # (A filled declaration's value was analyzed already: it is
                 # met again at the filled type below, as any annotated one.)
@@ -7170,21 +7489,21 @@ class StatementAnalyzer:
                 union_list_member = None
                 if ctor_td is not None:
                     annotation_matches = (
-                        stmt.type.qualified_name() == ctor_td.qname)
-                elif is_list(stmt.type):
+                        ann.qualified_name() == ctor_td.qname)
+                elif is_list(ann):
                     annotation_matches = True
-                elif stmt.type.needs_wrapper():
-                    union_list_member = _find_list_member(stmt.type)
+                elif ann.needs_wrapper():
+                    union_list_member = _find_list_member(ann)
                     annotation_matches = union_list_member is not None
 
                 if annotation_matches:
-                    list_ann = stmt.type if is_list(stmt.type) else union_list_member
+                    list_ann = ann if is_list(ann) else union_list_member
                     if list_ann is not None:
                         # list[T]: Use PendingListType for potential Array optimization
                         elem_type = list_ann.get_element_type()
                         # Set call_type so codegen generates explicit type (e.g., std::vector<int>())
                         if is_generic_constructor:
-                            stmt.init.call_type = stmt.type  # type: ignore
+                            stmt.init.call_type = ann  # type: ignore
                         if self.ctx.func.current_function is None:
                             # Global context: return ListType directly
                             init_type = make_list(elem_type)
@@ -7206,25 +7525,25 @@ class StatementAnalyzer:
                             init_type = PendingListType(elem_type, 0, literal_id)
                     else:
                         # Other generic types (Array, etc.): use annotation directly
-                        init_type = stmt.type
+                        init_type = ann
                         # Set call_type so codegen knows the concrete template type
                         if is_generic_constructor:
-                            stmt.init.call_type = stmt.type  # type: ignore
+                            stmt.init.call_type = ann  # type: ignore
                     # Cache expr_type since we bypassed _analyze_expr
                     self.ctx.set_expr_type(stmt.init, init_type)
                 else:
                     func_name = stmt.init.func_name if is_generic_constructor else "[]"
                     raise self.ctx.error(
-                        f"{func_name} requires matching type annotation, got {stmt.type}", stmt
+                        f"{func_name} requires matching type annotation, got {ann}", stmt
                     )
             else:
                 # The existing type hints a reassignment even for an inferred
                 # local: it narrows float literals, types lambda parameters
                 # and infers a generic call's T. Only a declared slot also
                 # converts the value's ints into its floats.
-                type_hint = stmt.type if stmt.type else existing_type
+                type_hint = ann if ann else existing_type
                 existing_elem = (self.pend.list_cells(existing_type)
-                                 if stmt.type is None else None)
+                                 if ann is None else None)
                 if existing_elem is not None:
                     # The list's element so far hints the new value, as a
                     # typed element would; asking it settles nothing.
@@ -7234,13 +7553,13 @@ class StatementAnalyzer:
                     # Its type so far seeds a generic and converts nothing,
                     # and asking it settles nothing.
                     type_hint = self.pend.known_so_far(pending_cell)
-                if (type_hint is not None and stmt.type is None
+                if (type_hint is not None and ann is None
                         and self.deduction.declared_slot_type(
                             stmt.name, existing_type) is None):
                     type_hint = SlotHint.inferred_local(type_hint)
                 inner = self.pend.value_binds_first(
                     stmt.name,
-                    unbound=(stmt.type is None and not is_global_declared
+                    unbound=(ann is None and not is_global_declared
                              and pending_cell is None
                              and existing_type is None))
                 # A store into a local, or into an annotated numeric one, is
@@ -7251,21 +7570,21 @@ class StatementAnalyzer:
                 # which every such form records into the cell.
                 takes_pending = (
                     not is_global_declared
-                    and ((stmt.type is None
+                    and ((ann is None
                           and (existing_type is not None
                                or pending_cell is not None
                                or not self.pend.is_excluded(stmt.name)
                                or inner.joins))
-                         or is_numeric_slot(stmt.type)))
+                         or is_numeric_slot(ann)))
                 # A second name for a list literal leaves its element open.
-                alias = (stmt.init if stmt.type is None
+                alias = (stmt.init if ann is None
                          and not is_global_declared
                          and isinstance(stmt.init, TpyName)
                          and (existing_type is None
                               or existing_elem is not None) else None)
                 # So does a row read (`g[0]`, `g.pop()`): the name binds a
                 # row, one more list of the rows' element.
-                row_read = (stmt.init if stmt.type is None
+                row_read = (stmt.init if ann is None
                             and not is_global_declared
                             and existing_type is None
                             and ((isinstance(stmt.init, TpySubscript)
@@ -7284,7 +7603,7 @@ class StatementAnalyzer:
                         # local coerce the value to that declared type.
                         init_type = self.expr.analyze_at_slot(
                             stmt.init, type_hint, CoercionContext.INIT)
-                if stmt.type is None and not is_global_declared:
+                if ann is None and not is_global_declared:
                     init_type = self._bind_list_elem_cell(
                         stmt.name, stmt, stmt.init, init_type, existing_type)
                     if (bound_inside := inner.cell()) is not None:
@@ -7292,13 +7611,15 @@ class StatementAnalyzer:
 
             # Unannotated top-level ALL_CAPS: now that the init type is known,
             # the Final-suggestion can name it (the annotated case warned above).
-            if (self.ctx.is_top_level and not stmt.is_final and stmt.type is None
+            if (self.ctx.is_top_level and not stmt.is_final and ann is None
                     and init_type is not None):
                 self._warn_all_caps_without_final(stmt.name, init_type, stmt)
 
             # Deferred Final constant check: runs after init analysis so that
             # @call_macro expansions are available via macro_expansion attr.
             if stmt.is_final and not settled_constant:
+                # The Final's own annotation, also on a member that stores
+                # into its group's local (`ann` cleared).
                 self.validate_compile_time_constant(
                     stmt.init, stmt.type, f"Final variable '{stmt.name}'",
                     stmt)
@@ -7318,10 +7639,10 @@ class StatementAnalyzer:
                 )
                 # List-specific: if explicit annotation is provided, record it
                 if isinstance(init_type, PendingListType):
-                    if stmt.type and isinstance(stmt.init, (TpyArrayLiteral, TpyListComprehension)):
+                    if ann and isinstance(stmt.init, (TpyArrayLiteral, TpyListComprehension)):
                         info = self.ctx.container_literals[init_type.literal_id]
                         info.has_explicit_annotation = True
-                        info.explicit_type = stmt.type
+                        info.explicit_type = ann
 
             # Track pending generic instance to variable mapping
             if isinstance(init_type, PendingGenericInstanceType):
@@ -7331,18 +7652,16 @@ class StatementAnalyzer:
                     info.variable_name = stmt.name
                     info.decl_line = stmt.loc.line if stmt.loc else None
 
-            if stmt.type:
+            if ann:
                 if existing_type is not None:
                     self.deduction.check_conflicting_annotation(
                         stmt.name,
-                        stmt.type,
+                        ann,
                         stmt,
                         new_line=(stmt.loc.line if stmt.loc else None),
                     )
-                    ann_line = stmt.loc.line if stmt.loc else None
-                    self.deduction.retro_validate_against_annotation(stmt.name, stmt.type, annotation_line=ann_line)
                 if settled_constant or is_char_literal_init(
-                        stmt.type, init_type, stmt.init):
+                        ann, init_type, stmt.init):
                     # A settled constant is coerced already; a char literal
                     # renders as a C++ char, no coercion exists.
                     pass
@@ -7350,19 +7669,34 @@ class StatementAnalyzer:
                     # Unwrap ReadonlyType for coercion -- readonly is tracked
                     # via type deduction, not the compatibility check.
                     inner_init = unwrap_readonly(init_type)
-                    stmt.init = self.compat.coerce_expr(stmt.init, inner_init, stmt.type,
-                                                         f"variable '{stmt.name}'",
-                                                         coercion_ctx=CoercionContext.INIT,
-                                                         boundary=boundary_of(stmt, "init"))
-                var_type = stmt.type
+                    try:
+                        stmt.init = self.compat.coerce_expr(
+                            stmt.init, inner_init, ann,
+                            f"variable '{stmt.name}'",
+                            coercion_ctx=CoercionContext.INIT,
+                            boundary=boundary_of(stmt, "init"))
+                    except TypeMismatchError as e:
+                        # Only the whole value of another type is told by
+                        # the later annotation; any other refusal (a literal
+                        # out of range, a narrowing's hint, an element's
+                        # mismatch) says its own.
+                        if (earlier_than_ann is None or e.pair
+                                != self.compat.mismatch_pair(ann, inner_init)):
+                            raise
+                        expected, got = e.pair
+                        raise later_annotation_error(
+                            stmt.name, ann, earlier_than_ann, expected, got,
+                            e.loc) from e
+                var_type = ann
                 # Inherit ReadonlyType from init expression
                 if isinstance(init_type, ReadonlyType):
                     var_type = make_readonly(var_type)
-                self.deduction.set_authoritative_annotation(
-                    stmt.name,
-                    stmt.type,
-                    line=(stmt.loc.line if stmt.loc else None),
-                )
+                if stmt.name not in self.ctx.func.authoritative_types:
+                    self.deduction.set_authoritative_annotation(
+                        stmt.name,
+                        ann,
+                        line=(stmt.loc.line if stmt.loc else None),
+                    )
             elif pending_cell is not None:
                 var_type, stmt.init = self._store_pending_num(
                     pending_cell, stmt.init, init_type, stmt)
@@ -7617,25 +7951,25 @@ class StatementAnalyzer:
                 if collapsed is not var_type:
                     var_type = collapsed
                     self.ctx.var_types[stmt] = var_type
-            # Track inferred writes for potential future retro-validation.
+            # Track inferred writes for the local's type deduction.
             self.deduction.record_write(stmt.name, stmt.init, init_type, stmt)
             # Annotate tuple literal element capture modes (local context)
             if isinstance(stmt.init, TpyTupleLiteral) and isinstance(var_type, TupleType):
                 self._annotate_tuple_elem_capture(stmt.init, var_type)
-        elif stmt.type:
-            if isinstance(stmt.type, OptionalType):
+        elif ann:
+            if isinstance(ann, OptionalType):
                 # Optional without initializer is allowed (defaults to None/nullptr)
-                var_type = stmt.type
-            elif not stmt.type.is_value_type():
+                var_type = ann
+            elif not ann.is_value_type():
                 raise self.ctx.error(
-                    f"Variable '{stmt.name}' of type '{stmt.type}' must have an initializer",
+                    f"Variable '{stmt.name}' of type '{ann}' must have an initializer",
                     stmt
                 )
             else:
-                var_type = stmt.type
+                var_type = ann
             self.deduction.set_authoritative_annotation(
                 stmt.name,
-                stmt.type,
+                ann,
                 line=(stmt.loc.line if stmt.loc else None),
             )
         else:
@@ -7665,10 +7999,14 @@ class StatementAnalyzer:
             var_type = self._infer_new_local_type(
                 stmt.name, infer_type, stmt.init, init_type,
                 line=(stmt.loc.line if stmt.loc else None),
-                annotated=stmt.type is not None and not whole_hole,
+                annotated=ann is not None and not whole_hole,
             )
             if pending_view_of(var_type) is not None:
                 stmt.type = var_type
+        if ann is not None and stmt.type is None:
+            # The declared type of a binder the annotation is not written
+            # on, where codegen reads a plain store's type.
+            self.ctx.var_types[stmt] = var_type
 
         if is_global_declared:
             # Update global scope type; bind in current scope for local reads
@@ -7873,7 +8211,7 @@ class StatementAnalyzer:
             name, existing, elem_type, elem_expr, site=stmt)
         target = existing
         coercion = self.compat.check_type_compatible(
-            elem_type, target, "tuple unpacking", source_expr=stmt,
+            elem_type, target, "tuple unpacking", loc=stmt.loc, source_expr=stmt,
             boundary=boundary_of(stmt, "unpack", index))
         if coercion is not None and coercion.narrows_checked:
             raise self.ctx.error(
@@ -8022,9 +8360,34 @@ class StatementAnalyzer:
             existing = self.ctx.func.current_scope.bound_type(name)
             if existing is not None and self.compat.write_binds_local(name):
                 existing = None
+            declared = (self.declared_local_type(name)
+                        if existing is None else None)
+            if declared is not None:
+                # The one declared local, declared in front of the unpack
+                # that binds it first, which stores into it.
+                self.declare_unbound_local(name, declared)
+                existing = declared
+            if not stmt.is_loop_head:
+                self.record_group_binder(name, stmt)
+            if (stmt.is_loop_head and existing is not None
+                    and self.declared_local_type(name) is not None
+                    and self._reference_rebind_unsupported("unpack",
+                                                           existing)):
+                raise self._reference_rebind_error(name, "for", stmt)
             if existing is not None:
                 bind_types[i] = existing
                 self._check_nonvalue_rebinding(name, stmt)
+                exist_bare = unwrap_readonly(unwrap_ref_type(existing))
+                if (stmt.is_loop_head and is_numeric_type(exist_bare)
+                        and self.deduction.declared_slot_type(
+                            name, existing) is not None):
+                    # A head stores each element of the container, not the
+                    # one literal its element type may spell, as a scalar
+                    # head does (`_check_loop_var_rebind`).
+                    self._check_head_element(
+                        name, exist_bare, self._resolve_literal_type(
+                            unwrap_readonly(unwrap_ref_type(elem_type))),
+                        stmt)
                 if self.pend.rebind(name, elem_type, elem_expr, stmt) is None:
                     self._unpack_store_type(name, existing, elem_type,
                                             elem_expr, stmt, i)

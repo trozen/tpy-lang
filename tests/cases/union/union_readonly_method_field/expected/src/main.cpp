@@ -22,12 +22,12 @@ namespace tpyapp::main {
 //     print(z.get_pet_name())
 void main() {
     Dog d = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> pet = &(d);
     Zoo z = Zoo(::tpy::as_mut_lvalue(Inner(pet)));
     std::cout << z.get_pet_name() << "\n" << ::tpy::check_signals;
     std::cout << z.get_pet_name_auto() << "\n" << ::tpy::check_signals;
     Cat c = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> pet2{&(c)};
+    ::tpy::Union<Cat*, Dog*> pet2 = &(c);
     Zoo z2 = Zoo(::tpy::as_mut_lvalue(Inner(pet2)));
     std::cout << z2.get_pet_name() << "\n" << ::tpy::check_signals;
     std::cout << z2.get_pet_name_auto() << "\n" << ::tpy::check_signals;

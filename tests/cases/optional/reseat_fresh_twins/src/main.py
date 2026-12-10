@@ -1,7 +1,11 @@
 # A pointer-family local reassigned from a source another local form already
 # takes re-points at the object CPython binds (mutations show through).
 from tpy import int32, copy
-from fixtures import A, Holder, make_opt, pick, show
+from fixtures import A, Holder, P, make_opt, pick, show
+import part_frames
+import part_frames_async
+import part_frames_more
+import part_frames_more_async
 import part_sources
 import part_walrus
 
@@ -61,11 +65,6 @@ def comprehension() -> None:
           -1 if ys is None else len(ys))
 
 
-class P:
-    def __init__(self, n: int32) -> None:
-        self.n = n
-
-
 class Q:
     def __init__(self, s: str) -> None:
         self.s = s
@@ -92,6 +91,10 @@ def main() -> None:
     union_copy(P(6))
     part_walrus.main()
     part_sources.main()
+    part_frames.main()
+    part_frames_async.main()
+    part_frames_more.main()
+    part_frames_more_async.main()
 
 
 main()

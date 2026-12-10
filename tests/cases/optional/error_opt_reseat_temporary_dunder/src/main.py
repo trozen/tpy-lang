@@ -1,7 +1,5 @@
-# An Optional local re-pointed at a borrow-returning dunder's result over a
-# TEMPORARY operand (`-Cell(3)`) stays refused: the operand dies at the end
-# of the statement, so the local would dangle. The lvalue-operand twin
-# (`-b`) re-points (optional/opt_ptr_slot_reseat_shapes).
+# A const source (a borrow-returning dunder over a temporary) into a mutable
+# pointer local is refused (BUGS.md#ptr-local-mixed-const-reseat-rejects).
 from tpy import int32
 
 
@@ -16,8 +14,8 @@ class Cell:
 
 
 def neg_tmp(a: Cell | None) -> int32:
-    cur = a  # tpyc: error(/decl.slot_type/)
-    cur = -Cell(3)
+    cur = a
+    cur = -Cell(3)  # tpyc: error(/decl\.reseat_source/)
     return 0 if cur is None else cur.value
 
 

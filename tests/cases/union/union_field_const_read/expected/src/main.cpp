@@ -115,11 +115,11 @@ std::string forward_pet(::tpy::Union<const Cat*, const Dog*> pet) {
 //     print("forward_pet:", forward_pet(pet2))
 void main() {
     Dog d = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> pet = &(d);
     Zoo z = Zoo(pet, "test");
     std::cout << ::tpyapp::main::get_pet_name(z) << "\n" << ::tpy::check_signals;
     Cat c = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> pet2{&(c)};
+    ::tpy::Union<Cat*, Dog*> pet2 = &(c);
     Zoo z2 = Zoo(pet2, "cats");
     std::cout << ::tpyapp::main::get_pet_name(z2) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::get_pet_name_ro(z) << "\n" << ::tpy::check_signals;

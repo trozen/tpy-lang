@@ -26,10 +26,10 @@ namespace tpyapp::main {
 //         print(r2.name)
 void main() {
     Dog d = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> pet = &(d);
     Pen p = Pen(pet);
     Cat c = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> new_pet{&(c)};
+    ::tpy::Union<Cat*, Dog*> new_pet = &(c);
     p.set_pet(new_pet);
     ::tpy::Union<Cat*, Dog*> r = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Cat*>(r)) {
@@ -37,7 +37,7 @@ void main() {
         std::cout << __r.name << "\n" << ::tpy::check_signals;
     }
     Dog d2 = Dog("Buddy");
-    ::tpy::Union<Cat*, Dog*> buddy{&(d2)};
+    ::tpy::Union<Cat*, Dog*> buddy = &(d2);
     p.set_pet(buddy);
     ::tpy::Union<Cat*, Dog*> r2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(p.pet);
     if (std::holds_alternative<Dog*>(r2)) {

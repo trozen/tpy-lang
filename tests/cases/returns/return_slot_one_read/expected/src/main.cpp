@@ -941,7 +941,7 @@ void main() {
     ph.get().x = 27;
     std::cout << "ptr_field_member" << " " << ia.m.x << "\n" << ::tpy::check_signals;
     Inner i = Inner(2);
-    ::tpy::Union<A*, Inner*> nu{&(i)};
+    ::tpy::Union<A*, Inner*> nu = &(i);
     Inner d = Inner(9);
     ::tpyapp::main::narrowed_member(nu, d).value = 5;
     std::cout << "narrowed_member" << " " << i.value << "\n" << ::tpy::check_signals;

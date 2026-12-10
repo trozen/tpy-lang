@@ -4,7 +4,12 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
 #include "fixtures.hpp"
+#include "part_frames.hpp"
+#include "part_frames_async.hpp"
+#include "part_frames_more.hpp"
+#include "part_frames_more_async.hpp"
 #include "part_sources.hpp"
 #include "part_walrus.hpp"
 
@@ -16,9 +21,9 @@ using ::tpyapp::fixtures::show;
 
 using ::tpyapp::fixtures::A;
 using ::tpyapp::fixtures::Holder;
+using ::tpyapp::fixtures::P;
 
 struct Runner;
-struct P;
 struct Q;
 
 inline constexpr std::string_view __name__ = "__main__";
@@ -32,7 +37,7 @@ void loop_select(bool c);
 // def comprehension() -> None:
 void comprehension();
 // def union_copy(src: P) -> None:
-void union_copy(P& src);
+void union_copy(::tpyapp::fixtures::P& src);
 // def main() -> None:
 void main();
 
@@ -51,22 +56,6 @@ struct Runner {
 
 inline std::ostream& operator<<(std::ostream& os, const Runner& obj) {
     ::tpy::print_object_default(os, Runner::__tpy_class_name__, obj);
-    return os;
-}
-
-// class P:
-struct P {
-    // self.n = n
-    int32_t n;
-
-    // def __init__(self, n: int32) -> None:
-    P() = default;
-    explicit P(int32_t n);
-    static constexpr std::string_view __tpy_class_name__ = "__main__.P";
-};
-
-inline std::ostream& operator<<(std::ostream& os, const P& obj) {
-    ::tpy::print_object_default(os, P::__tpy_class_name__, obj);
     return os;
 }
 
@@ -105,10 +94,6 @@ inline void Runner::ctor() {
     z = &*(__slot_2 = ::tpyapp::fixtures::A(this->k));
     std::cout << "method" << " " << ::tpyapp::fixtures::show(z) << " " << ::tpyapp::fixtures::show(w) << "\n" << ::tpy::check_signals;
 }
-
-// def __init__(self, n: int32) -> None:
-//     self.n = n
-inline P::P(int32_t n) : n(n) {}
 
 // def __init__(self, s: str) -> None:
 //     self.s = s

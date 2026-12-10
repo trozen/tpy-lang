@@ -138,17 +138,19 @@ inline void Container<T>::describe() {
 //     return best
 template<OrdVal T>
 ::tpy::val_or_ref_t<T> top(std::vector<::tpy::storage_t<T>>& xs) {
-    ::tpy::unowned_t<T>* best = &(::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    ::tpy::unowned_t<T>* best = ::tpy::init_result<T>(__slot_1, ::tpy::__getitem__(xs, 0));
+    std::optional<::tpy::storage_t<T>> __slot_2;
     auto& __obj_0 = xs;
     auto __beg_0 = __obj_0.begin();
     auto __end_0 = __obj_0.end();
     for (; __beg_0 != __end_0; ++__beg_0) {
         ::tpy::borrow_like_t<::tpy::unowned_t<T>, decltype((*__beg_0))&&> x = *__beg_0;
         if (((*best) < x)) {
-            best = &(x);
+            ::tpy::reseat_result<T>(best, __slot_2, x);
         }
     }
-    return (*best);
+    return ::tpy::param_to_return<T>(::tpy::open_local_handoff<T>((*best)));
 }
 // def size_of[T: SendSized](x: T) -> int:  # tpyc: ok
 //     return len(x)

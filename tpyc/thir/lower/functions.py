@@ -386,37 +386,15 @@ def _seed_readonly_globals(
                       if n not in spelled and n not in slots),
             spelled, frozenset(slots))
 
-def _seed_body_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
-                     params_set: dict[str, TpyType],
-                     native_globals: 'Mapping[str, str]') -> None:
-    """Seed the names a body reads without declaring them -- template VALUE
-    params and module globals -- into the walk scope + prescan; the one seed
-    of every body entry (function, constructor, resumable frame).
-
-    Template VALUE params (`[N: int]`, a C++ `std::size_t N`) -- the
-    function's own and the owning record's (`lc.record_name`) -- seed as
-    INT-kind TypeParamRef bindings, so a bare read routes
-    (`return int32(N * 2)` -> `mul_check(N, 2)`) and a global of the same
-    name stays shadowed.
-
-    `global`-declared names seed the scope like params: their writes then
-    lower as reassignments (`g = v;`) and
-    reads render bare -- the same-module plain-scalar-global spelling. The
-    seeding is WHOLE-function, keyed on
-    `function_global_decls`, so even a write textually BEFORE its `global`
-    statement (which sema accepts -- a CPython-parity gap, see BUGS.md)
-    renders the same global assign. Only eligible scalars and `Ptr[T]`
-    values seed (a Ptr global is a `T*` VALUE slot: writes render `g = v;`
-    / `g = nullptr;` exactly like a Ptr local reassign); an unseeded
-    name keeps its `global` statement ineligible, which rejects the WHOLE
-    body regardless of statement order (the TpyGlobal arm reads
-    `prescan.global_seeded`, not walk state), so no unseeded-global write
-    can survive to misroute as a fresh local decl. Native-linkage globals
-    seed like same-module ones, with the split spelling recorded in
-    `global_write_cpp` (bare C-name write target) / `global_cpp`
-    (`::`-qualified reads)."""
-    if lc.record_name:
-        ri = analyzer.registry.get_record(lc.record_name)
+def _seed_int_kind_tparams(func: TpyFunction, record_name: 'str | None',
+                           analyzer, params_set: dict[str, TpyType]) -> None:
+    """Template VALUE params (`[N: int]`, a C++ `std::size_t N`) read as
+    bare names in the body (`return int32(N * 2)` -> `mul_check(N, 2)`);
+    seed each -- the function's own and the owning record's -- as an
+    INT-kind TypeParamRef binding so the name reads route and a global of
+    the same name stays shadowed."""
+    if record_name:
+        ri = analyzer.registry.get_record(record_name)
         if ri is not None:
             for p, k in zip(ri.type_params, ri.type_param_kinds):
                 if k is not TypeParamKind.TYPE and p not in params_set:
@@ -424,6 +402,15 @@ def _seed_body_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
     for p, k in zip(func.type_params, func.type_param_kinds):
         if k is not TypeParamKind.TYPE and p not in params_set:
             params_set[p] = TypeParamRef(p, kind=k)
+
+
+def _global_seeds(func: TpyFunction, analyzer,
+                  params_set: dict[str, TpyType],
+                  native_globals: 'Mapping[str, str]'
+                  ) -> tuple[set[str], dict[str, str], set[str]]:
+    """The eligibility half of `_seed_body_scope`: seed each eligible
+    `global`-declared name into `params_set` (mutated in place); returns
+    `(global_seeded, global_write_cpp, decl_slots)`."""
     global_seeded: set[str] = set()
     global_write_cpp: dict[str, str] = {}
     decl_slots: set[str] = set()
@@ -469,12 +456,72 @@ def _seed_body_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
                 gt, analyzer, name=n, native_globals=native_globals)
             global_seeded.add(n)
             decl_slots.add(n)
+    return global_seeded, global_write_cpp, decl_slots
+
+
+def _seed_body_roots(func: TpyFunction, analyzer, scope: dict[str, TpyType],
+                     native_globals: 'Mapping[str, str]', *,
+                     tparam_record: 'str | None') -> tuple:
+    """Seed `scope` -- a body's parameters and receiver, mutated in place --
+    with every other name its binding plan holds at its root before the
+    first statement: the integer template parameters (the function's own
+    and `tparam_record`'s) and the module globals the seeding admits.
+    Returns the facts of the two global seedings (`_global_seeds`,
+    `_seed_readonly_globals`). Every body entry seeds through here, and so
+    does the resumable frame's declaring-site walk (`body_root_names`)."""
+    _seed_int_kind_tparams(func, tparam_record, analyzer, scope)
+    return (_global_seeds(func, analyzer, scope, native_globals),
+            _seed_readonly_globals(func, analyzer, scope, native_globals))
+
+
+def body_root_names(func: TpyFunction, analyzer,
+                    native_globals: 'Mapping[str, str]', *,
+                    tparam_record: 'str | None', receiver: bool
+                    ) -> frozenset[str]:
+    """The names a body's plain binding plan holds at its root before its
+    first statement (`_seed_body_roots` over the parameters and the
+    receiver). A resumable frame's declaring-site walk starts from these,
+    as its plain twin does."""
+    scope: dict[str, TpyType | None] = {n: t for n, t in func.params}
+    if receiver:
+        scope["self"] = None
+    _seed_body_roots(func, analyzer, scope, native_globals,
+                     tparam_record=tparam_record)
+    return frozenset(scope)
+
+
+def _seed_body_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
+                     params_set: dict[str, TpyType],
+                     native_globals: 'Mapping[str, str]') -> None:
+    """Seed the names a body reads without declaring them -- template VALUE
+    params (the function's own and `lc.record_name`'s) and module globals
+    -- into the walk scope + prescan (`_seed_body_roots`); the one seed of
+    every body entry (function, constructor, resumable frame).
+
+    `global`-declared names seed the scope like params: their writes then
+    lower as reassignments (`g = v;`) and
+    reads render bare -- the same-module plain-scalar-global spelling. The
+    seeding is WHOLE-function, keyed on
+    `function_global_decls`, so even a write textually BEFORE its `global`
+    statement (which sema accepts -- a CPython-parity gap, see BUGS.md)
+    renders the same global assign. Only eligible scalars and `Ptr[T]`
+    values seed (a Ptr global is a `T*` VALUE slot: writes render `g = v;`
+    / `g = nullptr;` exactly like a Ptr local reassign); an unseeded
+    name keeps its `global` statement ineligible, which rejects the WHOLE
+    body regardless of statement order (the TpyGlobal arm reads
+    `prescan.global_seeded`, not walk state), so no unseeded-global write
+    can survive to misroute as a fresh local decl. Native-linkage globals
+    seed like same-module ones, with the split spelling recorded in
+    `global_write_cpp` (bare C-name write target) / `global_cpp`
+    (`::`-qualified reads)."""
+    ((global_seeded, global_write_cpp, decl_slots),
+     (lc.prescan.global_readonly, lc.prescan.global_cpp,
+      seeded_slots)) = _seed_body_roots(func, analyzer, params_set,
+                                        native_globals,
+                                        tparam_record=lc.record_name)
     lc.prescan.global_seeded = frozenset(global_seeded)
     lc.prescan.global_write_cpp = global_write_cpp
     lc.prescan.native_globals = native_globals
-    (lc.prescan.global_readonly, lc.prescan.global_cpp,
-     seeded_slots) = _seed_readonly_globals(
-        func, analyzer, params_set, native_globals)
     # Read by the planner alone: the lowering asks each global's record
     # (`global_slot`).
     lc.prescan.global_slots = seeded_slots | frozenset(decl_slots)
@@ -1376,8 +1423,8 @@ def _rejects_global_slot(node) -> bool:
     if isinstance(node, THIRAssign):
         # An OWN reseat's slot rides the hoist lines (static + global prefix
         # at module scope), like RECORD_HOISTED's; a write that declares its
-        # slot in its own block does not.
-        return node.inline_slot
+        # slot in its own block does not; a frame field is no module's.
+        return node.inline_slot or node.frame_slot is not None
     return bool(getattr(node, "slot_cpp", None))
 
 

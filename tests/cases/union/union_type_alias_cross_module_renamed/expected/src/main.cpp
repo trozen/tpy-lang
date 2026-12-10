@@ -39,7 +39,7 @@ void grow(::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> s) {
 //     print(describe(d))
 void main() {
     ::tpyapp::shapes::Circle circle = ::tpyapp::shapes::Circle(10);
-    ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> c{&(circle)};
+    ::tpy::Union<::tpyapp::shapes::Circle*, ::tpyapp::shapes::Rect*> c = &(circle);
     ::tpyapp::main::grow(c);
     std::cout << ::tpyapp::main::describe(c) << " " << circle.radius << "\n" << ::tpy::check_signals;
     ::tpy::Union<::tpyapp::shapes::Circle, ::tpyapp::shapes::Rect> __slot_1 = ::tpyapp::shapes::Rect(3);

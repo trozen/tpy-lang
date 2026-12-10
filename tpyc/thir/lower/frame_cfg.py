@@ -48,6 +48,11 @@ class FrameCFG(NamedTuple):
     finally_helpers: 'list[tuple[str, tuple[THIRLeafSlot, ...]]]'
     decomposed: IdentitySet
     handler_entries: IdentityMap
+    # The source statements no block holds: each one following an
+    # unconditional terminator in a statement list the builder walks (its
+    # nested statements with it). Statements in a compound lowered as one
+    # leaf are never dropped.
+    dropped: IdentitySet
 
 
 # -- Loop-context tracking (used during construction; not in the final CFG)
@@ -148,6 +153,7 @@ class CFGBuilder:
         # published on the frame (`THIRResumableFrame.handler_entry`).
         self._handler_entries: IdentityMap = IdentityMap()
         self._decomposed: IdentitySet = IdentitySet()
+        self._dropped: IdentitySet = IdentitySet()
         self._for_strategies: dict[int, str] = dict(for_strategies or {})
         self._lent_step_vars = lent_step_vars
 
@@ -171,6 +177,7 @@ class CFGBuilder:
             finally_helpers=self._finally_helpers,
             decomposed=self._decomposed,
             handler_entries=self._handler_entries,
+            dropped=self._dropped,
         )
         self._mark_resume_entries(cfg)
         return cfg
@@ -244,7 +251,7 @@ class CFGBuilder:
         Returns the BB id where control flows out (None if the block
         terminates unconditionally via return/raise/break/continue)."""
         cur = entry_bb
-        for stmt in stmts:
+        for i, stmt in enumerate(stmts):
             if self._is_sealed(cur):
                 # Source-level dead code after a return/raise/break/
                 # continue. Emit into a fresh BB that's only reachable
@@ -252,6 +259,7 @@ class CFGBuilder:
                 cur = self._new_bb()
             cur_after = self._build_stmt(cur, stmt)
             if cur_after is None:
+                self._dropped.update(stmts[i + 1:])
                 return None
             cur = cur_after
             self._kill_narrowings(stmt)

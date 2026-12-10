@@ -28,7 +28,7 @@ void bump(::tpy::Union<Base*, Mid*> v) {
 //     print("records-local", leaf.n)
 void local_chain() {
     Leaf leaf = Leaf(::tpy::BigInt(4));
-    ::tpy::Union<Base*, Mid*> v{&(static_cast<Mid&>(leaf))};
+    ::tpy::Union<Base*, Mid*> v = &(static_cast<Mid&>(leaf));
     ::tpyapp::part_records::bump(v);
     std::cout << "records-local" << " " << leaf.n << "\n" << ::tpy::check_signals;
 }

@@ -31,8 +31,7 @@ __gen_gen gen(int32_t x) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __ptr_slot_f0 = ::tpyapp::main::make_holder(x).value;
-        p = ::tpy::optional_to_ptr(__ptr_slot_f0);
+        p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(x).value);
         __sub_0.emplace(std::move(::tpystd::asyncio::sleep(static_cast<double>(0))));
         __state = S_RESUME_0;
         continue;
@@ -123,8 +122,7 @@ std::expected<std::string, ::tpy::StopIteration> __gen_gen_try::__next__() {
         [[fallthrough]];
     case S_JOIN_1: {
         try {
-            __ptr_slot_f0 = ::tpyapp::main::make_holder(x).value;
-            p = ::tpy::optional_to_ptr(__ptr_slot_f0);
+            p = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::make_holder(x).value);
             __state = S_RESUME_0;
             return (((p == nullptr)) ? ("none") : (p->tag));
         } catch (...) {

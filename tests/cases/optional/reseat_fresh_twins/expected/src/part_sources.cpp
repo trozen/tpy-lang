@@ -4,12 +4,6 @@
 namespace tpyapp::part_sources {
 
 
-// def hear(s: Speaker) -> int32:
-//     return s.n()
-int32_t hear(Speaker& s) {
-    return s.n();
-}
-
 // def make_list(n: int32) -> Own[list[int32]]:
 //     return [n, n + 1]
 std::vector<int32_t> make_list(int32_t n) {
@@ -32,11 +26,11 @@ void literal_temps() {
     std::vector<int32_t>* xs = &__slot_1;
     std::vector<int32_t>& ys = (*xs);
     std::optional<std::vector<int32_t>> __slot_2;
-    xs = &*(__slot_2 = std::vector<int32_t>{::tpyapp::part_sources::hear(::tpy::as_mut_lvalue(::tpy::Adapter<Speaker, Dog>{Dog(7)})), ::tpyapp::part_sources::hear(::tpy::as_mut_lvalue(::tpy::Adapter<Speaker, Dog>{Dog(8)}))});
+    xs = &*(__slot_2 = std::vector<int32_t>{::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(7)})), ::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(8)}))});
     ::tpy::ordered_set<int32_t> __slot_3 = ::tpy::ordered_set<int32_t>({1});
     ::tpy::ordered_set<int32_t>* s = &__slot_3;
     std::optional<::tpy::ordered_set<int32_t>> __slot_4;
-    s = &*(__slot_4 = ::tpy::ordered_set<int32_t>({::tpyapp::part_sources::hear(::tpy::as_mut_lvalue(::tpy::Adapter<Speaker, Dog>{Dog(9)}))}));
+    s = &*(__slot_4 = ::tpy::ordered_set<int32_t>({::tpyapp::fixtures::hear(::tpy::as_mut_lvalue(::tpy::Adapter<::tpyapp::fixtures::Speaker, ::tpyapp::fixtures::Dog>{::tpyapp::fixtures::Dog(9)}))}));
     if ((xs != nullptr)) {
         xs->push_back(0);
     }
@@ -51,11 +45,11 @@ void literal_temps() {
 //         u.append(9)
 //         print("union call", len(u), u[0])
 void union_call() {
-    ::tpy::Union<::tpyapp::part_sources::P, ::std::vector<::std::int32_t>> __slot_1 = P(1);
-    ::tpy::Union<P*, std::vector<int32_t>*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sources::P*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_1);
-    std::optional<::tpy::Union<::tpyapp::part_sources::P, ::std::vector<::std::int32_t>>> __slot_2;
+    ::tpy::Union<::tpyapp::fixtures::P, ::std::vector<::std::int32_t>> __slot_1 = ::tpyapp::fixtures::P(1);
+    ::tpy::Union<::tpyapp::fixtures::P*, std::vector<int32_t>*> u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::P*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(__slot_1);
+    std::optional<::tpy::Union<::tpyapp::fixtures::P, ::std::vector<::std::int32_t>>> __slot_2;
     __slot_2.emplace(::tpyapp::part_sources::make_list(4));
-    u = ::tpy::union_convert<::tpy::Union<::tpyapp::part_sources::P*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(*__slot_2);
+    u = ::tpy::union_convert<::tpy::Union<::tpyapp::fixtures::P*, ::std::vector<::std::int32_t>*>, ::tpy::uc::ref_all>(*__slot_2);
     if (std::holds_alternative<std::vector<int32_t>*>(u)) {
         auto& __u = *std::get<std::vector<int32_t>*>(u);
         __u.push_back(9);
@@ -71,6 +65,7 @@ void main() {
     ::tpyapp::part_sources::union_call();
 }
 
+// from fixtures import Dog, P, hear
 void __tpy_init() {
 }
 

@@ -48,7 +48,6 @@ from ..value_category import (
     call_returns_cpp_ref as _call_returns_cpp_ref_shared,
     call_value_optional,
     CONTAINER_LITERAL_NODES,
-    const_place,
     const_storage_source as _const_storage_source_shared,
     is_value_emit_rvalue as _is_value_emit_rvalue_shared,
     is_lvalue_iterable,
@@ -2607,18 +2606,6 @@ class CodeGenContext:
         the frame declares a const field and initializes it from a mutable
         deduction (or the reverse). False outside a resumable body."""
         return name in self.frame_const_bindings
-
-    def is_const_union_source(self, expr: TpyExpr) -> bool:
-        """True when `expr` is an lvalue rooted in a const source -- a field /
-        container element off a const-ref param or const-indirect local,
-        recursing through chained field/subscript access to the base name.
-        The general "rooted in a const source" predicate: consulted by the
-        value-variant lift (needs `union_convert (ref, read borrow)`), the storage-optional
-        lift, the REF_ALIAS borrow-local arm, the `.get()` accessor local, and
-        `is_const_storage_source` (the tuple sinks)."""
-        return const_place(expr, self.analyzer.get_expr_type, lambda e, stepped: (
-            stepped and isinstance(e, TpyName)
-            and self._name_binds_const(e.name)))
 
     def is_const_storage_source(self, expr: TpyExpr) -> bool:
         """True when `expr` reads from a const-bound storage location, so

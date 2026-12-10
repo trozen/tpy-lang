@@ -27,6 +27,12 @@ int32_t show(A* x) {
     return (((x == nullptr)) ? (-1) : (x->n));
 }
 
+// def hear(s: Speaker) -> int32:
+//     return s.n()
+int32_t hear(Speaker& s) {
+    return s.n();
+}
+
 void __tpy_init() {
 }
 

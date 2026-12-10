@@ -678,8 +678,7 @@ __gen_relay relay() {
         __await_lift_6 = std::move(__r6).value();
         __sub_6 = nullptr;
         std::cout << "async tuple record" << " " << __await_lift_6 << "\n" << ::tpy::check_signals;
-        __ptr_slot_f0 = ::tpyapp::main::maybe_r(1);
-        orr = ::tpy::optional_to_ptr(__ptr_slot_f0);
+        orr = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::maybe_r(1));
         c6 = ::tpy::make_adapter<::tpystd::coro::Cancellable<std::string>>(::tpyapp::main::coro_text(auto(orr)));
         if ((orr != nullptr)) {
             orr->n = 9;

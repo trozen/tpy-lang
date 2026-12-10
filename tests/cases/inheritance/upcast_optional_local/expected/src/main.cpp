@@ -47,7 +47,7 @@ void reseat(Dog& d, Cat& c) {
 //         p.rename("union-base")
 //     print("union", d.name)
 void union_(Dog& d) {
-    ::tpy::Union<Cat*, Pet*> p{&(static_cast<Pet&>(d))};
+    ::tpy::Union<Cat*, Pet*> p = &(static_cast<Pet&>(d));
     if (std::holds_alternative<Pet*>(p)) {
         auto& __p = *std::get<Pet*>(p);
         __p.rename("union-base");
@@ -62,7 +62,7 @@ void union_(Dog& d) {
 //         p.rename("union-opt-base")
 //     print("union_opt", d.name)
 void union_opt(Dog& d) {
-    ::tpy::Union<std::monostate, Cat*, Pet*> p{&(static_cast<Pet&>(d))};
+    ::tpy::Union<std::monostate, Cat*, Pet*> p = &(static_cast<Pet&>(d));
     if (std::holds_alternative<Pet*>(p)) {
         auto& __p = *std::get<Pet*>(p);
         __p.rename("union-opt-base");
@@ -259,7 +259,7 @@ void same_type(Pet& x, Pet& y) {
     Pet* p = &(x);
     Pet* q = &(x);
     q = &(y);
-    ::tpy::Union<Cat*, Pet*> u{&(x)};
+    ::tpy::Union<Cat*, Pet*> u = &(x);
     ::tpyapp::main::take(&(y));
     ::tpyapp::main::take_union(::tpy::Union<Cat*, Pet*>{&(y)});
     if ((p != nullptr)) {

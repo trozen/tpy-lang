@@ -7,7 +7,7 @@ would be undefined behavior in generated C++.
 """
 
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Iterable
 
 from collections.abc import Callable, Iterator, Mapping, Set as AbstractSet
 from contextlib import contextmanager
@@ -399,7 +399,8 @@ class InitTracker:
 
     def apply_loop_exit_facts(self, before: FlowFacts, *,
                               runs_once: bool = True,
-                              exit_from_head: bool = False) -> None:
+                              exit_from_head: bool = False,
+                              outer_slots_bound: Iterable[str] = ()) -> None:
         """Apply post-loop state for a may-execute-zero-times loop.
 
         Call with live post-body state still in ``ctx.func.*``. Monotone
@@ -422,6 +423,9 @@ class InitTracker:
         # loop provably ran.
         if runs_once:
             self.ctx.func.loop_bound_assigned |= body_end_loop_bound
+            # So is a local of the enclosing scope the body writes in place
+            # on every edge (`outer_slots_bound`).
+            self.ctx.func.definitely_assigned |= set(outer_slots_bound)
         if not exit_from_head:
             # `before` is the pre-loop state; a `while` exit is its head's
             # FALSE path, analyzed in the loop-entry state, which already
@@ -595,6 +599,7 @@ WHOLE_BODY_NAME_FIELDS = (
     "constant_locals", "unresolved_none_vars", "write_history",
     "authoritative_types", "authoritative_type_lines", "pending_num_names",
     "pending_num_excluded", "pending_num_rebound", "first_bindings",
+    "group_declared",
     "fresh_bindings", "branch_decl_sites",
     "pending_cell_of", "global_declarations", "outer_scope_locals",
     "outer_assigned_locals",

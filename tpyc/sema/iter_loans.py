@@ -48,7 +48,7 @@ from ..typesys import (is_binding,
     unwrap_send_sync,
 )
 from ..value_category import (
-    protocol_binding,
+    protocol_binding, pointee_step,
     OriginKind, call_operands, held_type, frame_factory_callee, frame_receiver_temp,
     frame_param_lends, is_rvalue_source,
     frame_temp_arg_source, head_kept_argument, may_hold_pointer,
@@ -583,6 +583,10 @@ def is_dangling_temporary_arg(ctx: SemanticContext, expr: TpyExpr) -> bool:
     argument lives for the statement that evaluates it, whatever its
     parameter. A scalar, str or bytes literal is static storage; names and
     fields of existing storage have addresses."""
+    if pointee_step(ctx, expr):
+        # A DEREF / member step through a pointer names the pointee's
+        # storage, not the dying pointer value.
+        return False
     if isinstance(expr, TpyCoerce) and coercion_reads_operand(expr):
         return is_dangling_temporary_arg(ctx, expr.expr)
     # A borrowing constructor lends its argument, so its temporariness
@@ -810,6 +814,10 @@ def _field_read_root(ctx: SemanticContext, e: TpyExpr) -> TpyExpr:
         bare = peel_coerce(root)
         if not (isinstance(bare, TpyFieldAccess)
                 and is_rvalue_source(ctx, bare.obj)):
+            return root
+        if pointee_step(ctx, bare):
+            # The field names the pointee's storage, not part of the
+            # dying pointer value.
             return root
         root = bare.obj
 

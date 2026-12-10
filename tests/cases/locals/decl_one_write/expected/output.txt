@@ -1,0 +1,60 @@
+prop 11
+opt_name 40
+call_field 51
+select 22
+union_field 39
+opt_select 55
+opt_call 111
+tuple_elem 74
+pointer_alias 130
+readonly_call_field 8
+const_select 2 1
+const_select_mut 101 101
+const_free_call 106
+ref_elem 1 9
+ptr_elem 2 9 8
+loan_decl 2
+loan_reseat 3 0
+loan_opt 5
+loan_kept 5 1
+loan_element_store 8 9
+loan_nested 2
+loan_select_arm 2
+ro_elem_field 1 1
+property_hop 5
+property_hop_ro 5
+branch_tuple_elem 2
+from_global 4
+from_narrowed 3 1
+from_temp_accessor 10
+fresh_rebind 99 fresh_cat_heap_allocated_string_payload 1
+copy_rebind 6 5
+union_in_branch 31
+loop_body 10
+loop_body 11
+loop_body 7
+pointer_fresh_rebind 41 51 1 2
+ctor 2
+nested 3
+closure 4
+try_finally 5
+match_arm 6
+with_body 7
+er_body 8
+wrapper_alias 3
+neg_field 5
+tuple_hop 3
+ptr_hop 4
+readonly_member 4
+receiver_union 7 7
+or_pointers 1 8
+or_mixed 11 2 3
+and_pointers 7 2
+or_const 3
+dict_kind 2 2
+set_kind 3 2
+bytearray_kind 3 2
+array_kind 9 8
+deref_kind 9 8
+generic_kind 10 10
+wrapper_closure 3

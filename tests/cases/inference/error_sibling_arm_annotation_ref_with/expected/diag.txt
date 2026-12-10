@@ -1,0 +1,1 @@
+main.py:23: error: with-statement rebind of reference-type variable 'x' is not yet supported; bind the entered value to a new name

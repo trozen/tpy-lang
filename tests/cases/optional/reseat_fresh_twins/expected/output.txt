@@ -14,3 +14,63 @@ select 13 1
 walrus comp 5 1
 literal temps 3 1 1
 union call 3 4
+gen select 16 1
+gen select 10 1
+gen comp 4 1
+gen temps 7 108 2
+gen copy 14 4
+gen list temps 3 1
+gen hoisted finally
+gen hoisted 7
+gen walrus select 12 1
+gen walrus comp 5 1
+gen walrus varargs 8 1
+gen while head -1 1 3
+async select 16 1
+async select 10 1
+async comp 4 1
+async temps 7 108 2
+async copy 14 4
+async list temps 3 1
+async hoisted finally
+async hoisted 7
+async walrus select 12 1
+async walrus comp 5 1
+async walrus varargs 8 1
+async while head -1 1 3
+gen concat 3 1 1
+gen for walrus 9
+gen sub 13 1
+gen const 5 2
+gen poly module 106
+gen poly generic 3
+gen union [5, 6, 7] [1]
+gen nested branch types 6
+gen nested branch types 6
+gen nested branch walrus 6
+gen nested branch walrus 6
+gen join 12
+gen join 7
+gen while hear -1 1 3
+gen if varargs 8 1
+gen scalar while 0
+gen first while 1 25
+gen rebind while 1 25
+async concat 3 1 1
+async for walrus 9
+async sub 13 1
+async const 5 2
+async poly module 106
+async poly generic 3
+async union [5, 6, 7] [1]
+async nested branch types 6
+async nested branch types 6
+async nested branch walrus 6
+async nested branch walrus 6
+async join 12
+async join 7
+async while hear -1 1 3
+async if varargs 8 1
+async scalar while 0
+async first while 1 25
+async rebind while 1 25

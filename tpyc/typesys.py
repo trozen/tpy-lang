@@ -3228,6 +3228,14 @@ def readonly_access(typ: 'TpyType') -> bool:
     return _wrapped_by(typ, ReadonlyType)
 
 
+def holds_readonly(t: 'TpyType | None') -> bool:
+    """Whether a local's type says it may hold a readonly reference, in
+    either spelling of a readonly Optional (`readonly[A | None]`,
+    `readonly[A] | None`)."""
+    return (isinstance(t, ReadonlyType)
+            or (isinstance(t, OptionalType) and isinstance(t.inner, ReadonlyType)))
+
+
 def pointer_repr_optional(typ: 'TpyType | None') -> 'OptionalType | None':
     """The pointer-repr Optional (`T*` at a borrow, `std::optional<T>` in
     storage) `typ` has the shape of (`repr_shape`), or None. An `Own` among

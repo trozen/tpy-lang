@@ -428,16 +428,19 @@ def test_a_lowered_declaration_carries_its_record_and_passes() -> None:
     # what it declares; its representation agrees with the record, so the
     # strict (lowered) validation passes.
     fn = _lowered_decls()
-    decls = {s.name: s for s in fn.body if isinstance(s, th.THIRVarDecl)}
+    decls = {s.name: s for s in fn.body
+             if isinstance(s, (th.THIRVarDecl, th.THIRPtrLocalDecl))}
     assert decls["alias"].binding.ref_alias
+    # The rebound alias takes the address of the member it names.
     assert decls["cur"].binding.pointer
     loop, = [s for s in fn.body if isinstance(s, th.THIRForEach)]
     assert loop.binding.name == "x" and loop.binding.site_kind == "loop"
     validate_function(fn, lowered=True)
     # Hand-built THIR (no lowering behind it) may leave the record out.
-    bare = replace(fn, body=tuple(replace(s, binding=None)
-                                  if isinstance(s, th.THIRVarDecl) else s
-                                  for s in fn.body))
+    bare = replace(fn, body=tuple(
+        replace(s, binding=None)
+        if isinstance(s, (th.THIRVarDecl, th.THIRPtrLocalDecl)) else s
+        for s in fn.body))
     validate_function(bare)
 
 
@@ -479,7 +482,7 @@ from typing import Iterator
 
 
 def ptr_union(c: bool, p: P) -> int:
-    u: P | Outer = p
+    u: P | Outer = P(p.v)
     if c:
         u = Outer()
     if isinstance(u, P):
@@ -3079,13 +3082,11 @@ def closed() -> int:
     a = _rec(table, "a", "loop")
     assert (a.move_exception, a.movable) == (None, True)
     func, table = _plan(_ROWS_PROGRAM_3, "nested_alias", prelude="")
-    # A nested def's local bound at another's last use is a reference to
-    # the owner it takes over: owned, and the reference alias's exception
-    # (BUGS.md#nested-def-owned-binding-copies).
+    # A nested def's local bound at another's last use takes the owner
+    # over, as the plain function's does: it moves.
     target = [r for node in table.scope_at.values()
               for r in node.bindings.values() if r.name == "target"]
-    assert {(r.move_exception, r.movable) for r in target} == {
-        (M.ALIAS, False)}
+    assert {(r.move_exception, r.movable) for r in target} == {(None, True)}
     func, table = _plan(_ROWS_PROGRAM_3, "values", prelude="")
     # An ownership-transfer tuple parameter moves, value leaves and all.
     p = table.root.lookup("p")
@@ -3315,10 +3316,10 @@ print(len(out))
     assert (a.move_exception, a.movable) == (None, True)
 
 
-def test_an_owned_optional_select_planned_as_a_passthrough_is_an_alias() -> None:
+def test_an_owned_optional_select_is_planned_as_the_fresh_slot() -> None:
     # A select of fresh arms into a pointer-repr Optional is owned, and the
-    # planner plans it as a call passthrough: the scoped ALIAS row, which
-    # the lowering's `expr.ifexpr` refusal keeps out of the output.
+    # planner plans it as the fresh slot-hoist row, which moves; the
+    # lowering's `decl.opt_slot_source` refusal keeps it out of the output.
     func, table = _plan('''
 def pick(c: bool) -> int:
     t = P(1) if c else None
@@ -3329,7 +3330,8 @@ def pick(c: bool) -> int:
     compiler, analyzer = _ANALYZERS[id(func)]
     t = _rec(table, "t", "decl")
     assert local_ownership(analyzer.ctx, func, "t")
-    assert (t.move_exception, t.movable) == (M.ALIAS, False)
+    assert t.construct is C.OPT_PTR
+    assert (t.move_exception, t.movable) == (None, True)
 
 
 def test_module_storage_that_fact_one_owns_stays_unmoved() -> None:

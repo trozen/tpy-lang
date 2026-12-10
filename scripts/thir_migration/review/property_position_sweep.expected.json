@@ -904,7 +904,7 @@
   "Potential None access on optional value; generated code adds runtime null check."
  ],
  "field_read__opt__prop__named": [
-  "stmt.expr_stmt:method.recv.storage_ref_getter",
+  "stmt.expr_stmt:field.receiver_shape",
   "Potential None access on optional value; generated code adds runtime null check."
  ],
  "field_read__opt__prop__temp": [
@@ -1316,7 +1316,7 @@
   "'v' will not keep the object it was given -- 'b' is rebound on each iteration an"
  ],
  "loop_decl__items__prop__local": [
-  "stmt.var_decl:decl.container_call_reassigned",
+  "ok",
   "'v' will not keep the object it was given -- 'b' is rebound on each iteration an"
  ],
  "loop_decl__n__meth__local": [
@@ -1336,7 +1336,7 @@
   ""
  ],
  "loop_decl__opt__meth__local": [
-  "stmt.var_decl:decl.opt_slot_source",
+  "ok",
   "'v' will not keep the object it was given -- 'b' is rebound on each iteration an"
  ],
  "loop_decl__opt__prop__local": [
@@ -1356,7 +1356,7 @@
   "'v' will not keep the object it was given -- 'b' is rebound on each iteration an"
  ],
  "loop_decl__rec__prop__local": [
-  "stmt.var_decl:decl.slot_type",
+  "ok",
   "'v' will not keep the object it was given -- 'b' is rebound on each iteration an"
  ],
  "loop_decl__text__meth__local": [

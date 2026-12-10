@@ -368,7 +368,7 @@ void main() {
     }
     NC na = NC(1);
     NC nd = NC(0);
-    ::tpy::Union<NC*, int32_t*> nu{&(na)};
+    ::tpy::Union<NC*, int32_t*> nu = &(na);
     NC& nr = ::tpyapp::part_moves::nc_first(nu, nd);
     nr.xs.push_back(2);
     std::cout << "moves-nocopy" << " " << ::tpy::__len__(na.xs) << "\n" << ::tpy::check_signals;

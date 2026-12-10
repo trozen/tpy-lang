@@ -15,8 +15,7 @@ inline std::expected<std::string, ::tpy::StopIteration> __gen_gen::__next__() {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
         __state = S_DONE;  // until a yield sets where to resume
-        __ptr_slot_f0 = ::tpyapp::main::mk(n);
-        o = ::tpy::optional_to_ptr(__ptr_slot_f0);
+        o = ::tpy::optional_to_ptr(__ptr_slot_f0 = ::tpyapp::main::mk(n));
         __state = S_RESUME_0;
         return std::string(::tpy::__str__(o));
     }

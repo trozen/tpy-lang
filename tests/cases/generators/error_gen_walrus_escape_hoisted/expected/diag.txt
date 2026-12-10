@@ -1,0 +1,2 @@
+main.py:26: warning: 'keep' will not keep the object it was given -- 'w' is rebound on each iteration and both names share its storage; use copy(w) for an independent value
+main.py:20: error: in function 'gen': this construct is not yet supported by C++ code generation (res.cond:expr.walrus)

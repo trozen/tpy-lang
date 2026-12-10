@@ -330,11 +330,18 @@ def _sample(statements: str, record: str = "Cell") -> str:
     return SOURCE + f"\ndef sample(a: {record}, base: Cell | Other) -> int32:\n" + statements + "    return 0\n"
 
 
-def test_existing_record_member_construction_gate_is_preserved() -> None:
-    # A union DECLARATION from a readonly record member is still refused by the
-    # lowering; an undeclared `a` is a mutable loan and lowers.
-    _, reasons = _strict_reject(_sample("    current: Cell | Other = a\n", "readonly[Cell]"))
-    _assert_rejects_at(reasons, "body:stmt.var_decl", "decl.ptr_union_source")
+def test_readonly_record_member_declaration_binds_const() -> None:
+    # A union declaration from a readonly record member binds the const
+    # pointer union, as its reassignment twin converts the member; MIR does
+    # not cover the union declaration's address form yet.
+    compiler, modules = _compile(_sample("    current: Cell | Other = a\n", "readonly[Cell]"))
+    with activate_compiler(compiler):
+        _, ctx = compiler.generate_code_and_thir(_entry(modules))
+        fn = next(f for node, f in ctx.thir_functions.items() if node.name == "sample")
+        result = lower_function(fn, MIRBodyId("unions", fn.name))
+    decl = fn.body[0]
+    assert decl.name == "current" and decl.is_const
+    assert isinstance(result, MIRNotCovered) and "unsupported expression form" in result.reason
 
 
 def test_record_member_reseat_is_uncovered() -> None:

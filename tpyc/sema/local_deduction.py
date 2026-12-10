@@ -12,7 +12,7 @@ from enum import Enum, auto
 from typing import TYPE_CHECKING, Callable
 
 from ..coercions import CoercionContext
-from ..parse import TpyExpr, TpyStmt, TpyName, TpyCall, TpyMethodCall, TpyCoerce, TpyFunction, TpyListRepeat, TpyAugAssign
+from ..parse import TpyExpr, TpyStmt, TpyName, TpyCall, TpyMethodCall, TpyCoerce, TpyFunction, TpyListRepeat, TpyAugAssign, SourceLocation
 from ..parse.nodes import (name_path, TpyStrLiteral, TpySubscript, TpyArrayLiteral,
                            TpyVarDecl, TpyNoneLiteral, TpyTupleLiteral, TpySlice)
 from ..typesys import (
@@ -88,7 +88,6 @@ from .pending_num import (Entry, bare_slot, container_parts, is_pending_num,
                           pending_list_of)
 from ..parse.nodes import is_parse_node
 from .alias_rebind import BindKind
-from .landings import binding_boundary
 from ..type_def_registry import (
     is_set, is_dict, is_array, is_span, is_list, is_fixed_int_type, is_big_int_type,
     is_str_type, is_str_view_type, is_bytes_type, is_bytes_view_type,
@@ -383,46 +382,10 @@ class LocalTypeDeduction:
 
     def record_write(self, name: str, rhs_expr: TpyExpr, rhs_type: TpyType,
                      stmt: TpyStmt) -> None:
-        """Record assignment history for potential later retro-validation:
-        the value, its type and the statement receiving it."""
+        """Record a write of local `name` for its type deduction: the
+        value, its type and the statement receiving it."""
         self.ctx.func.write_history.setdefault(name, []).append(
             (rhs_type, rhs_expr, stmt))
-
-    def retro_validate_against_annotation(
-        self,
-        name: str,
-        annotated_type: TpyType,
-        annotation_line: int | None = None,
-    ) -> None:
-        """Validate earlier writes against a newly provided explicit annotation."""
-        for prev_type, prev_expr, prev_stmt in self.ctx.func.write_history.get(
-                name, []):
-            try:
-                self.compat.check_type_compatible(
-                    prev_type,
-                    annotated_type,
-                    f"earlier assignment to '{name}'",
-                    loc=getattr(prev_expr, "loc", None),
-                    source_expr=prev_expr,
-                    coercion_ctx=CoercionContext.ASSIGN,
-                    boundary=binding_boundary(prev_stmt),
-                )
-            except SemanticError as e:
-                detail = e.message
-                mismatch_prefix = f"Type mismatch in earlier assignment to '{name}': "
-                if detail.startswith(mismatch_prefix):
-                    detail = f"Type mismatch: {detail[len(mismatch_prefix):]}"
-                if annotation_line is not None:
-                    msg = (
-                        f"Assignment to '{name}' is incompatible with later annotation "
-                        f"'{annotated_type}' at line {annotation_line}: {detail}"
-                    )
-                else:
-                    msg = (
-                        f"Assignment to '{name}' is incompatible with later annotation "
-                        f"'{annotated_type}': {detail}"
-                    )
-                raise SemanticError(msg, e.loc) from e
 
     def join_rebind(self, name: str, existing_type: TpyType,
                     var_type: TpyType, scope: Scope, line: int) -> None:
@@ -2712,3 +2675,17 @@ class LocalTypeDeduction:
             return None
         info = self.ctx.container_record(typ.literal_id)
         return info.resolved_type if info is not None else None
+
+
+def later_annotation_error(name: str, annotated_type: TpyType,
+                           annotation_line: int | None, expected: str,
+                           got: str, loc: SourceLocation | None
+                           ) -> SemanticError:
+    """The refusal of a binding whose value does not fit the type a later
+    annotation of the same local (a sibling arm's) declares: `expected` and
+    `got` are the two types as a mismatch message spells them."""
+    at = f" at line {annotation_line}" if annotation_line is not None else ""
+    return SemanticError(
+        f"Assignment to '{name}' is incompatible with later annotation "
+        f"'{annotated_type}'{at}: Type mismatch: expected {expected}, "
+        f"got {got}", loc)

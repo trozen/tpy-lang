@@ -84,7 +84,7 @@ void copy_module_spelling(::tpy::Union<Cat*, Dog*> pet) {
 //     copy_module_spelling(Dog("Spot"))
 void main() {
     Dog d = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> pet = &(d);
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet);
     ::tpy::Union<Cat*, Dog*> pet2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);
     d.name = "Changed";
@@ -93,7 +93,7 @@ void main() {
         std::cout << __pet2.name << "\n" << ::tpy::check_signals;
     }
     Cat c = Cat("Whiskers");
-    ::tpy::Union<Cat*, Dog*> pet3{&(c)};
+    ::tpy::Union<Cat*, Dog*> pet3 = &(c);
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_2 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet3);
     ::tpy::Union<Cat*, Dog*> pet4 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_2);
     if (std::holds_alternative<Cat*>(pet4)) {
@@ -101,10 +101,10 @@ void main() {
         std::cout << __pet4.name << "\n" << ::tpy::check_signals;
     }
     Dog d2 = Dog("Fido");
-    ::tpy::Union<Cat*, Dog*> param_pet{&(d2)};
+    ::tpy::Union<Cat*, Dog*> param_pet = &(d2);
     ::tpyapp::main::print_copy_param(param_pet);
     Cat c2 = Cat("Mittens");
-    ::tpy::Union<Cat*, Dog*> pet6{&(c2)};
+    ::tpy::Union<Cat*, Dog*> pet6 = &(c2);
     if (true) {
         auto& __pet6 = *std::get<Cat*>(pet6);
         ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_3 = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog>, ::tpy::uc::deref_all>(pet6);

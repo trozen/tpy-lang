@@ -1,0 +1,3 @@
+part_types.py:47: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
+main.py:93: warning: this assignment frees the old value of 'src', but 's' still views it and is read on line 94; give the new value its own name
+main.py:105: warning: this assignment frees the old value of 'src', but 's' still views it and is read on line 106; give the new value its own name

@@ -1141,12 +1141,16 @@ def _cpp_str(text: 'str | None') -> str:
 
 
 def _emit_field_access(e: THIRFieldAccess, state: _EmitState) -> str:
+    recv = _emit_expr(e.receiver, state)
+    if isinstance(e.receiver, THIRUnaryArith):
+        # A member access binds tighter than a prefix operator, whose render
+        # carries no parentheses of its own: `(-(h)).a`.
+        recv = f"({recv})"
     if e.deref_chain:
-        base = (_emit_expr(e.receiver, state)
-                + deref_hops_cpp(e.is_arrow, e.deref_chain)
+        base = (recv + deref_hops_cpp(e.is_arrow, e.deref_chain)
                 + f".{e.field_cpp}")
         return f"(*{base})" if e.narrowed_deref else base
-    base = f"{_emit_expr(e.receiver, state)}{'->' if e.is_arrow else '.'}{e.field_cpp}"
+    base = f"{recv}{'->' if e.is_arrow else '.'}{e.field_cpp}"
     # Sema-narrowed Optional field: the storage stays std::optional<T>, so the
     # value read unwraps unconditionally.
     return f"(*{base})" if e.narrowed_deref else base
@@ -1523,13 +1527,6 @@ def binding_write_parts(
         return [f"{tgt} += {_emit_expr(stmt.value, state)}"]
     if isinstance(stmt, THIRPtrLocalRebind):
         name = _binding_cpp(stmt.name, stmt.binding)
-        if stmt.kind is PtrSlotKind.FRAME_STORAGE_CALL:
-            # The Own-declared optional call's frame-field fill + re-lift
-            # (`__ptr_slot_fN = make_opt(3);` then
-            # `got = ::tpy::optional_to_ptr(__ptr_slot_fN);`).
-            value_cpp = _emit_expr(stmt.value, state)
-            return [f"{stmt.val_cpp} = {value_cpp}",
-                    f"{name} = ::tpy::optional_to_ptr({stmt.val_cpp})"]
         if stmt.kind is PtrSlotKind.FRAME_RVALUE:
             # Resumable frame-field slot reseat: emplace-assign the field
             # and re-point the pointer in one expression
@@ -1669,7 +1666,8 @@ def _fresh_write_parts(stmt: 'THIRAssign', state: '_EmitState') -> list[str]:
         n = state.assert_local_slot() or state.next_slot()
         return [f"{stmt.slot_cpp} __slot_{n} = {value_cpp}",
                 f"{name} = {_slot_lift_cpp(stmt.slot_lift, f'__slot_{n}')}"]
-    slot = _own_slot(state, stmt.own_slot)
+    slot = (stmt.frame_slot if stmt.frame_slot is not None
+            else _own_slot(state, stmt.own_slot))
     if stmt.fill is SlotFill.EMPLACE:
         assert stmt.relift is SlotLift.VARIANT
         return [f"{slot}.emplace({value_cpp})",
@@ -1865,10 +1863,8 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
             # and then lent element by element.
             slot = _own_slot(state, e.own_slot)
             v = f"({slot}.emplace({v}), {_emit_lent(e.lent, slot, state)})"
-        if e.reseat_slot is not None:
-            v = own_slot_fill(e.reseat_slot, v, e.rebuild)
-        elif e.fill_cpp is not None:
-            v = own_slot_fill(_own_slot(state, e.own_slot), v, e.rebuild)
+        if e.fill_cpp is not None:
+            v = own_slot_fill(_own_slot(state, e.own_slot), v, False)
         if e.addr_of:
             v = f"&({v})"
         if e.tail == "deref":

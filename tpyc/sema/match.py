@@ -45,7 +45,7 @@ from ..parse.nodes import (
 )
 from ..value_category import (lends_pointer_form_result, origin_shared,
                               peel_coerce)
-from .call_lends import borrow_declared_sources
+from .call_lends import binding_call_loans, borrow_declared_sources
 from .alias_rebind import stamp_capture_rebind
 from .scope_tracker import register_binder, unregister_binder
 from .context import (binding_source,
@@ -512,13 +512,15 @@ class MatchAnalyzer:
                             pattern_bindings.get(node.name),
                             binding_source(self.stmts, stmt.subject))
                         self.ctx.func.nonstmt_borrow_bindings.add(node.name)
+                        loans = binding_call_loans(self.ctx, stmt.subject)
                         register_capture_alias_borrow(
-                            self.ctx, node.name, stmt.subject)
+                            self.ctx, node.name, stmt.subject,
+                            pointee_keyed=loans.pointee_keyed())
                         # A call subject's storage is what its result points
                         # into: the capture holds it as a binding of the
                         # call would, so a write through it reaches there.
                         self.stmts.register_call_result_borrow(
-                            self.ctx, node.name, stmt.subject)
+                            self.ctx, node.name, stmt.subject, loans=loans)
             elif (aliasing_bindings
                     and lends_pointer_form_result(self.ctx, stmt.subject)):
                 # A pointer-form result held by value (`Item* | Other*`)

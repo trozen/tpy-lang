@@ -4,6 +4,7 @@ part_elements.py:29: warning: Mutation of 'adj[...]' may hit the element being i
 part_elements.py:29: warning: this call may move the element the iteration over 'adj[u]' still walks, and the loop continues on line 28; iterate over a copy ('copy(adj[u])'), or make the changes after the loop
 part_elements.py:36: warning: this call may move the element the iteration over 'rows[1]' still walks, and the loop continues on line 35; iterate over a copy ('copy(rows[1])'), or make the changes after the loop
 part_elements.py:42: warning: this assignment may free the element 'v' still views, and 'v' is read on line 43; copy what 'v' views first, or use 'v' before this assignment
+part_elements.py:80: warning: Mutation of 'rows[...]' may hit a borrowed element (element assignment may invalidate references)
 part_elements.py:80: warning: this assignment may free the element 'p' still refers to, and 'p' is used on line 81; copy what 'p' refers to first, or use 'p' before this assignment
 part_elements.py:88: warning: this assignment may free the element 't.s' still views, and 't.s' is read on line 89; copy what 't.s' views first, or use 't.s' before this assignment, or make 'Tok.s' an owned 'str'
 part_elements.py:101: warning: this call may overwrite what 'p' refers to in place, and 'p' would see the new value on line 102; copy what 'p' refers to first, or use 'p' before this call

@@ -205,6 +205,16 @@ class SemanticError(Exception):
         return f"{name}: error: {self.message}"
 
 
+class TypeMismatchError(SemanticError):
+    """A value of another type than its slot's: `pair` is the two types as
+    the message spells them, for a caller that words the refusal its own
+    way."""
+    def __init__(self, message: str, loc: SourceLocation | None,
+                 pair: tuple[str, str]):
+        super().__init__(message, loc)
+        self.pair = pair
+
+
 class AmbiguousOverloadError(SemanticError):
     """A call whose overloads tie (`ambiguous_overload_text`): refused at
     every position, a box's test of the value included."""

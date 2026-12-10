@@ -1,0 +1,87 @@
+mod 1.5
+fn 1.5
+fn 1.25
+fn_ann_first 1.25
+fn_ann_first 1.5
+ref 2
+dead 3 4 5 6 7
+analyzed 1.5
+view_one lit
+view_both lit
+view_one_rev initial_very_long_string_avoid_sso_12345
+view_one_rev initial_very_long_string_avoid_sso_12345
+view_one_rev lit
+ctor 1.5 0.25
+method 2.5 0.25
+walrus 3.5 True
+walrus 0.25 False
+walrus_for 0
+walrus_for 1
+walrus_for 2
+walrus_for 5
+comp [1, 2, 3] 1.5
+comp 0.5
+with 7 7
+with 1 5
+unpack 4.5 u
+unpack 0.25 -
+unpack_head 1 102
+head 0.5
+head 1.5
+head_after 1.5
+head_inner 0.5
+head_inner 1.0
+head_inner 0.5
+gen [1.5, 1.5] [0.5, 0.25]
+async 2.5 0.25
+gen_d1 [0, 5] [1, 5]
+gen_d2 [1, 5] 6 [0, 0] 6
+match 1.5
+match 0.25
+guard 0.25
+guard 3.5
+guard 0.5
+try 0.25
+try 1.5
+try_else 21
+try_plain 1
+try_plain 2
+try_finally_rebind 3 4
+try_finally_rebind 3 2
+record 11 11
+record 11 10
+list 3 3
+list 3 1
+opt_generic 1 0 1 0
+list_generic 2 2 2 2 1 2
+ro_generic True False
+both given
+both other
+unpack_tuple u
+unpack_tuple 4.5
+unpack_tuple_rev u
+unpack_tuple_rev 4.5
+comp_walrus [1, 2]
+comp_walrus 1.0
+unpack_tuple 0.25
+unpack_tuple_rev 0.25
+comp_walrus 1.25
+unpack_head_scalar 0.5 2
+unpack_head_scalar 1.5 4
+unpack_head_scalar 1.5
+unpack_head_scalar 0.25
+param_head 0.5
+param_head 1.5
+with_declared 7
+with_declared 7
+with_declared 1
+gen_with_declared [7, 8] [0, 1]
+ro_opt 5 -1 5 -1
+try_as_name 2 1 -1 2 1 -1
+return_tier finally
+return_tier 0
+return_tier finally
+return_tier 20
+user_eq 1.25
+chars b q
+chars b z

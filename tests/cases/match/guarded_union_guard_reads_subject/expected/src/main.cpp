@@ -372,7 +372,7 @@ void main() {
     Rec f = Rec(4, 0);
     std::cout << "ctor" << " " << Holder(::tpy::Union<Other*, Rec*>{&(f)}).seen << " " << f.n << "\n" << ::tpy::check_signals;
     Rec g = Rec(5, 0);
-    ::tpy::Union<Other*, Rec*> gu{&(g)};
+    ::tpy::Union<Other*, Rec*> gu = &(g);
     ::tpy::Union<::tpyapp::main::Other, ::tpyapp::main::Rec> __slot_1 = Other(0);
     ::tpy::Union<Other*, Rec*> other = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Other*, ::tpyapp::main::Rec*>, ::tpy::uc::ref_all>(__slot_1);
     Holder holder = Holder(other);

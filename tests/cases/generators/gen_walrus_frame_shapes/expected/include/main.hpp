@@ -4,6 +4,10 @@
 #include <tpy/tpy.hpp>
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
+#include "tpystd/coro.hpp"
+#include "part_frame_writes.hpp"
+#include "part_frame_writes_async.hpp"
+#include "part_sibling_arms.hpp"
 
 namespace tpyapp::main {
 

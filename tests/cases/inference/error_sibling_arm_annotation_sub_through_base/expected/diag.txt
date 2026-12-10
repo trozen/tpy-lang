@@ -1,0 +1,2 @@
+main.py:25: warning: upcast narrows 'Sub' to 'Base' -- only 'Base' fields and methods will be accessible; keep the concrete type or make 'Base' a @dynamic protocol
+main.py:26: error: Record 'Base' has no field 'extra'

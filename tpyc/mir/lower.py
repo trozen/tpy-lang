@@ -5503,6 +5503,9 @@ class _Lowering:
             shape = laid
             _require(node, shape.cls is not MIRClass.UNION or shape.scalar_wrapper,
                      "unsupported hoisted union storage")
+        elif view_leaf(typ):
+            # A view local declared ahead holds no referent until assigned.
+            shape = view_holder_shape(typ)
         else:
             _require(node, storage_leaf(typ), "unsupported hoisted value")
             shape = scalar_shape(typ)

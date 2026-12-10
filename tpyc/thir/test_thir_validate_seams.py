@@ -32,6 +32,7 @@ from .nodes import (Form, SlotFill, SlotLift, THIRAssign, HoistDecl, SeatLifetim
     THIRErrorReturnUnwrap,
     THIRUnionLayout, THIRUnionTest, THIRDynIsinstanceMulti, THIRWhile,
     THIRMatch, THIRMatchArm, THIRMatchArmEntry, THIRPtrLocalDecl, THIRStmt,
+    THIRWalrus,
     THIRUnionConvert, UnionStep, iter_children)
 from . import validate as _validate
 from .lower import iter_module_callables, iter_module_constructors, lower_constructor, lower_function
@@ -46,6 +47,8 @@ from .validate import (
 )
 from .frame import HolderRole, LeafRole, THIRFrameHolder, THIRLeafSlot
 from ..identity_map import IdentityMap
+from ..parse.nodes import (SourceLocation, TpyIf, TpyName, TpyNamedExpr,
+                           TpyVarDecl)
 
 # The whole-function / constructor validator rules: no compiling program can
 # reach a _fail arm (reaching one would mean lowering emitted malformed THIR),
@@ -90,21 +93,29 @@ def _form_lie() -> THIRCoerce:
 
 
 class _SlotFrame:
-    """The part of a frame the leaves validator reads: its slots, and no
+    """The part of a frame the leaves validator reads: its slots, the
+    pointer slots its writes may fill, by write site (none here), and no
     trait-form slot record."""
 
+    ptr_slot_fields: tuple = ()
     opt_trait_slots = None
 
     def __init__(self, *slots: THIRLeafSlot) -> None:
         self._slots = list(slots)
+        self.ptr_slot_map = IdentityMap()
 
     def slots(self) -> list[THIRLeafSlot]:
         return self._slots
 
+    def ptr_slot_field(self, stmt: object, elem: 'int | None' = None):
+        return self.ptr_slot_map.get(stmt, {}).get(elem)
 
-def _at(role: LeafRole, leaf, **kw) -> THIRResumableLeaves:
-    """Leaves holding one hand-built `leaf` at a slot of `role`."""
-    slot = THIRLeafSlot(role, None)
+
+def _at(role: LeafRole, leaf, source: object = None,
+        **kw) -> THIRResumableLeaves:
+    """Leaves holding one hand-built `leaf` at a slot of `role` whose
+    source is `source`."""
+    slot = THIRLeafSlot(role, source)
     table = IdentityMap()
     table[slot] = leaf
     return THIRResumableLeaves(frame=_SlotFrame(slot), leaves=table, **kw)
@@ -150,6 +161,187 @@ class TestSeamBodiesAreValidated:
                    + "        print(a)\n\n"
                    + "def main() -> None:\n    pass\nmain()\n")
         assert seen, "no frame nested-def member body was validated"
+
+
+def _ptr_slot(name: str, local: str = "p") -> THIRFrameHolder:
+    return THIRFrameHolder(HolderRole.PTR_SLOT, name,
+                           "std::optional<int32_t>", local=local)
+
+
+def _fill_write(frame_slot: str = "__ptr_slot_f0", site: object = None,
+                name: str = "p", value: 'THIRExpr | None' = None,
+                **write) -> THIRAssign:
+    fields = dict(slot_cpp="int32_t", fill=SlotFill.ASSIGN,
+                  relift=SlotLift.ADDRESS, frame_slot=frame_slot,
+                  frame_site=site)
+    fields.update(write)
+    return THIRAssign(
+        target=THIRName(result_type=INT32, name=name),
+        value=(value if value is not None else
+               THIRLiteral(result_type=INT32, value=1, form=Form.STORAGE)),
+        **fields)
+
+
+def _site(line: int) -> TpyVarDecl:
+    return TpyVarDecl("p", INT32, TpyName(name="num"),
+                      loc=SourceLocation(line=line, column=4))
+
+
+def _frame_fill(holders: tuple, reserved: 'dict | None' = None,
+                others: tuple = (), **write) -> THIRResumableLeaves:
+    """A frame write of `p` filling field `__ptr_slot_f0`, the statement
+    leaf's source being the write's site, which the frame reserved
+    `reserved` (element -> holder; the first holder by default) for, over
+    a frame publishing `holders` as its pointer slots; `others` are the
+    element -> holder reservations of further sites, held by a leaf of
+    their own."""
+    site = _site(1)
+    write.setdefault("site", site)
+    body = _at(LeafRole.STMT, _fill_write(**write), source=site)
+    body.frame.ptr_slot_fields = holders
+    body.frame.ptr_slot_map[site] = (
+        reserved if reserved is not None
+        else ({None: holders[0]} if holders else {}))
+    for k, per_site in enumerate(others):
+        other = _site(10 + k)
+        body.frame.ptr_slot_map[other] = per_site
+        slot = THIRLeafSlot(LeafRole.STMT, other)
+        body.frame._slots.append(slot)
+        body.leaves[slot] = THIRExprStmt(
+            expr=THIRLiteral(result_type=INT32, value=0))
+    return body
+
+
+def _two_arm_fill(then_slot: str, else_slot: str) -> THIRResumableLeaves:
+    """One leaf, a non-suspending `if` writing `p` in each arm: the then
+    arm's site reserved `__ptr_slot_f0`, the else arm's `__ptr_slot_f1`;
+    the arms fill `then_slot` and `else_slot`."""
+    left, right = _site(2), _site(4)
+    src = TpyIf(TpyName(name="flag"), [left], [right])
+    f0, f1 = _ptr_slot("__ptr_slot_f0"), _ptr_slot("__ptr_slot_f1")
+    writes = THIRIf(condition=THIRName(name="flag", result_type=BOOL),
+                    then_body=(_fill_write(then_slot, site=left),),
+                    else_body=(_fill_write(else_slot, site=right),))
+    body = _at(LeafRole.STMT, writes, source=src)
+    body.frame.ptr_slot_fields = (f0, f1)
+    body.frame.ptr_slot_map[left] = {None: f0}
+    body.frame.ptr_slot_map[right] = {None: f1}
+    return body
+
+
+class TestFrameFieldFill:
+    def test_fill_of_its_sites_slot_passes(self):
+        validate_resumable_leaves("f", _frame_fill((_ptr_slot("__ptr_slot_f0"),)))
+
+    def test_fill_of_an_unpublished_slot_raises(self):
+        with pytest.raises(THIRValidationError,
+                           match="publishes no pointer slot"):
+            validate_resumable_leaves("f", _frame_fill(()))
+
+    def test_fill_of_another_sites_slot_raises(self):
+        # Both slots are the local's; the leaf's site holds only the second.
+        f0, f1 = _ptr_slot("__ptr_slot_f0"), _ptr_slot("__ptr_slot_f1")
+        with pytest.raises(THIRValidationError,
+                           match="reserved for another write site"):
+            validate_resumable_leaves(
+                "f", _frame_fill((f0, f1), reserved={None: f1},
+                                 others=({None: f0},)))
+
+    def test_fill_naming_no_site_raises(self):
+        with pytest.raises(THIRValidationError,
+                           match="write site is not of its own leaf"):
+            validate_resumable_leaves(
+                "f", _frame_fill((_ptr_slot("__ptr_slot_f0"),), site=None))
+
+    def test_fill_of_another_leafs_site_raises(self):
+        f0, f1 = _ptr_slot("__ptr_slot_f0"), _ptr_slot("__ptr_slot_f1")
+        body = _frame_fill((f0, f1), others=({None: f1},))
+        other = next(k for k in body.frame.ptr_slot_map
+                     if body.frame.ptr_slot_map[k] == {None: f1})
+        (slot, leaf), = [(s, l) for s, l in body.leaves.items()
+                         if isinstance(l, THIRAssign)]
+        body.leaves[slot] = dataclasses.replace(leaf, frame_site=other,
+                                                frame_slot="__ptr_slot_f1")
+        with pytest.raises(THIRValidationError,
+                           match="write site is not of its own leaf"):
+            validate_resumable_leaves("f", body)
+
+    def test_slot_reserved_for_two_sites_raises(self):
+        f0 = _ptr_slot("__ptr_slot_f0")
+        with pytest.raises(THIRValidationError,
+                           match="reserved for 2 write sites"):
+            validate_resumable_leaves(
+                "f", _frame_fill((f0,), others=({None: f0},)))
+
+    def test_slot_reserved_for_no_site_raises(self):
+        f0, f1 = _ptr_slot("__ptr_slot_f0"), _ptr_slot("__ptr_slot_f1")
+        with pytest.raises(THIRValidationError,
+                           match="reserved for 0 write sites"):
+            validate_resumable_leaves(
+                "f", _frame_fill((f0, f1), reserved={None: f0}))
+
+    def test_arms_filling_their_own_slots_pass(self):
+        validate_resumable_leaves(
+            "f", _two_arm_fill("__ptr_slot_f0", "__ptr_slot_f1"))
+
+    def test_arms_filling_one_slot_raise(self):
+        # The second arm filling the first's slot aliases its object.
+        with pytest.raises(THIRValidationError,
+                           match="second write filling __ptr_slot_f0|"
+                                 "reserved for another write site"):
+            validate_resumable_leaves(
+                "f", _two_arm_fill("__ptr_slot_f0", "__ptr_slot_f0"))
+
+    def test_arms_swapping_slots_raise(self):
+        with pytest.raises(THIRValidationError,
+                           match="reserved for another write site"):
+            validate_resumable_leaves(
+                "f", _two_arm_fill("__ptr_slot_f1", "__ptr_slot_f0"))
+
+    def test_write_reached_twice_is_one_write(self):
+        # `(p := (q := v))`: the inner walrus is the outer walrus's value
+        # and its write's, one write reached twice.
+        inner_site = TpyNamedExpr(target="q", value=TpyName(name="v"))
+        outer_site = TpyNamedExpr(target="p", value=inner_site)
+        inner_write = _fill_write("__ptr_slot_f1", site=inner_site, name="q")
+        inner = THIRWalrus(result_type=INT32, name="q", cpp_name="q",
+                           value=inner_write.value, write=inner_write)
+        outer_write = _fill_write("__ptr_slot_f0", site=outer_site,
+                                  value=inner)
+        outer = THIRWalrus(result_type=INT32, name="p", cpp_name="p",
+                           value=inner, write=outer_write)
+        f0, f1 = _ptr_slot("__ptr_slot_f0"), _ptr_slot("__ptr_slot_f1", "q")
+        body = _at(LeafRole.STMT, THIRExprStmt(expr=outer),
+                   source=outer_site)
+        body.frame.ptr_slot_fields = (f0, f1)
+        body.frame.ptr_slot_map[outer_site] = {None: f0}
+        body.frame.ptr_slot_map[inner_site] = {None: f1}
+        validate_resumable_leaves("f", body)
+
+    def test_fill_of_another_locals_slot_raises(self):
+        with pytest.raises(THIRValidationError, match="the slot of 'q'"):
+            validate_resumable_leaves(
+                "f", _frame_fill((_ptr_slot("__ptr_slot_f0", local="q"),)))
+
+    @pytest.mark.parametrize("write", [
+        dict(fill=SlotFill.IN_PLACE), dict(fill=None),
+    ])
+    def test_fill_without_storage_of_its_own_raises(self, write):
+        with pytest.raises(THIRValidationError,
+                           match="fills no storage of its own"):
+            validate_resumable_leaves(
+                "f", _frame_fill((_ptr_slot("__ptr_slot_f0"),), **write))
+
+    def test_fill_with_an_inline_slot_raises(self):
+        with pytest.raises(THIRValidationError, match="an inline slot"):
+            validate_resumable_leaves(
+                "f", _frame_fill((_ptr_slot("__ptr_slot_f0"),),
+                                 inline_slot=True))
+
+    def test_fill_outside_a_frame_raises(self):
+        with pytest.raises(THIRValidationError,
+                           match="outside a resumable frame"):
+            validate_stmts("f", [_fill_write()])
 
 
 class TestSeamPositionsRaise:

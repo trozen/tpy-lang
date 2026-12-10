@@ -3691,6 +3691,13 @@ def walrus_bindings(stmt: TpyStmt) -> list['TpyNamedExpr']:
     Sub-bodies are not descended into -- callers already walk those -- so this
     composes with a statement walk without visiting a nested body twice.
     """
+    return expr_walruses(stmt.exprs())
+
+
+def expr_walruses(exprs: 'Iterable[TpyExpr | None]'
+                  ) -> list['TpyNamedExpr']:
+    """Every walrus node under `exprs`, outermost first -- the one walrus
+    enumeration `walrus_bindings` applies to a statement's expressions."""
     found: list[TpyNamedExpr] = []
 
     def collect(e: TpyExpr | None) -> None:
@@ -3702,7 +3709,7 @@ def walrus_bindings(stmt: TpyStmt) -> list['TpyNamedExpr']:
         for c in e.children():
             collect(c)
 
-    for e in stmt.exprs():
+    for e in exprs:
         collect(e)
     return found
 

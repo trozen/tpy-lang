@@ -5651,6 +5651,18 @@ class ExpressionAnalyzer:
                     else target_scope.bound_type(name))
         if existing is not None and self.compat.write_binds_local(name):
             existing = None
+        if existing is None and not is_global and self.ctx.in_comprehension:
+            # A comprehension's walrus binds the enclosing body's local
+            # (PEP 572): a declared one is declared in front of it, as
+            # `_rebinding_statement` does for a walrus of the body itself.
+            declared = self.stmts.declared_local_type(
+                name, unbound_in=target_scope)
+            if declared is not None:
+                self.stmts.declare_unbound_local(name, declared,
+                                                 target_scope, target_ns)
+                existing = declared
+        if not is_global and self.ctx.in_comprehension:
+            self.stmts.record_group_binder(name)
         # The target binds outside this body -- a comprehension's walrus binds
         # the enclosing body's variable, a generator expression's frame the
         # enclosing scope's -- and outlives it, while what an element reaches
@@ -5805,7 +5817,15 @@ class ExpressionAnalyzer:
             if bound is not None and self.compat.write_binds_local(name):
                 bound = None
         if bound is None:
-            return None
+            # A declared local (`StatementAnalyzer._declare_group_annotations`)
+            # is declared once, at its type, in front of the walrus binding
+            # it first; the walrus is then one more store into it.
+            declared = self.stmts.declared_local_type(
+                name, unbound_in=self.ctx.func.current_scope)
+            if declared is None:
+                return None
+            self.stmts.declare_unbound_local(name, declared)
+        self.stmts.record_group_binder(name)
         # The one place a walrus is decided to rebind. A tuple binding table
         # of the body built before now did not see this binding.
         self.ctx.tuple_bindings_by_func.pop(self.ctx.func.current_function,

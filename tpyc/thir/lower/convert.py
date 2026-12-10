@@ -492,12 +492,17 @@ def _to_pointer(expr: THIRExpr, s: Source, st: TpyType,
                                                lift=True, form=Form.BORROW,
                                                loc=expr.loc), Effect.LIFT)
             return Plan(THIRFormConvert(result_type=st, value=expr,
-                                        form=Form.BORROW, loc=expr.loc),
+                                        form=Form.BORROW, is_const=const,
+                                        loc=expr.loc),
                         Effect.LIFT)
         if s.held is Held.FRESH and call:
             # An optional built for the call: held for it, then lent.
             return Plan(expr, Effect.MATERIALIZE,
                         storage_request=StorageRequest(rt))
+        if s.held is Held.FRESH:
+            # An optional the source builds dies with the statement: no
+            # pointer into it outlives the statement.
+            return Refuse("borrow_source")
         return Plan(expr, Effect.PASS)
     if isinstance(rt, PtrType) and _binds(pointee,
                                           unwrap_readonly(rt.pointee), types):
@@ -2699,6 +2704,13 @@ def _convert(expr: THIRExpr, slot: Slot, types, *,
             # (BUGS.md#borrow-return-of-owning-result-passes-sema,
             # BUGS.md#rvalue-container-subscript-is-borrow).
             return Refuse("borrow_source")
+        pointee = (expr.pointee_read()
+                   if slot.lifetime is not SlotLifetime.FULL_EXPRESSION
+                   else None)
+        if pointee is not None:
+            # A reference that is no call parameter binds the object an
+            # element read holds the pointer of.
+            return Plan(pointee, Effect.PASS)
         return Plan(expr, Effect.PASS)
 
     if holds is SlotHolds.POINTER:

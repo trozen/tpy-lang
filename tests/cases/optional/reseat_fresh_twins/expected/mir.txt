@@ -1,29 +1,104 @@
 fixtures::__tpy_init: uncovered (module initialization)
-fixtures::make_opt@19:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-fixtures::pick@25:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-fixtures::show@29:0: covered (storage: no_proof_required), summary: known
-fixtures::A.__init__@8:4: covered (storage: no_proof_required), summary: known
-fixtures::Holder.__init__@15:4: covered (storage: no_proof_required), summary: known
+fixtures::make_opt@21:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::pick@27:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::show@31:0: covered (storage: no_proof_required), summary: known
+fixtures::hear@48:0: uncovered (unsupported parameter type)
+fixtures::Dog.n@44:4: covered (storage: no_proof_required), summary: known
+fixtures::A.__init__@10:4: covered (storage: no_proof_required), summary: known
+fixtures::Holder.__init__@17:4: covered (storage: no_proof_required), summary: known
+fixtures::Dog.__init__@41:4: covered (storage: no_proof_required), summary: known
+fixtures::P.__init__@53:4: covered (storage: no_proof_required), summary: known
+frame_fixtures::__tpy_init: uncovered (module initialization)
+frame_fixtures::total@8:0: covered (storage: no_proof_required)
+frame_fixtures::mk_sub@30:0: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+frame_fixtures::make_holder@34:0: covered (storage: no_proof_required), summary: known
+frame_fixtures::Calls.tick@21:4: covered (storage: no_proof_required), summary: known
+frame_fixtures::Calls.__init__@18:4: covered (storage: no_proof_required), summary: known
+frame_subclasses::__tpy_init: uncovered (module initialization)
+frame_subclasses::make_sub@40:0: covered (storage: no_proof_required), summary: known
+frame_subclasses::make_gen_sub@44:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+frame_subclasses::Base.speak@16:4: covered (storage: no_proof_required)
+frame_subclasses::Sub.speak@25:4: covered (storage: no_proof_required)
+frame_subclasses::GenSub.echo@33:4: uncovered (generic body)
+frame_subclasses::GenSub.speak@36:4: uncovered (generic body)
+frame_subclasses::Base.__init__@13:4: covered (storage: no_proof_required), summary: known
+frame_subclasses::Sub.__init__@21:4: covered (storage: no_proof_required), summary: known
+frame_subclasses::GenSub.__init__@30:4: uncovered (generic constructor)
 main::__tpy_init: uncovered (module initialization)
-main::function_lvalue@9:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
-main::branch_borrow@32:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
-main::loop_select@42:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
-main::comprehension@53:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
-main::union_copy@74:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
-main::main@84:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::Runner.ctor@24:4: uncovered (optional backing storage), summary: opaque (optional backing storage)
-main::Runner.__init__@21:4: covered (storage: no_proof_required), summary: known
-main::P.__init__@65:4: covered (storage: no_proof_required), summary: known
-main::Q.__init__@70:4: covered (storage: no_proof_required), summary: known
+main::function_lvalue@13:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::branch_borrow@36:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::loop_select@46:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
+main::comprehension@57:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+main::union_copy@73:0: uncovered (unsupported union declaration), summary: opaque (unsupported union declaration)
+main::main@83:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Runner.ctor@28:4: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::Runner.__init__@25:4: covered (storage: no_proof_required), summary: known
+main::Q.__init__@69:4: covered (storage: no_proof_required), summary: known
+part_frames::__tpy_init: uncovered (module initialization)
+part_frames::g_select@9:0: uncovered (unsupported hoisted value)
+part_frames::g_comp@21:0: uncovered (unsupported hoisted value)
+part_frames::g_temps@32:0: uncovered (unsupported hoisted value)
+part_frames::g_copy@46:0: uncovered (try across a suspension)
+part_frames::g_list_temps@58:0: uncovered (unsupported hoisted value)
+part_frames::g_walrus_hoisted@68:0: uncovered (try across a suspension)
+part_frames::g_walrus_select@79:0: uncovered (unsupported hoisted value)
+part_frames::g_walrus_comp@89:0: uncovered (unsupported hoisted value)
+part_frames::g_walrus_varargs@99:0: uncovered (unsupported hoisted value)
+part_frames::g_while_head@109:0: uncovered (unsupported hoisted value)
+part_frames::drain@119:0: uncovered (unsupported parameter type)
+part_frames::main@124:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_frames_async::__tpy_init: uncovered (module initialization)
+part_frames_async::a_select@9:0: uncovered (async body)
+part_frames_async::a_comp@21:0: uncovered (async body)
+part_frames_async::a_temps@32:0: uncovered (async body)
+part_frames_async::a_copy@46:0: uncovered (async body)
+part_frames_async::a_list_temps@58:0: uncovered (async body)
+part_frames_async::a_walrus_hoisted@68:0: uncovered (async body)
+part_frames_async::a_walrus_select@79:0: uncovered (async body)
+part_frames_async::a_walrus_comp@89:0: uncovered (async body)
+part_frames_async::a_walrus_varargs@99:0: uncovered (async body)
+part_frames_async::a_while_head@109:0: uncovered (async body)
+part_frames_async::run_all@119:0: uncovered (async body)
+part_frames_async::main@133:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_frames_more::__tpy_init: uncovered (module initialization)
+part_frames_more::g_concat@12:0: uncovered (unsupported hoisted value)
+part_frames_more::g_for_walrus@24:0: uncovered (unsupported hoisted value)
+part_frames_more::g_sub@33:0: uncovered (unsupported hoisted value)
+part_frames_more::g_const@44:0: uncovered (unsupported hoisted value)
+part_frames_more::g_poly@54:0: uncovered (unsupported hoisted value)
+part_frames_more::g_union@67:0: uncovered (unsupported hoisted value)
+part_frames_more::g_nested_branch_types@78:0: uncovered (unsupported hoisted value)
+part_frames_more::g_nested_branch_walrus@97:0: uncovered (unsupported hoisted value)
+part_frames_more::g_join@114:0: uncovered (unsupported hoisted value)
+part_frames_more::g_while_hear@129:0: uncovered (unsupported hoisted value)
+part_frames_more::g_if_varargs@139:0: uncovered (unsupported hoisted value)
+part_frames_more::g_scalar_while@150:0: uncovered (call needs resolved ordinary callee)
+part_frames_more::g_first_while@158:0: uncovered (unsupported hoisted value)
+part_frames_more::g_rebind_while@171:0: uncovered (unsupported hoisted value)
+part_frames_more::drain@185:0: uncovered (unsupported parameter type)
+part_frames_more::main@190:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_frames_more_async::__tpy_init: uncovered (module initialization)
+part_frames_more_async::a_concat@11:0: uncovered (async body)
+part_frames_more_async::a_for_walrus@23:0: uncovered (async body)
+part_frames_more_async::a_sub@32:0: uncovered (async body)
+part_frames_more_async::a_const@43:0: uncovered (async body)
+part_frames_more_async::a_poly@52:0: uncovered (async body)
+part_frames_more_async::a_union@65:0: uncovered (async body)
+part_frames_more_async::a_nested_branch_types@76:0: uncovered (async body)
+part_frames_more_async::a_nested_branch_walrus@95:0: uncovered (async body)
+part_frames_more_async::a_join@112:0: uncovered (async body)
+part_frames_more_async::a_while_hear@127:0: uncovered (async body)
+part_frames_more_async::a_if_varargs@137:0: uncovered (async body)
+part_frames_more_async::a_scalar_while@148:0: uncovered (async body)
+part_frames_more_async::a_first_while@156:0: uncovered (async body)
+part_frames_more_async::a_rebind_while@169:0: uncovered (async body)
+part_frames_more_async::run_all@183:0: uncovered (async body)
+part_frames_more_async::main@203:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
 part_sources::__tpy_init: uncovered (module initialization)
-part_sources::hear@21:0: uncovered (unsupported parameter type)
-part_sources::make_list@30:0: covered (storage: no_proof_required), summary: known
-part_sources::literal_temps@34:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
-part_sources::union_call@47:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
-part_sources::main@56:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-part_sources::Dog.n@17:4: covered (storage: no_proof_required), summary: known
-part_sources::Dog.__init__@14:4: covered (storage: no_proof_required), summary: known
-part_sources::P.__init__@26:4: covered (storage: no_proof_required), summary: known
+part_sources::make_list@8:0: covered (storage: no_proof_required), summary: known
+part_sources::literal_temps@12:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+part_sources::union_call@25:0: uncovered (missing alias binding), summary: opaque (missing alias binding)
+part_sources::main@34:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_walrus::__tpy_init: uncovered (module initialization)
 part_walrus::rebinding@8:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
 part_walrus::hoisted@17:0: uncovered (unsupported statement), summary: opaque (unsupported statement)

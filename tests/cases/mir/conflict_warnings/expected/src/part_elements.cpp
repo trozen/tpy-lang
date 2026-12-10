@@ -152,7 +152,7 @@ void dict_scale(::tpy::ordered_map<int32_t, int32_t>& d) {
 // # which element, plain holder: a row store may free the row holding the element `p` refers to
 // def inner_ref(rows: list[list[P]], i: int32, j: int32) -> int32:  # tpyc: mir(conflict /replacement/)
 //     p = rows[i][0]
-//     rows[j] = [P(1)]  # tpyc: warning(/this assignment may free the element 'p' still refers to, and 'p' is used/)
+//     rows[j] = [P(1)]  # tpyc: warning(/this assignment may free the element 'p' still refers to, and 'p' is used/) warning(/Mutation of 'rows\[...\]' may hit a borrowed element/)
 //     p.x += 10
 //     return p.x
 int32_t inner_ref(std::vector<std::vector<::tpyapp::fixtures::P>>& rows, int32_t i, int32_t j) {

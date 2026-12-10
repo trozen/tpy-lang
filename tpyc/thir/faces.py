@@ -87,10 +87,6 @@ THIR_FACES: frozenset[str] = frozenset({
                                         # `auto __tmp_N = count();`
     "arg.deref_coerce_inline",      # Ptr[T] deref coercion at a record slot
                                     # -> inline `::tpy::deref_check(p)`
-    "decl.deref_coerce_alias",      # the same coercion at a borrow local ->
-                                    # `Point& p2 = ::tpy::deref_check(ptr);`
-    "decl.deref_coerce_addr",       # ... reassigned, so pointer-bound ->
-                                    # `Point* copy = &(deref_check(ptr));`
     "move.own_opt_last_use",        # ... and the reverse-nesting twin: the
                                     # Own[record|None] slot (optional<P>&&)
     "arg.own_opt_call_pass",        # Own[P|None]-returning call rvalue binds
@@ -855,6 +851,15 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # CALL -> none_attr(<call>, "field").field
     "method.opt_check_call_recv",   # the method sibling ->
                                     # none_attr(<call>, "method").method(args)
+    # A field read through a `Ptr[record]` FIELD off a call rooted in a
+    # durable place (`ptr(w).pp.o` -> `ptr(w)->pp->o`; lowering).
+    "field.ptr_value_call_field_recv",
+    # ...through a select every arm of which lends a `Ptr`
+    # (`(ptr(g) if c else ptr(h)).o`; lowering).
+    "field.ptr_value_select_recv",
+    # An unproven field off a select of lent pointer-repr Optionals ->
+    # none_attr(<select>, "field").field (lowering).
+    "field.opt_check_select_recv",
     "print.record_field",           # F1-record FIELD print arg -> RAW stream
                                     # over the bare member read
     # ...consumed as a FIELD-access receiver (`(a // b).v`; gate).
@@ -2313,18 +2318,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "method.array_value_ret",       # VALUE Array method result lands bare
                                     # (std::array prvalue, span-like)
     "call.array_value_ret",         # ... and the free-call twin
-    "reseat.opt_frame_slot",        # resumable rvalue reseat via the
-                                    # prescanned frame-field slot (&*(f=..))
-    "reseat.opt_frame_in_place",   # resumable Optional-ptr rvalue reseat
-                                    # assigning through the pointer (IN_PLACE)
-    "reseat.opt_frame_storage_call",  # ... and the Own-opt-call sibling:
-                                    # field fill + optional_to_ptr re-lift
-    "reseat.opt_frame_storage_field",  # ... and the storage-opt FIELD off an
-                                    # rvalue receiver: same field, then lift
-    "reseat.opt_frame_container_literal",  # ... and the container-LITERAL
-                                    # rvalue: same prescanned frame field
-    "reseat.opt_frame_literal_in_place",  # ... that literal written through
-                                    # the pointer instead (IN_PLACE)
     "genexpr.frame",                # genexpr created as a generator frame
     "res.loop_opt_ptr_bind",        # pointer-repr Optional loop element (T*)
     "print.none_literal",           # print(None): the bare "None" string
@@ -2592,10 +2585,6 @@ THIR_FACES: frozenset[str] = frozenset({
     "res.loop_value_tuple_bind",    # whole all-value tuple loop var admitted
     "res.yield_value",              # generator yield-value render
     "res.frame_slot_write",         # frame_slot local `.emplace()` write (R1c)
-    "res.rebind_ptr_own",           # REBIND_PTR frame local write into its
-                                    # site field (OWN / first write)
-    "res.rebind_ptr_in_place",      # REBIND_PTR frame local write through
-                                    # the pointer (IN_PLACE)
     "res.frame_comp_write",         # a comp init emplaces its stmt-expr:
                                     # rows.emplace(({ ... }))
     "res.coro_handle_write",        # concrete-coro handle factory-call bind
@@ -2774,9 +2763,6 @@ THIR_FACES: frozenset[str] = frozenset({
                                     # the optional_to_ptr lift on a field src
     "expr.walrus_frame_alias",      # `T*` alias field: `(row = &(v), *row)`
     "expr.walrus_frame_btuple",     # borrow tuple field: `(bt = v, bt)`
-    "expr.walrus_frame_rebind_ptr", # REBIND_PTR field off an rvalue, into
-                                    # the site's field:
-                                    # `(xs = &*(__ptr_slot_f0 = v), *xs)`
     "expr.walrus_frame_field",      # plain field: `(n = v)`
     "expr.walrus_frame_opt_trait",  # generic `T | None` field: `(m = v)`,
                                     # v converted into the trait form

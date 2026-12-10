@@ -161,9 +161,7 @@ def planned_twin(t: tuple[P, int32], v: int32) -> int:  # tpyc: mir(certified)
 
 
 # bounds-safe index: the guarded `xs[i]` is read in place; a write through
-# the reference target reaches the list's record. The twin `p = xs[i][0]`
-# in the guarded block is refused by THIR
-# (BUGS.md#branch-list-tuple-elem-bind-rejects), so the unpack stands alone.
+# the reference target reaches the list's record.
 def bounds_unpack(xs: list[tuple[P, int]], i: int32) -> int:  # tpyc: mir(certified)
     if 0 <= i < len(xs):
         p, n = xs[i]  # tpyc: bounds_safe(xs)

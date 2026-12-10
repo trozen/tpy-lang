@@ -21,7 +21,7 @@ class VBag:
 
 
 def pick(v: VBag, f: bool) -> None:
-    p: Item | None = v.__getitem__(0) if f else None  # tpyc: error(/expr.ifexpr/)
+    p: Item | None = v.__getitem__(0) if f else None  # tpyc: error(/decl.opt_slot_source/)
     print(p is None)
 
 

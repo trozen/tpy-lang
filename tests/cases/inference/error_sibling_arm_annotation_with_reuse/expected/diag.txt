@@ -1,0 +1,1 @@
+main.py:16: error: in function 'h': a `with` target that writes 's', a variable another statement declares, is not yet supported when it holds a value; bind the entered value to a new name

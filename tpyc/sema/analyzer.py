@@ -475,6 +475,7 @@ class SemanticAnalyzer:
             self.protocols, self.narrowing, self.expr,
         )
         self.stmts.pend = self.pend
+        self.stmts.store_results = self._store_analysis_results
         self.expr.stmts = self.stmts
         self.compat.init = self.stmts.init
         self.expr.init = self.stmts.init
@@ -2314,8 +2315,10 @@ class SemanticAnalyzer:
             enclosing.pending_elem_type_fields.append(
                 (_genexpr_yield_slot(func, fi), "type"))
 
-    def _store_analysis_results(self, func: TpyFunction, scan: ScanResult) -> None:
-        """Store prescan/liveness results for codegen consumption."""
+    def _store_analysis_results(self, func: TpyFunction, scan: ScanResult,
+                                *, nested: bool = False) -> None:
+        """Store prescan/liveness results for codegen consumption, for a
+        top-level body and a nested def alike."""
         self.function_scan_results[func] = scan
         self.function_frame_local_roots[func] = dict(
             self.ctx.func.frame_local_roots)
@@ -2326,8 +2329,12 @@ class SemanticAnalyzer:
         closed = deleted & set(self.ctx.func.frame_local_roots)
         if closed:
             self.function_closed_frames[func] = frozenset(closed)
-        if self.ctx.func.hoisted_vars:
-            self.function_hoisted_vars[func] = self.ctx.func.hoisted_vars.copy()
+        # A nested def's branch pre-declarations are placed by the closure
+        # lowering and need no slot: only its scope-escape hoists count.
+        hoisted = (self.ctx.func.escape_hoisted_vars if nested
+                   else self.ctx.func.hoisted_vars)
+        if hoisted:
+            self.function_hoisted_vars[func] = hoisted.copy()
         if self.ctx.func.escape_hoisted_vars:
             self.function_escape_hoisted_vars[func] = (
                 self.ctx.func.escape_hoisted_vars.copy())
@@ -2345,13 +2352,15 @@ class SemanticAnalyzer:
             self.function_stmt_borrow_decls[func] = borrow_decls
         if self.ctx.func.global_declarations:
             self.function_global_decls[func] = self.ctx.func.global_declarations.copy()
+        if nested:
+            # A top-level body's are recorded by
+            # `_finalize_nested_def_escapes`, which classifies its captures;
+            # a nested def holds no def of its own, only lambdas.
+            self._record_escaping_captured_locals(
+                func, func.body, {p for p, _ in func.params}, set())
         self.if_branch_decls.update(self.ctx.if_branch_decls)
         self.post_stmt_facts.update(self.ctx.post_stmt_facts)
         self.arm_branch_decls.update(self.ctx.arm_branch_decls)
-        self.function_hoisted_vars.update(self.ctx.nested_def_hoisted_vars)
-        self.function_global_decls.update(self.ctx.nested_def_global_decls)
-        self.function_escape_hoisted_vars.update(
-            self.ctx.nested_def_hoisted_vars)
 
     def _finalize_nested_def_escapes(self) -> None:
         """Finalize escape analysis for nested defs after the enclosing function is analyzed."""
@@ -2363,10 +2372,10 @@ class SemanticAnalyzer:
         outer_param_names = set(outer_params.keys())
         # Get the enclosing function body for "used after" analysis
         body = self.ctx.func.current_function.body if self.ctx.func.current_function else []
-        escaping_locals: set[str] = set()
         # Why each escaping def copies a capture it does not move.
         def_reasons: IdentityMap = IdentityMap()
         reached_via = self._escaping_closures(body)
+        escaping_locals: set[str] = set()
         nested_defs: list[TpyNestedDef] = []
         walk_body_stmts(body, lambda e: None,
                         lambda s: nested_defs.append(s)
@@ -2481,14 +2490,24 @@ class SemanticAnalyzer:
                                        copy_reasons, raw_type)
         self._lambda_sibling_reasons(body, def_reasons)
         warn_closure_captures(self.ctx, body, def_reasons)
-        # An escaping lambda copies its captures like an escaping def does.
-        for lam, _ in value_capture_lambdas(body, nested=True):
-            escaping_locals.update(n for n in lam.body_captures
-                                   if n not in outer_param_names)
         func = self.ctx.func.current_function
-        if escaping_locals and func is not None:
-            self.function_escaping_captured_locals[func] = frozenset(
-                escaping_locals)
+        if func is not None:
+            self._record_escaping_captured_locals(func, body,
+                                                  outer_param_names,
+                                                  escaping_locals)
+
+    def _record_escaping_captured_locals(
+            self, func: TpyFunction, body: list[TpyStmt], params: set[str],
+            def_locals: set[str]) -> None:
+        """Record the locals of `func` (its `body`, its parameter names
+        `params`) a closure that outlives it copies: `def_locals`, the
+        locals its escaping nested defs capture, and every by-value
+        lambda's captures, at any depth."""
+        captured = def_locals | {
+            n for lam, _ in value_capture_lambdas(body, nested=True)
+            for n in lam.body_captures if n not in params}
+        if captured:
+            self.function_escaping_captured_locals[func] = frozenset(captured)
 
     def _move_or_copy(self, closure: TpyNestedDef | TpyLambda, name: str,
                       used_after: set[str] | None,

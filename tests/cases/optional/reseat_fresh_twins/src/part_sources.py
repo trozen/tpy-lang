@@ -1,30 +1,8 @@
 # More fresh sources of the same writes: a list / set literal whose element
 # needs a statement temporary, and an Own[list] call into a union local with
 # a slot of its own.
-from typing import Protocol
-from tpy import int32, dynamic, Own
-
-
-@dynamic
-class Speaker(Protocol):
-    def n(self) -> int32: ...
-
-
-class Dog:
-    def __init__(self, k: int32) -> None:
-        self.k = k
-
-    def n(self) -> int32:
-        return self.k
-
-
-def hear(s: Speaker) -> int32:
-    return s.n()
-
-
-class P:
-    def __init__(self, n: int32) -> None:
-        self.n = n
+from tpy import int32, Own
+from fixtures import Dog, P, hear
 
 
 def make_list(n: int32) -> Own[list[int32]]:

@@ -92,7 +92,7 @@ from ..parse import (
     lambda_of, comp_free_reads, comp_sinks, TpyComprehensionGenerator,
     TpyStmt, TpyVarDecl, TpyIf, TpyWhile, TpyMatch, SourceLocation, TpySlice
 )
-from .literal_utils import literal_admits
+from .literal_utils import is_char_literal_init, literal_admits
 from ..parse.nodes import (as_name_read, name_path, program_names, walk_body_stmts,
                            walk_expr_tree)
 from .dyn_erasure import dyn_erasure_coercion
@@ -118,7 +118,7 @@ from .storage_walk import (Leaf, LeafKind, MarkRequest, StorageKey, Use,
 from .numeric_lattice import (fixed_int_range_contains, numeric_info,
                              smallest_common_int)
 from ..diagnostics import (
-    Diagnostic, DiagnosticLevel, SemanticError, NOCOPY_REMEDIATION_HINT, NOCOPY_NO_AUTO_MOVE_HINT,
+    Diagnostic, DiagnosticLevel, SemanticError, TypeMismatchError, NOCOPY_REMEDIATION_HINT, NOCOPY_NO_AUTO_MOVE_HINT,
     nocopy_never_handed_over_hint,
     insert_in_source_order,
     CONSUMING_FIELD_MOVE_NOTE, CONSUMING_FIELD_COPY_CLAUSE,
@@ -730,12 +730,16 @@ class ArgParam:
 
 class CompatError:
     """Type compatibility check failure (returned by _check_compat, not raised)."""
-    __slots__ = ('message', 'loc', 'copy_admits', 'tuple_copy_remedy')
+    __slots__ = ('message', 'loc', 'copy_admits', 'tuple_copy_remedy',
+                 'mismatch')
 
     def __init__(self, message: str, loc: SourceLocation | None = None, *,
-                 copy_admits: bool = False):
+                 copy_admits: bool = False,
+                 mismatch: tuple[str, str] | None = None):
         self.message = message
         self.loc = loc
+        # A plain mismatch: its two types as the message spells them.
+        self.mismatch = mismatch
         # A readonly reference met a mutable reference slot, which a `copy()`
         # of the source would fill.
         self.copy_admits = copy_admits
@@ -1666,6 +1670,9 @@ class TypeCompatibility:
                 src = (source_expr.name if isinstance(source_expr, TpyName)
                        else "...")
                 hint += f" -- use copy({src}) to store a mutable copy"
+            if not hint and result.mismatch is not None:
+                raise TypeMismatchError(result.message, result.loc,
+                                        result.mismatch)
             raise SemanticError(result.message + hint, result.loc)
         self._note_storage_arg_flow(actual, expected, context, loc)
         return result
@@ -2258,7 +2265,7 @@ class TypeCompatibility:
                     f"{expected} (it would be a hidden element-wise deep copy). "
                     f"Build it as the alias directly (`x: {expected} = {{...}}`) or "
                     f"pass a container literal.", loc)
-            return CompatError(self.mismatch_text(context, [expected], actual), loc)
+            return self._plain_mismatch(context, expected, actual, loc)
 
         # T -> Optional[T]: implicit wrapping
         if isinstance(expected, OptionalType):
@@ -2324,7 +2331,7 @@ class TypeCompatibility:
             # the diagnostic reads `expected str | None, got StrView | None`
             # rather than the truncated `expected str, got StrView | None`.
             if isinstance(result, CompatError) and isinstance(actual, OptionalType):
-                return CompatError(self.mismatch_text(context, [expected], actual), loc)
+                return self._plain_mismatch(context, expected, actual, loc)
             return result
 
         # Optional[T] -> Optional[T] already handled by == check above
@@ -2939,7 +2946,7 @@ class TypeCompatibility:
                 # slices objects (same invariance as dict/set).
                 if self.ctx.registry.is_subclass_of(actual_elem, e_elem):
                     # Explicit error: avoid leaking PendingList internal repr in the generic message.
-                    return CompatError(self.mismatch_text(context, [e_elem], actual_elem), loc)
+                    return self._plain_mismatch(context, e_elem, actual_elem, loc)
                 else:
                     # Element type widening (e.g. int32 -> int32|None, int32 -> int64).
                     # Container element slot is storage form -- no address-take
@@ -2951,7 +2958,7 @@ class TypeCompatibility:
                     if not isinstance(result, CompatError):
                         return None  # element coercion is a probe, not propagated
                     # Definite mismatch: report it cleanly (see both_records above).
-                    return CompatError(self.mismatch_text(context, [e_elem], actual_elem), loc)
+                    return self._plain_mismatch(context, e_elem, actual_elem, loc)
             # Compatible with Array[T, N] if element types and sizes match
             if is_array(expected):
                 if self.type_ops and self.type_ops.pending_list_matches_array(
@@ -3191,10 +3198,11 @@ class TypeCompatibility:
                         return ro_err
                     coercion = DEREF_COERCION
         if coercion is None:
+            hint = self._conversion_hint(actual, expected, ctx, sink_owns)
+            if not hint:
+                return self._plain_mismatch(context, expected, actual, loc)
             return CompatError(
-                self.mismatch_text(context, [expected], actual)
-                + self._conversion_hint(actual, expected, ctx, sink_owns),
-                loc)
+                self.mismatch_text(context, [expected], actual) + hint, loc)
 
         if self.ctx.slot_step_commits() and isinstance(actual, PendingListType) and is_span(expected):
             info = self.ctx.list_literal(actual.literal_id)
@@ -3710,7 +3718,11 @@ class TypeCompatibility:
                 CoercionContext.ASSIGN,
                 rebind_of=name if typed_local else None)
         coerced = value_expr
-        if not (isinstance(inner_existing, IntLiteralType) and is_integer_type(var_type)):
+        if is_char_literal_init(var_type, inner_value, value_expr):
+            # As at the declaration: the one-character literal renders as a
+            # C++ char, no coercion exists.
+            pass
+        elif not (isinstance(inner_existing, IntLiteralType) and is_integer_type(var_type)):
             slot, undecided = self._repointed_tuple_slot(
                 name, var_type, value_expr)
             coerced = self.coerce_expr(
@@ -3974,6 +3986,11 @@ class TypeCompatibility:
         members itself."""
         return lambda members: _union_member_order(actual, members)
 
+    def mismatch_pair(self, expected: TpyType,
+                      actual: TpyType) -> tuple[str, str]:
+        """The two types of a mismatch as its message spells them."""
+        return self._pair(expected, actual)
+
     def _pair(self, expected: TpyType, actual: TpyType) -> tuple[str, str]:
         """`disambiguated_pair` over the user-facing spellings
         (`_shown`)."""
@@ -3983,6 +4000,14 @@ class TypeCompatibility:
         """`t` as a mismatch message spells it: the user-facing type
         (`diag_type`), an unresolved int literal the Python `int`."""
         return resolve_int_literals(self.diag_type(t), BIGINT)
+
+    def _plain_mismatch(self, context: str, expected: TpyType,
+                        actual: TpyType,
+                        loc: SourceLocation | None) -> CompatError:
+        """The refusal of a value of another type than the slot's, its
+        two types carried (`TypeMismatchError`)."""
+        return CompatError(self.mismatch_text(context, [expected], actual),
+                           loc, mismatch=self._pair(expected, actual))
 
     def mismatch_text(self, context: str, expected: Sequence[TpyType],
                       actual: TpyType) -> str:

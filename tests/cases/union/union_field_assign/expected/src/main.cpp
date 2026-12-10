@@ -37,7 +37,7 @@ namespace tpyapp::main {
 //     print(z.tag)
 void main() {
     Dog d = Dog("Rex");
-    ::tpy::Union<Cat*, Dog*> init_pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> init_pet = &(d);
     Zoo z = Zoo(init_pet, "v1");
     ::tpy::Union<::tpyapp::main::Cat, ::tpyapp::main::Dog> __slot_1 = Cat("Whiskers");
     ::tpy::Union<Cat*, Dog*> new_pet = ::tpy::union_convert<::tpy::Union<::tpyapp::main::Cat*, ::tpyapp::main::Dog*>, ::tpy::uc::ref_all>(__slot_1);

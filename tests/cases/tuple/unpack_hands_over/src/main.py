@@ -863,6 +863,28 @@ def readonly_else_rebind[T](xs: readonly[list[tuple[T, int32]]],
     return x
 
 
+# for head + `break`, `readonly[T]` element at a value `T`: the target
+# points the local at the caller's element, so the return copies the element
+# instead of moving it out of the caller's list
+def readonly_break_else[T](xs: readonly[list[tuple[T, int32]]],
+                           y: readonly[T]) -> readonly[T]:
+    for x, n in xs:
+        if n == 1:
+            break
+    else:
+        x = y
+    return x  # tpyc: ok
+
+
+# tuple-unpack target over a declared `readonly[T]` local: the same copy at
+# the return
+def readonly_unpack_rebind[T](xs: readonly[list[tuple[T, int32]]],
+                              y: readonly[T]) -> readonly[T]:
+    x = y
+    x, n = xs[0]  # tpyc: ok
+    return x
+
+
 # recursive-wrapper element: the target binds the wrapper's alternative (a
 # list of such tuples cannot be built for a for head,
 # BUGS.md#wrapper-tuple-list-unbuildable)
@@ -1032,6 +1054,12 @@ def main() -> None:
     rq = A(3)
     print("readonly_else_rebind",
           readonly_else_rebind([(A(1), 2)], rq) is rq)
+    rs = [("a string well past the small-string buffer", 1)]
+    print("readonly_break_else", readonly_break_else(rs, "zz"), rs[0][0])
+    print("readonly_break_else fallthrough",
+          readonly_break_else([("q", 2)], "zz"))
+    print("readonly_unpack_rebind", readonly_unpack_rebind(rs, "zz"),
+          rs[0][0])
     gps = [(GCell("a"), 1)]
     gcq = GCell("q")
     print("open_composite_rebind", open_composite_rebind(gps, gcq),

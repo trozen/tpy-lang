@@ -63,6 +63,7 @@ from ..nodes import (
     iter_children,
 )
 from ...parse.nodes import (
+    expr_walruses,
     SourceLocation,
     TpyAssert,
     TpyAugAssign,
@@ -158,7 +159,7 @@ from .checks import (
     check_polymorphic_rvalue_opt_rebind,
 )
 from .context import (_FRAME_SLOT_CLASSES, FrameLocalClass, _LowerScope,
-                      SlotPlacement, StmtEntry, _walrus_nodes,
+                      SlotPlacement, StmtEntry,
                       async_payload_slot, result_hosts_temps, yield_slot,
                       _ExprResultUse, _ExprUse, _LowerCtx,
                       _ONLY_FRAME_FACTORY,
@@ -2073,7 +2074,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
         # sync path; a rebinding one is its binding statement.
         return [w.binding if w.binding is not None
                 else BindingSource(w.target, w.value, w.loc)
-                for e in exprs for w in _walrus_nodes(e)]
+                for w in expr_walruses(exprs)]
 
     def _own_exprs(src: object) -> list[TpyExpr]:
         if isinstance(src, TpyExpr):
@@ -2658,10 +2659,9 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
                         # The flush runs the temp BEFORE the walrus store it
                         # may read, so the mix rejects here exactly as it
                         # does at the sync heads
-                        # (BUGS.md#cond-walrus-before-hoisted-temp). The
-                        # nested-temp relaxation cannot fire on a frame: a
-                        # frame walrus lowers its value with no flush right,
-                        # so a temp inside one rejects at the walrus itself.
+                        # (BUGS.md#cond-walrus-before-hoisted-temp). A temp
+                        # nested in a walrus's own value evaluates before
+                        # its store.
                         raise ThirUnsupported("cond.mixed_walrus_temps")
                     leaves[t.cond] = _c
             except ThirUnsupported as ex:

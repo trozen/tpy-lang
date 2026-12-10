@@ -246,6 +246,14 @@ int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GC
 //                             y: readonly[T]) -> readonly[T]:
 template<typename T>
 ::tpy::val_or_cref_t<T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y);
+// def readonly_break_else[T](xs: readonly[list[tuple[T, int32]]],
+//                            y: readonly[T]) -> readonly[T]:
+template<typename T>
+::tpy::val_or_cref_t<T> readonly_break_else(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y);
+// def readonly_unpack_rebind[T](xs: readonly[list[tuple[T, int32]]],
+//                               y: readonly[T]) -> readonly[T]:
+template<typename T>
+::tpy::val_or_cref_t<T> readonly_unpack_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y);
 // def wrapper_elem(s: Tree[int32]) -> None:
 void wrapper_elem(Tree<int32_t>& s);
 // def combinators_owning() -> None:
@@ -1191,13 +1199,13 @@ struct __gen_gen_head_cells : public ::tpy::next_iter_mixin<__gen_gen_head_cells
     ::tpy::ordered_map<std::string, A>& d;
     std::vector<std::tuple<std::optional<A>, int32_t>>& opts;
     std::vector<std::tuple<A, int32_t>>& qs;
-    std::tuple<std::string, A*> __for_tup_57;
+    std::tuple<std::string, A*> __for_tup_58;
     std::string k;
     A* a = nullptr;
-    std::tuple<std::optional<A>, int32_t> __for_tup_58;
+    std::tuple<std::optional<A>, int32_t> __for_tup_59;
     A* o = nullptr;
     int32_t n;
-    ::tpy::frame_slot<std::tuple<A, int32_t>> __for_tup_59;
+    ::tpy::frame_slot<std::tuple<A, int32_t>> __for_tup_60;
     ::tpy::frame_slot<A> c;
     int32_t j;
     using __for_src_0_t = ::tpy::for_source_t<decltype((::tpy::dict_items(d)))>;
@@ -1412,6 +1420,7 @@ int32_t open_composite_rebind(std::vector<std::tuple<GCell<T>, int32_t>>& ps, GC
 //     return x
 template<typename T>
 ::tpy::val_or_cref_t<T> readonly_else_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
+    std::optional<::tpy::storage_t<T>> __slot_1;
     const ::tpy::unowned_t<T>* x;
     auto& __obj_1 = xs;
     auto __beg_1 = __obj_1.begin();
@@ -1422,10 +1431,58 @@ template<typename T>
         int32_t n = std::get<1>(__for_tup_54);
     }
     {
-        x = &(y);
+        ::tpy::reseat_result<T>(x, __slot_1, y);
     }
     __after_else_0:;
-    return (*x);
+    return ::tpy::param_to_return<T>((*x));
+}
+// # for head + `break`, `readonly[T]` element at a value `T`: the target
+// # points the local at the caller's element, so the return copies the element
+// # instead of moving it out of the caller's list
+// def readonly_break_else[T](xs: readonly[list[tuple[T, int32]]],
+//                            y: readonly[T]) -> readonly[T]:
+//     for x, n in xs:
+//         if n == 1:
+//             break
+//     else:
+//         x = y
+//     return x  # tpyc: ok
+template<typename T>
+::tpy::val_or_cref_t<T> readonly_break_else(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    const ::tpy::unowned_t<T>* x;
+    auto& __obj_1 = xs;
+    auto __beg_1 = __obj_1.begin();
+    auto __end_1 = __obj_1.end();
+    for (; __beg_1 != __end_1; ++__beg_1) {
+        auto&& __for_tup_55 = *__beg_1;
+        x = &(std::get<0>(__for_tup_55));
+        int32_t n = std::get<1>(__for_tup_55);
+        if ((n == 1)) {
+            goto __after_else_0;
+        }
+    }
+    {
+        ::tpy::reseat_result<T>(x, __slot_1, y);
+    }
+    __after_else_0:;
+    return ::tpy::param_to_return<T>((*x));
+}
+// # tuple-unpack target over a declared `readonly[T]` local: the same copy at
+// # the return
+// def readonly_unpack_rebind[T](xs: readonly[list[tuple[T, int32]]],
+//                               y: readonly[T]) -> readonly[T]:
+//     x = y
+//     x, n = xs[0]  # tpyc: ok
+//     return x
+template<typename T>
+::tpy::val_or_cref_t<T> readonly_unpack_rebind(const std::vector<std::tuple<::tpy::storage_t<T>, int32_t>>& xs, ::tpy::param_val_or_cref_t<T> y) {
+    std::optional<::tpy::storage_t<T>> __slot_1;
+    const ::tpy::unowned_t<T>* x = ::tpy::init_result<T>(__slot_1, y);
+    auto&& __tup_1 = ::tpy::__getitem__(xs, 0);
+    x = &(std::get<0>(__tup_1));
+    int32_t n = std::get<1>(__tup_1);
+    return ::tpy::param_to_return<T>((*x));
 }
 
 void __tpy_init();

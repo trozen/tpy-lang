@@ -1,1 +1,1 @@
-main.py:15: error: in function 'run': this construct is not yet supported by C++ code generation (stmt.with)
+main.py:16: error: in function 'run': a `with` target that writes 'x', a variable another statement declares, is not yet supported when it holds a value; bind the entered value to a new name

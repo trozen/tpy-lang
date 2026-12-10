@@ -16,7 +16,7 @@ from typing import (Any, Callable, Iterable, Iterator, NamedTuple, NoReturn,
 from ..holders import Holder, IterHolder
 from ..identity_map import IdentityMap, IdentitySet
 from ..macro_loader import MacroRegistry
-from ..parse.nodes import (DefaultReferent, SourceLocation, TryTier,
+from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
                           binds_before, bound_callee, name_path)
 from ..parse.imports import EvalKind
 from .. import qnames
@@ -1061,16 +1061,20 @@ def ephemeral_escape_error(ctx: 'SemanticContext', what: str, name: str,
 
 
 def register_binding_borrow(ctx: 'SemanticContext', name: Holder,
-                            source: 'BindingSource') -> None:
+                            source: 'BindingSource', *,
+                            pointee_keyed: bool) -> None:
     """Register `name` as a borrower of the storage its binding `source`
     reads, with the kind taken from the source's shape (see
-    `_register_source_borrow`). Shared by every binding of a name."""
+    `_register_source_borrow`). Shared by every binding of a name.
+    `pointee_keyed`: the binding's call-result loans name the storage a
+    pointee step reads (`BindingCallLoans.pointee_keyed`)."""
     _register_source_borrow(ctx, name, source.value, kind=None,
-                            binding=source)
+                            binding=source, pointee_keyed=pointee_keyed)
 
 
 def register_capture_alias_borrow(ctx: 'SemanticContext', name: str,
-                                  subject_expr: TpyExpr) -> None:
+                                  subject_expr: TpyExpr, *,
+                                  pointee_keyed: bool) -> None:
     """Register a `match`-arm capture as a borrower of the matched storage,
     for mutation ATTRIBUTION only.
 
@@ -1086,12 +1090,14 @@ def register_capture_alias_borrow(ctx: 'SemanticContext', name: str,
     match, where the binding is dead but the loan is not (docs/IR_DESIGN.md,
     extent-scoped loans).
     """
-    _register_source_borrow(ctx, name, subject_expr, kind=BorrowKind.OPAQUE)
+    _register_source_borrow(ctx, name, subject_expr, kind=BorrowKind.OPAQUE,
+                            pointee_keyed=pointee_keyed)
 
 
 def _register_source_borrow(ctx: 'SemanticContext', name: Holder,
                             source_expr: TpyExpr,
                             kind: BorrowKind | None, *,
+                            pointee_keyed: bool,
                             binding: 'BindingSource | None' = None) -> None:
     """Register `name` as a borrower of `source_expr`'s storage root. A
     `binding` of an element of `source_expr` (its `path`) borrows as that
@@ -1128,7 +1134,27 @@ def _register_source_borrow(ctx: 'SemanticContext', name: Holder,
         return (path_holds_root(registry, node, type_of) if key.members
                 else None)
 
-    def add_prefix(node: TpyExpr, loan_kind: BorrowKind) -> None:
+    def file_member_loan(lk: LoanKey, node: TpyExpr,
+                         loan_kind: BorrowKind | None,
+                         path: TpyExpr | None = None) -> None:
+        # The storage `lk` keys holds the member `node` reaches. A container
+        # element's member (`hs[0].p`) lives in the element, so its loan is
+        # the element's, on that element: a reallocating method on the
+        # element or a store into it clobbers it, as it clobbers an element
+        # read's loan.
+        if lk.key.as_name() == name:
+            return
+        elem = lk.index is not None
+        kind_ = loan_kind or (BorrowKind.ELEMENT if elem
+                              else BorrowKind.FIELD)
+        on_elem = elem and kind_ is BorrowKind.ELEMENT
+        bt.add_borrow(lk.key, name, kind_, merge=True, on_element=on_elem,
+                      elem_index=(element_index_key(lk.index.index)
+                                  if on_elem else None),
+                      holds_root=path_holds_root(registry, path or node,
+                                                 type_of))
+
+    def add_prefix(node: TpyExpr, loan_kind: BorrowKind | None) -> None:
         # A path too deep to key (`o.inner.xs`) still borrows its longest
         # keyable prefix: a later move or write of the prefix must see it.
         prefix = prefix_loan_key(node, type_of, MayLend(ctx))
@@ -1139,9 +1165,25 @@ def _register_source_borrow(ctx: 'SemanticContext', name: Holder,
             # what the handle points at is not its holder's.
             mark_roots(ctx, storage_roots(node, Use.PLACE, type_of,
                                           MayLend(ctx)), MarkRequest())
-        elif prefix.key.as_name() != name:
-            bt.add_borrow(prefix.key, name, loan_kind, merge=True,
-                          holds_root=path_holds_root(registry, node, type_of))
+        else:
+            file_member_loan(prefix, node, loan_kind)
+
+    def add_member_prefix(node: TpyExpr, loan_kind: BorrowKind | None,
+                          path: TpyExpr) -> None:
+        # `node` holds the member `path` reaches: its own key when it has
+        # one, else its longest prefix -- only where `path`'s storage is
+        # that key's (`prefix_loan_key`'s rule: past a handle, what it
+        # points at is not its holder's).
+        roots = storage_roots(path, Use.POINTEE, type_of, MayLend(ctx)).names
+        nk = loan_key(node)
+        if nk is Unkeyed.UNPLACEABLE:
+            nk = prefix_loan_key(node, type_of, MayLend(ctx))
+        if isinstance(nk, LoanKey) and nk.key.root in roots:
+            file_member_loan(nk, node, loan_kind, path)
+        else:
+            # No loan carries a deferred credit: the roots are marked now.
+            mark_roots(ctx, storage_roots(path, Use.PLACE, type_of,
+                                          MayLend(ctx)), MarkRequest())
 
     arm_keys = select_arm_keys(source_expr)
     if arm_keys is not None:
@@ -1161,14 +1203,27 @@ def _register_source_borrow(ctx: 'SemanticContext', name: Holder,
                               holds_root=arm_holds[key])
         for arm, _ in trace(source_expr).leaves(ternary_only=True):
             if loan_key(arm.node_at(0)) is Unkeyed.UNPLACEABLE:
-                add_prefix(arm.node_at(0), kind or BorrowKind.FIELD)
+                add_prefix(arm.node_at(0), kind)
         return
     lk = loan_key(source_expr)
     if lk is Unkeyed.NOT_A_PLACE:
         # A call result's loans are the call's (`register_call_result_borrow`).
         return
     if lk is Unkeyed.UNPLACEABLE:
-        add_prefix(source_expr, kind or BorrowKind.FIELD)
+        if pointee_keyed:
+            # A member read through a pointer a call hands back (`ptr(p).o`)
+            # borrows what that call's operands lend, filed with the call
+            # result's loans (`register_call_result_borrow`), as its
+            # reference twin `ref(p).o` is.
+            return
+        t = trace(source_expr)
+        if t.steps and isinstance(t.end, TpyIfExpr):
+            # A member of what a select picks (`(hs[0] if c else hs[1]).p`)
+            # lives in either arm: each arm is the member's prefix.
+            for arm, j in t.leaves(len(t.steps), ternary_only=True):
+                add_member_prefix(arm.node_at(j), kind, source_expr)
+            return
+        add_prefix(source_expr, kind)
         return
     if lk.key.as_name() == name:
         return
@@ -2375,6 +2430,10 @@ class FunctionTrackingState:
     # values declare its type. Read when an arm joins a group's cell and
     # when an annotation stands past the first binding.
     first_bindings: dict[str, tuple[TpyStmt, ...]] = field(default_factory=dict)
+    # The locals an annotation on one of several statements binding them
+    # first declares for the whole body
+    # (`StatementAnalyzer._declare_group_annotations`).
+    group_declared: frozenset[str] = frozenset()
     pending_cell_of: dict[str, int] = field(default_factory=dict)
     # The element cells of the function's list literals (their ids): the
     # cells no local name owns, settled and dropped with the others.
@@ -3627,13 +3686,6 @@ class SemanticContext:
     # Scope escapes whose diagnostic waits for a callee's borrow fact
     # (`ScopeTracker.settle_deferred_escapes`).
     deferred_escapes: list['DeferredEscape'] = field(default_factory=list)
-    # Names the scope-escape check hoisted inside a NESTED def, keyed by its
-    # function node: the nested body's own tracking state is discarded at
-    # scope exit, so they wait here for the analyzer to harvest them into
-    # `function_hoisted_vars` with the enclosing function's results.
-    nested_def_hoisted_vars: IdentityMap = field(default_factory=IdentityMap)
-    # Likewise a nested def's `global` names, for `function_global_decls`.
-    nested_def_global_decls: IdentityMap = field(default_factory=IdentityMap)
     # Per loop statement: the names a pass of it binds
     # (`prescan.LoopBindings`), walked once per outermost loop and shared
     # with the frame layout.

@@ -1,0 +1,5 @@
+main::__tpy_init: uncovered (module initialization)
+main::f@27:0: uncovered (unproven optional field read), summary: opaque (unproven optional field read)
+main::Inner.__init__@9:4: covered (storage: no_proof_required), summary: known
+main::Mid.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::Holder.__init__@23:4: uncovered (unsupported record fields), summary: opaque (unsupported record fields)

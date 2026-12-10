@@ -84,7 +84,7 @@ std::string describe(Holder& h) {
 void main() {
     A a = A(7);
     B b = B(9);
-    ::tpy::Union<std::monostate, A*, B*> start{&(a)};
+    ::tpy::Union<std::monostate, A*, B*> start = &(a);
     Holder src = Holder(start);
     ::tpy::Union<std::monostate, A*, B*> empty = std::monostate{};
     Holder dst = Holder(empty);
@@ -92,7 +92,7 @@ void main() {
     std::cout << ::tpyapp::main::describe(dst) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::copy_field(dst, src);
     std::cout << ::tpyapp::main::describe(dst) << "\n" << ::tpy::check_signals;
-    ::tpy::Union<std::monostate, A*, B*> alt{&(b)};
+    ::tpy::Union<std::monostate, A*, B*> alt = &(b);
     Holder src2 = Holder(alt);
     ::tpyapp::main::copy_field(dst, src2);
     std::cout << ::tpyapp::main::describe(dst) << "\n" << ::tpy::check_signals;

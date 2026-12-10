@@ -1,0 +1,118 @@
+fixtures::__tpy_init: uncovered (module initialization)
+fixtures::H.pp@45:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::H.pp@45:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::H.geth@48:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::H.find@51:4: uncovered (unsupported return type), summary: opaque (unsupported return type)
+fixtures::H.peek_ro@54:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+fixtures::P.__init__@10:4: covered (storage: no_proof_required), summary: known
+fixtures::B.__init__@17:4: covered (storage: no_proof_required), summary: known
+fixtures::A.__init__@24:4: covered (storage: no_proof_required), summary: known
+fixtures::H.__init__@36:4: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::prop@15:0: certified, summary: known
+main::opt_name@24:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+main::call_field@33:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+main::select@41:0: certified, summary: known
+main::union_field@49:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+main::opt_select@57:0: uncovered (optional capture needs local name), summary: opaque (optional capture needs local name)
+main::opt_call@67:0: uncovered (optional capture needs local name), summary: opaque (optional capture needs local name)
+main::tuple_elem@76:0: certified, summary: known
+main::pointer_alias@83:0: certified, summary: known
+main::readonly_call_field@93:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+main::main@101:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_closed::__tpy_init: uncovered (module initialization)
+part_closed::ro_elem_field@40:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_closed::property_hop@47:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_closed::property_hop_ro@57:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_closed::branch_tuple_elem@63:0: certified, summary: known
+part_closed::main@71:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_closed::Q.hp@36:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_closed::Q.hp@36:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_closed::W.__init__@11:4: covered (storage: no_proof_required), summary: known
+part_closed::Mid.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_closed::Holder.__init__@25:4: covered (storage: no_proof_required), summary: known
+part_closed::Q.__init__@32:4: covered (storage: no_proof_required), summary: known
+part_const::__tpy_init: uncovered (module initialization)
+part_const::view@25:0: certified, summary: known
+part_const::free_call_field@29:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_const::ro_pick@36:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+part_const::main@41:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_const::Node.pick@14:4: uncovered (reference needs local name)
+part_const::Node.pick@14:4#2: uncovered (reference needs local name)
+part_const::Node.bump@19:4: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_const::Node.__init__@10:4: covered (storage: no_proof_required), summary: known
+part_element::__tpy_init: uncovered (module initialization)
+part_element::ref_elem@8:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+part_element::ptr_elem@16:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_element::main@29:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_kinds::__tpy_init: uncovered (module initialization)
+part_kinds::mk_json@22:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_kinds::dict_kind@35:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_kinds::set_kind@44:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_kinds::bytearray_kind@53:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_kinds::array_kind@62:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_kinds::deref_kind@71:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_kinds::generic_kind@80:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_kinds::wrapper_closure@89:0: uncovered (unsupported local type or form), summary: opaque (unsupported local type or form)
+part_kinds::main@101:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_kinds::DR.__deref__@15:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_kinds::DR.__deref__@15:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_kinds::DR.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_loan::__tpy_init: uncovered (module initialization)
+part_loan::decl@17:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::reseat@26:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::opt_field@35:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::kept@46:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::element_store@56:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::nested@70:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::select_arm@79:0: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_loan::main@88:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_loan::Slot.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_positions::__tpy_init: uncovered (module initialization)
+part_positions::nested@23:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::closure@33:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::try_finally@43:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::match_arm@53:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::with_body@73:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_positions::er_body@83:0: uncovered (error-return body)
+part_positions::main@93:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_positions::Guard.__enter__@66:4: uncovered (missing constructor definition), summary: opaque (missing constructor definition)
+part_positions::Guard.__exit__@69:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_positions::Ctor.__init__@15:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_shapes::__tpy_init: uncovered (module initialization)
+part_shapes::mk_json@10:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_shapes::neg_field@71:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::wrapper_alias@79:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::tuple_hop@88:0: covered (storage: not_covered: THIRVarDecl: borrowed operation has no MIR correspondence), summary: known
+part_shapes::ptr_hop@96:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_shapes::readonly_member@103:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_shapes::or_pointers@111:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::or_mixed@124:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::and_pointers@139:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::or_const@152:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+part_shapes::main@158:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_shapes::Cell.__bool__@21:4: covered (storage: no_proof_required), summary: known
+part_shapes::Cell.wrapper@24:4: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_shapes::Cell.peek@32:4: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_shapes::Neg.__neg__@67:4: covered (storage: no_proof_required)
+part_shapes::Cell.__init__@18:4: covered (storage: no_proof_required), summary: known
+part_shapes::Other.__init__@43:4: covered (storage: no_proof_required), summary: known
+part_shapes::Outer.__init__@50:4: covered (storage: no_proof_required), summary: known
+part_shapes::Deep.__init__@57:4: covered (storage: no_proof_required), summary: known
+part_shapes::Neg.__init__@64:4: covered (storage: no_proof_required), summary: known
+part_sources::__tpy_init: uncovered (module initialization)
+part_sources::mk_box@40:0: covered (storage: no_proof_required), summary: known
+part_sources::from_global@44:0: uncovered (unknown reference source), summary: opaque (unknown reference source)
+part_sources::from_narrowed@53:0: uncovered (unsupported metadata: optional_read), summary: opaque (unsupported metadata: optional_read)
+part_sources::from_temp_accessor@64:0: uncovered (call receiver access disagrees with its binding), summary: opaque (call receiver access disagrees with its binding)
+part_sources::fresh_rebind@74:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_sources::loop_body@83:0: certified, summary: known
+part_sources::pointer_fresh_rebind@95:0: uncovered (optional backing storage), summary: opaque (optional backing storage)
+part_sources::union_in_branch@109:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_sources::copy_rebind@125:0: uncovered (unsupported expression form), summary: opaque (unsupported expression form)
+part_sources::main@134:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_sources::Box.pv@33:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_sources::Box.pv@33:4#2: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+part_sources::Cat.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_sources::Dog.__init__@20:4: covered (storage: no_proof_required), summary: known
+part_sources::Box.__init__@28:4: covered (storage: no_proof_required), summary: known

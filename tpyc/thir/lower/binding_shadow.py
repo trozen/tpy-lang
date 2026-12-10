@@ -51,24 +51,19 @@ FORM_OF_CONSTRUCT: dict[tuple[F, 'BC | None'], F] = {
     # `T*`: an lvalue's address (LocalBinding.POINTER), a fresh value's
     # slot (REBIND_SLOT, RECORD_SLOT, RECORD_HOISTED_SLOT, CONTAINER_SLOT;
     # LocalBinding.OPT_PTR_SLOT's OPT_PTR and OPT_STORAGE_CALL), a lifted
-    # storage Optional (LocalBinding.OPTIONAL_TO_PTR, STORAGE_OPT_LIFT,
-    # OPT_OWN_PARAM_LIFT), a lent `T*` passed through (OPT_PTR_SLOT's
-    # OPT_CALL_PASSTHROUGH), null (NO_INIT_OPT_PTR), an error-return
-    # unwrap, an open result's slot.
+    # storage Optional or a lent `T*` (LocalBinding.OPTIONAL_TO_PTR), null
+    # (NO_INIT_OPT_PTR), an error-return unwrap, an open result's slot.
     (F.POINTER, BC.NO_INIT_OPT_PTR): F.POINTER,
     (F.POINTER, BC.ER_ALIAS): F.POINTER,
     (F.POINTER, BC.ER_BIND): F.POINTER,
     (F.POINTER, BC.RECORD_SLOT): F.POINTER,
     (F.POINTER, BC.RECORD_HOISTED_SLOT): F.POINTER,
     (F.POINTER, BC.CONTAINER_SLOT): F.POINTER,
-    (F.POINTER, BC.STORAGE_OPT_LIFT): F.POINTER,
     (F.POINTER, BC.POINTER): F.POINTER,
     (F.POINTER, BC.REBIND_SLOT): F.POINTER,
     (F.POINTER, BC.OPTIONAL_TO_PTR): F.POINTER,
-    (F.POINTER, BC.OPT_CALL_PASSTHROUGH): F.POINTER,
     (F.POINTER, BC.OPT_STORAGE_CALL): F.POINTER,
     (F.POINTER, BC.OPT_PTR): F.POINTER,
-    (F.POINTER, BC.OPT_OWN_PARAM_LIFT): F.POINTER,
     (F.POINTER, BC.OPEN_RESULT): F.POINTER,
     # `::tpy::Union<A*, B*>`: a borrow-form source copied, a storage union
     # lifted, a fresh union materialized into a slot.

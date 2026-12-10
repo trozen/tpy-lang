@@ -201,11 +201,9 @@ def _expr(e: THIRExpr) -> str:
         return f"char({e.value!r})"
     if isinstance(e, THIRWalrus):
         decl = f" [decl {e.cpp_type}]" if e.cpp_type is not None else ""
-        slot = (f" [slot {e.reseat_slot}]" if e.reseat_slot is not None
-                else "")
         value = _expr(e.value) if e.value is not None else "None"
         write = " [write]" if e.write is not None else ""
-        return f"walrus({e.name}{decl}{slot}{write}, {value})"
+        return f"walrus({e.name}{decl}{write}, {value})"
     if isinstance(e, THIRBinOp):
         return f"binop({_expr(e.left)}, {e.op}, {_expr(e.right)})"
     if isinstance(e, THIRValueSelect):
@@ -523,8 +521,10 @@ def _stmt_body_lines(stmt: THIRStmt, depth: int) -> list[str]:
         # target is a THIRName (`%x`) or, for F2b, a THIRFieldAccess (`recv.field`).
         if stmt.fill is not None:
             # A rebind through storage of its own: how it fills, how it re-points.
+            slot = (f" [slot {stmt.frame_slot}]"
+                    if stmt.frame_slot is not None else "")
             return [f"{pad}{_expr(stmt.target)} = {stmt.fill.name.lower()}"
-                    f"[{stmt.relift.name.lower()}] {_expr(stmt.value)}"]
+                    f"[{stmt.relift.name.lower()}]{slot} {_expr(stmt.value)}"]
         return [f"{pad}{_held(stmt.held)}{_expr(stmt.target)} = {_expr(stmt.value)}"]
     if isinstance(stmt, THIRStrAppend):
         return [f"{pad}%{stmt.target} += {_expr(stmt.value)}"]

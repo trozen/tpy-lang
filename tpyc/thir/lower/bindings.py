@@ -26,8 +26,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from ...codegen_cpp.forms import (LocalBinding, LoopBinding,
                                   is_plain_nonvalue,
-                                  is_storage_tuple_alias_decl,
-                                  reads_storage_form_optional)
+                                  is_storage_tuple_alias_decl)
 from ...identity_map import IdentityMap, IdentitySet
 from ...modules.type_resolution import is_native_iterable, owning_traversal
 from ...parse.nodes import (RebindStorage, TpyArrayLiteral,
@@ -43,7 +42,7 @@ from ...parse.nodes import (RebindStorage, TpyArrayLiteral,
                             TpyMatchCase, TpyMethodCall, TpyName, TpyNestedDef,
                             TpyNoneLiteral, TpyNonlocal, TpyOrPattern,
                             TpySetComprehension,
-                            TpySetLiteral, TpySlice, TpyStmt, TpySubscript,
+                            TpySetLiteral, TpyStmt, TpySubscript,
                             TpyTry, TpyTupleLiteral, TpyTupleUnpack,
                             TpyVarDecl, TpyWhile, TpyWildcardPattern, TpyWith,
                             TpyWithItem,
@@ -52,7 +51,8 @@ from ...parse.nodes import (RebindStorage, TpyArrayLiteral,
                             walk_body_stmts, walk_expr_tree, walrus_bindings,
                             written_names)
 from ...prescan import (scan_first_bindings, scan_reassigned_vars,
-                       scope_bound_names)
+                        scope_bound_names)
+from ...sema.dead_arms import unanalyzed_truth
 from ...sema.alias_rebind import (BindKind, bind_kind_of,
                                   final_pointer_tuple_names, leaf_paths,
                                   pointer_tuple_owned, tuple_name_bindings)
@@ -65,7 +65,8 @@ from ...sema.binding_ownership import (NOT_OWNED, Acquired, BindingOwnership,
                                        open_owning_local,
                                        holds_open_result,
                                        param_ownership,
-                                       receiver_ownership, site_ownership)
+                                       receiver_ownership, site_bind_kind,
+                                       site_ownership)
 from ...sema.dyn_erasure import is_dyn_base_local
 from ...sema.storage_policy import StorageVerdict, first_binding_storage
 from ...sema.storage_walk import pointee_root
@@ -73,7 +74,8 @@ from ...sema.own_copy import contains_reference_type
 from ...type_def_registry import (is_array, is_bytes_view_type,
                                   is_owned_in_coro_frame,
                                   is_str_view_type)
-from ...typesys import union_borrow_form, vararg_pack_is_const
+from ...typesys import (union_borrow_form,
+                        vararg_pack_is_const)
 from ...typesys import (ConcreteGenType, FloatLiteralType, IntLiteralType,
                         NominalType, OptionalType, OwnType, PendingListType,
                         peel_binding, peel_slot,
@@ -89,7 +91,7 @@ from ...typesys import (ConcreteGenType, FloatLiteralType, IntLiteralType,
                         unwrap_ref_type, unwrap_send_sync, ValueForm,
                         view_family_for_type)
 from ...value_category import (call_hands_back_value, call_returns_cpp_ref,
-                               is_rvalue_source, link_hands_back_value)
+                               is_rvalue_source, step_off_temporary)
 from ..nodes import Form
 from ..reject import ThirUnsupported, note_detail, stmt_reject_reason
 from ..source import UNBOUND, BindingRepr, Held, SlotKey, slot_key
@@ -105,7 +107,7 @@ from ...sema.call_lends import MayLend
 from .frame_seat import (IterStep, iter_step,
                          loop_bound_element, step_binding)
 from .context import (BindingTableError,
-                      FrameLocalClass, ValueOptKind, _LowerCtx,
+                      FrameLocalClass, ValueOptKind, _LowerCtx, _Prescan,
                       binding_source_sites, names_with, narrow_alias_taken,
                       nested_def_prescan, prescan_without)
 from .predicates import (_bytes_name_form, _fresh_narrow_local,
@@ -726,7 +728,8 @@ def _decide_ptr_tuple_form(name: str, an,
         if i >= len(bt.element_types) or not bare_ptr_element(
                 bt.element_types[i]):
             firsts = scan_first_bindings(
-                fn.body, [p for p, _ in fn.params]).get(name, ())
+                fn.body, [p for p, _ in fn.params],
+                unanalyzed_truth).get(name, ())
             per_branch = len(bindings) > 1 and all(
                 any(b is f for f in firsts) for b in bindings)
             return refuse(first_owner, "ptr_tuple.owned_element_form",
@@ -860,9 +863,13 @@ def classify_binding(site: _Site, name: str, typ: TpyType | None,
     # (`frame_slot<val_or_ref_t<U>>`), read as a plain local's is.
     if _local_site(site) or site.kind == "frame":
         ctx = inp.analyzer.ctx
-        if holds_open_result(ctx, owner, name, typ):
+        # A bare-`T` borrow declaration binds through the open-result slot
+        # too (`borrow_admission`), and reads as one.
+        if (rec.construct is BC.OPEN_RESULT
+                or holds_open_result(ctx, owner, name, typ)):
             rec = replace(rec, open_result=True,
-                          open_owning=open_owning_local(ctx, owner, name))
+                          open_owning=open_owning_local(ctx, owner, name),
+                          open_aliasing=_open_result_aliasing(owner, name))
     # A binding of a scope of its own (a lambda's parameter, a
     # comprehension variable) is never the frame's.
     if (inp.frame is not None and name in inp.frame.const_bindings
@@ -1448,9 +1455,6 @@ _DECL_SHAPE: dict[tuple[F, BC], LocalBinding] = {
     (F.POINTER, BC.POINTER): LocalBinding.POINTER,
     (F.POINTER, BC.REBIND_SLOT): LocalBinding.REBIND_SLOT,
     (F.POINTER, BC.OPTIONAL_TO_PTR): LocalBinding.OPTIONAL_TO_PTR,
-    (F.POINTER, BC.OPT_CALL_PASSTHROUGH): LocalBinding.OPTIONAL_TO_PTR,
-    (F.POINTER, BC.STORAGE_OPT_LIFT): LocalBinding.OPTIONAL_TO_PTR,
-    (F.POINTER, BC.OPT_OWN_PARAM_LIFT): LocalBinding.OPTIONAL_TO_PTR,
     (F.STORAGE_TUPLE, BC.STORAGE_TUPLE_ALIAS):
         LocalBinding.STORAGE_TUPLE_ALIAS,
     (F.STORAGE_TUPLE, BC.STORAGE_TUPLE_CHAIN):
@@ -1467,17 +1471,6 @@ def decl_shape(rec: BindingRepr) -> 'LocalBinding | None':
     return _DECL_SHAPE.get((rec.form, rec.construct))
 
 
-# The form and construction each borrow-local shape `_borrow_local_binding`
-# returns declares (OPT_PTR_SLOT takes its own row; OTHER declares no
-# borrow local).
-_BORROW_LOCAL_FORM: dict[LocalBinding, tuple[F, BC]] = {
-    LocalBinding.REF_ALIAS: (F.REFERENCE, BC.REF_ALIAS),
-    LocalBinding.POINTER: (F.POINTER, BC.POINTER),
-    LocalBinding.REBIND_SLOT: (F.POINTER, BC.REBIND_SLOT),
-    LocalBinding.OPTIONAL_TO_PTR: (F.POINTER, BC.OPTIONAL_TO_PTR),
-}
-
-
 def _mk(site: '_Site', name: str, typ, form: F, construct: 'BC | None',
         **f) -> BindingRepr:
     return BindingRepr(name=name, site=site.node, type=typ, form=form,
@@ -1490,7 +1483,7 @@ def _decl_row(site, name, typ, inp: 'PlanInputs', visible):
     whatever form the ladder picked."""
     if site.init is not None and _open_result_pointer(site, name, typ, inp):
         return _open_result_row(site, name, typ)
-    bind = _decl_local_binding(site, typ, inp, visible)
+    bind = _decl_local_binding(site, typ, inp)
     rec = _decl_ladder(site, name, typ, inp, visible, bind)
     init, pre = site.init, inp.prescan
     if (isinstance(init, TpyName) and _protocol_auto_slot(typ)
@@ -1521,6 +1514,16 @@ def _open_result_pointer(site, name: str, typ, inp: 'PlanInputs') -> bool:
     predeclaration of a branch / try that binds it."""
     fn = site.func or inp.func
     pre = inp.prescan
+    if site.kind in ("decl", "hoist") and _p._is_type_param_slot(typ):
+        # (The admission answers a bare `T` before it asks `local_form`,
+        # which asks this function.)
+        adm = borrow_admission(site, name, typ, inp)
+        if adm is not None and adm.open_result:
+            # A bare open-T declaration of a borrow source binds as its
+            # reassignment twin does, through the open-result slot; so
+            # does the predeclaration of a hoisted local some branch binds
+            # from one.
+            return True
     if site.kind != "hoist" and (name in pre.hoisted
                                  or (site.kind == "decl"
                                      and name not in pre.reassigned)):
@@ -1531,6 +1534,61 @@ def _open_result_pointer(site, name: str, typ, inp: 'PlanInputs') -> bool:
             and holds_open_result(inp.analyzer.ctx, fn, name, typ))
 
 
+def _hoist_bodies(stmt) -> list:
+    """The statements a hoisting statement's branches hold."""
+    return [s for body in stmt.sub_bodies() for s in body]
+
+
+def _open_slot_free(name: str, fn, inp: 'PlanInputs') -> bool:
+    """Whether local `name` of function `fn` may hold its value through
+    the open-result slot: no frame field holds it, no escape hoist, no
+    move-through rule and no escaping closure claims it."""
+    pre = inp.prescan
+    return (not (inp.frame is not None and name in inp.frame.fields)
+            and name not in pre.escape_hoisted
+            and name not in pre.move_through
+            and not _escaping_capture(name, fn, inp))
+
+
+def _escaping_capture(name: str, fn, inp: 'PlanInputs') -> bool:
+    """Whether a closure that outlives function `fn` captures its local
+    `name`."""
+    return name in inp.analyzer.function_escaping_captured_locals.get(
+        fn, ())
+
+
+def _open_t_lvalue_source(typ, init, node, fn, inp: 'PlanInputs') -> bool:
+    """A binding of a bare open `T` local in a plain function from a borrow
+    source (sema's LVALUE bind kind at `node`)."""
+    if init is None or isinstance(init, TpyNoneLiteral):
+        return False
+    if not _p._is_type_param_slot(typ):
+        return False
+    if fn.is_generator or fn.is_async:
+        return False
+    return site_bind_kind(inp.analyzer.ctx, node) is BindKind.LVALUE
+
+
+def _open_t_borrow_source(typ, init, node, fn, inp: 'PlanInputs') -> bool:
+    """An `_open_t_lvalue_source` binding other than from a member read,
+    which has no form at a bare `T` yet
+    (BUGS.md#generic-ptr-member-decl-refused)."""
+    return (not isinstance(_p.peel_coerce(init), TpyFieldAccess)
+            and _open_t_lvalue_source(typ, init, node, fn, inp))
+
+
+def _open_result_aliasing(fn: TpyFunction, name: str) -> bool:
+    """Whether some write of open-result local `name` of `fn` points it at
+    storage it does not own: an assignment and a walrus fill its slot
+    (`open_result_write`); every other binder (an unpack or loop target, a
+    `with` / `except` / `match` capture) re-points it at its source."""
+    return any(site.target == name and not site.is_walrus
+               and not isinstance(site.binder, TpyVarDecl)
+               for site in binding_source_sites(
+                   fn.body, all_binders=True, unpack_targets=True,
+                   every_binder_kind=True))
+
+
 def _open_result_row(site, name: str, typ) -> BindingRepr:
     """The pointer over a slot of its own that every binding of an
     open-result local fills or re-points (`BC.OPEN_RESULT`)."""
@@ -1538,20 +1596,16 @@ def _open_result_row(site, name: str, typ) -> BindingRepr:
                rebind_slot=True)
 
 
-def _decl_local_binding(site, typ, inp: 'PlanInputs', visible
+def _decl_local_binding(site, typ, inp: 'PlanInputs'
                         ) -> 'LocalBinding | None':
-    """The borrow-local shape of a first non-value or Optional declaration
-    or walrus (checks.py `_borrow_local_binding`), None outside its rows."""
+    """The fresh-source shape of a first non-value or Optional declaration
+    (checks.py `_fresh_local_binding`), None outside its rows."""
     if (site.init is None or typ is None
             or not (is_plain_nonvalue(typ) or isinstance(typ, OptionalType))):
         return None
-    ctx = _PlanCtx(inp, visible, site.func or inp.func, (site.init,))
-    source = (_checks.BindingSource(site.node.target, site.init)
-              if site.kind == "walrus" else site.node)
     try:
-        return _checks._borrow_local_binding(
-            source, typ, ctx.declared_view, inp.prescan, inp.analyzer,
-            ctx.names_with("reads_as_pointer"), ctx,
+        return _checks._fresh_local_binding(
+            site.node, typ, inp.prescan, inp.analyzer,
             rebound=site.storage.pointer)
     except ThirUnsupported:  # a refusal is no binding
         return None
@@ -1623,6 +1677,13 @@ def _decl_ladder(site, name, typ, inp: 'PlanInputs', visible, bind):
         return _mk(site, name, typ, F.NONE, None, open_t_storage_copy=True,
                    move_exception=_no_move(typ))
     rec = _decl_value_rows(site, name, typ, inp, visible, bind)
+    # A member reached through a pointer rooted in a temporary, which a
+    # fresh row's slot holds, takes that row.
+    row = (None if rec is not None and rec.pointer
+           and step_off_temporary(an, init)
+           else _borrow_decl_row(site, name, typ, inp, visible))
+    if row is not None:
+        return row
     if rec is None and _open_t_storage_copy_decl(site, name, typ, inp,
                                                  visible):
         return _mk(site, name, typ, F.NONE, None, open_t_storage_copy=True,
@@ -1639,6 +1700,122 @@ def _decl_ladder(site, name, typ, inp: 'PlanInputs', visible, bind):
         return replace(rec, storage_tuple=True, move_exception=None,
                        move_forced=None)
     return rec
+
+
+def _borrow_decl_row(site, name, typ, inp: 'PlanInputs', visible
+                     ) -> 'BindingRepr | None':
+    """A borrow-source declaration of a pointer-family local: the record
+    the reassignment's plan writes it by (`_decl_one_write`), as its reseat
+    twin converts the same source. It overrides the ladder's record; None
+    where the site is not one the row takes (`borrow_admission`)."""
+    init = site.init
+    fn = site.func or inp.func
+    if site.kind != "decl" or init is None or typ is None:
+        return None
+    adm = borrow_admission(site, name, typ, inp)
+    form = adm.form if adm is not None else None
+    if form is None:
+        return None
+    ctx = _PlanCtx(inp, visible, fn, (init,))
+    if form is F.POINTER_UNION:
+        return _mk(site, name, typ, F.POINTER_UNION, BC.PTR_VARIANT,
+                   rebind_slot=site.storage.pointer)
+    if form is F.REFERENCE:
+        return _mk(site, name, typ, F.REFERENCE, BC.REF_ALIAS,
+                   ref_alias=True, move_exception=M.ALIAS,
+                   const=_p._walrus_src_is_const(init, ctx), one_write=True)
+    opt = pointer_repr_optional(typ)
+    return _mk(site, name, typ, F.POINTER,
+               BC.OPTIONAL_TO_PTR if opt is not None else BC.POINTER,
+               pointer=True, rebind_slot=site.storage.pointer,
+               one_write=True)
+
+
+class BorrowAdmission(NamedTuple):
+    """The one admission of a borrow-source binding (`borrow_admission`):
+    the borrow row's `form`, or the `open_result` slot, or neither -- a
+    borrow source no form takes."""
+    form: 'F | None'
+    open_result: bool = False
+
+
+def borrow_admission(site, name, typ, inp: 'PlanInputs'
+                     ) -> 'BorrowAdmission | None':
+    """How a declaration or a sync walrus binding `name` from a borrow
+    source binds: through the borrow row (written by the reassignment's
+    plan), through the open-result slot (a bare open `T`), or by no form.
+    None where the site is no borrow binding this rule decides -- no
+    source, a frame body, a hoisted name, a fresh source, a move-through
+    name outside the pointer union: the later rungs decide those. A hoist
+    site's predeclaration (a bare open `T` only) takes the open-result slot
+    where some branch binds it from such a source."""
+    an, pre, init = inp.analyzer, inp.prescan, site.init
+    fn = site.func or inp.func
+    if site.kind == "hoist":
+        if not _p._is_type_param_slot(typ):
+            return None
+        sources = [(src, node) for tgt, src, _s, _w, node
+                   in binding_source_sites(_hoist_bodies(site.node))
+                   if tgt == name]
+        member = next((node for src, node in sources
+                       if _open_t_lvalue_source(typ, src, node, fn, inp)
+                       and not _open_t_borrow_source(typ, src, node, fn,
+                                                     inp)), None)
+        if member is not None:
+            # A branch binding from a member read has no form, as its
+            # straight-line twin has none
+            # (BUGS.md#generic-ptr-member-decl-refused).
+            raise ThirUnsupported(
+                stmt_reject_reason(member, "decl.slot_type"),
+                loc=getattr(member, "loc", None))
+        if not any(_open_t_borrow_source(typ, src, node, fn, inp)
+                   for src, node in sources):
+            return None
+        return BorrowAdmission(None,
+                               open_result=_open_slot_free(name, fn, inp))
+    if (init is None or typ is None or isinstance(init, TpyNoneLiteral)
+            or fn.is_generator or fn.is_async or name in pre.hoisted):
+        return None
+    if site_bind_kind(an.ctx, site.node) is not BindKind.LVALUE:
+        return None
+    if _p._is_type_param_slot(typ):
+        # A bare open `T` binds through the open-result slot; a member
+        # read at one has no form yet
+        # (BUGS.md#generic-ptr-member-decl-refused).
+        source = _open_t_borrow_source(typ, init, site.node, fn, inp)
+        if source and _escaping_capture(name, fn, inp):
+            # The slot dies with the function an escaping closure outlives:
+            # the local refers to the source's storage instead -- a
+            # reference the closure copies when it is created, a pointer
+            # where it is rebound.
+            return BorrowAdmission(F.POINTER if name in pre.reassigned
+                                   else F.REFERENCE)
+        return BorrowAdmission(None, open_result=(
+            source and _open_slot_free(name, fn, inp)))
+    if (name in pre.move_through
+            and _p._eligible_ptr_union_wide(typ, an) is None):
+        return None
+    opt = pointer_repr_optional(typ)
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(
+        opt.inner if opt is not None else typ)))
+    if _protocol_auto_slot(bare) or _p._is_type_param_slot(bare):
+        return BorrowAdmission(None)
+    form = local_form(site, name, typ, inp)
+    if form is F.POINTER_UNION:
+        if site.in_branch and site.storage.pointer:
+            # A branch-first rebind slot would hoist to function scope while
+            # the declaration sits in the branch (`decl.branch_ptr_union`).
+            return BorrowAdmission(None)
+        return BorrowAdmission(form)
+    if form is F.REFERENCE:
+        return BorrowAdmission(form)
+    if form is F.POINTER:
+        if (opt is None and _p._wrapper_union_like(typ, an) is not None):
+            # A plain pointer-form recursive-union wrapper local has no
+            # compiling reassignment twin to share its plan.
+            return BorrowAdmission(None)
+        return BorrowAdmission(form)
+    return BorrowAdmission(None)
 
 
 def _open_t_escaping_capture(site, name, typ, inp: 'PlanInputs') -> bool:
@@ -1716,15 +1893,6 @@ def _decl_value_rows(site, name, typ, inp: 'PlanInputs', visible, bind):
                    rebind_slot=storage.pointer)
     fixed = (name not in pre.reassigned and name not in pre.hoisted
              and name not in pre.move_through)
-    # `decl.storage_opt_name_lift`: a storage-opt loop / comprehension var
-    # lifted to `T*`.
-    if (isinstance(init, TpyName) and fixed
-            and pointer_repr_optional(vtype) is not None
-            and _optional_ptr_borrow_wide(vtype, an) is not None):
-        src = visible(init.name)
-        if src is not None and src.storage_opt:
-            return _mk(site, name, typ, F.POINTER, BC.STORAGE_OPT_LIFT,
-                       pointer=True)
     # The already-erased Own[dyn] call, then @dynamic protocol locals,
     # outside a branch only.
     svt = an.var_types.get(stmt)
@@ -1775,32 +1943,14 @@ def _decl_value_rows(site, name, typ, inp: 'PlanInputs', visible, bind):
                         and _st._borrow_tuple_source_ok(init, ctx))):
                 return replace(opt, rebind_slot=bool(own_call)
                                and not isinstance(init, TpyNoneLiteral))
-    # The borrow-local rows (`_decl_local_binding`): the form and the
-    # construction that spell the row's shape.
+    # The fresh-source rows of `_decl_local_binding`; a borrow source
+    # takes the borrow row (`_borrow_decl_row`).
     if bind is LocalBinding.OPT_PTR_SLOT:
         return _opt_ptr_slot_decl(site, name, typ, inp, ctx)
-    shape = _BORROW_LOCAL_FORM.get(bind)
-    if shape is not None:
-        form, construct = shape
-        ref = bind is LocalBinding.REF_ALIAS
-        # A pointer is a slot, whose const is the fixpoint's
-        # (`_slot_const`); a reference has its initializer alone.
-        return _mk(site, name, typ, form, construct,
-                   ref_alias=ref, pointer=not ref,
-                   move_exception=M.ALIAS if ref else None,
-                   const=ref and _p._walrus_src_is_const(init, ctx),
-                   rebind_slot=not ref and site.storage.pointer)
-    if (isinstance(init, TpyName)
-            and pointer_repr_optional(vtype) is not None
-            and name not in pre.reassigned):
-        # `decl.opt_own_param_lift`: `y = x` off an `Own[P | None]` param
-        # whose Optional is `y`'s type.
-        src = visible(init.name)
-        if (src is not None and src.nullable_storage
-                and _p._own_storage_opt_param(
-                    ctx.declared_view.get(init.name), an) == vtype):
-            return _mk(site, name, typ, F.POINTER, BC.OPT_OWN_PARAM_LIFT,
-                       pointer=True, move_exception=M.ALIAS)
+    if bind is LocalBinding.REBIND_SLOT:
+        # A pointer is a slot, whose const is the fixpoint's (`_slot_const`).
+        return _mk(site, name, typ, F.POINTER, BC.REBIND_SLOT, pointer=True,
+                   rebind_slot=site.storage.pointer)
     # The `auto&&` storage-tuple alias (and its chain).
     rec = _storage_tuple_alias(site, name, typ, inp, visible, ctx)
     if rec is not None:
@@ -1830,7 +1980,13 @@ def _decl_value_rows(site, name, typ, inp: 'PlanInputs', visible, bind):
             # rebound.
             return _mk(site, name, typ, F.POINTER_UNION, BC.PTR_VARIANT_SLOT,
                        rebind_slot=site.storage.pointer)
-        return _mk(site, name, typ, F.POINTER_UNION, BC.PTR_VARIANT)
+        if isinstance(init, TpyNoneLiteral):
+            # Absence is no borrow.
+            return _mk(site, name, typ, F.POINTER_UNION, BC.PTR_VARIANT)
+        # A borrow source the borrow row does not take has no plain-copy
+        # form: the slot builder admits a member rvalue only.
+        return _mk(site, name, typ, F.POINTER_UNION, BC.PTR_VARIANT_SLOT,
+                   rebind_slot=site.storage.pointer)
     # `decl.storage_call_tuple`: an owning tuple call (an Own-declared
     # return, the flat
     # per-element-Own family, or a tuple of owned tuples).
@@ -2144,28 +2300,11 @@ def _btuple_alias_decl(site, name, typ, inp: 'PlanInputs', visible, ctx
 
 def _opt_ptr_slot_decl(site, name, typ, inp: 'PlanInputs', ctx
                        ) -> BindingRepr:
-    """The OPT_PTR_SLOT binding's three constructions -- the
-    borrow-returning call passthrough (const per its source), the storage
-    optional call lift, the slot-hoist pointer local (a rebind slot when
-    rvalue-reassigned)."""
+    """The OPT_PTR_SLOT binding's fresh-source constructions -- the
+    storage optional call lift, the slot-hoist pointer local (a rebind slot
+    when rvalue-reassigned). A lent `T*` takes the borrow row."""
     an, pre, init = inp.analyzer, inp.prescan, site.init
     vtype = typ
-    if (isinstance(init, (TpyCall, TpyMethodCall, TpyIfExpr,
-                         TpySubscript))
-            and not (isinstance(init, TpySubscript)
-                     and isinstance(init.index, TpySlice))
-            and name not in pre.reassigned
-            and _optional_ptr_borrow_wide(vtype, an) is not None
-            and _optional_ptr_borrow_wide(an.get_expr_type(init), an)
-            is not None
-            and not reads_storage_form_optional(an, init)
-            and not link_hands_back_value(init)):
-        # The lent `T*` is a borrow, never a move source. It owns no
-        # storage a block could scope, so it binds at any position; block
-        # position matters only where a slot is built
-        # (`_opt_fresh_decl_row`).
-        return _mk(site, name, typ, F.POINTER, BC.OPT_CALL_PASSTHROUGH,
-                   pointer=True, move_exception=M.ALIAS)
     row = _opt_fresh_decl_row(site, vtype, an)
     if row is _p.OptSlotRow.CALL:
         return _mk(site, name, typ, F.POINTER, BC.OPT_STORAGE_CALL,
@@ -2958,18 +3097,21 @@ def _walrus_sync_kind(site, name, typ, vtu, inp: 'PlanInputs', visible
         dyn = _dyn_local_row(site, name, vtu)
         if dyn is not None:
             return dyn
-        bind = _decl_local_binding(site, vtu, inp, visible)
         if _select_source(site.init, an):
             # A select may hold a fresh operand in a slot that lives as
             # long as its statement, which the walrus target outlives
             # (BUGS.md#walrus-select-borrow-source-rejects).
             return _mk(site, name, typ, F.NONE, None)
-        if bind in (LocalBinding.REF_ALIAS, LocalBinding.POINTER):
-            if not _p.record_like(vtu, an):
-                # The alias of a non-record has no form.
-                return _mk(site, name, typ, F.NONE, None)
+        adm = borrow_admission(site, name, vtu, inp)
+        if adm is not None and adm.form is F.POINTER:
+            # The declaration's borrow row, written by the reassignment's
+            # plan.
             return _mk(site, name, typ, F.POINTER, BC.POINTER, pointer=True,
-                       rebind_slot=site.storage.pointer)
+                       rebind_slot=site.storage.pointer, one_write=True)
+        if adm is not None and adm.form is None:
+            # A borrow source the row does not take has no form; a hoisted
+            # or move-through name takes the rungs below.
+            return _mk(site, name, typ, F.NONE, None)
     if _p._optional_ptr_borrow(vtu, an) is not None:
         return _mk(site, name, typ, F.POINTER, BC.OPT_PTR, pointer=True)
     if isinstance(vtu, TupleType) and name in pre.reassigned:
@@ -3731,10 +3873,9 @@ class _Planner:
         first: dict[str, bool] = {}
         for cap in iter_capture_bindings(case.pattern):
             first.setdefault(cap.name, cap.bind_by_value)
-        by_value = {n for n, v in first.items() if v}
-        ctx = _PlanCtx(self.inp, node.lookup, self.func, (s.subject,))
-        site = replace(self._site("match", case), route=_CaseFacts(
-            facts, frozenset(by_value), capture_const(s.subject, ctx)))
+        site = self._capture_site(s, case, facts,
+                                  frozenset(n for n, v in first.items() if v),
+                                  node)
         for cap in iter_capture_bindings(case.pattern):
             prev = node.lookup(cap.name)
             fact = facts.get(cap.name)
@@ -3763,6 +3904,14 @@ class _Planner:
                    else cap.bound_type)
             caps[cap.name] = self._record(site, cap.name, typ, node)
         return caps
+
+    def _capture_site(self, s: TpyMatch, case: TpyMatchCase, facts,
+                      by_value: frozenset[str], node: ScopeNode) -> _Site:
+        """The site one case's declared captures are classified at: the
+        arm's capture facts and the subject's const verdict."""
+        ctx = _PlanCtx(self.inp, node.lookup, self.func, (s.subject,))
+        return replace(self._site("match", case), route=_CaseFacts(
+            facts, by_value, capture_const(s.subject, ctx)))
 
     def _clause_route(self, comp, gen, node: ScopeNode):
         """The lowering's route for one clause, computed over the visible
@@ -3837,8 +3986,7 @@ class _Planner:
         outer_pre = self.prescan or self.inp.prescan
         site = _Site("nested_param", in_branch=self.in_branch, func=func,
                      prescan=outer_pre, nested=True, own_scope=True)
-        recs = {n: classify_binding(site, n, t, self.inp, parent.lookup)
-                for n, t in func.params}
+        recs = self._param_records(site, func, parent)
         # The nested body's prescan carries no pointer-slot globals
         # (`nested_def_prescan`): an enclosing one reads there as the
         # pointer its record says it is, not as a global slot.
@@ -3859,6 +4007,12 @@ class _Planner:
             self.block(func.body, root, branch=False)
         finally:
             (self.func, self.in_branch, self.prescan, self.nested) = saved
+
+    def _param_records(self, site: _Site, func: TpyFunction,
+                       parent: ScopeNode) -> dict[str, BindingRepr]:
+        """A nested def's parameter records, at its parameter types."""
+        return {n: classify_binding(site, n, t, self.inp, parent.lookup)
+                for n, t in func.params}
 
     def expr(self, e, node: ScopeNode) -> None:
         if not isinstance(e, TpyExpr):
@@ -4302,6 +4456,98 @@ def _plan_once(inp: PlanInputs, body: list[TpyStmt]) -> BindingTable:
     return table
 
 
+# --- the declaring-site fact -------------------------------------------------
+
+class _DeclNames(_Planner):
+    """The planner's walk with its records reduced to names: which names
+    each visited site declares, by the planner's own scope logic, without
+    classifying any binding. Expressions are not walked (a lambda's
+    parameters would run the full row classification; no frame write
+    reads a comprehension clause's records); a statement's walruses are
+    still visited, by `_walrus_scope`."""
+
+    def __init__(self, inp: PlanInputs, table: BindingTable) -> None:
+        super().__init__(inp, table)
+        self.declares: IdentityMap = IdentityMap()
+        self.aliases: list[tuple[object, object]] = []
+
+    def _visit(self, site: object) -> None:
+        if site not in self.declares:
+            self.declares[site] = set()
+
+    def stmt(self, s: TpyStmt, node: ScopeNode) -> ScopeNode:
+        if isinstance(s, (TpyVarDecl, TpyTupleUnpack, TpyForEach,
+                          TpyNestedDef)):
+            self._visit(s)
+        elif isinstance(s, TpyWith):
+            for item in s.items:
+                self._visit(item)
+        for w in walrus_bindings(s):
+            self._visit(w)
+            if w.binding is not None:
+                self.aliases.append((w.binding, w))
+        return super().stmt(s, node)
+
+    def _record(self, site: _Site, name: str, typ, node: ScopeNode, *,
+                cpp_name: str | None = None) -> BindingRepr:
+        if site.node is not None:
+            self._visit(site.node)
+            self.declares[site.node].add(name)
+        return BindingRepr(name=name, site=site.node, type=None,
+                           form=F.NONE, site_kind=site.kind,
+                           cpp_name=cpp_name)
+
+    def _fresh(self, rec: BindingRepr, *, own_scope: bool = False,
+               func=None) -> BindingRepr:
+        return rec
+
+    def _capture_site(self, s: TpyMatch, case: TpyMatchCase, facts,
+                      by_value: frozenset[str], node: ScopeNode) -> _Site:
+        return self._site("match", case)
+
+    def _param_records(self, site: _Site, func: TpyFunction,
+                       parent: ScopeNode) -> dict[str, BindingRepr]:
+        return {n: BindingRepr(name=n, site=None, type=None, form=F.NONE,
+                               site_kind=site.kind)
+                for n, _t in func.params}
+
+    def expr(self, e, node: ScopeNode) -> None:
+        return
+
+    def answer(self) -> IdentityMap:
+        out: IdentityMap = IdentityMap()
+        for site, names in self.declares.items():
+            out[site] = frozenset(names)
+        for binding, w in self.aliases:
+            # A rebinding walrus's binding statement is the site its frame
+            # write names.
+            out[binding] = out[w]
+        return out
+
+
+def declaring_sites(func: TpyFunction, analyzer, body: list[TpyStmt],
+                    roots: AbstractSet[str], *,
+                    self_receiver: str | None = None,
+                    top_level: bool = False) -> IdentityMap:
+    """Every binding site of `body` the planner visits -> the names it
+    declares there (empty for a reassignment), walked from `roots`, the
+    names bound at the body's entry (`functions.body_root_names`): the
+    planner's own answer to "does this write declare its name", for a
+    body whose plan cannot answer it (a resumable frame's, whose fields
+    exist from the frame's entry)."""
+    inp = PlanInputs(func=func, analyzer=analyzer,
+                     prescan=_Prescan(func, analyzer),
+                     params=tuple(func.params),
+                     seeds={n: None for n in roots},
+                     self_receiver=self_receiver, top_level=top_level)
+    root = ScopeNode(None, {n: BindingRepr(name=n, site=None, type=None,
+                                           form=F.NONE, site_kind="seed")
+                            for n in roots})
+    walk = _DeclNames(inp, BindingTable(root, inp))
+    walk.block(body, root, branch=False)
+    return walk.answer()
+
+
 # --- installation and the walk's cursor ---------------------------------------
 
 def _qualname(lc) -> str:
@@ -4454,28 +4700,6 @@ def plan_and_install(lc, body: list[TpyStmt], seeds: Mapping[str, TpyType],
             f"binding table: planning {_qualname(lc)} failed: "
             f"{type(ex).__name__}: {ex}") from ex
     install(lc, table)
-
-
-def rebind_ptr_frame_value(init: TpyExpr, vtype: TpyType, lc: '_LowerCtx',
-                           declared: dict[str, TpyType], loc,
-                           reason: str, *,
-                           storage: 'RebindStorage | None') -> 'THIRExpr':
-    """The rvalue a write to a REBIND_PTR frame local of type `vtype`
-    stores (`storage`: the write's rebind verdict, None for a first write),
-    at any binding site (assignment, walrus). The source fills the SLOT,
-    so it is admitted and lowered against what the slot holds -- the
-    pointee for a pointer-repr Optional local."""
-    from .statements import (_lower_storage_value, _rebind_rvalue_source_ok,
-                             _rebind_rvalue_use, _rebind_slot_target,
-                             _slot_fill_value)
-    slot_t = _rebind_slot_target(vtype, lc.analyzer)
-    if not _rebind_rvalue_source_ok(init, slot_t, lc.analyzer,
-                                    frame_roots_ok=True):
-        note_detail("res.rebind_ptr_source")
-        raise ThirUnsupported(reason)
-    value = _lower_storage_value(init, slot_t, lc, declared, loc,
-                                 use=_rebind_rvalue_use(init, slot_t))
-    return _slot_fill_value(value, slot_t, storage, lc)
 
 
 def rebind_ptr_frame_field(lc: '_LowerCtx', site: object,

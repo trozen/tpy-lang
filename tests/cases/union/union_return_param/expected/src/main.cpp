@@ -40,11 +40,11 @@ std::string get_name(::tpy::Union<Cat*, Dog*> pet) {
 //     print(get_name(result2))
 void main() {
     Dog d = Dog("Rex", 5);
-    ::tpy::Union<Cat*, Dog*> pet{&(d)};
+    ::tpy::Union<Cat*, Dog*> pet = &(d);
     ::tpy::Union<Cat*, Dog*> result = ::tpyapp::main::identity(pet);
     std::cout << ::tpyapp::main::get_name(result) << "\n" << ::tpy::check_signals;
     Cat c = Cat("Whiskers", 9);
-    ::tpy::Union<Cat*, Dog*> pet2{&(c)};
+    ::tpy::Union<Cat*, Dog*> pet2 = &(c);
     ::tpy::Union<Cat*, Dog*> result2 = ::tpyapp::main::identity(pet2);
     std::cout << ::tpyapp::main::get_name(result2) << "\n" << ::tpy::check_signals;
 }
