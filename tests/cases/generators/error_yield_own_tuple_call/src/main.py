@@ -18,9 +18,9 @@ def mk(i: int32) -> tuple[int32, Own[P]]:
     return (i, P(i))
 
 
-# the reject is located at the frame's def, not at the yield inside it
-def g() -> Iterator[tuple[int32, P]]:  # tpyc: error(/call\.ret_type\.tuple/)
-    yield mk(0)
+# refused at the yield, as its def twin `return mk(0)` is refused at the return
+def g() -> Iterator[tuple[int32, P]]:
+    yield mk(0)  # tpyc: error(/Cannot yield local or temporary as tuple element 1/)
 
 
 def main() -> None:

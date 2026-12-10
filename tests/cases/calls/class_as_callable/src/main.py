@@ -137,13 +137,14 @@ def locals_() -> None:
     print("local enum", c(2).name)
     bx: Callable[[int32], Own[Box[int32]]] = Box  # tpyc: ok
     print("local generic", bx(4).v)
-    # An Optional or union result slot takes the construction as a member.
-    # Not called: its result is read in the wrong form,
+    # An Optional or union result slot takes the construction as a member;
+    # the owned result is bound first, as `fo() is not None` read in place is
     # BUGS.md#callable-optional-record-result-borrow-form.
-    fo: Callable[[], Pt | None] = Pt  # tpyc: ok
+    fo: Callable[[], Own[Pt | None]] = Pt  # tpyc: ok
+    made = fo()  # tpyc: ok
     fu: Callable[[str], int32 | str] = str  # tpyc: ok
     u = fu("u")
-    print("local optional", u)
+    print("local optional", u, made is not None)
 
 
 def ref_arg() -> None:

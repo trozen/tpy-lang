@@ -1,0 +1,2 @@
+part_frames.py:40: warning: Result borrows from temporary argument 'f'; the temporary is destroyed at end-of-statement
+part_open.py:42: warning: copies Rec | None into owned storage; use copy() to make this explicit

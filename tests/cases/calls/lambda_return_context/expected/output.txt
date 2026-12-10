@@ -3,7 +3,7 @@ free int32 0
 free map [[5], []]
 free str he
 free view name ab 3
-free optional 3 u
+free optional 3 u True
 free ternary bc ab
 shadow s o None y q i
 method field [2]

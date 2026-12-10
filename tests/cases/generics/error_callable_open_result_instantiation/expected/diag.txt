@@ -1,0 +1,8 @@
+main.py:53: warning: lambda at line 53 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+main.py:69: error: 'Holder' does not yet support `T = tuple[Rec, int32]` for its `T | None` field 'f' result
+main.py:62: error: 'run' does not yet support `T = tuple[Rec, int32]` for its `T | None` parameter 'f' result
+main.py:65: error: 'apply_bare' does not yet support `U = Rec | None` for its `U` parameter 'g' result
+main.py:67: error: 'run_list' does not yet support `T = tuple[Rec, int32]` for its `T | None` parameter 'fs' result
+main.py:72: error: 'first' does not yet support `T = Rec | None` for its `tuple[T, int32]` parameter 'f' result
+main.py:76: error: 'count' does not yet support `T = int32 | None` for its `T | None` parameter 'f' result
+main.py:79: error: 'local_cb' does not yet support `T = int32 | str` for its `T | None` local 'cb' result

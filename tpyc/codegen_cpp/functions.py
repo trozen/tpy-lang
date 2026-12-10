@@ -23,7 +23,7 @@ from io import StringIO
 #   are emitted.
 MethodEmitMode = Literal["inline", "decl", "def_hpp", "def_cpp"]
 
-from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, union_borrow_form, varargs_as_const, vararg_pack_is_const
+from ..typesys import contains_type_param, make_readonly, pointer_repr_optional, readonly_access, result_lends, union_borrow_form, varargs_as_const, vararg_pack_is_const
 from ..typesys import (
     default_emittable_at, emits_cpp_defaults, none_default_cpp_spelling,
     TpyType, NominalType, OwnType, ReadonlyType, OptionalType, PendingListType, is_fn_type, CallableType,
@@ -249,23 +249,25 @@ class FunctionGenerator:
                 # other form would convert into the slot by a copy.
                 call = f"__fn({call_args})"
                 ret_cpp = fn_type.return_type.to_cpp()
+                concept = "std::convertible_to"
                 form = ""
-                if fn_type.returns_borrow():
+                if result_lends(fn_type.return_type):
+                    # The def twin's return form: `R&`, `R*`,
+                    # `opt_val_or_ptr_t<T>` -- what each instantiation's
+                    # closed contract spells.
                     ret_cpp = fn_type.contract_return().to_cpp_return()
-                    form = (f"\n    requires std::is_lvalue_reference_v"
-                            f"<decltype({call})>;")
-                elif fn_type.returns_owned_object():
+                    if fn_type.returns_reference():
+                        form = (f"\n    requires std::is_lvalue_reference_v"
+                                f"<decltype({call})>;")
+                elif contains_type_param(fn_type.return_type):
+                    # A bare or owned open result takes its instantiation's
+                    # storage form (`X` at `R = Own[X]`); the concept peels
+                    # the owned tag itself.
+                    concept = "::tpy::returns_form"
+                    ret_cpp = fn_type.return_type.to_cpp_tag()
+                if fn_type.returns_owned_object():
                     form = (f"\n    requires !std::is_reference_v"
                             f"<decltype({call})>;")
-                # An open result takes its instantiation's storage form
-                # (`X` at `R = Own[X]`).
-                concept = ("::tpy::returns_form"
-                           if contains_type_param(fn_type.return_type)
-                           and not fn_type.returns_borrow()
-                           else "std::convertible_to")
-                if concept == "::tpy::returns_form":
-                    # The concept peels the owned tag itself.
-                    ret_cpp = fn_type.return_type.to_cpp_tag()
                 requires_parts.append(
                     f"requires({', '.join(req_params_list)}) {{\n"
                     f"    {{ {call} }}"

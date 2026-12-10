@@ -413,8 +413,16 @@ def c_gett(f: Callable[[H], tuple[P, int32]], h: H) -> int32:
     return f(h)[1]
 
 
+def new_tp(h: H) -> Own[tuple[P, int32]]:
+    return (P(h.p.v), 1)
+
+
 def get_op(h: H) -> P | None:
     return h.p
+
+
+def new_op(h: H) -> Own[P | None]:
+    return P(h.p.v)
 
 
 def c_hopt(f: Callable[[H], P | None], h: H) -> int32:
@@ -662,25 +670,24 @@ def via_it(f: Fn[[int32], int32], n: int32) -> None:
      r"'t32' cannot be passed as Fn\[\[tuple\[int, int32\]\], int32\]: "
      r"its parameter 't' is tuple\[int32, int32\] and would receive "
      r"tuple\[int, int32\]"),
-    # A Callable's return reads as a def's: a bare reference type is a
-    # borrow, which an owning function does not hand back, and an `Own`
-    # return the value the std::function holds, which a borrow (a reference
-    # or a tuple of borrows) would be copied into. A lambda calling the
-    # function converts neither, so no hint is given.
+    # A Callable's return reads as a def's: a bare reference type, or a
+    # tuple or Optional holding one, is a borrow, which an owning function
+    # does not hand back, and an `Own` return the value the std::function
+    # holds, which a borrow would be copied into.
     ("print(c_get(new_p, H()))",
      r"^'new_p' cannot be passed as Callable\[\[H\], P\]: it returns "
      r"Own\[P\], but Callable\[\[H\], P\] returns a borrow; declare "
      r"Callable\[\[H\], Own\[P\]\]$"),
-    ("print(c_gett(get_tp, H()))",
-     r"^'get_tp' cannot be passed as Callable\[\[H\], tuple\[P, "
-     r"int32\]\]: it returns a borrow of tuple\[P, int32\] where the "
-     r"Callable keeps its own tuple\[P, int32\] \(return "
-     r"Own\[tuple\[P, int32\]\] if it builds a new one\)$"),
+    ("print(c_gett(new_tp, H()))",
+     r"^'new_tp' cannot be passed as Callable\[\[H\], tuple\[P, "
+     r"int32\]\]: it returns Own\[tuple\[P, int32\]\], but "
+     r"Callable\[\[H\], tuple\[P, int32\]\] returns a borrow; declare "
+     r"Callable\[\[H\], Own\[tuple\[P, int32\]\]\]$"),
     # An Optional of a reference type is returned as a borrow pointer.
-    ("print(c_hopt(get_op, H()))",
-     r"^'get_op' cannot be passed as Callable\[\[H\], P \| None\]: it "
-     r"returns a borrow of P \| None where the Callable keeps its own "
-     r"P \| None"),
+    ("print(c_hopt(new_op, H()))",
+     r"^'new_op' cannot be passed as Callable\[\[H\], P \| None\]: it "
+     r"returns Own\[P \| None\], but Callable\[\[H\], P \| None\] "
+     r"returns a borrow; declare Callable\[\[H\], Own\[P \| None\]\]$"),
     # A callable object's one `__call__` is refused as a function is.
     ("print(c_own(GetCall(), H()))",
      r"^'GetCall' cannot be passed as Callable\[\[H\], Own\[P\]\] in "
@@ -706,13 +713,16 @@ def via_it(f: Fn[[int32], int32], n: int32) -> None:
     ("print(c_own(get_ro, H()))",
      r"^'get_ro' cannot be passed as Callable\[\[H\], Own\[P\]\]: it "
      r"returns a borrow of readonly\[P\] where the Callable keeps its own "
-     r"P \(return Own\[P\] if it builds a new one\)$"),
+     r"P \(return Own\[P\] if it builds a new one, or pass "
+     r"'lambda h: copy\(get_ro\(h\)\)' to copy each result\)$"),
     # An Own return at an Fn slot says the result is owned, as a
-    # Callable's does: a borrow returned there would be copied.
+    # Callable's does: a borrow returned there would be copied, which a
+    # lambda calling it spells.
     ("print(fn_own(get_p, H()))",
      r"^'get_p' cannot be passed as Fn\[\[H\], Own\[P\]\]: it returns a "
-     r"borrow of P where the Callable keeps its own P \(return Own\[P\] if "
-     r"it builds a new one\)$"),
+     r"borrow of P where the Fn keeps its own P \(return Own\[P\] if "
+     r"it builds a new one, or pass 'lambda h: copy\(get_p\(h\)\)' to "
+     r"copy each result\)$"),
     # A generator, a function or an object's `__call__`, at either slot
     # kind: BUGS.md#generator-at-callable-slot-unlowered.
     ("c_it(gen_it)",

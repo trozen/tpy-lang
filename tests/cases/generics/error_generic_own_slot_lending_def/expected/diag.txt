@@ -1,1 +1,1 @@
-main.py:28: error: 'ident' cannot be passed as Fn[[P], Own[P]]: it returns a borrow of P where the Callable keeps its own P (return Own[P] if it builds a new one)
+main.py:28: error: 'ident' cannot be passed as Fn[[P], Own[P]]: it returns a borrow of P where the Fn keeps its own P (return Own[P] if it builds a new one, or pass 'lambda p: copy(ident(p))' to copy each result)

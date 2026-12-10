@@ -1,0 +1,24 @@
+free: 12
+method: 23
+ctor: 4 4
+block: 5
+tuple: 6
+ternary: 7
+generator: 5 2 3
+lambda: 21 303 4002
+generic fn: 2
+generic lambda: 4
+generic field: 3
+union: 0 2
+tuples: 22 12
+owning: 1 102
+wrapper: True
+positions: 2
+open tuple: 11
+bare lambda: 4
+async: 6 6
+nested: 2 4 True
+tuple none: 7
+storage: 12 4
+owning guard: 2 1
+generic own: True

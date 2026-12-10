@@ -1453,6 +1453,10 @@ def result_cpp(signature: 'THIRCallableSignature',
     pointer, a tuple of element forms or a view as the type returns it,
     const for a readonly result."""
     rt = signature.return_type
+    if generic_opt_trait_type(rt) is not None:
+        # An open `T | None` result is the def twin's trait form.
+        return (rt.to_cpp_return_const() if is_readonly_result_type(rt)
+                else rt.to_cpp_return())
     if rt.return_passing() in (ReturnPassing.VALUE, ReturnPassing.TRAIT):
         return render(storage_type(rt))
     return (rt.to_cpp_return_const() if is_readonly_result_type(rt)

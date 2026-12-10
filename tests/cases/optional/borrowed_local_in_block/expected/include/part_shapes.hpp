@@ -38,7 +38,7 @@ void readonly_receiver(const std::vector<::tpyapp::fixtures::M>& ms);
 void readonly_method_loop(Holder& h);
 // def make_rec() -> Own[Rec | None]:
 std::optional<::tpyapp::fixtures::Rec> make_rec();
-// def callable_value(fn: Callable[[], Rec | None]) -> None:
+// def callable_value(fn: Callable[[], Own[Rec | None]]) -> None:
 void callable_value(const std::function<std::optional<::tpyapp::fixtures::Rec>()>& fn);
 // def main() -> None:
 void main();

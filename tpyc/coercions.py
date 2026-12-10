@@ -16,7 +16,7 @@ from .typesys import (
     VoidType, CallableType, PendingViewType, TupleType, UnionType,
     ViewTypeFamily, unwrap_ref_type, contains_type_param,
     view_family_of, holds_borrowing_view, contains_reference_type,
-    returns_storage_form,
+    result_lends, returns_storage_form,
 )
 from .parse.nodes import TpyCoerce, TpyExpr
 from .type_def_registry import (
@@ -1294,28 +1294,30 @@ def callable_fit(
     if not _return_fits(ret, slot_return,
                         exact or expected.is_template, wildcards):
         return CallableFit(CallableMisfit(None, ret, slot_return))
-    # A bare open return is answered by what the call binds it to (`P` a
-    # borrow, `Own[P]` a fresh value); an `Own[T]` slot still owns its
-    # result, so a borrowed reference does not fit it -- a value type,
-    # returned by value, does.
+    # An open return is answered by what the call binds it to (`P` a
+    # borrow, `Own[P]` a fresh value), a form it cannot hand back refused at
+    # the instantiation (`own_copy.OptSlotRule.BARE_RESULT` /
+    # `CALLABLE_FORM`); an `Own[T]` slot still owns its result, so a
+    # borrowed reference does not fit it -- a value type, returned by
+    # value, does.
     if (contains_type_param(_return_form(slot_return), set(wildcards))
             and not isinstance(_logical(slot_return), OwnType)):
         return fits
-    # Both returns read as a def's (`contract_return`): a slot that hands
-    # back a borrow takes only a callable that does, and one that hands
-    # back its own value -- an `Own` return, or a std::function's result
-    # of another form than a reference -- only one that hands it out by
-    # value; either other pairing would copy where the caller sees the
-    # original, or fail the C++ build.
-    if expected.returns_borrow():
-        if not actual.returns_borrow() and actual.hands_storage():
+    # Both forms are the def twins' (`CallableType.result_form`): a slot
+    # that hands back a borrow takes only a callable that does, and one
+    # that hands back its own value only one that hands it out by value;
+    # either other pairing would copy where the caller sees the original,
+    # or fail the C++ build.
+    if result_lends(expected.return_type):
+        if actual.hands_storage():
             return CallableFit(CallableMisfit(None, ret, slot_return,
                                               fresh=True))
         return fits
-    slot_owns = (not expected.is_template
-                 or isinstance(_logical(slot_return), OwnType))
-    if slot_owns and not actual.hands_storage():
-        return CallableFit(CallableMisfit(None, ret, slot_return, borrowed=True))
+    if ((expected.hands_storage()
+            or isinstance(_logical(slot_return), OwnType))
+            and not actual.hands_storage()):
+        return CallableFit(CallableMisfit(None, ret, slot_return,
+                                          borrowed=True))
     return fits
 
 
@@ -1363,9 +1365,11 @@ def callable_value_fit(
     fit = callable_fit(actual, expected, inherits=inherits, exact=erased,
                        wildcards=wildcards)
     # An `Fn` value is any callable, one handing back its own state
-    # included; a `Callable`'s borrow points into its arguments only.
+    # included; a `Callable`'s borrow (an open one's, at a reference
+    # instantiation) points into its arguments only.
     if (fit.misfit is None and actual.is_template
-            and not expected.is_template and expected.returns_borrow()
+            and not expected.is_template
+            and result_lends(expected.return_type)
             and not contains_type_param(expected.return_type,
                                         set(wildcards))):
         return CallableFit(CallableMisfit(None, actual.return_type,

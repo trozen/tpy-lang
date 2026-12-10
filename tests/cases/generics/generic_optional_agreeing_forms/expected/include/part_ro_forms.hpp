@@ -74,7 +74,7 @@ template<typename T>
 bool cb_bound(::tpy::param_val_or_ref_t<T> x);
 // def make[T](x: T) -> Callable[[], T | None]:
 template<typename T>
-std::function<std::optional<::tpy::storage_t<T>>()> make(::tpy::param_val_or_ref_t<T> x);
+std::function<::tpy::opt_val_or_ptr_t<T>()> make(::tpy::param_val_or_ref_t<T> x);
 // def cb_ident[T](x: T, f: Callable[[T], T]) -> bool:
 template<typename T>
 bool cb_ident(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::val_or_ref_t<T>(::tpy::param_val_or_ref_t<T>)>& f);
@@ -324,7 +324,7 @@ int32_t tlen(std::vector<::tpy::storage_t<T>>& xs) {
     return ::tpy::__len__(xs);
 }
 // def cb_direct[T](x: T) -> bool:
-//     f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+//     f: Callable[[], Own[T | None]] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
 //     return f() is None  # the callable's own Optional, read in place  # tpyc: ok
 template<typename T>
 bool cb_direct(::tpy::param_val_or_ref_t<T> x) {
@@ -332,21 +332,20 @@ bool cb_direct(::tpy::param_val_or_ref_t<T> x) {
     return (!::tpy::opt_has_value(f()));
 }
 // def cb_bound[T](x: T) -> bool:
-//     f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+//     f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
 //     g: T | None = f()  # a value `T`: the trait form is the Optional  # tpyc: ok
 //     return g is None
 template<typename T>
 bool cb_bound(::tpy::param_val_or_ref_t<T> x) {
-    std::function<std::optional<::tpy::storage_t<T>>()> f = [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
-    std::optional<::tpy::storage_t<T>> __slot_1 = f();
-    ::tpy::opt_val_or_ptr_t<T> g = ::tpy::opt_from_fresh<::tpy::opt_val_or_ptr_t<T>>(__slot_1);
+    std::function<::tpy::opt_val_or_ptr_t<T>()> f = [x]() mutable -> ::tpy::opt_val_or_ptr_t<T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x); };
+    ::tpy::opt_val_or_ptr_t<T> g = f();
     return (!::tpy::opt_has_value(g));
 }
 // def make[T](x: T) -> Callable[[], T | None]:
-//     return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+//     return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
 template<typename T>
-std::function<std::optional<::tpy::storage_t<T>>()> make(::tpy::param_val_or_ref_t<T> x) {
-    return [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); };
+std::function<::tpy::opt_val_or_ptr_t<T>()> make(::tpy::param_val_or_ref_t<T> x) {
+    return [x]() mutable -> ::tpy::opt_val_or_ptr_t<T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x); };
 }
 // def cb_ident[T](x: T, f: Callable[[T], T]) -> bool:
 //     g: T | None = f(x)  # the callable returns `T`, which the trait form holds  # tpyc: ok

@@ -150,7 +150,7 @@ def sec_nested_locals() -> None:
     cn(b, a).n += 100
     ch(a).n += 1000
     print("nested locals values:", a.n, b.n)
-    tup_cb: Callable[[P], tuple[P, int32]] = tup_of
+    tup_cb: Callable[[P], Own[tuple[P, int32]]] = tup_of
 
     def tupled(q: P) -> P:
         tp = tup_cb(q)

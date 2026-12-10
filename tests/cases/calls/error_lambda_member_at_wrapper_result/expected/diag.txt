@@ -1,0 +1,1 @@
+main.py:17: error: Cannot return a member value as 'Expr | None' from this lambda: it builds a new wrapper, and the returned pointer would dangle. Use a def returning 'Own[Expr | None]' instead

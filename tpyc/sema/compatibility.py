@@ -20,7 +20,7 @@ from ..typesys import (UnownedParam, slot_wrapper, generic_opt_trait_type, indir
                       substitute_type_params_structural, ask_owning_slot,
                       concrete_owning_slot_fits)
 from ..typesys import (
-    contains_reference_type, inner_type_param_names,
+    contains_reference_type, inner_type_param_names, result_lends,
     same_class, Representation, return_representation,
     make_readonly, make_span,
     ELEM,
@@ -5860,12 +5860,16 @@ class TypeCompatibility:
                           f"{self.shown_type(holder)} and use that")
             elif param_names is not None:
                 remedy = f"return Own[{kept}] if it builds a new one"
+                if callee is not None:
+                    lam = _lambda_calling(callee, param_names, wrap="copy")
+                    remedy += f", or pass '{lam}' to copy each result"
             else:
                 owned = dc_replace(actual, return_type=OwnType(
                     unwrap_own(actual.return_type)))
                 remedy = f"spell the parameter {self.shown_type(owned)}"
             return (f"it returns a borrow of {self.shown_type(misfit.actual)} "
-                    f"where the Callable keeps its own {kept} ({remedy})",
+                    f"where the {'Fn' if expected.is_template else 'Callable'}"
+                    f" keeps its own {kept} ({remedy})",
                     False)
         if misfit.lends_state:
             erased = dc_replace(actual, is_template=False)
@@ -5988,7 +5992,8 @@ class TypeCompatibility:
                 lambda i: self.methods.calls.param_label(
                     called, called.params[i].name),
                 source_expr, loc)
-            if (not expected.is_template and expected.returns_borrow()
+            if (not expected.is_template
+                    and result_lends(expected.return_type)
                     and self.ctx.slot_step_commits()):
                 # An object is state its `__call__`'s signature says
                 # nothing about, whatever its body returns.
@@ -8817,7 +8822,7 @@ class TypeCompatibility:
         storage is frame-rooted (alive while the consumer iterates) and the
         consumer-side ephemeral-escape checks cover retention.
         """
-        if not tuple_type.has_pointer_repr_element():
+        if not tuple_type.has_pointer_or_proxy_element():
             return
         # A ternary returns whichever arm is taken -- check each.
         for inner in ternary_operands(expr):
@@ -8865,7 +8870,8 @@ class TypeCompatibility:
                                   for it in its)
         if dangles:
             bad = next(et for et in tuple_type.element_types
-                       if tuple_type._element_is_pointer_repr(et))
+                       if tuple_type._element_is_pointer_repr(et)
+                       or tuple_type._element_is_val_or_ptr(et))
             raise self.ctx.error(
                 f"Cannot return this tuple: its non-value elements are "
                 f"returned by reference into storage owned by the function, "

@@ -2,7 +2,7 @@
 # an expected payload or a view borrows `const C`, a `{T}` template argument
 # is `const C`, and a binding constructing a `T` holds `storage_t<T>`'s `C`.
 from typing import Callable, Protocol
-from tpy import int32, readonly, Span, error_return, ReturnException, make_default, copy
+from tpy import Own, int32, readonly, Span, error_return, ReturnException, make_default, copy
 from tpy.unsafe import (unsafe_alloc, unsafe_alloc_n, unsafe_free, unsafe_init,
                         unsafe_const_cast, unsafe_drop, unsafe_load)
 
@@ -160,18 +160,18 @@ def nested_ro(c: readonly[C]) -> None:
 
 
 def cb_direct[T](x: T) -> bool:
-    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    f: Callable[[], Own[T | None]] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
     return f() is None  # the callable's own Optional, read in place  # tpyc: ok
 
 
 def cb_bound[T](x: T) -> bool:
-    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
     g: T | None = f()  # a value `T`: the trait form is the Optional  # tpyc: ok
     return g is None
 
 
 def make[T](x: T) -> Callable[[], T | None]:
-    return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
 
 
 def cb_ident[T](x: T, f: Callable[[T], T]) -> bool:

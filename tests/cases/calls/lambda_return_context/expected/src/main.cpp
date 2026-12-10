@@ -70,12 +70,13 @@ __coro_co co() {
 //     print("free view name", ident("ab"), len(ident_b(b"xyz")))
 //     # An Optional or union result slot takes the body as one of its members.
 //     opt: Callable[[], int32 | None] = lambda: 3  # tpyc: ok
-//     # Not called: its result is read in the wrong form,
-//     # BUGS.md#callable-optional-record-result-borrow-form.
-//     opt_rec: Callable[[], Pt | None] = lambda: Pt()  # tpyc: ok
+//     # The owned result is bound first, as `opt_rec() is not None` read in
+//     # place is BUGS.md#callable-optional-record-result-borrow-form.
+//     opt_rec: Callable[[], Own[Pt | None]] = lambda: Pt()  # tpyc: ok
+//     r = opt_rec()  # tpyc: ok
 //     uni: Callable[[], int32 | str] = lambda: "u"  # tpyc: ok
 //     u = uni()
-//     print("free optional", opt(), u)
+//     print("free optional", opt(), u, r is not None)
 //     # A ternary over two view params copies into the owned result.
 //     pick: Callable[[str, str], str] = lambda s, t: s if len(s) > 1 else t  # tpyc: ok
 //     print("free ternary", pick("a", "bc"), pick("ab", "c"))
@@ -95,9 +96,11 @@ void free() {
     std::cout << "free view name" << " " << ident("ab") << " " << ::tpy::__len__(ident_b(::tpy::bytes_literal("xyz", 3))) << "\n" << ::tpy::check_signals;
     std::function<std::optional<int32_t>()> opt = []() -> std::optional<int32_t> { return 3; };
     std::function<std::optional<Pt>()> opt_rec = []() -> std::optional<Pt> { return Pt(); };
+    std::optional<Pt> __slot_1 = opt_rec();
+    Pt* r = ::tpy::optional_to_ptr(__slot_1);
     std::function<::tpy::Union<int32_t, std::string>()> uni = []() -> ::tpy::Union<int32_t, std::string> { return static_cast<std::string>("u"); };
     ::tpy::Union<int32_t, std::string> u = uni();
-    std::cout << "free optional" << " " << ::tpy::print_optional_val(opt()) << " " << ::tpy::__str__(u) << "\n" << ::tpy::check_signals;
+    std::cout << "free optional" << " " << ::tpy::print_optional_val(opt()) << " " << ::tpy::__str__(u) << " " << ::tpy::print_bool((r != nullptr)) << "\n" << ::tpy::check_signals;
     std::function<std::string(std::string_view, std::string_view)> pick = [](std::string_view s, std::string_view t) -> std::string { return std::string((((::tpy::__len__(s) > 1)) ? (s) : (t))); };
     std::cout << "free ternary" << " " << pick("a", "bc") << " " << pick("ab", "c") << "\n" << ::tpy::check_signals;
 }

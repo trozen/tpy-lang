@@ -30,18 +30,18 @@ def field_read[T](x: T) -> bool:
 
 
 def box_empty[T](x: T) -> bool:
-    b = CbBox[T](lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    b = CbBox[T](lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/)
     return b.empty()
 
 
 def cb_result[T](x: T) -> bool:
-    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
     g: T | None = f()
     return g is None
 
 
 def cb_unpacked[T](x: T) -> bool:
-    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    f: Callable[[], T | None] = lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
     g: T | None = None
     n = 0
     n, g = 1, f()
@@ -49,9 +49,9 @@ def cb_unpacked[T](x: T) -> bool:
 
 
 def ro(c: readonly[C]) -> None:
-    print(cb_result(c))  # tpyc: error(/'cb_result' does not yet support `T = readonly\[C\]` for its `T \| None` local 'g' bound to a callable's result/)
-    # an unpack target is named as the program spells it
-    print(cb_unpacked(c))  # tpyc: error(/'cb_unpacked' does not yet support `T = readonly\[C\]` for its `T \| None` local 'g' bound to a callable's result/)
+    print(cb_result(c))  # tpyc: error(/this lambda's result points into 'x', which it captures, not into an argument: a borrow returned through Callable\[\[\], T \| None\]/)
+    # the same refusal where the result is unpacked
+    print(cb_unpacked(c))  # tpyc: error(/this lambda's result points into 'x', which it captures, not into an argument: a borrow returned through Callable\[\[\], T \| None\]/)
 
 
 def main() -> None:

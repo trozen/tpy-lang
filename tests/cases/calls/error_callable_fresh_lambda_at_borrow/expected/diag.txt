@@ -1,0 +1,1 @@
+main.py:15: error: this lambda builds a new Pt, but Callable[[], Pt | None] returns a borrow; declare Callable[[], Own[Pt | None]] to return it by value

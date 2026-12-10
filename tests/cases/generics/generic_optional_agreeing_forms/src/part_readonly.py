@@ -38,7 +38,7 @@ def ignore[T](x: T, f: Callable[[], T | None]) -> int32:
 
 
 def outer[T](x: T) -> int32:
-    return ignore(x, lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    return ignore(x, lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/)
 
 
 def ro(c: readonly[C], r: readonly[Rc[C]]) -> None:

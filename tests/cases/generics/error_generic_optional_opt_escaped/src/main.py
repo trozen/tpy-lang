@@ -6,7 +6,7 @@ from tpy import int32
 
 
 def make[T](x: T) -> Callable[[], T | None]:
-    return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+    return lambda: x  # tpyc: warning(/lambda at line \d+ may keep/)
 
 
 def main() -> None:

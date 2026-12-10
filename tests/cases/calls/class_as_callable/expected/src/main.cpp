@@ -149,13 +149,14 @@ void params() {
 //     print("local enum", c(2).name)
 //     bx: Callable[[int32], Own[Box[int32]]] = Box  # tpyc: ok
 //     print("local generic", bx(4).v)
-//     # An Optional or union result slot takes the construction as a member.
-//     # Not called: its result is read in the wrong form,
+//     # An Optional or union result slot takes the construction as a member;
+//     # the owned result is bound first, as `fo() is not None` read in place is
 //     # BUGS.md#callable-optional-record-result-borrow-form.
-//     fo: Callable[[], Pt | None] = Pt  # tpyc: ok
+//     fo: Callable[[], Own[Pt | None]] = Pt  # tpyc: ok
+//     made = fo()  # tpyc: ok
 //     fu: Callable[[str], int32 | str] = str  # tpyc: ok
 //     u = fu("u")
-//     print("local optional", u)
+//     print("local optional", u, made is not None)
 void locals_() {
     std::function<Pt()> p = []() -> Pt { return Pt(); };
     Pt a = p();
@@ -173,9 +174,11 @@ void locals_() {
     std::function<Box<int32_t>(int32_t)> bx = [](int32_t __tpy_fa0) -> Box<int32_t> { return Box<int32_t>(__tpy_fa0); };
     std::cout << "local generic" << " " << bx(4).v << "\n" << ::tpy::check_signals;
     std::function<std::optional<Pt>()> fo = []() -> std::optional<Pt> { return Pt(); };
+    std::optional<Pt> __slot_1 = fo();
+    Pt* made = ::tpy::optional_to_ptr(__slot_1);
     std::function<::tpy::Union<int32_t, std::string>(std::string_view)> fu = [](std::string_view __tpy_fa0) -> ::tpy::Union<int32_t, std::string> { return std::string(::tpy::__str__(__tpy_fa0)); };
     ::tpy::Union<int32_t, std::string> u = fu("u");
-    std::cout << "local optional" << " " << ::tpy::__str__(u) << "\n" << ::tpy::check_signals;
+    std::cout << "local optional" << " " << ::tpy::__str__(u) << " " << ::tpy::print_bool((made != nullptr)) << "\n" << ::tpy::check_signals;
 }
 
 // def ref_arg() -> None:

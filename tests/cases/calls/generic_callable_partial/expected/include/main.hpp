@@ -32,7 +32,7 @@ template<typename H>
 ::tpy::BigInt built(const std::function<::tpy::ordered_map<::tpy::storage_t<H>, std::vector<int32_t>>(int32_t)>& c);
 // def paired[H](f: Callable[[int32], tuple[H, Callable[[int32], int32]]]) -> int32:
 template<typename H>
-int32_t paired(const std::function<std::tuple<::tpy::storage_t<H>, std::function<int32_t(int32_t)>>(int32_t)>& f);
+int32_t paired(const std::function<std::tuple<::tpy::val_or_ptr_t<H>, std::function<int32_t(int32_t)>>(int32_t)>& f);
 // def selects(c: bool, d0: dict[str, list[int32]]) -> None:
 void selects(bool c, ::tpy::ordered_map<std::string, std::vector<int32_t>>& d0);
 // def main() -> None:
@@ -128,7 +128,7 @@ template<typename H>
 //     a, g = f(1)
 //     return g(2)
 template<typename H>
-int32_t paired(const std::function<std::tuple<::tpy::storage_t<H>, std::function<int32_t(int32_t)>>(int32_t)>& f) {
+int32_t paired(const std::function<std::tuple<::tpy::val_or_ptr_t<H>, std::function<int32_t(int32_t)>>(int32_t)>& f) {
     auto __tup_1 = f(1);
     ::tpy::borrow_like_t<::tpy::unowned_t<H>, decltype((::tpy::tuple_elem_ref(std::get<0>(__tup_1))))&&> a = ::tpy::tuple_elem_ref(std::get<0>(__tup_1));
     std::function<int32_t(int32_t)> g = std::get<1>(__tup_1);

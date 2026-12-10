@@ -1,0 +1,1 @@
+main.py:24: error: 'mk' cannot be passed as Fn[[Rec], Rec | None]: it returns Own[Rec | None], but Fn[[Rec], Rec | None] returns a borrow; declare Fn[[Rec], Own[Rec | None]]

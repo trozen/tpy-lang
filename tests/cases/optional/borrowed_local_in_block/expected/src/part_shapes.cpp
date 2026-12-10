@@ -144,14 +144,14 @@ std::optional<::tpyapp::fixtures::Rec> make_rec() {
     return ::tpyapp::fixtures::Rec(::tpy::BigInt(18));
 }
 
-// def callable_value(fn: Callable[[], Rec | None]) -> None:
-//     # held in a slot of its own at function top level; in a block it is
-//     # refused like `make()` (BUGS.md#callable-optional-result-forms)
+// def callable_value(fn: Callable[[], Own[Rec | None]]) -> None:
+//     # an owning callable's result is held in a slot of its own at function
+//     # top level; first bound in a block it is refused like `make()`
 //     hi = fn()  # tpyc: ok
 //     if hi is not None:
 //         hi.n += 1
 //         print("callable_value", hi.n)
-//     cb: Callable[[], Rec | None] = fn
+//     cb: Callable[[], Own[Rec | None]] = fn
 //     lo = cb()  # tpyc: ok
 //
 //     def inner() -> bool:

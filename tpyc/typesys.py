@@ -3163,6 +3163,97 @@ def borrow_slot_types_held_by_value(typ: 'TpyType') -> Iterator['TpyType']:
         yield from types_held_by_value(typ)
 
 
+class CallableResultForm(Enum):
+    """The form a callable's result takes, its def twin's return form for
+    the type as written (`callable_result_form`).
+
+    STORAGE: the storage form (`std::optional<int32_t>`, `Own[R]`, `Ptr[R]`,
+    a value). BORROW: a borrow of the arguments -- a C++ reference (`R&`)
+    or a pointer form (`R*` for `R | None`, `Union<A*, B*>`, a tuple of
+    them). OPEN: a type parameter inside a non-storage form, decided per
+    instantiation exactly as its closed twin (`opt_val_or_ptr_t<T>`).
+    OPEN_BARE: a bare type parameter (`val_or_ref_t<U>`), which cannot
+    hand back a pointer form. BY_VALUE: returned by value in a form other
+    than its storage (a view, a `@dynamic` protocol), or a union with a
+    value arm, whose def form does not build yet."""
+    STORAGE = "storage"
+    BORROW = "borrow"
+    OPEN = "open"
+    OPEN_BARE = "open_bare"
+    BY_VALUE = "by_value"
+
+
+def callable_result_form(ret: 'TpyType') -> CallableResultForm:
+    """The one derivation of a callable's (or a closure's) result form from
+    its declared return `ret`, read as a def's (`make_ref`)."""
+    peeled = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(ret)))
+    if is_void_like_type(peeled):
+        return CallableResultForm.STORAGE
+    if is_open_type_param_return(ret):
+        return CallableResultForm.OPEN_BARE
+    contract = make_ref(ret)
+    if _sync_result_is_reference(contract, None):
+        return CallableResultForm.BORROW
+    t = unwrap_readonly(contract)
+    if returns_storage_form(contract):
+        return CallableResultForm.STORAGE
+    if contains_type_param(t):
+        return CallableResultForm.OPEN
+    if isinstance(t, OwnType):
+        return CallableResultForm.STORAGE
+    passing = t.return_passing()
+    if passing in (ReturnPassing.POINTER, ReturnPassing.ELEMENTS):
+        if _holds_mixed_borrow_union(t):
+            # A union with a value arm renders `Union<Rec*, int*>` as a
+            # def's return, which no `return 7` builds
+            # (BUGS.md#borrow-union-result-value-literal): its storage
+            # meaning stays until that form exists.
+            return CallableResultForm.BY_VALUE
+        return CallableResultForm.BORROW
+    return CallableResultForm.BY_VALUE
+
+
+def _holds_mixed_borrow_union(t: 'TpyType') -> bool:
+    """Whether `t`, or a tuple / Optional element of it, is a union of a
+    reference type and a value (`None` aside)."""
+    u = repr_shape(unwrap_readonly(t))
+    if isinstance(u, UnionType):
+        return any(m.is_value_type() and not isinstance(m, NoneType)
+                   for m in u.inner_types())
+    if isinstance(u, (TupleType, OptionalType)):
+        return any(_holds_mixed_borrow_union(m) for m in u.inner_types())
+    return False
+
+
+def returns_pointer_form(ret: 'TpyType') -> bool:
+    """Whether a def declaring `ret` hands back a borrow in a pointer form
+    (`R*`, `Union<A*, B*>`, a tuple of them) rather than a C++ reference:
+    `callable_result_form` BORROW where the result is no reference."""
+    return (callable_result_form(ret) is CallableResultForm.BORROW
+            and not _sync_result_is_reference(make_ref(ret), None))
+
+
+def bare_open_carries(ret: 'TpyType') -> bool:
+    """Whether a def's or a lambda's result of type `ret` is handed back
+    through a bare open result (`val_or_ref_t<U>`) as it is: anything but
+    a pointer form (`returns_pointer_form`) is, and so is a borrow tuple,
+    whose elements bind the element proxies (`val_or_ref<R>`,
+    `TupleType.has_pointer_or_proxy_element`); an Optional or union
+    pointer form (`R*`, `Union<A*, B*>`) is not."""
+    if not returns_pointer_form(ret):
+        return True
+    t = repr_shape(unwrap_readonly(make_ref(ret)))
+    return isinstance(t, TupleType) and t.has_pointer_or_proxy_element()
+
+
+def result_lends(ret: 'TpyType') -> bool:
+    """Whether a callable or closure declaring result `ret` hands back a
+    borrow, now or at a reference instantiation (`callable_result_form`
+    BORROW or OPEN)."""
+    return callable_result_form(ret) in (CallableResultForm.BORROW,
+                                         CallableResultForm.OPEN)
+
+
 def returns_storage_form(typ: 'TpyType') -> bool:
     """Whether `to_cpp_return`'s form of `typ` is its storage form
     (`to_cpp`), read from the `return_passing` it spells and walked as
@@ -4183,7 +4274,7 @@ def _sync_result_is_reference(ret_type: TpyType | None,
     if fi is not None and fi.callable_type is not None:
         # A std::function of an open return hands its instantiation's
         # value back as declared (`std::function<U(...)>`): by value.
-        return fi.callable_type.returns_borrow()
+        return fi.callable_type.returns_reference()
     if returns_cpp_reference_shape(ret_type):
         return True
     if dyn_protocol_borrow_result(peeled) is not None:
@@ -5811,15 +5902,23 @@ def inner_type_param_refs(typ: TpyType | None) -> dict[str, TypeParamRef]:
 
 
 def named_class_types(typ: TpyType) -> Iterator['NominalType']:
-    """Every class type at type arguments `typ` names, at any depth -- a
-    pointee, a callable's parameters and result, a recursive alias's
-    substituted body (walked once per alias instance) included."""
+    """Every class type at type arguments `typ` names, at any depth
+    (`nested_types`)."""
+    for current in nested_types(typ):
+        if isinstance(current, NominalType) and current.type_args:
+            yield current
+
+
+def nested_types(typ: TpyType) -> Iterator[TpyType]:
+    """`typ` and every type it holds, at any depth, outermost first -- a
+    pointee, a class's type arguments, a callable's parameters and result,
+    a recursive alias's substituted body (walked once per alias instance)
+    included."""
     aliases: set = set()
     stack = [typ]
     while stack:
         current = stack.pop()
-        if isinstance(current, NominalType) and current.type_args:
-            yield current
+        yield current
         if isinstance(current, RecursiveAliasInstanceType):
             if current in aliases:
                 continue
@@ -6054,7 +6153,9 @@ class OptionalType(TpyType):
         bare tuple return (`std::optional<std::tuple<Box*, int32_t>>`).
         An `Own[tuple]` inner is storage and keeps `to_cpp`."""
         inner = unwrap_readonly(self.inner)
-        if isinstance(inner, TupleType) and inner.has_pointer_repr_element():
+        # An open element's proxy (`val_or_ptr_t<T>`) is the borrow form at
+        # a reference instantiation, as the bare tuple return holds it.
+        if isinstance(inner, TupleType) and inner.has_pointer_or_proxy_element():
             return inner
         return None
 
@@ -7849,7 +7950,7 @@ class CallableType(TpyType):
         the slot) hands back: `contract_return`, with a const borrow
         (`readonly[R]`) as the borrow it is (`Ref[readonly[R]]`)."""
         contract = self.contract_return()
-        if isinstance(contract, ReadonlyType) and self.returns_borrow():
+        if isinstance(contract, ReadonlyType) and self.returns_reference():
             return RefType(contract)
         return contract
 
@@ -7860,21 +7961,37 @@ class CallableType(TpyType):
         (`P` a borrow, `Own[P]` a fresh value)."""
         return is_open_type_param_return(self.return_type)
 
-    def returns_borrow(self) -> bool:
+    def returns_reference(self) -> bool:
         """A call through this callable hands back a C++ reference, as a
         call to a def declaring its `contract_return` does (the sync call
         convention, `_sync_result_is_reference`)."""
         return (not self.returns_open()
                 and _sync_result_is_reference(self.contract_return(), None))
 
+    def result_form(self) -> 'CallableResultForm':
+        """THE form a call through this callable hands its result back in:
+        its def twin's return form for the type as written
+        (`callable_result_form`). Every reader of a callable's result form
+        reads this."""
+        return callable_result_form(self.return_type)
+
+    def returns_borrow(self) -> bool:
+        """Rule R: the result is a borrow of the arguments, a C++
+        reference or a pointer form (`result_form` BORROW)."""
+        return self.result_form() is CallableResultForm.BORROW
+
     def hands_storage(self) -> bool:
         """Whether a call through this callable hands its result out in its
-        storage form: a named function's or a `__call__`'s own return
-        (`returns_storage_form`) for a `Fn`, a std::function's result unless
-        its contract is a borrow."""
-        if self.is_template:
-            return returns_storage_form(self.contract_return())
-        return not self.returns_borrow()
+        storage form (`result_form` STORAGE). A bare open result is a
+        std::function's value and a template's `val_or_ref_t<U>`; a result
+        returned by value in a form of its own (a view) is a std::function's
+        value and a template callee's own."""
+        form = self.result_form()
+        if form is CallableResultForm.STORAGE:
+            return True
+        if form in (CallableResultForm.OPEN_BARE, CallableResultForm.BY_VALUE):
+            return not self.is_template
+        return False
 
     def returns_owned_object(self) -> bool:
         """A call through this callable hands back a fresh object of a
@@ -7889,10 +8006,12 @@ class CallableType(TpyType):
             self.return_type, position=ResultPosition.ERASED_CALLABLE)
         # An open return hands back what its instantiation says: a borrow at
         # `U = P`, the value at `U = Own[P]` (`val_or_ref_t<U>`).
+        form = self.result_form()
         ret = ("void" if representation is ResultRepresentation.ERASED_VOID
-               else self.contract_return().to_cpp_return()
-               if self.returns_borrow() or self.returns_open()
-               else self.return_type.to_cpp())
+               else self.return_type.to_cpp()
+               if form in (CallableResultForm.STORAGE,
+                           CallableResultForm.BY_VALUE)
+               else self.contract_return().to_cpp_return())
         params = ", ".join(self._callable_param_cpp(t) for t in self.param_types)
         return spell_std(f"std::function<{ret}({params})>")
 

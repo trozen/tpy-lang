@@ -21,6 +21,7 @@ from ..typesys import binds_runtime_symbol, body_function_info, callable_part
 from ..typesys import param_takes_ownership, call_spelling, CallSpellingKind
 from ..typesys import contains_reference_type, loan_class, Loan, classify_result_representation, ResultPosition, ResultRepresentation, bound_as_spelled, is_void_like_type
 from ..typesys import answers_as_call, element_access_getitem, store_slot_type, store_takes_elements
+from ..typesys import CallableResultForm, bare_open_carries, param_holds_callee_copy, result_lends
 from ..typesys import (ParamPassing, frame_module_qual,
     same_class,
     TpyType, IntLiteralType, FloatLiteralType, PendingNumType, RecordInfo,
@@ -103,7 +104,8 @@ from .binding_ownership import CompMove, step_handover_paths
 from .elem_paths import leaf_paths
 from .compatibility import (TupleSink, callable_slot_spelling,
                             fresh_at_borrow_slot)
-from .landings import (Boundary, boundary_of, move_holder,
+from .landings import (Boundary, boundary_of, builds_member_wrapper,
+                       move_holder,
                        subscript_boundary, union_members)
 from .literal_utils import unary_operand_message
 from .narrowing import NarrowingTracker
@@ -157,7 +159,7 @@ from .receiver_calls import (call_mutates_receiver,
                              check_erased_truth_leaves)
 from .storage_walk import Leaf, LeafKind, StorageKey, leaves
 from ..storage_trace import StepKind
-from .call_lends import ContractReturnLend, unrooted_callable_result
+from .call_lends import ContractReturnLend, ReturnLend, unrooted_callable_result
 from .nonlocal_binding import enclosing_scope_facts
 from .iter_loans import (keep_head_arguments, iteration_yields_copies, _record_iter_receiver_mutation, genexpr_iterated_roots, iterated_storage, record_iteration_pull,
                          register_iteration_loans)
@@ -8497,6 +8499,13 @@ class ExpressionAnalyzer:
             elif open_ret:
                 body_type = self.lambda_result_form(expr, body_type,
                                                     factory_of)
+                if (fn_type.result_form() is CallableResultForm.OPEN_BARE
+                        and not bare_open_carries(body_type)):
+                    # A bare open result is `val_or_ref_t<U>`: it holds an
+                    # Optional or union pointer form's storage, never the
+                    # borrow, so the lambda hands back its own copy (warned
+                    # by `_check_lambda_result_copy`).
+                    body_type = OwnType(unwrap_readonly(body_type))
             else:
                 # A literal body takes the return hint where that converts
                 # nothing, its default elsewhere; a pending literal returns
@@ -8555,7 +8564,7 @@ class ExpressionAnalyzer:
         reference may bind const when nothing writes through it. A lambda
         handing back a mutable borrow keeps its formals mutable -- its
         caller may write through the result, which credits no parameter."""
-        lends_mutable = (isinstance(result, RefType)
+        lends_mutable = (result_lends(result)
                          and not is_readonly_result_type(result))
         for ptype, site in zip(expr.inferred_param_types, expr.param_sites):
             # A truth test's callback parameter refers to the tested value,
@@ -8630,7 +8639,8 @@ class ExpressionAnalyzer:
         params = set(closure.param_names)
         captured = set(closure.captured_names) - params
         own_siblings = self.ctx.func.closure_captured_defs.get(closure) or {}
-        for leaf in leaves(closure.body, ContractReturnLend(self.ctx)):
+        for leaf in (leaf for part in self._returned_parts(closure.body)
+                     for leaf in leaves(part, ContractReturnLend(self.ctx))):
             for name in _sibling_calls(leaf):
                 node = own_siblings.get(name)
                 state = (_captured_state(self.ctx, node)
@@ -8750,6 +8760,9 @@ class ExpressionAnalyzer:
         elif (isinstance(result, (RefType, VoidType))
               or bare.is_value_type()):
             return
+        elif result_lends(bare):
+            # A pointer-form borrow (`T | None`): handed back as a def's.
+            return
         else:
             slot = OwnType(bare)
             self.compat.register_sink(expr.body, slot, TupleSink.RETURN)
@@ -8779,7 +8792,7 @@ class ExpressionAnalyzer:
                                    slot: CallableType | None,
                                    factory_of: str | None,
                                    member: ClassMember | None = None) -> None:
-        if isinstance(result, RefType):
+        if result_lends(result):
             self.ctx.pending_lambda_borrow_checks.append(
                 LambdaResultCheck(expr, slot, factory_of, member))
 
@@ -8812,9 +8825,14 @@ class ExpressionAnalyzer:
     def _resolve_lambda_result_check(self, check: LambdaResultCheck) -> None:
         lam = check.lam
         result = lam.inferred_return_type
-        if not isinstance(result, RefType):
+        # A borrow now, or at a reference instantiation (an open form):
+        # a value the body builds is refused as the def twin's is.
+        if not result_lends(result):
             return
+        shown = self.compat.shown_type(unwrap_readonly(unwrap_ref_type(result)))
         root = self.compat.borrow_temp_root(lam.body)
+        if root is None and check.factory_of is None:
+            self._check_lambda_return_leaves(lam, result, shown)
         # A class used as a callable constructs whatever path names it.
         if check.factory_of is not None:
             root = peel_value_wrappers(lam.body)
@@ -8825,10 +8843,21 @@ class ExpressionAnalyzer:
             # The whole result is a new value: the def twin's refusal of a
             # temporary at a reference return, naming the owning spelling
             # of the slot.
+            built = self.ctx.get_expr_type(root)
+            built = (unwrap_readonly(unwrap_own(unwrap_readonly(built)))
+                     if built is not None else shown)
+            if isinstance(built, OptionalType):
+                # The new object, not the nothing the slot also admits.
+                built = unwrap_readonly(unwrap_own(built.inner))
+            built = self.compat.shown_type(built)
+            spelled = _temp_root_spelling(root)
+            fi = getattr(root, "resolved_function_info", None)
             what = (f"'{check.factory_of}' builds" if check.factory_of
+                    else f"this lambda's result '{spelled}' is"
+                    if fi is not None and not fi.is_constructor and spelled
                     else "this lambda builds")
             raise self.ctx.error(fresh_at_borrow_slot(
-                f"{what} a new {unwrap_readonly(result.wrapped)}", slot,
+                f"{what} a new {built}", slot,
                 check.member, self.compat.shown_type)
                 + " to return it by value", lam)
         what = _temp_root_spelling(root)
@@ -8837,10 +8866,64 @@ class ExpressionAnalyzer:
             f"Cannot return a borrow of a temporary from this lambda: "
             f"its result points into {into} created in the lambda body, "
             f"which is destroyed when the lambda returns. Use a def "
-            f"returning 'Own[{unwrap_readonly(result.wrapped)}]' instead: "
+            f"returning 'Own[{shown}]' instead: "
             f"bind the value "
             f"to a local there and return tpy.copy(...) of the part you "
             f"need", lam)
+
+    def _check_lambda_return_leaves(self, lam: TpyLambda, result: TpyType,
+                                    shown: TpyType) -> None:
+        """The def twin's return rule over where a borrowing lambda's
+        result lives (`ReturnLend`, the reading a def's `return` takes): a
+        parameter the lambda holds its own copy of
+        (`param_holds_callee_copy`) or a temporary dies when it returns."""
+        own_params = {name for name, ptype in zip(lam.param_names,
+                                                   lam.inferred_param_types)
+                      if param_holds_callee_copy(ptype)}
+        form = "reference" if isinstance(result, RefType) else "pointer"
+        slot_t = unwrap_readonly(unwrap_ref_type(result))
+        if builds_member_wrapper(self.ctx, lam.body, boundary_of(lam, "body"),
+                                 slot_t):
+            # A member value builds a fresh recursive-alias wrapper the
+            # result would point at, as at the def twin's return.
+            raise self.ctx.error(
+                f"Cannot return a member value as '{shown}' from this "
+                f"lambda: it builds a new wrapper, and the returned {form} "
+                f"would dangle. Use a def returning 'Own[{shown}]' "
+                f"instead", lam)
+        for leaf in (leaf for part in self._returned_parts(lam.body)
+                     for leaf in leaves(part, ReturnLend(self.ctx),
+                                        split=False)):
+            if leaf.kind is LeafKind.PLACE and leaf.name in own_params:
+                raise self.ctx.error(
+                    f"Cannot return parameter '{leaf.name}' (the lambda's "
+                    f"own copy) as '{shown}'. The returned {form} would "
+                    f"dangle. Declare the result 'Own[{shown}]' to return "
+                    f"it by value.", lam)
+            if leaf.kind is LeafKind.TEMPORARY:
+                what = _temp_root_spelling(leaf.node)
+                into = f"'{what}', a value" if what else "a value"
+                raise self.ctx.error(
+                    f"Cannot return a borrow of a temporary from this "
+                    f"lambda: its result points into {into} created in the "
+                    f"lambda body, which is destroyed when the lambda "
+                    f"returns. Use a def returning 'Own[{shown}]' instead",
+                    lam)
+
+    def _returned_parts(self, body: TpyExpr) -> list[TpyExpr]:
+        """The parts of a closure's result that may hold a borrow, as a
+        def's tuple return checks them: each element of a tuple literal
+        (nested ones included) whose type is no value, else the body."""
+        value = peel_value_wrappers(body)
+        if not isinstance(value, TpyTupleLiteral):
+            return [body]
+        parts: list[TpyExpr] = []
+        for item in value.elements:
+            t = self.ctx.get_expr_type(item)
+            if t is not None and unwrap_readonly(t).is_value_type():
+                continue
+            parts.extend(self._returned_parts(item))
+        return parts
 
     # --- Class names as callables ---
 

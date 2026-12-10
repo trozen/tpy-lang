@@ -110,7 +110,7 @@ The reject tables classify each row by the reason for rejection:
 | Contract | A declared TPy contract must be respected | Borrow/fresh mismatch; `Fn` non-escape; copying a borrow into inline container storage |
 | Lifetime | Storage does not outlive its use | Escaping temporary root; storage invalidation before a borrow's last use |
 | Analysis | Required provenance or effects cannot yet be proved; the program may be safe or unsafe | Borrowed environments, unknown callback effects, unsupported helper composition |
-| Representation | Supporting the shape needs a separate representation or language decision | Mixed borrow/fresh results; reference-typed optional callable results |
+| Representation | Supporting the shape needs a separate representation or language decision | Mixed borrow/fresh results |
 
 The current one-form rule still rejects mixed borrow/fresh return paths. This is
 a chosen restriction of this design, not a claim that such results are inherently
@@ -293,8 +293,10 @@ implemented with the coupled contract in checkpoint 4.
     owned-`std::string` callee and dangles (measured). A **`Ptr[R] | None`
     contract gets its own row,** `std::function<std::optional<Node*>(A)>`, since
     `std::function<Node*(Node&)>` REJECTS an `optional<Node*>` callee (measured);
-    it is distinct from the reference-typed `Optional` result, which stays a
-    reject. **Sema's rule-5 check is the ONLY backstop:** the `const B&` row
+    it is distinct from the reference-typed `Optional` result, which is the
+    def's pointer form (`std::function<Node*(Node&)>` for `Node | None`,
+    `std::tuple<Node*, int32_t>` for `tuple[Node, int32]`; lifted
+    2026-12-07). **Sema's rule-5 check is the ONLY backstop:** the `const B&` row
     ADMITS a fresh lambda on `clang++-18`, `clang++-19` and `g++-12` (measured
     below), rejecting only on `g++-13`/`14` and `clang++-20` -- and clang 19 is
     the project minimum.
@@ -534,8 +536,9 @@ A6. **Escaping temporary roots reject.** A receiver or argument root that is a
     key=...)` shape -- and it carries that warning. (Requirements rule 29.)
 
 A7. **Borrow-bearing aggregate results reject.** A callable result whose payload
-    can contain borrows -- a pointer-repr tuple, a record with a borrowing field,
-    a view inside an owned aggregate -- rejects. `Own[...]` on the outer value
+    can contain borrows -- a record with a borrowing field, a view inside an
+    owned aggregate -- rejects (a pointer-repr tuple is the def's borrow tuple,
+    as above). `Own[...]` on the outer value
     does not erase an interior dependency, and this half has no way to carry one.
     (Requirements rule 2's contained-borrows half.)
 
@@ -610,13 +613,13 @@ that the shape is not supported yet instead of prescribing an unverified rewrite
 | A stored `Callable` whose result borrows its CAPTURES | Analysis | `this callback's result borrows 'cache', which the Callable captured; TPy cannot yet track results borrowing a stored callback's captures. Pass the table as an argument, or return Own[Leaf] -- note Own hands back a copy, so mutations through the result stop being visible in 'cache' -- or hold the entries as 'Rc[Leaf]' and return 'cache[k].clone()', which keeps the result shared with the table.` | D3 |
 | Unresolved recursive provenance | Analysis | `'rec' calls itself through 'f', so what its result refers to cannot be determined here; declare the result 'Own[U]' so every call hands back a fresh value.` | delayed validation with a conservative provenance bound |
 | An escaping temporary root (a temporary receiver whose method returns a `self`-capturing callback included) | Lifetime | `'Sel()' is a temporary and the callback borrows it, but the callback is used after this statement. Binding the receiver to a local removes this temporary-lifetime violation, but returning a callback with a borrowed environment is still unsupported (A2).` | permanent |
-| A borrow-bearing AGGREGATE result (pointer-repr `tuple`, a record with a borrowing field) | Analysis | `this callback returns tuple[Node, int32] whose first element is a reference into its argument; tuples of references returned through a callable are not supported yet. Return 'tuple[Own[Node], int32]' (the Node is copied), or return only the scalar fields you compare.` | requirements rule 2 |
+| A borrow-bearing AGGREGATE result (pointer-repr `tuple`, a record with a borrowing field) | Analysis | `this callback returns tuple[Node, int32] whose first element is a reference into its argument; tuples of references returned through a callable are not supported yet. Return 'tuple[Own[Node], int32]' (the Node is copied), or return only the scalar fields you compare.` | requirements rule 2; the pointer-repr tuple lifted 2026-12-07 (the def's `std::tuple<Node*, int32_t>`), a record with a borrowing field stays |
 | A `@native` / `@cpp_template` borrow-returning callee with no `result=` borrow | Analysis | `'native_get' is a @native binding with no TPy body, so what its reference points into cannot be determined; annotate it '@native(result={"src": "borrow"})' to say which parameter the result borrows, or declare it '-> Own[Node]'.` | -- (rule 37 ships the annotation) |
 | A `@native` result borrowing C++ static storage (no parameter to name) | Representation | `'get_current' hands back a reference into storage that no argument names, so TPy cannot say what it points into; declare it '-> Own[Node]' -- the caller then owns a copy, which is what the current binding already does.` | a spelling for static-storage roots (requirements residue) |
 | A FORM-NEUTRAL result in an owning slot (rule 27) | Contract | `'collect(lambda t: t.left, ...)' passes a callback that hands back a reference, and 'collect' stores its result in a list (main.py:21); TPy has no container of references. Pass 'lambda t: copy(t.left)', or declare the parameter 'Fn[[T], Own[K]]' -- both make the stored element a duplicate.` | D1 |
 | A zero-argument borrow contract with no admissible root | Analysis | `'get_current' is bound to 'Callable[[], Node]', which returns a reference, but it takes no argument to take one from; declare 'Callable[[], Own[Node]]' so every call hands back a fresh value.` | requirements rules 23, 28 (a capture or global root becomes admissible) |
 | A multi-argument borrow contract where the callee borrows only SOME arguments | Analysis | `'f' is declared 'Fn[[Node, Node], Node]', so its result may refer to either argument; 'scratch' is a local here, and the result outlives it. There is no spelling yet for "the result borrows only argument 0" -- pass a value that outlives the result in both positions.` | a per-argument loan marker |
-| A reference-typed `Optional` / union callable result | Representation | `'Callable[[Node], Node \| None]' hands back either a reference or nothing, and an optional reference is not supported yet; declare 'Callable[[Node], Own[Node] \| None]' -- the result is then a copy -- or return a sentinel Node.` | `BUGS.md#fn-contract-reference-optional-result` |
+| A reference-typed `Optional` / union callable result | Representation | `'Callable[[Node], Node \| None]' hands back either a reference or nothing, and an optional reference is not supported yet; declare 'Callable[[Node], Own[Node] \| None]' -- the result is then a copy -- or return a sentinel Node.` | Lifted 2026-12-07: the result is the def's borrow (`Node*`), `Own[Node \| None]` the owning spelling |
 
 The admission layer adds six rows:
 

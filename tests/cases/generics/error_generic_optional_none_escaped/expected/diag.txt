@@ -1,3 +1,2 @@
 main.py:8: warning: lambda at line 8 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
-main.py:8: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 main.py:13: error: calling 'g' is not supported yet: its `T | None` result has `T = None`

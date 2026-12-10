@@ -1,6 +1,5 @@
 part_readonly.py:18: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_readonly.py:41: warning: lambda at line 41 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it; declare the parameter `Fn[...]` to share the object
-part_readonly.py:41: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 part_ro_storage.py:23: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_ro_storage.py:38: warning: may copy T | None into field if not a value type; use copy() to make this explicit
 part_ro_storage.py:92: warning: may copy T into field if not a value type; use copy() to make this explicit
@@ -16,6 +15,4 @@ part_ro_forms.py:157: warning: copies C into owned storage (tuple element 0); us
 part_ro_forms.py:163: warning: lambda at line 163 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
 part_ro_forms.py:163: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 part_ro_forms.py:168: warning: lambda at line 168 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
-part_ro_forms.py:168: warning: may copy T into owned storage if not a value type; use copy() to make this explicit
 part_ro_forms.py:174: warning: lambda at line 174 may keep its own copy of 'x': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
-part_ro_forms.py:174: warning: may copy T into owned storage if not a value type; use copy() to make this explicit

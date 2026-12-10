@@ -51,19 +51,20 @@ from .call_lends import expr_lends_storage
 from .protocols import defined_in_library
 from ..parse import (ResultForm, TpyCallLike, TpyCoerce, TpyExpr, TpyFieldAccess,
                      TpyName, TpySubscript, is_property_getter_read)
-from ..typesys import (CallableType, NominalType, OptionalType, OwnType,
+from ..typesys import (CallableResultForm, CallableType, NominalType, NoneType,
+                       OptionalType, OwnType,
                        ReadonlyType, TpyType, TupleType, TypeParamRef,
                        UnionType, class_own_arg_is_identity, unwrap_own,
                        contains_reference_type, generic_opt_trait_type,
                        inner_type_param_names, named_class_types,
+                       nested_types,
                        is_bodyless_binding, open_type_param,
                        opt_trait_form_differs, opt_payload_collapses,
-                       resolve_int_literals,
-                       unwrap_qualifiers, unwrap_readonly, unwrap_ref_type,
-                       unwrap_send_sync)
+                       returns_pointer_form, resolve_int_literals,
+                       unwrap_qualifiers, unwrap_readonly, unwrap_ref_type)
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Iterator
 
     from .context import SemanticContext
 
@@ -170,12 +171,17 @@ class OptSlotRule(Enum):
     COLLAPSE: a callable's storage `T | None` result, read as the trait
     form would be, where `T | None` is no Optional of `T`
     (`typesys.opt_payload_collapses`).
-    CALLABLE_READ: a local bound to that result where the trait form is a
-    pointer, which cannot hold the callable's Optional
-    (BUGS.md#callable-optional-result-forms)."""
+    CALLABLE_FORM: a callable's open result (`opt_val_or_ptr_t<T>`) where
+    the trait cannot spell its closed twin's form (TRAIT). A collapsing
+    `T` of a result that IS `T | None` aside: the callable is no Optional
+    of `T` there, which a call of it refuses (COLLAPSE).
+    BARE_RESULT: a callable's bare open result (`val_or_ref_t<U>`) at an
+    argument whose def twin returns a pointer form (`Rec | None`), which
+    that result cannot hand back (`typesys.returns_pointer_form`)."""
     TRAIT = "trait"
     COLLAPSE = "collapse"
-    CALLABLE_READ = "callable_read"
+    BARE_RESULT = "bare_result"
+    CALLABLE_FORM = "callable_form"
 
 
 # A trait-form slot's identity, as the THIR validator finds it again on
@@ -203,6 +209,8 @@ class OptTraitSlot:
     key: OptTraitKey = (None, None, None)
     # Which instantiations the slot refuses.
     rule: OptSlotRule = OptSlotRule.TRAIT
+    # A callable rule's (CALLABLE_FORM, BARE_RESULT) result as written.
+    result: 'TpyType | None' = None
 
 
 def opt_trait_slots(obligations: tuple) -> 'frozenset[OptTraitKey]':
@@ -623,7 +631,7 @@ def _apply(ctx, type_ops, obligation: OwnCopyObligation,
     if isinstance(obligation, OptTraitSlot):
         arg = subst.get(obligation.param)
         if (isinstance(arg, TpyType) and not type_has_type_param(arg)
-                and _slot_refuses(obligation.rule, arg)):
+                and _slot_refuses(obligation, arg)):
             copies.append((obligation, arg, member))
         return
     if isinstance(obligation, OpenClosureCapture):
@@ -662,25 +670,72 @@ def _apply(ctx, type_ops, obligation: OwnCopyObligation,
     verdicts.record(obligation, level, message)
 
 
-def _slot_refuses(rule: OptSlotRule, arg: TpyType) -> bool:
-    """Whether `rule` refuses an `OptTraitSlot` at type argument `arg`.
-    CALLABLE_READ refuses where the trait form is a pointer: a reference
-    `arg` by the compiler's value-ness, which `opt_trait_form_differs`
-    (TRAIT) compares with the runtime's. An `Own[X]` is held
-    `std::optional<X>`, so it is not refused."""
+def _slot_refuses(slot: OptTraitSlot, arg: TpyType) -> bool:
+    """Whether `slot`'s rule refuses it at type argument `arg`."""
+    rule = slot.rule
     if rule is OptSlotRule.TRAIT:
         return opt_trait_form_differs(arg)
-    if rule is OptSlotRule.CALLABLE_READ:
-        bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(arg)))
-        return not isinstance(bare, OwnType) and not bare.is_value_type()
+    if rule is OptSlotRule.BARE_RESULT:
+        return returns_pointer_form(arg)
+    if rule is OptSlotRule.CALLABLE_FORM:
+        if not opt_trait_form_differs(arg):
+            return False
+        if not opt_payload_collapses(arg):
+            return True
+        opt = generic_opt_trait_type(slot.result)
+        param = open_type_param(opt.inner) if opt is not None else None
+        if param is not None and param.name == slot.param:
+            # The callable's signature already spells the collapsed form,
+            # called or not; only `T = None` agrees on both sides.
+            return not isinstance(unwrap_qualifiers(arg), NoneType)
+        # Inside another form (`tuple[T, int32]`) nothing collapses: None
+        # is a value on both sides, an Optional is a pointer to the
+        # runtime (`val_or_ptr_t<std::optional<int32_t>>`) and not to the
+        # twin.
+        return not isinstance(unwrap_qualifiers(arg), NoneType)
     return opt_payload_collapses(arg)
+
+
+def callable_result_slots(typ: 'TpyType | None', binding: str, owner: str,
+                          key: OptTraitKey = (None, None, None)
+                          ) -> 'Iterator[OptTraitSlot]':
+    """An `OptTraitSlot` for each type parameter of the open result of
+    every callable `typ` holds, at any depth (`nested_types`: a list's
+    element, a tuple's, an Optional's, a class's type argument, a
+    callable's own parameters and result): a `T` inside a non-storage form
+    takes the trait (`OptSlotRule.CALLABLE_FORM`), a bare `U` is
+    `val_or_ref_t<U>` (`OptSlotRule.BARE_RESULT`). `binding` names the slot
+    holding `typ` ("parameter 'f'")."""
+    if typ is None:
+        return
+    for ct in nested_types(typ):
+        if not isinstance(ct, CallableType):
+            continue
+        form = ct.result_form()
+        if form is CallableResultForm.OPEN_BARE:
+            rule = OptSlotRule.BARE_RESULT
+        elif form is CallableResultForm.OPEN:
+            rule = OptSlotRule.CALLABLE_FORM
+        else:
+            continue
+        for name in sorted(inner_type_param_names(ct.return_type)):
+            yield OptTraitSlot(name, f"{binding} result", owner, key=key,
+                               rule=rule, result=ct.return_type)
 
 
 def _field_slots(record_info, subst: dict):
     """The refusals class formation `record_info` at `subst` makes for its
     fields: a `T | None` field where `T | None` is no Optional of `T`
-    (`OptSlotRule.COLLAPSE`, the same storage a caller reads as `T | None`)."""
+    (`OptSlotRule.COLLAPSE`, the same storage a caller reads as `T | None`);
+    a callable's open result held anywhere in a field
+    (`callable_result_slots`)."""
     for fld in record_info.fields:
+        for slot in callable_result_slots(fld.type, f"field '{fld.name}'",
+                                          record_info.name):
+            arg = subst.get(slot.param)
+            if (isinstance(arg, TpyType) and not type_has_type_param(arg)
+                    and _slot_refuses(slot, arg)):
+                yield (slot, arg, "")
         opt = generic_opt_trait_type(fld.type)
         opt_param = open_type_param(opt.inner) if opt is not None else None
         if opt_param is not None:
@@ -1065,8 +1120,11 @@ def _refuse_untwinned_slot(ctx: 'SemanticContext', loc: object,
                            slot: OptTraitSlot,
                            arg: TpyType) -> None:
     shown = resolve_int_literals(shown_type(arg), ctx.default_int_for_literal)
+    result = (resolve_int_literals(shown_type(slot.result),
+                                   ctx.default_int_for_literal)
+              if slot.result is not None else f"{slot.param} | None")
     message = (f"'{slot.owner}' does not yet support `{slot.param} = "
-               f"{shown}` for its `{slot.param} | None` {slot.binding}")
+               f"{shown}` for its `{result}` {slot.binding}")
     ctx.diagnostics.append(Diagnostic(DiagnosticLevel.ERROR, message, loc))
 
 

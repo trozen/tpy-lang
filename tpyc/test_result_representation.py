@@ -42,8 +42,9 @@ def _recursive_alias_render_context(monkeypatch: pytest.MonkeyPatch) -> None:
                         raising=False)
 
 
-# `erased`: a std::function's return reads as a def's, so it is a reference
-# exactly where the call convention (`call_ref`) is one.
+# `erased`: a std::function's return is its def twin's return form -- a
+# reference where the call convention (`call_ref`) is one, a pointer form
+# for a borrowing Optional, union or tuple.
 @pytest.mark.parametrize("result,call_ref,payload,erased", [
     pytest.param(CELL, True, BORROW, "Cell&", id="reference"),
     pytest.param(INT32, False, STORAGE, "int32_t", id="value"),
@@ -64,13 +65,13 @@ def _recursive_alias_render_context(monkeypatch: pytest.MonkeyPatch) -> None:
         False, STORAGE, "::tpy::storage_t<V>", id="value-bounded-generic"),
     pytest.param(OptionalType(INT32), False, STORAGE, "std::optional<int32_t>",
                  id="optional-value"),
-    pytest.param(OptionalType(CELL), False, BORROW, "std::optional<Cell>",
+    pytest.param(OptionalType(CELL), False, BORROW, "Cell*",
                  id="optional-reference"),
     pytest.param(OptionalType(GENERIC), False, TRAIT,
-                 "std::optional<::tpy::storage_t<T>>",
+                 "::tpy::opt_val_or_ptr_t<T>",
                  id="optional-generic"),
     pytest.param(UnionType((CELL, OTHER)), False, STORAGE,
-                 "::tpy::Union<Cell, Other>", id="reference-union"),
+                 "::tpy::Union<Cell*, Other*>", id="reference-union"),
     pytest.param(UnionType((CELL, INT32)), False, STORAGE,
                  "::tpy::Union<Cell, int32_t>", id="mixed-union"),
     pytest.param(RECURSIVE, True, STORAGE, "Tree<int32_t>&",
@@ -78,20 +79,20 @@ def _recursive_alias_render_context(monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.param(ReadonlyType(RECURSIVE), True, STORAGE,
                  "const Tree<int32_t>&", id="readonly-recursive-wrapper"),
     pytest.param(TupleType(()), False, STORAGE, "std::tuple<>", id="empty-tuple"),
-    pytest.param(TupleType((CELL,)), False, TUPLE, "std::tuple<Cell>",
+    pytest.param(TupleType((CELL,)), False, TUPLE, "std::tuple<Cell*>",
                  id="singleton-tuple"),
     pytest.param(TupleType((CELL, INT32)), False, TUPLE,
-                 "std::tuple<Cell, int32_t>", id="mixed-tuple"),
+                 "std::tuple<Cell*, int32_t>", id="mixed-tuple"),
     pytest.param(TupleType((RefType(CELL),)), False, TUPLE,
-                 "std::tuple<Cell&>", id="tuple-preserves-raw-ref"),
+                 "std::tuple<Cell*>", id="ref-element-tuple-pointer"),
     pytest.param(TupleType((GENERIC, INT32)), False, TUPLE,
-                 "std::tuple<::tpy::storage_t<T>, int32_t>", id="generic-tuple"),
-    # An owned element, or one with a form of its own beside a reference,
-    # keeps the storage tuple.
+                 "std::tuple<::tpy::val_or_ptr_t<T>, int32_t>", id="generic-tuple"),
+    # An owned element keeps the storage tuple; a reference beside an
+    # element of a form of its own is still the borrow tuple.
     pytest.param(TupleType((OwnType(CELL), INT32)), False, STORAGE,
                  "std::tuple<Cell, int32_t>", id="owned-element-tuple"),
     pytest.param(TupleType((CELL, OptionalType(INT32))), False, STORAGE,
-                 "std::tuple<Cell, std::optional<int32_t>>",
+                 "std::tuple<Cell*, std::optional<int32_t>>",
                  id="optional-beside-reference-tuple"),
     pytest.param(TupleType((INT32, INT32)), False, STORAGE,
                  "std::tuple<int32_t, int32_t>", id="value-tuple"),
@@ -100,12 +101,12 @@ def _recursive_alias_render_context(monkeypatch: pytest.MonkeyPatch) -> None:
     # Qualifier order is observable today; erasure must not normalize it away.
     pytest.param(ReadonlyType(GENERIC), False, TRAIT, "::tpy::val_or_cref_t<T>",
                  id="readonly-generic"),
-    # Readonly is access, never shape: the readonly Optional / union returns
-    # by value like its mutable twin.
+    # Readonly is access, never shape: the readonly Optional / union is the
+    # const borrow of its mutable twin's form.
     pytest.param(ReadonlyType(OptionalType(CELL)), False, BORROW,
-                 "std::optional<Cell>", id="readonly-optional"),
+                 "const Cell*", id="readonly-optional"),
     pytest.param(ReadonlyType(UnionType((CELL, OTHER))), False, STORAGE,
-                 "::tpy::Union<Cell, Other>", id="readonly-union"),
+                 "::tpy::Union<const Cell*, const Other*>", id="readonly-union"),
     pytest.param(RefType(ReadonlyType(GENERIC)), False, TRAIT,
                  "::tpy::storage_t<T>&",
                  id="ref-readonly-generic"),

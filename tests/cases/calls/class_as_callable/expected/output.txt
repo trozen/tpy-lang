@@ -5,7 +5,7 @@ local value 0 0 2.5
 local ctor arg 6
 local enum GREEN
 local generic 4
-local optional u
+local optional u True
 ref arg 2 [1, 7]
 ref arg map [2, 2] [[1, 7], [2, 7]]
 map [3, 1, 2]

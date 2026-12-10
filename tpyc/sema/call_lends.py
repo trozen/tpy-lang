@@ -66,7 +66,7 @@ from ..type_def_registry import (
     is_varargs, get_type_def, type_def_of,
 )
 from ..typesys import (
-    type_parts_any, is_owned_shape, repr_shape,
+    CallableResultForm, type_parts_any, is_owned_shape, repr_shape,
     contains_reference_type, FunctionInfo, NominalType, OptionalType, OwnType,
     PendingViewType, PtrType,
     ReadonlyType, TpyType, TupleType, TypeParamRef, UnionType,
@@ -663,7 +663,9 @@ def _contract_result_points(ctx: 'SemanticContext', call: TpyExpr,
     under its signature alone: it is a reference or holds a pointer, and
     the contract does not make it fresh (`_carries_nothing`)."""
     rt = ctx.get_expr_type(call)
-    return ((_result_points(lend.ops.fi)
+    # The shape walk (`_result_may_point`): a pointer-form borrow (`R*` for
+    # `R | None`) and an open `T | None` point as a reference does.
+    return ((_result_may_point(lend.ops.fi)
              or (rt is not None and may_hold_pointer(rt)))
             and not _carries_nothing(lend))
 
@@ -1483,8 +1485,13 @@ class MayLend(CallPolicy):
             # open `T` is left out until instantiation-time facts exist
             # (`acc = func(acc, x)` in `functools.reduce` would keep `acc`).
             rt = ctx.get_expr_type(call)
-            if rt is None or contains_type_param(rt):
+            ct = lend.ops.fi.callable_type if lend.ops is not None else None
+            open_form = (ct is not None
+                         and ct.result_form() is CallableResultForm.OPEN)
+            if rt is None or (contains_type_param(rt) and not open_form):
                 return []
+            # An open `T | None` result is a def's `opt_val_or_ptr_t<T>`:
+            # a borrow of the arguments at a reference instantiation.
             return contract_lend_sources(ctx, call, lend, typed) or []
         ops = lend.ops
         fi = ops.fi

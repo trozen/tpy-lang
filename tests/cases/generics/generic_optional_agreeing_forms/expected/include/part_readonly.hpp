@@ -25,7 +25,7 @@ template <typename T>
 __gen_gen<T> gen(::tpy::param_val_or_ref_t<T> o);
 // def ignore[T](x: T, f: Callable[[], T | None]) -> int32:
 template<typename T>
-int32_t ignore(::tpy::param_val_or_ref_t<T> x, const std::function<std::optional<::tpy::storage_t<T>>()>& f);
+int32_t ignore(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::opt_val_or_ptr_t<T>()>& f);
 // def outer[T](x: T) -> int32:
 template<typename T>
 int32_t outer(::tpy::param_val_or_ref_t<T> x);
@@ -172,14 +172,14 @@ inline Empty<T>::Empty() : items(std::vector<::tpy::storage_t<T>>{}) {}
 // def ignore[T](x: T, f: Callable[[], T | None]) -> int32:
 //     return 7
 template<typename T>
-int32_t ignore(::tpy::param_val_or_ref_t<T> x, const std::function<std::optional<::tpy::storage_t<T>>()>& f) {
+int32_t ignore(::tpy::param_val_or_ref_t<T> x, const std::function<::tpy::opt_val_or_ptr_t<T>()>& f) {
     return 7;
 }
 // def outer[T](x: T) -> int32:
-//     return ignore(x, lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/) warning(/may copy T into owned storage/)
+//     return ignore(x, lambda: x)  # tpyc: warning(/lambda at line \d+ may keep/)
 template<typename T>
 int32_t outer(::tpy::param_val_or_ref_t<T> x) {
-    return ::tpyapp::part_readonly::ignore<T>(::tpy::param_pass<T>(x), [x]() mutable -> std::optional<::tpy::storage_t<T>> { return ::tpy::param_to_storage<T>(x); });
+    return ::tpyapp::part_readonly::ignore<T>(::tpy::param_pass<T>(x), [x]() mutable -> ::tpy::opt_val_or_ptr_t<T> { return ::tpy::to_val_or_ptr<::tpy::opt_val_or_ptr_t<T>>(x); });
 }
 // def is_none_ro[V](x: readonly[V] | None) -> bool:
 //     return x is None

@@ -79,7 +79,7 @@ from ...emitted_members import frame_struct_is_template
 from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
 from ...typesys import (
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
-    param_takes_ownership, template_args_cpp)
+    param_takes_ownership, result_lends, template_args_cpp)
 from ...modules.type_resolution import owning_element_slot, traverses_owning
 from ...typesys import (
     ConcreteFrameType,
@@ -12966,11 +12966,14 @@ def _lower_lambda_impl(e: TpyLambda, lc: '_LowerCtx',
         # for a `Ref` result.
         # Late import: statements.py imports this module at top level.
         from .statements import lower_result
-        # The closure spells a result other than a `Ref` by value: an
-        # owning result. A borrow out of a const param can only be a const
-        # borrow.
+        # The closure spells a result by value -- an owning result -- unless
+        # it lends one as a def's return does (a `Ref`, or `result_lends`:
+        # `R*` for `R | None`). A borrow out of a const param can only be a
+        # const borrow.
         closure_rt = (ret_type if isinstance(ret_type, RefType)
-                      or ret_type.is_value_type() else OwnType(ret_type))
+                      or ret_type.is_value_type()
+                      or result_lends(ret_type)
+                      else OwnType(ret_type))
         signature = callable_signature(tuple(e.inferred_param_types),
                                        closure_rt, None, None, analyzer)
         slot = at_boundary(slot_for(None, SlotPosition.RETURN, analyzer,

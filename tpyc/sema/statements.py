@@ -391,11 +391,6 @@ def record_name_binding(an: 'StatementAnalyzer | ExpressionAnalyzer',
         stmts = an if isinstance(an, StatementAnalyzer) else an.stmts
         if stmts._stmt_stack:
             note_with_target_rebound(ctx, name, stmts._stmt_stack[-1])
-    if not source.path and value is not None:
-        # A parser temporary is named as the target it holds.
-        shown = (node.stands_for if isinstance(node, TpyVarDecl) else None)
-        ctx.note_callable_result_bound(peel_coerce(value), shown or name,
-                                       var_type)
     # A `StrView` / `BytesView` local bound to a temporary dangles: the
     # backing storage dies at end-of-statement. Rejected (an owned str/bytes
     # copies; an inferred local would promote) before the loans are filed,

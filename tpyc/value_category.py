@@ -17,7 +17,8 @@ and `registry`. Both the sema `AnalyzerContext` and the codegen
 from enum import Enum, auto
 from typing import Any, Callable, Iterator, NamedTuple, Protocol
 
-from .typesys import (element_access, make_list, pointer_repr_optional,
+from .typesys import (element_access, make_list,
+                      pointer_repr_optional, returns_storage_form,
                       union_borrow_form)
 from .modules.type_resolution import owning_element_slot
 from .typesys import (
@@ -690,13 +691,37 @@ def link_hands_back_value(expr: TpyExpr) -> bool:
     return link is not None and _declares_own_return(link[0])
 
 
+def owned_storage_return(rt: 'TpyType | None') -> bool:
+    """A declared return that hands back objects of its own: `Own[...]`,
+    or an Optional / union / tuple of reference types a def returns in its
+    storage form (`Own[R] | None` is `std::optional<R>`, as `Own[T] | None`
+    is at every `T`)."""
+    if not isinstance(rt, TpyType):
+        return False
+    bare = unwrap_readonly(unwrap_ref_type(unwrap_send_sync(rt)))
+    if isinstance(bare, OwnType):
+        return True
+    return (isinstance(bare, (OptionalType, UnionType, TupleType))
+            and returns_storage_form(bare)
+            and _holds_owned_object(bare))
+
+
+def _holds_owned_object(t: TpyType) -> bool:
+    """Whether `t` holds an `Own[R]` of a reference type `R` somewhere
+    among its members."""
+    if isinstance(t, OwnType):
+        return not t.wrapped.is_value_type()
+    if isinstance(t, (OptionalType, UnionType, TupleType)):
+        return any(_holds_owned_object(unwrap_readonly(m))
+                   for m in t.inner_types())
+    return False
+
+
 def _declares_own_return(fi: 'FunctionInfo | None') -> bool:
     """The callee's declared return is `Own[...]` (which sema strips off
-    the call's type)."""
+    the call's type), or a storage form of its own (`owned_storage_return`)."""
     rt = getattr(fi, "return_type", None) if fi is not None else None
-    return (isinstance(rt, TpyType)
-            and isinstance(unwrap_readonly(unwrap_ref_type(
-                unwrap_send_sync(rt))), OwnType))
+    return owned_storage_return(rt)
 
 
 def lends_pointer_form_result(analyzer: 'ValueCategoryAnalyzer',
@@ -3015,6 +3040,8 @@ def _call_proves_fresh(analyzer: ValueCategoryAnalyzer,
         return True
     if ret is None or fi.returns_open():
         return False
+    if owned_storage_return(ret):
+        return True
     return (isinstance(ret, NominalType) and not ret.is_value_type()
             and not (is_protocol_type(ret) or is_dyn_protocol(ret))
             and not call_returns_cpp_ref(analyzer, fi))

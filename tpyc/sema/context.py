@@ -4689,7 +4689,14 @@ class SemanticContext:
             slots.append((func.generator_yield_type,
                           f"yielded value{inside}", ("yield", None, scope)))
         seen: set = set()
+        self._note_callable_result_slots(func, owner, inside, scope)
         for t, binding, key in slots:
+            # A local holding a callable registers its open-result guard
+            # as a parameter does.
+            if key[0] is not None and isinstance(t, TpyType):
+                for slot in own_copy.callable_result_slots(
+                        t, binding, owner, key=key):
+                    self.add_own_copy_obligation(slot)
             opt = generic_opt_trait_type(t if isinstance(t, TpyType) else None)
             param = open_type_param(opt.inner) if opt is not None else None
             if param is None or key in seen:
@@ -4697,6 +4704,24 @@ class SemanticContext:
             seen.add(key)
             self.add_own_copy_obligation(
                 own_copy.OptTraitSlot(param.name, binding, owner, key=key))
+
+    def _note_callable_result_slots(self, func: 'TpyFunction', owner: str,
+                                    inside: str, scope: 'int | None') -> None:
+        """Each callable held in a parameter or the result of body `func`
+        whose result names a type parameter takes its def twin's open form
+        (`own_copy.callable_result_slots`). Registered on the signature, so
+        every instantiation -- inferred, explicit, a class's -- is checked
+        whether or not the body calls it; a class's fields are checked at
+        its formation."""
+        typed = [(f"parameter '{name}'", ptype) for name, ptype in func.params]
+        typed.append(("returned callable", func.return_type))
+        for what, typ in typed:
+            if not isinstance(typ, TpyType):
+                continue
+            for slot in own_copy.callable_result_slots(
+                    typ, f"{what}{inside}", owner,
+                    key=(f"{what}()", None, scope)):
+                self.add_own_copy_obligation(slot)
 
     def _opt_slot_owner(self, func: 'TpyFunction') -> str:
         """The body an `own_copy.OptTraitSlot` refusal names: `f`, or `C.m`
@@ -4722,12 +4747,11 @@ class SemanticContext:
 
     def note_callable_result(self, expr: 'TpyExpr', label: str,
                              result: 'TpyType | None') -> None:
-        """A call of a callable value whose result is a generic `T | None`:
-        the callable's storage, read as the trait form would be read, is no
-        Optional of `T` where `T` is None or an Optional
-        (`own_copy.OptSlotRule.COLLAPSE`); in a concrete body, the
-        substituted one over such a `T` (`None | None`, `(X | None) |
-        None`) is refused at once."""
+        """A call of a callable value whose result is a generic `T | None`,
+        the def form `opt_val_or_ptr_t<T>`: where `T` is None or an Optional
+        that form is no Optional of `T` (`own_copy.OptSlotRule.COLLAPSE`); in
+        a concrete body, the substituted one over such a `T` (`None | None`,
+        `(X | None) | None`) is refused at once."""
         if not self.slot_step_commits():
             return
         func = self.func.current_function
@@ -4754,26 +4778,6 @@ class SemanticContext:
         param, owner = slot
         self.add_own_copy_obligation(own_copy.OptTraitSlot(
             param, binding, owner, rule=own_copy.OptSlotRule.COLLAPSE))
-
-    def note_callable_result_bound(self, value: 'TpyExpr | None', name: str,
-                                   slot_type: 'TpyType | None') -> None:
-        """A generic `T | None` local `name` bound to a call of a callable
-        value declared to return `T | None`: the call returns the
-        callable's Optional, which the trait form cannot hold where it is a
-        pointer (`own_copy.OptSlotRule.CALLABLE_READ`). A callable
-        returning `T` hands over a `T` the local's trait form takes."""
-        fi = getattr(value, "resolved_function_info", None)
-        if (fi is None or fi.callable_type is None
-                or not self.slot_step_commits()):
-            return
-        slot = self._open_opt_slot(slot_type)
-        if slot is None or generic_opt_trait_type(
-                unwrap_ref_type(fi.callable_type.return_type)) is None:
-            return
-        param, owner = slot
-        self.add_own_copy_obligation(own_copy.OptTraitSlot(
-            param, f"local '{name}' bound to a callable's result", owner,
-            rule=own_copy.OptSlotRule.CALLABLE_READ))
 
     def class_owns(self, names: 'set[str]') -> bool:
         """Whether a per-instantiation verdict over `names` is decided by

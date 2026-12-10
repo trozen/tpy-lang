@@ -2,7 +2,7 @@
 # objects across suspensions, as the sync tuple return does; Callable too.
 import asyncio
 from typing import Callable, Iterator, Literal
-from tpy import int32, Own, readonly
+from tpy import int32, Own, readonly, ValueType
 
 
 class Box:
@@ -91,14 +91,15 @@ async def ro_pair(b: readonly[Box]) -> tuple[int32, readonly[Box]]:
     return (1, b)
 
 
-# generic forward of a task's tuple payload
-async def task_fwd[T](x: T) -> tuple[T, int32]:
+# generic forward of a task's tuple payload: the task owns the payload, so
+# only a value `T` can be handed on
+async def task_fwd[T: ValueType](x: T) -> tuple[T, int32]:
     tk = asyncio.create_task(solo(x))
     return await tk
 
 
 # generic forward of a wait_for tuple payload
-async def wait_fwd[T](x: T) -> tuple[T, int32]:
+async def wait_fwd[T: ValueType](x: T) -> tuple[T, int32]:
     return await asyncio.wait_for(solo(x), 1.0)
 
 

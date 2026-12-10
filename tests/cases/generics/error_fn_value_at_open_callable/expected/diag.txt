@@ -1,0 +1,1 @@
+main.py:15: error: Type mismatch in variable 'cb': expected Callable[[T], T | None], got Fn[[T], T | None]: an Fn may return a borrow of its own state, and a borrow returned through Callable[[T], T | None] must point into its arguments; declare the parameter Callable[[T], T | None], or return Own[T | None] from both
