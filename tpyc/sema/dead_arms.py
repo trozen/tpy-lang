@@ -24,14 +24,15 @@ from typing import TYPE_CHECKING
 from ..parse import (
     TpyArrayLiteral, TpyBinOp, TpyBoolLiteral, TpyCall, TpyChainedCompare,
     TpyCoerce, TpyExpr, TpyFieldAccess, TpyFloatLiteral, TpyGlobal,
-    TpyIfExpr, TpyIntLiteral,
+    TpyIfExpr, TpyIntLiteral, TpyMethodCall,
     TpyName, TpyNestedDef, TpyNoneLiteral, TpyNonlocal, TpyPassStmt,
-    TpySetLiteral, TpyStmt, TpyStrLiteral, TpyTupleLiteral, TpyUnaryOp,
+    TpySetLiteral, TpyStmt, TpyStrLiteral, TpySubscript, TpyTupleLiteral,
+    TpyUnaryOp,
     is_docstring,
 )
 from ..compilation_context import get_current_compiler
-from ..parse import nodes as _nodes
-from ..parse.nodes import NarrowFacts
+from ..identity_map import IdentitySet
+from ..parse.nodes import NarrowFacts, is_parse_node, rewrite_elements
 from ..prescan import fact_key_root, storage_spelling
 from ..typesys import (
     NONE, FunctionInfo, LiteralTag, LiteralValue, RecordInfo, TpyType,
@@ -48,7 +49,6 @@ if TYPE_CHECKING:
     from .narrowing import NarrowingTracker
     from .protocols import ProtocolChecker
 
-_NODES_MODULE = _nodes.__name__
 _COMPARISONS = ("==", "!=", "<", ">", "<=", ">=")
 
 
@@ -571,58 +571,77 @@ def hoist_scope_declarations(body: list[TpyStmt]) -> None:
 
 # -- Rewriting a decided node's parent slot ------------------------------------
 
+def _rewrite_slots(parent: object, old: TpyExpr, new: TpyExpr,
+                   enter: Callable[[object], bool]) -> int:
+    """Put `new` in every slot holding `old`, from `parent` down through
+    its containers (lists, tuples, dicts) and the nodes `enter` admits.
+    Returns how many slots were written."""
+    seen: set[int] = set()
+    found = 0
+
+    def fix(v: object) -> object:
+        nonlocal found
+        if v is old:
+            found += 1
+            return new
+        if is_parse_node(v):
+            if enter(v):
+                visit(v)
+            return v
+        return rewrite_elements(v, fix)
+
+    def visit(node: object) -> None:
+        if id(node) in seen:
+            return
+        seen.add(id(node))
+        for f in dataclasses.fields(node):  # type: ignore[arg-type]
+            v = getattr(node, f.name)
+            u = fix(v)
+            if u is not v:
+                setattr(node, f.name, u)
+
+    visit(parent)
+    return found
+
+
 def replace_child(parent: object, old: TpyExpr, new: TpyExpr) -> bool:
     """Put `new` in every slot of `parent` holding `old`, looking through the
     containers and non-statement nodes `parent` holds (a coercion built
     around `old` after it was analyzed, a comprehension clause, a `with`
     item, a dict literal's entry) but not into nested statements. Returns
     whether one was found."""
-    seen: set[int] = set()
-    found = False
+    return _rewrite_slots(
+        parent, old, new, lambda v: not isinstance(v, TpyStmt)) > 0
 
-    def visit(node: object) -> None:
-        nonlocal found
-        if id(node) in seen:
-            return
-        seen.add(id(node))
-        for f in dataclasses.fields(node):  # type: ignore[arg-type]
-            v = getattr(node, f.name)
-            if v is old:
-                setattr(node, f.name, new)
-                found = True
-            else:
-                walk(v)
 
-    def walk(v: object) -> None:
-        nonlocal found
-        if isinstance(v, list):
-            for i, item in enumerate(v):
-                if item is old:
-                    v[i] = new
-                    found = True
-                elif isinstance(item, tuple):
-                    # A dict literal's (key, value) entry.
-                    if any(x is old for x in item):
-                        v[i] = tuple(new if x is old else x for x in item)
-                        found = True
-                    for x in v[i]:
-                        walk(x)
-                else:
-                    walk(item)
-        elif isinstance(v, dict):
-            for k, item in v.items():
-                if item is old:
-                    v[k] = new
-                    found = True
-                else:
-                    walk(item)
-        elif (dataclasses.is_dataclass(v) and not isinstance(v, type)
-              and not isinstance(v, TpyStmt)
-              and type(v).__module__ == _NODES_MODULE):
-            visit(v)
-
-    visit(parent)
-    return found
+def replace_direct_child(parent: object, old: TpyExpr,
+                         new: TpyExpr) -> int:
+    """`replace_child` that compares `parent`'s syntax children instead of
+    searching them, so a wide holder costs no walk per placement; what
+    analysis built from them (a dunder call, a compare's pairs) may hold
+    `old` too and is searched whole. Returns how many slots were written."""
+    syntax: IdentitySet[object] = IdentitySet()
+    pending: list[TpyExpr] = (
+        parent.children() if isinstance(parent, TpyExpr)
+        else parent.exprs() if isinstance(parent, TpyStmt) else [])
+    alt = (parent.subscript_callee if isinstance(parent, TpyMethodCall)
+           else None)
+    if isinstance(alt, TpySubscript) and alt in pending:
+        # The parser builds a method call's indexed-callee alternative
+        # (`o.f[i](...)`) over the call's own receiver: its syntax is the
+        # receiver and the index, and the alternative is searched.
+        pending = [c for c in pending if c is not alt]
+        pending += [parent.obj, alt.index]
+    while pending:
+        child = pending.pop()
+        if child is not None and child not in syntax:
+            syntax.add(child)
+            if isinstance(child, TpyCoerce):
+                pending.append(child.expr)
+    return _rewrite_slots(
+        parent, old, new,
+        lambda v: not isinstance(v, TpyStmt)
+        and (v not in syntax or isinstance(v, TpyCoerce)))
 
 
 def unanalyzed_truth(e: TpyExpr) -> bool | None:

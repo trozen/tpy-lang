@@ -112,8 +112,8 @@ from .narrowing import NarrowingTracker
 from .flow_facts import Branch, FlowFacts
 from .truth import TruthBuilder
 from .dead_arms import (decided_truth, folded_truth, is_truth_select,
-                        narrows_past_literal,
-                        replace_child, truthy_operands)
+                        narrows_past_literal, replace_child,
+                        replace_direct_child, truthy_operands)
 from .numeric_lattice import widen_numeric_types, join_numeric, smallest_common_int
 from .list_elem import (Role, container_call, container_calls, iterated_step,
                         without_mutable_twins,
@@ -2109,7 +2109,11 @@ class ExpressionAnalyzer:
             # A live part decided in its own analysis already gave its
             # slot to its own live part.
             live = self.live_part(live)
-            if not replace_child(holder, node, live):
+            # The holder's direct slots first: searching its whole subtree
+            # per placement is quadratic in a wide holder
+            # (BUGS.md#decided-expr-placement-quadratic).
+            if (not replace_direct_child(holder, node, live)
+                    and not replace_child(holder, node, live)):
                 raise AssertionError(
                     f"Internal error: decided {type(node).__name__} at "
                     f"line {node.loc.line if node.loc else '?'} has no "
@@ -7496,6 +7500,7 @@ class ExpressionAnalyzer:
             # their own slots, whatever slot the element meets.
             with self.ctx.probe_slot_scope(False):
                 conditions = expr.generators[k].conditions
+                passing: IdentitySet[TpyExpr] = IdentitySet()
                 for cond in list(conditions):
                     branch = self.analyze_branch(cond)
                     # Decided before the filter's own facts hold.
@@ -7506,9 +7511,11 @@ class ExpressionAnalyzer:
                             and not _narrows(branch, True)):
                         # A filter that always passes filters nothing; its
                         # slot may hold its literal already.
-                        live = self.live_part(cond)
-                        conditions[:] = [c for c in conditions
-                                         if c is not cond and c is not live]
+                        passing.add(cond)
+                        passing.add(self.live_part(cond))
+                if passing:
+                    conditions[:] = [c for c in conditions
+                                     if c not in passing]
             if k + 1 < len(expr.generators):
                 # The next clause's source runs once per element that passed
                 # this clause's filters, with every outer target bound.
@@ -9340,5 +9347,4 @@ def _jump_nodes(e: TpyExpr) -> 'list[TpyExpr]':
     elif isinstance(e, TpyIfExpr):
         found.extend(_jump_nodes(e.then_expr) + _jump_nodes(e.else_expr))
     return found
-
 

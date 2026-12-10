@@ -3888,6 +3888,27 @@ def keeps_argument_layout(attr: str, old: object, new: object) -> bool:
             or (isinstance(new, (list, dict)) and len(new) == len(old)))
 
 
+def rewrite_elements(v: object, fix: Callable[[object], object]) -> object:
+    """Store `fix(x)` back for every element `x` of list or dict `v`, or
+    rebuild tuple `v` when an element changes; what `v` becomes (itself
+    unless a rebuilt tuple, or anything that is not a container)."""
+    if isinstance(v, list):
+        for i, x in enumerate(v):
+            u = fix(x)
+            if u is not x:
+                v[i] = u
+    elif isinstance(v, tuple):
+        items = tuple(fix(x) for x in v)
+        if any(a is not b for a, b in zip(items, v)):
+            return items
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            u = fix(x)
+            if u is not x:
+                v[k] = u
+    return v
+
+
 def rewrite_tree(roots: object, replace: Callable[[object], object],
                  skip: frozenset[str] = frozenset()) -> None:
     """Visit every parse node `roots` holds -- through fields, lists,
@@ -3901,17 +3922,8 @@ def rewrite_tree(roots: object, replace: Callable[[object], object],
         v = replace(v)
         if is_parse_node(v):
             stack.append(v)
-        elif isinstance(v, list):
-            for i, x in enumerate(v):
-                v[i] = fix(x)
-        elif isinstance(v, tuple):
-            items = tuple(fix(x) for x in v)
-            if any(a is not b for a, b in zip(items, v)):
-                v = items
-        elif isinstance(v, dict):
-            for k, x in v.items():
-                v[k] = fix(x)
-        return v
+            return v
+        return rewrite_elements(v, fix)
 
     fix(roots)
     stack.reverse()

@@ -1,14 +1,14 @@
 main::__tpy_init: uncovered (module initialization)
-main::union_and@32:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
-main::optional_and@39:0: covered (storage: no_proof_required), summary: known
-main::optional_tested@46:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::mk@51:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
-main::optional_rvalue@57:0: uncovered (unsupported metadata: callee_expr), summary: opaque (unsupported metadata: callee_expr)
-main::main@69:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
-main::A.__bool__@18:4: covered (storage: no_proof_required), summary: known
-main::B.__len__@27:4: covered (storage: no_proof_required), summary: known
-main::A.__init__@15:4: covered (storage: no_proof_required), summary: known
-main::B.__init__@24:4: covered (storage: no_proof_required), summary: known
+main::union_and@33:0: uncovered (call needs borrowed record name), summary: opaque (call needs borrowed record name)
+main::optional_and@40:0: covered (storage: no_proof_required), summary: known
+main::optional_tested@47:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::mk@52:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+main::optional_rvalue@58:0: uncovered (unsupported metadata: callee_expr), summary: opaque (unsupported metadata: callee_expr)
+main::main@70:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::A.__bool__@19:4: covered (storage: no_proof_required), summary: known
+main::B.__len__@28:4: covered (storage: no_proof_required), summary: known
+main::A.__init__@16:4: covered (storage: no_proof_required), summary: known
+main::B.__init__@25:4: covered (storage: no_proof_required), summary: known
 part_async::__tpy_init: uncovered (module initialization)
 part_async::fresh@18:0: uncovered (unsupported metadata: is_arrow), summary: opaque (unsupported metadata: is_arrow)
 part_async::amk@24:0: uncovered (async body)
@@ -61,6 +61,29 @@ part_consuming::Quiet.__bool__@59:4: uncovered (missing receiver fact)
 part_consuming::Span0.__len__@82:4: covered (storage: no_proof_required)
 part_consuming::Tok.__init__@10:4: covered (storage: no_proof_required), summary: known
 part_consuming::Quiet.__init__@56:4: covered (storage: no_proof_required), summary: known
+part_placement::__tpy_init: uncovered (module initialization)
+part_placement::inc@23:0: covered (storage: no_proof_required), summary: known
+part_placement::shown@46:0: uncovered (no body to lower)
+part_placement::shown@51:0: uncovered (no body to lower)
+part_placement::shown@56:0: uncovered (no body to lower)
+part_placement::mid@60:0: covered (storage: no_proof_required), summary: known
+part_placement::mkbag@65:0: covered (storage: no_proof_required), summary: known
+part_placement::keep@70:0: covered (storage: no_proof_required), summary: known
+part_placement::membership@75:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_placement::chained@85:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_placement::dyn_attr@91:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_placement::indexed_callable@97:0: uncovered (unsupported metadata: callee_expr), summary: opaque (unsupported metadata: callee_expr)
+part_placement::fields_items_arms@103:0: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_placement::mixed_filters@115:0: uncovered (missing or invalid native iteration facts), summary: opaque (missing or invalid native iteration facts)
+part_placement::main@121:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_placement::Bag.__contains__@11:4: covered (storage: no_proof_required), summary: known
+part_placement::Dyn.__getattr__@19:4: covered (storage: no_proof_required), summary: known
+part_placement::Ctx.__enter__@38:4: covered (storage: no_proof_required), summary: known
+part_placement::Ctx.__exit__@41:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_placement::Bag.__init__@8:4: covered (storage: no_proof_required), summary: known
+part_placement::Dyn.__init__@16:4: covered (storage: no_proof_required), summary: known
+part_placement::App.__init__@30:4: uncovered (unsupported native container element), summary: opaque (unsupported native container element)
+part_placement::Ctx.__init__@35:4: covered (storage: no_proof_required), summary: known
 part_results::__tpy_init: uncovered (module initialization)
 part_results::consume@64:0: covered (storage: no_proof_required), summary: known
 part_results::consume_bad@68:0: covered (storage: no_proof_required), summary: known
@@ -81,7 +104,10 @@ part_selects::__tpy_init: uncovered (module initialization)
 part_selects::folded@30:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
 part_selects::hetero@48:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_selects::consuming_in_call@56:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
-part_selects::main@62:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_selects::shown@63:0: uncovered (no body to lower)
+part_selects::shown@68:0: uncovered (no body to lower)
+part_selects::decided_in_two_slots@72:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_selects::main@80:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
 part_selects::C.__bool__@11:4: covered (storage: no_proof_required), summary: known
 part_selects::E.__len__@17:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
 part_selects::Tok.__bool__@26:4: uncovered (missing receiver fact)

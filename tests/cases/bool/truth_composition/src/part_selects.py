@@ -1,7 +1,7 @@
 # Truth tests through folded and/or, and through a ternary over values of
 # different classes.
 from typing import Self
-from tpy import Own
+from tpy import Own, dispatch
 
 
 class C:
@@ -59,8 +59,27 @@ def consuming_in_call() -> None:
     print("consume max", max(1 if k else 2, 0))
 
 
+@dispatch
+def shown(v: C) -> str:
+    return "C"
+
+
+@dispatch
+def shown(v: str) -> str:
+    return "str"
+
+
+def decided_in_two_slots() -> None:
+    x = C(True)
+    # the decided ternary is both the `and`'s left operand and the operand
+    # of its truth test: its live part takes both slots
+    r = shown((x if True else "dead") and x)  # tpyc: ok
+    print("two slots", r)
+
+
 def main() -> None:
     folded()
+    decided_in_two_slots()
     hetero(True, C(False), E())
     hetero(False, C(True), E())
     consuming_in_call()

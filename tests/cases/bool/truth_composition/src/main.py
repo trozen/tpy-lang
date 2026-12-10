@@ -4,6 +4,7 @@ from tpy import Own
 import part_async
 import part_builtin_tested
 import part_consuming
+import part_placement
 import part_results
 import part_selects
 import part_tested
@@ -80,6 +81,7 @@ def main() -> None:
     optional_rvalue()
     part_results.main()
     part_selects.main()
+    part_placement.main()
     part_consuming.main()
     part_tested.main()
     part_unions.main()

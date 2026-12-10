@@ -19,6 +19,14 @@ void folded();
 void hetero(bool f, C& x, E& y);
 // def consuming_in_call() -> None:
 void consuming_in_call();
+// @dispatch
+// def shown(v: C) -> str:
+std::string shown__C(C& v);
+// @dispatch
+// def shown(v: str) -> str:
+std::string shown__str(std::string_view v);
+// def decided_in_two_slots() -> None:
+void decided_in_two_slots();
 // def main() -> None:
 void main();
 

@@ -28,6 +28,8 @@ C.__bool__
 fold not True
 fold consuming True False
 C.__bool__
+two slots C
+C.__bool__
 hetero False
 C.__bool__
 hetero not True
@@ -36,6 +38,21 @@ hetero False
 E.__len__
 hetero not True
 consume max 1
+mkbag
+contains bool
+contains list bool
+mid
+chained bool
+dyn attr int
+indexed callable 3
+fstring 3
+with
+match arm
+keep -1
+keep 0
+keep 1
+keep 2
+filters [1, 2]
 Tok.__bool__ False
 Tok.__bool__ False
 Tok.__bool__ True

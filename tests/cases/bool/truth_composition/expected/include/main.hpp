@@ -8,6 +8,7 @@
 #include "part_async.hpp"
 #include "part_builtin_tested.hpp"
 #include "part_consuming.hpp"
+#include "part_placement.hpp"
 #include "part_results.hpp"
 #include "part_selects.hpp"
 #include "part_tested.hpp"

@@ -89,6 +89,7 @@ void optional_rvalue() {
 //     optional_rvalue()
 //     part_results.main()
 //     part_selects.main()
+//     part_placement.main()
 //     part_consuming.main()
 //     part_tested.main()
 //     part_unions.main()
@@ -109,6 +110,7 @@ void main() {
     ::tpyapp::main::optional_rvalue();
     ::tpyapp::part_results::main();
     ::tpyapp::part_selects::main();
+    ::tpyapp::part_placement::main();
     ::tpyapp::part_consuming::main();
     ::tpyapp::part_tested::main();
     ::tpyapp::part_unions::main();
@@ -120,6 +122,7 @@ void main() {
 // import part_async
 // import part_builtin_tested
 // import part_consuming
+// import part_placement
 // import part_results
 // import part_selects
 // import part_tested

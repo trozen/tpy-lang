@@ -58,13 +58,41 @@ void consuming_in_call() {
     std::cout << "consume max" << " " << ::std::max<int32_t>(((std::move(k).__bool__()) ? (1) : (2)), 0) << "\n" << ::tpy::check_signals;
 }
 
+// @dispatch
+// def shown(v: C) -> str:
+//     return "C"
+std::string shown__C(C& v) {
+    return "C";
+}
+
+// @dispatch
+// def shown(v: str) -> str:
+//     return "str"
+std::string shown__str(std::string_view v) {
+    return "str";
+}
+
+// def decided_in_two_slots() -> None:
+//     x = C(True)
+//     # the decided ternary is both the `and`'s left operand and the operand
+//     # of its truth test: its live part takes both slots
+//     r = shown((x if True else "dead") and x)  # tpyc: ok
+//     print("two slots", r)
+void decided_in_two_slots() {
+    C x = C(true);
+    std::string r = ::tpyapp::part_selects::shown__C((([](C& __truth_13) -> bool { return __truth_13.__bool__(); })(x) ? x : x));
+    std::cout << "two slots" << " " << r << "\n" << ::tpy::check_signals;
+}
+
 // def main() -> None:
 //     folded()
+//     decided_in_two_slots()
 //     hetero(True, C(False), E())
 //     hetero(False, C(True), E())
 //     consuming_in_call()
 void main() {
     ::tpyapp::part_selects::folded();
+    ::tpyapp::part_selects::decided_in_two_slots();
     ::tpyapp::part_selects::hetero(true, ::tpy::as_mut_lvalue(C(false)), ::tpy::as_mut_lvalue(E()));
     ::tpyapp::part_selects::hetero(false, ::tpy::as_mut_lvalue(C(true)), ::tpy::as_mut_lvalue(E()));
     ::tpyapp::part_selects::consuming_in_call();
