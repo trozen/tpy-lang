@@ -1,3 +1,4 @@
+part_twin.py:58: warning: Passing borrowed container 'n' to non-readonly parameter 'n' (function may invalidate references)
 part_d3.py:46: warning: Mutation of 'w' while borrowed ('view_of' may invalidate references)
 part_frames.py:70: warning: Mutation of 't' while borrowed ('+=' may invalidate references)
 part_generic.py:78: warning: Result borrows from temporary argument 'n'; the temporary is destroyed at end-of-statement
@@ -20,5 +21,4 @@ part_spellings.py:43: warning: Mutation of 't' while borrowed ('get' may invalid
 part_spellings.py:46: warning: Mutation of 'u' while borrowed ('get_bare' may invalidate references)
 part_spellings.py:51: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
 part_spellings.py:52: warning: Result borrows from temporary argument 'o'; the temporary is destroyed at end-of-statement
-part_twin.py:58: warning: Passing borrowed container 'n' to non-readonly parameter 'n' (function may invalidate references)
 main.py:39: warning: Result borrows from temporary argument 'other'; the temporary is destroyed at end-of-statement

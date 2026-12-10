@@ -1,0 +1,6 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@16:0: covered (storage: no_proof_required), summary: known
+main::P.__eq__: uncovered (unsupported parameter type)
+main::P.__repr__: uncovered (unsupported owned-leaf expression)
+main::P.__hash__: uncovered (missing receiver fact)
+main::P.__init__: uncovered (missing record layout)

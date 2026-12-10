@@ -787,14 +787,13 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
         mil_done_fields: set[str] = set()  # own fields already hoisted
         body_done_fields: set[str] = set()  # own fields whose init went to the body
         # The EMITTED member order, which decides the order the member inits
-        # run in; own fields take `__init__` assignment order
-        # (`reorder_fields_by_init`), so it is the order they are written in.
-        field_index = {f.name: i for i, f in enumerate(record.fields)}
+        # run in.
+        field_index = {f.name: i for i, f in enumerate(ri.emitted_fields())}
         with lc.placement_scope(SlotPlacement.NO_FLUSH_POINT):
             message_init = _lower_message_init(init_method, ri, declared, lc)
         if message_init is not None:
-            # Hoisted ahead of every field init, so a later `self.message = x`
-            # is a re-assignment that runs in the body.
+            # Set in the member init list, so a later `self.message = x` is a
+            # re-assignment that runs in the body.
             mil_done_fields.add(qnames.EXCEPTION_MESSAGE_FIELD)
         # An own field never assigned at the top level of `__init__` keeps its
         # class-level default. That is an NSDMI, which the ctor body sees in

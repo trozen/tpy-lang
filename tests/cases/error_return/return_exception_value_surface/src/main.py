@@ -6,6 +6,8 @@
 from typing import Iterator
 from tpy import int32, error_return, ReturnException
 from errors import Denied, check
+import part_parent_alias
+import part_parent_init
 
 
 class Empty(Exception, ReturnException):
@@ -66,7 +68,7 @@ class Labelled(Exception, ReturnException):
 
 
 # The parent initializer's argument initializes the declared `message` field
-# (laid out after `code` here): str() reads it, as CPython's reads `args`.
+# (laid out before `code` here): str() reads it, as CPython's reads `args`.
 class Coded(Exception, ReturnException):
     code: int32
     message: str
@@ -293,6 +295,8 @@ def main() -> None:
 
     for v in pairs(count(2)):
         print("generator:", v)
+    part_parent_init.main()
+    part_parent_alias.main()
 
 
 main()

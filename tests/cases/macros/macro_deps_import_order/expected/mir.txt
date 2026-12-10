@@ -1,0 +1,6 @@
+dep_a::__tpy_init: uncovered (module initialization)
+dep_a::label@4:0: covered (storage: no_proof_required), summary: known
+dep_b::__tpy_init: uncovered (module initialization)
+dep_b::label@4:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@9:0: covered (storage: no_proof_required), summary: known

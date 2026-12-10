@@ -1,0 +1,9 @@
+pkg
+nested: pkg.e
+nested: pkg.e.leaf
+relative: rel.z
+relative: pkg.f
+relative: rel.w
+relative: pkg.g
+nested: e leaf
+relative: z f w 9 g

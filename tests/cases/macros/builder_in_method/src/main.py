@@ -1,6 +1,6 @@
 # Variant of cases/macros/builder_method_body that places the builder
 # trace inside a user record's method. Regression guard for two things:
-# (1) pass 5.5's record-method-body walk firing on a real user method
+# (1) the close-time expansion's method walk firing on a real user method
 # body; (2) out-of-line method-body codegen letting the inline reference
 # to a synth record (`__tpy_builder_counter_1`) compile even though the
 # synth record is declared after `Holder` in the .hpp.

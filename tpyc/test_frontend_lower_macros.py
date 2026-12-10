@@ -16,7 +16,7 @@ from tpyc.parse.nodes import FunctionLinkage, RecordLinkage
 
 # A MACRO decorator a plugin contributes via its decorator_manifest.
 DEDUCE = DecoratorEntry("mymacros.deduce", DecoratorRoute.MACRO, ("function",))
-# One that also opts in to methods (pass 5.5 runs macros on method bodies).
+# One that also opts in to methods (the expansion step runs macros on method bodies).
 DEDUCE_M = DecoratorEntry(
     "mymacros.deduce_m", DecoratorRoute.MACRO, ("function", "method"))
 
@@ -84,7 +84,7 @@ def test_function_only_macro_on_method_is_rejected():
 
 def test_method_macro_decorator_lowers_to_pending_macro():
     # A macro that opts in via the "method" target kind threads into the
-    # method's pending_macros for sema's pass 5.5.
+    # method's pending_macros for sema's expansion step.
     method = Function(name="m", params=(Param(name="self", type=None),),
                       decorators=(Decorator(name="mymacros.deduce_m"),))
     res = _lower(records=(Record(name="R", methods=(method,)),),

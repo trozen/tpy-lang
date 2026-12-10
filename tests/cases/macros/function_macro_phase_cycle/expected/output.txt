@@ -1,0 +1,18 @@
+reordered mark 2
+reordered mark 1
+reordered 1 2
+peer mark 2
+peer mark 1
+peer 3
+peer_values 25
+frame exit 4
+frame 4
+frame 14
+frame_inside 3
+frame_inside 103
+frame_inside exit 103
+dynamic_child 7
+dynamic_grand 17
+builder_emit 7
+builder_record 9
+written_record 9

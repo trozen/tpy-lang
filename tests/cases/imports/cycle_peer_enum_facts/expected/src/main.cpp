@@ -36,6 +36,8 @@ void retarget(::tpyapp::a_user::DC& d) {
 //     print("int8 enum", lv.lv.value, lv.lv.name, z_peer.Level.HIGH.value)
 //     # parameter default
 //     print("param default", a_user.param_default(), a_user.param_default(z_peer.E.A), z_peer.peer_call())
+//     # overload copies' defaults
+//     print("overload", a_user.ov(3), a_user.ov("t", z_peer.E.A), z_peer.peer_overloads())
 //     # match arm
 //     print("match", a_user.match_arm(z_peer.E.A), a_user.match_arm(z_peer.E.B))
 //     # header-held body
@@ -66,6 +68,7 @@ void main() {
     ::tpyapp::a_user::LV lv = ::tpyapp::a_user::LV();
     std::cout << "int8 enum" << " " << static_cast<int>(static_cast<int8_t>(lv.lv)) << " " << ::tpy::EnumUtil<::tpyapp::z_peer::Level>::name(lv.lv) << " " << static_cast<int>(static_cast<int8_t>(::tpyapp::z_peer::Level::HIGH)) << "\n" << ::tpy::check_signals;
     std::cout << "param default" << " " << ::tpyapp::a_user::param_default(::tpyapp::z_peer::E::B) << " " << ::tpyapp::a_user::param_default(::tpyapp::z_peer::E::A) << " " << ::tpyapp::z_peer::peer_call() << "\n" << ::tpy::check_signals;
+    std::cout << "overload" << " " << ::tpyapp::a_user::ov__int32__E(3, ::tpyapp::z_peer::E::B) << " " << ::tpyapp::a_user::ov__str__E("t", ::tpyapp::z_peer::E::A) << " " << ::tpyapp::z_peer::peer_overloads() << "\n" << ::tpy::check_signals;
     std::cout << "match" << " " << ::tpyapp::a_user::match_arm(::tpyapp::z_peer::E::A) << " " << ::tpyapp::a_user::match_arm(::tpyapp::z_peer::E::B) << "\n" << ::tpy::check_signals;
     ::tpyapp::a_user::show<int32_t>(5);
     std::cout << "nested" << " " << ::tpyapp::z_peer::nested() << "\n" << ::tpy::check_signals;

@@ -1,31 +1,9 @@
 part_frames.py:59: warning: copies W into container; use copy() to make this explicit
 part_frames.py:67: warning: copies P into owned storage; use copy() to make this explicit
-part_fresh_positions.py:21: warning: copies dict[str, V | None] into field; use copy() to make this explicit
-part_fresh_positions.py:27: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_fresh_positions.py:37: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_fresh_positions.py:51: warning: 'prev' will not keep the object it was given -- 'm' is rebound here and both names share its storage; bind 'prev' with copy(m), or bind the new value to a name of its own
-part_fresh_positions.py:51: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_fresh_positions.py:65: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_fresh_positions.py:76: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_fresh_positions.py:87: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_fresh_scope.py:19: warning: may copy V | None into field if not a value type; use copy() to make this explicit
-part_fresh_scope.py:70: warning: may copy readonly[V] | None into local 'm' if not a value type; use copy() to make this explicit
 part_generic.py:11: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
 part_generic.py:27: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
 part_generic.py:29: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
 part_generic.py:31: warning: may copy V | None into local 'w' if not a value type; use copy() to make this explicit
-part_generic_branch.py:18: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_branch.py:20: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:16: warning: may copy V | None into field if not a value type; use copy() to make this explicit
-part_generic_fresh.py:26: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:49: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:77: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:89: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:92: warning: lambda at line 92 may keep its own copy of 'm': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
-part_generic_fresh.py:99: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:107: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:110: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
-part_generic_fresh.py:111: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
 part_owned.py:11: warning: copies P into owned storage (tuple element 0); use copy() to make this explicit
 part_owned.py:14: warning: copies P into owned storage; use copy() to make this explicit
 part_owned.py:17: warning: copies P into owned storage; use copy() to make this explicit
@@ -49,6 +27,28 @@ part_owned.py:126: warning: copies P into local 'a'; use copy() to make this exp
 part_owned.py:129: warning: copies P into local 'b'; use copy() to make this explicit
 part_owned.py:139: warning: copies P into owned storage; use copy() to make this explicit
 part_owned.py:141: warning: copies P into owned storage; use copy() to make this explicit
+part_generic_branch.py:18: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_branch.py:20: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:21: warning: copies dict[str, V | None] into field; use copy() to make this explicit
+part_fresh_positions.py:27: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:37: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:51: warning: 'prev' will not keep the object it was given -- 'm' is rebound here and both names share its storage; bind 'prev' with copy(m), or bind the new value to a name of its own
+part_fresh_positions.py:51: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:65: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:76: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_fresh_positions.py:87: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:16: warning: may copy V | None into field if not a value type; use copy() to make this explicit
+part_generic_fresh.py:26: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:49: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:77: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:89: warning: may copy V | None into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:92: warning: lambda at line 92 may keep its own copy of 'm': changes made after it is created may not be seen by it, and changes it makes may not be seen outside it
+part_generic_fresh.py:99: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:107: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:110: warning: may copy V into local 'm' if not a value type; use copy() to make this explicit
+part_generic_fresh.py:111: warning: may copy V into owned storage if not a value type; use copy() to make this explicit
+part_fresh_scope.py:19: warning: may copy V | None into field if not a value type; use copy() to make this explicit
+part_fresh_scope.py:70: warning: may copy readonly[V] | None into local 'm' if not a value type; use copy() to make this explicit
 main.py:107: warning: copies P into field; use copy() to make this explicit
 main.py:42: warning: copies P into local 'm'; use copy() to make this explicit
 main.py:112: warning: copies P into field; use copy() to make this explicit

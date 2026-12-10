@@ -1,4 +1,4 @@
-# A @function_macro on record methods: pass 5.5 runs it before the method
+# A @function_macro on record methods: expansion runs it before the method
 # body is type-checked, exposing is_method/self_type so the macro can read
 # the enclosing record's field types and annotate body locals. On a
 # @staticmethod self_type is None; free functions keep the old behavior.

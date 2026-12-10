@@ -1,0 +1,7 @@
+plain: pkg
+plain: x
+plain: pkg.h
+macro: mpkg
+plain: h
+alias: 3
+aux: 8

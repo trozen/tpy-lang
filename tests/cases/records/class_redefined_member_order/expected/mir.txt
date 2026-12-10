@@ -1,0 +1,4 @@
+main::__tpy_init: uncovered (module initialization)
+main::main@25:0: uncovered (duplicate constructor definition), summary: opaque (duplicate constructor definition)
+main::C.__init__@10:4: uncovered (constructor field order), summary: opaque (duplicate definition identity)
+main::C.__init__@20:4: covered (storage: no_proof_required), summary: opaque (duplicate definition identity)

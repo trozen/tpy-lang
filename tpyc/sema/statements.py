@@ -4721,7 +4721,8 @@ class StatementAnalyzer:
 
             # Whether `__enter__` lends the manager's own storage rather than
             # something that merely passes through it.
-            item.manager_owns_enter_result = enter_info.returns_self_borrow
+            if not stmt.is_async:
+                item.manager_owns_enter_result = enter_info.returns_self_borrow
 
             # Register the as-variable if present
             if item.target is not None:

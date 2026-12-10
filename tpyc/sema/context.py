@@ -83,7 +83,7 @@ from ..type_def_registry import (TypeDef, enum_info_of, get_type_def,
 from ..parse import (
     TpyExpr, TpyStmt, TpyRecord, TpyFunction, TpyVarDecl, TpyMethodCall,
     TpyCall, TpyCoerce, TpyName, TpyFieldAccess, TpyTupleLiteral,
-    TpyStarUnpack,
+    TpyStarUnpack, TpyNamedExpr,
     TpyNestedDef,
     TpyGeneratorExpression, TpyForEach, TpyWhile,
     TpyComprehensionGenerator,
@@ -91,7 +91,7 @@ from ..parse import (
     is_parse_node,
 )
 from ..diagnostics import (AmbiguousOverloadError, Diagnostic, DiagnosticLevel, SemanticError, Scope,
-                           not_assigned_message)
+                           distinct_diagnostics, not_assigned_message)
 from ..value_category import (
     CallOperands, ExprTypeOf, binds_owned_value, is_rvalue_source,
     peel_coerce, protocol_slot,
@@ -479,6 +479,15 @@ def _loan_mutation_warning(place: str | StorageKey, cause: str, *,
                 f" ({cause} may invalidate references)")
     return (f"Mutation of '{place}' may hit a borrowed element"
             f" ({cause} may invalidate references)")
+
+
+class ParentInitCall(NamedTuple):
+    """A constructor statement calling a parent's `__init__`
+    (`SemanticContext.parent_init_call`): the direct base of the child it
+    initializes (None when no direct base does) and the call's arguments,
+    the receiver not among them."""
+    base: 'TpyType | None'
+    args: 'Sequence[TpyExpr]'
 
 
 class ElementHit(NamedTuple):
@@ -3213,11 +3222,12 @@ class HandleConsumer:
 
 # The analyzer's phases (`SemanticAnalyzer._advance_phase`), in order;
 # `SemanticContext.completed_phase` holds the last one a module completed.
-# Completing one of the last four is a fact seal (`facts.Seal`).
+# Completing one of the last five is a fact seal (`facts.Seal`).
 PHASE_NONE = 0
 PHASE_BIND_IMPORTS = 1
 PHASE_TYPES_SEALED: int = Seal.TYPES.phase  # type: ignore[assignment]
 PHASE_REGISTER_SIGNATURES: int = Seal.SIGNATURES.phase  # type: ignore[assignment]
+PHASE_EXPANDED: int = Seal.EXPANDED.phase  # type: ignore[assignment]
 PHASE_ANALYZE_BODIES: int = Seal.BODIES.phase  # type: ignore[assignment]
 PHASE_PHASE2_FIXPOINT: int = Seal.PHASE2.phase  # type: ignore[assignment]
 
@@ -3486,10 +3496,24 @@ class SemanticContext:
     annotated_globals: set[str] = field(default_factory=set)
 
     # Module globals some function in this module rebinds through `global`,
-    # mapped to that function's name (`global_write_facts`). Decided before
-    # any body is analyzed, because a borrow return in the FIRST body has to
+    # mapped to that function's name (`global_write_facts`); read through
+    # `rebound_globals`. Decided once, over the expanded bodies, before any
+    # body is analyzed, because a borrow return in the FIRST body has to
     # know about a rebind in the last one.
-    rebound_globals: dict[str, str] = field(default_factory=dict)
+    _rebound_globals: dict[str, str] | None = None
+    # The (constant, head name) pairs `check_head_binding` checked while the
+    # declared constants were typed, before `_rebound_globals` is known:
+    # their rebind leg runs once it is (`check_constant_heads_not_rebound`);
+    # None after, when a constant in a block of module statements is checked
+    # at once.
+    _heads_to_check_for_rebind: 'list[tuple[ConstantReads, str]] | None' = (
+        field(default_factory=list))
+
+    # Whether a generator expression sits in a body that may be emitted in a
+    # header (`module_has_header_genexpr`), so the module emits
+    # `<mod>_inl.hpp`; read through `header_genexpr`. Set once, over the
+    # expanded bodies.
+    _header_genexpr: bool | None = None
 
     # --- Final globals ---
     final_globals: set[str] = field(default_factory=set)
@@ -4106,6 +4130,42 @@ class SemanticContext:
                            and ref.info.is_keyword_stub):
             return None
         return ref
+
+    def parent_init_call(
+            self, child: RecordInfo, call: TpyMethodCall,
+            head: 'Callable[[str], NameBinding | Blocked | None] | None' = None,
+    ) -> ParentInitCall | None:
+        """Whether `call`, in a constructor of `child`, calls a parent's
+        `__init__`: `super().__init__(...)` with `super` binding the builtin
+        (also through a walrus, `(s := super()).__init__(...)`, which body
+        analysis types as the same call), or `C.__init__(self, ...)` with `C` a class the scope names (`m.C`,
+        an import alias). `head` says what a name binds where the call is
+        written (by default the scope being analyzed), so the answer is the
+        same before the body is analyzed as while it is."""
+        if call.method != "__init__":
+            return None
+        lookup = head or self._scope_binding
+        obj = call.obj
+        while isinstance(obj, TpyNamedExpr):
+            obj = obj.value
+        if isinstance(obj, TpyCall):
+            if (not isinstance(obj.func, TpyName) or obj.args or obj.kwargs):
+                return None
+            binding = lookup(obj.func.name)
+            if not (isinstance(binding, NameBinding)
+                    and binding.kind == BindingKind.IMPORTED_NAME
+                    and binding.import_source == ("builtins", "super")):
+                return None
+            return ParentInitCall(
+                self.registry.super_init_direct_base(child), call.args)
+        path = name_path(obj)
+        if path is None:
+            return None
+        ref = self.type_ref_bound_path(lookup(path[0]), path)
+        if ref is None or ref.kind != SymbolKind.RECORD:
+            return None
+        return ParentInitCall(
+            self.registry.init_direct_base(child, ref.info), call.args[1:])
 
     def type_ref_path(self, path: 'list[str]') -> SymbolBinding | None:
         """`type_ref` over the names of a dotted path (`["m", "Outer",
@@ -4773,30 +4833,15 @@ class SemanticContext:
         return obligations, forwards
 
     def collapse_duplicate_diagnostics(self) -> None:
-        """Drop exact repeats, keeping each diagnostic's first occurrence.
+        """Drop exact repeats (`distinct_diagnostics`) once the workspace
+        step has promoted the copy obligations.
 
-        A body analyzed more than once reports its diagnostics once. Bodies are
-        cloned wherever one source construct expands into several ordinary ones
-        -- `except (A, B):` into one handler per type, `@auto_readonly` into a
-        mutable/const method pair -- so each clone re-analyzes the same lines.
-
-        Collapsing happens here, once analysis is over, rather than in the
-        recording methods above: a body's settlement merges its copy
-        diagnostics into the body's own span of the list, which starts at an
-        index (`copies_from`) a recorder that skipped a duplicate would
-        shift.
+        Not in the recording methods above: a body's settlement merges its
+        copy diagnostics into the body's own span of the list, which starts
+        at an index (`copies_from`) a recorder that skipped a duplicate
+        would shift.
         """
-        seen: dict[tuple[object, ...], Diagnostic] = {}
-        kept: list[Diagnostic] = []
-        for d in self.diagnostics:
-            loc = d.loc
-            key = ((d.level, d.message, loc.file, loc.line, loc.column) if loc
-                   else (d.level, d.message))
-            if key in seen:
-                continue
-            seen[key] = d
-            kept.append(d)
-        self.diagnostics[:] = kept
+        self.diagnostics[:] = distinct_diagnostics(self.diagnostics)
 
     @property
     def types_sealed(self) -> bool:
@@ -6210,6 +6255,48 @@ class SemanticContext:
             node.default_referent = DefaultReferent(
                 module_var=(self.cpp_module_name, name))
 
+    @property
+    def rebound_globals(self) -> dict[str, str]:
+        assert self._rebound_globals is not None, (
+            f"rebound globals of '{self.module_name}' read before they are "
+            f"decided")
+        return self._rebound_globals
+
+    def publish_rebound_globals(self, rebound: dict[str, str]) -> None:
+        assert self._rebound_globals is None, (
+            f"rebound globals of '{self.module_name}' decided twice")
+        self._rebound_globals = rebound
+
+    @property
+    def header_genexpr(self) -> bool:
+        assert self._header_genexpr is not None, (
+            f"header genexpr of '{self.module_name}' read before it is "
+            f"decided")
+        return self._header_genexpr
+
+    def publish_header_genexpr(self, value: bool) -> None:
+        assert self._header_genexpr is None, (
+            f"header genexpr of '{self.module_name}' decided twice")
+        self._header_genexpr = value
+
+    def check_constant_heads_not_rebound(self) -> None:
+        """The rebind leg of `check_head_binding`, once `rebound_globals` is
+        decided: a head some function rebinds through `global` (a macro may
+        have added that function's write) is refused."""
+        pending = self._heads_to_check_for_rebind
+        assert pending is not None, self.module_name
+        self._heads_to_check_for_rebind = None
+        for reads, name in pending:
+            self._check_head_not_rebound(reads, name)
+
+    def _check_head_not_rebound(self, reads: ConstantReads, name: str) -> None:
+        writer = self.rebound_globals.get(name)
+        if writer is not None:
+            self._refuse_head(reads, (
+                f"{reads.label} requires a compile-time constant "
+                f"initializer; '{name}' may be rebound before this "
+                f"constant by function '{writer}' through 'global'"))
+
     def check_head_binding(self, reads: ConstantReads, name: str,
                            found: NameBinding, module_level: bool) -> None:
         """Refuse constant initializer `reads` when the module binding of
@@ -6224,11 +6311,13 @@ class SemanticContext:
         if order is None or k is None or not order.runs_at_import(k):
             return
         prefix = f"{reads.label} requires a compile-time constant initializer"
-        writer = self.rebound_globals.get(name)
-        if writer is not None:
-            self._refuse_head(reads, (
-                f"{prefix}; '{name}' may be rebound before this constant "
-                f"by function '{writer}' through 'global'"))
+        # A constant typed before the close (not one in a block of module
+        # statements, typed with them) waits for the rebound globals.
+        pending = self._heads_to_check_for_rebind
+        if pending is not None:
+            pending.append((reads, name))
+        else:
+            self._check_head_not_rebound(reads, name)
         # What CPython reads there: the latest binding a simple statement
         # made, unless a block may have rebound the name since.
         current: RunBinding | None = None

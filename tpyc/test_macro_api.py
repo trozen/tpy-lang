@@ -125,3 +125,18 @@ def test_from_tpy_type_nested_int_type_arg():
     assert nested.name.startswith("Inner")
     assert nested.type_args[0].name == "int32"
     assert nested.type_args[1] == 4
+
+
+def test_macro_deps_imports_outside_the_compiler(tmp_path, monkeypatch):
+    # A CPython run of a macro module initializes its `macro_deps` modules at
+    # the declaration, where the compiled program initializes them.
+    import sys
+    from tpyc import macro_api
+    (tmp_path / "walk_dep_mod.py").write_text("LOADED = True\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.delitem(sys.modules, "walk_dep_mod", raising=False)
+    monkeypatch.setattr(macro_api, "_pending_macro_deps", None)
+    macro_api.macro_deps("walk_dep_mod")
+    macro_api.macro_deps(("walk_dep_mod", "LOADED"))
+    assert sys.modules["walk_dep_mod"].LOADED
+    assert macro_api._pending_macro_deps is None

@@ -9916,6 +9916,14 @@ class RecordInfo:
         """The record may be shared across threads: every field and base is
         Sync, unless @unsafe_sync / @nosync decides."""
 
+    @fact(Seal.EXPANDED, Kind.EXPANDED)
+    def emitted_member_order(self) -> 'list[FieldInfo]':  # type: ignore[empty-body]
+        """The own fields in C++ member order (read through
+        `emitted_fields`). A default-linkage class whose final `__init__`
+        has a body takes the order that constructor initializes them in,
+        decided over the expanded body; every other class keeps its
+        declared field order. The declared view (`fields`) is unchanged."""
+
     @property
     def copy_deleted(self) -> bool:
         """Whether the struct TPy generates for this class has its copy
@@ -9990,6 +9998,10 @@ class RecordInfo:
     def is_generic(self) -> bool:
         """Return True if this is a generic record with type parameters."""
         return bool(self.type_params)
+
+    def emitted_fields(self) -> 'list[FieldInfo]':
+        """The own fields in C++ member order (`emitted_member_order`)."""
+        return self.emitted_member_order
 
     def qualified_name(self) -> str:
         """Stable qname for this record, usable as the key for type_def_of / TypeDef lookup."""
@@ -10350,10 +10362,6 @@ class FunctionInfo:
     # stamped at a subscript, substituted at the receiver with its
     # placeholders resolved, as the winner's own binding is.
     unchecked_twin: 'Optional[FunctionInfo]' = None
-    # `__enter__` only (computed at registration): can what this returns root
-    # at `self`? False means it lends storage that is NOT the receiver's, so a
-    # `with` target aliasing it does not force the manager to stay alive.
-    returns_self_borrow: bool = True
     # @native(cpp_return_type=T): C++ side returns a wider/different type
     # than the declared TPy return. Codegen wraps the call in
     # static_cast<DECLARED_TPY_RETURN>(...) so -Wsign-conversion /
@@ -10622,6 +10630,14 @@ class FunctionInfo:
     # and the loop sources it holds across one.
     frame_cleanup_at_suspension: bool = False
     frame_loop_source_types: tuple['TpyType', ...] = ()
+
+    @fact(Seal.EXPANDED, Kind.EXPANDED, forward_to_root=True)
+    def returns_self_borrow(self) -> bool:  # type: ignore[empty-body]
+        """`__enter__` only: can what this returns root at `self`? False
+        means it lends storage that is NOT the receiver's, so a `with`
+        target aliasing it does not force the manager to stay alive.
+        Decided over the expanded body when its component closes; a
+        bodyless `__enter__` publishes True."""
 
     @fact(Seal.BODIES, Kind.BODY, forward_to_root=True)
     def may_interrupt(self) -> bool:  # type: ignore[empty-body]
@@ -12638,13 +12654,25 @@ class TypeRegistry:
         or passes nothing, leaving the field to its default. A keyword or
         `**` argument counts as the message, so a caller that cannot render
         one rejects it rather than dropping it."""
-        if not self.base_init_sets_message(child, call.base_init_direct_base):
+        return self.parent_init_message_arg(
+            child, call.base_init_direct_base, call.args, call.kwargs,
+            call.double_star_unpack)
+
+    def parent_init_message_arg(self, child: RecordInfo,
+                                base: 'TpyType | None',
+                                args: 'Sequence[TpyExpr]',
+                                kwargs: 'dict[str, TpyExpr]',
+                                double_star: 'TpyExpr | None'
+                                ) -> 'TpyExpr | None':
+        """`base_init_message_arg` for a call initializing direct base
+        `base` with these arguments (the receiver not among them)."""
+        if not self.base_init_sets_message(child, base):
             return None
-        if call.args:
-            return call.args[0]
-        if call.kwargs:
-            return next(iter(call.kwargs.values()))
-        return call.double_star_unpack
+        if args:
+            return args[0]
+        if kwargs:
+            return next(iter(kwargs.values()))
+        return double_star
 
     def init_overloads(self, record: RecordInfo) -> list['FunctionInfo']:
         """The overloads of `init_owner(record)`'s `__init__`; empty when no
@@ -12959,5 +12987,5 @@ def record_construction_fields(record: RecordInfo, resolve: Callable[[NominalTyp
         base = resolve(parent)
         if base is not None and TypeRegistry.is_struct_base(record, base):
             result.extend(record_construction_fields(base, resolve))
-    result.extend((record, f) for f in record.fields)
+    result.extend((record, f) for f in record.emitted_fields())
     return result

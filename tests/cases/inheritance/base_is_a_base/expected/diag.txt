@@ -1,3 +1,9 @@
+part_dispatch.py:22: warning: Method 'Dog.speak' hides 'Animal.speak' -- any 'Animal' reference will call 'Animal.speak', not 'Dog.speak' (differs from Python's dynamic dispatch); make 'Animal' a @dynamic protocol for runtime dispatch
+part_dispatch.py:57: warning: Method 'Counter.__getitem__' hides 'dict.__getitem__' -- any 'dict' reference will call 'dict.__getitem__', not 'Counter.__getitem__' (differs from Python's dynamic dispatch)
+part_dispatch.py:79: warning: 'Dog' passed as 'Animal': calls through 'a' run 'Animal.speak', not 'Dog.speak' (static dispatch)
+part_dispatch.py:83: warning: 'Counter' passed as 'dict[str, int32]': calls through 'm' run 'dict.__getitem__', not 'Counter.__getitem__' (static dispatch)
+part_dispatch.py:99: warning: 'Dog' passed as 'Animal': calls through parameter 'a' of Shelter.__init__ run 'Animal.speak', not 'Dog.speak' (static dispatch)
+part_dispatch.py:100: warning: 'Dog' passed as 'Animal': calls through parameter 'a' of Shelter.admit run 'Animal.speak', not 'Dog.speak' (static dispatch)
 part_init.py:48: warning: Method 'NamedL.__repr__' hides 'list.__repr__' -- any 'list' reference will call 'list.__repr__', not 'NamedL.__repr__' (differs from Python's dynamic dispatch)
 part_init.py:109: warning: Method 'SupTop.append' hides 'list.append' -- any 'list' reference will call 'list.append', not 'SupTop.append' (differs from Python's dynamic dispatch)
 part_init.py:92: warning: may copy U elements if not a value type; use copy_iter() to make this explicit (or copy() to copy the entire container)
@@ -6,12 +12,6 @@ part_containers.py:57: warning: upcast narrows 'DSub' to 'dict[str, int32]' -- o
 part_containers.py:60: warning: upcast narrows 'LSub' to 'list[int32]' -- only 'list[int32]' fields and methods will be accessible; keep the concrete type or make 'list[int32]' a @dynamic protocol
 part_containers.py:63: warning: upcast narrows 'SSub' to 'set[int32]' -- only 'set[int32]' fields and methods will be accessible; keep the concrete type or make 'set[int32]' a @dynamic protocol
 part_containers.py:90: warning: copies DBare into owned storage; use copy() to make this explicit
-part_dispatch.py:22: warning: Method 'Dog.speak' hides 'Animal.speak' -- any 'Animal' reference will call 'Animal.speak', not 'Dog.speak' (differs from Python's dynamic dispatch); make 'Animal' a @dynamic protocol for runtime dispatch
-part_dispatch.py:57: warning: Method 'Counter.__getitem__' hides 'dict.__getitem__' -- any 'dict' reference will call 'dict.__getitem__', not 'Counter.__getitem__' (differs from Python's dynamic dispatch)
-part_dispatch.py:79: warning: 'Dog' passed as 'Animal': calls through 'a' run 'Animal.speak', not 'Dog.speak' (static dispatch)
-part_dispatch.py:83: warning: 'Counter' passed as 'dict[str, int32]': calls through 'm' run 'dict.__getitem__', not 'Counter.__getitem__' (static dispatch)
-part_dispatch.py:99: warning: 'Dog' passed as 'Animal': calls through parameter 'a' of Shelter.__init__ run 'Animal.speak', not 'Dog.speak' (static dispatch)
-part_dispatch.py:100: warning: 'Dog' passed as 'Animal': calls through parameter 'a' of Shelter.admit run 'Animal.speak', not 'Dog.speak' (static dispatch)
 part_equality.py:7: warning: Method 'EqL.__eq__' hides 'list.__eq__' -- any 'list' reference will call 'list.__eq__', not 'EqL.__eq__' (differs from Python's dynamic dispatch)
 part_equality.py:15: warning: Method 'EqD.__eq__' hides 'dict.__eq__' -- any 'dict' reference will call 'dict.__eq__', not 'EqD.__eq__' (differs from Python's dynamic dispatch)
 part_equality.py:15: warning: Method 'EqD.__repr__' hides 'dict.__repr__' -- any 'dict' reference will call 'dict.__repr__', not 'EqD.__repr__' (differs from Python's dynamic dispatch)

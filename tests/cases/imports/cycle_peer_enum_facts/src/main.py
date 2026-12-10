@@ -36,6 +36,8 @@ def main() -> None:
     print("int8 enum", lv.lv.value, lv.lv.name, z_peer.Level.HIGH.value)
     # parameter default
     print("param default", a_user.param_default(), a_user.param_default(z_peer.E.A), z_peer.peer_call())
+    # overload copies' defaults
+    print("overload", a_user.ov(3), a_user.ov("t", z_peer.E.A), z_peer.peer_overloads())
     # match arm
     print("match", a_user.match_arm(z_peer.E.A), a_user.match_arm(z_peer.E.B))
     # header-held body

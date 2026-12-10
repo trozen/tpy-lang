@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::side@8:0: uncovered (async body)
+main::choose_or@15:0: uncovered (async body)
+main::choose_and@21:0: uncovered (async body)
+main::main@39:0: uncovered (async body)
+main::Owner.choose@28:4: uncovered (async body)
+main::Outer.Inner.go@35:8: uncovered (async body)

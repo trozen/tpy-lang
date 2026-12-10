@@ -15,3 +15,24 @@ parent init unbound: unnamed
 method: 7 -3 1
 generator: 10
 generator: 20
+code first: text
+code first: mark 1
+code first: 1 code first
+message first: text
+message first: mark 2
+message first: 2 message first
+unbound: text
+unbound: mark 3
+unbound: 3 unbound
+qualified: text
+qualified: mark 4
+qualified: 4 qualified
+aliased: text
+aliased: mark 5
+aliased: 5 aliased
+walrus: text
+walrus: mark 6
+walrus: 6 walrus
+module alias: text
+module alias: mark 6
+module alias: 6 module alias

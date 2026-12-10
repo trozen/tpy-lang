@@ -20,7 +20,7 @@ import struct
 import dataclasses
 from dataclasses import dataclass, field
 from enum import Enum, auto
-from typing import TYPE_CHECKING, Any, Callable, Optional, Union
+from typing import TYPE_CHECKING, Any, Callable, Iterator, Optional, Union
 
 from . import qnames
 from .compilation_context import get_current_compiler, require_current_compiler
@@ -1307,10 +1307,10 @@ def protocol_mro(info: "ProtocolInfo", *, strict: bool = False,
     the direct parents alone, unless `strict`, which raises
     C3LinearizationError."""
     from tpyc.typesys import C3LinearizationError
-    cache = protocol_cache("mro")
+    cache = protocol_cache("mro", info)
     qname = info.qualified_name()
-    if not strict and cache is not None and qname in cache:
-        return cache[qname]
+    if not strict and cache is not None and None in cache:
+        return cache[None]
     # A malformed parent cycle (rejected elsewhere) must terminate.
     if qname in _visiting:
         return []
@@ -1324,7 +1324,7 @@ def protocol_mro(info: "ProtocolInfo", *, strict: bool = False,
         # until then the direct parents stand in, unmerged.
         order = list(info.parent_protocols)
     if cache is not None:
-        cache[qname] = order
+        cache[None] = order
     return order
 
 
@@ -1342,22 +1342,80 @@ def _protocol_c3(info: "ProtocolInfo", visiting: "frozenset[str]") -> "list[Nomi
             if isinstance(e, NominalType)]
 
 
-def protocol_cache(kind: str) -> "dict | None":
-    """The compiler's memo of protocol answers of one `kind`, keyed as its
-    reader chooses, cleared whenever a protocol registers
-    (`protocol_registered`); None outside a compilation."""
-    compiler = get_current_compiler()
-    caches = getattr(compiler, "protocol_caches", None)
-    return None if caches is None else caches.setdefault(kind, {})
+class ProtocolCaches:
+    """The compiler's memo of protocol answers: per protocol, one table per
+    kind, keyed within as its reader chooses. An answer about a protocol
+    reads only that protocol and its ancestors, so it stands until one of
+    them registers (`protocol_registered`)."""
+
+    def __init__(self) -> None:
+        self._entries: dict[str, dict[str, dict]] = {}
+        # A protocol's qname -> the cached protocols that inherit it, as
+        # their declarations said when their entry was made.
+        self._dependents: dict[str, set[str]] = {}
+
+    def table(self, kind: str, info: "ProtocolInfo") -> dict:
+        qname = info.qualified_name()
+        entry = self._entries.get(qname)
+        if entry is None:
+            entry = self._entries[qname] = {}
+            for ancestor in _declared_ancestors(info):
+                self._dependents.setdefault(ancestor, set()).add(qname)
+        return entry.setdefault(kind, {})
+
+    def evict(self, qname: str) -> None:
+        self._entries.pop(qname, None)
+        for dependent in self._dependents.pop(qname, ()):
+            self._entries.pop(dependent, None)
+
+    def clear(self) -> None:
+        self._entries.clear()
+        self._dependents.clear()
 
 
-def protocol_registered() -> None:
-    """A protocol's declaration was registered or completed (an
-    import-cycle peer's skeleton filled in): every protocol order and
-    ancestor answer computed so far may have changed."""
+def protocol_ancestors(info: "ProtocolInfo"
+                       ) -> "Iterator[tuple[str, ProtocolInfo | None]]":
+    """Each protocol `info` inherits through its declared parents, once per
+    qname, with its ProtocolInfo -- None for a parent that does not resolve
+    (yet), whose own parents are then unknown. Terminates on a malformed
+    cycle in `parent_protocols`."""
+    seen: set[str] = set()
+    todo = list(info.parent_protocols)
+    while todo:
+        parent = todo.pop()
+        parent_info = protocol_info_of(parent)
+        qname = (parent_info.qualified_name() if parent_info is not None
+                 else parent.qualified_name())
+        if qname is None or qname in seen:
+            continue
+        seen.add(qname)
+        yield qname, parent_info
+        if parent_info is not None:
+            todo.extend(parent_info.parent_protocols)
+
+
+def _declared_ancestors(info: "ProtocolInfo") -> "set[str]":
+    """The qnames of every protocol `info` inherits through its declared
+    parents. An unresolved parent -- an import-cycle peer not declared yet
+    -- still counts: its registration must evict this entry."""
+    return {qname for qname, _ in protocol_ancestors(info)}
+
+
+def protocol_cache(kind: str, info: "ProtocolInfo") -> "dict | None":
+    """The compiler's memo of `info`'s answers of one `kind`
+    (`ProtocolCaches`); None outside a compilation."""
+    caches = getattr(get_current_compiler(), "protocol_caches", None)
+    return None if caches is None else caches.table(kind, info)
+
+
+def protocol_registered(qname: str) -> None:
+    """Protocol `qname`'s declaration was registered or completed (an
+    import-cycle peer's skeleton filled in): the answers memoized for it and
+    for every protocol inheriting it are dropped; every other protocol's
+    stand."""
     caches = getattr(get_current_compiler(), "protocol_caches", None)
     if caches is not None:
-        caches.clear()
+        caches.evict(qname)
 
 
 def restate_signature(method: "MethodSignature", subst: "dict[str, TpyType]",
@@ -1439,19 +1497,20 @@ def protocol_ancestor_at(protocol: "NominalType", ancestor: "NominalType",
     from tpyc.typesys import NominalType, same_class, substitute_type_params_structural
     if same_class(protocol, ancestor):
         return protocol
-    cache = protocol_cache("ancestor")
+    info = protocol_info_of(protocol)
+    if info is None:
+        return None
+    cache = protocol_cache("ancestor", info)
     key = (protocol, ancestor.qualified_name())
     if cache is not None and key in cache:
         return cache[key]
     found: "NominalType | None" = None
-    info = protocol_info_of(protocol)
-    if info is not None:
-        for entry in protocol_mro(info):
-            if same_class(entry, ancestor):
-                subst = type_param_subst(protocol, info)
-                at = substitute_type_params_structural(entry, subst) if subst else entry
-                found = at if isinstance(at, NominalType) else None
-                break
+    for entry in protocol_mro(info):
+        if same_class(entry, ancestor):
+            subst = type_param_subst(protocol, info)
+            at = substitute_type_params_structural(entry, subst) if subst else entry
+            found = at if isinstance(at, NominalType) else None
+            break
     if cache is not None:
         cache[key] = found
     return found

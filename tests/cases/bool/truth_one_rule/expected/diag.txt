@@ -3,12 +3,11 @@ part_boundaries.py:101: warning: 'BoolSub' passed as 'LenBase': calls through 'b
 part_boundaries.py:102: warning: 'TruthSub' passed as 'PlainBase': calls through 'b' run 'the default truth test (True)', not 'TruthSub.__bool__' (static dispatch)
 part_boundaries.py:103: warning: 'Mixed' passed as 'PlainBase': calls through 'b' run 'the default truth test (True)', not 'Mix.__bool__' (static dispatch)
 part_boundaries.py:106: warning: 'LenBool' passed as 'LenOne': calls through 'b' run 'LenOne.__len__', not 'Mix.__bool__' (static dispatch)
-part_generics_positions.py:97: warning: Integer literal 5000000000 is outside default int32 range; the argument is passed as int (BigInt). Write int64(5000000000) or int(5000000000) to state the type.
 part_optionals_unions.py:17: warning: copies Flag | None into field; use copy() to make this explicit
 part_optionals_unions.py:106: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'st')
 part_optionals_unions.py:110: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'bs')
 part_optionals_unions.py:116: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'o')
-part_result_values.py:51: warning: 'ColLen.__len__' returns 'Col', not an integer: CPython raises TypeError when a 'ColLen' is truth-tested
+part_generics_positions.py:97: warning: Integer literal 5000000000 is outside default int32 range; the argument is passed as int (BigInt). Write int64(5000000000) or int(5000000000) to state the type.
 part_results.py:28: warning: 'CharLen.__len__' returns 'char', not an integer: CPython raises TypeError when a 'CharLen' is truth-tested
 part_results.py:45: warning: 'NoneBool.__bool__' returns 'None', not bool: CPython raises TypeError when a 'NoneBool' is truth-tested
 part_results.py:67: warning: 'StrLen.__len__' returns 'str', not an integer: CPython raises TypeError when a 'StrLen' is truth-tested
@@ -17,6 +16,7 @@ part_results.py:102: warning: 'TwoBools.__bool__' returns 'int32', not bool: CPy
 part_results.py:82: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_results.py:93: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_results.py:122: warning: copies IntLen elements; use copy_iter() to make this explicit
+part_result_values.py:51: warning: 'ColLen.__len__' returns 'Col', not an integer: CPython raises TypeError when a 'ColLen' is truth-tested
 main.py:46: warning: 'IntBool.__bool__' returns 'int32', not bool: CPython raises TypeError when a 'IntBool' is truth-tested
 main.py:50: warning: Method 'Sub.__bool__' hides 'int.__bool__' -- any 'int' reference will call 'int.__bool__', not 'Sub.__bool__' (differs from Python's dynamic dispatch)
 main.py:95: warning: copies Sub elements; use copy_iter() to make this explicit

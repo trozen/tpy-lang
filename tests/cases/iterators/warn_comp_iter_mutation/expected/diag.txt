@@ -72,6 +72,6 @@ part_unlowered.py:24: warning: this call may move the elements of 'xs', but the 
 part_unlowered.py:42: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
 part_unlowered.py:50: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
 part_unlowered.py:57: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
-main.py:16: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)
 main.py:16: warning: this call may move the elements of 'xs', but the iteration over 'xs' still walks them and continues on line 16; iterate over a copy ('copy(xs)'), or make the changes after the loop
 main.py:32: warning: Passing borrowed container 'gl' to non-readonly parameter 'ys' (function may invalidate references)
+main.py:16: warning: Passing borrowed container 'xs' to non-readonly parameter 'ys' (function may invalidate references)

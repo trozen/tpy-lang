@@ -1,1 +1,2 @@
+main.py:8: warning: Integer literal 1267650600228229401496703205376 is outside default int32 range; inferring int (BigInt).
 main.py:9: error: Type Range[int] does not conform to protocol Iterator[int32] in argument 'it'

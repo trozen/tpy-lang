@@ -784,8 +784,9 @@ The two routes also have different valid `target_kinds`:
   `field`, `enum`, `enum_value`, or `constant` -- TPy core picks where
   each recognized builtin decorator's effect lands. v1 wires
   `tpy.native` (function + method + record).
-- **`MACRO`** targets `function` (`@function_macro`, run at sema pass
-  5.5 on module-level free functions), `method` (the same
+- **`MACRO`** targets `function` (`@function_macro`, run when the
+  import component closes -- `close_component` / `expand_bodies` -- on
+  module-level free functions), `method` (the same
   `@function_macro` phase run on record-method bodies -- a separate
   target kind so a function macro must opt in before it applies to
   methods; the context then exposes `is_method` / `self_type`), and

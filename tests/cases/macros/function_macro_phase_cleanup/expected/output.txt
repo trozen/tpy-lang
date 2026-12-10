@@ -1,0 +1,7 @@
+module ValueError
+del handler removed
+del handler added
+del paired
+no_chain KeyError
+chained KeyError
+auto_readonly 0

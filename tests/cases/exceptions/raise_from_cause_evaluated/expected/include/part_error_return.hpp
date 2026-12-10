@@ -32,10 +32,10 @@ void main();
 
 // class PErr(Exception, ReturnException):
 struct PErr : ::tpy::ReturnException {
-    // code: int32
-    int32_t code;
     // message: str
     std::string message;
+    // code: int32
+    int32_t code;
 
     // def __init__(self, n: int32) -> None:
     PErr() = default;
@@ -68,8 +68,8 @@ inline std::ostream& operator<<(std::ostream& os, const Bad& obj) {
 //     self.code = n
 //     print("  PErr built", n)
 inline PErr::PErr(int32_t n)
-    : code(n),
-      message("perr") {
+    : message("perr"),
+      code(n) {
     std::cout << "  PErr built" << " " << n << "\n" << ::tpy::check_signals;
 }
 void __tpy_init();

@@ -21,6 +21,12 @@ inline constexpr std::string_view __name__ = "a_user";
 
 // def param_default(e: z_peer.E = z_peer.E.B) -> int32:  # filled at the call  # tpyc: ok
 int32_t param_default(::tpyapp::z_peer::E e);
+// @overload
+// def ov(x: int32, k: z_peer.E = z_peer.E.B) -> int32: ...
+int32_t ov__int32__E(int32_t x, ::tpyapp::z_peer::E k);
+// @overload
+// def ov(x: str, k: z_peer.E = z_peer.E.B) -> int32: ...
+int32_t ov__str__E(std::string_view x, ::tpyapp::z_peer::E k);
 // def match_arm(e: z_peer.E) -> str:
 std::string match_arm(::tpyapp::z_peer::E e);
 // def show[T](x: T) -> None:

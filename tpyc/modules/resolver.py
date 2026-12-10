@@ -29,11 +29,16 @@ class ResolvedModule:
         canonical_name: Dotted module name (e.g., "mypackage.submod").
         package_name: Parent package name or None for top-level modules.
         is_package_init: True if this is a package __init__ file.
+        plugin: The frontend plugin owning the module (it resolved the name
+            or claims the file), which then has no Python package
+            structure; None for a Python module. Set by the compiler's
+            plugin selection.
     """
     path: Path
     canonical_name: str
     package_name: str | None = None
     is_package_init: bool = False
+    plugin: str | None = None
 
 
 @dataclass

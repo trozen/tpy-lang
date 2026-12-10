@@ -105,7 +105,6 @@ FunctionInfo.readonly_causes
 FunctionInfo.representational_type_params
 FunctionInfo.return_lends_self_storage
 FunctionInfo.return_type
-FunctionInfo.returns_self_borrow
 FunctionInfo.self_mutated
 FunctionInfo.send_override
 FunctionInfo.slot_written_params

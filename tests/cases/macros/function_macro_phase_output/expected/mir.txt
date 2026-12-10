@@ -1,0 +1,15 @@
+lib::__tpy_init: uncovered (module initialization)
+lib::run@7:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+lib::exported_fn@9:8: covered (storage: no_proof_required)
+lib::Exported.__init__@9:8: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::sees_generated@24:0: covered (storage: no_proof_required), summary: known
+main::main@28:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::generated@20:4: covered (storage: no_proof_required)
+main::<genexpr>@1:10: covered (storage: no_facts: storage facts have not been published)
+main::Summer.total@14:4: uncovered (stub protocol argument is not a builtin leaf), summary: opaque (stub protocol argument is not a builtin leaf)
+part_kwarg::__tpy_init: uncovered (module initialization)
+part_kwarg::sink@8:0: uncovered (unsupported parameter type)
+part_kwarg::main@18:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_kwarg::<genexpr>@1:15: covered (storage: no_facts: storage facts have not been published)
+part_kwarg::Keyword.total@14:4: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)

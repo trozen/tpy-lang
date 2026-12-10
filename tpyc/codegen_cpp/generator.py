@@ -2939,7 +2939,7 @@ class CodeGenerator:
         Carries no record bodies or field layouts, so positions that need
         a peer record complete (by-value fields, container elements,
         concrete inheritance, ...) are rejected up-front by
-        `_check_workspace_completeness_cycles`.
+        `_check_component_completeness`.
         """
         from .context import module_to_cpp_namespace
         ns = module_to_cpp_namespace(module_name)

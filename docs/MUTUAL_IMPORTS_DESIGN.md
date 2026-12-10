@@ -594,24 +594,25 @@ forgetting the call leaves peers bound to the empty placeholder. The
 adopt sites are localized to the registration helpers and guarded by
 a name-equality assertion.
 
-### `analyze_top_level` runs in declaration sub-phase 3, not body sub-phase 4
+### Module-level statements run at the component close, not in the body phase
 
 The doc puts `analyze_top_level` in the body sema phase. The
-shipped pipeline calls it from `register_signatures` (sub-phase 3,
-declaration finalization) instead.
+shipped pipeline runs a module's top-level statements at step 4 of
+the import-component close (`analyze_module_level`, called from
+`close_component`), after every member's bodies are expanded and
+their facts published, and before any member's bodies are analyzed.
 
-Why: peer modules can write `from X import VAR` where `VAR` is a
-top-level variable whose type emerges from analyzing the RHS of a
-tuple-unpack assignment (`lo, hi = get_bounds()`). If
-`analyze_top_level` ran in the body phase, peer `bind_imports`
-would not yet see `VAR` in `X.exports.variables` and the import
-would fail. Hoisting top-level statement analysis into sub-phase 3
-makes globals visible by the time any module finalizes
-declarations. Cross-module function calls in top-level statements
-resolve against decl-finalized peer `ModuleInfo`s (deps run first
-in topo order in the declarations pass).
+Why: a module-level variable whose type emerges from analyzing the
+RHS (`lo, hi = get_bounds()`) must be in the module's exports before
+an importer resolves `from X import lo`. Each component publishes its
+exports once `close_component` returns, and every importer outside
+the component runs its declarations after that, so the variable is
+there. A cycle member cannot hold such a statement at all (the
+cyclic-import module-level rule), so no peer reads it mid-close.
+Running after expansion means a statement sees the definitions the
+component's macros and builders emitted.
 
-Trade-off: sub-phase 3 contains a small amount of body-sema-shaped
+Trade-off: the close contains a small amount of body-sema-shaped
 work. The ownership-rule guards that body sema relies on
 (`originating_module` gating) still apply because top-level
 statement analysis writes only to the *current* module's globals.

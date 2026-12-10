@@ -12,7 +12,7 @@
 | 5 | CPython compatibility: `lib/cpy/tpyc/macro_api.py` backend targeting Python `ast` module | Dropped |
 | 6 | TpyMini VM: tree-walking interpreter for self-hosted compiler | Not started |
 | 7 | Builder-trace macros: `@builder_macro` / `@builder_method` / `@builder_returns` / `@builder_terminal`, `BuilderContext`, sema sub-pass. First use case: `argparse` | Done |
-| 8 | Function macros: `@function_macro` on a free function or record method, `FunctionMacroContext` (read-only introspection + body mutation, `is_method`/`self_type` for methods), sema pass 5.5. Motivating use case: local-variable type deduction | Spike (mechanism + mutation work and are tested; the type-resolution surface and the motivating use case are not yet built -- see below) |
+| 8 | Function macros: `@function_macro` on a free function or record method, `FunctionMacroContext` (read-only introspection + body mutation, `is_method`/`self_type` for methods), the expansion step of an import component's close (see "Phase order"). Motivating use case: local-variable type deduction | Spike (mechanism + mutation work and are tested; the type-resolution surface and the motivating use case are not yet built -- see below) |
 
 ### Macro System Future Work
 
@@ -41,7 +41,7 @@ below.
 | Branch-aware terminal proof | Builder-trace v1 forbids tracked symbols inside conditionals/loops; a structural check that every reachable path contains exactly one terminal would relax this |
 | Cross-function builder helpers | Allow factored helpers (`def add_common(parser): parser.add_argument(...)`) via a decorator that marks the parameter as a tracked builder symbol the macro can dispatch into |
 | Builder state caching | Cache top-level builder-trace state by binding name so e.g. `ArgumentParser(parents=[base])` can replay `base`'s registrations -- prerequisite for `argparse` `parents=` support |
-| ~~Move builder-trace expansion to a dedicated pre-pass-6 pass~~ | Done. Function-body and record-method-body expansion run in a new pass 5.5 (`SemanticAnalyzer._expand_builder_traces` in `tpyc/sema/analyzer.py`) between class-constants analysis (pass 5) and record-method-body analysis (pass 6). Synthesized records / functions appended via `emit_record` / `emit_function` are picked up by passes 6/7 like user-written ones, so emitted method bodies get full sema treatment (overflow checks, mutation facts, type resolution). Top-level expansion stays inside `_analyze_top_level` -- pass 4 is itself the body-analysis pass for module-level code, so expansion has to run there. **Unblocks** the typed-union variant of argparse subparsers (Option A: store `_subcommand: A \| B` + emit `@property` forwarders that match over it). Side benefit: synthesized `__init__` member-init lists now use `std::move(field)` for non-value-type fields instead of a copy. Smoke test: `tests/cases/macros/builder_method_body/`. The pre-existing caveats on `emit_record` / `emit_function` (skipped inheritance / value-type / factory-default validation, missed `_normalize_function_info_refs` and `_analyze_class_constants`) are unchanged by this move |
+| ~~Move builder-trace expansion to a dedicated pre-pass-6 pass~~ | Done. Every eager expansion -- the top-level builder trace first, then function macros and builder traces over one worklist of written and emitted definitions -- runs when the import component closes (`SemanticAnalyzer.expand_bodies`, a step of `close_component`), before any body or module statement is analyzed. Synthesized records / functions appended via `emit_record` / `emit_function` are analyzed like user-written ones, so emitted method bodies get full sema treatment (overflow checks, mutation facts, type resolution). **Unblocks** the typed-union variant of argparse subparsers (Option A: store `_subcommand: A \| B` + emit `@property` forwarders that match over it). Side benefit: synthesized `__init__` member-init lists now use `std::move(field)` for non-value-type fields instead of a copy. Smoke test: `tests/cases/macros/builder_method_body/`. The pre-existing caveats on `emit_record` / `emit_function` (skipped inheritance / value-type / factory-default validation, missed `_normalize_function_info_refs` and `_analyze_class_constants`) are unchanged by this move |
 | Cascade-close for `@builder_returns` sub-builders | Done. Sub-builders spawned via `@builder_returns` track their parent (`_TrackedSymbol.parent_var`); when the root `@builder_terminal` fires, every descendant is closed transitively. Without this, sub-builders that never reach their own terminal trip the "trace never closed" check (they're not supposed to have terminals -- they contribute to the root's). Required for argparse subparsers (`add_subparsers().add_parser(...)`) |
 | Default `__init__` auto-injection on `emit_record` | Done. `emit_record(name, fields, methods=...)` now auto-injects the default positional `__init__` unless one is already present in `methods`. Previously a non-empty `methods` list disabled the default-init synthesis, forcing macro authors to either re-implement init or skip extra methods. Lets builder-trace macros emit property forwarders / helper methods alongside the auto init (used by argparse internally; when the body-analysis hook above lands, this is the natural callsite for forwarder emission too) |
 | `_build_default_init` Union exception | Done. The framework's default `__init__` skips Own-wrapping `Union[A, B]` field params (uses the bare type as the param so codegen lowers it to pointer-variant; Own-wrapping rendered the param as `value_variant&&` which the auto-generated body's `to_value_variant` call couldn't ingest). Mirrors the convention user-written ctors follow for union-typed fields (`s: A \| B`, not `s: Own[A \| B]`) |
@@ -62,7 +62,7 @@ below.
 |------|---------|
 | `tpyc/macro_api.py` | Public API: metadata (`ClassInfo`, `FieldInfo`, `TypeInfo`, `BuilderContext`), builders (`ast`, `types`), type aliases (`Expr`, `Stmt`, `Function`, `Type`), decorators (`class_macro`, `call_macro`, `builder_macro`, `builder_method`, `builder_returns`, `builder_terminal`) |
 | `tpyc/macro_loader.py` | `MacroRegistry`, `validate_and_call_macro`, `call_macro_field_function`, `expand_call_macro`, `validate_builder_macro`, `expand_builder_method`, `expand_builder_terminal` |
-| `tpyc/sema/builder_trace.py` | `BuilderTraceExpander` -- pass 5.5 expander that detects builder constructor calls, dispatches method calls to handlers, and splices synthesized records and parse functions back into the body (Phase 7). Top-level statements are expanded inside `_analyze_top_level` (pass 4) for the same reason. |
+| `tpyc/sema/builder_trace.py` | `BuilderTraceExpander` -- the expander (run by `expand_bodies`, see "Phase order") that detects builder constructor calls, dispatches method calls to handlers, and splices synthesized records and parse functions back into the module (Phase 7). |
 | `lib/tpy/_macro_helpers.py` | Shared macro helpers: `build_init`, `build_eq`, `build_repr`, `build_hash`, `build_order` |
 | `lib/tpy/dataclasses.py` | `@dataclass` class macro, `Field`/`field()`, `asdict`/`astuple` call macros |
 | `lib/tpy/enum.py` | `Enum`, `IntEnum`, `auto()` -- resolved via import tracking, not yet macro-driven |
@@ -90,6 +90,126 @@ below.
    doesn't matter for composition with peer macros like `@dataclass`
 10. Registration and codegen proceed normally
 
+### Phase order
+
+Every eager macro runs when its module's import component closes
+(`close_component` in `tpyc/sema/analyzer.py`, called by the compiler for
+every import component, a single module too). Each step below runs for
+every member of the component before the next step starts:
+
+1. **Prerequisites.** Every member has registered its declarations (class
+   macros already ran there, at class registration) and typed its
+   constants; the declarations are settled, an import cycle's defaults
+   resolved (fields, then parameters, then overload copies, each stage over
+   every member) and the declared type arguments checked against their
+   bounds.
+2. **Expansion** (`expand_bodies`). The module-level builder trace first;
+   then one worklist over every method and free function: each definition,
+   written or emitted by an earlier expansion, gets its function macros,
+   then its builder traces, exactly once. A definition that keeps emitting
+   definitions is refused after a fixed number of rounds. Last, the
+   `await`s in conditional positions are desugared over every expanded
+   async body.
+3. **Facts on the expanded tree** (`publish_body_facts`): each class's C++
+   member order (the order its final constructor initializes its fields
+   in), the `__enter__` self-borrow verdict, the `__del__` / `__move__`
+   checks, the `raise ... from` warnings, the generator `return value`
+   check, the module's header-genexpr verdict and the globals some
+   function rebinds. This is the module's `expanded` fact seal.
+4. **Module-level statements**, then (after the close) the bodies and the
+   post-sema callbacks (`defer_until_sema_complete`).
+
+So every macro sees the declarations of its whole import component, and a
+body is analyzed only once every macro of its component has run: what a
+macro writes into a body is checked like written code. What a builder
+emits is an ordinary module declaration -- bound in the module, visible to
+the module's bodies and statements and importable by other modules. Two
+limits: a signature or annotation of the same module naming an emitted
+declaration is resolved before expansion, and so is a same-module
+`lookup_function_signatures` of a name a *body* builder emits (a
+module-level builder runs first, so its output is seen). Body type
+references in macro input keep resolving as before: written bodies before
+expansion, macro and builder output when the macro returns.
+
+**Macro-module state.** A macro module may keep Python state between
+invocations (a registry a class macro fills, a list a post-sema callback
+appends to). Its contract is the execution order: modules are compiled in
+CPython's load order, the order module discovery finishes them. Discovery
+walks the imports depth first as CPython runs them, from the implicit
+stdlib (or each `prepare` layer's roots, in the given order), then the
+entry module: a package's `__init__` first, then each import statement in
+source order -- its modules, then the submodules its from-list names, in
+from-list order; a macro module, a macro-only package initializer
+included, loads its `macro_deps` (transitively) at its statement -- a module
+already loading skipped. A frontend module's imports load in the order the
+frontend emitted them. The coroutine runtime an `async def` needs loads at
+its first `async` module, before that module finishes. A module finishes
+once its package initializers and all its imports have. The import
+components are compiled in that finish order as far as imports allow:
+imports are the only hard constraint (a `macro_deps` module is an import of
+every module importing the macro module), and the import cycles come from
+them. So the macros and post-sema callbacks of a module CPython finishes
+first -- an imported module outside the importer's cycle, an earlier
+sibling import, the package initializer of a loaded submodule, a
+`macro_deps` module -- finish before the next one's eager macros run.
+The same order places the runtime inits: each import statement runs the
+inits of what it loads, in CPython's order -- a module's package
+initializers before it, a from-list's submodules after its module, a macro
+module's `macro_deps` (a macro-only package's too) in its place, so
+`import before, mac, after` runs `before`, `mac`'s deps, `after` -- and a
+module at the first statement loading it. Limits:
+- the members of one import cycle share each phase, in module-name order;
+- a module's own class macros run after all its imports, where CPython
+  interleaves them with the statements;
+- the order holds within one `Compiler.prepare` layer, so a split that
+  analyzes a module before one CPython loads earlier changes what it sees;
+  a package initializer (compiled or macro-only) that appears for a module
+  an earlier layer analyzed, or for a macro-only module it imports, refuses
+  the reuse (`LayerReuseRefused`);
+- the import wins over the load order: a package CPython finishes before a
+  module that the imports force to compile first compiles after it (`D`
+  imports `q.sub`, `q/__init__.py` imports `X`, `X` imports `D`: `q`
+  compiles after `q.sub`), and when `pkg/__init__.py` imports `helper` and
+  `helper` imports `pkg.sub` and reads state a class macro of `pkg` wrote,
+  `helper` runs first and misses it, even when the class precedes the
+  import (BUGS.md#package-state-read-while-package-loads);
+- the implicit-stdlib front declares and closes its modules before it
+  analyzes their bodies: the modules a front module imports join it (its
+  `macro_deps` included), and so does what else loading it loads -- its
+  package initializer, that of a macro-only module it imports, the
+  `macro_deps` of a macro-only package -- but only where the component
+  order already places that module before the front module (a package
+  initializer before its compiled submodule; one the imports force later
+  stays behind, BUGS.md#front-leaves-package-of-front-import); such a
+  module's post-sema callbacks
+  run after the front's eager macros. A front module the program imports
+  late is analyzed with its import closure ahead of the program's earlier
+  imports: with `import zzz` then `import tpy.extra`, where `tpy.extra`
+  imports `aaa`, `aaa`'s class macros run before `zzz`'s (CPython: `zzz`
+  first);
+- a from-list name the package binds as an attribute (an alias, a def or
+  class, a star import, a macro) beside a submodule file of that name is
+  taken as the submodule and loaded at the statement, as TPy binds it
+  (BUGS.md#from-list-name-bound-by-package-takes-submodule);
+- the submodules a star import's `__all__` lists load at their next
+  explicit import, and are never discovered when nothing else imports them
+  (BUGS.md#star-import-all-submodules-not-discovered);
+- a `macro_deps` module initializes at the macro import, so its import-time
+  code runs before statements the importer wrote ahead of its own explicit
+  import of it; under CPython `macro_deps(...)` imports the module there too,
+  so both runs agree (whether this is the contract is still open,
+  BUGS.md#macro-deps-init-at-macro-import); a target that
+  imports the macro module runs the next target's init inside its own
+  (BUGS.md#macro-deps-target-imports-macro-init-order), and a module that
+  imports the macro module and is reachable from a target closes an import
+  cycle (BUGS.md#macro-deps-edge-closes-cycle).
+A plugin-owned dotted name names no package, even when a real package
+shares its prefix, and is never a from-list submodule; a plugin-owned
+package has no submodules, so a from-list of it (`from . import x` in a
+module below it included) binds its names. To make a reader see
+a writer whatever the layering, import the writer from the reader's module,
+or name it in the reader's macro module with `macro_deps(...)`.
+
 ### How Call-Site Macros Work (Phase 2)
 
 1. Parser sees `asdict(p)` or `dataclasses.asdict(p)` -- parses as normal call
@@ -106,13 +226,11 @@ below.
 ### How Builder-Trace Macros Work (Phase 7)
 
 1. Parser sees `parser = ArgumentParser(...)` -- parses as a normal call + assignment
-2. `BuilderTraceExpander` runs in pass 5.5 (`SemanticAnalyzer._expand_builder_traces`),
-   between class-constants analysis (pass 5) and record-method-body analysis
-   (pass 6). The pass walks every record-method body and every free-function
-   body in the module so synthesized records / functions are first-class
-   participants in passes 6 and 7. Top-level statements are expanded inside
-   `_analyze_top_level` (pass 4 is itself a body-analysis pass for module-level
-   code, so expansion has to run there)
+2. `BuilderTraceExpander` runs in the expansion step (`expand_bodies`, see
+   "Phase order"): the module-level statements first, then every
+   record-method and free-function body, those a function macro or another
+   builder emitted included, so synthesized records / functions are
+   first-class participants in body analysis
 3. The expander scans body statements for assignments whose RHS is a constructor
    call to a class registered as `@builder_macro` in the macro registry
 4. Each match instantiates the macro state class and binds the LHS name as a
@@ -631,8 +749,8 @@ configuration (logging setup, route registration, schema declaration).
 
 ### Function macros (body-rewriting macros) -- Phase 8, mechanism + mutation done
 
-Applied as a decorator on a free function. The compiler runs the macro at
-sema pass 5.5 (before the body is type-checked) with a `FunctionMacroContext`
+Applied as a decorator on a free function. The compiler runs the macro in
+the expansion step (see "Phase order"; before the body is type-checked) with a `FunctionMacroContext`
 that exposes the function's signature and body and lets the macro mutate the
 body in place. Unlike a call-site macro (one expression) or a builder trace
 (one call chain), a function macro sees the *whole body* across statements --
@@ -702,8 +820,8 @@ OR a record method is collected as a pending function macro and resolved
 against the registry at sema (errors if unregistered). Genuinely unresolved
 decorator names still error at parse.
 
-**Methods.** Pass 5.5 walks record methods (including nested records) before
-free functions, mirroring the builder-trace expansion walk, so a function
+**Methods.** The expansion step walks record methods (including nested
+records) before free functions, mirroring the builder-trace expansion walk, so a function
 macro runs on method bodies under the same contract: signature resolved,
 body not yet type-checked. The context adds two method-aware properties
 (mirroring `CallMacroContext`): `is_method` (True for any record method,
@@ -733,7 +851,7 @@ deduction.
 
 #### Deferred post-sema phase
 
-Pass 5.5 runs *before* the body is type-checked, so `ctx` cannot read inferred
+The expansion step runs *before* the body is type-checked, so `ctx` cannot read inferred
 expression types -- `expr_types` is empty there. A macro whose decision needs
 those types (e.g. dispatch on an argument's inferred type) calls
 `ctx.defer_until_sema_complete(callback)` to schedule a second callback that
@@ -766,7 +884,7 @@ function:
   storage and aliasing as it analyzes the body, so one added after that has
   none. It is refused ("a deferred sema
   macro cannot bind 'x': the body is already analyzed"); write the binding in
-  the pass-5.5 macro itself. Removing a binding (replacing `(x := 7)` by
+  the eager macro itself. Removing a binding (replacing `(x := 7)` by
   its value) is accepted.
 - `note_param_mutated(param_index)` -- record that an emitted *mutating* call
   mutates the host's param `param_index`. Pass 7 collected mutation edges
@@ -859,7 +977,7 @@ is identical. Only the AST backend differs.
 | `ast.*` builders | Produce `TpyExpr`/`TpyStmt` nodes | Produce Python `ast` module nodes |
 | `types.*` properties | Return `TpyType` singletons | Return Python type objects or markers |
 | `ast.function()` | Returns `TpyFunction` | Returns compiled Python function via `compile()` + `exec()` |
-| `macro_deps()` | Registers compile-time module deps | No-op (CPython resolves imports normally) |
+| `macro_deps()` | Registers compile-time module deps | Imports each module, so it initializes at the macro module's import as in the compiled program |
 
 ### TypeInfo under CPython
 

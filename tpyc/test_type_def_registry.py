@@ -29,7 +29,10 @@ from tpyc import typesys as ts
 from tpyc.type_def_registry import (
     ParamPassing,
     TypeCategory,
+    attach_dynamic_type_def,
     get_type_def,
+    protocol_mro,
+    protocol_registered,
     type_def_of,
     resolve_send_sync,
     _type_defs,
@@ -38,6 +41,7 @@ from tpyc.type_def_registry import IntTraits, FloatTraits
 from tpyc import qnames
 from tpyc.typesys import ALL_FIXED_INTS
 from tpyc.compilation_context import activate_compiler
+from tpyc.compiler import Compiler
 
 
 # Map qname -> a concrete TpyType instance with canonical args.
@@ -1856,3 +1860,26 @@ def test_view_param_form_matches_the_runtime_trait_rows():
     assert registry == rows, (
         f"registry param forms {sorted(registry.items())} != runtime rows "
         f"{sorted(rows.items())}")
+
+
+def test_child_answer_recomputed_once_its_unresolved_parent_registers(tmp_path):
+    # An import-cycle peer's parent may have no ProtocolInfo yet when a
+    # child's answer is memoized; its registration must drop that answer.
+    def ref(name: str) -> ts.NominalType:
+        return ts.NominalType(name, is_protocol=True, _module_qname=f"m.{name}")
+
+    def declare(name: str, parents: list[ts.NominalType]) -> ts.ProtocolInfo:
+        info = ts.ProtocolInfo(name=name, methods=[], module="m",
+                               parent_protocols=parents)
+        attach_dynamic_type_def(info.qualified_name(), TypeCategory.PROTOCOL,
+                                protocol=info)
+        return info
+
+    compiler = Compiler(tmp_path / "main.py")
+    with activate_compiler(compiler):
+        child = declare("Child", [ref("Base")])
+        assert [t.name for t in protocol_mro(child)] == ["Base"]
+        declare("Root", [])
+        declare("Base", [ref("Root")])
+        protocol_registered("m.Base")
+        assert [t.name for t in protocol_mro(child)] == ["Base", "Root"]

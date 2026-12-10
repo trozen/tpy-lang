@@ -1,3 +1,8 @@
+part_holder.py:62: warning: Method 'D.pick' hides 'Box.pick' -- any 'Box' reference will call 'Box.pick', not 'D.pick' (differs from Python's dynamic dispatch); make 'Box' a @dynamic protocol for runtime dispatch
+part_holder.py:15: warning: may copy T | None into field if not a value type; use copy() to make this explicit
+part_holder.py:22: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_holder.py:49: warning: may copy T into field if not a value type; use copy() to make this explicit
+part_reads.py:121: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'b')
 part_calls.py:56: warning: may copy T | None into field if not a value type; use copy() to make this explicit
 part_calls.py:203: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_calls.py:84: warning: Mutation of 'xs' while borrowed ('clear' may invalidate references)
@@ -6,13 +11,8 @@ part_calls.py:233: warning: Result borrows from temporary argument 'x'; the temp
 part_calls.py:234: warning: Result borrows from temporary argument 'x'; the temporary is destroyed at end-of-statement
 part_calls.py:241: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
 part_calls.py:242: warning: Result borrows from temporary receiver object; the temporary is destroyed at end-of-statement
-part_holder.py:62: warning: Method 'D.pick' hides 'Box.pick' -- any 'Box' reference will call 'Box.pick', not 'D.pick' (differs from Python's dynamic dispatch); make 'Box' a @dynamic protocol for runtime dispatch
-part_holder.py:15: warning: may copy T | None into field if not a value type; use copy() to make this explicit
-part_holder.py:22: warning: may copy T into field if not a value type; use copy() to make this explicit
-part_holder.py:49: warning: may copy T into field if not a value type; use copy() to make this explicit
 part_none.py:171: warning: may copy T | None into field if not a value type; use copy() to make this explicit
 part_none.py:280: warning: copies C into owned storage; use copy() to make this explicit
-part_reads.py:121: warning: Truthiness check on optional value may also exclude falsy non-None values; use 'is not None' for None-only checks. (variable 'b')
 part_ternary.py:162: warning: may copy T | None into field if not a value type; use copy() to make this explicit
 part_ternary.py:163: warning: may copy T | None into field if not a value type; use copy() to make this explicit
 main.py:29: warning: may copy T | None into field if not a value type; use copy() to make this explicit

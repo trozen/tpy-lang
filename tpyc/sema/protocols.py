@@ -2438,13 +2438,12 @@ class ProtocolChecker:
         """The protocol's effective members (`protocol_methods`) in its own
         type-parameter scope, memoized on the compiler (`protocol_cache`)
         until a protocol registers."""
-        cache = protocol_cache("methods")
-        qname = protocol_info.qualified_name()
-        if cache is not None and qname in cache:
-            return cache[qname]
+        cache = protocol_cache("methods", protocol_info)
+        if cache is not None and None in cache:
+            return cache[None]
         result = protocol_methods(protocol_info, self.type_ops)
         if cache is not None:
-            cache[qname] = result
+            cache[None] = result
         return result
 
     def record_vtable(self, record_info: RecordInfo) -> Vtable:

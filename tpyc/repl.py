@@ -30,6 +30,7 @@ from . import get_runtime_dir
 from .build.third_party import ThirdPartyBuildPlan, resolve_build_plan
 from .compiler import Compiler, discover_runtime_cpp_sources
 from .compilation_context import activate_compiler
+from .diagnostics import distinct_diagnostics
 from .codegen_cpp.context import get_include_path
 from .repl_backends import (
     REPLBackend, BackendResult, ReplBuildDeps, detect_backend, _fmt_ms,
@@ -501,7 +502,7 @@ class REPLSession:
         # Show diagnostics and check for errors
         diag_output = ""
         has_errors = False
-        for diag in analyzer.diagnostics:
+        for diag in distinct_diagnostics(analyzer.diagnostics):
             if diag.level in (DiagnosticLevel.WARNING, DiagnosticLevel.ERROR):
                 diag_output += f"{diag.format('repl')}\n"
             if diag.level == DiagnosticLevel.ERROR:

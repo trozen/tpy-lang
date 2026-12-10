@@ -1,3 +1,5 @@
 main::__tpy_init: uncovered (module initialization)
 main::num@8:0: uncovered (async body)
-main::main@13:0: uncovered (async body)
+main::side@13:0: uncovered (async body)
+main::main@28:0: uncovered (async body)
+main::Outer.Inner.run@21:8: uncovered (async body)

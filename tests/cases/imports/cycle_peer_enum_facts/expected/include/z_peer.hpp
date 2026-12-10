@@ -40,6 +40,8 @@ std::string tag_of(Named& n);
 int32_t nested();
 // def peer_call() -> int32:
 int32_t peer_call();
+// def peer_overloads() -> int32:
+int32_t peer_overloads();
 
 // class Tone(enum.Enum):
 struct __enum_Tone {

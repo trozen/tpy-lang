@@ -10,6 +10,8 @@ Orchestrates compilation of multiple modules, handling:
 
 from __future__ import annotations
 import contextlib
+import heapq
+import itertools
 import os
 import shutil
 from dataclasses import dataclass, field
@@ -19,16 +21,16 @@ from typing import Any, Callable, Iterable, Iterator, NamedTuple, TYPE_CHECKING
 from .parse import Parser, ParseError, TpyModule, TpyImport, TpyVarDecl, RelativeImportKey, SourceLocation, is_module_declaration, runs_no_init_code
 from .parse.imports import (
     _IMPLICIT_MODULES, _PRIVATE_MODULE_PUBLIC_NAMES, ReexportStop,
-    module_init_candidates, route_stdlib_name,
+    route_stdlib_name,
 )
 from .parse.module_settings import NATIVE_MODULE as _NATIVE_MODULE, read_source_settings
+from .parse.nodes import ImportRecord
 from .identity_map import IdentityMap, IdentitySet
 from .import_order import ImportOrder
 from .scc import strongly_connected_components
 from .module_names import public_module_name as _public_module_name_of
 from .sema import SemanticAnalyzer, SemanticError, Diagnostic, DiagnosticLevel
-from .sema.analyzer import analyze_component_bodies
-from .sema.registration import DefaultStage
+from .sema.analyzer import analyze_component_bodies, close_component
 from .namespace import ConstantDecl
 from .sema.context import PHASE_PHASE2_FIXPOINT
 from .diagnostics import insert_in_source_order
@@ -46,10 +48,10 @@ from .frontend_ir import lower_module
 from .type_def_registry import (
     get_type_def as _get_type_def,
     attach_dynamic_type_def, TypeCategory, TypeDef as _TypeDef,
-    latch_declared_native_flags,
+    latch_declared_native_flags, ProtocolCaches,
 )
 from .codegen_cpp import CodeGenerator, CodeGenOptions
-from .codegen_cpp.context import ThirRejectError
+from .codegen_cpp.context import CodeGenError, ThirRejectError
 from .codegen_cpp.protocols import (
     ReturnSlot, member_def, record_emission, return_slot_kind,
 )
@@ -795,10 +797,10 @@ class Compiler:
         # trait windows, the audit log (`--explain-fact`, `--dump-facts`),
         # import-cycle peers (`tpyc/facts`).
         self.facts = FactState()
-        # Protocol method resolution orders and ancestor answers, by kind
-        # (`type_def_registry.protocol_mro`); cleared whenever a protocol
+        # Protocol method resolution orders, ancestor answers and method
+        # lists; a protocol's answers are dropped when it or an ancestor
         # registers, since a cycle peer's skeleton completes late.
-        self.protocol_caches: dict[str, dict] = {}
+        self.protocol_caches = ProtocolCaches()
         # Per-module map of cycle peers (populated by
         # `_compute_compile_order` from Tarjan SCC output). Codegen
         # consults this to swap full <peer>.hpp includes for
@@ -809,6 +811,38 @@ class Compiler:
         self._cycle_import_component: dict[str, frozenset[str]] = {}
         # Direct user-module import edges, recorded by the SCC pass.
         self._import_succ: dict[str, list[str]] = {}
+        # Each discovered module's place in the order discovery finished
+        # it -- after its package initializers and all its imports, as
+        # CPython finishes loading it -- continued by every layer: the
+        # order the import components are compiled in (`_order_components`).
+        self._discovery_finish: dict[str, int] = {}
+        # The dotted prefixes of the analyzed layers' modules that were no
+        # package initializer when the layer was planned, each with the
+        # first module it prefixes (`_check_late_packages`), and the modules
+        # whose prefixes are recorded.
+        self._packageless_prefixes: dict[str, str] = {}
+        self._prefixes_recorded: set[str] = set()
+        # The resolution of each dotted name the layer being discovered asked
+        # about, misses included (`_resolve`): its file, whether it is a
+        # package initializer and the plugin owning it (whether it is a macro
+        # module is `_macro_only`'s, decided when discovery reads it). Valid
+        # for one layer: a later layer resolves again, so a file that
+        # appeared meanwhile is seen (`_check_late_packages`).
+        self._resolutions: dict[str, ResolvedModule | None] = {}
+        # Each macro-only module discovery has entered, with its resolution.
+        # Entered once: an entry is the done mark. Its `macro_deps` are its
+        # direct edges (`MacroRegistry.get_deps`); what an importer loads
+        # through them is walked per importer (`_append_loads`).
+        self._macro_only: dict[str, ResolvedModule] = {}
+        # Each module discovered since the last layer was planned, with the
+        # modules each import statement names (None: the imports no statement
+        # names) and the relative imports' dropped `TpyImport`s. What they
+        # load is expanded once discovery has finished (`_expand_loads`): a
+        # `macro_deps` target is not yet discovered while its macro module's
+        # first dependency is.
+        self._pending_loads: list[tuple[
+            str, TpyModule, list[tuple[ImportRecord | None, list[str]]],
+            IdentitySet]] = []
         # Per-module `<mod>_inl.hpp` verdicts and import closures, both asked
         # once per generated module -- each answer is a scan.
         self._emits_inl_cache: dict[str, bool] = {}
@@ -816,6 +850,13 @@ class Compiler:
         # The import components (Tarjan SCCs) in compile order, each
         # member list in compile order; `compile_order` is their flattening.
         self.compile_components: list[list[str]] = []
+        # The implicit-stdlib front of the layer being planned
+        # (`_compute_compile_order`): its components declare and close in
+        # order; their bodies run once every front component has closed and
+        # the builtins are re-indexed.
+        self._front_modules: set[str] = set()
+        # Modules whose import component has closed.
+        self._closed_modules: set[str] = set()
         self.compile_order: list[str] = []
         # The qnames of the generic classes TPy emits itself, known from
         # their declarations before their TypeDef is attached
@@ -1016,8 +1057,25 @@ class Compiler:
             p = plugin.resolve_module(self._plugin_search_dirs(), dotted_name)
             if p is not None:
                 return ResolvedModule(path=p, canonical_name=dotted_name,
-                                      package_name=None)
+                                      package_name=None, plugin=plugin.name)
         return None
+
+    def _resolve(self, dotted_name: str) -> ResolvedModule | None:
+        """The layer's resolution of `dotted_name` (`_resolutions`): a plugin
+        that resolves the name owns it, without the path resolver being
+        asked; otherwise the path resolver's file, owned by the plugin that
+        claims it, if any."""
+        if dotted_name in self._resolutions:
+            return self._resolutions[dotted_name]
+        resolved = self._resolve_via_plugin(dotted_name)
+        if resolved is None and self.resolver is not None:
+            resolved = self.resolver.resolve(dotted_name)
+            if resolved is not None and self.frontend_registry is not None:
+                plugin = self.frontend_registry.for_path(resolved.path)
+                if plugin is not None:
+                    resolved.plugin = plugin.name
+        self._resolutions[dotted_name] = resolved
+        return resolved
 
     @property
     def macro_registry(self) -> MacroRegistry:
@@ -1047,7 +1105,11 @@ class Compiler:
 
         A program's diagnostics and C++ do not depend on how its modules are
         split into import-ordered layers, so a prepared compiler can be
-        copied and each copy finished with a different entry point."""
+        copied and each copy finished with a different entry point. The
+        exception is macro-module state: its load order holds within one
+        layer, so state a module in a later layer writes, even inside the
+        reader's import closure, may be unordered across layers
+        (docs/MACRO_DESIGN.md "Macro-module state")."""
         with activate_compiler(self):
             # Per-compilation maps and the module-level globals start empty:
             # a template's analysis must not see a previous compilation's.
@@ -1065,10 +1127,12 @@ class Compiler:
             clear_all_compilation_state()
             # @builtin_decorator schemas come from the implicit stdlib, so its
             # layer is parsed ahead of anything that may use them.
-            for roots in [self._IMPLICIT_STDLIB, *root_groups]:
+            # Each group is read as the outer iterator yields it: a group
+            # may share its input with the next (`itertools.groupby`).
+            for roots in itertools.chain([self._IMPLICIT_STDLIB], root_groups):
                 done = set(self.compile_order)
-                self._discover_roots(roots)
-                self._discover_coroutine_runtime()
+                self._resolutions = {}
+                self._discover_roots(list(roots))
                 self._plan_layer(done)
                 self._analyze_layer([n for n in self.compile_order if n not in done])
 
@@ -1094,12 +1158,12 @@ class Compiler:
             prepared_base = self.resolver.base_dir if self.resolver else None
             if entry is not None:
                 self._retarget(entry)
+            self._resolutions = {}
             if reuse:
                 self._check_layer_reuse(done, prepared_base)
             prepared_ns = {n: self.namespace_map.get(n) for n in done}
             self._discover_program()
             self._discover_implicit_stdlib()
-            self._discover_coroutine_runtime()
             if on_discovered is not None:
                 on_discovered([n for n in self.modules if n not in done])
             self._plan_layer(done)
@@ -1142,8 +1206,7 @@ class Compiler:
             compiled = self.modules.get(name)
             if compiled is None or not compiled.path.is_absolute():
                 return compiled is not None and compiled.is_entry_point
-            if (self.frontend_registry is not None
-                    and self.frontend_registry.for_path(compiled.path) is not None):
+            if self._plugin_owned(name):
                 return False
             return not compiled.path.resolve().is_relative_to(stdlib_root)
 
@@ -1172,7 +1235,11 @@ class Compiler:
             raise LayerReuseRefused(f"the entry point is named like the prepared '{entry_name}'")
         resolutions = dict(self.resolver.resolution_log)
         for name in done:
-            resolutions.setdefault(name, str(self.modules[name].path))
+            # A plugin's module name is the plugin's to resolve, which the
+            # path resolver does not reproduce
+            # (BUGS.md#layer-reuse-ignores-plugin-resolution).
+            if not self._plugin_owned(name):
+                resolutions.setdefault(name, str(self.modules[name].path))
         drift = resolution_drift(self.resolver, resolutions,
                                  list(self._macro_registry.probe_missing),
                                  recorded_base=prepared_base)
@@ -1199,10 +1266,13 @@ class Compiler:
         )
         if self.resolver:
             self._discover_imports(entry_name, ast, [entry_name])
+        self._finish_discovery(self.modules[entry_name], [entry_name])
 
     def _plan_layer(self, done: set[str]) -> None:
         """Order the modules discovered so far after the `done` layers, and
         rebuild the namespace and include maps over all of them."""
+        self._expand_loads()
+        self._check_late_packages()
         self._compute_compile_order(done)
         self._propagate_package_directives()
         self._apply_native_namespace_prefix()
@@ -1211,79 +1281,90 @@ class Compiler:
         self.include_path_map = self._build_include_path_map(ns_map)
 
     def _analyze_layer(self, names: list[str]) -> None:
-        """Workspace two-pass sema over one layer, `names` in compile order:
-        every earlier layer is fully analyzed. Pre-populate each module's
-        `compiled.exports` with skeleton RecordInfo / FunctionInfo /
-        ProtocolInfo / enum NominalType so peers' `bind_imports` find a
-        stable Python object for each cross-module imported name -- cycle
-        members included; then resolve types and finalize declarations per
-        module; then bodies, one import component at a time."""
+        """Workspace sema over one layer, `names` in compile order: every
+        earlier layer is fully analyzed. Each import component in turn
+        pre-populates its members' `compiled.exports` with skeleton
+        RecordInfo / FunctionInfo / ProtocolInfo / enum NominalType (so
+        peers' `bind_imports` find a stable Python object for each
+        cross-module imported name, cycle members included), finalizes its
+        declarations, closes and analyzes its bodies -- each component is
+        its own layer."""
         if not names:
             return
         layer = set(names)
-        for name in names:
-            self._pre_populate_decl_exports(self.modules[name])
-        # Second pre-pop pass: install re-export bindings so cycle peers'
-        # bind_imports finds names re-exported from other peers (whose
-        # own bind_imports may not have run yet).
-        self._pre_populate_reexport_bindings()
-        # An import cycle's parameter defaults are resolved once its last
-        # member is finalized: they may name a later peer's enum or constant.
-        # Its members run no top-level statement before that
-        # (`is_module_declaration`), and a module depending on the cycle
-        # comes after it.
+        # An import cycle's parameter defaults are resolved when it closes:
+        # they may name a later peer's enum or constant.
         cycles = self._import_cycles()
+        front = [c for c in self.compile_components
+                 if c[0] in layer and c[0] in self._front_modules]
+        # A component closes -- its eager macros run -- only once every
+        # component it imports is fully analyzed, bodies and post-sema
+        # callbacks included, so its bodies are analyzed right after it
+        # closes. The implicit-stdlib front is the exception: each front
+        # component declares and closes in order (a later one binds an
+        # earlier one's inferred and emitted exports), then the builtins are
+        # re-indexed over every front module, then the front's bodies run.
+        reindexed = False
         try:
-            for name in names:
-                compiled = self.modules[name]
-                self._expand_star_imports_for_module(compiled)
-                self._resolve_types_for_module(compiled)
-                cycle = cycles.get(name)
-                self.facts.cycle_peers = (frozenset(cycle) - {name}
-                                          if cycle is not None else frozenset())
-                try:
-                    self._finalize_declarations(compiled,
-                                                resolve_defaults=cycle is None)
-                finally:
-                    self.facts.cycle_peers = frozenset()
-                if cycle is not None and name == cycle[-1]:
-                    # Every member's owners before any copy of them.
-                    for stage in DefaultStage:
-                        for member in cycle:
-                            self._resolve_cycle_member_defaults(
-                                self.modules[member], cycle, stage)
+            for component in self.compile_components:
+                if component[0] not in layer:
+                    continue
+                for name in component:
+                    self._pre_populate_decl_exports(self.modules[name])
+                # Second pre-pop pass: install re-export bindings so cycle
+                # peers' bind_imports finds names re-exported from other
+                # peers (whose own bind_imports may not have run yet).
+                self._pre_populate_reexport_bindings(component)
+                for name in component:
+                    compiled = self.modules[name]
+                    self._expand_star_imports_for_module(compiled)
+                    self._resolve_types_for_module(compiled)
+                    cycle = cycles.get(name)
+                    self.facts.cycle_peers = (frozenset(cycle) - {name}
+                                              if cycle is not None else frozenset())
+                    try:
+                        self._finalize_declarations(compiled,
+                                                    resolve_defaults=cycle is None)
+                    finally:
+                        self.facts.cycle_peers = frozenset()
+                if component[0] in self._front_modules:
+                    self._close_and_check(component)
+                    if component is front[-1]:
+                        self._reindex_builtins_post_finalize()
+                        reindexed = True
+                        for front_component in front:
+                            self._analyze_closed(front_component)
+                    continue
+                if not reindexed:
+                    self._reindex_builtins_post_finalize()
+                    reindexed = True
+                self._close_and_check(component)
+                self._analyze_closed(component)
         finally:
             # Every import-time read is a declaration's, so all are known
             # here -- also when one failed: the warnings before it stand.
             self._warn_import_order()
-        # Phantom-name check runs as a separate post-loop pass so SCC
-        # cycle peers' module_attributes is fully populated before any
-        # peer's __all__ is diffed against its surface.
-        for name in names:
+
+    def _close_and_check(self, component: list[str]) -> None:
+        """Close one import component and run the checks that need what
+        its expansion emitted."""
+        self._close_component(component)
+        # Phantom-name check after the close, so a cycle peer's
+        # module_attributes holds what expansion emitted.
+        for name in component:
             self._check_module_all_completeness(self.modules[name])
-        # Completeness-graph reject gate, after all decls are finalized so
-        # RecordInfo.fields / .parents are populated: by-value cross-cycle
-        # record references would otherwise compile through sema and fail
-        # at the C++ build with a complete-type error.
-        self._check_workspace_completeness_cycles()
-        self._reindex_builtins_post_finalize()
-        # Every declaration of the layer is registered: the type arguments
-        # spelled so far are checked against their bounds, before any body.
-        for name in names:
-            compiled = self.modules[name]
-            with self._errors_attributed_to(compiled):
-                compiled.analyzer.check_declared_bounds()
-        # Body sema (sub-phases 4 and 5): every member of a cycle has its
-        # bodies analyzed before any of the component's facts settle.
-        for component in self.compile_components:
-            if component[0] not in layer:
-                continue
-            members = [self.modules[name] for name in component]
-            analyze_component_bodies(
-                [(compiled.analyzer, compiled.ast) for compiled in members],
-                lambda i: self._errors_attributed_to(members[i]))
-            for compiled in members:
-                self._publish_body_exports(compiled)
+        # After the close, so the records expansion emitted are checked too,
+        # and before any body.
+        self._check_component_completeness(component)
+
+    def _analyze_closed(self, component: list[str]) -> None:
+        """Analyze a closed component's bodies and publish its exports."""
+        members = [self.modules[name] for name in component]
+        analyze_component_bodies(
+            [(compiled.analyzer, compiled.ast) for compiled in members],
+            lambda i: self._errors_attributed_to(members[i]))
+        for compiled in members:
+            self._add_reached_exports(compiled)
 
     def single_method_body(self, owning_type_qname: str | None, name: str):
         """The one source body registered under (owning type, name), or None
@@ -1391,17 +1472,18 @@ class Compiler:
                    for c in self.modules.values() if c.analyzer is not None)
         callers: dict[str, list[str]] = {}
         working: list[str] = []
-        scopes: dict[str, tuple[set[str], frozenset[str]]] = {}
+        scopes: dict[str, tuple[frozenset[str], IdentityMap]] = {}
         for name, compiled in self.modules.items():
             info = self._shared_modules.get(name)
             if info is None:
                 continue
-            imported, closure = scopes[name] = self.init_import_scope(name)
+            _imported, closure = self.init_import_scope(name)
+            loads = self._statement_loads(compiled.ast)
+            scopes[name] = (closure, loads)
             for stmt in info.top_level_imports:
-                for target in module_init_candidates(
-                        stmt.module_name, module_name=name, user_module_imports=imported,
-                        all_user_modules=closure):
-                    callers.setdefault(target, []).append(name)
+                for target in loads.get(stmt, ()):
+                    if target != name and target in closure:
+                        callers.setdefault(target, []).append(name)
             if not info.is_native_module and not all(
                     runs_no_init_code(s) for s in compiled.ast.top_level_stmts):
                 working.append(name)
@@ -1422,17 +1504,19 @@ class Compiler:
                     f"init work of module '{target}' read before it was decided")
             return target in does_work
 
-        for name, (imported, closure) in scopes.items():
+        for name, (closure, loads) in scopes.items():
             info = self._shared_modules[name]
             ModuleInfo.has_runtime_init.publish(info, name in does_work)
             ModuleInfo.init_calls.publish(info, import_init_targets(
-                info.top_level_imports, does_work=target_does_work,
-                module_name=name, user_module_imports=imported,
-                all_user_modules=closure))
+                info.top_level_imports, loads, does_work=target_does_work,
+                module_name=name, all_user_modules=closure))
 
     # Stdlib modules that are always compiled (even without explicit import).
     # These provide protocol definitions used by builtins (e.g. Sized for len()).
     _IMPLICIT_STDLIB = ["typing", "tpy", "builtins"]
+    # What every `async def` imports without a statement
+    # (`_finish_discovery`).
+    _COROUTINE_RUNTIME = "tpy.coro"
 
     def _implicit_stdlib_set(self) -> set[str]:
         """Return the set of implicit stdlib modules including submodules."""
@@ -1474,17 +1558,18 @@ class Compiler:
 
     def _run_codegen(self, codegen: "CodeGenerator", compiled: CompiledModule,
                      mod_name: str, **kwargs) -> tuple[str, str]:
-        """Emit one module. A THIR reject names the file of the module being
-        emitted: codegen itself only knows module names, and a reject inside
-        an imported library would otherwise be reported against whatever
-        file the caller formats diagnostics with (the entry point). The entry
-        point is left unstamped for exactly that reason -- the caller already
-        names it, and the spelling is the caller's to choose.
+        """Emit one module. A codegen error (a THIR reject included) or a
+        semantic error raised while emitting names the file of the module
+        being emitted: codegen itself only knows module names, and a reject
+        inside an imported library would otherwise be reported against
+        whatever file the caller formats diagnostics with (the entry point).
+        The entry point is left unstamped for exactly that reason -- the
+        caller already names it, and the spelling is the caller's to choose.
 
         The module sees only its import closure: every other module the
         program compiles stays out of what codegen consults."""
         imported, visible = self.init_import_scope(mod_name)
-        try:
+        with self._errors_attributed_to(compiled):
             return codegen.generate(compiled.ast, mod_name,
                                     is_entry_point=compiled.is_entry_point,
                                     actual_user_modules=set(visible),
@@ -1496,11 +1581,6 @@ class Compiler:
                                     # lack the peer includes its bodies need.
                                     module_cycles=self._cycle_peers,
                                     **kwargs)
-        except ThirRejectError as err:
-            if (err.filename is None and compiled.path is not None
-                    and not compiled.is_entry_point):
-                err.filename = os.path.relpath(compiled.path)
-            raise
 
     def _module_emits_inl(self, mod_name: str) -> bool:
         """Whether `mod_name` emits `<mod>_inl.hpp`. Decided from the AST
@@ -1524,11 +1604,12 @@ class Compiler:
         if compiled is None:
             return False
         module = compiled.ast
-        if module.has_header_genexpr:
+        assert compiled.analyzer is not None, mod_name
+        if compiled.analyzer.ctx.header_genexpr:
             return True
         # A genexpr's function joins the list during sema, so it answers
-        # through the parser's flag or the verdict would depend on when it is
-        # asked.
+        # through the published flag or the verdict would depend on when it
+        # is asked.
         if any(f.is_generator and not f.is_genexpr
                and not f.type_params for f in module.functions):
             return True
@@ -1546,8 +1627,9 @@ class Compiler:
     def module_import_closure(self, mod_name: str) -> frozenset[str]:
         """Every module `mod_name`'s generated C++ may consult: itself, the
         implicit roots every module sees without importing them, and,
-        transitively, each one's imports, reached modules, macro deps and
-        parent packages. A function of the module alone, never of what else
+        transitively, each one's imports, what its import statements load
+        (`ImportRecord.loads`), reached modules, macro deps and parent
+        packages. A function of the module alone, never of what else
         the program compiles, so a module's C++ is the same in every program
         that compiles it."""
         succ = self._import_succ
@@ -1567,6 +1649,8 @@ class Compiler:
             seen.add(name)
             compiled = self.modules[name]
             stack.extend(succ.get(name, ()))
+            for record in compiled.ast.import_records:
+                stack.extend(record.loads)
             stack.extend(compiled.exports.reached)
             if compiled.analyzer is not None:
                 stack.extend(compiled.analyzer.ctx.macro_dep_modules)
@@ -1587,53 +1671,48 @@ class Compiler:
         for mod_name in names:
             if mod_name in self.modules:
                 continue
-            resolved = self.resolver.resolve(mod_name)
+            resolved = self._resolve(mod_name)
             if resolved is None:
                 continue  # not available (e.g. --no-stdlib)
-            self._discover_package_inits(resolved.canonical_name, [], None)
-            self._discover_modules(resolved.canonical_name, resolved.path, [],
-                                   is_package_init=resolved.is_package_init)
+            self._discover_resolved(resolved, [], None)
 
-    def _discover_coroutine_runtime(self) -> None:
-        """Register the runtime dependency introduced by async declarations."""
-        runtime_name = "tpy.coro"
-        pending = list(self.modules.values())
-        index = 0
-        while index < len(pending):
-            compiled = pending[index]
-            index += 1
-            if compiled.name == runtime_name:
-                continue
-            functions = list(compiled.ast.functions)
-            for record in compiled.ast.all_records():
-                functions.extend(record.methods)
-            async_functions = [func for func in functions if func.is_async]
-            if not async_functions:
-                continue
+    def _discover_resolved(self, resolved: ResolvedModule, chain: list[str],
+                           lineno: int | None) -> None:
+        """Discover the module `resolved` names, after its package
+        initializers (a plugin-owned module has none)."""
+        if resolved.plugin is None:
+            self._discover_package_inits(resolved.canonical_name, chain, lineno)
+        self._discover_modules(resolved.canonical_name, resolved.path, chain, lineno,
+                               is_package_init=resolved.is_package_init)
+
+    def _finish_discovery(self, compiled: CompiledModule, chain: list[str]) -> None:
+        """Stamp `compiled` finished (`_discovery_finish`) once its imports
+        are discovered: before that, the coroutine runtime its `async`
+        declarations import without a statement."""
+        runtime_name = self._COROUTINE_RUNTIME
+        functions = list(compiled.ast.functions)
+        for record in compiled.ast.all_records():
+            functions.extend(record.methods)
+        async_functions = [func for func in functions if func.is_async]
+        if async_functions and compiled.name != runtime_name:
             lineno = min(
                 (func.loc.line for func in async_functions
                  if func.loc is not None and func.loc.line > 0),
                 default=0,
             )
             if runtime_name not in self.modules:
-                resolved = self.resolver.resolve(runtime_name) if self.resolver else None
+                resolved = self._resolve(runtime_name)
                 if resolved is None:
                     raise CompileError(
                         "Async functions require the coroutine runtime 'tpy.coro'; "
                         "enable the standard library or add its root to the library paths",
                         compiled.name, compiled.path, lineno=lineno,
                     )
-                discovered = set(self.modules)
-                self._discover_package_inits(runtime_name, [compiled.name], lineno)
-                self._discover_modules(
-                    resolved.canonical_name, resolved.path, [compiled.name], lineno,
-                    is_package_init=resolved.is_package_init,
-                )
-                pending.extend(module for name, module in self.modules.items()
-                               if name not in discovered)
+                self._discover_resolved(resolved, chain, lineno)
             # The declaration owns a header dependency, even when unused/inline;
             # no Python binding or runtime import statement is needed.
             compiled.ast.user_module_imports.setdefault(runtime_name, lineno)
+        self._discovery_finish[compiled.name] = len(self._discovery_finish)
 
     def _discover_modules(self, module_name: str, path: Path, import_chain: list[str],
                           import_lineno: int | None = None, is_entry_point: bool = False,
@@ -1659,7 +1738,7 @@ class Compiler:
         if module_name in import_chain:
             return
 
-        if module_name in self.modules:
+        if module_name in self.modules or module_name in self._macro_only:
             return
 
         # Frontend-plugin dispatch: if a registered plugin claims this
@@ -1694,28 +1773,20 @@ class Compiler:
             except MacroImportSettingsError as e:
                 raise CompileError(e.error.message, e.module_name, e.path,
                                    lineno=e.error.lineno)
-            # Discover MACRO_DEPS so they get compiled, and add them as
-            # dependencies of the importing module for correct compile order.
-            macro_deps = self._macro_registry.get_deps(module_name)
-            if macro_deps:
-                # The importing module (last in chain) needs the deps compiled first
-                importer = import_chain[-1] if import_chain else None
-                builtin_names = get_builtin_module_names()
-                for dep in macro_deps:
-                    # Skip modules that are already discovered (implicit stdlib)
-                    if dep not in self.modules:
-                        self._process_user_import(dep, None, module_name, path,
-                                                  builtin_names,
-                                                  import_chain + [module_name])
-                    if importer and importer in self.modules:
-                        importer_ast = self.modules[importer].ast
-                        # Add dependency edge so topological sort orders correctly
-                        importer_ast.user_module_imports.setdefault(dep, 0)
-                        # Inject TpyImport so codegen emits __tpy_init() calls
-                        # for macro dep modules (needed for their runtime globals).
-                        if not any(isinstance(s, TpyImport) and s.module_name == dep
-                                   for s in importer_ast.top_level_stmts):
-                            importer_ast.top_level_stmts.insert(0, TpyImport(module_name=dep))
+            # Discover MACRO_DEPS so they get compiled; every module importing
+            # this one loads them too (`_append_loads`). The mark goes first: a
+            # `macro_deps` chain back to this module stops here.
+            resolved = self._resolutions.get(module_name)
+            if resolved is None or resolved.path != path:
+                resolved = ResolvedModule(path=path, canonical_name=module_name,
+                                          is_package_init=is_package_init)
+            self._macro_only[module_name] = resolved
+            builtin_names = get_builtin_module_names()
+            for dep in self._macro_registry.get_deps(module_name):
+                if dep not in self.modules and dep not in self._macro_only:
+                    self._process_user_import(dep, None, module_name, path,
+                                              builtin_names,
+                                              import_chain + [module_name])
             return
 
         # Parse the module
@@ -1740,121 +1811,73 @@ class Compiler:
 
         # Recursively discover imported user modules
         new_chain = import_chain + [module_name]
-        builtin_names = get_builtin_module_names()
-        import_queue = list(ast.user_module_imports.items())
-        processed = set()
-        while import_queue:
-            imported_name, import_lineno = import_queue.pop(0)
-            if imported_name in processed:
-                continue
-            processed.add(imported_name)
-
-            if RelativeImportKey.is_placeholder(imported_name):
-                resolved_name = self._resolve_relative_import(
-                    imported_name, import_lineno, module_name, path, ast, import_queue, is_package_init
-                )
-                if resolved_name is None:
-                    continue
-                imported_name = resolved_name
-
-            self._process_user_import(imported_name, import_lineno, module_name, path, builtin_names, new_chain, parent_ast=ast)
+        self._discover_statements(module_name, path, ast, new_chain,
+                                  is_package_init=is_package_init)
+        self._finish_discovery(self.modules[module_name], new_chain)
 
     def _resolve_relative_import(
         self,
-        imported_name: str,
+        record: ImportRecord,
         import_lineno: int,
         module_name: str,
         path: Path,
         ast: TpyModule,
-        import_queue: list[tuple[str, int]],
         is_package_init: bool,
-    ) -> str | None:
-        """Resolve a relative import placeholder, updating AST nodes and import dicts.
+    ) -> tuple[str | None, list[str] | None]:
+        """Resolve relative import statement `record`, rebinding its names
+        under the resolved module and its `TpyImport` (`record.anchor`).
 
-        Returns the resolved module name, or None if the import was fully converted
-        to submodule imports (and should be skipped by the caller).
+        Returns the resolved module name -- None when every name of the
+        from-list is a submodule (the statement then loads only those, and
+        its `TpyImport` goes) -- and the submodules of the from-list, in
+        from-list order (`_promote_submodules`); None when the statement
+        names a module after the dots, whose from-list is promoted as an
+        absolute one's is, or the package is plugin-owned and has none.
         """
         assert self.resolver is not None
-        rel_key = RelativeImportKey.decode(imported_name)
-        level = rel_key.level
+        placeholder = record.from_module
+        assert placeholder is not None
+        rel_key = RelativeImportKey.decode(placeholder)
         partial = rel_key.partial or None
-
         resolved_name = self.resolver.resolve_relative(
-            module_name, level, partial, is_package_init
+            module_name, rel_key.level, partial, is_package_init
         )
         if resolved_name is None:
             raise CompileError(
                 "Relative import beyond top-level package",
                 module_name, path, lineno=import_lineno
             )
+        record.from_module = resolved_name
 
-        for record in ast.import_records:
-            if record.from_module == imported_name:
-                record.from_module = resolved_name
-
-        # Handle "from . import submod" case: each imported name might be a submodule
-        all_converted_to_modules = False
-        submod_imports: list[TpyImport] = []
-        if partial is None and imported_name in ast.imports:
-            import_items = ast.imports[imported_name]
-            if isinstance(import_items, set):
-                # `import_items` is a set, so iterate sorted for a deterministic
-                # __tpy_init emission order (a hash-seeded order would give a
-                # non-reproducible build); source order is unrecoverable here (it
-                # was lost at parse time). Mirrors _discover_absolute_submodule_imports.
-                for orig_name, local_name in sorted(import_items):
-                    submod_name = f"{resolved_name}.{orig_name}" if resolved_name else orig_name
-                    submod_resolved = self.resolver.resolve(submod_name)
-                    if submod_resolved:
-                        import_items.discard((orig_name, local_name))
-                        ast.imports[submod_name] = set()
-                        ast.bare_module_imports.add(submod_name)
-                        ast.user_module_imports[submod_name] = import_lineno
-                        ast.module_aliases[submod_name] = local_name
-                        # No source line: multiple names in one `from . import a, b`
-                        # share a lineno, so a per-submodule comment would mislabel
-                        # all but one (see the absolute path).
-                        submod_imports.append(TpyImport(
-                            module_name=submod_name,
-                            loc=SourceLocation(0, 0)
-                        ))
-                        import_queue.append((submod_name, import_lineno))
-                    elif not resolved_name:
+        # `from . import submod`: each imported name might be a submodule
+        submodules: list[str] | None = None
+        if partial is None and not (resolved_name and self._plugin_owned(resolved_name)):
+            submodules = self._promote_submodules(
+                ast, record, resolved_name, placeholder, import_lineno)
+            if not resolved_name:
+                promoted = set(submodules)
+                for orig_name, _local in record.names:
+                    if orig_name not in promoted:
                         raise CompileError(
                             f"Cannot import '{orig_name}' from root level",
                             module_name, path, lineno=import_lineno
                         )
-                all_converted_to_modules = len(import_items) == 0
+            if len(submodules) == len(dict.fromkeys(record.names)):
+                ast.imports.pop(placeholder, None)
+                ast.user_module_imports.pop(placeholder, None)
+                return None, submodules
 
-        if all_converted_to_modules:
-            for i, stmt in enumerate(ast.top_level_stmts):
-                if isinstance(stmt, TpyImport) and stmt.module_name == imported_name:
-                    ast.top_level_stmts[i:i+1] = submod_imports
-                    break
-            ast.imports.pop(imported_name, None)
-            ast.user_module_imports.pop(imported_name, None)
-            return None
-        elif submod_imports:
-            for i, stmt in enumerate(ast.top_level_stmts):
-                if isinstance(stmt, TpyImport) and stmt.module_name == imported_name:
-                    ast.top_level_stmts[i+1:i+1] = submod_imports
-                    break
-
-        # Update TpyImport node with resolved name
-        for stmt in ast.top_level_stmts:
-            if isinstance(stmt, TpyImport) and stmt.module_name == imported_name:
-                stmt.module_name = resolved_name
-                break
-
-        # Update imports dict key
-        if imported_name in ast.imports:
-            ast.imports[resolved_name] = ast.imports.pop(imported_name)
-        ast.user_module_imports[resolved_name] = ast.user_module_imports.pop(imported_name)
-        if imported_name in ast.star_imports:
-            ast.star_imports.discard(imported_name)
+        anchor = record.anchor
+        assert isinstance(anchor, TpyImport) and anchor.module_name == placeholder
+        anchor.module_name = resolved_name
+        if placeholder in ast.imports:
+            ast.imports[resolved_name] = ast.imports.pop(placeholder)
+        ast.user_module_imports[resolved_name] = ast.user_module_imports.pop(placeholder)
+        if placeholder in ast.star_imports:
+            ast.star_imports.discard(placeholder)
             ast.star_imports.add(resolved_name)
 
-        return resolved_name
+        return resolved_name, submodules
 
     def _discover_via_plugin(
         self,
@@ -1927,12 +1950,9 @@ class Compiler:
         )
 
         new_chain = import_chain + [module_name]
-        builtin_names = get_builtin_module_names()
-        for imported_name, import_lineno in list(ast.user_module_imports.items()):
-            self._process_user_import(
-                imported_name, import_lineno, module_name, path,
-                builtin_names, new_chain, parent_ast=ast,
-            )
+        self._discover_statements(module_name, path, ast, new_chain,
+                                  is_package_init=is_package_init)
+        self._finish_discovery(self.modules[module_name], new_chain)
 
     def _process_user_import(
         self,
@@ -1942,22 +1962,15 @@ class Compiler:
         path: Path,
         builtin_names: set[str],
         new_chain: list[str],
-        parent_ast: TpyModule | None = None,
-    ) -> None:
-        """Resolve a user module import, checking for not-found and builtin shadowing."""
+    ) -> ResolvedModule | None:
+        """Resolve a user module import, checking for not-found and builtin
+        shadowing, and discover it. Returns its resolution (`_resolve`),
+        None for an unresolved builtin module."""
         assert self.resolver is not None
-        # A plugin-owned name (e.g. `pkg.Namespace.shared`) maps directly to
-        # one file via the plugin; it has no Python package structure, so skip
-        # the package-init / submodule-promotion machinery below.
-        plugin_resolved = self._resolve_via_plugin(imported_name)
-        if plugin_resolved is not None:
-            self._discover_modules(plugin_resolved.canonical_name,
-                                   plugin_resolved.path, new_chain, import_lineno)
-            return
-        resolved = self.resolver.resolve(imported_name)
+        resolved = self._resolve(imported_name)
         if resolved is None:
             if imported_name in builtin_names:
-                return
+                return None
             raise CompileError(
                 f"Module '{imported_name}' not found",
                 module_name, path, lineno=import_lineno
@@ -1966,102 +1979,206 @@ class Compiler:
             if imported_name not in self.shadowed_builtins:
                 self.shadowed_builtins[imported_name] = set()
             self.shadowed_builtins[imported_name].add((module_name, import_lineno))
-        # Note: TpyImport injection for parser-keyword modules was removed.
-        # All modules now emit TpyImport at parse time (except _IMPLICIT_MODULES).
-        self._discover_package_inits(imported_name, new_chain, import_lineno)
-        self._discover_modules(resolved.canonical_name, resolved.path, new_chain, import_lineno,
-                               is_package_init=resolved.is_package_init)
-        # `from pkg import submod`: each imported name might be a submodule
-        # (as opposed to a value in pkg). Mirrors the relative-import handler:
-        # when the resolver finds `pkg.submod`, also pull it into the build
-        # set so consumer code can do `submod.X(...)` qualified access.
-        if parent_ast is not None and resolved.canonical_name in parent_ast.imports:
-            self._discover_absolute_submodule_imports(
-                parent_ast, resolved.canonical_name, new_chain, import_lineno,
-            )
+        self._discover_resolved(resolved, new_chain, import_lineno)
+        return resolved
 
-    def _discover_absolute_submodule_imports(
-        self, ast: TpyModule, package_name: str, import_chain: list[str],
-        import_lineno: int | None,
-    ) -> None:
-        """For `from pkg import X` where X resolves to a submodule, pull
-        `pkg.X` into the build set and bind it as a module alias on the
-        importing AST so consumer code can do `X.SomeType` qualified access
-        and `X.fn(...)` qualified calls.
+    def _discover_statements(self, module_name: str, path: Path, ast: TpyModule,
+                             new_chain: list[str], *, is_package_init: bool,
+                             relative: bool = True) -> None:
+        """Discover the modules `ast` imports, one import statement at a
+        time in source order (`TpyModule.import_records`), as CPython loads
+        them: each statement's modules, then the submodules its from-list
+        names. Each statement keeps the modules it names, whose loads
+        `_expand_loads` decides once discovery has finished. Then the imports
+        no statement names, in the order they were recorded. `relative`
+        False skips relative imports (source input has no package)."""
+        builtin_names = get_builtin_module_names()
+        pending = dict(ast.user_module_imports)
+        resolutions: dict[str, ResolvedModule | None] = {}
+        statements: list[tuple[ImportRecord | None, list[str]]] = []
+        # The relative imports' own `TpyImport`s that go
+        # (`_resolve_relative_import`).
+        dropped: IdentitySet = IdentitySet()
 
-        Mirrors the relative-import path's submodule conversion (in
-        ``_resolve_relative_import``) but for absolute imports. Names that
-        don't resolve as submodules are left alone -- they're presumably
-        values / types in the package's exports.
-        """
-        assert self.resolver is not None
-        names = ast.imports.get(package_name)
-        if not isinstance(names, set):
-            return
-        promoted = False
-        submod_imports: list[TpyImport] = []
-        # Iterate in a deterministic order: `names` is a set, so bare iteration
-        # is hash-seeded and would emit the submodules' __tpy_init() calls in a
-        # different order each build (non-reproducible binary). Independent
-        # siblings' init order is unobservable, and a submodule that depends on
-        # another is ordered by the discovery chain regardless, so sorted order
-        # is observably equivalent to source order here.
-        for orig_name, local_name in sorted(names):
-            submod_name = f"{package_name}.{orig_name}"
-            submod_resolved = (
-                self.resolver.resolve(submod_name)
-                if submod_name not in self.modules else None
-            )
-            if submod_name not in self.modules and submod_resolved is None:
+        def load(name: str, out: list[str]) -> ResolvedModule | None:
+            if name not in resolutions:
+                resolutions[name] = self._process_user_import(
+                    name, ast.user_module_imports.get(name, pending.get(name)),
+                    module_name, path, builtin_names, new_chain)
+            out.append(name)
+            return resolutions[name]
+
+        for record in ast.import_records:
+            out: list[str] = []
+            statements.append((record, out))
+            if record.from_module is None:
+                for dotted, _alias in record.modules:
+                    if dotted in pending:
+                        load(dotted, out)
                 continue
-            # Promote `from pkg import submod` to a full submodule import so
-            # downstream lookups (qualified types, qualified calls) resolve
-            # against pkg.submod's exports rather than treating submod as a
-            # name in pkg.
-            names.discard((orig_name, local_name))
+            key = record.from_module
+            if key not in pending:
+                continue
+            lineno = pending[key]
+            submodules: list[str] | None = None
+            if RelativeImportKey.is_placeholder(key):
+                if not relative:
+                    continue
+                package, submodules = self._resolve_relative_import(
+                    record, lineno, module_name, path, ast, is_package_init)
+                if package is None:
+                    dropped.add(record.anchor)
+                resolved = load(package, out) if package is not None else None
+            else:
+                resolved = load(key, out)
+            # `from .sub import x` resolves to `pkg.sub`'s from-list here.
+            if (submodules is None and resolved is not None and record.names
+                    and resolved.is_package_init
+                    and isinstance(ast.imports.get(resolved.canonical_name), set)):
+                submodules = self._promote_submodules(
+                    ast, record, resolved.canonical_name,
+                    resolved.canonical_name, lineno)
+                # The parser's reverse-alias cache is built once at parse
+                # time; a submodule this from-list promotes is a module alias
+                # qualified-name lookup must see. Refreshed at the statement:
+                # a refresh after later statements' promotions hands an alias a
+                # later import rebinds back to the submodule
+                # (BUGS.md#module-alias-rebound-by-later-import).
+                if submodules and ast.resolver is not None:
+                    ast.resolver.refresh_module_aliases()
+            for submodule in submodules or ():
+                load(submodule, out)
+        unstated: list[str] = []
+        statements.append((None, unstated))
+        for name in pending:
+            if name not in resolutions and not RelativeImportKey.is_placeholder(name):
+                load(name, unstated)
+        self._pending_loads.append((module_name, ast, statements, dropped))
+
+    def _expand_loads(self) -> None:
+        """Decide what each import statement of the modules discovered
+        since the last layer loads (`ImportRecord.loads`, a module an earlier
+        statement loaded not again), with the import edges its macro
+        modules' `macro_deps` add, and splice the inits that run them
+        (`_splice_init_calls`)."""
+        for module_name, ast, statements, dropped in self._pending_loads:
+            loaded: set[str] = {module_name}
+            for record, names in statements:
+                out: list[str] = []
+                for name in names:
+                    # A compiled implicit root is initialized before any
+                    # program module, not at an import of it; a macro-only
+                    # one loads its `macro_deps` where it is imported.
+                    if name not in _IMPLICIT_MODULES or name in self._macro_only:
+                        self._append_loads(name, loaded, out, ast.user_module_imports)
+                if record is not None:
+                    record.loads = tuple(out)
+            self._splice_init_calls(ast, dropped)
+        self._pending_loads = []
+
+    @staticmethod
+    def _splice_init_calls(ast: TpyModule, dropped: IdentitySet) -> None:
+        """Give each import statement that loads modules
+        (`ImportRecord.loads`) the `TpyImport` whose init runs them
+        (`ImportRecord.carrier`): its anchor when that is a `TpyImport` no
+        earlier statement took, else a new one after the anchor (in place
+        of a `dropped` anchor; at the front for none)."""
+        taken = IdentitySet()
+        inserted: IdentityMap[object, list[TpyImport]] = IdentityMap()
+        for record in ast.import_records:
+            if not record.loads:
+                continue
+            anchor = record.anchor
+            if isinstance(anchor, TpyImport) and anchor not in taken and anchor not in dropped:
+                carrier = anchor
+            else:
+                # No source line: the names of one `from pkg import a, b`
+                # share one lineno, so a source comment would mislabel it.
+                carrier = TpyImport(module_name=record.loads[0], loc=SourceLocation(0, 0))
+                inserted.setdefault(anchor, []).append(carrier)
+            taken.add(carrier)
+            record.carrier = carrier
+        if not inserted and not dropped:
+            return
+        result: list = list(inserted.get(None, []))
+        for stmt in ast.top_level_stmts:
+            if stmt not in dropped:
+                result.append(stmt)
+            result.extend(inserted.get(stmt, []))
+        ast.top_level_stmts[:] = result
+
+    @staticmethod
+    def _statement_loads(ast: TpyModule) -> IdentityMap:
+        """Each init-running `TpyImport` of `ast` with the modules it loads
+        (`ImportRecord.carrier`, `ImportRecord.loads`)."""
+        loads: IdentityMap = IdentityMap()
+        for record in ast.import_records:
+            if record.carrier is not None:
+                loads[record.carrier] = record.loads
+        return loads
+
+    def _promote_submodules(self, ast: TpyModule, record: ImportRecord, package: str,
+                            bucket: str, import_lineno: int | None) -> list[str]:
+        """Rebind each name of from-import `record` that is a submodule of
+        `package` ('' at the root level) as an import of that module, so
+        consumer code can do `X.SomeType` qualified access and `X.fn(...)`
+        qualified calls; `bucket` is the `TpyModule.imports` key the
+        statement's names are under. Returns the submodules, in from-list
+        order. A name is a submodule when it resolves to a module no plugin
+        owns (a plugin-owned name has no Python package structure); the
+        rest are presumably values / types of the package."""
+        names = ast.imports.get(bucket)
+        promoted: list[str] = []
+        for orig_name, local_name in dict.fromkeys(record.names):
+            submod_name = f"{package}.{orig_name}" if package else orig_name
+            submod_resolved = self._resolve(submod_name)
+            if submod_resolved is None or submod_resolved.plugin is not None:
+                continue
+            if isinstance(names, set):
+                names.discard((orig_name, local_name))
             ast.imports.setdefault(submod_name, set())
             ast.bare_module_imports.add(submod_name)
             ast.user_module_imports.setdefault(submod_name, import_lineno or 0)
             if local_name != submod_name:
                 ast.module_aliases[submod_name] = local_name
-            promoted = True
-            # A TpyImport node is what drives the submodule's __tpy_init() call
-            # in codegen; user_module_imports alone only pulls it into the build.
-            # Mirror the relative-import path (_resolve_relative_import), which
-            # appends a submodule TpyImport -- without this the submodule is
-            # compiled but its module globals never initialize.
-            if not any(isinstance(s, TpyImport) and s.module_name == submod_name
-                       for s in ast.top_level_stmts):
-                # No source line: the package's `from pkg import a, b` names all
-                # share one lineno, so a per-submodule source-comment would
-                # mislabel every entry but the last. Emit the init call bare.
-                submod_imports.append(TpyImport(
-                    module_name=submod_name,
-                    loc=SourceLocation(0, 0),
-                ))
-            if submod_resolved is not None:
-                self._discover_package_inits(submod_name, import_chain, import_lineno)
-                self._discover_modules(
-                    submod_resolved.canonical_name, submod_resolved.path,
-                    import_chain, import_lineno,
-                    is_package_init=submod_resolved.is_package_init,
-                )
-        # Splice the submodule imports in right after the package's own import
-        # (the package __init__ still needs to init first; codegen's dotted-name
-        # logic re-emits the parent init, guarded against double-init). Fall back
-        # to the front so the inits precede any top-level use / main() call.
-        if submod_imports:
-            insert_at = 0
-            for i, stmt in enumerate(ast.top_level_stmts):
-                if isinstance(stmt, TpyImport) and stmt.module_name == package_name:
-                    insert_at = i + 1
-                    break
-            ast.top_level_stmts[insert_at:insert_at] = submod_imports
-        # The parser's reverse-alias cache is built once at parse time;
-        # ask the resolver to refresh it now so qualified-name lookup sees
-        # the freshly promoted module aliases.
-        if promoted and ast.resolver is not None:
-            ast.resolver.refresh_module_aliases()
+            promoted.append(submod_name)
+        return promoted
+
+    def _append_loads(self, name: str, loaded: set[str], out: list[str],
+                      imports: dict[str, int] | None, *, via_macro: bool = False) -> None:
+        """Append to `out` what loading module `name` loads, in CPython's
+        order: its package initializers, then `name` -- for a macro-only
+        package or module, what its `macro_deps` load, recursively. A
+        `loaded` module is skipped; each appended or entered one joins
+        `loaded`, which also ends a `macro_deps` cycle. A compiled module a
+        `macro_deps` loads (`via_macro`) is an import of the module whose
+        `imports` (`TpyModule.user_module_imports`) are given, as every
+        module importing the macro module needs it compiled first."""
+        for package in self._package_prefixes(name):
+            if self._is_package_initializer(package):
+                self._append_loaded(package, loaded, out, imports, via_macro=False)
+        self._append_loaded(name, loaded, out, imports, via_macro=via_macro)
+
+    def _append_loaded(self, name: str, loaded: set[str], out: list[str],
+                       imports: dict[str, int] | None, *, via_macro: bool) -> None:
+        """`_append_loads` for `name` alone, its packages loaded."""
+        if name in loaded:
+            # A module loaded earlier (as a package initializer) is still an
+            # import of the module `macro_deps` loads it for -- unless it is
+            # that module (the one whose `imports` these are).
+            if (via_macro and imports is not None and name in self.modules
+                    and self.modules[name].ast.user_module_imports is not imports):
+                imports.setdefault(name, 0)
+            return
+        if name in self._macro_only:
+            loaded.add(name)
+            for dep in self._macro_registry.get_deps(name):
+                self._append_loads(dep, loaded, out, imports, via_macro=True)
+        elif name in self.modules:
+            loaded.add(name)
+            out.append(name)
+            if via_macro and imports is not None:
+                imports.setdefault(name, 0)
 
     def _discover_imports(self, module_name: str, ast: TpyModule,
                           import_chain: list[str]) -> None:
@@ -2070,23 +2187,9 @@ class Compiler:
         Used for source-input compilation (from_source) to discover library
         dependencies without requiring a file on disk.
         """
-        builtin_names = get_builtin_module_names()
-        import_queue = list(ast.user_module_imports.items())
-        processed = set()
-        while import_queue:
-            imported_name, import_lineno = import_queue.pop(0)
-            if imported_name in processed:
-                continue
-            processed.add(imported_name)
-
-            if RelativeImportKey.is_placeholder(imported_name):
-                # Relative imports not supported for source input
-                continue
-
-            self._process_user_import(
-                imported_name, import_lineno, module_name,
-                Path("<stdin>"), builtin_names, import_chain, parent_ast=ast
-            )
+        # Relative imports not supported for source input
+        self._discover_statements(module_name, Path("<stdin>"), ast, import_chain,
+                                  is_package_init=False, relative=False)
 
     def _discover_package_inits(self, dotted_name: str, import_chain: list[str],
                                  import_lineno: int | None) -> None:
@@ -2100,15 +2203,104 @@ class Compiler:
             import_chain: Current import chain for cycle detection.
             import_lineno: Line number of the import.
         """
-        assert self.resolver is not None
-        parts = dotted_name.split('.')
-        for i in range(1, len(parts)):
-            package = '.'.join(parts[:i])
-            if package not in self.modules:
-                resolved = self.resolver.resolve(package)
-                if resolved and resolved.is_package_init:
-                    self._discover_modules(package, resolved.path, import_chain, import_lineno,
-                                           is_package_init=True)
+        for package in self._package_prefixes(dotted_name):
+            if package in self.modules or package in self._macro_only:
+                continue
+            if self._is_package_initializer(package):
+                resolved = self._resolve(package)
+                assert resolved is not None
+                self._discover_modules(package, resolved.path, import_chain, import_lineno,
+                                       is_package_init=True)
+
+    def _import_dependencies(self, name: str) -> list[str]:
+        """The in-workspace modules `name` imports by name: the edges the
+        compile order, the cycle grouping, the self-loop check, the
+        dependency-completion assert and `module_import_closure` read.
+        Parent packages of an imported submodule are not edges here: they
+        only order the components, through discovery's finish order
+        (`_discovery_finish`).
+        `init_import_scope`, the parser-registry seeding, the transitive
+        export registration and sema's import registration still read
+        `user_module_imports` directly."""
+        return [dep for dep in self.modules[name].ast.user_module_imports
+                if dep in self.modules]
+
+    def _plugin_owned(self, name: str) -> bool:
+        """Whether a frontend plugin owns module `name`, which then has no
+        Python package structure (no package initializer, no submodules), by
+        its resolution (`_resolve`)."""
+        if self.frontend_registry is None:
+            return False
+        resolved = self._resolve(name)
+        return resolved is not None and resolved.plugin is not None
+
+    def _is_package_initializer(self, name: str) -> bool:
+        """Whether `name` resolves to a package initializer (compiled or
+        macro-only) no plugin owns, in the layer being planned
+        (`_resolve`)."""
+        resolved = self._resolve(name)
+        return (resolved is not None and resolved.is_package_init
+                and resolved.plugin is None)
+
+    def _order_components(self, components: list[list[str]]) -> list[list[str]]:
+        """Order the import components `components` by their imports, and
+        otherwise as discovery finished them (`_discovery_finish`, CPython's
+        load order): the ready component whose last member finished first
+        goes first, so a finish order that respects the imports is kept as
+        it is."""
+        finish = self._discovery_finish
+        comp_of = {m: i for i, c in enumerate(components) for m in c}
+        users: list[list[int]] = [[] for _ in components]
+        waiting = [0] * len(components)
+        for i, component in enumerate(components):
+            deps = {comp_of[d] for m in component for d in self._import_succ[m]
+                    if d in comp_of} - {i}
+            waiting[i] = len(deps)
+            for j in deps:
+                users[j].append(i)
+        ready = [(max(finish[m] for m in c), i) for i, c in enumerate(components)
+                 if not waiting[i]]
+        heapq.heapify(ready)
+        ordered: list[list[str]] = []
+        while ready:
+            _, i = heapq.heappop(ready)
+            ordered.append(components[i])
+            for j in users[i]:
+                waiting[j] -= 1
+                if not waiting[j]:
+                    heapq.heappush(ready, (max(finish[m] for m in components[j]), j))
+        assert len(ordered) == len(components)
+        return ordered
+
+    def _package_prefixes(self, name: str) -> list[str]:
+        """The enclosing packages CPython imports before `name`, outermost
+        first; none for a plugin-owned name, which has no Python package
+        structure."""
+        if self._plugin_owned(name):
+            return []
+        parts = name.split(".")
+        return [".".join(parts[:i]) for i in range(1, len(parts))]
+
+    def _check_late_packages(self) -> None:
+        """Raise `LayerReuseRefused` when a module of an analyzed layer has
+        gained a package initializer since its layer was planned: CPython
+        would run it first, which the analyzed layer did not. Then record
+        the prefixes of the modules discovered since -- compiled and
+        macro-only -- that are no package initializer. Each prefix is
+        resolved once per layer (`_resolve`)."""
+        for package, module in self._packageless_prefixes.items():
+            if self._is_package_initializer(package):
+                raise LayerReuseRefused(
+                    f"the program makes '{package}' the package of the prepared "
+                    f"'{module}'")
+        for name in itertools.chain(self.modules, self._macro_only):
+            if name in self._prefixes_recorded:
+                continue
+            self._prefixes_recorded.add(name)
+            for package in self._package_prefixes(name):
+                if (package not in self._packageless_prefixes
+                        and not self._is_package_initializer(package)):
+                    self._packageless_prefixes[package] = name
 
     def _compute_compile_order(self, done: set[str] | frozenset[str] = frozenset()) -> None:
         """Compute compilation order via Tarjan SCC + condensation topo sort.
@@ -2118,21 +2310,16 @@ class Compiler:
 
         Cyclic imports are accepted at the discovery layer. Tarjan
         collapses the import graph into SCCs; the condensation is
-        acyclic and gets a deterministic topo sort. Within each SCC,
-        members are ordered alphabetically for stability. Non-cyclic
-        codebases yield identical output to the prior Kahn's algorithm.
+        acyclic and is sorted topologically in the order discovery finished
+        the modules (`_order_components`). Within each SCC, members are
+        ordered alphabetically for stability.
 
         Each non-trivial SCC (>= 2 modules, or a self-loop) goes through
         `_reject_unsupported_cycle` which enforces the v1 conservatism
         gate (top-level statements not in allowlist, by-value cross-
         module type-completeness cycles, re-export facades inside cycles).
         """
-        # Build adjacency: module -> list of in-workspace deps
-        succ: dict[str, list[str]] = {name: [] for name in self.modules}
-        for name, compiled in self.modules.items():
-            for dep_name in compiled.ast.user_module_imports:
-                if dep_name in self.modules:
-                    succ[name].append(dep_name)
+        succ = {name: self._import_dependencies(name) for name in self.modules}
         self._import_succ = succ
 
         sccs = [sorted(component) for component in
@@ -2179,14 +2366,22 @@ class Compiler:
 
         # Move implicit stdlib modules (and their submodules) to the front
         # so they're analyzed before any user code. The front is closed
-        # under imports -- a module an implicit one imports (`tplib.rc` for
-        # `tpy.channel`) moves with it -- so the topological order holds.
+        # under imports (`macro_deps` included: `_expand_loads` records them
+        # as imports of every module importing the macro module) -- a module
+        # an implicit one imports (`tplib.rc` for `tpy.channel`) moves with
+        # it -- so the order holds. What else loading a front module or a
+        # macro-only module it imports loads (`_append_loads`: package
+        # initializers, a macro-only package's `macro_deps`) joins it only
+        # where the order already puts it first: one the imports force later
+        # (a package still loading) stays put.
         # The partition moves whole components, since body sema analyzes a
         # component as one unit; one mixing implicit and other modules moves
         # to the front with its implicit members, which cannot be analyzed
         # without their peers.
-        components = [c for c in sccs if c[0] not in done]
+        components = self._order_components([c for c in sccs if c[0] not in done])
+        position = {m: i for i, c in enumerate(components) for m in c}
         implicit_set = self._implicit_stdlib_set()
+        self._front_modules = set()
         if implicit_set:
             in_front: set[str] = set()
             queue = [m for c in components for m in c if m in implicit_set]
@@ -2196,16 +2391,25 @@ class Compiler:
                     continue
                 in_front.add(name)
                 queue.extend(succ[name])
+                # A compiled import takes its own packages when it joins; a
+                # macro-only one's packages are the module's to take.
+                loads: list[str] = []
+                for loaded in [name, *(m for m in self.modules[name].ast.user_module_imports
+                                       if m in self._macro_only)]:
+                    self._append_loads(loaded, set(), loads, None)
+                queue.extend(m for m in loads
+                             if m in position and position[m] < position[name])
             front = [c for c in components if c[0] in in_front]
             components = front + [c for c in components
                                   if c[0] not in in_front]
+            self._front_modules = {m for c in front for m in c}
         earlier = [c for c in self.compile_components if c[0] in done]
         assert sum(map(len, earlier)) == len(done)
         components = earlier + components
         self.compile_components = components
         self.compile_order = [m for c in components for m in c]
 
-    def _check_workspace_completeness_cycles(self) -> None:
+    def _check_component_completeness(self, component: list[str]) -> None:
         """Reject header positions of an import-cycle member that need a
         peer cycle member's class complete, with a structured diagnostic.
 
@@ -2228,21 +2432,15 @@ class Compiler:
           signature, whatever it stores: its declarations may ask about
           the argument (a constrained type parameter, a value-type trait).
         """
-        if not self.compile_order:
-            return
         # Only C++ cycle peers (`_cycle_peers`) need checking. Records
         # outside one, native peers' types included, are made complete
-        # by a normal #include.
-        if not self._cycle_peers:
+        # by a normal #include. An import component holds at most one C++
+        # cycle; the diagnostic names the import component.
+        member = next((m for m in component if m in self._cycle_peers), None)
+        if member is None:
             return
-        # One check per C++ cycle; the diagnostic names its import SCC.
-        seen_components: set[frozenset[str]] = set()
-        for member, peers in self._cycle_peers.items():
-            if peers in seen_components:
-                continue
-            seen_components.add(peers)
-            self._reject_completeness_cycle_in_scc(
-                peers, self._cycle_import_component[member])
+        self._reject_completeness_cycle_in_scc(
+            self._cycle_peers[member], self._cycle_import_component[member])
 
     def _reject_completeness_cycle_in_scc(
         self, scc: frozenset[str], import_component: frozenset[str],
@@ -3202,18 +3400,49 @@ class Compiler:
         return (len(component) > 1
                 or component[0] in self._import_succ.get(component[0], []))
 
-    def _resolve_cycle_member_defaults(self, compiled: CompiledModule,
-                                       cycle: list[str],
-                                       stage: DefaultStage) -> None:
-        """Judge an import-cycle member's defaults of `stage`, deferred by
-        `_finalize_declarations` until every peer is finalized."""
-        try:
-            compiled.analyzer.registrar.resolve_defaults(
-                cycle_peers=frozenset(cycle) - {compiled.name}, stage=stage)
-        except SemanticError as e:
-            if e.filename is None and not compiled.is_entry_point:
-                e.filename = os.path.relpath(compiled.path)
-            raise
+    def _close_component(self, component: list[str]) -> None:
+        """Close an import component (a singleton too) once every member
+        registered its declarations, then refresh every member's exports."""
+        members = [self.modules[name] for name in component]
+        # Dependency completion: a module a member imports outside the
+        # component is fully analyzed -- in the implicit-stdlib front, at
+        # least closed (the front's bodies run after its last close).
+        inside = set(component)
+        for compiled in members:
+            for dep in self._import_succ[compiled.name]:
+                dep_compiled = self.modules[dep]
+                if dep in inside:
+                    continue
+                if compiled.name in self._front_modules and dep in self._front_modules:
+                    assert dep in self._closed_modules, (compiled.name, dep)
+                else:
+                    assert (dep_compiled.analyzer is not None
+                            and dep_compiled.analyzer.ctx.completed_phase
+                            == PHASE_PHASE2_FIXPOINT), (compiled.name, dep)
+        peers = (frozenset(component) if self._is_import_cycle(component)
+                 else frozenset())
+
+        @contextlib.contextmanager
+        def member_scope(i: int) -> Iterator[None]:
+            self.facts.cycle_peers = peers - {members[i].name}
+            try:
+                with self._errors_attributed_to(members[i]):
+                    yield
+            finally:
+                self.facts.cycle_peers = frozenset()
+
+        close_component(
+            [(compiled.analyzer, compiled.ast) for compiled in members],
+            member_scope)
+        self._closed_modules.update(component)
+        for compiled in members:
+            self._add_expanded_exports(compiled, compiled.analyzer)
+            info = self._exports_to_module_info(compiled.name, compiled.exports,
+                                                compiled)
+            # A cycle peer reads this member's builder-emitted records by
+            # qualified name in its bodies, which run after this refresh.
+            for peer in members:
+                peer.analyzer.registry.register_module(info)
 
     def _finalize_declarations(self, compiled: CompiledModule, *,
                                resolve_defaults: bool = True
@@ -3222,13 +3451,17 @@ class Compiler:
         ModuleInfo, and run the three declaration-time sub-phases
         (`bind_imports`, `register_records_and_protocols`,
         `register_signatures`). Returns the analyzer so a subsequent
-        body-sema pass can consume it. `resolve_defaults` False defers the
-        parameter defaults (`_resolve_cycle_member_defaults`).
+        body-sema pass can consume it. `resolve_defaults` False defers an
+        import cycle's field and parameter defaults to the component's
+        close (`close_component`).
 
-        `_analyze_layer` runs all of a layer's `_finalize_declarations`
-        first, then its bodies -- so by the time any module's body sema
-        starts, every peer module's declarations are finalized and visible
-        through `_shared_modules`.
+        `_analyze_layer` runs one import component at a time: every
+        member's `_finalize_declarations`, then the component's close, then
+        its bodies -- so by the time a member's body sema starts, every
+        cycle peer's declarations are finalized and visible through
+        `_shared_modules`, and every module it imports from outside its
+        component is fully analyzed. A cycle peer's bodies may still be
+        pending when the first member starts its bodies.
         """
         # Create analyzer
         analyzer = SemanticAnalyzer(default_int_type=self.default_int_type,
@@ -3328,14 +3561,10 @@ class Compiler:
         compiled.analyzer = analyzer
         # Populate declaration exports right after sub-phases 1-3 so peer
         # modules' canonicalization can see authoritative records /
-        # protocols / enums / functions / type_aliases / variables /
-        # decl re-exports without waiting for our body sema. With
-        # `register_globals` now in sub-phase 3, variable state is
-        # already final at this point; both halves of `_extract_exports`
-        # are safe to run here. The body-sema pass adds the `reached`
-        # set and refreshes the workspace ModuleInfo entry.
+        # protocols / enums / functions / type_aliases / annotated
+        # variables / decl re-exports before the component closes.
+        # `_close_component` refreshes them after the expansion.
         self._extract_declaration_exports(compiled, analyzer)
-        self._extract_body_exports(compiled, analyzer)
         self._verify_skeleton_adoption(compiled)
         # The importers register this module too, but one no layer-mate
         # imports would otherwise be missing from the shared table when its
@@ -3434,12 +3663,13 @@ class Compiler:
     def _errors_attributed_to(self, compiled: CompiledModule) -> Iterator[None]:
         try:
             yield
-        except SemanticError as e:
-            if e.filename is None and not compiled.is_entry_point:
+        except (SemanticError, CodeGenError) as e:
+            if (e.filename is None and compiled.path is not None
+                    and not compiled.is_entry_point):
                 e.filename = os.path.relpath(compiled.path)
             raise
 
-    def _publish_body_exports(self, compiled: CompiledModule) -> None:
+    def _add_reached_exports(self, compiled: CompiledModule) -> None:
         analyzer = compiled.analyzer
         assert analyzer is not None
         module_name = "__main__" if compiled.is_entry_point else compiled.name
@@ -3457,10 +3687,9 @@ class Compiler:
                         SourceLocation(lineno or 0, 0)
                     ))
 
-        # Body-level exports were already populated by
-        # `_finalize_declarations` (since `register_globals` runs in
-        # sub-phase 3). The remaining body-sema-dependent piece is the
-        # `reached` set (computed below from the fully-analyzed AST).
+        # Every other export is published when the component closes
+        # (`_add_expanded_exports`); what the bodies add is the `reached`
+        # set (computed below from the fully-analyzed AST).
 
         # Compute reached external symbols for include propagation. Stored
         # on analyzer.ctx for codegen and on compiled.exports so downstream
@@ -3481,16 +3710,6 @@ class Compiler:
             self._exports_to_module_info(compiled.name, compiled.exports, compiled)
         )
 
-    def _extract_exports(self, compiled: CompiledModule, analyzer: SemanticAnalyzer) -> None:
-        """Extract exports from a fully-analyzed module.
-
-        Convenience wrapper that runs both halves in sequence; preserves
-        the legacy single-call signature for callers that still drive the
-        per-module analyze cycle directly.
-        """
-        self._extract_declaration_exports(compiled, analyzer)
-        self._extract_body_exports(compiled, analyzer)
-
     def _extract_declaration_exports(
         self, compiled: CompiledModule, analyzer: SemanticAnalyzer,
     ) -> None:
@@ -3499,16 +3718,15 @@ class Compiler:
         Populates `compiled.exports` with everything that's known after the
         three declaration sub-phases (`bind_imports`,
         `register_records_and_protocols`, `register_signatures`):
-        functions, records, protocols, enums, type_aliases, and the
-        recursive-union name set, plus their re-export entries (which
-        depend only on the analyzer's import-binding tables and the
-        registry indexes -- both populated by sub-phase 1+2).
+        functions, records, protocols, enums, type_aliases, the annotated
+        globals and the recursive-union name set, plus their re-export
+        entries (which depend only on the analyzer's import-binding tables
+        and the registry indexes -- both populated by sub-phase 1+2).
 
-        Idempotent: callers may invoke this between
-        `_finalize_declarations` and body sema so peer modules
+        Idempotent: it runs after `_finalize_declarations`, so cycle peers
         canonicalizing through `compiled.exports.{records,protocols,enums}`
-        see authoritative entries even before bodies have been analyzed.
-        Body-level export state lives in `_extract_body_exports`.
+        see authoritative entries before the component closes, and again
+        when it closes (`_add_expanded_exports`).
         """
         exports = compiled.exports
         # Universal re-export: every module exposes its imports as
@@ -3647,20 +3865,28 @@ class Compiler:
                 is_recursive=name in compiled.ast.recursive_union_names,
             )
         exports.recursive_union_names = set(compiled.ast.recursive_union_names)
+        # The annotated globals `register_globals` declared: a cycle peer
+        # imports them before this module's statements are analyzed.
+        self._extract_variable_exports(compiled, analyzer)
 
-    def _extract_body_exports(
+    def _add_expanded_exports(
         self, compiled: CompiledModule, analyzer: SemanticAnalyzer,
     ) -> None:
-        """Extract body-sema-dependent exports.
+        """Refresh the exports once the module's component is closed: the
+        declarations expansion emitted (builder traces -- module declarations
+        like any written one), the globals its statements bind, and a binding
+        for every exported name."""
+        self._extract_declaration_exports(compiled, analyzer)
+        # Per-module attribute table: backfill any entries the
+        # registration paths missed (e.g. macro-emitted records, untyped
+        # globals registered during body sema).
+        self._backfill_module_attributes(compiled)
 
-        After moving `register_globals` to sub-phase 3 (so cross-module
-        `from X import VAR` resolves at decl-time), variable / final-
-        marker / reexport state is actually known by the end of
-        `_finalize_declarations`. This method now extracts them too --
-        keeping the symmetric "decl + body" split intact while the
-        actual data dependencies sit on the decl side. The body-sema
-        pass would otherwise have nothing left to extract.
-        """
+    def _extract_variable_exports(
+        self, compiled: CompiledModule, analyzer: SemanticAnalyzer,
+    ) -> None:
+        """Export every global in the module's global scope, with its
+        Final markers."""
         exports = compiled.exports
         # Mirrors `_extract_declaration_exports`: universal re-export.
         can_reexport = True
@@ -3713,14 +3939,9 @@ class Compiler:
                     if is_published(src_var, ModuleVarInfo.final_value):
                         exports.final_values[name] = src_var.final_value
 
-        # Per-module attribute table: backfill any entries the
-        # registration paths missed (e.g. macro-emitted records, untyped
-        # globals registered during body sema).
-        self._backfill_module_attributes(compiled)
-
-    def _pre_populate_reexport_bindings(self) -> None:
-        """Second pre-pop pass: walk each module's parsed `ast.imports`
-        and install bindings for re-exported names by chaining through
+    def _pre_populate_reexport_bindings(self, component: list[str]) -> None:
+        """Second pre-pop pass: walk each `component` member's parsed
+        `ast.imports` and install bindings for re-exported names by chaining through
         peers' already-pre-populated tables. Required for cycle peers,
         where a member's `bind_imports` may run before another peer has
         had a chance to materialize a re-exported name -- without these
@@ -3739,7 +3960,7 @@ class Compiler:
         """
         from .symbol_binding import install_binding
         work: list[tuple[dict, dict, set[tuple[str, str]], str]] = []
-        for compiled in self.modules.values():
+        for compiled in (self.modules[name] for name in component):
             ast = compiled.ast
             if ast is None or not ast.imports:
                 continue
@@ -4268,7 +4489,9 @@ class Compiler:
     def _produce_module_sources(self, compiled: CompiledModule,
                                 options: CodeGenOptions | None
                                 ) -> 'tuple[ModuleSources, CodeGenerator]':
-        with activate_compiler(self):
+        # The extension glue and a cycle member's forward header are emitted
+        # here, outside `_run_codegen`, so they need the attribution too.
+        with activate_compiler(self), self._errors_attributed_to(compiled):
             mod_name = compiled.name
             (hpp_code, cpp_code), codegen = self._generate_to_strings(compiled, options)
             self._thir_routed_bodies += (len(codegen.ctx.thir_functions)

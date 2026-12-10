@@ -2475,6 +2475,23 @@ class ImportRecord:
     star: bool = False
     # `import X.Y [as Z], ...`: (dotted module, alias or None), in order.
     modules: tuple[tuple[str, str | None], ...] = ()
+    # Where the runtime init of what the statement loads (`loads`: package
+    # initializers, a macro module's `macro_deps`, from-list submodules)
+    # runs: the statement's last `TpyImport`, or the top-level statement
+    # before it when it makes none (an earlier statement imports its
+    # module); None: the front. The init splice makes the anchor the
+    # statement's `carrier`, or puts a new one after it. Set by whoever
+    # builds the record.
+    anchor: 'TpyStmt | None' = field(default=None, repr=False, compare=False)
+    # The modules the statement loads, in CPython's order and each only
+    # where no earlier statement of the module loaded it: a module's
+    # package initializers before it, a macro module's `macro_deps` in its
+    # place. Decided once per layer after discovery
+    # (`Compiler._expand_loads`).
+    loads: tuple[str, ...] = field(default=(), compare=False)
+    # The top-level `TpyImport` whose init runs `loads`. Set by the init
+    # splice in the same step.
+    carrier: 'TpyImport | None' = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -2812,7 +2829,7 @@ class TpyFunction:
     # Unrecognized decorators on a free function, resolved as @function_macro
     # at sema time (mirrors TpyRecord.pending_macros). (qname, kwargs) pairs.
     pending_macros: list[tuple[str, dict[str, Any]]] = field(default_factory=list)
-    # Closures registered via ctx.defer_until_sema_complete during pass 5.5;
+    # Closures registered via ctx.defer_until_sema_complete during expansion;
     # drained after this function's body is type-checked so they can read
     # inferred expression types (which don't exist yet at macro-expansion time).
     pending_deferred_sema_macros: list[Any] = field(default_factory=list)
@@ -2968,6 +2985,11 @@ class TpyRecord:
     is_frozen: bool = False
     is_typed_dict: bool = False
     is_total_false: bool = False  # TypedDict(total=False): all fields Optional
+    # The field names as first built, recorded by `order_fields_by_init`
+    # where the fields take `__init__` assignment order early; None: the
+    # fields are in the order they were built. The emitted member order is
+    # decided over this sequence (`RecordInfo.emitted_member_order`).
+    first_built_field_names: tuple[str, ...] | None = None
     builtin_type_key: str | None = None
     # @virtual_raise: the class's C++ __raise__ dispatches (not `throw *this`),
     # so `raise X(args)` must route through it, not the fresh-throw peephole.
@@ -3174,12 +3196,6 @@ class TpyModule:
     # CPython-extension glue (`m_doc`).
     docstring: str | None = None
     source_lines: list[str] = field(default_factory=list)  # Original source lines for source mapping
-    # Set by the parser: a generator expression, outside any generic function
-    # or record, in a body that may be emitted in a header (a method, a
-    # generator, an async def). Its frame is then a header generator whose
-    # `__next__` goes to `<mod>_inl.hpp`, a verdict asked before sema builds
-    # the function (a cycle peer can ask first).
-    has_header_genexpr: bool = False
     # Import tracking: module_name -> set of (original_name, local_name) tuples (for "from X import Y as Z")
     #                  module_name -> None (for "import X")
     imports: dict[str, set[tuple[str, str]] | None] = field(default_factory=dict)
@@ -3198,6 +3214,10 @@ class TpyModule:
     module_all_loc: SourceLocation | None = None
     # Every top-level statement, in source order (`RunStatement`).
     run_statements: list[RunStatement] = field(default_factory=list)
+    # Every top-level import statement, in source order: what discovery
+    # loads, one statement at a time (the parser's, or a frontend's in the
+    # order it emitted them).
+    import_records: list[ImportRecord] = field(default_factory=list)
     # `from __future__ import annotations`: no annotation is evaluated at
     # import.
     future_annotations: bool = False
@@ -3244,12 +3264,6 @@ class TpyModule:
     # always None for parser-produced modules). The function-macro phase
     # exposes it as `ctx.module_data`.
     macro_data: 'Any' = None
-
-    @property
-    def import_records(self) -> list[ImportRecord]:
-        """Every top-level import statement, in source order."""
-        return [s.node for s in self.run_statements
-                if isinstance(s.node, ImportRecord)]
 
     def all_records(self) -> list[TpyRecord]:
         """All records including nested, in definition order (depth-first)."""

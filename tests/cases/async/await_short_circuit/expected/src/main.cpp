@@ -30,6 +30,30 @@ __coro_num num(std::string_view tag, ::tpy::BigInt n) {
     return __coro_num(tag, n);
 }
 
+// async def side(tag: str) -> bool:
+//     print("eval", tag)
+//     return True
+::tpystd::tpy::Poll<bool> __coro_side::__poll__(::tpystd::coro::Waker waker) {
+    (void)waker;
+    switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        std::cout << "eval" << " " << tag << "\n" << ::tpy::check_signals;
+        __state = S_DONE;
+        bool __tpy_async_ret = true;
+        return ::tpystd::tpy::Poll<bool>::ready(std::move(__tpy_async_ret));
+    }
+    case S_DONE: ::tpy::tpy_panic("poll after Ready");
+    }
+    __builtin_unreachable();
+}
+
+
+// async def side(tag: str) -> bool:
+__coro_side side(std::string_view tag) {
+    return __coro_side(tag);
+}
+
 // async def main() -> None:
 //     # or, left truthy: right skipped, result is the left value (5, not True)
 //     r1 = await num("or1-left", 5) or await num("or1-right-skip", 9)           # -> S_RESUME_0, S_RESUME_1
@@ -43,6 +67,9 @@ __coro_num num(std::string_view tag, ::tpy::BigInt n) {
 //     # and, left truthy: right evaluated, result is the right value (8)
 //     r4 = await num("and2-left", 3) and await num("and2-right-run", 8)         # -> S_RESUME_6, S_RESUME_7
 //     print("r4", r4)
+//     inner = Outer.Inner()
+//     await inner.run(False)                                                    # -> S_RESUME_8
+//     await inner.run(True)                                                     # -> S_RESUME_9
 ::tpystd::tpy::Poll<::std::monostate> __coro_main::__poll__(::tpystd::coro::Waker waker) {
     while (true) switch (__state) {
     case S_INITIAL: {  // entry
@@ -143,6 +170,23 @@ __coro_num num(std::string_view tag, ::tpy::BigInt n) {
         __state = S_JOIN_3;
         continue;
     }
+    case S_RESUME_8: {  // after: await inner.run(False)
+        auto __r8 = ::tpy::poll_with_cancel(__sub_8, __cancel_pending, waker);
+        if (__r8.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
+        (void)std::move(__r8).value();
+        __sub_8.reset();
+        __sub_9.emplace((*inner), true);
+        __state = S_RESUME_9;
+        continue;
+    }
+    case S_RESUME_9: {  // after: await inner.run(True)
+        auto __r9 = ::tpy::poll_with_cancel(__sub_9, __cancel_pending, waker);
+        if (__r9.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
+        (void)std::move(__r9).value();
+        __sub_9.reset();
+        __state = S_DONE;
+        return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
+    }
     case S_JOIN_0: {
         r1 = std::move(__sc_1);
         std::cout << "r1" << " " << r1 << "\n" << ::tpy::check_signals;
@@ -167,8 +211,10 @@ __coro_num num(std::string_view tag, ::tpy::BigInt n) {
     case S_JOIN_3: {
         r4 = std::move(__sc_7);
         std::cout << "r4" << " " << r4 << "\n" << ::tpy::check_signals;
-        __state = S_DONE;
-        return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
+        inner.emplace(Outer::Inner());
+        __sub_8.emplace((*inner), false);
+        __state = S_RESUME_8;
+        continue;
     }
     case S_DONE: ::tpy::tpy_panic("poll after Ready");
     }
@@ -180,6 +226,69 @@ __coro_num num(std::string_view tag, ::tpy::BigInt n) {
 __coro_main main() {
     return __coro_main();
 }
+
+// # An async method of a nested class short-circuits the same way.
+// async def run(self, flag: bool) -> None:
+//     r = flag and await side("nested-and-right")      # -> S_RESUME_0
+//     print("nested and", r)
+//     s = (not flag) or await side("nested-or-right")  # -> S_RESUME_1
+//     print("nested or", s)
+::tpystd::tpy::Poll<::std::monostate> __coro_2_5_Outer_5_Inner_3_run::__poll__(::tpystd::coro::Waker waker) {
+    while (true) switch (__state) {
+    case S_INITIAL: {  // entry
+        __state = S_DONE;  // until a yield sets where to resume
+        __sc_0 = flag;
+        if (__sc_0) {
+            __sub_0.emplace("nested-and-right");
+            __state = S_RESUME_0;
+            continue;
+        } else {
+            __sc_1 = __sc_0;
+            __state = S_JOIN_0;
+            continue;
+        }
+    }
+    case S_RESUME_0: {  // after: r = flag and await side("nested-and-right")
+        auto __r0 = ::tpy::poll_with_cancel(__sub_0, __cancel_pending, waker);
+        if (__r0.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
+        __sc_1 = std::move(__r0).value();
+        __sub_0.reset();
+        __state = S_JOIN_0;
+        continue;
+    }
+    case S_RESUME_1: {  // after: s = (not flag) or await side("nested-or-right")
+        auto __r1 = ::tpy::poll_with_cancel(__sub_1, __cancel_pending, waker);
+        if (__r1.is_pending()) return ::tpystd::tpy::Poll<::std::monostate>::pending();
+        __sc_3 = std::move(__r1).value();
+        __sub_1.reset();
+        __state = S_JOIN_1;
+        continue;
+    }
+    case S_JOIN_0: {
+        r = std::move(__sc_1);
+        std::cout << "nested and" << " " << ::tpy::print_bool(r) << "\n" << ::tpy::check_signals;
+        __sc_2 = (!(flag));
+        if (__sc_2) {
+            __sc_3 = std::move(__sc_2);
+            __state = S_JOIN_1;
+            continue;
+        } else {
+            __sub_1.emplace("nested-or-right");
+            __state = S_RESUME_1;
+            continue;
+        }
+    }
+    case S_JOIN_1: {
+        s = std::move(__sc_3);
+        std::cout << "nested or" << " " << ::tpy::print_bool(s) << "\n" << ::tpy::check_signals;
+        __state = S_DONE;
+        return ::tpystd::tpy::Poll<::std::monostate>::ready(::std::monostate{});
+    }
+    case S_DONE: ::tpy::tpy_panic("poll after Ready");
+    }
+    __builtin_unreachable();
+}
+
 
 // # `await` in short-circuit `or`/`and` must short-circuit AND be
 // # value-returning (like CPython / sync TPy: `a or b` is `a` if truthy else

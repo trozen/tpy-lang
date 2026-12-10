@@ -145,6 +145,11 @@ def _record_and_nested(record: TpyRecord) -> Iterator[TpyRecord]:
         yield from _record_and_nested(nested)
 
 
+def _emitted_fields(record_info: RecordInfo | None) -> 'list[FieldInfo]':
+    assert record_info is not None
+    return record_info.emitted_fields()
+
+
 class RecordGenerator:
     """Generates C++ structs from TurboPython records."""
 
@@ -473,8 +478,8 @@ class RecordGenerator:
             out.write("\n")
 
         # Fields
-        info = self.ctx.analyzer.registry.get_record(record.name)
-        for fld in record.fields:
+        info = record_info
+        for fld in _emitted_fields(record_info):
             self.ctx.emit_declaration_echo(out, fld.loc, INDENT)
             cpp_type = self.types.type_to_cpp(fld.type)
             default = ""
@@ -1340,7 +1345,7 @@ class RecordGenerator:
                 if record_info:
                     for p in record_info.parents:
                         vinit_parts.append(f"{record_base_cpp(record_info, p)}()")
-                for fld in record.fields:
+                for fld in _emitted_fields(record_info):
                     vinit_parts.append(f"{escape_cpp_name(fld.name)}()")
                 vinit_list = emit_prims.member_init_list(vinit_parts, "")
                 out.write(f"\n{prefix}{q}::{cpp_name}({cpp_name}&& {cpp_src}) noexcept{vinit_list} {{\n")
@@ -1372,7 +1377,7 @@ class RecordGenerator:
             if record_info:
                 for p in record_info.parents:
                     init_parts.append(f"{record_base_cpp(record_info, p)}(std::move(other))")
-            for fld in record.fields:
+            for fld in _emitted_fields(record_info):
                 cpp_fld = escape_cpp_name(fld.name)
                 init_parts.append(f"{cpp_fld}(std::move(other.{cpp_fld}))")
 
@@ -1481,7 +1486,7 @@ class RecordGenerator:
         for p in record_info.parents:
             parent_cpp = record_base_cpp(record_info, p, self.types.type_to_cpp)
             init_parts.append(f"{parent_cpp}(std::move(__other))")
-        for fld in record.fields:
+        for fld in _emitted_fields(record_info):
             cpp_fld = escape_cpp_name(fld.name)
             init_parts.append(f"{cpp_fld}(std::move(__other.{cpp_fld}))")
         init_list = emit_prims.member_init_list(init_parts, INDENT)

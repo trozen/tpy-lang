@@ -9,15 +9,47 @@
 
 namespace tpyapp::main {
 
+struct Outer;
+
 inline constexpr std::string_view __name__ = "__main__";
 
 struct __coro_num;
+struct __coro_side;
 struct __coro_main;
+struct __coro_2_5_Outer_5_Inner_3_run;
 
 // async def num(tag: str, n: int) -> int:
 __coro_num num(std::string_view tag, ::tpy::BigInt n);
+// async def side(tag: str) -> bool:
+__coro_side side(std::string_view tag);
 // async def main() -> None:
 __coro_main main();
+
+// class Outer:
+struct Outer {
+    // class Inner:
+    struct Inner {
+
+        Inner() = default;
+
+        __coro_2_5_Outer_5_Inner_3_run run(bool flag);
+        static constexpr std::string_view __tpy_class_name__ = "__main__.Outer.Inner";
+    };
+
+
+    Outer() = default;
+    static constexpr std::string_view __tpy_class_name__ = "__main__.Outer";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const Outer& obj) {
+    ::tpy::print_object_default(os, Outer::__tpy_class_name__, obj);
+    return os;
+}
+
+inline std::ostream& operator<<(std::ostream& os, const Outer::Inner& obj) {
+    ::tpy::print_object_default(os, Outer::Inner::__tpy_class_name__, obj);
+    return os;
+}
 
 // async def num(tag: str, n: int) -> int:
 struct __coro_num {
@@ -45,6 +77,72 @@ struct __coro_num {
     }
 };
 
+// async def side(tag: str) -> bool:
+struct __coro_side {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+    std::string tag;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_DONE = 1,
+    };
+
+    __coro_side(std::string_view tag_)
+        : __state(S_INITIAL),
+          __cancel_pending(false),
+          tag(std::string(tag_)) {}
+
+    ::tpystd::tpy::Poll<bool> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_side&) {
+        return os << "<coroutine side>";
+    }
+};
+
+// async def run(self, flag: bool) -> None:
+struct __coro_2_5_Outer_5_Inner_3_run {
+    ::tpy::frame_state __state;
+    bool __cancel_pending;
+    Outer::Inner& __self;
+    bool flag;
+    bool __sc_0;
+    bool __sc_1;
+    bool r;
+    bool __sc_2;
+    bool __sc_3;
+    bool s;
+    std::optional<__coro_side> __sub_0;
+    std::optional<__coro_side> __sub_1;
+
+    enum : int32_t {
+        S_INITIAL = 0,
+        S_RESUME_0 = 1,
+        S_RESUME_1 = 2,
+        S_JOIN_0 = 3,
+        S_JOIN_1 = 4,
+        S_DONE = 5,
+    };
+
+    __coro_2_5_Outer_5_Inner_3_run(Outer::Inner& __self, bool flag_)
+        : __state(S_INITIAL),
+          __cancel_pending(false),
+          __self(__self),
+          flag(std::move(flag_)) {}
+
+    ::tpystd::tpy::Poll<::std::monostate> __poll__(::tpystd::coro::Waker waker);
+    void cancel() { __cancel_pending = true; }
+
+    friend std::ostream& operator<<(std::ostream& os, const __coro_2_5_Outer_5_Inner_3_run&) {
+        return os << "<coroutine Outer.Inner.run>";
+    }
+};
+
+inline __coro_2_5_Outer_5_Inner_3_run Outer::Inner::run(bool flag) {
+    return __coro_2_5_Outer_5_Inner_3_run(*this, flag);
+}
+
 // async def main() -> None:
 struct __coro_main {
     ::tpy::frame_state __state;
@@ -61,6 +159,7 @@ struct __coro_main {
     ::tpy::BigInt __sc_6;
     ::tpy::BigInt __sc_7;
     ::tpy::BigInt r4;
+    ::tpy::frame_slot<Outer::Inner> inner;
     std::optional<__coro_num> __sub_0;
     std::optional<__coro_num> __sub_1;
     std::optional<__coro_num> __sub_2;
@@ -69,6 +168,8 @@ struct __coro_main {
     std::optional<__coro_num> __sub_5;
     std::optional<__coro_num> __sub_6;
     std::optional<__coro_num> __sub_7;
+    std::optional<__coro_2_5_Outer_5_Inner_3_run> __sub_8;
+    std::optional<__coro_2_5_Outer_5_Inner_3_run> __sub_9;
 
     enum : int32_t {
         S_INITIAL = 0,
@@ -80,11 +181,13 @@ struct __coro_main {
         S_RESUME_5 = 6,
         S_RESUME_6 = 7,
         S_RESUME_7 = 8,
-        S_JOIN_0 = 9,
-        S_JOIN_1 = 10,
-        S_JOIN_2 = 11,
-        S_JOIN_3 = 12,
-        S_DONE = 13,
+        S_RESUME_8 = 9,
+        S_RESUME_9 = 10,
+        S_JOIN_0 = 11,
+        S_JOIN_1 = 12,
+        S_JOIN_2 = 13,
+        S_JOIN_3 = 14,
+        S_DONE = 15,
     };
 
     __coro_main()

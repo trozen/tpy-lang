@@ -1,12 +1,10 @@
 """Builder-trace macro expansion sub-pass.
 
-Function-body and record-method-body expansion runs in pass 5.5
-(``SemanticAnalyzer._expand_builder_traces``), after class-constants
-analysis (pass 5) and before record-method-body analysis (pass 6), so
-synthesized records / functions are first-class participants in passes
-6 and 7. Top-level expansion runs inside ``_analyze_top_level`` (pass
-4 is itself the body-analysis pass for module-level code, so expansion
-has to run there). Detects @builder_macro constructor calls, walks the
+Expansion runs in the expansion step of an import component's close
+(``SemanticAnalyzer.expand_bodies``): the module-level statements first,
+then every record-method and free-function body, those an earlier
+expansion emitted included, before any body is analyzed, so synthesized
+records / functions are first-class module declarations. Detects @builder_macro constructor calls, walks the
 body linearly, dispatches builder methods to user handlers, and splices
 synthesized declarations + a rewritten call site back into the body.
 See docs/MACRO_DESIGN.md (Phase 7) for the design.
@@ -25,7 +23,7 @@ from ..parse.nodes import (
     TpyName, TpyStmt, TpyExpr, TpyFunction, TpyRecord, TpyLambda,
     TpyNestedDef,
     TpyStrLiteral, TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
-    TpyNoneLiteral, TpyUnaryOp, unshare,
+    TpyNoneLiteral, TpyUnaryOp, RecordLinkage, unshare,
 )
 from ..typesys import (
     FieldInfo, NominalType, OwnType, TpyType, VOID, STR, STRVIEW, BOOL, BIGINT,
@@ -34,6 +32,7 @@ from ..typesys import (
     make_list,
 )
 from ..diagnostics import SemanticError
+from .macros import check_regular_class_method
 from ..symbol_binding import SymbolKind, is_kind, walk_attribute_chain
 from ..macro_api import (
     MacroArg, MacroArgs, BuilderContext, TypeInfo, MacroError, types,
@@ -545,6 +544,11 @@ class BuilderTraceExpander:
             methods.insert(0, _build_default_init(fields, loc))
         unshare(methods)
         record = _build_record(name, fields, methods, loc)
+        # An emitted record is a regular class: its methods follow the rule
+        # a written regular class's do.
+        if record.linkage == RecordLinkage.DEFAULT:
+            for method in record.methods:
+                check_regular_class_method(record, method)
         # Append to module so codegen sees it; register with the registrar
         # so subsequent sema lookups find it.
         self.module.records.append(record)
@@ -561,9 +565,10 @@ class BuilderTraceExpander:
         self, name: str, params: list[tuple[str, TpyType]],
         return_type: TpyType, body: list[TpyStmt], loc: Any,
     ) -> str:
-        """Caveat: ``_normalize_function_info_refs`` runs in pass 2 of
-        analyze(); synthesized functions are added in passes 4 / 5.5
-        and skip that normalization, so ``FunctionInfo.params`` are
+        """Caveat: ``_normalize_function_info_refs`` runs with the
+        declarations; synthesized functions are added when the import
+        component closes (``close_component`` / ``expand_bodies``) and
+        skip that normalization, so ``FunctionInfo.params`` are
         not wrapped with ``RefType`` for non-value parameter types.
         Masked today because overload resolution unwraps refs on both
         sides; any future check that distinguishes ``ListType`` from

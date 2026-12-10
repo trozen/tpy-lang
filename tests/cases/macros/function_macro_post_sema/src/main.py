@@ -1,5 +1,5 @@
 # A deferred (post-sema) function macro reads an argument's inferred int32 type
-# (unavailable at pass 5.5) and rewrites sentinel(a, b) -> a + b. combine(3, 4) -> 7.
+# (unavailable at expansion) and rewrites sentinel(a, b) -> a + b. combine(3, 4) -> 7.
 # drop_walrus: a deferred callback that REMOVES a binding (a walrus replaced by
 # its value) is accepted.
 # late_del: a deferred callback that ADDS a `del` is accepted.

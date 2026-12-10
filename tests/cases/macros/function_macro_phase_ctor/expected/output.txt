@@ -1,0 +1,48 @@
+reversed mark 2
+reversed mark 1
+reversed 1 2
+inplace mark 1
+inplace mark 2
+inplace 2 1
+class_macro mark 1
+class_macro mark 2
+class_macro 2 1
+failed text
+failed mark 7
+failed failed 7
+coded text
+coded mark 8
+coded failed 8
+qualified text
+qualified mark 9
+qualified failed 9
+with_del mark 2
+with_del mark 1
+with_del 1 2
+derived mark 0
+derived mark 2
+derived mark 1
+derived 0 1 2
+generic mark 3
+generic mark 4
+generic 3 4
+aliased text
+aliased mark 10
+aliased failed 10
+custom_move mark 2
+custom_move mark 1
+custom_move 1 2
+covariant mark 10
+covariant 10 5
+clamp 2 10
+dataclass Point(x=1, y=2) (1, 2)
+dataclass match 1 2
+custom_move del 1 2
+with_del del 1 2
+builder_written mark 1
+builder_written mark 2
+builder_written 1 2
+builder_swapped mark 4
+builder_swapped mark 3
+builder_swapped 3 4
+native ok

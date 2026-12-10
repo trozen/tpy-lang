@@ -1,8 +1,9 @@
 """Function-macro application phase.
 
-Runs at pass 5.5 alongside builder-trace expansion: after function
-signatures are registered (params / return types resolved) and before
-function bodies are type-checked, so a macro's body mutations are seen by
+Runs in the expansion step of an import component's close
+(`SemanticAnalyzer.expand_bodies`), alongside builder-trace expansion:
+after every member's signatures are registered (params / return types
+resolved) and before any body is type-checked, so a macro's body mutations are seen by
 sema. Resolves `@function_macro` decorators and invokes them with a
 `FunctionMacroContext`.
 

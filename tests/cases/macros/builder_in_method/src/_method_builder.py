@@ -1,7 +1,7 @@
 """Builder macro that emits a record with a non-trivial method body.
 
-Used by tests/cases/macros/builder_method_body/ to verify that pass 5.5
-expansion lets synthesized record methods participate in pass-6 body
+Used by tests/cases/macros/builder_method_body/ to verify that expansion
+at the component close lets synthesized record methods participate in body
 analysis. The synthesized record carries a `total()` method whose body
 sums all `int32` fields -- something codegen cannot emit without
 sema-resolved expression types.

@@ -34,7 +34,6 @@ from ..parse import (
     TpyNamedExpr, SubscriptDunder,
 )
 from ..namespace import Namespace, BindingKind
-from ..parse.imports import module_init_candidates
 from ..type_def_registry import (
     is_bool_type, is_dict, is_set, is_bytes_view_type, is_str_view_type,
     ParamPassing,
@@ -472,43 +471,29 @@ def module_variable_cpp(registry, module: str, name: str,
         registry, module, name, SymbolKind.VARIABLE)), var_info
 
 
-def module_init_targets(stmt, *, does_work: 'Callable[[str], bool]',
-                        module_name: str, user_module_imports,
-                        all_user_modules: 'set[str]',
-                        emitted: 'set[str]') -> tuple[str, ...]:
-    """Modules whose `__tpy_init()` a top-level import chains into, in emit
-    order -- the render behind `__tpy_init`'s import statements: the
-    `module_init_candidates` whose init does work. `emitted` is the
-    caller's own once-per-module dedup set, mutated in place."""
-    out: list[str] = []
-    for target in module_init_candidates(
-            stmt.module_name, module_name=module_name,
-            user_module_imports=user_module_imports,
-            all_user_modules=all_user_modules):
-        if target in emitted:
-            continue
-        # Visited even when it does nothing, so a sibling import does not
-        # ask again.
-        emitted.add(target)
-        if does_work(target):
-            out.append(target)
-    return tuple(out)
-
-
-def import_init_targets(imports, *, does_work: 'Callable[[str], bool]',
-                        module_name: str, user_module_imports,
-                        all_user_modules: 'set[str]',
+def import_init_targets(imports, loads: 'IdentityMap[TpyImport, tuple[str, ...]]', *,
+                        does_work: 'Callable[[str], bool]',
+                        module_name: str, all_user_modules: 'set[str]',
                         ) -> 'tuple[tuple[TpyImport, tuple[str, ...]], ...]':
     """Each of `module_name`'s top-level `imports` with the modules whose
-    init it runs (`module_init_targets`, deduplicated across the list) --
-    `ModuleInfo.init_calls`. `does_work(m)`: whether module m's init does
-    work (`ModuleInfo.has_runtime_init`, as its provider decides it)."""
+    init it runs, in order -- `ModuleInfo.init_calls`: the modules its
+    statement loads (`loads`, by init-running `TpyImport`;
+    `ImportRecord.loads`) within the module's import closure
+    `all_user_modules`, each once across the list, whose init does work
+    (`does_work(m)`: `ModuleInfo.has_runtime_init`, as its provider decides
+    it)."""
     emitted: set[str] = set()
-    return tuple((stmt, module_init_targets(
-                     stmt, does_work=does_work, module_name=module_name,
-                     user_module_imports=user_module_imports,
-                     all_user_modules=all_user_modules, emitted=emitted))
-                 for stmt in imports)
+    calls = []
+    for stmt in imports:
+        targets: list[str] = []
+        for target in loads.get(stmt, ()):
+            if target == module_name or target not in all_user_modules or target in emitted:
+                continue
+            emitted.add(target)
+            if does_work(target):
+                targets.append(target)
+        calls.append((stmt, tuple(targets)))
+    return tuple(calls)
 
 
 # A native module's init lives in a namespace TPy owns rather than the

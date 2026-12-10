@@ -133,6 +133,30 @@ class Diagnostic:
         return f"{filename}: {self.level.value}: {self.message}"
 
 
+def distinct_diagnostics(diagnostics: Iterable[Diagnostic]) -> list[Diagnostic]:
+    """The diagnostics without exact repeats, each kept at its first
+    occurrence: what a module reports.
+
+    A body analyzed more than once reports its diagnostics once. Bodies are
+    cloned wherever one source construct expands into several ordinary ones
+    -- `except (A, B):` into one handler per type, `@auto_readonly` into a
+    mutable/const method pair, a function macro's fragment into several
+    generic bodies -- so each clone re-analyzes the same lines. The stored
+    list keeps every repeat until the workspace step has promoted each one
+    by identity (`apply_own_copy_verdicts`)."""
+    seen: set[tuple[object, ...]] = set()
+    kept: list[Diagnostic] = []
+    for d in diagnostics:
+        loc = d.loc
+        key = ((d.level, d.message, loc.file, loc.line, loc.column) if loc
+               else (d.level, d.message))
+        if key in seen:
+            continue
+        seen.add(key)
+        kept.append(d)
+    return kept
+
+
 def insert_in_source_order(diagnostics: list[Diagnostic], diagnostic: Diagnostic,
                            start: int = 0) -> None:
     """Add a diagnostic a later phase found to a module's list (from index
@@ -180,7 +204,7 @@ def format_diagnostics(
             continue
         name = path_name(module.path)
         out.extend((d, d.format(name, path_name))
-                   for d in module.analyzer.diagnostics)
+                   for d in distinct_diagnostics(module.analyzer.diagnostics))
     return out
 
 

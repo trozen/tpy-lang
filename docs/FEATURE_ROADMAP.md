@@ -1702,15 +1702,15 @@ class macros (Phase 1, `@class_macro`), call-site macros (Phase 2, `@call_macro`
 builder-trace macros (Phase 7, `@builder_macro` / `@builder_method` /
 `@builder_returns` / `@builder_terminal`), and function macros
 (`@function_macro`, rewriting a whole free-function body via a dedicated
-`sema/function_macros.py` pass 5.5). Quote templates (`quote` / `quote_expr` /
+`sema/function_macros.py`, run when the import component closes). Quote templates (`quote` / `quote_expr` /
 `quote_fun` in `macro_api.py`) also shipped. `@dataclass` reimplemented as a
 class macro with `Field`/`field()` descriptors. `asdict()`/`astuple()`
 implemented as `@call_macro` functions that expand at compile time.
 `argparse.ArgumentParser` implemented as a builder-trace macro
 (`BuilderContext` walks the builder pattern at compile time and synthesizes
-records + parse functions). Builder-trace expansion runs in a dedicated pass
-5.5 between class-constants analysis and record-method-body analysis, so
-synthesized methods get full pass-6 sema. See `docs/MACRO_DESIGN.md` for the
+records + parse functions). Builder-trace expansion runs when the import component closes
+(`close_component` / `expand_bodies`), before any body of the component is
+analyzed, so synthesized methods get full body sema. See `docs/MACRO_DESIGN.md` for the
 full design.
 
 Remaining (Phase 3+): string-based method generation, hygiene, broader CPython

@@ -1,0 +1,4 @@
+dep_a init
+dep_b init
+main: after macro imports
+main: a b

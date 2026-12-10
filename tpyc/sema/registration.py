@@ -88,7 +88,7 @@ from ..parse.nodes import (COPY_HOOK, INIT_METHOD, DefaultReferent,
                           OverloadForm, SourceLocation,
                           is_base_init_call, walk_body_stmts, written_names)
 from ..identity_map import IdentityMap, IdentitySet
-from ..parse.parser import auto_declare_fields_from_init, reorder_fields_by_init
+from ..parse.parser import auto_declare_fields_from_init, order_fields_by_init
 from ..namespace import (BindingKind, BodyBinding, ConstantDecl, NameBinding,
                          body_binding_note)
 from .send_chain import why_not_send, why_not_sync, render_chain
@@ -98,7 +98,7 @@ from ..type_def_registry import (
     attach_dynamic_type_def, TypeCategory, EnumInfo, enum_info_of, type_def_of,
     get_type_def, NativeMembers, latch_native_members, TypeDef, ParamPassing,
     factory_qnames_in_module, protocol_info_of, return_exception_marker,
-    protocol_registered,
+    protocol_registered, protocol_ancestors,
     is_str_type, is_borrowing_view_type, is_bool_type, is_int_enum_type,
 )
 from ..diagnostics import SemanticError
@@ -2164,7 +2164,6 @@ class TypeRegistrar:
         # register_record only sees instance fields.
         class_constants, class_constants_finality, in_class_var = (
             self._partition_class_constants(record))
-        self._check_class_constant_conflicts(record, class_constants)
 
         self._reject_interior_field_markers(record)
 
@@ -2192,6 +2191,17 @@ class TypeRegistrar:
         for fld in record.fields:
             self._validate_instance_field(fld, record, is_generic)
 
+        # Macro phase: apply class macros (@dataclass, @model, ...)
+        # then resolve any TypeRefNodes in macro-added method bodies.
+        # See `sema/macros.py` for why this runs inside sema.
+        run_macro_phase_for_record(record, self.ctx, [
+            ClassConstantView(
+                name, None if contains_hole(cc.type) else cc.type,
+                class_constants_finality[name], name in in_class_var, cc.loc)
+            for name, cc in class_constants.items()])
+
+        # The method set is final here (written + class-macro-added).
+        self._check_class_constant_conflicts(record, class_constants)
         # __await__ on user types: rejected as "not yet supported" per
         # docs/ASYNC_DESIGN.md's v1 sema exclusions. v3+ may support
         # user-defined __await__ adaptation for CPython interop.
@@ -2227,21 +2237,6 @@ class TypeRegistrar:
                     f"'__del__' cannot have type parameters",
                     del_method.loc or record.loc,
                 )
-            # A raise that escapes __del__ terminates the process: the body runs
-            # in a `noexcept` destructor, so it cannot propagate. Warn rather
-            # than reject -- it is valid Python (CPython prints + ignores it),
-            # and the with/try fail-fast wrap aborts it anyway if reached. Only
-            # an un-try-guarded raise is flagged (one under a `try` may be
-            # caught locally); indirect throws need nothrow tracking we lack.
-            escaping = _first_escaping_raise(del_method.body)
-            if escaping is not None:
-                self.ctx.warning(
-                    "'raise' in '__del__' cannot propagate: a destructor has no "
-                    "caller to receive the exception, so reaching it terminates "
-                    "the process -- move the raising code out of '__del__'",
-                    escaping,
-                )
-
         move_method = record.move_method
         if move_method:
             # Codegen inlines __move__ into the move ctor and marks the source
@@ -2272,34 +2267,6 @@ class TypeRegistrar:
                     f"'__move__' cannot be a static method",
                     move_method.loc or record.loc,
                 )
-            # The body is inlined into a noexcept move ctor, so a raise that
-            # reaches it std::terminates. A raise lexically under a `try` may
-            # be caught locally, so only an un-try-guarded one is rejected;
-            # indirect throws (a callee that raises) need nothrow tracking we
-            # don't have yet.
-            escaping = _first_escaping_raise(move_method.body)
-            if escaping is not None:
-                raise SemanticError(
-                    f"'__move__' must not raise: its body runs inside a "
-                    f"'noexcept' move constructor, so a raise terminates the "
-                    f"program",
-                    escaping.loc or move_method.loc or record.loc,
-                )
-
-        # A Ctrl-C defers past __del__ / __move__ / __hash__, so a handler
-        # for it written inside one is dead (the sibling of the raise checks
-        # above: lexical, once per source method).
-        for m in record.methods:
-            warn_dead_interrupt_handlers(self.ctx, m)
-
-        # Macro phase: apply class macros (@dataclass, @model, ...)
-        # then resolve any TypeRefNodes in macro-added method bodies.
-        # See `sema/macros.py` for why this runs inside sema.
-        run_macro_phase_for_record(record, self.ctx, [
-            ClassConstantView(
-                name, None if contains_hole(cc.type) else cc.type,
-                class_constants_finality[name], name in in_class_var, cc.loc)
-            for name, cc in class_constants.items()])
 
         self._refuse_constructor_set(record)
         # Each `typing.overload` set becomes its copies, before expansion,
@@ -2714,10 +2681,6 @@ class TypeRegistrar:
                 native_mutates=native_mutates,
                 native_element_effect=element_effect,
                 element_access=method.element_access,
-                # Only `__enter__` needs it, and only it pays the body walk.
-                returns_self_borrow=(
-                    returns_borrow_rooted_at_self(method)
-                    if method.name == '__enter__' else True),
                 native_cpp_return_type=method.native_cpp_return_type,
                 cpp_template=method.cpp_template or shared_spelling,
                 _compiler_spelling=shared_spelling is not None,
@@ -3508,8 +3471,53 @@ class TypeRegistrar:
         # take __init__ assignment order (as the parser's base-less path
         # does), so the C++ member-init list, which runs in declaration
         # order, runs in source order.
-        record.fields[:] = reorder_fields_by_init(
+        record.first_built_field_names, ordered = order_fields_by_init(
             init_method, record.fields + inferred)
+        record.fields[:] = ordered
+
+    def check_cleanup_methods(self, record: TpyRecord) -> None:
+        """The body scans of `__del__` / `__move__` and the dead Ctrl-C
+        handlers, over the composed, expanded methods (`publish_body_facts`)."""
+        del_method = record.del_method
+        if del_method:
+            # A raise that escapes __del__ terminates the process: the body runs
+            # in a `noexcept` destructor, so it cannot propagate. Warn rather
+            # than reject -- it is valid Python (CPython prints + ignores it),
+            # and the with/try fail-fast wrap aborts it anyway if reached. Only
+            # an un-try-guarded raise is flagged (one under a `try` may be
+            # caught locally); indirect throws need nothrow tracking we lack.
+            escaping = _first_escaping_raise(del_method.body)
+            if escaping is not None:
+                self.ctx.warning(
+                    "'raise' in '__del__' cannot propagate: a destructor has no "
+                    "caller to receive the exception, so reaching it terminates "
+                    "the process -- move the raising code out of '__del__'",
+                    escaping,
+                )
+
+        move_method = record.move_method
+        if move_method:
+            # The body is inlined into a noexcept move ctor, so a raise that
+            # reaches it std::terminates. A raise lexically under a `try` may
+            # be caught locally, so only an un-try-guarded one is rejected;
+            # indirect throws (a callee that raises) need nothrow tracking we
+            # don't have yet.
+            escaping = _first_escaping_raise(move_method.body)
+            if escaping is not None:
+                raise SemanticError(
+                    f"'__move__' must not raise: its body runs inside a "
+                    f"'noexcept' move constructor, so a raise terminates the "
+                    f"program",
+                    escaping.loc or move_method.loc or record.loc,
+                )
+
+        # A Ctrl-C defers past __del__ / __move__ / __hash__, so a handler
+        # for it written inside one is dead (the sibling of the raise checks
+        # above: lexical, over every final body -- a macro can edit one
+        # clone; a repeat collapses with the module's duplicate diagnostics).
+        for m in record.methods:
+            warn_dead_interrupt_handlers(self.ctx, m)
+
 
     def validate_record_inheritance(self, record: TpyRecord) -> None:
         """Inheritance step: the rules that need the MRO or the solved
@@ -4857,7 +4865,7 @@ class TypeRegistrar:
             TypeCategory.PROTOCOL,
             protocol=info,
         )
-        protocol_registered()
+        protocol_registered(info.qualified_name())
 
     def finalize_protocol_closure(self, protocol: TpyProtocol) -> None:
         """Populate ``ProtocolInfo.transitive_supertypes`` for one protocol.
@@ -4865,25 +4873,16 @@ class TypeRegistrar:
         Must run after every protocol in the current module is registered
         so in-module parents resolve through their TypeDef; cross-module
         parents resolve too because modules are compiled in topological
-        order. The ``ancestors`` guard makes a malformed cycle in
-        ``parent_protocols`` (rejected elsewhere in sema, but cheap to
-        defend here) terminate instead of hang.
+        order. A malformed cycle in ``parent_protocols`` is rejected
+        elsewhere in sema; ``protocol_ancestors`` terminates on it anyway.
         """
         info = self.ctx.registry.scan_by_short_name(protocol.name)
         if info is None:
             return
-        ancestors: set[str] = set()
-        stack: list[NominalType] = list(info.parent_protocols)
-        while stack:
-            parent_info = protocol_info_of(stack.pop())
-            if parent_info is None:
-                continue  # not a protocol: validate_protocol_parents reports it
-            qname = parent_info.qualified_name()
-            if qname in ancestors:
-                continue
-            ancestors.add(qname)
-            stack.extend(parent_info.parent_protocols)
-        info.transitive_supertypes = frozenset(ancestors)
+        # A parent that is not a protocol: validate_protocol_parents reports it.
+        info.transitive_supertypes = frozenset(
+            qname for qname, parent_info in protocol_ancestors(info)
+            if parent_info is not None)
 
     def validate_protocol_parents(self, protocol: TpyProtocol) -> None:
         """Validate that all parent protocols are actual protocols.

@@ -1992,7 +1992,8 @@ statement/expression arms, which is why the construct surface was small.
 
 New renders, each mirroring an AST arm: `PtrSlotKind.GLOBAL_RVALUE`,
 `THIRImportInit` (the AST's import-chain dedup extracted into the shared
-`module_init_targets` -- neither path can drift now), the `Final` skip, and the
+`module_init_targets`, since renamed `import_init_targets` -- neither path can
+drift now), the `Final` skip, and the
 order-aware import qualification. Every OTHER slot-allocating node rejects the
 whole module-init body: at namespace scope those slots need `static` too, and
 only GLOBAL_RVALUE is wired for it.

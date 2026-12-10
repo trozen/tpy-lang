@@ -1,0 +1,44 @@
+main::__tpy_init: uncovered (module initialization)
+main::mark@13:0: covered (storage: no_proof_required), summary: known
+main::text@18:0: covered (storage: no_proof_required), summary: known
+main::main@86:0: uncovered (unmodeled record), summary: opaque (unmodeled record)
+main::Reversed.__init__@29:4: covered (storage: no_proof_required), summary: known
+main::InPlace.__init__@40:4: covered (storage: no_proof_required), summary: known
+main::MadeByClassMacro.__init__@1:0: covered (storage: no_proof_required), summary: known
+main::Failed.__init__@58:4: uncovered (missing record layout)
+main::Coded.__init__@69:4: uncovered (missing record layout)
+main::Qualified.__init__@80:4: uncovered (missing record layout)
+part_builder::__tpy_init: uncovered (module initialization)
+part_builder::mark@8:0: covered (storage: no_proof_required), summary: known
+part_builder::build@13:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+part_builder::main@19:0: covered (storage: no_proof_required), summary: known
+part_builder::made_marker@15:8: covered (storage: no_proof_required)
+part_builder::MadeWritten.__init__@1:0: covered (storage: no_proof_required), summary: known
+part_builder::MadeSwapped.__init__@1:0: covered (storage: no_proof_required), summary: known
+part_layout::__tpy_init: uncovered (module initialization)
+part_layout::mark@11:0: covered (storage: no_proof_required), summary: known
+part_layout::text@122:0: covered (storage: no_proof_required), summary: known
+part_layout::make_custom@140:0: uncovered (custom record special member), summary: opaque (custom record special member)
+part_layout::as_base@144:0: uncovered (unsupported return type), summary: opaque (unsupported return type)
+part_layout::take@148:0: uncovered (custom record special member), summary: opaque (custom record special member)
+part_layout::main@152:0: uncovered (custom record special member), summary: opaque (custom record special member)
+part_layout::WithDel.__del__@26:4: uncovered (missing receiver fact)
+part_layout::CustomMove.__move__@72:4: uncovered (custom record special member)
+part_layout::CustomMove.__del__@76:4: uncovered (missing receiver fact)
+part_layout::Point.__eq__: covered (storage: no_proof_required)
+part_layout::Point.__repr__: uncovered (unsupported owned-leaf expression), summary: opaque (unsupported owned-leaf expression)
+part_layout::WithDel.__init__@22:4: uncovered (custom record special member), summary: opaque (custom record special member)
+part_layout::Base.__init__@33:4: covered (storage: no_proof_required), summary: known
+part_layout::Derived.__init__@43:4: covered (storage: no_proof_required), summary: known
+part_layout::Pair.__init__@55:4: uncovered (generic constructor)
+part_layout::CustomMove.__init__@68:4: uncovered (custom record special member), summary: opaque (custom record special member)
+part_layout::CovBase.__init__@83:4: covered (storage: no_proof_required), summary: known
+part_layout::CovSub.__init__@88:4: covered (storage: no_proof_required), summary: known
+part_layout::Boxed.__init__@98:4: uncovered (generic constructor)
+part_layout::Clamp.__init__@107:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_layout::Point.__init__: covered (storage: no_proof_required), summary: known
+part_layout::Aliased.__init__@134:4: uncovered (missing record layout)
+part_native::__tpy_init: uncovered (module initialization)
+part_native::mark@8:0: covered (storage: no_proof_required), summary: known
+part_native::main@20:0: covered (storage: no_proof_required), summary: known
+part_native::NativePair.__init__@1:0: uncovered (missing record layout)

@@ -11,7 +11,8 @@ operand runs anyway; loop condition runs once).
 
 This pass rewrites those positions into statement-position suspensions guarded
 by explicit control flow, so the lowered form preserves Python evaluation
-order. It runs pre-sema (in the parser) so semantic analysis computes
+order. It runs before body analysis (the last step of `expand_bodies`, over
+the expanded bodies) so semantic analysis computes
 narrowing / liveness / borrow / type facts on the rewritten control flow --
 the synthetic temps and branches are ordinary statements by the time sema
 sees them.
@@ -30,12 +31,13 @@ unconditional hoist is then a no-op-or-safe on it.
 
 from dataclasses import fields, is_dataclass
 
-from .nodes import (
+from ..diagnostics import SemanticError
+from ..parse.nodes import (
     TpyStmt, TpyExpr, TpyName, TpyAwait, TpyBinOp, TpyIfExpr, TpyChainedCompare,
     TpyBoolLiteral, TpyVarDecl, TpyIf, TpyWhile, TpyBreak,
     TpyMatch, TpyWith, TpyAssert, TpyUnaryOp, SourceLocation,
     TpyListComprehension, TpyDictComprehension, TpySetComprehension,
-    TpyGeneratorExpression, TpyFunction, TpyNamedExpr, ParseError,
+    TpyGeneratorExpression, TpyFunction, TpyNamedExpr,
     keeps_argument_layout, stamp_stands_for, walk_expr_tree,
 )
 
@@ -152,10 +154,10 @@ class _Desugarer:
                 # whole match, so reject with a workaround instead of
                 # letting the codegen lifter emit invalid C++.
                 if _has_await(case.guard):
-                    raise ParseError(
+                    raise SemanticError(
                         "'await' in a match-case guard is not supported; "
                         "assign the awaited value to a local before the "
-                        "match", loc=case.guard.loc)
+                        "match", case.guard.loc)
                 if case.body:
                     case.body = self.body(case.body)
 
@@ -241,12 +243,12 @@ class _Desugarer:
             return [], expr
         if isinstance(expr, (TpyListComprehension, TpyDictComprehension,
                              TpySetComprehension, TpyGeneratorExpression)):
-            raise ParseError(
+            raise SemanticError(
                 "`await` inside a comprehension or generator expression is "
                 "not yet supported; bind the awaited values to a list first "
                 "(e.g. `tmp = [await f(x) for x in xs]` is not supported -- "
                 "use an explicit loop with `result.append(await f(x))`).",
-                None, loc=expr.loc)
+                expr.loc)
         if isinstance(expr, TpyBinOp) and expr.op in ("&&", "||") \
                 and _has_await(expr.right):
             return self._lower_boolop(expr)

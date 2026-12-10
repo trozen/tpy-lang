@@ -7,6 +7,7 @@ typeddict 2 1
 optional True True
 int8 enum -5 LOW 40
 param default 2 1 2
+overload 2 1 4
 match a b
 template 5 E.B B
 nested 7

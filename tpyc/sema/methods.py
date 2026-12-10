@@ -1491,8 +1491,9 @@ class MethodAnalyzer:
         _, type_subst = self.protocols.resolve_ancestor_instantiation(
             current_rec, method_owner)
         if method_name == "__init__":
-            expr.base_init_direct_base = self.ctx.registry.init_direct_base(
-                current_rec, record_info)
+            found = self.ctx.parent_init_call(current_rec, expr)
+            assert found is not None, expr.loc
+            expr.base_init_direct_base = found.base
             init_owner, init_overloads, init_subst = self._parent_init_target(
                 expr, current_rec, record_info,
                 has_args=(len(written.positional) > 1
@@ -2513,8 +2514,8 @@ class MethodAnalyzer:
                 f"registry missing RecordInfo for '{super_type.child_record_name}' "
                 f"while analyzing its methods"
             )
-            expr.base_init_direct_base = self.ctx.registry.init_direct_base(
-                child_rec, parent_info)
+            expr.base_init_direct_base = (
+                self.ctx.registry.super_init_direct_base(child_rec))
             self._check_message_base_init(expr, child_rec)
 
             written = source_view(expr)

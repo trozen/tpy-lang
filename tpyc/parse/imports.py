@@ -37,24 +37,6 @@ class ReexportStop(Enum):
     VALUE = "value"
 
 
-def module_init_candidates(imported: str, *, module_name: str,
-                           user_module_imports,
-                           all_user_modules: 'set[str]') -> list[str]:
-    """The modules a top-level import of `imported` in `module_name` runs,
-    in run order: each parent package of the imported module first (Python
-    semantics: `import pkg.utils` runs pkg, then pkg.utils), then the
-    module itself. Whether running one does anything is
-    `ModuleInfo.has_runtime_init`'s question, not this one's."""
-    if imported not in user_module_imports:
-        return []
-    parts = imported.split('.')
-    out = [parent for parent in ('.'.join(parts[:i])
-                                 for i in range(1, len(parts)))
-           if parent in all_user_modules]
-    out.append(imported)
-    return [target for target in out if target != module_name]
-
-
 class EvalKind(Enum):
     """When CPython evaluates the expression a name is read in, while the
     module holding it is imported."""

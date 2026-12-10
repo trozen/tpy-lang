@@ -110,6 +110,37 @@ def test_repl_bare_expression_does_not_poison_session():
     assert "z = 7" in session.accumulated_lines
 
 
+def test_repl_reports_a_repeated_warning_once():
+    # `get` is analyzed once per `@auto_readonly` clone, each warning at the
+    # same line; distinct warnings on one line are all shown.
+    _, _, success, output = _run_line(
+        "from tpy import auto_readonly, int32\n"
+        "class Reader:\n"
+        "    n: int32\n"
+        "    def __init__(self) -> None:\n"
+        "        self.n = 1\n"
+        "    @auto_readonly\n"
+        "    def get(self) -> int32:\n"
+        "        if self.n < 0:\n"
+        "            raise ValueError('neg') from None\n"
+        "        return self.n\n")
+    assert success, output
+    assert output.count("from None") == 1, output
+    _, _, success, output = _run_line(
+        "class P:\n"
+        "    def __init__(self, n: int) -> None:\n"
+        "        self.n = n\n"
+        "class H:\n"
+        "    t: tuple[P, P]\n"
+        "    def __init__(self) -> None:\n"
+        "        self.t = (P(0), P(0))\n"
+        "def f(h: H, a: P, b: P) -> None:\n"
+        "    h.t = (a, b)\n")
+    assert success, output
+    assert output.splitlines() == [
+        f"repl:9: warning: copies P into field (tuple element {i}); use "
+        f"copy() to make this explicit" for i in (0, 1)], output
+
 def test_repl_deps_carry_runtime_and_managed_third_party():
     # Regression guard for the REPL link gap: `from datetime import datetime`
     # needs the vendored Hinnant date sources (tz.cpp + date_shim.cpp) and the

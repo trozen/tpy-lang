@@ -76,8 +76,15 @@ class Seal(enum.Enum):
 
     TYPES = ("types", 2)
     SIGNATURES = ("signatures", 3)
-    BODIES = ("bodies", 4)
-    PHASE2 = ("phase2", 5)
+    # The module's bodies are macro-expanded and the facts decided on the
+    # expanded tree are published (`close_component` steps 1-3). The driver
+    # runs each step for every member of an import component before the
+    # next step, so in a cycle every member passes this seal before any
+    # member's body analysis starts: a body reads a peer's expanded facts
+    # final, with no provisional value.
+    EXPANDED = ("expanded", 4)
+    BODIES = ("bodies", 5)
+    PHASE2 = ("phase2", 6)
     WORKSPACE = ("workspace", None)
 
     def __init__(self, label: str, phase: int | None) -> None:
@@ -91,6 +98,7 @@ class Seal(enum.Enum):
 
 class Kind(enum.Enum):
     DERIVED = "derived"       # solved from declarations at the `types` seal
+    EXPANDED = "expanded"     # decided on the macro-expanded tree
     BODY = "body"             # a summary of one analyzed body
     FIXPOINT = "fixpoint"     # a least fixed point over an import component
     WORKSPACE = "workspace"   # decided once per compilation

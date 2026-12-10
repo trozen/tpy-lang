@@ -36,7 +36,7 @@ from ..typesys import (FunctionInfo, PendingContainerType, PtrType, TupleType, e
                        is_declaration_only,
                        unwrap_qualifiers)
 from ..facts import Seal, at_seal, provides, seal_instance
-from .context import PHASE_TYPES_SEALED, PHASE_REGISTER_SIGNATURES
+from .context import PHASE_TYPES_SEALED, PHASE_EXPANDED
 
 if TYPE_CHECKING:
     from ..parse import TpyFunction
@@ -502,11 +502,11 @@ def stamp_may_interrupt(ctx: 'SemanticContext', func: 'TpyFunction',
     declaration, `FunctionInfo.may_interrupt_answer`): `body_may_interrupt`,
     or `answer` when the caller read it inside the body's scope (a nested
     def, whose info is built after its scope closes)."""
-    # Input seal: the module's types are sealed (a global initializer's
-    # genexpr is analyzed while signatures register), and its `bodies` seal
-    # has not passed.
+    # Input seal: the module's types are sealed (a constant's or a
+    # module-level statement's genexpr is analyzed before the bodies), and
+    # its `bodies` seal has not passed.
     assert (PHASE_TYPES_SEALED <= ctx.completed_phase
-            <= PHASE_REGISTER_SIGNATURES), ctx.completed_phase
+            <= PHASE_EXPANDED), ctx.completed_phase
     if answer is None:
         answer = body_may_interrupt(ctx, func)
     with at_seal(seal_instance(Seal.BODIES, ctx.module_name, ctx.cpp_module_name)):

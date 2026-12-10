@@ -22,6 +22,7 @@ from ..diagnostics import Diagnostic, DiagnosticLevel
 from ..frontend_diagnostics import FrontendDiagnostic, FrontendDiagnosticCategory
 from ..parse.nodes import (binding_linkage,
     FunctionLinkage,
+    ImportRecord,
     ModuleDirectives,
     OverloadForm,
     RecordLinkage,
@@ -285,6 +286,7 @@ def lower_module(
     module_aliases: dict[str, str] = {}
     name_to_origin: dict[str, tuple[str, str]] = {}
     leading_imports: list[TpyImport] = []
+    import_records: list[ImportRecord] = []
     star_imports: set[str] = set()
 
     for imp in fm.imports:
@@ -303,6 +305,9 @@ def lower_module(
                 module_aliases[imp.module] = imp.alias
             leading_imports.append(TpyImport(
                 module_name=imp.module, alias=imp.alias, loc=loc))
+            import_records.append(ImportRecord(
+                loc=loc, modules=((imp.module, imp.alias),),
+                anchor=leading_imports[-1]))
         elif isinstance(imp, FromImport):
             if not imp.module:
                 diags.append(_ir_invalid(
@@ -316,6 +321,10 @@ def lower_module(
             user_module_imports[imp.module] = lineno
             leading_imports.append(TpyImport(
                 module_name=imp.module, loc=loc))
+            import_records.append(ImportRecord(
+                loc=loc, from_module=imp.module,
+                names=tuple((nm.original, nm.local) for nm in imp.names),
+                anchor=leading_imports[-1]))
         elif isinstance(imp, StarImport):
             if not imp.module:
                 diags.append(_ir_invalid(
@@ -334,6 +343,9 @@ def lower_module(
             star_imports.add(imp.module)
             leading_imports.append(TpyImport(
                 module_name=imp.module, loc=loc))
+            import_records.append(ImportRecord(
+                loc=loc, from_module=imp.module, star=True,
+                anchor=leading_imports[-1]))
         else:
             diags.append(_ir_invalid(
                 plugin_name, fm,
@@ -437,6 +449,7 @@ def lower_module(
         module_aliases=module_aliases,
         bare_module_imports=bare_module_imports,
         star_imports=star_imports,
+        import_records=import_records,
         directives=directives,
         resolver=resolver,
         macro_data=fm.macro_data,
@@ -984,7 +997,7 @@ def _lower_function(
         fn.body, name_to_origin, plugin_name, fm, diags)
     # Methods are their own decoration target: a MACRO entry must declare
     # "method" in its target_kinds for lowering to thread it into the
-    # method's pending_macros (sema's pass-5.5 runs macros on method
+    # method's pending_macros (sema's expansion step runs macros on method
     # bodies just like free-function ones).
     routed = _route_decorators(
         fn.decorators, "method" if is_method else "function",

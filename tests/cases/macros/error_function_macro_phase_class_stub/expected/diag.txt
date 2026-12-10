@@ -1,0 +1,1 @@
+main.py:8: error: Method 'value' cannot have '...' body on a regular class (only allowed on @native classes)

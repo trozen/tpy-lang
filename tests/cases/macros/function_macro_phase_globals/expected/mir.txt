@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::reset_func@18:0: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)
+main::reset_async@31:0: uncovered (async body)
+main::reset_gen@37:0: uncovered (optional destination mismatch)
+main::reset_builder@42:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::__tpy_builder_reset_1@44:13: uncovered (optional destination mismatch)
+main::Owner.reset@25:4: uncovered (optional destination mismatch), summary: opaque (optional destination mismatch)

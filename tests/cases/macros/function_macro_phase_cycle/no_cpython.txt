@@ -1,0 +1,4 @@
+The macros change what the code does, and only tpyc runs them: under
+CPython a macro is an ordinary function (a decorator calls it on the
+decorated object, a builder emits nothing), so the program fails. Each
+section's hand-written twin is what its output pins.

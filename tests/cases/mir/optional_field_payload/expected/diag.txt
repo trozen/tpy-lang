@@ -10,12 +10,6 @@ part_holders.py:104: warning: this call frees the old value of 'w.h.o', but 'r' 
 part_holders.py:132: warning: this call may overwrite what 'r' refers to in place, and 'r' would see the new value on line 133; copy what 'r' refers to first, or use 'r' before this call
 part_holders.py:147: warning: 'r' will not keep the object it was given -- 'o' is rebound here and both names share its storage; bind the new value to a name of its own
 part_holders.py:147: warning: this assignment may free the old value of 'o.o' or overwrite it in place, and 'r' may still refer to it and is used on line 148; copy what 'r' refers to first, or use 'r' before this assignment
-part_local_holder.py:12: warning: this call frees the old value of 'h.o', but 'o' still refers to it and is used on line 13; copy what 'o' refers to first, or use 'o' before this call
-part_local_holder.py:21: warning: this call overwrites 'h.o' in place, but 'o' still refers to it and sees the new value on line 22; copy what 'o' refers to first, or use 'o' before this call
-part_local_holder.py:31: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
-part_local_holder.py:32: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
-part_local_holder.py:40: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
-part_local_holder.py:40: warning: this assignment overwrites 'h.o' in place, but 'o' still refers to it and sees the new value on line 41; copy what 'o' refers to first, or use 'o' before this assignment
 part_writes.py:11: warning: this call frees the old value of 'h.o', but 'r' still refers to it and is used on line 12; copy what 'r' refers to first, or use 'r' before this call
 part_writes.py:20: warning: this call overwrites 'h.o' in place, but 'r' still refers to it and sees the new value on line 21; copy what 'r' refers to first, or use 'r' before this call
 part_writes.py:30: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
@@ -56,3 +50,9 @@ part_writes.py:193: warning: Mutation of 'h.p' while borrowed (field assignment 
 part_writes.py:193: warning: this assignment overwrites 'h.p' in place, but 'r' still refers to it and sees the new value on line 194; copy what 'r' refers to first, or use 'r' before this assignment
 part_writes.py:203: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
 part_writes.py:203: warning: this assignment may free the old value of 'h.o' or overwrite it in place, and 'r' may still refer to it and is used on line 204; copy what 'r' refers to first, or use 'r' before this assignment
+part_local_holder.py:12: warning: this call frees the old value of 'h.o', but 'o' still refers to it and is used on line 13; copy what 'o' refers to first, or use 'o' before this call
+part_local_holder.py:21: warning: this call overwrites 'h.o' in place, but 'o' still refers to it and sees the new value on line 22; copy what 'o' refers to first, or use 'o' before this call
+part_local_holder.py:31: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
+part_local_holder.py:32: warning: Potential None access on optional value; generated code adds runtime null check. Use 'if x is not None' or 'assert x is not None' to prove safety and remove this warning.
+part_local_holder.py:40: warning: Mutation of 'h.o' while borrowed (field assignment may invalidate references)
+part_local_holder.py:40: warning: this assignment overwrites 'h.o' in place, but 'o' still refers to it and sees the new value on line 41; copy what 'o' refers to first, or use 'o' before this assignment

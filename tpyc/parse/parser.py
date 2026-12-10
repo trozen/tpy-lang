@@ -27,7 +27,6 @@ from ..type_def_registry import (
     find_factory_by_simple_name, find_factory_in_module,
 )
 from .type_resolver import TypeResolver, BARE_WRAPPER_HOLE
-from .desugar_suspensions import desugar_suspension_positions
 from .genexpr_walrus import genexpr_walrus_used_outside
 from .walrus_order import check_walrus_order_tree, python_walrus_errors
 
@@ -400,25 +399,6 @@ def _body_contains_yield(stmts: list[TpyStmt]) -> bool:
     return False
 
 
-def _check_no_return_value_in_generator(
-    stmts: list[TpyStmt], func_name: str,
-) -> None:
-    """Reject 'return value' inside a generator function body. A `None`
-    operand is the canonical bare return (the parser synthesizes it), which
-    Python allows in a generator."""
-    for stmt in stmts:
-        if (isinstance(stmt, TpyReturn)
-                and not isinstance(stmt.value, TpyNoneLiteral)):
-            # Create a minimal object with lineno for ParseError
-            err = ParseError(
-                f"Generator function '{func_name}' cannot use 'return' with a value")
-            if stmt.loc:
-                err.lineno = stmt.loc.line
-            raise err
-        for child_body in _stmt_child_bodies(stmt):
-            _check_no_return_value_in_generator(child_body, func_name)
-
-
 ENUM_COMPANION_PREFIX = "__enum_"
 
 
@@ -495,6 +475,7 @@ def auto_declare_fields_from_init(
 def reorder_fields_by_init(
     init_method: 'TpyFunction',
     fields: list['FieldInfo'],
+    initializes: 'Callable[[TpyStmt], str | None] | None' = None,
 ) -> list['FieldInfo']:
     """Reorder `fields` to match __init__ top-level assignment order.
 
@@ -502,18 +483,25 @@ def reorder_fields_by_init(
     order; matching the two avoids -Wreorder. Fields not assigned in __init__
     keep their relative order, appended after the assigned ones. Names assigned
     in __init__ that aren't in `fields` (e.g. inherited fields) are ignored.
+    `initializes` names the field another statement initializes (a parent
+    initializer call that sets the class's own `message`).
     """
     init_order: list[str] = []
+    assigned: set[str] = set()
     for stmt in init_method.body:
-        if not isinstance(stmt, TpyAssign):
-            continue
-        target = stmt.target
-        if not isinstance(target, TpyFieldAccess):
-            continue
-        if not isinstance(target.obj, TpyName) or target.obj.name != "self":
-            continue
-        if target.field not in init_order:
-            init_order.append(target.field)
+        name = initializes(stmt) if initializes is not None else None
+        if name is None:
+            if not isinstance(stmt, TpyAssign):
+                continue
+            target = stmt.target
+            if not isinstance(target, TpyFieldAccess):
+                continue
+            if not isinstance(target.obj, TpyName) or target.obj.name != "self":
+                continue
+            name = target.field
+        if name not in assigned:
+            assigned.add(name)
+            init_order.append(name)
 
     field_map = {f.name: f for f in fields}
     seen: set[str] = set()
@@ -526,6 +514,17 @@ def reorder_fields_by_init(
         if f.name not in seen:
             ordered.append(f)
     return ordered
+
+
+def order_fields_by_init(
+    init_method: 'TpyFunction',
+    fields: list['FieldInfo'],
+) -> tuple[tuple[str, ...], list['FieldInfo']]:
+    """The early `__init__` reorder of `fields`, with the names in the order
+    they were first built: the emitted member order is decided again over
+    that sequence on the final constructor, so the two cannot drift."""
+    return (tuple(f.name for f in fields),
+            reorder_fields_by_init(init_method, fields))
 
 
 class Parser:
@@ -544,12 +543,6 @@ class Parser:
         self._module_aliases: dict[str, str] = {}
         self._bare_module_imports: set[str] = set()
         self._reverse_module_aliases: dict[str, str] = {}
-        # Genexprs outside any type-param scope seen so far, and whether one
-        # sits in a body that may be emitted in a header (a method, a
-        # generator, an async def): that frame's `__next__` goes to
-        # `<mod>_inl.hpp`, which the compiler must know before sema runs.
-        self._plain_genexpr_count: int = 0
-        self._has_header_genexpr: bool = False
         # `genexpr_walrus_used_outside` of the tree being parsed, and the
         # walrus nodes built so far by their ast node.
         self._genexpr_walrus_outside: IdentityMap[ast.GeneratorExp, list[ast.NamedExpr]] = \
@@ -1011,11 +1004,13 @@ class Parser:
                 self._reverse_module_aliases = {v: k for k, v in module_aliases.items()}
                 if len(self._imports.records) > recorded:
                     run_node = self._imports.records[-1]
+                    run_node.anchor = top_level_stmts[-1] if top_level_stmts else None
             elif isinstance(node, ast.Import):
                 self._imports.process_import(node, imports, user_module_imports, top_level_stmts, module_aliases, bare_module_imports)
                 # Rebuild reverse alias mapping after each import
                 self._reverse_module_aliases = {v: k for k, v in module_aliases.items()}
                 run_node = self._imports.records[-1]
+                run_node.anchor = top_level_stmts[-1] if top_level_stmts else None
             elif isinstance(node, ast.ClassDef):
                 # Warn if class shadows an imported parser keyword name
                 # (skip for @builtin_type classes -- shadow is intentional)
@@ -1131,16 +1126,7 @@ class Parser:
         # a plain name resolved later sees every alias of the module.
         self._live_type_aliases = set(self._module_type_alias_names)
 
-        # Pre-sema: rewrite suspensions out of conditional / repeated
-        # expression positions so evaluation order survives the
-        # resumable-frame lowering (see desugar_suspensions).
-        for func in functions:
-            desugar_suspension_positions(func)
-        for record in records:
-            for method in record.methods:
-                desugar_suspension_positions(method)
-
-        return TpyModule(records=records, functions=functions, protocols=protocols, enums=enums, top_level_stmts=top_level_stmts, docstring=self._module_docstring, source_lines=self.source_lines, imports=imports, tpy_star_import=self._imports.tpy_star_import, star_imports=self._imports.star_imports, user_module_imports=user_module_imports, module_aliases=module_aliases, bare_module_imports=bare_module_imports, type_aliases=type_aliases, parse_warnings=self._warnings, recursive_union_names=self._recursive_union_names, alias_eval_kinds=self._alias_eval_kinds, has_header_genexpr=self._has_header_genexpr, run_statements=run_statements, future_annotations=self._imports.future_annotations)
+        return TpyModule(records=records, functions=functions, protocols=protocols, enums=enums, top_level_stmts=top_level_stmts, docstring=self._module_docstring, source_lines=self.source_lines, imports=imports, tpy_star_import=self._imports.tpy_star_import, star_imports=self._imports.star_imports, user_module_imports=user_module_imports, module_aliases=module_aliases, bare_module_imports=bare_module_imports, type_aliases=type_aliases, parse_warnings=self._warnings, recursive_union_names=self._recursive_union_names, alias_eval_kinds=self._alias_eval_kinds, run_statements=run_statements, import_records=list(self._imports.records), future_annotations=self._imports.future_annotations)
 
     def _is_protocol_base(self, base: ast.expr) -> bool:
         """Check if a base class expression refers to typing.Protocol."""
@@ -2080,6 +2066,7 @@ class Parser:
         # Auto-declare fields from self.f = param assignments in __init__.
         # Phase 1: only for non-native classes without bases (inheritance
         # needs parent field info to avoid shadowing, not available at parse time).
+        first_built_field_names: tuple[str, ...] | None = None
         if not bases and linkage == RecordLinkage.DEFAULT:
             init_method = None
             for m in methods:
@@ -2091,7 +2078,8 @@ class Parser:
                 fields.extend(new_fields)
                 # Reorder fields to match __init__ assignment order so that
                 # C++ struct layout matches the init list (avoids -Wreorder).
-                fields = self._reorder_fields_by_init(init_method, fields)
+                first_built_field_names, fields = order_fields_by_init(
+                    init_method, fields)
 
         # Method-linkage validation (stubs allowed/required per class
         # linkage, @native decorator restrictions) runs at sema time in
@@ -2106,7 +2094,7 @@ class Parser:
         # `clean=False` keeps the raw literal -- that is what CPython puts in
         # `__doc__` (dedenting is `inspect.getdoc`'s job, on both sides).
         docstring = ast.get_docstring(node, clean=False)
-        return TpyRecord(name=node.name, fields=fields, methods=methods, type_params=type_params, type_param_kinds=type_param_kinds, type_param_bounds=type_param_bounds, bases=bases, linkage=linkage, native_name=native_name, is_nocopy=is_nocopy, builtin_type_key=builtin_type_key, virtual_raise=virtual_raise, is_indirecting=is_indirecting, owns_elements=owns_elements, is_borrowing_view=is_borrowing_view, iter_yields_ref_tuple_proxies=iter_yields_ref_tuple_proxies, send_override=send_override, sync_override=sync_override, send_override_when=send_override_when, sync_override_when=sync_override_when, move_override=move_override, pending_macros=pending_macros, module_macro_reads=module_macro_reads, nested_records=nested_records, nested_enums=nested_enums, is_typed_dict=is_typed_dict, is_total_false=is_total_false, exposed_to_host=exposed_to_host, docstring=docstring, loc=self._loc(node))
+        return TpyRecord(name=node.name, fields=fields, methods=methods, type_params=type_params, type_param_kinds=type_param_kinds, type_param_bounds=type_param_bounds, bases=bases, linkage=linkage, native_name=native_name, is_nocopy=is_nocopy, builtin_type_key=builtin_type_key, virtual_raise=virtual_raise, is_indirecting=is_indirecting, owns_elements=owns_elements, is_borrowing_view=is_borrowing_view, iter_yields_ref_tuple_proxies=iter_yields_ref_tuple_proxies, send_override=send_override, sync_override=sync_override, send_override_when=send_override_when, sync_override_when=sync_override_when, move_override=move_override, pending_macros=pending_macros, module_macro_reads=module_macro_reads, nested_records=nested_records, nested_enums=nested_enums, is_typed_dict=is_typed_dict, is_total_false=is_total_false, exposed_to_host=exposed_to_host, docstring=docstring, first_built_field_names=first_built_field_names, loc=self._loc(node))
 
     def _auto_declare_fields_from_init(
         self,
@@ -2115,13 +2103,6 @@ class Parser:
         property_names: set[str] | None = None,
     ) -> list[FieldInfo]:
         return auto_declare_fields_from_init(init_method, existing_fields, property_names)
-
-    @staticmethod
-    def _reorder_fields_by_init(
-        init_method: TpyFunction,
-        fields: list[FieldInfo],
-    ) -> list[FieldInfo]:
-        return reorder_fields_by_init(init_method, fields)
 
     @staticmethod
     def _prefix_nested_names(record: TpyRecord, parent_name: str) -> None:
@@ -2688,7 +2669,6 @@ class Parser:
     def _parse_method(self, node: ast.FunctionDef, class_name: str, type_param_scope: dict[str, TypeParamKind] | None = None, property_names: set[str] | None = None,
                       record_linkage: RecordLinkage = RecordLinkage.DEFAULT) -> TpyFunction:
         """Parse a method definition."""
-        genexprs_before = self._plain_genexpr_count
         # Check decorators (@staticmethod, @readonly, @native("cpp_name"), @override)
         is_staticmethod = False
         is_classmethod = False
@@ -3035,9 +3015,6 @@ class Parser:
         else:
             body = self._parse_body(node.body)
 
-        if self._plain_genexpr_count != genexprs_before:
-            self._has_header_genexpr = True
-
         # Detect generator methods (yield in body)
         is_generator = _body_contains_yield(body)
         if is_generator:
@@ -3046,7 +3023,6 @@ class Parser:
             if is_staticmethod or is_classmethod:
                 label = "@classmethod" if is_classmethod else "@staticmethod"
                 raise ParseError(f"{label} method '{node.name}' cannot be a generator", node)
-            _check_no_return_value_in_generator(body, node.name)
 
         # __next__ methods implicitly get @error_return(StopIteration)
         if node.name == "__next__" and error_return is None:
@@ -3152,7 +3128,6 @@ class Parser:
         Awaitable[T] in PR 3 (codegen). v1 sema rejects async + @error_return,
         async + @noalloc, async + yield (async generators), and user
         __await__ methods -- each as 'not yet supported'."""
-        genexprs_before = self._plain_genexpr_count
         is_noalloc = False
         is_hotpath = False
         is_readonly = False
@@ -3438,12 +3413,6 @@ class Parser:
         self._type_param_scope = old_scope
 
         is_generator = _body_contains_yield(body)
-        if (self._plain_genexpr_count != genexprs_before
-                and (is_generator or isinstance(node, ast.AsyncFunctionDef))):
-            self._has_header_genexpr = True
-        if is_generator:
-            # Validate: no 'return value' inside generator
-            _check_no_return_value_in_generator(body, node.name)
 
         is_async = isinstance(node, ast.AsyncFunctionDef)
         if is_async:
@@ -4250,20 +4219,8 @@ class Parser:
     def _parse_raise(self, node: ast.Raise, loc: SourceLocation | None) -> TpyStmt:
         """Parse a raise statement: raise E, raise E(args), or bare raise,
         each with its `from` cause."""
-        cause = None
-        if node.cause is not None:
-            # TPy's exception model has no __cause__/__context__: the cause
-            # runs, as under CPython, but nothing records it.
-            if (isinstance(node.cause, ast.Constant)
-                    and node.cause.value is None):
-                self._warn(
-                    "context suppression ('raise ... from None') is not "
-                    "modeled; TPy does not chain exceptions", node)
-            else:
-                self._warn(
-                    "exception chaining ('raise ... from ...') is not "
-                    "modeled: the cause is evaluated but not attached", node)
-            cause = self._parse_expr(node.cause)
+        cause = (self._parse_expr(node.cause)
+                 if node.cause is not None else None)
         exc = node.exc
         if exc is None:
             # Bare raise (re-raise) -- validated by sema to be inside except block
@@ -4758,8 +4715,6 @@ class Parser:
         elif isinstance(node, ast.GeneratorExp):
             generators = self._parse_comprehension_generators(node)
             element_expr = self._parse_expr(node.elt)
-            if not self._type_param_scope:
-                self._plain_genexpr_count += 1
             outside = tuple(
                 self._walrus_nodes[w]
                 for w in self._genexpr_walrus_outside.get(node, ()))

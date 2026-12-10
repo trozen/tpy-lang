@@ -1,0 +1,6 @@
+main.py:1: warning: 'raise' in '__del__' cannot propagate: a destructor has no caller to receive the exception, so reaching it terminates the process -- move the raising code out of '__del__'
+main.py:3: warning: 'except KeyboardInterrupt' in '__del__' never runs: a Ctrl-C inside a destructor is deferred to the next check point after it
+main.py:2: warning: 'raise' in '__del__' cannot propagate: a destructor has no caller to receive the exception, so reaching it terminates the process -- move the raising code out of '__del__'
+main.py:78: warning: context suppression ('raise ... from None') is not modeled; TPy does not chain exceptions
+main.py:1: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+main.py:101: warning: context suppression ('raise ... from None') is not modeled; TPy does not chain exceptions

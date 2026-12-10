@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from ..parse.nodes import TpyCall, TpyMethodCall
+from ..parse.nodes import RecordLinkage, TpyCall, TpyMethodCall
 from dataclasses import replace as dc_replace
 
 from ..parse.resolve_refs import (_merged_method_scope, _record_scope, _walk_body,
@@ -60,6 +60,34 @@ if TYPE_CHECKING:
     from ..parse.nodes import SourceLocation, TpyFunction, TpyRecord
     from ..typesys import FunctionInfo, TypeRegistry
     from .context import SemanticContext
+
+
+def check_regular_class_method(record: 'TpyRecord',
+                               method: 'TpyFunction') -> None:
+    """A regular class's method has a body and no `@native("...")` name
+    (an `@overload` stub excepted)."""
+    # record.loc so the diagnostic points at the class header.
+    if method.is_stub and not method.is_overload_stub:
+        raise SemanticError(
+            f"Method '{method.name}' cannot have '...' body "
+            f"on a regular class (only allowed on @native classes)",
+            loc=record.loc,
+        )
+    if method.native_name is not None:
+        raise SemanticError(
+            f"@native(\"...\") decorator on method '{method.name}' "
+            f"is only allowed on @native classes",
+            loc=record.loc,
+        )
+
+
+def _admit_added_methods(record: 'TpyRecord', cls_info: ClassInfo) -> None:
+    """Write a class macro's output back; a method it adds to a regular
+    class follows the rule a written one does."""
+    cls_info.apply_to_record()
+    if record.linkage == RecordLinkage.DEFAULT:
+        for method in cls_info.added_methods:
+            check_regular_class_method(record, method)
 
 
 def run_macro_phase_for_record(
@@ -121,7 +149,7 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
                 if result is not None:
                     fld.default_obj = result
         validate_and_call_macro(macro_fn, cls_info, kwargs, qname, record.loc)
-        cls_info.apply_to_record()
+        _admit_added_methods(record, cls_info)
         record._macro_cls_info = cls_info  # type: ignore[attr-defined]
 
 
@@ -148,7 +176,7 @@ def _apply_deferred_class_macros(
             callback(cls_info)
         except MacroError as e:
             raise SemanticError(str(e), e.loc or record.loc) from e
-        cls_info.apply_to_record()
+        _admit_added_methods(record, cls_info)
         if record.pending_deferred_macros:
             raise SemanticError(
                 "deferred class macro registered another deferred callback "

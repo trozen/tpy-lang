@@ -1,0 +1,1 @@
+main.py:1: error: '__del__' must not have parameters

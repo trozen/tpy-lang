@@ -149,7 +149,6 @@ typesys -> sema/own_copy [tc] OptTraitKey
 typesys -> sema/storage_walk [tc] StorageKey
 
 # soft
-codegen_cpp/context -> parse [pkg] <package>
 codegen_cpp/context -> parse [top] SourceLocation,SubscriptDunder,TpyArrayLiteral,TpyCall,TpyCoerce,TpyDictComprehension,TpyDictLiteral,TpyExpr,TpyFieldAccess,TpyGeneratorExpression,TpyIfExpr,TpyImport,TpyListComprehension,TpyListRepeat,TpyMethodCall,TpyName,TpyNamedExpr,TpySetComprehension,TpySetLiteral,TpySlice,TpySubscript,TpyTupleUnpack,TpyVarDecl,VarLinkage
 codegen_cpp/context -> sema [tc] SemanticAnalyzer
 codegen_cpp/context -> value_category [top] CONTAINER_LITERAL_NODES,call_returns_cpp_ref,call_value_optional,const_storage_source,is_lvalue_iterable,is_rvalue_source,is_value_emit_rvalue

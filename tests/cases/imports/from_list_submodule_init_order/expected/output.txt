@@ -1,0 +1,11 @@
+pkg
+pkg.b
+pkg.a
+mid
+pkg.c
+pkg.d
+late
+rel.y
+rel.x
+rel
+main b a c d x y

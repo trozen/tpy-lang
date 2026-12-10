@@ -494,6 +494,8 @@ class MacroRegistry:
         mod = importlib.util.module_from_spec(spec)
         mod.__builtins__ = _make_restricted_builtins(module_name, self)
         self._loading.add(module_name)
+        outer = _macro_api._loading_for_compiler
+        _macro_api._loading_for_compiler = True
         try:
             spec.loader.exec_module(mod)
         except MacroImportSettingsError:
@@ -505,6 +507,7 @@ class MacroRegistry:
                 f"Error executing macro module '{module_name}' ({file_path}): {e}"
             ) from e
         finally:
+            _macro_api._loading_for_compiler = outer
             self._loading.discard(module_name)
 
         self._modules[module_name] = mod

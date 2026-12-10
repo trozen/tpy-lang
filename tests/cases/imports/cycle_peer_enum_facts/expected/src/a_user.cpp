@@ -12,6 +12,19 @@ int32_t param_default(::tpyapp::z_peer::E e) {
     return static_cast<int32_t>(e);
 }
 
+// # typing.overload stubs whose copies take the implementation's peer-enum default
+// @overload
+// def ov(x: int32, k: z_peer.E = z_peer.E.B) -> int32: ...
+int32_t ov__int32__E(int32_t x, ::tpyapp::z_peer::E k) {
+    return static_cast<int32_t>(k);
+}
+
+// @overload
+// def ov(x: str, k: z_peer.E = z_peer.E.B) -> int32: ...
+int32_t ov__str__E(std::string_view x, ::tpyapp::z_peer::E k) {
+    return static_cast<int32_t>(k);
+}
+
 // # match arm on the peer enum
 // def match_arm(e: z_peer.E) -> str:
 //     match e:

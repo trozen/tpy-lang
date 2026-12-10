@@ -17,8 +17,8 @@ void __tpy_init() {
     if (initialized) return;
     initialized = true;
 
-    ::tpyapp::pkg::amod::__tpy_init();
     ::tpyapp::pkg::bmod::__tpy_init();
+    ::tpyapp::pkg::amod::__tpy_init();
 }
 
 } // namespace tpyapp::pkg::consumer

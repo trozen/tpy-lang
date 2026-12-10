@@ -14,7 +14,7 @@ from tpyc import get_lib_dir
 from tpyc.compiler import Compiler
 from tpyc.diagnostics import SemanticError, format_diagnostics
 from tpyc.facts import FactLog
-from tpyc.typesys import RecordInfo
+from tpyc.typesys import FieldInfo, RecordInfo
 
 _LIB = [get_lib_dir() / "tpy"]
 _PRELUDE = "from tpy import Own, Send, copy, nocopy, Ptr\n\n\n"
@@ -72,6 +72,13 @@ def _orders(n: int) -> list[list[int]]:
     return [ident, ident[::-1], ident[1:] + ident[:1]]
 
 
+def _shown(value: object) -> str:
+    # A member order by its field names: a field's repr carries its line.
+    if isinstance(value, list) and all(isinstance(f, FieldInfo) for f in value):
+        return repr([f.name for f in value])
+    return repr(value)
+
+
 def _compile(classes: list[str], main: str):
     source = _PRELUDE + "\n\n".join(classes) + "\n\n" + main
     compiler = Compiler.from_source(source, lib_dirs=_LIB)
@@ -82,7 +89,7 @@ def _compile(classes: list[str], main: str):
     except SemanticError as e:
         diags = [e.message]
     facts = sorted(
-        (p.subject.name, p.fact.name, repr(p.value))
+        (p.subject.name, p.fact.name, _shown(p.value))
         for p in compiler.facts.log.publishes
         if isinstance(p.subject, RecordInfo)
         and p.subject.defining_module == "__main__")

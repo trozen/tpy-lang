@@ -24,7 +24,7 @@ from ..parse.nodes import stmt_has_any_suspension, stmts_have_any_suspension
 from ..facts import at_seal, is_published, provides, solving
 from ..identity_map import IdentitySet
 from ..typesys import FunctionInfo, OwnType, TypeParamRef, unwrap_ref_type
-from .context import PHASE_REGISTER_SIGNATURES
+from .context import PHASE_EXPANDED
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -108,7 +108,7 @@ def decide_frame_close(contexts: 'Iterable[SemanticContext]',
     (`fis` holds the analyzed ones) gets yes."""
     # Input seal: every member's bodies are analyzed (their close materials
     # stamped), and the component's `bodies` seal has not passed.
-    assert all(ctx.completed_phase == PHASE_REGISTER_SIGNATURES
+    assert all(ctx.completed_phase == PHASE_EXPANDED
                for ctx in contexts), [ctx.completed_phase for ctx in contexts]
     roots = list(IdentitySet(fi.root for fi in fis))
     analyzed = IdentitySet(roots)

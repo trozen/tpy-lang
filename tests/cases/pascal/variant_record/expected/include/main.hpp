@@ -42,10 +42,10 @@ inline constexpr std::string_view __name__ = "__main__";
 double area(shape* s);
 
 struct shape {
-    // id: integer;
-    int32_t id{0};
     // case kind: ShapeKind of
     shapekind kind;
+    // id: integer;
+    int32_t id{0};
     // ScCircle: (radius: real);
     double radius{0.0};
     // ScRect:   (w, h: real);

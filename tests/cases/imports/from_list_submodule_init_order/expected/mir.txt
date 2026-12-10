@@ -1,0 +1,12 @@
+late::__tpy_init: uncovered (module initialization)
+main::__tpy_init: uncovered (module initialization)
+main::main@12:0: covered (storage: no_proof_required), summary: known
+mid::__tpy_init: uncovered (module initialization)
+pkg::__tpy_init: uncovered (module initialization)
+pkg.a::__tpy_init: uncovered (module initialization)
+pkg.b::__tpy_init: uncovered (module initialization)
+pkg.c::__tpy_init: uncovered (module initialization)
+pkg.d::__tpy_init: uncovered (module initialization)
+rel::__tpy_init: uncovered (module initialization)
+rel.x::__tpy_init: uncovered (module initialization)
+rel.y::__tpy_init: uncovered (module initialization)

@@ -8,3 +8,9 @@ r3 0
 eval and2-left
 eval and2-right-run
 r4 8
+nested and False
+nested or True
+eval nested-and-right
+nested and True
+eval nested-or-right
+nested or True

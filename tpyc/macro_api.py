@@ -11,6 +11,7 @@ They are executed via CPython during compilation (not compiled to C++).
 from __future__ import annotations
 
 import copy
+import importlib
 import textwrap
 from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
@@ -208,6 +209,8 @@ def builder_terminal(fn: Callable) -> Callable:
 
 # Set by macro_deps(), read by MacroRegistry.load_module().
 _pending_macro_deps: dict[str, list[str] | None] | None = None
+# True while the compiler executes a macro module (MacroRegistry.load_module).
+_loading_for_compiler = False
 
 
 def macro_deps(*args: str | tuple[str, ...]) -> None:
@@ -225,8 +228,16 @@ def macro_deps(*args: str | tuple[str, ...]) -> None:
     Example::
 
         macro_deps("log_infra", "tpy.unsafe")
+
+    Outside the compiler (a CPython run) it imports each module, so the
+    modules initialize at the macro module's import there as they do in
+    the compiled program.
     """
     global _pending_macro_deps
+    if not _loading_for_compiler:
+        for arg in args:
+            importlib.import_module(arg if isinstance(arg, str) else arg[0])
+        return
     if _pending_macro_deps is not None:
         raise MacroError("macro_deps() called twice in the same module")
     deps: dict[str, list[str] | None] = {}
@@ -678,8 +689,8 @@ class FunctionMacroContext(_MacroContextBase):
     (annotate_local, replace_expr) and diagnostics.
 
     The decorated function may be a record method; `record` is then the
-    enclosing TpyRecord (passed by the pass-5.5 expansion loop -- there is
-    no live record context at that point, unlike call macros).
+    enclosing TpyRecord (passed by the expansion step, `expand_bodies` --
+    there is no live record context at that point, unlike call macros).
     """
 
     def __init__(self, ctx: SemanticContext, func: TpyFunction,
@@ -821,7 +832,7 @@ class FunctionMacroContext(_MacroContextBase):
         self, callback: Callable[['PostSemaFunctionMacroContext'], None],
     ) -> None:
         """Register a callback to run AFTER this function's body is
-        type-checked (post pass 7), not at macro-expansion time (pass 5.5).
+        type-checked (post pass 7), not at macro-expansion time (`expand_bodies`).
 
         The function-macro analog of ClassInfo.defer_until_macros_complete,
         but drained a full inference pass later: use it when a macro's
@@ -1800,6 +1811,11 @@ class ClassInfo:
                 self._record.methods.insert(0, func)
             else:
                 self._record.methods.append(func)
+
+    @property
+    def added_methods(self) -> list[TpyFunction]:
+        """The methods this macro added (`add_method`)."""
+        return self._added_methods
 
     def get_match_args(self) -> tuple[str, ...] | None:
         """Return the match args set by the macro, or None."""

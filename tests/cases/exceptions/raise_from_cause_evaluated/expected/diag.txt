@@ -1,10 +1,3 @@
-part_order.py:11: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
-part_order.py:17: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
-part_order.py:22: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
-part_order.py:29: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
-part_order.py:30: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
-part_order.py:40: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
-part_order.py:52: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 part_error_return.py:33: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 part_error_return.py:43: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 part_error_return.py:52: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
@@ -17,6 +10,13 @@ part_positions.py:63: warning: exception chaining ('raise ... from ...') is not 
 part_positions.py:68: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 part_positions.py:75: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 part_positions.py:82: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:11: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:17: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:22: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:29: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:30: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:40: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
+part_order.py:52: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 main.py:24: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 main.py:26: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached
 main.py:27: warning: exception chaining ('raise ... from ...') is not modeled: the cause is evaluated but not attached

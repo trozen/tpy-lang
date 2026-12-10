@@ -13,6 +13,7 @@ collect DTOs       -> workspace-wide AST snapshot        [compiler.py]
 canonicalize       -> import table -> defining modules   [compiler.py]
 resolve            -> TypeRefNodes -> TpyType            [parse/resolve_refs.py]
 finalize decls     -> records / sigs / globals (per mod) [sema/, sub-phases 1-3]
+close component    -> macro expansion, expanded facts   [sema/analyzer.py close_component]
 analyze bodies     -> per-function/method body sema      [sema/, sub-phases 4-5]
 codegen            -> C++ .hpp / .cpp                    [codegen_cpp/]
 ```
@@ -348,13 +349,25 @@ record replacement preserves storage retained by a tuple, while copying scalar
 tuple members does not create loans. This is production sema behavior and does
 not depend on MIR coverage.
 
-The sema half runs as a workspace-wide two-pass loop: every module
-finalizes declarations first (`bind_imports`,
-`register_records_and_protocols`, `register_signatures`), then bodies
-run as a second sweep, one import component (Tarjan SCC,
-`Compiler.compile_components`) at a time in dependency order. A module
-outside a cycle is a one-module component. `analyze_component_bodies`
-drives the body phases over a component: every member's bodies are
+The sema half runs one import component (Tarjan SCC,
+`Compiler.compile_components`) at a time in dependency order -- each
+component behaves as its own layer. A module outside a cycle is a
+one-module component. Each member finalizes its declarations
+(`bind_imports`, `register_records_and_protocols`, `register_signatures`);
+then `close_component` runs four steps, each for every member before the
+next: the settled declarations (an import cycle's field, parameter and
+overload-copy defaults, a stage at a time over every member; the declared
+type-argument bounds), the eager macro expansion (`expand_bodies`:
+the module-level builder trace, then one worklist of function macros and
+builder traces over every written or emitted definition, then the
+suspension desugar), the facts decided on the expanded tree
+(`publish_body_facts`, ending at the `expanded` seal: C++ member order,
+`__enter__` self-borrow, cleanup-method checks, the rebound globals) and the
+module-level statements. A component closes only once every component it
+imports is fully analyzed, post-sema callbacks included (the
+implicit-stdlib front declares and closes its components in order, then
+analyzes their bodies). `analyze_component_bodies` then drives the body
+phases over the component: every member's bodies are
 analyzed before any of the component's post-body
 settles -- generic yield slots, deferred escapes, one frame-close
 fixpoint -- and before its Phase 2 runs once over the union of the
@@ -362,7 +375,7 @@ members' functions; only then does each member publish the inferred
 const-ness onto its AST. A phase-counter assertion enforces the
 ordering per analyzer. Inside `register_signatures`, right after the
 annotated globals are registered and before parameter defaults resolve
-and the module's statements run, the **constants step**
+and the component closes, the **constants step**
 (`_analyze_constants`) types every constant from its declaration: the
 module's `Final` globals in source order, then each class's constants
 (`Final` / `ClassVar`), a base's before its subclasses'. A constant's
@@ -376,7 +389,9 @@ kind it allows declared before it (`check_constant_read`, call-macro
 arguments included; a member read is refused), and a head name or a
 module `Final` it reads must be the binding in force where the constant
 runs, by the module's source-order bindings (`check_head_binding` over
-`run_bindings.ModuleBindings`); a bare `Final` / `ClassVar` (`Final[_]`) is a
+`run_bindings.ModuleBindings`; a head some function rebinds through
+`global` is refused once the close has decided the rebound globals over
+the expanded bodies, `check_constant_heads_not_rebound`); a bare `Final` / `ClassVar` (`Final[_]`) is a
 `TypeHole` the step fills from the value (`TypeOps.fill_type_holes`, the
 binder a call's `f[_](v)` uses) before anything reads the declaration.
 Field defaults that read a class constant are checked once the step is
@@ -386,8 +401,8 @@ a body for it (`typesys.return_borrow_fact_pending`: the def the
 FunctionInfo was registered from -- a `typing.overload` stub's is its
 copy of the implementation), judged by the same `typesys.analyzes_body` the body passes skip
 by. That covers a later body of the component and, while module
-statements run (before every body of their layer), any function of the
-module or its import component. A pending call answers with its
+statements run (when the component closes, before its bodies), any
+function of the module or its import component. A pending call answers with its
 callee's contract, each source flagged assumed. The ModuleInfo
 `registry.modules` dict is shared across all analyzers in a single
 compilation; per-module short-name bindings (records / functions /
@@ -398,7 +413,10 @@ That loop runs once per import-ordered **layer** (`Compiler._analyze_layer`).
 analyzes the implicit stdlib as the first layer, then the closure of each root
 group as one more layer, each holding the modules no earlier layer reached;
 `finish(entry)` discovers the program, analyzes the remaining modules as the
-last layer and runs `_finalize_workspace` once. The compile order is the
+last layer and runs `_finalize_workspace` once. Within a layer the import
+components are ordered by their imports and otherwise in the order module
+discovery finished them, CPython's load order (`Compiler._order_components`,
+docs/MACRO_DESIGN.md "Macro-module state"). The compile order is the
 concatenation of the per-layer orders (each layer puts its own implicit-stdlib
 modules first, together with the modules they import, so the order stays
 topological and can differ between splits), a layer is closed under
@@ -406,7 +424,11 @@ imports (an import cycle spanning layers asserts), and each module registers its
 own `ModuleInfo` at the end of its declaration pass. The invariant: a program's
 diagnostics and C++ do not depend on how its modules are split into
 import-ordered layers; `_finalize_workspace` runs once, after the last layer
-(`tpyc/test_layered_analysis.py`). The test harness relies on it to analyze the
+(`tpyc/test_layered_analysis.py`). One exception: the CPython load order
+macro-module state follows holds within one layer only, so state a module in a
+later layer writes -- even one inside the reader's import closure -- may be
+unordered across layers, and a split may change what a macro reads
+(docs/MACRO_DESIGN.md "Macro-module state"). The test harness relies on it to analyze the
 stdlib once per worker and fork a prepared compiler per case (`tests/README.md`
 "Forked compiles"): `finish(entry, reuse=True)` re-points a prepared compiler at
 another program and raises `LayerReuseRefused` when the entry point is named
@@ -414,7 +436,9 @@ like a prepared module, when a resolution the prepared layers made -- a module
 name, hit or miss, or a macro probe miss -- comes out differently from the
 program's directory (`modules.resolver.resolution_drift`, the replay the build
 cache also runs), or when the program changes a prepared module's C++
-namespace. A layer
+namespace. Any later layer, reused or not, refuses a prepared module that has
+since gained a package initializer, which CPython would run first
+(`Compiler._check_late_packages`). A layer
 still writes into earlier layers' state (the builtin reindex, the
 workspace-wide passes, importers re-registering their dependencies); a per-file
 analysis cache needs those writes gone first (TODO.md).
@@ -532,9 +556,9 @@ most 40 rendered lines) is the one body that still emits `inline`, in
 placement", which also covers where a generator expression's frame
 goes).
 
-A workspace-wide completeness-graph reject gate
-(`_check_workspace_completeness_cycles`) runs after decl
-finalization and before body sema. For every C++ cycle (above) it
+A completeness-graph reject gate, the per-component
+`_check_component_completeness` run in `_close_and_check`, runs
+after decl finalization and before body sema. For every C++ cycle (above) it
 walks each member's record fields and parents and rejects
 positions that would require a peer's *complete* type (concrete
 inheritance, by-value record fields, by-value containers, value-
@@ -1202,6 +1226,7 @@ Kinds (`facts.Kind`):
 | Kind | Example | Final at |
 |---|---|---|
 | derived | `RecordInfo.is_nocopy` (with `nocopy_cause`) / `is_send` / `is_sync` (`sema/record_traits.py`) | `types[M]`, between the shape step and the inheritance step of declaration sub-phase 2 |
+| expanded | `RecordInfo.emitted_member_order`, `FunctionInfo.returns_self_borrow` (`SemanticAnalyzer.publish_body_facts`) | `expanded[M]`, close step 3: decided on the macro-expanded tree, once the module's eager macros have run |
 | body | `FunctionInfo.may_interrupt` (`sema/may_interrupt.py`) | the end of the body's analysis (a nested def's with its enclosing body); a function with no body to analyze is answered from its declaration by `FunctionInfo.may_interrupt_answer`, the one accessor readers use |
 | fixpoint | `FunctionInfo.frame_close_runs_user_code` (`sema/frame_close.py`) | `bodies[C]`, once every body of the import component is analyzed |
 | workspace | `ModuleInfo.has_runtime_init` + `init_calls` (`Compiler._decide_init_work`) | `workspace`, the end of `_finalize_workspace` |
@@ -1211,9 +1236,14 @@ Phase-2 facts (call-graph propagation, `phase2[C]`) are not managed yet.
 **Seals** (`facts.Seal`) are the analyzer's phase points
 (`SemanticAnalyzer._advance_phase`; `sema.context.PHASE_*` are the seals'
 phases; the last phase a module completed is `SemanticContext.completed_phase`):
-`types`, `signatures`, `bodies`, `phase2` per module, and `workspace` once. A
-derived fact reads only inputs sealed before it, and each provider asserts the
-phase its inputs need when it runs. The seal instance a publish records
+`types`, `signatures`, `expanded`, `bodies`, `phase2` per module, and
+`workspace` once. A derived fact reads only inputs sealed before it, and each
+provider asserts the phase its inputs need when it runs. `expanded` is passed
+by close steps 1-3 (`sema.analyzer.close_component`): every step runs for
+every member of an import component before the next, so in a cycle every
+member is expanded and its expanded facts published before any member's
+module-level statements or bodies are analyzed -- a body reads a peer's
+expanded fact final, with no provisional value. The seal instance a publish records
 (`types[main]`) comes from the open solve over the subject, or from the
 provider's `facts.at_seal` scope.
 

@@ -50,10 +50,10 @@ std::string _utf8_str(int32_t cp);
 
 // class JsonError(Exception, ReturnException):
 struct JsonError : ::tpy::ReturnException {
-    // pos: int32
-    int32_t pos;
     // self.message = message
     std::string message;
+    // pos: int32
+    int32_t pos;
 
     // def __init__(self, message: str = "", pos: int32 = -1) -> None:
     explicit JsonError(std::string_view message = "", int32_t pos = -1);
@@ -199,8 +199,8 @@ inline std::ostream& operator<<(std::ostream& os, const JsonReader& obj) {
 //     # CPython keeps the message only in `args`; `describe()` reads the attribute.
 //     self.message = message
 inline JsonError::JsonError(std::string_view message, int32_t pos)
-    : pos(pos),
-      message(message) {
+    : message(message),
+      pos(pos) {
     this->message = message;
 }
 

@@ -1274,9 +1274,8 @@ def global_write_facts(
     it reseats the slot's storage, freeing the buffer every outstanding view
     or reference points into -- so the fact must be complete before any body
     is analyzed, which is why it is decided here from the AST rather than
-    accumulated as the `global` statements are analyzed. That places it
-    before `@function_macro` expansion, so a `global X` write a macro
-    introduces is invisible to it (BUGS.md#rebound-global-borrow-open-sinks).
+    accumulated as the `global` statements are analyzed -- over the
+    expanded bodies, so a `global X` write a macro introduces counts.
     """
     declared_any: set[str] = set()
     rebound: dict[str, str] = {}

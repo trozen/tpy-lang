@@ -292,6 +292,8 @@ __gen_count count(int32_t n) {
 //
 //     for v in pairs(count(2)):
 //         print("generator:", v)
+//     part_parent_init.main()
+//     part_parent_alias.main()
 void main() {
     int32_t v_builtin;
     {
@@ -540,9 +542,13 @@ void main() {
             std::cout << "generator:" << " " << v << "\n" << ::tpy::check_signals;
         }
     }
+    ::tpyapp::part_parent_init::main();
+    ::tpyapp::part_parent_alias::main();
 }
 
 // from errors import Denied, check
+// import part_parent_alias
+// import part_parent_init
 //
 // main()
 void __tpy_init() {

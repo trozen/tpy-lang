@@ -1,0 +1,2 @@
+The class is a @native binding over a hand-written C++ struct
+(native_types.hpp); CPython has no such class to bind.

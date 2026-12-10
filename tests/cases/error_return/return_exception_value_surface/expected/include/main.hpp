@@ -5,6 +5,8 @@
 #include "tpystd/tpy/_types.hpp"
 #include "tpystd/typing/_typing.hpp"
 #include "errors.hpp"
+#include "part_parent_alias.hpp"
+#include "part_parent_init.hpp"
 
 namespace tpyapp::main {
 
@@ -162,10 +164,10 @@ inline std::ostream& operator<<(std::ostream& os, const Labelled& obj) {
 
 // class Coded(Exception, ReturnException):
 struct Coded : ::tpy::ReturnException {
-    // code: int32
-    int32_t code;
     // message: str
     std::string message;
+    // code: int32
+    int32_t code;
 
     // def __init__(self, code: int32, why: str) -> None:
     Coded() = default;
@@ -367,8 +369,8 @@ inline std::string Labelled::__str__() const {
 //     super().__init__(why)  # tpyc: ok
 //     self.code = code
 inline Coded::Coded(int32_t code, std::string_view why)
-    : code(code),
-      message(why) {}
+    : message(why),
+      code(code) {}
 
 // def __init__(self, why: str) -> None:
 //     Exception.__init__(self, why)  # tpyc: ok

@@ -1,0 +1,32 @@
+a::__tpy_init: uncovered (module initialization)
+a::set_limit@18:0: covered (storage: no_proof_required), summary: opaque (summary global access)
+a::mark@23:0: covered (storage: no_proof_required), summary: known
+a::peer_total@65:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+a::builder_record@69:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+a::written_record@74:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+a::Manager.__enter__@56:4: covered (storage: not_covered: borrow evidence: demanded operation is not a supported record borrow), summary: known
+a::Manager.__exit__@61:4: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+a::Res.__init__@31:4: covered (storage: no_proof_required), summary: known
+a::Reordered.__init__@41:4: covered (storage: no_proof_required), summary: known
+a::Manager.__init__@50:4: covered (storage: no_proof_required), summary: known
+b::__tpy_init: uncovered (module initialization)
+b::scale@9:0: covered (storage: no_proof_required), summary: known
+b::peer_values@13:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+b::make@18:0: uncovered (unsupported metadata: constructs), summary: opaque (unsupported metadata: constructs)
+b::emit@30:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+b::exported_fn@33:8: covered (storage: no_proof_required)
+b::Written.__init__@26:4: covered (storage: no_proof_required), summary: known
+b::Exported.__init__@33:8: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::frame_reads@11:0: uncovered (unsupported hoisted value)
+main::frame_inside@22:0: uncovered (with across a suspension)
+main::read_child@42:0: uncovered (unsupported parameter type)
+main::read_grand@48:0: uncovered (unsupported parameter type)
+main::main@54:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Impl.f@32:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Impl.g@35:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+main::Impl.h@38:4: covered (storage: no_proof_required), summary: opaque (summary record: missing constructor definition)
+proto_a::__tpy_init: uncovered (module initialization)
+proto_a::touch@7:0: covered (storage: no_proof_required), summary: known
+proto_b::__tpy_init: uncovered (module initialization)
+proto_b::bump@20:0: covered (storage: no_proof_required), summary: known

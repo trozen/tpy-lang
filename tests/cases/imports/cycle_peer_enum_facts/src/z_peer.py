@@ -63,3 +63,8 @@ def nested() -> int32:
 # a call from the peer defining the enums into the member that names them
 def peer_call() -> int32:
     return a_user.param_default()
+
+
+# the peer calls both overload copies with the default omitted
+def peer_overloads() -> int32:
+    return a_user.ov(1) + a_user.ov("s")

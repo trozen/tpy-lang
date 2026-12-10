@@ -1,9 +1,9 @@
 """Function macro exercising the post-sema deferred phase.
 
-`resolve_sentinel` runs at pass 5.5 but only schedules work: it defers a
+`resolve_sentinel` runs at expansion but only schedules work: it defers a
 callback via ctx.defer_until_sema_complete. The callback runs after the body
 is type-checked, reads the first argument's inferred type via ctx.type_of
-(impossible at pass 5.5 -- expr_types is empty there), rewrites the
+(impossible at expansion -- expr_types is empty there), rewrites the
 `sentinel(a, b)` call to `a + b` when the arg is int32, and types the emitted
 BinOp via set_expr_type so codegen sees it.
 

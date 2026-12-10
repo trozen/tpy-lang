@@ -1,7 +1,7 @@
 # Import-cycle member whose declarations read the enums of z_peer, a peer
 # that registers later: field defaults, field types, a template body.
 from dataclasses import dataclass
-from typing import TypedDict
+from typing import TypedDict, overload
 from tpy import int32, ValueType
 import z_peer
 
@@ -64,6 +64,15 @@ class TN:
 # parameter default naming the peer member
 def param_default(e: z_peer.E = z_peer.E.B) -> int32:  # filled at the call  # tpyc: ok
     return e.value
+
+
+# typing.overload stubs whose copies take the implementation's peer-enum default
+@overload
+def ov(x: int32, k: z_peer.E = z_peer.E.B) -> int32: ...
+@overload
+def ov(x: str, k: z_peer.E = z_peer.E.B) -> int32: ...
+def ov(x: int32 | str, k: z_peer.E = z_peer.E.B) -> int32:  # each copy's default reads the peer  # tpyc: ok
+    return k.value
 
 
 # match arm on the peer enum
