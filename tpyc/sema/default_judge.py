@@ -10,32 +10,42 @@ initializer, the C++ default argument, an overload copy, a dataclass
 from __future__ import annotations
 
 from contextlib import contextmanager
+from dataclasses import replace as dc_replace
 from typing import TYPE_CHECKING, Callable, Iterator
 
 from ..coercions import CoercionContext, int_payload
 from ..diagnostics import Scope, SemanticError
 from ..facts import Seal, at_seal, provides, seal_instance
-from ..identity_map import IdentityMap
+from ..identity_map import IdentityMap, IdentitySet
 from ..type_def_registry import float_traits_of
 from ..namespace import ConstantKind, Namespace
 from ..parse import (
-    TpyAssign, TpyBinOp, TpyBoolLiteral, TpyBytesLiteral, TpyCall, TpyCoerce,
-    TpyExpr, TpyFieldAccess, TpyFloatLiteral, TpyFunction, TpyIntLiteral,
-    TpyMethodCall, TpyName, TpyNoneLiteral, TpyRecord, TpyStrLiteral,
-    TpyTypeParamConstruct, TpyUnaryOp, TpyVarDecl,
+    TpyArrayLiteral, TpyAssign, TpyBinOp, TpyBoolLiteral, TpyBytesLiteral,
+    TpyCall, TpyCoerce, TpyDictLiteral, TpyExpr, TpyFieldAccess,
+    TpyFloatLiteral, TpyFunction, TpyIntLiteral, TpyMethodCall, TpyName,
+    TpyNoneLiteral, TpyRecord, TpySetLiteral, TpyStrLiteral, TpyTupleLiteral,
+    TpyUnaryOp, TpyVarDecl,
 )
-from ..parse.nodes import NON_CONSTANT_DEFAULT_MSG, name_path
-from ..typesys import (DefaultDecl, DefaultLanding, FunctionInfo, IntLiteralType,
-                       JudgedDefault,
+from ..parse.nodes import (NON_CONSTANT_DEFAULT_MSG, DefaultCallee, name_path,
+                           walk_expr_tree)
+from ..typesys import (DefaultDecl, DefaultLanding, FunctionInfo,
+                       IntLiteralType, JudgedDefault,
                        SlotKind, TpyType, VoidType, contains_type_param,
-                       judged_of, unwrap_qualifiers, unwrap_readonly)
+                       delegating_default_ctor, judged_of, per_call_default,
+                       Loan, loan_class,
+                       INT64, resolve_int_literals,
+                       unwrap_qualifiers, unwrap_readonly)
 from ..value_category import peel_coerce
+from .context import ProbeSlot
 from .landings import (Boundary, binding_boundary, default_boundary,
                        peek_member)
 from .literal_utils import (NO_VALUE, constant_value, is_char_literal_init,
-                            lands_in)
+                            lands_in, numeric_ctor_of)
+from .type_join import user_type_name
+from .type_ops import VALUE_TYPE_PROTOCOL
 
 if TYPE_CHECKING:
+    from ..typesys import RecordInfo
     from ..parse import SourceLocation
     from .analyzer import SemanticAnalyzer
 
@@ -53,33 +63,74 @@ def non_constant_default_message(noun: str) -> str:
             else NON_CONSTANT_DEFAULT_MSG)
 
 
-def prefilter(expr: TpyExpr, noun: str) -> None:
-    """Refuse a default whose shape no constant has, before anything
-    resolves it: a literal, a name or dotted name, a unary or binary
-    operator over such operands, or a call whose callee is a name or a
-    dotted name; anything else (a list, a dict, a call on a call's
-    result) is refused with the constant text."""
+# Displays build a reference type: no default's own value (`prefilter`), nor
+# any part of a parameter default (`DefaultJudge._not_per_call_shape`).
+_DISPLAYS = (TpyArrayLiteral, TpySetLiteral, TpyDictLiteral)
+_DISPLAY_NAMES = {TpyArrayLiteral: "list", TpySetLiteral: "set",
+                  TpyDictLiteral: "dict"}
+
+
+def default_parts_copy(expr: TpyExpr,
+                       part: 'Callable[[TpyExpr], TpyExpr]'
+                       ) -> TpyExpr | None:
+    """A copy of composite default `expr` -- a tuple or a display -- with
+    each element replaced by `part(element)`; None for any other node (a
+    leaf, an operator, a call, an attribute: their walkers' own arms). The
+    one table of composites the default walkers (`prefilter`,
+    `resolve_default`, `filled_default`) share."""
+    if isinstance(expr, (TpyTupleLiteral, TpyArrayLiteral, TpySetLiteral)):
+        return dc_replace(expr, elements=[part(e) for e in expr.elements])
+    if isinstance(expr, TpyDictLiteral):
+        return dc_replace(expr, keys=[part(k) for k in expr.keys],
+                          values=[part(v) for v in expr.values])
+    return None
+
+
+def prefilter(expr: TpyExpr, noun: str, *, root: bool = True) -> None:
+    """Refuse a default whose shape no value has, before anything resolves
+    it: a lambda, a comprehension, a walrus, an `await` / `yield`, a `*` /
+    `**` unpack, a call of a call's result or of a subscript, a
+    conditional, a subscript, an f-string; a list, dict or set display as
+    the default's own value (an operand may be one); a field default's
+    attribute of a computed value (`make().K`). Literals, names,
+    attributes, operators, tuples and calls whose callee is a name, a
+    dotted name or an attribute of a value pass, their operands checked
+    alike; a parameter default's attribute of a computed value is
+    `DefaultJudge._not_per_call_shape`'s to refuse."""
+    def again(e: TpyExpr) -> TpyExpr:
+        prefilter(e, noun, root=False)
+        return e
+
     if isinstance(expr, (TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
                          TpyStrLiteral, TpyBytesLiteral, TpyNoneLiteral,
-                         TpyName, TpyTypeParamConstruct)):
+                         TpyName)):
         return
-    if isinstance(expr, TpyFieldAccess) and name_path(expr) is not None:
+    if isinstance(expr, TpyFieldAccess):
+        if noun == "field" and name_path(expr.obj) is None:
+            # The folder reads a class constant off its receiver's type and
+            # would drop the receiver's evaluation.
+            raise SemanticError(non_constant_default_message(noun), expr.loc)
+        again(expr.obj)
         return
     if isinstance(expr, TpyUnaryOp):
-        prefilter(expr.operand, noun)
+        again(expr.operand)
         return
     if isinstance(expr, TpyBinOp):
-        prefilter(expr.left, noun)
-        prefilter(expr.right, noun)
+        again(expr.left)
+        again(expr.right)
         return
-    callee = (expr.func if isinstance(expr, TpyCall)
-              else expr.obj if isinstance(expr, TpyMethodCall) else None)
-    if (callee is not None and name_path(callee) is not None
-            and expr.double_star_unpack is None
-            and expr.subscript_callee is None):
-        for arg in (*expr.args, *expr.kwargs.values()):
-            prefilter(arg, noun)
-        return
+    if isinstance(expr, (TpyCall, TpyMethodCall)):
+        if (expr.double_star_unpack is None and expr.subscript_callee is None
+                and (isinstance(expr, TpyMethodCall)
+                     or name_path(expr.func) is not None)):
+            if isinstance(expr, TpyMethodCall):
+                again(expr.obj)
+            for arg in (*expr.args, *expr.kwargs.values()):
+                again(arg)
+            return
+    elif not (root and isinstance(expr, _DISPLAYS)):
+        if default_parts_copy(expr, again) is not None:
+            return
     raise SemanticError(non_constant_default_message(noun), expr.loc)
 
 
@@ -113,18 +164,39 @@ class DefaultJudge:
         """Analyze resolved default `default` as its filled copy, every leaf
         the referent it names where written (`filled_default`), at `slot`
         (None: a generic slot, the value alone) in a constant context of its
-        own, and fold it; refused with the constant text when it folds to no
-        constant (a `default_factory` call, a fresh value per construction,
-        is taken as it is)."""
+        own, and fold it. A default that folds to a constant, or reads one,
+        is that constant; any other is a fresh value per use -- a
+        `default_factory` call of a class, or a parameter's value-type
+        construction of constants, evaluated at each call omitting it as
+        its explicit twin is -- or refused. A
+        parameter's default meets `_not_per_call_shape` as written, before
+        its analysis, and again over the analyzed copy (`pairs`)."""
         ctx = self.ctx
         stmts = self.analyzer.stmts
+        decl = default.default_decl
+        if decl is not None and decl.factory and _calls_function(default):
+            # A `default_factory` names a class; a function's call is no
+            # constant.
+            raise SemanticError(non_constant_default_message(noun),
+                                _loc_of(default, loc))
+        judged_shape = noun != "field" and not (decl is not None
+                                                and decl.factory)
+        if judged_shape:
+            refusal = self._not_per_call_shape(default, slot, None, None,
+                                               IdentitySet(), IdentitySet())
+            if refusal is not None:
+                raise SemanticError(refusal, _loc_of(default, loc))
         saved_func, saved_probe = ctx.func, ctx.probe_slot
+        # A judgment pulled while a call's arguments are probed is published
+        # and kept: it is not part of that probe.
+        ctx.probe_slot = ProbeSlot.COMMITTED
         self.analyzer._enter_constant_context()
+        pairs: IdentityMap[TpyExpr, TpyExpr] = IdentityMap()
         try:
             # A leaf keeps its spelling where the module scope binds it to
             # the referent the default names, so a diagnostic names it as
             # written; any other leaf is a stamped read.
-            filled = self.fill(default, default.loc, ctx)
+            filled = self.fill(default, default.loc, ctx, pairs=pairs)
             _slot, _init, init_type, _reads = stmts.analyze_constant_init(
                 filled, lambda: slot, ConstantKind.FINAL,
                 label=f"Default {noun} value", at=_loc_of(filled, loc),
@@ -135,14 +207,29 @@ class DefaultJudge:
                 scope_record=scope_record, validate=False)
             value, ref = constant_value(filled, ctx.get_expr_type,
                                         ctx.constant_ref_value)
+            # Decided here: a leaf the filled copy spells by its module
+            # name reads that referent only in this context, not where an
+            # enclosing scope binds the name (a parameter `K`).
+            folded, unfolded = self._fold_verdicts(default, pairs)
         finally:
             ctx.func, ctx.probe_slot = saved_func, saved_probe
-        decl = default.default_decl
         if decl is not None and decl.factory:
-            return JudgedDefault(init_type, factory=True)
-        if value is NO_VALUE and ref is None:
+            return JudgedDefault(init_type, fresh=True)
+        if judged_shape:
+            refusal = self._not_per_call_shape(default, slot, pairs,
+                                               init_type, folded, unfolded)
+            if refusal is not None:
+                raise SemanticError(refusal, _loc_of(filled, loc))
+        if unfolded:
             raise SemanticError(non_constant_default_message(noun),
                                 _loc_of(filled, loc))
+        if value is NO_VALUE and ref is None:
+            # A field's is refused where its class is known
+            # (`TypeRegistrar._resolve_slot_default`).
+            return JudgedDefault(
+                init_type, fresh=True,
+                spelled=(default.loc.span_text(ctx.source_lines)
+                         if default.loc is not None else None))
         ref_class = ref_type = None
         if ref is not None:
             ref_type = ctx.get_expr_type(ref)
@@ -150,6 +237,217 @@ class DefaultJudge:
                 ref_class = ctx.get_expr_type(peel_coerce(filled))
         return JudgedDefault(init_type, value, ref, ref_type, ref_class)
 
+    def _not_per_call_shape(self, written: TpyExpr, slot: 'TpyType | None',
+                            pairs: 'IdentityMap[TpyExpr, TpyExpr] | None',
+                            own: 'TpyType | None',
+                            folded: 'IdentitySet[TpyExpr]',
+                            unfolded: 'IdentitySet[TpyExpr]') -> str | None:
+        """The refusal of parameter default `written`, judged as written
+        (`resolve_default`'s stamps), or None when it is one the language
+        admits: a constant, or a value-type class constructor (or a tuple
+        of such) whose every argument, recursively, is a constant, such a
+        constructor or a tuple of those. A constant is a literal, a `Final`
+        name or class constant, an enum member, a builtin conversion of a
+        constant (`int64(K)`, `str(4)`), or an operator or attribute over
+        constants that folds to one as `constant_value` folds (`2 + 3`,
+        `-K`; not `K * 2`, which a `Final` computes). Anything else -- a
+        function or static-method call, an operator over values, a read of
+        a variable, ClassVar or attribute that is not `Final`, a list, dict
+        or set display -- may run code, read state the call cannot see or
+        build a reference type. The ONE rule a parameter default meets:
+        re-admitting calls is a change here.
+
+        Before the default's analysis (`pairs` None) only what its spelling
+        shows is judged; after it, `pairs` maps each written node to its
+        analyzed copy (`filled_default`) and `own` its analyzed type, and
+        the rule's typed side conditions are judged too: an operator or
+        attribute folds (`folded`, `_fold_verdicts`); a default computed at each call (one that does
+        not fold) has a slot and a type of its own that are value types
+        holding no borrow, and so is each class it constructs
+        (`_holds_no_borrow`)."""
+        ctx = self.ctx
+
+        def analyzed(w: TpyExpr) -> TpyExpr | None:
+            if pairs is None:
+                return None
+            node = pairs.get(w)
+            assert node is not None, f"default part {w!r} not analyzed"
+            return _analyzed_part(node)
+
+        def folds(w: TpyExpr) -> bool:
+            return pairs is None or w in folded
+
+        def per_use(t: 'TpyType') -> str | None:
+            if self._value_type(t) and _holds_no_borrow(t):
+                return None
+            return _per_use_refusal("parameter", t, self)
+
+        def shape(why: str) -> str:
+            return f"Default parameter value {why}; {_PER_CALL_TAIL}"
+
+        def class_variable(spelled: str, name: str) -> str:
+            return (f"Default parameter value reads '{spelled}', a class "
+                    f"variable; declare it '{name}: Final = ...' to make it "
+                    f"a constant, or pass the value at each call")
+
+        per_call_value = pairs is not None and not folds(written)
+
+        def judge(w: TpyExpr) -> tuple[str | None, bool]:
+            """(refusal, whether `w` constructs a value at each call)."""
+            if isinstance(w, (TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral,
+                              TpyStrLiteral, TpyBytesLiteral,
+                              TpyNoneLiteral)):
+                return None, False
+            if isinstance(w, TpyName):
+                ref = w.default_referent
+                if ref is not None and ref.final:
+                    return None, False
+                if ref is not None and ref.class_owner is not None:
+                    owner = ref.class_owner.name.rsplit('.', 1)[-1]
+                    return class_variable(f"{owner}.{w.name}", w.name), False
+                return shape(f"reads '{w.name}', which is not Final"), False
+            if isinstance(w, TpyFieldAccess):
+                return judge_attribute(w)
+            if isinstance(w, (TpyCall, TpyMethodCall)):
+                return judge_call(w)
+            if isinstance(w, TpyTupleLiteral):
+                built = False
+                for e in w.elements:
+                    why, per_call = judge(e)
+                    if why is not None:
+                        return why, False
+                    built = built or per_call
+                return None, built
+            # After the analysis only: a display's reference type, which
+            # the analyzed type's own refusal names, is refused first.
+            if isinstance(w, _DISPLAYS) and pairs is not None:
+                return shape(f"builds a {_DISPLAY_NAMES[type(w)]}"), False
+            for part in _parts(w):
+                why, per_call = judge(part)
+                if why is not None:
+                    return why, False
+                if per_call:
+                    return shape(_operator_why(w)), False
+            if pairs is not None and not folds(w):
+                # The hint names a Final of the expression as written,
+                # which may spell a leaf the filled copy shortens.
+                node = analyzed(w)
+                if (not isinstance(w, TpyBinOp)
+                        or self.analyzer.stmts.find_nonconstant_leaf(
+                            w, ctx.get_expr_type(node)) is not None):
+                    return non_constant_default_message("parameter"), False
+                return _unfolded_why(w), False
+            return None, False
+
+        def judge_attribute(w: TpyFieldAccess) -> tuple[str | None, bool]:
+            path = name_path(w)
+            spelled = ".".join(path) if path is not None else w.field
+            if w.enum_member_of is not None:
+                return None, False
+            if (w.class_constant_owner is not None
+                    or w.module_var_access is not None):
+                if w.default_reads_final:
+                    return None, False
+                if w.class_constant_owner is not None:
+                    return class_variable(spelled, w.field), False
+                return shape(f"reads '{spelled}', which is not Final"), False
+            # An attribute of a value (`Leaf(9).v`, `E.A.value`, `p.K`).
+            why, per_call = judge(w.obj)
+            if why is not None:
+                return why, False
+            receiver = name_path(w.obj)
+            if per_call or receiver is None:
+                return shape(f"reads attribute '{w.field}' of a value that "
+                             f"is not a constant"), False
+            if pairs is not None and not folds(w):
+                return shape(f"reads attribute '{w.field}' of "
+                             f"'{'.'.join(receiver)}', which is not a "
+                             f"constant"), False
+            return None, False
+
+        def judge_call(w: 'TpyCall | TpyMethodCall') -> tuple[str | None,
+                                                               bool]:
+            callee = w.func if isinstance(w, TpyCall) else w
+            ref = getattr(callee, "default_referent", None)
+            if (pairs is None and ref is not None
+                    and ref.callee is DefaultCallee.UNBOUND):
+                # The call's own analysis names what is missing.
+                return None, False
+            record = None
+            if ref is not None and ref.callee is DefaultCallee.CLASS:
+                assert ref.ctor is not None
+                record = (ref.ctor.record_info
+                          if ref.ctor.record_info is not None
+                          else ctx.class_of_binding(ref.ctor))
+            spelled = _callee_spelling(w)
+            if record is None:
+                return shape(f"calls '{spelled}'"), False
+            # A builtin conversion runs the argument's own dunder
+            # (`str(Dur(1))` its `__str__`, `str((1, 2))` the tuple's):
+            # only a scalar constant's is admitted.
+            conversion = record.builtin_type_key is not None
+            for arg in (*w.args, *w.kwargs.values()):
+                why, per_call = judge(arg)
+                if why is not None:
+                    return why, False
+                if conversion and (per_call
+                                   or isinstance(arg, TpyTupleLiteral)):
+                    return shape(f"calls '{spelled}' on a value that is "
+                                 f"not a constant"), False
+            node = analyzed(w)
+            built = ctx.get_expr_type(node) if node is not None else None
+            if built is not None:
+                refused = per_use(built)
+                if refused is not None:
+                    return refused, False
+            if w in unfolded:
+                return non_constant_default_message("parameter"), False
+            # A conversion of constants that folds (`int64(K)`) is an
+            # operand an operator may fold; one that does not (`str(4)`)
+            # is computed at each call.
+            return None, not conversion or (pairs is not None
+                                            and not folds(w))
+
+        if per_call_value:
+            for t in (slot, own):
+                if t is not None:
+                    refused = per_use(t)
+                    if refused is not None:
+                        return refused
+        return judge(written)[0]
+
+    def _fold_verdicts(
+            self, written: TpyExpr, pairs: 'IdentityMap[TpyExpr, TpyExpr]'
+    ) -> 'tuple[IdentitySet[TpyExpr], IdentitySet[TpyExpr]]':
+        """The parts of default `written`, analyzed as `pairs` maps them,
+        that fold to a constant (`constant_value`), and those that are a
+        number conversion (`_converts_number`) that does not: one of
+        constants folds unless the value does not fit, where its twin
+        raises, so it is refused, never computed at each call. Asked
+        inside the default's own constant context."""
+        ctx = self.ctx
+        folded: IdentitySet[TpyExpr] = IdentitySet()
+        unfolded: IdentitySet[TpyExpr] = IdentitySet()
+
+        def visit(w: TpyExpr) -> bool:
+            node = pairs.get(w)
+            if node is None:
+                return True
+            value, ref = constant_value(_analyzed_part(node),
+                                        ctx.get_expr_type,
+                                        ctx.constant_ref_value)
+            if ref is not None or value is not NO_VALUE:
+                folded.add(w)
+            elif _converts_number(node):
+                unfolded.add(w)
+            return True
+
+        walk_expr_tree(written, visit)
+        return folded, unfolded
+
+    def _value_type(self, t: 'TpyType') -> bool:
+        return self.analyzer.protocols.type_conforms_to_protocol(
+            unwrap_qualifiers(t), VALUE_TYPE_PROTOCOL)
 
     # -- each slot a default fills, analyzed as the same value written there
 
@@ -168,10 +466,12 @@ class DefaultJudge:
             self._refuse_unheld_constant(
                 default, init, default_boundary(node), f"{noun} '{name}'",
                 non_constant_default_message(noun))
+            built = self._factory_spelled(default, node, name)
         self._store(SlotKind.PARAM, param_owner(callee), index,
                     DefaultLanding(SlotKind.PARAM, slot, init, node,
                                    self.ctx.module_name, default,
-                                   callee=callee, index=index))
+                                   callee=callee, index=index,
+                                   factory_class=built))
 
     def land_value(self, default: TpyExpr, *,
                    callee: 'FunctionInfo | None' = None, index: int = -1,
@@ -188,12 +488,17 @@ class DefaultJudge:
         with self._slot_analysis():
             node = self._materialized(default)
             init = self._as_argument(node, slot, "default")
+            built = self._factory_spelled(
+                default, node, field_name if record is not None
+                else callee.params[index].name if callee is not None
+                else "")
         landing = DefaultLanding(
             SlotKind.PARAM, slot, init, node, self.ctx.module_name, default,
             callee=callee, index=index,
             record=record.name if record is not None else None,
             init_owned=(record is not None
-                        and self._init_owned(default, record)))
+                        and self._init_owned(default, record)),
+            factory_class=built)
         if record is not None:
             info = self.ctx.registry.get_record(record.name)
             assert info is not None, record.name
@@ -258,19 +563,21 @@ class DefaultJudge:
             self._refuse_unheld_constant(
                 default, analyzed.value, binding_boundary(analyzed),
                 f"field '{name}'", non_constant_default_message("field"))
+            built = self._factory_spelled(default, node, name)
         self._store(SlotKind.FIELD, info, name, DefaultLanding(
             SlotKind.FIELD, slot, analyzed, node, ctx.module_name, default,
             record=record.name,
-            init_owned=self._init_owned(default, record)))
+            init_owned=self._init_owned(default, record),
+            factory_class=built))
 
     @staticmethod
     def _init_owned(default: TpyExpr, record: TpyRecord) -> bool:
         """Whether a user-written `__init__` of `record` owns field default
         `default`'s factory: CPython's dataclass runs a `default_factory`
         only in the `__init__` it synthesizes."""
-        judged = judged_of(default)
+        decl = default.default_decl
         init = record.init_method
-        return (judged is not None and judged.factory
+        return (decl is not None and decl.factory
                 and init is not None and not init.is_macro_generated)
 
     def land_glue(self, default: TpyExpr, local: TpyType, *,
@@ -361,6 +668,44 @@ class DefaultJudge:
                landing: DefaultLanding) -> None:
         self.ctx.default_landings.put(role, owner, key, landing)
 
+    def _factory_spelled(self, written: TpyExpr, node: TpyExpr,
+                         name: str) -> 'TpyType | None':
+        """`DefaultLanding.factory_class`: the class a `default_factory`
+        written as a bare class (`K`, a call with no argument) constructs,
+        when the construction fills a default computed at each call and
+        the class's generated zero-argument constructor computes it
+        (`delegating_default_ctor`). A class with no such constructor (one
+        inheriting its initializer) is refused: the field's initializer
+        would have to spell the filled call where the class is declared,
+        which a constant default never needs. Inside
+        the slot's analysis: a factory spelled `K()` renders nothing of
+        the analyzed construction, so its landings are not published."""
+        decl = written.default_decl
+        if (decl is None or not decl.factory or not isinstance(written, TpyCall)
+                or written.args or written.kwargs):
+            return None
+        call = peel_coerce(node)
+        fi = (call.resolved_function_info if isinstance(call, TpyCall)
+              else None)
+        if fi is None:
+            return None
+        per_call = any(
+            p.default_expr is not None and per_call_default(p.default_expr)
+            for p in fi.params)
+        if not (fi.initializes_type and per_call):
+            return None
+        built = self.ctx.get_expr_type(call)
+        info = (self.ctx.registry.get_record_for_type(built)
+                if built is not None else None)
+        if not delegating_default_ctor(info):
+            raise SemanticError(
+                f"Field '{name}' has default_factory '{built}', whose "
+                f"initializer takes a default computed at each call; use a "
+                f"constant default or compute it in '__init__'",
+                written.loc)
+        self.ctx.func.union_landings = IdentityMap()
+        return built
+
     @contextmanager
     def _slot_analysis(self, *, query: bool = False) -> Iterator[None]:
         """A default's analysis at one slot: in a function state of its own
@@ -407,15 +752,16 @@ class DefaultJudge:
     def _refuse_unheld_constant(self, default: TpyExpr, analyzed: TpyExpr,
                                 boundary: 'Boundary | None', what: str,
                                 unheld: str) -> None:
-        """A default is a compile-time constant: where its twin converts
-        the value with a check at run time (a constant narrowed into a
-        fixed-width slot), the check is the default's own, made here on its
-        folded value against the member the conversion lands in -- the
-        union member the analysis landed at `boundary`, an optional's
-        payload (`int_payload`), as the render reads them -- and refused
-        with `unheld` for a constant read the member does not hold
-        (`_refuse_value`). A default with no folded value and no constant
-        read (a factory's call) has no value to check: its twin's check at
+        """A default that folds to a constant value or reads a constant:
+        where its twin converts the value with a check at run time (a
+        constant narrowed into a fixed-width slot), the check is the
+        default's own, made here on its folded value against the member the
+        conversion lands in -- the union member the analysis landed at
+        `boundary`, an optional's payload (`int_payload`), as the render
+        reads them -- and refused with `unheld` for a constant read the
+        member does not hold (`_refuse_value`). A default with no folded
+        value and no constant read (a parameter default computed at each
+        call, a factory's call) has no value to check: its twin's check at
         run time stands."""
         judged = judged_of(default)
         if judged is not None and not judged.has_value and judged.ref is None:
@@ -458,6 +804,106 @@ class DefaultJudge:
 
 
 _UNASKED = object()
+
+_PER_CALL_TAIL = ("a default may only use constants, Final names and "
+                  "value-type constructors of them; pass the value at each "
+                  "call")
+
+
+def _operator_why(expr: TpyExpr) -> str:
+    """How the refusal of a parameter default names an operator over a
+    value that is not a constant (`DefaultJudge._not_per_call_shape`)."""
+    if isinstance(expr, TpyBinOp):
+        op = {"&&": "and", "||": "or", "div": "/"}.get(expr.op, expr.op)
+        return f"applies '{op}' to a value that is not a constant"
+    return "computes a value that is not a constant"
+
+
+def _calls_function(expr: TpyExpr) -> bool:
+    """Whether default call `expr`'s callee names a function where it is
+    written (`DefaultCallee.FUNCTION`)."""
+    callee = expr.func if isinstance(expr, TpyCall) else None
+    ref = callee.default_referent if isinstance(callee, TpyName) else None
+    return ref is not None and ref.callee is DefaultCallee.FUNCTION
+
+
+def _analyzed_part(node: TpyExpr) -> TpyExpr:
+    """Analyzed default part `node` as its value: past coercions and the
+    expansion of a call the compiler expands (`Outer.In(3)` is analyzed as
+    the construction it expands to)."""
+    node = peel_coerce(node)
+    while (isinstance(node, (TpyCall, TpyMethodCall))
+           and node.macro_expansion is not None):
+        node = peel_coerce(node.macro_expansion)
+    return node
+
+
+def _converts_number(expr: TpyExpr) -> bool:
+    """Whether analyzed default `expr` is a number conversion
+    (`numeric_ctor_of`), negated or not."""
+    expr = peel_coerce(expr)
+    while isinstance(expr, TpyUnaryOp) and expr.op in ("-", "+"):
+        expr = peel_coerce(expr.operand)
+    return numeric_ctor_of(expr) is not None
+
+
+def _unfolded_why(expr: TpyExpr) -> str:
+    """The refusal of a parameter default applying a binary operator to
+    constants that does not fold to a constant (`constant_value`) but that
+    a `Final` initializer computes (`find_nonconstant_leaf`)."""
+    assert isinstance(expr, TpyBinOp), expr
+    shown = {"&&": "and", "||": "or", "div": "/"}.get(expr.op, expr.op)
+    return (f"Default parameter value applies '{shown}' to constants, which "
+            f"a default does not compute; declare the value as a Final and "
+            f"use its name")
+
+
+def _parts(expr: TpyExpr) -> list[TpyExpr]:
+    """The operands of an operator or composite default `expr`
+    (`default_parts_copy`'s table); none for a leaf."""
+    if isinstance(expr, TpyUnaryOp):
+        return [expr.operand]
+    if isinstance(expr, TpyBinOp):
+        return [expr.left, expr.right]
+    parts: list[TpyExpr] = []
+
+    def collect(e: TpyExpr) -> TpyExpr:
+        parts.append(e)
+        return e
+
+    default_parts_copy(expr, collect)
+    return parts
+
+
+def _callee_spelling(call: 'TpyCall | TpyMethodCall') -> str:
+    """The callee of a default's call as written (`Host.make`, `make`)."""
+    if isinstance(call, TpyCall):
+        path = name_path(call.func)
+        return ".".join(path) if path else call.func_name
+    path = name_path(call.obj)
+    return ".".join((*path, call.method)) if path else call.method
+
+
+def _holds_no_borrow(t: 'TpyType') -> bool:
+    """Whether a value of type `t` is proved to hold no borrow: the allow
+    list a per-use default's type passes."""
+    # An unlanded number literal is a number, which holds none.
+    bare = resolve_int_literals(unwrap_qualifiers(t), INT64)
+    return loan_class(bare).holds is Loan.NO
+
+
+def _per_use_refusal(noun: str, refused: 'TpyType',
+                     judge: 'DefaultJudge') -> str:
+    """The refusal of a default that is no constant at a type no per-use
+    value has (`DefaultJudge._not_per_call_shape`): a reference type, or
+    a value type holding a borrow."""
+    # A literal's type, not decided yet, as the type it spells.
+    shown = user_type_name(refused, judge.ctx.default_int_for_literal)
+    why = (f"'{shown}' holds a view, a pointer or a callable"
+           if judge._value_type(refused)
+           else f"'{shown}' is a reference type")
+    return (f"{non_constant_default_message(noun)}; {why} (use None, or "
+            f"field(default_factory=...) for a field)")
 
 
 def param_owner(callee: 'FunctionInfo') -> object:

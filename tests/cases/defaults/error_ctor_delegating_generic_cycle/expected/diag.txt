@@ -1,0 +1,1 @@
+ga.py:15: error: Default parameter value of 'v' of generic class 'Box' is not supported yet in this form in a module of an import cycle: the class needs a zero-argument constructor computing it, which a generic class of an import cycle cannot define; give 'v' a constant default

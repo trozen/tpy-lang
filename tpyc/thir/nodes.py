@@ -256,6 +256,12 @@ class THIRExpr(THIRNode):
     form: Form = field(default=Form.VALUE, kw_only=True)
     source: Source | None = field(default=None, kw_only=True, compare=False,
                                   repr=False)
+    # The root of an argument (or initializer) a call fills from its
+    # callee's default: what the default names is named where it is
+    # written, so every nominal and fixed-width scalar the emitter spells
+    # in this subtree is spelled from the root namespace, as the lowering
+    # spelled it (`_filled_scope`), and no caller name captures it.
+    qualified_spelling: bool = field(default=False, kw_only=True)
 
     @property
     def uncoerced(self) -> 'THIRExpr':

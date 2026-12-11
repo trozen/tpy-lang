@@ -30,7 +30,7 @@ namespace tpyapp::part_factory {
 void main() {
     std::cout << "factory-narrow" << " " << ::tpy::print_optional_val(Narrow().v) << " " << ::tpy::print_optional_val(Narrow(::tpy::int_cast_check<int8_t>(0), 1).v) << " " << "twin" << " " << ::tpy::print_optional_val(Narrow(::tpy::int_cast_check<int8_t>(0)).v) << "\n" << ::tpy::check_signals;
     Rec a = Rec();
-    Rec b = Rec(Pt(), 1);
+    Rec b = Rec(::tpyapp::part_factory::Pt(), 1);
     if (((a.p.has_value()) && (b.p.has_value()))) {
         (*a.p).x = 9;
         std::cout << "factory-rec" << " " << (*a.p).x << " " << (*b.p).x << "\n" << ::tpy::check_signals;

@@ -53,7 +53,8 @@ from ...parse.nodes import (
 )
 from ...typesys import (generic_opt_trait_type, owned_payload, peel_binding,
                        pointer_param_form, pointer_repr_optional,
-                       union_borrow_form, repr_shape)
+                       union_borrow_form, repr_shape,
+                       qualifying_shadowed_nominals)
 from ...typesys import (
     param_may_be_written,
     ConcreteFrameType, ConcreteGenType,
@@ -3564,7 +3565,7 @@ def _free_callee_kind(e: TpyCall, analyzer, *,
                 # A RENAMED @export(binding="C") (`@export("Helper_Add")`)
                 # lands here via its native_name; the un-renamed export
                 # takes the linkage arm below.
-                return ("native_c", fi.native_name or fi.name)
+                return _c_symbol_kind(fi, analyzer)
         note_detail("call.native_shape")
         return None
     # Only a DEFAULT-linkage function emits as a bare/qualified `name(args)`.
@@ -3574,7 +3575,7 @@ def _free_callee_kind(e: TpyCall, analyzer, *,
             # symbol (`helper_add(42)` -> `Helper_Add(42)`; the extern "C"
             # definition is namespace-scoped, so no `::` qualification) --
             # the native_c verbatim render.
-            return ("native_c", fi.native_name or fi.name)
+            return _c_symbol_kind(fi, analyzer)
         # Any future linkage is rejected rather than silently mis-emitted.
         note_detail("call.linkage")
         return None
@@ -3646,6 +3647,27 @@ def _free_callee_kind(e: TpyCall, analyzer, *,
         note_detail("call.callee_unnamed")
         return None
     return ("plain", cpp)
+
+
+def _c_symbol_kind(fi, analyzer) -> 'tuple[str, str]':
+    """The `native_c` kind of a C-linkage callee: its raw symbol, which a
+    caller's same-named local shadows. Where such shadows must not capture
+    it (`qualify_shadowed_nominals`, around a filled default), it spells
+    the namespace its extern "C" declaration sits in -- the root for a
+    native module's, which declares its C functions at global scope; a
+    symbol already spelled from the root stays as written."""
+    symbol = fi.native_name or fi.name
+    if not qualifying_shadowed_nominals() or symbol.startswith("::"):
+        return ("native_c", symbol)
+    origin = fi.root.originating_module
+    compiler = get_current_compiler()
+    info = (compiler.module_info(origin)
+            if compiler is not None and origin is not None else None)
+    if info is not None and info.is_native_module:
+        return ("native_c", f"::{symbol}")
+    namespace = (analyzer.ctx.cpp_module_name
+                 if origin in (None, analyzer.ctx.module_name) else origin)
+    return ("native_c", qualified_cpp_name(namespace, symbol))
 
 
 def _call_type_fam(t: TpyType) -> str:

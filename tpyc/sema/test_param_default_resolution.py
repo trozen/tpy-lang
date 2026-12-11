@@ -26,7 +26,7 @@ def test_default_registered_after_the_drain_is_resolved() -> None:
     with activate_compiler(compiler):
         registrar.register_function(late)
     assert late_default.default_referent == DefaultReferent(
-        module_var=(entry.analyzer.ctx.cpp_module_name, "K"))
+        module_var=(entry.analyzer.ctx.cpp_module_name, "K"), final=True)
 
 
 A_USER = """\

@@ -1,0 +1,1 @@
+main.py:11: error: Default value of parameter 'd' of 'A.m' reads 'Late'; 'Late' is bound by the definition only after the def, on line 15; CPython raises NameError there

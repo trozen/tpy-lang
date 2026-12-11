@@ -8,7 +8,7 @@ STEP: int32 = 3
 
 
 class Stepper(Protocol):
-    def step(self, by: int32 = STEP) -> int32: ...  # tpyc: error(/Default parameter value 'STEP' must be a module-level Final constant/)
+    def step(self, by: int32 = STEP) -> int32: ...  # tpyc: error(/Default parameter value reads 'STEP', which is not Final/)
 
 
 class Counter:

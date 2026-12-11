@@ -27,12 +27,12 @@ std::string show(const L& x) {
 //     print("same-module generic fn", g(1), g("s"), g(1, "lgf"))  # tpyc: ok
 void main() {
     G<int32_t> gi = G<int32_t>();
-    std::cout << "same-module generic class" << " " << gi.m(0, std::string(G<int32_t>::V)) << " " << gi.m(0, std::string(G<int32_t>::V)) << "\n" << ::tpy::check_signals;
+    std::cout << "same-module generic class" << " " << gi.m(0, ::std::string(::tpyapp::part_same_module::G<::std::int32_t>::V)) << " " << gi.m(0, std::string(G<int32_t>::V)) << "\n" << ::tpy::check_signals;
     D d = D();
-    std::cout << "same-module plain class" << " " << d.m(std::string(D::V)) << " " << d.inner() << " " << d.m(std::string(D::V)) << "\n" << ::tpy::check_signals;
+    std::cout << "same-module plain class" << " " << d.m(::std::string(::tpyapp::part_same_module::D::V)) << " " << d.inner() << " " << d.m(std::string(D::V)) << "\n" << ::tpy::check_signals;
     std::cout << "same-module mutable alias" << " " << d.tdef(::tpy::as_mut_lvalue(Tr(5))) << " " << d.tdef(::tpy::as_mut_lvalue(Tr(7))) << "\n" << ::tpy::check_signals;
-    std::cout << "same-module static/class" << " " << D::sm(L(static_cast<std::string>("lds"))) << " " << d.sm(L(static_cast<std::string>("lds"))) << " " << D::cm(std::string(D::V)) << " " << d.cm(std::string(D::V)) << "\n" << ::tpy::check_signals;
-    std::cout << "same-module generic fn" << " " << ::tpyapp::part_same_module::g<int32_t>(1, L(static_cast<std::string>("lgf"))) << " " << ::tpyapp::part_same_module::g<std::string>("s", L(static_cast<std::string>("lgf"))) << " " << ::tpyapp::part_same_module::g<int32_t>(1, L(static_cast<std::string>("lgf"))) << "\n" << ::tpy::check_signals;
+    std::cout << "same-module static/class" << " " << D::sm(L(static_cast<::std::string>("lds"))) << " " << d.sm(L(static_cast<::std::string>("lds"))) << " " << D::cm(::std::string(::tpyapp::part_same_module::D::V)) << " " << d.cm(::std::string(::tpyapp::part_same_module::D::V)) << "\n" << ::tpy::check_signals;
+    std::cout << "same-module generic fn" << " " << ::tpyapp::part_same_module::g<int32_t>(1, L(static_cast<::std::string>("lgf"))) << " " << ::tpyapp::part_same_module::g<std::string>("s", L(static_cast<::std::string>("lgf"))) << " " << ::tpyapp::part_same_module::g<int32_t>(1, L(static_cast<std::string>("lgf"))) << "\n" << ::tpy::check_signals;
 }
 
 void __tpy_init() {

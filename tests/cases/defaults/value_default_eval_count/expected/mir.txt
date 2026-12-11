@@ -1,0 +1,6 @@
+main::__tpy_init: uncovered (module initialization)
+main::use@19:0: uncovered (unsupported reference parameter passing), summary: opaque (unsupported reference parameter passing)
+main::main@38:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+main::Tick.__init__@12:4: uncovered (missing record layout)
+main::Ticked.__init__@26:4: uncovered (missing record layout)
+main::Wrap.__init__@34:4: uncovered (member definition: missing constructor definition), summary: opaque (member definition: missing constructor definition)

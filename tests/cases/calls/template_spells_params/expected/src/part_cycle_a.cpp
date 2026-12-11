@@ -57,9 +57,9 @@ int32_t fa2(const ::tpy::Union<::tpyapp::part_cycle_b::EB, int32_t>& a) {
 //     obj = CA()
 //     print("cycle method", obj.m())  # tpyc: ok
 void main() {
-    std::cout << "cycle" << " " << ::tpyapp::part_cycle_a::fa(::tpy::Union<int32_t, std::string>(1), ::tpyapp::part_cycle_b::EB::B) << " " << ::tpyapp::part_cycle_a::fa2(::tpy::Union<::tpyapp::part_cycle_b::EB, int32_t>(::tpyapp::part_cycle_b::EB::B)) << " " << ::tpyapp::part_cycle_b::fb(EA::A) << "\n" << ::tpy::check_signals;
+    std::cout << "cycle" << " " << ::tpyapp::part_cycle_a::fa(::tpy::Union<::std::int32_t, ::std::string>(1), ::tpyapp::part_cycle_b::EB::B) << " " << ::tpyapp::part_cycle_a::fa2(::tpy::Union<::tpyapp::part_cycle_b::EB, ::std::int32_t>(::tpyapp::part_cycle_b::EB::B)) << " " << ::tpyapp::part_cycle_b::fb(EA::A) << "\n" << ::tpy::check_signals;
     CA obj = CA();
-    std::cout << "cycle method" << " " << obj.m(::tpy::Union<int32_t, std::string>(1), ::tpyapp::part_cycle_b::EB::B) << "\n" << ::tpy::check_signals;
+    std::cout << "cycle method" << " " << obj.m(::tpy::Union<::std::int32_t, ::std::string>(1), ::tpyapp::part_cycle_b::EB::B) << "\n" << ::tpy::check_signals;
 }
 
 

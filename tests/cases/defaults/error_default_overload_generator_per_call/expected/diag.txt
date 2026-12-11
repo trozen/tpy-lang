@@ -1,0 +1,2 @@
+main.py:18: error: Parameter 'n' of 'g' has a default computed at each call; an overloaded generator cannot take one: give it a constant default
+note: checked at the @overload signature 'g(x: int32)'

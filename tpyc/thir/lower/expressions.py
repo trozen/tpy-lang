@@ -78,6 +78,7 @@ from ...parse.nodes import (
 from ...emitted_members import frame_struct_is_template
 from ...typesys import ANY, CallSpellingKind, call_spelling, is_binding, is_binding_record, generic_opt_trait_type, open_type_param, indirection_referent_readonly, is_readonly_result_type, pointer_repr_optional, union_borrow_form, union_storage_cpp, repr_shape, ResolvedBinop, without_readonly
 from ...typesys import (
+    qualify_shadowed_nominals,
     drop_own_marker, dyn_protocol_borrow_result, make_readonly,
     param_takes_ownership, result_lends, template_args_cpp)
 from ...modules.type_resolution import owning_element_slot, traverses_owning
@@ -16776,15 +16777,18 @@ def converted_arg(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                   boundary: 'Boundary | None' = None,
                   **kw) -> 'THIRExpr | None':
     """`_converted_arg_rows`, the argument landing in the value-union
-    member sema recorded at its boundary whichever row rendered it."""
-    lowered = _converted_arg_rows(a, ptype, lc, declared, callee_fi=callee_fi,
-                                  arg_index=arg_index, call=call,
-                                  boundary=boundary, **kw)
-    if lowered is None:
-        return None
-    return landed_value_at(
-        lowered, ptype, boundary if boundary is not None
-        else arg_boundary(call, arg_index), lc)
+    member sema recorded at its boundary whichever row rendered it; a
+    filled one under `_filled_scope`."""
+    with _filled_scope(a, lc) as mark:
+        lowered = _converted_arg_rows(a, ptype, lc, declared,
+                                      callee_fi=callee_fi,
+                                      arg_index=arg_index, call=call,
+                                      boundary=boundary, **kw)
+        if lowered is None:
+            return None
+        return mark(landed_value_at(
+            lowered, ptype, boundary if boundary is not None
+            else arg_boundary(call, arg_index), lc))
 
 
 def _converted_arg_rows(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
@@ -18245,8 +18249,39 @@ def _bound_entry(e: TpyExpr, lc: '_LowerCtx') -> Iterator[None]:
 
 def _lower_call_arg(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',
                     declared: dict[str, TpyType], **kw) -> THIRExpr:
-    """One call argument against its param slot (`_lower_call_arg_at`)."""
-    return _lower_call_arg_at(a, ptype, lc, declared, **kw)
+    """One call argument against its param slot (`_lower_call_arg_at`),
+    a filled one under `_filled_scope`."""
+    with _filled_scope(a, lc) as mark:
+        return mark(_lower_call_arg_at(a, ptype, lc, declared, **kw))
+
+
+_E = TypeVar("_E", bound=THIRExpr)
+
+
+def _as_lowered(node: _E) -> _E:
+    return node
+
+
+def _qualified_root(node: _E) -> _E:
+    return replace(node, qualified_spelling=True)
+
+
+@contextmanager
+def _filled_scope(a: 'TpyExpr | None', lc: '_LowerCtx'
+                  ) -> 'Iterator[Callable[[_E], _E]]':
+    """Where the lowering of value `a` -- a call argument, or the
+    initializer an `@overload` copy binds an omitted parameter to -- runs:
+    a value filled from a default names what the default names where it is
+    written, which no name of the caller's scope may capture, so its
+    conversion and every part of it spell their nominals and fixed-width
+    scalars from the root (`SemanticContext.filled_defaults`). Yields the
+    mark for the lowered root, which has the emitter spell its subtree
+    alike (`THIRExpr.qualified_spelling`)."""
+    if a is None or a not in lc.filled_defaults:
+        yield _as_lowered
+        return
+    with qualify_shadowed_nominals(scalars=True):
+        yield _qualified_root
 
 
 def _lower_call_arg_at(a: TpyExpr, ptype: 'TpyType | None', lc: '_LowerCtx',

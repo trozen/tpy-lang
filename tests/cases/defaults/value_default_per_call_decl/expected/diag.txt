@@ -1,0 +1,2 @@
+part_header.py:106: warning: 'Derived.__init__' does not call 'super().__init__(...)'; TPy default-constructs the 'Base' part instead, which runs 'Base.__init__()'
+part_header.py:150: warning: field 'u' is not initialized before the constructor body; it will be default-constructed in C++ (in CPython, the attribute would not exist)

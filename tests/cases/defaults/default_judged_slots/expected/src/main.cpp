@@ -34,12 +34,12 @@ namespace tpyapp::main {
 void main() {
     Box<int32_t> b = Box<int32_t>();
     std::cout << "box-field" << " " << b.v << " " << b.w << " " << "twin" << " " << Box<int32_t>::K << " " << ::tpy::int_cast_check<int64_t>(Box<int32_t>::K) << "\n" << ::tpy::check_signals;
-    std::cout << "box-method" << " " << b.get() << " " << b.get(Box<int32_t>::K, 1) << " " << b.wide() << " " << b.wide(::tpy::int_cast_check<int64_t>(Box<int32_t>::K), 1) << " " << "twin" << " " << b.get(Box<int32_t>::K, 1) << " " << b.wide(::tpy::int_cast_check<int64_t>(Box<int32_t>::K), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "box-method" << " " << b.get() << " " << b.get(::tpyapp::main::Box<::std::int32_t>::K, 1) << " " << b.wide() << " " << b.wide(::tpy::int_cast_check<int64_t>(::tpyapp::main::Box<::std::int32_t>::K), 1) << " " << "twin" << " " << b.get(Box<int32_t>::K, 1) << " " << b.wide(::tpy::int_cast_check<int64_t>(Box<int32_t>::K), 1) << "\n" << ::tpy::check_signals;
     std::cout << "box-same" << " " << b.same() << " " << b.same(9) << "\n" << ::tpy::check_signals;
     std::cout << "box-named" << " " << b.named() << " " << b.named(2, 3) << "\n" << ::tpy::check_signals;
-    std::cout << "box-static" << " " << Box<int32_t>::make() << " " << Box<int32_t>::make(Box<int32_t>::K, 1) << " " << "twin" << " " << Box<int32_t>::make(Box<int32_t>::K, 1) << "\n" << ::tpy::check_signals;
+    std::cout << "box-static" << " " << Box<int32_t>::make() << " " << Box<int32_t>::make(::tpyapp::main::Box<::std::int32_t>::K, 1) << " " << "twin" << " " << Box<int32_t>::make(Box<int32_t>::K, 1) << "\n" << ::tpy::check_signals;
     std::cout << "box-overload" << " " << b.ov__int32(1) << " " << b.ov__int32__int32(1, 2) << "\n" << ::tpy::check_signals;
-    std::cout << "box-helper" << " " << ::tpyapp::main::helper<int32_t>(b) << " " << "child" << " " << Child().get(Box<int32_t>::K, 3) << "\n" << ::tpy::check_signals;
+    std::cout << "box-helper" << " " << ::tpyapp::main::helper<int32_t>(b) << " " << "child" << " " << Child().get(::tpyapp::main::Box<::std::int32_t>::K, 3) << "\n" << ::tpy::check_signals;
     NBox<5> nb = NBox<5>();
     std::cout << "int-param-fill" << " " << NHelper<5>().run(nb) << " " << "twin" << " " << NHelper<5>().run_twin(nb) << "\n" << ::tpy::check_signals;
     Selfish s = Selfish();

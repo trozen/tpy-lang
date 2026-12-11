@@ -1,1 +1,1 @@
-main.py:14: error: field 'p' takes its type from its default; write the type
+main.py:14: error: Default field value must be a constant expression (literal, None, fixed-int constructor like int32(5), an enum member like Color.RED, or a Final[T] constant); compute it in '__init__'

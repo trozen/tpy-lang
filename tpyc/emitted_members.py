@@ -16,7 +16,7 @@ from typing import Callable, Sequence, TypeVar
 from .typesys import (
     TpyType, NominalType, OwnType, NONE,
     is_protocol_type, is_dyn_protocol, is_fn_type,
-    unwrap_readonly, unwrap_ref_type, protocol_param_alternatives,
+    ParamInfo, unwrap_readonly, unwrap_ref_type, protocol_param_alternatives,
     without_readonly,
 )
 from .parse import TpyFunction, TpyRecord
@@ -43,6 +43,18 @@ def resolve_protocol_type(typ: TpyType) -> TpyType:
         if protocol_info_of(probe) is not None:
             return probe
     return typ
+
+
+def protocol_call_arity(params: Sequence[ParamInfo]) -> int:
+    """The fewest arguments a C++ call through a protocol passes a
+    conforming method whose protocol signature has `params`: a call through
+    a protocol-typed receiver spells what its TPy call writes, at least
+    the parameters the protocol method requires (those before its first
+    default), so a conformer's further parameters rely on its
+    declaration's defaults (`Compiler.short_calls`). The concept's
+    requirement and the @dynamic adapter's forward pass every parameter."""
+    return next((i for i, p in enumerate(params) if p.has_default),
+                len(params))
 
 
 def is_static_protocol_param(typ: TpyType) -> bool:

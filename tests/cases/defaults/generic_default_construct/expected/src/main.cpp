@@ -38,7 +38,7 @@ void main() {
     std::cout << d << "\n" << ::tpy::check_signals;
     int32_t e = ::tpyapp::main::make_default<int32_t>(42);
     std::cout << e << "\n" << ::tpy::check_signals;
-    NoisyHeir f = ::tpyapp::main::make_default<NoisyHeir>(NoisyHeir());
+    NoisyHeir f = ::tpyapp::main::make_default<NoisyHeir>(::tpyapp::main::NoisyHeir());
     std::cout << f.n << "\n" << ::tpy::check_signals;
     ::tpyapp::part_reference_t::main();
 }

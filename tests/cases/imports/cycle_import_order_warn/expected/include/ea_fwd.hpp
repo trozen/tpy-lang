@@ -7,6 +7,7 @@ namespace tpyapp::ea {
 
 struct Item;
 struct Pt;
+struct V;
 
 enum class Color : int32_t {
     RED = 1,

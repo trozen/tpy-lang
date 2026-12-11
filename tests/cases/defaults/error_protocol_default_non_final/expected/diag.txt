@@ -1,1 +1,1 @@
-main.py:11: error: Default parameter value 'STEP' must be a module-level Final constant
+main.py:11: error: Default parameter value reads 'STEP', which is not Final; a default may only use constants, Final names and value-type constructors of them; pass the value at each call

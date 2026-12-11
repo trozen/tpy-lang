@@ -59,7 +59,7 @@ void pair(Pair& kw) {
 //     # A later field passed: the earlier one takes its default.
 //     pair(b=9)  # tpyc: ok
 void main(int32_t E) {
-    std::cout << ::tpyapp::main::opts(::tpy::as_mut_lvalue(Opts(E, E::B))) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::opts(::tpy::as_mut_lvalue(Opts(E, ::tpyapp::main::E::B))) << "\n" << ::tpy::check_signals;
     ::tpyapp::main::pair(::tpy::as_mut_lvalue(Pair(2, 9)));
 }
 

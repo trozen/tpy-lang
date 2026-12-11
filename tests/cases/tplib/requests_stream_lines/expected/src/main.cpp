@@ -35,7 +35,7 @@ void lines_chunked() {
     std::string key = ::tpystd::tplib::requests::_pool_key("http://api.test/log", ::tpy::Union<bool, std::string>(true));
     ::tpy::__setitem__(s._pool, key, ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move(conn)));
     b.sendall(::tpy::bytes_literal("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n8\r\nalpha\nbe\r\n8\r\nta\ngamma\r\n0\r\n\r\n", 78));
-    ::tpystd::tplib::requests::Response r = s.get("http://api.test/log", nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, std::string>(true), nullptr, true);
+    ::tpystd::tplib::requests::Response r = s.get("http://api.test/log", nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, ::std::string>(true), nullptr, true);
     {
         auto __src_0 = r.iter_lines();
         auto&& __itr_0 = ::tpy::__iter__(__src_0);
@@ -80,7 +80,7 @@ void lines_trailing_newline() {
     std::string key = ::tpystd::tplib::requests::_pool_key("http://api.test/log2", ::tpy::Union<bool, std::string>(true));
     ::tpy::__setitem__(s._pool, key, ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move(conn)));
     b.sendall(::tpy::bytes_literal("HTTP/1.1 200 OK\r\nContent-Length: 8\r\n\r\none\ntwo\n", 46));
-    ::tpystd::tplib::requests::Response r = s.get("http://api.test/log2", nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, std::string>(true), nullptr, true);
+    ::tpystd::tplib::requests::Response r = s.get("http://api.test/log2", nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, ::std::string>(true), nullptr, true);
     std::vector<std::string> lines = std::vector<std::string>{};
     {
         auto __src_0 = r.iter_lines();
@@ -132,7 +132,7 @@ void lines_crlf() {
     std::string key = ::tpystd::tplib::requests::_pool_key("http://api.test/log3", ::tpy::Union<bool, std::string>(true));
     ::tpy::__setitem__(s._pool, key, ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move(conn)));
     b.sendall(::tpy::bytes_literal("HTTP/1.1 200 OK\r\nContent-Length: 20\r\n\r\nalpha\r\nbeta\r\ngamma\r\n", 59));
-    ::tpystd::tplib::requests::Response r = s.get("http://api.test/log3", nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, std::string>(true), nullptr, true);
+    ::tpystd::tplib::requests::Response r = s.get("http://api.test/log3", nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, ::std::string>(true), nullptr, true);
     {
         auto __src_0 = r.iter_lines();
         auto&& __itr_0 = ::tpy::__iter__(__src_0);

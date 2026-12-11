@@ -233,7 +233,7 @@ inline int32_t Box<T>::make(int32_t x, int32_t y) {
 // def ov(self, a: int32) -> int32: ...
 template<typename T>
 inline int32_t Box<T>::ov__int32(int32_t a) {
-    int32_t b = Box<T>::K;
+    int32_t b = ::tpyapp::main::Box<T>::K;
     return (::tpy::add_check<int32_t>(a, b));
 }
 
@@ -267,7 +267,7 @@ inline int32_t NBox<A>::f(int32_t x, int32_t y) {
 //     return b.f(y=1)  # tpyc: ok
 template<std::size_t M>
 inline int32_t NHelper<M>::run(NBox<M>& b) {
-    return b.f(NBox<M>::K, 1);
+    return b.f(::tpyapp::main::NBox<M>::K, 1);
 }
 
 // def run_twin(self, b: NBox[M]) -> int32:
@@ -282,7 +282,7 @@ inline int32_t NHelper<M>::run_twin(NBox<M>& b) {
 //     return b.get(y=1)  # tpyc: ok
 template<typename U>
 int32_t helper(Box<U>& b) {
-    return b.get(Box<U>::K, 1);
+    return b.get(::tpyapp::main::Box<U>::K, 1);
 }
 
 void __tpy_init();

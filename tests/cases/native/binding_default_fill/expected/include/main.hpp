@@ -124,6 +124,9 @@ inline std::ostream& operator<<(std::ostream& os, const GBox2<V>& obj) {
     return os;
 }
 
+extern "C" int32_t nb_cfn(int32_t x, int32_t y);
+extern "C" int32_t ec(int32_t a, int32_t b);
+
 // async def coro(q: Q) -> int32:
 struct __coro_coro {
     ::tpy::frame_state __state;
@@ -198,8 +201,6 @@ inline void User::run(::nb::Q& q) {
     q.emplace_back(::nb::E::A, MAXP, 0);
     std::cout << "pos-method" << " " << q.last_p() << " " << q.last_n() << " " << ::nb::cppdef(2, 5) << "\n" << ::tpy::check_signals;
 }
-extern "C" int32_t nb_cfn(int32_t x, int32_t y);
-extern "C" int32_t ec(int32_t a, int32_t b);
 // def through(p: P) -> int32:
 //     # Inverse: a protocol call takes its TPy conformer's own default.
 //     return p.step()  # tpyc: ok

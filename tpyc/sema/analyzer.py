@@ -842,6 +842,8 @@ class SemanticAnalyzer:
         # every call-macro expansion in the module.
         self.ctx.macro_data = module.macro_data
         self.ctx.source_lines = module.source_lines
+        self.ctx.module_def_names = frozenset(
+            f.name for owner, f in module_defs(module) if owner is None)
         # Builder-trace expansion (phase 7) needs to splice synthesized
         # records/functions into the module while bodies are being analyzed.
         self._module = module
@@ -1273,7 +1275,8 @@ class SemanticAnalyzer:
         # later peer's enum or constant.
         self._defaults_wait_for_close = not resolve_defaults
         if resolve_defaults:
-            self.registrar.resolve_defaults()
+            for stage in DefaultStage:
+                self.registrar.resolve_defaults(stage=stage)
         self._module_level_synthetic = (
             name_decl if not is_private_submodule else None)
         self._advance_phase(

@@ -165,6 +165,12 @@ def _print_arg(a: THIRPrintArg) -> str:
 
 
 def _expr(e: THIRExpr) -> str:
+    # A filled default's root spells its subtree from the root namespace.
+    return (f"qualified({_expr_node(e)})" if e.qualified_spelling
+            else _expr_node(e))
+
+
+def _expr_node(e: THIRExpr) -> str:
     if isinstance(e, THIRName):
         # A pointer-local read in a value position renders `(*name)`.
         return f"*%{e.name}" if e.deref else f"%{e.name}"

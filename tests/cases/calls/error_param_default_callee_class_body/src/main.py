@@ -1,6 +1,5 @@
-# A default's constructor call names what the class body binds before the
-# def, as CPython binds it there: a method, which no constant default may
-# call (CPython would print 1079 1070, not tpy's int64 79 70).
+# The default's callee is the class body's static method, which a default
+# may not call (LANGUAGE_FEATURES "Default parameter and field values").
 from tpy import int32, int64
 
 
@@ -12,7 +11,7 @@ class C:
     def int64(v: int32) -> int64:
         return int64(v + 100)
 
-    def method(self, x: int64 = int64(7), y: int32 = 0) -> int64:  # tpyc: error(/must be a constant expression/)
+    def method(self, x: int64 = int64(7), y: int32 = 0) -> int64:  # tpyc: error(/Default parameter value calls 'int64'/)
         return x * 10 + y
 
 

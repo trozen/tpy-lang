@@ -337,7 +337,7 @@ void main() {
     }
     Rec rec = Rec(9);
     {
-        auto __src_38 = b.shapes("t", true, 0.5, Mode::B, &(rec));
+        auto __src_38 = b.shapes("t", true, 0.5, ::tpyapp::main::Mode::B, &(rec));
         auto&& __itr_38 = ::tpy::__iter__(__src_38);
         for (;;) {
             auto __r_39 = __itr_38.__next__();
@@ -347,7 +347,7 @@ void main() {
         }
     }
     {
-        auto __src_40 = b.shapes("t", true, 0.5, Mode::B, nullptr, 8);
+        auto __src_40 = b.shapes("t", true, 0.5, ::tpyapp::main::Mode::B, nullptr, 8);
         auto&& __itr_40 = ::tpy::__iter__(__src_40);
         for (;;) {
             auto __r_41 = __itr_40.__next__();
@@ -357,7 +357,7 @@ void main() {
         }
     }
     {
-        auto __src_42 = b.shapes("t", true, 0.5, Mode::B, nullptr, 3, -5);
+        auto __src_42 = b.shapes("t", true, 0.5, ::tpyapp::main::Mode::B, nullptr, 3, -5);
         auto&& __itr_42 = ::tpy::__iter__(__src_42);
         for (;;) {
             auto __r_43 = __itr_42.__next__();
@@ -367,7 +367,7 @@ void main() {
         }
     }
     {
-        auto __src_44 = b.shapes("t", true, 0.5, Mode::B, nullptr, 3, -1, 99);
+        auto __src_44 = b.shapes("t", true, 0.5, ::tpyapp::main::Mode::B, nullptr, 3, -1, 99);
         auto&& __itr_44 = ::tpy::__iter__(__src_44);
         for (;;) {
             auto __r_45 = __itr_44.__next__();

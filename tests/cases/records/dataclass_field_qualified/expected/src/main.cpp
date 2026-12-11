@@ -13,7 +13,7 @@ namespace tpyapp::main {
 //     print(f2.items)
 //     print(f2.x)
 void main() {
-    Foo f = Foo(std::vector<int32_t>(), 1);
+    Foo f = Foo(::std::vector<::std::int32_t>(), 1);
     std::cout << ::tpy::ListPrinter(f.items) << "\n" << ::tpy::check_signals;
     std::cout << f.x << "\n" << ::tpy::check_signals;
     Foo f2 = Foo(std::vector<int32_t>{10, 20}, 5);

@@ -1,0 +1,1 @@
+per-call evaluation is the documented departure from CPython: a default runs at each call that omits it, where CPython runs it once at the def

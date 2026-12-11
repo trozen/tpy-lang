@@ -1,0 +1,33 @@
+free 4 5.0 1 2
+finals 20000 2000 40 20.0
+mixed 9000 -1 20000
+clock 8000 4000
+window 8000 21 1000
+shadow 4 10001
+bind 7 8 9000 10 25
+sites 3 3 5 5 local
+body 43 42 11 6
+cross 10005 10002
+forms 70 10 4 5
+forms conv 3027 3011 1027
+gen [3000, 2000, 4000]
+async 7000
+suffix [2000] [3000] 3000 4000
+generic 3000 4000
+overload 5000 5000
+omitted 3001 2001 [7] [3]
+reads 11 1
+str hi!hi 7000
+reexport 2002
+comp [7, 8]
+closure 10 10
+finally 11
+match 14
+with 23
+error_return 14
+error_return raised
+gen [12]
+async 16
+kw 6 1
+dynamic 13
+module 12

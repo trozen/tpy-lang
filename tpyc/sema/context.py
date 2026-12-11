@@ -17,6 +17,7 @@ from ..holders import Holder, IterHolder
 from ..identity_map import IdentityMap, IdentitySet
 from ..macro_loader import MacroRegistry
 from ..parse.nodes import (DefaultReferent, SourceLocation, TpyIfExpr, TryTier,
+                          is_bound_callee,
                           binds_before, bound_callee, name_path)
 from ..parse.imports import EvalKind
 from .. import qnames
@@ -3421,6 +3422,9 @@ class SemanticContext:
     # The current module's source, for a diagnostic that quotes a value as
     # written. Set in `bind_imports`.
     source_lines: 'Sequence[str]' = ()
+    # The names the module's own top-level `def`s bind, known before their
+    # signatures are registered.
+    module_def_names: frozenset[str] = frozenset()
     # Reference to the current module's `CompiledModule.exports`. Set by
     # `Compiler._finalize_declarations` so the registration paths can
     # find pre-populated skeleton RecordInfo / FunctionInfo /
@@ -3506,8 +3510,10 @@ class SemanticContext:
     # their rebind leg runs once it is (`check_constant_heads_not_rebound`);
     # None after, when a constant in a block of module statements is checked
     # at once.
-    _heads_to_check_for_rebind: 'list[tuple[ConstantReads, str]] | None' = (
-        field(default_factory=list))
+    # Each entry carries the refusal's `prefix` and `runs` wording.
+    _heads_to_check_for_rebind: (
+        'list[tuple[ConstantReads, str, str, str]] | None') = field(
+            default_factory=list)
 
     # Whether a generator expression sits in a body that may be emitted in a
     # header (`module_has_header_genexpr`), so the module emits
@@ -3618,6 +3624,13 @@ class SemanticContext:
     # (`landings`: holder -> {role: {path: member}}), published by each
     # settled body and by the defaults' commit; the lowering reads it.
     union_landings: PublishedLandings = field(default_factory=PublishedLandings)
+    # Every argument a committed call fills from its callee's default
+    # (`CallAnalyzer.commit_args`), and the initializer an `@overload`
+    # copy binds an omitted parameter to, with each coercion its slot
+    # wrapped around it (`publish_filled_value`): it names what the default
+    # names where it is written, so the lowering spells its names from the
+    # root.
+    filled_defaults: IdentitySet = field(default_factory=IdentitySet)
     # Where a default's commit holds its landings instead of publishing
     # them (`default_landings_held`).
     held_default_landings: 'list[IdentityMap] | None' = None
@@ -3927,6 +3940,21 @@ class SemanticContext:
         return (ref.info if ref is not None and ref.kind == SymbolKind.RECORD
                 else None)
 
+    def functions_of_binding(self, binding: NameBinding
+                             ) -> 'list[FunctionInfo] | None':
+        """The overloads of the function a callee bound to `binding`
+        calls: a `def`'s, or an import's of a function; None for any other
+        binding."""
+        if binding.kind == BindingKind.FUNCTION:
+            return binding.func_infos
+        if (binding.kind == BindingKind.IMPORTED_NAME
+                and binding.import_source is not None):
+            module, original = binding.import_source
+            info = self.registry.get_module(module)
+            if info is not None and info.functions.get(original):
+                return info.functions[original]
+        return None
+
     def factory_of_binding(self, binding: NameBinding) -> TypeDef | None:
         """The generic type factory a constructor callee bound to `binding`
         builds through (`list()` -> `builtins.list`), the class taken at
@@ -4111,6 +4139,13 @@ class SemanticContext:
             return None
         if member is not None:
             path.append(member)
+        head = expr
+        while isinstance(head, TpyFieldAccess):
+            head = head.obj
+        if is_bound_callee(head):
+            # A filled default's class, named by its binding wherever it
+            # stands (`class_callee`).
+            return self.type_ref_bound_path(head.default_referent.ctor, path)
         return self.type_ref_path(path)
 
     def class_ref(self, expr: TpyExpr) -> SymbolBinding | None:
@@ -5531,6 +5566,14 @@ class SemanticContext:
         if error is not None:
             raise SemanticError(error.message, error.loc)
 
+    def publish_filled_value(self, value: TpyExpr) -> None:
+        """Publish `value`, filled from a default, and every coercion
+        under it (`filled_defaults`)."""
+        self.filled_defaults.add(value)
+        while isinstance(value, TpyCoerce):
+            value = value.expr
+            self.filled_defaults.add(value)
+
     @contextmanager
     def default_landings_held(self) -> 'Iterator[list[IdentityMap]]':
         """Defaults checked in this scope hold their landings in the list
@@ -5680,8 +5723,9 @@ class SemanticContext:
           warnings/errors emitted during a rejected trial don't leak into
           the user-visible output.
         - The deferred lambda borrow checks, truncated the same way.
-        - The recorded slot reads (``slot_reads``) and Final reads
-          (``final_reads``): the trial records into copies, dropped with it.
+        - The recorded slot reads (``slot_reads``), Final reads
+          (``final_reads``) and filled arguments (``filled_defaults``): the
+          trial records into copies, dropped with it.
 
         Lambda AST mutations (``inferred_param_types``, ``inferred_return_type``,
         ``captured_names``, ``captures_by_value``) are the caller's
@@ -5712,6 +5756,8 @@ class SemanticContext:
         self.slot_reads = saved_slot_reads.copy()
         saved_final_reads = self.final_reads
         self.final_reads = IdentitySet(saved_final_reads)
+        saved_filled = self.filled_defaults
+        self.filled_defaults = IdentitySet(saved_filled)
         self.trial_depth += 1
         try:
             yield
@@ -5719,6 +5765,7 @@ class SemanticContext:
             self.trial_depth -= 1
             self.slot_reads = saved_slot_reads
             self.final_reads = saved_final_reads
+            self.filled_defaults = saved_filled
             del self.pending_lambda_borrow_checks[saved_lambda_checks_len:]
             del self.pending_closure_sync_checks[saved_sync_checks_len:]
             del self.loop_binders[saved_binding_lens[0]:]
@@ -6290,38 +6337,49 @@ class SemanticContext:
         pending = self._heads_to_check_for_rebind
         assert pending is not None, self.module_name
         self._heads_to_check_for_rebind = None
-        for reads, name in pending:
-            self._check_head_not_rebound(reads, name)
+        for reads, name, prefix, runs in pending:
+            self._check_head_not_rebound(reads, name, prefix, runs)
 
-    def _check_head_not_rebound(self, reads: ConstantReads, name: str) -> None:
+    def _check_head_not_rebound(self, reads: ConstantReads, name: str,
+                                prefix: str, runs: str) -> None:
         writer = self.rebound_globals.get(name)
         if writer is not None:
             self._refuse_head(reads, (
-                f"{reads.label} requires a compile-time constant "
-                f"initializer; '{name}' may be rebound before this "
-                f"constant by function '{writer}' through 'global'"))
+                f"{prefix}; '{name}' may be rebound before {runs} "
+                f"by function '{writer}' through 'global'"))
 
     def check_head_binding(self, reads: ConstantReads, name: str,
-                           found: NameBinding, module_level: bool) -> None:
+                           found: NameBinding, module_level: bool, *,
+                           prefix: str | None = None,
+                           runs: str = "this constant",
+                           late_note: str = "") -> None:
         """Refuse constant initializer `reads` when the module binding of
         its head `name` in force where the constant runs, by source order,
         is not `found`, the one TPy resolved (`module_level`: in the
         module's namespace, else a builtin): CPython reads that other
         binding there, or none (NameError). A binding inside a block or a
-        function's `global` write counts as a rebinding."""
+        function's `global` write counts as a rebinding. A default's
+        names, which CPython reads at its `def`, are checked alike:
+        `prefix`, `runs` (what runs there) and `late_note` word its
+        refusal."""
         order = self.module_bindings
         k = (order.statement_at(reads.at)
              if order is not None and reads.at is not None else None)
-        if order is None or k is None or not order.runs_at_import(k):
+        # A default is evaluated where its def runs, whose body does not.
+        if order is None or k is None or not (prefix is not None
+                                              or order.runs_at_import(k)):
             return
-        prefix = f"{reads.label} requires a compile-time constant initializer"
-        # A constant typed before the close (not one in a block of module
-        # statements, typed with them) waits for the rebound globals.
+        if prefix is None:
+            prefix = (f"{reads.label} requires a compile-time constant "
+                      f"initializer")
+        # A constant or default typed before the close (not one in a block
+        # of module statements, typed with them) waits for the rebound
+        # globals.
         pending = self._heads_to_check_for_rebind
         if pending is not None:
-            pending.append((reads, name))
+            pending.append((reads, name, prefix, runs))
         else:
-            self._check_head_not_rebound(reads, name)
+            self._check_head_not_rebound(reads, name, prefix, runs)
         # What CPython reads there: the latest binding a simple statement
         # made, unless a block may have rebound the name since.
         current: RunBinding | None = None
@@ -6357,22 +6415,22 @@ class SemanticContext:
                     else f"the import of '{target.module}.{target.name}' on "
                          f"line {current.line}")
             self._refuse_head(reads, (
-                f"{prefix}; '{name}' is bound by {what} before this constant"))
+                f"{prefix}; '{name}' is bound by {what} before {runs}"))
         if block is not None:
             # A simple statement is uncertain only through a skipped walrus.
             where = (f"the assignment on line {block.line}"
                      if block.node is not None and not block.node.sub_bodies()
                      else f"the block on line {block.stmt.line}")
             self._refuse_head(reads, (
-                f"{prefix}; '{name}' may be rebound before this constant "
+                f"{prefix}; '{name}' may be rebound before {runs} "
                 f"by {where}"))
         if current is None and late is not None and module_level:
             verb = ("imported" if late.kind in (RunBindingKind.IMPORT,
                                                 RunBindingKind.STAR)
                     else f"bound by the {late.kind.value}")
             self._refuse_head(reads, (
-                f"{prefix}; '{name}' is {verb} only after this constant, "
-                f"on line {late.line}"))
+                f"{prefix}; '{name}' is {verb} only after {runs}, "
+                f"on line {late.line}{late_note}"))
 
     def _star_binds(self, star: RunBinding, name: str,
                     found: NameBinding) -> bool:
@@ -7091,6 +7149,9 @@ class SemanticContext:
         marked at once; so is a receiver reaching only a nested def's own
         parameters, whose edges the enclosing function never sees."""
         fn = self.func
+        if is_bound_callee(recv):
+            # A filled default's static call names its class, no storage.
+            return []
         roots = storage_roots(recv, Use.POINTEE, self.get_expr_type,
                               MayLend(self))
         handle = is_indirection_type(self.get_expr_type(recv))

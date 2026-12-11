@@ -1,0 +1,4 @@
+bare 13
+member 13
+nested 5
+sub 4

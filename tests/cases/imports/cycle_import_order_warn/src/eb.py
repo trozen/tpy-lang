@@ -13,6 +13,12 @@ def pick(c: "ea.Color" = ea.Color.RED) -> int:  # tpyc: warning(/'ea.Color' is r
     return c.value
 
 
+# A class built through the peer at each call reads it at the def all the
+# same.
+def build(v: "ea.V" = ea.V(1)) -> int:  # tpyc: warning(/'ea.V' is read while 'ea'.*before it defines 'V'.*AttributeError/)
+    return v.n
+
+
 class Holder:
     # A class-body field default is evaluated with the class body.
     c: "ea.Color" = ea.Color.BLUE  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
@@ -64,3 +70,4 @@ def main() -> None:
     if got is not None:
         got.n += 1
     print("eager:", C().f(), pick(), h.c.value, h.m(), D().x, xs[0].n)
+    print("peer class:", build())

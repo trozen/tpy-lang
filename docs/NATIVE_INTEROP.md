@@ -1119,6 +1119,16 @@ extern "C" void app_init() {
 }
 ```
 
+**Defaults seen from C++.** A parameter default that is a constant is the
+C++ default argument of the generated declaration (`int32_t f(int32_t c = 3);`).
+One computed at each call (`def a(d: Dur = Dur(20))`, see LANGUAGE_FEATURES.md
+"Default parameter and field values") is not, nor is any default before it:
+`int64_t a(Dur d);`. Every TPy call passes it; C++ code calling a generated
+function or method directly passes it too. (An `extern "C"` export writes no
+C++ default arguments at all.) A class whose constructor takes no argument
+keeps its zero-argument C++ constructor, delegating with the defaults
+(`K() : K(Dur(20)) {}`).
+
 ### Classes (planned)
 
 Export a TPy class with C-compatible layout:

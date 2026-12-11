@@ -1,0 +1,1 @@
+main.py:17: error: Parameter 'n' of 'K.__str__' has a default computed at each call ('Tag(3)'), which is not allowed on special method '__str__'; give 'n' a constant default, or take 'n: Tag | None = None' and compute it in the body

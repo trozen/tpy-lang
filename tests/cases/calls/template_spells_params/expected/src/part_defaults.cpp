@@ -164,13 +164,13 @@ void main() {
     int64_t k = ::tpyapp::part_defaults::g__str__int64_str("x");
     std::cout << "kept suffix" << " " << k << "\n" << ::tpy::check_signals;
     std::cout << "kept suffix method" << " " << D().g__str__int64_str("x") << "\n" << ::tpy::check_signals;
-    std::cout << "named slots" << " " << ::tpyapp::part_defaults::named(::tpy::Union<int64_t, std::string>(static_cast<int64_t>(K)), 1) << "\n" << ::tpy::check_signals;
-    std::cout << "named method" << " " << Named().named(::tpy::Union<int64_t, std::string>(static_cast<int64_t>(K)), 1) << "\n" << ::tpy::check_signals;
-    std::cout << "boxed" << " " << ::tpyapp::part_defaults::boxed(::tpy::Union<VBox, int32_t>(1)) << " " << ::tpyapp::part_defaults::boxed(::tpy::Union<VBox, int32_t>(VBox(4))) << "\n" << ::tpy::check_signals;
-    std::cout << "boxed readonly" << " " << ::tpyapp::part_defaults::boxed_ro(::tpy::Union<VBox, int32_t>(2)) << " " << ::tpyapp::part_defaults::boxed_ro(::tpy::Union<VBox, int32_t>(VBox(5))) << "\n" << ::tpy::check_signals;
-    std::cout << "boxed optional" << " " << ::tpyapp::part_defaults::boxed_opt(std::nullopt, ::tpy::Union<int32_t, std::string>(3)) << " " << ::tpyapp::part_defaults::boxed_opt(VBox(6), ::tpy::Union<int32_t, std::string>(3)) << "\n" << ::tpy::check_signals;
+    std::cout << "named slots" << " " << ::tpyapp::part_defaults::named(::tpy::Union<::std::int64_t, ::std::string>(static_cast<::std::int64_t>(K)), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "named method" << " " << Named().named(::tpy::Union<::std::int64_t, ::std::string>(static_cast<::std::int64_t>(K)), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "boxed" << " " << ::tpyapp::part_defaults::boxed(::tpy::Union<::tpyapp::part_defaults::VBox, ::std::int32_t>(1)) << " " << ::tpyapp::part_defaults::boxed(::tpy::Union<VBox, int32_t>(VBox(4))) << "\n" << ::tpy::check_signals;
+    std::cout << "boxed readonly" << " " << ::tpyapp::part_defaults::boxed_ro(::tpy::Union<::tpyapp::part_defaults::VBox, ::std::int32_t>(2)) << " " << ::tpyapp::part_defaults::boxed_ro(::tpy::Union<VBox, int32_t>(VBox(5))) << "\n" << ::tpy::check_signals;
+    std::cout << "boxed optional" << " " << ::tpyapp::part_defaults::boxed_opt(std::nullopt, ::tpy::Union<::std::int32_t, ::std::string>(3)) << " " << ::tpyapp::part_defaults::boxed_opt(VBox(6), ::tpy::Union<::std::int32_t, ::std::string>(3)) << "\n" << ::tpy::check_signals;
     std::cout << "copy constant" << " " << ::tpyapp::part_defaults::h__str__int64_str("x") << " " << ::tpyapp::part_defaults::h__int32__int64_str(1) << "\n" << ::tpy::check_signals;
-    std::string s = ::tpy::repr_of(::tpy::Union<int32_t, std::string>(1));
+    std::string s = ::tpy::repr_of(::tpy::Union<::std::int32_t, ::std::string>(1));
     std::cout << "native default" << " " << "done" << "\n" << ::tpy::check_signals;
 }
 

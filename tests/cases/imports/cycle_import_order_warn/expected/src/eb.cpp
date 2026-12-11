@@ -13,6 +13,14 @@ namespace tpyapp::eb {
     return ::tpy::BigInt(static_cast<int32_t>(c));
 }
 
+// # A class built through the peer at each call reads it at the def all the
+// # same.
+// def build(v: "ea.V" = ea.V(1)) -> int:  # tpyc: warning(/'ea.V' is read while 'ea'.*before it defines 'V'.*AttributeError/)
+//     return v.n
+::tpy::BigInt build(::tpyapp::ea::V v) {
+    return v.n;
+}
+
 // # CPython 3.12 and 3.13 evaluate an unquoted annotation at the def.
 // def bump(it: ea.Item) -> None:  # tpyc: warning(/CPython 3.12 and 3.13 cannot import this: the annotation reads 'ea.Item'.*Quote the whole annotation/)
 //     it.n += 1
@@ -49,6 +57,7 @@ void shift(::tpyapp::ea::Pt& p) {
 //     if got is not None:
 //         got.n += 1
 //     print("eager:", C().f(), pick(), h.c.value, h.m(), D().x, xs[0].n)
+//     print("peer class:", build())
 void main() {
     Holder h = Holder();
     std::vector<::tpyapp::ea::Item> xs = {::tpyapp::ea::Item(::tpy::BigInt(1))};
@@ -61,6 +70,7 @@ void main() {
         got->n = (got->n) + (::tpy::BigInt(1));
     }
     std::cout << "eager:" << " " << C().f() << " " << ::tpyapp::eb::pick(::tpyapp::ea::Color::RED) << " " << static_cast<int32_t>(h.c) << " " << h.m(::tpyapp::ea::Color::RED) << " " << D().x << " " << ::tpy::__getitem__(xs, 0).n << "\n" << ::tpy::check_signals;
+    std::cout << "peer class:" << " " << ::tpyapp::eb::build(::tpyapp::ea::V(::tpy::BigInt(1))) << "\n" << ::tpy::check_signals;
 }
 
 

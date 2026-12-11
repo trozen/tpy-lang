@@ -671,7 +671,7 @@ def static_read_kind(node: TpyExpr,
     elif node.module_var_access is not None:
         var = (ctx.registry.module_variable(*node.module_var_access)
                if ctx is not None else None)
-        static = node.default_fill or (var is not None and var.is_final)
+        static = (var.is_final if var is not None else node.default_fill)
     else:
         return None
     if not static:

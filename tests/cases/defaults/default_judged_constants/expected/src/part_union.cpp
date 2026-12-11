@@ -38,8 +38,8 @@ std::string exact(const ::tpy::Union<float, int32_t>& x, int32_t y) {
 //     G()
 void main() {
     (void)(F());
-    std::cout << "union" << " " << ::tpyapp::part_union::pick() << " " << ::tpyapp::part_union::pick(::tpy::Union<int32_t, int64_t>(::tpy::int_cast_check<int64_t>(L)), 1) << "\n" << ::tpy::check_signals;
-    std::cout << "union-param" << " " << ::tpyapp::part_union::exact() << " " << ::tpyapp::part_union::exact(::tpy::Union<float, int32_t>(16777217), 1) << " " << ::tpyapp::part_union::exact(::tpy::Union<float, int32_t>(16777217)) << "\n" << ::tpy::check_signals;
+    std::cout << "union" << " " << ::tpyapp::part_union::pick() << " " << ::tpyapp::part_union::pick(::tpy::Union<::std::int32_t, ::std::int64_t>(::tpy::int_cast_check<int64_t>(L)), 1) << "\n" << ::tpy::check_signals;
+    std::cout << "union-param" << " " << ::tpyapp::part_union::exact() << " " << ::tpyapp::part_union::exact(::tpy::Union<float, ::std::int32_t>(16777217), 1) << " " << ::tpyapp::part_union::exact(::tpy::Union<float, int32_t>(16777217)) << "\n" << ::tpy::check_signals;
     (void)(G());
 }
 

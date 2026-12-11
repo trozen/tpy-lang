@@ -258,6 +258,10 @@ class TempSink:
         assert self.plan is None, "unplanned named declaration"
         return self._ctx.temps.declare_named_auto(prefix, cpp_type)
 
+    def statement_expression(self) -> None:
+        """A GCC statement expression `({ ...; v; })` renders here: a
+        body's expression may hold one."""
+
     def checkpoint(self) -> tuple[int, int]:
         return self._ctx.temps.checkpoint()
 
@@ -658,6 +662,7 @@ def _emit_hold(e: THIRHold, state: _EmitState) -> str:
     body = node
     code = (_conditional(lambda: _emit_expr(body, state), state)
             if named else _emit_expr(body, state))
+    state.temps.statement_expression()
     return "({ " + " ".join(binds) + " " + code + "; })"
 
 
@@ -907,6 +912,7 @@ def _emit_array_comprehension(e: 'THIRArrayComprehension',
     n = state.next_loop_index()
     obj = f"__obj_{n}"
     binding_kw = "auto&" if e.iterable_lvalue else "auto"
+    state.temps.statement_expression()
     buf = io.StringIO()
     buf.write("({\n")
     buf.write(f"{ind1}{binding_kw} {obj} = {_emit_expr(e.iterable, state)};\n")
@@ -952,6 +958,7 @@ def _emit_comprehension_block(e: 'THIRComprehensionBlock',
         return f"std::declval<{e.container_cpp}>()"
     level = state.stmt_indent_level
     ind1 = INDENT * (level + 1)
+    state.temps.statement_expression()
     buf = io.StringIO()
     buf.write("({\n")
     buf.write(f"{ind1}{e.container_cpp} __result;\n")
@@ -1089,6 +1096,7 @@ def _emit_list_repeat(e: THIRListRepeat, state: _EmitState) -> str:
         k = len(rendered)
         stmt_ind = INDENT * state.stmt_indent_level
         ind1 = stmt_ind + INDENT
+        state.temps.statement_expression()
         buf = io.StringIO()
         buf.write("({\n")
         if k == 1:
@@ -1787,6 +1795,13 @@ def _emit_tuple_target(out: TextIO, indent: str, stmt: THIRTupleUnpack,
 
 
 def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
+    if e.qualified_spelling:
+        with qualify_shadowed_nominals(scalars=True):
+            return _emit_expr_node(e, state)
+    return _emit_expr_node(e, state)
+
+
+def _emit_expr_node(e: THIRExpr, state: _EmitState) -> str:
     if isinstance(e, THIRName):
         # `deref`: a pointer-local read in a value position (a record call
         # arg) renders `(*p)`. A pre-spelled native/imported global (`cpp`)
@@ -1962,6 +1977,7 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
             # The needle is the read of the hold around it.
             lhs = _emit_expr(e.needle, state)
             recv = _emit_expr(e.receiver, state)
+            state.temps.statement_expression()
             loop = (f"({{ auto&& __itr = ::tpy::__iter__({recv}); "
                     f"bool __found = false; "
                     f"for (;;) {{ auto __r = __itr.__next__(); "
@@ -2210,6 +2226,7 @@ def _emit_expr(e: THIRExpr, state: _EmitState) -> str:
             recv = _emit_expr(e.recv_eval, state)
             if e.recv_wrap is not None:
                 recv = e.recv_wrap.format(recv)
+            state.temps.statement_expression()
             return f"({{ {recv}; {e.cpp}; }})"
         return e.cpp
     if isinstance(e, THIRConceptTest):
@@ -2278,6 +2295,7 @@ def _er_unwrap_cpp(e: THIRErrorReturnUnwrap, call_cpp: str,
     """The unwrap `e` over its rendered call. The call renders first, THEN
     the counter draws, so nested unwraps in arguments number lower than
     their host."""
+    state.temps.statement_expression()
     tmp = f"__er_{state.try_counter.next()}"
     check = _er_check_inline(tmp, state)
     if e.value_form:

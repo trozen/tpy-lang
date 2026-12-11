@@ -18,6 +18,7 @@ concept Proto = requires(::tpy::storage_t<T>& t) {
 
 struct Item;
 struct Pt;
+struct V;
 
 inline constexpr std::string_view __name__ = "ea";
 
@@ -62,6 +63,28 @@ inline std::ostream& operator<<(std::ostream& os, const Pt& obj) {
     os << obj.__repr__();
     return os;
 }
+
+// class V(ValueType):
+struct V {
+    // n: int
+    ::tpy::BigInt n;
+
+    // def __init__(self, n: int) -> None:
+    V() = default;
+    explicit V(const ::tpy::BigInt& n);
+    static constexpr std::string_view __tpy_class_name__ = "ea.V";
+};
+
+inline std::ostream& operator<<(std::ostream& os, const V& obj) {
+    ::tpy::print_object_default(os, V::__tpy_class_name__, obj);
+    return os;
+}
+} // namespace tpyapp::ea
+
+template<> struct tpy::is_value_type<::tpyapp::ea::V> : std::true_type {};
+
+namespace tpyapp::ea {
+
 
 void __tpy_init();
 } // namespace tpyapp::ea

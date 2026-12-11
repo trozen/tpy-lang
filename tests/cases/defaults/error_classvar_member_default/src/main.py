@@ -8,7 +8,7 @@ class CV:
     V: ClassVar[int32] = 13
 
 
-def fcv(x: int32 = CV.V) -> int32:  # tpyc: error(/'CV.V' is a class variable \(declare it 'V: Final = ...'/)
+def fcv(x: int32 = CV.V) -> int32:  # tpyc: error(/reads 'CV.V', a class variable; declare it 'V: Final = \.\.\.'/)
     return x
 
 

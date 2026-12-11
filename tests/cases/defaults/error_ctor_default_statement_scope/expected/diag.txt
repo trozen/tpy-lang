@@ -1,0 +1,1 @@
+main.py:16: error: Default parameter value of 't' is not supported yet in this form at a constructor whose every parameter has a default: it needs a statement, which the constructor taking no argument cannot hold

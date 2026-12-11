@@ -120,7 +120,7 @@ std::string fmt__int32__str_None(int32_t v, std::optional<std::string_view> __pa
 // @overload
 // def label(v: int32) -> str: ...
 std::string label__int32(int32_t v) {
-    Tag* tag = nullptr;
+    ::tpyapp::main::Tag* tag = nullptr;
     if (true) {
         return std::string(::tpy::__str__(v));
     }

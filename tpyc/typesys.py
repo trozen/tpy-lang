@@ -73,6 +73,12 @@ def spell_std(cpp: str) -> str:
     return f"::{cpp}" if _qualify_std_scalars else cpp
 
 
+def qualifying_shadowed_nominals() -> bool:
+    """Whether names that a caller's local could shadow spell their
+    namespace here (under `qualify_shadowed_nominals`)."""
+    return _qualify_shadowed_nominals
+
+
 def qualifying_std_scalars() -> bool:
     """Whether a fixed-width integer spells `::std::int32_t` here (under
     `qualify_shadowed_nominals(scalars=True)`) -- read by its TypeDef's
@@ -299,6 +305,12 @@ def shadowed_local_cpp_name(module_qname: 'str | None') -> 'str | None':
     if not _qualify_shadowed_nominals or module_qname is None:
         return None
     return _local_qualified_cpp_names_view().get(module_qname)
+
+
+def is_bound_spelling(name: str) -> bool:
+    """Whether `name` is the display spelling of a callee dispatched on the
+    binding it carries (`parse.nodes.bound_callee`): no scope binds it."""
+    return name.startswith("<")
 
 
 def local_class_cpp(qname: str | None, name: str) -> str:
@@ -9569,7 +9581,8 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
                          is_member: bool, emits_defaults: bool, *,
                          initializes: bool,
                          module: 'str | None',
-                         frame: bool = False) -> bool:
+                         frame: bool = False,
+                         per_call: bool = True) -> bool:
     """Whether parameter `i`'s default can be a C++ default argument.
 
     `slots`: (param_type, default_expr) in signature order. THE rule -- codegen
@@ -9606,8 +9619,17 @@ def default_emittable_at(slots: Sequence[DefaultSlot], i: int,
     a caller writes, lent, seated or moved as that argument is at the
     instantiation. A constructor keeps it, since it consumes the value into
     its storage and keeps its class default-constructible.
+
+    A default evaluated at each call (`per_call_default`) is never a C++
+    default argument, nor is any default before it: every TPy call passes
+    it, and C++ host code passes it too. `per_call`: False for a signature
+    with no def behind it (`signature_only`), whose call relies on the
+    declaration it reaches.
     """
     if slots[i][1] is None or not emits_defaults:
+        return False
+    if per_call and any(d is not None and per_call_default(d)
+                        for _t, d in slots[i:]):
         return False
     # A slot may hold a non-expression marker (an empty `*args`).
     if not initializes and any(getattr(d, "constructs_type_param", False)
@@ -9641,14 +9663,16 @@ def any_default_suppressed(slots: Iterable[DefaultSlot],
                            is_member: bool, emits_defaults: bool, *,
                            initializes: bool,
                            module: 'str | None',
-                           frame: bool = False) -> bool:
+                           frame: bool = False,
+                           per_call: bool = True) -> bool:
     """True when some default is not emittable, so every call must supply the
     omitted arguments explicitly. The exact complement of `default_emittable_at`."""
     slots = list(slots)
     return any(d is not None
                and not default_emittable_at(slots, i, is_member, emits_defaults,
                                             initializes=initializes,
-                                            module=module, frame=frame)
+                                            module=module, frame=frame,
+                                            per_call=per_call)
                for i, (_t, d) in enumerate(slots))
 
 
@@ -9986,30 +10010,42 @@ def init_is_default_ctor(rec: 'RecordInfo') -> bool:
     """Whether the record's OWN `__init__` is its C++ default constructor:
     it takes no argument, or defaults every one (a structural-protocol
     parameter only when it is optional -- the ctor template then delegates
-    its zero-argument form)."""
+    its zero-argument form). A default each call computes still makes the
+    call with none: the C++ zero-argument constructor then delegates
+    (`delegating_default_ctor`)."""
     if not rec.defines_own_init:
         return False
     if any(d is None for _n, _t, d in rec.init_params):
         return False
-    for _n, pt, _d in rec.init_params:
-        u = unwrap_own(unwrap_readonly(unwrap_ref_type(pt)))
-        if isinstance(u, OptionalType) and _is_static_protocol(u.inner):
-            continue
-        if isinstance(u, UnionType) and is_protocol_union(u):
-            if not protocol_union_has_none(u):
-                return False
-            continue
-        if _is_static_protocol(u):
-            return False
-    return True
+    return all(_protocol_param_optional(pt) is not False
+               for _n, pt, _d in rec.init_params)
 
 
-def _is_static_protocol(t: TpyType) -> bool:
-    from .type_def_registry import protocol_info_of
-    if not is_protocol_type(t):
+def _protocol_param_optional(pt: TpyType) -> bool | None:
+    """Of a parameter typed `pt`: whether it is a structural-protocol one
+    that takes `None` (True) or one that does not (False); None for any
+    other parameter (`protocol_param_alternatives`, the classifier the
+    constructor's template parameters are emitted by)."""
+    alts = protocol_param_alternatives(pt)
+    if alts is None:
+        return None
+    return any(a is NONE for a in alts)
+
+
+def delegating_default_ctor(rec: 'RecordInfo | None') -> bool:
+    """Whether the class's zero-argument C++ constructor is generated to
+    delegate to its `__init__` one (`K() : K(<args>) {}`): an `__init__`
+    taking no argument (`init_is_default_ctor`) with an optional structural
+    protocol parameter (a template constructor never serves as the
+    zero-argument one) or a default computed at each call, which no C++
+    declaration writes. A native class has no generated constructor."""
+    if (rec is None or rec.is_native
+            or not init_is_default_ctor(rec)):
         return False
-    info = protocol_info_of(t)
-    return not (info is not None and info.is_dynamic)
+    return any(
+        _protocol_param_optional(pt)
+        or (d is not None and per_call_default(d))
+        for _n, pt, d in rec.init_params)
 
 
 def _default_ctor_parts(rec: 'RecordInfo', type_args: tuple
@@ -10134,22 +10170,26 @@ class JudgedDefault:
     constant it is, when it reads one (an enum member, a `Final`, a class
     constant; its type `ref_type`), alone or under a widening numeric
     constructor (`ref_class`, the class that constructor builds); whether
-    it is a field's `default_factory` call (`factory`), a fresh value per
-    construction and no constant; and the modules defining the constants
-    it reads."""
+    it is `fresh`, a value built at each call or construction omitting it
+    and no constant (a field's `default_factory` call, or a value-type
+    expression); the modules defining what it reads, builds or calls
+    (`modules`)."""
     type: 'TpyType | None'
     value: object = NO_VALUE
     ref: 'Any | None' = None  # TpyExpr (avoid circular import)
     ref_type: 'TpyType | None' = None
     ref_class: 'TpyType | None' = None
     constructs: bool = False
-    factory: bool = False
+    fresh: bool = False
     # Judged at a type parameter's slot, its value alone.
     generic: bool = False
     # The node judged, where the default is written, carrying the referent
     # stamps its every copy's fill and render read.
     written: 'Any | None' = None
     modules: frozenset[str] = field(default_factory=frozenset)
+    # Its source text as written, which a diagnostic at a call filling it
+    # quotes (`QuotedLocation`); None when it spans several lines.
+    spelled: 'str | None' = None
 
     @property
     def has_value(self) -> bool:
@@ -10221,6 +10261,10 @@ class DefaultLanding:
     record: str | None = None
     constructs: bool = False
     init_owned: bool = False
+    # The class a `default_factory` constructs with no argument
+    # (`field(default_factory=K)`) when that construction fills a default
+    # computed at each call: its zero-argument C++ constructor computes it.
+    factory_class: 'TpyType | None' = None
 
 
 class DefaultLandings:
@@ -10257,11 +10301,55 @@ def own_default(expr: Any, loc: Any = None, factory: bool = False) -> Any:
 
 
 def judged_of(expr: Any) -> 'JudgedDefault | None':
-    """The published judgment of default `expr`, else None."""
-    decl = expr.default_decl if expr is not None else None
+    """The published judgment of default `expr` (None, or a slot marker
+    that is no expression, has none), else None."""
+    decl = getattr(expr, "default_decl", None)
     if decl is None or not is_published(decl, DefaultDecl.judged):
         return None
     return decl.judged
+
+
+def judged_now(expr: Any) -> 'JudgedDefault | None':
+    """The judgment of default `expr` (`judged_of`), judged on demand when
+    a call meets it before its own module's drain did
+    (`Compiler.default_pulls`): a default analyzed earlier -- another
+    default, a field initializer -- may call the function owning it. The
+    pulls close once the declarations are judged: a body only reads
+    published judgments."""
+    judged = judged_of(expr)
+    if judged is not None:
+        return judged
+    decl = getattr(expr, "default_decl", None)
+    compiler = get_current_compiler()
+    if decl is None or compiler is None:
+        return None
+    pull = compiler.default_pulls.get(decl)
+    assert pull is not None, (
+        f"internal error: the default at {expr.loc} was never judged")
+    return pull()
+
+
+def per_call_default(expr: Any) -> bool:
+    """Whether default `expr` is evaluated at each call omitting it
+    (`JudgedDefault.fresh`), a field's `default_factory` aside: the one a
+    call to a concrete callee passes as its argument. Sema's question: a
+    default not judged yet is judged now (`judged_now`)."""
+    judged = judged_now(expr)
+    return (judged is not None and judged.fresh
+            and not expr.default_decl.factory)
+
+
+def per_call_judged(expr: Any) -> bool:
+    """`per_call_default` of a default sema has judged, as codegen and
+    the lowering ask it: read off the published judgment, never judged
+    here."""
+    decl = getattr(expr, "default_decl", None)
+    if decl is None:
+        return False
+    judged = judged_of(expr)
+    assert judged is not None, (
+        f"internal error: the default at {expr.loc} was never judged")
+    return judged.fresh and not decl.factory
 
 
 def default_read(expr: Any) -> Any:
@@ -11260,6 +11348,15 @@ class FunctionInfo:
         return self.canonical_fi or self
 
     @property
+    def is_module_scope_def(self) -> bool:
+        """Whether the function is a `def` at module scope (registered as
+        `<module>.<name>`), not a method or a nested def."""
+        root = self.root
+        return (root.originating_module is not None
+                and root.qualified_name
+                == f"{root.originating_module}.{root.name}")
+
+    @property
     def binds_init_cpp(self) -> bool:
         """Whether a call to this binds the C++ its root declares: anything
         but a construction `R(...)` of a class TPy writes. A construction
@@ -11535,7 +11632,8 @@ class FunctionInfo:
             ((p.type, p.default_expr) for p in self.params),
             self.is_method, self.emits_cpp_defaults,
             initializes=self.initializes_type,
-            module=self.defaults_module, frame=self.builds_frame)
+            module=self.defaults_module, frame=self.builds_frame,
+            per_call=not signature_only(self))
 
     @property
     def min_args(self) -> int:

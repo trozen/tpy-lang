@@ -25,6 +25,16 @@ class Pt:
     x: int = 0
 
 
+from tpy import ValueType
+
+
+class V(ValueType):
+    n: int
+
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+
 def main() -> None:
     it = Item(5)
     eb.bump(it)

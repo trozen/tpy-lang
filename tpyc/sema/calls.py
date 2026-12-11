@@ -9,14 +9,15 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace as dc_replace
 from typing import Callable, Iterable, Iterator, Mapping, NamedTuple, NoReturn, TYPE_CHECKING
 
-from ..identity_map import IdentitySet
+from ..identity_map import IdentityMap, IdentitySet
 from ..compilation_context import get_current_compiler, require_current_compiler
 
 import math
 from ..module_names import public_module_name
 from ..typesys import (alias_declared_in_tpy, nested_recursive_alias_member,
     RecursiveAliasInstanceType, TypeAliasInfo,
-    judged_of, record_self_type, written_default,
+    judged_of, judged_now, record_self_type, signature_only,
+    written_default,
     contains_reference_type, lands_in_indirection, make_readonly, hole_needs_value_message,
     pointer_param_form,
     substitute_type_params_structural,
@@ -79,7 +80,8 @@ from .call_lends import (
 from .context import (GenericCallRoute, GenericCtorRoute, OpenCallArgs,
                       PENDING_CONTAINER_TYPES, ProbeSlot,
                       SinkCopy)
-from ..parse.nodes import bound_callee, name_path
+from ..parse.nodes import (DefaultCallee, DefaultReferent, QuotedLocation,
+                          bound_callee, name_path)
 from .literal_utils import (enriched_literal, is_char_literal_init, is_number,
                             ranks_literals)
 from ..diagnostics import NOCOPY_REMEDIATION_HINT, SemanticError
@@ -124,6 +126,7 @@ from .match import peel_match_qualifiers
 from .scope_tracker import lend_places
 from .elem_paths import owned_slot_paths
 from .compatibility import ArgParam, InferredSlot, TupleSink
+from .default_judge import default_parts_copy
 from .landings import (Boundary, boundary_of, builds_member_wrapper,
                        param_boundary)
 from .defining_module import defined_in_library
@@ -185,8 +188,33 @@ def enriched_source(ctx: 'SemanticContext', typed: CallSource,
 def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
                    ctx: 'SemanticContext', *,
                    keep_spelling: bool = True,
-                   subst: 'Mapping[str, TpyType | int] | None' = None
+                   subst: 'Mapping[str, TpyType | int] | None' = None,
+                   pairs: 'IdentityMap[TpyExpr, TpyExpr] | None' = None
                    ) -> TpyExpr:
+    """`_filled_copy` of `default`; a fresh value is quoted as written
+    (`JudgedDefault.spelled`) by a diagnostic at the call, which names
+    the left-out argument rather than the call. `pairs` receives each
+    written node with its copy."""
+    filled = _filled_copy(default, call_loc, ctx, keep_spelling=keep_spelling,
+                          subst=subst, pairs=pairs)
+    if pairs is not None:
+        pairs[default] = filled
+    judged = judged_of(default)
+    loc = filled.loc
+    if (judged is not None and judged.fresh and judged.spelled
+            and loc is not None):
+        filled.loc = QuotedLocation(loc.line, loc.column, loc.file,
+                                    loc.end_line, loc.end_column,
+                                    quote=judged.spelled)
+    return filled
+
+
+def _filled_copy(default: TpyExpr, call_loc: 'SourceLocation | None',
+                 ctx: 'SemanticContext', *,
+                 keep_spelling: bool = True,
+                 subst: 'Mapping[str, TpyType | int] | None' = None,
+                 pairs: 'IdentityMap[TpyExpr, TpyExpr] | None' = None
+                 ) -> TpyExpr:
     """A fresh copy of default `default`'s resolved syntax
     (`resolve_default`) at `call_loc`, so an error points at the call. In
     the copy a leaf this scope names by the same referent keeps its
@@ -207,7 +235,7 @@ def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
 
     def again(e: TpyExpr) -> TpyExpr:
         return filled_default(e, loc, ctx, keep_spelling=keep_spelling,
-                              subst=subst)
+                              subst=subst, pairs=pairs)
 
     if isinstance(default, TpyName):
         ref = default.default_referent
@@ -230,8 +258,10 @@ def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
         stamped = (default.enum_member_of is not None
                    or default.class_constant_owner is not None
                    or var is not None)
-        if stamped and not (keep_spelling
-                            and _scope_names_member(ctx, default)):
+        if not stamped:
+            # An attribute of a value (`Loc(4).v`), read off its receiver.
+            return dc_replace(default, obj=again(default.obj), loc=loc)
+        if not (keep_spelling and _scope_names_member(ctx, default)):
             return _stamped_read(
                 ctx, default.field, loc,
                 module_var_access=default.module_var_access,
@@ -251,6 +281,9 @@ def filled_default(default: TpyExpr, call_loc: 'SourceLocation | None',
     if isinstance(default, TpyBinOp):
         return dc_replace(default, left=again(default.left),
                           right=again(default.right), loc=loc)
+    composite = default_parts_copy(default, again)
+    if composite is not None:
+        return dc_replace(composite, loc=loc)
     return dc_replace(default, loc=loc)
 
 
@@ -259,28 +292,36 @@ def _filled_qualified_call(default: TpyMethodCall,
                            loc: 'SourceLocation | None',
                            ctx: 'SemanticContext', *,
                            keep_spelling: bool) -> TpyExpr:
-    """A filled module-qualified constructor default (`tpy.int64(K)`): its
-    spelling where this scope's head binding names the same class there,
-    as `_filled_callee` keeps a bare callee's; else a call of the class it
-    names where it is written (`TpyMethodCall.default_referent`)."""
+    """A filled method-call default: its spelling where this scope's head
+    binding names the same class there, as `_filled_callee` keeps a bare
+    callee's; else a construction of the class it names where it is
+    written (`TpyMethodCall.default_referent`, `class_callee`). A method
+    of a value is a method call on its filled receiver."""
     ref = default.default_referent
-    record = ref.ctor.record_info if ref is not None and ref.ctor else None
     path = name_path(default.obj)
-    if record is None or path is None:
-        return relaid_copy(default, again, loc=loc)
-    if keep_spelling:
-        here = ctx.name_read(path[0])
-        bound = (ctx.type_ref_bound_path(here.binding,
-                                         [*path, default.method])
-                 if here.comp is None and isinstance(here.binding, NameBinding)
-                 else None)
-        if bound is not None and bound.info is record:
-            return relaid_copy(default, again,
-                               obj=_clone_path(default.obj, loc), loc=loc)
-    return TpyCall(class_callee(record, loc),
+    if ref is None or ref.callee is not DefaultCallee.CLASS or path is None:
+        return relaid_copy(default, again, obj=again(default.obj), loc=loc)
+    if keep_spelling and _scope_names_class(ctx, default, ref, path):
+        return relaid_copy(default, again,
+                           obj=_clone_path(default.obj, loc), loc=loc)
+    assert ref.ctor is not None and ref.ctor.record_info is not None
+    return TpyCall(class_callee(ref.ctor.record_info, loc),
                    [again(a) for a in default.args],
                    kwargs={k: again(v) for k, v in default.kwargs.items()},
                    loc=loc)
+
+
+def _scope_names_class(ctx: 'SemanticContext', default: TpyMethodCall,
+                       ref: DefaultReferent, path: list[str]) -> bool:
+    """Whether the dotted callee of method-call default `default` names
+    the class it constructs where it is written (`ref`) in the scope being
+    analyzed."""
+    here = ctx.name_read(path[0])
+    if here.comp is not None or not isinstance(here.binding, NameBinding):
+        return False
+    assert ref.ctor is not None and ref.ctor.record_info is not None
+    bound = ctx.type_ref_bound_path(here.binding, [*path, default.method])
+    return bound is not None and bound.info is ref.ctor.record_info
 
 
 def materialized_default(default: TpyExpr,
@@ -301,7 +342,7 @@ def materialized_default(default: TpyExpr,
     names where it is written, never a name of the scope it is called
     in."""
     judged = judged_of(default)
-    if judged is not None and judged.factory:
+    if judged is not None and judged.fresh:
         return filled_default(default, loc, ctx, keep_spelling=False,
                               subst=subst)
     if (judged is None or judged.constructs
@@ -412,7 +453,8 @@ def _filled_callee(func: TpyExpr, loc: 'SourceLocation | None',
         return _clone_path(func, loc)
     here = ctx.name_read(func.name)
     there = ctx.class_of_binding(ref.ctor)
-    if (keep_spelling and here.comp is None and isinstance(here.binding, NameBinding)
+    if (keep_spelling and here.comp is None
+            and isinstance(here.binding, NameBinding)
             and there is not None
             and ctx.class_of_binding(here.binding) is there):
         return TpyName(func.name, loc=loc)
@@ -769,7 +811,8 @@ def defaults_to_fill(binding: ArgBinding,
     defaults (`binding`) that need an argument: a slot held by a later
     argument's position, and every slot through the last whose default has
     no C++ spelling (`default_emittable_at`: none of a binding's,
-    `emits_cpp_defaults`) -- an emittable default after it needs no
+    `emits_cpp_defaults`, none evaluated at each call of a callee with a
+    def behind it, not `signature_only`) -- an emittable default after it needs no
     argument. None while a required parameter is left open: the arity
     check reports it."""
     open_slots = binding.omitted()
@@ -784,7 +827,8 @@ def defaults_to_fill(binding: ArgBinding,
                                           callee.emits_cpp_defaults,
                                           initializes=callee.initializes_type,
                                           module=callee.defaults_module,
-                                          frame=callee.builds_frame)]
+                                          frame=callee.builds_frame,
+                                          per_call=not signature_only(callee))]
     if not needed:
         return ()
     fill = tuple(i for i in open_slots if i <= needed[-1])
@@ -1290,7 +1334,17 @@ class CallAnalyzer:
                                      call=call, param_indices=filled)
             for i, arg in zip(filled, received):
                 call.args[at[i]] = arg
+        self.publish_filled(call, filled)
         return ArgLayout(call.args, call.binding, filled)
+
+    def publish_filled(self, call: 'TpyCallLike',
+                       filled: tuple[int, ...]) -> None:
+        """Publish the arguments committed `call` fills for the parameters
+        `filled`, with the coercions around each
+        (`SemanticContext.filled_defaults`)."""
+        at = call.binding.at
+        for i in filled:
+            self.ctx.publish_filled_value(call.args[at[i]])
 
     def lay_out_args(self, src: CallSource, callee: FunctionInfo,
                      binding: ArgBinding,
@@ -1458,6 +1512,7 @@ class CallAnalyzer:
                 coercion_ctx=CoercionContext.ARG,
                 param=self.arg_param(ctor, fld.name),
                 boundary=param_boundary(td_call, i))
+        self.publish_filled(td_call, layout.filled)
         self.ctx.set_expr_type(td_call, td_type)
         # Built analyzed: the receive meets it through its record.
         self.expr.note_analysis(td_call, td_type, None)
@@ -7588,6 +7643,11 @@ class CallAnalyzer:
         committed as this candidate: a binding and a substitution, which the
         rollback leaves valid; its commit receives the arguments anew."""
         saved = expr.resolved_function_info
+        # Its defaults are judged once and kept (`judged_now`), so never
+        # first inside the trial, which drops what it analyzed.
+        for p in func.params:
+            if p.default_expr is not None:
+                judged_now(p.default_expr)
         try:
             with self.ctx.trial_scope(), \
                     self.ctx.probe_slot_scope(ProbeSlot.QUERY):

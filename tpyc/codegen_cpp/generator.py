@@ -1888,6 +1888,15 @@ class CodeGenerator:
             self._emit_nested_value_type_specs(hpp, record)
             hpp.write("\n")
             emit_ready_fwd(record.name)
+        # A C-linkage prototype after every record, before any body.
+        emitted_c_decl = False
+        for func in module.functions:
+            if func.has_c_linkage:
+                self.functions.gen_c_linkage_decl(hpp, func)
+                emitted_c_decl = True
+        if emitted_c_decl:
+            hpp.write("\n")
+        self.records.check_short_calls(module.records)
 
         # Dynamic protocol Adapter / RefAdapter specs at global scope.
         # Emitted here (rather than right after the protocol forward

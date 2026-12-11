@@ -61,7 +61,7 @@ void main() {
     std::cout << "scope" << " " << c.x << " " << c.get() << " " << ::tpyapp::part_scope::twin_self() << "\n" << ::tpy::check_signals;
     std::cout << "pair" << " " << ::tpyapp::part_scope::pair() << " " << ::tpyapp::part_scope::pair(::tpyapp::tuple_mod::PAIR, 1) << " " << ::tpyapp::part_scope::pair(::tpyapp::tuple_mod::PAIR) << "\n" << ::tpy::check_signals;
     std::cout << "opt-nar" << " " << ::tpyapp::part_scope::opt_nar() << " " << ::tpyapp::part_scope::opt_nar(::tpy::int_cast_check<int32_t>(KN), 1) << " " << ::tpyapp::part_scope::opt_nar(::tpy::int_cast_check<int32_t>(KN)) << " " << ::tpyapp::part_scope::plain_nar() << "\n" << ::tpy::check_signals;
-    std::cout << "un-nar" << " " << ::tpyapp::part_scope::un_nar() << " " << ::tpyapp::part_scope::un_nar(::tpy::Union<int16_t, int8_t>((::tpy::BigInt(4)).to_fixed_check<int16_t>()), 1) << " " << ::tpyapp::part_scope::un_nar(::tpy::Union<int16_t, int8_t>((::tpy::BigInt(4)).to_fixed_check<int16_t>())) << "\n" << ::tpy::check_signals;
+    std::cout << "un-nar" << " " << ::tpyapp::part_scope::un_nar() << " " << ::tpyapp::part_scope::un_nar(::tpy::Union<::std::int16_t, ::std::int8_t>((::tpy::BigInt(4)).to_fixed_check<int16_t>()), 1) << " " << ::tpyapp::part_scope::un_nar(::tpy::Union<int16_t, int8_t>((::tpy::BigInt(4)).to_fixed_check<int16_t>())) << "\n" << ::tpy::check_signals;
     std::cout << "gopt" << " " << ::tpyapp::part_scope::gopt<int32_t>(1) << " " << ::tpyapp::part_scope::gopt<int64_t>(1, KN) << "\n" << ::tpy::check_signals;
     OptNar o = OptNar();
     std::cout << "opt-field" << " " << ::tpy::print_optional_val(o.v) << " " << ::tpy::print_optional_val(o.w) << "\n" << ::tpy::check_signals;

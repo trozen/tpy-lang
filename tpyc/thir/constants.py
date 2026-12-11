@@ -34,7 +34,8 @@ from ..sema.registration import receiver_self_type
 from ..type_def_registry import (enum_info_of, is_bytes_view_type,
                                  is_str_view_type)
 from ..typesys import (DefaultLanding, OptionalType, OwnType, SlotKind,
-                       is_any_bytes_type, is_any_str_type,
+                       is_any_bytes_type, is_any_str_type, per_call_judged,
+                       qualify_shadowed_nominals,
                        TpyType, TupleType, VoidType, unwrap_own,
                        unwrap_qualifiers, unwrap_readonly,
                        wrapper_default_temporary)
@@ -118,9 +119,19 @@ class _ConstPositionSink:
     def _no_scope(self, *args, **kwargs):
         raise ThirUnsupported("const.needs_statement_scope")
 
+    # Every request of a body's temp sink (`emit.TempSink`) that declares,
+    # names or reads a statement-scoped value, or renders a statement
+    # expression: a namespace-scope initializer is one expression.
     create = _no_scope
     declare_named = _no_scope
     declare_named_auto = _no_scope
+    argument = _no_scope
+    read = _no_scope
+    select_slot = _no_scope
+    name_read = _no_scope
+    statement_block = _no_scope
+    statement_expression = _no_scope
+    eager = _no_scope
 
     @contextlib.contextmanager
     def conditional_region(self):
@@ -259,17 +270,36 @@ def lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
                   const_scope: 'dict[str, TpyType]',
                   name_cpp: 'dict[str, str]',
                   render_type: 'Callable[[TpyType], str]',
-                  qualify: 'Callable[[str, str], str]') -> str:
+                  qualify: 'Callable[[str, str], str]',
+                  fallible: bool = False) -> str | None:
     """A default's analyzed twin at its slot (`DefaultJudge.land_*`)
     rendered through the lowering its twin takes: a parameter's as the
     explicit argument (the call-argument lowering), a field's as the
     direct-init member value of `self.f = v` (`lower_member_init_value`),
     an `@export` glue slot's as its boundary local's initializer. Its class
     constants and enum members are spelled from the root namespace
-    (`_root_respelled`). `const_scope` is the module's `Final` globals it
-    reads bare, spelled `name_cpp`; `render_type` renders a type as codegen
-    does (a generic class constant's class at the slot); `qualify` spells a
-    module's name (its module and name) from the root namespace."""
+    (`_root_respelled`); a default computed at each call spells all of its
+    nominals and fixed-width scalars from there, as a call filling it does
+    (`qualify_shadowed_nominals`), since a parameter of the declaration
+    could capture any. `const_scope` is the module's `Final` globals it
+    reads bare, spelled `name_cpp`; `render_type` renders a type as
+    codegen does (a generic class constant's class at the slot); `qualify`
+    spells a module's name (its module and name) from the root namespace.
+    `fallible`: None, not an error, where the lowering has no expression
+    form."""
+    with (qualify_shadowed_nominals(scalars=True)
+          if per_call_judged(landing.default) else contextlib.nullcontext()):
+        return _lower_default(landing, analyzer, const_scope=const_scope,
+                              name_cpp=name_cpp, render_type=render_type,
+                              qualify=qualify, fallible=fallible)
+
+
+def _lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
+                   const_scope: 'dict[str, TpyType]',
+                   name_cpp: 'dict[str, str]',
+                   render_type: 'Callable[[TpyType], str]',
+                   qualify: 'Callable[[str, str], str]',
+                   fallible: bool) -> str | None:
     declared: dict[str, TpyType] = dict(const_scope)
     # An imported constant reads by its fixed qualified spelling, seeded as
     # a body seeds it.
@@ -328,6 +358,8 @@ def lower_default(landing: DefaultLanding, analyzer: 'SemanticAnalyzer', *,
             raise ThirUnsupported("const.needs_statement_scope")
         return rendered
     except ThirUnsupported as ex:
+        if fallible:
+            return None
         what = (f"default of field '{node.target.field}'"
                 if isinstance(node, TpyAssign) else "default value")
         raise _strict_error("ctor" if landing.kind is SlotKind.FIELD
@@ -540,3 +572,4 @@ def _owned_view_literal(lowered: 'THIRExpr', slot: TpyType,
         return lowered
     return THIRFormConvert(result_type=owner, value=lowered,
                            form=Form.STORAGE, move=False, loc=lowered.loc)
+

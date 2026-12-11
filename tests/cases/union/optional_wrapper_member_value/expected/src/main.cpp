@@ -237,7 +237,7 @@ void main() {
     ::tpyapp::part_positions::main();
     ::tpyapp::part_narrowed::main();
     std::cout << "entry default" << " " << ::tpyapp::main::entry_plain(::tpy::as_mut_lvalue(Expr2(0))) << "\n" << ::tpy::check_signals;
-    std::cout << "entry generic" << " " << ::tpyapp::main::tree_check(&::tpy::as_mut_lvalue(Tree<int32_t>(0))) << " " << ::tpyapp::main::tree_check(&::tpy::as_mut_lvalue(Tree<int32_t>(0))) << "\n" << ::tpy::check_signals;
+    std::cout << "entry generic" << " " << ::tpyapp::main::tree_check(&::tpy::as_mut_lvalue(::tpyapp::main::Tree<::std::int32_t>(0))) << " " << ::tpyapp::main::tree_check(&::tpy::as_mut_lvalue(Tree<int32_t>(0))) << "\n" << ::tpy::check_signals;
     ::tpyapp::part_default_gate::main();
 }
 

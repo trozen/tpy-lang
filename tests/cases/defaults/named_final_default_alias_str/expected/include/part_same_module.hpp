@@ -128,7 +128,7 @@ inline std::string D::m(const L& x) {
 // def inner(self) -> str:
 //     return self.m()  # tpyc: ok
 inline std::string D::inner() {
-    return this->m(std::string(D::V));
+    return this->m(::std::string(::tpyapp::part_same_module::D::V));
 }
 
 // # The subject: a member-value literal at a mutable alias parameter.

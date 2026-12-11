@@ -13,7 +13,7 @@ int32_t dotted(const std::tuple<int32_t, int32_t>& x, int32_t y) {
 // @overload
 // def short(y: int32) -> int32: ...
 int32_t short__int32(int32_t y) {
-    std::tuple<int32_t, int32_t> x = ::tpyapp::tuple_mod::PAIR;
+    std::tuple<::std::int32_t, ::std::int32_t> x = ::tpyapp::tuple_mod::PAIR;
     return (::tpy::add_check<int32_t>(std::get<0>(x), y));
 }
 
@@ -40,7 +40,7 @@ int32_t short__int32__tuple_int32_int32(int32_t y, const std::tuple<int32_t, int
 //     print("tuple-mut", dotted(tuple_mod.mut), "twin", dotted(mut))  # tpyc: ok
 void main() {
     std::cout << "tuple-dotted" << " " << ::tpyapp::part_tuple_dotted::dotted() << " " << ::tpyapp::part_tuple_dotted::dotted(::tpyapp::tuple_mod::PAIR, 1) << " " << "twin" << " " << ::tpyapp::part_tuple_dotted::dotted(::tpyapp::tuple_mod::PAIR) << " " << ::tpyapp::part_tuple_dotted::dotted(::tpyapp::tuple_mod::PAIR, 1) << "\n" << ::tpy::check_signals;
-    std::cout << "tuple-class" << " " << V().f() << " " << V().f(V::PAIR, 1) << " " << "twin" << " " << V().f(V::PAIR) << " " << V().f(V::PAIR, 1) << "\n" << ::tpy::check_signals;
+    std::cout << "tuple-class" << " " << V().f() << " " << V().f(::tpyapp::part_tuple_dotted::V::PAIR, 1) << " " << "twin" << " " << V().f(V::PAIR) << " " << V().f(V::PAIR, 1) << "\n" << ::tpy::check_signals;
     std::tuple<int32_t, int32_t> m = ::tpyapp::tuple_mod::PAIR;
     std::cout << "tuple-field" << " " << ::tpy::TuplePrinter(V().t) << " " << "twin" << " " << ::tpy::TuplePrinter(m) << "\n" << ::tpy::check_signals;
     std::tuple<int32_t, int32_t> vp = V::PAIR;

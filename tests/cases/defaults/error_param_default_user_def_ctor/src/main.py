@@ -7,7 +7,7 @@ def int64(v: int32) -> int32:
     return v
 
 
-def g(x: int32 = int64(4)) -> None:  # tpyc: error(/Default parameter value must be a constant expression/)
+def g(x: int32 = int64(4)) -> None:  # tpyc: error(/Default parameter value calls 'int64'/)
     print(x)
 
 

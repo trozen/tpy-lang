@@ -82,7 +82,7 @@ int32_t Pt() {
 //     m.ys[1] = 2
 //     print("factory shadowed", m.p.x, len(m.ys), m.c, Pt())
 void factory_shadowed(int32_t dict) {
-    ::tpyapp::defs::Made m = ::tpyapp::defs::Made(::tpyapp::defs::Pt(), ::tpy::ordered_map<int32_t, int32_t>(), dict);
+    ::tpyapp::defs::Made m = ::tpyapp::defs::Made(::tpyapp::defs::Pt(), ::tpy::ordered_map<::std::int32_t, ::std::int32_t>(), dict);
     m.p.x = ::tpy::add_check<int32_t>(m.p.x, 1);
     ::tpy::__setitem__(m.ys, 1, 2);
     std::cout << "factory shadowed" << " " << m.p.x << " " << ::tpy::__len__(m.ys) << " " << m.c << " " << ::tpyapp::main::Pt() << "\n" << ::tpy::check_signals;
@@ -94,7 +94,7 @@ void factory_shadowed(int32_t dict) {
 //     m.xs.append(1)
 //     print("reexported factory shadowed", len(m.xs), m.n)
 void reexport_shadowed(int32_t list) {
-    ::tpyapp::reexported::MadeReexport m = ::tpyapp::reexported::MadeReexport(std::vector<int32_t>(), list);
+    ::tpyapp::reexported::MadeReexport m = ::tpyapp::reexported::MadeReexport(::std::vector<::std::int32_t>(), list);
     m.xs.push_back(1);
     std::cout << "reexported factory shadowed" << " " << ::tpy::__len__(m.xs) << " " << m.n << "\n" << ::tpy::check_signals;
 }
@@ -322,7 +322,7 @@ void main(bool flag) {
     std::cout << "dotted field order" << " " << ::tpyapp::defs::LateRec().n << "\n" << ::tpy::check_signals;
     std::cout << "instance field name" << " " << ::tpyapp::defs::W().m(::tpyapp::defs::K, 9) << " " << ::tpyapp::defs::W().m() << " " << ::tpyapp::defs::W().K << "\n" << ::tpy::check_signals;
     std::cout << "field order" << " " << ::tpyapp::defs::LateField().m(::tpyapp::defs::K, 9) << " " << ::tpyapp::defs::LateField().m() << " " << ::tpyapp::defs::LateField().K << "\n" << ::tpy::check_signals;
-    ::tpyapp::defs::MadeLater late = ::tpyapp::defs::MadeLater(std::vector<int32_t>(), 4);
+    ::tpyapp::defs::MadeLater late = ::tpyapp::defs::MadeLater(::std::vector<::std::int32_t>(), 4);
     late.xs.push_back(1);
     ::tpyapp::defs::MadeLater fresh = ::tpyapp::defs::MadeLater();
     std::cout << "factory order" << " " << ::tpy::__len__(late.xs) << " " << late.list << " " << ::tpy::__len__(fresh.xs) << " " << fresh.list << "\n" << ::tpy::check_signals;
@@ -331,7 +331,7 @@ void main(bool flag) {
     ::tpyapp::main::ctor_param(8);
     std::cout << "class ctor order" << " " << ::tpyapp::defs::LateCtor().m(::tpy::int_cast_check<int64_t>(::tpyapp::defs::K), 9) << " " << ::tpyapp::defs::LateCtor().m() << "\n" << ::tpy::check_signals;
     ::tpyapp::main::factory_shadowed(3);
-    ::tpyapp::reexported::MadeReexport mr = ::tpyapp::reexported::MadeReexport(std::vector<int32_t>(), 2);
+    ::tpyapp::reexported::MadeReexport mr = ::tpyapp::reexported::MadeReexport(::std::vector<::std::int32_t>(), 2);
     mr.xs.push_back(1);
     std::cout << "reexported factory" << " " << ::tpy::__len__(mr.xs) << " " << mr.n << "\n" << ::tpy::check_signals;
     ::tpyapp::main::reexport_shadowed(3);

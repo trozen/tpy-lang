@@ -24,6 +24,8 @@ inline constexpr std::string_view __name__ = "eb";
 
 // def pick(c: "ea.Color" = ea.Color.RED) -> int:  # tpyc: warning(/'ea.Color' is read while 'ea'.*AttributeError/)
 ::tpy::BigInt pick(::tpyapp::ea::Color c);
+// def build(v: "ea.V" = ea.V(1)) -> int:  # tpyc: warning(/'ea.V' is read while 'ea'.*before it defines 'V'.*AttributeError/)
+::tpy::BigInt build(::tpyapp::ea::V v);
 // def bump(it: ea.Item) -> None:  # tpyc: warning(/CPython 3.12 and 3.13 cannot import this: the annotation reads 'ea.Item'.*Quote the whole annotation/)
 void bump(::tpyapp::ea::Item& it);
 // def first(xs: list[ea.Item]) -> "ea.Item":  # tpyc: warning(/the annotation reads 'ea.Item'/)

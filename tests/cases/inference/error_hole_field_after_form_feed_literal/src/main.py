@@ -11,7 +11,7 @@ class Point:
 
 
 class F:
-    p: _ = Point(1)  # tpyc: error(/field 'p' takes its type from its default; write the type/)
+    p: _ = Point(1)  # tpyc: error(/Default field value must be a constant expression.*; compute it in '__init__'/)
 
     def __init__(self) -> None:
         pass

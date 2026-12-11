@@ -7,7 +7,7 @@ namespace tpyapp::main {
 // @overload
 // def fmt(value: int) -> str: ...  # tpyc: ok
 std::string fmt__int(const ::tpy::BigInt& value) {
-    Tag* tag = nullptr;
+    ::tpyapp::main::Tag* tag = nullptr;
     if (true) {
         return std::string(::tpy::__str__(value));
     }

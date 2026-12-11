@@ -22,7 +22,7 @@ from ..typesys import (
     AliasRef, RecursiveUnionInfo, RecordInfo, ModuleVarInfo,
     is_protocol_type, unwrap_readonly, ensure_qualified, unwrap_ref_type,
     param_takes_ownership,
-    local_class_cpp, shadowed_local_cpp_name, unwrap_own, open_type_param,
+    local_class_cpp, is_bound_spelling, shadowed_local_cpp_name, unwrap_own, open_type_param,
 )
 from ..parse import (
     SourceLocation, TpyExpr,
@@ -405,9 +405,17 @@ def free_callee_cpp(module_attributes, module_name: str, cpp_module_name: str,
     icc = imported_free_callee_cpp(module_attributes, func_name, mangled)
     if icc is not None:
         return icc
-    if fi is None or fi.qualified_name != f"{module_name}.{func_name}":
+    if fi is None:
         return None
-    return qualified_cpp_name(cpp_module_name, mangled or func_name)
+    if fi.qualified_name == f"{module_name}.{func_name}":
+        return qualified_cpp_name(cpp_module_name, mangled or func_name)
+    if not is_bound_spelling(func_name) or not fi.is_module_scope_def:
+        return None
+    # A callee bound where no name of this module reaches it (a filled
+    # default's, `bound_callee`) is spelled by its own registration.
+    origin = fi.root.originating_module
+    namespace = cpp_module_name if origin == module_name else origin
+    return qualified_cpp_name(namespace, mangled or fi.root.name)
 
 
 def module_qualified_callee_cpp(registry, module_attributes, module_name: str,
@@ -576,9 +584,15 @@ def static_class_cpp(registry, implicit_stdlib_modules: 'set[str]',
     if owner is not None and owner.enum_companion_of is not None:
         return enum_companion_cpp(owner, module_name), owner
     record_info = registry.get_record(class_name)
-    if record_info is None and owner is not None:
+    if owner is not None and record_info is not owner:
+        # The receiver's spelling names another class here, or none (a
+        # filled default's class, `class_callee`): sema's owner is spelled.
         record_info = owner
         class_name = owner.name
+        declaring = owner.defining_module or owner.module
+        if (not (owner.is_native and owner.native_name)
+                and declaring is not None and declaring != module_name):
+            return qualified_cpp_name(declaring, owner.name), owner
     if record_info and record_info.is_native and record_info.native_name:
         return record_info.native_name, record_info
     if (record_info is not None
@@ -597,7 +611,7 @@ def enum_companion_cpp(owner, module_name: str | None) -> str:
     (or a re-exporter) has a `using` alias for the enum only, and two
     modules' same-named enums share the companion's short name."""
     if owner.module == module_name:
-        return escape_cpp_name(owner.name)
+        return local_class_cpp(owner.qualified_name(), owner.name)
     return qualified_cpp_name(owner.module, owner.name)
 
 

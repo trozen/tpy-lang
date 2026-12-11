@@ -280,3 +280,12 @@ def test_trial_marks_are_dropped_with_the_trial():
         analyzer.expr.read_slot(name)
         assert analyzer.expr.slot_was_read(name)
     assert not analyzer.expr.slot_was_read(name)
+
+
+def test_trial_fills_are_dropped_with_the_trial():
+    compiler, modules = _compile(_PROGRAM)
+    ctx = _entry(modules).analyzer.ctx
+    name = _args_of(modules, "num")[0]
+    with ctx.trial_scope():
+        ctx.filled_defaults.add(name)
+    assert name not in ctx.filled_defaults

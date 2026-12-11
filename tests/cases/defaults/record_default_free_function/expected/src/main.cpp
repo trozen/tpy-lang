@@ -57,7 +57,7 @@ int64_t barks_of(Dog* d) {
 void main() {
     std::cout << ::tpyapp::main::offset_of(std::nullopt) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::offset_of(Fixed(7)) << "\n" << ::tpy::check_signals;
-    std::cout << ::tpyapp::main::kind_of(::tpy::Union<std::monostate, Fixed, Wide>(std::monostate{})) << "\n" << ::tpy::check_signals;
+    std::cout << ::tpyapp::main::kind_of(::tpy::Union<std::monostate, ::tpyapp::main::Fixed, ::tpyapp::main::Wide>(std::monostate{})) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::kind_of(::tpy::Union<std::monostate, Fixed, Wide>(Fixed(3))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::kind_of(::tpy::Union<std::monostate, Fixed, Wide>(Wide(88))) << "\n" << ::tpy::check_signals;
     std::cout << ::tpyapp::main::barks_of() << "\n" << ::tpy::check_signals;

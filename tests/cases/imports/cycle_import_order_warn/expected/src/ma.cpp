@@ -48,7 +48,7 @@ namespace tpyapp::ma {
 // def main() -> None:
 //     print("mutual:", fa(), mb.fb())
 void main() {
-    std::cout << "mutual:" << " " << ::tpyapp::ma::fa(::tpyapp::mb::EB::X) << " " << ::tpyapp::mb::fb(EA::X) << "\n" << ::tpy::check_signals;
+    std::cout << "mutual:" << " " << ::tpyapp::ma::fa(::tpyapp::mb::EB::X) << " " << ::tpyapp::mb::fb(::tpyapp::ma::EA::X) << "\n" << ::tpy::check_signals;
 }
 
 // # `mb` (imported first) starts `ma`, which reads `mb.EB` -- and `mb` reads

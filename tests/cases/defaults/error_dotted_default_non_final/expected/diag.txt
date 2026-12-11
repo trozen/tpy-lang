@@ -1,1 +1,1 @@
-main.py:8: error: Default parameter value 'consts.limit' must be a module-level Final constant
+main.py:8: error: Default parameter value reads 'consts.limit', which is not Final; a default may only use constants, Final names and value-type constructors of them; pass the value at each call

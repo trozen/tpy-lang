@@ -23,7 +23,7 @@ void run() {
     std::cout << "matching dotted" << " " << ::tpyapp::defs::fx(::tpyapp::defs::C::X, 9) << " " << ::tpyapp::defs::fm(::tpyapp::consts::Q, 9) << " " << ::tpyapp::defs::C::X << " " << ::tpyapp::consts::Q << "\n" << ::tpy::check_signals;
     std::cout << "matching type param" << " " << TG<std::string>().run() << " " << ::tpyapp::matching::tg<double>(1.5) << " " << ::tpyapp::defs::K << "\n" << ::tpy::check_signals;
     std::cout << "matching int ctor" << " " << ::tpyapp::defs::fw(::tpy::int_cast_check<int64_t>(::tpyapp::defs::K), 9) << " " << 1 << "\n" << ::tpy::check_signals;
-    ::tpyapp::defs::Made m = ::tpyapp::defs::Made(::tpyapp::defs::Pt(), ::tpy::ordered_map<int32_t, int32_t>(), 9);
+    ::tpyapp::defs::Made m = ::tpyapp::defs::Made(::tpyapp::defs::Pt(), ::tpy::ordered_map<::std::int32_t, ::std::int32_t>(), 9);
     m.p.x = ::tpy::add_check<int32_t>(m.p.x, 1);
     std::cout << "matching factory" << " " << m.p.x << " " << ::tpy::__len__(m.ys) << " " << m.c << " " << ::tpyapp::defs::Pt().x << "\n" << ::tpy::check_signals;
 }

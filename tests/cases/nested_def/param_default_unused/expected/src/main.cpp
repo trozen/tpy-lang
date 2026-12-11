@@ -11,8 +11,14 @@ namespace tpyapp::main {
 //     def label(prefix: str, n: int32 = 0) -> str:  # tpyc: warning(/default value for parameter 'n'.*is ignored/)
 //         return prefix + str(n)
 //
+//     # A nested def's default runs when the enclosing body does, so it may
+//     # read a class the module binds after the enclosing def.
+//     def later(d: Later = Later(4)) -> int32:  # tpyc: warning(/default value for parameter 'd'.*is ignored/)
+//         return d.v
+//
 //     print(scale(4))
 //     print(label("n=", 7))
+//     print(later(Later(5)))
 void main() {
     auto scale = [](int32_t x) -> int32_t {
         return (::tpy::mul_check<int32_t>(x, 3));
@@ -20,8 +26,12 @@ void main() {
     auto label = [](std::string_view prefix, int32_t n) -> std::string {
         return (::tpy::str_concat(prefix, std::string(::tpy::__str__(n))));
     };
+    auto later = [](Later d) -> int32_t {
+        return d.v;
+    };
     std::cout << scale(4) << "\n" << ::tpy::check_signals;
     std::cout << label("n=", 7) << "\n" << ::tpy::check_signals;
+    std::cout << later(Later(5)) << "\n" << ::tpy::check_signals;
 }
 
 // main()

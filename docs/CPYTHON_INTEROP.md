@@ -198,9 +198,10 @@ design -- the same long pole.)
   way CPython does -- a bound one QUALIFIED (`Pair.__init__()`, `Pair.weigh()`),
   via the `:name` suffix the two share. `*args`/`**kwargs` stay rejected at
   compile time (loud, not silently mishandled) -- neither has a fixed slot to
-  unpack into. The boundary does NOT police a default's type: a default has to
-  be a constant expression, and no constant of class / `Span[T]` / container
-  type can be spelled, so only the by-value forms can carry one anyway. (The
+  unpack into. The boundary does NOT police a default's type: a default is a
+  constant or a value-type expression (no reference type, no view, pointer
+  or callable), which the glue builds into its by-value local when the
+  argument is omitted; an Optional-valued one lands in the whole optional. (The
   nonsense spelling `x: Point = None` is not a boundary problem -- `None` is
   not a `Point` with or without `@export` -- and is caught by the parameter-
   default type check sema applies to every declaration.) A dunder keeps rejecting every non-plain

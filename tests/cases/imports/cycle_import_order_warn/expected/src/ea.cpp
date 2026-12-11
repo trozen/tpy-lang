@@ -79,6 +79,10 @@ bool Pt::__eq__(const Pt& other) const {
 std::string Pt::__repr__() const {
     return std::format("Pt(x={})", std::string(::tpy::repr_of(this->x)));
 }
+
+// def __init__(self, n: int) -> None:
+//     self.n = n
+V::V(const ::tpy::BigInt& n) : n(n) {}
 // # `ea` starts `eb` and `fe` before it defines anything they read of it.
 // import eb
 // import fe

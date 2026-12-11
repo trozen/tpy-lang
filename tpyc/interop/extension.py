@@ -20,7 +20,7 @@ from ..typesys import (
     DefaultLanding, OptionalType, SlotKind, judged_of,
     TpyType, ParamInfo, is_void_like_type, FinalType, OwnType, ReadonlyType,
     error_return_uses_borrow_slot)
-from ..type_def_registry import (
+from ..type_def_registry import (ParamPassing,
     is_boundary_marshallable, is_function_boundary_marshallable, is_exposed_class,
     is_exposed_enum, is_span_boundary_param, _boundary_inner, enum_info_of,
     is_str_view_type, boundary_cpp_type, boundary_type_name,
@@ -639,7 +639,19 @@ class ExtensionGenerator:
         landing = self._glue_landing(default_expr, slot)
         rendered = default_to_cpp(self.ctx, default_expr, landing.slot,
                                   SlotKind.GLUE, *slot,
-                                  render_type=self.types.type_to_cpp)
+                                  render_type=self.types.type_to_cpp,
+                                  fallible=True)
+        if rendered is None:
+            # The glue binds the default to its local where no call is to
+            # fill it.
+            judged = judged_of(default_expr)
+            written = (f" '{judged.spelled}'"
+                       if judged is not None and judged.spelled else "")
+            raise CodeGenError(
+                f"Default parameter value{written} of an exposed (@export) "
+                f"function or method is not supported yet in this form; "
+                f"compute it in the body",
+                default_expr.loc)
         if isinstance(landing.slot, OptionalType):
             return rendered
         return f"{cpp}{{{rendered}}}"
@@ -674,9 +686,10 @@ class ExtensionGenerator:
         full arity -- Python lets a caller skip an EARLIER defaulted slot while
         passing a later one by keyword, which dropping trailing arguments could
         not express. Only the by-value forms reach here with a default at all:
-        a default must be a constant expression, and no constant of class /
-        Span[T] / container type can be spelled -- which is what keeps the
-        reference-binding arms below slot-unconditional.
+        a default is a constant or a value-type expression (an exposed value
+        class built per call included), never a reference type, Span[T] or
+        container -- which is what keeps the reference-binding arms below
+        slot-unconditional.
         """
         opt = boundary_optional_inner(typ)
         if opt is not None:
@@ -687,13 +700,26 @@ class ExtensionGenerator:
             # already picks enum / container / scalar), so a defaulted param
             # marshals through exactly the same converter as an undefaulted one
             # -- a tuple, for instance, has no `from_py<T>` at all.
-            cpp = (self._enum_cpp_var(typ, sym)[0] if is_exposed_enum(typ)
-                   else boundary_cpp_type(_boundary_inner(typ)))
             got = self._marshal_in_expr(typ, f"a{idx}", 0)
+            if self._container_has_exposed_element(typ):
+                # As the Optional arm: the element's bare name is not
+                # visible in the glue, so the marshaller's type spells it.
+                cpp, slot = "auto", f"decltype({got})"
+            else:
+                cpp = slot = (
+                    self._enum_cpp_var(typ, sym)[0] if is_exposed_enum(typ)
+                    else self._elem_cpp(typ)
+                    if is_exposed_class(_boundary_inner(typ))
+                    else boundary_cpp_type(_boundary_inner(typ)))
             assert glue_slot is not None
-            dflt = self._boundary_default_expr(typ, default_expr, cpp,
+            dflt = self._boundary_default_expr(typ, default_expr, slot,
                                                glue_slot)
             out.write(f"        {cpp} __p{idx} = a{idx} ? {got} : {dflt};\n")
+            if (is_exposed_class(_boundary_inner(typ))
+                    and typ.param_passing() is ParamPassing.VALUE):
+                # The local is the glue's own (a copy of the payload, or
+                # the default): a by-value parameter takes it over.
+                return f"std::move(__p{idx})"
             return f"__p{idx}"
         if is_exposed_class(typ):
             cpp, tv = self._class_cpp_var(typ, sym)
@@ -797,6 +823,11 @@ class ExtensionGenerator:
         if pointer:
             out.write(f"        auto *__p{idx} = {local} ? "
                       f"&*{local} : nullptr;\n")
+        elif (default_expr is not None and is_exposed_class(opt)
+              and typ.param_passing() is ParamPassing.VALUE):
+            # The local is the glue's own, as a defaulted plain slot's is:
+            # a by-value parameter takes it over.
+            return f"std::move(__p{idx})"
         return f"__p{idx}"
 
     def _param_alias_candidates(

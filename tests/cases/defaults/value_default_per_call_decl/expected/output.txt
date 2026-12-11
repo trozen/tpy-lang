@@ -1,0 +1,19 @@
+header 47 2 1 2 4 3
+ctor 7000 7000 7000 True
+calls 3 4 3 3 3
+cycle 15 10 30 6
+mark 3 m
+reader False True False
+with 6
+ctor 17 3
+packs 17 17
+sort 7 2
+picked 2
+shapes 10 107 11
+shapes class 107 10 11 5
+written 10 107 11
+overload 18
+overload written 18
+self 7 1
+factory 17 0
+packs [3] [5] 3 5

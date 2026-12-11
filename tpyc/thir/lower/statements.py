@@ -212,7 +212,7 @@ from ..reject import (
     stmt_reject_reason,
 )
 from ..scalar_leaves import record_owner, storage_leaf
-from ..nodes import (HoistDecl, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
+from ..nodes import (HoistDecl, mapped_node, SeatLifetime, declares_temporaries, THIRCall, THIRStubCallee, THIRStoragePlacement, THIRHoistedBinding,
     builds_assigned_record,
     THIRCtorCall, THIRBorrowTupleLiteral, Form, OpenTSink, PrintForm,
     PtrSlotKind, SlotFill, SlotLift,
@@ -379,6 +379,7 @@ from .convert import (_native_nomove, land_paths, land_value, trait_none,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
     store_slot, union_slot_lift)
 from .expressions import (
+    _filled_scope,
     landed_value_at,
     _lower_into_dyn, forwarded, as_base_of_read,
     _dunder_arg, _spell_brace, stamped, slot_payload_lent, lent_holder, _hoisted,
@@ -4910,8 +4911,14 @@ def _lower_stmt(stmt: TpyStmt, lc: _LowerCtx, declared: dict[str, TpyType],
                 lc.compound_decls.append(
                     CompoundEntry(stmt, declared, [], loop_depth))
             try:
-                with lc.planning(stmt_bound(stmt, lc)):
+                with (lc.planning(stmt_bound(stmt, lc)),
+                      _filled_scope(stmt.init if isinstance(stmt, TpyVarDecl)
+                                    else None, lc) as mark):
                     result = _lower_stmt_dispatch(stmt, scope)
+                    # The initializer the statement holds is the root.
+                    result = mapped_node(
+                        result, lambda n: None if n is result
+                        else mark(n) if isinstance(n, THIRExpr) else n)
             finally:
                 added = lc.compound_decls.pop().decls if compound else []
             if added:

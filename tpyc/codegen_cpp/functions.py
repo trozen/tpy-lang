@@ -99,6 +99,15 @@ def default_emittable(defaults: list, i: int, n_params: int,
 _EMPTY_VARIADIC = object()
 
 
+def empty_variadic_arg_cpp(ptype: TpyType, mut_ref: bool) -> str:
+    """The empty `*args` / `**kwargs` argument of a parameter of type
+    `ptype` (`empty_variadic_default`). A mutable reference takes no `{}`;
+    the temporary lives to the end of the call's full expression, as an
+    argument does."""
+    own = unwrap_readonly(unwrap_ref_type(ptype))
+    return (f"::tpy::as_mut_lvalue({own.to_cpp()}{{}})" if mut_ref else "{}")
+
+
 def empty_variadic_default(func: 'TpyFunction | None', params: list,
                            defaults: list | None, i: int,
                            is_member: bool, module: str) -> bool:
@@ -148,7 +157,8 @@ def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
                    role: SlotKind, owner: object, key: object, *,
                    render_type: 'Callable[[TpyType], str]',
                    slot_cpp: 'str | None' = None,
-                   storage: bool = False) -> str:
+                   storage: bool = False,
+                   fallible: bool = False) -> str | None:
     """The C++ of written default `expr` at a slot of type `ptype`: the twin
     sema analyzed at that slot (`DefaultJudge.land_*`), stored with it --
     `role` with `owner` and `key` name it (`DefaultLandings`) -- rendered
@@ -156,7 +166,9 @@ def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
     spelled per instantiation; a `None` at a slot whose C++ type depends on
     a type parameter is a field's storage None (`storage`), or built at
     `slot_cpp`, the C++ type a parameter is declared with
-    (`thir.constants.open_none_default`)."""
+    (`thir.constants.open_none_default`). `fallible`: None where the
+    lowering has no expression form (a statement it needs, a shape it
+    refuses)."""
     analyzer = ctx.analyzer
     landing = analyzer.ctx.default_landings.get(role, owner, key)
     if (landing is None
@@ -184,13 +196,19 @@ def default_to_cpp(ctx: 'CodeGenContext', expr: TpyExpr, ptype: TpyType,
         none = open_none_default(ptype, slot_cpp, storage=storage,
                                  loc=expr.loc)
         return none if none is not None else none_default_cpp_spelling(ptype)
+    if landing.factory_class is not None:
+        # The class's zero-argument constructor computes those defaults
+        # (`delegating_default_ctor`), out of line, after
+        # every declaration they may call.
+        return f"{render_type(landing.factory_class)}()"
     scope = final_global_scope(analyzer, ctx.final_globals)
     return lower_default(
         landing, analyzer, const_scope=scope,
         name_cpp={n: module_variable_cpp(analyzer.registry,
                                          analyzer.ctx.cpp_module_name, n)[0]
                   for n in scope},
-        render_type=render_type, qualify=qualified_cpp_name)
+        render_type=render_type, qualify=qualified_cpp_name,
+        fallible=fallible)
 
 
 class FunctionGenerator:
@@ -208,16 +226,35 @@ class FunctionGenerator:
 
     def param_default_cpp(self, default: TpyExpr, ptype: TpyType,
                           func: 'TpyFunction | None', index: int, *,
-                          slot_cpp: str) -> str:
+                          slot_cpp: str,
+                          fallible: bool = False) -> str | None:
         """The C++ default of parameter `index` of declaration `func`
         (`default_to_cpp`, the slot keyed by the declaration's body), which
-        the declaration spells `slot_cpp`."""
+        the declaration spells `slot_cpp`; `fallible`: None where its
+        lowering has no expression form."""
         if func is None:
             raise CodeGenError("internal error: a parameter default rendered "
                                "with no declaration", default.loc)
         return default_to_cpp(self.ctx, default, ptype, SlotKind.PARAM, func,
                               index, render_type=self.types.type_to_cpp,
-                              slot_cpp=slot_cpp)
+                              slot_cpp=slot_cpp, fallible=fallible)
+
+    def first_kept_default(self, defaults: list,
+                           params: list[tuple[str, TpyType]], member: bool,
+                           func: 'TpyFunction') -> int:
+        """The first parameter from which the declaration of `func` writes a
+        C++ default for every one (`default_emittable`, or the empty pack of
+        `empty_variadic_default`); `len(params)` when the last has none."""
+        module = self.ctx.analyzer.ctx.module_name
+        start = len(params)
+        for i in reversed(range(len(params))):
+            if not (default_emittable(defaults, i, len(params), params[i][1],
+                                      params, member, func, module)
+                    or empty_variadic_default(func, params, defaults, i,
+                                              member, module)):
+                break
+            start = i
+        return start
 
     def _collect_fn_params(self, params: list[tuple[str, TpyType]]) -> list[tuple[int, str, CallableType]]:
         """Collect Fn-typed parameters: returns (fn_index, param_name, fn_type)."""
@@ -396,7 +433,6 @@ class FunctionGenerator:
                         defaults[i], ptype, func, i, slot_cpp=decl_cpp)
                 parts.append(part)
                 continue
-            own = unwrap_readonly(unwrap_ref_type(ptype))
             if (pack_cpp := self._vararg_pack_cpp(pname, ptype, func)) is not None:
                 part = f"{pack_cpp} {cpp_pname}"
                 if emit_defaults and defaults and default_emittable(defaults, i, len(params), ptype, params, member, func, self.ctx.analyzer.ctx.module_name):
@@ -433,10 +469,7 @@ class FunctionGenerator:
             elif emit_defaults and empty_variadic_default(
                     func, params, defaults, i, member,
                     self.ctx.analyzer.ctx.module_name):
-                # A mutable reference takes no `{}`; the temporary lives to
-                # the end of the call's full expression, as an argument does.
-                part += (f" = ::tpy::as_mut_lvalue({own.to_cpp()}{{}})"
-                         if mut_ref else " = {}")
+                part += " = " + empty_variadic_arg_cpp(ptype, mut_ref)
             parts.append(part)
         return ", ".join(parts)
 
@@ -794,6 +827,17 @@ class FunctionGenerator:
                                            defaults=dfl, emit_defaults=True, func=func))
             out.write(f"{ret_type} {name}({params});\n")
 
+    def gen_c_linkage_decl(self, out: TextIO, func: TpyFunction) -> None:
+        """The `extern "C"` declaration of a @native(binding="C") or
+        @export(binding="C") function. Its signature may name any class of
+        the module complete (a constrained template argument checks its
+        bound), and an inline body may call it, so it follows every record
+        definition and precedes the bodies kept in the header."""
+        c_name = func.native_name or func.name
+        ret_type = func.return_type.to_cpp_return()
+        params = self.gen_c_params(func.params)
+        out.write(f'extern "C" {ret_type} {c_name}({params});\n')
+
     def gen_function_decl(self, out: TextIO, func: TpyFunction) -> bool:
         """Generate a function declaration (or full definition for template functions).
 
@@ -815,13 +859,9 @@ class FunctionGenerator:
         if func.is_overload_stub and func.is_stub:
             return False
 
-        # @native(binding="C") and @export(binding="C") use extern "C" linkage
-        if func.linkage in (FunctionLinkage.NATIVE_C, FunctionLinkage.EXPORT_C):
-            c_name = func.native_name or func.name
-            ret_type = func.return_type.to_cpp_return()
-            params = self.gen_c_params(func.params)
-            out.write(f'extern "C" {ret_type} {c_name}({params});\n')
-            return True
+        # Declared after the records (`gen_c_linkage_decl`).
+        if func.has_c_linkage:
+            return False
 
         proto_params = self.protocols.get_all_protocol_params(func.params)
         has_dynamic = self._has_dynamic_protocol_params(func.params)

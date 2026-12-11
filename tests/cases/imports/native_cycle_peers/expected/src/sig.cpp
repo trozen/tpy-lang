@@ -83,7 +83,7 @@ namespace tpyapp::sig {
 // def gauge_n() -> int32:
 //     return gauge.Gauge(4).n
 int32_t gauge_n() {
-    return ::tpyapp::gauge::Gauge(4, ::signs::Level::HIGH, Mode::ON).n;
+    return ::tpyapp::gauge::Gauge(4, ::signs::Level::HIGH, ::tpyapp::sig::Mode::ON).n;
 }
 
 

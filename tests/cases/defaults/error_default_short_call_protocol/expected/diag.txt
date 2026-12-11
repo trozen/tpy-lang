@@ -1,0 +1,1 @@
+main.py:22: error: Parameter 'x' of 'C.m' has a default computed at each call ('Flag(True)'), which is not allowed on a method code uses through protocol 'P'; give 'x' a constant default, or take 'x: Flag | None = None' and compute it in the body

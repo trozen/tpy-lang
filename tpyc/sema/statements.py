@@ -17,7 +17,7 @@ from ..typesys import pending_view_of, protocol_param_alternatives, substitute_i
 from ..typesys import (frame_module_qual, unwrap_qualifiers, bound_as_spelled, contains_reference_type, holds_reference_object, unwrap_value_own, drop_own_marker, pointer_repr_optional, union_borrow_form,
                        holds_result_member, holds_readonly,
                        ResolvedBinop, store_slot_type, store_takes_elements, answers_as_call,
-                       BASIC_SLICE, SLICE)
+                       BASIC_SLICE, SLICE, per_call_default)
 from ..typesys import (
     TpyType, IntLiteralType, FloatLiteralType, OwnType, ReadonlyType, make_readonly,
     is_indirection_type, lands_in_indirection,
@@ -4923,6 +4923,19 @@ class StatementAnalyzer:
 
         walk_body_stmts(fn.body, lambda e: None, on_stmt)
 
+    @staticmethod
+    def _refuse_resumable_omitted_per_call(func: TpyFunction) -> None:
+        """An `@overload` copy of a generator or coroutine binds its omitted
+        parameters in its frame, which runs at the first resume, not at the
+        call: a default computed at each call would be read too late."""
+        kind = "coroutine" if func.is_async else "generator"
+        for pname, _ptype, default in func.omitted_params:
+            if default is not None and per_call_default(default):
+                raise SemanticError(
+                    f"Parameter '{pname}' of '{func.name}' has a default "
+                    f"computed at each call; an overloaded {kind} cannot "
+                    f"take one: give it a constant default", default.loc)
+
     def _prescan_and_analyze_body(
         self,
         func: TpyFunction,
@@ -4969,13 +4982,16 @@ class StatementAnalyzer:
         # where the parameters are in scope; each holds the value its
         # default names where the implementation is written, whatever the
         # body binds.
-        if func.omitted_params:
-            func.body[0:0] = [
-                TpyVarDecl(pname, ptype,
-                           materialized_default(default, func.loc, self.ctx,
-                                                keep_spelling=False),
-                           loc=func.loc)
-                for pname, ptype, default in func.omitted_params]
+        if func.omitted_params and (func.is_generator or func.is_async):
+            self._refuse_resumable_omitted_per_call(func)
+        omitted = [TpyVarDecl(pname, ptype,
+                              materialized_default(default, func.loc,
+                                                   self.ctx,
+                                                   keep_spelling=False),
+                              loc=func.loc)
+                   for pname, ptype, default in func.omitted_params]
+        if omitted:
+            func.body[0:0] = omitted
             func.omitted_params = ()
 
         # The body's copy diagnostics wait for its settlement.
@@ -5071,6 +5087,9 @@ class StatementAnalyzer:
         self.analyze_block(func.body, enter=enter)
         if module_init:
             self.ctx.current_module_stmt = None
+        for decl in omitted:
+            # Each is the value a call omitting the parameter would fill.
+            self.ctx.publish_filled_value(decl.init)
 
         # End-of-body return enforcement runs after analysis: it consults
         # facts the body sema just produced (match exhaustiveness drives
@@ -5988,7 +6007,7 @@ class StatementAnalyzer:
         class constants -- callers pass `label` (e.g. `"Final variable 'X'"`
         or `"class constant 'C.X'"`) to customize the noun phrase.
         """
-        if self._find_nonconstant_leaf(init, target_type) is not None:
+        if self.find_nonconstant_leaf(init, target_type) is not None:
             raise self.ctx.error_at(nonconstant_message(
                 label, None, whole=True, imported_from=None), loc)
 
@@ -6043,7 +6062,7 @@ class StatementAnalyzer:
             return var is not None and var.runtime_final
         return False
 
-    def _find_nonconstant_leaf(self, expr: TpyExpr, target_type: 'TpyType | None' = None) -> 'TpyExpr | None':
+    def find_nonconstant_leaf(self, expr: TpyExpr, target_type: 'TpyType | None' = None) -> 'TpyExpr | None':
         """Find the first non-constant sub-expression in a Final initializer.
 
         Returns None if the expression is a valid compile-time constant,
@@ -6059,16 +6078,16 @@ class StatementAnalyzer:
         # Unwrap compile-time macro expansions
         macro_exp = getattr(expr, "macro_expansion", None)
         if macro_exp is not None:
-            return self._find_nonconstant_leaf(macro_exp, target_type)
+            return self.find_nonconstant_leaf(macro_exp, target_type)
         if isinstance(expr, (TpyIntLiteral, TpyFloatLiteral, TpyBoolLiteral, TpyStrLiteral)):
             return None
         if isinstance(expr, TpyUnaryOp):
-            return self._find_nonconstant_leaf(expr.operand, target_type)
+            return self.find_nonconstant_leaf(expr.operand, target_type)
         if isinstance(expr, TpyName):
             return None
         if isinstance(expr, TpyBinOp) and is_numeric_type(target_type):
-            return (self._find_nonconstant_leaf(expr.left, target_type)
-                    or self._find_nonconstant_leaf(expr.right, target_type))
+            return (self.find_nonconstant_leaf(expr.left, target_type)
+                    or self.find_nonconstant_leaf(expr.right, target_type))
         # Primitive type constructor: float32(0.5), int64(SOME_FINAL), etc.
         # Identified by: resolved to an __init__ method, result is a primitive.
         if isinstance(expr, TpyCall) and len(expr.args) == 1:
@@ -6076,16 +6095,16 @@ class StatementAnalyzer:
             if fi is not None and fi.name == '__init__':
                 result_type = expr.call_type or self.ctx.get_expr_type(expr)
                 if is_numeric_type(result_type) or is_char_type(result_type):
-                    return self._find_nonconstant_leaf(expr.args[0], result_type)
+                    return self.find_nonconstant_leaf(expr.args[0], result_type)
         if isinstance(expr, TpyTupleLiteral):
             if isinstance(target_type, TupleType) and len(target_type.element_types) == len(expr.elements):
                 for e, t in zip(expr.elements, target_type.element_types):
-                    bad = self._find_nonconstant_leaf(e, t)
+                    bad = self.find_nonconstant_leaf(e, t)
                     if bad is not None:
                         return bad
                 return None
             for e in expr.elements:
-                bad = self._find_nonconstant_leaf(e)
+                bad = self.find_nonconstant_leaf(e)
                 if bad is not None:
                     return bad
             return None

@@ -883,6 +883,19 @@ class Compiler:
         # module declaring them, whose header sees that peer only through
         # its forward declarations (`TypeRegistrar.resolve_defaults`).
         self.cycle_peer_defaults: IdentitySet = IdentitySet()
+        # Each queued default's judgment by its `DefaultDecl`, for a call
+        # meeting it before its module's drain judged it (`judged_now`);
+        # emptied once a component's declarations are judged.
+        self.default_pulls: IdentityMap = IdentityMap()
+        # The defaults being judged, innermost last, each with its owner and
+        # parameter name: one met again is a cycle of defaults.
+        self.defaults_in_progress: list = []
+        # The methods C++ calls with fewer arguments than they declare, a
+        # default past them: by body, each (arity, protocol name) from a
+        # committed protocol conformance (`protocol_call_arity`); the
+        # (class, protocol) pairs recorded.
+        self.short_calls: IdentityMap = IdentityMap()
+        self.short_calls_seen: set = set()
         # Each registered method's source bodies by (owning type, name), for
         # a statement-level question its mutation facts do not answer.
         self.method_bodies: dict[tuple[str | None, str], list] = {}
@@ -1415,6 +1428,9 @@ class Compiler:
 
     def _analyze_closed(self, component: list[str]) -> None:
         """Analyze a closed component's bodies and publish its exports."""
+        # Every default of the component is judged: a body reads the
+        # published judgments only (`judged_now`).
+        self.default_pulls = IdentityMap()
         members = [self.modules[name] for name in component]
         analyze_component_bodies(
             [(compiled.analyzer, compiled.ast) for compiled in members],

@@ -150,6 +150,7 @@ def _apply_class_macros(record: 'TpyRecord', ctx: 'SemanticContext',
                     fld.default_obj = result
         validate_and_call_macro(macro_fn, cls_info, kwargs, qname, record.loc)
         _admit_added_methods(record, cls_info)
+        record.applied_macros.append(qname)
         record._macro_cls_info = cls_info  # type: ignore[attr-defined]
 
 

@@ -28,14 +28,14 @@ int32_t from_readonly(const ::tpyapp::fixtures::Cell& c) {
 //     o = Of[tuple[int32, int32]]()
 //     print("class methods", o.plain(), o.absent(), Of[list[int32]]().absent())  # tpyc: warning(/T\(\) default-construction/)
 void main() {
-    std::cout << "value" << " " << ::tpyapp::part_bindings::val_default<int32_t>(0) << " " << ::tpy::TuplePrinter(::tpyapp::part_bindings::val_default<std::tuple<int32_t, std::string>>(std::tuple<int32_t, std::string>{})) << "\n" << ::tpy::check_signals;
-    std::cout << "reference" << " " << ::tpyapp::part_bindings::size<std::vector<::tpyapp::fixtures::Cell>>(::tpy::as_mut_lvalue(std::vector<::tpyapp::fixtures::Cell>{})) << " " << ::tpyapp::part_bindings::size<std::optional<::tpyapp::fixtures::Cell>>(::tpy::as_mut_lvalue(std::optional<::tpyapp::fixtures::Cell>{})) << "\n" << ::tpy::check_signals;
-    std::cout << "optional" << " " << ::tpy::print_bool(::tpyapp::part_bindings::absent<std::tuple<int32_t, int32_t>>(std::tuple<int32_t, int32_t>{})) << " " << ::tpy::print_bool(::tpyapp::part_bindings::absent<int32_t>(0)) << "\n" << ::tpy::check_signals;
+    std::cout << "value" << " " << ::tpyapp::part_bindings::val_default<int32_t>(0) << " " << ::tpy::TuplePrinter(::tpyapp::part_bindings::val_default<std::tuple<int32_t, std::string>>(std::tuple<::std::int32_t, ::std::string>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "reference" << " " << ::tpyapp::part_bindings::size<std::vector<::tpyapp::fixtures::Cell>>(::tpy::as_mut_lvalue(::std::vector<::tpyapp::fixtures::Cell>{})) << " " << ::tpyapp::part_bindings::size<std::optional<::tpyapp::fixtures::Cell>>(::tpy::as_mut_lvalue(::std::optional<::tpyapp::fixtures::Cell>{})) << "\n" << ::tpy::check_signals;
+    std::cout << "optional" << " " << ::tpy::print_bool(::tpyapp::part_bindings::absent<std::tuple<int32_t, int32_t>>(std::tuple<::std::int32_t, ::std::int32_t>{})) << " " << ::tpy::print_bool(::tpyapp::part_bindings::absent<int32_t>(0)) << "\n" << ::tpy::check_signals;
     std::cout << "readonly" << " " << ::tpyapp::part_bindings::from_readonly(::tpyapp::fixtures::Cell()) << "\n" << ::tpy::check_signals;
     Gen g = Gen();
-    std::cout << "methods" << " " << ::tpy::TuplePrinter(g.plain<std::tuple<int32_t, int32_t>>(std::tuple<int32_t, int32_t>{})) << " " << ::tpy::print_bool(g.absent<std::tuple<int32_t, int32_t>>(std::tuple<int32_t, int32_t>{})) << " " << ::tpy::print_bool(g.absent<std::vector<int32_t>>(&::tpy::as_mut_lvalue(std::vector<int32_t>{}))) << "\n" << ::tpy::check_signals;
+    std::cout << "methods" << " " << ::tpy::TuplePrinter(g.plain<std::tuple<int32_t, int32_t>>(std::tuple<::std::int32_t, ::std::int32_t>{})) << " " << ::tpy::print_bool(g.absent<std::tuple<int32_t, int32_t>>(std::tuple<::std::int32_t, ::std::int32_t>{})) << " " << ::tpy::print_bool(g.absent<std::vector<int32_t>>(&::tpy::as_mut_lvalue(::std::vector<::std::int32_t>{}))) << "\n" << ::tpy::check_signals;
     Of<std::tuple<int32_t, int32_t>> o = Of<std::tuple<int32_t, int32_t>>();
-    std::cout << "class methods" << " " << ::tpy::TuplePrinter(o.plain(std::tuple<int32_t, int32_t>{})) << " " << ::tpy::print_bool(o.absent(std::tuple<int32_t, int32_t>{})) << " " << ::tpy::print_bool(Of<std::vector<int32_t>>().absent(&::tpy::as_mut_lvalue(std::vector<int32_t>{}))) << "\n" << ::tpy::check_signals;
+    std::cout << "class methods" << " " << ::tpy::TuplePrinter(o.plain(std::tuple<::std::int32_t, ::std::int32_t>{})) << " " << ::tpy::print_bool(o.absent(std::tuple<::std::int32_t, ::std::int32_t>{})) << " " << ::tpy::print_bool(Of<std::vector<int32_t>>().absent(&::tpy::as_mut_lvalue(::std::vector<::std::int32_t>{}))) << "\n" << ::tpy::check_signals;
 }
 
 // from fixtures import Cell

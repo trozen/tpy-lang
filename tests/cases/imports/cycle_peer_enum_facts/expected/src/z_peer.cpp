@@ -161,14 +161,14 @@ int32_t nested() {
 // def peer_call() -> int32:
 //     return a_user.param_default()
 int32_t peer_call() {
-    return ::tpyapp::a_user::param_default(E::B);
+    return ::tpyapp::a_user::param_default(::tpyapp::z_peer::E::B);
 }
 
 // # the peer calls both overload copies with the default omitted
 // def peer_overloads() -> int32:
 //     return a_user.ov(1) + a_user.ov("s")
 int32_t peer_overloads() {
-    return (::tpy::add_check<int32_t>(::tpyapp::a_user::ov__int32__E(1, E::B), ::tpyapp::a_user::ov__str__E("s", E::B)));
+    return (::tpy::add_check<int32_t>(::tpyapp::a_user::ov__int32__E(1, ::tpyapp::z_peer::E::B), ::tpyapp::a_user::ov__str__E("s", ::tpyapp::z_peer::E::B)));
 }
 
 

@@ -13,7 +13,7 @@ from enum import Enum, IntEnum
 from typing import (Any, Callable, ClassVar, Iterable, Iterator, Literal,
                     NamedTuple, Optional, Sequence, TYPE_CHECKING)
 
-from ..typesys import (
+from ..typesys import (is_bound_spelling,
     TpyType, NominalType, FieldInfo, FunctionInfo,
     MethodSignature, TypeParamKind, LiteralValue, FunctionLinkage,
     LiteralType, TypeHole, param_takes_ownership, whole_readonly_declared,
@@ -59,6 +59,17 @@ class SourceLocation:
         line = lines[self.line - 1].encode()
         return line[self.column:self.end_column].decode(
             errors="replace") or None
+
+
+@dataclass
+class QuotedLocation(SourceLocation):
+    """A location whose quoted source text is `quote`, not what its span
+    covers: an expression copied to another position (a default filled at
+    a call) is quoted as written where it comes from."""
+    quote: str = ""
+
+    def span_text(self, lines: Sequence[str]) -> str | None:
+        return self.quote or None
 
 
 def binds_before(decl: 'SourceLocation | None',
@@ -423,6 +434,22 @@ class DefaultReferent:
     module_var: tuple[str, str] | None = None
     class_owner: 'RecordInfo | None' = None
     ctor: 'NameBinding | None' = None
+    # A read: whether the variable or class constant it reads is `Final`.
+    final: bool = False
+    # A callee: what it names where the default is written (`ctor` holds
+    # the class's binding).
+    callee: 'DefaultCallee | None' = None
+
+
+class DefaultCallee(Enum):
+    """What the callee of a call in a default names where the default is
+    written (`DefaultReferent.callee`)."""
+    # A class: its call constructs one.
+    CLASS = "class"
+    # A function, a static method or a method: its call runs code.
+    FUNCTION = "function"
+    # Nothing: the call's own analysis reports the name.
+    UNBOUND = "unbound"
 
 
 def bound_callee(binding: 'NameBinding', spelled: str,
@@ -439,7 +466,7 @@ def is_bound_callee(e: 'TpyExpr') -> bool:
     name of any scope (its display spelling is no binding's)."""
     return (isinstance(e, TpyName) and e.default_referent is not None
             and e.default_referent.ctor is not None
-            and e.name.startswith("<"))
+            and is_bound_spelling(e.name))
 
 
 # The parser judges a default by its shape; sema refuses with the same words
@@ -950,6 +977,9 @@ class TpyFieldAccess(TpyExpr, NoneChecked):
     # `enum_member_of`), and `obj` is a placeholder no scope binds, so the
     # node is a leaf.
     default_fill: bool = False
+    # Set by sema on a stamped read in a default (`module_var_access` /
+    # `class_constant_owner`): whether what it reads is `Final`.
+    default_reads_final: bool = False
 
     @property
     def resolved_property_getter(self) -> 'FunctionInfo | None':
@@ -2840,6 +2870,12 @@ class TpyFunction:
             self.emits_const = True
 
     @property
+    def has_c_linkage(self) -> bool:
+        """A @native(binding="C") or @export(binding="C") function."""
+        return self.linkage in (FunctionLinkage.NATIVE_C,
+                                FunctionLinkage.EXPORT_C)
+
+    @property
     def declares_whole_readonly(self) -> bool:
         """`FunctionInfo.declares_whole_readonly` of the declaration."""
         return whole_readonly_declared(self.declared_readonly,
@@ -3030,6 +3066,9 @@ class TpyRecord:
     # method set produced by composition (e.g. @total_ordering picking
     # an anchor among ordering ops other macros may add).
     pending_deferred_macros: list[Any] = field(default_factory=list)
+    # Set by sema as each class macro applies: its qname (the macro's own
+    # module, through any re-export), whatever the macro generated.
+    applied_macros: list[str] = field(default_factory=list)
     nested_records: list[TpyRecord] = field(default_factory=list)
     nested_enums: list[TpyEnum] = field(default_factory=list)
     # Bare `@export` inside an ext module: expose this class to the

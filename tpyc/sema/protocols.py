@@ -25,6 +25,8 @@ from ..typesys import (
     is_dynamic_dispatch_inner, ptr_text_pointee, peel_slot,
 )
 from ..identity_map import IdentityMap
+from ..compilation_context import get_current_compiler
+from ..emitted_members import protocol_call_arity
 from ..facts import FACT_CHECKS, check_trait_query
 from ..parse import TpyExpr
 from ..coercions import is_protocol_safe_coercion, is_protocol_type_arg_widening
@@ -742,9 +744,41 @@ class ProtocolChecker:
             return ProtocolConformanceKind.STRUCTURAL
         self._conformance_in_progress.add(key)
         try:
-            return self._classify_protocol_conformance(actual, protocol)
+            kind = self._classify_protocol_conformance(actual, protocol)
         finally:
             self._conformance_in_progress.discard(key)
+        if kind is not None and not self.ctx.trial_depth:
+            self._record_short_calls(actual, protocol)
+        return kind
+
+    def _record_short_calls(self, actual: TpyType,
+                            protocol: NominalType) -> None:
+        """Record, once per class and protocol, each method of user class
+        `actual` that a C++ call through `protocol` passes fewer arguments
+        than it declares (`protocol_call_arity`) with a default past them
+        (`Compiler.short_calls`): codegen checks its declaration writes
+        those defaults."""
+        if (not isinstance(actual, NominalType) or not actual.is_user_record
+                or is_protocol_type(actual)):
+            return
+        compiler = get_current_compiler()
+        key = (actual, protocol)
+        if compiler is None or key in compiler.short_calls_seen:
+            return
+        compiler.short_calls_seen.add(key)
+        protocol_info = protocol_info_of(protocol)
+        requirements = (self._method_requirements(actual, protocol,
+                                                  protocol_info)
+                        if protocol_info is not None else None)
+        for req in requirements or ():
+            arity = protocol_call_arity(req.params)
+            for fi in self._matching_overloads(actual, req):
+                root = fi.root
+                if root.body is not None and any(
+                        p.default_expr is not None
+                        for p in root.params[arity:]):
+                    compiler.short_calls.setdefault(root.body, []).append(
+                        (arity, protocol.name))
 
     def _classify_protocol_conformance(
         self, actual: TpyType, protocol: NominalType,

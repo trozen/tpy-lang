@@ -47,7 +47,7 @@ namespace tpyapp::z_peer {
 // def peer_call() -> int32:
 //     return a_user.Q().add_trailing()
 int32_t peer_call() {
-    return ::tpyapp::a_user::Q().add_trailing(E::B);
+    return ::tpyapp::a_user::Q().add_trailing(::tpyapp::z_peer::E::B);
 }
 
 // # Cycle peer sorting after a_user, defining the enum a_user's default

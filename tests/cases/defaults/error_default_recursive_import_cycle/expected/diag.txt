@@ -1,0 +1,2 @@
+cyc_g.py:8: warning: CPython cannot import this: 'cyc_f.F' is read while 'cyc_f' is still being imported -- main.py imports 'cyc_f', and 'cyc_f' imports 'cyc_g' (cyc_f.py:2) before it defines 'F' (cyc_f.py:5); CPython raises AttributeError (partially initialized module 'cyc_f' has no attribute 'F'). Define 'F' above that import in cyc_f.py, or move the shared definitions into a module outside the cycle.
+cyc_g.py:8: error: Default value of parameter 'g' of 'F.__init__' needs itself: F.__init__ -> G.__init__ -> F.__init__; pass 'g' in that call

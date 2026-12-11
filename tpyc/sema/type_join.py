@@ -254,11 +254,12 @@ def python_type_name(t: TpyType | None) -> str:
     return user_type_name(unwrap_readonly(t))
 
 
-def user_type_name(t: TpyType) -> str:
+def user_type_name(t: TpyType, width: TpyType = BIGINT) -> str:
     """How a diagnostic names a type the user may see half-inferred: an
-    unresolved int literal is the Python `int`, a literal container not
-    decided yet the container the source wrote; qualifiers stay."""
-    return str(resolve_int_literals(_as_container(t), BIGINT))
+    unresolved int literal is the Python `int` (or `width`, the type it
+    settles on where that is decided), a literal container not decided yet
+    the container the source wrote; qualifiers stay."""
+    return str(resolve_int_literals(_as_container(t), width))
 
 
 def _as_container(t: TpyType) -> TpyType:

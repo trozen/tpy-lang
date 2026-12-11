@@ -1,0 +1,9 @@
+ga::__tpy_init: uncovered (module initialization)
+ga::twice@19:0: covered (storage: no_proof_required), summary: known
+ga::make@23:0: uncovered (reference needs local name), summary: opaque (reference needs local name)
+ga::Outer.G.__init__@15:8: uncovered (generic constructor)
+gb::__tpy_init: uncovered (module initialization)
+gb::seed@5:0: covered (storage: no_proof_required), summary: known
+gb::use@9:0: covered (storage: no_proof_required), summary: known
+main::__tpy_init: uncovered (module initialization)
+main::main@7:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)

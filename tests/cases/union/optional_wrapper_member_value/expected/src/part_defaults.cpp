@@ -92,7 +92,7 @@ void main() {
     std::cout << "default free" << " " << ::tpyapp::part_defaults::dflt() << " " << ::tpyapp::part_defaults::dflt(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0)), 2) << " " << ::tpyapp::part_defaults::dflt(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0))) << " " << ::tpyapp::part_defaults::dflt(nullptr) << "\n" << ::tpy::check_signals;
     std::cout << "default plain" << " " << ::tpyapp::part_defaults::plain() << " " << ::tpyapp::part_defaults::plain(::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(6))) << "\n" << ::tpy::check_signals;
     std::cout << "default readonly" << " " << ::tpyapp::part_defaults::ro_dflt() << "\n" << ::tpy::check_signals;
-    std::cout << "default local" << " " << ::tpyapp::part_defaults::local_dflt(&::tpy::as_mut_lvalue(Local(static_cast<int32_t>(0)))) << " " << ::tpyapp::part_defaults::local_dflt(nullptr) << "\n" << ::tpy::check_signals;
+    std::cout << "default local" << " " << ::tpyapp::part_defaults::local_dflt(&::tpy::as_mut_lvalue(Local(static_cast<::std::int32_t>(0)))) << " " << ::tpyapp::part_defaults::local_dflt(nullptr) << "\n" << ::tpy::check_signals;
     ::tpyapp::fixtures::Expr* r = ::tpyapp::part_defaults::ident();
     int32_t v = 3;
     ::tpyapp::fixtures::Expr* r0 = ::tpyapp::part_defaults::ident(&::tpy::as_mut_lvalue(::tpyapp::fixtures::Expr(0)));

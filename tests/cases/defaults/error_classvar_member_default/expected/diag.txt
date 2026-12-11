@@ -1,1 +1,1 @@
-main.py:11: error: Default parameter value must be a constant expression (literal, None, fixed-int constructor like int32(5), an enum member like Color.RED, or a Final[T] module constant); 'CV.V' is a class variable (declare it 'V: Final = ...' to make it a constant)
+main.py:11: error: Default parameter value reads 'CV.V', a class variable; declare it 'V: Final = ...' to make it a constant, or pass the value at each call

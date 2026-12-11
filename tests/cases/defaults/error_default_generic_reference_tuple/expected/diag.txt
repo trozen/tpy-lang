@@ -1,0 +1,1 @@
+main.py:4: error: Default parameter value must be a constant expression (literal, None, fixed-int constructor like int32(5), an enum member like Color.RED, or a Final[T] module constant); 'tuple[list[int32], int32]' is a reference type (use None, or field(default_factory=...) for a field)

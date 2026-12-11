@@ -1,0 +1,1 @@
+main.py:23: error: Parameter 'n' of 'C.__init__' has a default computed at each call, which a constructor taking '**kw' cannot have; give 'n' a constant default

@@ -1352,7 +1352,7 @@ inline Counter::Counter(int32_t n) : n(n) {}
 // @overload
 // def total(self) -> int32: ...
 inline int32_t Counter::total__noargs() {
-    Counter* other = nullptr;
+    ::tpyapp::main::Counter* other = nullptr;
     if (true) {
         return this->n;
     }

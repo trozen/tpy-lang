@@ -1,0 +1,7 @@
+main::__tpy_init: uncovered (module initialization)
+main::fcv@28:0: covered (storage: no_proof_required), summary: known
+main::fnested@38:0: covered (storage: no_proof_required), summary: known
+main::fsub@51:0: covered (storage: no_proof_required), summary: known
+main::main@55:0: uncovered (unsupported expression), summary: opaque (unsupported expression)
+main::C.f@19:4: covered (storage: no_proof_required), summary: known
+main::C.__init__@14:4: covered (storage: no_proof_required), summary: known

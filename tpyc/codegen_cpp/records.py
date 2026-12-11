@@ -10,7 +10,7 @@ import io
 from dataclasses import dataclass
 from typing import Iterator, Sequence, TextIO, TYPE_CHECKING
 
-from ..typesys import (
+from ..typesys import (judged_of, per_call_judged,
     SlotKind, TpyType, TypeRegistry, contains_type_param, NominalType, OptionalType, OwnType, ReadonlyType,
     AutoReadonlyType, AutoOwnType, FinalType, ClassVarType,
     TypeParamRef, TypeParamKind, RecordInfo, TupleType, UnionType,
@@ -19,7 +19,8 @@ from ..typesys import (
     get_covariant_params, PtrType,
     bare_name, qualify_shadowed_nominals,
     emits_default_ctor, init_is_default_ctor, record_owner,
-    type_value_init_indeterminate,
+    type_value_init_indeterminate, unwrap_qualifiers, NoneType,
+    delegating_default_ctor,
 )
 from ..parse import (
     TpyRecord, TpyEnum, TpyFunction, TpyStmt, TpyExprStmt, TpyAssign,
@@ -40,15 +41,18 @@ from .context import (
     INDENT, CodeGenError, escape_cpp_name, enum_member_cpp, forward_param,
     module_variable_cpp)
 from ..parse import TpyNoneLiteral
-from .functions import NULL_PROTOCOL_ARG_CPP, default_to_cpp
+from .functions import (NULL_PROTOCOL_ARG_CPP, default_to_cpp,
+                        empty_variadic_arg_cpp)
+from ..compilation_context import require_current_compiler
 from .protocols import (
     MemberDef, Shim, ShimKind, has_method_or_field, member_def,
     record_emission,
 )
 from ..emitted_members import EmittedMember, MemberKind, MemberSignature
 from ..resumable_shape import ResumableShape
+from ..thir.frame import param_type_cpp
 from ..type_def_registry import (
-    is_span_iter,
+    ParamPassing, is_span_iter,
     is_big_int_type, is_bytes_type, int_traits_of,
     enum_info_of, protocol_info_of, record_base_cpp, is_enum_type,
     is_set, is_dict,
@@ -78,8 +82,8 @@ class _RecordDefPlan:
     shims: list[Shim]
     methods: IdentityMap[TpyFunction, MemberDef]
     ctor: MemberDef | None
-    # `G() : G(nullptr)`: the default ctor delegating to a ctor whose
-    # protocol params are all optional.
+    # `G() : G(<args>)`: the default ctor delegating to the `__init__` one
+    # (`delegating_default_ctor`).
     default_ctor: MemberDef | None
     copy_ops: MemberDef | None
     move_dtor: MemberDef | None
@@ -545,6 +549,7 @@ class RecordGenerator:
 
         plan = self._def_plan(record)
         assert plan is not None
+        self._check_default_ctor(record, plan)
         # Constructor: declared here, defined at namespace scope (the plan's
         # partition) -- an in-struct MIL/body that references a
         # mutually-recursive sibling record would need its complete type
@@ -823,19 +828,139 @@ class RecordGenerator:
             self._gen_record_ostream(out, nested_rec)
             self._gen_nested_ostream_operators(out, nested_rec)
 
-    def _ctor_all_protocols_optional(self, record: TpyRecord) -> bool:
-        """True when the __init__ ctor's default constructor delegates to the
-        template ctor with nullptr: the `__init__` is the default ctor (the
-        record's `init_is_default_ctor` fact) but takes protocol params, and
-        a template ctor never serves as one. Shared by the decl and def
-        passes."""
+    def _delegates_default_ctor(self, record: TpyRecord) -> bool:
+        """`delegating_default_ctor` of `record`; shared by the decl and
+        def passes."""
+        return delegating_default_ctor(
+            self.ctx.analyzer.registry.get_record(record.name))
+
+    def check_short_calls(self, records: Sequence[TpyRecord]) -> None:
+        """Refuse a per-call default (`per_call_judged`) on a method C++
+        calls with fewer arguments than it declares, at or past that call's
+        arguments: a dunder, which Python syntax calls with its operands only
+        (`print` calls `__str__()`, `a + b` calls `__add__(b)`; not
+        `__init__` or `__call__`, whose calls are TPy calls that fill), or a
+        call through a protocol it conforms to (`Compiler.short_calls`). No
+        C++ declaration writes a per-call default, so that call has none to
+        use."""
+        by_body = require_current_compiler().short_calls
+        for record in records:
+            if self._is_native(record):
+                continue
+            for member in _record_and_nested(record):
+                for method in member.methods:
+                    calls = list(by_body.get(method, ()))
+                    name = method.name
+                    if (name.startswith("__") and name.endswith("__")
+                            and not method.is_initializer
+                            and name != "__call__"):
+                        calls.append((0, None))
+                    for arity, by in calls:
+                        self._check_short_call(member, method, arity, by)
+
+    def _check_short_call(self, record: TpyRecord, method: TpyFunction,
+                          arity: int, by: str | None) -> None:
+        """`check_short_calls` for one call of `method` passing `arity`
+        arguments (`by`: the protocol it is called through, None for a
+        special method)."""
+        defaults = method.defaults or []
+        for i in range(arity, len(method.params)):
+            default = defaults[i] if i < len(defaults) else None
+            if default is None or not per_call_judged(default):
+                continue
+            pname, ptype = method.params[i]
+            cls = bare_name(record.name)
+            judged = judged_of(default)
+            spelled = judged.spelled if judged is not None else None
+            where = (f"a method code uses through protocol '{by}'"
+                     if by is not None
+                     else f"special method '{method.name}'")
+            bare = unwrap_qualifiers(ptype)
+            takes_none = isinstance(bare, OptionalType) or (
+                isinstance(bare, UnionType)
+                and any(isinstance(m, NoneType) for m in bare.members))
+            optional = f"{ptype}" if takes_none else f"{ptype} | None"
+            raise CodeGenError(
+                f"Parameter '{pname}' of '{cls}.{method.name}' has a default "
+                f"computed at each call"
+                + (f" ('{spelled}')" if spelled else "")
+                + f", which is not allowed on {where}; give '{pname}' a "
+                f"constant default, or take '{pname}: {optional} = None' "
+                f"and compute it in the body", default.loc)
+
+    def _check_default_ctor(self, record: TpyRecord,
+                            plan: _RecordDefPlan) -> None:
+        """Refuse, before the struct declares its constructors, a generic
+        class of an import cycle whose delegating zero-argument constructor
+        (`_RecordDefPlan.default_ctor`) computes a default at each call:
+        it cannot define one."""
         init = record.init_method
-        if init is None or not init.params:
-            return False
-        record_info = self.ctx.analyzer.registry.get_record(record.name)
-        return bool(record_info is not None
-                    and init_is_default_ctor(record_info)
-                    and self.functions.protocols.get_all_protocol_params(init.params))
+        if (plan.default_ctor is None or init is None
+                or not (record.type_params and self.ctx.cycle_peers)):
+            return
+        defaults = init.defaults or []
+        per_call = next((d for d in defaults
+                         if d is not None and per_call_judged(d)), None)
+        if per_call is None:
+            return
+        pname = init.params[defaults.index(per_call)][0]
+        raise CodeGenError(
+            f"Default parameter value of '{pname}' of generic class "
+            f"'{record.name}' is not supported yet in this form in a "
+            f"module of an import cycle: the class needs a "
+            f"zero-argument constructor computing it, which a generic "
+            f"class of an import cycle cannot define; give '{pname}' a "
+            f"constant default", per_call.loc)
+
+    def _delegating_ctor_args(self, record: TpyRecord) -> list[str]:
+        """The arguments the zero-argument constructor passes the
+        `__init__` one (`delegating_default_ctor`), one per parameter in
+        order through the last that needs one -- a protocol parameter
+        (whose null names the instantiation) or one before the defaults
+        the declaration writes (`first_kept_default`): a null pointer at a
+        protocol parameter, an empty pack at a `*args` / `**kwargs` one,
+        else the parameter's default as its explicit argument renders
+        (`default_to_cpp`); a default that needs a statement has no such
+        form."""
+        init = record.init_method
+        assert init is not None
+        defaults = init.defaults or []
+        start = self.functions.first_kept_default(defaults, init.params,
+                                                  True, init)
+        protocol_params = {
+            p.name for p in
+            self.functions.protocols.get_all_protocol_params(init.params)}
+        last = max([start - 1] + [i for i, (pname, _t) in
+                                  enumerate(init.params)
+                                  if pname in protocol_params])
+        consts = self.functions.param_consts(init, record.name)
+        args: list[str] = []
+        for i in range(last + 1):
+            pname, ptype = init.params[i]
+            default = defaults[i] if i < len(defaults) else None
+            if pname in protocol_params:
+                args.append(NULL_PROTOCOL_ARG_CPP)
+                continue
+            if default is None and pname in (init.vararg_name,
+                                             init.kwarg_name):
+                args.append(empty_variadic_arg_cpp(
+                    ptype, pname == init.kwarg_name and i not in consts
+                    and ptype.param_passing() is ParamPassing.MUT_REF))
+                continue
+            assert default is not None
+            cpp = self.functions.param_default_cpp(
+                default, ptype, init, i,
+                slot_cpp=param_type_cpp(ptype, const=i in consts),
+                fallible=True)
+            if cpp is None:
+                raise CodeGenError(
+                    f"Default parameter value of '{pname}' is not supported "
+                    f"yet in this form at a constructor whose every "
+                    f"parameter has a default: it needs a statement, which "
+                    f"the constructor taking no argument cannot hold",
+                    default.loc)
+            args.append(cpp)
+        return args
 
     def _ctor_cpp_params(self, record: TpyRecord,
                          *, emit_defaults: bool) -> tuple[str, str]:
@@ -933,7 +1058,8 @@ class RecordGenerator:
         q = self.protocols.record_cpp_qualifier(record.name)
         n = escape_cpp_name(bare_name(record.name))
         if plan.default_ctor == want:
-            out.write(f"\n{head}{inline}{q}::{n}() : {n}({NULL_PROTOCOL_ARG_CPP}) {{}}\n")
+            args = ", ".join(self._delegating_ctor_args(record))
+            out.write(f"\n{head}{inline}{q}::{n}() : {n}({args}) {{}}\n")
         if plan.ctor != want:
             return
         out.write("\n")
@@ -1046,7 +1172,7 @@ class RecordGenerator:
             # A RESUMABLE member is defined with its frame
             # (`_emit_resumable_structs`).
         default_ctor = None
-        if ctor is not None and self._ctor_all_protocols_optional(record):
+        if ctor is not None and self._delegates_default_ctor(record):
             default_ctor = self._member_def(class_sig)
         record_info = self.ctx.analyzer.registry.get_record(record.name)
         copy_ops = None

@@ -1,0 +1,1 @@
+main.py:20: error: Parameter 'x' of 'Bound.__len__' has a default computed at each call, which a method of a @native class cannot have (the bound code supplies its own defaults); give 'x' a constant default

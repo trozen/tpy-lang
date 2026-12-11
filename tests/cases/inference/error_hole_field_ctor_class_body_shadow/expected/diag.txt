@@ -1,1 +1,1 @@
-main.py:12: error: field 'x' takes its type from its default; write the type
+main.py:12: error: Default field value must be a constant expression (literal, None, fixed-int constructor like int32(5), an enum member like Color.RED, or a Final[T] constant); the class body binds 'int64' to a field before the default

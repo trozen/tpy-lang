@@ -2053,7 +2053,7 @@ _LC_NOT_NAME_KEYED = (
     # Keyed by a binding's SlotKey and by a write's site identity.
     "storage_slots",
     # Keyed by parse-node identity.
-    "lowered_capture", "prelowered",
+    "lowered_capture", "prelowered", "filled_defaults",
     # The enclosing body's contract; a nested def swaps in its own.
     "signature",
 )
@@ -2187,7 +2187,7 @@ class _LowerCtx:
                  "stmt_entry", "head_holder_count",
                  "head_holders", "bound_roots",
                  "compound_decls", "root_place",
-                 "root_slot_count")
+                 "root_slot_count", "filled_defaults")
 
     def __init__(self, func: TpyFunction, analyzer, render_type,
                  self_receiver: str | None = None,
@@ -2199,6 +2199,9 @@ class _LowerCtx:
                  top_level_scope: bool = False) -> None:
         self.analyzer = analyzer
         self.func = func
+        # The arguments sema filled from their callees' defaults, which
+        # the call-argument entries spell from the root (`_filled_scope`).
+        self.filled_defaults: 'IdentitySet' = analyzer.ctx.filled_defaults
         # The published frame whose leaves this lowers (its holders: the
         # pointer slots, the kept-whole loop sources, the promoted with
         # managers); None outside a resumable body.

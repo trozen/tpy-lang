@@ -33,7 +33,7 @@ void main() {
     std::array<int32_t, 2> __tmp_1{2, ::tpyapp::fixtures::mark_i("pack", 3)};
     int32_t s = (static_cast<void>(::tpy::varargs<int32_t>(__tmp_1)), 1 + 4);
     std::cout << "pack" << " " << "done" << "\n" << ::tpy::check_signals;
-    std::cout << "kwdefault" << " " << ::tpyapp::part_slots::kwf(::tpy::Union<int32_t, std::string>(1), 2) << "\n" << ::tpy::check_signals;
+    std::cout << "kwdefault" << " " << ::tpyapp::part_slots::kwf(::tpy::Union<::std::int32_t, ::std::string>(1), 2) << "\n" << ::tpy::check_signals;
     std::array<int32_t, 1> __tmp_2{2};
     int32_t t = (1 + ::tpy::varargs<int32_t>(__tmp_2)[0] + 3 + ::tpy::as_mut_lvalue(K(::tpyapp::fixtures::mark_i("kwargs", 30))).k);
     std::cout << "kwargs" << " " << "done" << "\n" << ::tpy::check_signals;

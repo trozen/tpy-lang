@@ -14,7 +14,7 @@ namespace tpyapp::part_reference_t {
 //     print("ref ctor default", k.v.n)
 void main() {
     Cell shared = Cell();
-    std::cout << "ref default" << " " << ::tpyapp::part_reference_t::bump_default<Cell>(::tpy::as_mut_lvalue(Cell())) << " " << ::tpyapp::part_reference_t::bump_default<Cell>(::tpy::as_mut_lvalue(Cell())) << " " << shared.n << "\n" << ::tpy::check_signals;
+    std::cout << "ref default" << " " << ::tpyapp::part_reference_t::bump_default<Cell>(::tpy::as_mut_lvalue(::tpyapp::part_reference_t::Cell())) << " " << ::tpyapp::part_reference_t::bump_default<Cell>(::tpy::as_mut_lvalue(::tpyapp::part_reference_t::Cell())) << " " << shared.n << "\n" << ::tpy::check_signals;
     std::cout << "ref explicit" << " " << ::tpyapp::part_reference_t::bump_default<Cell>(shared) << " " << ::tpyapp::part_reference_t::bump_default<Cell>(shared) << " " << shared.n << "\n" << ::tpy::check_signals;
     Keep<Cell> k = Keep<Cell>();
     std::cout << "ref ctor default" << " " << k.v.n << "\n" << ::tpy::check_signals;

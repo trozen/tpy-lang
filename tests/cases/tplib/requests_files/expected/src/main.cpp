@@ -30,7 +30,7 @@ void send(::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::st
     ::tpystd::http::client::HTTPConnection conn = ::tpystd::http::client::HTTPConnection("api.test", 80);
     conn.sock = std::move(a);
     s._connection = ::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move(conn));
-    ::tpystd::tplib::requests::Response r = s.post("http://api.test/upload", data, nullptr, nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, std::string>(true), nullptr, &(files));
+    ::tpystd::tplib::requests::Response r = s.post("http://api.test/upload", data, nullptr, nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, ::std::string>(true), nullptr, &(files));
     std::cout << r.status_code << "\n" << ::tpy::check_signals;
     std::cout << ::tpy::BytesPrinter(b.recv(65536)) << "\n" << ::tpy::check_signals;
     b.close();
@@ -74,7 +74,7 @@ void send_redirect(::tpy::ordered_map<std::string, ::tpystd::tplib::requests::Fi
     ::tpystd::http::client::HTTPConnection h1 = ::tpystd::http::client::HTTPConnection("api.test", 80);
     h1.sock = std::move(c);
     s._redirect_connections = ::tpy::make_vector<::tpystd::tplib::box::Box<::tpystd::http::client::_Connection>>(::tpystd::tplib::box::Box<::tpystd::http::client::HTTPConnection>(std::move(h1)));
-    ::tpystd::tplib::requests::Response r = s.post("http://api.test/submit", ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{std::monostate{}}, nullptr, nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, std::string>(true), nullptr, &(files));
+    ::tpystd::tplib::requests::Response r = s.post("http://api.test/submit", ::tpy::Union<std::monostate, ::tpy::Bytes*, ::tpy::ordered_map<std::string, std::string>*>{std::monostate{}}, nullptr, nullptr, nullptr, std::nullopt, true, ::tpy::Union<bool, ::std::string>(true), nullptr, &(files));
     std::cout << r.status_code << " " << r.url << "\n" << ::tpy::check_signals;
     b.recv(65536);
     std::cout << ::tpy::BytesPrinter(d.recv(65536)) << "\n" << ::tpy::check_signals;

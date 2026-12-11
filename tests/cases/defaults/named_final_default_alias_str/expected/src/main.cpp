@@ -34,7 +34,7 @@ void main() {
     ::tpyapp::part_wrapper::main();
     ::tpyapp::part_wrapper_reads::main();
     ::tpyapp::part_same_module::main();
-    std::cout << "cross-module generic class" << " " << ::tpyapp::part_same_module::G<int32_t>().m(0, std::string(::tpyapp::part_same_module::G<int32_t>::V)) << "\n" << ::tpy::check_signals;
+    std::cout << "cross-module generic class" << " " << ::tpyapp::part_same_module::G<int32_t>().m(0, ::std::string(::tpyapp::part_same_module::G<::std::int32_t>::V)) << "\n" << ::tpy::check_signals;
 }
 
 // from consts import CASELESS as DEFAULT_FLAGS
