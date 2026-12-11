@@ -15,6 +15,9 @@
 
 #include "core.hpp"
 
+#include <type_traits>
+#include <utility>
+
 namespace tpy {
 
 /**
@@ -57,8 +60,11 @@ struct CancelledError : BaseException {
  * BORROWED await modes. Inline so the compiler can fold the
  * not-cancelling fast path back to a plain `sub->__poll__(waker)`.
  */
+// The return type is spelled out: clang does not elide `return r;` in a
+// function with a deduced return type, which costs the result one move.
 template <typename Sub, typename W>
-inline auto poll_with_cancel(Sub&& sub, bool& cancel_pending, W&& waker) {
+inline std::decay_t<decltype(std::declval<Sub&>()->__poll__(std::declval<W&>()))>
+poll_with_cancel(Sub&& sub, bool& cancel_pending, W&& waker) {
     bool was_canceling = cancel_pending;
     if (was_canceling) {
         cancel_pending = false;
