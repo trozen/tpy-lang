@@ -226,6 +226,7 @@ from .predicates import (
 )
 from .statements import (
     _head_borrows_fresh_storage_tuple,
+    param_entry_copies,
     stmt_bound,
     await_bound,
     Hand,
@@ -2846,7 +2847,8 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
     # WHOLE frame (all-or-nothing at the frame's granularity).
     for nd_slot in cfg.nested_defs:
         leaves[nd_slot] = _lower_member_nested_def(
-            nd_slot.source, lc, declared, cfg.opt_trait_slots)
+            nd_slot.source, lc, declared, cfg.opt_trait_slots,
+            cfg.nested_def_incoming[nd_slot.source])
 
     if saw_try_region:
         _witness("res.try_region")
@@ -2863,7 +2865,7 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
         frame=cfg, leaves=leaves,
         # The frame published its params with names and types only; the
         # binding table, built by this walk, decides their layout facts.
-        params=body_params(func.params, lc, analyzer),
+        params=body_params(func.params, lc, analyzer, published=cfg.params),
         signature=lc.signature,
         yield_hosts_temps=(yield_result is not None
                            and yield_result.placement
@@ -2885,7 +2887,8 @@ def _lower_resumable(func: TpyFunction, analyzer, render_type,
 
 def _lower_member_nested_def(
         nd, lc, declared,
-        opt_trait_slots: 'frozenset[OptTraitKey] | None'
+        opt_trait_slots: 'frozenset[OptTraitKey] | None',
+        incoming: 'Mapping[str, str]',
         ) -> 'tuple':
     """Lower one frame nested def's MEMBER body, which
     `gen_coro_finally_top_def` emits.
@@ -2936,7 +2939,11 @@ def _lower_member_nested_def(
     finally:
         lc.resumable_leaf_mode = saved_leaf
     _witness("res.nested_def_body")
-    out = tuple(body)
+    # The frame published the rebound parameters' incoming names, which the
+    # member's signature spells (`nested_def_signature`).
+    out = param_entry_copies(
+        ((p, lc.render_resolve(t)) for p, t in func.params),
+        incoming) + tuple(body)
     # The member's OWN return slot -- an unresolved annotation reaches the
     # walk as None, which makes the borrow-return rule vacuous rather than
     # feeding a non-type to the type predicates.

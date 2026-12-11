@@ -4889,10 +4889,7 @@ def _emit_stmt_line(out: TextIO, stmt: THIRStmt, indent_level: int,
         out.write(f"{indent}}}\n")
         _witness("er.discard")
     elif isinstance(stmt, THIRParamCopy):
-        # Mutable owned copy of a reassigned const-ref param; the signature
-        # renamed the param to `__param_{name}`.
-        init = stmt.init_cpp or f"__param_{stmt.name}"
-        out.write(f"{indent}{stmt.cpp_type} {stmt.name} = {init};\n")
+        out.write(f"{indent}{stmt.cpp_type} {stmt.name} = {stmt.init_cpp};\n")
     elif isinstance(stmt, THIRDelVar):
         # `{ auto __del_sink = std::move(name); }` per sunk name -- the value
         # moves into a block-scoped temp destroyed immediately (early release).

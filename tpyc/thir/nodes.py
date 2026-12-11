@@ -14,7 +14,7 @@ the form-carrying nodes slot in without reshaping the hierarchy.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 import dataclasses
 import functools
 import re
@@ -3907,20 +3907,19 @@ class THIRNoOpStmt(THIRStmt):
 @dataclass(frozen=True)
 class THIRParamCopy(THIRStmt):
     """The mutable owned copy of a reassigned const-ref param --
-    `{cpp_type} {name} = __param_{name};` at the top of the body, before any
+    `{cpp_type} {name} = {init_cpp};` at the top of the body, before any
     statement (loc stays None: the copies are comment-free, ahead
-    of the first statement's source comment). The `__param_{name}` signature
-    rename is emitted by `gen_params`, keyed on the same
-    scan.reassigned + param_needs_copy_for_reassign facts, so body reads keep
-    the plain name. `name` is the escaped C++ name; `cpp_type` the owned
-    storage spelling (`ptype.to_cpp()`).
-    `init_cpp` overrides the plain `__param_{name}` read for the
-    view-family variants (`std::string(__param_x)` / the Optional
-    make_optional split); body reads keep their view-form renders -- the
-    owned local converts implicitly at every view sink."""
+    of the first statement's source comment). The signature declares the
+    incoming storage under the name its parameter publishes
+    (`THIRParam.incoming_cpp`), so body reads keep the plain name. `name`
+    is the escaped C++ name; `cpp_type` the owned storage spelling
+    (`ptype.to_cpp()`); `init_cpp` reads the incoming storage, converted
+    to owned for the view family (`std::string(__param_x)` / the Optional
+    make_optional split) -- body reads keep their view-form renders, the
+    owned local converting implicitly at every view sink."""
     name: str
     cpp_type: str
-    init_cpp: str | None = None
+    init_cpp: str
 
 
 @dataclass(frozen=True)
@@ -5210,6 +5209,22 @@ class THIRParam:
     # generator expression's source, built where the expression is
     # written), which a diagnostic spells it by; None for a declared one.
     source_span: SourceLocation | None = field(default=None, compare=False)
+    # The body rebinds the parameter and its passed form cannot be
+    # reassigned (`param_needs_copy_for_reassign`): the body holds an owned
+    # copy (a sync body's `THIRParamCopy`, a frame's owned field).
+    rebound_owned: bool = False
+    # The C++ name the signature gives the incoming storage when the body's
+    # owned copy takes the parameter's own name (`__param_<n>`); None where
+    # the parameter keeps its name.
+    incoming_cpp: str | None = None
+
+
+def incoming_names(params: 'Iterable[THIRParam]') -> dict[str, str]:
+    """Each renamed parameter's incoming storage name
+    (`THIRParam.incoming_cpp`), by parameter: what a signature declares and
+    a body's owned-copy prologue reads."""
+    return {p.name: p.incoming_cpp for p in params
+            if p.incoming_cpp is not None}
 
 
 @dataclass(frozen=True)

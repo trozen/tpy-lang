@@ -1738,6 +1738,16 @@ def prescan_without(prescan: _Prescan, names: AbstractSet[str]) -> _Prescan:
     return out
 
 
+def nested_def_own_scan(func: TpyFunction, analyzer):
+    """A nested def's own reassignment scan, without the enclosing body's:
+    sema's stored one, else a scan of its body with its params declared."""
+    own_scan = analyzer.function_scan_results.get(func)
+    if own_scan is None:
+        own_scan = scan_reassigned_vars(
+            func.body, pre_declared={p for p, _ in func.params})
+    return own_scan
+
+
 def nested_def_prescan(func: TpyFunction, outer: _Prescan, analyzer,
                        nonlocal_names: 'AbstractSet[str]') -> _Prescan:
     """The prescan a nested def's body lowers (and plans) under: its own
@@ -1760,10 +1770,7 @@ def nested_def_prescan(func: TpyFunction, outer: _Prescan, analyzer,
     # def declares and rebinds is a rebind-slot pointer-local like any
     # other (its rebinds carry sema's storage verdict), while a captured
     # name keeps the outer classification.
-    own_scan = analyzer.function_scan_results.get(func)
-    if own_scan is None:
-        own_scan = scan_reassigned_vars(
-            func.body, pre_declared={p for p, _ in func.params})
+    own_scan = nested_def_own_scan(func, analyzer)
     prescan.reassigned = outer.reassigned | own_scan.reassigned
     prescan.rvalue_reassigned = (outer.rvalue_reassigned
                                  | own_scan.rvalue_reassigned)

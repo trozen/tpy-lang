@@ -842,13 +842,16 @@ class RecordGenerator:
         ``(template_header, params)`` where the header is "" unless the ctor
         has structural-protocol params. C++ rejects default arguments repeated
         on both the declaration and an out-of-line definition, so the def pass
-        passes ``emit_defaults=False``."""
+        passes ``emit_defaults=False``. The incoming-name map it reads
+        (`published_incoming`) is empty while `ctor.param_reassign_copy`
+        refuses every constructor that would rename a parameter."""
         init = record.init_method
         init_defaults = init.defaults if init.defaults else None
         proto_params = self.functions.protocols.get_all_protocol_params(init.params)
         has_dynamic = self.functions._has_dynamic_protocol_params(init.params)
         # Ctor params are const as declared, as any method's are.
         init_pc = self.functions.param_consts(init, record.name)
+        incoming = self.functions.published_incoming(init)
         if proto_params or has_dynamic:
             cpp_params = self.functions.gen_params_with_protocols(
                 init.params,
@@ -858,6 +861,7 @@ class RecordGenerator:
                 emit_defaults=emit_defaults,
                 is_member=True, func=init,
                 passings=self.functions.published_passings(init),
+                incoming=incoming,
             )
             template_header = ""
             if proto_params:
@@ -875,7 +879,7 @@ class RecordGenerator:
             defaults=init_defaults,
             emit_defaults=emit_defaults,
             class_type_params=set(record.type_params) if record.type_params else None,
-            is_member=True, func=init,
+            is_member=True, func=init, incoming=incoming,
         )
         return "", cpp_params
 

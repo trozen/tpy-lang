@@ -1152,6 +1152,10 @@ class THIRResumableFrame:
     # As `THIRFunction.opt_trait_slots`; None for a nested def's frame,
     # whose record is its enclosing body's.
     opt_trait_slots: 'frozenset[OptTraitKey] | None' = None
+    # Per nested def (by its `TpyNestedDef`), the incoming storage names of
+    # its rebound parameters (`incoming_param_names`): the member's
+    # signature and its body's owned-copy prologue both spell them.
+    nested_def_incoming: IdentityMap = field(default_factory=IdentityMap)
     # Recorded at publication: each decomposed loop's setup by uid, and each
     # local by name.
     for_setups: 'dict[int, THIRForIterSetup]' = field(init=False, repr=False)

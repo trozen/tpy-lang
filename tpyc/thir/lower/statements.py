@@ -5,7 +5,8 @@ branches, loops, with, try, raise, and narrowing statements.
 from __future__ import annotations
 import copy
 from typing import TYPE_CHECKING
-from collections.abc import Callable, Iterator, Set as AbstractSet
+from collections.abc import (Callable, Iterable, Iterator, Mapping,
+                             Set as AbstractSet)
 from .storage import alias_binding, borrowed_record, full_expression_record, global_name_binding, hoisted_binding, optional_layout, storage_borrow, tuple_layout, union_literal
 from .callables import (CallSignature, call_signature, definition_signature, setitem_stub_callee,
                         method_signature, with_method_callees)
@@ -133,6 +134,7 @@ from ...type_def_registry import (is_borrowing_view_type,
     is_list,
     is_set,
     is_str_type,
+    view_to_owned_conv,
 )
 from ...modules.type_resolution import is_native_iterable
 from ...codegen_cpp.frame_names import sub_struct_qualname
@@ -178,7 +180,8 @@ from ...prescan import (
     match_is_none,
     scope_bound_names,
 )
-from ...typesys import (NONE, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
+from ...typesys import (view_family_for_type,
+                        NONE, deduced_borrow_arg, generic_opt_fresh_slot_cpp, generic_opt_trait_cpp, generic_opt_trait_type, union_borrow_form, union_storage_cpp, type_arg_cpp, ArgPos, contains_type_param, open_type_param,
                         protocol_param_alternatives, type_alternatives)
 from ...typesys import (is_polymorphic_subclass_fact, is_readonly_span,
                         polymorphic_source_inner,
@@ -223,7 +226,7 @@ from ..nodes import (FORM_CONVERSIONS, HoistDecl, SeatLifetime, declares_tempora
     THIRForIterProto, THIRForRange, THIRFormConvert, THIRIf, THIRIfExpr,
     THIRIsinstance, THIRDynIsinstance, THIRAnyNarrowAlias, THIRLiteral, THIRMethodCall,
     THIRModuleVar, THIRMove, THIRName, THIRDynNarrowAlias,
-    THIRNarrowAlias, THIRNestedDef, THIRConceptTest,
+    THIRNarrowAlias, THIRNestedDef, THIRConceptTest, THIRParamCopy,
     THIRFrameNestedDef, THIRFrameSlotWrite,
     THIRCoroHandleMove, THIRMatch, THIRImportInit, THIRNoOpStmt,
     THIROptViewArg, THIRPrint, THIRExceptHandler, THIRPrintArg,
@@ -368,7 +371,7 @@ from .checks import (_dunder_call_receiver_ok, owned_literal_layout,
     _comp_own_container, _user_iterator_iterable)
 from ..source import (BindingConstruct, BindingForm, BindingRepr, Held,
                       NameFacts, Source, tuple_elems)
-from .bindings import rebind_ptr_frame_field
+from .bindings import nested_def_incoming, rebind_ptr_frame_field
 from .convert import (_native_nomove, land_paths, land_value, trait_none,
     Effect, ElemRead, Plan, Refuse, borrowed_path_element_message, convert,
     converted, layout_tuple, local_slot, open_param_convert, spelled,
@@ -4597,6 +4600,51 @@ def _nested_def_state_scope(lc: _LowerCtx, func: TpyFunction, *,
          lc.frame, lc.top_level_scope) = saved_place
 
 
+def param_entry_copies(params: 'Iterable[tuple[str, TpyType]]',
+                       incoming: 'Mapping[str, str]'
+                       ) -> 'tuple[THIRParamCopy, ...]':
+    """The owned-copy prologue of a body, in param order: each parameter
+    with an incoming name (`incoming_param_names`) declares its owned local
+    from it, no source comment. Two init shapes: the plain read (BigInt,
+    String), and the view-family respell (str/bytes, Optional thereof) --
+    the copy respells the LOCAL owned (`std::string(__param_p)` / the
+    make_optional split) while body reads keep their view-form renders.
+    Non-value params cannot be reassigned at all (sema rejects the
+    rebind), so no other copy shape arises."""
+    copies: list[THIRParamCopy] = []
+    for name, pt in params:
+        src = incoming.get(name)
+        if src is None:
+            continue
+        opt_inner = pt.inner if isinstance(pt, OptionalType) else None
+        fam = view_family_for_type(opt_inner if opt_inner is not None else pt)
+        init_cpp = src
+        open_t = open_type_param(pt)
+        if open_t is not None:
+            # The parameter form converts to `T`'s storage through the
+            # generic trait (`std::string(view)` at `str`). The statement is
+            # built before the body's bindings, so it carries the render, not
+            # a conversion node over a read. Nothing reads the incoming
+            # storage after it: a slot holding a value moves.
+            init_cpp = OpenTSink.STORAGE.render(open_t.to_cpp_tag(), src,
+                                                handoff=True)
+        elif fam is not None:
+            # The owned local converts implicitly at every view sink (the
+            # read model is param-type-keyed, never respelled).
+            conv = view_to_owned_conv(fam.owned_type)
+            if opt_inner is not None:
+                init_cpp = (f"{src} ? std::make_optional("
+                            f"{conv}(*{src})) : std::nullopt")
+            else:
+                init_cpp = f"{conv}({src})"
+            _witness("fn.param_copy_viewfam")
+        copies.append(THIRParamCopy(name=escape_cpp_name(name),
+                                    cpp_type=pt.to_cpp(), init_cpp=init_cpp))
+    if copies:
+        _witness("fn.param_copy")
+    return tuple(copies)
+
+
 def _nested_def_entry_reject(func, lc: '_LowerCtx', reason_for) -> None:
     """The entry gates shared by the LAMBDA and frame-MEMBER nested-def
     forms (kept in one place so the two cannot drift): a resumable nested
@@ -4712,7 +4760,7 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
     else:
         capture = "[]"
     closure_id, captures = capture_facts(stmt, lc, scope.declared)
-    params_cpp = []
+    resolved_params: list[tuple[str, TpyType]] = []
     for pname, ptype in func.params:
         if not isinstance(ptype, TpyType):
             note_detail("nesteddef.param_unresolved")
@@ -4737,8 +4785,13 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
                 or record_like(pt, analyzer)):
             note_detail("nesteddef.param_type")
             raise ThirUnsupported(stmt_reject_reason(stmt))
-        resolved = lc.render_resolve(ptype)
-        params_cpp.append(resolved.to_cpp_param(escape_cpp_name(pname)))
+        resolved_params.append((pname, lc.render_resolve(ptype)))
+    # The incoming storage of a rebound view / BigInt param is renamed and
+    # copied at entry, as a top-level function's is: the lambda parameter
+    # itself cannot be reassigned.
+    incoming = nested_def_incoming(func, resolved_params, analyzer)
+    params_cpp = [t.to_cpp_param(incoming.get(n, escape_cpp_name(n)))
+                  for n, t in resolved_params]
     rt = func.return_type if isinstance(func.return_type, TpyType) else VoidType()
     resolved_ret = lc.render_resolve(rt)
     ret_cpp = (None if isinstance(resolved_ret, VoidType)
@@ -4747,8 +4800,9 @@ def _lower_nested_def(stmt: TpyNestedDef, scope: '_LowerScope') -> THIRStmt:
             lc, func, scope.declared,
             self_captured="self" in stmt.captured_names,
             nonlocal_names=stmt.nonlocal_names) as body_declared:
-        body = _lower_stmts(func.body, lc, body_declared,
-                            function_body=True)
+        body = (param_entry_copies(resolved_params, incoming)
+                + tuple(_lower_stmts(func.body, lc, body_declared,
+                                     function_body=True)))
         # lower_function's hoist-residue check: a nested-body hoisted name
         # no try predecl accounted for is not lowered here.
         if lc.unhandled_hoists:

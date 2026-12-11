@@ -94,14 +94,17 @@ def defer_signals_cpp(fi: 'FunctionInfo | None') -> str | None:
 
 
 def nested_def_signature(types: 'TypeResolver', func: TpyFunction,
-                         analyzer) -> 'tuple[str, str | None]':
+                         analyzer, incoming: 'Mapping[str, str]'
+                         ) -> 'tuple[str, str | None]':
     """(params_str, ret_cpp-or-None-for-void) for a nested def emitted as a
     resumable-frame member; its return spells as every signature's does
-    (`signature_return_cpp`), the lambda's included."""
+    (`signature_return_cpp`), the lambda's included. `incoming` names the
+    incoming storage of the rebound parameters the frame published
+    (`THIRResumableFrame.nested_def_incoming`)."""
     params = []
     for pname, ptype in func.params:
         resolved = types.resolve_type(ptype)
-        cpp_name = escape_cpp_name(pname)
+        cpp_name = incoming.get(pname, escape_cpp_name(pname))
         params.append(resolved.to_cpp_param(cpp_name))
     return_type = types.resolve_type(func.return_type)
     ret_cpp = (None if isinstance(return_type, VoidType)

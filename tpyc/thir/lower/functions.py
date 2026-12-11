@@ -44,7 +44,6 @@ from ...typesys import (
     is_fn_type,
     is_protocol_type,
     NominalType,
-    OptionalType,
     TpyType,
     TypeParamKind,
     TypeParamRef,
@@ -53,8 +52,7 @@ from ...typesys import (
     none_default_cpp_spelling,
     unwrap_readonly,
     unwrap_ref_type,
-    unwrap_send_sync, open_type_param,
-    view_family_for_type,
+    unwrap_send_sync,
 )
 from ...codegen_cpp import emit_prims
 from ...codegen_cpp.context import (
@@ -68,14 +66,13 @@ from ...codegen_cpp.context import (
 from ...codegen_cpp.forms import LocalBinding
 from ...type_def_registry import (
     record_base_cpp,
-    view_to_owned_conv,
 )
 from ..reject import ThirUnsupported, note
 from ..faces import witness as _witness
 from ..validate import validate_constructor, validate_function
 from ..nodes import (
-    OpenTSink,
     THIRBaseInit,
+    incoming_names,
     THIRCall,
     THIRInheritedConstructor,
     THIRConstructor,
@@ -90,7 +87,6 @@ from ..nodes import (
     THIRTupleUnpack,
     THIRVarDecl,
     PtrSlotKind,
-    THIRParamCopy,
     receiver_param,
 )
 from .predicates import (
@@ -124,6 +120,7 @@ from .callables import call_signature
 from .field_write import lower_member_init_value
 from .statements import (
     _lower_stmts,
+    param_entry_copies,
 )
 
 def _check_callable_structure(func: TpyFunction, analyzer,
@@ -207,67 +204,11 @@ def _check_callable_structure(func: TpyFunction, analyzer,
     # A reassigned param of a type flagged param_needs_copy_for_reassign (owned
     # str/bytes/String, BigInt -- const-ref params that cannot reassign in
     # place) gets a mutable owned copy hoisted into the prologue
-    # (`::tpy::BigInt x = __param_x;` + signature rename). Sync bodies emit
-    # that prologue via `_param_reassign_copies` in lower_function.
-    # RESUMABLES need no gate at all: generator and coroutine frames share
-    # one skeleton, which respells the member owned (`std::string t;`), so no
-    # prologue arises and the body reads ride the frame-field arms.
-
-def _param_reassign_copies(func: TpyFunction,
-                           analyzer) -> 'tuple[THIRParamCopy, ...]':
-    """The mutable-owned-copy prologue for reassigned const-ref params, in
-    param order: `{to_cpp} {name} = __param_{name};`, no source comment. The
-    signature-side rename (`gen_params`' `__param_` branch) keys on the same
-    scan.reassigned + param_needs_copy_for_reassign facts, so the renamed
-    param and the prologue stay paired. Two init shapes: the plain
-    `__param_x` read (BigInt, String), and the view-family respell
-    (str/bytes, Optional thereof) -- the copy respells the LOCAL owned
-    (`std::string(__param_p)` / the make_optional split) while body reads
-    keep their view-form renders. Non-value params cannot be reassigned at
-    all (sema rejects the rebind), so no other copy shape arises."""
-    scan = analyzer.function_scan_results.get(func)
-    if scan is None or not scan.reassigned:
-        return ()
-    copies: list[THIRParamCopy] = []
-    for name, ptype in func.params:
-        pt = ptype if isinstance(ptype, TpyType) else None
-        if not (name in scan.reassigned and pt is not None
-                and pt.param_needs_copy_for_reassign()):
-            continue
-        opt_inner = pt.inner if isinstance(pt, OptionalType) else None
-        fam = view_family_for_type(opt_inner if opt_inner is not None else pt)
-        init_cpp = None
-        open_t = open_type_param(pt)
-        if open_t is not None:
-            # The parameter form converts to `T`'s storage through the
-            # generic trait (`std::string(view)` at `str`). The statement is
-            # built before the body's bindings, so it carries the render, not
-            # a conversion node over a read. Nothing reads `__param_x` after
-            # it: a slot holding a value moves.
-            init_cpp = OpenTSink.STORAGE.render(
-                open_t.to_cpp_tag(), f"__param_{escape_cpp_name(name)}",
-                handoff=True)
-        elif fam is not None:
-            # A view-family param's copy respells the LOCAL owned
-            # (`std::string p = std::string(__param_p);` / the Optional
-            # make_optional split). Body reads keep their view-form
-            # renders -- the owned local converts implicitly at every
-            # view sink (the read model is param-type-keyed, never
-            # respelled).
-            conv = view_to_owned_conv(fam.owned_type)
-            pref = f"__param_{escape_cpp_name(name)}"
-            if opt_inner is not None:
-                init_cpp = (f"{pref} ? std::make_optional("
-                            f"{conv}(*{pref})) : std::nullopt")
-            else:
-                init_cpp = f"{conv}({pref})"
-            _witness("fn.param_copy_viewfam")
-        copies.append(THIRParamCopy(name=escape_cpp_name(name),
-                                    cpp_type=pt.to_cpp(),
-                                    init_cpp=init_cpp))
-    if copies:
-        _witness("fn.param_copy")
-    return tuple(copies)
+    # (`::tpy::BigInt x = __param_x;`, the incoming storage renamed:
+    # `THIRParam.incoming_cpp`). RESUMABLES need no rename: generator and
+    # coroutine frames share one skeleton, which respells the member owned
+    # (`std::string t;`), so no prologue arises and the body reads ride the
+    # frame-field arms.
 
 def _seed_imported_globals(analyzer, cands: dict[str, TpyType],
                            spelled: dict[str, str], slots: set[str],
@@ -532,14 +473,33 @@ def _seed_body_scope(func: TpyFunction, analyzer, lc: '_LowerCtx',
         lc.prescan.global_cpp.setdefault(n, qualify_native_name(cname))
 
 
-def body_params(src_params, lc: _LowerCtx, analyzer) -> tuple[THIRParam, ...]:
+def body_params(src_params, lc: _LowerCtx, analyzer, *,
+                published: 'tuple[THIRParam, ...] | None' = None
+                ) -> tuple[THIRParam, ...]:
     """A body's parameters with the layout facts their binding records
     decide -- the one construction a function, a constructor and a
     resumable frame (`THIRResumableFrame.params`) publish. Read off the
-    binding table's root records, where each parameter is declared."""
+    binding table's root records, where each parameter is declared. A
+    rebound parameter the body holds an owned copy of
+    (`param_rebound_owned`) has its incoming storage renamed
+    (`incoming_param_names`); a frame passes the parameters it
+    `published`, which decided their `rebound_owned` (its owned field
+    keeps the parameter's name, so nothing is renamed)."""
     recs = lc.table.root.bindings
+    if published is not None:
+        incoming: dict[str, str] = {}
+        owned = {p.name for p in published if p.rebound_owned}
+    else:
+        scan = analyzer.function_scan_results.get(lc.func)
+        rebound = scan.reassigned if scan is not None else frozenset()
+        incoming = bindings.incoming_param_names(
+            n for n, t in src_params
+            if bindings.param_rebound_owned(n, t, rebound))
+        owned = set(incoming)
     return tuple(THIRParam(
         name=n, type=t,
+        rebound_owned=n in owned,
+        incoming_cpp=incoming.get(n),
         passing=t.param_passing(recs[n].const),
         union_layout=_union_source_layout(n, t, lc, recs[n]),
         borrowed_record=borrowed_record(t, recs[n].const, analyzer),
@@ -630,7 +590,8 @@ def lower_function(func: TpyFunction, analyzer, render_type=None,
         tuple(p.type for p in own), rt, tuple(p.passing for p in own), analyzer,
         getter=func.is_property_getter))
     try:
-        param_copies = _param_reassign_copies(func, analyzer)
+        param_copies = param_entry_copies(
+            ((p.name, p.type) for p in params), incoming_names(params))
         body = _lower_stmts(func.body, lc, declared, top_level=True,
                             function_body=True)
         if lc.unhandled_hoists:
@@ -722,16 +683,13 @@ def lower_constructor(record, init_method: TpyFunction, analyzer,
             or init_method.type_params):
         note("ctor.special_init")
         return None
-    # A reassigned param needing the owned-copy prologue (String/BigInt/owned
-    # bytes...) rejects (`ctor.param_reassign_copy`): the prologue local
-    # `T name = __param_name;` has no matching `__param_` rename in the ctor
-    # signature -- a pre-existing defect the tail does not reproduce.
+    # A rebound parameter the body holds an owned copy of
+    # (`param_rebound_owned`) rejects (`ctor.param_reassign_copy`): the
+    # copy cannot exist before the member-init list reads the parameter.
     scan = analyzer.function_scan_results.get(init_method)
     if scan is not None and scan.reassigned:
         for pname, ptype in init_method.params:
-            pt = ptype if isinstance(ptype, TpyType) else None
-            if (pname in scan.reassigned and pt is not None
-                    and pt.param_needs_copy_for_reassign()):
+            if bindings.param_rebound_owned(pname, ptype, scan.reassigned):
                 note("ctor.param_reassign_copy")
                 return None
     # A MUTATED `String` param would emit the mutation against the untouched

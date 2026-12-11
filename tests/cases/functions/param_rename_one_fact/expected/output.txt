@@ -1,0 +1,31 @@
+proto_str a12
+proto_int 13
+method a-1-2
+opt_proto 6
+opt_proto_none -1
+opt_str dflt q
+self_named int 2 str a
+nested_str 33 preaa
+nested_bytes 41 b'q!!'
+nested_int 6
+nested_walrus aw
+nested_match xone
+nested_unpack 8 7
+nested_while 2
+nested_while 1
+nested_method hz
+nested_ctor 21 aqqq
+nested_gen preaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+nested_async prebbb
+nested_gen_opt missing
+nested_gen_opt hellowordwordwordwordwordwordwordwordwordword
+dispatch ax
+dispatch 3
+shim c()
+plain ay 2 b'z!'
+gen g
+gen g!2
+async c!
+ctor_order 1
+ctor_order 2
+ctor_order 12

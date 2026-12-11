@@ -1,5 +1,5 @@
-# A member init whose source is a parameter the body later REASSIGNS: the init
-# is demoted into the body, a placement the member-init cells do not carry.
+# A ctor rebinding its str parameter is refused: the entry copy cannot precede
+# the member-init list (TODO.md "Constructor parameter rename").
 class Named:
     name: str
 

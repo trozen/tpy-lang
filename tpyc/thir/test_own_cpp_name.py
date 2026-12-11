@@ -2,17 +2,20 @@
 whose record gives it a C++ name of its own -- an `except E as x` capture --
 is spelled by it at every node that names it, a handler's capture always
 comes with that name, and a node spelled off the record it carries carries
-its own name's record. No compiling program reaches the failing arms, so they
-are pinned over hand-built THIR."""
+its own name's record. A rebound parameter's body record is its owned copy
+under its own name, so a read spelling the incoming name fails. No compiling
+program reaches the failing arms, so they are pinned over hand-built THIR."""
 
 from __future__ import annotations
+
+from dataclasses import replace
 
 import pytest
 
 from ..typesys import INT32
 from .nodes import (THIRAssign, THIRExceptHandler, THIRLiteral,
                     THIRName, THIRStrAppend, THIRTry)
-from .source import BindingForm, BindingRepr
+from .source import BindingForm, BindingRepr, Held, Source
 from .validate import THIRValidationError, validate_stmts
 
 
@@ -69,3 +72,22 @@ def test_node_carrying_its_own_record_passes():
 def test_node_carrying_another_names_record_raises():
     with pytest.raises(THIRValidationError, match="carries the record of"):
         validate_stmts("f", [_append("y")])
+
+
+def _param() -> BindingRepr:
+    return BindingRepr(name="s", site=None, type=INT32,
+                       form=BindingForm.VALUE, is_param=True)
+
+
+def _read_of(rec: BindingRepr, spelled: str | None) -> THIRAssign:
+    read = replace(THIRName(name="s", result_type=INT32, cpp_name=spelled),
+                   source=Source(held=Held.BORROWED, binding=rec))
+    return THIRAssign(
+        target=THIRName(name="e", result_type=INT32, cpp_name="__exc_e"),
+        value=read, binding=_capture())
+
+
+def test_body_read_spelling_the_incoming_name_raises():
+    # The body's record is the owned copy under the parameter's own name.
+    with pytest.raises(THIRValidationError, match="record's C\\+\\+ name"):
+        validate_stmts("f", [_read_of(_param(), "__param_s")])

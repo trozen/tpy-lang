@@ -106,10 +106,12 @@ from .frame_cfg import collect_frame_nested_defs
 from ...sema.call_lends import MayLend
 from .frame_seat import (IterStep, iter_step,
                          loop_bound_element, step_binding)
+from ...cpp_names import escape_cpp_name
 from .context import (BindingTableError,
                       FrameLocalClass, ValueOptKind, _LowerCtx, _Prescan,
                       binding_source_sites, names_with, narrow_alias_taken,
-                      nested_def_prescan, prescan_without)
+                      nested_def_own_scan, nested_def_prescan,
+                      prescan_without)
 from .predicates import (_bytes_name_form, _fresh_narrow_local,
                          _is_borrow_form_name,
                          _is_string_owned, _nullable_static_protocol_param,
@@ -3610,6 +3612,34 @@ def _nested_def_names(stmts: list[TpyStmt]) -> set[str]:
         for body in s.sub_bodies():
             out |= _nested_def_names(body)
     return out
+
+
+def param_rebound_owned(name: str, ptype: object,
+                        rebound: AbstractSet[str]) -> bool:
+    """The body rebinds parameter `name` and its passed form cannot be
+    reassigned in place (a `str` view, a `const BigInt&`): the body
+    rebinds an owned copy instead."""
+    return (name in rebound and isinstance(ptype, TpyType)
+            and ptype.param_needs_copy_for_reassign())
+
+
+def incoming_param_names(owned: Iterable[str]) -> dict[str, str]:
+    """The C++ name of the incoming storage of each parameter in `owned`
+    (`param_rebound_owned`), whose owned copy takes the parameter's own
+    name: `__param_<n>`. The one decision every printer of the body's
+    signature and every reader of the incoming value spell from."""
+    return {n: f"__param_{escape_cpp_name(n)}" for n in owned}
+
+
+def nested_def_incoming(func: TpyFunction,
+                        params: Iterable[tuple[str, TpyType]],
+                        analyzer) -> dict[str, str]:
+    """`incoming_param_names` for a nested def (a lambda or a frame
+    member) over its `params` as its signature resolves them, rebound by
+    its own body (`nested_def_own_scan`)."""
+    rebound = nested_def_own_scan(func, analyzer).reassigned
+    return incoming_param_names(
+        n for n, t in params if param_rebound_owned(n, t, rebound))
 
 
 class _Planner:

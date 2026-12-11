@@ -1,0 +1,32 @@
+main::__tpy_init: uncovered (module initialization)
+main::proto_str@12:0: uncovered (unsupported parameter type)
+main::proto_int@19:0: uncovered (unsupported parameter type)
+main::opt_proto@39:0: uncovered (unsupported parameter type)
+main::self_named@48:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::opt_str@55:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+main::main@61:0: uncovered (call needs resolved ordinary callee), summary: opaque (call needs resolved ordinary callee)
+main::W.m@32:4: uncovered (unsupported parameter type)
+main::W.__init__@28:4: covered (storage: no_proof_required), summary: known
+part_inverse::__tpy_init: uncovered (module initialization)
+part_inverse::plain@31:0: covered (storage: no_proof_required), summary: known
+part_inverse::gen@38:0: covered (storage: no_facts: storage facts have not been published)
+part_inverse::co@46:0: uncovered (async body)
+part_inverse::mark@52:0: covered (storage: no_proof_required), summary: known
+part_inverse::main@78:0: uncovered (unsupported expression type), summary: opaque (unsupported expression type)
+part_inverse::R.m@17:4: uncovered (no body to lower)
+part_inverse::R.m@22:4: uncovered (no body to lower)
+part_inverse::R.__call__@26:4: covered (storage: no_proof_required), summary: known
+part_inverse::R.__init__@12:4: covered (storage: no_proof_required), summary: known
+part_inverse::Base.__init__@60:4: covered (storage: no_proof_required), summary: known
+part_inverse::Derived.__init__@70:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
+part_nested::__tpy_init: uncovered (module initialization)
+part_nested::text@7:0: uncovered (unsupported parameter type), summary: opaque (unsupported parameter type)
+part_nested::plain@14:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_nested::forms@34:0: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_nested::gen@91:0: uncovered (nested def)
+part_nested::co@99:0: uncovered (async body)
+part_nested::gen_opt@109:0: uncovered (nested def)
+part_nested::main@119:0: uncovered (call needs finalized known summary), summary: opaque (call needs finalized known summary)
+part_nested::Host.run@69:4: uncovered (unsupported statement), summary: opaque (unsupported statement)
+part_nested::Host.__init__@65:4: covered (storage: no_proof_required), summary: known
+part_nested::Built.__init__@82:4: uncovered (incomplete constructor initialization), summary: opaque (incomplete constructor initialization)
